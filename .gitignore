@@ -1,0 +1,57 @@
+# Local configuration and logs.
+/.local/
+
+# User data, libraries and models never live in Git.
+/data/
+/library/
+/models/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.bin
+*.ckpt
+
+# Media.
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.mkv
+*.mp4
+*.webm
+
+# Python.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.cache/
+
+# .NET and IDE output.
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+
+# Builds, logs and secrets.
+/build/
+/dist/
+/artifacts/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
