@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Client;
@@ -227,6 +229,82 @@ static class CategoryTests
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 5));
             Assert.Equal(5, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "a later one asks again");
             Assert.True(w.Engine.AcceptBuiltInUpdate(GameCommunication).Summary is { LatestVersion: 2, BuiltInUpdate: null }, "accepting with nothing pending changes nothing");
+        });
+
+        t.Add("templates: a waiting Clipper version applies once the user's edits are gone (review of D72)", () =>
+        {
+            using var w = new World();
+            var yes = w.Engine.GetTemplate(SquireBoy).Categories[0].Id;
+            // Only a draft: the update waits; discarding the draft lets it apply.
+            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Borrador.", Language: Languages.Spanish));
+            w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 2));
+            Assert.True(w.Engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 1, BuiltInUpdate: 2, HasDraft: true }, "waiting while the draft exists");
+            var discarded = w.Engine.DiscardDraft(SquireBoy);
+            Assert.True(discarded.Summary is { LatestVersion: 2, BuiltInUpdate: null, HasDraft: false }, "applied once the draft is discarded");
+            Assert.Equal("Definición 2", Def(discarded.Categories[0]), "Clipper's content");
+
+            // Waiting, then the draft goes while Clipper is closed: the next start applies it.
+            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Otro borrador.", Language: Languages.Spanish));
+            w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 3));
+            Assert.Equal(3, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "waiting for version 3");
+            using (var connection = new AppStore(w.Data).OpenForTests())
+                SqliteStore.Execute(connection, "DELETE FROM template_drafts WHERE template_id = 'squire-boy';");
+            w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 3));
+            Assert.True(w.Engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 3, BuiltInUpdate: null }, "applied at the next start");
+
+            // «Mantener la mía», then discard: nothing waits, so nothing is published.
+            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Mía.", Language: Languages.Spanish));
+            w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 4));
+            w.Engine.KeepBuiltInEdits(SquireBoy);
+            Assert.True(w.Engine.DiscardDraft(SquireBoy).Summary is { LatestVersion: 3, BuiltInUpdate: null }, "kept version 4 is not applied by a discard");
+            w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 5));
+            Assert.True(w.Engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 4, BuiltInUpdate: null }, "unedited again: version 5 applies on its own");
+        });
+
+        t.Add("templates: a built-in version and its state are written in one transaction (review of D72)", () =>
+        {
+            using var w = new World();
+            var yes = w.Engine.GetTemplate(SquireBoy).Categories[0].Id;
+            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Borrador.", Language: Languages.Spanish));
+            // The state write fails after version 2 is written: nothing of it may stay.
+            using (var connection = new AppStore(w.Data).OpenForTests())
+                SqliteStore.Execute(connection, "CREATE TRIGGER refuse_state BEFORE UPDATE OF builtin_version ON templates BEGIN SELECT RAISE(ABORT, 'refused'); END;");
+            var failed = false;
+            try { new AppStore(w.Data).PublishBuiltIn(SquireBoy, 2, Bumped(SquireBoy, 2).Categories, w.Time.GetUtcNow(), 2, dropDraft: true); }
+            catch (ClipperException) { failed = true; }
+            Assert.True(failed, "the write fails");
+            var row = new AppStore(w.Data).GetTemplate(SquireBoy)!;
+            Assert.True(row is { BuiltInVersion: 1, BuiltInBase: 1, BuiltInPending: null, HasDraft: true, LatestVersion: 1 }, "no version 2, state and draft unchanged");
+            using (var connection = new AppStore(w.Data).OpenForTests())
+                SqliteStore.Execute(connection, "DROP TRIGGER refuse_state;");
+            new AppStore(w.Data).PublishBuiltIn(SquireBoy, 2, Bumped(SquireBoy, 2).Categories, w.Time.GetUtcNow(), 2, dropDraft: true);
+            Assert.True(new AppStore(w.Data).GetTemplate(SquireBoy) is { BuiltInVersion: 2, BuiltInBase: 2, HasDraft: false, LatestVersion: 2 }, "written whole once allowed");
+        });
+
+        t.Add("templates: a group alone is not a change (D74)", () =>
+        {
+            var squire = Unchanged(SquireBoy).Categories;
+            var regrouped = squire.Select(c => c with { Group = null }).ToList();
+            Assert.Equal(0, TemplateContent.Diff(squire, regrouped).Count, "no change for groups");
+            Assert.True(TemplateContent.SameContent(squire, regrouped), "same content");
+        });
+
+        t.Add("templates: built-in content never changes without a new version (D72)", () =>
+        {
+            // Sync compares versions only: changed content under the same version would never reach
+            // existing databases. Raise the version in tools/categories/build_builtin.py and pin the
+            // new hash here.
+            var pins = new Dictionary<string, string>
+            {
+                ["game-communication@1"] = "310B4CE6499E9D16E6F866C0EC0F0720FD5793C75E1547CA01BE36F4B168B6F2",
+                ["squire-boy@1"] = "6C048F06A413C03184F9AB161A14FC5E8641705C5536B586BC31F97F83386EC3",
+            };
+            foreach (var b in BuiltInTemplates.All)
+            {
+                var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(ContentJson.Write(b.Categories))));
+                Assert.True(pins.TryGetValue($"{b.Id}@{b.Version}", out var pinned), $"{b.Id}@{b.Version}: no pinned hash; pin {hash}");
+                Assert.Equal(pinned, hash, $"{b.Id}@{b.Version}: content changed without a new version");
+            }
         });
 
         t.Add("templates: an S2 database before D72 keeps its built-in templates current", () =>
@@ -560,6 +638,46 @@ static class CategoryTests
             Assert.Fails(ErrorCodes.SettingsOutOfRange, () => w.Engine.SetProcessingSettings(set with { VoiceMargin = -0.1 }));
             w.Engine = w.New();
             Assert.Equal(new ProcessingSettingsDto(false, 0.5, 0.05, 30), w.Engine.GetProcessingSettings(), "kept across a restart");
+        });
+
+        t.Add("api: «Usar la de Clipper» through the Host with a waiting version (D72)", async () =>
+        {
+            using var temp = new TempDir();
+            var pipe = "clipper-test-" + Guid.NewGuid().ToString("N");
+            var data = temp.Sub("data");
+            async Task WithHost(IReadOnlyList<BuiltInTemplate>? builtIns, Func<HostClient, Task> body)
+            {
+                var app = HostApp.Build(new ClipperHostOptions
+                {
+                    PipeName = pipe,
+                    Engine = new EngineOptions { DataDirectory = data, RecycleBin = new FakeRecycleBin(temp.Sub("bin")), BuiltInTemplates = builtIns },
+                });
+                await app.StartAsync();
+                try
+                {
+                    using var client = new HostClient(pipe);
+                    await body(client);
+                }
+                finally
+                {
+                    await app.StopAsync();
+                    await app.DisposeAsync();
+                }
+            }
+            await WithHost(null, async client =>
+            {
+                await client.CompleteFirstStartAsync(new FirstStartRequest(Languages.English, temp.Sub("Library")));
+                var added = await client.AddCategoryAsync(SquireBoy, new CategoryAddRequest("Scav", null));
+                await client.UpdateCategoryAsync(SquireBoy, added.CategoryId, new CategoryUpdateRequest(Definition: "Scavs.", Language: Languages.English));
+            });
+            await WithHost([Unchanged(GameCommunication), Bumped(SquireBoy, 2)], async client =>
+            {
+                var waiting = (await client.TemplatesAsync()).Single(x => x.Id == SquireBoy);
+                Assert.Equal(2, waiting.BuiltInUpdate, "waiting through the Host");
+                var accepted = await client.AcceptBuiltInUpdateAsync(SquireBoy);
+                Assert.True(accepted.Summary is { LatestVersion: 2, BuiltInUpdate: null, HasDraft: false }, "Clipper's version published, the draft dropped");
+                Assert.True(accepted.Categories.All(c => c.Name != "Scav"), "Clipper's categories");
+            });
         });
 
         t.Add("api: templates, a project's categories and its update through the Host", async () =>

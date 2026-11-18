@@ -3,8 +3,8 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Engine.Infrastructure.Categories;
 
-/// <summary>A built-in template shipped with this Clipper version (D28, D71): read-only, with an
-/// explicit version that a later Clipper raises when it improves the template (D70).</summary>
+/// <summary>A built-in template shipped with this Clipper version (D28, D71), with an explicit
+/// version that a later Clipper raises when it changes the template's content (D72).</summary>
 internal sealed record BuiltInTemplate(string Id, string Name, int Version, IReadOnlyList<CategoryDto> Categories);
 
 /// <summary>The built-in templates embedded in the Engine, built by

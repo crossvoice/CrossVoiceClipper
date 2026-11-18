@@ -186,7 +186,8 @@ public static class TemplateContent
             var group = !string.Equals(previous.Group, item.Group, StringComparison.Ordinal);
             var kind = previous.Kind != item.Kind || !previous.SoundGroups.SequenceEqual(item.SoundGroups);
             var text = !SameTexts(previous.Texts, item.Texts);
-            if (name || group || kind || text)
+            // The interface shows no groups (D74): a group alone is not a change.
+            if (name || kind || text)
                 changes.Add(new CategoryChangeDto(item.Id, CategoryChanges.Changed, previous, item, name, group, kind, text, enabled?.Invoke(item.Id)));
         }
         var ids = after.Select(c => c.Id).ToHashSet();

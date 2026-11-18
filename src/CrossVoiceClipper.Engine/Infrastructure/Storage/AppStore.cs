@@ -194,11 +194,18 @@ internal sealed class AppStore(string dataDirectory)
         return (reader.GetInt32(0), ContentJson.Read(reader.GetString(1)));
     });
 
-    public void AddVersion(string id, int version, IReadOnlyList<CategoryDto> content, DateTimeOffset utc) => SqliteStore.Guard("template version write", () =>
+    /// <summary>Publishes this Clipper's version of a built-in template (D72): the version, the
+    /// built-in state and, when asked, the draft's removal in one transaction, so a crash never
+    /// leaves the version without its state (review of D72–D74, finding 5).</summary>
+    public void PublishBuiltIn(string id, int version, IReadOnlyList<CategoryDto> content, DateTimeOffset utc, int builtInVersion, bool dropDraft) =>
+        SqliteStore.Guard("built-in template publish", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath);
         using var transaction = connection.BeginTransaction();
         InsertVersion(connection, transaction, id, version, content, utc);
+        Execute(connection, transaction, "UPDATE templates SET builtin_version = $v, builtin_base = $b, builtin_pending = NULL WHERE id = $id;",
+            ("$id", id), ("$v", builtInVersion), ("$b", version));
+        if (dropDraft) Execute(connection, transaction, "DELETE FROM template_drafts WHERE template_id = $id;", ("$id", id));
         transaction.Commit();
     });
 
@@ -253,7 +260,8 @@ internal sealed class AppStore(string dataDirectory)
     internal SqliteConnection OpenForTests() => SqliteStore.Open(DatabasePath);
 }
 
-/// <summary>A category template (D12): built in (read-only) or the user's own.</summary>
+/// <summary>A category template (D12): built in (edited, not renamed or deleted, D72) or the
+/// user's own.</summary>
 internal sealed record TemplateRow(string Id, string Name, bool BuiltIn, string? BasedOn, DateTimeOffset CreatedUtc, int? LatestVersion = null, bool HasDraft = false,
     int? BuiltInVersion = null, int? BuiltInBase = null, int? BuiltInPending = null);
 

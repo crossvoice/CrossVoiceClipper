@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+             xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels"
              x:Name="Root">
   <!-- Screen 31 A (D69) in the prototype's arrangement (D73): templates on the left; on the right,
        the selected template's categories as chips across the whole width, in one list (D74), with a search,
@@ -19,7 +20,7 @@
     </Style>
     <!-- A category's examples and exclusions: on the editor's right, or under the definition while
          the suggestions take the right. -->
-    <DataTemplate x:Key="ExamplesBlock">
+    <DataTemplate DataType="{x:Type vm:CategoryEditorViewModel}">
       <StackPanel>
         <Grid Margin="0,0,0,5">
           <TextBlock Text="{l:Loc Category.Editor.Examples}" Style="{StaticResource Clipper.Label}" Margin="0"/>
@@ -91,7 +92,7 @@
 
         <!-- The chips and the editor scroll together when the window is short; otherwise the
              editor takes the rest of the height, as in the prototype. -->
-        <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SizeChanged="FitEditor">
+        <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SizeChanged="FitEditor" PreviewMouseWheel="PageWheel">
         <StackPanel>
 
         <!-- The template's categories -->
@@ -160,7 +161,7 @@
               </Button>
             </Grid>
 
-            <ScrollViewer MaxHeight="232" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0" PreviewMouseWheel="PassWheelAtEdge">
+            <ScrollViewer MaxHeight="232" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
               <StackPanel>
                 <ItemsControl ItemsSource="{Binding Chips}" Margin="0,6,0,0">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -261,12 +262,12 @@
 
                     <TextBlock Text="{l:Loc Category.Editor.Definition}" Style="{StaticResource Clipper.Label}" Margin="0,12,0,5"/>
                     <TextBox Style="{StaticResource Clipper.TextArea}" Text="{Binding Definition, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}" MinHeight="96" MaxHeight="160" AutomationProperties.AutomationId="CategoryDefinition"/>
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ExamplesBlock}" Focusable="False" IsTabStop="False" Margin="0,12,0,0"
+                    <ContentControl Content="{Binding ExamplesLeft}" Focusable="False" IsTabStop="False" Margin="0,12,0,0"
                                     Visibility="{Binding ShowsSuggestions, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                   </StackPanel>
 
                   <!-- Right, or under the definition while the suggestions take the right: the examples. -->
-                  <ContentControl Grid.Column="2" Content="{Binding}" ContentTemplate="{StaticResource ExamplesBlock}" Focusable="False" IsTabStop="False"
+                  <ContentControl Grid.Column="2" Content="{Binding ExamplesRight}" Focusable="False" IsTabStop="False"
                                   Visibility="{Binding ShowsSuggestions, Converter={x:Static ui:Converters.FalseToVisible}}"/>
 
                   <!-- Right, for a new category: the prototype's suggestions (D73). -->
@@ -275,7 +276,7 @@
                     <TextBlock Text="{Binding SuggestionsSubtitle}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,10"/>
                     <TextBox Text="{Binding SuggestionQuery, UpdateSourceTrigger=PropertyChanged}" ui:Hint.Text="{l:Loc Category.Suggestions.Search}" MinHeight="36" AutomationProperties.AutomationId="SuggestionSearch"/>
                     <ComboBox ItemsSource="{Binding SuggestionGroups}" SelectedItem="{Binding SelectedSuggestionGroup}" DisplayMemberPath="Label" MinHeight="36" Margin="0,8,0,10" AutomationProperties.AutomationId="SuggestionGroup"/>
-                    <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="PassWheelAtEdge">
+                    <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                       <ItemsControl ItemsSource="{Binding SuggestionRows}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate>

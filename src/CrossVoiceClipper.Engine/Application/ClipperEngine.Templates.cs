@@ -33,25 +33,39 @@ public sealed partial class ClipperEngine
             if (row.LatestVersion is not int latest)
             {
                 // Its versions are gone (a damaged database): publish this Clipper's again.
-                _app.AddVersion(builtIn.Id, 1, builtIn.Categories, now);
-                _app.SetBuiltInState(builtIn.Id, builtIn.Version, 1, null);
+                _app.PublishBuiltIn(builtIn.Id, 1, builtIn.Categories, now, builtIn.Version, dropDraft: false);
                 LogBuiltIn(EventCodes.BuiltInTemplateUpdated, builtIn);
                 continue;
             }
-            if (builtIn.Version <= (row.BuiltInVersion ?? 0) || row.BuiltInPending == builtIn.Version) continue;
-            var edited = row.HasDraft || latest != (row.BuiltInBase ?? latest);
-            if (edited)
+            if (builtIn.Version <= (row.BuiltInVersion ?? 0)) continue;
+            if (!IsEdited(row))
+            {
+                // Also when an earlier start left it waiting and the user's edits are gone since.
+                _app.PublishBuiltIn(builtIn.Id, latest + 1, builtIn.Categories, now, builtIn.Version, dropDraft: false);
+                LogBuiltIn(EventCodes.BuiltInTemplateUpdated, builtIn);
+            }
+            else if (row.BuiltInPending != builtIn.Version)
             {
                 _app.SetBuiltInState(builtIn.Id, row.BuiltInVersion, row.BuiltInBase, builtIn.Version);
                 LogBuiltIn(EventCodes.BuiltInTemplateUpdateAvailable, builtIn);
             }
-            else
-            {
-                _app.AddVersion(builtIn.Id, latest + 1, builtIn.Categories, now);
-                _app.SetBuiltInState(builtIn.Id, builtIn.Version, latest + 1, null);
-                LogBuiltIn(EventCodes.BuiltInTemplateUpdated, builtIn);
-            }
         }
+    }
+
+    /// <summary>The user changed a built-in template: it has a draft, or its latest version is not
+    /// the one Clipper published (D72).</summary>
+    static bool IsEdited(TemplateRow row) => row.HasDraft || row.LatestVersion != (row.BuiltInBase ?? row.LatestVersion);
+
+    /// <summary>A Clipper version waiting for a template whose edits are gone (its draft was
+    /// discarded) is published on its own, as it would have been without the edits (review of
+    /// D72–D74, finding 6).</summary>
+    void PublishPendingIfUnedited(string templateId)
+    {
+        var row = RequireTemplate(templateId);
+        var builtIn = _builtIns.FirstOrDefault(b => b.Id == row.Id);
+        if (builtIn is null || row.BuiltInPending is null || row.LatestVersion is not int latest || IsEdited(row)) return;
+        _app.PublishBuiltIn(row.Id, latest + 1, builtIn.Categories, _time.GetUtcNow(), builtIn.Version, dropDraft: false);
+        LogBuiltIn(EventCodes.BuiltInTemplateUpdated, builtIn);
     }
 
     void LogBuiltIn(string code, BuiltInTemplate builtIn) =>
@@ -67,8 +81,7 @@ public sealed partial class ClipperEngine
             var builtIn = _builtIns.FirstOrDefault(b => b.Id == template.Id);
             if (builtIn is null || template.BuiltInPending is null) return Detail(template);
             var next = (template.LatestVersion ?? 0) + 1;
-            _app.Publish(template.Id, next, builtIn.Categories, _time.GetUtcNow());
-            _app.SetBuiltInState(template.Id, builtIn.Version, next, null);
+            _app.PublishBuiltIn(template.Id, next, builtIn.Categories, _time.GetUtcNow(), builtIn.Version, dropDraft: true);
             LogBuiltIn(EventCodes.BuiltInTemplateUpdateAccepted, builtIn);
             Raise(HostEventKinds.TemplatesChanged);
             return Detail(RequireTemplate(templateId));
@@ -267,6 +280,7 @@ public sealed partial class ClipperEngine
             {
                 _app.DeleteDraft(template.Id);
                 Log(DiagnosticLevels.Info, EventCodes.TemplateDraftDiscarded, ClipperException.Arg("name", template.Name));
+                PublishPendingIfUnedited(template.Id);
                 Raise(HostEventKinds.TemplatesChanged);
             }
             else if (template.HasDraft)

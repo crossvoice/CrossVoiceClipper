@@ -705,4 +705,9 @@ Your clips.</value></data>
   <data name="Templates.Categories.Count.Other" xml:space="preserve"><value>{count} categories</value></data>
   <data name="Templates.Categories.Filtered" xml:space="preserve"><value>{shown} of {count}</value></data>
   <data name="Templates.Categories.NoMatch" xml:space="preserve"><value>No category matches the search.</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmCaption" xml:space="preserve"><value>Use Clipper's version of {name}</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmQuestion.One" xml:space="preserve"><value>Discard {count} unpublished change?</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmQuestion.Other" xml:space="preserve"><value>Discard {count} unpublished changes?</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmText" xml:space="preserve"><value>Clipper's version is published as the template's next version, and the draft is discarded. Projects do not change until you update them.</value></data>
+  <data name="Templates.DiscardDialog.TextBuiltInUpdate" xml:space="preserve"><value>The template goes back to version {version}. If that version is Clipper's, the new version Clipper brings is published in its place. No project is affected.</value></data>
 </root>

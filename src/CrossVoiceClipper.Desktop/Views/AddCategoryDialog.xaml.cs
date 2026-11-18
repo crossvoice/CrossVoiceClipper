@@ -8,7 +8,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.Views;
 
-/// <summary>Adds a category to a template's draft, in an existing group or a new one.</summary>
+/// <summary>Adds a category to a template's draft, by its name (D74: no groups).</summary>
 public partial class AddCategoryDialog : Window
 {
     static readonly HashSet<string> NameCodes =

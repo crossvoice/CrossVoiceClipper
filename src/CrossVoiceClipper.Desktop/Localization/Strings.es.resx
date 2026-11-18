@@ -705,4 +705,9 @@ Tus clips.</value></data>
   <data name="Templates.Categories.Count.Other" xml:space="preserve"><value>{count} categorías</value></data>
   <data name="Templates.Categories.Filtered" xml:space="preserve"><value>{shown} de {count}</value></data>
   <data name="Templates.Categories.NoMatch" xml:space="preserve"><value>Ninguna categoría coincide con la búsqueda.</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmCaption" xml:space="preserve"><value>Usar la versión de Clipper de {name}</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmQuestion.One" xml:space="preserve"><value>¿Descartar {count} cambio sin publicar?</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmQuestion.Other" xml:space="preserve"><value>¿Descartar {count} cambios sin publicar?</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmText" xml:space="preserve"><value>La versión de Clipper se publica como versión siguiente de la plantilla y el borrador se descarta. Los proyectos no cambian hasta que los actualices.</value></data>
+  <data name="Templates.DiscardDialog.TextBuiltInUpdate" xml:space="preserve"><value>La plantilla vuelve a quedar como en la versión {version}. Si esa versión es la de Clipper, en su lugar se publica la versión nueva que trae Clipper. Ningún proyecto se ve afectado.</value></data>
 </root>

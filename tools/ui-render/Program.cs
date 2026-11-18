@@ -96,6 +96,8 @@ sealed class Renderer(string output)
             if (_shell.Page is ProjectViewModel back) back.IsSettingsTab = true;
             await Settle();
             Shot("33B-tras-actualizar-es");
+
+            await CheckCategoryEditorAsync(ids.TemplateId);
         }
         finally
         {
@@ -110,6 +112,64 @@ sealed class Renderer(string output)
     }
 
     sealed record Ids(Guid Tarkov, Guid Old, string TemplateId);
+
+    /// <summary>Drives the Categories page's view models through «Usar», «Deshacer», a late edit
+    /// and a double «x», and checks what the Engine stored (review of D72–D74, findings 1, 2, 7).
+    /// Problems go to problems.txt.</summary>
+    async Task CheckCategoryEditorAsync(string templateId)
+    {
+        _shell.ShowCategories();
+        await Settle();
+        var page = _shell.Categories;
+        page.Selected = page.Templates.First(t => t.Id == templateId);
+        await Settle();
+        var chip = page.Chips.FirstOrDefault(c => c.Name == "Nueva categoría");
+        if (chip is null) { _problems.Add("check: no «Nueva categoría»"); return; }
+        page.SelectedChip = chip;
+        await Settle();
+        var id = chip.Id;
+
+        async Task<CategoryDto> Stored() => (await Client.TemplateAsync(templateId)).Categories.First(c => c.Id == id);
+        static string Definition(CategoryDto c) => c.Texts.Values.First().Definition;
+
+        // 1. Text typed before «Usar» comes back with «Deshacer».
+        var editor = page.Editor!;
+        editor.Definition = "Texto propio de prueba";
+        await editor.FlushAsync();
+        editor.UseSuggestionCommand.Execute(editor.SuggestionRows.First());
+        await Settle(1500);
+        if ((await Stored()).Name == "Nueva categoría") _problems.Add("check: «Usar» did not fill the category");
+        if (page.Editor is not { HasSuggestionUndo: true } filled) { _problems.Add("check: no «Deshacer» after «Usar»"); return; }
+        filled.UndoSuggestionCommand.Execute(null);
+        await Settle(1500);
+        var undone = await Stored();
+        if (undone.Name != "Nueva categoría" || Definition(undone) != "Texto propio de prueba")
+            _problems.Add($"check: «Deshacer» stored «{undone.Name}» / «{Definition(undone)}»");
+        if (page.Editor is not { ShowsSuggestions: true }) _problems.Add("check: the suggestions did not come back after «Deshacer»");
+
+        // 2. A late edit right before «Deshacer» does not land after it.
+        page.Editor!.UseSuggestionCommand.Execute(page.Editor.SuggestionRows.First());
+        await Settle(1500);
+        var late = page.Editor!;
+        late.Definition = "Tecleado justo antes";
+        late.UndoSuggestionCommand.Execute(null);
+        await Settle(2500);
+        var final = await Stored();
+        if (Definition(final) != "Texto propio de prueba") _problems.Add($"check: after a late edit the Engine stored «{Definition(final)}»");
+        if (page.Editor?.Definition != Definition(final)) _problems.Add($"check: the editor shows «{page.Editor?.Definition}», the Engine «{Definition(final)}»");
+
+        // 3. A double «x» removes once, with no error, and leaves the next chip alone.
+        await Settle(700);
+        var other = page.Chips.First(c => c.Name == "Extract");
+        page.RemoveChipCommand.Execute(other);
+        page.RemoveChipCommand.Execute(other);
+        await Settle(1500);
+        if (_shell.Banner is not null) _problems.Add($"check: a double «x» showed «{_shell.Banner.Title}»");
+        var afterRemoval = await Client.TemplateAsync(templateId);
+        if (afterRemoval.Categories.Any(c => c.Name == "Extract")) _problems.Add("check: «x» did not remove Extract");
+        if (afterRemoval.Removed.Count != 2) _problems.Add($"check: a double «x» removed {afterRemoval.Removed.Count - 1} categories");
+        Console.WriteLine("checked the category editor");
+    }
 
     /// <summary>The mockups' situation (docs/design/s2-categories-20261118/README.md).</summary>
     async Task<Ids> SeedAsync()
