@@ -1,0 +1,214 @@
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.FileSystem;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+namespace CrossVoiceClipper.Engine.Application;
+
+public sealed partial class ClipperEngine
+{
+    public IReadOnlyList<ProjectDto> ListProjects()
+    {
+        lock (_sync) return Scan(RequireRoot()).Select(ToDto).ToList();
+    }
+
+    public ProjectDto GetProject(Guid id)
+    {
+        lock (_sync) return ToDto(Find(RequireRoot(), id));
+    }
+
+    /// <summary>Creates an empty project in its own subfolder (screen 13 A).</summary>
+    public ProjectDto CreateProject(string requestedName)
+    {
+        lock (_sync)
+        {
+            var name = ProjectName.Validate(requestedName);
+            var root = RequireRoot();
+            var folderName = ProjectName.ToFolderName(name);
+            EnsureUnique(Scan(root), name, folderName, except: null);
+            var folder = Path.Combine(root, folderName);
+            if (Directory.Exists(folder))
+                throw new ClipperException(ErrorCodes.ProjectFolderExists, folder, ClipperException.Arg("folder", folderName));
+            var record = new ProjectRecord(Guid.NewGuid(), name, _time.GetUtcNow(), null);
+            try
+            {
+                Directory.CreateDirectory(folder);
+                ProjectStore.Create(folder, record);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ClipperException)
+            {
+                Folders.TryDelete(folder);
+                if (ex is ClipperException typed) throw typed;
+                throw new ClipperException(ErrorCodes.ProjectCreateFailed, ex.Message, ClipperException.Arg("name", name), ex);
+            }
+            Log(DiagnosticLevels.Info, EventCodes.ProjectCreated, ClipperException.Arg("name", name));
+            Raise(HostEventKinds.ProjectsChanged);
+            return ToDto(new ScannedProject(folder, record, null));
+        }
+    }
+
+    public ProjectDto OpenProject(Guid id)
+    {
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), id));
+            ProjectStore.UpdateOpened(project.Folder, _time.GetUtcNow());
+            Log(DiagnosticLevels.Info, EventCodes.ProjectOpened, ClipperException.Arg("name", project.Record!.Name));
+            Raise(HostEventKinds.ProjectsChanged);
+            return ToDto(project with { Record = ProjectStore.Read(project.Folder) });
+        }
+    }
+
+    /// <summary>Renames a project and its subfolder (D58). If Windows blocks the folder rename,
+    /// for example because a file inside is open, nothing changes.</summary>
+    public ProjectDto RenameProject(Guid id, string requestedName)
+    {
+        lock (_sync)
+        {
+            var name = ProjectName.Validate(requestedName);
+            var root = RequireRoot();
+            var scanned = Scan(root);
+            var project = Readable(Find(scanned, id));
+            var oldName = project.Record!.Name;
+            if (string.Equals(oldName, name, StringComparison.Ordinal)) return ToDto(project);
+            var folderName = ProjectName.ToFolderName(name);
+            EnsureUnique(scanned, name, folderName, except: id);
+            var oldFolder = project.Folder;
+            var newFolder = Path.Combine(root, folderName);
+            var folderChanges = !string.Equals(project.FolderName, folderName, StringComparison.Ordinal);
+            if (folderChanges)
+            {
+                if (Directory.Exists(newFolder) && !ProjectName.SameName(project.FolderName, folderName))
+                    throw new ClipperException(ErrorCodes.ProjectFolderExists, newFolder, ClipperException.Arg("folder", folderName));
+                try
+                {
+                    MoveFolder(oldFolder, newFolder);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    throw new ClipperException(ErrorCodes.ProjectRenameBlocked, $"{oldFolder}: {ex.Message}", ClipperException.Arg("name", oldName), ex);
+                }
+            }
+            var current = folderChanges ? newFolder : oldFolder;
+            try
+            {
+                ProjectStore.UpdateName(current, name);
+            }
+            catch (Exception failure)
+            {
+                // The name could not be stored: put the folder back, so nothing changes (D58).
+                if (folderChanges)
+                {
+                    try { MoveFolder(newFolder, oldFolder); }
+                    catch (Exception undo) when (undo is IOException or UnauthorizedAccessException)
+                    {
+                        Log(DiagnosticLevels.Error, EventCodes.ProjectRenameIncomplete,
+                            new Dictionary<string, string> { ["name"] = oldName, ["folder"] = newFolder }, undo.Message);
+                    }
+                }
+                if (failure is ClipperException) throw;
+                throw new ClipperException(ErrorCodes.StorageFailed, failure.Message, inner: failure);
+            }
+            Log(DiagnosticLevels.Info, EventCodes.ProjectRenamed, new Dictionary<string, string> { ["from"] = oldName, ["to"] = name });
+            Raise(HostEventKinds.ProjectsChanged);
+            return ToDto(new ScannedProject(current, ProjectStore.Read(current), null));
+        }
+    }
+
+    public DeleteCheckDto CheckDelete(Guid id)
+    {
+        lock (_sync)
+        {
+            var project = Find(RequireRoot(), id);
+            var size = Folders.Measure(project.Folder);
+            var capacity = _recycleBin.Check(project.Folder, size.Bytes);
+            return new DeleteCheckDto(id, size.Bytes, size.Files, capacity.Fits, capacity.ReasonCode);
+        }
+    }
+
+    /// <summary>Deletes a project (screen 14 A, D58): its subfolder goes to the Recycle Bin.
+    /// When the folder cannot go there, the call fails with the reason, and only an explicit
+    /// <paramref name="permanent"/> request deletes it for good.</summary>
+    public void DeleteProject(Guid id, bool permanent)
+    {
+        lock (_sync)
+        {
+            var project = Find(RequireRoot(), id);
+            var name = project.Record?.Name ?? project.FolderName;
+            if (!permanent)
+            {
+                var capacity = _recycleBin.Check(project.Folder, Folders.Measure(project.Folder).Bytes);
+                if (!capacity.Fits)
+                    throw new ClipperException(capacity.ReasonCode ?? ErrorCodes.RecycleBinUnavailable, project.Folder, ClipperException.Arg("name", name));
+                _recycleBin.Recycle(project.Folder);
+                Log(DiagnosticLevels.Info, EventCodes.ProjectRecycled, ClipperException.Arg("name", name));
+            }
+            else
+            {
+                // Move the folder aside first: that fails as a whole if anything inside is
+                // open, so a blocked delete leaves the project untouched instead of half gone.
+                var doomed = project.Folder + DeletingMarker + Guid.NewGuid().ToString("N")[..8];
+                try
+                {
+                    Directory.Move(project.Folder, doomed);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    throw new ClipperException(ErrorCodes.ProjectDeleteBlocked, $"{project.Folder}: {ex.Message}", ClipperException.Arg("name", name), ex);
+                }
+                try
+                {
+                    Directory.Delete(doomed, recursive: true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    Log(DiagnosticLevels.Warning, EventCodes.ProjectLeftover, ClipperException.Arg("path", doomed), ex.Message);
+                }
+                Log(DiagnosticLevels.Warning, EventCodes.ProjectDeletedPermanently, ClipperException.Arg("name", name));
+            }
+            Raise(HostEventKinds.ProjectsChanged);
+        }
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    static ScannedProject Find(string root, Guid id) => Find(Scan(root), id);
+
+    static ScannedProject Find(IEnumerable<ScannedProject> projects, Guid id) =>
+        projects.FirstOrDefault(p => p.Id == id)
+        ?? throw new ClipperException(ErrorCodes.ProjectNotFound, id.ToString("D"));
+
+    static ScannedProject Readable(ScannedProject project) =>
+        project.Record is null
+            ? throw new ClipperException(project.Problem ?? ErrorCodes.ProjectUnreadable, project.Folder, ClipperException.Arg("name", project.FolderName))
+            : project;
+
+    static void EnsureUnique(IEnumerable<ScannedProject> projects, string name, string folderName, Guid? except)
+    {
+        foreach (var other in projects)
+        {
+            if (except is not null && other.Id == except) continue;
+            if ((other.Record is not null && ProjectName.SameName(other.Record.Name, name)) || ProjectName.SameName(other.FolderName, folderName))
+                throw new ClipperException(ErrorCodes.ProjectNameTaken, other.Folder, ClipperException.Arg("name", name));
+        }
+    }
+
+    /// <summary>Directory.Move, including a change of letter case only, which needs a step
+    /// through a temporary name.</summary>
+    static void MoveFolder(string from, string to)
+    {
+        if (ProjectName.SameName(Path.GetFileName(from), Path.GetFileName(to)) && Folders.SamePath(Path.GetDirectoryName(from)!, Path.GetDirectoryName(to)!))
+        {
+            var temporary = from + RenamingMarker + Guid.NewGuid().ToString("N")[..8];
+            Directory.Move(from, temporary);
+            try { Directory.Move(temporary, to); }
+            catch
+            {
+                Directory.Move(temporary, from);
+                throw;
+            }
+            return;
+        }
+        Directory.Move(from, to);
+    }
+}

@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=System.Runtime">
+  <!-- Embedded Noto Sans with Overlay's type scale (Typography.xaml at f1c07205). -->
+  <FontFamily x:Key="Clipper.Font">pack://application:,,,/Fonts/#Noto Sans, Segoe UI</FontFamily>
+  <FontFamily x:Key="Clipper.Mono">Consolas, Cascadia Mono</FontFamily>
+  <s:Double x:Key="Clipper.SmallSize">12</s:Double>
+  <s:Double x:Key="Clipper.BodySize">14</s:Double>
+  <s:Double x:Key="Clipper.SubheadSize">16</s:Double>
+  <s:Double x:Key="Clipper.SectionSize">20</s:Double>
+  <s:Double x:Key="Clipper.CardTitleSize">23</s:Double>
+  <s:Double x:Key="Clipper.ProjectTitleSize">26</s:Double>
+  <s:Double x:Key="Clipper.DialogTitleSize">26</s:Double>
+  <s:Double x:Key="Clipper.WelcomeTitleSize">32</s:Double>
+  <s:Double x:Key="Clipper.TitleSize">40</s:Double>
+</ResourceDictionary>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WPF client of the Host's API (D50). It references the Engine only for its Contracts and
+       Client; it never uses the Engine's Domain, Application or Infrastructure layers. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CrossVoiceClipper.Desktop</RootNamespace>
+    <AssemblyName>CrossVoiceClipper.Desktop</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
+    <!-- Built first; its output is copied next to the Desktop by CopyHost below. -->
+    <ProjectReference Include="..\CrossVoiceClipper.Host\CrossVoiceClipper.Host.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Fonts\*.ttf" />
+    <Resource Include="Flags\*.png" />
+    <None Include="Fonts\NotoSans-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="Localization\Strings.resx">
+      <LogicalName>CrossVoiceClipper.Desktop.Localization.Strings.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Localization\Strings.es.resx">
+      <LogicalName>CrossVoiceClipper.Desktop.Localization.Strings.es.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Target Name="CopyHost" AfterTargets="Build">
+    <ItemGroup>
+      <HostOutput Include="$(MSBuildThisFileDirectory)..\CrossVoiceClipper.Host\bin\$(Configuration)\$(TargetFramework)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(HostOutput)" DestinationFiles="@(HostOutput->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

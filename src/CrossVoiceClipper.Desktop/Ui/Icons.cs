@@ -1,0 +1,40 @@
+using System.Windows.Media;
+
+namespace CrossVoiceClipper.Desktop.Ui;
+
+/// <summary>The mockups' stroke icons (docs/design/s0-foundation-20261118/build.py) as WPF
+/// geometries in a 24 × 24 box.</summary>
+public static class Icons
+{
+    public static readonly Geometry Grid = G("M4,4 h7 v7 h-7 z M13,4 h7 v7 h-7 z M4,13 h7 v7 h-7 z M13,13 h7 v7 h-7 z");
+    public static readonly Geometry Tag = G("M3,12 V4 h8 l9,9 l-8,8 z M6,7.5 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0");
+    public static readonly Geometry Chip = G("M7,7 h10 v10 h-10 z M9,3 v4 M15,3 v4 M9,17 v4 M15,17 v4 M3,9 h4 M3,15 h4 M17,9 h4 M17,15 h4");
+    public static readonly Geometry Export = G("M12,15 V3 M7,8 l5,-5 l5,5 M4,14 v5 a2,2 0 0 0 2,2 h12 a2,2 0 0 0 2,-2 v-5");
+    public static readonly Geometry Sliders = G("M4,6 h10 M18,6 h2 M4,12 h4 M12,12 h8 M4,18 h12 M14,6 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M8,12 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M16,18 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0");
+    public static readonly Geometry Report = G("M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,7 v6 M12,16.5 v0.5");
+    public static readonly Geometry Folder = G("M3,7 a2,2 0 0 1 2,-2 h4 l2,2 h8 a2,2 0 0 1 2,2 v8 a2,2 0 0 1 -2,2 H5 a2,2 0 0 1 -2,-2 z");
+    public static readonly Geometry Plus = G("M12,5 v14 M5,12 h14");
+    public static readonly Geometry Arrow = G("M5,12 h14 M13,6 l6,6 l-6,6");
+    public static readonly Geometry Back = G("M19,12 H5 M11,6 l-6,6 l6,6");
+    public static readonly Geometry Dots = G("M4.2,12 a0.8,0.8 0 1 0 1.6,0 a0.8,0.8 0 1 0 -1.6,0 M11.2,12 a0.8,0.8 0 1 0 1.6,0 a0.8,0.8 0 1 0 -1.6,0 M18.2,12 a0.8,0.8 0 1 0 1.6,0 a0.8,0.8 0 1 0 -1.6,0");
+    public static readonly Geometry Pencil = G("M4,20 h4 L19,9 l-4,-4 L4,16 z M14,6 l4,4");
+    public static readonly Geometry Trash = G("M4,7 h16 M9,7 V4 h6 v3 M6,7 l1,13 h10 l1,-13 M10,11 v6 M14,11 v6");
+    public static readonly Geometry Globe = G("M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M3,12 h18 M12,3 c3,3.5 3,14.5 0,18 M12,3 c-3,3.5 -3,14.5 0,18");
+    public static readonly Geometry Alert = G("M12,3 l10,18 H2 z M12,10 v5 M12,18 v0.5");
+    public static readonly Geometry Copy = G("M8,8 h12 v12 h-12 z M16,8 V5 a1,1 0 0 0 -1,-1 H5 a1,1 0 0 0 -1,1 v10 a1,1 0 0 0 1,1 h3");
+    public static readonly Geometry Refresh = G("M20,11 a8,8 0 1 0 -2.3,5.7 M20,4 v7 h-7");
+    public static readonly Geometry Info = G("M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,11 v6 M12,7.5 v0.5");
+    public static readonly Geometry Drive = G("M3,13 h18 v7 h-18 z M5,13 l2,-8 h10 l2,8 M16,16.5 h0.5");
+    public static readonly Geometry External = G("M14,4 h6 v6 M20,4 l-9,9 M18,14 v5 a1,1 0 0 1 -1,1 H5 a1,1 0 0 1 -1,-1 V7 a1,1 0 0 1 1,-1 h5");
+    public static readonly Geometry Search = G("M4,11 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 M20,20 l-3.5,-3.5");
+    public static readonly Geometry Check = G("M5,12 l4,4 l10,-10");
+    public static readonly Geometry Close = G("M6,6 l12,12 M18,6 L6,18");
+    public static readonly Geometry Bulb = G("M9,18 h6 M10,21 h4 M12,3 a6,6 0 0 0 -4,10.5 c0.8,0.8 1,1.5 1,2.5 h6 c0,-1 0.2,-1.7 1,-2.5 A6,6 0 0 0 12,3 z");
+
+    static Geometry G(string data)
+    {
+        var geometry = Geometry.Parse(data);
+        geometry.Freeze();
+        return geometry;
+    }
+}

@@ -1,0 +1,209 @@
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+using System.Windows.Media;
+using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Ui;
+using CrossVoiceClipper.Engine.Client;
+using CrossVoiceClipper.Engine.Contracts;
+
+namespace CrossVoiceClipper.Desktop.ViewModels;
+
+/// <summary>One project row and its side detail (screen 01 B with S0's empty projects).</summary>
+public sealed class ProjectItem(ProjectDto dto) : ObservableObject
+{
+    public ProjectDto Dto { get; } = dto;
+    public Guid Id => Dto.Id;
+    public string Name => Dto.Name;
+    public string Initials => Display.Initials(Dto.Name);
+    // From the name, like the preview in the create dialog, so the color never jumps.
+    public Brush CoverBrush => Display.CoverBrush(Dto.Name);
+    public bool IsProblem => Dto.ProblemCode is not null;
+    public string Subtitle => IsProblem ? Display.ErrorTitle(Dto.ProblemCode!) : Loc.Text("Projects.EmptyProject");
+    public string StateText => IsProblem ? Loc.Text("Projects.State.Problem") : Loc.Text("Projects.State.Empty");
+    public PillKind StateKind => IsProblem ? PillKind.Err : PillKind.Neutral;
+    public string Sources => "0";
+    public string Voices => "0";
+    public string Clips => "0";
+    public string Review => "—";
+    public string Activity => Display.Relative(Dto.OpenedUtc ?? Dto.CreatedUtc);
+    public string Created => Display.DateAndTime(Dto.CreatedUtc);
+    public string Opened => Dto.OpenedUtc is { } opened ? Display.DateAndTime(opened) : Loc.Text("Detail.NeverOpened");
+    public string Size => Display.Bytes(Dto.SizeBytes);
+    public string Folder => Loc.Format("Common.LibraryFolder", ("folder", Dto.FolderName));
+    public string ProblemHelp => IsProblem ? Display.ErrorHelp(Dto.ProblemCode!, new Dictionary<string, string> { ["name"] = Dto.FolderName }) : "";
+}
+
+public sealed class ProjectsViewModel : ObservableObject
+{
+    readonly ShellViewModel _shell;
+    IReadOnlyList<ProjectDto> _all = [];
+    LibraryDto? _library;
+    ProjectItem? _selected;
+    string _search = "";
+    string _newName = "";
+    string? _inlineError;
+    bool _loaded;
+
+    public ProjectsViewModel(ShellViewModel shell) : base(followLanguage: true)
+    {
+        _shell = shell;
+        CreateCommand = new RelayCommand(async () => await CreateAsync());
+        CreateInlineCommand = new RelayCommand(async () => await CreateInlineAsync());
+        OpenCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await _shell.OpenProjectAsync(item.Dto); });
+        RenameCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await RenameAsync(item); });
+        DeleteCommand = new RelayCommand(async p => { if (Target(p) is { } item) await DeleteAsync(item); });
+        OpenFolderCommand = new RelayCommand(p => _shell.Dialogs.OpenFolder(p as string ?? Library?.Root));
+        RetryCommand = new RelayCommand(async () => await RefreshAsync());
+        ChooseOtherFolderCommand = new RelayCommand(async () => { await _shell.Dialogs.ChangeLibraryAsync(_shell); await RefreshAsync(); });
+    }
+
+    public ObservableCollection<ProjectItem> Items { get; } = [];
+
+    public ICommand CreateCommand { get; }
+    public ICommand CreateInlineCommand { get; }
+    public ICommand OpenCommand { get; }
+    public ICommand RenameCommand { get; }
+    public ICommand DeleteCommand { get; }
+    public ICommand OpenFolderCommand { get; }
+    public ICommand RetryCommand { get; }
+    public ICommand ChooseOtherFolderCommand { get; }
+    public ICommand ShowDiagnosticsCommand => _shell.ShowDiagnosticsCommand;
+
+    public LibraryDto? Library
+    {
+        get => _library;
+        private set
+        {
+            Set(ref _library, value);
+            Raise(string.Empty);
+        }
+    }
+
+    public ProjectItem? Selected
+    {
+        get => _selected;
+        set => Set(ref _selected, value);
+    }
+
+    public string Search
+    {
+        get => _search;
+        set { if (Set(ref _search, value)) Rebuild(); }
+    }
+
+    public string NewName
+    {
+        get => _newName;
+        set { if (Set(ref _newName, value)) InlineError = null; }
+    }
+
+    public string? InlineError
+    {
+        get => _inlineError;
+        private set { Set(ref _inlineError, value); Raise(nameof(InlineInvalid)); }
+    }
+
+    public bool InlineInvalid => InlineError is not null;
+
+    public int ProjectCount => _all.Count;
+    public bool Unavailable => _loaded && Library is { Configured: true, Available: false };
+    public bool Empty => _loaded && !Unavailable && _all.Count == 0;
+    public bool HasProjects => _loaded && !Unavailable && _all.Count > 0;
+    public bool NoMatches => HasProjects && Items.Count == 0;
+    public string CountText => Loc.Plural("Projects.Count", _all.Count);
+    public string NoMatchesText => Loc.Format("Projects.NoMatches", ("text", Search));
+
+    public string UnavailableTitle => Display.ErrorTitle(ErrorCodes.LibraryRootUnavailable);
+    public string UnavailableMessage => Display.ErrorHelp(ErrorCodes.LibraryRootUnavailable, new Dictionary<string, string> { ["path"] = Library?.Root ?? "" });
+
+    public string LibraryPath => Library?.Root ?? "";
+    public string LibraryProjects => (Library?.ProjectCount ?? 0).ToString("N0", Loc.Instance.Culture);
+    public string LibraryUsed => Display.Bytes(Library?.UsedBytes ?? 0);
+    public string DriveLabel => Loc.Format("Projects.Library.Drive", ("drive", Library?.DriveName ?? ""));
+    public string DriveFree => Loc.Format("Common.Free", ("size", Display.Bytes(Library?.FreeBytes)));
+    public double DiskUsedPercent => Library is { TotalBytes: > 0 } l && l.FreeBytes is long free ? 100.0 * (l.TotalBytes.Value - free) / l.TotalBytes.Value : 0;
+    public string DiskUsedText => Loc.Format("Projects.Library.DiskUsed", ("percent", Math.Round(DiskUsedPercent).ToString("N0", Loc.Instance.Culture)));
+
+    ProjectItem? Target(object? parameter) => parameter as ProjectItem ?? Selected;
+
+    public async Task RefreshAsync(Guid? select = null)
+    {
+        try
+        {
+            var library = await _shell.Client.LibraryAsync();
+            _all = library.Available ? await _shell.Client.ProjectsAsync() : [];
+            _loaded = true;
+            Library = library;
+            Rebuild(select ?? Selected?.Id);
+        }
+        catch (HostApiException ex)
+        {
+            if (ex.Code == ErrorCodes.LibraryRootUnavailable)
+            {
+                _all = [];
+                _loaded = true;
+                Library = await SafeLibraryAsync();
+                Rebuild();
+            }
+            else _shell.ShowError(ex);
+        }
+        _shell.RefreshStatus();
+    }
+
+    async Task<LibraryDto?> SafeLibraryAsync()
+    {
+        try { return await _shell.Client.LibraryAsync(); }
+        catch (HostApiException) { return Library; }
+    }
+
+    protected override void OnLanguageChanged() => Rebuild();
+
+    void Rebuild() => Rebuild(Selected?.Id);
+
+    void Rebuild(Guid? select)
+    {
+        Items.Clear();
+        // Most recent activity first, as the «Activity» column reads.
+        foreach (var project in _all
+                     .Where(p => Search.Length == 0 || p.Name.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase))
+                     .OrderByDescending(p => p.OpenedUtc ?? p.CreatedUtc))
+            Items.Add(new ProjectItem(project));
+        Selected = Items.FirstOrDefault(i => i.Id == select) ?? Items.FirstOrDefault();
+        Raise(string.Empty);
+    }
+
+    async Task CreateAsync()
+    {
+        var created = await _shell.Dialogs.CreateProjectAsync(_shell);
+        if (created is not null) await RefreshAsync(created.Id);
+    }
+
+    async Task CreateInlineAsync()
+    {
+        try
+        {
+            var created = await _shell.Client.CreateProjectAsync(NewName);
+            NewName = "";
+            await RefreshAsync(created.Id);
+        }
+        catch (HostApiException ex) when (ex.Code is not ErrorCodes.HostUnreachable)
+        {
+            InlineError = Display.ErrorHelp(ex.Code, ex.Error.Args);
+        }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
+        }
+    }
+
+    async Task RenameAsync(ProjectItem item)
+    {
+        var renamed = await _shell.Dialogs.RenameProjectAsync(_shell, item.Dto);
+        if (renamed is not null) await RefreshAsync(renamed.Id);
+    }
+
+    async Task DeleteAsync(ProjectItem item)
+    {
+        if (await _shell.Dialogs.DeleteProjectAsync(_shell, item.Dto)) await RefreshAsync();
+    }
+}

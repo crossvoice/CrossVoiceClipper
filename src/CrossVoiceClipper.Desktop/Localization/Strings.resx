@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <!-- English (neutral) catalog. Keys are stable and semantic; Spanish is in Strings.es.resx. -->
+  <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
+  <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper could not start. The details are in {folder}.</value></data>
+  <!-- Loading screen phrases (screen 18 B, D59): one per second, in random order. -->
+  <data name="Splash.Message01" xml:space="preserve"><value>Sharpening the scissors…</value></data>
+  <data name="Splash.Message02" xml:space="preserve"><value>Trimming the silences…</value></data>
+  <data name="Splash.Message03" xml:space="preserve"><value>Loading witty one-liners…</value></data>
+  <data name="Splash.Message04" xml:space="preserve"><value>Clearing our throat…</value></data>
+  <data name="Splash.Message05" xml:space="preserve"><value>Doing vocal warm-ups…</value></data>
+  <data name="Splash.Message06" xml:space="preserve"><value>Removing the echo… echo… echo…</value></data>
+  <data name="Splash.Message07" xml:space="preserve"><value>Practicing dramatic pauses…</value></data>
+  <data name="Splash.Message08" xml:space="preserve"><value>Gargling…</value></data>
+  <data name="Splash.Message09" xml:space="preserve"><value>Stretching the sound waves…</value></data>
+  <data name="Splash.Message10" xml:space="preserve"><value>Bribing the speakers…</value></data>
+  <data name="Splash.Message11" xml:space="preserve"><value>Counting decibels one by one…</value></data>
+  <data name="Splash.Message12" xml:space="preserve"><value>Turning it up to eleven…</value></data>
+  <data name="Splash.Message13" xml:space="preserve"><value>Rolling for initiative…</value></data>
+  <data name="Splash.Message14" xml:space="preserve"><value>Calibrating the dramatic effect…</value></data>
+  <data name="Splash.Message15" xml:space="preserve"><value>Rehearsing the perfect comeback…</value></data>
+  <data name="Splash.Message16" xml:space="preserve"><value>Putting the Clip in Clipper…</value></data>
+  <data name="Splash.Message17" xml:space="preserve"><value>Waking the models up gently…</value></data>
+  <data name="Splash.Message18" xml:space="preserve"><value>Rewinding the tape…</value></data>
+  <data name="Splash.Message19" xml:space="preserve"><value>Looking for the best take…</value></data>
+  <data name="Splash.Message20" xml:space="preserve"><value>Teaching the models to laugh…</value></data>
+  <data name="Splash.Message21" xml:space="preserve"><value>Counting the screams…</value></data>
+  <data name="Splash.Message22" xml:space="preserve"><value>Labelling every giggle…</value></data>
+  <data name="Splash.Message23" xml:space="preserve"><value>Asking the characters to speak up…</value></data>
+  <data name="Splash.Message24" xml:space="preserve"><value>Separating the voices from the noise…</value></data>
+  <data name="Splash.Message25" xml:space="preserve"><value>Skipping the boring parts…</value></data>
+  <data name="Splash.Message26" xml:space="preserve"><value>Polishing the clips…</value></data>
+  <data name="Splash.Message27" xml:space="preserve"><value>Tidying up the categories…</value></data>
+  <data name="Splash.Message28" xml:space="preserve"><value>Eavesdropping on the dialogue…</value></data>
+  <data name="Splash.Message29" xml:space="preserve"><value>Finding the perfect sigh…</value></data>
+  <data name="Splash.Message30" xml:space="preserve"><value>Cutting to the chase…</value></data>
+  <data name="Window.Exit" xml:space="preserve"><value>Exit CrossVoice Clipper</value></data>
+  <data name="Window.Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Window.Maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="Window.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Brand.Tagline" xml:space="preserve"><value>Your sources.
+Your clips.</value></data>
+  <data name="Nav.Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="Nav.Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Nav.Models" xml:space="preserve"><value>Models</value></data>
+  <data name="Nav.Exports" xml:space="preserve"><value>Export</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav.Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Nav.ComingSoon" xml:space="preserve"><value>Coming in a future version of Clipper</value></data>
+  <data name="Footer.Tip" xml:space="preserve"><value>Tip:</value></data>
+  <data name="Tip.1" xml:space="preserve"><value>Double-click a project to open it.</value></data>
+  <data name="Tip.2" xml:space="preserve"><value>F2 renames the selected project.</value></data>
+  <data name="Tip.3" xml:space="preserve"><value>Deleted projects go to the Windows Recycle Bin.</value></data>
+  <data name="Tip.4" xml:space="preserve"><value>Each project is saved in its own subfolder of the library.</value></data>
+  <data name="Tip.5" xml:space="preserve"><value>Diagnostics stay on your PC and are kept for 7 days.</value></data>
+  <data name="Tip.6" xml:space="preserve"><value>You can move the library to another drive in Settings.</value></data>
+  <data name="Footer.Status.FirstStart" xml:space="preserve"><value>CrossVoice Clipper · First start</value></data>
+  <data name="Footer.Status.Global" xml:space="preserve"><value>CrossVoice Clipper · Global settings</value></data>
+  <data name="Footer.Status.Project" xml:space="preserve"><value>CrossVoice Clipper · {name}</value></data>
+  <data name="Footer.Status.Unavailable" xml:space="preserve"><value>CrossVoice Clipper · Library unavailable</value></data>
+  <data name="Footer.Status.Projects.One" xml:space="preserve"><value>CrossVoice Clipper · 1 project</value></data>
+  <data name="Footer.Status.Projects.Other" xml:space="preserve"><value>CrossVoice Clipper · {count} projects</value></data>
+  <data name="Banner.Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Banner.ChooseFolder" xml:space="preserve"><value>Choose another folder…</value></data>
+  <data name="Banner.ShowDiagnostics" xml:space="preserve"><value>View in diagnostics</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common.OpenInExplorer" xml:space="preserve"><value>Open in Explorer</value></data>
+  <data name="Common.LibraryFolder" xml:space="preserve"><value>Library\{folder}</value></data>
+  <data name="Common.Free" xml:space="preserve"><value>{size} free</value></data>
+  <data name="Common.DriveFree" xml:space="preserve"><value>Drive {drive} · {free} free</value></data>
+  <data name="Common.Writable" xml:space="preserve"><value>✓ Can be written</value></data>
+  <data name="Common.Projects.One" xml:space="preserve"><value>1 project</value></data>
+  <data name="Common.Projects.Other" xml:space="preserve"><value>{count} projects</value></data>
+  <data name="Projects.Eyebrow" xml:space="preserve"><value>YOUR LIBRARY</value></data>
+  <data name="Projects.Title" xml:space="preserve"><value>Projects</value></data>
+  <data name="Projects.Subtitle" xml:space="preserve"><value>Turn videos and audio into clips ready for your soundboard.</value></data>
+  <data name="Projects.Create" xml:space="preserve"><value>Create project</value></data>
+  <data name="Projects.Count.One" xml:space="preserve"><value>1 PROJECT</value></data>
+  <data name="Projects.Count.Other" xml:space="preserve"><value>{count} PROJECTS</value></data>
+  <data name="Projects.Search" xml:space="preserve"><value>Search for a project</value></data>
+  <data name="Projects.Column.Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Projects.Column.Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Projects.Column.Voices" xml:space="preserve"><value>Voices</value></data>
+  <data name="Projects.Column.Clips" xml:space="preserve"><value>Clips</value></data>
+  <data name="Projects.Column.Review" xml:space="preserve"><value>To review</value></data>
+  <data name="Projects.Column.State" xml:space="preserve"><value>State</value></data>
+  <data name="Projects.Column.Activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Projects.EmptyProject" xml:space="preserve"><value>Empty project</value></data>
+  <data name="Projects.State.Empty" xml:space="preserve"><value>Empty</value></data>
+  <data name="Projects.State.Problem" xml:space="preserve"><value>Can't be read</value></data>
+  <data name="Projects.NoMatches" xml:space="preserve"><value>No project matches «{text}».</value></data>
+  <data name="Projects.EmptyTitle" xml:space="preserve"><value>No projects yet</value></data>
+  <data name="Projects.EmptyText" xml:space="preserve"><value>Type a name to create the first one. You can add sources to it afterwards.</value></data>
+  <data name="Projects.EmptyHint" xml:space="preserve"><value>Enter to create · you can change the name later</value></data>
+  <data name="Projects.NamePlaceholder" xml:space="preserve"><value>Project name</value></data>
+  <data name="Projects.Library.Title" xml:space="preserve"><value>Your library</value></data>
+  <data name="Projects.Library.Projects" xml:space="preserve"><value>Projects</value></data>
+  <data name="Projects.Library.Used" xml:space="preserve"><value>Space used</value></data>
+  <data name="Projects.Library.Drive" xml:space="preserve"><value>Drive {drive}</value></data>
+  <data name="Projects.Library.DiskUsed" xml:space="preserve"><value>{percent} % of the drive used</value></data>
+  <data name="Projects.Library.ChangeHint" xml:space="preserve"><value>The folder is changed in Settings.</value></data>
+  <data name="Library.Safe.Title" xml:space="preserve"><value>Your projects are safe</value></data>
+  <data name="Library.Safe.Text" xml:space="preserve"><value>They will appear here when the folder is available again. Clipper has not changed anything in it.</value></data>
+  <data name="Detail.Folder" xml:space="preserve"><value>Folder in the library</value></data>
+  <data name="Detail.Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Detail.Opened" xml:space="preserve"><value>Opened</value></data>
+  <data name="Detail.NeverOpened" xml:space="preserve"><value>Not opened yet</value></data>
+  <data name="Detail.Used" xml:space="preserve"><value>Space used</value></data>
+  <data name="Detail.Open" xml:space="preserve"><value>Open project</value></data>
+  <data name="Detail.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Detail.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Detail.OpenHint" xml:space="preserve"><value>Double-click a row to open it.</value></data>
+  <data name="Project.Meta" xml:space="preserve"><value>Created {date} · {folder} · {size}</value></data>
+  <data name="Project.More" xml:space="preserve"><value>More actions</value></data>
+  <data name="Project.Menu.OpenFolder" xml:space="preserve"><value>Open folder in Explorer</value></data>
+  <data name="Project.Menu.Delete" xml:space="preserve"><value>Delete project…</value></data>
+  <data name="Project.Tab.Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Project.Tab.Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Project.Tab.Voices" xml:space="preserve"><value>Voices</value></data>
+  <data name="Project.Tab.Extraction" xml:space="preserve"><value>Extraction</value></data>
+  <data name="Project.Tab.Review" xml:space="preserve"><value>Review</value></data>
+  <data name="Project.Tab.Library" xml:space="preserve"><value>Library</value></data>
+  <data name="Project.Empty.Title" xml:space="preserve"><value>This project is still empty</value></data>
+  <data name="Project.Empty.Text" xml:space="preserve"><value>When it has sources, you'll see its next step, its voices and its clips here.</value></data>
+  <data name="Project.Empty.Tabs" xml:space="preserve"><value>Greyed-out tabs become active in future versions.</value></data>
+  <data name="Project.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Settings.Eyebrow" xml:space="preserve"><value>GLOBAL MANAGEMENT</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Preferences shared by all your projects.</value></data>
+  <data name="Settings.Group.General" xml:space="preserve"><value>GENERAL</value></data>
+  <data name="Settings.Group.Library" xml:space="preserve"><value>LIBRARY</value></data>
+  <data name="Settings.Group.Help" xml:space="preserve"><value>HELP</value></data>
+  <data name="Settings.Language.Title" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.Language.Text" xml:space="preserve"><value>The interface language and the language clips are translated into.</value></data>
+  <data name="Settings.Library.Title" xml:space="preserve"><value>Library folder</value></data>
+  <data name="Settings.Library.Change" xml:space="preserve"><value>Change…</value></data>
+  <data name="Settings.Space.Title" xml:space="preserve"><value>Space</value></data>
+  <data name="Settings.Space.Text" xml:space="preserve"><value>{projects} · {used} used · drive {drive} with {free} free</value></data>
+  <data name="Settings.Diagnostics.Title" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="Settings.Diagnostics.Text" xml:space="preserve"><value>What has failed, with its technical details. It stays on your PC.</value></data>
+  <data name="Settings.Diagnostics.Errors.One" xml:space="preserve"><value>● 1 error today</value></data>
+  <data name="Settings.Diagnostics.Errors.Other" xml:space="preserve"><value>● {count} errors today</value></data>
+  <data name="Settings.Diagnostics.Open" xml:space="preserve"><value>View diagnostics</value></data>
+  <data name="Settings.Licenses.Title" xml:space="preserve"><value>Third-party licenses</value></data>
+  <data name="Settings.Licenses.Text" xml:space="preserve"><value>Fonts, flags and components included with CrossVoice Clipper.</value></data>
+  <data name="Settings.Licenses.Open" xml:space="preserve"><value>View licenses</value></data>
+  <data name="FirstStart.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 1 OF 3</value></data>
+  <data name="FirstStart.Title" xml:space="preserve"><value>Welcome to CrossVoice Clipper</value></data>
+  <data name="FirstStart.Subtitle" xml:space="preserve"><value>Before you start, choose the language and where your projects are saved. You can change both later in Settings.</value></data>
+  <data name="FirstStart.Language.Hint" xml:space="preserve"><value>Taken from Windows. The change applies at once.</value></data>
+  <data name="FirstStart.Library.Title" xml:space="preserve"><value>Library folder</value></data>
+  <data name="FirstStart.Library.Text" xml:space="preserve"><value>Each project will have its own subfolder here.</value></data>
+  <data name="FirstStart.Library.Info" xml:space="preserve"><value>Downloaded sources, the WAV master clips and their catalog go here. A season can take several GB: if you have another drive with more space, choose it now.</value></data>
+  <data name="FirstStart.Later" xml:space="preserve"><value>The model download arrives in a future version.</value></data>
+  <data name="FirstStart.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="FirstStart.DefaultFolder" xml:space="preserve"><value>Library</value></data>
+  <data name="FirstStart.PickFolder" xml:space="preserve"><value>Choose the library folder</value></data>
+  <data name="NameDialog.Create.Eyebrow" xml:space="preserve"><value>NEW PROJECT</value></data>
+  <data name="NameDialog.Create.Title" xml:space="preserve"><value>Create project</value></data>
+  <data name="NameDialog.Create.Action" xml:space="preserve"><value>Create project</value></data>
+  <data name="NameDialog.Rename.Eyebrow" xml:space="preserve"><value>RENAME</value></data>
+  <data name="NameDialog.Rename.Title" xml:space="preserve"><value>Rename project</value></data>
+  <data name="NameDialog.Rename.Action" xml:space="preserve"><value>Rename</value></data>
+  <data name="NameDialog.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NameDialog.CoverHint" xml:space="preserve"><value>The cover is generated from the initials; you can change the name whenever you want.</value></data>
+  <data name="NameDialog.RenameHint" xml:space="preserve"><value>The project's folder takes the new name too.</value></data>
+  <data name="NameDialog.SavedIn" xml:space="preserve"><value>Will be saved in</value></data>
+  <data name="NameDialog.NewFolder" xml:space="preserve"><value>Folder after renaming</value></data>
+  <data name="NameDialog.Keys" xml:space="preserve"><value>Enter to confirm · Esc to cancel</value></data>
+  <data name="Delete.Caption" xml:space="preserve"><value>Delete project</value></data>
+  <data name="Delete.Question" xml:space="preserve"><value>Delete the project «{name}»?</value></data>
+  <data name="Delete.Consequence" xml:space="preserve"><value>Its folder will move to the Windows Recycle Bin with everything in it. You can recover it from there until you empty it.</value></data>
+  <data name="Delete.Summary.One" xml:space="preserve"><value>{size} · 1 file</value></data>
+  <data name="Delete.Summary.Other" xml:space="preserve"><value>{size} · {count} files</value></data>
+  <data name="Delete.ExportsUntouched" xml:space="preserve"><value>Files you exported outside the library are not touched.</value></data>
+  <data name="Delete.Action" xml:space="preserve"><value>Move to the Recycle Bin</value></data>
+  <data name="Delete.Checking" xml:space="preserve"><value>Checking the folder…</value></data>
+  <data name="Delete.Permanent.TooLarge" xml:space="preserve"><value>This folder is too large for the Recycle Bin ({size}). If you continue, it will be deleted permanently and cannot be recovered.</value></data>
+  <data name="Delete.Permanent.Unavailable" xml:space="preserve"><value>This drive does not keep deleted files in the Recycle Bin. If you continue, the folder will be deleted permanently and cannot be recovered.</value></data>
+  <data name="Delete.Permanent.Action" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="ChangeLibrary.Eyebrow" xml:space="preserve"><value>LIBRARY</value></data>
+  <data name="ChangeLibrary.Title" xml:space="preserve"><value>Change the library folder</value></data>
+  <data name="ChangeLibrary.NewFolder" xml:space="preserve"><value>New folder</value></data>
+  <data name="ChangeLibrary.PathHint" xml:space="preserve"><value>Choose or type a folder</value></data>
+  <data name="ChangeLibrary.Pick" xml:space="preserve"><value>Choose…</value></data>
+  <data name="ChangeLibrary.Question.One" xml:space="preserve"><value>What do we do with your project?</value></data>
+  <data name="ChangeLibrary.Question.Other" xml:space="preserve"><value>What do we do with your {count} projects?</value></data>
+  <data name="ChangeLibrary.Move.Title" xml:space="preserve"><value>Move them to the new folder</value></data>
+  <data name="ChangeLibrary.Move.Text" xml:space="preserve"><value>They are copied, checked and only then removed from the current folder. {size}.</value></data>
+  <data name="ChangeLibrary.Switch.Title" xml:space="preserve"><value>Leave them where they are and use the new folder as it is</value></data>
+  <data name="ChangeLibrary.Switch.Text" xml:space="preserve"><value>You'll see the projects that folder already has. The current ones stay in {path} and you can go back to it whenever you want.</value></data>
+  <data name="ChangeLibrary.MoveUnavailable" xml:space="preserve"><value>The current folder is not available, so its projects can't be moved now.</value></data>
+  <data name="ChangeLibrary.Empty" xml:space="preserve"><value>empty folder</value></data>
+  <data name="ChangeLibrary.Found.One" xml:space="preserve"><value>1 project inside</value></data>
+  <data name="ChangeLibrary.Found.Other" xml:space="preserve"><value>{count} projects inside</value></data>
+  <data name="ChangeLibrary.Same" xml:space="preserve"><value>This is already the library folder.</value></data>
+  <data name="ChangeLibrary.Conflicts" xml:space="preserve"><value>These projects already exist in the new folder: {names}. Rename them or choose another folder.</value></data>
+  <data name="ChangeLibrary.Move.Action" xml:space="preserve"><value>Move and change</value></data>
+  <data name="ChangeLibrary.Switch.Action" xml:space="preserve"><value>Use this folder</value></data>
+  <data name="ChangeLibrary.Progress" xml:space="preserve"><value>Moving {project} ({done} of {total})…</value></data>
+  <data name="ChangeLibrary.Finishing" xml:space="preserve"><value>Finishing…</value></data>
+  <data name="Diagnostics.Caption" xml:space="preserve"><value>Diagnostics · CrossVoice Clipper</value></data>
+  <data name="Diagnostics.All" xml:space="preserve"><value>All ({count})</value></data>
+  <data name="Diagnostics.Errors" xml:space="preserve"><value>Errors ({count})</value></data>
+  <data name="Diagnostics.Warnings" xml:space="preserve"><value>Warnings ({count})</value></data>
+  <data name="Diagnostics.Details" xml:space="preserve"><value>Technical details</value></data>
+  <data name="Diagnostics.Footer" xml:space="preserve"><value>Only on your PC · {days} days</value></data>
+  <data name="Diagnostics.OpenFolder" xml:space="preserve"><value>Open log folder</value></data>
+  <data name="Diagnostics.Copy" xml:space="preserve"><value>Copy details</value></data>
+  <data name="Diagnostics.Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Diagnostics.Empty" xml:space="preserve"><value>Nothing recorded in the last {days} days.</value></data>
+  <data name="Diagnostics.HostOffline" xml:space="preserve"><value>Clipper's engine is not available: only this window's events are shown.</value></data>
+  <data name="Diagnostics.Field.Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Diagnostics.Field.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Diagnostics.Field.Level" xml:space="preserve"><value>Level</value></data>
+  <data name="Diagnostics.Field.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Diagnostics.Field.Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Diagnostics.Field.Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="Time.JustNow" xml:space="preserve"><value>Just now</value></data>
+  <data name="Time.Minutes" xml:space="preserve"><value>{n} min ago</value></data>
+  <data name="Time.Hours" xml:space="preserve"><value>{n} h ago</value></data>
+  <data name="Time.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Time.Days" xml:space="preserve"><value>{n} days ago</value></data>
+  <data name="Time.TodayAt" xml:space="preserve"><value>Today, {time}</value></data>
+  <data name="Time.YesterdayAt" xml:space="preserve"><value>Yesterday, {time}</value></data>
+  <data name="Time.TodayLower" xml:space="preserve"><value>today</value></data>
+  <data name="Time.YesterdayLower" xml:space="preserve"><value>yesterday</value></data>
+  <data name="Error.unexpected.Title" xml:space="preserve"><value>Something unexpected happened</value></data>
+  <data name="Error.unexpected.Help" xml:space="preserve"><value>Clipper recorded the details in diagnostics. Try again; if it happens again, copy the details from diagnostics.</value></data>
+  <data name="Error.request.invalid.Title" xml:space="preserve"><value>Clipper sent an invalid request</value></data>
+  <data name="Error.request.invalid.Help" xml:space="preserve"><value>This is a defect in Clipper. The details are in diagnostics.</value></data>
+  <data name="Error.host.unreachable.Title" xml:space="preserve"><value>Clipper lost the connection with its engine</value></data>
+  <data name="Error.host.unreachable.Help" xml:space="preserve"><value>The engine that does the work is not answering. Press Retry to start it again.</value></data>
+  <data name="Error.host.incompatible.Title" xml:space="preserve"><value>Clipper's engine is from another version</value></data>
+  <data name="Error.host.incompatible.Help" xml:space="preserve"><value>Install Clipper again so the window and the engine match.</value></data>
+  <data name="Error.settings.language_unsupported.Title" xml:space="preserve"><value>That language is not available</value></data>
+  <data name="Error.settings.language_unsupported.Help" xml:space="preserve"><value>Choose Spanish or English.</value></data>
+  <data name="Error.settings.first_start_required.Title" xml:space="preserve"><value>Finish the first start first</value></data>
+  <data name="Error.settings.first_start_required.Help" xml:space="preserve"><value>Choose the language and the library folder.</value></data>
+  <data name="Error.library.not_configured.Title" xml:space="preserve"><value>There is no library folder yet</value></data>
+  <data name="Error.library.not_configured.Help" xml:space="preserve"><value>Choose one in the first start or in Settings.</value></data>
+  <data name="Error.library.root_unavailable.Title" xml:space="preserve"><value>The library folder can't be found</value></data>
+  <data name="Error.library.root_unavailable.Help" xml:space="preserve"><value>{path} is not available. If it is on an external drive, connect it and press Retry.</value></data>
+  <data name="Error.library.path_invalid.Title" xml:space="preserve"><value>That is not a valid folder</value></data>
+  <data name="Error.library.path_invalid.Help" xml:space="preserve"><value>Write a full path, for example D:\CrossVoice Clipper, or choose a folder.</value></data>
+  <data name="Error.library.not_writable.Title" xml:space="preserve"><value>Can't write in that folder</value></data>
+  <data name="Error.library.not_writable.Help" xml:space="preserve"><value>Choose a folder where you can save files.</value></data>
+  <data name="Error.library.nested.Title" xml:space="preserve"><value>That folder is inside the library, or contains it</value></data>
+  <data name="Error.library.nested.Help" xml:space="preserve"><value>Choose a folder outside the current library.</value></data>
+  <data name="Error.library.move_conflict.Title" xml:space="preserve"><value>Some projects already exist in the new folder</value></data>
+  <data name="Error.library.move_conflict.Help" xml:space="preserve"><value>{names}. Rename them or choose another folder.</value></data>
+  <data name="Error.library.move_failed.Title" xml:space="preserve"><value>The library could not be moved</value></data>
+  <data name="Error.library.move_failed.Help" xml:space="preserve"><value>Moving «{name}» failed, so everything was put back where it was. Close any file open in the library and try again.</value></data>
+  <data name="Error.library.move_partial.Title" xml:space="preserve"><value>Some projects stayed in the new folder</value></data>
+  <data name="Error.library.move_partial.Help" xml:space="preserve"><value>The move failed and {names} could not be put back. They are in {path}; diagnostics shows each one. Move them back, or switch the library to that folder.</value></data>
+  <data name="Error.library.not_enough_space.Title" xml:space="preserve"><value>Not enough space on that drive</value></data>
+  <data name="Error.library.not_enough_space.Help" xml:space="preserve"><value>Free some space or choose another drive.</value></data>
+  <data name="Error.project.name_empty.Title" xml:space="preserve"><value>Write a name</value></data>
+  <data name="Error.project.name_empty.Help" xml:space="preserve"><value>Write a name for the project.</value></data>
+  <data name="Error.project.name_too_long.Title" xml:space="preserve"><value>The name is too long</value></data>
+  <data name="Error.project.name_too_long.Help" xml:space="preserve"><value>Use at most {max} characters.</value></data>
+  <data name="Error.project.name_invalid.Title" xml:space="preserve"><value>That name can't be used</value></data>
+  <data name="Error.project.name_invalid.Help" xml:space="preserve"><value>Use letters or numbers; the name can't be made only of symbols.</value></data>
+  <data name="Error.project.name_taken.Title" xml:space="preserve"><value>That name is already used</value></data>
+  <data name="Error.project.name_taken.Help" xml:space="preserve"><value>There is already a project called like that. Choose another name, for example «{name} 2».</value></data>
+  <data name="Error.project.folder_exists.Title" xml:space="preserve"><value>There is already a folder with that name</value></data>
+  <data name="Error.project.folder_exists.Help" xml:space="preserve"><value>The library already has a folder called «{folder}» that is not a project. Choose another name.</value></data>
+  <data name="Error.project.not_found.Title" xml:space="preserve"><value>That project no longer exists</value></data>
+  <data name="Error.project.not_found.Help" xml:space="preserve"><value>It may have been deleted or moved outside Clipper.</value></data>
+  <data name="Error.project.unreadable.Title" xml:space="preserve"><value>This project can't be read</value></data>
+  <data name="Error.project.unreadable.Help" xml:space="preserve"><value>Its folder «{name}» has a damaged project file. Clipper has not changed it.</value></data>
+  <data name="Error.project.duplicate.Title" xml:space="preserve"><value>This project is a copy of another one</value></data>
+  <data name="Error.project.duplicate.Help" xml:space="preserve"><value>The folder «{name}» shares its identity with another project folder, probably a copy made outside Clipper. Keep the one you want and move the other out of the library.</value></data>
+  <data name="Error.project.create_failed.Title" xml:space="preserve"><value>The project could not be created</value></data>
+  <data name="Error.project.create_failed.Help" xml:space="preserve"><value>Check that the library folder can be written and try again.</value></data>
+  <data name="Error.project.rename_blocked.Title" xml:space="preserve"><value>«{name}» could not be renamed</value></data>
+  <data name="Error.project.rename_blocked.Help" xml:space="preserve"><value>Another program has a file of its folder open, and Windows does not allow the rename. Close that file (for example a video in a player) and try again. The project keeps its name.</value></data>
+  <data name="Error.project.delete_blocked.Title" xml:space="preserve"><value>«{name}» could not be deleted</value></data>
+  <data name="Error.project.delete_blocked.Help" xml:space="preserve"><value>Another program has a file of its folder open. Close it and try again. Nothing was deleted.</value></data>
+  <data name="Error.recycle_bin.too_large.Title" xml:space="preserve"><value>The folder doesn't fit in the Recycle Bin</value></data>
+  <data name="Error.recycle_bin.too_large.Help" xml:space="preserve"><value>Windows would delete it permanently. Confirm the permanent delete if that is what you want.</value></data>
+  <data name="Error.recycle_bin.unavailable.Title" xml:space="preserve"><value>This drive has no Recycle Bin</value></data>
+  <data name="Error.recycle_bin.unavailable.Help" xml:space="preserve"><value>Windows would delete the folder permanently. Confirm the permanent delete if that is what you want.</value></data>
+  <data name="Error.storage.newer_version.Title" xml:space="preserve"><value>This data is from a newer Clipper</value></data>
+  <data name="Error.storage.newer_version.Help" xml:space="preserve"><value>Update Clipper to open it. Nothing was changed.</value></data>
+  <data name="Error.storage.failed.Title" xml:space="preserve"><value>Clipper could not save its data</value></data>
+  <data name="Error.storage.failed.Help" xml:space="preserve"><value>Check that the drive is connected and has free space, then try again.</value></data>
+  <data name="Event.host.started" xml:space="preserve"><value>Clipper's engine started</value></data>
+  <data name="Event.host.restarted" xml:space="preserve"><value>The engine stopped unexpectedly and was restarted</value></data>
+  <data name="Event.settings.first_start_completed" xml:space="preserve"><value>First start completed</value></data>
+  <data name="Event.settings.language_changed" xml:space="preserve"><value>Language changed</value></data>
+  <data name="Event.library.opened" xml:space="preserve"><value>Library opened</value></data>
+  <data name="Event.library.changed" xml:space="preserve"><value>Library folder changed</value></data>
+  <data name="Event.library.moved" xml:space="preserve"><value>Library moved with {count} projects</value></data>
+  <data name="Event.library.old_copy_left" xml:space="preserve"><value>An old copy stayed in the previous library folder</value></data>
+  <data name="Event.library.move_incomplete" xml:space="preserve"><value>«{name}» could not be put back and stayed in {path}</value></data>
+  <data name="Event.project.rename_incomplete" xml:space="preserve"><value>«{name}» kept its name but its folder is now {folder}</value></data>
+  <data name="Event.project.leftover" xml:space="preserve"><value>Part of a deleted project stayed in {path}</value></data>
+  <data name="Event.project.created" xml:space="preserve"><value>Project created: {name}</value></data>
+  <data name="Event.project.renamed" xml:space="preserve"><value>Project renamed: {from} → {to}</value></data>
+  <data name="Event.project.recycled" xml:space="preserve"><value>Project sent to the Recycle Bin: {name}</value></data>
+  <data name="Event.project.opened" xml:space="preserve"><value>Project opened: {name}</value></data>
+  <data name="Event.project.deleted_permanently" xml:space="preserve"><value>Project deleted permanently: {name}</value></data>
+  <data name="Event.diagnostics.pruned" xml:space="preserve"><value>Old diagnostics removed</value></data>
+</root>

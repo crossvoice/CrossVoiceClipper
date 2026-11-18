@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CrossVoiceClipper.Desktop/CrossVoiceClipper.Desktop.csproj" />
+    <Project Path="src/CrossVoiceClipper.Engine/CrossVoiceClipper.Engine.csproj" />
+    <Project Path="src/CrossVoiceClipper.Host/CrossVoiceClipper.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CrossVoiceClipper.Tests/CrossVoiceClipper.Tests.csproj" />
+  </Folder>
+</Solution>

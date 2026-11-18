@@ -1,0 +1,96 @@
+<UserControl x:Class="CrossVoiceClipper.Desktop.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+             xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui">
+  <!-- Screen 15 B: grouped rows. Later slices add audio defaults, the voice threshold and the
+       duration limit (S2), and error reports and the version notice (S10). The version itself
+       is in the window caption, as in Overlay. -->
+  <UserControl.Resources>
+    <Style x:Key="Group" TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallMuted}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="2,18,0,8"/>
+    </Style>
+    <Style x:Key="SettingRow" TargetType="Grid">
+      <Setter Property="Margin" Value="18,16"/>
+    </Style>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+      <TextBlock Text="{l:Loc Settings.Eyebrow}" Style="{StaticResource Clipper.Eyebrow}"/>
+      <TextBlock Text="{l:Loc Settings.Title}" Style="{StaticResource Clipper.PageTitle}"/>
+      <TextBlock Text="{l:Loc Settings.Subtitle}" Style="{StaticResource Clipper.Subtitle}"/>
+      <StackPanel MaxWidth="980" HorizontalAlignment="Left" Width="980" Margin="0,6,0,0">
+
+        <TextBlock Text="{l:Loc Settings.Group.General}" Style="{StaticResource Group}"/>
+        <Border Style="{StaticResource Clipper.Panel}" Padding="0">
+          <Grid Style="{StaticResource SettingRow}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{l:Loc Settings.Language.Title}" Style="{StaticResource Clipper.Strong}"/>
+              <TextBlock Text="{l:Loc Settings.Language.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+            </StackPanel>
+            <ComboBox Grid.Column="2" Width="240" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ItemTemplate="{StaticResource Clipper.LanguageItem}" AutomationProperties.AutomationId="SettingsLanguage"/>
+          </Grid>
+        </Border>
+
+        <TextBlock Text="{l:Loc Settings.Group.Library}" Style="{StaticResource Group}"/>
+        <Border Style="{StaticResource Clipper.Panel}" Padding="0">
+          <StackPanel>
+            <Grid Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{l:Loc Settings.Library.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Text="{Binding LibraryPath}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" AutomationProperties.AutomationId="SettingsLibraryPath"/>
+              </StackPanel>
+              <Button Grid.Column="2" Command="{Binding ChangeLibraryCommand}" AutomationProperties.AutomationId="ChangeLibrary">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Folder}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Settings.Library.Change}"/></StackPanel>
+              </Button>
+            </Grid>
+            <Border Style="{StaticResource Clipper.Divider}"/>
+            <Grid Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Drive}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{l:Loc Settings.Space.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Text="{Binding SpaceText}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <Button Grid.Column="2" Command="{Binding OpenLibraryCommand}">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Common.OpenInExplorer}"/></StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="{l:Loc Settings.Group.Help}" Style="{StaticResource Group}"/>
+        <Border Style="{StaticResource Clipper.Panel}" Padding="0">
+          <StackPanel>
+            <Grid Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Report}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{l:Loc Settings.Diagnostics.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"><Run Text="{l:Loc Settings.Diagnostics.Text}"/><Run Text=" "/><Run Text="{Binding ErrorsTodayText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Warning}"/></TextBlock>
+              </StackPanel>
+              <Button Grid.Column="2" Command="{Binding OpenDiagnosticsCommand}" AutomationProperties.AutomationId="OpenDiagnostics">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Settings.Diagnostics.Open}"/></StackPanel>
+              </Button>
+            </Grid>
+            <Border Style="{StaticResource Clipper.Divider}"/>
+            <Grid Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{l:Loc Settings.Licenses.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Text="{l:Loc Settings.Licenses.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <Button Grid.Column="2" Style="{StaticResource Clipper.Link}" Command="{Binding OpenLicensesCommand}" Content="{l:Loc Settings.Licenses.Open}" AutomationProperties.AutomationId="OpenLicenses"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

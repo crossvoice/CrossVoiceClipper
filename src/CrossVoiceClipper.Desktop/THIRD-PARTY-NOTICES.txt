@@ -1,0 +1,19 @@
+CrossVoice Clipper — third-party notices
+
+Noto Sans
+  Copyright 2022 The Noto Project Authors. Licensed under the SIL Open Font License,
+  Version 1.1. The full license is in NotoSans-OFL.txt next to this file.
+
+Language flags
+  Flag images from Flagpedia / Flagcdn (https://flagpedia.net), the same ones CrossVoice
+  Overlay bundles. The national flag designs are public domain.
+
+SQLite
+  Public domain. https://www.sqlite.org/copyright.html
+
+Microsoft.Data.Sqlite, SQLitePCLRaw
+  Copyright (c) .NET Foundation and contributors and Eric Sink. Licensed under the MIT
+  License and the Apache License 2.0 respectively.
+
+.NET, ASP.NET Core and WPF
+  Copyright (c) .NET Foundation and contributors. Licensed under the MIT License.

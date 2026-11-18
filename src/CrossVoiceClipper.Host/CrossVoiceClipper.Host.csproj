@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Long-lived Engine process (D50): the local API and progress events, served over a
+       current-user named pipe. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CrossVoiceClipper.Host</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />
+  </ItemGroup>
+</Project>

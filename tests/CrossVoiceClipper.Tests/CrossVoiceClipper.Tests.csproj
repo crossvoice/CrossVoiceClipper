@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Maintained tests, as a console program like CrossVoice Overlay's qualification tests.
+       usage: CrossVoiceClipper.Tests [filter] [evidence option followed by a folder]
+       Every test works in its own temporary folder and never touches user data. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CrossVoiceClipper.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
+    <ProjectReference Include="..\..\src\CrossVoiceClipper.Host\CrossVoiceClipper.Host.csproj" />
+  </ItemGroup>
+</Project>

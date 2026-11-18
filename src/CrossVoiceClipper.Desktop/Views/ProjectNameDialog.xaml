@@ -1,0 +1,55 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.ProjectNameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Title="{l:Loc NameDialog.Create.Title}" Width="680" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
+        AutomationProperties.AutomationId="ProjectNameDialog">
+  <!-- Screen 13 A: create a project, or rename one with the same dialog. -->
+  <Border Style="{StaticResource Clipper.DialogCard}">
+    <StackPanel>
+      <Grid>
+        <StackPanel>
+          <TextBlock x:Name="Eyebrow" Style="{StaticResource Clipper.EyebrowAccent}"/>
+          <TextBlock x:Name="Heading" FontSize="{DynamicResource Clipper.DialogTitleSize}" FontWeight="SemiBold" Margin="0,6,0,0"/>
+        </StackPanel>
+        <Button Style="{StaticResource Clipper.CaptionButton}" HorizontalAlignment="Right" VerticalAlignment="Top" IsCancel="True" Click="Cancel" ToolTip="{l:Loc Common.Close}">
+          <ui:Icon Data="{x:Static ui:Icons.Close}" Size="20"/>
+        </Button>
+      </Grid>
+      <Grid Margin="0,22,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <ui:Cover x:Name="Preview" Size="64" VerticalAlignment="Top" Margin="0,20,18,0"/>
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="{l:Loc NameDialog.Name}" Style="{StaticResource Clipper.Label}"/>
+          <TextBox x:Name="NameBox" TextChanged="NameChanged" AutomationProperties.AutomationId="ProjectNameBox"/>
+          <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ProjectNameError"/>
+          <TextBlock x:Name="HintText" Style="{StaticResource Clipper.SmallMuted}" Margin="0,8,0,0"/>
+        </StackPanel>
+      </Grid>
+      <Border Style="{StaticResource Clipper.PanelRaised}" Margin="0,18,0,0">
+        <StackPanel>
+          <TextBlock x:Name="FolderLabel" Style="{StaticResource Clipper.Label}"/>
+          <StackPanel Orientation="Horizontal">
+            <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,8,0"/>
+            <TextBlock x:Name="FolderText" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="540"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Grid Margin="0,22,0,0">
+        <TextBlock Text="{l:Loc NameDialog.Keys}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Content="{l:Loc Common.Cancel}" Click="Cancel" Margin="0,0,10,0"/>
+          <Button x:Name="Confirm" Style="{StaticResource Clipper.Primary}" IsDefault="True" Click="ConfirmClick" AutomationProperties.AutomationId="ProjectNameConfirm">
+            <StackPanel Orientation="Horizontal">
+              <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
+              <TextBlock x:Name="ConfirmText" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>

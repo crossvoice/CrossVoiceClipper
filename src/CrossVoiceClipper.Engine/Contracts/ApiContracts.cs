@@ -1,0 +1,111 @@
+namespace CrossVoiceClipper.Engine.Contracts;
+
+/// <summary>Data exchanged between the Host's local API and its clients. Plain records only:
+/// clients such as the Desktop reference these types and the <see cref="Client.HostClient"/>,
+/// never the Engine's internal layers.</summary>
+public static class ApiInfo
+{
+    public const int Version = 1;
+    public const string BaseAddress = "http://clipper.host/";
+}
+
+public sealed record StatusDto(string Version, int ApiVersion, int ProcessId);
+
+/// <summary>How the Host process ends when it cannot start its API.</summary>
+public static class HostExitCodes
+{
+    public const int StartupError = 3;
+    /// <summary>Under the data folder's «diagnostics»: the <see cref="ApiErrorDto"/> of a
+    /// failed start.</summary>
+    public const string StartupErrorFile = "host-startup-error.json";
+}
+
+public sealed record SettingsDto(string? Language, string? LibraryRoot, bool FirstStartCompleted);
+
+public sealed record LanguageRequest(string Language);
+
+public sealed record FirstStartRequest(string Language, string LibraryRoot);
+
+public sealed record LibraryDto(
+    string? Root,
+    bool Configured,
+    bool Available,
+    int ProjectCount,
+    long UsedBytes,
+    string? DriveName,
+    long? FreeBytes,
+    long? TotalBytes);
+
+public sealed record LibraryCheckRequest(string Path);
+
+/// <summary>What changing the library root to <see cref="Path"/> would mean. A non-null
+/// <see cref="ProblemCode"/> is an <see cref="ErrorCodes"/> value that blocks the change.</summary>
+public sealed record LibraryCheckDto(
+    string Path,
+    bool Exists,
+    bool Writable,
+    bool IsEmpty,
+    int ProjectsFound,
+    string? DriveName,
+    long? FreeBytes,
+    long MoveBytes,
+    IReadOnlyList<string> MoveConflicts,
+    bool SameAsCurrent,
+    string? ProblemCode);
+
+public enum LibraryChangeMode
+{
+    /// <summary>Move every current project to the new folder: copy, verify, then remove.</summary>
+    Move,
+    /// <summary>Use the new folder as it is; current projects stay where they are.</summary>
+    Switch,
+}
+
+public sealed record LibraryChangeRequest(string Path, LibraryChangeMode Mode);
+
+public sealed record ProjectDto(
+    Guid Id,
+    string Name,
+    string FolderName,
+    string FolderPath,
+    DateTimeOffset CreatedUtc,
+    DateTimeOffset? OpenedUtc,
+    long SizeBytes,
+    string? ProblemCode);
+
+public sealed record ProjectNameRequest(string Name);
+
+/// <summary>What deleting a project would do. When <see cref="FitsRecycleBin"/> is false the
+/// folder would be deleted permanently, and <see cref="ReasonCode"/> says why.</summary>
+public sealed record DeleteCheckDto(Guid Id, long SizeBytes, int FileCount, bool FitsRecycleBin, string? ReasonCode);
+
+public sealed record DiagnosticEventDto(
+    DateTimeOffset Time,
+    string Level,
+    string Code,
+    IReadOnlyDictionary<string, string> Args,
+    string? Detail,
+    string Source);
+
+public sealed record DiagnosticReportRequest(IReadOnlyList<DiagnosticEventDto> Events);
+
+public sealed record ApiErrorDto(string Code, IReadOnlyDictionary<string, string> Args, string? Detail);
+
+/// <summary>One progress or change event from the Host's event stream.</summary>
+public sealed record HostEventDto(string Kind, IReadOnlyDictionary<string, string> Data);
+
+public static class HostEventKinds
+{
+    public const string ProjectsChanged = "projects.changed";
+    public const string LibraryChanged = "library.changed";
+    public const string LibraryMoveProgress = "library.move.progress";
+    public const string SettingsChanged = "settings.changed";
+    public const string DiagnosticsAdded = "diagnostics.added";
+}
+
+public static class DiagnosticLevels
+{
+    public const string Info = "info";
+    public const string Warning = "warning";
+    public const string Error = "error";
+}

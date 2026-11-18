@@ -1,0 +1,93 @@
+using System.Windows;
+using System.Windows.Media;
+using CrossVoiceClipper.Engine.Contracts;
+
+namespace CrossVoiceClipper.Desktop.Localization;
+
+/// <summary>Localized presentation of numbers, sizes, dates, typed errors and diagnostics.</summary>
+public static class Display
+{
+    public static string Bytes(long bytes)
+    {
+        string[] units = ["B", "KB", "MB", "GB", "TB"];
+        double value = bytes;
+        var unit = 0;
+        while (value >= 1024 && unit < units.Length - 1) { value /= 1024; unit++; }
+        var format = unit == 0 || value >= 100 ? "N0" : "N1";
+        return value.ToString(format, Loc.Instance.Culture) + " " + units[unit];
+    }
+
+    public static string Bytes(long? bytes) => bytes is long value ? Bytes(value) : "—";
+
+    public static string Relative(DateTimeOffset when)
+    {
+        var local = when.ToLocalTime();
+        var span = DateTimeOffset.Now - local;
+        if (span < TimeSpan.FromMinutes(1)) return Loc.Text("Time.JustNow");
+        if (span < TimeSpan.FromHours(1)) return Loc.Format("Time.Minutes", ("n", (int)span.TotalMinutes));
+        if (local.Date == DateTime.Today) return Loc.Format("Time.Hours", ("n", Math.Max(1, (int)span.TotalHours)));
+        if (local.Date == DateTime.Today.AddDays(-1)) return Loc.Text("Time.Yesterday");
+        if (span < TimeSpan.FromDays(7)) return Loc.Format("Time.Days", ("n", (int)Math.Ceiling(span.TotalDays)));
+        return local.ToString("d", Loc.Instance.Culture);
+    }
+
+    /// <summary>«Today, 10:05», «Yesterday, 18:30» or a date with its time.</summary>
+    public static string DateAndTime(DateTimeOffset when)
+    {
+        var local = when.ToLocalTime();
+        var time = local.ToString("t", Loc.Instance.Culture);
+        if (local.Date == DateTime.Today) return Loc.Format("Time.TodayAt", ("time", time));
+        if (local.Date == DateTime.Today.AddDays(-1)) return Loc.Format("Time.YesterdayAt", ("time", time));
+        return local.ToString("g", Loc.Instance.Culture);
+    }
+
+    /// <summary>«today», «yesterday» or a short date, for running text.</summary>
+    public static string Day(DateTimeOffset when)
+    {
+        var local = when.ToLocalTime();
+        if (local.Date == DateTime.Today) return Loc.Text("Time.TodayLower");
+        if (local.Date == DateTime.Today.AddDays(-1)) return Loc.Text("Time.YesterdayLower");
+        return local.ToString("d", Loc.Instance.Culture);
+    }
+
+    public static string Initials(string name)
+    {
+        var words = name.Split([' ', '-', '_', '·', '.', ':'], StringSplitOptions.RemoveEmptyEntries)
+            .Where(w => char.IsLetterOrDigit(w[0])).ToArray();
+        if (words.Length == 0) return "?";
+        if (words.Length == 1) return new string(words[0].Where(char.IsLetterOrDigit).Take(2).ToArray()).ToUpperInvariant();
+        return (char.ToUpperInvariant(words[0][0]).ToString() + char.ToUpperInvariant(words[^1][0])).ToUpperInvariant();
+    }
+
+    public static Brush CoverBrush(Guid id) =>
+        (Brush)Application.Current.FindResource("Clipper.Cover." + (Math.Abs(id.GetHashCode()) % 4));
+
+    public static Brush CoverBrush(string name) =>
+        (Brush)Application.Current.FindResource("Clipper.Cover." + (Math.Abs(StableHash(name)) % 4));
+
+    static int StableHash(string text)
+    {
+        unchecked
+        {
+            var hash = 17;
+            foreach (var c in text.ToUpperInvariant()) hash = hash * 31 + c;
+            return hash == int.MinValue ? 0 : hash;
+        }
+    }
+
+    // ------------------------------------------------------------------ typed errors
+
+    public static string ErrorTitle(string code) =>
+        Loc.Has("Error." + code + ".Title") ? Loc.Text("Error." + code + ".Title") : Loc.Text("Error." + ErrorCodes.Unexpected + ".Title");
+
+    public static string ErrorHelp(string code, IReadOnlyDictionary<string, string>? args) =>
+        Loc.Has("Error." + code + ".Help") ? Loc.Format("Error." + code + ".Help", args) : Loc.Text("Error." + ErrorCodes.Unexpected + ".Help");
+
+    /// <summary>The text of a diagnostics event: its error title, or its event message.</summary>
+    public static string EventMessage(DiagnosticEventDto item)
+    {
+        if (Loc.Has("Event." + item.Code)) return Loc.Format("Event." + item.Code, item.Args);
+        if (Loc.Has("Error." + item.Code + ".Title")) return Loc.Format("Error." + item.Code + ".Title", item.Args);
+        return item.Code;
+    }
+}

@@ -1,0 +1,152 @@
+using System.Text;
+using CrossVoiceClipper.Engine.Application;
+using CrossVoiceClipper.Engine.Client;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Host;
+using Microsoft.AspNetCore.Builder;
+
+namespace CrossVoiceClipper.Tests;
+
+/// <summary>The Host's API end to end: a real Kestrel server on a unique current-user named
+/// pipe, a temporary data folder and library, and the same client the Desktop uses.</summary>
+static class HostApiTests
+{
+    sealed class Server : IAsyncDisposable
+    {
+        public readonly FakeRecycleBin Bin;
+        public readonly WebApplication App;
+        public readonly HostClient Client;
+        public readonly string Library;
+
+        Server(WebApplication app, HostClient client, FakeRecycleBin bin, string library)
+        {
+            App = app;
+            Client = client;
+            Bin = bin;
+            Library = library;
+        }
+
+        public static async Task<Server> StartAsync()
+        {
+            var temp = new TempDir();
+            var pipe = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N");
+            var bin = new FakeRecycleBin(temp.Sub("bin"));
+            var app = HostApp.Build(new ClipperHostOptions
+            {
+                PipeName = pipe,
+                Engine = new EngineOptions { DataDirectory = temp.Sub("data"), RecycleBin = bin },
+            });
+            await app.StartAsync();
+            var server = new Server(app, new HostClient(pipe), bin, temp.Sub("Biblioteca"));
+            server._temp = temp;
+            return server;
+        }
+
+        TempDir? _temp;
+
+        public async ValueTask DisposeAsync()
+        {
+            Client.Dispose();
+            await App.StopAsync();
+            await App.DisposeAsync();
+            _temp?.Dispose();
+        }
+    }
+
+    public static void Register(TestRunner t)
+    {
+        t.Add("host: status, first start and the project basics over the named pipe", async () =>
+        {
+            await using var s = await Server.StartAsync();
+            var status = await s.Client.StatusAsync();
+            Assert.Equal(ApiInfo.Version, status.ApiVersion, "API version");
+            Assert.Equal(false, (await s.Client.SettingsAsync()).FirstStartCompleted, "first start pending");
+            await Assert.FailsAsync(ErrorCodes.LibraryNotConfigured, () => s.Client.ProjectsAsync());
+            await s.Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.Spanish, s.Library));
+            var created = await s.Client.CreateProjectAsync("Mandalorian");
+            await s.Client.OpenProjectAsync(created.Id);
+            var renamed = await s.Client.RenameProjectAsync(created.Id, "The Mandalorian");
+            Assert.Equal("The Mandalorian", renamed.Name, "renamed");
+            Assert.Equal(1, (await s.Client.ProjectsAsync()).Count, "listed");
+            Assert.Equal(1, (await s.Client.LibraryAsync()).ProjectCount, "library count");
+            await s.Client.DeleteProjectAsync(created.Id, permanent: false);
+            Assert.Equal(1, s.Bin.Recycled.Count, "recycled through the API");
+            await Assert.FailsAsync(ErrorCodes.ProjectNotFound, () => s.Client.ProjectAsync(created.Id));
+        });
+
+        t.Add("host: typed errors reach the client with their code", async () =>
+        {
+            await using var s = await Server.StartAsync();
+            await s.Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.English, s.Library));
+            await s.Client.CreateProjectAsync("Mandalorian");
+            var taken = await Assert.FailsAsync(ErrorCodes.ProjectNameTaken, () => s.Client.CreateProjectAsync("mandalorian"));
+            Assert.Equal("mandalorian", taken.Error.Args["name"], "error argument");
+            await Assert.FailsAsync(ErrorCodes.LanguageUnsupported, () => s.Client.SetLanguageAsync("fr"));
+            using var raw = new HttpClient(new SocketsHttpHandler
+            {
+                ConnectCallback = async (_, ct) =>
+                {
+                    var pipe = new System.IO.Pipes.NamedPipeClientStream(".", s.Client.PipeName, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
+                    await pipe.ConnectAsync(ct);
+                    return pipe;
+                },
+            }) { BaseAddress = new Uri(ApiInfo.BaseAddress) };
+            var response = await raw.PostAsync("api/projects", new StringContent("{ not json", Encoding.UTF8, "application/json"));
+            Assert.Equal(400, (int)response.StatusCode, "malformed request status");
+            Assert.True((await response.Content.ReadAsStringAsync()).Contains(ErrorCodes.InvalidRequest), "typed request.invalid body");
+        });
+
+        t.Add("host: the event stream reports project changes", async () =>
+        {
+            await using var s = await Server.StartAsync();
+            await s.Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.Spanish, s.Library));
+            using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var received = new TaskCompletionSource<HostEventDto>();
+            var listening = Task.Run(async () =>
+            {
+                await foreach (var item in s.Client.EventsAsync(cancel.Token))
+                    if (item.Kind == HostEventKinds.ProjectsChanged) { received.TrySetResult(item); return; }
+            });
+            await Task.Delay(300);
+            await s.Client.CreateProjectAsync("Escape from Tarkov");
+            var first = await Task.WhenAny(received.Task, Task.Delay(TimeSpan.FromSeconds(8)));
+            Assert.True(first == received.Task, "projects.changed received");
+            cancel.Cancel();
+            try { await listening; } catch (OperationCanceledException) { }
+        });
+
+        t.Add("host: diagnostics hold host and desktop events", async () =>
+        {
+            await using var s = await Server.StartAsync();
+            await s.Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.Spanish, s.Library));
+            await Assert.FailsAsync(ErrorCodes.ProjectNameEmpty, () => s.Client.CreateProjectAsync("  "));
+            await s.Client.ReportAsync([new DiagnosticEventDto(DateTimeOffset.UtcNow, DiagnosticLevels.Warning, EventCodes.HostRestarted, new Dictionary<string, string>(), null, "desktop")]);
+            var items = await s.Client.DiagnosticsAsync();
+            Assert.True(items.Any(i => i.Code == EventCodes.HostStarted), "host.started");
+            Assert.True(items.Any(i => i.Code == ErrorCodes.ProjectNameEmpty), "typed error recorded");
+            Assert.True(items.Any(i => i.Code == EventCodes.HostRestarted && i.Source == "desktop"), "desktop event recorded");
+            Assert.True(Directory.Exists(await s.Client.DiagnosticsFolderAsync()), "diagnostics folder");
+        });
+
+        t.Add("host: an application database from a newer Clipper stops the start with a typed error", () =>
+        {
+            using var temp = new TempDir();
+            var data = temp.Sub("data");
+            var store = new CrossVoiceClipper.Engine.Infrastructure.Storage.AppStore(data);
+            store.Initialize();
+            using (var connection = store.OpenForTests())
+                CrossVoiceClipper.Engine.Infrastructure.Storage.SqliteStore.Execute(connection, "INSERT INTO schema_migrations (version, applied_utc) VALUES (99, 'x');");
+            Assert.Fails(ErrorCodes.StorageNewerVersion, () => HostApp.Build(new ClipperHostOptions
+            {
+                PipeName = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N"),
+                Engine = new EngineOptions { DataDirectory = data },
+            }));
+        });
+
+        t.Add("host: an unreachable host is a typed error", async () =>
+        {
+            using var client = new HostClient("CrossVoiceClipper.Tests.nobody." + Guid.NewGuid().ToString("N"));
+            await Assert.FailsAsync(ErrorCodes.HostUnreachable, () => client.StatusAsync());
+        });
+    }
+}

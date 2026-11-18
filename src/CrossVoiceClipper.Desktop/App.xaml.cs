@@ -1,0 +1,145 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Services;
+using CrossVoiceClipper.Desktop.ViewModels;
+using CrossVoiceClipper.Desktop.Views;
+using CrossVoiceClipper.Engine.Contracts;
+
+namespace CrossVoiceClipper.Desktop;
+
+public partial class App : Application
+{
+    Mutex? _single;
+    HostConnection? _host;
+
+    /// <summary>Application data: the application database and diagnostics. The variable
+    /// CROSSVOICE_CLIPPER_DATA points it elsewhere, for isolated runs.</summary>
+    public static string DataDirectory { get; } =
+        Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_DATA")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossVoiceClipper");
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        // One Desktop per data folder: a second start brings the first window forward.
+        var dataKey = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(DataDirectory.ToUpperInvariant())))[..16];
+        _single = new Mutex(true, @"Local\CrossVoiceClipper.Desktop." + dataKey, out var first);
+        if (!first)
+        {
+            ActivateOtherInstance();
+            Shutdown();
+            return;
+        }
+
+        Loc.Instance.SetLanguage(Loc.WindowsLanguage());
+        _host = new HostConnection(DataDirectory);
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Unexpected(args.Exception);
+            // Before the window exists nothing can recover: say so and stop, never stay
+            // running without a window. Once it exists, the start shows it whatever happens.
+            args.Handled = MainWindow is not null;
+            if (!args.Handled) FailStart(args.Exception);
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            Unexpected(args.Exception);
+            args.SetObserved();
+        };
+
+        // The loading screen (screen 18 B) covers the Host's start and the first page's data.
+        // Its phrases start in the Windows language and follow the saved one once it is read.
+        var splash = StartupSplash.TryStart(Loc.Instance.Language);
+        void FollowLanguage(object? sender, PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(Loc.Language)) splash?.SetLanguage(Loc.Instance.Language);
+        }
+        Loc.Instance.PropertyChanged += FollowLanguage;
+        MainWindow? window = null;
+        try
+        {
+            var shell = new ShellViewModel(_host, new Dialogs());
+            window = new MainWindow { DataContext = shell };
+            MainWindow = window;
+            // Without a loading screen, the window itself shows the start, as before.
+            if (splash is null) window.Show();
+            // Becoming available initializes the shell (ShellViewModel.OnAvailability).
+            await _host.StartAsync();
+            if (splash is not null) await Task.WhenAny(shell.FirstView, Task.Delay(FirstViewLimit));
+        }
+        catch (Exception ex) when (window is not null)
+        {
+            // The window exists: it shows, and the error goes to diagnostics.
+            Unexpected(ex);
+        }
+        catch (Exception ex)
+        {
+            splash?.Close(fade: false);
+            Unexpected(ex);
+            FailStart(ex);
+            return;
+        }
+        finally
+        {
+            Loc.Instance.PropertyChanged -= FollowLanguage;
+        }
+
+        if (splash is null) return;
+        window.Show();
+        splash.CloseWhenRendered(window, TimeSpan.FromSeconds(2));
+        if (splash.Failure is { } failure) _host.Record(DiagnosticLevels.Warning, ErrorCodes.Unexpected, "Loading screen: " + failure);
+    }
+
+    /// <summary>The longest the loading screen waits for the first page once the Host is up.</summary>
+    static readonly TimeSpan FirstViewLimit = TimeSpan.FromSeconds(10);
+
+    /// <summary>Records an unexpected exception: in the Host's diagnostics when it is
+    /// reachable, and always in a local file, since the Host may be the thing that failed.</summary>
+    void Unexpected(Exception ex)
+    {
+        _host?.Record(DiagnosticLevels.Error, ErrorCodes.Unexpected, ex.ToString());
+        try
+        {
+            var folder = Path.Combine(DataDirectory, "diagnostics");
+            Directory.CreateDirectory(folder);
+            var log = new FileInfo(Path.Combine(folder, "desktop-errors.log"));
+            // Same retention as the diagnostics: start over after 7 days, or past 1 MB.
+            if (log.Exists && (log.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-7) || log.Length > 1_000_000)) log.Delete();
+            File.AppendAllText(log.FullName, $"{DateTimeOffset.Now:O}{Environment.NewLine}{ex}{Environment.NewLine}{Environment.NewLine}");
+        }
+        catch (Exception logging) when (logging is IOException or UnauthorizedAccessException) { }
+    }
+
+    void FailStart(Exception ex)
+    {
+        MessageBox.Show(Loc.Format("App.StartFailed", ("folder", Path.Combine(DataDirectory, "diagnostics"))) + Environment.NewLine + Environment.NewLine + ex.Message,
+            Loc.Text("App.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+        Shutdown(1);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _host?.Dispose();
+        _single?.Dispose();
+        base.OnExit(e);
+    }
+
+    static void ActivateOtherInstance()
+    {
+        var current = Process.GetCurrentProcess();
+        foreach (var other in Process.GetProcessesByName(current.ProcessName))
+        {
+            if (other.Id == current.Id || other.MainWindowHandle == IntPtr.Zero) continue;
+            ShowWindow(other.MainWindowHandle, 9);
+            SetForegroundWindow(other.MainWindowHandle);
+            break;
+        }
+    }
+
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int command);
+}

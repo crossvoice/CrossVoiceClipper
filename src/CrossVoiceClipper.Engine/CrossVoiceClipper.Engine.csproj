@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- GUI-independent Engine (D50): Contracts and Client for consumers, then Domain,
+       Application and Infrastructure as internal layers. -->
+  <PropertyGroup>
+    <RootNamespace>CrossVoiceClipper.Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />
+  </ItemGroup>
+</Project>

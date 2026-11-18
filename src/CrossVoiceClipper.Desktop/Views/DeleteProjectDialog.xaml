@@ -1,0 +1,50 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.DeleteProjectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Title="{l:Loc Delete.Caption}" Width="600" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
+        AutomationProperties.AutomationId="DeleteProjectDialog">
+  <!-- Screen 14 A: a confirmation window as in Overlay, with Cancel as the default button. -->
+  <Border Style="{StaticResource Clipper.SecondaryCard}">
+    <StackPanel>
+      <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Height="34" Padding="14,0,6,0" MouseLeftButtonDown="Drag" Background="Transparent">
+        <Grid>
+          <TextBlock Text="{l:Loc Delete.Caption}" Style="{StaticResource Clipper.Small}" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource Clipper.CaptionButton}" HorizontalAlignment="Right" Click="Cancel" ToolTip="{l:Loc Common.Close}"><ui:Icon Data="{x:Static ui:Icons.Close}" Size="14"/></Button>
+        </Grid>
+      </Border>
+      <StackPanel Margin="22">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="22" VerticalAlignment="Top" Margin="0,2,14,0"/>
+          <StackPanel Grid.Column="1">
+            <TextBlock x:Name="Question" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Consequence" Margin="0,8,0,14" AutomationProperties.AutomationId="DeleteConsequence"/>
+            <Border Style="{StaticResource Clipper.PanelRaised}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Secondary}" Margin="0,0,8,0"/>
+                <TextBlock x:Name="FolderText" Grid.Column="1" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="SummaryText" Grid.Column="2" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+              </Grid>
+            </Border>
+            <TextBlock Text="{l:Loc Delete.ExportsUntouched}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,10,0,0"/>
+            <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,10,0,0" Visibility="Collapsed"/>
+          </StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+          <Button x:Name="CancelButton" Content="{l:Loc Common.Cancel}" IsCancel="True" IsDefault="True" Click="Cancel" Margin="0,0,10,0" AutomationProperties.AutomationId="DeleteCancel"/>
+          <Button x:Name="Action" Style="{StaticResource Clipper.DangerFill}" Click="ActionClick" IsEnabled="False" AutomationProperties.AutomationId="DeleteConfirm">
+            <StackPanel Orientation="Horizontal">
+              <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Margin="0,0,8,0"/>
+              <TextBlock x:Name="ActionText" Foreground="{DynamicResource Clipper.Error}" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>
