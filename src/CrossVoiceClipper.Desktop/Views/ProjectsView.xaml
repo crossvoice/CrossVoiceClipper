@@ -3,9 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui">
-  <!-- Screens 01 B (projects list with side detail), 12 B (no projects yet) and the
-       unavailable-library banner of 16 A. -->
+  <!-- Screens 01 B (projects list with side detail), 12 B (no projects yet), the
+       unavailable-library banner of 16 A and the note while the models download (22 B2). -->
   <UserControl.Resources>
+    <!-- 22 B2: projects can be created while the engine and the models download. -->
+    <DataTemplate x:Key="DownloadNote">
+      <Border Style="{StaticResource Clipper.InlineInfo}" AutomationProperties.AutomationId="ModelsDownloadingNote">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <ui:Icon Data="{x:Static ui:Icons.Download}" Foreground="{DynamicResource Clipper.Accent}" Size="18" VerticalAlignment="Top" Margin="0,1,10,0"/>
+          <StackPanel Grid.Column="1">
+            <TextBlock Text="{Binding Models.ProjectsNoteTitle}" Style="{StaticResource Clipper.Strong}" FontSize="13"/>
+            <TextBlock Text="{l:Loc Projects.Downloading.Text}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
     <ControlTemplate x:Key="TableHeader" TargetType="ContentControl">
       <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="10,8">
         <Grid>
@@ -121,6 +134,8 @@
             </Grid>
             <TextBlock Text="{Binding InlineError}" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="{Binding InlineError, Converter={x:Static ui:Converters.NotEmptyToVisible}}"/>
             <TextBlock Text="{l:Loc Projects.EmptyHint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,10,0,0"/>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DownloadNote}" Focusable="False" Margin="0,20,0,0"
+                            Visibility="{Binding Models.Downloading, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           </StackPanel>
         </DockPanel>
       </Border>
@@ -159,43 +174,47 @@
     <!-- 01 B: list and side detail -->
     <Grid Grid.Row="3" Visibility="{Binding HasProjects, Converter={x:Static ui:Converters.TrueToVisible}}">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="360"/></Grid.ColumnDefinitions>
-      <Border Style="{StaticResource Clipper.Panel}" Padding="8,6" Margin="0,0,18,0">
-        <DockPanel>
-          <ContentControl DockPanel.Dock="Top" Template="{StaticResource TableHeader}"/>
-          <Grid>
-            <ListBox x:Name="List" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource Row}" AutomationProperties.AutomationId="ProjectList">
-              <ListBox.InputBindings>
-                <KeyBinding Key="Enter" Command="{Binding OpenCommand}"/>
-                <KeyBinding Key="F2" Command="{Binding RenameCommand}"/>
-                <KeyBinding Key="Delete" Command="{Binding DeleteCommand}"/>
-              </ListBox.InputBindings>
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <Grid Height="62" Margin="10,0">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                      <ui:Cover Size="40" Initials="{Binding Initials}" Background="{Binding CoverBrush}"/>
-                      <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+      <DockPanel Margin="0,0,18,0">
+        <ContentControl DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource DownloadNote}" Focusable="False" Margin="0,0,0,14"
+                        Visibility="{Binding Models.Downloading, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        <Border Style="{StaticResource Clipper.Panel}" Padding="8,6">
+          <DockPanel>
+            <ContentControl DockPanel.Dock="Top" Template="{StaticResource TableHeader}"/>
+            <Grid>
+              <ListBox x:Name="List" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource Row}" AutomationProperties.AutomationId="ProjectList">
+                <ListBox.InputBindings>
+                  <KeyBinding Key="Enter" Command="{Binding OpenCommand}"/>
+                  <KeyBinding Key="F2" Command="{Binding RenameCommand}"/>
+                  <KeyBinding Key="Delete" Command="{Binding DeleteCommand}"/>
+                </ListBox.InputBindings>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Height="62" Margin="10,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Cover Size="40" Initials="{Binding Initials}" Background="{Binding CoverBrush}"/>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
                       </StackPanel>
-                    </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding Sources}" FontSize="13" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="2" Text="{Binding Voices}" FontSize="13" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="3" Text="{Binding Clips}" FontSize="13" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="4" Text="{Binding Review}" FontSize="13" Foreground="{DynamicResource Clipper.Muted}" VerticalAlignment="Center"/>
-                    <ui:Pill Grid.Column="5" Text="{Binding StateText}" Kind="{Binding StateKind}"/>
-                    <TextBlock Grid.Column="6" Text="{Binding Activity}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" TextWrapping="NoWrap"/>
-                  </Grid>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-            <TextBlock Text="{Binding NoMatchesText}" Style="{StaticResource Clipper.SecondaryText}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0" Visibility="{Binding NoMatches, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-          </Grid>
-        </DockPanel>
-      </Border>
+                      <TextBlock Grid.Column="1" Text="{Binding Sources}" FontSize="13" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Voices}" FontSize="13" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="3" Text="{Binding Clips}" FontSize="13" VerticalAlignment="Center"/>
+                      <TextBlock Grid.Column="4" Text="{Binding Review}" FontSize="13" Foreground="{DynamicResource Clipper.Muted}" VerticalAlignment="Center"/>
+                      <ui:Pill Grid.Column="5" Text="{Binding StateText}" Kind="{Binding StateKind}"/>
+                      <TextBlock Grid.Column="6" Text="{Binding Activity}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="{Binding NoMatchesText}" Style="{StaticResource Clipper.SecondaryText}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,40,0,0" Visibility="{Binding NoMatches, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            </Grid>
+          </DockPanel>
+        </Border>
+      </DockPanel>
 
       <Border Grid.Column="1" Style="{StaticResource Clipper.Panel}" DataContext="{Binding Selected}" Visibility="{Binding Converter={x:Static ui:Converters.NotNullToVisible}}">
         <DockPanel>

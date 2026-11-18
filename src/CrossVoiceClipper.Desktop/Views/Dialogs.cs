@@ -25,6 +25,9 @@ public sealed class Dialogs
     public Task<bool> ChangeLibraryAsync(ShellViewModel shell) =>
         Task.FromResult(Modal(shell, new ChangeLibraryDialog(shell)) == true);
 
+    public Task<bool> RemoveModelAsync(ShellViewModel shell, LlmDto model) =>
+        Task.FromResult(Modal(shell, new RemoveModelDialog(shell, model)) == true);
+
     public void ShowDiagnostics(ShellViewModel shell)
     {
         if (_diagnostics is { IsLoaded: true })
@@ -45,6 +48,12 @@ public sealed class Dialogs
         while (!string.IsNullOrEmpty(existing) && !Directory.Exists(existing)) existing = Path.GetDirectoryName(existing);
         if (!string.IsNullOrEmpty(existing)) dialog.InitialDirectory = existing;
         return dialog.ShowDialog(Owner) == true ? dialog.FolderName : null;
+    }
+
+    public string? PickFile(string title, string filter)
+    {
+        var dialog = new OpenFileDialog { Title = title, Filter = filter, Multiselect = false, CheckFileExists = true };
+        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
     }
 
     public void OpenFolder(string? path)

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using CrossVoiceClipper.Desktop.Ui;
 using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.Localization;
@@ -18,6 +19,29 @@ public static class Display
     }
 
     public static string Bytes(long? bytes) => bytes is long value ? Bytes(value) : "—";
+
+    /// <summary>A model or download size, always in GB with one decimal so the sizes of a list
+    /// line up («0,1 GB», «1,5 GB»), in the same units as <see cref="Bytes(long)"/>.</summary>
+    public static string Gigabytes(long bytes) =>
+        (bytes / (1024.0 * 1024 * 1024)).ToString("N1", Loc.Instance.Culture) + " GB";
+
+    /// <summary>A graphics card's total memory in whole GB, as cards are sold («32 GB»).</summary>
+    public static string GpuMemory(long bytes) =>
+        Math.Max(1, Math.Round(bytes / (1024.0 * 1024 * 1024))).ToString("N0", Loc.Instance.Culture) + " GB";
+
+    /// <summary>A whole percentage without its sign («57»), rounded down so a task never
+    /// reads 100 before it ends.</summary>
+    public static string Percent(double percent) =>
+        Math.Clamp(Math.Floor(percent), 0, 100).ToString("N0", Loc.Instance.Culture);
+
+    /// <summary>The brush that goes with a state: the colors of the status pills.</summary>
+    public static Brush KindBrush(PillKind kind) => (Brush)Application.Current.FindResource(kind switch
+    {
+        PillKind.Ok => "Clipper.Active",
+        PillKind.Warn => "Clipper.Warning",
+        PillKind.Err => "Clipper.Error",
+        _ => "Clipper.Accent",
+    });
 
     public static string Relative(DateTimeOffset when)
     {
@@ -77,8 +101,11 @@ public static class Display
 
     // ------------------------------------------------------------------ typed errors
 
-    public static string ErrorTitle(string code) =>
-        Loc.Has("Error." + code + ".Title") ? Loc.Text("Error." + code + ".Title") : Loc.Text("Error." + ErrorCodes.Unexpected + ".Title");
+    public static string ErrorTitle(string code) => ErrorTitle(code, null);
+
+    /// <summary>The error title with its arguments, for titles that name something («{file}»).</summary>
+    public static string ErrorTitle(string code, IReadOnlyDictionary<string, string>? args) =>
+        Loc.Has("Error." + code + ".Title") ? Loc.Format("Error." + code + ".Title", args) : Loc.Text("Error." + ErrorCodes.Unexpected + ".Title");
 
     public static string ErrorHelp(string code, IReadOnlyDictionary<string, string>? args) =>
         Loc.Has("Error." + code + ".Help") ? Loc.Format("Error." + code + ".Help", args) : Loc.Text("Error." + ErrorCodes.Unexpected + ".Help");

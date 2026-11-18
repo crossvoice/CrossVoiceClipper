@@ -152,6 +152,30 @@
     <Setter Property="CornerRadius" Value="8"/>
     <Setter Property="Padding" Value="16,14"/>
   </Style>
+  <!-- Slice S1: a warning banner (Clipper keeps working), model cards and an informative inline
+       message. The strip of a model that could not load uses Clipper.HeroErrBrush. -->
+  <Style x:Key="Clipper.BannerWarn" TargetType="Border" BasedOn="{StaticResource Clipper.Banner}">
+    <Setter Property="Background" Value="{DynamicResource Clipper.WarnBackground}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.WarnBorder}"/>
+  </Style>
+  <Style x:Key="Clipper.Card" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Clipper.CardBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="16,14"/>
+  </Style>
+  <Style x:Key="Clipper.CardOn" TargetType="Border" BasedOn="{StaticResource Clipper.Card}">
+    <Setter Property="Background" Value="{DynamicResource Clipper.CardOnBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+  </Style>
+  <Style x:Key="Clipper.InlineInfo" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Clipper.SelectedSoft}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.AccentBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="7"/>
+    <Setter Property="Padding" Value="12,10"/>
+  </Style>
   <Style x:Key="Clipper.CodeBlock" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource Clipper.Code}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Clipper.Border}"/>
@@ -270,7 +294,8 @@
     <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
       <Border x:Name="Frame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="11,10">
-        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left"/>
+        <!-- Left by default; the «Modelos» entry stretches to show its download progress. -->
+        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
       </Border>
       <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Raised}"/></Trigger>
@@ -532,6 +557,35 @@
         <Border x:Name="PART_Track" Background="{DynamicResource Clipper.Raised}" CornerRadius="3"/>
         <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3" HorizontalAlignment="Left"/>
       </Grid>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <!-- The thin bar under the «Modelos» navigation entry while the models download (s1.css .nav .mini). -->
+  <Style x:Key="Clipper.MiniBar" TargetType="ProgressBar" BasedOn="{StaticResource Clipper.Bar}">
+    <Setter Property="Height" Value="3"/>
+  </Style>
+  <!-- Work without a measurable amount (the language model moving to the graphics card): a
+       short segment that runs along the track. -->
+  <Style x:Key="Clipper.BusyBar" TargetType="ContentControl">
+    <Setter Property="Height" Value="6"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContentControl">
+      <Border Background="{DynamicResource Clipper.Raised}" CornerRadius="3" ClipToBounds="True">
+        <!-- The animation belongs to the segment itself: a template trigger that finds it by
+             name can fire before the template exists, which WPF reports as an error. -->
+        <Border Width="70" HorizontalAlignment="Left" Background="{DynamicResource Clipper.Accent}" CornerRadius="3">
+          <Border.RenderTransform><TranslateTransform X="-70"/></Border.RenderTransform>
+          <Border.Triggers>
+            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+              <BeginStoryboard>
+                <Storyboard RepeatBehavior="Forever">
+                  <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-70" To="260" Duration="0:0:1.4"/>
+                </Storyboard>
+              </BeginStoryboard>
+            </EventTrigger>
+          </Border.Triggers>
+        </Border>
+      </Border>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
 </ResourceDictionary>

@@ -51,6 +51,9 @@ Your clips.</value></data>
   <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Nav.Reports" xml:space="preserve"><value>Reports</value></data>
   <data name="Nav.ComingSoon" xml:space="preserve"><value>Coming in a future version of Clipper</value></data>
+  <data name="Nav.Models.Progress" xml:space="preserve"><value>{percent} %</value></data>
+  <data name="Nav.Models.Tooltip" xml:space="preserve"><value>Downloading the engine and the models · {done} of {total} · {left}</value></data>
+  <data name="Nav.Models.TooltipPaused" xml:space="preserve"><value>Download paused · {done} of {total}</value></data>
   <data name="Footer.Tip" xml:space="preserve"><value>Tip:</value></data>
   <data name="Tip.1" xml:space="preserve"><value>Double-click a project to open it.</value></data>
   <data name="Tip.2" xml:space="preserve"><value>F2 renames the selected project.</value></data>
@@ -58,12 +61,16 @@ Your clips.</value></data>
   <data name="Tip.4" xml:space="preserve"><value>Each project is saved in its own subfolder of the library.</value></data>
   <data name="Tip.5" xml:space="preserve"><value>Diagnostics stay on your PC and are kept for 7 days.</value></data>
   <data name="Tip.6" xml:space="preserve"><value>You can move the library to another drive in Settings.</value></data>
+  <data name="Tip.7" xml:space="preserve"><value>If the connection drops, the download continues where it stopped.</value></data>
+  <data name="Tip.8" xml:space="preserve"><value>You can follow the download in «Models», in the side menu.</value></data>
   <data name="Footer.Status.FirstStart" xml:space="preserve"><value>CrossVoice Clipper · First start</value></data>
   <data name="Footer.Status.Global" xml:space="preserve"><value>CrossVoice Clipper · Global settings</value></data>
   <data name="Footer.Status.Project" xml:space="preserve"><value>CrossVoice Clipper · {name}</value></data>
   <data name="Footer.Status.Unavailable" xml:space="preserve"><value>CrossVoice Clipper · Library unavailable</value></data>
   <data name="Footer.Status.Projects.One" xml:space="preserve"><value>CrossVoice Clipper · 1 project</value></data>
   <data name="Footer.Status.Projects.Other" xml:space="preserve"><value>CrossVoice Clipper · {count} projects</value></data>
+  <data name="Footer.Status.Downloading" xml:space="preserve"><value>CrossVoice Clipper · Downloading models {percent} %</value></data>
+  <data name="Footer.Status.DownloadPaused" xml:space="preserve"><value>CrossVoice Clipper · Model download paused · {percent} %</value></data>
   <data name="Banner.Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Banner.ChooseFolder" xml:space="preserve"><value>Choose another folder…</value></data>
   <data name="Banner.ShowDiagnostics" xml:space="preserve"><value>View in diagnostics</value></data>
@@ -104,6 +111,8 @@ Your clips.</value></data>
   <data name="Projects.Library.Drive" xml:space="preserve"><value>Drive {drive}</value></data>
   <data name="Projects.Library.DiskUsed" xml:space="preserve"><value>{percent} % of the drive used</value></data>
   <data name="Projects.Library.ChangeHint" xml:space="preserve"><value>The folder is changed in Settings.</value></data>
+  <data name="Projects.Downloading.Title" xml:space="preserve"><value>The engine and the models are downloading · {percent} %</value></data>
+  <data name="Projects.Downloading.Text" xml:space="preserve"><value>You can already create projects and add sources to them. Extracting clips will need them to finish.</value></data>
   <data name="Library.Safe.Title" xml:space="preserve"><value>Your projects are safe</value></data>
   <data name="Library.Safe.Text" xml:space="preserve"><value>They will appear here when the folder is available again. Clipper has not changed anything in it.</value></data>
   <data name="Detail.Folder" xml:space="preserve"><value>Folder in the library</value></data>
@@ -149,17 +158,30 @@ Your clips.</value></data>
   <data name="Settings.Licenses.Title" xml:space="preserve"><value>Third-party licenses</value></data>
   <data name="Settings.Licenses.Text" xml:space="preserve"><value>Fonts, flags and components included with CrossVoice Clipper.</value></data>
   <data name="Settings.Licenses.Open" xml:space="preserve"><value>View licenses</value></data>
-  <data name="FirstStart.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 1 OF 3</value></data>
+  <data name="FirstStart.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 1 OF 2</value></data>
   <data name="FirstStart.Title" xml:space="preserve"><value>Welcome to CrossVoice Clipper</value></data>
   <data name="FirstStart.Subtitle" xml:space="preserve"><value>Before you start, choose the language and where your projects are saved. You can change both later in Settings.</value></data>
   <data name="FirstStart.Language.Hint" xml:space="preserve"><value>Taken from Windows. The change applies at once.</value></data>
   <data name="FirstStart.Library.Title" xml:space="preserve"><value>Library folder</value></data>
   <data name="FirstStart.Library.Text" xml:space="preserve"><value>Each project will have its own subfolder here.</value></data>
   <data name="FirstStart.Library.Info" xml:space="preserve"><value>Downloaded sources, the WAV master clips and their catalog go here. A season can take several GB: if you have another drive with more space, choose it now.</value></data>
-  <data name="FirstStart.Later" xml:space="preserve"><value>The model download arrives in a future version.</value></data>
+  <data name="FirstStart.NextStep" xml:space="preserve"><value>Next: model download</value></data>
   <data name="FirstStart.Continue" xml:space="preserve"><value>Continue</value></data>
   <data name="FirstStart.DefaultFolder" xml:space="preserve"><value>Library</value></data>
   <data name="FirstStart.PickFolder" xml:space="preserve"><value>Choose the library folder</value></data>
+  <!-- First start, step 2 (screen 22 B): the model download. -->
+  <data name="FirstStart.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="FirstStart.Models.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 2 OF 2</value></data>
+  <data name="FirstStart.Models.Title" xml:space="preserve"><value>Download the models</value></data>
+  <data name="FirstStart.Models.Subtitle" xml:space="preserve"><value>Clipper works offline: the engine and the models are downloaded once, checked and kept on your PC.</value></data>
+  <data name="FirstStart.Models.Column.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="FirstStart.Models.Column.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="FirstStart.Models.Column.Progress" xml:space="preserve"><value>Progress</value></data>
+  <data name="FirstStart.Models.Column.State" xml:space="preserve"><value>Status</value></data>
+  <data name="FirstStart.Models.Info" xml:space="preserve"><value>No need to wait: the download continues while you use Clipper, and you can follow it in {models}, in the side menu. You can create projects now; extracting clips will need the engine and the four models.</value></data>
+  <data name="FirstStart.Models.LaterHint" xml:space="preserve"><value>You can change the language model later in Models.</value></data>
+  <data name="FirstStart.Models.OfflineHint" xml:space="preserve"><value>You can continue: the download will resume in the background when the connection is back.</value></data>
+  <data name="FirstStart.Models.NoGpuHint" xml:space="preserve"><value>You can continue and create projects; extracting clips needs a compatible graphics card.</value></data>
   <data name="NameDialog.Create.Eyebrow" xml:space="preserve"><value>NEW PROJECT</value></data>
   <data name="NameDialog.Create.Title" xml:space="preserve"><value>Create project</value></data>
   <data name="NameDialog.Create.Action" xml:space="preserve"><value>Create project</value></data>
@@ -230,6 +252,105 @@ Your clips.</value></data>
   <data name="Time.YesterdayAt" xml:space="preserve"><value>Yesterday, {time}</value></data>
   <data name="Time.TodayLower" xml:space="preserve"><value>today</value></data>
   <data name="Time.YesterdayLower" xml:space="preserve"><value>yesterday</value></data>
+  <!-- Models page (screen 21 A), the model download (22 B) and its problems (23 A). -->
+  <data name="Models.Eyebrow" xml:space="preserve"><value>GLOBAL MANAGEMENT</value></data>
+  <data name="Models.Title" xml:space="preserve"><value>Models</value></data>
+  <data name="Models.Subtitle" xml:space="preserve"><value>With them Clipper transcribes, recognizes the voices and classifies the clips. They serve every project.</value></data>
+  <data name="Models.Join" xml:space="preserve"><value>{first} · {second}</value></data>
+  <data name="Models.Gpu.Name" xml:space="preserve"><value>{name} · {memory}</value></data>
+  <data name="Models.Gpu.NotFound" xml:space="preserve"><value>No NVIDIA graphics card</value></data>
+  <data name="Models.Gpu.Compatible" xml:space="preserve"><value>compatible</value></data>
+  <data name="Models.Gpu.Incompatible" xml:space="preserve"><value>not compatible</value></data>
+  <data name="Models.Gpu.OldDriver" xml:space="preserve"><value>driver too old</value></data>
+  <data name="Models.Totals" xml:space="preserve"><value>Download {download} · takes ≈ {disk}</value></data>
+  <data name="Models.Engine.Name" xml:space="preserve"><value>Model engine</value></data>
+  <data name="Models.Engine.Text" xml:space="preserve"><value>Runs the models on your graphics card · installed once</value></data>
+  <data name="Models.Engine.TileText" xml:space="preserve"><value>Runs the models on your graphics card</value></data>
+  <data name="Models.Transcription.Name" xml:space="preserve"><value>Transcription</value></data>
+  <data name="Models.Transcription.Text" xml:space="preserve"><value>Turns speech into text with its timing</value></data>
+  <data name="Models.Voices.Name" xml:space="preserve"><value>Voice recognition</value></data>
+  <data name="Models.Voices.Text" xml:space="preserve"><value>Tells who is speaking</value></data>
+  <data name="Models.Sounds.Name" xml:space="preserve"><value>Special sounds</value></data>
+  <data name="Models.Sounds.Text" xml:space="preserve"><value>Laughter, screams, crying and effort sounds</value></data>
+  <data name="Models.Llm.RowName" xml:space="preserve"><value>{name} · recommended</value></data>
+  <data name="Models.Llm.RowText" xml:space="preserve"><value>Classifies and translates the phrases · uses ≈ {memory} of GPU memory</value></data>
+  <data name="Models.Llm.ImportedName" xml:space="preserve"><value>{name} · imported</value></data>
+  <data name="Models.State.Verified" xml:space="preserve"><value>✓ Verified</value></data>
+  <data name="Models.State.Ready" xml:space="preserve"><value>✓ Ready</value></data>
+  <data name="Models.State.Downloading" xml:space="preserve"><value>● Downloading {percent} %</value></data>
+  <data name="Models.State.Offline" xml:space="preserve"><value>Paused · no connection</value></data>
+  <data name="Models.State.Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Models.State.Installing" xml:space="preserve"><value>● Installing…</value></data>
+  <data name="Models.State.Checking" xml:space="preserve"><value>● Checking…</value></data>
+  <data name="Models.State.Installed" xml:space="preserve"><value>Installed</value></data>
+  <data name="Models.State.Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Models.State.Missing" xml:space="preserve"><value>Not downloaded</value></data>
+  <data name="Models.State.Failed" xml:space="preserve"><value>✕ Failed</value></data>
+  <data name="Models.Reason.Verification" xml:space="preserve"><value>The file was not correct and has been deleted</value></data>
+  <data name="Models.Reason.Download" xml:space="preserve"><value>The server did not deliver it</value></data>
+  <data name="Models.Reason.Install" xml:space="preserve"><value>It could not be installed</value></data>
+  <data name="Models.Reason.EngineCheck" xml:space="preserve"><value>It did not work on your graphics card</value></data>
+  <data name="Models.Progress.Line" xml:space="preserve"><value>Downloaded {done} of {total} · {percent} %</value></data>
+  <data name="Models.Progress.Done" xml:space="preserve"><value>Everything downloaded and checked · {total}</value></data>
+  <data name="Models.Progress.Minutes.One" xml:space="preserve"><value>about 1 min left</value></data>
+  <data name="Models.Progress.Minutes.Other" xml:space="preserve"><value>about {count} min left</value></data>
+  <data name="Models.Progress.UnderMinute" xml:space="preserve"><value>less than a minute left</value></data>
+  <data name="Models.Progress.Estimating" xml:space="preserve"><value>estimating the time left</value></data>
+  <data name="Models.Progress.Paused" xml:space="preserve"><value>paused</value></data>
+  <data name="Models.Progress.Installing" xml:space="preserve"><value>installing and checking</value></data>
+  <data name="Models.Progress.Stopped" xml:space="preserve"><value>not finished</value></data>
+  <data name="Models.Banner.Disk.Title" xml:space="preserve"><value>Not enough space on drive {drive}</value></data>
+  <data name="Models.Banner.Disk.Text" xml:space="preserve"><value>Clipper needs ≈ {needed} to install everything and {free} are free. Free at least {missing} and select Retry.</value></data>
+  <data name="Models.Banner.Retrying" xml:space="preserve"><value>Automatic retry in {seconds} s.</value></data>
+  <data name="Models.Banner.RetryingNow" xml:space="preserve"><value>Retrying…</value></data>
+  <data name="Models.Banner.RetryNow" xml:space="preserve"><value>Retry now</value></data>
+  <data name="Models.Active.Label" xml:space="preserve"><value>ACTIVE LANGUAGE MODEL</value></data>
+  <data name="Models.Active.Name" xml:space="preserve"><value>{name} · {quantization}</value></data>
+  <data name="Models.Active.Text" xml:space="preserve"><value>Classifies and translates the phrases of every project</value></data>
+  <data name="Models.Active.Gpu" xml:space="preserve"><value>Graphics card</value></data>
+  <data name="Models.Active.Memory" xml:space="preserve"><value>GPU memory</value></data>
+  <data name="Models.Runtime.NotLoaded" xml:space="preserve"><value>○ Not loaded</value></data>
+  <data name="Models.Runtime.Loading" xml:space="preserve"><value>● Loading…</value></data>
+  <data name="Models.Runtime.Loaded" xml:space="preserve"><value>● Loaded</value></data>
+  <data name="Models.Runtime.Failed" xml:space="preserve"><value>✕ Could not load</value></data>
+  <data name="Models.Runtime.NotLoadedText" xml:space="preserve"><value>Loads when an extraction starts</value></data>
+  <data name="Models.Runtime.NotReadyText" xml:space="preserve"><value>Can load once the download ends</value></data>
+  <data name="Models.Runtime.LoadingText" xml:space="preserve"><value>Moving ≈ {size} to the graphics card</value></data>
+  <data name="Models.Runtime.LoadedText" xml:space="preserve"><value>{used} of {total}</value></data>
+  <data name="Models.Runtime.FailedText" xml:space="preserve"><value>Needs ≈ {size} of GPU memory</value></data>
+  <data name="Models.Load" xml:space="preserve"><value>Load now</value></data>
+  <data name="Models.Release" xml:space="preserve"><value>Free memory</value></data>
+  <data name="Models.UseRecommended" xml:space="preserve"><value>Use {name}</value></data>
+  <data name="Models.Llm.Title" xml:space="preserve"><value>Language model</value></data>
+  <data name="Models.Llm.Hint" xml:space="preserve"><value>One is used at a time · the CrossVoice team recommends the ones it has tried</value></data>
+  <data name="Models.Llm.Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Models.Llm.RecommendedText" xml:space="preserve"><value>Light and accurate for classifying short phrases and translating them.</value></data>
+  <data name="Models.Llm.File" xml:space="preserve"><value>File</value></data>
+  <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU memory</value></data>
+  <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
+  <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Active</value></data>
+  <data name="Models.Llm.Verified" xml:space="preserve"><value>Verified</value></data>
+  <data name="Models.Llm.Untested" xml:space="preserve"><value>Not tried by CrossVoice</value></data>
+  <data name="Models.Llm.Use" xml:space="preserve"><value>Use</value></data>
+  <data name="Models.Llm.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Models.Llm.DownloadAndUse" xml:space="preserve"><value>Download and use</value></data>
+  <data name="Models.Import.Title" xml:space="preserve"><value>Already have another model?</value></data>
+  <data name="Models.Import.Text" xml:space="preserve"><value>Use a language model that is already on your PC. The CrossVoice team has not tried it, so results may vary.</value></data>
+  <data name="Models.Import.Action" xml:space="preserve"><value>Import model…</value></data>
+  <data name="Models.Import.Busy" xml:space="preserve"><value>Importing…</value></data>
+  <data name="Models.Import.BusyText" xml:space="preserve"><value>Checking the file; a large model can take a few minutes.</value></data>
+  <data name="Models.Import.DialogTitle" xml:space="preserve"><value>Import a language model</value></data>
+  <data name="Models.Import.Filter" xml:space="preserve"><value>Language models (*.gguf)|*.gguf</value></data>
+  <data name="Models.Included.Title" xml:space="preserve"><value>Included with this version of Clipper</value></data>
+  <data name="Models.Included.Text" xml:space="preserve"><value>The engine and the audio models arrive and are updated with each version of CrossVoice Clipper; you do not need to choose them. Download sizes.</value></data>
+  <data name="Models.Included.AllVerified" xml:space="preserve"><value>✓ {count} verified</value></data>
+  <data name="Models.Included.SomeVerified" xml:space="preserve"><value>{count} of {total} verified</value></data>
+  <data name="Models.Storage.Label" xml:space="preserve"><value>Stored in</value></data>
+  <data name="Models.Storage.Text" xml:space="preserve"><value>Taking ≈ {used} · drive {drive} with {free} free</value></data>
+  <data name="Models.RemoveDialog.Caption" xml:space="preserve"><value>Remove model</value></data>
+  <data name="Models.RemoveDialog.Question" xml:space="preserve"><value>Remove {name}?</value></data>
+  <data name="Models.RemoveDialog.Text" xml:space="preserve"><value>Clipper stops offering it and deletes its copy in the model folder. The original file on your PC is not touched.</value></data>
+  <data name="Models.RemoveDialog.RecommendedText" xml:space="preserve"><value>Its file is deleted from the model folder to free the space. You can download it again at any time with «Download and use».</value></data>
   <data name="Error.unexpected.Title" xml:space="preserve"><value>Something unexpected happened</value></data>
   <data name="Error.unexpected.Help" xml:space="preserve"><value>Clipper recorded the details in diagnostics. Try again; if it happens again, copy the details from diagnostics.</value></data>
   <data name="Error.request.invalid.Title" xml:space="preserve"><value>Clipper sent an invalid request</value></data>
@@ -307,4 +428,39 @@ Your clips.</value></data>
   <data name="Event.project.opened" xml:space="preserve"><value>Project opened: {name}</value></data>
   <data name="Event.project.deleted_permanently" xml:space="preserve"><value>Project deleted permanently: {name}</value></data>
   <data name="Event.diagnostics.pruned" xml:space="preserve"><value>Old diagnostics removed</value></data>
+  <data name="Error.models.gpu_unavailable.Title" xml:space="preserve"><value>Clipper needs a compatible graphics card</value></data>
+  <data name="Error.models.gpu_unavailable.Help" xml:space="preserve"><value>It needs an NVIDIA GeForce RTX 3070 or newer. If you have one, install or update its driver and restart Clipper.</value></data>
+  <data name="Error.models.disk_space_insufficient.Title" xml:space="preserve"><value>Not enough space for the models</value></data>
+  <data name="Error.models.disk_space_insufficient.Help" xml:space="preserve"><value>Free some space on the models' drive and select Retry.</value></data>
+  <data name="Error.models.download_interrupted.Title" xml:space="preserve"><value>The connection was lost</value></data>
+  <data name="Error.models.download_interrupted.Help" xml:space="preserve"><value>The download will resume on its own where it stopped as soon as the connection is back.</value></data>
+  <data name="Error.models.download_failed.Title" xml:space="preserve"><value>{file} could not be downloaded</value></data>
+  <data name="Error.models.download_failed.Help" xml:space="preserve"><value>The server did not deliver it. Try again later; the details are in the diagnostics.</value></data>
+  <data name="Error.models.verification_failed.Title" xml:space="preserve"><value>{file} did not pass the check</value></data>
+  <data name="Error.models.verification_failed.Help" xml:space="preserve"><value>The downloaded file was not correct and has been deleted. Select Retry to download it again.</value></data>
+  <data name="Error.models.install_failed.Title" xml:space="preserve"><value>The models' engine could not be installed</value></data>
+  <data name="Error.models.install_failed.Help" xml:space="preserve"><value>Select Retry. If it happens again, the details are in the diagnostics.</value></data>
+  <data name="Error.models.engine_check_failed.Title" xml:space="preserve"><value>The models' engine did not pass the check</value></data>
+  <data name="Error.models.engine_check_failed.Help" xml:space="preserve"><value>Clipper could not use the models on your graphics card. Update its driver and select Retry; the details are in the diagnostics.</value></data>
+  <data name="Error.models.not_ready.Title" xml:space="preserve"><value>The models are not ready yet</value></data>
+  <data name="Error.models.not_ready.Help" xml:space="preserve"><value>Wait for the download to finish in Models.</value></data>
+  <data name="Error.models.llm_load_failed.Title" xml:space="preserve"><value>The language model could not be loaded</value></data>
+  <data name="Error.models.llm_load_failed.Help" xml:space="preserve"><value>It may not fit in the graphics card's memory. Close other applications, such as a game, or use the recommended model.</value></data>
+  <data name="Error.models.llm_not_found.Title" xml:space="preserve"><value>That model is no longer there</value></data>
+  <data name="Error.models.llm_not_found.Help" xml:space="preserve"><value>Open Models again.</value></data>
+  <data name="Error.models.llm_in_use.Title" xml:space="preserve"><value>That model is in use</value></data>
+  <data name="Error.models.llm_in_use.Help" xml:space="preserve"><value>Activate another model or free its memory before removing it.</value></data>
+  <data name="Error.models.import_invalid.Title" xml:space="preserve"><value>That file is not a language model</value></data>
+  <data name="Error.models.import_invalid.Help" xml:space="preserve"><value>Choose a .gguf file.</value></data>
+  <data name="Event.models.provisioning_started" xml:space="preserve"><value>Model download started</value></data>
+  <data name="Event.models.package_ready" xml:space="preserve"><value>Installed and checked: {package}</value></data>
+  <data name="Event.models.engine_verified" xml:space="preserve"><value>The models' engine passed its check on the graphics card</value></data>
+  <data name="Event.models.provisioning_completed" xml:space="preserve"><value>Models ready</value></data>
+  <data name="Event.models.llm_activated" xml:space="preserve"><value>Active language model: {name}</value></data>
+  <data name="Event.models.llm_imported" xml:space="preserve"><value>Model imported: {name}</value></data>
+  <data name="Event.models.llm_removed" xml:space="preserve"><value>Model removed: {name}</value></data>
+  <data name="Event.models.llm_loaded" xml:space="preserve"><value>Language model loaded: {id}</value></data>
+  <data name="Event.models.llm_released" xml:space="preserve"><value>Language model memory freed</value></data>
+  <data name="Error.models.import_failed.Title" xml:space="preserve"><value>The model could not be imported</value></data>
+  <data name="Error.models.import_failed.Help" xml:space="preserve"><value>Clipper could not read or copy the file. Check that it is not open in another program and that the drive has free space, then try again.</value></data>
 </root>

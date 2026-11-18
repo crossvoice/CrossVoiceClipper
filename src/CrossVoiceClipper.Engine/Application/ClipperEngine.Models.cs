@@ -1,0 +1,789 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Inference;
+using CrossVoiceClipper.Engine.Infrastructure.Models;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+namespace CrossVoiceClipper.Engine.Application;
+
+/// <summary>Model provisioning and the LLM runtime (slice S1; D11, D38, D44, D61–D66).</summary>
+public sealed class ModelsOptions
+{
+    /// <summary>The model store; by default «models» under the application data (D66).</summary>
+    public string? StoreFolder { get; init; }
+    /// <summary>The inference process script; by default «inference/clipper_inference.py» next to the Host.</summary>
+    public string? InferenceScript { get; init; }
+    /// <summary>Resume an unfinished download when the Engine starts (false in tests).</summary>
+    public bool ResumeOnStart { get; init; } = true;
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(20);
+    internal ModelCatalog? Catalog { get; init; }
+    internal HttpMessageHandler? Http { get; init; }
+    internal IGpuProbe? Gpu { get; init; }
+    internal IEngineInstaller? Installer { get; init; }
+    internal ILlmServerLauncher? LlmLauncher { get; init; }
+    /// <summary>Free bytes on the store's drive (tests); by default the real drive.</summary>
+    internal Func<long?>? FreeSpace { get; init; }
+    /// <summary>How long a download may receive no data before it counts as a lost connection.</summary>
+    internal TimeSpan ReadTimeout { get; init; } = TimeSpan.FromSeconds(60);
+}
+
+public sealed partial class ClipperEngine
+{
+    const string EngineCheckId = "engine.check";
+    /// <summary>Disk the installed engine needs beyond its downloads (measured in S1).</summary>
+    static readonly IReadOnlyDictionary<string, long> InstallBytes = new Dictionary<string, long>
+    {
+        [ModelCatalog.PythonPackage] = 250_000_000,
+        [ModelCatalog.LlamaPackage] = 120_000_000,
+        [ModelCatalog.WheelsPackage] = 8_100_000_000,
+    };
+
+    readonly object _modelsSync = new();
+    ModelCatalog _catalog = null!;
+    ModelStore _store = null!;
+    Downloader _downloader = null!;
+    IGpuProbe _gpuProbe = null!;
+    IEngineInstaller _installer = null!;
+    ILlmServerLauncher _llmLauncher = null!;
+    TimeSpan _retryDelay;
+    Func<long?>? _freeSpace;
+    string _logsFolder = null!;
+
+    GpuDto? _gpu;
+    Task? _provisioning;
+    CancellationTokenSource? _provisioningStop;
+    bool _paused;
+    readonly Dictionary<string, (PackageState State, string? Error)> _packageState = [];
+    string? _provisioningError;
+    IReadOnlyDictionary<string, string> _provisioningErrorArgs = new Dictionary<string, string>();
+    DateTimeOffset? _retryAt;
+    long _lastProgressTicks;
+    long _usedBytes;
+    long _usedBytesTicks = long.MinValue / 2;
+
+    ILlmServer? _llm;
+    string? _llmId;
+    LlmRuntimeState _llmState = LlmRuntimeState.NotLoaded;
+    string? _llmError;
+    long? _llmMemory;
+    readonly SemaphoreSlim _llmGate = new(1, 1);
+    CancellationTokenSource? _llmLoading;
+    /// <summary>Serializes the calls that change the LLMs (activate, import, remove), as the
+    /// S0 calls are serialized (Technical Architecture §7).</summary>
+    readonly object _llmChanges = new();
+    /// <summary>A start asked for while a run is ending (a pause winding down, or a newly
+    /// active LLM): run again once it ends.</summary>
+    bool _restartRequested;
+
+    void InitializeModels(EngineOptions options)
+    {
+        var models = options.Models;
+        _catalog = models.Catalog ?? ModelCatalog.LoadEmbedded();
+        _store = new ModelStore(models.StoreFolder ?? Path.Combine(options.DataDirectory, "models"));
+        var http = models.Http is null
+            ? new HttpClient { Timeout = TimeSpan.FromMinutes(2) }
+            : new HttpClient(models.Http, disposeHandler: false) { Timeout = TimeSpan.FromMinutes(2) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("CrossVoiceClipper/1.0");
+        _downloader = new Downloader(http, models.ReadTimeout);
+        _gpuProbe = models.Gpu ?? new NvidiaSmiProbe();
+        _installer = models.Installer ?? new EngineInstaller(models.InferenceScript
+            ?? Path.Combine(AppContext.BaseDirectory, "inference", "clipper_inference.py"));
+        _llmLauncher = models.LlmLauncher ?? new LlamaServerLauncher();
+        _retryDelay = models.RetryDelay;
+        _freeSpace = models.FreeSpace;
+        _logsFolder = Path.Combine(_diagnostics.FolderPath, "models");
+        // Resume off the constructor: a GPU check that fails or hangs must never stop the Host
+        // from starting (projects work without models).
+        if (models.ResumeOnStart && _app.Get(AppStore.KeyModelsWanted) == "true" && !AllReady())
+            _ = Task.Run(StartModelsSafely);
+    }
+
+    /// <summary>Starts provisioning in the background, recording a refusal (no compatible GPU)
+    /// as the provisioning error instead of throwing.</summary>
+    void StartModelsSafely()
+    {
+        try { StartModels(); }
+        catch (ClipperException ex)
+        {
+            lock (_modelsSync)
+            {
+                _provisioningError = ex.Code;
+                _provisioningErrorArgs = ex.Args;
+            }
+            Log(DiagnosticLevels.Warning, ex.Code, ex.Args, ex.Detail);
+            RaiseModelsChanged();
+        }
+    }
+
+    // ------------------------------------------------------------------ overview
+
+    public ModelsDto GetModels(bool refreshGpu = false)
+    {
+        GpuDto? gpu;
+        lock (_modelsSync) gpu = refreshGpu ? null : _gpu;
+        if (gpu is null)
+        {
+            gpu = _gpuProbe.Probe(); // outside the lock: nvidia-smi can be slow
+            lock (_modelsSync) _gpu = gpu;
+        }
+        // The run's state is read before the packages, so a run reported as ended never comes
+        // with package states from before it ended.
+        bool running, paused;
+        DateTimeOffset? retryAt;
+        string? error;
+        IReadOnlyDictionary<string, string> errorArgs;
+        lock (_modelsSync)
+        {
+            running = _provisioning is { IsCompleted: false };
+            paused = _paused;
+            retryAt = _retryAt;
+            error = _provisioningError;
+            errorArgs = _provisioningErrorArgs;
+        }
+        var packages = PackageOrder().Select(PackageDto).ToList();
+        packages.Add(EngineCheckDto());
+        var llms = ListLlms();
+        long done = packages.Sum(p => p.DoneBytes) + llms.Where(l => l.Source == LlmSource.Recommended && l.Active).Sum(l => l.DoneBytes);
+        long total = packages.Sum(p => p.DownloadBytes) + llms.Where(l => l.Source == LlmSource.Recommended && l.Active).Sum(l => l.SizeBytes);
+        var storage = Storage(total - done);
+        var ready = AllReady();
+        lock (_modelsSync)
+        {
+            if (_llmState == LlmRuntimeState.Loaded && _llm is { HasExited: true })
+            {
+                _llmState = LlmRuntimeState.Failed;
+                _llmError = ErrorCodes.ModelsLlmLoadFailed;
+                _llmMemory = null;
+            }
+            var provisioning = new ProvisioningDto(running, paused, done, total, retryAt, error, errorArgs);
+            var runtime = new LlmRuntimeDto(_llmState, _llmId, _llmMemory, _llmError);
+            return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready);
+        }
+    }
+
+    IEnumerable<CatalogPackage> PackageOrder() =>
+    [
+        _catalog.Package(ModelCatalog.PythonPackage), _catalog.Package(ModelCatalog.LlamaPackage),
+        _catalog.Package(ModelCatalog.WheelsPackage),
+        .. _catalog.Packages.Where(p => p.Group == ModelGroups.Audio),
+    ];
+
+    /// <summary>The wheels are installed into Python's own folder, so a new Python means
+    /// installing them again: their marker includes Python's fingerprint.</summary>
+    string Fingerprint(CatalogPackage package) => package.Id == ModelCatalog.WheelsPackage
+        ? package.Fingerprint + _catalog.Package(ModelCatalog.PythonPackage).Fingerprint
+        : package.Fingerprint;
+
+    bool PackageReady(CatalogPackage package) => _store.IsInstalled(package.Id, Fingerprint(package)) && package.Id switch
+    {
+        ModelCatalog.PythonPackage => File.Exists(_store.PythonExe),
+        ModelCatalog.LlamaPackage => File.Exists(_store.LlamaServerExe),
+        ModelCatalog.WheelsPackage => true,
+        _ => package.Files.All(f => File.Exists(_store.FilePath(f))),
+    };
+
+    string EngineFingerprint() => string.Concat(PackageOrder().Select(p => p.Fingerprint));
+
+    bool EngineChecked() => _store.IsInstalled(EngineCheckId, EngineFingerprint());
+
+    bool LlmReady(CatalogLlm llm) => _store.IsInstalled(llm.Id, LlmFingerprint(llm)) && llm.Files.All(f => File.Exists(_store.FilePath(f)));
+
+    static string LlmFingerprint(CatalogLlm llm) => string.Join("", llm.Files.Select(f => f.Sha256));
+
+    bool AllReady() => PackageOrder().All(PackageReady) && EngineChecked() && ActiveLlmReady();
+
+    bool ActiveLlmReady()
+    {
+        var id = ActiveLlmId();
+        var catalog = _catalog.Llms.FirstOrDefault(l => l.Id == id);
+        return catalog is not null ? LlmReady(catalog) : ActiveLlmPath(id) is not null;
+    }
+
+    ModelPackageDto PackageDto(CatalogPackage package)
+    {
+        var ready = PackageReady(package);
+        var done = ready ? package.DownloadBytes : package.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size));
+        (PackageState State, string? Error) state;
+        lock (_modelsSync) state = _packageState.GetValueOrDefault(package.Id, (PackageState.Missing, null));
+        var current = ready ? PackageState.Ready
+            : state.State is PackageState.Missing or PackageState.Ready ? (_provisioning is { IsCompleted: false } ? PackageState.Waiting : PackageState.Missing)
+            : state.State;
+        if (current == PackageState.Waiting && _paused) current = PackageState.Paused;
+        return new ModelPackageDto(package.Id, package.Group, current, package.DownloadBytes, done, ready ? null : state.Error);
+    }
+
+    ModelPackageDto EngineCheckDto()
+    {
+        if (EngineChecked()) return new ModelPackageDto(EngineCheckId, ModelGroups.Engine, PackageState.Ready, 0, 0, null);
+        lock (_modelsSync)
+        {
+            var state = _packageState.GetValueOrDefault(EngineCheckId, (PackageState.Missing, null));
+            return new ModelPackageDto(EngineCheckId, ModelGroups.Engine, state.State == PackageState.Ready ? PackageState.Missing : state.State, 0, 0, state.Error);
+        }
+    }
+
+    ModelStorageDto Storage(long remainingDownload)
+    {
+        var installPending = PackageOrder().Where(p => !PackageReady(p)).Sum(p => InstallBytes.GetValueOrDefault(p.Id));
+        string? drive = null;
+        long? free = null;
+        try
+        {
+            var info = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(_store.Root))!);
+            drive = info.Name.TrimEnd('\\');
+            free = info.AvailableFreeSpace;
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException) { }
+        if (_freeSpace is not null) free = _freeSpace();
+        long used;
+        lock (_modelsSync)
+        {
+            if (Environment.TickCount64 - _usedBytesTicks > 10_000) { _usedBytes = _store.UsedBytes(); _usedBytesTicks = Environment.TickCount64; }
+            used = _usedBytes;
+        }
+        var installed = InstallBytes.Values.Sum()
+            + _catalog.Packages.Where(p => p.Group == ModelGroups.Audio).Sum(p => p.DownloadBytes)
+            + (_catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId())?.Files.Sum(f => f.Size) ?? 0);
+        return new ModelStorageDto(_store.Root, used, drive, free, Math.Max(0, remainingDownload) + installPending, installed);
+    }
+
+    // ------------------------------------------------------------------ provisioning (22 B)
+
+    /// <summary>Starts or resumes the download and installation in the background. It needs a
+    /// compatible GPU (D61) and enough free space.</summary>
+    public ModelsDto StartModels()
+    {
+        var gpu = GetModels(refreshGpu: true).Gpu;
+        if (gpu.Status != GpuStatus.Compatible)
+            throw new ClipperException(ErrorCodes.ModelsGpuUnavailable, $"{gpu.Name ?? "no NVIDIA GPU"}: {gpu.Status}",
+                ClipperException.Arg("reason", gpu.Status.ToString()));
+        lock (_modelsSync)
+        {
+            _app.Set((AppStore.KeyModelsWanted, "true"));
+            _paused = false;
+            if (_provisioning is { IsCompleted: false })
+            {
+                // A pause winding down, or something the running pass may already have passed
+                // (a newly active LLM): run again as soon as this run ends.
+                _restartRequested = true;
+                return GetModels();
+            }
+            _provisioningError = null;
+            _provisioningErrorArgs = new Dictionary<string, string>();
+            _retryAt = null;
+            foreach (var key in _packageState.Where(p => p.Value.State == PackageState.Failed).Select(p => p.Key).ToList())
+                _packageState[key] = (PackageState.Missing, null);
+            _provisioningStop = new CancellationTokenSource();
+            var stop = _provisioningStop.Token;
+            _provisioning = Task.Run(() => ProvisionAsync(stop), CancellationToken.None);
+        }
+        RaiseModelsChanged();
+        return GetModels();
+    }
+
+    public ModelsDto PauseModels()
+    {
+        CancellationTokenSource? stop = null;
+        lock (_modelsSync)
+        {
+            if (_provisioning is { IsCompleted: false })
+            {
+                _paused = true;
+                _restartRequested = false;
+                stop = _provisioningStop;
+                // A pause holds until the user resumes, also across restarts (for example on a
+                // metered connection).
+                _app.Set((AppStore.KeyModelsWanted, "paused"));
+            }
+        }
+        stop?.Cancel();
+        RaiseModelsChanged();
+        return GetModels();
+    }
+
+    async Task ProvisionAsync(CancellationToken stop)
+    {
+        Log(DiagnosticLevels.Info, EventCodes.ModelsProvisioningStarted);
+        string? current = null;
+        try
+        {
+            var remaining = GetModels().Storage;
+            if (remaining.FreeBytes is { } free && free < remaining.RequiredBytes)
+                throw new ClipperException(ErrorCodes.ModelsDiskSpaceInsufficient, $"{remaining.DriveName}: {free} free, {remaining.RequiredBytes} needed",
+                    new Dictionary<string, string>
+                    {
+                        ["drive"] = remaining.DriveName ?? "", ["free"] = free.ToString(), ["needed"] = remaining.RequiredBytes.ToString(),
+                    });
+            foreach (var package in PackageOrder())
+            {
+                if (PackageReady(package)) continue;
+                current = package.Id;
+                await DownloadFilesAsync(package.Id, package.Files, stop).ConfigureAwait(false);
+                SetPackageState(package.Id, package.Group == ModelGroups.Engine ? PackageState.Installing : PackageState.Checking);
+                await Task.Run(() => InstallPackage(package, stop), stop).ConfigureAwait(false);
+                _store.MarkInstalled(package.Id, Fingerprint(package));
+                SetPackageState(package.Id, PackageState.Ready);
+                Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", package.Id));
+            }
+            var llm = _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId());
+            if (llm is not null && !LlmReady(llm))
+            {
+                current = llm.Id;
+                await DownloadFilesAsync(llm.Id, llm.Files, stop).ConfigureAwait(false);
+                _store.MarkInstalled(llm.Id, LlmFingerprint(llm));
+                SetPackageState(llm.Id, PackageState.Ready);
+                Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", llm.Id));
+            }
+            if (!EngineChecked())
+            {
+                current = EngineCheckId;
+                SetPackageState(EngineCheckId, PackageState.Checking);
+                var detail = await _installer.CheckAsync(_store, Path.Combine(_logsFolder, "engine-check.log"), stop).ConfigureAwait(false);
+                _store.MarkInstalled(EngineCheckId, EngineFingerprint(), detail);
+                SetPackageState(EngineCheckId, PackageState.Ready);
+                Log(DiagnosticLevels.Info, EventCodes.ModelsEngineVerified, detail: detail);
+                RemoveInstalledArchives();
+            }
+            Log(DiagnosticLevels.Info, EventCodes.ModelsProvisioningCompleted);
+        }
+        catch (Exception) when (stop.IsCancellationRequested)
+        {
+            // Whatever the pause interrupted (a download, pip, the check), it is a pause.
+            if (current is not null) SetPackageState(current, PackageState.Paused);
+        }
+        catch (ClipperException ex)
+        {
+            lock (_modelsSync)
+            {
+                _provisioningError = ex.Code;
+                _provisioningErrorArgs = ex.Args;
+                if (current is not null) _packageState[current] = (PackageState.Failed, ex.Code);
+            }
+            Log(DiagnosticLevels.Error, ex.Code, ex.Args, ex.Detail);
+        }
+        catch (Exception ex)
+        {
+            lock (_modelsSync)
+            {
+                _provisioningError = ErrorCodes.Unexpected;
+                if (current is not null) _packageState[current] = (PackageState.Failed, ErrorCodes.Unexpected);
+            }
+            Log(DiagnosticLevels.Error, ErrorCodes.Unexpected, null, ex.ToString());
+        }
+        finally
+        {
+            bool again;
+            Task? self;
+            lock (_modelsSync)
+            {
+                _retryAt = null;
+                again = _restartRequested && !_paused;
+                _restartRequested = false;
+                self = _provisioning;
+            }
+            RaiseModelsChanged();
+            if (again && self is not null)
+                _ = self.ContinueWith(_ => StartModelsSafely(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        }
+    }
+
+    /// <summary>Downloads every missing file; a lost connection waits and resumes where it
+    /// stopped, as many times as needed, until paused.</summary>
+    async Task DownloadFilesAsync(string id, IReadOnlyList<CatalogFile> files, CancellationToken stop)
+    {
+        foreach (var file in files)
+        {
+            var target = _store.FilePath(file);
+            if (File.Exists(target))
+            {
+                if (new FileInfo(target).Length == file.Size
+                    && string.Equals(await Downloader.HashAsync(target, stop).ConfigureAwait(false), file.Sha256, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                File.Delete(target);
+            }
+            SetPackageState(id, PackageState.Downloading);
+            while (true)
+            {
+                try
+                {
+                    await _downloader.DownloadAsync(file, target, _ => ReportProgress(), stop).ConfigureAwait(false);
+                    lock (_modelsSync) _retryAt = null;
+                    break;
+                }
+                catch (ClipperException ex) when (ex.Code == ErrorCodes.ModelsDownloadInterrupted)
+                {
+                    lock (_modelsSync) _retryAt = _time.GetUtcNow() + _retryDelay;
+                    Log(DiagnosticLevels.Warning, ex.Code, ex.Args, ex.Detail);
+                    RaiseModelsChanged();
+                    await Task.Delay(_retryDelay, stop).ConfigureAwait(false);
+                    lock (_modelsSync) _retryAt = null;
+                    RaiseModelsChanged();
+                }
+            }
+        }
+    }
+
+    void InstallPackage(CatalogPackage package, CancellationToken stop)
+    {
+        switch (package.Id)
+        {
+            case ModelCatalog.PythonPackage:
+                _installer.InstallPython(_store, _store.FilePath(package.Files[0]));
+                break;
+            case ModelCatalog.LlamaPackage:
+                _installer.InstallLlama(_store, _store.FilePath(package.Files[0]));
+                break;
+            case ModelCatalog.WheelsPackage:
+                var folder = Path.GetDirectoryName(_store.FilePath(package.Files[0]))!;
+                _installer.InstallPackages(_store, package, folder, Path.Combine(_logsFolder, "engine-packages.log"), stop);
+                break;
+        }
+    }
+
+    /// <summary>Retention: once the engine works, its download archives are not needed.</summary>
+    void RemoveInstalledArchives()
+    {
+        foreach (var id in new[] { ModelCatalog.PythonPackage, ModelCatalog.LlamaPackage, ModelCatalog.WheelsPackage })
+        foreach (var file in _catalog.Package(id).Files)
+        {
+            try { File.Delete(_store.FilePath(file)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    void SetPackageState(string id, PackageState state)
+    {
+        lock (_modelsSync) _packageState[id] = (state, null);
+        RaiseModelsChanged();
+    }
+
+    void ReportProgress()
+    {
+        var now = Environment.TickCount64;
+        if (now - Interlocked.Read(ref _lastProgressTicks) < 250) return;
+        Interlocked.Exchange(ref _lastProgressTicks, now);
+        var (done, total) = ProgressTotals();
+        Raise(HostEventKinds.ModelsProgress, new Dictionary<string, string> { ["done"] = done.ToString(), ["total"] = total.ToString() });
+    }
+
+    /// <summary>Downloaded and total bytes, from file sizes only, cheap enough for progress events.</summary>
+    (long Done, long Total) ProgressTotals()
+    {
+        long done = 0, total = 0;
+        foreach (var package in PackageOrder())
+        {
+            total += package.DownloadBytes;
+            done += PackageReady(package) ? package.DownloadBytes : package.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size));
+        }
+        var llm = _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId());
+        if (llm is not null)
+        {
+            var size = llm.Files.Sum(f => f.Size);
+            total += size;
+            done += LlmReady(llm) ? size : llm.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size));
+        }
+        return (done, total);
+    }
+
+    void RaiseModelsChanged() => Raise(HostEventKinds.ModelsChanged);
+
+    // ------------------------------------------------------------------ LLMs (21 A, D66)
+
+    /// <summary>The active LLM; the recommended one when none was chosen or the chosen one no
+    /// longer exists (for example after a catalog update).</summary>
+    string ActiveLlmId()
+    {
+        var id = _app.Get(AppStore.KeyActiveLlm);
+        if (id is not null && (_catalog.Llms.Any(l => l.Id == id) || _app.ListImportedLlms().Any(l => l.Id == id))) return id;
+        return _catalog.RecommendedLlm.Id;
+    }
+
+    IReadOnlyList<LlmDto> ListLlms()
+    {
+        var active = ActiveLlmId();
+        var result = new List<LlmDto>();
+        foreach (var llm in _catalog.Llms)
+        {
+            var ready = LlmReady(llm);
+            var size = llm.Files.Sum(f => f.Size);
+            var done = ready ? size : llm.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size));
+            (PackageState State, string? Error) state;
+            lock (_modelsSync) state = _packageState.GetValueOrDefault(llm.Id, (PackageState.Missing, null));
+            var current = ready ? PackageState.Ready : state.State == PackageState.Ready ? PackageState.Missing : state.State;
+            if (current == PackageState.Missing && llm.Id == active && _provisioning is { IsCompleted: false })
+                current = _paused ? PackageState.Paused : PackageState.Waiting;
+            result.Add(new LlmDto(llm.Id, llm.Name, llm.Quantization, LlmSource.Recommended, size, llm.GpuMemoryBytes,
+                current, done, llm.Id == active, ready ? null : state.Error));
+        }
+        foreach (var llm in _app.ListImportedLlms())
+        {
+            var present = File.Exists(Path.Combine(_store.ImportedFolder(llm.Id), llm.FileName));
+            result.Add(new LlmDto(llm.Id, llm.Name, Quantization(llm.FileName), LlmSource.Imported, llm.SizeBytes,
+                EstimateGpuMemory(llm.SizeBytes), present ? PackageState.Ready : PackageState.Missing, present ? llm.SizeBytes : 0,
+                llm.Id == active, null));
+        }
+        return result;
+    }
+
+    /// <summary>An imported model's GPU memory is estimated from its file: the weights plus
+    /// a margin for the context. Recommended models carry a measured figure.</summary>
+    static long EstimateGpuMemory(long fileBytes) => (long)(fileBytes * 1.15) + 400_000_000;
+
+    static string? Quantization(string fileName)
+    {
+        var match = Regex.Match(fileName, @"(?i)(IQ\d_[A-Z0-9_]+|Q\d_[A-Z0-9_]+|Q\d_\d|BF16|F16|F32)");
+        return match.Success ? match.Value.ToUpperInvariant() : null;
+    }
+
+    public ModelsDto ActivateLlm(string id)
+    {
+        bool download;
+        lock (_llmChanges)
+        {
+            var llm = ListLlms().FirstOrDefault(l => l.Id == id) ?? throw new ClipperException(ErrorCodes.ModelsLlmNotFound, id, ClipperException.Arg("id", id));
+            // A recommended model that is not on the PC is downloaded once it is active.
+            download = llm.State != PackageState.Ready && llm.Source == LlmSource.Recommended;
+            if (llm.State != PackageState.Ready && !download) throw new ClipperException(ErrorCodes.ModelsNotReady, id, ClipperException.Arg("id", id));
+            if (download)
+            {
+                var gpu = GetModels(refreshGpu: true).Gpu;
+                if (gpu.Status != GpuStatus.Compatible)
+                    throw new ClipperException(ErrorCodes.ModelsGpuUnavailable, $"{gpu.Name ?? "no NVIDIA GPU"}: {gpu.Status}",
+                        ClipperException.Arg("reason", gpu.Status.ToString()));
+            }
+            _app.Set((AppStore.KeyActiveLlm, id));
+            Log(DiagnosticLevels.Info, EventCodes.ModelsLlmActivated, ClipperException.Arg("name", llm.Name));
+        }
+        if (_llmId is not null && _llmId != id) ReleaseLlmAsync().GetAwaiter().GetResult();
+        RaiseModelsChanged();
+        return download ? StartModels() : GetModels();
+    }
+
+    /// <summary>Uses an LLM file already on the PC (D66). It is hard-linked into the store when
+    /// it is on the same drive, so it takes no extra space, and copied otherwise. Its identity
+    /// is its content hash, never its path.</summary>
+    public ModelsDto ImportLlm(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || !path.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase))
+            throw new ClipperException(ErrorCodes.ModelsImportInvalid, path, ClipperException.Arg("path", path ?? ""));
+        lock (_llmChanges)
+        {
+            try
+            {
+                var magic = new byte[4];
+                using (var probe = File.OpenRead(path))
+                    if (probe.Read(magic) != 4 || magic[0] != 'G' || magic[1] != 'G' || magic[2] != 'U' || magic[3] != 'F')
+                        throw new ClipperException(ErrorCodes.ModelsImportInvalid, $"{path} is not a GGUF file", ClipperException.Arg("path", path));
+                string sha;
+                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
+                    sha = Convert.ToHexStringLower(SHA256.HashData(stream));
+                var id = "imported-" + sha[..12];
+                var source = new FileInfo(path);
+                var folder = _store.ImportedFolder(id);
+                var target = Path.Combine(folder, source.Name);
+                // A copy cut short by a closed Clipper is redone, never registered.
+                if (File.Exists(target) && new FileInfo(target).Length != source.Length) File.Delete(target);
+                if (!File.Exists(target))
+                {
+                    Directory.CreateDirectory(folder);
+                    if (!CreateHardLink(target, path, IntPtr.Zero))
+                    {
+                        var temporary = target + ".tmp";
+                        File.Copy(path, temporary, overwrite: true);
+                        File.Move(temporary, target, overwrite: true);
+                    }
+                }
+                if (_app.ListImportedLlms().All(l => l.Id != id))
+                {
+                    var name = Path.GetFileNameWithoutExtension(path);
+                    _app.AddImportedLlm(new ImportedLlm(id, name, source.Name, source.Length, sha, _time.GetUtcNow()));
+                    Log(DiagnosticLevels.Info, EventCodes.ModelsLlmImported, ClipperException.Arg("name", name));
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new ClipperException(ErrorCodes.ModelsImportFailed, $"{path}: {ex.Message}", ClipperException.Arg("path", path), ex);
+            }
+        }
+        RaiseModelsChanged();
+        return GetModels();
+    }
+
+    public ModelsDto RemoveLlm(string id)
+    {
+        lock (_llmChanges) RemoveLlmCore(id);
+        RaiseModelsChanged();
+        return GetModels();
+    }
+
+    void RemoveLlmCore(string id)
+    {
+        var llm = ListLlms().FirstOrDefault(l => l.Id == id) ?? throw new ClipperException(ErrorCodes.ModelsLlmNotFound, id, ClipperException.Arg("id", id));
+        if (llm.Active || _llmId == id) throw new ClipperException(ErrorCodes.ModelsLlmInUse, id, ClipperException.Arg("name", llm.Name));
+        bool provisioning;
+        lock (_modelsSync) provisioning = _provisioning is { IsCompleted: false };
+        if (provisioning && llm.Source == LlmSource.Recommended)
+            throw new ClipperException(ErrorCodes.ModelsLlmInUse, $"{id}: the download is running", ClipperException.Arg("name", llm.Name));
+        if (llm.Source == LlmSource.Imported)
+        {
+            DeleteFolder(_store.ImportedFolder(id));
+            _app.RemoveImportedLlm(id);
+        }
+        else
+        {
+            var catalog = _catalog.Llms.First(l => l.Id == id);
+            _store.ClearMarker(id);
+            try
+            {
+                foreach (var file in catalog.Files)
+                {
+                    var target = _store.FilePath(file);
+                    if (File.Exists(target)) File.Delete(target);
+                    if (File.Exists(target + Downloader.PartSuffix)) File.Delete(target + Downloader.PartSuffix);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new ClipperException(ErrorCodes.ModelsLlmInUse, ex.Message, ClipperException.Arg("name", llm.Name), ex);
+            }
+        }
+        Log(DiagnosticLevels.Info, EventCodes.ModelsLlmRemoved, ClipperException.Arg("name", llm.Name));
+    }
+
+    static void DeleteFolder(string folder)
+    {
+        if (!Directory.Exists(folder)) return;
+        try { Directory.Delete(folder, recursive: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new ClipperException(ErrorCodes.ModelsLlmInUse, $"{folder}: {ex.Message}", inner: ex);
+        }
+    }
+
+    /// <summary>«Cargar ahora» (D66): starts llama-server with the active LLM.</summary>
+    public async Task<ModelsDto> LoadLlmAsync(CancellationToken cancellation = default)
+    {
+        await _llmGate.WaitAsync(cancellation).ConfigureAwait(false);
+        try
+        {
+            var id = ActiveLlmId();
+            if (_llm is { HasExited: false } && _llmId == id) return GetModels();
+            if (_llm is not null) await StopLlmAsync().ConfigureAwait(false);
+            var model = ActiveLlmPath(id);
+            if (!PackageReady(_catalog.Package(ModelCatalog.LlamaPackage)) || model is null)
+                throw new ClipperException(ErrorCodes.ModelsNotReady, id, ClipperException.Arg("id", id));
+            var context = _catalog.Llms.FirstOrDefault(l => l.Id == id)?.ContextSize ?? 4096;
+            // Not tied to the request: «Liberar memoria» and shutdown cancel a load in progress.
+            using var loading = new CancellationTokenSource();
+            lock (_modelsSync) { _llmState = LlmRuntimeState.Loading; _llmId = id; _llmError = null; _llmMemory = null; _llmLoading = loading; }
+            RaiseModelsChanged();
+            try
+            {
+                _llm = await _llmLauncher.StartAsync(_store.LlamaServerExe, model, context, Path.Combine(_logsFolder, "llama-server.log"), loading.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                lock (_modelsSync) { _llmState = LlmRuntimeState.NotLoaded; _llmId = null; }
+                RaiseModelsChanged();
+                return GetModels();
+            }
+            catch (Exception ex)
+            {
+                var error = ex as ClipperException ?? new ClipperException(ErrorCodes.ModelsLlmLoadFailed, ex.Message, ClipperException.Arg("reason", "start"), ex);
+                lock (_modelsSync) { _llmState = LlmRuntimeState.Failed; _llmError = error.Code; }
+                Log(DiagnosticLevels.Error, error.Code, error.Args, error.Detail);
+                RaiseModelsChanged();
+                throw error;
+            }
+            finally
+            {
+                lock (_modelsSync) _llmLoading = null;
+            }
+            var memory = ProcessGpuMemory.Read(_llm.ProcessId);
+            lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; }
+            Log(DiagnosticLevels.Info, EventCodes.ModelsLlmLoaded, ClipperException.Arg("id", id));
+            RaiseModelsChanged();
+            return GetModels();
+        }
+        finally
+        {
+            _llmGate.Release();
+        }
+    }
+
+    /// <summary>«Liberar memoria» (D66).</summary>
+    public async Task<ModelsDto> ReleaseLlmAsync()
+    {
+        CancelLoad();
+        await _llmGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_llm is not null)
+            {
+                await StopLlmAsync().ConfigureAwait(false);
+                Log(DiagnosticLevels.Info, EventCodes.ModelsLlmReleased);
+            }
+            lock (_modelsSync) { _llmState = LlmRuntimeState.NotLoaded; _llmId = null; _llmError = null; _llmMemory = null; }
+            RaiseModelsChanged();
+            return GetModels();
+        }
+        finally
+        {
+            _llmGate.Release();
+        }
+    }
+
+    async Task StopLlmAsync()
+    {
+        var server = _llm;
+        _llm = null;
+        if (server is not null) await server.DisposeAsync().ConfigureAwait(false);
+    }
+
+    string? ActiveLlmPath(string id)
+    {
+        var catalog = _catalog.Llms.FirstOrDefault(l => l.Id == id);
+        if (catalog is not null) return LlmReady(catalog) ? _store.FilePath(catalog.Files[0]) : null;
+        var imported = _app.ListImportedLlms().FirstOrDefault(l => l.Id == id);
+        if (imported is null) return null;
+        var path = Path.Combine(_store.ImportedFolder(id), imported.FileName);
+        return File.Exists(path) ? path : null;
+    }
+
+    /// <summary>Stops background work and child processes when the Host shuts down.</summary>
+    public async Task ShutdownAsync()
+    {
+        CancellationTokenSource? stop;
+        Task? provisioning;
+        lock (_modelsSync)
+        {
+            _restartRequested = false;
+            stop = _provisioningStop;
+            provisioning = _provisioning;
+        }
+        stop?.Cancel();
+        if (provisioning is not null)
+        {
+            try { await provisioning.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false); }
+            catch (Exception ex) when (ex is TimeoutException or OperationCanceledException) { }
+        }
+        CancelLoad();
+        await _llmGate.WaitAsync().ConfigureAwait(false);
+        try { await StopLlmAsync().ConfigureAwait(false); }
+        finally { _llmGate.Release(); }
+    }
+
+    void CancelLoad()
+    {
+        CancellationTokenSource? loading;
+        lock (_modelsSync) loading = _llmLoading;
+        try { loading?.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CreateHardLink(string newFile, string existingFile, IntPtr securityAttributes);
+}

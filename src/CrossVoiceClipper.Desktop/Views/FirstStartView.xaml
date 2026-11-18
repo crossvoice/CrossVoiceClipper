@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui">
-  <!-- Screen 11 A: first start, step 1. Step 2 (models, 09 B) arrives in S1. -->
+  <!-- Screen 11 A: first start, step 1 of 2. Step 2 is the model download (22 B, FirstStartModelsView). -->
   <Grid>
     <Border Style="{StaticResource Clipper.Panel}" Width="1000" Padding="34,30" VerticalAlignment="Center" HorizontalAlignment="Center">
       <StackPanel>
@@ -11,7 +11,6 @@
           <TextBlock Text="{l:Loc FirstStart.Eyebrow}" Style="{StaticResource Clipper.EyebrowAccent}"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
             <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Accent}" Margin="0,0,6,0"/>
-            <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Raised}" Margin="0,0,6,0"/>
             <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Raised}"/>
           </StackPanel>
         </Grid>
@@ -64,7 +63,7 @@
         </Grid>
 
         <Grid Margin="0,26,0,0">
-          <TextBlock Text="{l:Loc FirstStart.Later}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center"/>
+          <TextBlock Text="{l:Loc FirstStart.NextStep}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center"/>
           <Button Style="{StaticResource Clipper.Primary}" Command="{Binding ContinueCommand}" HorizontalAlignment="Right" IsDefault="True" AutomationProperties.AutomationId="FirstStartContinue">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc FirstStart.Continue}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/></StackPanel>
           </Button>

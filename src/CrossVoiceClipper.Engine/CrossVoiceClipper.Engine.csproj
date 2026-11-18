@@ -6,6 +6,11 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The model catalog (D38, D44, D63), built by tools/models/build_catalog.py. -->
+    <EmbeddedResource Include="Infrastructure\Models\model-catalog.json" LogicalName="CrossVoiceClipper.Engine.model-catalog.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />

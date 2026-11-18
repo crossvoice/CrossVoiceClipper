@@ -83,6 +83,20 @@ public sealed class HostClient : IDisposable
     public Task<DeleteCheckDto> CheckDeleteAsync(Guid id, CancellationToken ct = default) => Get<DeleteCheckDto>($"api/projects/{id:D}/delete-check", ct);
     public Task DeleteProjectAsync(Guid id, bool permanent, CancellationToken ct = default) => Send<object>(HttpMethod.Delete, $"api/projects/{id:D}?permanent={(permanent ? "true" : "false")}", null, ct);
 
+    public Task<ModelsDto> ModelsAsync(bool refreshGpu = false, CancellationToken ct = default) =>
+        Get<ModelsDto>($"api/models?refresh={(refreshGpu ? "true" : "false")}", ct);
+    public Task<ModelsDto> StartModelsAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/start", null, ct);
+    public Task<ModelsDto> PauseModelsAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/pause", null, ct);
+    public Task<ModelsDto> ActivateLlmAsync(string id, CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Post, $"api/models/llms/{Uri.EscapeDataString(id)}/activate", null, ct);
+    /// <summary>No time limit: hashing and copying a large model file can take minutes.</summary>
+    public Task<ModelsDto> ImportLlmAsync(string path, CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Post, "api/models/llms/import", new LlmImportRequest(path), ct, _stream);
+    public Task<ModelsDto> RemoveLlmAsync(string id, CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Delete, $"api/models/llms/{Uri.EscapeDataString(id)}", null, ct);
+    public Task<ModelsDto> LoadLlmAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/llm/load", null, ct, _stream);
+    public Task<ModelsDto> ReleaseLlmAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/llm/release", null, ct);
+
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);
     public Task<string> DiagnosticsFolderAsync(CancellationToken ct = default) => Get<string>("api/diagnostics/folder", ct);

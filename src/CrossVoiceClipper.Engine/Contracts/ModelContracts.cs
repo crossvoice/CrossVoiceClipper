@@ -1,0 +1,70 @@
+namespace CrossVoiceClipper.Engine.Contracts;
+
+/// <summary>Whether the PC's GPU can run Clipper (D61, D62, D64).</summary>
+public enum GpuStatus
+{
+    Compatible,
+    /// <summary>No NVIDIA GPU was found.</summary>
+    NotFound,
+    /// <summary>An NVIDIA GPU below the minimum (RTX 3070 class, 8 GB).</summary>
+    BelowFloor,
+    /// <summary>A capable GPU whose driver is too old for the inference engine.</summary>
+    DriverTooOld,
+}
+
+public sealed record GpuDto(string? Name, long? MemoryBytes, string? DriverVersion, string? ComputeCapability, GpuStatus Status);
+
+public enum PackageState { Missing, Waiting, Downloading, Paused, Installing, Checking, Ready, Failed }
+
+/// <summary>One model package of the catalog: the engine parts (D63) or an audio model.</summary>
+public sealed record ModelPackageDto(string Id, string Group, PackageState State, long DownloadBytes, long DoneBytes, string? ErrorCode);
+
+public enum LlmSource { Recommended, Imported }
+
+public sealed record LlmDto(
+    string Id,
+    string Name,
+    string? Quantization,
+    LlmSource Source,
+    long SizeBytes,
+    long? GpuMemoryBytes,
+    PackageState State,
+    long DoneBytes,
+    bool Active,
+    string? ErrorCode);
+
+public enum LlmRuntimeState { NotLoaded, Loading, Loaded, Failed }
+
+public sealed record LlmRuntimeDto(LlmRuntimeState State, string? LlmId, long? GpuMemoryBytes, string? ErrorCode);
+
+/// <summary>The background download and installation (screen 22 B).</summary>
+public sealed record ProvisioningDto(
+    bool Running,
+    bool Paused,
+    long DoneBytes,
+    long TotalBytes,
+    DateTimeOffset? RetryAtUtc,
+    string? ErrorCode,
+    IReadOnlyDictionary<string, string> ErrorArgs);
+
+/// <summary><see cref="RequiredBytes"/>: free space still needed to finish, download archives
+/// included. <see cref="InstalledBytes"/>: what the engine and models take once installed.</summary>
+public sealed record ModelStorageDto(string Folder, long UsedBytes, string? DriveName, long? FreeBytes, long RequiredBytes, long InstalledBytes);
+
+/// <summary>Everything the Models page and the first-start step show.</summary>
+public sealed record ModelsDto(
+    GpuDto Gpu,
+    ModelStorageDto Storage,
+    ProvisioningDto Provisioning,
+    IReadOnlyList<ModelPackageDto> Packages,
+    IReadOnlyList<LlmDto> Llms,
+    LlmRuntimeDto Runtime,
+    bool Ready);
+
+public sealed record LlmImportRequest(string Path);
+
+public static class ModelGroups
+{
+    public const string Engine = "engine";
+    public const string Audio = "audio";
+}

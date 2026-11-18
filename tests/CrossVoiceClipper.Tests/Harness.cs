@@ -77,6 +77,17 @@ static class Assert
         throw new Exception($"Expected error {code}, but the call succeeded");
     }
 
+    public static async Task<ClipperException> FailsAsyncCore(string code, Func<Task> action)
+    {
+        try { await action(); }
+        catch (ClipperException ex)
+        {
+            if (ex.Code != code) throw new Exception($"Expected error {code}, got {ex.Code} ({ex.Detail})");
+            return ex;
+        }
+        throw new Exception($"Expected error {code}, but the call succeeded");
+    }
+
     public static async Task<HostApiException> FailsAsync(string code, Func<Task> action)
     {
         try { await action(); }

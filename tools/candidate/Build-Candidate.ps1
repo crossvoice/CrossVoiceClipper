@@ -10,10 +10,10 @@
   CROSSVOICE_CLIPPER_DATA points elsewhere. Compatible with Windows PowerShell 5.1.
 
 .EXAMPLE
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\candidate\Build-Candidate.ps1 -Name s0
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\candidate\Build-Candidate.ps1 -Name s1
 #>
 param(
-    [string]$Name = 's0',
+    [string]$Name = 's1',
     [switch]$SkipTests
 )
 $ErrorActionPreference = 'Stop'
@@ -33,7 +33,7 @@ try {
         & dotnet publish $project -c Release -r win-x64 --self-contained false -o $out -nologo -v q
         if ($LASTEXITCODE -ne 0) { throw "publish failed for $project ($LASTEXITCODE)" }
     }
-    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt')) {
+    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'inference\clipper_inference.py')) {
         if (-not (Test-Path -LiteralPath (Join-Path $out $required))) { throw "missing from the candidate: $required" }
     }
     $desktop = Get-Item -LiteralPath (Join-Path $out 'CrossVoiceClipper.Desktop.exe')

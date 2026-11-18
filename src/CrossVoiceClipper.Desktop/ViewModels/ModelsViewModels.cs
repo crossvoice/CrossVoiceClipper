@@ -1,0 +1,794 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Ui;
+using CrossVoiceClipper.Engine.Client;
+using CrossVoiceClipper.Engine.Contracts;
+
+namespace CrossVoiceClipper.Desktop.ViewModels;
+
+public enum ModelRowKind { Engine, Transcription, Voices, Sounds, Llm }
+
+/// <summary>What a download row or a model tile says about its state (screens 22 B and 21 A).</summary>
+public enum ModelRowState { Missing, Waiting, Downloading, Offline, Paused, Installing, Checking, Installed, Verified, Ready, Failed }
+
+/// <summary>One line of the download (22 B) and one tile of «Incluido con esta versión» (21 A):
+/// the models' engine as one row, an audio model, or the active language model.</summary>
+public sealed class ModelRow : ObservableObject
+{
+    readonly ModelsState _owner;
+    readonly IReadOnlyDictionary<string, string>? _errorArgs;
+    long _done;
+
+    internal ModelRow(ModelsState owner, ModelRowKind kind, LlmDto? llm, long size, long done, ModelRowState state,
+        string? errorCode, IReadOnlyDictionary<string, string>? errorArgs)
+    {
+        _owner = owner;
+        Kind = kind;
+        Llm = llm;
+        Size = size;
+        BaseDone = done;
+        _done = done;
+        State = state;
+        ErrorCode = errorCode;
+        _errorArgs = errorArgs;
+    }
+
+    public ModelRowKind Kind { get; }
+    public LlmDto? Llm { get; }
+    public long Size { get; }
+    /// <summary>The bytes the Host reported; progress events add to it while it downloads.</summary>
+    public long BaseDone { get; }
+    public ModelRowState State { get; }
+    public string? ErrorCode { get; }
+
+    public long Done
+    {
+        get => _done;
+        internal set
+        {
+            if (!Set(ref _done, value)) return;
+            Raise(nameof(Progress));
+            Raise(nameof(StateText));
+        }
+    }
+
+    public Geometry Icon => Kind switch
+    {
+        ModelRowKind.Engine => Icons.Engine,
+        ModelRowKind.Transcription => Icons.Wave,
+        ModelRowKind.Voices => Icons.Voice,
+        ModelRowKind.Sounds => Icons.Spark,
+        _ => Icons.Chip,
+    };
+
+    public string Title => Kind switch
+    {
+        ModelRowKind.Engine => Loc.Text("Models.Engine.Name"),
+        ModelRowKind.Transcription => Loc.Text("Models.Transcription.Name"),
+        ModelRowKind.Voices => Loc.Text("Models.Voices.Name"),
+        ModelRowKind.Sounds => Loc.Text("Models.Sounds.Name"),
+        _ => Llm is { Source: LlmSource.Imported }
+            ? Loc.Format("Models.Llm.ImportedName", ("name", Llm.Name))
+            : Loc.Format("Models.Llm.RowName", ("name", Llm?.Name)),
+    };
+
+    public string Description => Kind switch
+    {
+        ModelRowKind.Engine => Loc.Text("Models.Engine.Text"),
+        ModelRowKind.Transcription => Loc.Text("Models.Transcription.Text"),
+        ModelRowKind.Voices => Loc.Text("Models.Voices.Text"),
+        ModelRowKind.Sounds => Loc.Text("Models.Sounds.Text"),
+        _ => Llm?.GpuMemoryBytes is long memory
+            ? Loc.Format("Models.Llm.RowText", ("memory", Display.Bytes(memory)))
+            : Loc.Text("Models.Active.Text"),
+    };
+
+    /// <summary>The tiles have less room: the engine drops «se instala una vez».</summary>
+    public string TileDescription => Kind == ModelRowKind.Engine ? Loc.Text("Models.Engine.TileText") : Description;
+
+    public string SizeText => Display.Gigabytes(Size);
+
+    public double Progress => State is ModelRowState.Verified or ModelRowState.Ready ? 100 : Size > 0 ? 100.0 * Done / Size : 0;
+
+    public string StateText => State switch
+    {
+        ModelRowState.Verified => Loc.Text("Models.State.Verified"),
+        ModelRowState.Ready => Loc.Text("Models.State.Ready"),
+        ModelRowState.Downloading => Loc.Format("Models.State.Downloading", ("percent", Display.Percent(Progress))),
+        ModelRowState.Offline => Loc.Text("Models.State.Offline"),
+        ModelRowState.Paused => Loc.Text("Models.State.Paused"),
+        ModelRowState.Installing => Loc.Text("Models.State.Installing"),
+        ModelRowState.Checking => Loc.Text("Models.State.Checking"),
+        ModelRowState.Installed => Loc.Text("Models.State.Installed"),
+        ModelRowState.Waiting => Loc.Text("Models.State.Waiting"),
+        ModelRowState.Failed => Loc.Text("Models.State.Failed"),
+        _ => Loc.Text("Models.State.Missing"),
+    };
+
+    public PillKind StateKind => State switch
+    {
+        ModelRowState.Verified or ModelRowState.Ready => PillKind.Ok,
+        ModelRowState.Downloading or ModelRowState.Installing or ModelRowState.Checking => PillKind.Info,
+        ModelRowState.Offline or ModelRowState.Paused => PillKind.Warn,
+        ModelRowState.Failed => PillKind.Err,
+        _ => PillKind.Neutral,
+    };
+
+    /// <summary>Waiting and not downloaded read as plain text, as in the mockups; the rest as pills.</summary>
+    public bool StateIsPill => State is not (ModelRowState.Missing or ModelRowState.Waiting);
+
+    public Brush BarBrush => Display.KindBrush(StateKind is PillKind.Neutral ? PillKind.Info : StateKind);
+
+    /// <summary>The state as colored text, for the tiles of the Models page.</summary>
+    public Brush StateBrush => StateKind is PillKind.Neutral
+        ? (Brush)Application.Current.FindResource("Clipper.Secondary")
+        : Display.KindBrush(StateKind);
+
+    /// <summary>A tile shows its bar while it is on its way: not before, after or when it failed.</summary>
+    public bool ShowBar => State is ModelRowState.Downloading or ModelRowState.Offline or ModelRowState.Paused
+        or ModelRowState.Installing or ModelRowState.Checking;
+
+    public bool IsFailed => State == ModelRowState.Failed;
+    public bool IsVerified => State is ModelRowState.Verified or ModelRowState.Ready;
+
+    /// <summary>One line on why it failed, in place of its description (23 A, case 3).</summary>
+    public string Reason => !IsFailed ? "" : ErrorCode switch
+    {
+        ErrorCodes.ModelsVerificationFailed => Loc.Text("Models.Reason.Verification"),
+        ErrorCodes.ModelsDownloadFailed => Loc.Text("Models.Reason.Download"),
+        ErrorCodes.ModelsInstallFailed => Loc.Text("Models.Reason.Install"),
+        ErrorCodes.ModelsEngineCheckFailed => Loc.Text("Models.Reason.EngineCheck"),
+        null => Display.ErrorTitle(ErrorCodes.Unexpected),
+        var code => Display.ErrorTitle(code, _errorArgs),
+    };
+
+    public string ReasonHelp => IsFailed ? Display.ErrorHelp(ErrorCode ?? ErrorCodes.Unexpected, _errorArgs) : "";
+
+    public ICommand RetryCommand => _owner.RetryCommand;
+}
+
+/// <summary>A language model card (21 A): the recommended ones and the imported ones.</summary>
+public sealed class LlmCard(ModelsState owner, LlmDto dto, ModelRow? download) : ObservableObject
+{
+    public ModelsState Owner => owner;
+    public LlmDto Dto => dto;
+    public bool IsRecommended => dto.Source == LlmSource.Recommended;
+    public bool IsImported => dto.Source == LlmSource.Imported;
+    public bool IsActive => dto.Active;
+    public bool IsReady => dto.State == PackageState.Ready;
+    public string Title => IsImported ? Loc.Format("Models.Llm.ImportedName", ("name", dto.Name)) : dto.Name;
+    public string Description => Loc.Text("Models.Llm.RecommendedText");
+    public string SizeText => Display.Gigabytes(dto.SizeBytes);
+    public string MemoryText => dto.GpuMemoryBytes is long memory ? Loc.Format("Models.Llm.MemoryValue", ("size", Display.Bytes(memory))) : "—";
+    public Brush IconBrush => (Brush)Application.Current.FindResource(IsImported ? "Clipper.Secondary" : "Clipper.Accent");
+
+    /// <summary>The active model's download while it is not there yet, shown as the rows show it.</summary>
+    public ModelRow? Download => download;
+    public bool ShowRetry => download?.IsFailed == true;
+    public bool ShowDownloadPill => download?.StateIsPill == true;
+    public bool ShowDownloadText => download is { StateIsPill: false };
+    public bool ShowVerified => IsActive && IsReady && IsRecommended;
+    public bool ShowUse => !IsActive && IsReady;
+    /// <summary>A model on the PC that is not active can be removed (D66); a recommended one
+    /// comes back with «Descargar y usar».</summary>
+    public bool ShowRemove => !IsActive && IsReady;
+    /// <summary>A recommended model that is not on the PC: activating it starts its download.</summary>
+    public bool ShowDownload => !IsActive && !IsReady && IsRecommended;
+}
+
+/// <summary>The «Importar modelo…» tile, the last item of the language model grid.</summary>
+public sealed class ImportTile(ModelsState owner) : ObservableObject
+{
+    public ModelsState Models => owner;
+}
+
+/// <summary>A banner for a problem of the whole download or of Clipper (23 A): red when it
+/// blocks, yellow when Clipper keeps working.</summary>
+public sealed class ModelsBanner(Func<string> message) : ObservableObject
+{
+    public bool IsWarning { get; init; }
+    public Geometry Icon { get; init; } = Icons.Alert;
+    public string Title { get; init; } = "";
+    public string Message => message();
+    public string? RetryText { get; init; }
+    public ICommand? RetryCommand { get; init; }
+    public ICommand? DiagnosticsCommand { get; init; }
+
+    public Brush IconBrush => (Brush)Application.Current.FindResource(IsWarning ? "Clipper.Warning" : "Clipper.Error");
+    public Brush Background => (Brush)Application.Current.FindResource(IsWarning ? "Clipper.WarnBackground" : "Clipper.ErrBackground");
+    public Brush BorderBrush => (Brush)Application.Current.FindResource(IsWarning ? "Clipper.WarnBorder" : "Clipper.ErrBorder");
+
+    public void Tick() => Raise(nameof(Message));
+}
+
+/// <summary>The active language model strip and its four states (21 A and its states sheet).</summary>
+public sealed class ActiveModelStrip(ModelsState owner, ModelsDto dto, LlmDto llm) : ObservableObject
+{
+    LlmRuntimeState Runtime => dto.Runtime.State;
+    LlmDto? Recommended => dto.Llms.FirstOrDefault(l => l.Source == LlmSource.Recommended);
+
+    public ModelsState Owner => owner;
+
+    public string Name => llm.Source == LlmSource.Imported
+        ? Loc.Format("Models.Llm.ImportedName", ("name", llm.Name))
+        : llm.Quantization is { } quantization ? Loc.Format("Models.Active.Name", ("name", llm.Name), ("quantization", quantization)) : llm.Name;
+
+    public string Text => IsFailed
+        ? Display.ErrorHelp(dto.Runtime.ErrorCode ?? ErrorCodes.ModelsLlmLoadFailed, null)
+        : Loc.Text("Models.Active.Text");
+
+    public bool IsFailed => Runtime == LlmRuntimeState.Failed;
+    public bool IsLoading => Runtime == LlmRuntimeState.Loading;
+    public Geometry Icon => IsFailed ? Icons.Alert : Icons.Gpu;
+    public Brush IconBrush => (Brush)Application.Current.FindResource(IsFailed ? "Clipper.Error" : "Clipper.Accent");
+
+    public string StatusText => Runtime switch
+    {
+        LlmRuntimeState.Loading => Loc.Text("Models.Runtime.Loading"),
+        LlmRuntimeState.Loaded => Loc.Text("Models.Runtime.Loaded"),
+        LlmRuntimeState.Failed => Loc.Text("Models.Runtime.Failed"),
+        _ => Loc.Text("Models.Runtime.NotLoaded"),
+    };
+
+    public Brush StatusBrush => (Brush)Application.Current.FindResource(Runtime switch
+    {
+        LlmRuntimeState.Loading => "Clipper.Accent",
+        LlmRuntimeState.Loaded => "Clipper.Active",
+        LlmRuntimeState.Failed => "Clipper.Error",
+        _ => "Clipper.Secondary",
+    });
+
+    long? UsedBytes => dto.Runtime.GpuMemoryBytes ?? llm.GpuMemoryBytes;
+
+    public double MemoryPercent => Runtime == LlmRuntimeState.Loaded && UsedBytes is long used && dto.Gpu.MemoryBytes is > 0 and long total
+        ? Math.Min(100, 100.0 * used / total) : 0;
+
+    public Brush MemoryBrush => Display.KindBrush(IsFailed ? PillKind.Err : PillKind.Info);
+
+    string Expected => llm.GpuMemoryBytes is long memory ? Display.Bytes(memory) : "—";
+
+    public string MemoryText => Runtime switch
+    {
+        LlmRuntimeState.Loading => Loc.Format("Models.Runtime.LoadingText", ("size", Expected)),
+        LlmRuntimeState.Loaded => Loc.Format("Models.Runtime.LoadedText",
+            ("used", Display.Bytes(UsedBytes)), ("total", dto.Gpu.MemoryBytes is long total ? Display.GpuMemory(total) : "—")),
+        LlmRuntimeState.Failed => Loc.Format("Models.Runtime.FailedText", ("size", Expected)),
+        _ => Loc.Text(CanLoad ? "Models.Runtime.NotLoadedText" : "Models.Runtime.NotReadyText"),
+    };
+
+    /// <summary>«Cargar ahora» needs the model file, llama-server and a compatible GPU.</summary>
+    public bool CanLoad => llm.State == PackageState.Ready && dto.Gpu.Status == GpuStatus.Compatible
+        && dto.Packages.Any(p => p.Id == ModelsState.LlamaPackage && p.State == PackageState.Ready);
+
+    public bool ShowLoad => Runtime == LlmRuntimeState.NotLoaded;
+    public bool ShowCancel => IsLoading;
+    public bool ShowRelease => Runtime == LlmRuntimeState.Loaded;
+    public bool ShowRetry => IsFailed;
+    public bool ShowUseRecommended => IsFailed && Recommended is { State: PackageState.Ready } recommended && recommended.Id != llm.Id;
+    public string UseRecommendedText => Loc.Format("Models.UseRecommended", ("name", Recommended?.Name));
+    public string? RecommendedId => Recommended?.Id;
+}
+
+/// <summary>The models as the Host reports them, shared by the first-start step (22 B), the
+/// Models page (21 A), the navigation entry, the footer and the projects note (22 B2). It
+/// refetches on «models.changed» and moves the progress bars on «models.progress».</summary>
+public sealed class ModelsState : ObservableObject
+{
+    internal const string LlamaPackage = "engine.llama";
+    static readonly (string Id, ModelRowKind Kind)[] AudioRows =
+    [
+        ("audio.transcription", ModelRowKind.Transcription),
+        ("audio.voices", ModelRowKind.Voices),
+        ("audio.sounds", ModelRowKind.Sounds),
+    ];
+
+    readonly ShellViewModel _shell;
+    readonly DispatcherTimer _clock;
+    readonly Queue<(DateTime Time, long Done)> _samples = new();
+    ModelsDto? _dto;
+    long _done;
+    long _total;
+    int _version;
+    bool _busy;
+    bool _importing;
+    string? _importError;
+
+    public ModelsState(ShellViewModel shell) : base(followLanguage: true)
+    {
+        _shell = shell;
+        RetryCommand = new RelayCommand(async () => await RunAsync(() => _shell.Client.StartModelsAsync()), () => !_busy);
+        RetryNowCommand = new RelayCommand(async () => await RunAsync(RetryNowAsync), () => !_busy);
+        LoadCommand = new RelayCommand(async () => await LoadAsync(), () => ActiveStrip?.CanLoad == true);
+        ReleaseCommand = new RelayCommand(async () => await RunAsync(() => _shell.Client.ReleaseLlmAsync()), () => !_busy);
+        UseCommand = new RelayCommand(async p =>
+        {
+            var id = p switch { LlmCard card => card.Dto.Id, string text => text, _ => null };
+            if (id is not null) await RunAsync(() => _shell.Client.ActivateLlmAsync(id));
+        }, _ => !_busy);
+        DownloadCommand = new RelayCommand(async p =>
+        {
+            if (p is LlmCard card) await RunAsync(() => _shell.Client.ActivateLlmAsync(card.Dto.Id));
+        }, _ => !_busy && GpuCompatible);
+        RemoveCommand = new RelayCommand(async p =>
+        {
+            if (p is LlmCard card && await _shell.Dialogs.RemoveModelAsync(_shell, card.Dto)) await RefreshAsync();
+        }, _ => !_busy);
+        ImportCommand = new RelayCommand(async () => await ImportAsync(), () => !_importing);
+        OpenFolderCommand = new RelayCommand(() => _shell.Dialogs.OpenFolder(_dto?.Storage.Folder));
+        _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _clock.Tick += (_, _) => OnClock();
+    }
+
+    public ICommand RetryCommand { get; }
+    public ICommand RetryNowCommand { get; }
+    public ICommand LoadCommand { get; }
+    public ICommand ReleaseCommand { get; }
+    public ICommand UseCommand { get; }
+    public ICommand DownloadCommand { get; }
+    public ICommand RemoveCommand { get; }
+    public ICommand ImportCommand { get; }
+    public ICommand OpenFolderCommand { get; }
+    public ICommand ShowDiagnosticsCommand => _shell.ShowDiagnosticsCommand;
+
+    public ModelsDto? Dto => _dto;
+    public bool Loaded => _dto is not null;
+    public bool Ready => _dto?.Ready == true;
+    public bool Running => _dto?.Provisioning.Running == true;
+    /// <summary>The connection dropped and the Host retries by itself (23 A, case 2).</summary>
+    public bool Offline => Running && _dto!.Provisioning.RetryAtUtc is not null;
+    public bool Paused => Offline || Running && _dto!.Provisioning.Paused;
+    public bool Downloading => Running && !Ready;
+    public bool GpuCompatible => _dto?.Gpu.Status == GpuStatus.Compatible;
+
+    public IReadOnlyList<ModelRow> DownloadRows { get; private set; } = [];
+    public IReadOnlyList<ModelRow> Tiles { get; private set; } = [];
+    public ObservableCollection<object> LlmItems { get; } = [];
+    public ActiveModelStrip? ActiveStrip { get; private set; }
+    public ModelsBanner? Banner { get; private set; }
+
+    bool AnyFailed => DownloadRows.Any(r => r.IsFailed);
+    bool InstallingNow => DownloadRows.Any(r => r.State is ModelRowState.Installing or ModelRowState.Checking);
+
+    // ------------------------------------------------------------------ GPU line and totals
+
+    public string GpuName
+    {
+        get
+        {
+            var gpu = _dto?.Gpu;
+            if (gpu?.Name is null) return Loc.Text("Models.Gpu.NotFound");
+            return gpu.MemoryBytes is long memory ? Loc.Format("Models.Gpu.Name", ("name", gpu.Name), ("memory", Display.GpuMemory(memory))) : gpu.Name;
+        }
+    }
+
+    public string GpuStateText => _dto?.Gpu.Status switch
+    {
+        GpuStatus.Compatible => Loc.Text("Models.Gpu.Compatible"),
+        GpuStatus.DriverTooOld => Loc.Text("Models.Gpu.OldDriver"),
+        _ => Loc.Text("Models.Gpu.Incompatible"),
+    };
+
+    public Brush GpuStateBrush => (Brush)Application.Current.FindResource(GpuCompatible ? "Clipper.Active" : "Clipper.Error");
+    public Brush GpuIconBrush => (Brush)Application.Current.FindResource(GpuCompatible ? "Clipper.Accent" : "Clipper.Error");
+
+    /// <summary>«Descarga 7,8 GB · ocupa ≈ 12,2 GB»: what is downloaded, and what the engine
+    /// and the models take once installed.</summary>
+    public string TotalsText => _dto is not { } dto ? "" : Loc.Format("Models.Totals",
+        ("download", Display.Gigabytes(dto.Provisioning.TotalBytes)),
+        ("disk", Display.Bytes(dto.Storage.InstalledBytes)));
+
+    public string DriveText => Loc.Format("Common.DriveFree", ("drive", _dto?.Storage.DriveName ?? ""), ("free", Display.Bytes(_dto?.Storage.FreeBytes)));
+
+    // ------------------------------------------------------------------ progress
+
+    public double Percent => _total > 0 ? Math.Min(100.0 * _done / _total, Ready ? 100 : 99) : 0;
+    public string PercentText => Display.Percent(Percent);
+
+    string? TimeLeft
+    {
+        get
+        {
+            if (_samples.Count < 2) return null;
+            var (firstTime, firstDone) = _samples.Peek();
+            var (lastTime, lastDone) = _samples.Last();
+            var seconds = (lastTime - firstTime).TotalSeconds;
+            if (seconds < 3 || lastDone <= firstDone) return null;
+            var remaining = (_total - _done) / ((lastDone - firstDone) / seconds);
+            return remaining < 60 ? Loc.Text("Models.Progress.UnderMinute") : Loc.Plural("Models.Progress.Minutes", (int)Math.Ceiling(remaining / 60));
+        }
+    }
+
+    string Left => InstallingNow || _done >= _total ? Loc.Text("Models.Progress.Installing") : TimeLeft ?? Loc.Text("Models.Progress.Estimating");
+
+    string? Tail => Running ? (Paused ? Loc.Text("Models.Progress.Paused") : Left)
+        : _dto?.Provisioning.ErrorCode is not null || AnyFailed ? Loc.Text("Models.Progress.Stopped") : null;
+
+    /// <summary>«Descargado 4,1 de 8,4 GB · 49 % · quedan unos 6 min».</summary>
+    public string ProgressLine
+    {
+        get
+        {
+            if (Ready) return Loc.Format("Models.Progress.Done", ("total", Display.Gigabytes(_total)));
+            var line = Loc.Format("Models.Progress.Line", ("done", Display.Gigabytes(_done)), ("total", Display.Gigabytes(_total)), ("percent", PercentText));
+            return Tail is { } tail ? Loc.Format("Models.Join", ("first", line), ("second", tail)) : line;
+        }
+    }
+
+    /// <summary>The «Modelos» entry's tooltip while the models download (22 B2).</summary>
+    public string? NavTooltip => !Downloading ? null : Paused
+        ? Loc.Format("Nav.Models.TooltipPaused", ("done", Display.Gigabytes(_done)), ("total", Display.Gigabytes(_total)))
+        : Loc.Format("Nav.Models.Tooltip", ("done", Display.Gigabytes(_done)), ("total", Display.Gigabytes(_total)), ("left", Left));
+
+    public string NavPercentText => Loc.Format("Nav.Models.Progress", ("percent", PercentText));
+
+    /// <summary>The footer status while the models download, on every page but the first start.</summary>
+    public string? FooterStatus => !Downloading ? null
+        : Loc.Format(Paused ? "Footer.Status.DownloadPaused" : "Footer.Status.Downloading", ("percent", PercentText));
+
+    public string ProjectsNoteTitle => Loc.Format("Projects.Downloading.Title", ("percent", PercentText));
+
+    // ------------------------------------------------------------------ first-start step texts
+
+    public string FirstStartHint => Loaded && !GpuCompatible ? Loc.Text("FirstStart.Models.NoGpuHint")
+        : Offline ? Loc.Text("FirstStart.Models.OfflineHint")
+        : Loc.Text("FirstStart.Models.LaterHint");
+
+    string[] InfoParts => Loc.Text("FirstStart.Models.Info").Split("{models}");
+    public string InfoBefore => InfoParts[0];
+    public string InfoAfter => InfoParts.Length > 1 ? InfoParts[1] : "";
+    public bool ShowFirstStartInfo => Banner is null;
+
+    // ------------------------------------------------------------------ Models page texts
+
+    public string IncludedText
+    {
+        get
+        {
+            var verified = Tiles.Count(t => t.IsVerified);
+            return verified == Tiles.Count
+                ? Loc.Format("Models.Included.AllVerified", ("count", verified))
+                : Loc.Format("Models.Included.SomeVerified", ("count", verified), ("total", Tiles.Count));
+        }
+    }
+
+    public bool IncludedAllVerified => Tiles.Count > 0 && Tiles.All(t => t.IsVerified);
+
+    /// <summary>The Models page shows the overall progress until everything is verified.</summary>
+    public bool ShowProgressLine => Loaded && !Ready;
+
+    public string StorageFolder => _dto?.Storage.Folder ?? "";
+    public string StorageText => Loc.Format("Models.Storage.Text",
+        ("used", Display.Bytes(_dto?.Storage.UsedBytes ?? 0)), ("drive", _dto?.Storage.DriveName ?? ""), ("free", Display.Bytes(_dto?.Storage.FreeBytes)));
+
+    public bool Importing
+    {
+        get => _importing;
+        private set { if (Set(ref _importing, value)) CommandManager.InvalidateRequerySuggested(); }
+    }
+
+    public string? ImportError
+    {
+        get => _importError;
+        private set => Set(ref _importError, value);
+    }
+
+    // ------------------------------------------------------------------ refresh and events
+
+    public async Task RefreshAsync(bool refreshGpu = false)
+    {
+        var version = ++_version;
+        try
+        {
+            var dto = await _shell.Client.ModelsAsync(refreshGpu);
+            // A later refresh or command result is newer: let it win.
+            if (version == _version) Apply(dto);
+        }
+        catch (HostApiException)
+        {
+            // An unreachable Host has its own banner; the next availability refreshes again.
+        }
+    }
+
+    /// <summary>Starts or resumes the download when something is missing and the GPU can run
+    /// it (D61). After a problem, only the first-start step retries by itself; the Models page
+    /// leaves that to the banner's or the row's «Reintentar».</summary>
+    public async Task StartIfNeededAsync(bool retryProblems)
+    {
+        await RefreshAsync(refreshGpu: true);
+        if (_dto is not { } dto || dto.Ready || !GpuCompatible) return;
+        if (dto.Provisioning.Running && !dto.Provisioning.Paused) return;
+        if (!retryProblems && (dto.Provisioning.ErrorCode is not null || AnyFailed)) return;
+        await RunAsync(() => _shell.Client.StartModelsAsync());
+    }
+
+    /// <summary>«models.progress»: moves the bars without asking the Host. Downloads run one at
+    /// a time, so the bytes since the last report belong to the row that is downloading.</summary>
+    public void OnProgress(long done, long total)
+    {
+        if (_dto is null) return;
+        _done = done;
+        _total = total;
+        var now = DateTime.UtcNow;
+        // A gap (an installation, a lost connection) would make the speed look slower than it is.
+        if (_samples.Count > 0 && (done < _samples.Last().Done || now - _samples.Last().Time > TimeSpan.FromSeconds(10))) _samples.Clear();
+        _samples.Enqueue((now, done));
+        while (_samples.Count > 2 && now - _samples.Peek().Time > TimeSpan.FromSeconds(30)) _samples.Dequeue();
+        var delta = done - _dto.Provisioning.DoneBytes;
+        if (DownloadRows.FirstOrDefault(r => r.State == ModelRowState.Downloading) is { } live)
+            live.Done = Math.Clamp(live.BaseDone + delta, live.BaseDone, Math.Max(live.BaseDone, live.Size));
+        RaiseProgress();
+    }
+
+    void RaiseProgress()
+    {
+        Raise(nameof(Percent));
+        Raise(nameof(PercentText));
+        Raise(nameof(ProgressLine));
+        Raise(nameof(NavTooltip));
+        Raise(nameof(NavPercentText));
+        Raise(nameof(FooterStatus));
+        Raise(nameof(ProjectsNoteTitle));
+        _shell.OnModelsChanged();
+    }
+
+    /// <summary>The retry countdown; the Host raises «models.changed» when the download resumes.</summary>
+    void OnClock() => Banner?.Tick();
+
+    protected override void OnLanguageChanged()
+    {
+        if (_dto is not null) Rebuild();
+        base.OnLanguageChanged();
+    }
+
+    void Apply(ModelsDto dto)
+    {
+        _dto = dto;
+        _done = dto.Provisioning.DoneBytes;
+        _total = dto.Provisioning.TotalBytes;
+        if (!Running || Paused) _samples.Clear();
+        Rebuild();
+        if (Offline) _clock.Start();
+        else _clock.Stop();
+        Raise(string.Empty);
+        _shell.OnModelsChanged();
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    void Rebuild()
+    {
+        var dto = _dto!;
+        var offline = Offline;
+        var rows = new List<ModelRow> { EngineRow(dto, offline) };
+        foreach (var (id, kind) in AudioRows)
+            if (dto.Packages.FirstOrDefault(p => p.Id == id) is { } package)
+                rows.Add(new ModelRow(this, kind, null, package.DownloadBytes, package.DoneBytes, Map(package.State, offline, false),
+                    package.ErrorCode, ArgsFor(dto, package.ErrorCode)));
+        Tiles = rows.ToList();
+
+        var active = dto.Llms.FirstOrDefault(l => l.Active);
+        ModelRow? llmRow = active is null ? null
+            : new ModelRow(this, ModelRowKind.Llm, active, active.SizeBytes, active.DoneBytes,
+                Map(active.State, offline, active.Source == LlmSource.Imported), active.ErrorCode, ArgsFor(dto, active.ErrorCode));
+        if (llmRow is not null) rows.Add(llmRow);
+        DownloadRows = rows;
+
+        LlmItems.Clear();
+        foreach (var llm in dto.Llms.OrderByDescending(l => l.Source == LlmSource.Recommended))
+            LlmItems.Add(new LlmCard(this, llm, llm.Active && llm.State != PackageState.Ready ? llmRow : null));
+        LlmItems.Add(new ImportTile(this));
+
+        ActiveStrip = active is null ? null : new ActiveModelStrip(this, dto, active);
+        Banner = BuildBanner(dto);
+    }
+
+    static IReadOnlyDictionary<string, string>? ArgsFor(ModelsDto dto, string? code) =>
+        code is not null && dto.Provisioning.ErrorCode == code ? dto.Provisioning.ErrorArgs : null;
+
+    static ModelRowState Map(PackageState state, bool offline, bool imported) => state switch
+    {
+        PackageState.Ready => imported ? ModelRowState.Ready : ModelRowState.Verified,
+        PackageState.Downloading => offline ? ModelRowState.Offline : ModelRowState.Downloading,
+        PackageState.Installing => ModelRowState.Installing,
+        PackageState.Checking => ModelRowState.Checking,
+        PackageState.Paused => ModelRowState.Paused,
+        PackageState.Failed => ModelRowState.Failed,
+        PackageState.Waiting => ModelRowState.Waiting,
+        _ => ModelRowState.Missing,
+    };
+
+    /// <summary>The engine's four parts (Python, llama-server, the packages and their check on
+    /// the GPU) as one row: its size is their downloads, and it is verified only when all four are.</summary>
+    ModelRow EngineRow(ModelsDto dto, bool offline)
+    {
+        var parts = dto.Packages.Where(p => p.Group == ModelGroups.Engine).ToList();
+        var failed = parts.FirstOrDefault(p => p.State == PackageState.Failed);
+        bool Any(PackageState state) => parts.Any(p => p.State == state);
+        var state =
+            parts.Count > 0 && parts.All(p => p.State == PackageState.Ready) ? ModelRowState.Verified
+            : failed is not null ? ModelRowState.Failed
+            : Any(PackageState.Downloading) ? (offline ? ModelRowState.Offline : ModelRowState.Downloading)
+            : Any(PackageState.Installing) ? ModelRowState.Installing
+            : Any(PackageState.Checking) ? ModelRowState.Checking
+            : Any(PackageState.Paused) ? ModelRowState.Paused
+            // Downloaded and installed; the check on the GPU runs once everything else is there.
+            : parts.Where(p => p.DownloadBytes > 0).All(p => p.State == PackageState.Ready) ? ModelRowState.Installed
+            : Any(PackageState.Waiting) ? ModelRowState.Waiting
+            : ModelRowState.Missing;
+        return new ModelRow(this, ModelRowKind.Engine, null, parts.Sum(p => p.DownloadBytes), parts.Sum(p => p.DoneBytes), state,
+            failed?.ErrorCode, ArgsFor(dto, failed?.ErrorCode));
+    }
+
+    /// <summary>S0's rule (16 A, D65): the whole download or Clipper gets a banner; one model,
+    /// its row. The GPU comes first, since nothing else can start without it (D61).</summary>
+    ModelsBanner? BuildBanner(ModelsDto dto)
+    {
+        var provisioning = dto.Provisioning;
+        if (dto.Gpu.Status != GpuStatus.Compatible)
+        {
+            var help = Display.ErrorHelp(ErrorCodes.ModelsGpuUnavailable, null);
+            return new ModelsBanner(() => help) { Icon = Icons.Gpu, Title = Display.ErrorTitle(ErrorCodes.ModelsGpuUnavailable) };
+        }
+        if (provisioning.ErrorCode == ErrorCodes.ModelsDiskSpaceInsufficient && !provisioning.Running)
+        {
+            var (title, message) = DiskTexts(provisioning.ErrorArgs);
+            return new ModelsBanner(() => message)
+            {
+                Title = title, RetryText = Loc.Text("Banner.Retry"), RetryCommand = RetryCommand, DiagnosticsCommand = ShowDiagnosticsCommand,
+            };
+        }
+        if (Offline)
+        {
+            var help = Display.ErrorHelp(ErrorCodes.ModelsDownloadInterrupted, null);
+            return new ModelsBanner(() => help + " " + RetryCountdown())
+            {
+                IsWarning = true, Icon = Icons.WifiOff, Title = Display.ErrorTitle(ErrorCodes.ModelsDownloadInterrupted),
+                RetryText = Loc.Text("Models.Banner.RetryNow"), RetryCommand = RetryNowCommand, DiagnosticsCommand = ShowDiagnosticsCommand,
+            };
+        }
+        // A failure no row can show, such as an unexpected one before any model started.
+        if (provisioning.ErrorCode is { } code && !provisioning.Running && !AnyFailed)
+        {
+            var help = Display.ErrorHelp(code, provisioning.ErrorArgs);
+            return new ModelsBanner(() => help)
+            {
+                Title = Display.ErrorTitle(code, provisioning.ErrorArgs), RetryText = Loc.Text("Banner.Retry"),
+                RetryCommand = RetryCommand, DiagnosticsCommand = ShowDiagnosticsCommand,
+            };
+        }
+        return null;
+    }
+
+    string RetryCountdown()
+    {
+        var retry = _dto?.Provisioning.RetryAtUtc;
+        var seconds = retry is { } at ? (int)Math.Ceiling((at - DateTimeOffset.UtcNow).TotalSeconds) : 0;
+        return seconds > 0 ? Loc.Format("Models.Banner.Retrying", ("seconds", seconds)) : Loc.Text("Models.Banner.RetryingNow");
+    }
+
+    /// <summary>The disk-space banner with sizes, from the Host's byte counts (23 A, case 1).</summary>
+    static (string Title, string Message) DiskTexts(IReadOnlyDictionary<string, string> args)
+    {
+        if (!long.TryParse(args.GetValueOrDefault("free"), out var free) || !long.TryParse(args.GetValueOrDefault("needed"), out var needed))
+            return (Display.ErrorTitle(ErrorCodes.ModelsDiskSpaceInsufficient, args), Display.ErrorHelp(ErrorCodes.ModelsDiskSpaceInsufficient, args));
+        // Rounded up to a tenth of a GB, so freeing what it says is always enough.
+        const double Tenth = 1024.0 * 1024 * 1024 / 10;
+        var missing = (long)(Math.Ceiling(Math.Max(0, needed - free) / Tenth) * Tenth);
+        return (Loc.Format("Models.Banner.Disk.Title", ("drive", args.GetValueOrDefault("drive") ?? "")),
+            Loc.Format("Models.Banner.Disk.Text", ("needed", Display.Bytes(needed)), ("free", Display.Bytes(free)), ("missing", Display.Bytes(missing))));
+    }
+
+    // ------------------------------------------------------------------ commands
+
+    async Task RunAsync(Func<Task<ModelsDto>> action)
+    {
+        if (_busy) return;
+        _busy = true;
+        CommandManager.InvalidateRequerySuggested();
+        try
+        {
+            var version = ++_version;
+            var result = await action();
+            if (version == _version) Apply(result);
+        }
+        catch (HostApiException ex) when (ex.Code is ErrorCodes.ModelsGpuUnavailable or ErrorCodes.ModelsLlmLoadFailed)
+        {
+            // The page shows these itself: the GPU banner, or the strip's failed state.
+            await RefreshAsync(refreshGpu: ex.Code == ErrorCodes.ModelsGpuUnavailable);
+        }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
+            await RefreshAsync();
+        }
+        finally
+        {
+            _busy = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    /// <summary>«Reintentar ahora» skips the wait: pausing ends it, and starting resumes
+    /// where the download stopped.</summary>
+    async Task<ModelsDto> RetryNowAsync()
+    {
+        await _shell.Client.PauseModelsAsync();
+        return await _shell.Client.StartModelsAsync();
+    }
+
+    /// <summary>«Cargar ahora» (D66). It can take a while, so it does not block the other
+    /// actions: «Cancelar» releases the model, which stops the load at once.</summary>
+    async Task LoadAsync()
+    {
+        try
+        {
+            var version = ++_version;
+            var result = await _shell.Client.LoadLlmAsync();
+            if (version == _version) Apply(result);
+        }
+        catch (HostApiException ex) when (ex.Code == ErrorCodes.ModelsLlmLoadFailed)
+        {
+            await RefreshAsync();
+        }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
+            await RefreshAsync();
+        }
+    }
+
+    async Task ImportAsync()
+    {
+        var path = _shell.Dialogs.PickFile(Loc.Text("Models.Import.DialogTitle"), Loc.Text("Models.Import.Filter"));
+        if (path is null) return;
+        Importing = true;
+        ImportError = null;
+        try
+        {
+            var version = ++_version;
+            var result = await _shell.Client.ImportLlmAsync(path);
+            if (version == _version) Apply(result);
+        }
+        catch (HostApiException ex) when (ex.Code == ErrorCodes.ModelsImportInvalid)
+        {
+            // The error at the action (S0, D58): under the tile that started it.
+            ImportError = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+        }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
+        }
+        finally
+        {
+            Importing = false;
+        }
+    }
+}
+
+/// <summary>First start, step 2 (screen 22 B): the download starts when the step appears, and
+/// «Continuar» works at once while it goes on in the background (D65).</summary>
+public sealed class FirstStartModelsViewModel : ObservableObject
+{
+    public FirstStartModelsViewModel(ShellViewModel shell, FirstStartViewModel step1) : base(followLanguage: true)
+    {
+        Models = shell.Models;
+        BackCommand = new RelayCommand(() => shell.ShowFirstStart(step1));
+        ContinueCommand = new RelayCommand(shell.ShowProjects);
+        _ = Models.StartIfNeededAsync(retryProblems: true);
+    }
+
+    public ModelsState Models { get; }
+    public ICommand BackCommand { get; }
+    public ICommand ContinueCommand { get; }
+}
+
+/// <summary>The global Models page (screen 21 A).</summary>
+public sealed class ModelsPageViewModel(ShellViewModel shell) : ObservableObject
+{
+    public ModelsState Models => shell.Models;
+
+    public Task ShowAsync() => Models.StartIfNeededAsync(retryProblems: false);
+}

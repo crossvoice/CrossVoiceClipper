@@ -14,7 +14,7 @@ namespace CrossVoiceClipper.Desktop.ViewModels;
 public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, string>? args) : ObservableObject(true)
 {
     public string Code { get; } = code;
-    public string Title => Display.ErrorTitle(Code);
+    public string Title => Display.ErrorTitle(Code, args);
     public string Message => Display.ErrorHelp(Code, args);
     public ICommand? RetryCommand { get; init; }
     public ICommand? ChooseFolderCommand { get; init; }
@@ -25,7 +25,7 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 /// <summary>The main window: navigation, the global banner, tips and the status line.</summary>
 public sealed class ShellViewModel : ObservableObject
 {
-    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6"];
+    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -42,9 +42,12 @@ public sealed class ShellViewModel : ObservableObject
         // Commands first: the page view models below take some of them.
         ShowProjectsCommand = new RelayCommand(ShowProjects, () => NavigationEnabled);
         ShowSettingsCommand = new RelayCommand(ShowSettings, () => NavigationEnabled);
+        ShowModelsCommand = new RelayCommand(ShowModels, () => NavigationEnabled);
         ShowDiagnosticsCommand = new RelayCommand(() => Dialogs.ShowDiagnostics(this));
         RetryHostCommand = new RelayCommand(async () => await RetryHostAsync());
         ExitCommand = new RelayCommand(() => Application.Current.Shutdown());
+        Models = new ModelsState(this);
+        ModelsPage = new ModelsPageViewModel(this);
         Projects = new ProjectsViewModel(this);
         Settings = new SettingsViewModel(this);
         _tips = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
@@ -65,9 +68,13 @@ public sealed class ShellViewModel : ObservableObject
     public Dialogs Dialogs { get; }
     public ProjectsViewModel Projects { get; }
     public SettingsViewModel Settings { get; }
+    /// <summary>The models and their download (S1), shared by every page that shows them.</summary>
+    public ModelsState Models { get; }
+    public ModelsPageViewModel ModelsPage { get; }
 
     public ICommand ShowProjectsCommand { get; }
     public ICommand ShowSettingsCommand { get; }
+    public ICommand ShowModelsCommand { get; }
     public ICommand ShowDiagnosticsCommand { get; }
     public ICommand RetryHostCommand { get; }
     public ICommand ExitCommand { get; }
@@ -84,12 +91,20 @@ public sealed class ShellViewModel : ObservableObject
             if (!Set(ref _page, value)) return;
             Raise(nameof(IsProjectsSection));
             Raise(nameof(IsSettingsSection));
+            Raise(nameof(IsModelsSection));
             Raise(nameof(StatusText));
         }
     }
 
     public bool IsProjectsSection => Page is ProjectsViewModel or ProjectViewModel;
     public bool IsSettingsSection => Page is SettingsViewModel;
+    public bool IsModelsSection => Page is ModelsPageViewModel;
+    bool IsFirstStart => Page is FirstStartViewModel or FirstStartModelsViewModel;
+
+    /// <summary>The «Modelos» entry shows the download's percentage and bar (22 B2), but not
+    /// during the first start, whose navigation is grey.</summary>
+    public bool ShowModelsProgress => NavigationEnabled && Models.Downloading;
+    public string? ModelsNavTooltip => ShowModelsProgress ? Models.NavTooltip : null;
 
     public bool NavigationEnabled
     {
@@ -98,7 +113,10 @@ public sealed class ShellViewModel : ObservableObject
         {
             // The sidebar commands depend on this; WPF re-evaluates them only on input
             // unless told to.
-            if (Set(ref _navigationEnabled, value)) CommandManager.InvalidateRequerySuggested();
+            if (!Set(ref _navigationEnabled, value)) return;
+            CommandManager.InvalidateRequerySuggested();
+            Raise(nameof(ShowModelsProgress));
+            Raise(nameof(ModelsNavTooltip));
         }
     }
 
@@ -121,10 +139,10 @@ public sealed class ShellViewModel : ObservableObject
 
     public string TipText => Loc.Text(TipKeys[_tip]);
 
-    public string StatusText => Page switch
+    public string StatusText => !IsFirstStart && Models.FooterStatus is { } download ? download : Page switch
     {
-        FirstStartViewModel => Loc.Text("Footer.Status.FirstStart"),
-        SettingsViewModel => Loc.Text("Footer.Status.Global"),
+        FirstStartViewModel or FirstStartModelsViewModel => Loc.Text("Footer.Status.FirstStart"),
+        SettingsViewModel or ModelsPageViewModel => Loc.Text("Footer.Status.Global"),
         ProjectViewModel project => Loc.Format("Footer.Status.Project", ("name", project.Item.Name)),
         ProjectsViewModel { Unavailable: true } => Loc.Text("Footer.Status.Unavailable"),
         ProjectsViewModel projects => Loc.Plural("Footer.Status.Projects", projects.ProjectCount),
@@ -133,6 +151,14 @@ public sealed class ShellViewModel : ObservableObject
 
     public void RefreshStatus() => Raise(nameof(StatusText));
 
+    /// <summary>Called by <see cref="ModelsState"/> when the models or their progress change.</summary>
+    public void OnModelsChanged()
+    {
+        Raise(nameof(ShowModelsProgress));
+        Raise(nameof(ModelsNavTooltip));
+        Raise(nameof(StatusText));
+    }
+
     public async Task InitializeAsync()
     {
         if (!Host.Available) return;
@@ -140,6 +166,8 @@ public sealed class ShellViewModel : ObservableObject
         {
             var settings = await Client.SettingsAsync();
             Loc.Instance.SetLanguage(settings.Language ?? Loc.WindowsLanguage());
+            // A download that resumed with the Host shows in the navigation at once.
+            _ = Models.RefreshAsync();
             if (!settings.FirstStartCompleted) ShowFirstStart();
             else await ShowProjectsPageAsync();
         }
@@ -153,10 +181,18 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
-    public void ShowFirstStart()
+    /// <summary>First start, step 1; «Atrás» in step 2 returns to the same step 1.</summary>
+    public void ShowFirstStart(FirstStartViewModel? step1 = null)
     {
         NavigationEnabled = false;
-        Page = new FirstStartViewModel(this);
+        Page = step1 ?? new FirstStartViewModel(this);
+    }
+
+    /// <summary>First start, step 2: the model download (22 B).</summary>
+    public void ShowFirstStartModels(FirstStartViewModel step1)
+    {
+        NavigationEnabled = false;
+        Page = new FirstStartModelsViewModel(this, step1);
     }
 
     public void ShowProjects() => _ = ShowProjectsPageAsync();
@@ -166,6 +202,13 @@ public sealed class ShellViewModel : ObservableObject
         NavigationEnabled = true;
         Page = Projects;
         return Projects.RefreshAsync();
+    }
+
+    public void ShowModels()
+    {
+        NavigationEnabled = true;
+        Page = ModelsPage;
+        _ = ModelsPage.ShowAsync();
     }
 
     public void ShowSettings()
@@ -234,6 +277,7 @@ public sealed class ShellViewModel : ObservableObject
             case SettingsViewModel: await Settings.RefreshAsync(); break;
             case ProjectViewModel project: await project.RefreshAsync(); break;
         }
+        await Models.RefreshAsync();
     }
 
     void OnAvailability(bool available)
@@ -269,6 +313,13 @@ public sealed class ShellViewModel : ObservableObject
                 int.TryParse(item.Data.GetValueOrDefault("done"), out var done);
                 int.TryParse(item.Data.GetValueOrDefault("total"), out var total);
                 LibraryMoveProgress?.Invoke(done, total, item.Data.GetValueOrDefault("project"));
+                break;
+            case HostEventKinds.ModelsChanged:
+                _ = Models.RefreshAsync();
+                break;
+            case HostEventKinds.ModelsProgress:
+                if (long.TryParse(item.Data.GetValueOrDefault("done"), out var bytesDone) && long.TryParse(item.Data.GetValueOrDefault("total"), out var bytesTotal))
+                    Models.OnProgress(bytesDone, bytesTotal);
                 break;
         }
     }

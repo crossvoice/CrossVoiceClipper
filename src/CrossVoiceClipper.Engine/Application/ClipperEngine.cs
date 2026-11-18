@@ -16,6 +16,8 @@ public sealed class EngineOptions
     /// <summary>Copy and verify when moving the library even within one volume (tests).</summary>
     public bool ForceCopyOnMove { get; init; }
     internal IRecycleBin? RecycleBin { get; init; }
+    /// <summary>Model provisioning and the LLM runtime (S1).</summary>
+    public ModelsOptions Models { get; init; } = new();
 }
 
 /// <summary>The Engine's use cases for slice S0: settings, the library root and empty
@@ -43,6 +45,7 @@ public sealed partial class ClipperEngine
         _app.Initialize();
         var pruned = _diagnostics.Prune();
         if (pruned > 0) Log(DiagnosticLevels.Info, EventCodes.DiagnosticsPruned, ClipperException.Arg("files", pruned.ToString()));
+        InitializeModels(options);
     }
 
     /// <summary>Raised for every change and progress step; the Host streams these to clients.</summary>

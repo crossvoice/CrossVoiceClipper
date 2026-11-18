@@ -17,6 +17,8 @@
     <DataTemplate DataType="{x:Type vm:ProjectViewModel}"><views:ProjectView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:FirstStartViewModel}"><views:FirstStartView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:FirstStartModelsViewModel}"><views:FirstStartModelsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ModelsPageViewModel}"><views:ModelsView/></DataTemplate>
   </Window.Resources>
 
   <Border x:Name="Frame" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1">
@@ -67,8 +69,17 @@
               <Button Style="{StaticResource Clipper.NavItem}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Tag}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Categories}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
-              <Button Style="{StaticResource Clipper.NavItem}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Chip}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Models}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+              <!-- While the models download: its percentage, a thin bar and a tooltip (22 B2). -->
+              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowModelsCommand}" ui:Nav.Selected="{Binding IsModelsSection}" HorizontalContentAlignment="Stretch"
+                      ToolTip="{Binding ModelsNavTooltip}" AutomationProperties.AutomationId="NavModels">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Chip}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Models}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Models.NavPercentText}" Foreground="{DynamicResource Clipper.Accent}" FontSize="{DynamicResource Clipper.SmallSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="NoWrap"
+                             Visibility="{Binding ShowModelsProgress, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="NavModelsProgress"/>
+                  <ProgressBar Grid.ColumnSpan="2" Style="{StaticResource Clipper.MiniBar}" Value="{Binding Models.Percent, Mode=OneWay}" Maximum="100" VerticalAlignment="Bottom" Margin="0,0,0,-7"
+                               Visibility="{Binding ShowModelsProgress, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                </Grid>
               </Button>
               <Button Style="{StaticResource Clipper.NavItem}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Export}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Exports}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>

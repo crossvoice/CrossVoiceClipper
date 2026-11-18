@@ -12,7 +12,7 @@ static partial class SourceTests
     static readonly string[] KeySections =
     [
         "App", "Window", "Brand", "Nav", "Footer", "Tip", "Banner", "Common", "Projects", "Library", "Detail", "Project",
-        "Settings", "FirstStart", "NameDialog", "Delete", "ChangeLibrary", "Diagnostics", "Time",
+        "Settings", "FirstStart", "NameDialog", "Delete", "ChangeLibrary", "Diagnostics", "Time", "Models",
     ];
 
     // Brand words and symbols that are the same in every language.
@@ -111,6 +111,17 @@ static partial class SourceTests
             var duplicates = keys.GroupBy(k => k).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             Assert.True(keys.Count > 50, $"theme keys found ({keys.Count})");
             Assert.True(duplicates.Count == 0, "duplicate keys: " + string.Join(", ", duplicates));
+        });
+
+        t.Add("theme: no Loaded trigger animates a template part by name", () =>
+        {
+            // A collapsed control is loaded before its template exists, so a storyboard that
+            // looks a part up by name fails (my S1 check: 26 diagnostics errors). The
+            // animation belongs on the part itself.
+            var offenders = Files("*.xaml")
+                .Where(f => Regex.IsMatch(File.ReadAllText(f), @"<ControlTemplate\.Triggers>(?:(?!</ControlTemplate\.Triggers>).)*?FrameworkElement\.Loaded(?:(?!</ControlTemplate\.Triggers>).)*?Storyboard\.TargetName", RegexOptions.Singleline))
+                .Select(Path.GetFileName).ToList();
+            Assert.True(offenders.Count == 0, "files: " + string.Join(", ", offenders));
         });
 
         t.Add("layering: the Desktop uses only the Engine's Contracts and Client", () =>

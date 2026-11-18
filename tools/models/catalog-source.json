@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "catalogVersion": "2026.11.18",
+  "note": "Source of the model catalog (D38, D44, D63). tools/models/build_catalog.py resolves it into src/CrossVoiceClipper.Engine/Infrastructure/Models/model-catalog.json with the URL, size and SHA-256 of every file.",
+  "packages": [
+    {
+      "id": "engine.python",
+      "group": "engine",
+      "kind": "github-release",
+      "repo": "astral-sh/python-build-standalone",
+      "tag": "20261026",
+      "asset": "cpython-3.13.18+20261026-x86_64-pc-windows-msvc-install_only.tar.gz",
+      "target": "engine/downloads/python.tar.gz"
+    },
+    {
+      "id": "engine.packages",
+      "group": "engine",
+      "kind": "pip-lock",
+      "requirements": "src/inference/requirements.in",
+      "indexes": ["https://pypi.org/simple", "https://download.pytorch.org/whl/cu128"],
+      "target": "engine/downloads/wheels"
+    },
+    {
+      "id": "engine.llama",
+      "group": "engine",
+      "kind": "github-release",
+      "repo": "ggml-org/llama.cpp",
+      "tag": "b12503",
+      "asset": "llama-b12503-bin-win-vulkan-x64.zip",
+      "target": "engine/downloads/llama-server.zip"
+    },
+    {
+      "id": "audio.transcription",
+      "group": "audio",
+      "kind": "hf",
+      "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+      "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+      "files": ["config.json", "model.bin", "preprocessor_config.json", "tokenizer.json", "vocabulary.json"],
+      "target": "audio/transcription"
+    },
+    {
+      "id": "audio.voices",
+      "group": "audio",
+      "kind": "hf",
+      "repo": "speechbrain/spkrec-ecapa-voxceleb",
+      "revision": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+      "files": ["hyperparams.yaml", "embedding_model.ckpt", "mean_var_norm_emb.ckpt", "classifier.ckpt", "label_encoder.txt"],
+      "target": "audio/voices"
+    },
+    {
+      "id": "audio.sounds",
+      "group": "audio",
+      "kind": "hf",
+      "repo": "MIT/ast-finetuned-audioset-10-10-0.4593",
+      "revision": "f826b80d28226b62986cc218e5cec390b1096902",
+      "files": ["config.json", "model.safetensors", "preprocessor_config.json"],
+      "target": "audio/sounds/ast",
+      "extra": [
+        {
+          "url": "https://raw.githubusercontent.com/jrgillick/laughter-detection/5d5e0327916959d832d95ffbef5f484efc93d799/checkpoints/in_use/resnet_with_augmentation/best.pth.tar",
+          "path": "audio/sounds/laughter/best.pth.tar",
+          "sha256": "bfe450e41926a4e9de2abf007c9a13fa8420439eaa1383e986563c565f5ef206"
+        }
+      ]
+    }
+  ],
+  "llms": [
+    {
+      "id": "qwen3.5-4b-q4_k_s",
+      "name": "Qwen 3.5 4B",
+      "quantization": "Q4_K_S",
+      "kind": "hf",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "file": "Qwen3.5-4B-Q4_K_S.gguf",
+      "target": "llm/qwen3.5-4b-q4_k_s",
+      "gpuMemoryBytes": 3510000000,
+      "contextSize": 4096,
+      "recommended": true
+    }
+  ]
+}

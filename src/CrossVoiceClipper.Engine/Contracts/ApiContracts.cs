@@ -101,6 +101,10 @@ public static class HostEventKinds
     public const string LibraryMoveProgress = "library.move.progress";
     public const string SettingsChanged = "settings.changed";
     public const string DiagnosticsAdded = "diagnostics.added";
+    /// <summary>Model packages, the GPU, the active LLM or its runtime changed.</summary>
+    public const string ModelsChanged = "models.changed";
+    /// <summary>Download progress; data: done and total bytes.</summary>
+    public const string ModelsProgress = "models.progress";
 }
 
 public static class DiagnosticLevels

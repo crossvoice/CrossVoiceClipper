@@ -31,6 +31,16 @@ public static class Icons
     public static readonly Geometry Close = G("M6,6 l12,12 M18,6 L6,18");
     public static readonly Geometry Bulb = G("M9,18 h6 M10,21 h4 M12,3 a6,6 0 0 0 -4,10.5 c0.8,0.8 1,1.5 1,2.5 h6 c0,-1 0.2,-1.7 1,-2.5 A6,6 0 0 0 12,3 z");
 
+    // Slice S1 (docs/design/s1-models-20261118/build.py): the models, the GPU and the download.
+    public static readonly Geometry Engine = G("M9,12 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M12,2.5 v3 M12,18.5 v3 M2.5,12 h3 M18.5,12 h3 M5.3,5.3 l2.1,2.1 M16.6,16.6 l2.1,2.1 M5.3,18.7 l2.1,-2.1 M16.6,7.4 l2.1,-2.1");
+    public static readonly Geometry Wave = G("M3,12 h2 M7,8 v8 M11,5 v14 M15,9 v6 M19,11 v2");
+    public static readonly Geometry Voice = G("M8,8 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M4,21 a8,8 0 0 1 16,0");
+    public static readonly Geometry Spark = G("M12,3 l1.8,5.2 L19,10 l-5.2,1.8 L12,17 l-1.8,-5.2 L5,10 l5.2,-1.8 z");
+    public static readonly Geometry Gpu = G("M5,7 h14 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-14 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z M6.5,12 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0 M13.5,12 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0");
+    public static readonly Geometry Download = G("M12,3 v12 M7,10 l5,5 l5,-5 M4,17 v2 a2,2 0 0 0 2,2 h12 a2,2 0 0 0 2,-2 v-2");
+    public static readonly Geometry WifiOff = G("M2,8.5 a15,15 0 0 1 20,0 M5,12 a10,10 0 0 1 14,0 M8.5,15.5 a5,5 0 0 1 7,0 M12,19 h0.01 M3,3 l18,18");
+    public static readonly Geometry FilePlus = G("M7,3 h7 l5,5 v13 h-12 z M14,3 v5 h5 M13,11 v6 M10,14 h6");
+
     static Geometry G(string data)
     {
         var geometry = Geometry.Parse(data);

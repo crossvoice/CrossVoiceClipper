@@ -193,7 +193,8 @@ public sealed class SettingsViewModel : ObservableObject
     }
 }
 
-/// <summary>First start, step 1 (screen 11 A): language and library folder.</summary>
+/// <summary>First start, step 1 of 2 (screen 11 A): language and library folder. Step 2 is
+/// the model download (<see cref="FirstStartModelsViewModel"/>, 22 B).</summary>
 public sealed class FirstStartViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
@@ -288,7 +289,7 @@ public sealed class FirstStartViewModel : ObservableObject
         try
         {
             await _shell.Client.CompleteFirstStartAsync(new FirstStartRequest(Language.Code, LibraryPath));
-            _shell.ShowProjects();
+            _shell.ShowFirstStartModels(this);
         }
         catch (HostApiException ex)
         {

@@ -65,6 +65,8 @@ public static class HostApp
             }
         });
         Map(app, engine, hub);
+        // Stop downloads and child processes (llama-server, the inference process) on exit.
+        app.Lifetime.ApplicationStopping.Register(() => engine.ShutdownAsync().Wait(TimeSpan.FromSeconds(20)));
         engine.Log(DiagnosticLevels.Info, EventCodes.HostStarted, ClipperException.Arg("version", Version));
         return app;
     }
@@ -93,6 +95,15 @@ public static class HostApp
             engine.DeleteProject(id, permanent == true);
             return Results.NoContent();
         });
+
+        api.MapGet("/models", (bool? refresh) => engine.GetModels(refresh == true));
+        api.MapPost("/models/start", () => engine.StartModels());
+        api.MapPost("/models/pause", () => engine.PauseModels());
+        api.MapPost("/models/llms/{id}/activate", (string id) => engine.ActivateLlm(id));
+        api.MapPost("/models/llms/import", (LlmImportRequest request) => engine.ImportLlm(request.Path));
+        api.MapDelete("/models/llms/{id}", (string id) => engine.RemoveLlm(id));
+        api.MapPost("/models/llm/load", (CancellationToken cancellation) => engine.LoadLlmAsync(cancellation));
+        api.MapPost("/models/llm/release", () => engine.ReleaseLlmAsync());
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));
@@ -123,10 +134,11 @@ public static class HostApp
 
     static int Status(string code) => code switch
     {
-        ErrorCodes.ProjectNotFound => StatusCodes.Status404NotFound,
+        ErrorCodes.ProjectNotFound or ErrorCodes.ModelsLlmNotFound => StatusCodes.Status404NotFound,
         ErrorCodes.Unexpected or ErrorCodes.StorageFailed => StatusCodes.Status500InternalServerError,
         ErrorCodes.InvalidRequest or ErrorCodes.LanguageUnsupported or ErrorCodes.LibraryPathInvalid
-            or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid => StatusCodes.Status400BadRequest,
+            or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid
+            or ErrorCodes.ModelsImportInvalid => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status409Conflict,
     };
 
@@ -143,7 +155,8 @@ public static class HostApp
     // Validation answers to what the user typed are recorded, but not as errors.
     static bool IsUserInput(string code) => code is ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong
         or ErrorCodes.ProjectNameInvalid or ErrorCodes.ProjectNameTaken or ErrorCodes.ProjectFolderExists
-        or ErrorCodes.RecycleBinTooLarge or ErrorCodes.RecycleBinUnavailable;
+        or ErrorCodes.RecycleBinTooLarge or ErrorCodes.RecycleBinUnavailable or ErrorCodes.ModelsImportInvalid
+        or ErrorCodes.ModelsLlmInUse;
 }
 
 /// <summary>Fans engine events out to every connected event-stream client.</summary>

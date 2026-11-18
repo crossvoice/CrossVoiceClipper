@@ -41,6 +41,20 @@ public static class ErrorCodes
     public const string StorageNewerVersion = "storage.newer_version";
     public const string StorageFailed = "storage.failed";
 
+    public const string ModelsGpuUnavailable = "models.gpu_unavailable";
+    public const string ModelsDiskSpaceInsufficient = "models.disk_space_insufficient";
+    public const string ModelsDownloadInterrupted = "models.download_interrupted";
+    public const string ModelsDownloadFailed = "models.download_failed";
+    public const string ModelsVerificationFailed = "models.verification_failed";
+    public const string ModelsInstallFailed = "models.install_failed";
+    public const string ModelsEngineCheckFailed = "models.engine_check_failed";
+    public const string ModelsNotReady = "models.not_ready";
+    public const string ModelsLlmLoadFailed = "models.llm_load_failed";
+    public const string ModelsLlmNotFound = "models.llm_not_found";
+    public const string ModelsLlmInUse = "models.llm_in_use";
+    public const string ModelsImportInvalid = "models.import_invalid";
+    public const string ModelsImportFailed = "models.import_failed";
+
     public static readonly IReadOnlyList<string> All =
     [
         Unexpected, InvalidRequest, HostUnreachable, HostIncompatible, LanguageUnsupported, FirstStartRequired,
@@ -49,6 +63,9 @@ public static class ErrorCodes
         ProjectNameEmpty, ProjectNameTooLong, ProjectNameInvalid, ProjectNameTaken, ProjectFolderExists,
         ProjectNotFound, ProjectUnreadable, ProjectDuplicate, ProjectCreateFailed, ProjectRenameBlocked, ProjectDeleteBlocked,
         RecycleBinTooLarge, RecycleBinUnavailable, StorageNewerVersion, StorageFailed,
+        ModelsGpuUnavailable, ModelsDiskSpaceInsufficient, ModelsDownloadInterrupted, ModelsDownloadFailed,
+        ModelsVerificationFailed, ModelsInstallFailed, ModelsEngineCheckFailed, ModelsNotReady,
+        ModelsLlmLoadFailed, ModelsLlmNotFound, ModelsLlmInUse, ModelsImportInvalid, ModelsImportFailed,
     ];
 }
 
@@ -73,12 +90,23 @@ public static class EventCodes
     public const string ProjectOpened = "project.opened";
     public const string ProjectDeletedPermanently = "project.deleted_permanently";
     public const string DiagnosticsPruned = "diagnostics.pruned";
+    public const string ModelsProvisioningStarted = "models.provisioning_started";
+    public const string ModelsPackageReady = "models.package_ready";
+    public const string ModelsEngineVerified = "models.engine_verified";
+    public const string ModelsProvisioningCompleted = "models.provisioning_completed";
+    public const string ModelsLlmActivated = "models.llm_activated";
+    public const string ModelsLlmImported = "models.llm_imported";
+    public const string ModelsLlmRemoved = "models.llm_removed";
+    public const string ModelsLlmLoaded = "models.llm_loaded";
+    public const string ModelsLlmReleased = "models.llm_released";
 
     public static readonly IReadOnlyList<string> All =
     [
         HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
         LibraryMoved, LibraryOldCopyLeft, LibraryMoveIncomplete, ProjectCreated, ProjectRenamed,
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
+        ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,
+        ModelsLlmActivated, ModelsLlmImported, ModelsLlmRemoved, ModelsLlmLoaded, ModelsLlmReleased,
     ];
 }
 

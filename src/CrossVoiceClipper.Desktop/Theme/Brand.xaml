@@ -29,9 +29,24 @@
   <SolidColorBrush x:Key="Clipper.DangerBorder" Color="#8A4040"/>
   <SolidColorBrush x:Key="Clipper.Code" Color="#0D0F12"/>
   <SolidColorBrush x:Key="Clipper.Scrim" Color="#B3050608"/>
+  <!-- Slice S1 (s0.css banners, s1.css): the warning banner, card frames and the dashed tile. -->
+  <SolidColorBrush x:Key="Clipper.WarnBackground" Color="#1C1810"/>
+  <SolidColorBrush x:Key="Clipper.DashedBorder" Color="#55545B"/>
+  <SolidColorBrush x:Key="Clipper.RowHover" Color="#18181B"/>
 
   <LinearGradientBrush x:Key="Clipper.HeroBrush" StartPoint="0,0" EndPoint="1,0">
     <GradientStop Color="#0E2238" Offset="0"/><GradientStop Color="#0F1824" Offset="0.55"/><GradientStop Color="#101318" Offset="1"/>
+  </LinearGradientBrush>
+  <!-- The active model strip when its model could not load (s1.css .panel.hero.err). -->
+  <LinearGradientBrush x:Key="Clipper.HeroErrBrush" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#2A1416" Offset="0"/><GradientStop Color="#1C1213" Offset="0.55"/><GradientStop Color="#141416" Offset="1"/>
+  </LinearGradientBrush>
+  <!-- Model cards (clipper.css .card and .card.on: a 160° gradient). -->
+  <LinearGradientBrush x:Key="Clipper.CardBrush" StartPoint="0.33,0" EndPoint="0.67,1">
+    <GradientStop Color="#141A22" Offset="0"/><GradientStop Color="#111316" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Clipper.CardOnBrush" StartPoint="0.33,0" EndPoint="0.67,1">
+    <GradientStop Color="#10243A" Offset="0"/><GradientStop Color="#0F1720" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="Clipper.Cover.0" StartPoint="0,0" EndPoint="1,1">
     <GradientStop Color="#6CB4FF" Offset="0"/><GradientStop Color="#1B4F8C" Offset="0.7"/><GradientStop Color="#0E2238" Offset="1"/>

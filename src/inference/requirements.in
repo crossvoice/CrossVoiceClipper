@@ -1,0 +1,20 @@
+# Clipper's inference process (D63): the prototype's model stack, exact versions.
+# tools/models/build_catalog.py resolves this file, with every transitive dependency, into
+# pinned wheel URLs and SHA-256 hashes in the model catalog. Clipper downloads those wheels
+# itself and installs them offline with pip --require-hashes.
+torch==2.8.0+cu128
+torchaudio==2.8.0+cu128
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+onnxruntime==1.31.0
+speechbrain==1.0.3
+HyperPyYAML==1.2.3
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.8.0
+sentencepiece==0.2.2
+numpy==2.5.4
+scipy==1.18.1
+soundfile==0.14.0
+joblib==1.6.0
+PyYAML==6.0.3

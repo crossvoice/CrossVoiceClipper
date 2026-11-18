@@ -68,6 +68,8 @@ public sealed class ProjectsViewModel : ObservableObject
     public ICommand RetryCommand { get; }
     public ICommand ChooseOtherFolderCommand { get; }
     public ICommand ShowDiagnosticsCommand => _shell.ShowDiagnosticsCommand;
+    /// <summary>The models' download, for the note that projects can be created meanwhile (22 B2).</summary>
+    public ModelsState Models => _shell.Models;
 
     public LibraryDto? Library
     {

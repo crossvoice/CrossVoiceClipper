@@ -12,4 +12,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The Python inference process (D63), run with the provisioned interpreter. -->
+    <None Include="..\inference\clipper_inference.py" Link="inference\clipper_inference.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

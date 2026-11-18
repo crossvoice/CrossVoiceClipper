@@ -58,7 +58,7 @@ static class EngineTests
             store.Initialize();
             store.Initialize();
             using var connection = store.OpenForTests();
-            Assert.Equal(1, SqliteStore.CurrentVersion(connection), "application schema version");
+            Assert.Equal(AppStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "application schema version");
         });
 
         t.Add("storage: a database from a newer Clipper is refused", () =>
