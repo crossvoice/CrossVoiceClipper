@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    { "id": "social", "label": { "es": "Conversación y expresión", "en": "Conversation and expression" } },
+    { "id": "support", "label": { "es": "Ayuda y cooperación", "en": "Help and cooperation" } },
+    { "id": "movement", "label": { "es": "Movimiento y objetivos", "en": "Movement and objectives" } },
+    { "id": "combat", "label": { "es": "Combate", "en": "Combat" } },
+    { "id": "alerts", "label": { "es": "Avisos de peligro", "en": "Danger warnings" } },
+    { "id": "status", "label": { "es": "Estado y resultados", "en": "Status and results" } }
+  ],
+  "suggestions": [
+    {
+      "id": "yes", "group": "social", "name": "Yes", "kind": "speech", "soundGroups": [],
+      "aliases": ["yes", "affirmative", "roger", "afirmativo"],
+      "label": { "es": "Afirmar", "en": "Say yes" },
+      "texts": {
+        "es": { "definition": "Aceptar, confirmar o mostrar acuerdo.", "examples": ["De acuerdo, cuenta conmigo.", "Sí, señor, ahora mismo.", "Afirmativo, vamos para allá."], "exclude": "Negativas, dudas y frases que solo contienen sí dentro de una negativa." },
+        "en": { "definition": "Accept, confirm or show agreement.", "examples": ["All right, count me in.", "Yes, sir, right away.", "Affirmative, we're on our way."], "exclude": "Refusals, doubts and sentences that only contain a yes inside a negative." }
+      }
+    },
+    {
+      "id": "no", "group": "social", "name": "No", "kind": "speech", "soundGroups": [],
+      "aliases": ["no", "negative", "negativo"],
+      "label": { "es": "Negar", "en": "Say no" },
+      "texts": {
+        "es": { "definition": "Rechazar una petición, negar o mostrar desacuerdo.", "examples": ["No, eso no lo acepto.", "Ni hablar, no pienso ir.", "Negativo, no podemos hacerlo."], "exclude": "Ausencia de respuesta, duda y menciones aisladas de no sin negativa real." },
+        "en": { "definition": "Refuse a request, deny or show disagreement.", "examples": ["No, I won't accept that.", "No way, I'm not going.", "Negative, we can't do that."], "exclude": "Giving no answer at all, doubt, and stray mentions of the word no without a real refusal." }
+      }
+    },
+    {
+      "id": "hello", "group": "social", "name": "Hello", "kind": "speech", "soundGroups": [],
+      "aliases": ["hello", "greetings", "saludo"],
+      "label": { "es": "Saludar", "en": "Greet" },
+      "texts": {
+        "es": { "definition": "Iniciar el contacto con un saludo dirigido a otra persona.", "examples": ["Buenas, compañeros.", "¡Hola! ¿Qué tal va todo?", "Buenos días, me alegro de verte."], "exclude": "Despedidas y llamadas de atención exclusivamente tácticas." },
+        "en": { "definition": "Open contact with a greeting addressed to another person.", "examples": ["Hey there, everyone.", "Hello! How's it going?", "Good morning, good to see you."], "exclude": "Farewells and purely tactical calls for attention." }
+      }
+    },
+    {
+      "id": "goodbye", "group": "social", "name": "Goodbye", "kind": "speech", "soundGroups": [],
+      "aliases": ["goodbye", "farewell", "adiós"],
+      "label": { "es": "Despedirse", "en": "Say goodbye" },
+      "texts": {
+        "es": { "definition": "Cerrar una conversación o anunciar una despedida.", "examples": ["Hasta luego, nos vemos.", "Me voy ya, cuidaos.", "Adiós, ha sido un placer."], "exclude": "Órdenes de retirada, separación táctica y amenazas." },
+        "en": { "definition": "Close a conversation or announce a farewell.", "examples": ["See you later.", "I'm off now, take care.", "Goodbye, it's been a pleasure."], "exclude": "Orders to withdraw, splitting up for tactical reasons, and threats." }
+      }
+    },
+    {
+      "id": "thanks", "group": "social", "name": "Thanks", "kind": "speech", "soundGroups": [],
+      "aliases": ["thanks", "thank you", "gracias"],
+      "label": { "es": "Agradecer", "en": "Thank" },
+      "texts": {
+        "es": { "definition": "Expresar gratitud por ayuda, favores o acciones recibidas.", "examples": ["Gracias por echarme una mano.", "Te debo una, de verdad.", "Muchas gracias por cubrirme."], "exclude": "Felicitar por una buena ejecución sin expresar agradecimiento." },
+        "en": { "definition": "Express gratitude for help, favours or actions received.", "examples": ["Thanks for giving me a hand.", "I owe you one, really.", "Thanks a lot for covering me."], "exclude": "Congratulating someone on something done well without expressing gratitude." }
+      }
+    },
+    {
+      "id": "welcome", "group": "social", "name": "You're welcome", "kind": "speech", "soundGroups": [],
+      "aliases": ["you're welcome", "no problem", "de nada"],
+      "label": { "es": "Responder al agradecimiento", "en": "Reply to thanks" },
+      "texts": {
+        "es": { "definition": "Responder con cortesía a alguien que ha dado las gracias.", "examples": ["De nada, para eso estamos.", "No hay de qué.", "Cuando quieras, compañero."], "exclude": "Dar la bienvenida, saludar o agradecer de nuevo." },
+        "en": { "definition": "Reply politely to someone who has said thank you.", "examples": ["No problem, that's what we're here for.", "Don't mention it.", "Any time, mate."], "exclude": "Welcoming someone, greeting, or giving thanks in return." }
+      }
+    },
+    {
+      "id": "sorry", "group": "social", "name": "Sorry", "kind": "speech", "soundGroups": [],
+      "aliases": ["sorry", "apologize", "perdón"],
+      "label": { "es": "Disculparse", "en": "Apologise" },
+      "texts": {
+        "es": { "definition": "Pedir disculpas o reconocer una falta propia.", "examples": ["Perdón, ha sido culpa mía.", "Lo siento, no volverá a pasar.", "Disculpa, no te había visto."], "exclude": "Lamentar una desgracia ajena sin asumir una falta." },
+        "en": { "definition": "Apologise or admit one's own fault.", "examples": ["Sorry, that was my fault.", "I'm sorry, it won't happen again.", "My bad, I didn't see you there."], "exclude": "Regretting someone else's misfortune without admitting any fault." }
+      }
+    },
+    {
+      "id": "respect", "group": "social", "name": "Respect", "kind": "speech", "soundGroups": [],
+      "aliases": ["respect", "honor", "respeto"],
+      "label": { "es": "Mostrar respeto", "en": "Show respect" },
+      "texts": {
+        "es": { "definition": "Expresar estima, honor o respeto por otra persona o adversario.", "examples": ["Eres un rival digno de respeto.", "Ha sido un honor luchar a tu lado.", "Mis respetos, has peleado con valor."], "exclude": "Felicitaciones centradas únicamente en una acción o disparo concreto." },
+        "en": { "definition": "Express esteem, honour or respect for another person or an opponent.", "examples": ["You're a rival worthy of respect.", "It's been an honour fighting beside you.", "My respects, you fought bravely."], "exclude": "Congratulations focused only on one specific action or shot." }
+      }
+    },
+    {
+      "id": "good_job", "group": "social", "name": "Good job", "kind": "speech", "soundGroups": [],
+      "aliases": ["good job", "nice shot", "well done", "buen trabajo"],
+      "label": { "es": "Felicitar", "en": "Congratulate" },
+      "texts": {
+        "es": { "definition": "Reconocer una acción bien ejecutada por otra persona, incluido un buen disparo.", "examples": ["Lo has hecho muy bien.", "¡Buen tiro!", "Gran jugada, sigue así."], "exclude": "Agradecimientos, respeto general y celebraciones sin destinatario." },
+        "en": { "definition": "Recognise an action someone else carried out well, including a good shot.", "examples": ["You did really well.", "Nice shot!", "Great play, keep it up."], "exclude": "Expressions of gratitude, general respect, and celebrations not addressed to anyone." }
+      }
+    },
+    {
+      "id": "cheer", "group": "social", "name": "Cheer", "kind": "speech", "soundGroups": [],
+      "aliases": ["cheers", "celebrate", "hurra", "cheer"],
+      "label": { "es": "Celebrar", "en": "Celebrate" },
+      "texts": {
+        "es": { "definition": "Expresar alegría, entusiasmo o celebración por un logro.", "examples": ["¡Lo hemos conseguido!", "¡Victoria! ¡Somos los mejores!", "¡Toma ya! ¡Por fin!"], "exclude": "Órdenes de ataque, amenazas, risa sin palabras y elogios dirigidos a una acción ajena." },
+        "en": { "definition": "Express joy, enthusiasm or celebration over an achievement.", "examples": ["We did it!", "Victory! We're the best!", "Woo-hoo! Finally!"], "exclude": "Orders to attack, threats, wordless laughter, and praise aimed at someone else's action." }
+      }
+    },
+    {
+      "id": "laugh", "group": "social", "name": "Laugh", "kind": "sound", "soundGroups": ["laughter"],
+      "aliases": ["laugh", "laughter", "risa"],
+      "label": { "es": "Risa", "en": "Laughter" },
+      "texts": {
+        "es": { "definition": "Reír de forma audible mediante una vocalización de risa.", "examples": ["[Risa audible del personaje]", "[una carcajada corta]", "[risitas nerviosas]"], "exclude": "Decir la palabra risa, describir que alguien se ríe o hablar de algo gracioso sin reír." },
+        "en": { "definition": "Laugh audibly with an actual laughing vocalisation.", "examples": ["[The character laughs audibly]", "[a short burst of laughter]", "[nervous giggling]"], "exclude": "Saying the word laugh, describing someone laughing, or talking about something funny without laughing." }
+      }
+    },
+    {
+      "id": "insult", "group": "social", "name": "Insult", "kind": "speech", "soundGroups": [],
+      "aliases": ["insult", "taunt", "jeers", "burla"],
+      "label": { "es": "Insultar o burlarse", "en": "Insult or mock" },
+      "texts": {
+        "es": { "definition": "Dirigir insultos, desprecio, mofas o provocaciones verbales a otra persona.", "examples": ["Vaya inútil estás hecho.", "¿Eso es todo? Das pena.", "Corre, gallina, corre."], "exclude": "Amenazas concretas de daño usadas principalmente para intimidar." },
+        "en": { "definition": "Direct insults, contempt, mockery or verbal provocation at another person.", "examples": ["What a useless lump you are.", "Is that all? Pathetic.", "Run, chicken, run."], "exclude": "Specific threats of harm used mainly to intimidate." }
+      }
+    },
+    {
+      "id": "intimidate", "group": "social", "name": "Intimidate", "kind": "speech", "soundGroups": [],
+      "aliases": ["intimidate", "threaten", "amenazar"],
+      "label": { "es": "Intimidar", "en": "Intimidate" },
+      "texts": {
+        "es": { "definition": "Amenazar, amedrentar o advertir de consecuencias para provocar miedo en otro.", "examples": ["Si te acercas, acabarás mal.", "Un paso más y te arrepentirás.", "Sé dónde te escondes, voy a por ti."], "exclude": "Insultos sin amenaza y advertencias protectoras dirigidas a un aliado." },
+        "en": { "definition": "Threaten, frighten or warn of consequences to make someone afraid.", "examples": ["Come any closer and it ends badly for you.", "One more step and you'll regret it.", "I know where you're hiding, I'm coming for you."], "exclude": "Insults without a threat, and protective warnings aimed at an ally." }
+      }
+    },
+    {
+      "id": "repeat", "group": "social", "name": "Repeat", "kind": "speech", "soundGroups": [],
+      "aliases": ["repeat", "say again", "repite"],
+      "label": { "es": "Pedir que repitan", "en": "Ask to repeat" },
+      "texts": {
+        "es": { "definition": "Pedir que se repita o aclare un mensaje recibido.", "examples": ["Repítelo, no te he entendido.", "¿Cómo? Dilo otra vez.", "No te oigo bien, ¿puedes repetir?"], "exclude": "Negar lo dicho o declarar desconocimiento sin pedir una repetición." },
+        "en": { "definition": "Ask for a message received to be repeated or clarified.", "examples": ["Say that again, I didn't get it.", "What? Come again?", "I can't hear you properly, can you repeat that?"], "exclude": "Denying what was said, or stating you don't know without asking for a repetition." }
+      }
+    },
+    {
+      "id": "dont_know", "group": "social", "name": "Don't know", "kind": "speech", "soundGroups": [],
+      "aliases": ["don't know", "don't understand", "no sé"],
+      "label": { "es": "No saber o no entender", "en": "Don't know or understand" },
+      "texts": {
+        "es": { "definition": "Declarar que se desconoce una respuesta o que no se entiende algo.", "examples": ["No sé de qué me hablas.", "Ni idea, la verdad.", "No entiendo nada de esto."], "exclude": "Negarse a actuar y pedir explícitamente que se repita el mensaje." },
+        "en": { "definition": "State that you don't know an answer or don't understand something.", "examples": ["I don't know what you're talking about.", "No idea, honestly.", "I don't understand any of this."], "exclude": "Refusing to act, and explicitly asking for the message to be repeated." }
+      }
+    },
+    {
+      "id": "beg", "group": "social", "name": "Beg for mercy", "kind": "speech", "soundGroups": [],
+      "aliases": ["beg", "mercy", "piedad", "beg for mercy"],
+      "label": { "es": "Suplicar clemencia", "en": "Beg for mercy" },
+      "texts": {
+        "es": { "definition": "Suplicar piedad o pedir a una amenaza que perdone la vida o deje de hacer daño.", "examples": ["Por favor, ten piedad de mí.", "¡No me mates, te lo suplico!", "Me rindo, déjame ir, por favor."], "exclude": "Pedir refuerzos a aliados, órdenes neutrales de alto el fuego y disculpas sin súplica." },
+        "en": { "definition": "Plead for mercy, or ask a threat to spare your life or stop doing harm.", "examples": ["Please, have mercy on me.", "Don't kill me, I'm begging you!", "I give up, let me go, please."], "exclude": "Asking allies for backup, neutral cease-fire orders, and apologies without pleading." }
+      }
+    },
+    {
+      "id": "friendl", "group": "support", "name": "Friendly", "kind": "speech", "soundGroups": [],
+      "aliases": ["friendlies", "friendly", "soy aliado"],
+      "label": { "es": "Identificarse como aliado", "en": "Identify as an ally" },
+      "texts": {
+        "es": { "definition": "Identificarse como compañero o expresar que se pertenece al mismo bando.", "examples": ["Tranquilo, soy de los vuestros.", "¡Amigo, amigo! ¡No disparéis!", "Somos del mismo bando, baja el arma."], "exclude": "Saludos sin identificación y órdenes de cesar el fuego sin aclarar que se es aliado." },
+        "en": { "definition": "Identify yourself as a teammate or say that you belong to the same side.", "examples": ["Easy, I'm one of you.", "Friendly, friendly! Don't shoot!", "We're on the same side, lower your weapon."], "exclude": "Greetings without identification, and cease-fire orders that don't make clear the speaker is an ally." }
+      }
+    },
+    {
+      "id": "help", "group": "support", "name": "Help", "kind": "speech", "soundGroups": [],
+      "aliases": ["help", "backup", "auxilio"],
+      "label": { "es": "Pedir ayuda", "en": "Ask for help" },
+      "texts": {
+        "es": { "definition": "Solicitar auxilio o apoyo general de los compañeros.", "examples": ["Necesito ayuda aquí.", "¡Que alguien me eche una mano!", "¡Socorro, no puedo solo!"], "exclude": "Peticiones específicas de atención médica, cobertura o equipamiento cuando esa intención domina." },
+        "en": { "definition": "Ask teammates for assistance or general support.", "examples": ["I need help over here.", "Somebody give me a hand!", "Help, I can't do this alone!"], "exclude": "Specific requests for medical attention, cover or equipment when that intent dominates." }
+      }
+    },
+    {
+      "id": "medic", "group": "support", "name": "Medic", "kind": "speech", "soundGroups": [],
+      "aliases": ["medic", "need treatment", "curadme"],
+      "label": { "es": "Pedir asistencia médica", "en": "Ask for medical help" },
+      "texts": {
+        "es": { "definition": "Solicitar curación, un médico o asistencia sanitaria.", "examples": ["¡Necesito un médico!", "Curadme, estoy sangrando.", "¿Alguien tiene vendas? Me han dado."], "exclude": "Comunicar una herida sin solicitar tratamiento y ofrecer curar a otro." },
+        "en": { "definition": "Ask for healing, a medic or medical assistance.", "examples": ["I need a medic!", "Heal me, I'm bleeding.", "Anyone got bandages? I've been hit."], "exclude": "Reporting a wound without asking for treatment, and offering to heal someone else." }
+      }
+    },
+    {
+      "id": "cover_me", "group": "support", "name": "Cover me", "kind": "speech", "soundGroups": [],
+      "aliases": ["defend me", "cover me", "cúbreme"],
+      "label": { "es": "Pedir cobertura", "en": "Ask for cover" },
+      "texts": {
+        "es": { "definition": "Pedir a otros que protejan al hablante mientras actúa o se desplaza.", "examples": ["Cúbreme mientras cruzo.", "Vigílame la espalda, voy a recargar.", "Protegedme mientras abro la puerta."], "exclude": "Ofrecer cobertura a otro y ordenar al grupo que se refugie." },
+        "en": { "definition": "Ask others to protect the speaker while they act or move.", "examples": ["Cover me while I cross.", "Watch my back, I'm reloading.", "Protect me while I open the door."], "exclude": "Offering cover to someone else, and ordering the group to take shelter." }
+      }
+    },
+    {
+      "id": "cover_you", "group": "support", "name": "Covering you", "kind": "speech", "soundGroups": [],
+      "aliases": ["got your back", "covering you", "te cubro"],
+      "label": { "es": "Ofrecer cobertura", "en": "Offer cover" },
+      "texts": {
+        "es": { "definition": "Anunciar que se protege o se va a cubrir a otra persona.", "examples": ["Adelante, yo te cubro.", "Tranquilo, te vigilo la espalda.", "Ve, que te cubro desde aquí."], "exclude": "Solicitar protección para uno mismo y confirmar que ya se está situado." },
+        "en": { "definition": "Announce that you are protecting someone else or are about to cover them.", "examples": ["Go ahead, I've got you covered.", "Relax, I'm watching your back.", "Go, I'll cover you from here."], "exclude": "Asking for protection for yourself, and confirming you are already in place." }
+      }
+    },
+    {
+      "id": "need_weapon", "group": "support", "name": "Need a weapon", "kind": "speech", "soundGroups": [],
+      "aliases": ["need a weapon", "need weapon", "necesito un arma"],
+      "label": { "es": "Pedir un arma", "en": "Ask for a weapon" },
+      "texts": {
+        "es": { "definition": "Solicitar un arma o indicar que se necesita una para poder combatir.", "examples": ["Necesito que me des un arma.", "¡Estoy desarmado, pasadme algo!", "¿Alguien tiene una espada de sobra?"], "exclude": "Solicitar atención médica, munición sin arma o anunciar que se va a atacar." },
+        "en": { "definition": "Ask for a weapon or say that you need one to be able to fight.", "examples": ["I need you to give me a weapon.", "I'm unarmed, toss me something!", "Anyone got a spare sword?"], "exclude": "Asking for medical attention, for ammunition without a weapon, or announcing that you are about to attack." }
+      }
+    },
+    {
+      "id": "follow", "group": "movement", "name": "Follow me", "kind": "speech", "soundGroups": [],
+      "aliases": ["follow me", "sígueme"],
+      "label": { "es": "Sígueme", "en": "Follow me" },
+      "texts": {
+        "es": { "definition": "Pedir que otros sigan al hablante o se desplacen con él.", "examples": ["Venid detrás de mí.", "Sígueme, conozco el camino.", "Por aquí, no os separéis."], "exclude": "Avanzar sin referencia a seguir a una persona y reagruparse en un punto." },
+        "en": { "definition": "Ask others to follow the speaker or move along with them.", "examples": ["Come behind me.", "Follow me, I know the way.", "This way, stay together."], "exclude": "Moving forward with no reference to following a person, and regrouping at a point." }
+      }
+    },
+    {
+      "id": "advance", "group": "movement", "name": "Advance", "kind": "speech", "soundGroups": [],
+      "aliases": ["forward", "go go go", "move up", "avanzad", "advance"],
+      "label": { "es": "Avanzar", "en": "Advance" },
+      "texts": {
+        "es": { "definition": "Ordenar avanzar o continuar el desplazamiento hacia delante.", "examples": ["Seguid avanzando.", "¡Adelante, adelante!", "Moveos, no os quedéis parados."], "exclude": "Ordenar atacar al enemigo, pedir que sigan al hablante o moverse hacia un lado concreto." },
+        "en": { "definition": "Order others to advance or keep moving forward.", "examples": ["Keep moving forward.", "Go, go, go!", "Move up, don't just stand there."], "exclude": "Ordering an attack on the enemy, asking others to follow the speaker, or moving towards a particular side." }
+      }
+    },
+    {
+      "id": "retreat", "group": "movement", "name": "Retreat", "kind": "speech", "soundGroups": [],
+      "aliases": ["retreat", "fall back", "retirada"],
+      "label": { "es": "Retirarse", "en": "Retreat" },
+      "texts": {
+        "es": { "definition": "Ordenar retroceder, abandonar una posición o retirarse del combate.", "examples": ["Volved atrás, nos retiramos.", "¡Retirada! ¡Son demasiados!", "Abandonad la posición, ya."], "exclude": "Despedidas sociales y movimientos laterales." },
+        "en": { "definition": "Order others to fall back, abandon a position or withdraw from combat.", "examples": ["Get back, we're pulling out.", "Retreat! There are too many!", "Abandon the position, now."], "exclude": "Social farewells and sideways movements." }
+      }
+    },
+    {
+      "id": "hold", "group": "movement", "name": "Hold position", "kind": "speech", "soundGroups": [],
+      "aliases": ["hold", "hold position", "stop", "wait", "esperad"],
+      "label": { "es": "Esperar o mantener posición", "en": "Wait or hold position" },
+      "texts": {
+        "es": { "definition": "Pedir detenerse, esperar o conservar la posición actual.", "examples": ["Quietos, mantened la posición.", "Espera aquí un momento.", "Alto, nadie se mueve hasta mi señal."], "exclude": "Pedir que dejen de disparar y confirmar que uno ya está situado." },
+        "en": { "definition": "Ask others to stop, wait or keep their current position.", "examples": ["Steady, hold your position.", "Wait here a moment.", "Halt, nobody moves until my signal."], "exclude": "Asking others to stop shooting, and confirming that you are already in place." }
+      }
+    },
+    {
+      "id": "regroup", "group": "movement", "name": "Regroup", "kind": "speech", "soundGroups": [],
+      "aliases": ["regroup", "assemble", "reuníos"],
+      "label": { "es": "Reagruparse", "en": "Regroup" },
+      "texts": {
+        "es": { "definition": "Ordenar reunirse o volver a formar un grupo en un punto.", "examples": ["Reuníos todos aquí.", "Nos reagrupamos junto al puente.", "Todos conmigo, volvemos a formar."], "exclude": "Seguir al hablante en movimiento y permanecer quietos por separado." },
+        "en": { "definition": "Order everyone to gather or form a group again at one point.", "examples": ["Everyone, gather here.", "We regroup by the bridge.", "Everybody on me, form up again."], "exclude": "Following the speaker on the move, and staying still while apart." }
+      }
+    },
+    {
+      "id": "spread", "group": "movement", "name": "Spread out", "kind": "speech", "soundGroups": [],
+      "aliases": ["spread out", "disperse", "dispersaos"],
+      "label": { "es": "Dispersarse", "en": "Spread out" },
+      "texts": {
+        "es": { "definition": "Pedir que el grupo se separe y aumente la distancia entre sus miembros.", "examples": ["Separaos, estáis demasiado juntos.", "¡Dispersaos, no os agrupéis!", "Abríos en abanico."], "exclude": "Retirarse del combate o desplazarse juntos en una dirección." },
+        "en": { "definition": "Ask the group to split up and increase the distance between its members.", "examples": ["Spread out, you're too close together.", "Scatter, don't bunch up!", "Fan out."], "exclude": "Withdrawing from combat, or moving together in one direction." }
+      }
+    },
+    {
+      "id": "take_cover", "group": "movement", "name": "Take cover", "kind": "speech", "soundGroups": [],
+      "aliases": ["take cover", "get in cover", "a cubierto"],
+      "label": { "es": "Ponerse a cubierto", "en": "Take cover" },
+      "texts": {
+        "es": { "definition": "Ordenar refugiarse, agacharse o buscar protección frente a una amenaza.", "examples": ["¡Todos a cubierto!", "¡Agachaos, nos disparan!", "Poneos detrás del muro, rápido."], "exclude": "Pedir a un aliado que cubra al hablante mediante apoyo activo." },
+        "en": { "definition": "Order others to take shelter, get down or seek protection from a threat.", "examples": ["Everyone, take cover!", "Get down, they're shooting at us!", "Get behind the wall, quickly."], "exclude": "Asking an ally to cover the speaker with active support." }
+      }
+    },
+    {
+      "id": "silence", "group": "movement", "name": "Silence", "kind": "speech", "soundGroups": [],
+      "aliases": ["silence", "quiet", "silencio"],
+      "label": { "es": "Guardar silencio", "en": "Keep quiet" },
+      "texts": {
+        "es": { "definition": "Pedir silencio o que se reduzca el ruido para no ser detectados.", "examples": ["Silencio, que no nos oigan.", "Chist, bajad la voz.", "Ni un ruido, están cerca."], "exclude": "Dejar de disparar sin intención de sigilo o pedir una repetición." },
+        "en": { "definition": "Ask for silence or less noise so as not to be detected.", "examples": ["Quiet, don't let them hear us.", "Shh, keep your voices down.", "Not a sound, they're close."], "exclude": "Ceasing fire with no stealth intent, or asking for something to be repeated." }
+      }
+    },
+    {
+      "id": "go_left", "group": "movement", "name": "Go left", "kind": "speech", "soundGroups": [],
+      "aliases": ["go left", "move left", "izquierda"],
+      "label": { "es": "Ir a la izquierda", "en": "Go left" },
+      "texts": {
+        "es": { "definition": "Indicar a los compañeros que se desplacen hacia la izquierda.", "examples": ["Vamos por la izquierda.", "Girad a la izquierda en el cruce.", "Por el flanco izquierdo, moveos."], "exclude": "Avisar de un enemigo situado a la izquierda." },
+        "en": { "definition": "Tell teammates to move to the left.", "examples": ["We go around the left.", "Turn left at the crossroads.", "Along the left flank, move."], "exclude": "Warning about an enemy positioned on the left." }
+      }
+    },
+    {
+      "id": "go_right", "group": "movement", "name": "Go right", "kind": "speech", "soundGroups": [],
+      "aliases": ["go right", "move right", "derecha"],
+      "label": { "es": "Ir a la derecha", "en": "Go right" },
+      "texts": {
+        "es": { "definition": "Indicar a los compañeros que se desplacen hacia la derecha.", "examples": ["Seguid por la derecha.", "Rodeadlo por la derecha.", "Tomad el pasillo de la derecha."], "exclude": "Avisar de un enemigo situado a la derecha." },
+        "en": { "definition": "Tell teammates to move to the right.", "examples": ["Keep going on the right.", "Go around it on the right.", "Take the corridor on the right."], "exclude": "Warning about an enemy positioned on the right." }
+      }
+    },
+    {
+      "id": "objective", "group": "movement", "name": "Objective", "kind": "speech", "soundGroups": [],
+      "aliases": ["go for the objective", "objective", "al objetivo"],
+      "label": { "es": "Ir al objetivo", "en": "Go for the objective" },
+      "texts": {
+        "es": { "definition": "Pedir centrarse en el objetivo de la partida, alcanzarlo o cumplirlo.", "examples": ["Id al objetivo, necesitamos capturarlo.", "Olvidaos de ellos, ¡al punto!", "Hay que llegar a la bandera ya."], "exclude": "Órdenes genéricas de avanzar o atacar sin un objetivo de misión identificable." },
+        "en": { "definition": "Ask others to focus on the match objective, reach it or complete it.", "examples": ["Go for the objective, we need to capture it.", "Forget them, get to the point!", "We need to reach the flag now."], "exclude": "Generic orders to advance or attack without an identifiable mission objective." }
+      }
+    },
+    {
+      "id": "loot", "group": "movement", "name": "Loot", "kind": "speech", "soundGroups": [],
+      "aliases": ["go loot", "take the loot", "recoger botín", "loot"],
+      "label": { "es": "Recoger botín", "en": "Collect loot" },
+      "texts": {
+        "es": { "definition": "Ordenar o pedir que se recojan recursos, objetos o botín disponible.", "examples": ["Recoged lo que han dejado.", "Coged la munición del suelo.", "Saquead los cofres antes de iros."], "exclude": "Solicitar que alguien entregue un arma al hablante y narrar una recogida pasada." },
+        "en": { "definition": "Order or ask others to collect available resources, items or loot.", "examples": ["Pick up what they left behind.", "Grab the ammo off the ground.", "Loot the chests before you leave."], "exclude": "Asking someone to hand the speaker a weapon, and narrating a past pickup." }
+      }
+    },
+    {
+      "id": "battle", "group": "combat", "name": "Attack", "kind": "speech", "soundGroups": [],
+      "aliases": ["charge", "battlecry", "attack", "fire", "arenga"],
+      "label": { "es": "Atacar o lanzar una arenga", "en": "Attack or rally" },
+      "texts": {
+        "es": { "definition": "Dar una orden de ataque o pronunciar una arenga de combate, carga, valor o desafío colectivo.", "examples": ["¡Al ataque, por la victoria!", "¡A la carga, sin miedo!", "¡Fuego a discreción!"], "exclude": "Desplazamiento sin intención de combate, celebración posterior y amenazas personales aisladas." },
+        "en": { "definition": "Give an order to attack or deliver a battle cry calling for a charge, courage or a collective challenge.", "examples": ["Attack, for victory!", "Charge, and no fear!", "Fire at will!"], "exclude": "Movement with no intent to fight, celebrating afterwards, and isolated personal threats." }
+      }
+    },
+    {
+      "id": "cease_fire", "group": "combat", "name": "Cease fire", "kind": "speech", "soundGroups": [],
+      "aliases": ["cease fire", "hold fire", "don't shoot", "alto el fuego"],
+      "label": { "es": "Alto el fuego", "en": "Cease fire" },
+      "texts": {
+        "es": { "definition": "Pedir u ordenar que se detengan los disparos o una agresión en curso.", "examples": ["¡Alto el fuego, dejad de disparar!", "¡Bajad las armas!", "¡Parad, no disparéis más!"], "exclude": "Ordenar permanecer quietos sin referencia al ataque y súplicas de piedad como intención principal." },
+        "en": { "definition": "Ask or order that shooting or an ongoing attack stop.", "examples": ["Cease fire, stop shooting!", "Lower your weapons!", "Stop, don't shoot any more!"], "exclude": "Orders to stay still with no reference to the attack, and pleas for mercy as the main intent." }
+      }
+    },
+    {
+      "id": "suppress", "group": "combat", "name": "Suppressing fire", "kind": "speech", "soundGroups": [],
+      "aliases": ["suppressing fire", "suppress", "fuego de supresión"],
+      "label": { "es": "Fuego de supresión", "en": "Suppressing fire" },
+      "texts": {
+        "es": { "definition": "Pedir fuego de cobertura o supresión para mantener a un enemigo inmovilizado.", "examples": ["Mantenedlos a raya con fuego de cobertura.", "¡Fuego de supresión sobre esa ventana!", "No les dejéis asomar la cabeza."], "exclude": "Ordenar un ataque genérico o pedir protección sin indicar fuego sostenido de supresión." },
+        "en": { "definition": "Ask for covering or suppressing fire to keep an enemy pinned down.", "examples": ["Keep them at bay with covering fire.", "Suppressing fire on that window!", "Don't let them raise their heads."], "exclude": "Ordering a generic attack, or asking for protection without calling for sustained suppressing fire." }
+      }
+    },
+    {
+      "id": "incoming", "group": "alerts", "name": "Incoming", "kind": "speech", "soundGroups": [],
+      "aliases": ["incoming", "enemies incoming", "se acercan"],
+      "label": { "es": "Enemigos acercándose", "en": "Enemies approaching" },
+      "texts": {
+        "es": { "definition": "Advertir de enemigos o de un ataque que se aproxima al grupo.", "examples": ["¡Cuidado, se acercan enemigos!", "¡Ahí vienen, preparaos!", "Viene una oleada, atentos."], "exclude": "Órdenes de atacar y avisos centrados en una posición relativa concreta del enemigo." },
+        "en": { "definition": "Warn of enemies or an attack approaching the group.", "examples": ["Watch out, enemies incoming!", "Here they come, get ready!", "A wave is coming, stay sharp."], "exclude": "Orders to attack, and warnings focused on a specific position of the enemy relative to the team." }
+      }
+    },
+    {
+      "id": "behind", "group": "alerts", "name": "Enemy behind", "kind": "speech", "soundGroups": [],
+      "aliases": ["behind us", "enemy behind", "por detrás"],
+      "label": { "es": "Enemigos detrás", "en": "Enemies behind" },
+      "texts": {
+        "es": { "definition": "Avisar de enemigos o un ataque situado detrás del grupo o del interlocutor.", "examples": ["¡Tenemos enemigos detrás!", "¡Detrás de ti, cuidado!", "Nos atacan por la retaguardia."], "exclude": "Pedir que el equipo retroceda sin informar de enemigos." },
+        "en": { "definition": "Warn of enemies or an attack behind the group or the person addressed.", "examples": ["We've got enemies behind us!", "Behind you, look out!", "They're hitting us from the rear."], "exclude": "Asking the team to fall back without reporting any enemies." }
+      }
+    },
+    {
+      "id": "enemy_front", "group": "alerts", "name": "Enemy ahead", "kind": "speech", "soundGroups": [],
+      "aliases": ["enemy ahead", "enemy in front", "enemigos delante"],
+      "label": { "es": "Enemigos delante", "en": "Enemies ahead" },
+      "texts": {
+        "es": { "definition": "Comunicar la presencia de enemigos en frente del hablante o del equipo.", "examples": ["Hay enemigos justo delante.", "Contacto al frente.", "Tenemos a dos delante, tras las cajas."], "exclude": "Ordenar avanzar y advertir solo de una aproximación sin posición concreta." },
+        "en": { "definition": "Report the presence of enemies in front of the speaker or the team.", "examples": ["There are enemies right ahead.", "Contact front.", "Two of them ahead, behind the crates."], "exclude": "Ordering an advance, and warning only of an approach without a specific position." }
+      }
+    },
+    {
+      "id": "enemy_left", "group": "alerts", "name": "Enemy left", "kind": "speech", "soundGroups": [],
+      "aliases": ["enemy left", "enemy on the left", "enemigos izquierda"],
+      "label": { "es": "Enemigos a la izquierda", "en": "Enemies on the left" },
+      "texts": {
+        "es": { "definition": "Comunicar que hay enemigos a la izquierda del hablante o del equipo.", "examples": ["Contacto a nuestra izquierda.", "¡Enemigos a la izquierda!", "Por la izquierda, junto al árbol."], "exclude": "Dar instrucciones para que los aliados giren a la izquierda." },
+        "en": { "definition": "Report that there are enemies to the left of the speaker or the team.", "examples": ["Contact on our left.", "Enemies on the left!", "On the left, by the tree."], "exclude": "Giving instructions for allies to turn left." }
+      }
+    },
+    {
+      "id": "enemy_right", "group": "alerts", "name": "Enemy right", "kind": "speech", "soundGroups": [],
+      "aliases": ["enemy right", "enemy on the right", "enemigos derecha"],
+      "label": { "es": "Enemigos a la derecha", "en": "Enemies on the right" },
+      "texts": {
+        "es": { "definition": "Comunicar que hay enemigos a la derecha del hablante o del equipo.", "examples": ["Enemigos a la derecha.", "¡Contacto a la derecha!", "Por la derecha, en el tejado."], "exclude": "Dar instrucciones para que los aliados giren a la derecha." },
+        "en": { "definition": "Report that there are enemies to the right of the speaker or the team.", "examples": ["Enemies on the right.", "Contact right!", "On the right, on the roof."], "exclude": "Giving instructions for allies to turn right." }
+      }
+    },
+    {
+      "id": "sniper", "group": "alerts", "name": "Sniper", "kind": "speech", "soundGroups": [],
+      "aliases": ["sniper", "enemy sniper", "francotirador"],
+      "label": { "es": "Francotirador enemigo", "en": "Enemy sniper" },
+      "texts": {
+        "es": { "definition": "Advertir de la presencia o amenaza de un francotirador enemigo.", "examples": ["Cuidado, hay un francotirador.", "¡Francotirador en la torre!", "No asoméis, hay un tirador apuntando."], "exclude": "Pedir un francotirador aliado o mencionar esa función sin una amenaza." },
+        "en": { "definition": "Warn of the presence or threat of an enemy sniper.", "examples": ["Careful, there's a sniper.", "Sniper in the tower!", "Keep your heads down, a marksman is aiming at us."], "exclude": "Asking for a friendly sniper, or mentioning that role without any threat." }
+      }
+    },
+    {
+      "id": "all_clear", "group": "alerts", "name": "All clear", "kind": "speech", "soundGroups": [],
+      "aliases": ["all clear", "clear", "despejado"],
+      "label": { "es": "Zona despejada", "en": "Area clear" },
+      "texts": {
+        "es": { "definition": "Confirmar que una zona está despejada o que no se observan amenazas en ella.", "examples": ["Esta zona está despejada.", "Todo limpio por aquí.", "Despejado, podéis pasar."], "exclude": "Ordenar despejar una zona, anunciar solo una baja y expresar deseos de seguridad." },
+        "en": { "definition": "Confirm that an area is clear or that no threats can be seen in it.", "examples": ["This area is clear.", "All clear over here.", "Clear, you can come through."], "exclude": "Ordering an area to be cleared, announcing only a kill, and expressing wishes for safety." }
+      }
+    },
+    {
+      "id": "in_position", "group": "status", "name": "In position", "kind": "speech", "soundGroups": [],
+      "aliases": ["in position", "on position", "en posición"],
+      "label": { "es": "En posición", "en": "In position" },
+      "texts": {
+        "es": { "definition": "Informar de que el hablante ha llegado a su puesto o está situado donde corresponde.", "examples": ["Ya estoy en mi puesto.", "En posición, esperando órdenes.", "Estoy en el tejado, como acordamos."], "exclude": "Ordenar mantener la posición o declarar preparación sin referencia espacial." },
+        "en": { "definition": "Report that the speaker has reached their post or is where they should be.", "examples": ["I'm at my post now.", "In position, awaiting orders.", "I'm on the roof, as planned."], "exclude": "Ordering others to hold position, or declaring readiness without any spatial reference." }
+      }
+    },
+    {
+      "id": "ready", "group": "status", "name": "Ready", "kind": "speech", "soundGroups": [],
+      "aliases": ["ready", "ready to go", "preparado"],
+      "label": { "es": "Preparado", "en": "Ready" },
+      "texts": {
+        "es": { "definition": "Informar de que el hablante está listo para actuar o iniciar una acción.", "examples": ["Estoy listo para empezar.", "Preparado cuando digáis.", "Todo listo, a tu señal."], "exclude": "Confirmar acuerdo sin declarar preparación y ordenar a otros que se preparen." },
+        "en": { "definition": "Report that the speaker is ready to act or to start an action.", "examples": ["I'm ready to start.", "Ready when you are.", "All set, on your signal."], "exclude": "Confirming agreement without declaring readiness, and ordering others to get ready." }
+      }
+    },
+    {
+      "id": "enemy_down", "group": "status", "name": "Enemy down", "kind": "speech", "soundGroups": [],
+      "aliases": ["enemy down", "enemy killed", "got him", "enemigo abatido"],
+      "label": { "es": "Enemigo abatido", "en": "Enemy down" },
+      "texts": {
+        "es": { "definition": "Confirmar que un enemigo ha sido abatido o eliminado.", "examples": ["Objetivo abatido, uno menos.", "¡Lo tengo, está fuera!", "Enemigo eliminado."], "exclude": "Impactos que no confirman una baja y anuncios de bajas aliadas." },
+        "en": { "definition": "Confirm that an enemy has been taken down or eliminated.", "examples": ["Target down, one less.", "Got him, he's out!", "Enemy eliminated."], "exclude": "Hits that don't confirm a kill, and announcements of friendly casualties." }
+      }
+    },
+    {
+      "id": "enemy_lost", "group": "status", "name": "Enemy lost", "kind": "speech", "soundGroups": [],
+      "aliases": ["lost visual", "lost contact", "lo he perdido", "enemy lost"],
+      "label": { "es": "Enemigo perdido", "en": "Enemy lost" },
+      "texts": {
+        "es": { "definition": "Informar de que se ha perdido de vista o no se localiza al enemigo seguido.", "examples": ["Lo he perdido de vista.", "¿Dónde se ha metido? No lo veo.", "Se me ha escapado, he perdido el rastro."], "exclude": "Confirmar que no hay amenazas en la zona o que el enemigo está abatido." },
+        "en": { "definition": "Report that the enemy being tracked has been lost from sight or cannot be located.", "examples": ["I've lost sight of him.", "Where did he go? I can't see him.", "He got away, I've lost his trail."], "exclude": "Confirming that there are no threats in the area, or that the enemy is down." }
+      }
+    },
+    {
+      "id": "wounded", "group": "status", "name": "Wounded", "kind": "speech", "soundGroups": [],
+      "aliases": ["i'm hit", "wounded", "estoy herido"],
+      "label": { "es": "Estoy herido", "en": "I'm wounded" },
+      "texts": {
+        "es": { "definition": "Comunicar que el hablante ha sido alcanzado o está herido.", "examples": ["Me han dado, estoy herido.", "Estoy tocado, me cuesta moverme.", "¡Me han dado en la pierna!"], "exclude": "Pedir tratamiento como intención principal, dolor sin palabras y heridas de terceros." },
+        "en": { "definition": "Report that the speaker has been hit or is wounded.", "examples": ["I'm hit, I'm wounded.", "I'm hurt, it's hard to move.", "They got me in the leg!"], "exclude": "Asking for treatment as the main intent, wordless pain, and other people's wounds." }
+      }
+    },
+    {
+      "id": "teammate_down", "group": "status", "name": "Teammate down", "kind": "speech", "soundGroups": [],
+      "aliases": ["man down", "teammate down", "aliado caído"],
+      "label": { "es": "Aliado caído", "en": "Teammate down" },
+      "texts": {
+        "es": { "definition": "Informar de que un compañero ha caído, muerto o quedado incapacitado.", "examples": ["Ha caído uno de los nuestros.", "¡Hombre caído!", "Han matado a Marcos."], "exclude": "Anunciar la baja de un enemigo o una herida propia." },
+        "en": { "definition": "Report that a teammate has fallen, died or been incapacitated.", "examples": ["One of ours is down.", "Man down!", "They killed Mark."], "exclude": "Announcing an enemy kill or one's own wound." }
+      }
+    }
+  ]
+}

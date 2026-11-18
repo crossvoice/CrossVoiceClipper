@@ -55,6 +55,30 @@ public static class ErrorCodes
     public const string ModelsImportInvalid = "models.import_invalid";
     public const string ModelsImportFailed = "models.import_failed";
 
+    public const string SettingsOutOfRange = "settings.out_of_range";
+
+    public const string TemplateNotFound = "template.not_found";
+    public const string TemplateNameEmpty = "template.name_empty";
+    public const string TemplateNameTooLong = "template.name_too_long";
+    public const string TemplateNameTaken = "template.name_taken";
+    public const string TemplateReadOnly = "template.read_only";
+    public const string TemplateNotPublished = "template.not_published";
+    public const string TemplateEmpty = "template.empty";
+
+    public const string CategoryNotFound = "category.not_found";
+    public const string CategoryNameEmpty = "category.name_empty";
+    public const string CategoryNameTooLong = "category.name_too_long";
+    public const string CategoryNameInvalid = "category.name_invalid";
+    public const string CategoryNameTaken = "category.name_taken";
+    public const string CategoryDefinitionEmpty = "category.definition_empty";
+    public const string CategorySoundGroupsRequired = "category.sound_groups_required";
+
+    public const string ProjectLastCategory = "project.last_category";
+    public const string ProjectTemplateAssigned = "project.template_assigned";
+    public const string ProjectTemplateMissing = "project.template_missing";
+    public const string ProjectUpToDate = "project.up_to_date";
+    public const string ProjectUpdateStale = "project.update_stale";
+
     public static readonly IReadOnlyList<string> All =
     [
         Unexpected, InvalidRequest, HostUnreachable, HostIncompatible, LanguageUnsupported, FirstStartRequired,
@@ -66,6 +90,10 @@ public static class ErrorCodes
         ModelsGpuUnavailable, ModelsDiskSpaceInsufficient, ModelsDownloadInterrupted, ModelsDownloadFailed,
         ModelsVerificationFailed, ModelsInstallFailed, ModelsEngineCheckFailed, ModelsNotReady,
         ModelsLlmLoadFailed, ModelsLlmNotFound, ModelsLlmInUse, ModelsImportInvalid, ModelsImportFailed,
+        SettingsOutOfRange, TemplateNotFound, TemplateNameEmpty, TemplateNameTooLong, TemplateNameTaken, TemplateReadOnly,
+        TemplateNotPublished, TemplateEmpty, CategoryNotFound, CategoryNameEmpty, CategoryNameTooLong, CategoryNameInvalid,
+        CategoryNameTaken, CategoryDefinitionEmpty, CategorySoundGroupsRequired, ProjectLastCategory, ProjectTemplateAssigned,
+        ProjectTemplateMissing, ProjectUpToDate, ProjectUpdateStale,
     ];
 }
 
@@ -99,6 +127,18 @@ public static class EventCodes
     public const string ModelsLlmRemoved = "models.llm_removed";
     public const string ModelsLlmLoaded = "models.llm_loaded";
     public const string ModelsLlmReleased = "models.llm_released";
+    public const string ProcessingSettingsChanged = "settings.processing_changed";
+    public const string TemplateCreated = "template.created";
+    public const string TemplateRenamed = "template.renamed";
+    public const string TemplateDeleted = "template.deleted";
+    public const string TemplatePublished = "template.published";
+    public const string TemplateDraftDiscarded = "template.draft_discarded";
+    public const string BuiltInTemplateUpdated = "template.builtin_updated";
+    public const string ProjectTemplateChosen = "project.template_chosen";
+    public const string ProjectTemplateUpdated = "project.template_updated";
+    public const string BuiltInTemplateUpdateAvailable = "template.builtin_update_available";
+    public const string BuiltInTemplateUpdateAccepted = "template.builtin_update_accepted";
+    public const string BuiltInTemplateUpdateKept = "template.builtin_update_kept";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -107,6 +147,9 @@ public static class EventCodes
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,
         ModelsLlmActivated, ModelsLlmImported, ModelsLlmRemoved, ModelsLlmLoaded, ModelsLlmReleased,
+        ProcessingSettingsChanged, TemplateCreated, TemplateRenamed, TemplateDeleted, TemplatePublished, TemplateDraftDiscarded,
+        BuiltInTemplateUpdated, ProjectTemplateChosen, ProjectTemplateUpdated, BuiltInTemplateUpdateAvailable,
+        BuiltInTemplateUpdateAccepted, BuiltInTemplateUpdateKept,
     ];
 }
 

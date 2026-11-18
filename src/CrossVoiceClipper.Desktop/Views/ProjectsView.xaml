@@ -120,15 +120,20 @@
       <Border Style="{StaticResource Clipper.Panel}" Padding="8,6" Margin="0,0,18,0">
         <DockPanel>
           <ContentControl DockPanel.Dock="Top" Template="{StaticResource TableHeader}"/>
-          <StackPanel Width="560" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <StackPanel Width="640" VerticalAlignment="Center" HorizontalAlignment="Center">
             <TextBlock Text="{l:Loc Projects.EmptyTitle}" Style="{StaticResource Clipper.Section}" FontSize="24"/>
             <TextBlock Text="{l:Loc Projects.EmptyText}" Style="{StaticResource Clipper.SecondaryText}" Margin="0,10,0,16"/>
+            <!-- 32 C (D69): one way to create the first project, now with its template. -->
             <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <TextBox x:Name="NewName" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" ui:Hint.Text="{l:Loc Projects.NamePlaceholder}" ui:Hint.Invalid="{Binding InlineInvalid}" Margin="0,0,10,0" AutomationProperties.AutomationId="NewProjectName">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <TextBlock Text="{l:Loc NameDialog.Name}" Style="{StaticResource Clipper.Label}"/>
+              <TextBlock Grid.Column="1" Text="{l:Loc Projects.TemplateLabel}" Style="{StaticResource Clipper.Label}"/>
+              <TextBox Grid.Row="1" x:Name="NewName" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" ui:Hint.Text="{l:Loc Projects.NamePlaceholder}" ui:Hint.Invalid="{Binding InlineInvalid}" Margin="0,0,10,0" AutomationProperties.AutomationId="NewProjectName">
                 <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding CreateInlineCommand}"/></TextBox.InputBindings>
               </TextBox>
-              <Button Grid.Column="1" Style="{StaticResource Clipper.Primary}" Command="{Binding CreateInlineCommand}" AutomationProperties.AutomationId="CreateFirstProject">
+              <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding TemplateChoices}" SelectedItem="{Binding NewTemplate}" DisplayMemberPath="Name" Margin="0,0,10,0" AutomationProperties.AutomationId="NewProjectTemplate"/>
+              <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource Clipper.Primary}" Command="{Binding CreateInlineCommand}" AutomationProperties.AutomationId="CreateFirstProject">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Plus}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Projects.Create}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/></StackPanel>
               </Button>
             </Grid>
@@ -241,11 +246,15 @@
             </Border>
             <Grid Margin="0,14,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition/></Grid.ColumnDefinitions>
-              <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-              <TextBlock Text="{l:Loc Detail.Created}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,0,0,8"/>
-              <TextBlock Grid.Column="1" Text="{Binding Created}" FontSize="13"/>
-              <TextBlock Grid.Row="1" Text="{l:Loc Detail.Used}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Size}" FontSize="13"/>
+              <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+              <TextBlock Text="{l:Loc Detail.Template}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,0,0,8"/>
+              <TextBlock Grid.Column="1" Text="{Binding TemplateText}" FontSize="13" AutomationProperties.AutomationId="SelectedProjectTemplate"/>
+              <TextBlock Grid.Row="1" Text="{l:Loc Detail.Categories}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CategoriesText}" FontSize="13"/>
+              <TextBlock Grid.Row="2" Text="{l:Loc Detail.Created}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,0,0,8"/>
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Created}" FontSize="13"/>
+              <TextBlock Grid.Row="3" Text="{l:Loc Detail.Used}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Size}" FontSize="13"/>
             </Grid>
             <Border Style="{StaticResource Clipper.Divider}" Margin="0,16"/>
             <StackPanel Orientation="Horizontal" Visibility="{Binding IsProblem, Converter={x:Static ui:Converters.FalseToVisible}}">

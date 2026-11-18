@@ -588,4 +588,341 @@
       </Border>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <!-- ============================================================== S2: categories, templates and settings -->
+  <!-- Switch (s2.css .toggle): green when on. -->
+  <Style x:Key="Clipper.Toggle" TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Clipper.SmallSize}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+      <StackPanel Orientation="Horizontal" Background="Transparent">
+        <ContentPresenter VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <Border x:Name="Track" Width="31" Height="17" CornerRadius="9" BorderThickness="1" BorderBrush="{DynamicResource Clipper.Active}" VerticalAlignment="Center">
+          <Ellipse x:Name="Knob" Width="11" Height="11" Fill="{DynamicResource Clipper.Active}" HorizontalAlignment="Right" Margin="2,0"/>
+        </Border>
+      </StackPanel>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="False">
+          <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Clipper.Muted}"/>
+          <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Clipper.Secondary}"/>
+          <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Left"/>
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- A category's switch in a project (33 B): a chip that holds its switch. -->
+  <Style x:Key="Clipper.SwitchChip" TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Margin" Value="0,0,7,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+      <Border x:Name="Frame" Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="6" Padding="10,7,11,7">
+        <StackPanel Orientation="Horizontal">
+          <Border x:Name="Track" Width="26" Height="15" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource Clipper.Active}" VerticalAlignment="Center" Margin="0,0,9,0">
+            <Ellipse x:Name="Knob" Width="9" Height="9" Fill="{DynamicResource Clipper.Active}" HorizontalAlignment="Right" Margin="2,0"/>
+          </Border>
+          <ContentPresenter VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="False">
+          <Setter TargetName="Frame" Property="Background" Value="Transparent"/>
+          <Setter Property="Foreground" Value="{DynamicResource Clipper.Muted}"/>
+          <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Clipper.Muted}"/>
+          <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Clipper.Secondary}"/>
+          <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Left"/>
+        </Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- A category of a template (31 A): selectable, with the draft's mark in Tag
+       («added» green dot, «changed» blue dot, «removed» struck through). -->
+  <Style x:Key="Clipper.CategoryChip" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Margin" Value="0,0,7,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+      <Border x:Name="Frame" Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="6" Padding="11,7">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse x:Name="Dot" Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+          <ContentPresenter VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="Tag" Value="added">
+          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.OkBorder}"/>
+          <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Clipper.Active}"/>
+          <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+        </Trigger>
+        <Trigger Property="Tag" Value="changed">
+          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.AccentBorder}"/>
+          <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+        </Trigger>
+        <Trigger Property="Tag" Value="removed">
+          <Setter TargetName="Frame" Property="Background" Value="Transparent"/>
+          <Setter Property="Foreground" Value="{DynamicResource Clipper.Muted}"/>
+        </Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- The «x» inside a category chip (D73). -->
+  <Style x:Key="Clipper.ChipClose" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Muted}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Margin" Value="8,0,-4,0"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="ToolTipService.InitialShowDelay" Value="300"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Border x:Name="Hit" Width="18" Height="18" CornerRadius="4" Background="Transparent">
+        <Path Data="M6,6 L12,12 M12,6 L6,12" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="-3,-3,0,0"/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Clipper.Error}"/><Setter TargetName="Hit" Property="Background" Value="{DynamicResource Clipper.Hover}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- «+ Añadir»: a dashed chip. -->
+  <Style x:Key="Clipper.AddChip" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Margin" Value="0,0,7,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Grid Background="Transparent">
+        <Rectangle x:Name="Edge" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Clipper.DashedBorder}" StrokeThickness="1" StrokeDashArray="4 3"/>
+        <ContentPresenter Margin="11,7" VerticalAlignment="Center"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="Stroke" Value="{DynamicResource Clipper.Secondary}"/><Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- One option of a segmented choice (the category type, 31 A). Put the options in a
+       Clipper.SegmentFrame. -->
+  <Style x:Key="Clipper.SegmentFrame" TargetType="Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.Border}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="7"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="ClipToBounds" Value="True"/>
+  </Style>
+  <Style x:Key="Clipper.Segment" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+      <Border x:Name="Frame" Background="Transparent" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,1,0">
+        <Border x:Name="Inner" BorderBrush="Transparent" BorderThickness="1" Padding="12,6">
+          <ContentPresenter VerticalAlignment="Center"/>
+        </Border>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Raised}"/></Trigger>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+          <Setter TargetName="Inner" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Cursor" Value="Arrow"/><Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- A sound group choice (31 A editor): a small toggle chip. -->
+  <Style x:Key="Clipper.SoundChip" TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Clipper.SmallSize}"/>
+    <Setter Property="Margin" Value="0,0,6,6"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+      <Border x:Name="Frame" Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="6" Padding="9,4">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="Mark" Text="✓" Margin="0,0,5,0" Foreground="{DynamicResource Clipper.Accent}" Visibility="Collapsed" FontSize="12"/>
+          <ContentPresenter VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Cursor" Value="Arrow"/><Setter Property="Opacity" Value="0.7"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- One step of the voice strictness scale (35 B). -->
+  <Style x:Key="Clipper.ScaleStep" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Clipper.SmallSize}"/>
+    <Setter Property="Margin" Value="0,0,6,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+      <Border x:Name="Frame" Background="Transparent" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="6" Padding="2,7">
+        <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" TextWrapping="NoWrap"/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+          <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- Check box (34 B). -->
+  <Style x:Key="Clipper.Check" TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Clipper.SmallSize}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+      <StackPanel Orientation="Horizontal" Background="Transparent">
+        <Border x:Name="Box" Width="16" Height="16" CornerRadius="4" BorderThickness="1.5" BorderBrush="{DynamicResource Clipper.Secondary}" VerticalAlignment="Center" Margin="0,0,10,0">
+          <Path x:Name="Tick" Data="M3.5,8 l3,3 l6,-6.5" Stroke="{DynamicResource Clipper.OnAccent}" StrokeThickness="2" Visibility="Collapsed" Margin="-1.5,-1.5,0,0"/>
+        </Border>
+        <ContentPresenter VerticalAlignment="Center"/>
+      </StackPanel>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter TargetName="Box" Property="Background" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- Slider (35 B): a 4 px track, accent up to the thumb. -->
+  <Style x:Key="Clipper.SliderFill" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+      <Border Background="Transparent"><Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" VerticalAlignment="Center"/></Border>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Clipper.SliderThumb" TargetType="Thumb">
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
+      <Ellipse x:Name="Knob" Width="16" Height="16" Fill="{DynamicResource Clipper.Text}"/>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Clipper.Focus}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Clipper.Slider" TargetType="Slider">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="IsMoveToPointEnabled" Value="True"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+      <Grid Height="22" Background="Transparent">
+        <Track x:Name="PART_Track">
+          <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Clipper.SliderFill}" Background="{DynamicResource Clipper.Accent}" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton>
+          <Track.Thumb><Thumb Style="{StaticResource Clipper.SliderThumb}"/></Track.Thumb>
+          <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Clipper.SliderFill}" Background="{DynamicResource Clipper.Raised}" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton>
+        </Track>
+      </Grid>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- Multi-line field: the definition and the exclusion (31 A). -->
+  <Style x:Key="Clipper.TextArea" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Setter Property="AcceptsReturn" Value="True"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="VerticalContentAlignment" Value="Top"/>
+    <Setter Property="Padding" Value="10,8"/>
+    <Setter Property="MinHeight" Value="62"/>
+  </Style>
+
+  <!-- A combo box the user can also type into: the category's group (31 A). -->
+  <Style x:Key="Clipper.EditableCombo" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+    <Setter Property="IsEditable" Value="True"/>
+    <Setter Property="Cursor" Value="IBeam"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+      <Grid>
+        <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="PART_EditableTextBox" Background="Transparent" BorderThickness="0" Padding="10,0" MinHeight="38"
+                     Foreground="{TemplateBinding Foreground}" CaretBrush="{DynamicResource Clipper.Text}" IsReadOnly="{TemplateBinding IsReadOnly}">
+              <TextBox.Template>
+                <ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/></ControlTemplate>
+              </TextBox.Template>
+            </TextBox>
+            <ToggleButton Grid.Column="1" Style="{StaticResource Clipper.ComboToggle}" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
+            <TextBlock Grid.Column="1" Text="▾" Foreground="{DynamicResource Clipper.Secondary}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          </Grid>
+        </Border>
+        <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None" VerticalOffset="4">
+          <Border Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Padding="4" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+            <ScrollViewer CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+          </Border>
+        </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Focus}"/></Trigger>
+        <Trigger Property="IsReadOnly" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Raised}"/><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Border}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- A template in the list (31 A). -->
+  <Style x:Key="Clipper.TemplateItem" TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+    <Setter Property="Margin" Value="0,0,0,4"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+      <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="12,10">
+        <ContentPresenter/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Clipper.Raised}"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Clipper.Selected}"/><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- The draft bar under a template being edited (31 A). -->
+  <Style x:Key="Clipper.DraftBar" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Clipper.WarnBackground}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.WarnBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="14,12"/>
+  </Style>
 </ResourceDictionary>

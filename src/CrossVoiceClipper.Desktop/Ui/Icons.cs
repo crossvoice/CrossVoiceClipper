@@ -41,6 +41,12 @@ public static class Icons
     public static readonly Geometry WifiOff = G("M2,8.5 a15,15 0 0 1 20,0 M5,12 a10,10 0 0 1 14,0 M8.5,15.5 a5,5 0 0 1 7,0 M12,19 h0.01 M3,3 l18,18");
     public static readonly Geometry FilePlus = G("M7,3 h7 l5,5 v13 h-12 z M14,3 v5 h5 M13,11 v6 M10,14 h6");
 
+    // Slice S2 (docs/design/s2-categories-20261118/build.py): templates, audio and clips.
+    public static readonly Geometry Lock = G("M5,11 h14 v9 h-14 z M8,11 V8 a4,4 0 0 1 8,0 v3");
+    public static readonly Geometry Layers = G("M12,3 l9,5 l-9,5 l-9,-5 z M3,13 l9,5 l9,-5");
+    public static readonly Geometry Volume = G("M4,9 h4 l5,-4 v14 l-5,-4 H4 z M16.5,8.5 a5,5 0 0 1 0,7 M19,6 a8.5,8.5 0 0 1 0,12");
+    public static readonly Geometry Clock = G("M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,7 v5 l3,2");
+
     static Geometry G(string data)
     {
         var geometry = Geometry.Parse(data);

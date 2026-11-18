@@ -85,7 +85,8 @@ public static class HostApp
         api.MapPost("/library/change", (LibraryChangeRequest request) => engine.ChangeLibrary(request));
 
         api.MapGet("/projects", () => engine.ListProjects());
-        api.MapPost("/projects", (ProjectNameRequest request) => engine.CreateProject(request.Name));
+        api.MapPost("/projects", (ProjectCreateRequest request) => engine.CreateProject(request.Name, request.TemplateId));
+        api.MapGet("/projects/suggested-template", () => Results.Json(engine.SuggestedTemplateId(), HostClient.Json));
         api.MapGet("/projects/{id:guid}", (Guid id) => engine.GetProject(id));
         api.MapPost("/projects/{id:guid}/open", (Guid id) => engine.OpenProject(id));
         api.MapPut("/projects/{id:guid}/name", (Guid id, ProjectNameRequest request) => engine.RenameProject(id, request.Name));
@@ -95,6 +96,40 @@ public static class HostApp
             engine.DeleteProject(id, permanent == true);
             return Results.NoContent();
         });
+
+        api.MapGet("/projects/{id:guid}/categories", (Guid id) => engine.GetProjectCategories(id));
+        api.MapPut("/projects/{id:guid}/template", (Guid id, ProjectTemplateRequest request) => engine.ChooseProjectTemplate(id, request.TemplateId));
+        api.MapPut("/projects/{id:guid}/categories/{categoryId}", (Guid id, string categoryId, CategorySwitchRequest request) =>
+            engine.SetCategoryEnabled(id, categoryId, request.Enabled));
+        api.MapPost("/projects/{id:guid}/categories/enable-all", (Guid id) => engine.EnableAllCategories(id));
+        api.MapPut("/projects/{id:guid}/audio", (Guid id, ProjectAudioRequest request) => engine.SetProjectAudio(id, request.NoiseReduction));
+        api.MapGet("/projects/{id:guid}/template/update", (Guid id) => engine.PreviewTemplateUpdate(id));
+        api.MapPost("/projects/{id:guid}/template/update", (Guid id, TemplateUpdateRequest request) => engine.ApplyTemplateUpdate(id, request));
+
+        api.MapGet("/settings/processing", () => engine.GetProcessingSettings());
+        api.MapPut("/settings/processing", (ProcessingSettingsDto request) => engine.SetProcessingSettings(request));
+
+        api.MapGet("/templates", () => engine.ListTemplates());
+        api.MapPost("/templates", (TemplateCreateRequest request) => engine.CreateTemplate(request));
+        api.MapGet("/templates/{id}", (string id) => engine.GetTemplate(id));
+        api.MapPut("/templates/{id}/name", (string id, TemplateNameRequest request) => engine.RenameTemplate(id, request.Name));
+        api.MapDelete("/templates/{id}", (string id) =>
+        {
+            engine.DeleteTemplate(id);
+            return Results.NoContent();
+        });
+        api.MapPost("/templates/{id}/categories", (string id, CategoryAddRequest request) => engine.AddCategory(id, request));
+        api.MapPut("/templates/{id}/categories/{categoryId}", (string id, string categoryId, CategoryUpdateRequest request) =>
+            engine.UpdateCategory(id, categoryId, request));
+        api.MapDelete("/templates/{id}/categories/{categoryId}", (string id, string categoryId) => engine.RemoveCategory(id, categoryId));
+        api.MapPost("/templates/{id}/categories/{categoryId}/restore", (string id, string categoryId) => engine.RestoreCategory(id, categoryId));
+        api.MapPost("/templates/{id}/publish", (string id) => engine.PublishTemplate(id));
+        api.MapDelete("/templates/{id}/draft", (string id) => engine.DiscardDraft(id));
+        api.MapPost("/templates/{id}/builtin-update/accept", (string id) => engine.AcceptBuiltInUpdate(id));
+        api.MapPost("/templates/{id}/builtin-update/keep", (string id) => engine.KeepBuiltInEdits(id));
+        api.MapPost("/templates/{id}/categories/{categoryId}/suggestion", (string id, string categoryId, ApplySuggestionRequest request) =>
+            engine.ApplySuggestion(id, categoryId, request.SuggestionId));
+        api.MapGet("/categories/suggestions", () => engine.GetCategorySuggestions());
 
         api.MapGet("/models", (bool? refresh) => engine.GetModels(refresh == true));
         api.MapPost("/models/start", () => engine.StartModels());
@@ -134,11 +169,13 @@ public static class HostApp
 
     static int Status(string code) => code switch
     {
-        ErrorCodes.ProjectNotFound or ErrorCodes.ModelsLlmNotFound => StatusCodes.Status404NotFound,
+        ErrorCodes.ProjectNotFound or ErrorCodes.ModelsLlmNotFound or ErrorCodes.TemplateNotFound or ErrorCodes.CategoryNotFound => StatusCodes.Status404NotFound,
         ErrorCodes.Unexpected or ErrorCodes.StorageFailed => StatusCodes.Status500InternalServerError,
         ErrorCodes.InvalidRequest or ErrorCodes.LanguageUnsupported or ErrorCodes.LibraryPathInvalid
             or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid
-            or ErrorCodes.ModelsImportInvalid => StatusCodes.Status400BadRequest,
+            or ErrorCodes.ModelsImportInvalid or ErrorCodes.SettingsOutOfRange or ErrorCodes.TemplateNameEmpty
+            or ErrorCodes.TemplateNameTooLong or ErrorCodes.CategoryNameEmpty or ErrorCodes.CategoryNameTooLong
+            or ErrorCodes.CategoryNameInvalid => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status409Conflict,
     };
 
@@ -156,7 +193,11 @@ public static class HostApp
     static bool IsUserInput(string code) => code is ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong
         or ErrorCodes.ProjectNameInvalid or ErrorCodes.ProjectNameTaken or ErrorCodes.ProjectFolderExists
         or ErrorCodes.RecycleBinTooLarge or ErrorCodes.RecycleBinUnavailable or ErrorCodes.ModelsImportInvalid
-        or ErrorCodes.ModelsLlmInUse;
+        or ErrorCodes.ModelsLlmInUse or ErrorCodes.TemplateNameEmpty or ErrorCodes.TemplateNameTooLong or ErrorCodes.TemplateNameTaken
+        or ErrorCodes.CategoryNameEmpty or ErrorCodes.CategoryNameTooLong or ErrorCodes.CategoryNameInvalid or ErrorCodes.CategoryNameTaken
+        or ErrorCodes.CategoryDefinitionEmpty or ErrorCodes.CategorySoundGroupsRequired or ErrorCodes.TemplateEmpty
+        or ErrorCodes.ProjectLastCategory or ErrorCodes.SettingsOutOfRange or ErrorCodes.ProjectUpToDate or ErrorCodes.ProjectTemplateAssigned
+        or ErrorCodes.ProjectUpdateStale or ErrorCodes.TemplateReadOnly;
 }
 
 /// <summary>Fans engine events out to every connected event-stream client.</summary>

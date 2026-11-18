@@ -102,8 +102,8 @@ Tus clips.</value></data>
   <data name="Projects.State.Problem" xml:space="preserve"><value>No se puede leer</value></data>
   <data name="Projects.NoMatches" xml:space="preserve"><value>Ningún proyecto coincide con «{text}».</value></data>
   <data name="Projects.EmptyTitle" xml:space="preserve"><value>Todavía no hay proyectos</value></data>
-  <data name="Projects.EmptyText" xml:space="preserve"><value>Escribe un nombre para crear el primero. Después podrás añadirle fuentes.</value></data>
-  <data name="Projects.EmptyHint" xml:space="preserve"><value>Intro para crear · el nombre se puede cambiar después</value></data>
+  <data name="Projects.EmptyText" xml:space="preserve"><value>Escribe un nombre y elige qué categorías buscar. Después podrás añadirle fuentes.</value></data>
+  <data name="Projects.EmptyHint" xml:space="preserve"><value>Intro para crear · el nombre y las categorías activas se pueden cambiar después</value></data>
   <data name="Projects.NamePlaceholder" xml:space="preserve"><value>Nombre del proyecto</value></data>
   <data name="Projects.Library.Title" xml:space="preserve"><value>Tu biblioteca</value></data>
   <data name="Projects.Library.Projects" xml:space="preserve"><value>Proyectos</value></data>
@@ -463,4 +463,246 @@ Tus clips.</value></data>
   <data name="Event.models.llm_released" xml:space="preserve"><value>Memoria del modelo de lenguaje liberada</value></data>
   <data name="Error.models.import_failed.Title" xml:space="preserve"><value>No se pudo importar el modelo</value></data>
   <data name="Error.models.import_failed.Help" xml:space="preserve"><value>Clipper no pudo leer o copiar el archivo. Comprueba que no está abierto en otro programa y que el disco tiene espacio libre, y vuelve a intentarlo.</value></data>
+  <data name="Templates.Eyebrow" xml:space="preserve"><value>GESTIÓN GLOBAL</value></data>
+  <data name="Templates.Title" xml:space="preserve"><value>Categorías y plantillas</value></data>
+  <data name="Templates.Subtitle" xml:space="preserve"><value>Define una vez qué buscar y úsalo en todos tus proyectos.</value></data>
+  <data name="Templates.New" xml:space="preserve"><value>Nueva plantilla</value></data>
+  <data name="Templates.List" xml:space="preserve"><value>Plantillas</value></data>
+  <data name="Templates.List.Note" xml:space="preserve"><value>Las de serie vienen con Clipper: se editan, pero no se renombran ni se eliminan.</value></data>
+  <data name="Templates.Tag.BuiltIn" xml:space="preserve"><value>De serie</value></data>
+  <data name="Templates.Tag.Mine" xml:space="preserve"><value>Tuya</value></data>
+  <data name="Templates.Tag.Draft" xml:space="preserve"><value>Borrador</value></data>
+  <data name="Templates.CategoryCount.One" xml:space="preserve"><value>{count} categoría</value></data>
+  <data name="Templates.CategoryCount.Other" xml:space="preserve"><value>{count} categorías</value></data>
+  <data name="Templates.Meta" xml:space="preserve"><value>Versión {version} · {categories} · {projects}</value></data>
+  <data name="Templates.Meta.Unpublished" xml:space="preserve"><value>Borrador · sin publicar · {categories}</value></data>
+  <data name="Templates.Meta.NoProjects" xml:space="preserve"><value>sin proyectos</value></data>
+  <data name="Templates.Meta.Projects.One" xml:space="preserve"><value>{count} proyecto</value></data>
+  <data name="Templates.Meta.Projects.Other" xml:space="preserve"><value>{count} proyectos</value></data>
+  <data name="Templates.Meta.ProjectsBehind.One" xml:space="preserve"><value>{count} proyecto en una versión anterior</value></data>
+  <data name="Templates.Meta.ProjectsBehind.Other" xml:space="preserve"><value>{count} proyectos, {behind} en una versión anterior</value></data>
+  <data name="Templates.Version" xml:space="preserve"><value>Versión {version}</value></data>
+  <data name="Templates.Version.Draft" xml:space="preserve"><value>Versión {version} · borrador</value></data>
+  <data name="Templates.Version.Unpublished" xml:space="preserve"><value>Borrador · sin publicar</value></data>
+  <data name="Templates.Subtitle.BuiltIn" xml:space="preserve"><value>Viene con Clipper. Puedes editarla: si una versión nueva de Clipper la mejora, se aplica sola, salvo que la hayas editado.</value></data>
+  <data name="Templates.Subtitle.BasedOn" xml:space="preserve"><value>Basada en {name}</value></data>
+  <data name="Templates.Subtitle.NoProjects" xml:space="preserve"><value>Ningún proyecto la usa</value></data>
+  <data name="Templates.Subtitle.Behind.One" xml:space="preserve"><value>{count} proyecto sigue en una versión anterior hasta que lo actualices</value></data>
+  <data name="Templates.Subtitle.Behind.Other" xml:space="preserve"><value>{count} proyectos siguen en versiones anteriores hasta que los actualices</value></data>
+  <data name="Templates.Subtitle.UpToDate.One" xml:space="preserve"><value>{count} proyecto, al día</value></data>
+  <data name="Templates.Subtitle.UpToDate.Other" xml:space="preserve"><value>{count} proyectos, al día</value></data>
+  <data name="Templates.Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Templates.More" xml:space="preserve"><value>Más acciones</value></data>
+  <data name="Templates.Rename" xml:space="preserve"><value>Renombrar</value></data>
+  <data name="Templates.Delete" xml:space="preserve"><value>Eliminar plantilla…</value></data>
+  <data name="Templates.AddCategory" xml:space="preserve"><value>Añadir categoría</value></data>
+  <data name="Templates.Empty.Title" xml:space="preserve"><value>Esta plantilla todavía no tiene categorías</value></data>
+  <data name="Templates.Empty.Text" xml:space="preserve"><value>Añade su primera categoría con «Añadir categoría».</value></data>
+  <data name="Templates.Legend.Added" xml:space="preserve"><value>nueva</value></data>
+  <data name="Templates.Legend.Changed" xml:space="preserve"><value>cambiada</value></data>
+  <data name="Templates.Legend.Removed" xml:space="preserve"><value>quitada</value></data>
+  <data name="Templates.Draft.Changes.One" xml:space="preserve"><value>{count} cambio sin publicar</value></data>
+  <data name="Templates.Draft.Changes.Other" xml:space="preserve"><value>{count} cambios sin publicar</value></data>
+  <data name="Templates.Draft.Note" xml:space="preserve"><value>Se guardan solos. Ningún proyecto cambia al publicar.</value></data>
+  <data name="Templates.Discard" xml:space="preserve"><value>Descartar cambios</value></data>
+  <data name="Templates.Publish" xml:space="preserve"><value>Publicar versión {version}</value></data>
+  <data name="Templates.Source" xml:space="preserve"><value>{name} · versión {version} · {categories}</value></data>
+  <data name="Templates.NameDialog.New.Caption" xml:space="preserve"><value>Nueva plantilla</value></data>
+  <data name="Templates.NameDialog.New.Action" xml:space="preserve"><value>Crear plantilla</value></data>
+  <data name="Templates.NameDialog.Duplicate.Caption" xml:space="preserve"><value>Duplicar plantilla</value></data>
+  <data name="Templates.NameDialog.Duplicate.Action" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Templates.NameDialog.Rename.Caption" xml:space="preserve"><value>Renombrar plantilla</value></data>
+  <data name="Templates.NameDialog.Rename.Action" xml:space="preserve"><value>Renombrar</value></data>
+  <data name="Templates.NameDialog.Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Templates.NameDialog.Start" xml:space="preserve"><value>Empezar</value></data>
+  <data name="Templates.NameDialog.Empty" xml:space="preserve"><value>Vacía</value></data>
+  <data name="Templates.NameDialog.EmptyText" xml:space="preserve"><value>Sin categorías; las añades tú.</value></data>
+  <data name="Templates.NameDialog.Copy" xml:space="preserve"><value>Copia de otra plantilla</value></data>
+  <data name="Templates.NameDialog.CopyName" xml:space="preserve"><value>{name} (copia)</value></data>
+  <data name="Templates.PublishDialog.Caption" xml:space="preserve"><value>Publicar {name}</value></data>
+  <data name="Templates.PublishDialog.Question" xml:space="preserve"><value>¿Publicar la versión {version}?</value></data>
+  <data name="Templates.PublishDialog.Text" xml:space="preserve"><value>Nuevas: {added} · cambiadas: {changed} · quitadas: {removed}.</value></data>
+  <data name="Templates.PublishDialog.Projects.One" xml:space="preserve"><value>{count} proyecto sigue en la versión {version}. Verá que hay una versión nueva y tú decides cuándo actualizarlo.</value></data>
+  <data name="Templates.PublishDialog.Projects.Other" xml:space="preserve"><value>{count} proyectos siguen en la versión {version} o en una anterior. Verán que hay una versión nueva y tú decides cuándo actualizarlos.</value></data>
+  <data name="Templates.DeleteDialog.Caption" xml:space="preserve"><value>Eliminar plantilla</value></data>
+  <data name="Templates.DeleteDialog.Question" xml:space="preserve"><value>¿Eliminar «{name}»?</value></data>
+  <data name="Templates.DeleteDialog.NoProjects" xml:space="preserve"><value>Ningún proyecto la usa.</value></data>
+  <data name="Templates.DeleteDialog.Projects.One" xml:space="preserve"><value>{count} proyecto la usa. Conserva sus categorías tal como están, pero ya no recibirá versiones nuevas.</value></data>
+  <data name="Templates.DeleteDialog.Projects.Other" xml:space="preserve"><value>{count} proyectos la usan. Conservan sus categorías tal como están, pero ya no recibirán versiones nuevas.</value></data>
+  <data name="Templates.DeleteDialog.Action" xml:space="preserve"><value>Eliminar plantilla</value></data>
+  <data name="Templates.DiscardDialog.Caption" xml:space="preserve"><value>Descartar cambios</value></data>
+  <data name="Templates.DiscardDialog.Question.One" xml:space="preserve"><value>¿Descartar el cambio del borrador?</value></data>
+  <data name="Templates.DiscardDialog.Question.Other" xml:space="preserve"><value>¿Descartar los {count} cambios del borrador?</value></data>
+  <data name="Templates.DiscardDialog.Text" xml:space="preserve"><value>La plantilla vuelve a quedar como en la versión {version}. Ningún proyecto se ve afectado.</value></data>
+  <data name="Templates.DiscardDialog.Empty" xml:space="preserve"><value>La plantilla vuelve a quedarse sin categorías. Ningún proyecto se ve afectado.</value></data>
+  <data name="Category.Editor.Eyebrow" xml:space="preserve"><value>CATEGORÍA</value></data>
+  <data name="Category.Editor.Added" xml:space="preserve"><value>CATEGORÍA NUEVA EN EL BORRADOR</value></data>
+  <data name="Category.Editor.Changed" xml:space="preserve"><value>CATEGORÍA CAMBIADA EN EL BORRADOR</value></data>
+  <data name="Category.Editor.Removed" xml:space="preserve"><value>QUITADA EN EL BORRADOR</value></data>
+  <data name="Category.Editor.None" xml:space="preserve"><value>Elige una categoría para ver qué busca.</value></data>
+  <data name="Category.Editor.Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Category.Editor.Kind" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Category.Editor.KindHint" xml:space="preserve"><value>Con un sonido eliges cuáles: risas, gritos, llantos y quejidos, suspiros y esfuerzos.</value></data>
+  <data name="Category.Editor.Definition" xml:space="preserve"><value>Qué busca</value></data>
+  <data name="Category.Editor.Examples" xml:space="preserve"><value>Ejemplos</value></data>
+  <data name="Category.Editor.AddExample" xml:space="preserve"><value>+ Añadir ejemplo</value></data>
+  <data name="Category.Editor.RemoveExample" xml:space="preserve"><value>Quitar ejemplo</value></data>
+  <data name="Category.Editor.Exclude" xml:space="preserve"><value>No incluye</value></data>
+  <data name="Category.Editor.Autosave" xml:space="preserve"><value>Se guarda al escribir</value></data>
+  <data name="Category.Editor.Remove" xml:space="preserve"><value>Quitar de la plantilla</value></data>
+  <data name="Category.Editor.Restore" xml:space="preserve"><value>Recuperar</value></data>
+  <data name="Category.Mark.Added" xml:space="preserve"><value>● Nueva</value></data>
+  <data name="Category.Mark.Changed" xml:space="preserve"><value>● Cambiada</value></data>
+  <data name="Category.Kind.Speech" xml:space="preserve"><value>Frase</value></data>
+  <data name="Category.Kind.Sound" xml:space="preserve"><value>Sonido especial</value></data>
+  <data name="Category.Kind.SpeechOrSound" xml:space="preserve"><value>Frase o sonido</value></data>
+  <data name="Category.Suffix.Sound" xml:space="preserve"><value> · sonido</value></data>
+  <data name="Category.Suffix.SpeechOrSound" xml:space="preserve"><value> · frase o sonido</value></data>
+  <data name="Category.Sound.Laughter" xml:space="preserve"><value>Risas</value></data>
+  <data name="Category.Sound.Screams" xml:space="preserve"><value>Gritos</value></data>
+  <data name="Category.Sound.Crying" xml:space="preserve"><value>Llantos y quejidos</value></data>
+  <data name="Category.Sound.Sighs" xml:space="preserve"><value>Suspiros y esfuerzos</value></data>
+  <data name="Category.AddDialog.Caption" xml:space="preserve"><value>Añadir categoría a {name}</value></data>
+  <data name="Category.AddDialog.Action" xml:space="preserve"><value>Añadir</value></data>
+  <data name="NameDialog.Template" xml:space="preserve"><value>Plantilla de categorías</value></data>
+  <data name="NameDialog.TemplateMeta" xml:space="preserve"><value>Versión {version} · {categories}</value></data>
+  <data name="Projects.TemplateLabel" xml:space="preserve"><value>Plantilla</value></data>
+  <data name="Detail.Template" xml:space="preserve"><value>Plantilla</value></data>
+  <data name="Detail.Categories" xml:space="preserve"><value>Categorías</value></data>
+  <data name="Detail.NoTemplate" xml:space="preserve"><value>Todavía sin plantilla</value></data>
+  <data name="Project.MetaTemplate" xml:space="preserve"><value>Creado {date} · {folder} · {template} · {size}</value></data>
+  <data name="Project.Tab.Settings" xml:space="preserve"><value>Ajustes del proyecto</value></data>
+  <data name="Project.Settings.Template" xml:space="preserve"><value>PLANTILLA</value></data>
+  <data name="Project.Settings.Categories" xml:space="preserve"><value>CATEGORÍAS</value></data>
+  <data name="Project.Settings.Audio" xml:space="preserve"><value>AUDIO</value></data>
+  <data name="Project.Template.Title" xml:space="preserve"><value>{name} · versión {version}</value></data>
+  <data name="Project.Template.Note" xml:space="preserve"><value>Las categorías de este proyecto salen de esta plantilla</value></data>
+  <data name="Project.Template.Deleted" xml:space="preserve"><value>La plantilla ya no existe: el proyecto conserva sus {count} categorías de la versión {version} y no recibirá versiones nuevas.</value></data>
+  <data name="Project.Template.UpToDate" xml:space="preserve"><value>✓ Al día</value></data>
+  <data name="Project.Template.UpdateAvailable" xml:space="preserve"><value>Versión {version} disponible</value></data>
+  <data name="Project.Template.Update" xml:space="preserve"><value>Ver cambios y actualizar</value></data>
+  <data name="Project.Categories.Enabled" xml:space="preserve"><value>{on} de {total} activas</value></data>
+  <data name="Project.Categories.Hint" xml:space="preserve"><value> · pasa el ratón por una categoría para ver qué busca</value></data>
+  <data name="Project.Categories.EnableAll" xml:space="preserve"><value>Activar todas</value></data>
+  <data name="Project.NoTemplate.Title" xml:space="preserve"><value>Este proyecto todavía no tiene plantilla</value></data>
+  <data name="Project.NoTemplate.Text" xml:space="preserve"><value>Se creó con una versión anterior de Clipper. Elige qué categorías buscará.</value></data>
+  <data name="Project.NoTemplate.Use" xml:space="preserve"><value>Usar esta plantilla</value></data>
+  <data name="Project.Audio.Text" xml:space="preserve"><value>Limpia la música y los ruidos detrás de la voz.</value></data>
+  <data name="Project.Audio.Global" xml:space="preserve"><value>Como en Ajustes ({state})</value></data>
+  <data name="Project.Audio.On" xml:space="preserve"><value>activada</value></data>
+  <data name="Project.Audio.Off" xml:space="preserve"><value>desactivada</value></data>
+  <data name="Project.Audio.ForceOn" xml:space="preserve"><value>Activada en este proyecto</value></data>
+  <data name="Project.Audio.ForceOff" xml:space="preserve"><value>Desactivada en este proyecto</value></data>
+  <data name="Update.Eyebrow" xml:space="preserve"><value>ACTUALIZAR PLANTILLA</value></data>
+  <data name="Update.Back" xml:space="preserve"><value>{name} · Ajustes del proyecto</value></data>
+  <data name="Update.Title" xml:space="preserve"><value>{name}: versión {from} → versión {to}</value></data>
+  <data name="Update.Subtitle" xml:space="preserve"><value>Compara las dos versiones y elige qué categorías nuevas activar. Nada cambia hasta que actualices.</value></data>
+  <data name="Update.Apply" xml:space="preserve"><value>Actualizar a la versión {version}</value></data>
+  <data name="Update.Column.From" xml:space="preserve"><value>Versión {version} · la de tu proyecto</value></data>
+  <data name="Update.Column.To" xml:space="preserve"><value>Versión {version}</value></data>
+  <data name="Update.Column.Effect" xml:space="preserve"><value>Efecto en {name}</value></data>
+  <data name="Update.EnableNew" xml:space="preserve"><value>Activar en este proyecto</value></data>
+  <data name="Update.Removed" xml:space="preserve"><value>Se quita</value></data>
+  <data name="Update.WasOn" xml:space="preserve"><value>Estaba activada</value></data>
+  <data name="Update.WasOff" xml:space="preserve"><value>Estaba desactivada</value></data>
+  <data name="Update.Effect.Removed" xml:space="preserve"><value>Deja de buscarse. Los clips que ya tenga se quedan en la biblioteca, marcados como de una categoría retirada.</value></data>
+  <data name="Update.Effect.Renamed" xml:space="preserve"><value>Lo que exportes desde ahora, archivos y perfil de Overlay, usará el nombre nuevo.</value></data>
+  <data name="Update.Effect.Redefined" xml:space="preserve"><value>Cambia qué busca: sus clips pendientes se marcarán para reclasificarlos cuando lo pidas.</value></data>
+  <data name="Update.Effect.Kind" xml:space="preserve"><value>Cambia de tipo: {from} → {to}.</value></data>
+  <data name="Update.Unchanged.One" xml:space="preserve"><value>La otra categoría no cambia, y tus interruptores se conservan.</value></data>
+  <data name="Update.Unchanged.Other" xml:space="preserve"><value>Las otras {count} categorías no cambian, y tus interruptores se conservan.</value></data>
+  <data name="Settings.Group.Processing" xml:space="preserve"><value>PROCESADO</value></data>
+  <data name="Settings.Noise.Title" xml:space="preserve"><value>Reducción de ruido de fondo</value></data>
+  <data name="Settings.Noise.Text" xml:space="preserve"><value>Limpia la música y los ruidos detrás de la voz. Cada proyecto puede cambiarlo.</value></data>
+  <data name="Settings.Noise.On" xml:space="preserve"><value>Activada</value></data>
+  <data name="Settings.Noise.Off" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="Settings.Voices.Title" xml:space="preserve"><value>Exigencia al reconocer una voz</value></data>
+  <data name="Settings.Voices.Text" xml:space="preserve"><value>Punto de partida de cada voz nueva. Más estricta: menos clips de otra persona, pero se escapan más del personaje.</value></data>
+  <data name="Settings.Voices.VeryLenient" xml:space="preserve"><value>Muy permisiva</value></data>
+  <data name="Settings.Voices.Lenient" xml:space="preserve"><value>Permisiva</value></data>
+  <data name="Settings.Voices.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.Voices.Strict" xml:space="preserve"><value>Estricta</value></data>
+  <data name="Settings.Voices.VeryStrict" xml:space="preserve"><value>Muy estricta</value></data>
+  <data name="Settings.Voices.Custom" xml:space="preserve"><value>Personalizada</value></data>
+  <data name="Settings.Voices.Customize" xml:space="preserve"><value>Personalizar</value></data>
+  <data name="Settings.Voices.Summary" xml:space="preserve"><value>{step}: parecido mínimo {similarity} % · ventaja {margin} %</value></data>
+  <data name="Settings.Voices.Similarity" xml:space="preserve"><value>Parecido mínimo</value></data>
+  <data name="Settings.Voices.Margin" xml:space="preserve"><value>Ventaja sobre otras voces</value></data>
+  <data name="Settings.Voices.Percent" xml:space="preserve"><value>{n} %</value></data>
+  <data name="Settings.Clips.Title" xml:space="preserve"><value>Duración máxima de un clip</value></data>
+  <data name="Settings.Clips.Text" xml:space="preserve"><value>Ningún clip la supera, ni al extraer ni al recortar. Se aplica a las extracciones nuevas.</value></data>
+  <data name="Settings.Clips.Seconds" xml:space="preserve"><value>{n} s</value></data>
+  <data name="Error.settings.out_of_range.Title" xml:space="preserve"><value>Ese valor está fuera de su margen</value></data>
+  <data name="Error.settings.out_of_range.Help" xml:space="preserve"><value>Elige un valor dentro de los límites que se muestran.</value></data>
+  <data name="Error.template.not_found.Title" xml:space="preserve"><value>La plantilla ya no existe</value></data>
+  <data name="Error.template.not_found.Help" xml:space="preserve"><value>Se eliminó. Elige otra plantilla.</value></data>
+  <data name="Error.template.name_empty.Title" xml:space="preserve"><value>La plantilla necesita un nombre</value></data>
+  <data name="Error.template.name_empty.Help" xml:space="preserve"><value>Escribe un nombre para la plantilla.</value></data>
+  <data name="Error.template.name_too_long.Title" xml:space="preserve"><value>El nombre es demasiado largo</value></data>
+  <data name="Error.template.name_too_long.Help" xml:space="preserve"><value>Usa como mucho {max} caracteres.</value></data>
+  <data name="Error.template.name_taken.Title" xml:space="preserve"><value>Ya hay una plantilla con ese nombre</value></data>
+  <data name="Error.template.name_taken.Help" xml:space="preserve"><value>«{name}» ya existe, aunque cambien las mayúsculas. Elige otro nombre.</value></data>
+  <data name="Error.template.read_only.Title" xml:space="preserve"><value>Las plantillas de serie no se renombran ni se eliminan</value></data>
+  <data name="Error.template.read_only.Help" xml:space="preserve"><value>Edita sus categorías, o duplica «{name}» para tener una con tu propio nombre.</value></data>
+  <data name="Error.template.not_published.Title" xml:space="preserve"><value>Esta plantilla todavía no tiene ninguna versión publicada</value></data>
+  <data name="Error.template.not_published.Help" xml:space="preserve"><value>Publica «{name}» antes de usarla en un proyecto o de copiarla.</value></data>
+  <data name="Error.template.empty.Title" xml:space="preserve"><value>La plantilla no tiene categorías</value></data>
+  <data name="Error.template.empty.Help" xml:space="preserve"><value>Añade al menos una categoría antes de publicar.</value></data>
+  <data name="Error.category.not_found.Title" xml:space="preserve"><value>Esa categoría ya no está</value></data>
+  <data name="Error.category.not_found.Help" xml:space="preserve"><value>La plantilla cambió mientras tanto. Vuelve a intentarlo.</value></data>
+  <data name="Error.category.name_empty.Title" xml:space="preserve"><value>La categoría necesita un nombre</value></data>
+  <data name="Error.category.name_empty.Help" xml:space="preserve"><value>Escribe un nombre: se usa en los archivos exportados y en el perfil de Overlay.</value></data>
+  <data name="Error.category.name_too_long.Title" xml:space="preserve"><value>El nombre es demasiado largo</value></data>
+  <data name="Error.category.name_too_long.Help" xml:space="preserve"><value>Usa como mucho {max} caracteres.</value></data>
+  <data name="Error.category.name_invalid.Title" xml:space="preserve"><value>Ese nombre no se puede usar</value></data>
+  <data name="Error.category.name_invalid.Help" xml:space="preserve"><value>Los nombres forman parte de los nombres de archivo: no uses &lt; &gt; : " / \ | ? * ni un punto al final.</value></data>
+  <data name="Error.category.name_taken.Title" xml:space="preserve"><value>Ya hay una categoría con ese nombre</value></data>
+  <data name="Error.category.name_taken.Help" xml:space="preserve"><value>«{name}» ya está en esta plantilla. Los nombres no pueden repetirse, aunque solo cambien las mayúsculas.</value></data>
+  <data name="Error.category.definition_empty.Title" xml:space="preserve"><value>«{name}» no tiene definición</value></data>
+  <data name="Error.category.definition_empty.Help" xml:space="preserve"><value>Escribe qué busca «{name}» antes de publicar.</value></data>
+  <data name="Error.category.sound_groups_required.Title" xml:space="preserve"><value>«{name}» no tiene sonidos elegidos</value></data>
+  <data name="Error.category.sound_groups_required.Help" xml:space="preserve"><value>Una categoría de sonido necesita al menos uno: risas, gritos, llantos y quejidos, o suspiros y esfuerzos.</value></data>
+  <data name="Error.project.last_category.Title" xml:space="preserve"><value>Deja al menos una categoría activa</value></data>
+  <data name="Error.project.last_category.Help" xml:space="preserve"><value>Sin ninguna, la extracción no tendría nada que buscar.</value></data>
+  <data name="Error.project.template_assigned.Title" xml:space="preserve"><value>Este proyecto ya tiene plantilla</value></data>
+  <data name="Error.project.template_assigned.Help" xml:space="preserve"><value>Actualízala a una versión nueva desde Ajustes del proyecto.</value></data>
+  <data name="Error.project.template_missing.Title" xml:space="preserve"><value>La plantilla del proyecto no está disponible</value></data>
+  <data name="Error.project.template_missing.Help" xml:space="preserve"><value>Elige una plantilla en Ajustes del proyecto, o conserva las categorías del proyecto tal como están si su plantilla se eliminó.</value></data>
+  <data name="Error.project.up_to_date.Title" xml:space="preserve"><value>El proyecto está al día</value></data>
+  <data name="Error.project.up_to_date.Help" xml:space="preserve"><value>Ya usa la última versión de «{name}».</value></data>
+  <data name="Event.settings.processing_changed" xml:space="preserve"><value>Ajustes de procesado cambiados</value></data>
+  <data name="Event.template.created" xml:space="preserve"><value>Plantilla creada: {name}</value></data>
+  <data name="Event.template.renamed" xml:space="preserve"><value>Plantilla renombrada: {from} → {to}</value></data>
+  <data name="Event.template.deleted" xml:space="preserve"><value>Plantilla eliminada: {name}</value></data>
+  <data name="Event.template.published" xml:space="preserve"><value>Plantilla publicada: {name}, versión {version}</value></data>
+  <data name="Event.template.draft_discarded" xml:space="preserve"><value>Borrador de plantilla descartado: {name}</value></data>
+  <data name="Event.template.builtin_updated" xml:space="preserve"><value>Plantilla de serie actualizada: {name}, versión {version}</value></data>
+  <data name="Event.project.template_chosen" xml:space="preserve"><value>Plantilla elegida para {name}: {template}</value></data>
+  <data name="Event.project.template_updated" xml:space="preserve"><value>{name} actualizado a {template} versión {to} (desde la {from})</value></data>
+  <data name="Error.project.update_stale.Title" xml:space="preserve"><value>Se ha publicado una versión más nueva</value></data>
+  <data name="Error.project.update_stale.Help" xml:space="preserve"><value>«{name}» ha vuelto a cambiar mientras comparabas. Abre otra vez la comparación para ver los últimos cambios.</value></data>
+  <data name="Templates.Subtitle.BuiltInShort" xml:space="preserve"><value>Viene con Clipper</value></data>
+  <data name="Templates.BuiltInUpdate.Title" xml:space="preserve"><value>Clipper trae una versión nueva de {name}</value></data>
+  <data name="Templates.BuiltInUpdate.Text" xml:space="preserve"><value>Has editado esta plantilla. Puedes usar la de Clipper, que pasa a ser su versión siguiente, o mantener la tuya.</value></data>
+  <data name="Templates.BuiltInUpdate.Accept" xml:space="preserve"><value>Usar la de Clipper</value></data>
+  <data name="Templates.BuiltInUpdate.Keep" xml:space="preserve"><value>Mantener la mía</value></data>
+  <data name="Category.Suggestions.Title" xml:space="preserve"><value>Sugerencias</value></data>
+  <data name="Category.Suggestions.Subtitle" xml:space="preserve"><value>{count} categorías incluidas · sin duplicados</value></data>
+  <data name="Category.Suggestions.Search" xml:space="preserve"><value>Buscar sugerencia…</value></data>
+  <data name="Category.Suggestions.AllGroups" xml:space="preserve"><value>Todos los grupos</value></data>
+  <data name="Category.Suggestions.Use" xml:space="preserve"><value>Usar</value></data>
+  <data name="Category.Suggestions.Count.One" xml:space="preserve"><value>{count} sugerencia disponible</value></data>
+  <data name="Category.Suggestions.Count.Other" xml:space="preserve"><value>{count} sugerencias disponibles</value></data>
+  <data name="Category.Suggestions.None" xml:space="preserve"><value>No hay sugerencias con estos filtros.</value></data>
+  <data name="Category.Suggestions.Applied" xml:space="preserve"><value>Rellenada con una sugerencia</value></data>
+  <data name="Category.Suggestions.Undo" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="Event.template.builtin_update_available" xml:space="preserve"><value>Versión nueva de una plantilla de serie esperando tu decisión: {name}, versión {version}</value></data>
+  <data name="Event.template.builtin_update_accepted" xml:space="preserve"><value>Plantilla de serie actualizada a petición tuya: {name}, versión {version}</value></data>
+  <data name="Event.template.builtin_update_kept" xml:space="preserve"><value>Tus cambios conservados en una plantilla de serie: {name}</value></data>
+  <data name="Templates.Categories.Search" xml:space="preserve"><value>Buscar categoría…</value></data>
+  <data name="Templates.Categories.ClearSearch" xml:space="preserve"><value>Borrar la búsqueda</value></data>
+  <data name="Templates.Categories.Count.One" xml:space="preserve"><value>{count} categoría</value></data>
+  <data name="Templates.Categories.Count.Other" xml:space="preserve"><value>{count} categorías</value></data>
+  <data name="Templates.Categories.Filtered" xml:space="preserve"><value>{shown} de {count}</value></data>
+  <data name="Templates.Categories.NoMatch" xml:space="preserve"><value>Ninguna categoría coincide con la búsqueda.</value></data>
 </root>

@@ -1,0 +1,52 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.TemplateNameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
+        AutomationProperties.AutomationId="TemplateNameDialog">
+  <!-- 31 sheet, case 2: a new template, empty or as a copy of another; also used to duplicate
+       and to rename one. -->
+  <Border Style="{StaticResource Clipper.SecondaryCard}">
+    <StackPanel>
+      <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Height="34" Padding="14,0,6,0" MouseLeftButtonDown="Drag" Background="Transparent">
+        <Grid>
+          <TextBlock x:Name="CaptionText" Style="{StaticResource Clipper.Small}" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource Clipper.CaptionButton}" HorizontalAlignment="Right" Click="Cancel" ToolTip="{l:Loc Common.Close}"><ui:Icon Data="{x:Static ui:Icons.Close}" Size="14"/></Button>
+        </Grid>
+      </Border>
+      <StackPanel Margin="22">
+        <TextBlock Text="{l:Loc Templates.NameDialog.Name}" Style="{StaticResource Clipper.Label}"/>
+        <TextBox x:Name="NameBox" TextChanged="NameChanged" AutomationProperties.AutomationId="TemplateNameBox"/>
+        <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="TemplateNameError"/>
+        <StackPanel x:Name="StartPanel" Margin="0,16,0,0">
+          <TextBlock Text="{l:Loc Templates.NameDialog.Start}" Style="{StaticResource Clipper.Label}"/>
+          <RadioButton x:Name="EmptyOption" Style="{StaticResource Clipper.RadioCard}" GroupName="Start" Margin="0,0,0,8" AutomationProperties.AutomationId="TemplateStartEmpty">
+            <StackPanel>
+              <TextBlock Text="{l:Loc Templates.NameDialog.Empty}" Style="{StaticResource Clipper.Strong}"/>
+              <TextBlock Text="{l:Loc Templates.NameDialog.EmptyText}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,0"/>
+            </StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="CopyOption" Style="{StaticResource Clipper.RadioCard}" GroupName="Start" IsChecked="True" AutomationProperties.AutomationId="TemplateStartCopy">
+            <StackPanel>
+              <TextBlock Text="{l:Loc Templates.NameDialog.Copy}" Style="{StaticResource Clipper.Strong}"/>
+              <ComboBox x:Name="SourceBox" Margin="0,8,0,0" AutomationProperties.AutomationId="TemplateCopySource">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="NoWrap"/></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+          <Button Content="{l:Loc Common.Cancel}" IsCancel="True" Click="Cancel" Margin="0,0,10,0"/>
+          <Button x:Name="Confirm" Style="{StaticResource Clipper.Primary}" IsDefault="True" Click="ConfirmClick" AutomationProperties.AutomationId="TemplateNameConfirm">
+            <TextBlock x:Name="ConfirmText" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

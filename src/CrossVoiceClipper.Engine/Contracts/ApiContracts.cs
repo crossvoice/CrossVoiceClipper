@@ -71,7 +71,8 @@ public sealed record ProjectDto(
     DateTimeOffset CreatedUtc,
     DateTimeOffset? OpenedUtc,
     long SizeBytes,
-    string? ProblemCode);
+    string? ProblemCode,
+    ProjectTemplateDto? Template = null);
 
 public sealed record ProjectNameRequest(string Name);
 
@@ -105,6 +106,8 @@ public static class HostEventKinds
     public const string ModelsChanged = "models.changed";
     /// <summary>Download progress; data: done and total bytes.</summary>
     public const string ModelsProgress = "models.progress";
+    /// <summary>A category template was created, edited, published, renamed or deleted.</summary>
+    public const string TemplatesChanged = "templates.changed";
 }
 
 public static class DiagnosticLevels

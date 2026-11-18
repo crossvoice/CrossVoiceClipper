@@ -9,7 +9,13 @@ public sealed partial class ClipperEngine
 {
     public IReadOnlyList<ProjectDto> ListProjects()
     {
-        lock (_sync) return Scan(RequireRoot()).Select(ToDto).ToList();
+        lock (_sync)
+        {
+            var templates = LatestVersions();
+            var scanned = Scan(RequireRoot());
+            RememberUsage(scanned);
+            return scanned.Select(p => ToDto(p, templates)).ToList();
+        }
     }
 
     public ProjectDto GetProject(Guid id)
@@ -17,19 +23,22 @@ public sealed partial class ClipperEngine
         lock (_sync) return ToDto(Find(RequireRoot(), id));
     }
 
-    /// <summary>Creates an empty project in its own subfolder (screen 13 A).</summary>
-    public ProjectDto CreateProject(string requestedName)
+    /// <summary>Creates an empty project in its own subfolder (screen 13 A) with a copy of the
+    /// chosen template's latest version (screen 32 B, D21). Without a template, the project
+    /// chooses one later, as a project from before S2 does.</summary>
+    public ProjectDto CreateProject(string requestedName, string? templateId = null)
     {
         lock (_sync)
         {
             var name = ProjectName.Validate(requestedName);
+            var template = templateId is null ? null : CopyOf(templateId);
             var root = RequireRoot();
             var folderName = ProjectName.ToFolderName(name);
             EnsureUnique(Scan(root), name, folderName, except: null);
             var folder = Path.Combine(root, folderName);
             if (Directory.Exists(folder))
                 throw new ClipperException(ErrorCodes.ProjectFolderExists, folder, ClipperException.Arg("folder", folderName));
-            var record = new ProjectRecord(Guid.NewGuid(), name, _time.GetUtcNow(), null);
+            var record = new ProjectRecord(Guid.NewGuid(), name, _time.GetUtcNow(), null, template);
             try
             {
                 Directory.CreateDirectory(folder);
@@ -41,8 +50,10 @@ public sealed partial class ClipperEngine
                 if (ex is ClipperException typed) throw typed;
                 throw new ClipperException(ErrorCodes.ProjectCreateFailed, ex.Message, ClipperException.Arg("name", name), ex);
             }
+            if (templateId is not null) _app.Set((AppStore.KeyLastTemplate, templateId));
             Log(DiagnosticLevels.Info, EventCodes.ProjectCreated, ClipperException.Arg("name", name));
             Raise(HostEventKinds.ProjectsChanged);
+            if (templateId is not null) Raise(HostEventKinds.TemplatesChanged);
             return ToDto(new ScannedProject(folder, record, null));
         }
     }

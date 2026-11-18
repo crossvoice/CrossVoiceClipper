@@ -7,5 +7,6 @@ var runner = new TestRunner();
 EngineTests.Register(runner);
 HostApiTests.Register(runner);
 ModelTests.Register(runner);
+CategoryTests.Register(runner);
 SourceTests.Register(runner);
 return await runner.RunAsync(args);

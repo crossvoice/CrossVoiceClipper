@@ -43,6 +43,7 @@ public sealed class ShellViewModel : ObservableObject
         ShowProjectsCommand = new RelayCommand(ShowProjects, () => NavigationEnabled);
         ShowSettingsCommand = new RelayCommand(ShowSettings, () => NavigationEnabled);
         ShowModelsCommand = new RelayCommand(ShowModels, () => NavigationEnabled);
+        ShowCategoriesCommand = new RelayCommand(ShowCategories, () => NavigationEnabled);
         ShowDiagnosticsCommand = new RelayCommand(() => Dialogs.ShowDiagnostics(this));
         RetryHostCommand = new RelayCommand(async () => await RetryHostAsync());
         ExitCommand = new RelayCommand(() => Application.Current.Shutdown());
@@ -50,6 +51,7 @@ public sealed class ShellViewModel : ObservableObject
         ModelsPage = new ModelsPageViewModel(this);
         Projects = new ProjectsViewModel(this);
         Settings = new SettingsViewModel(this);
+        Categories = new CategoriesPageViewModel(this);
         _tips = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         _tips.Tick += (_, _) => { _tip = (_tip + 1) % TipKeys.Length; Raise(nameof(TipText)); };
         _tips.Start();
@@ -71,10 +73,13 @@ public sealed class ShellViewModel : ObservableObject
     /// <summary>The models and their download (S1), shared by every page that shows them.</summary>
     public ModelsState Models { get; }
     public ModelsPageViewModel ModelsPage { get; }
+    /// <summary>The global categories and templates (S2, screen 31 A).</summary>
+    public CategoriesPageViewModel Categories { get; }
 
     public ICommand ShowProjectsCommand { get; }
     public ICommand ShowSettingsCommand { get; }
     public ICommand ShowModelsCommand { get; }
+    public ICommand ShowCategoriesCommand { get; }
     public ICommand ShowDiagnosticsCommand { get; }
     public ICommand RetryHostCommand { get; }
     public ICommand ExitCommand { get; }
@@ -92,11 +97,13 @@ public sealed class ShellViewModel : ObservableObject
             Raise(nameof(IsProjectsSection));
             Raise(nameof(IsSettingsSection));
             Raise(nameof(IsModelsSection));
+            Raise(nameof(IsCategoriesSection));
             Raise(nameof(StatusText));
         }
     }
 
-    public bool IsProjectsSection => Page is ProjectsViewModel or ProjectViewModel;
+    public bool IsProjectsSection => Page is ProjectsViewModel or ProjectViewModel or TemplateUpdateViewModel;
+    public bool IsCategoriesSection => Page is CategoriesPageViewModel;
     public bool IsSettingsSection => Page is SettingsViewModel;
     public bool IsModelsSection => Page is ModelsPageViewModel;
     bool IsFirstStart => Page is FirstStartViewModel or FirstStartModelsViewModel;
@@ -142,8 +149,9 @@ public sealed class ShellViewModel : ObservableObject
     public string StatusText => !IsFirstStart && Models.FooterStatus is { } download ? download : Page switch
     {
         FirstStartViewModel or FirstStartModelsViewModel => Loc.Text("Footer.Status.FirstStart"),
-        SettingsViewModel or ModelsPageViewModel => Loc.Text("Footer.Status.Global"),
+        SettingsViewModel or ModelsPageViewModel or CategoriesPageViewModel => Loc.Text("Footer.Status.Global"),
         ProjectViewModel project => Loc.Format("Footer.Status.Project", ("name", project.Item.Name)),
+        TemplateUpdateViewModel update => Loc.Format("Footer.Status.Project", ("name", update.ProjectName)),
         ProjectsViewModel { Unavailable: true } => Loc.Text("Footer.Status.Unavailable"),
         ProjectsViewModel projects => Loc.Plural("Footer.Status.Projects", projects.ProjectCount),
         _ => Loc.Text("App.Title"),
@@ -211,6 +219,27 @@ public sealed class ShellViewModel : ObservableObject
         _ = ModelsPage.ShowAsync();
     }
 
+    public void ShowCategories()
+    {
+        NavigationEnabled = true;
+        Page = Categories;
+        _ = Categories.RefreshAsync();
+    }
+
+    /// <summary>The template update of a project (screen 34 B); back returns to its tab.</summary>
+    public void ShowTemplateUpdate(ProjectViewModel project, TemplateUpdatePreviewDto preview)
+    {
+        NavigationEnabled = true;
+        Page = new TemplateUpdateViewModel(this, project, preview);
+    }
+
+    /// <summary>Back to an open project, on its «Ajustes del proyecto» tab.</summary>
+    public void ReturnToProject(ProjectViewModel project)
+    {
+        Page = project;
+        _ = project.RefreshAsync();
+    }
+
     public void ShowSettings()
     {
         NavigationEnabled = true;
@@ -276,6 +305,7 @@ public sealed class ShellViewModel : ObservableObject
             case ProjectsViewModel: await Projects.RefreshAsync(); break;
             case SettingsViewModel: await Settings.RefreshAsync(); break;
             case ProjectViewModel project: await project.RefreshAsync(); break;
+            case CategoriesPageViewModel: await Categories.RefreshAsync(); break;
         }
         await Models.RefreshAsync();
     }
@@ -300,10 +330,15 @@ public sealed class ShellViewModel : ObservableObject
                 if (Page is ProjectsViewModel) _ = Projects.RefreshAsync();
                 if (Page is ProjectViewModel project) _ = project.RefreshAsync();
                 break;
+            case HostEventKinds.TemplatesChanged:
+                // The Categories page refreshes after its own calls; other pages follow the change.
+                if (Page is ProjectViewModel open) _ = open.RefreshAsync();
+                break;
             case HostEventKinds.LibraryChanged:
             case HostEventKinds.SettingsChanged:
                 if (Page is ProjectsViewModel) _ = Projects.RefreshAsync();
                 if (Page is SettingsViewModel) _ = Settings.RefreshAsync();
+                if (Page is ProjectViewModel withAudio) _ = withAudio.RefreshAsync();
                 break;
             case HostEventKinds.DiagnosticsAdded:
                 _diagnosticsRefresh.Stop();

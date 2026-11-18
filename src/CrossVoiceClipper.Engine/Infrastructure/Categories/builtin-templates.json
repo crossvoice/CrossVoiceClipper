@@ -1,0 +1,1308 @@
+{
+ "schemaVersion": 1,
+ "templates": [
+  {
+   "id": "game-communication",
+   "name": "Game communication",
+   "version": 1,
+   "categories": [
+    {
+     "id": "yes",
+     "name": "yes",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante dice que sí: afirma, acepta, muestra acuerdo, consiente o se muestra dispuesto a hacer lo que se le pide o propone.",
+       "examples": [
+        "Sí, cuenta conmigo.",
+        "Sí, mi señor, ahora mismo.",
+        "Vale, lo haremos a tu manera."
+       ],
+       "exclude": "Quedan fuera las negativas, la duda, un «sí» sarcástico y el elogio o la gratitud cuando nada se está aceptando."
+      },
+      "en": {
+       "definition": "The speaker says yes: affirms, accepts, agrees, consents or shows willingness to do what was asked or proposed.",
+       "examples": [
+        "Aye, count me in.",
+        "Yes, my lord, at once.",
+        "Fine, we'll do it your way."
+       ],
+       "exclude": "Does not include refusals, hesitation, a sarcastic affirmative, or praise and gratitude when nothing is being accepted."
+      }
+     }
+    },
+    {
+     "id": "no",
+     "name": "no",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante se niega, rechaza, muestra desacuerdo o da una respuesta claramente negativa a una pregunta, petición o propuesta.",
+       "examples": [
+        "No. Ni hablar.",
+        "No pienso hacerlo, busca a otro.",
+        "Te equivocas, no fue eso lo que pasó."
+       ],
+       "exclude": "Quedan fuera la duda sin negativa, las amenazas para asustar y las órdenes de parar o esperar, aunque contengan una palabra negativa."
+      },
+      "en": {
+       "definition": "The speaker refuses, rejects, disagrees or gives a clear negative answer to a question, request or proposal.",
+       "examples": [
+        "No. Absolutely not.",
+        "I won't do it, find someone else.",
+        "You're wrong, that's not what happened."
+       ],
+       "exclude": "Does not include doubt without refusal, threats meant to frighten, or orders to stop or wait, even when they contain a negative word."
+      }
+     }
+    },
+    {
+     "id": "help",
+     "name": "help",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante pide a otros ayuda, rescate o protección, para sí mismo o para alguien que está en peligro.",
+       "examples": [
+        "¡Socorro! ¡Que alguien me ayude!",
+        "¡No puedo con todos yo solo, necesito refuerzos!",
+        "¡Sacadme de aquí, por favor!"
+       ],
+       "exclude": "Quedan fuera ofrecer ayuda o apoyo a alguien, invitar a otros a acompañarte y suplicar clemencia al agresor."
+      },
+      "en": {
+       "definition": "The speaker asks others for assistance, rescue or protection, for themselves or for someone in danger.",
+       "examples": [
+        "Help! Somebody help me!",
+        "I can't hold them alone, I need backup!",
+        "Get me out of here, please!"
+       ],
+       "exclude": "Does not include offering assistance or support to someone, inviting others to come along, or begging an attacker for mercy."
+      }
+     }
+    },
+    {
+     "id": "insult",
+     "name": "insult",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante insulta, provoca, se burla o se dirige a alguien con desprecio, para humillarlo o picarlo y no para asustarlo.",
+       "examples": [
+        "Peleas como un granjero borracho.",
+        "¿Eso es todo lo que tienes, cobarde?",
+        "Nadie te ha preguntado, gusano."
+       ],
+       "exclude": "Quedan fuera las amenazas de daño para asustar o disuadir, arengar a los aliados para luchar y la risa sin palabras."
+      },
+      "en": {
+       "definition": "The speaker insults, taunts, mocks or addresses someone with contempt, to belittle or provoke them rather than to frighten them.",
+       "examples": [
+        "You fight like a drunken farmer.",
+        "Is that all you've got, coward?",
+        "Nobody asked you, worm."
+       ],
+       "exclude": "Does not include threats of harm meant to frighten or deter, rallying allies to fight, or wordless laughter."
+      }
+     }
+    },
+    {
+     "id": "intimidate",
+     "name": "intimidate",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante amenaza a alguien o le advierte de las consecuencias para asustarlo o disuadirlo.",
+       "examples": [
+        "Da un paso más y estás muerto.",
+        "Lárgate ahora que todavía puedes.",
+        "Te juro que te arrepentirás de esto."
+       ],
+       "exclude": "Quedan fuera el desprecio o la burla sin amenaza, llamar a los aliados al ataque y los avisos protectores a un aliado."
+      },
+      "en": {
+       "definition": "The speaker threatens someone or warns them of consequences in order to frighten or deter them.",
+       "examples": [
+        "Take one more step and you're dead.",
+        "Leave now, while you still can.",
+        "I'll make you regret this, I swear."
+       ],
+       "exclude": "Does not include contempt or mockery without a threat, calling allies to attack, or protective warnings to an ally."
+      }
+     }
+    },
+    {
+     "id": "sorry",
+     "name": "sorry",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante pide perdón o expresa arrepentimiento por algo que hizo o que dejó de hacer.",
+       "examples": [
+        "Perdón, ha sido culpa mía.",
+        "Perdóname, no era mi intención.",
+        "Nunca debí dejarte allí."
+       ],
+       "exclude": "Quedan fuera las condolencias o lamentar una desgracia ajena sin asumir culpa, suplicar clemencia a un enemigo y pedir a alguien que repita lo dicho."
+      },
+      "en": {
+       "definition": "The speaker apologises or expresses remorse for something they did or failed to do.",
+       "examples": [
+        "Sorry, my fault.",
+        "Forgive me, I didn't mean to.",
+        "I should never have left you there."
+       ],
+       "exclude": "Does not include condolences or regret for another's misfortune without admitting fault, begging an enemy for mercy, or asking someone to repeat themselves."
+      }
+     }
+    },
+    {
+     "id": "laugh",
+     "name": "laugh",
+     "group": null,
+     "kind": "sound",
+     "soundGroups": [
+      "laughter"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Risa audible real, como carcajadas, risitas o risa entre dientes, sin palabras con significado. Decir la palabra «risa» o describir que alguien ríe no cuenta.",
+       "examples": [
+        "[una carcajada corta]",
+        "[una risa grave y burlona entre dientes]",
+        "[risitas nerviosas]"
+       ],
+       "exclude": "Quedan fuera las burlas o provocaciones habladas, aunque se digan con tono alegre, así como los gritos, los sollozos y los suspiros."
+      },
+      "en": {
+       "definition": "Actual audible laughter, chuckling or giggling without meaningful words. Saying the word 'laugh' or describing laughter does not count.",
+       "examples": [
+        "[a short burst of laughter]",
+        "[a low, mocking chuckle]",
+        "[nervous giggling]"
+       ],
+       "exclude": "Does not include spoken mockery or taunts, even when said cheerfully, nor screams, sobbing or sighs."
+      }
+     }
+    },
+    {
+     "id": "thanks",
+     "name": "thanks",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante expresa gratitud o agradecimiento a alguien por su ayuda, un favor o algo que ha hecho.",
+       "examples": [
+        "Gracias, te debo una.",
+        "Gracias por salvarme la vida.",
+        "Muy agradecido, amigo."
+       ],
+       "exclude": "Quedan fuera elogiar la habilidad o la valía de alguien sin expresar gratitud y el cariño, el afecto o los ánimos en general."
+      },
+      "en": {
+       "definition": "The speaker expresses gratitude or appreciation to someone for their assistance, a favour or something they did.",
+       "examples": [
+        "Thanks, I owe you one.",
+        "Thank you for saving my life.",
+        "Much obliged, friend."
+       ],
+       "exclude": "Does not include praising someone's skill or worth without expressing gratitude, nor general warmth, affection or reassurance."
+      }
+     }
+    },
+    {
+     "id": "friendl",
+     "name": "friendl",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante expresa amistad, cariño, tranquilidad o apoyo amistoso, como consolar, animar o mostrarse al lado de alguien.",
+       "examples": [
+        "Tranquilo, yo te cubro las espaldas.",
+        "Eres como un hermano para mí.",
+        "Ya está, ahora estás a salvo."
+       ],
+       "exclude": "Quedan fuera un simple saludo o bienvenida, la gratitud, elogiar la habilidad e identificarse sin más como aliado («¡Alto, que soy de los vuestros!»)."
+      },
+      "en": {
+       "definition": "The speaker expresses friendship, affection, reassurance or friendly support, such as comforting, encouraging or standing by someone.",
+       "examples": [
+        "Don't worry, I've got your back.",
+        "You're like a brother to me.",
+        "It's all right, you're safe now."
+       ],
+       "exclude": "Does not include a plain greeting or welcome, gratitude, praise of ability, or merely identifying oneself as an ally ('Don't shoot, I'm on your side!')."
+      }
+     }
+    },
+    {
+     "id": "retreat",
+     "name": "retreat",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante ordena o anuncia huir, replegarse, retirarse de un combate o alejarse de un lugar.",
+       "examples": [
+        "¡Atrás! ¡Replegaos!",
+        "¡Corred, son demasiados!",
+        "¡Nos vamos de aquí, ya!"
+       ],
+       "exclude": "Quedan fuera las órdenes de parar, esperar o mantener la posición, invitar a alguien a acompañarte y las despedidas sociales."
+      },
+      "en": {
+       "definition": "The speaker orders or announces fleeing, falling back, withdrawing from a fight or getting away from a place.",
+       "examples": [
+        "Fall back! Fall back!",
+        "Run, there are too many of them!",
+        "We're pulling out, now!"
+       ],
+       "exclude": "Does not include orders to stop, wait or keep position, inviting someone to come along, or social farewells."
+      }
+     }
+    },
+    {
+     "id": "hold",
+     "name": "hold",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante pide a alguien que espere, se detenga, mantenga la posición o aguante, quedándose donde está en vez de avanzar o retirarse.",
+       "examples": [
+        "Esperad aquí hasta que dé la señal.",
+        "¡Mantened la línea, que nadie se mueva!",
+        "¡Aguanta, ya casi llego!"
+       ],
+       "exclude": "Quedan fuera las órdenes de replegarse o huir, las de atacar y un «quieto o te arrepentirás» para asustar a un enemigo."
+      },
+      "en": {
+       "definition": "The speaker tells someone to wait, stop moving, hold position or hold on, staying put instead of advancing or withdrawing.",
+       "examples": [
+        "Wait here until I give the signal.",
+        "Hold the line, nobody moves!",
+        "Hang on, I'm almost there!"
+       ],
+       "exclude": "Does not include orders to fall back or flee, orders to attack, or a 'stop or else' meant to frighten an enemy."
+      }
+     }
+    },
+    {
+     "id": "hello",
+     "name": "hello",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante saluda a alguien, le da la bienvenida o se presenta a modo de saludo inicial.",
+       "examples": [
+        "Hola, viajero.",
+        "¡Bienvenido a nuestra aldea!",
+        "Buenos días, soy Elena."
+       ],
+       "exclude": "Quedan fuera las despedidas, el cariño, la tranquilidad o el apoyo más allá del propio saludo y las llamadas de atención tácticas."
+      },
+      "en": {
+       "definition": "The speaker greets someone, welcomes them or introduces themselves as an opening greeting.",
+       "examples": [
+        "Hello there, traveller.",
+        "Welcome to our village!",
+        "Good morning, I'm Elena."
+       ],
+       "exclude": "Does not include farewells, affection, reassurance or support beyond the greeting itself, or calls for attention for tactical reasons."
+      }
+     }
+    },
+    {
+     "id": "follow",
+     "name": "follow",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante invita u ordena a alguien que lo siga, lo acompañe o vaya con él.",
+       "examples": [
+        "¡Sígueme, rápido!",
+        "Ven conmigo, conozco el camino.",
+        "No te separes y sigue mi ritmo."
+       ],
+       "exclude": "Quedan fuera huir o replegarse, aunque se haga en grupo, cargar contra el enemigo y quedarse quieto."
+      },
+      "en": {
+       "definition": "The speaker invites or orders someone to follow, accompany or come along with them.",
+       "examples": [
+        "Follow me, quickly!",
+        "Come with me, I know the way.",
+        "Stay close and keep up."
+       ],
+       "exclude": "Does not include fleeing or falling back, even when done together, charging the enemy, or staying put."
+      }
+     }
+    },
+    {
+     "id": "battle",
+     "name": "battle",
+     "group": null,
+     "kind": "speechOrSound",
+     "soundGroups": [
+      "screams"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Un grito de guerra, una arenga o una orden de ataque que lanza a los aliados al combate, ya sea hablado o como grito sin palabras.",
+       "examples": [
+        "¡A la carga! ¡Por el rey!",
+        "¡Atacadlos ya, todos!",
+        "[un rugido de guerra antes de cargar]"
+       ],
+       "exclude": "Quedan fuera las amenazas para asustar a un enemigo, los gritos de dolor o de miedo y celebrar tras una victoria."
+      },
+      "en": {
+       "definition": "A war shout, rallying call or order to attack that sends allies into the fight, either spoken or as a wordless war yell.",
+       "examples": [
+        "Charge! For the King!",
+        "Attack them now, all of you!",
+        "[a roaring war cry before a charge]"
+       ],
+       "exclude": "Does not include threats meant to frighten an enemy, screams of pain or fear, or celebrating after a victory."
+      }
+     }
+    },
+    {
+     "id": "respect",
+     "name": "respect",
+     "group": null,
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante expresa admiración, elogio, reconocimiento de la habilidad de alguien o respeto explícito hacia un aliado o un rival.",
+       "examples": [
+        "Has luchado bien, guerrero.",
+        "Menudo disparo, increíble.",
+        "Te respeto, aunque seas mi enemigo."
+       ],
+       "exclude": "Quedan fuera la gratitud por algo recibido, aunque haya admiración, y el cariño, el afecto, la tranquilidad o el simple acuerdo."
+      },
+      "en": {
+       "definition": "The speaker expresses admiration, praise, recognition of someone's ability, or explicit respect for an ally or an opponent.",
+       "examples": [
+        "You fought well, warrior.",
+        "That was an incredible shot.",
+        "I respect you, even as my enemy."
+       ],
+       "exclude": "Does not include gratitude for something received, even when admiring, nor warmth, affection, reassurance or mere agreement."
+      }
+     }
+    },
+    {
+     "id": "cry",
+     "name": "cry",
+     "group": null,
+     "kind": "sound",
+     "soundGroups": [
+      "cryingWhimpering"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Llanto sin palabras, como sollozos o gimoteos, por pena, dolor o miedo. Decir la palabra «llorar» o describir que alguien llora no cuenta.",
+       "examples": [
+        "[sollozos quedos y entrecortados]",
+        "[un gimoteo asustado]",
+        "[un llanto fuerte e incontrolable]"
+       ],
+       "exclude": "Quedan fuera las palabras dichas entre lágrimas, los gritos de dolor o miedo, la risa sin palabras y los suspiros o sonidos de esfuerzo."
+      },
+      "en": {
+       "definition": "Wordless crying, sobbing or whimpering, from grief, pain or fear. Saying the word 'cry' or describing someone crying does not count.",
+       "examples": [
+        "[quiet, broken sobbing]",
+        "[a frightened whimper]",
+        "[loud, uncontrollable weeping]"
+       ],
+       "exclude": "Does not include words spoken while crying, screams of pain or fear, wordless laughter, or sighs and sounds of exertion."
+      }
+     }
+    },
+    {
+     "id": "scream",
+     "name": "scream",
+     "group": null,
+     "kind": "sound",
+     "soundGroups": [
+      "screams"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Gritos, chillidos o alaridos sin palabras de dolor, miedo o sobresalto, como al resultar herido, recibir un golpe o asustarse de repente.",
+       "examples": [
+        "[un grito de terror penetrante]",
+        "[un alarido breve de dolor]",
+        "[un chillido de sobresalto]"
+       ],
+       "exclude": "Quedan fuera los gritos de guerra o de carga que lanzan a los aliados al combate, las palabras gritadas, los sollozos y los gruñidos de esfuerzo."
+      },
+      "en": {
+       "definition": "Wordless screams, shrieks or yells of pain, fear or shock, such as when hurt, struck or startled.",
+       "examples": [
+        "[a piercing scream of terror]",
+        "[a sharp yell of pain]",
+        "[a startled shriek]"
+       ],
+       "exclude": "Does not include war cries or yells that rally allies or charge into a fight, screamed words, sobbing, or grunts of exertion."
+      }
+     }
+    },
+    {
+     "id": "effort",
+     "name": "effort",
+     "group": null,
+     "kind": "sound",
+     "soundGroups": [
+      "sighsEffort"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Suspiros y sonidos de esfuerzo sin palabras: gruñidos, quejidos de esfuerzo y jadeos, como al levantar peso, trepar, golpear o recuperar el aliento.",
+       "examples": [
+        "[un suspiro de cansancio]",
+        "[un gruñido de esfuerzo al levantar algo pesado]",
+        "[jadeos fuertes tras una carrera]"
+       ],
+       "exclude": "Quedan fuera los gritos de dolor o miedo, los sollozos o gimoteos, la risa sin palabras y un grito de guerra que enardece a los aliados."
+      },
+      "en": {
+       "definition": "Wordless sighs and effort sounds: grunts, groans of exertion and panting, such as when lifting, climbing, striking or catching one's breath.",
+       "examples": [
+        "[a weary sigh]",
+        "[a strained grunt while lifting something heavy]",
+        "[heavy panting after a sprint]"
+       ],
+       "exclude": "Does not include screams of pain or fear, sobbing or whimpering, wordless laughter, or a war yell that rallies allies."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "squire-boy",
+   "name": "Squire Boy",
+   "version": 1,
+   "categories": [
+    {
+     "id": "yes",
+     "name": "Yes",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "Una respuesta afirmativa directa: el hablante dice que sí a una pregunta o acepta una petición o una orden.",
+       "examples": [
+        "¡Sí, señor!",
+        "Sí, yo me encargo.",
+        "Enseguida, mi señor."
+       ],
+       "exclude": "Quedan fuera dar la razón a la opinión o al comentario de otro cuando nada se ha preguntado, pedido u ordenado, y las negativas."
+      },
+      "en": {
+       "definition": "A direct affirmative answer: the speaker says yes to a question, accepts a request or acknowledges an order.",
+       "examples": [
+        "Yes, sir!",
+        "Aye, I'll see to it.",
+        "Right away, my lord."
+       ],
+       "exclude": "Does not include siding with someone's opinion or remark when nothing was asked, requested or ordered, nor refusals."
+      }
+     }
+    },
+    {
+     "id": "no",
+     "name": "No",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante se niega, rechaza o da una respuesta claramente negativa a una pregunta, petición u orden.",
+       "examples": [
+        "No, eso no lo hago.",
+        "Ni de broma.",
+        "No, no me refería a eso."
+       ],
+       "exclude": "Quedan fuera admitir que se desconoce o se ha entendido mal algo, y refunfuñar por una tarea sin negarse a hacerla."
+      },
+      "en": {
+       "definition": "The speaker refuses, rejects or gives a clear negative answer to a question, request or order.",
+       "examples": [
+        "No, I won't do that.",
+        "Not a chance.",
+        "No, that's not what I meant."
+       ],
+       "exclude": "Does not include admitting one does not know or has misunderstood something, nor grumbling about a task without refusing it."
+      }
+     }
+    },
+    {
+     "id": "sorry",
+     "name": "Sorry",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante pide perdón o expresa arrepentimiento por algo que hizo o que dejó de hacer.",
+       "examples": [
+        "Perdón, ha sido culpa mía.",
+        "Perdonadme, mi señor.",
+        "¡No quería darte, lo siento!"
+       ],
+       "exclude": "Quedan fuera la autocompasión o la queja, pedir que repitan algo y el pesar por una muerte sin asumir culpa."
+      },
+      "en": {
+       "definition": "The speaker apologises or expresses remorse for something they did or failed to do.",
+       "examples": [
+        "Sorry, that was my fault.",
+        "Forgive me, my lord.",
+        "I didn't mean to hit you, sorry!"
+       ],
+       "exclude": "Does not include self-pity or complaining, asking for something to be repeated, or grief over a death without admitting fault."
+      }
+     }
+    },
+    {
+     "id": "thanks",
+     "name": "Thanks",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante expresa gratitud a alguien por su ayuda, un favor o algo que ha hecho.",
+       "examples": [
+        "Gracias, te debo una.",
+        "Gracias por sacarme de ahí.",
+        "Muy amable, te lo agradezco."
+       ],
+       "exclude": "Quedan fuera responder al agradecimiento de otro, celebrar un éxito y el cariño o los ánimos sin gratitud."
+      },
+      "en": {
+       "definition": "The speaker expresses gratitude to someone for their assistance, a favour or something they did.",
+       "examples": [
+        "Thanks, I owe you one.",
+        "Thank you for pulling me out of there.",
+        "Cheers, mate, much appreciated."
+       ],
+       "exclude": "Does not include replying to someone's gratitude, celebrating a success, or warmth and encouragement without gratitude."
+      }
+     }
+    },
+    {
+     "id": "hello",
+     "name": "Hello",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante saluda a alguien al encontrarse, incluido darle la bienvenida al llegar o presentarse a modo de saludo.",
+       "examples": [
+        "¡Hola!",
+        "Bienvenido al campamento, amigo.",
+        "Buenos días, soy vuestro nuevo escudero."
+       ],
+       "exclude": "Quedan fuera responder al agradecimiento de otro, las despedidas y el cariño o los ánimos más allá del propio saludo."
+      },
+      "en": {
+       "definition": "The speaker greets someone on meeting, including welcoming them on arrival or introducing themselves as a greeting.",
+       "examples": [
+        "Hello there!",
+        "Welcome to the camp, friend.",
+        "Good day, I'm your new squire."
+       ],
+       "exclude": "Does not include replying to someone's gratitude, farewells, or affection and encouragement beyond the greeting itself."
+      }
+     }
+    },
+    {
+     "id": "laugh",
+     "name": "Laugh",
+     "group": "Personal",
+     "kind": "sound",
+     "soundGroups": [
+      "laughter"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Risa audible real, como carcajadas, risitas o risa entre dientes, sin palabras con significado. Decir la palabra «risa» o describir que alguien ríe no cuenta.",
+       "examples": [
+        "[una carcajada sonora]",
+        "[una risita corta y presumida]",
+        "[unas risitas que acaban en carcajada]"
+       ],
+       "exclude": "Quedan fuera la burla o la provocación habladas, aunque se digan con tono alegre, así como los gritos, los gimoteos y los suspiros."
+      },
+      "en": {
+       "definition": "Actual audible laughter, chuckling or giggling without meaningful words. Saying the word 'laugh' or describing laughter does not count.",
+       "examples": [
+        "[a hearty belly laugh]",
+        "[a short, smug snicker]",
+        "[giggling that breaks into laughter]"
+       ],
+       "exclude": "Does not include spoken ridicule or provocation, even when said cheerfully, nor screams, whimpers or sighs."
+      }
+     }
+    },
+    {
+     "id": "welcome",
+     "name": "Welcome",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante responde con cortesía a alguien que acaba de darle las gracias.",
+       "examples": [
+        "De nada.",
+        "No hay de qué.",
+        "Cuando quieras, amigo."
+       ],
+       "exclude": "Quedan fuera saludar a alguien o recibirlo cuando llega, y expresar gratitud uno mismo."
+      },
+      "en": {
+       "definition": "The speaker replies politely to someone who has just thanked them.",
+       "examples": [
+        "You're welcome.",
+        "Don't mention it.",
+        "Any time, friend."
+       ],
+       "exclude": "Does not include greeting someone or receiving them on arrival, nor expressing gratitude yourself."
+      }
+     }
+    },
+    {
+     "id": "help",
+     "name": "Help",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante pide ayuda, rescate o protección para sí mismo o para un aliado en apuros.",
+       "examples": [
+        "¡Socorro! ¡Me tienen rodeado!",
+        "¡Estoy en el suelo, que alguien me levante!",
+        "¡Que alguien lo ayude, se está desangrando!"
+       ],
+       "exclude": "Quedan fuera ordenar que se defienda un lugar, un objetivo o una persona, pedir munición y anunciar que tú mismo levantas a un aliado caído."
+      },
+      "en": {
+       "definition": "The speaker asks for assistance, rescue or protection for themselves or for an ally in trouble.",
+       "examples": [
+        "Help! I'm surrounded!",
+        "I'm down, someone get me up!",
+        "Someone help him, he's bleeding out!"
+       ],
+       "exclude": "Does not include ordering others to guard a place, objective or person, asking for ammunition, or announcing that you are getting a downed ally up yourself."
+      }
+     }
+    },
+    {
+     "id": "confused",
+     "name": "Confused",
+     "group": "Personal",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante muestra que no entiende, no sabe o está desconcertado, incluido pedir que le repitan algo.",
+       "examples": [
+        "¿Qué? No te sigo.",
+        "Espera, ¿adónde se supone que vamos?",
+        "¿Me lo repites?"
+       ],
+       "exclude": "Quedan fuera negarse, quejarse de la situación y disculparse por un error."
+      },
+      "en": {
+       "definition": "The speaker shows they don't understand, don't know or are puzzled, including asking for something to be repeated.",
+       "examples": [
+        "What? I don't follow.",
+        "Wait, where are we supposed to go?",
+        "Say that again?"
+       ],
+       "exclude": "Does not include refusing, complaining about the situation, or apologising for a mistake."
+      }
+     }
+    },
+    {
+     "id": "follow-me",
+     "name": "Follow Me",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante invita u ordena a otros que lo sigan o que vayan con él.",
+       "examples": [
+        "¡Seguidme!",
+        "Por aquí, quedaos detrás de mí.",
+        "Vamos, conozco un atajo."
+       ],
+       "exclude": "Quedan fuera retirarse o huir, aunque lo dirija el hablante, y cargar contra el rival."
+      },
+      "en": {
+       "definition": "The speaker invites or orders others to follow them or come along with them.",
+       "examples": [
+        "Follow me!",
+        "This way, stay behind me.",
+        "Come on, I know a shortcut."
+       ],
+       "exclude": "Does not include withdrawing or fleeing, even when the speaker leads it, nor charging the foe."
+      }
+     }
+    },
+    {
+     "id": "attack",
+     "name": "Attack",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante ordena o insta a los aliados a atacar ya a un enemigo, objetivo o posición concretos.",
+       "examples": [
+        "¡Atacad a los arqueros de la izquierda!",
+        "¡Dadles ahora que están en el suelo!",
+        "¡Tomad esa puerta, vamos, vamos!"
+       ],
+       "exclude": "Quedan fuera un grito de ánimo combativo sin instrucción concreta, avisar de un rival sin ordenar el asalto y provocar al adversario."
+      },
+      "en": {
+       "definition": "The speaker orders or urges allies to attack a specific foe, target or position now.",
+       "examples": [
+        "Attack the archers on the left!",
+        "Hit them while they're down!",
+        "Take that gate, go, go!"
+       ],
+       "exclude": "Does not include a rousing cry of fighting spirit without a concrete instruction, warning of a foe without ordering an assault, or provoking an opponent."
+      }
+     }
+    },
+    {
+     "id": "no-ammo",
+     "name": "No ammo",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante avisa de que se ha quedado sin munición, flechas, virotes u otro consumible, o pide que lo reabastezcan.",
+       "examples": [
+        "¡Me he quedado sin flechas!",
+        "¡Vacío! ¡Necesito munición!",
+        "No me quedan virotes, ¡que alguien me pase unos cuantos!"
+       ],
+       "exclude": "Quedan fuera las peticiones de ayuda en general y anunciar una recarga sin decir que te has quedado sin munición."
+      },
+      "en": {
+       "definition": "The speaker reports running out of ammunition, arrows, bolts or another expendable supply, or asks to be resupplied.",
+       "examples": [
+        "I'm out of arrows!",
+        "Empty! I need ammo!",
+        "No bolts left, someone toss me some!"
+       ],
+       "exclude": "Does not include general calls for assistance, nor announcing a reload without saying you have run out."
+      }
+     }
+    },
+    {
+     "id": "defend",
+     "name": "Defend",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante ordena o anuncia la defensa de una posición, un objetivo u otra persona frente a un ataque.",
+       "examples": [
+        "¡Defended la puerta cueste lo que cueste!",
+        "¡Proteged al rey!",
+        "Yo guardo este punto, seguid adelante."
+       ],
+       "exclude": "Quedan fuera pedir rescate o protección para ti o para un aliado en apuros, retirarse y ordenar un asalto."
+      },
+      "en": {
+       "definition": "The speaker orders or announces guarding a position, an objective or another person against assault.",
+       "examples": [
+        "Defend the gate at all costs!",
+        "Protect the king!",
+        "I'll guard this point, go on ahead."
+       ],
+       "exclude": "Does not include asking for rescue or protection for yourself or an ally in trouble, withdrawing, or ordering an assault."
+      }
+     }
+    },
+    {
+     "id": "reviving",
+     "name": "Reviving",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante anuncia que está reanimando, levantando o atendiendo ahora mismo a un aliado caído.",
+       "examples": [
+        "Quieto, que te levanto.",
+        "¡Lo estoy reanimando, dadme un segundo!",
+        "Te estoy vendando, en un momento te levantas."
+       ],
+       "exclude": "Quedan fuera pedir que te levanten, anunciar que alguien ya está de pie, proteger al aliado y el consuelo o los ánimos en general."
+      },
+      "en": {
+       "definition": "The speaker announces they are reviving, picking up or tending to a downed ally right now.",
+       "examples": [
+        "Hold still, I'm getting you up.",
+        "I'm reviving him, give me a second!",
+        "Bandaging you now, you'll be up in a moment."
+       ],
+       "exclude": "Does not include asking to be picked up, announcing that someone is already back up, guarding the ally, or general comfort and reassurance."
+      }
+     }
+    },
+    {
+     "id": "revived",
+     "name": "Revived",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante anuncia que una reanimación acaba de completarse: vuelve a estar en pie, o el aliado caído al que ayudó ya se ha levantado.",
+       "examples": [
+        "¡Vuelvo a estar en pie!",
+        "¡Ya se levanta, ya está de pie!",
+        "La he recuperado, ya está bien."
+       ],
+       "exclude": "Quedan fuera una reanimación todavía en curso, dar las gracias a quien te levantó y pedir que te levanten."
+      },
+      "en": {
+       "definition": "The speaker announces that a revival has just been completed: they are back on their feet, or the downed ally they helped is up again.",
+       "examples": [
+        "I'm back on my feet!",
+        "He's up, he's up!",
+        "Got her back, she's fine now."
+       ],
+       "exclude": "Does not include a revival still in progress, expressing gratitude to whoever got you up, or asking to be picked up."
+      }
+     }
+    },
+    {
+     "id": "enemy",
+     "name": "Enemy",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante avisa a los aliados de que ha avistado un enemigo o de que se acerca uno, indicando a veces dónde o de qué tipo.",
+       "examples": [
+        "¡Enemigo en la colina!",
+        "¡Vienen por detrás!",
+        "¡Cuidado, se acerca caballería!"
+       ],
+       "exclude": "Quedan fuera ordenar un asalto, pedir que te rescaten e informar de una muerte."
+      },
+      "en": {
+       "definition": "The speaker warns allies that an enemy has been spotted or is approaching, sometimes saying where or what kind.",
+       "examples": [
+        "Enemy on the ridge!",
+        "They're coming from behind!",
+        "Watch out, horsemen incoming!"
+       ],
+       "exclude": "Does not include ordering an assault, calling for rescue, or reporting a death."
+      }
+     }
+    },
+    {
+     "id": "retreat",
+     "name": "Retreat",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante ordena o anuncia huir, replegarse o retirarse de un combate o de un lugar.",
+       "examples": [
+        "¡Replegaos hacia la muralla!",
+        "¡Corred, son demasiados!",
+        "¡Esto está perdido, nos retiramos!"
+       ],
+       "exclude": "Quedan fuera desplazarse con el hablante hacia un objetivo, aguantar la posición y una despedida social."
+      },
+      "en": {
+       "definition": "The speaker orders or announces fleeing, falling back or withdrawing from a fight or a place.",
+       "examples": [
+        "Fall back to the walls!",
+        "Run for it, there's too many!",
+        "We can't win this, pull out!"
+       ],
+       "exclude": "Does not include moving with the speaker towards a goal, holding ground, or a social farewell."
+      }
+     }
+    },
+    {
+     "id": "someone-died",
+     "name": "Someone died",
+     "group": "Tactical",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante anuncia la muerte o la caída de alguien, o reacciona ante ella, ya sea aliado, enemigo o desconocido.",
+       "examples": [
+        "¡Hombre caído! ¡Hemos perdido a Tom!",
+        "Está muerto... está muerto de verdad.",
+        "¡Han matado al capitán!"
+       ],
+       "exclude": "Quedan fuera burlarse de un rival caído, amenazar con matar, celebrar una victoria y un aliado herido pero vivo que pide auxilio."
+      },
+      "en": {
+       "definition": "The speaker announces or reacts to someone's death or fall, whether ally, foe or unknown.",
+       "examples": [
+        "Man down! We lost Tom!",
+        "He's dead... he's really dead.",
+        "They killed the captain!"
+       ],
+       "exclude": "Does not include ridiculing a fallen foe, threatening to kill, celebrating a victory, or a wounded but living ally calling for aid."
+      }
+     }
+    },
+    {
+     "id": "taunt",
+     "name": "Taunt",
+     "group": "Emote",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante provoca o desafía a un rival, retándolo a luchar o a actuar, incluidas fanfarronadas y amenazas dirigidas a él.",
+       "examples": [
+        "¡Enfréntate a mí, uno contra uno!",
+        "¡Ven a por mí, si te atreves!",
+        "Antes del anochecer tendré tu cabeza."
+       ],
+       "exclude": "Quedan fuera ridiculizar o insultar a alguien por sus fallos, su habilidad o su aspecto, enardecer a los aliados y ordenar un asalto."
+      },
+      "en": {
+       "definition": "The speaker provokes or challenges an opponent, daring them to fight or act, including boasts and threats aimed at them.",
+       "examples": [
+        "Face me, one on one!",
+        "Come and get me, if you dare!",
+        "I'll have your head before sundown."
+       ],
+       "exclude": "Does not include ridiculing or insulting someone's failure, skill or looks, firing up allies, or ordering an assault."
+      }
+     }
+    },
+    {
+     "id": "mock",
+     "name": "Mock",
+     "group": "Emote",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante ridiculiza, menosprecia o insulta a alguien, burlándose de sus fallos, su habilidad, su aspecto o su desgracia.",
+       "examples": [
+        "Bonito golpe. ¿Apuntabas al cielo?",
+        "¡Mira cómo corre, el cobarde!",
+        "¿A eso lo llamas armadura? Es un cubo."
+       ],
+       "exclude": "Quedan fuera retar o amenazar a alguien para provocar una pelea y la risa sola, sin palabras."
+      },
+      "en": {
+       "definition": "The speaker ridicules, belittles or insults someone, making fun of their failure, skill, looks or misfortune.",
+       "examples": [
+        "Nice swing. Were you aiming for the sky?",
+        "Look at him run, the coward!",
+        "You call that armour? It's a bucket."
+       ],
+       "exclude": "Does not include daring or threatening someone to provoke a fight, nor wordless laughter alone."
+      }
+     }
+    },
+    {
+     "id": "cheers",
+     "name": "Cheers",
+     "group": "Emote",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante expresa alegría, celebración o entusiasmo por un éxito, incluidos vítores, hurras o un brindis.",
+       "examples": [
+        "¡Lo hemos conseguido! ¡Victoria!",
+        "¡Hurra por el escudero!",
+        "¡Por nosotros, chicos! ¡Salud!"
+       ],
+       "exclude": "Quedan fuera un grito de guerra antes de luchar, una expresión usada solo para dar las gracias y la risa sin palabras."
+      },
+      "en": {
+       "definition": "The speaker expresses joy, celebration or enthusiasm over a success, including cheering, hurrahs or raising a toast.",
+       "examples": [
+        "We did it! Victory!",
+        "Hurrah for the squire!",
+        "To us, lads! Cheers!"
+       ],
+       "exclude": "Does not include a war cry before a fight, slang used merely to say thank you, or laughter without words."
+      }
+     }
+    },
+    {
+     "id": "agreement",
+     "name": "Agreement",
+     "group": "Emote",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante se pone de parte de lo que otro ha dicho o hecho, mostrando que comparte su opinión o lo aprueba.",
+       "examples": [
+        "Exacto, eso mismo dije yo.",
+        "¡Bien dicho, mi señor!",
+        "Tiene toda la razón."
+       ],
+       "exclude": "Quedan fuera una respuesta afirmativa directa a una pregunta, petición u orden, y las negativas."
+      },
+      "en": {
+       "definition": "The speaker sides with what someone else said or did, showing they share the opinion or approve of it.",
+       "examples": [
+        "Exactly, that's what I said.",
+        "Well said, my lord!",
+        "He's absolutely right."
+       ],
+       "exclude": "Does not include a direct affirmative answer to a question, request or order, nor refusals."
+      }
+     }
+    },
+    {
+     "id": "bye",
+     "name": "Bye",
+     "group": "Emote",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante se despide o anuncia que se marcha, como despedida social y no como retirada táctica.",
+       "examples": [
+        "Adiós, amigo mío.",
+        "Nos vemos.",
+        "Bueno, me marcho ya."
+       ],
+       "exclude": "Quedan fuera huir u ordenar una retirada, los saludos y responder al agradecimiento de otro."
+      },
+      "en": {
+       "definition": "The speaker says goodbye or announces they are leaving, as a social farewell rather than a tactical withdrawal.",
+       "examples": [
+        "Farewell, my friend.",
+        "See you around.",
+        "Well, I'll be off, then."
+       ],
+       "exclude": "Does not include fleeing or ordering a withdrawal, greetings, or replying to someone's gratitude."
+      }
+     }
+    },
+    {
+     "id": "sit",
+     "name": "Sit",
+     "group": "Emote",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante se sienta o se acomoda para descansar, o invita a otros a sentarse o a tomarse un respiro.",
+       "examples": [
+        "Ah, por fin, un sitio donde sentarse.",
+        "Descansemos aquí un rato.",
+        "Siéntate y descansa un poco."
+       ],
+       "exclude": "Quedan fuera quejarse del cansancio, vigilar un sitio y los suspiros de alivio o de cansancio sin ninguna frase hablada."
+      },
+      "en": {
+       "definition": "The speaker sits down or settles to rest, or invites others to sit or take a break.",
+       "examples": [
+        "Ah, finally, somewhere to sit.",
+        "Let's rest here a while.",
+        "Sit down, take the weight off your feet."
+       ],
+       "exclude": "Does not include complaining about being tired, guarding a spot, or wordless sighs of relief or weariness without any spoken line."
+      }
+     }
+    },
+    {
+     "id": "whinging",
+     "name": "Whinging",
+     "group": "Emote",
+     "kind": "speechOrSound",
+     "soundGroups": [
+      "cryingWhimpering"
+     ],
+     "texts": {
+      "es": {
+       "definition": "El hablante se queja, protesta o lloriquea con autocompasión por su situación, o gimotea y solloza sin palabras.",
+       "examples": [
+        "¿Por qué siempre me toca cargar con lo pesado?",
+        "Me duelen los pies, ¿falta mucho?",
+        "[un gimoteo largo y lastimero]"
+       ],
+       "exclude": "Quedan fuera pedir ayuda, disculparse, la falta de comprensión, lamentar una muerte con palabras y los gritos o suspiros sin palabras."
+      },
+      "en": {
+       "definition": "The speaker complains, moans or whines self-pityingly about their situation, or whimpers and snivels without words.",
+       "examples": [
+        "Why do I always carry the heavy stuff?",
+        "My feet hurt, are we there yet?",
+        "[a long, self-pitying whimper]"
+       ],
+       "exclude": "Does not include asking for assistance, apologising, failing to understand, lamenting a death in words, or wordless screams and sighs."
+      }
+     }
+    },
+    {
+     "id": "friendly",
+     "name": "Friendly",
+     "group": "Emote",
+     "kind": "speech",
+     "soundGroups": [],
+     "texts": {
+      "es": {
+       "definition": "El hablante muestra amistad, cariño, tranquilidad o apoyo amistoso, como consolar o animar a alguien.",
+       "examples": [
+        "Tranquilo, estoy aquí contigo.",
+        "Eres mi mejor amigo, ¿lo sabías?",
+        "Ánimo, saldremos de esta."
+       ],
+       "exclude": "Quedan fuera los saludos, la gratitud, compartir la opinión de otro, levantar a un aliado caído e identificarse sin más como aliado («¡Tranquilo, soy de los tuyos!»)."
+      },
+      "en": {
+       "definition": "The speaker shows friendship, affection, reassurance or friendly support, such as comforting or encouraging someone.",
+       "examples": [
+        "Don't worry, I'm right here with you.",
+        "You're my best mate, you know that?",
+        "Chin up, we'll get through this."
+       ],
+       "exclude": "Does not include greetings, gratitude, sharing someone's opinion, getting a downed ally back up, or merely identifying oneself as an ally ('Easy, I'm on your side!')."
+      }
+     }
+    },
+    {
+     "id": "scream",
+     "name": "Scream",
+     "group": "Emote",
+     "kind": "sound",
+     "soundGroups": [
+      "screams"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Gritos, chillidos o alaridos sin palabras de dolor, miedo o sobresalto, como al resultar herido, recibir un golpe o asustarse de repente.",
+       "examples": [
+        "[un largo grito de terror]",
+        "[un quejido agudo de dolor]",
+        "[un chillido de sorpresa]"
+       ],
+       "exclude": "Quedan fuera los gritos de guerra que enardecen a los aliados, las palabras gritadas, los gimoteos o el llanto y los gruñidos o suspiros de esfuerzo."
+      },
+      "en": {
+       "definition": "Wordless screams, shrieks or yells of pain, fear or shock, such as when hurt, struck or startled.",
+       "examples": [
+        "[a long scream of terror]",
+        "[a yelp of pain]",
+        "[a shriek of surprise]"
+       ],
+       "exclude": "Does not include war cries or yells that fire up allies, screamed words, whimpering or crying, or grunts and sighs of exertion."
+      }
+     }
+    },
+    {
+     "id": "effort",
+     "name": "Effort",
+     "group": "Emote",
+     "kind": "sound",
+     "soundGroups": [
+      "sighsEffort"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Suspiros y sonidos de esfuerzo sin palabras: gruñidos, quejidos de esfuerzo y jadeos, como al levantar peso, trepar, golpear o recuperar el aliento.",
+       "examples": [
+        "[un largo suspiro de alivio]",
+        "[un gruñido al blandir una espada pesada]",
+        "[jadeos entrecortados tras una subida]"
+       ],
+       "exclude": "Quedan fuera los gritos de dolor o miedo, los gimoteos o el llanto, la risa sin palabras, un grito de guerra y las quejas habladas por cansancio."
+      },
+      "en": {
+       "definition": "Wordless sighs and effort sounds: grunts, groans of exertion and panting, such as when lifting, climbing, striking or catching one's breath.",
+       "examples": [
+        "[a long sigh of relief]",
+        "[a grunt while swinging a heavy sword]",
+        "[ragged panting after a climb]"
+       ],
+       "exclude": "Does not include screams of pain or fear, whimpering or crying, wordless laughter, a war yell, or spoken complaints about tiredness."
+      }
+     }
+    },
+    {
+     "id": "battlecry",
+     "name": "Battlecry",
+     "group": "Independent",
+     "kind": "speechOrSound",
+     "soundGroups": [
+      "screams"
+     ],
+     "texts": {
+      "es": {
+       "definition": "Un grito de guerra que expresa ánimo combativo y enardece a los aliados, hablado o como alarido sin palabras, sin una orden táctica concreta.",
+       "examples": [
+        "¡Por la gloria y la corona!",
+        "¡Nadie vive para siempre! ¡Aaargh!",
+        "[un alarido de guerra largo y rugiente]"
+       ],
+       "exclude": "Quedan fuera una orden concreta de atacar un objetivo, provocar al rival, los gritos de dolor o miedo y celebrar la victoria."
+      },
+      "en": {
+       "definition": "A rousing war cry that expresses fighting spirit and fires up allies, spoken or as a wordless battle yell, without a concrete tactical order.",
+       "examples": [
+        "For glory and the crown!",
+        "Nobody lives forever! Raaah!",
+        "[a long, roaring war scream]"
+       ],
+       "exclude": "Does not include a concrete order to strike a target, provoking an opponent, screams of pain or fear, or celebrating victory."
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

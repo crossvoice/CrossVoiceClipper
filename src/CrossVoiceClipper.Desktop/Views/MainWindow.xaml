@@ -19,6 +19,8 @@
     <DataTemplate DataType="{x:Type vm:FirstStartViewModel}"><views:FirstStartView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:FirstStartModelsViewModel}"><views:FirstStartModelsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ModelsPageViewModel}"><views:ModelsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CategoriesPageViewModel}"><views:CategoriesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:TemplateUpdateViewModel}"><views:TemplateUpdateView/></DataTemplate>
   </Window.Resources>
 
   <Border x:Name="Frame" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1">
@@ -66,7 +68,7 @@
               <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowProjectsCommand}" ui:Nav.Selected="{Binding IsProjectsSection}" AutomationProperties.AutomationId="NavProjects">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Grid}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Projects}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
-              <Button Style="{StaticResource Clipper.NavItem}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}">
+              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowCategoriesCommand}" ui:Nav.Selected="{Binding IsCategoriesSection}" AutomationProperties.AutomationId="NavCategories">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Tag}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Categories}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
               <!-- While the models download: its percentage, a thin bar and a tooltip (22 B2). -->

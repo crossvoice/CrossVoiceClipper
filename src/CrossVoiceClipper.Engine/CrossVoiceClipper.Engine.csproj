@@ -11,6 +11,10 @@
   <ItemGroup>
     <!-- The model catalog (D38, D44, D63), built by tools/models/build_catalog.py. -->
     <EmbeddedResource Include="Infrastructure\Models\model-catalog.json" LogicalName="CrossVoiceClipper.Engine.model-catalog.json" />
+    <!-- The built-in category templates (D28, D71), built by tools/categories/build_builtin.py. -->
+    <EmbeddedResource Include="Infrastructure\Categories\builtin-templates.json" LogicalName="CrossVoiceClipper.Engine.builtin-templates.json" />
+    <!-- The prototype's category suggestions, in Spanish and English (D73). -->
+    <EmbeddedResource Include="Infrastructure\Categories\category-suggestions.json" LogicalName="CrossVoiceClipper.Engine.category-suggestions.json" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />

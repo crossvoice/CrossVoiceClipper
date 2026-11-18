@@ -30,6 +30,9 @@ public sealed class ProjectItem(ProjectDto dto) : ObservableObject
     public string Opened => Dto.OpenedUtc is { } opened ? Display.DateAndTime(opened) : Loc.Text("Detail.NeverOpened");
     public string Size => Display.Bytes(Dto.SizeBytes);
     public string Folder => Loc.Format("Common.LibraryFolder", ("folder", Dto.FolderName));
+    public bool HasTemplate => Dto.Template is not null;
+    public string TemplateText => Dto.Template is { } t ? Loc.Format("Project.Template.Title", ("name", t.Name), ("version", t.Version)) : Loc.Text("Detail.NoTemplate");
+    public string CategoriesText => Dto.Template is { } t ? Loc.Format("Project.Categories.Enabled", ("on", t.EnabledCount), ("total", t.CategoryCount)) : "—";
     public string ProblemHelp => IsProblem ? Display.ErrorHelp(Dto.ProblemCode!, new Dictionary<string, string> { ["name"] = Dto.FolderName }) : "";
 }
 
@@ -41,6 +44,7 @@ public sealed class ProjectsViewModel : ObservableObject
     ProjectItem? _selected;
     string _search = "";
     string _newName = "";
+    TemplateChoice? _newTemplate;
     string? _inlineError;
     bool _loaded;
 
@@ -58,6 +62,14 @@ public sealed class ProjectsViewModel : ObservableObject
     }
 
     public ObservableCollection<ProjectItem> Items { get; } = [];
+    /// <summary>The templates the first project can start from (32 C).</summary>
+    public ObservableCollection<TemplateChoice> TemplateChoices { get; } = [];
+
+    public TemplateChoice? NewTemplate
+    {
+        get => _newTemplate;
+        set => Set(ref _newTemplate, value);
+    }
 
     public ICommand CreateCommand { get; }
     public ICommand CreateInlineCommand { get; }
@@ -137,6 +149,7 @@ public sealed class ProjectsViewModel : ObservableObject
             _loaded = true;
             Library = library;
             Rebuild(select ?? Selected?.Id);
+            if (_all.Count == 0 && library.Available) await LoadTemplateChoicesAsync();
         }
         catch (HostApiException ex)
         {
@@ -150,6 +163,20 @@ public sealed class ProjectsViewModel : ObservableObject
             else _shell.ShowError(ex);
         }
         _shell.RefreshStatus();
+    }
+
+    async Task LoadTemplateChoicesAsync()
+    {
+        try
+        {
+            var templates = await _shell.Client.TemplatesAsync();
+            var suggested = await _shell.Client.SuggestedTemplateAsync();
+            var keep = NewTemplate?.Dto.Id ?? suggested;
+            TemplateChoices.Clear();
+            foreach (var t in templates.Where(t => t.LatestVersion is not null)) TemplateChoices.Add(new TemplateChoice(t));
+            NewTemplate = TemplateChoices.FirstOrDefault(c => c.Dto.Id == keep) ?? TemplateChoices.FirstOrDefault();
+        }
+        catch (HostApiException) { }
     }
 
     async Task<LibraryDto?> SafeLibraryAsync()
@@ -184,7 +211,7 @@ public sealed class ProjectsViewModel : ObservableObject
     {
         try
         {
-            var created = await _shell.Client.CreateProjectAsync(NewName);
+            var created = await _shell.Client.CreateProjectAsync(NewName, NewTemplate?.Dto.Id);
             NewName = "";
             await RefreshAsync(created.Id);
         }

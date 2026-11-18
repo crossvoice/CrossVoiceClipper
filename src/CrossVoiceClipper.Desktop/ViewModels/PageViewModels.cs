@@ -39,11 +39,13 @@ public static class AppVersion
         typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 }
 
-/// <summary>An open project (screen 17 B): banner, tabs in work order and an empty summary.</summary>
+/// <summary>An open project (screen 17 B): banner, tabs in work order and an empty summary,
+/// plus the «Ajustes del proyecto» tab of S2 (screen 33 B).</summary>
 public sealed class ProjectViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
     ProjectItem _item;
+    bool _settingsTab;
 
     public ProjectViewModel(ShellViewModel shell, ProjectDto project) : base(followLanguage: true)
     {
@@ -60,9 +62,36 @@ public sealed class ProjectViewModel : ObservableObject
             if (await shell.Dialogs.DeleteProjectAsync(shell, Item.Dto)) shell.ShowProjects();
         });
         OpenFolderCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(Item.Dto.FolderPath));
+        Settings = new ProjectSettingsViewModel(shell, this);
+        // A project without a template opens on its settings, where it chooses one (33, case 1).
+        if (project.Template is null) _settingsTab = true;
+        _ = Settings.RefreshAsync();
     }
 
     protected override void OnLanguageChanged() => Item = new ProjectItem(Item.Dto);
+
+    public ProjectSettingsViewModel Settings { get; }
+
+    public bool IsSummaryTab
+    {
+        get => !_settingsTab;
+        set { if (value) SetTab(false); }
+    }
+
+    public bool IsSettingsTab
+    {
+        get => _settingsTab;
+        set { if (value) SetTab(true); }
+    }
+
+    void SetTab(bool settings)
+    {
+        if (_settingsTab == settings) return;
+        _settingsTab = settings;
+        Raise(nameof(IsSummaryTab));
+        Raise(nameof(IsSettingsTab));
+        if (settings) _ = Settings.RefreshAsync();
+    }
 
     public ProjectItem Item
     {
@@ -75,7 +104,10 @@ public sealed class ProjectViewModel : ObservableObject
         }
     }
 
-    public string Meta => Loc.Format("Project.Meta", ("date", Display.Day(Item.Dto.CreatedUtc)), ("folder", Item.Folder), ("size", Item.Size));
+    public string Meta => Item.Dto.Template is { } template
+        ? Loc.Format("Project.MetaTemplate", ("date", Display.Day(Item.Dto.CreatedUtc)), ("folder", Item.Folder), ("size", Item.Size),
+            ("template", Loc.Format("Project.Template.Title", ("name", template.Name), ("version", template.Version))))
+        : Loc.Format("Project.Meta", ("date", Display.Day(Item.Dto.CreatedUtc)), ("folder", Item.Folder), ("size", Item.Size));
 
     public ICommand BackCommand { get; }
     public ICommand RenameCommand { get; }
@@ -87,6 +119,7 @@ public sealed class ProjectViewModel : ObservableObject
         try
         {
             Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id));
+            await Settings.RefreshAsync();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable)
         {
@@ -99,12 +132,39 @@ public sealed class ProjectViewModel : ObservableObject
     }
 }
 
-/// <summary>Global settings (screen 15 B): language, library and help.</summary>
+/// <summary>One step of the voice strictness scale (35 B).</summary>
+public sealed class StrictnessStep(SettingsViewModel owner, VoiceStrictness.Step step) : ObservableObject
+{
+    public VoiceStrictness.Step Step { get; } = step;
+    public string Label => Loc.Text(Step.Key switch
+    {
+        "veryLenient" => "Settings.Voices.VeryLenient",
+        "lenient" => "Settings.Voices.Lenient",
+        "strict" => "Settings.Voices.Strict",
+        "veryStrict" => "Settings.Voices.VeryStrict",
+        _ => "Settings.Voices.Normal",
+    });
+
+    public bool IsChecked
+    {
+        get => owner.IsStep(Step);
+        set { if (value) owner.ApplyStep(Step); }
+    }
+
+    public void Refresh() => Raise(nameof(IsChecked));
+}
+
+/// <summary>Global settings (screen 15 B with S2's «Procesado» group, screen 35 B): language,
+/// processing defaults, library and help.</summary>
 public sealed class SettingsViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
+    readonly DispatcherTimer _saveProcessing;
     LibraryDto? _library;
     LanguageOption? _language;
+    ProcessingSettingsDto _processing = ProcessingLimits.Defaults;
+    int _processingChanges;
+    bool _customize;
     int _errorsToday;
     bool _applying;
 
@@ -115,6 +175,108 @@ public sealed class SettingsViewModel : ObservableObject
         OpenLibraryCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(Library?.Root));
         OpenDiagnosticsCommand = shell.ShowDiagnosticsCommand;
         OpenLicensesCommand = new RelayCommand(() => shell.Dialogs.OpenFile(Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt")));
+        CustomizeCommand = new RelayCommand(() => Customize = !Customize);
+        foreach (var step in VoiceStrictness.Steps) Steps.Add(new StrictnessStep(this, step));
+        _saveProcessing = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        _saveProcessing.Tick += async (_, _) => { _saveProcessing.Stop(); await SaveProcessingAsync(); };
+    }
+
+    // ------------------------------------------------------------------ processing (S2)
+
+    public System.Collections.ObjectModel.ObservableCollection<StrictnessStep> Steps { get; } = [];
+    public ICommand CustomizeCommand { get; }
+
+    public bool NoiseReduction
+    {
+        get => _processing.NoiseReduction;
+        set => ChangeProcessing(_processing with { NoiseReduction = value });
+    }
+
+    public string NoiseReductionState => Loc.Text(NoiseReduction ? "Settings.Noise.On" : "Settings.Noise.Off");
+
+    /// <summary>Minimum similarity as a whole percentage (30–95).</summary>
+    public double SimilarityPercent
+    {
+        get => Math.Round(_processing.VoiceMinSimilarity * 100);
+        set => ChangeProcessing(_processing with { VoiceMinSimilarity = Math.Round(value) / 100 });
+    }
+
+    /// <summary>Margin over the other voices as a whole percentage (0–40).</summary>
+    public double MarginPercent
+    {
+        get => Math.Round(_processing.VoiceMargin * 100);
+        set => ChangeProcessing(_processing with { VoiceMargin = Math.Round(value) / 100 });
+    }
+
+    public double ClipSeconds
+    {
+        get => _processing.ClipMaxSeconds;
+        set => ChangeProcessing(_processing with { ClipMaxSeconds = (int)Math.Round(value) });
+    }
+
+    public string ClipSecondsText => Loc.Format("Settings.Clips.Seconds", ("n", _processing.ClipMaxSeconds));
+    public string ClipMinText => Loc.Format("Settings.Clips.Seconds", ("n", ProcessingLimits.ClipSecondsLow));
+    public string ClipMaxText => Loc.Format("Settings.Clips.Seconds", ("n", ProcessingLimits.ClipSecondsHigh));
+    public string SimilarityText => Loc.Format("Settings.Voices.Percent", ("n", SimilarityPercent));
+    public string MarginText => Loc.Format("Settings.Voices.Percent", ("n", MarginPercent));
+
+    public bool Customize
+    {
+        get => _customize;
+        set => Set(ref _customize, value);
+    }
+
+    public string StrictnessSummary
+    {
+        get
+        {
+            var step = VoiceStrictness.Match(_processing.VoiceMinSimilarity, _processing.VoiceMargin);
+            var name = step is null ? Loc.Text("Settings.Voices.Custom") : Steps.First(s => s.Step == step).Label;
+            return Loc.Format("Settings.Voices.Summary", ("step", name), ("similarity", SimilarityPercent), ("margin", MarginPercent));
+        }
+    }
+
+    public bool IsStep(VoiceStrictness.Step step) => VoiceStrictness.Match(_processing.VoiceMinSimilarity, _processing.VoiceMargin) == step;
+
+    public void ApplyStep(VoiceStrictness.Step step) =>
+        ChangeProcessing(_processing with { VoiceMinSimilarity = step.MinSimilarity, VoiceMargin = step.Margin });
+
+    void ChangeProcessing(ProcessingSettingsDto value)
+    {
+        if (value == _processing) return;
+        _processing = value;
+        RaiseProcessing();
+        if (_applying) return;
+        _processingChanges++;
+        _saveProcessing.Stop();
+        _saveProcessing.Start();
+    }
+
+    void RaiseProcessing()
+    {
+        foreach (var name in new[] { nameof(NoiseReduction), nameof(NoiseReductionState), nameof(SimilarityPercent), nameof(MarginPercent),
+                     nameof(ClipSeconds), nameof(ClipSecondsText), nameof(SimilarityText), nameof(MarginText), nameof(StrictnessSummary) })
+            Raise(name);
+        foreach (var step in Steps) step.Refresh();
+    }
+
+    async Task SaveProcessingAsync()
+    {
+        try
+        {
+            var changes = _processingChanges;
+            var saved = await _shell.Client.SetProcessingSettingsAsync(_processing);
+            // A slider moved during the round trip keeps its value; its own save follows.
+            if (changes == _processingChanges)
+            {
+                _processing = saved;
+                RaiseProcessing();
+            }
+        }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
+        }
     }
 
     public IReadOnlyList<LanguageOption> Languages => LanguageOption.All;
@@ -158,6 +320,15 @@ public sealed class SettingsViewModel : ObservableObject
             Language = LanguageOption.All.FirstOrDefault(l => l.Code == (settings.Language ?? Loc.Instance.Language));
             _applying = false;
             Library = await _shell.Client.LibraryAsync();
+            var changes = _processingChanges;
+            var processing = await _shell.Client.ProcessingSettingsAsync();
+            if (!_saveProcessing.IsEnabled && changes == _processingChanges)
+            {
+                _applying = true;
+                _processing = processing;
+                RaiseProcessing();
+                _applying = false;
+            }
             await RefreshDiagnosticsAsync();
         }
         catch (HostApiException ex)

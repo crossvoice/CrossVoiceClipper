@@ -2,8 +2,11 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
-             xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui">
-  <!-- Screen 17 B: an open, empty project with every tab in work order (later ones disabled). -->
+             xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+             xmlns:views="clr-namespace:CrossVoiceClipper.Desktop.Views"
+             x:Name="ProjectRoot">
+  <!-- Screen 17 B: an open, empty project with every tab in work order (later ones disabled),
+       and S2's last tab, «Ajustes del proyecto» (screen 33 B). -->
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Button Style="{StaticResource Clipper.Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.AutomationId="BackToProjects">
@@ -46,16 +49,18 @@
 
     <Border Grid.Row="2" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Margin="0,16,0,18">
       <StackPanel Orientation="Horizontal">
-        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Summary}" IsChecked="True" GroupName="ProjectTabs"/>
+        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Summary}" IsChecked="{Binding IsSummaryTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSummary"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Sources}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Voices}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Extraction}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Review}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Library}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
+        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Settings}" IsChecked="{Binding IsSettingsTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSettings"/>
       </StackPanel>
     </Border>
 
-    <Grid Grid.Row="3">
+    <views:ProjectSettingsView Grid.Row="3" DataContext="{Binding Settings}" Visibility="{Binding DataContext.IsSettingsTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+    <Grid Grid.Row="3" Visibility="{Binding IsSummaryTab, Converter={x:Static ui:Converters.TrueToVisible}}">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
       <Border Style="{StaticResource Clipper.Panel}" Margin="0,0,18,0">
         <StackPanel Width="620" VerticalAlignment="Center" HorizontalAlignment="Center">

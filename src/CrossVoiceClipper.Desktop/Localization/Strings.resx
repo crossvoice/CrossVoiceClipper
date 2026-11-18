@@ -102,8 +102,8 @@ Your clips.</value></data>
   <data name="Projects.State.Problem" xml:space="preserve"><value>Can't be read</value></data>
   <data name="Projects.NoMatches" xml:space="preserve"><value>No project matches «{text}».</value></data>
   <data name="Projects.EmptyTitle" xml:space="preserve"><value>No projects yet</value></data>
-  <data name="Projects.EmptyText" xml:space="preserve"><value>Type a name to create the first one. You can add sources to it afterwards.</value></data>
-  <data name="Projects.EmptyHint" xml:space="preserve"><value>Enter to create · you can change the name later</value></data>
+  <data name="Projects.EmptyText" xml:space="preserve"><value>Write a name and choose what to look for. You can add sources afterwards.</value></data>
+  <data name="Projects.EmptyHint" xml:space="preserve"><value>Enter to create · the name and the active categories can be changed later</value></data>
   <data name="Projects.NamePlaceholder" xml:space="preserve"><value>Project name</value></data>
   <data name="Projects.Library.Title" xml:space="preserve"><value>Your library</value></data>
   <data name="Projects.Library.Projects" xml:space="preserve"><value>Projects</value></data>
@@ -463,4 +463,246 @@ Your clips.</value></data>
   <data name="Event.models.llm_released" xml:space="preserve"><value>Language model memory freed</value></data>
   <data name="Error.models.import_failed.Title" xml:space="preserve"><value>The model could not be imported</value></data>
   <data name="Error.models.import_failed.Help" xml:space="preserve"><value>Clipper could not read or copy the file. Check that it is not open in another program and that the drive has free space, then try again.</value></data>
+  <data name="Templates.Eyebrow" xml:space="preserve"><value>GLOBAL MANAGEMENT</value></data>
+  <data name="Templates.Title" xml:space="preserve"><value>Categories and templates</value></data>
+  <data name="Templates.Subtitle" xml:space="preserve"><value>Define once what to look for and use it in all your projects.</value></data>
+  <data name="Templates.New" xml:space="preserve"><value>New template</value></data>
+  <data name="Templates.List" xml:space="preserve"><value>Templates</value></data>
+  <data name="Templates.List.Note" xml:space="preserve"><value>Built-in templates come with Clipper: you can edit them, not rename or delete them.</value></data>
+  <data name="Templates.Tag.BuiltIn" xml:space="preserve"><value>Built-in</value></data>
+  <data name="Templates.Tag.Mine" xml:space="preserve"><value>Yours</value></data>
+  <data name="Templates.Tag.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Templates.CategoryCount.One" xml:space="preserve"><value>{count} category</value></data>
+  <data name="Templates.CategoryCount.Other" xml:space="preserve"><value>{count} categories</value></data>
+  <data name="Templates.Meta" xml:space="preserve"><value>Version {version} · {categories} · {projects}</value></data>
+  <data name="Templates.Meta.Unpublished" xml:space="preserve"><value>Draft · not published · {categories}</value></data>
+  <data name="Templates.Meta.NoProjects" xml:space="preserve"><value>no projects</value></data>
+  <data name="Templates.Meta.Projects.One" xml:space="preserve"><value>{count} project</value></data>
+  <data name="Templates.Meta.Projects.Other" xml:space="preserve"><value>{count} projects</value></data>
+  <data name="Templates.Meta.ProjectsBehind.One" xml:space="preserve"><value>{count} project on an earlier version</value></data>
+  <data name="Templates.Meta.ProjectsBehind.Other" xml:space="preserve"><value>{count} projects, {behind} on an earlier version</value></data>
+  <data name="Templates.Version" xml:space="preserve"><value>Version {version}</value></data>
+  <data name="Templates.Version.Draft" xml:space="preserve"><value>Version {version} · draft</value></data>
+  <data name="Templates.Version.Unpublished" xml:space="preserve"><value>Draft · not published</value></data>
+  <data name="Templates.Subtitle.BuiltIn" xml:space="preserve"><value>Comes with Clipper. You can edit it: when a later Clipper improves it, the improvement applies on its own unless you edited it.</value></data>
+  <data name="Templates.Subtitle.BasedOn" xml:space="preserve"><value>Based on {name}</value></data>
+  <data name="Templates.Subtitle.NoProjects" xml:space="preserve"><value>No project uses it</value></data>
+  <data name="Templates.Subtitle.Behind.One" xml:space="preserve"><value>{count} project stays on an earlier version until you update it</value></data>
+  <data name="Templates.Subtitle.Behind.Other" xml:space="preserve"><value>{count} projects stay on earlier versions until you update them</value></data>
+  <data name="Templates.Subtitle.UpToDate.One" xml:space="preserve"><value>{count} project, up to date</value></data>
+  <data name="Templates.Subtitle.UpToDate.Other" xml:space="preserve"><value>{count} projects, up to date</value></data>
+  <data name="Templates.Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Templates.More" xml:space="preserve"><value>More actions</value></data>
+  <data name="Templates.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Templates.Delete" xml:space="preserve"><value>Delete template…</value></data>
+  <data name="Templates.AddCategory" xml:space="preserve"><value>Add category</value></data>
+  <data name="Templates.Empty.Title" xml:space="preserve"><value>This template has no categories yet</value></data>
+  <data name="Templates.Empty.Text" xml:space="preserve"><value>Add its first category with «Add category».</value></data>
+  <data name="Templates.Legend.Added" xml:space="preserve"><value>new</value></data>
+  <data name="Templates.Legend.Changed" xml:space="preserve"><value>changed</value></data>
+  <data name="Templates.Legend.Removed" xml:space="preserve"><value>removed</value></data>
+  <data name="Templates.Draft.Changes.One" xml:space="preserve"><value>{count} unpublished change</value></data>
+  <data name="Templates.Draft.Changes.Other" xml:space="preserve"><value>{count} unpublished changes</value></data>
+  <data name="Templates.Draft.Note" xml:space="preserve"><value>Saved automatically. No project changes when you publish.</value></data>
+  <data name="Templates.Discard" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Templates.Publish" xml:space="preserve"><value>Publish version {version}</value></data>
+  <data name="Templates.Source" xml:space="preserve"><value>{name} · version {version} · {categories}</value></data>
+  <data name="Templates.NameDialog.New.Caption" xml:space="preserve"><value>New template</value></data>
+  <data name="Templates.NameDialog.New.Action" xml:space="preserve"><value>Create template</value></data>
+  <data name="Templates.NameDialog.Duplicate.Caption" xml:space="preserve"><value>Duplicate template</value></data>
+  <data name="Templates.NameDialog.Duplicate.Action" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Templates.NameDialog.Rename.Caption" xml:space="preserve"><value>Rename template</value></data>
+  <data name="Templates.NameDialog.Rename.Action" xml:space="preserve"><value>Rename</value></data>
+  <data name="Templates.NameDialog.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Templates.NameDialog.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Templates.NameDialog.Empty" xml:space="preserve"><value>Empty</value></data>
+  <data name="Templates.NameDialog.EmptyText" xml:space="preserve"><value>No categories; you add them.</value></data>
+  <data name="Templates.NameDialog.Copy" xml:space="preserve"><value>Copy of another template</value></data>
+  <data name="Templates.NameDialog.CopyName" xml:space="preserve"><value>{name} (copy)</value></data>
+  <data name="Templates.PublishDialog.Caption" xml:space="preserve"><value>Publish {name}</value></data>
+  <data name="Templates.PublishDialog.Question" xml:space="preserve"><value>Publish version {version}?</value></data>
+  <data name="Templates.PublishDialog.Text" xml:space="preserve"><value>New: {added} · changed: {changed} · removed: {removed}.</value></data>
+  <data name="Templates.PublishDialog.Projects.One" xml:space="preserve"><value>{count} project stays on version {version}. It will show that a new version exists, and you decide when to update it.</value></data>
+  <data name="Templates.PublishDialog.Projects.Other" xml:space="preserve"><value>{count} projects stay on version {version} or earlier. They will show that a new version exists, and you decide when to update them.</value></data>
+  <data name="Templates.DeleteDialog.Caption" xml:space="preserve"><value>Delete template</value></data>
+  <data name="Templates.DeleteDialog.Question" xml:space="preserve"><value>Delete «{name}»?</value></data>
+  <data name="Templates.DeleteDialog.NoProjects" xml:space="preserve"><value>No project uses it.</value></data>
+  <data name="Templates.DeleteDialog.Projects.One" xml:space="preserve"><value>{count} project uses it. It keeps its categories as they are, but will not get new versions.</value></data>
+  <data name="Templates.DeleteDialog.Projects.Other" xml:space="preserve"><value>{count} projects use it. They keep their categories as they are, but will not get new versions.</value></data>
+  <data name="Templates.DeleteDialog.Action" xml:space="preserve"><value>Delete template</value></data>
+  <data name="Templates.DiscardDialog.Caption" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Templates.DiscardDialog.Question.One" xml:space="preserve"><value>Discard the draft's change?</value></data>
+  <data name="Templates.DiscardDialog.Question.Other" xml:space="preserve"><value>Discard the draft's {count} changes?</value></data>
+  <data name="Templates.DiscardDialog.Text" xml:space="preserve"><value>The template goes back to version {version}. No project is affected.</value></data>
+  <data name="Templates.DiscardDialog.Empty" xml:space="preserve"><value>The template goes back to having no categories. No project is affected.</value></data>
+  <data name="Category.Editor.Eyebrow" xml:space="preserve"><value>CATEGORY</value></data>
+  <data name="Category.Editor.Added" xml:space="preserve"><value>NEW CATEGORY IN THE DRAFT</value></data>
+  <data name="Category.Editor.Changed" xml:space="preserve"><value>CATEGORY CHANGED IN THE DRAFT</value></data>
+  <data name="Category.Editor.Removed" xml:space="preserve"><value>REMOVED IN THE DRAFT</value></data>
+  <data name="Category.Editor.None" xml:space="preserve"><value>Choose a category to see what it looks for.</value></data>
+  <data name="Category.Editor.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Category.Editor.Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Category.Editor.KindHint" xml:space="preserve"><value>With a sound, you choose which: laughter, screams, crying and whimpering, sighs and effort.</value></data>
+  <data name="Category.Editor.Definition" xml:space="preserve"><value>What it looks for</value></data>
+  <data name="Category.Editor.Examples" xml:space="preserve"><value>Examples</value></data>
+  <data name="Category.Editor.AddExample" xml:space="preserve"><value>+ Add example</value></data>
+  <data name="Category.Editor.RemoveExample" xml:space="preserve"><value>Remove example</value></data>
+  <data name="Category.Editor.Exclude" xml:space="preserve"><value>Does not include</value></data>
+  <data name="Category.Editor.Autosave" xml:space="preserve"><value>Saved as you type</value></data>
+  <data name="Category.Editor.Remove" xml:space="preserve"><value>Remove from the template</value></data>
+  <data name="Category.Editor.Restore" xml:space="preserve"><value>Put back</value></data>
+  <data name="Category.Mark.Added" xml:space="preserve"><value>● New</value></data>
+  <data name="Category.Mark.Changed" xml:space="preserve"><value>● Changed</value></data>
+  <data name="Category.Kind.Speech" xml:space="preserve"><value>Phrase</value></data>
+  <data name="Category.Kind.Sound" xml:space="preserve"><value>Special sound</value></data>
+  <data name="Category.Kind.SpeechOrSound" xml:space="preserve"><value>Phrase or sound</value></data>
+  <data name="Category.Suffix.Sound" xml:space="preserve"><value> · sound</value></data>
+  <data name="Category.Suffix.SpeechOrSound" xml:space="preserve"><value> · phrase or sound</value></data>
+  <data name="Category.Sound.Laughter" xml:space="preserve"><value>Laughter</value></data>
+  <data name="Category.Sound.Screams" xml:space="preserve"><value>Screams</value></data>
+  <data name="Category.Sound.Crying" xml:space="preserve"><value>Crying and whimpering</value></data>
+  <data name="Category.Sound.Sighs" xml:space="preserve"><value>Sighs and effort</value></data>
+  <data name="Category.AddDialog.Caption" xml:space="preserve"><value>Add a category to {name}</value></data>
+  <data name="Category.AddDialog.Action" xml:space="preserve"><value>Add</value></data>
+  <data name="NameDialog.Template" xml:space="preserve"><value>Category template</value></data>
+  <data name="NameDialog.TemplateMeta" xml:space="preserve"><value>Version {version} · {categories}</value></data>
+  <data name="Projects.TemplateLabel" xml:space="preserve"><value>Template</value></data>
+  <data name="Detail.Template" xml:space="preserve"><value>Template</value></data>
+  <data name="Detail.Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Detail.NoTemplate" xml:space="preserve"><value>No template yet</value></data>
+  <data name="Project.MetaTemplate" xml:space="preserve"><value>Created {date} · {folder} · {template} · {size}</value></data>
+  <data name="Project.Tab.Settings" xml:space="preserve"><value>Project settings</value></data>
+  <data name="Project.Settings.Template" xml:space="preserve"><value>TEMPLATE</value></data>
+  <data name="Project.Settings.Categories" xml:space="preserve"><value>CATEGORIES</value></data>
+  <data name="Project.Settings.Audio" xml:space="preserve"><value>AUDIO</value></data>
+  <data name="Project.Template.Title" xml:space="preserve"><value>{name} · version {version}</value></data>
+  <data name="Project.Template.Note" xml:space="preserve"><value>This project's categories come from this template</value></data>
+  <data name="Project.Template.Deleted" xml:space="preserve"><value>The template no longer exists: the project keeps its {count} categories of version {version} and will not get new versions.</value></data>
+  <data name="Project.Template.UpToDate" xml:space="preserve"><value>✓ Up to date</value></data>
+  <data name="Project.Template.UpdateAvailable" xml:space="preserve"><value>Version {version} available</value></data>
+  <data name="Project.Template.Update" xml:space="preserve"><value>See changes and update</value></data>
+  <data name="Project.Categories.Enabled" xml:space="preserve"><value>{on} of {total} on</value></data>
+  <data name="Project.Categories.Hint" xml:space="preserve"><value> · hover over a category to see what it looks for</value></data>
+  <data name="Project.Categories.EnableAll" xml:space="preserve"><value>Turn all on</value></data>
+  <data name="Project.NoTemplate.Title" xml:space="preserve"><value>This project has no template yet</value></data>
+  <data name="Project.NoTemplate.Text" xml:space="preserve"><value>It was created with an earlier version of Clipper. Choose which categories it will look for.</value></data>
+  <data name="Project.NoTemplate.Use" xml:space="preserve"><value>Use this template</value></data>
+  <data name="Project.Audio.Text" xml:space="preserve"><value>Cleans the music and noise behind the voice.</value></data>
+  <data name="Project.Audio.Global" xml:space="preserve"><value>As in Settings ({state})</value></data>
+  <data name="Project.Audio.On" xml:space="preserve"><value>on</value></data>
+  <data name="Project.Audio.Off" xml:space="preserve"><value>off</value></data>
+  <data name="Project.Audio.ForceOn" xml:space="preserve"><value>On in this project</value></data>
+  <data name="Project.Audio.ForceOff" xml:space="preserve"><value>Off in this project</value></data>
+  <data name="Update.Eyebrow" xml:space="preserve"><value>UPDATE TEMPLATE</value></data>
+  <data name="Update.Back" xml:space="preserve"><value>{name} · Project settings</value></data>
+  <data name="Update.Title" xml:space="preserve"><value>{name}: version {from} → version {to}</value></data>
+  <data name="Update.Subtitle" xml:space="preserve"><value>Compare the two versions and choose which new categories to turn on. Nothing changes until you update.</value></data>
+  <data name="Update.Apply" xml:space="preserve"><value>Update to version {version}</value></data>
+  <data name="Update.Column.From" xml:space="preserve"><value>Version {version} · your project's</value></data>
+  <data name="Update.Column.To" xml:space="preserve"><value>Version {version}</value></data>
+  <data name="Update.Column.Effect" xml:space="preserve"><value>Effect on {name}</value></data>
+  <data name="Update.EnableNew" xml:space="preserve"><value>Turn on in this project</value></data>
+  <data name="Update.Removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="Update.WasOn" xml:space="preserve"><value>Was on</value></data>
+  <data name="Update.WasOff" xml:space="preserve"><value>Was off</value></data>
+  <data name="Update.Effect.Removed" xml:space="preserve"><value>No longer looked for. Clips it already has stay in the library, marked as from a retired category.</value></data>
+  <data name="Update.Effect.Renamed" xml:space="preserve"><value>What you export from now on, files and Overlay profile, uses the new name.</value></data>
+  <data name="Update.Effect.Redefined" xml:space="preserve"><value>It changes what it looks for: its pending clips will be marked for reclassification when you ask.</value></data>
+  <data name="Update.Effect.Kind" xml:space="preserve"><value>Type changes: {from} → {to}.</value></data>
+  <data name="Update.Unchanged.One" xml:space="preserve"><value>The other category does not change, and your switches are kept.</value></data>
+  <data name="Update.Unchanged.Other" xml:space="preserve"><value>The other {count} categories do not change, and your switches are kept.</value></data>
+  <data name="Settings.Group.Processing" xml:space="preserve"><value>PROCESSING</value></data>
+  <data name="Settings.Noise.Title" xml:space="preserve"><value>Background noise reduction</value></data>
+  <data name="Settings.Noise.Text" xml:space="preserve"><value>Cleans the music and noise behind the voice. Each project can change it.</value></data>
+  <data name="Settings.Noise.On" xml:space="preserve"><value>On</value></data>
+  <data name="Settings.Noise.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Settings.Voices.Title" xml:space="preserve"><value>Strictness when recognizing a voice</value></data>
+  <data name="Settings.Voices.Text" xml:space="preserve"><value>Starting point for each new voice. Stricter: fewer clips of another person, but more of the character slip through.</value></data>
+  <data name="Settings.Voices.VeryLenient" xml:space="preserve"><value>Very lenient</value></data>
+  <data name="Settings.Voices.Lenient" xml:space="preserve"><value>Lenient</value></data>
+  <data name="Settings.Voices.Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Settings.Voices.Strict" xml:space="preserve"><value>Strict</value></data>
+  <data name="Settings.Voices.VeryStrict" xml:space="preserve"><value>Very strict</value></data>
+  <data name="Settings.Voices.Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Settings.Voices.Customize" xml:space="preserve"><value>Customize</value></data>
+  <data name="Settings.Voices.Summary" xml:space="preserve"><value>{step}: minimum similarity {similarity} % · lead {margin} %</value></data>
+  <data name="Settings.Voices.Similarity" xml:space="preserve"><value>Minimum similarity</value></data>
+  <data name="Settings.Voices.Margin" xml:space="preserve"><value>Lead over other voices</value></data>
+  <data name="Settings.Voices.Percent" xml:space="preserve"><value>{n} %</value></data>
+  <data name="Settings.Clips.Title" xml:space="preserve"><value>Maximum clip length</value></data>
+  <data name="Settings.Clips.Text" xml:space="preserve"><value>No clip goes beyond it, when extracting or trimming. It applies to new extractions.</value></data>
+  <data name="Settings.Clips.Seconds" xml:space="preserve"><value>{n} s</value></data>
+  <data name="Error.settings.out_of_range.Title" xml:space="preserve"><value>That value is out of range</value></data>
+  <data name="Error.settings.out_of_range.Help" xml:space="preserve"><value>Choose a value within the limits shown.</value></data>
+  <data name="Error.template.not_found.Title" xml:space="preserve"><value>The template no longer exists</value></data>
+  <data name="Error.template.not_found.Help" xml:space="preserve"><value>It was deleted. Choose another template.</value></data>
+  <data name="Error.template.name_empty.Title" xml:space="preserve"><value>The template needs a name</value></data>
+  <data name="Error.template.name_empty.Help" xml:space="preserve"><value>Write a name for the template.</value></data>
+  <data name="Error.template.name_too_long.Title" xml:space="preserve"><value>The name is too long</value></data>
+  <data name="Error.template.name_too_long.Help" xml:space="preserve"><value>Use at most {max} characters.</value></data>
+  <data name="Error.template.name_taken.Title" xml:space="preserve"><value>There is already a template with that name</value></data>
+  <data name="Error.template.name_taken.Help" xml:space="preserve"><value>«{name}» is taken, even with other capital letters. Choose another name.</value></data>
+  <data name="Error.template.read_only.Title" xml:space="preserve"><value>Built-in templates are not renamed or deleted</value></data>
+  <data name="Error.template.read_only.Help" xml:space="preserve"><value>Edit its categories, or duplicate «{name}» to have one with a name of your own.</value></data>
+  <data name="Error.template.not_published.Title" xml:space="preserve"><value>This template has no published version yet</value></data>
+  <data name="Error.template.not_published.Help" xml:space="preserve"><value>Publish «{name}» before using it in a project or copying it.</value></data>
+  <data name="Error.template.empty.Title" xml:space="preserve"><value>The template has no categories</value></data>
+  <data name="Error.template.empty.Help" xml:space="preserve"><value>Add at least one category before publishing.</value></data>
+  <data name="Error.category.not_found.Title" xml:space="preserve"><value>That category is no longer there</value></data>
+  <data name="Error.category.not_found.Help" xml:space="preserve"><value>The template changed in the meantime. Try again.</value></data>
+  <data name="Error.category.name_empty.Title" xml:space="preserve"><value>The category needs a name</value></data>
+  <data name="Error.category.name_empty.Help" xml:space="preserve"><value>Write a name: it is used in exported files and in the Overlay profile.</value></data>
+  <data name="Error.category.name_too_long.Title" xml:space="preserve"><value>The name is too long</value></data>
+  <data name="Error.category.name_too_long.Help" xml:space="preserve"><value>Use at most {max} characters.</value></data>
+  <data name="Error.category.name_invalid.Title" xml:space="preserve"><value>That name cannot be used</value></data>
+  <data name="Error.category.name_invalid.Help" xml:space="preserve"><value>Names become part of file names: leave out &lt; &gt; : " / \ | ? * and a final dot.</value></data>
+  <data name="Error.category.name_taken.Title" xml:space="preserve"><value>There is already a category with that name</value></data>
+  <data name="Error.category.name_taken.Help" xml:space="preserve"><value>«{name}» is already in this template. Names cannot repeat, even if only capital letters change.</value></data>
+  <data name="Error.category.definition_empty.Title" xml:space="preserve"><value>«{name}» has no definition</value></data>
+  <data name="Error.category.definition_empty.Help" xml:space="preserve"><value>Write what «{name}» looks for before publishing.</value></data>
+  <data name="Error.category.sound_groups_required.Title" xml:space="preserve"><value>«{name}» has no sounds chosen</value></data>
+  <data name="Error.category.sound_groups_required.Help" xml:space="preserve"><value>A sound category needs at least one: laughter, screams, crying and whimpering, or sighs and effort.</value></data>
+  <data name="Error.project.last_category.Title" xml:space="preserve"><value>Leave at least one category on</value></data>
+  <data name="Error.project.last_category.Help" xml:space="preserve"><value>Without any, extraction would have nothing to look for.</value></data>
+  <data name="Error.project.template_assigned.Title" xml:space="preserve"><value>This project already has a template</value></data>
+  <data name="Error.project.template_assigned.Help" xml:space="preserve"><value>Update it to a newer version from Project settings.</value></data>
+  <data name="Error.project.template_missing.Title" xml:space="preserve"><value>The project's template is not available</value></data>
+  <data name="Error.project.template_missing.Help" xml:space="preserve"><value>Choose a template in Project settings, or keep the project's categories as they are if its template was deleted.</value></data>
+  <data name="Error.project.up_to_date.Title" xml:space="preserve"><value>The project is up to date</value></data>
+  <data name="Error.project.up_to_date.Help" xml:space="preserve"><value>It already uses the latest version of «{name}».</value></data>
+  <data name="Event.settings.processing_changed" xml:space="preserve"><value>Processing settings changed</value></data>
+  <data name="Event.template.created" xml:space="preserve"><value>Template created: {name}</value></data>
+  <data name="Event.template.renamed" xml:space="preserve"><value>Template renamed: {from} → {to}</value></data>
+  <data name="Event.template.deleted" xml:space="preserve"><value>Template deleted: {name}</value></data>
+  <data name="Event.template.published" xml:space="preserve"><value>Template published: {name}, version {version}</value></data>
+  <data name="Event.template.draft_discarded" xml:space="preserve"><value>Template draft discarded: {name}</value></data>
+  <data name="Event.template.builtin_updated" xml:space="preserve"><value>Built-in template updated: {name}, version {version}</value></data>
+  <data name="Event.project.template_chosen" xml:space="preserve"><value>Template chosen for {name}: {template}</value></data>
+  <data name="Event.project.template_updated" xml:space="preserve"><value>{name} updated to {template} version {to} (from {from})</value></data>
+  <data name="Error.project.update_stale.Title" xml:space="preserve"><value>A newer version was published</value></data>
+  <data name="Error.project.update_stale.Help" xml:space="preserve"><value>«{name}» changed again while you were comparing. Open the comparison again to see the latest changes.</value></data>
+  <data name="Templates.Subtitle.BuiltInShort" xml:space="preserve"><value>Comes with Clipper</value></data>
+  <data name="Templates.BuiltInUpdate.Title" xml:space="preserve"><value>Clipper brings a new version of {name}</value></data>
+  <data name="Templates.BuiltInUpdate.Text" xml:space="preserve"><value>You edited this template. Use Clipper's, which becomes its next version, or keep yours.</value></data>
+  <data name="Templates.BuiltInUpdate.Accept" xml:space="preserve"><value>Use Clipper's</value></data>
+  <data name="Templates.BuiltInUpdate.Keep" xml:space="preserve"><value>Keep mine</value></data>
+  <data name="Category.Suggestions.Title" xml:space="preserve"><value>Suggestions</value></data>
+  <data name="Category.Suggestions.Subtitle" xml:space="preserve"><value>{count} categories included · no duplicates</value></data>
+  <data name="Category.Suggestions.Search" xml:space="preserve"><value>Search a suggestion…</value></data>
+  <data name="Category.Suggestions.AllGroups" xml:space="preserve"><value>All groups</value></data>
+  <data name="Category.Suggestions.Use" xml:space="preserve"><value>Use</value></data>
+  <data name="Category.Suggestions.Count.One" xml:space="preserve"><value>{count} suggestion available</value></data>
+  <data name="Category.Suggestions.Count.Other" xml:space="preserve"><value>{count} suggestions available</value></data>
+  <data name="Category.Suggestions.None" xml:space="preserve"><value>No suggestions with these filters.</value></data>
+  <data name="Category.Suggestions.Applied" xml:space="preserve"><value>Filled with a suggestion</value></data>
+  <data name="Category.Suggestions.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Event.template.builtin_update_available" xml:space="preserve"><value>New version of a built-in template waiting for you: {name}, version {version}</value></data>
+  <data name="Event.template.builtin_update_accepted" xml:space="preserve"><value>Built-in template updated at your request: {name}, version {version}</value></data>
+  <data name="Event.template.builtin_update_kept" xml:space="preserve"><value>Your edits kept in a built-in template: {name}</value></data>
+  <data name="Templates.Categories.Search" xml:space="preserve"><value>Search a category…</value></data>
+  <data name="Templates.Categories.ClearSearch" xml:space="preserve"><value>Clear the search</value></data>
+  <data name="Templates.Categories.Count.One" xml:space="preserve"><value>{count} category</value></data>
+  <data name="Templates.Categories.Count.Other" xml:space="preserve"><value>{count} categories</value></data>
+  <data name="Templates.Categories.Filtered" xml:space="preserve"><value>{shown} of {count}</value></data>
+  <data name="Templates.Categories.NoMatch" xml:space="preserve"><value>No category matches the search.</value></data>
 </root>

@@ -7,7 +7,8 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
         AutomationProperties.AutomationId="ProjectNameDialog">
-  <!-- Screen 13 A: create a project, or rename one with the same dialog. -->
+  <!-- Screen 13 A: create a project, or rename one with the same dialog; S2 adds the template
+       cards of screen 32 B when creating. -->
   <Border Style="{StaticResource Clipper.DialogCard}">
     <StackPanel>
       <Grid>
@@ -29,7 +30,39 @@
           <TextBlock x:Name="HintText" Style="{StaticResource Clipper.SmallMuted}" Margin="0,8,0,0"/>
         </StackPanel>
       </Grid>
-      <Border Style="{StaticResource Clipper.PanelRaised}" Margin="0,18,0,0">
+      <!-- Screen 32 B (D69): one card per template with its version, count and first categories. -->
+      <StackPanel x:Name="TemplatePanel" Margin="0,18,0,0" Visibility="Collapsed">
+        <TextBlock Text="{l:Loc NameDialog.Template}" Style="{StaticResource Clipper.Label}"/>
+        <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto">
+          <ItemsControl x:Name="TemplateCards" AutomationProperties.AutomationId="TemplateCards">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton Style="{StaticResource Clipper.RadioCard}" GroupName="NewProjectTemplate" IsChecked="{Binding IsChosen}" Margin="0,0,0,8"
+                             AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="{Binding Id, StringFormat=TemplateCard_{0}}">
+                  <StackPanel>
+                    <Grid>
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" FontSize="15"/>
+                      <ui:Pill Text="{Binding TagText}" Kind="{Binding TagKind}" HorizontalAlignment="Right"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,6"/>
+                    <ItemsControl ItemsSource="{Binding Preview}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="5" Padding="7,2" Margin="0,0,5,5">
+                            <TextBlock Text="{Binding}" Style="{StaticResource Clipper.SmallSecondary}" FontSize="11" TextWrapping="NoWrap"/>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+      <Border Style="{StaticResource Clipper.PanelRaised}" Margin="0,10,0,0">
         <StackPanel>
           <TextBlock x:Name="FolderLabel" Style="{StaticResource Clipper.Label}"/>
           <StackPanel Orientation="Horizontal">

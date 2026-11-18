@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Off-screen renders of the Desktop's real views (README.md): a Host in this process on the
+       pipe of a HostConnection, isolated data, and never-shown HwndSources. No window opens on
+       my desktop. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CrossVoiceClipper.UiRender</RootNamespace>
+    <!-- The Host is ASP.NET Core; the Desktop's Main is not this program's entry point. -->
+    <StartupObject>CrossVoiceClipper.UiRender.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CrossVoiceClipper.Desktop\CrossVoiceClipper.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\CrossVoiceClipper.Host\CrossVoiceClipper.Host.csproj" />
+  </ItemGroup>
+</Project>

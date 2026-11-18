@@ -77,11 +77,61 @@ public sealed class HostClient : IDisposable
 
     public Task<IReadOnlyList<ProjectDto>> ProjectsAsync(CancellationToken ct = default) => Get<IReadOnlyList<ProjectDto>>("api/projects", ct);
     public Task<ProjectDto> ProjectAsync(Guid id, CancellationToken ct = default) => Get<ProjectDto>($"api/projects/{id:D}", ct);
-    public Task<ProjectDto> CreateProjectAsync(string name, CancellationToken ct = default) => Send<ProjectDto>(HttpMethod.Post, "api/projects", new ProjectNameRequest(name), ct);
+    public Task<ProjectDto> CreateProjectAsync(string name, string? templateId = null, CancellationToken ct = default) =>
+        Send<ProjectDto>(HttpMethod.Post, "api/projects", new ProjectCreateRequest(name, templateId), ct);
+    public Task<string> SuggestedTemplateAsync(CancellationToken ct = default) => Get<string>("api/projects/suggested-template", ct);
     public Task<ProjectDto> OpenProjectAsync(Guid id, CancellationToken ct = default) => Send<ProjectDto>(HttpMethod.Post, $"api/projects/{id:D}/open", null, ct);
     public Task<ProjectDto> RenameProjectAsync(Guid id, string name, CancellationToken ct = default) => Send<ProjectDto>(HttpMethod.Put, $"api/projects/{id:D}/name", new ProjectNameRequest(name), ct);
     public Task<DeleteCheckDto> CheckDeleteAsync(Guid id, CancellationToken ct = default) => Get<DeleteCheckDto>($"api/projects/{id:D}/delete-check", ct);
     public Task DeleteProjectAsync(Guid id, bool permanent, CancellationToken ct = default) => Send<object>(HttpMethod.Delete, $"api/projects/{id:D}?permanent={(permanent ? "true" : "false")}", null, ct);
+
+    public Task<ProjectCategoriesDto> ProjectCategoriesAsync(Guid id, CancellationToken ct = default) => Get<ProjectCategoriesDto>($"api/projects/{id:D}/categories", ct);
+    public Task<ProjectCategoriesDto> ChooseProjectTemplateAsync(Guid id, string templateId, CancellationToken ct = default) =>
+        Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/template", new ProjectTemplateRequest(templateId), ct);
+    public Task<ProjectCategoriesDto> SetCategoryEnabledAsync(Guid id, string categoryId, bool enabled, CancellationToken ct = default) =>
+        Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/categories/{Uri.EscapeDataString(categoryId)}", new CategorySwitchRequest(enabled), ct);
+    public Task<ProjectCategoriesDto> EnableAllCategoriesAsync(Guid id, CancellationToken ct = default) =>
+        Send<ProjectCategoriesDto>(HttpMethod.Post, $"api/projects/{id:D}/categories/enable-all", null, ct);
+    public Task<ProjectCategoriesDto> SetProjectAudioAsync(Guid id, bool? noiseReduction, CancellationToken ct = default) =>
+        Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/audio", new ProjectAudioRequest(noiseReduction), ct);
+    public Task<TemplateUpdatePreviewDto> PreviewTemplateUpdateAsync(Guid id, CancellationToken ct = default) =>
+        Get<TemplateUpdatePreviewDto>($"api/projects/{id:D}/template/update", ct);
+    public Task<ProjectCategoriesDto> ApplyTemplateUpdateAsync(Guid id, TemplateUpdateRequest request, CancellationToken ct = default) =>
+        Send<ProjectCategoriesDto>(HttpMethod.Post, $"api/projects/{id:D}/template/update", request, ct);
+
+    public Task<ProcessingSettingsDto> ProcessingSettingsAsync(CancellationToken ct = default) => Get<ProcessingSettingsDto>("api/settings/processing", ct);
+    public Task<ProcessingSettingsDto> SetProcessingSettingsAsync(ProcessingSettingsDto value, CancellationToken ct = default) =>
+        Send<ProcessingSettingsDto>(HttpMethod.Put, "api/settings/processing", value, ct);
+
+    public Task<IReadOnlyList<TemplateSummaryDto>> TemplatesAsync(CancellationToken ct = default) => Get<IReadOnlyList<TemplateSummaryDto>>("api/templates", ct);
+    public Task<TemplateDetailDto> TemplateAsync(string id, CancellationToken ct = default) => Get<TemplateDetailDto>($"api/templates/{T(id)}", ct);
+    public Task<TemplateDetailDto> CreateTemplateAsync(TemplateCreateRequest request, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Post, "api/templates", request, ct);
+    public Task<TemplateDetailDto> RenameTemplateAsync(string id, string name, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Put, $"api/templates/{T(id)}/name", new TemplateNameRequest(name), ct);
+    public Task DeleteTemplateAsync(string id, CancellationToken ct = default) => Send<object>(HttpMethod.Delete, $"api/templates/{T(id)}", null, ct);
+    public Task<CategoryAddedDto> AddCategoryAsync(string id, CategoryAddRequest request, CancellationToken ct = default) =>
+        Send<CategoryAddedDto>(HttpMethod.Post, $"api/templates/{T(id)}/categories", request, ct);
+    public Task<TemplateDetailDto> UpdateCategoryAsync(string id, string categoryId, CategoryUpdateRequest request, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Put, $"api/templates/{T(id)}/categories/{T(categoryId)}", request, ct);
+    public Task<TemplateDetailDto> RemoveCategoryAsync(string id, string categoryId, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Delete, $"api/templates/{T(id)}/categories/{T(categoryId)}", null, ct);
+    public Task<TemplateDetailDto> RestoreCategoryAsync(string id, string categoryId, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/categories/{T(categoryId)}/restore", null, ct);
+    public Task<TemplateDetailDto> PublishTemplateAsync(string id, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/publish", null, ct);
+    public Task<TemplateDetailDto> DiscardDraftAsync(string id, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Delete, $"api/templates/{T(id)}/draft", null, ct);
+
+    public Task<TemplateDetailDto> AcceptBuiltInUpdateAsync(string id, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/builtin-update/accept", null, ct);
+    public Task<TemplateDetailDto> KeepBuiltInEditsAsync(string id, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/builtin-update/keep", null, ct);
+    public Task<CategorySuggestionsDto> CategorySuggestionsAsync(CancellationToken ct = default) => Get<CategorySuggestionsDto>("api/categories/suggestions", ct);
+    public Task<TemplateDetailDto> ApplySuggestionAsync(string id, string categoryId, string suggestionId, CancellationToken ct = default) =>
+        Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/categories/{T(categoryId)}/suggestion", new ApplySuggestionRequest(suggestionId), ct);
+
+    static string T(string segment) => Uri.EscapeDataString(segment);
 
     public Task<ModelsDto> ModelsAsync(bool refreshGpu = false, CancellationToken ct = default) =>
         Get<ModelsDto>($"api/models?refresh={(refreshGpu ? "true" : "false")}", ct);

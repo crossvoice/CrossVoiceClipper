@@ -43,6 +43,10 @@ public static class ProjectName
         return folder;
     }
 
+    /// <summary>Whether a name is a Windows device name («CON», «COM1.txt»), which cannot be a
+    /// file or folder name.</summary>
+    public static bool IsReservedDeviceName(string name) => Reserved.Contains(name.Split('.')[0].TrimEnd(' '));
+
     /// <summary>Names compare like Windows folder names: ignoring case.</summary>
     public static bool SameName(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

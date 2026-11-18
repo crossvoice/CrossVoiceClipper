@@ -18,10 +18,12 @@ public sealed class EngineOptions
     internal IRecycleBin? RecycleBin { get; init; }
     /// <summary>Model provisioning and the LLM runtime (S1).</summary>
     public ModelsOptions Models { get; init; } = new();
+    /// <summary>The built-in templates of «this Clipper»; tests give later versions (D72).</summary>
+    internal IReadOnlyList<Infrastructure.Categories.BuiltInTemplate>? BuiltInTemplates { get; init; }
 }
 
-/// <summary>The Engine's use cases for slice S0: settings, the library root and empty
-/// projects (create, open, rename, delete). Every call is serialized, so a rename never
+/// <summary>The Engine's use cases: settings, the library root and projects (S0), models
+/// (S1), and category templates with each project's categories (S2). Every call is serialized, so a rename never
 /// races a delete or a library move. Failures are typed <see cref="ClipperException"/>s.</summary>
 public sealed partial class ClipperEngine
 {
@@ -43,6 +45,8 @@ public sealed partial class ClipperEngine
         _diagnostics = new DiagnosticsStore(options.DataDirectory, _time);
         _app = new AppStore(options.DataDirectory);
         _app.Initialize();
+        _builtIns = options.BuiltInTemplates ?? Infrastructure.Categories.BuiltInTemplates.All;
+        SyncBuiltInTemplates();
         var pruned = _diagnostics.Prune();
         if (pruned > 0) Log(DiagnosticLevels.Info, EventCodes.DiagnosticsPruned, ClipperException.Arg("files", pruned.ToString()));
         InitializeModels(options);
@@ -117,8 +121,11 @@ public sealed partial class ClipperEngine
 
     // ------------------------------------------------------------------ shared helpers
 
-    void Raise(string kind, IReadOnlyDictionary<string, string>? data = null) =>
+    void Raise(string kind, IReadOnlyDictionary<string, string>? data = null)
+    {
+        if (kind is HostEventKinds.ProjectsChanged or HostEventKinds.LibraryChanged) _usage = null;
         EventRaised?.Invoke(new HostEventDto(kind, data ?? new Dictionary<string, string>()));
+    }
 
     string? ConfiguredRoot() => _app.Get(AppStore.KeyLibraryRoot);
 
@@ -191,7 +198,9 @@ public sealed partial class ClipperEngine
     static Guid StableId(string folder) =>
         new(MD5.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(folder).ToUpperInvariant())));
 
-    static ProjectDto ToDto(ScannedProject project)
+    ProjectDto ToDto(ScannedProject project) => ToDto(project, LatestVersions());
+
+    ProjectDto ToDto(ScannedProject project, IReadOnlyDictionary<string, (string Name, int? Latest)> templates)
     {
         var size = SafeMeasure(project.Folder);
         return new ProjectDto(
@@ -202,7 +211,8 @@ public sealed partial class ClipperEngine
             project.Record?.CreatedUtc ?? Directory.GetCreationTimeUtc(project.Folder),
             project.Record?.OpenedUtc,
             size.Bytes,
-            project.Problem);
+            project.Problem,
+            TemplateInfo(project.Record?.Template, templates));
     }
 
     static FolderSize SafeMeasure(string folder)
