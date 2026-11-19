@@ -17,3 +17,7 @@ Microsoft.Data.Sqlite, SQLitePCLRaw
 
 .NET, ASP.NET Core and WPF
   Copyright (c) .NET Foundation and contributors. Licensed under the MIT License.
+
+Bouncy Castle Cryptography for .NET (BouncyCastle.Cryptography 2.7.0)
+  Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
+  Licensed under the MIT License. Used to check the signature of yt-dlp's release checksums.

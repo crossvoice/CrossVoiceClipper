@@ -7,3 +7,6 @@
 *.ps1 text eol=crlf
 *.png binary
 *.jpg binary
+# Signed upstream files: their exact bytes are checked (D77).
+tests/CrossVoiceClipper.Tests/Fixtures/** -text
+src/CrossVoiceClipper.Engine/Infrastructure/Media/yt-dlp-public.key -text

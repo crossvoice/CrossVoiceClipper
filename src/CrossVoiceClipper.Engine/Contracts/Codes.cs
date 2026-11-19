@@ -62,22 +62,42 @@ public static class ErrorCodes
     public const string TemplateNameTooLong = "template.name_too_long";
     public const string TemplateNameTaken = "template.name_taken";
     public const string TemplateReadOnly = "template.read_only";
-    public const string TemplateNotPublished = "template.not_published";
     public const string TemplateEmpty = "template.empty";
+    public const string TemplateLastCategory = "template.last_category";
 
     public const string CategoryNotFound = "category.not_found";
     public const string CategoryNameEmpty = "category.name_empty";
     public const string CategoryNameTooLong = "category.name_too_long";
     public const string CategoryNameInvalid = "category.name_invalid";
     public const string CategoryNameTaken = "category.name_taken";
-    public const string CategoryDefinitionEmpty = "category.definition_empty";
-    public const string CategorySoundGroupsRequired = "category.sound_groups_required";
 
     public const string ProjectLastCategory = "project.last_category";
-    public const string ProjectTemplateAssigned = "project.template_assigned";
     public const string ProjectTemplateMissing = "project.template_missing";
-    public const string ProjectUpToDate = "project.up_to_date";
-    public const string ProjectUpdateStale = "project.update_stale";
+
+    // S3: sources and acquisition (D25, D76–D78, D80).
+    public const string SourceNotFound = "source.not_found";
+    public const string SourcePathInvalid = "source.path_invalid";
+    public const string SourceFileUnsupported = "source.file_unsupported";
+    public const string SourceFolderEmpty = "source.folder_empty";
+    public const string SourceNoAudio = "source.no_audio";
+    public const string SourceDuplicate = "source.duplicate";
+    public const string SourceCopyFailed = "source.copy_failed";
+    public const string SourceDiskFull = "source.disk_full";
+    public const string SourceOriginUnavailable = "source.origin_unavailable";
+    public const string SourceToolsMissing = "source.tools_missing";
+    public const string SourceRangeInvalid = "source.range_invalid";
+    public const string SourceRangeNotAllowed = "source.range_not_allowed";
+    public const string SourceLanguageUnsupported = "source.language_unsupported";
+    public const string SourceLanguageFailed = "source.language_failed";
+    public const string SourceRemoveBlocked = "source.remove_blocked";
+    public const string LinkInvalid = "link.invalid";
+    public const string LinkUnsupportedSite = "link.unsupported_site";
+    public const string LinkPlaylist = "link.playlist";
+    public const string LinkLive = "link.live";
+    public const string LinkProtected = "link.protected";
+    public const string LinkUnavailable = "link.unavailable";
+    public const string LinkCheckFailed = "link.check_failed";
+    public const string LinkDownloadFailed = "link.download_failed";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -91,9 +111,12 @@ public static class ErrorCodes
         ModelsVerificationFailed, ModelsInstallFailed, ModelsEngineCheckFailed, ModelsNotReady,
         ModelsLlmLoadFailed, ModelsLlmNotFound, ModelsLlmInUse, ModelsImportInvalid, ModelsImportFailed,
         SettingsOutOfRange, TemplateNotFound, TemplateNameEmpty, TemplateNameTooLong, TemplateNameTaken, TemplateReadOnly,
-        TemplateNotPublished, TemplateEmpty, CategoryNotFound, CategoryNameEmpty, CategoryNameTooLong, CategoryNameInvalid,
-        CategoryNameTaken, CategoryDefinitionEmpty, CategorySoundGroupsRequired, ProjectLastCategory, ProjectTemplateAssigned,
-        ProjectTemplateMissing, ProjectUpToDate, ProjectUpdateStale,
+        TemplateEmpty, TemplateLastCategory, CategoryNotFound, CategoryNameEmpty, CategoryNameTooLong, CategoryNameInvalid,
+        CategoryNameTaken, ProjectLastCategory, ProjectTemplateMissing,
+        SourceNotFound, SourcePathInvalid, SourceFileUnsupported, SourceFolderEmpty, SourceNoAudio, SourceDuplicate,
+        SourceCopyFailed, SourceDiskFull, SourceOriginUnavailable, SourceToolsMissing, SourceRangeInvalid, SourceRangeNotAllowed,
+        SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
+        LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
     ];
 }
 
@@ -131,14 +154,24 @@ public static class EventCodes
     public const string TemplateCreated = "template.created";
     public const string TemplateRenamed = "template.renamed";
     public const string TemplateDeleted = "template.deleted";
-    public const string TemplatePublished = "template.published";
-    public const string TemplateDraftDiscarded = "template.draft_discarded";
+    public const string TemplateCategoryRemoved = "template.category_removed";
     public const string BuiltInTemplateUpdated = "template.builtin_updated";
     public const string ProjectTemplateChosen = "project.template_chosen";
-    public const string ProjectTemplateUpdated = "project.template_updated";
+    public const string ProjectTemplateChanged = "project.template_changed";
     public const string BuiltInTemplateUpdateAvailable = "template.builtin_update_available";
     public const string BuiltInTemplateUpdateAccepted = "template.builtin_update_accepted";
     public const string BuiltInTemplateUpdateKept = "template.builtin_update_kept";
+    public const string SourceAdded = "source.added";
+    public const string SourceRemoved = "source.removed";
+    public const string SourceItemReady = "source.item_ready";
+    public const string SourceItemWatched = "source.item_watched";
+    public const string SourceDuplicateSkipped = "source.duplicate_skipped";
+    public const string SourceLanguageDetected = "source.language_detected";
+    public const string SourceLanguageChosen = "source.language_chosen";
+    public const string SourceOriginLost = "source.origin_lost";
+    public const string SourceOriginBack = "source.origin_back";
+    public const string LinkToolUpdated = "link.tool_updated";
+    public const string LinkToolUpdateFailed = "link.tool_update_failed";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -147,9 +180,11 @@ public static class EventCodes
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,
         ModelsLlmActivated, ModelsLlmImported, ModelsLlmRemoved, ModelsLlmLoaded, ModelsLlmReleased,
-        ProcessingSettingsChanged, TemplateCreated, TemplateRenamed, TemplateDeleted, TemplatePublished, TemplateDraftDiscarded,
-        BuiltInTemplateUpdated, ProjectTemplateChosen, ProjectTemplateUpdated, BuiltInTemplateUpdateAvailable,
-        BuiltInTemplateUpdateAccepted, BuiltInTemplateUpdateKept,
+        ProcessingSettingsChanged, TemplateCreated, TemplateRenamed, TemplateDeleted, TemplateCategoryRemoved,
+        BuiltInTemplateUpdated, ProjectTemplateChosen, ProjectTemplateChanged, BuiltInTemplateUpdateAvailable,
+        BuiltInTemplateUpdateAccepted, BuiltInTemplateUpdateKept, SourceAdded, SourceRemoved, SourceItemReady, SourceItemWatched,
+        SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, LinkToolUpdated,
+        LinkToolUpdateFailed,
     ];
 }
 

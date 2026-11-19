@@ -36,8 +36,9 @@ public static class CategoryNames
     public static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>Operations on a template's list of categories: edits, validation before
-/// publishing, and the difference between two versions by category identity (D21).</summary>
+/// <summary>Operations on a template's list of categories. Every edit applies at once (D83), so
+/// a category can be incomplete for a while: classification (S5) leaves out a category without a
+/// definition, or a sound category without its sounds.</summary>
 public static class TemplateContent
 {
     /// <summary>Adds a category with an empty text of the user's own.</summary>
@@ -136,69 +137,22 @@ public static class TemplateContent
         return categories.Where(c => c.Id != id).ToList();
     }
 
-    /// <summary>Puts back a category the draft removed, near its place in the published version.</summary>
-    public static List<CategoryDto> Restore(IReadOnlyList<CategoryDto> draft, IReadOnlyList<CategoryDto> published, string id)
-    {
-        var item = published.FirstOrDefault(c => c.Id == id) ?? throw new ClipperException(ErrorCodes.CategoryNotFound, id);
-        if (draft.Any(c => c.Id == id)) return draft.ToList();
-        EnsureUnique(draft, item.Name, except: null);
-        var list = draft.ToList();
-        var before = published.TakeWhile(c => c.Id != id).Select(c => c.Id).ToHashSet();
-        var at = list.FindLastIndex(c => before.Contains(c.Id));
-        list.Insert(at + 1, item);
-        return list;
-    }
-
-    /// <summary>What a version needs before it is published: at least one category, every
-    /// definition written, and the sounds of every sound category chosen.</summary>
-    public static void ValidateForPublish(IReadOnlyList<CategoryDto> categories)
-    {
-        if (categories.Count == 0) throw new ClipperException(ErrorCodes.TemplateEmpty);
-        foreach (var c in categories)
-        {
-            if (c.Texts.Count == 0 || c.Texts.Values.Any(t => t.Definition.Trim().Length == 0))
-                throw new ClipperException(ErrorCodes.CategoryDefinitionEmpty, c.Name, ClipperException.Arg("name", c.Name));
-            if (c.Kind != CategoryKinds.Speech && c.SoundGroups.Count == 0)
-                throw new ClipperException(ErrorCodes.CategorySoundGroupsRequired, c.Name, ClipperException.Arg("name", c.Name));
-        }
-    }
-
     /// <summary>The text shown in a language: that language, the user's own text, or any.</summary>
     public static CategoryTextDto TextFor(CategoryDto category, string language) =>
         category.Texts.TryGetValue(language, out var text) ? text
         : category.Texts.TryGetValue(CategoryTexts.Own, out var own) ? own
         : category.Texts.Values.FirstOrDefault() ?? new CategoryTextDto("", [], "");
 
-    /// <summary>The differences from <paramref name="before"/> to <paramref name="after"/>:
-    /// added and changed categories in the order of <paramref name="after"/>, then removed ones.</summary>
-    public static List<CategoryChangeDto> Diff(IReadOnlyList<CategoryDto> before, IReadOnlyList<CategoryDto> after, Func<string, bool?>? enabled = null)
-    {
-        var old = before.ToDictionary(c => c.Id);
-        var changes = new List<CategoryChangeDto>();
-        foreach (var item in after)
-        {
-            if (!old.TryGetValue(item.Id, out var previous))
-            {
-                changes.Add(new CategoryChangeDto(item.Id, CategoryChanges.Added, null, item, false, false, false, false, null));
-                continue;
-            }
-            var name = previous.Name != item.Name;
-            var group = !string.Equals(previous.Group, item.Group, StringComparison.Ordinal);
-            var kind = previous.Kind != item.Kind || !previous.SoundGroups.SequenceEqual(item.SoundGroups);
-            var text = !SameTexts(previous.Texts, item.Texts);
-            // The interface shows no groups (D74): a group alone is not a change.
-            if (name || kind || text)
-                changes.Add(new CategoryChangeDto(item.Id, CategoryChanges.Changed, previous, item, name, group, kind, text, enabled?.Invoke(item.Id)));
-        }
-        var ids = after.Select(c => c.Id).ToHashSet();
-        foreach (var item in before.Where(c => !ids.Contains(c.Id)))
-            changes.Add(new CategoryChangeDto(item.Id, CategoryChanges.Removed, item, null, false, false, false, false, enabled?.Invoke(item.Id)));
-        return changes;
-    }
-
     /// <summary>The same categories with the same content. Order alone is not a change: the
-    /// interface has no reordering, and a category moved to another group and back returns.</summary>
-    public static bool SameContent(IReadOnlyList<CategoryDto> a, IReadOnlyList<CategoryDto> b) => Diff(a, b).Count == 0;
+    /// interface has no reordering, and a category moved to another group and back returns. The
+    /// interface shows no groups (D74), so a group alone is not a change either.</summary>
+    public static bool SameContent(IReadOnlyList<CategoryDto> a, IReadOnlyList<CategoryDto> b)
+    {
+        if (a.Count != b.Count) return false;
+        var other = b.ToDictionary(c => c.Id);
+        return a.All(c => other.TryGetValue(c.Id, out var o) && o.Name == c.Name && o.Kind == c.Kind
+            && o.SoundGroups.SequenceEqual(c.SoundGroups) && SameTexts(o.Texts, c.Texts));
+    }
 
     static bool SameTexts(IReadOnlyDictionary<string, CategoryTextDto> a, IReadOnlyDictionary<string, CategoryTextDto> b) =>
         a.Count == b.Count && a.All(p => b.TryGetValue(p.Key, out var other)
@@ -217,4 +171,22 @@ public static class TemplateContent
     }
 
     static bool SameGroup(string? a, string? b) => a is null ? b is null : b is not null && CategoryNames.Same(a, b);
+}
+
+/// <summary>Which of its template's categories a project looks for (D36, D83). A category without
+/// a stored switch is on, so a category added to the template later starts on. When none of the
+/// template's categories is on, for example after the template lost the ones that were, all of
+/// them are: a project never looks for nothing.</summary>
+internal static class ProjectSwitches
+{
+    public static HashSet<string> Enabled(IReadOnlyList<CategoryDto> categories, IReadOnlyDictionary<string, bool> switches)
+    {
+        var on = categories.Where(c => !switches.TryGetValue(c.Id, out var value) || value).Select(c => c.Id).ToHashSet();
+        return on.Count > 0 ? on : categories.Select(c => c.Id).ToHashSet();
+    }
+
+    /// <summary>The stored switches turn every category off, so they no longer count and a new
+    /// change starts from all on.</summary>
+    public static bool AllOff(IReadOnlyList<CategoryDto> categories, IReadOnlyDictionary<string, bool> switches) =>
+        categories.Count > 0 && categories.All(c => switches.TryGetValue(c.Id, out var value) && !value);
 }

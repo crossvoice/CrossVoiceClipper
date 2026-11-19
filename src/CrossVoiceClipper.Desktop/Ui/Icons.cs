@@ -47,6 +47,18 @@ public static class Icons
     public static readonly Geometry Volume = G("M4,9 h4 l5,-4 v14 l-5,-4 H4 z M16.5,8.5 a5,5 0 0 1 0,7 M19,6 a8.5,8.5 0 0 1 0,12");
     public static readonly Geometry Clock = G("M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,7 v5 l3,2");
 
+    // Slice S3 (docs/design/s3-sources-20261118/build.py): sources, links and the preview.
+    public static readonly Geometry Film = G("M5,5 h14 a2,2 0 0 1 2,2 v10 a2,2 0 0 1 -2,2 h-14 a2,2 0 0 1 -2,-2 v-10 a2,2 0 0 1 2,-2 z M7,5 v14 M17,5 v14 M3,9 h4 M3,15 h4 M17,9 h4 M17,15 h4");
+    public static readonly Geometry Music = G("M9,18 V5 l11,-2 v13 M3,18 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M14,16 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0");
+    public static readonly Geometry Link = G("M10,14 a4,4 0 0 0 5.7,0 l3,-3 a4,4 0 0 0 -5.7,-5.7 l-1,1 M14,10 a4,4 0 0 0 -5.7,0 l-3,3 a4,4 0 0 0 5.7,5.7 l1,-1");
+    public static readonly Geometry Eye = G("M2,12 s3.6,-7 10,-7 s10,7 10,7 s-3.6,7 -10,7 S2,12 2,12 z M9,12 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0");
+    public static readonly Geometry ChevronDown = G("M6,9 l6,6 l6,-6");
+    public static readonly Geometry ChevronRight = G("M9,6 l6,6 l-6,6");
+    public static readonly Geometry Tool = G("M14.7,6.3 a4,4 0 0 0 -5.4,5.4 L4,17 l3,3 l5.3,-5.3 a4,4 0 0 0 5.4,-5.4 l-2.5,2.5 l-2.5,-0.5 l-0.5,-2.5 z");
+    /// <summary>Filled shapes: draw them with a fill, not a stroke.</summary>
+    public static readonly Geometry Play = G("M8,5 v14 l11,-7 z");
+    public static readonly Geometry Pause = G("M7,5 h3.5 v14 h-3.5 z M13.5,5 h3.5 v14 h-3.5 z");
+
     static Geometry G(string data)
     {
         var geometry = Geometry.Parse(data);

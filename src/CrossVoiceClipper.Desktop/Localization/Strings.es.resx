@@ -471,26 +471,14 @@ Tus clips.</value></data>
   <data name="Templates.List.Note" xml:space="preserve"><value>Las de serie vienen con Clipper: se editan, pero no se renombran ni se eliminan.</value></data>
   <data name="Templates.Tag.BuiltIn" xml:space="preserve"><value>De serie</value></data>
   <data name="Templates.Tag.Mine" xml:space="preserve"><value>Tuya</value></data>
-  <data name="Templates.Tag.Draft" xml:space="preserve"><value>Borrador</value></data>
   <data name="Templates.CategoryCount.One" xml:space="preserve"><value>{count} categoría</value></data>
   <data name="Templates.CategoryCount.Other" xml:space="preserve"><value>{count} categorías</value></data>
-  <data name="Templates.Meta" xml:space="preserve"><value>Versión {version} · {categories} · {projects}</value></data>
-  <data name="Templates.Meta.Unpublished" xml:space="preserve"><value>Borrador · sin publicar · {categories}</value></data>
+  <data name="Templates.Meta" xml:space="preserve"><value>{categories} · {projects}</value></data>
   <data name="Templates.Meta.NoProjects" xml:space="preserve"><value>sin proyectos</value></data>
   <data name="Templates.Meta.Projects.One" xml:space="preserve"><value>{count} proyecto</value></data>
   <data name="Templates.Meta.Projects.Other" xml:space="preserve"><value>{count} proyectos</value></data>
-  <data name="Templates.Meta.ProjectsBehind.One" xml:space="preserve"><value>{count} proyecto en una versión anterior</value></data>
-  <data name="Templates.Meta.ProjectsBehind.Other" xml:space="preserve"><value>{count} proyectos, {behind} en una versión anterior</value></data>
-  <data name="Templates.Version" xml:space="preserve"><value>Versión {version}</value></data>
-  <data name="Templates.Version.Draft" xml:space="preserve"><value>Versión {version} · borrador</value></data>
-  <data name="Templates.Version.Unpublished" xml:space="preserve"><value>Borrador · sin publicar</value></data>
-  <data name="Templates.Subtitle.BuiltIn" xml:space="preserve"><value>Viene con Clipper. Puedes editarla: si una versión nueva de Clipper la mejora, se aplica sola, salvo que la hayas editado.</value></data>
   <data name="Templates.Subtitle.BasedOn" xml:space="preserve"><value>Basada en {name}</value></data>
   <data name="Templates.Subtitle.NoProjects" xml:space="preserve"><value>Ningún proyecto la usa</value></data>
-  <data name="Templates.Subtitle.Behind.One" xml:space="preserve"><value>{count} proyecto sigue en una versión anterior hasta que lo actualices</value></data>
-  <data name="Templates.Subtitle.Behind.Other" xml:space="preserve"><value>{count} proyectos siguen en versiones anteriores hasta que los actualices</value></data>
-  <data name="Templates.Subtitle.UpToDate.One" xml:space="preserve"><value>{count} proyecto, al día</value></data>
-  <data name="Templates.Subtitle.UpToDate.Other" xml:space="preserve"><value>{count} proyectos, al día</value></data>
   <data name="Templates.Duplicate" xml:space="preserve"><value>Duplicar</value></data>
   <data name="Templates.More" xml:space="preserve"><value>Más acciones</value></data>
   <data name="Templates.Rename" xml:space="preserve"><value>Renombrar</value></data>
@@ -498,15 +486,7 @@ Tus clips.</value></data>
   <data name="Templates.AddCategory" xml:space="preserve"><value>Añadir categoría</value></data>
   <data name="Templates.Empty.Title" xml:space="preserve"><value>Esta plantilla todavía no tiene categorías</value></data>
   <data name="Templates.Empty.Text" xml:space="preserve"><value>Añade su primera categoría con «Añadir categoría».</value></data>
-  <data name="Templates.Legend.Added" xml:space="preserve"><value>nueva</value></data>
-  <data name="Templates.Legend.Changed" xml:space="preserve"><value>cambiada</value></data>
-  <data name="Templates.Legend.Removed" xml:space="preserve"><value>quitada</value></data>
-  <data name="Templates.Draft.Changes.One" xml:space="preserve"><value>{count} cambio sin publicar</value></data>
-  <data name="Templates.Draft.Changes.Other" xml:space="preserve"><value>{count} cambios sin publicar</value></data>
-  <data name="Templates.Draft.Note" xml:space="preserve"><value>Se guardan solos. Ningún proyecto cambia al publicar.</value></data>
-  <data name="Templates.Discard" xml:space="preserve"><value>Descartar cambios</value></data>
-  <data name="Templates.Publish" xml:space="preserve"><value>Publicar versión {version}</value></data>
-  <data name="Templates.Source" xml:space="preserve"><value>{name} · versión {version} · {categories}</value></data>
+  <data name="Templates.Source" xml:space="preserve"><value>{name} · {categories}</value></data>
   <data name="Templates.NameDialog.New.Caption" xml:space="preserve"><value>Nueva plantilla</value></data>
   <data name="Templates.NameDialog.New.Action" xml:space="preserve"><value>Crear plantilla</value></data>
   <data name="Templates.NameDialog.Duplicate.Caption" xml:space="preserve"><value>Duplicar plantilla</value></data>
@@ -519,26 +499,13 @@ Tus clips.</value></data>
   <data name="Templates.NameDialog.EmptyText" xml:space="preserve"><value>Sin categorías; las añades tú.</value></data>
   <data name="Templates.NameDialog.Copy" xml:space="preserve"><value>Copia de otra plantilla</value></data>
   <data name="Templates.NameDialog.CopyName" xml:space="preserve"><value>{name} (copia)</value></data>
-  <data name="Templates.PublishDialog.Caption" xml:space="preserve"><value>Publicar {name}</value></data>
-  <data name="Templates.PublishDialog.Question" xml:space="preserve"><value>¿Publicar la versión {version}?</value></data>
-  <data name="Templates.PublishDialog.Text" xml:space="preserve"><value>Nuevas: {added} · cambiadas: {changed} · quitadas: {removed}.</value></data>
-  <data name="Templates.PublishDialog.Projects.One" xml:space="preserve"><value>{count} proyecto sigue en la versión {version}. Verá que hay una versión nueva y tú decides cuándo actualizarlo.</value></data>
-  <data name="Templates.PublishDialog.Projects.Other" xml:space="preserve"><value>{count} proyectos siguen en la versión {version} o en una anterior. Verán que hay una versión nueva y tú decides cuándo actualizarlos.</value></data>
   <data name="Templates.DeleteDialog.Caption" xml:space="preserve"><value>Eliminar plantilla</value></data>
   <data name="Templates.DeleteDialog.Question" xml:space="preserve"><value>¿Eliminar «{name}»?</value></data>
   <data name="Templates.DeleteDialog.NoProjects" xml:space="preserve"><value>Ningún proyecto la usa.</value></data>
-  <data name="Templates.DeleteDialog.Projects.One" xml:space="preserve"><value>{count} proyecto la usa. Conserva sus categorías tal como están, pero ya no recibirá versiones nuevas.</value></data>
-  <data name="Templates.DeleteDialog.Projects.Other" xml:space="preserve"><value>{count} proyectos la usan. Conservan sus categorías tal como están, pero ya no recibirán versiones nuevas.</value></data>
+  <data name="Templates.DeleteDialog.Projects.One" xml:space="preserve"><value>La usa {count} proyecto: conserva sus fuentes y ajustes, y le eliges otra plantilla en Ajustes del proyecto.</value></data>
+  <data name="Templates.DeleteDialog.Projects.Other" xml:space="preserve"><value>La usan {count} proyectos: conservan sus fuentes y ajustes, y les eliges otra plantilla en Ajustes del proyecto.</value></data>
   <data name="Templates.DeleteDialog.Action" xml:space="preserve"><value>Eliminar plantilla</value></data>
-  <data name="Templates.DiscardDialog.Caption" xml:space="preserve"><value>Descartar cambios</value></data>
-  <data name="Templates.DiscardDialog.Question.One" xml:space="preserve"><value>¿Descartar el cambio del borrador?</value></data>
-  <data name="Templates.DiscardDialog.Question.Other" xml:space="preserve"><value>¿Descartar los {count} cambios del borrador?</value></data>
-  <data name="Templates.DiscardDialog.Text" xml:space="preserve"><value>La plantilla vuelve a quedar como en la versión {version}. Ningún proyecto se ve afectado.</value></data>
-  <data name="Templates.DiscardDialog.Empty" xml:space="preserve"><value>La plantilla vuelve a quedarse sin categorías. Ningún proyecto se ve afectado.</value></data>
   <data name="Category.Editor.Eyebrow" xml:space="preserve"><value>CATEGORÍA</value></data>
-  <data name="Category.Editor.Added" xml:space="preserve"><value>CATEGORÍA NUEVA EN EL BORRADOR</value></data>
-  <data name="Category.Editor.Changed" xml:space="preserve"><value>CATEGORÍA CAMBIADA EN EL BORRADOR</value></data>
-  <data name="Category.Editor.Removed" xml:space="preserve"><value>QUITADA EN EL BORRADOR</value></data>
   <data name="Category.Editor.None" xml:space="preserve"><value>Elige una categoría para ver qué busca.</value></data>
   <data name="Category.Editor.Name" xml:space="preserve"><value>Nombre</value></data>
   <data name="Category.Editor.Kind" xml:space="preserve"><value>Tipo</value></data>
@@ -550,9 +517,6 @@ Tus clips.</value></data>
   <data name="Category.Editor.Exclude" xml:space="preserve"><value>No incluye</value></data>
   <data name="Category.Editor.Autosave" xml:space="preserve"><value>Se guarda al escribir</value></data>
   <data name="Category.Editor.Remove" xml:space="preserve"><value>Quitar de la plantilla</value></data>
-  <data name="Category.Editor.Restore" xml:space="preserve"><value>Recuperar</value></data>
-  <data name="Category.Mark.Added" xml:space="preserve"><value>● Nueva</value></data>
-  <data name="Category.Mark.Changed" xml:space="preserve"><value>● Cambiada</value></data>
   <data name="Category.Kind.Speech" xml:space="preserve"><value>Frase</value></data>
   <data name="Category.Kind.Sound" xml:space="preserve"><value>Sonido especial</value></data>
   <data name="Category.Kind.SpeechOrSound" xml:space="preserve"><value>Frase o sonido</value></data>
@@ -565,7 +529,6 @@ Tus clips.</value></data>
   <data name="Category.AddDialog.Caption" xml:space="preserve"><value>Añadir categoría a {name}</value></data>
   <data name="Category.AddDialog.Action" xml:space="preserve"><value>Añadir</value></data>
   <data name="NameDialog.Template" xml:space="preserve"><value>Plantilla de categorías</value></data>
-  <data name="NameDialog.TemplateMeta" xml:space="preserve"><value>Versión {version} · {categories}</value></data>
   <data name="Projects.TemplateLabel" xml:space="preserve"><value>Plantilla</value></data>
   <data name="Detail.Template" xml:space="preserve"><value>Plantilla</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Categorías</value></data>
@@ -575,12 +538,7 @@ Tus clips.</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>PLANTILLA</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>CATEGORÍAS</value></data>
   <data name="Project.Settings.Audio" xml:space="preserve"><value>AUDIO</value></data>
-  <data name="Project.Template.Title" xml:space="preserve"><value>{name} · versión {version}</value></data>
-  <data name="Project.Template.Note" xml:space="preserve"><value>Las categorías de este proyecto salen de esta plantilla</value></data>
-  <data name="Project.Template.Deleted" xml:space="preserve"><value>La plantilla ya no existe: el proyecto conserva sus {count} categorías de la versión {version} y no recibirá versiones nuevas.</value></data>
-  <data name="Project.Template.UpToDate" xml:space="preserve"><value>✓ Al día</value></data>
-  <data name="Project.Template.UpdateAvailable" xml:space="preserve"><value>Versión {version} disponible</value></data>
-  <data name="Project.Template.Update" xml:space="preserve"><value>Ver cambios y actualizar</value></data>
+  <data name="Project.Template.Note" xml:space="preserve"><value>Las categorías de este proyecto salen de esta plantilla y siguen sus cambios</value></data>
   <data name="Project.Categories.Enabled" xml:space="preserve"><value>{on} de {total} activas</value></data>
   <data name="Project.Categories.Hint" xml:space="preserve"><value> · pasa el ratón por una categoría para ver qué busca</value></data>
   <data name="Project.Categories.EnableAll" xml:space="preserve"><value>Activar todas</value></data>
@@ -593,24 +551,6 @@ Tus clips.</value></data>
   <data name="Project.Audio.Off" xml:space="preserve"><value>desactivada</value></data>
   <data name="Project.Audio.ForceOn" xml:space="preserve"><value>Activada en este proyecto</value></data>
   <data name="Project.Audio.ForceOff" xml:space="preserve"><value>Desactivada en este proyecto</value></data>
-  <data name="Update.Eyebrow" xml:space="preserve"><value>ACTUALIZAR PLANTILLA</value></data>
-  <data name="Update.Back" xml:space="preserve"><value>{name} · Ajustes del proyecto</value></data>
-  <data name="Update.Title" xml:space="preserve"><value>{name}: versión {from} → versión {to}</value></data>
-  <data name="Update.Subtitle" xml:space="preserve"><value>Compara las dos versiones y elige qué categorías nuevas activar. Nada cambia hasta que actualices.</value></data>
-  <data name="Update.Apply" xml:space="preserve"><value>Actualizar a la versión {version}</value></data>
-  <data name="Update.Column.From" xml:space="preserve"><value>Versión {version} · la de tu proyecto</value></data>
-  <data name="Update.Column.To" xml:space="preserve"><value>Versión {version}</value></data>
-  <data name="Update.Column.Effect" xml:space="preserve"><value>Efecto en {name}</value></data>
-  <data name="Update.EnableNew" xml:space="preserve"><value>Activar en este proyecto</value></data>
-  <data name="Update.Removed" xml:space="preserve"><value>Se quita</value></data>
-  <data name="Update.WasOn" xml:space="preserve"><value>Estaba activada</value></data>
-  <data name="Update.WasOff" xml:space="preserve"><value>Estaba desactivada</value></data>
-  <data name="Update.Effect.Removed" xml:space="preserve"><value>Deja de buscarse. Los clips que ya tenga se quedan en la biblioteca, marcados como de una categoría retirada.</value></data>
-  <data name="Update.Effect.Renamed" xml:space="preserve"><value>Lo que exportes desde ahora, archivos y perfil de Overlay, usará el nombre nuevo.</value></data>
-  <data name="Update.Effect.Redefined" xml:space="preserve"><value>Cambia qué busca: sus clips pendientes se marcarán para reclasificarlos cuando lo pidas.</value></data>
-  <data name="Update.Effect.Kind" xml:space="preserve"><value>Cambia de tipo: {from} → {to}.</value></data>
-  <data name="Update.Unchanged.One" xml:space="preserve"><value>La otra categoría no cambia, y tus interruptores se conservan.</value></data>
-  <data name="Update.Unchanged.Other" xml:space="preserve"><value>Las otras {count} categorías no cambian, y tus interruptores se conservan.</value></data>
   <data name="Settings.Group.Processing" xml:space="preserve"><value>PROCESADO</value></data>
   <data name="Settings.Noise.Title" xml:space="preserve"><value>Reducción de ruido de fondo</value></data>
   <data name="Settings.Noise.Text" xml:space="preserve"><value>Limpia la música y los ruidos detrás de la voz. Cada proyecto puede cambiarlo.</value></data>
@@ -647,7 +587,7 @@ Tus clips.</value></data>
   <data name="Error.template.not_published.Title" xml:space="preserve"><value>Esta plantilla todavía no tiene ninguna versión publicada</value></data>
   <data name="Error.template.not_published.Help" xml:space="preserve"><value>Publica «{name}» antes de usarla en un proyecto o de copiarla.</value></data>
   <data name="Error.template.empty.Title" xml:space="preserve"><value>La plantilla no tiene categorías</value></data>
-  <data name="Error.template.empty.Help" xml:space="preserve"><value>Añade al menos una categoría antes de publicar.</value></data>
+  <data name="Error.template.empty.Help" xml:space="preserve"><value>Añade al menos una categoría a «{name}» en Categorías antes de usarla en un proyecto.</value></data>
   <data name="Error.category.not_found.Title" xml:space="preserve"><value>Esa categoría ya no está</value></data>
   <data name="Error.category.not_found.Help" xml:space="preserve"><value>La plantilla cambió mientras tanto. Vuelve a intentarlo.</value></data>
   <data name="Error.category.name_empty.Title" xml:space="preserve"><value>La categoría necesita un nombre</value></data>
@@ -667,7 +607,7 @@ Tus clips.</value></data>
   <data name="Error.project.template_assigned.Title" xml:space="preserve"><value>Este proyecto ya tiene plantilla</value></data>
   <data name="Error.project.template_assigned.Help" xml:space="preserve"><value>Actualízala a una versión nueva desde Ajustes del proyecto.</value></data>
   <data name="Error.project.template_missing.Title" xml:space="preserve"><value>La plantilla del proyecto no está disponible</value></data>
-  <data name="Error.project.template_missing.Help" xml:space="preserve"><value>Elige una plantilla en Ajustes del proyecto, o conserva las categorías del proyecto tal como están si su plantilla se eliminó.</value></data>
+  <data name="Error.project.template_missing.Help" xml:space="preserve"><value>Elígele una plantilla en Ajustes del proyecto.</value></data>
   <data name="Error.project.up_to_date.Title" xml:space="preserve"><value>El proyecto está al día</value></data>
   <data name="Error.project.up_to_date.Help" xml:space="preserve"><value>Ya usa la última versión de «{name}».</value></data>
   <data name="Event.settings.processing_changed" xml:space="preserve"><value>Ajustes de procesado cambiados</value></data>
@@ -683,7 +623,7 @@ Tus clips.</value></data>
   <data name="Error.project.update_stale.Help" xml:space="preserve"><value>«{name}» ha vuelto a cambiar mientras comparabas. Abre otra vez la comparación para ver los últimos cambios.</value></data>
   <data name="Templates.Subtitle.BuiltInShort" xml:space="preserve"><value>Viene con Clipper</value></data>
   <data name="Templates.BuiltInUpdate.Title" xml:space="preserve"><value>Clipper trae una versión nueva de {name}</value></data>
-  <data name="Templates.BuiltInUpdate.Text" xml:space="preserve"><value>Has editado esta plantilla. Puedes usar la de Clipper, que pasa a ser su versión siguiente, o mantener la tuya.</value></data>
+  <data name="Templates.BuiltInUpdate.Text" xml:space="preserve"><value>Has editado esta plantilla. Puedes usar la de Clipper, que sustituye tus cambios aquí y en los proyectos que la usan, o mantener la tuya.</value></data>
   <data name="Templates.BuiltInUpdate.Accept" xml:space="preserve"><value>Usar la de Clipper</value></data>
   <data name="Templates.BuiltInUpdate.Keep" xml:space="preserve"><value>Mantener la mía</value></data>
   <data name="Category.Suggestions.Title" xml:space="preserve"><value>Sugerencias</value></data>
@@ -706,8 +646,290 @@ Tus clips.</value></data>
   <data name="Templates.Categories.Filtered" xml:space="preserve"><value>{shown} de {count}</value></data>
   <data name="Templates.Categories.NoMatch" xml:space="preserve"><value>Ninguna categoría coincide con la búsqueda.</value></data>
   <data name="Templates.BuiltInUpdate.ConfirmCaption" xml:space="preserve"><value>Usar la versión de Clipper de {name}</value></data>
-  <data name="Templates.BuiltInUpdate.ConfirmQuestion.One" xml:space="preserve"><value>¿Descartar {count} cambio sin publicar?</value></data>
-  <data name="Templates.BuiltInUpdate.ConfirmQuestion.Other" xml:space="preserve"><value>¿Descartar {count} cambios sin publicar?</value></data>
-  <data name="Templates.BuiltInUpdate.ConfirmText" xml:space="preserve"><value>La versión de Clipper se publica como versión siguiente de la plantilla y el borrador se descarta. Los proyectos no cambian hasta que los actualices.</value></data>
-  <data name="Templates.DiscardDialog.TextBuiltInUpdate" xml:space="preserve"><value>La plantilla vuelve a quedar como en la versión {version}. Si esa versión es la de Clipper, en su lugar se publica la versión nueva que trae Clipper. Ningún proyecto se ve afectado.</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmText" xml:space="preserve"><value>La versión de Clipper sustituye tus cambios en esta plantilla, también en los proyectos que la usan. No se puede deshacer.</value></data>
+  <data name="Error.source.not_found.Title" xml:space="preserve"><value>La fuente ya no existe</value></data>
+  <data name="Error.source.not_found.Help" xml:space="preserve"><value>Puede que se haya quitado hace un momento. La lista se ha actualizado.</value></data>
+  <data name="Error.source.path_invalid.Title" xml:space="preserve"><value>No se encuentra el archivo o la carpeta</value></data>
+  <data name="Error.source.path_invalid.Help" xml:space="preserve"><value>Comprueba que sigue en su sitio y que su unidad está conectada.</value></data>
+  <data name="Error.source.file_unsupported.Title" xml:space="preserve"><value>«{name}» no es un vídeo ni un audio</value></data>
+  <data name="Error.source.file_unsupported.Help" xml:space="preserve"><value>Clipper acepta archivos de vídeo y de audio, como MP4, MKV, MP3, WAV o FLAC.</value></data>
+  <data name="Error.source.folder_empty.Title" xml:space="preserve"><value>«{name}» no tiene vídeos ni audios</value></data>
+  <data name="Error.source.folder_empty.Help" xml:space="preserve"><value>Elige una carpeta con archivos de vídeo o de audio; también se buscan en sus subcarpetas.</value></data>
+  <data name="Error.source.no_audio.Title" xml:space="preserve"><value>Sin audio</value></data>
+  <data name="Error.source.no_audio.Help" xml:space="preserve"><value>Este archivo no tiene pista de audio o está dañado. Las demás fuentes siguen.</value></data>
+  <data name="Error.source.duplicate.Title" xml:space="preserve"><value>Ya está en el proyecto</value></data>
+  <data name="Error.source.duplicate.Help" xml:space="preserve"><value>«{name}» ya está como «{source}».</value></data>
+  <data name="Error.source.copy_failed.Title" xml:space="preserve"><value>No se pudo copiar el audio</value></data>
+  <data name="Error.source.copy_failed.Help" xml:space="preserve"><value>El archivo puede estar dañado o en uso. Prueba «Reintentar»; el detalle está en el diagnóstico.</value></data>
+  <data name="Error.source.disk_full.Title" xml:space="preserve"><value>No hay espacio en {drive} para copiar el audio</value></data>
+  <data name="Error.source.disk_full.Help" xml:space="preserve"><value>Libera espacio o cambia la carpeta de la biblioteca en Ajustes; la copia sigue sola cuando haya sitio.</value></data>
+  <data name="Error.source.origin_unavailable.Title" xml:space="preserve"><value>No se encuentra el original</value></data>
+  <data name="Error.source.origin_unavailable.Help" xml:space="preserve"><value>El archivo se movió o su unidad no está conectada. Vuelve a conectarla y elige «Reintentar».</value></data>
+  <data name="Error.source.tools_missing.Title" xml:space="preserve"><value>Faltan las herramientas de audio</value></data>
+  <data name="Error.source.tools_missing.Help" xml:space="preserve"><value>FFmpeg, Deno y yt-dlp se descargan con los modelos. Sigue su descarga en «Modelos».</value></data>
+  <data name="Error.source.range_invalid.Title" xml:space="preserve"><value>Ese tramo no vale</value></data>
+  <data name="Error.source.range_invalid.Help" xml:space="preserve"><value>Un tramo dura al menos 2 segundos y queda dentro del archivo.</value></data>
+  <data name="Error.source.range_not_allowed.Title" xml:space="preserve"><value>Una carpeta no tiene tramo</value></data>
+  <data name="Error.source.range_not_allowed.Help" xml:space="preserve"><value>El tramo se elige en un archivo o en un enlace.</value></data>
+  <data name="Error.source.language_unsupported.Title" xml:space="preserve"><value>Ese idioma no está disponible</value></data>
+  <data name="Error.source.language_unsupported.Help" xml:space="preserve"><value>Elige uno de la lista.</value></data>
+  <data name="Error.source.language_failed.Title" xml:space="preserve"><value>No se pudo detectar el idioma</value></data>
+  <data name="Error.source.language_failed.Help" xml:space="preserve"><value>Elige el idioma a mano o prueba «Reintentar»; el detalle está en el diagnóstico.</value></data>
+  <data name="Error.link.invalid.Title" xml:space="preserve"><value>Eso no es un enlace</value></data>
+  <data name="Error.link.invalid.Help" xml:space="preserve"><value>Pega la dirección de un vídeo de YouTube o Twitch, por ejemplo https://www.youtube.com/watch?v=…</value></data>
+  <data name="Error.link.unsupported_site.Title" xml:space="preserve"><value>Solo se aceptan enlaces de YouTube o Twitch</value></data>
+  <data name="Error.link.unsupported_site.Help" xml:space="preserve"><value>Clipper descarga vídeos sueltos de YouTube y de Twitch.</value></data>
+  <data name="Error.link.playlist.Title" xml:space="preserve"><value>Es una lista de reproducción</value></data>
+  <data name="Error.link.playlist.Help" xml:space="preserve"><value>Añade los vídeos uno a uno.</value></data>
+  <data name="Error.link.live.Title" xml:space="preserve"><value>Es un directo</value></data>
+  <data name="Error.link.live.Help" xml:space="preserve"><value>Añádelo cuando termine y quede grabado.</value></data>
+  <data name="Error.link.protected.Title" xml:space="preserve"><value>Este vídeo está protegido</value></data>
+  <data name="Error.link.protected.Help" xml:space="preserve"><value>Los vídeos con protección anticopia no se pueden descargar.</value></data>
+  <data name="Error.link.unavailable.Title" xml:space="preserve"><value>Este vídeo no está disponible</value></data>
+  <data name="Error.link.unavailable.Help" xml:space="preserve"><value>Es privado, pide iniciar sesión o se ha borrado. Clipper nunca usa tu cuenta ni las cookies del navegador.</value></data>
+  <data name="Error.link.check_failed.Title" xml:space="preserve"><value>No se pudo leer el enlace</value></data>
+  <data name="Error.link.check_failed.Help" xml:space="preserve"><value>Comprueba la conexión y vuelve a intentarlo; el detalle está en el diagnóstico.</value></data>
+  <data name="Error.link.download_failed.Title" xml:space="preserve"><value>No se pudo descargar el audio</value></data>
+  <data name="Error.link.download_failed.Help" xml:space="preserve"><value>Clipper ha buscado una versión nueva del descargador. Prueba «Reintentar» más tarde; el detalle está en el diagnóstico.</value></data>
+  <data name="Event.source.added" xml:space="preserve"><value>Fuente añadida ({kind})</value></data>
+  <data name="Event.source.removed" xml:space="preserve"><value>Fuente quitada: {name}</value></data>
+  <data name="Event.source.item_ready" xml:space="preserve"><value>Archivo listo: {name}</value></data>
+  <data name="Event.source.item_watched" xml:space="preserve"><value>Archivo nuevo en la carpeta vigilada «{source}»: {name}</value></data>
+  <data name="Event.source.duplicate_skipped" xml:space="preserve"><value>«{name}» no se añade: su audio ya está en «{source}»</value></data>
+  <data name="Event.source.language_detected" xml:space="preserve"><value>Idioma detectado en {name}: {language}</value></data>
+  <data name="Event.source.language_chosen" xml:space="preserve"><value>Idioma elegido a mano en «{source}»: {language}</value></data>
+  <data name="Event.source.origin_lost" xml:space="preserve"><value>Una carpeta vigilada no está disponible</value></data>
+  <data name="Event.source.origin_back" xml:space="preserve"><value>Una carpeta vigilada vuelve a estar disponible</value></data>
+  <data name="Event.link.tool_updated" xml:space="preserve"><value>yt-dlp se ha actualizado a una versión firmada</value></data>
+  <data name="Event.link.tool_update_failed" xml:space="preserve"><value>No se pudo actualizar yt-dlp; sigue el instalado</value></data>
+  <data name="Sources.Duration.Hours" xml:space="preserve"><value>{hours} h {minutes} min</value></data>
+  <data name="Sources.Duration.Minutes" xml:space="preserve"><value>{minutes} min</value></data>
+  <data name="Sources.Duration.HoursSeconds" xml:space="preserve"><value>{hours} h {minutes} min {seconds} s</value></data>
+  <data name="Sources.Duration.MinutesSeconds" xml:space="preserve"><value>{minutes} min {seconds} s</value></data>
+  <data name="Sources.Kind.File" xml:space="preserve"><value>Archivo de vídeo o audio</value></data>
+  <data name="Sources.Kind.Folder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Sources.Kind.Link" xml:space="preserve"><value>Enlace</value></data>
+  <data name="Sources.Kind.YouTube" xml:space="preserve"><value>Enlace de YouTube</value></data>
+  <data name="Sources.Kind.Twitch" xml:space="preserve"><value>Enlace de Twitch</value></data>
+  <data name="Sources.Kind.Episode" xml:space="preserve"><value>Episodio</value></data>
+  <data name="Sources.State.Waiting" xml:space="preserve"><value>En espera</value></data>
+  <data name="Sources.State.WaitingTools" xml:space="preserve"><value>Esperando las herramientas</value></data>
+  <data name="Sources.State.Downloading" xml:space="preserve"><value>Descargando el audio</value></data>
+  <data name="Sources.State.Copying" xml:space="preserve"><value>Copiando audio</value></data>
+  <data name="Sources.State.Detecting" xml:space="preserve"><value>Detectando idioma…</value></data>
+  <data name="Sources.State.WaitingModels" xml:space="preserve"><value>El idioma espera a los modelos</value></data>
+  <data name="Sources.State.Ready" xml:space="preserve"><value>✓ Lista para preparar</value></data>
+  <data name="Sources.State.Failed" xml:space="preserve"><value>Falló</value></data>
+  <data name="Sources.Folder.Ready" xml:space="preserve"><value>{ready} de {total} listos</value></data>
+  <data name="Sources.Header.Count.One" xml:space="preserve"><value>{count} fuente</value></data>
+  <data name="Sources.Header.Count.Other" xml:space="preserve"><value>{count} fuentes</value></data>
+  <data name="Sources.Header.Meta" xml:space="preserve"><value>{duration} · {size} de audio en el proyecto</value></data>
+  <data name="Sources.Header.Drop" xml:space="preserve"><value>Arrastra aquí archivos o carpetas, o pega un enlace</value></data>
+  <data name="Sources.Column.Source" xml:space="preserve"><value>Fuente</value></data>
+  <data name="Sources.Column.Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Sources.Column.Duration" xml:space="preserve"><value>Duración</value></data>
+  <data name="Sources.Column.Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Sources.Column.State" xml:space="preserve"><value>Estado</value></data>
+  <data name="Sources.Watched" xml:space="preserve"><value>vigilada</value></data>
+  <data name="Sources.Watched.Tooltip" xml:space="preserve"><value>Mientras Clipper está abierto, los archivos nuevos de esta carpeta se añaden solos.</value></data>
+  <data name="Sources.Unavailable" xml:space="preserve"><value>no disponible</value></data>
+  <data name="Sources.Unavailable.Tooltip" xml:space="preserve"><value>No se encuentra la carpeta. Lo copiado sigue listo y Clipper vuelve a vigilarla cuando aparezca.</value></data>
+  <data name="Sources.Unknown" xml:space="preserve"><value>—</value></data>
+  <data name="Sources.Mixed" xml:space="preserve"><value>varios idiomas</value></data>
+  <data name="Sources.Doubtful.Tooltip" xml:space="preserve"><value>El idioma detectado no es seguro: compruébalo en la vista previa.</value></data>
+  <data name="Sources.New" xml:space="preserve"><value>nuevo</value></data>
+  <data name="Sources.Menu.More" xml:space="preserve"><value>Más acciones</value></data>
+  <data name="Sources.Menu.Preview" xml:space="preserve"><value>Vista previa y tramo</value></data>
+  <data name="Sources.Menu.Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Sources.Menu.OpenOrigin" xml:space="preserve"><value>Abrir la carpeta original</value></data>
+  <data name="Sources.Menu.Remove" xml:space="preserve"><value>Quitar fuente</value></data>
+  <data name="Sources.Duplicate" xml:space="preserve"><value>«{name}» no se ha añadido: su audio es el mismo que {item}, de «{source}».</value></data>
+  <data name="Sources.Skipped.One" xml:space="preserve"><value>{count} archivo no es vídeo ni audio y no se ha añadido: {name}.</value></data>
+  <data name="Sources.Skipped.Other" xml:space="preserve"><value>{count} archivos no son vídeo ni audio y no se han añadido, como {name}.</value></data>
+  <data name="Sources.Tools.Title" xml:space="preserve"><value>Las herramientas de audio se descargan con los modelos</value></data>
+  <data name="Sources.Tools.Text" xml:space="preserve"><value>Tus fuentes se guardan y empiezan a copiarse en cuanto estén FFmpeg, Deno y yt-dlp.</value></data>
+  <data name="Sources.Tools.Show" xml:space="preserve"><value>Ver Modelos</value></data>
+  <data name="Sources.Empty.Title" xml:space="preserve"><value>Añade la primera fuente</value></data>
+  <data name="Sources.Empty.Text" xml:space="preserve"><value>Un archivo de vídeo o audio, una carpeta o un enlace de YouTube o Twitch. Clipper copia solo el audio al proyecto y detecta el idioma.</value></data>
+  <data name="Sources.Empty.Drop" xml:space="preserve"><value>Arrastra aquí archivos o una carpeta</value></data>
+  <data name="Sources.Empty.Refused" xml:space="preserve"><value>Las listas de reproducción, los directos y los vídeos protegidos no se pueden añadir.</value></data>
+  <data name="Sources.Add.Button" xml:space="preserve"><value>Añadir fuente</value></data>
+  <data name="Sources.Add.Title" xml:space="preserve"><value>Añadir fuente</value></data>
+  <data name="Sources.Add.Files" xml:space="preserve"><value>Elegir archivos…</value></data>
+  <data name="Sources.Add.Folder" xml:space="preserve"><value>Elegir carpeta…</value></data>
+  <data name="Sources.Add.PasteLink" xml:space="preserve"><value>Pegar un enlace</value></data>
+  <data name="Sources.Add.PickFiles" xml:space="preserve"><value>Elige archivos de vídeo o audio</value></data>
+  <data name="Sources.Add.PickFolder" xml:space="preserve"><value>Elige una carpeta con vídeos o audios</value></data>
+  <data name="Sources.Add.Filter" xml:space="preserve"><value>Vídeo y audio</value></data>
+  <data name="Sources.Add.FilterAll" xml:space="preserve"><value>Todos los archivos</value></data>
+  <data name="Sources.Add.FilesTitle" xml:space="preserve"><value>Archivos</value></data>
+  <data name="Sources.Add.FilesText" xml:space="preserve"><value>Vídeo o audio. Cada archivo es una fuente.</value></data>
+  <data name="Sources.Add.FolderTitle" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Sources.Add.FolderText" xml:space="preserve"><value>Sus vídeos y audios, también los que aparezcan después.</value></data>
+  <data name="Sources.Add.LinkTitle" xml:space="preserve"><value>Enlace</value></data>
+  <data name="Sources.Add.LinkText" xml:space="preserve"><value>Un vídeo de YouTube o Twitch.</value></data>
+  <data name="Sources.Add.LinkLabel" xml:space="preserve"><value>Enlace</value></data>
+  <data name="Sources.Add.LinkHint" xml:space="preserve"><value>https://www.youtube.com/watch?v=…</value></data>
+  <data name="Sources.Add.Checking" xml:space="preserve"><value>Comprobando el enlace…</value></data>
+  <data name="Sources.Add.CardMeta" xml:space="preserve"><value>{site} · {uploader}</value></data>
+  <data name="Sources.Add.CardAudio" xml:space="preserve"><value>Se descargará solo el audio, unos {size}.</value></data>
+  <data name="Sources.Add.CardAudioUnknown" xml:space="preserve"><value>Se descargará solo el audio.</value></data>
+  <data name="Sources.Add.DropHint" xml:space="preserve"><value>También puedes arrastrar archivos o carpetas a la página.</value></data>
+  <data name="Sources.Add.Confirm" xml:space="preserve"><value>Añadir fuente</value></data>
+  <data name="Sources.Remove.Caption" xml:space="preserve"><value>Quitar fuente</value></data>
+  <data name="Sources.Remove.Question" xml:space="preserve"><value>¿Quitar «{name}»?</value></data>
+  <data name="Sources.Remove.Text" xml:space="preserve"><value>Su copia del audio ({size}) va a la Papelera de reciclaje. Tus archivos originales no se tocan.</value></data>
+  <data name="Sources.Remove.TextNothing" xml:space="preserve"><value>Todavía no tiene audio copiado. Tus archivos originales no se tocan.</value></data>
+  <data name="Sources.Remove.Action" xml:space="preserve"><value>Quitar fuente</value></data>
+  <data name="Sources.Detail.SubtitleFile" xml:space="preserve"><value>{kind} · {origin} · {duration} · audio en el proyecto: {size}</value></data>
+  <data name="Sources.Detail.SubtitleLink" xml:space="preserve"><value>{kind} · {origin} · {duration} · audio en el proyecto: {size}</value></data>
+  <data name="Sources.Detail.Language" xml:space="preserve"><value>Idioma del audio</value></data>
+  <data name="Sources.Detail.DoubtTitle" xml:space="preserve"><value>Comprueba el idioma</value></data>
+  <data name="Sources.Detail.DoubtText" xml:space="preserve"><value>En {agree} de {total} trozos repartidos por el audio se oye {language}. Escucha un poco y confírmalo o cámbialo.</value></data>
+  <data name="Sources.Detail.DoubtNoSpeech" xml:space="preserve"><value>No se oye voz clara en los trozos escuchados. Elige el idioma.</value></data>
+  <data name="Sources.Detail.Confirm" xml:space="preserve"><value>Es {language}</value></data>
+  <data name="Sources.Detail.Range" xml:space="preserve"><value>Tramo</value></data>
+  <data name="Sources.Detail.Whole" xml:space="preserve"><value>Todo el contenido</value></data>
+  <data name="Sources.Detail.Part" xml:space="preserve"><value>Solo un tramo</value></data>
+  <data name="Sources.Detail.Use" xml:space="preserve"><value>Se usarán {part} de {whole}</value></data>
+  <data name="Sources.Detail.Zero" xml:space="preserve"><value>0:00</value></data>
+  <data name="Sources.Detail.Play" xml:space="preserve"><value>Reproducir o pausar (barra espaciadora)</value></data>
+  <data name="Sources.Detail.From" xml:space="preserve"><value>Desde</value></data>
+  <data name="Sources.Detail.To" xml:space="preserve"><value>hasta</value></data>
+  <data name="Sources.Detail.Hint" xml:space="preserve"><value>Arrastra los bordes azules para elegir el tramo. La barra espaciadora reproduce y pausa.</value></data>
+  <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Este audio no se puede reproducir en este equipo.</value></data>
+  <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} fuente</value></data>
+  <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} fuentes</value></data>
+  <data name="Project.Sources.Next" xml:space="preserve"><value>La preparación de las voces llega en una próxima versión de Clipper; tus fuentes ya quedan listas para ella.</value></data>
+  <data name="Project.Sources.Show" xml:space="preserve"><value>Ver las fuentes</value></data>
+  <data name="Models.Tools.Name" xml:space="preserve"><value>Herramientas</value></data>
+  <data name="Models.Tools.Text" xml:space="preserve"><value>Copian el audio de tus fuentes y descargan enlaces · yt-dlp se actualiza solo</value></data>
+  <data name="Models.Tools.TileText" xml:space="preserve"><value>Copian el audio y descargan enlaces</value></data>
+  <data name="Lang.af" xml:space="preserve"><value>Afrikáans</value></data>
+  <data name="Lang.am" xml:space="preserve"><value>Amárico</value></data>
+  <data name="Lang.ar" xml:space="preserve"><value>Árabe</value></data>
+  <data name="Lang.as" xml:space="preserve"><value>Asamés</value></data>
+  <data name="Lang.az" xml:space="preserve"><value>Azerí</value></data>
+  <data name="Lang.ba" xml:space="preserve"><value>Baskir</value></data>
+  <data name="Lang.be" xml:space="preserve"><value>Bielorruso</value></data>
+  <data name="Lang.bg" xml:space="preserve"><value>Búlgaro</value></data>
+  <data name="Lang.bn" xml:space="preserve"><value>Bengalí</value></data>
+  <data name="Lang.bo" xml:space="preserve"><value>Tibetano</value></data>
+  <data name="Lang.br" xml:space="preserve"><value>Bretón</value></data>
+  <data name="Lang.bs" xml:space="preserve"><value>Bosnio</value></data>
+  <data name="Lang.ca" xml:space="preserve"><value>Catalán</value></data>
+  <data name="Lang.cs" xml:space="preserve"><value>Checo</value></data>
+  <data name="Lang.cy" xml:space="preserve"><value>Galés</value></data>
+  <data name="Lang.da" xml:space="preserve"><value>Danés</value></data>
+  <data name="Lang.de" xml:space="preserve"><value>Alemán</value></data>
+  <data name="Lang.el" xml:space="preserve"><value>Griego</value></data>
+  <data name="Lang.en" xml:space="preserve"><value>Inglés</value></data>
+  <data name="Lang.es" xml:space="preserve"><value>Español</value></data>
+  <data name="Lang.et" xml:space="preserve"><value>Estonio</value></data>
+  <data name="Lang.eu" xml:space="preserve"><value>Euskera</value></data>
+  <data name="Lang.fa" xml:space="preserve"><value>Persa</value></data>
+  <data name="Lang.fi" xml:space="preserve"><value>Finés</value></data>
+  <data name="Lang.fo" xml:space="preserve"><value>Feroés</value></data>
+  <data name="Lang.fr" xml:space="preserve"><value>Francés</value></data>
+  <data name="Lang.gl" xml:space="preserve"><value>Gallego</value></data>
+  <data name="Lang.gu" xml:space="preserve"><value>Guyaratí</value></data>
+  <data name="Lang.ha" xml:space="preserve"><value>Hausa</value></data>
+  <data name="Lang.haw" xml:space="preserve"><value>Hawaiano</value></data>
+  <data name="Lang.he" xml:space="preserve"><value>Hebreo</value></data>
+  <data name="Lang.hi" xml:space="preserve"><value>Hindi</value></data>
+  <data name="Lang.hr" xml:space="preserve"><value>Croata</value></data>
+  <data name="Lang.ht" xml:space="preserve"><value>Criollo haitiano</value></data>
+  <data name="Lang.hu" xml:space="preserve"><value>Húngaro</value></data>
+  <data name="Lang.hy" xml:space="preserve"><value>Armenio</value></data>
+  <data name="Lang.id" xml:space="preserve"><value>Indonesio</value></data>
+  <data name="Lang.is" xml:space="preserve"><value>Islandés</value></data>
+  <data name="Lang.it" xml:space="preserve"><value>Italiano</value></data>
+  <data name="Lang.ja" xml:space="preserve"><value>Japonés</value></data>
+  <data name="Lang.jw" xml:space="preserve"><value>Javanés</value></data>
+  <data name="Lang.ka" xml:space="preserve"><value>Georgiano</value></data>
+  <data name="Lang.kk" xml:space="preserve"><value>Kazajo</value></data>
+  <data name="Lang.km" xml:space="preserve"><value>Jemer</value></data>
+  <data name="Lang.kn" xml:space="preserve"><value>Canarés</value></data>
+  <data name="Lang.ko" xml:space="preserve"><value>Coreano</value></data>
+  <data name="Lang.la" xml:space="preserve"><value>Latín</value></data>
+  <data name="Lang.lb" xml:space="preserve"><value>Luxemburgués</value></data>
+  <data name="Lang.ln" xml:space="preserve"><value>Lingala</value></data>
+  <data name="Lang.lo" xml:space="preserve"><value>Lao</value></data>
+  <data name="Lang.lt" xml:space="preserve"><value>Lituano</value></data>
+  <data name="Lang.lv" xml:space="preserve"><value>Letón</value></data>
+  <data name="Lang.mg" xml:space="preserve"><value>Malgache</value></data>
+  <data name="Lang.mi" xml:space="preserve"><value>Maorí</value></data>
+  <data name="Lang.mk" xml:space="preserve"><value>Macedonio</value></data>
+  <data name="Lang.ml" xml:space="preserve"><value>Malayalam</value></data>
+  <data name="Lang.mn" xml:space="preserve"><value>Mongol</value></data>
+  <data name="Lang.mr" xml:space="preserve"><value>Maratí</value></data>
+  <data name="Lang.ms" xml:space="preserve"><value>Malayo</value></data>
+  <data name="Lang.mt" xml:space="preserve"><value>Maltés</value></data>
+  <data name="Lang.my" xml:space="preserve"><value>Birmano</value></data>
+  <data name="Lang.ne" xml:space="preserve"><value>Nepalí</value></data>
+  <data name="Lang.nl" xml:space="preserve"><value>Neerlandés</value></data>
+  <data name="Lang.nn" xml:space="preserve"><value>Noruego nynorsk</value></data>
+  <data name="Lang.no" xml:space="preserve"><value>Noruego</value></data>
+  <data name="Lang.oc" xml:space="preserve"><value>Occitano</value></data>
+  <data name="Lang.pa" xml:space="preserve"><value>Panyabí</value></data>
+  <data name="Lang.pl" xml:space="preserve"><value>Polaco</value></data>
+  <data name="Lang.ps" xml:space="preserve"><value>Pastún</value></data>
+  <data name="Lang.pt" xml:space="preserve"><value>Portugués</value></data>
+  <data name="Lang.ro" xml:space="preserve"><value>Rumano</value></data>
+  <data name="Lang.ru" xml:space="preserve"><value>Ruso</value></data>
+  <data name="Lang.sa" xml:space="preserve"><value>Sánscrito</value></data>
+  <data name="Lang.sd" xml:space="preserve"><value>Sindi</value></data>
+  <data name="Lang.si" xml:space="preserve"><value>Cingalés</value></data>
+  <data name="Lang.sk" xml:space="preserve"><value>Eslovaco</value></data>
+  <data name="Lang.sl" xml:space="preserve"><value>Esloveno</value></data>
+  <data name="Lang.sn" xml:space="preserve"><value>Shona</value></data>
+  <data name="Lang.so" xml:space="preserve"><value>Somalí</value></data>
+  <data name="Lang.sq" xml:space="preserve"><value>Albanés</value></data>
+  <data name="Lang.sr" xml:space="preserve"><value>Serbio</value></data>
+  <data name="Lang.su" xml:space="preserve"><value>Sundanés</value></data>
+  <data name="Lang.sv" xml:space="preserve"><value>Sueco</value></data>
+  <data name="Lang.sw" xml:space="preserve"><value>Suajili</value></data>
+  <data name="Lang.ta" xml:space="preserve"><value>Tamil</value></data>
+  <data name="Lang.te" xml:space="preserve"><value>Telugu</value></data>
+  <data name="Lang.tg" xml:space="preserve"><value>Tayiko</value></data>
+  <data name="Lang.th" xml:space="preserve"><value>Tailandés</value></data>
+  <data name="Lang.tk" xml:space="preserve"><value>Turcomano</value></data>
+  <data name="Lang.tl" xml:space="preserve"><value>Tagalo</value></data>
+  <data name="Lang.tr" xml:space="preserve"><value>Turco</value></data>
+  <data name="Lang.tt" xml:space="preserve"><value>Tártaro</value></data>
+  <data name="Lang.uk" xml:space="preserve"><value>Ucraniano</value></data>
+  <data name="Lang.ur" xml:space="preserve"><value>Urdu</value></data>
+  <data name="Lang.uz" xml:space="preserve"><value>Uzbeko</value></data>
+  <data name="Lang.vi" xml:space="preserve"><value>Vietnamita</value></data>
+  <data name="Lang.yi" xml:space="preserve"><value>Yidis</value></data>
+  <data name="Lang.yo" xml:space="preserve"><value>Yoruba</value></data>
+  <data name="Lang.zh" xml:space="preserve"><value>Chino</value></data>
+  <data name="Lang.yue" xml:space="preserve"><value>Cantonés</value></data>
+  <data name="Error.source.remove_blocked.Title" xml:space="preserve"><value>Ahora no se puede quitar «{name}»</value></data>
+  <data name="Error.source.remove_blocked.Help" xml:space="preserve"><value>Su copia del audio está en uso, quizá por otro programa. Ciérralo y vuelve a intentarlo; no se ha quitado nada.</value></data>
+  <data name="Sources.Confirm.Tooltip" xml:space="preserve"><value>Es {language}: confirmar</value></data>
+  <data name="Sources.Doubtful.FolderTooltip" xml:space="preserve"><value>El idioma de algunos episodios no es seguro: revísalos en la lista.</value></data>
+  <data name="Templates.Subtitle.Projects.One" xml:space="preserve"><value>La usa {count} proyecto, que sigue cada cambio</value></data>
+  <data name="Templates.Subtitle.Projects.Other" xml:space="preserve"><value>La usan {count} proyectos, que siguen cada cambio</value></data>
+  <data name="Templates.RemoveDialog.Caption" xml:space="preserve"><value>Quitar categoría</value></data>
+  <data name="Templates.RemoveDialog.Question" xml:space="preserve"><value>¿Quitar «{name}»?</value></data>
+  <data name="Templates.RemoveDialog.NoProjects" xml:space="preserve"><value>No se puede deshacer. Ningún proyecto usa esta plantilla.</value></data>
+  <data name="Templates.RemoveDialog.Projects.One" xml:space="preserve"><value>No se puede deshacer, y el proyecto que usa esta plantilla deja de buscarla.</value></data>
+  <data name="Templates.RemoveDialog.Projects.Other" xml:space="preserve"><value>No se puede deshacer, y los {count} proyectos que usan esta plantilla dejan de buscarla.</value></data>
+  <data name="Templates.RemoveDialog.Action" xml:space="preserve"><value>Quitar</value></data>
+  <data name="Templates.BuiltInUpdate.ConfirmQuestion" xml:space="preserve"><value>¿Sustituir tus cambios?</value></data>
+  <data name="Project.Template.Change" xml:space="preserve"><value>Cambiar plantilla</value></data>
+  <data name="Project.TemplateDeleted.Title" xml:space="preserve"><value>La plantilla «{name}» se ha eliminado</value></data>
+  <data name="Project.TemplateDeleted.Text" xml:space="preserve"><value>El proyecto conserva sus fuentes y ajustes. Elige qué categorías buscará.</value></data>
+  <data name="ChangeTemplate.Title" xml:space="preserve"><value>Cambiar plantilla</value></data>
+  <data name="ChangeTemplate.Eyebrow" xml:space="preserve"><value>CAMBIAR PLANTILLA</value></data>
+  <data name="ChangeTemplate.Heading" xml:space="preserve"><value>¿Qué categorías buscará {name}?</value></data>
+  <data name="ChangeTemplate.Current" xml:space="preserve"><value>Ahora usa «{template}», con {categories}.</value></data>
+  <data name="ChangeTemplate.Effect" xml:space="preserve"><value>{project} buscará las {categories} de «{template}», todas activas, en lugar de las de «{current}». Después puedes desactivar las que no quieras.</value></data>
+  <data name="ChangeTemplate.Action" xml:space="preserve"><value>Cambiar plantilla</value></data>
+  <data name="ChangeTemplate.None" xml:space="preserve"><value>No hay otra plantilla con categorías. Crea una en Categorías.</value></data>
+  <data name="Event.project.template_changed" xml:space="preserve"><value>{name} cambió de plantilla: {from} → {to}</value></data>
+  <data name="Error.template.last_category.Title" xml:space="preserve"><value>«{name}» necesita al menos una categoría</value></data>
+  <data name="Error.template.last_category.Help" xml:space="preserve"><value>Hay proyectos que usan esta plantilla. Añade otra categoría antes de quitar esta, o cambia la plantilla de esos proyectos.</value></data>
+  <data name="Event.template.category_removed" xml:space="preserve"><value>Categoría quitada de {template}: {name}</value></data>
 </root>

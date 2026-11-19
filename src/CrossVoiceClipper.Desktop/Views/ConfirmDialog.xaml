@@ -7,8 +7,8 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
         AutomationProperties.AutomationId="ConfirmDialog">
-  <!-- S0's confirmation window (14 A) for the template actions of the 31 sheet: publish a
-       version, delete a template in use, discard a draft. «Cancelar» is the default button. -->
+  <!-- S0's confirmation window (14 A) for the template actions of the 31 sheet: delete a template
+       in use, remove a category, take Clipper's version of a built-in. «Cancelar» is the default button. -->
   <Border Style="{StaticResource Clipper.SecondaryCard}">
     <StackPanel>
       <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Height="34" Padding="14,0,6,0" MouseLeftButtonDown="Drag" Background="Transparent">

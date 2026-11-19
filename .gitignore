@@ -50,6 +50,8 @@ TestResults/
 .env.*
 *.pem
 *.key
+# yt-dlp's public signing key, embedded in the Engine to check its updates (D77).
+!/src/CrossVoiceClipper.Engine/Infrastructure/Media/yt-dlp-public.key
 *.pfx
 *.p12
 *.sqlite3

@@ -15,6 +15,8 @@ internal interface IEngineInstaller
     void InstallPython(ModelStore store, string archive);
     void InstallLlama(ModelStore store, string archive);
     void InstallPackages(ModelStore store, CatalogPackage wheels, string wheelFolder, string logPath, CancellationToken cancellation);
+    /// <summary>Installs an acquisition tool (D77) from its verified download.</summary>
+    void InstallTool(ModelStore store, CatalogPackage package, string download);
     /// <summary>Starts the inference process and loads every audio model once on the GPU.</summary>
     Task<string> CheckAsync(ModelStore store, string logPath, CancellationToken cancellation);
 }
@@ -43,6 +45,51 @@ internal sealed class EngineInstaller(string inferenceScript) : IEngineInstaller
             throw new ClipperException(ErrorCodes.ModelsInstallFailed, "llama-server.exe is missing from the llama.cpp archive");
         return staging;
     });
+
+    /// <summary>FFmpeg's archive gives only ffmpeg.exe, ffprobe.exe and its license; Deno's, deno.exe;
+    /// yt-dlp is the program itself, copied where it can later replace itself with a signed release.</summary>
+    public void InstallTool(ModelStore store, CatalogPackage package, string download)
+    {
+        switch (package.Id)
+        {
+            case ModelCatalog.FfmpegPackage:
+                Install(store.FfmpegFolder, staging =>
+                {
+                    using var zip = ZipFile.OpenRead(download);
+                    foreach (var (name, required) in new[] { ("ffmpeg.exe", true), ("ffprobe.exe", true), ("LICENSE", false) })
+                    {
+                        var entry = zip.Entries.FirstOrDefault(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase)
+                            && (name == "LICENSE" || e.FullName.Replace('\\', '/').Contains("/bin/", StringComparison.OrdinalIgnoreCase)));
+                        if (entry is null)
+                        {
+                            if (required) throw new ClipperException(ErrorCodes.ModelsInstallFailed, $"{name} is missing from the FFmpeg archive");
+                            continue;
+                        }
+                        entry.ExtractToFile(Path.Combine(staging, name), overwrite: true);
+                    }
+                    return staging;
+                });
+                break;
+            case ModelCatalog.DenoPackage:
+                Install(store.DenoFolder, staging =>
+                {
+                    ZipFile.ExtractToDirectory(download, staging, overwriteFiles: true);
+                    if (!File.Exists(Path.Combine(staging, "deno.exe")))
+                        throw new ClipperException(ErrorCodes.ModelsInstallFailed, "deno.exe is missing from the Deno archive");
+                    return staging;
+                });
+                break;
+            case ModelCatalog.YtDlpPackage:
+                Install(store.YtDlpFolder, staging =>
+                {
+                    File.Copy(download, Path.Combine(staging, "yt-dlp.exe"), overwrite: true);
+                    return staging;
+                });
+                break;
+            default:
+                throw new ClipperException(ErrorCodes.ModelsInstallFailed, $"unknown tool {package.Id}");
+        }
+    }
 
     /// <summary>Installs the pinned wheels offline: pip may use only the verified files in
     /// <paramref name="wheelFolder"/>, and every one must match its hash in the lock.</summary>
@@ -90,7 +137,9 @@ internal sealed class EngineInstaller(string inferenceScript) : IEngineInstaller
     }
 
     /// <summary>Extracts into a staging folder next to the target, then swaps it in, so a failed
-    /// extraction never leaves a half-written engine in place.</summary>
+    /// extraction never leaves a half-written engine in place. The old folder is moved aside as a
+    /// whole first: if a program inside it is running (a tool in use), the move fails and the old
+    /// folder stays complete.</summary>
     static void Install(string target, Func<string, string> extract)
     {
         var staging = target + ".staging";
@@ -99,8 +148,23 @@ internal sealed class EngineInstaller(string inferenceScript) : IEngineInstaller
             if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
             Directory.CreateDirectory(staging);
             var ready = extract(staging);
-            if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
-            Directory.Move(ready, target);
+            string? old = null;
+            if (Directory.Exists(target))
+            {
+                old = target + ".old-" + Guid.NewGuid().ToString("N")[..8];
+                Directory.Move(target, old);
+            }
+            try { Directory.Move(ready, target); }
+            catch
+            {
+                if (old is not null) Directory.Move(old, target);
+                throw;
+            }
+            if (old is not null)
+            {
+                try { Directory.Delete(old, recursive: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {

@@ -26,7 +26,8 @@ static class ModelTests
             Assert.True(files.All(f => f.Sha256.Length == 64 && f.Sha256.All(Uri.IsHexDigit)), "every file has a SHA-256");
             Assert.True(files.All(f => f.Size > 0), "every file has a size");
             Assert.Equal(files.Count, files.Select(f => f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Count(), "store paths are unique");
-            foreach (var id in new[] { ModelCatalog.PythonPackage, ModelCatalog.LlamaPackage, ModelCatalog.WheelsPackage, "audio.transcription", "audio.voices", "audio.sounds" })
+            foreach (var id in new[] { ModelCatalog.PythonPackage, ModelCatalog.LlamaPackage, ModelCatalog.WheelsPackage, "audio.transcription", "audio.voices", "audio.sounds",
+                         ModelCatalog.FfmpegPackage, ModelCatalog.DenoPackage, ModelCatalog.YtDlpPackage })
                 Assert.True(catalog.Packages.Any(p => p.Id == id), $"package {id}");
             var wheels = catalog.Package(ModelCatalog.WheelsPackage);
             Assert.Equal(wheels.Files.Count, wheels.Lock!.Count, "one hashed lock line per wheel");
@@ -457,6 +458,22 @@ static class ModelTests
         public void InstallPackages(ModelStore store, CatalogPackage wheels, string wheelFolder, string logPath, CancellationToken cancellation)
         {
             lock (Calls) Calls.Add("packages");
+        }
+
+        public void InstallTool(ModelStore store, CatalogPackage package, string download)
+        {
+            lock (Calls) Calls.Add(package.Id);
+            var exes = package.Id switch
+            {
+                ModelCatalog.FfmpegPackage => new[] { store.FfmpegExe, store.FfprobeExe },
+                ModelCatalog.DenoPackage => [store.DenoExe],
+                _ => [store.YtDlpExe],
+            };
+            foreach (var exe in exes)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(exe)!);
+                File.WriteAllText(exe, "fake");
+            }
         }
 
         public Task<string> CheckAsync(ModelStore store, string logPath, CancellationToken cancellation)

@@ -7,7 +7,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
         AutomationProperties.AutomationId="AddCategoryDialog">
-  <!-- 31 sheet, case 3: a new category in a template's draft; a repeated name is refused at the field. -->
+  <!-- 31 sheet, case 3: a new category in a template; a repeated name is refused at the field. -->
   <Border Style="{StaticResource Clipper.SecondaryCard}">
     <StackPanel>
       <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Height="34" Padding="14,0,6,0" MouseLeftButtonDown="Drag" Background="Transparent">

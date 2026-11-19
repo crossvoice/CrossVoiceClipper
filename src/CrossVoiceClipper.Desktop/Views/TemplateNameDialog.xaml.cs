@@ -12,7 +12,7 @@ namespace CrossVoiceClipper.Desktop.Views;
 public sealed class TemplateSource(TemplateSummaryDto dto)
 {
     public TemplateSummaryDto Dto { get; } = dto;
-    public string Label => Loc.Format("Templates.Source", ("name", Dto.Name), ("version", Dto.LatestVersion ?? 0),
+    public string Label => Loc.Format("Templates.Source", ("name", Dto.Name),
         ("categories", Loc.Plural("Templates.CategoryCount", Dto.CategoryCount)));
 }
 
@@ -43,7 +43,7 @@ public partial class TemplateNameDialog : Window
             if (rename is not null) return;
             try
             {
-                var sources = (await _shell.Client.TemplatesAsync()).Where(t => t.LatestVersion is not null).Select(t => new TemplateSource(t)).ToList();
+                var sources = (await _shell.Client.TemplatesAsync()).Where(t => t.CategoryCount > 0).Select(t => new TemplateSource(t)).ToList();
                 SourceBox.ItemsSource = sources;
                 SourceBox.SelectedItem = sources.FirstOrDefault(s => s.Dto.Id == copyFrom?.Id) ?? sources.FirstOrDefault(s => s.Dto.Id == "squire-boy") ?? sources.FirstOrDefault();
             }

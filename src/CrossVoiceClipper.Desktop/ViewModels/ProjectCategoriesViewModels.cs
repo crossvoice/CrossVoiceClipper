@@ -44,7 +44,8 @@ public sealed class AudioOption(bool? value, string label)
     public override string ToString() => Label;
 }
 
-/// <summary>A template a project without one can choose (33, sheet case 1).</summary>
+/// <summary>A template a project without one, or whose template was deleted, can choose (33,
+/// sheet case 1; D83).</summary>
 public sealed class TemplateChoice(TemplateSummaryDto dto)
 {
     public TemplateSummaryDto Dto { get; } = dto;
@@ -52,8 +53,9 @@ public sealed class TemplateChoice(TemplateSummaryDto dto)
     public override string ToString() => Name;
 }
 
-/// <summary>The «Ajustes del proyecto» tab (screen 33 B, D69): the template and its version,
-/// the category switches and the audio override (D14, D21, D36).</summary>
+/// <summary>The «Ajustes del proyecto» tab (screen 33 B, D69): the template, which the project
+/// follows as it is now and can change (D82, D83), the category switches and the audio override
+/// (D14, D36).</summary>
 public sealed class ProjectSettingsViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
@@ -68,8 +70,8 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     {
         _shell = shell;
         _project = project;
-        EnableAllCommand = new RelayCommand(async () => await EnableAllAsync(), () => _data?.Template is not null && _data.Template.EnabledCount < _data.Template.CategoryCount);
-        UpdateCommand = new RelayCommand(async () => await OpenUpdateAsync(), () => _data?.Template?.UpdateAvailable == true);
+        EnableAllCommand = new RelayCommand(async () => await EnableAllAsync(), () => HasTemplate && _data!.Template!.EnabledCount < _data.Template.CategoryCount);
+        ChangeTemplateCommand = new RelayCommand(async () => await ChangeTemplateAsync(), () => HasTemplate);
         ChooseTemplateCommand = new RelayCommand(async () => await ChooseAsync(), () => ChosenTemplate is not null);
     }
 
@@ -78,24 +80,19 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     public ObservableCollection<TemplateChoice> TemplateChoices { get; } = [];
     public ObservableCollection<AudioOption> AudioOptions { get; } = [];
     public ICommand EnableAllCommand { get; }
-    public ICommand UpdateCommand { get; }
+    public ICommand ChangeTemplateCommand { get; }
     public ICommand ChooseTemplateCommand { get; }
 
     public bool Loaded => _data is not null;
-    public bool HasTemplate => _data?.Template is not null;
-    public bool NoTemplate => _data is not null && _data.Template is null;
-    public bool UpdateAvailable => _data?.Template?.UpdateAvailable == true;
-    public bool UpToDate => _data?.Template is { UpdateAvailable: false, TemplateDeleted: false };
+    public bool HasTemplate => _data?.Template is { TemplateDeleted: false };
+    /// <summary>No template yet (a project from before S2), or its template was deleted (D83).</summary>
+    public bool NoTemplate => _data is not null && _data.Template is not { TemplateDeleted: false };
     public bool TemplateDeleted => _data?.Template?.TemplateDeleted == true;
 
-    public string TemplateTitle => _data?.Template is { } t ? Loc.Format("Project.Template.Title", ("name", t.Name), ("version", t.Version)) : "";
-    public string TemplateNote => _data?.Template switch
-    {
-        { TemplateDeleted: true } t => Loc.Format("Project.Template.Deleted", ("count", t.CategoryCount), ("version", t.Version)),
-        not null => Loc.Text("Project.Template.Note"),
-        _ => "",
-    };
-    public string UpdateText => _data?.Template?.LatestVersion is int latest ? Loc.Format("Project.Template.UpdateAvailable", ("version", latest)) : "";
+    public string NoTemplateTitle => _data?.Template is { TemplateDeleted: true } t
+        ? Loc.Format("Project.TemplateDeleted.Title", ("name", t.Name)) : Loc.Text("Project.NoTemplate.Title");
+    public string NoTemplateText => TemplateDeleted ? Loc.Text("Project.TemplateDeleted.Text") : Loc.Text("Project.NoTemplate.Text");
+    public string TemplateTitle => _data?.Template?.Name ?? "";
     public string EnabledText => _data?.Template is { } t ? Loc.Format("Project.Categories.Enabled", ("on", t.EnabledCount), ("total", t.CategoryCount)) : "";
 
     public string? SwitchError
@@ -133,7 +130,7 @@ public sealed class ProjectSettingsViewModel : ObservableObject
         try
         {
             Show(await _shell.Client.ProjectCategoriesAsync(_project.Item.Id));
-            if (NoTemplate && TemplateChoices.Count == 0) await LoadChoicesAsync();
+            if (NoTemplate) await LoadChoicesAsync();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable) { }
         catch (HostApiException ex) { _shell.ShowError(ex); }
@@ -161,10 +158,10 @@ public sealed class ProjectSettingsViewModel : ObservableObject
         try
         {
             var templates = await _shell.Client.TemplatesAsync();
-            var suggested = await _shell.Client.SuggestedTemplateAsync();
+            var keep = ChosenTemplate?.Dto.Id ?? await _shell.Client.SuggestedTemplateAsync();
             TemplateChoices.Clear();
-            foreach (var t in templates.Where(t => t.LatestVersion is not null)) TemplateChoices.Add(new TemplateChoice(t));
-            ChosenTemplate = TemplateChoices.FirstOrDefault(c => c.Dto.Id == suggested) ?? TemplateChoices.FirstOrDefault();
+            foreach (var t in templates.Where(t => t.CategoryCount > 0)) TemplateChoices.Add(new TemplateChoice(t));
+            ChosenTemplate = TemplateChoices.FirstOrDefault(c => c.Dto.Id == keep) ?? TemplateChoices.FirstOrDefault();
         }
         catch (HostApiException ex) { _shell.ShowError(ex); }
     }
@@ -206,147 +203,21 @@ public sealed class ProjectSettingsViewModel : ObservableObject
         if (ChosenTemplate is null) return;
         try
         {
-            Show(await _shell.Client.ChooseProjectTemplateAsync(_project.Item.Id, ChosenTemplate.Dto.Id));
+            Show(await _shell.Client.SetProjectTemplateAsync(_project.Item.Id, ChosenTemplate.Dto.Id));
+            TemplateChoices.Clear();
             await _project.RefreshAsync();
         }
         catch (HostApiException ex) { _shell.ShowError(ex); }
     }
 
-    async Task OpenUpdateAsync()
+    /// <summary>«Cambiar plantilla» (D82): the template cards, then all the new template's
+    /// categories on.</summary>
+    async Task ChangeTemplateAsync()
     {
-        try { _shell.ShowTemplateUpdate(_project, await _shell.Client.PreviewTemplateUpdateAsync(_project.Item.Id)); }
-        catch (HostApiException ex) { _shell.ShowError(ex); }
-    }
-}
-
-/// <summary>One row of the version comparison (34 B).</summary>
-public sealed class UpdateRow : ObservableObject
-{
-    bool _enable = true;
-    public required string Mark { get; init; }
-    public required string BeforeTitle { get; init; }
-    public string BeforeText { get; init; } = "";
-    public required string AfterTitle { get; init; }
-    public string AfterText { get; init; } = "";
-    public string Effect { get; init; } = "";
-    public string? AddedId { get; init; }
-    public bool HasCheck => AddedId is not null;
-    public bool HasEffect => !HasCheck;
-    public bool BeforeMuted { get; init; }
-    public bool AfterMuted { get; init; }
-    public bool HasBeforeText => BeforeText.Length > 0;
-    public bool HasAfterText => AfterText.Length > 0;
-    public bool Enable { get => _enable; set => Set(ref _enable, value); }
-}
-
-/// <summary>The template update of a project (screen 34 B, D69): the two versions side by side
-/// with the effect of each change, and which new categories to switch on. Nothing changes until
-/// the user updates (D21).</summary>
-public sealed class TemplateUpdateViewModel : ObservableObject
-{
-    readonly ShellViewModel _shell;
-    readonly ProjectViewModel _project;
-    readonly TemplateUpdatePreviewDto _preview;
-    string? _error;
-    bool _busy;
-
-    public TemplateUpdateViewModel(ShellViewModel shell, ProjectViewModel project, TemplateUpdatePreviewDto preview) : base(followLanguage: true)
-    {
-        _shell = shell;
-        _project = project;
-        _preview = preview;
-        BackCommand = new RelayCommand(() => shell.ReturnToProject(project));
-        ApplyCommand = new RelayCommand(async () => await ApplyAsync(), () => !_busy);
-        Build();
-    }
-
-    public ObservableCollection<UpdateRow> Rows { get; } = [];
-    public ICommand BackCommand { get; }
-    public ICommand ApplyCommand { get; }
-    public string ProjectName => _project.Item.Name;
-    public string BackText => Loc.Format("Update.Back", ("name", ProjectName));
-    public string Title => Loc.Format("Update.Title", ("name", _preview.TemplateName), ("from", _preview.FromVersion), ("to", _preview.ToVersion));
-    public string ApplyText => Loc.Format("Update.Apply", ("version", _preview.ToVersion));
-    public string FromHeader => Loc.Format("Update.Column.From", ("version", _preview.FromVersion));
-    public string ToHeader => Loc.Format("Update.Column.To", ("version", _preview.ToVersion));
-    public string EffectHeader => Loc.Format("Update.Column.Effect", ("name", ProjectName));
-    public string UnchangedText => Loc.Plural("Update.Unchanged", _preview.UnchangedCount);
-
-    public string? Error
-    {
-        get => _error;
-        private set { Set(ref _error, value); Raise(nameof(HasError)); }
-    }
-
-    public bool HasError => Error is not null;
-
-    protected override void OnLanguageChanged()
-    {
-        var enabled = Rows.Where(r => r.AddedId is not null).ToDictionary(r => r.AddedId!, r => r.Enable);
-        Build(enabled);
-        Raise(string.Empty);
-    }
-
-    void Build(IReadOnlyDictionary<string, bool>? enabled = null)
-    {
-        Rows.Clear();
-        foreach (var change in _preview.Changes) Rows.Add(Row(change, enabled));
-    }
-
-    static string Head(CategoryDto category) => category.Name;
-
-    static UpdateRow Row(CategoryChangeDto change, IReadOnlyDictionary<string, bool>? enabled)
-    {
-        switch (change.Change)
-        {
-            case CategoryChanges.Added:
-                return new UpdateRow
-                {
-                    Mark = "add", BeforeTitle = "—", BeforeMuted = true, AfterTitle = Head(change.After!), AfterText = CategoryDisplay.Text(change.After!).Definition,
-                    AddedId = change.CategoryId, Enable = enabled?.GetValueOrDefault(change.CategoryId, true) ?? true,
-                };
-            case CategoryChanges.Removed:
-                return new UpdateRow
-                {
-                    Mark = "del", BeforeTitle = Head(change.Before!),
-                    BeforeText = Loc.Text(change.EnabledBefore == false ? "Update.WasOff" : "Update.WasOn"),
-                    AfterTitle = Loc.Text("Update.Removed"), AfterMuted = true, Effect = Loc.Text("Update.Effect.Removed"),
-                };
-            default:
-                var before = change.Before!;
-                var after = change.After!;
-                var effects = new List<string>();
-                if (change.NameChanged) effects.Add(Loc.Text("Update.Effect.Renamed"));
-                if (change.TextChanged) effects.Add(Loc.Text("Update.Effect.Redefined"));
-                if (change.KindChanged) effects.Add(Loc.Format("Update.Effect.Kind", ("from", CategoryDisplay.KindName(before.Kind)), ("to", CategoryDisplay.KindName(after.Kind))));
-                return new UpdateRow
-                {
-                    Mark = change.NameChanged ? "ren" : "mod",
-                    BeforeTitle = before.Name, BeforeText = change.TextChanged ? CategoryDisplay.Text(before).Definition : "",
-                    AfterTitle = after.Name, AfterText = change.TextChanged ? CategoryDisplay.Text(after).Definition : "",
-                    Effect = string.Join(" ", effects),
-                };
-        }
-    }
-
-    async Task ApplyAsync()
-    {
-        _busy = true;
-        Error = null;
-        try
-        {
-            var enable = Rows.Where(r => r.AddedId is not null && r.Enable).Select(r => r.AddedId!).ToList();
-            await _shell.Client.ApplyTemplateUpdateAsync(_project.Item.Id, new TemplateUpdateRequest(_preview.ToVersion, enable));
-            _shell.ReturnToProject(_project);
-        }
-        catch (HostApiException ex)
-        {
-            Error = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
-        }
-        finally
-        {
-            _busy = false;
-            CommandManager.InvalidateRequerySuggested();
-        }
+        if (_data?.Template is not { TemplateDeleted: false } current) return;
+        var changed = await _shell.Dialogs.ChangeTemplateAsync(_shell, _project.Item.Id, _project.Item.Name, current);
+        if (changed is null) return;
+        Show(changed);
+        await _project.RefreshAsync();
     }
 }

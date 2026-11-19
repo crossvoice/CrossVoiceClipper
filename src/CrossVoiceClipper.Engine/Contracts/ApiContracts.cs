@@ -72,7 +72,8 @@ public sealed record ProjectDto(
     DateTimeOffset? OpenedUtc,
     long SizeBytes,
     string? ProblemCode,
-    ProjectTemplateDto? Template = null);
+    ProjectTemplateDto? Template = null,
+    int SourceCount = 0);
 
 public sealed record ProjectNameRequest(string Name);
 
@@ -106,8 +107,17 @@ public static class HostEventKinds
     public const string ModelsChanged = "models.changed";
     /// <summary>Download progress; data: done and total bytes.</summary>
     public const string ModelsProgress = "models.progress";
-    /// <summary>A category template was created, edited, published, renamed or deleted.</summary>
+    /// <summary>A category template was created, edited, renamed or deleted, or a project changed
+    /// its template.</summary>
     public const string TemplatesChanged = "templates.changed";
+    /// <summary>A project's sources changed: added, removed, a state, a language or a range; data:
+    /// project.</summary>
+    public const string SourcesChanged = "sources.changed";
+    /// <summary>Download or copy progress of one file; data: project, source, item, percent.</summary>
+    public const string SourcesProgress = "sources.progress";
+    /// <summary>A file was not added because its audio is already in the project (sheet case 3);
+    /// data: project, name, source, item (where it already is).</summary>
+    public const string SourcesDuplicate = "sources.duplicate";
 }
 
 public static class DiagnosticLevels

@@ -67,4 +67,6 @@ public static class ModelGroups
 {
     public const string Engine = "engine";
     public const string Audio = "audio";
+    /// <summary>The acquisition tools (D77): FFmpeg, Deno and yt-dlp.</summary>
+    public const string Tools = "tools";
 }

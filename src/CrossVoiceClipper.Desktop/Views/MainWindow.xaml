@@ -20,7 +20,6 @@
     <DataTemplate DataType="{x:Type vm:FirstStartModelsViewModel}"><views:FirstStartModelsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ModelsPageViewModel}"><views:ModelsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CategoriesPageViewModel}"><views:CategoriesView/></DataTemplate>
-    <DataTemplate DataType="{x:Type vm:TemplateUpdateViewModel}"><views:TemplateUpdateView/></DataTemplate>
   </Window.Resources>
 
   <Border x:Name="Frame" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1">

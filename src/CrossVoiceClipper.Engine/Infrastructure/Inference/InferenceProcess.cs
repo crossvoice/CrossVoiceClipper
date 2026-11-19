@@ -100,6 +100,10 @@ internal sealed class InferenceProcess : IAsyncDisposable
             {
                 throw new ClipperException(failureCode, $"unreadable reply to «{request["op"]}»: {line}", inner: ex);
             }
+            // A request with an id must get its own reply (S3): anything else is a late answer to an
+            // abandoned request, and the caller stops the process.
+            if (request["id"] is JsonNode id && (string?)reply["id"] != (string?)id)
+                throw new ClipperException(failureCode, $"the reply to «{request["op"]}» belongs to another request: {line}");
             if (reply["ok"]?.GetValue<bool>() != true)
                 throw new ClipperException(failureCode, (string?)reply["error"] ?? line);
             return reply;
@@ -116,6 +120,16 @@ internal sealed class InferenceProcess : IAsyncDisposable
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>Stops the process at once, whatever it is doing: after a cancelled or failed request
+    /// its next output can no longer be trusted.</summary>
+    public void Kill()
+    {
+        try { if (!_process.HasExited) _process.Kill(entireProcessTree: true); }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        _process.Dispose();
+        lock (_log) _log.Dispose();
     }
 
     public async ValueTask DisposeAsync()

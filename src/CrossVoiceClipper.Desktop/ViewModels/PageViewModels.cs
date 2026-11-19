@@ -39,59 +39,112 @@ public static class AppVersion
         typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 }
 
-/// <summary>An open project (screen 17 B): banner, tabs in work order and an empty summary,
-/// plus the «Ajustes del proyecto» tab of S2 (screen 33 B).</summary>
+public enum ProjectTab { Summary, Sources, Settings }
+
+/// <summary>An open project (screen 17 B): banner, tabs in work order and a summary, the
+/// «Fuentes» tab of S3 (screen 41 B) and the «Ajustes del proyecto» tab of S2 (screen 33 B).</summary>
 public sealed class ProjectViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
     ProjectItem _item;
-    bool _settingsTab;
+    ProjectTab _tab;
 
     public ProjectViewModel(ShellViewModel shell, ProjectDto project) : base(followLanguage: true)
     {
         _shell = shell;
         _item = new ProjectItem(project);
+        Sources = new SourcesViewModel(shell, this);
         BackCommand = new RelayCommand(shell.ShowProjects);
+        // The preview holds an audio copy open: it closes before the project folder is renamed or
+        // deleted, or Windows would block them (review M4).
         RenameCommand = new RelayCommand(async () =>
         {
+            Sources.Leave();
             var renamed = await shell.Dialogs.RenameProjectAsync(shell, Item.Dto);
             if (renamed is not null) Item = new ProjectItem(renamed);
         });
         DeleteCommand = new RelayCommand(async () =>
         {
+            Sources.Leave();
             if (await shell.Dialogs.DeleteProjectAsync(shell, Item.Dto)) shell.ShowProjects();
         });
         OpenFolderCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(Item.Dto.FolderPath));
         Settings = new ProjectSettingsViewModel(shell, this);
-        // A project without a template opens on its settings, where it chooses one (33, case 1).
-        if (project.Template is null) _settingsTab = true;
+        ShowSourcesCommand = new RelayCommand(() => IsSourcesTab = true);
+        // A project without a template, or whose template was deleted, opens on its settings, where
+        // it chooses one (33, case 1; D83);
+        // the others on their sources, the first step of the work (S3).
+        _tab = project.Template is not { TemplateDeleted: false } ? ProjectTab.Settings : ProjectTab.Sources;
         _ = Settings.RefreshAsync();
+        _ = Sources.RefreshAsync();
     }
 
     protected override void OnLanguageChanged() => Item = new ProjectItem(Item.Dto);
 
     public ProjectSettingsViewModel Settings { get; }
+    public SourcesViewModel Sources { get; }
+    public ICommand ShowSourcesCommand { get; }
 
     public bool IsSummaryTab
     {
-        get => !_settingsTab;
-        set { if (value) SetTab(false); }
+        get => _tab == ProjectTab.Summary;
+        set { if (value) SetTab(ProjectTab.Summary); }
+    }
+
+    public bool IsSourcesTab
+    {
+        get => _tab == ProjectTab.Sources;
+        set { if (value) SetTab(ProjectTab.Sources); }
     }
 
     public bool IsSettingsTab
     {
-        get => _settingsTab;
-        set { if (value) SetTab(true); }
+        get => _tab == ProjectTab.Settings;
+        set { if (value) SetTab(ProjectTab.Settings); }
     }
 
-    void SetTab(bool settings)
+    void SetTab(ProjectTab tab)
     {
-        if (_settingsTab == settings) return;
-        _settingsTab = settings;
+        if (_tab == tab) return;
+        _tab = tab;
         Raise(nameof(IsSummaryTab));
+        Raise(nameof(IsSourcesTab));
         Raise(nameof(IsSettingsTab));
-        if (settings) _ = Settings.RefreshAsync();
+        if (tab == ProjectTab.Settings) _ = Settings.RefreshAsync();
+        if (tab == ProjectTab.Sources) _ = Sources.RefreshAsync();
+        else Sources.Leave();
     }
+
+    /// <summary>After the Host restarted, the project is opened again so its sources go on.</summary>
+    public async Task ReopenAsync()
+    {
+        try { await _shell.Client.OpenProjectAsync(Item.Id); }
+        catch (HostApiException) { }
+        await RefreshAsync();
+    }
+
+    System.Windows.Threading.DispatcherTimer? _itemRefresh;
+
+    /// <summary>The sources changed: the banner's count and size follow, at most once a second,
+    /// since every file changes state several times while it is acquired.</summary>
+    public void OnSourcesChanged()
+    {
+        if (_itemRefresh is null)
+        {
+            _itemRefresh = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _itemRefresh.Tick += (_, _) => { _itemRefresh.Stop(); _ = RefreshItemAsync(); };
+        }
+        if (!_itemRefresh.IsEnabled) _itemRefresh.Start();
+    }
+
+    async Task RefreshItemAsync()
+    {
+        try { Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id)); }
+        catch (HostApiException) { }
+    }
+
+    public bool HasSources => Item.Dto.SourceCount > 0;
+    public string SourceCountText => Loc.Plural("Project.Sources.Count", Item.Dto.SourceCount);
 
     public ProjectItem Item
     {
@@ -100,13 +153,15 @@ public sealed class ProjectViewModel : ObservableObject
         {
             Set(ref _item, value);
             Raise(nameof(Meta));
+            Raise(nameof(HasSources));
+            Raise(nameof(SourceCountText));
             _shell.RefreshStatus();
         }
     }
 
-    public string Meta => Item.Dto.Template is { } template
+    public string Meta => Item.Dto.Template is { TemplateDeleted: false } template
         ? Loc.Format("Project.MetaTemplate", ("date", Display.Day(Item.Dto.CreatedUtc)), ("folder", Item.Folder), ("size", Item.Size),
-            ("template", Loc.Format("Project.Template.Title", ("name", template.Name), ("version", template.Version))))
+            ("template", template.Name))
         : Loc.Format("Project.Meta", ("date", Display.Day(Item.Dto.CreatedUtc)), ("folder", Item.Folder), ("size", Item.Size));
 
     public ICommand BackCommand { get; }
@@ -120,6 +175,7 @@ public sealed class ProjectViewModel : ObservableObject
         {
             Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id));
             await Settings.RefreshAsync();
+            if (IsSourcesTab) await Sources.RefreshAsync();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable)
         {

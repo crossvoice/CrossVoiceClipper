@@ -5,6 +5,7 @@
     <RootNamespace>CrossVoiceClipper.Engine</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.15" />
   </ItemGroup>
@@ -15,6 +16,8 @@
     <EmbeddedResource Include="Infrastructure\Categories\builtin-templates.json" LogicalName="CrossVoiceClipper.Engine.builtin-templates.json" />
     <!-- The prototype's category suggestions, in Spanish and English (D73). -->
     <EmbeddedResource Include="Infrastructure\Categories\category-suggestions.json" LogicalName="CrossVoiceClipper.Engine.category-suggestions.json" />
+    <!-- yt-dlp's release signing key (D77), from its repository's public.key; see YtDlpUpdater. -->
+    <EmbeddedResource Include="Infrastructure\Media\yt-dlp-public.key" LogicalName="CrossVoiceClipper.Engine.yt-dlp-public.key" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />

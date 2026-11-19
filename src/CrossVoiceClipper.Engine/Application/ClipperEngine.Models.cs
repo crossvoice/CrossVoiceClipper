@@ -39,6 +39,10 @@ public sealed partial class ClipperEngine
         [ModelCatalog.PythonPackage] = 250_000_000,
         [ModelCatalog.LlamaPackage] = 120_000_000,
         [ModelCatalog.WheelsPackage] = 8_100_000_000,
+        // S3 tools (D77): ffmpeg.exe and ffprobe.exe, deno.exe and yt-dlp.exe once extracted.
+        [ModelCatalog.FfmpegPackage] = 200_000_000,
+        [ModelCatalog.DenoPackage] = 115_000_000,
+        [ModelCatalog.YtDlpPackage] = 24_000_000,
     };
 
     readonly object _modelsSync = new();
@@ -164,8 +168,11 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>The tools come first (S3): they are small, and with them sources can be copied while
+    /// the rest downloads.</summary>
     IEnumerable<CatalogPackage> PackageOrder() =>
     [
+        .. _catalog.Packages.Where(p => p.Group == ModelGroups.Tools),
         _catalog.Package(ModelCatalog.PythonPackage), _catalog.Package(ModelCatalog.LlamaPackage),
         _catalog.Package(ModelCatalog.WheelsPackage),
         .. _catalog.Packages.Where(p => p.Group == ModelGroups.Audio),
@@ -182,10 +189,15 @@ public sealed partial class ClipperEngine
         ModelCatalog.PythonPackage => File.Exists(_store.PythonExe),
         ModelCatalog.LlamaPackage => File.Exists(_store.LlamaServerExe),
         ModelCatalog.WheelsPackage => true,
+        ModelCatalog.FfmpegPackage => File.Exists(_store.FfmpegExe) && File.Exists(_store.FfprobeExe),
+        ModelCatalog.DenoPackage => File.Exists(_store.DenoExe),
+        ModelCatalog.YtDlpPackage => File.Exists(_store.YtDlpExe),
         _ => package.Files.All(f => File.Exists(_store.FilePath(f))),
     };
 
-    string EngineFingerprint() => string.Concat(PackageOrder().Select(p => p.Fingerprint));
+    /// <summary>The tools are not part of the engine check, so adding them (S3) never checks the
+    /// engine again.</summary>
+    string EngineFingerprint() => string.Concat(PackageOrder().Where(p => p.Group != ModelGroups.Tools).Select(p => p.Fingerprint));
 
     bool EngineChecked() => _store.IsInstalled(EngineCheckId, EngineFingerprint());
 
@@ -327,6 +339,17 @@ public sealed partial class ClipperEngine
                 _store.MarkInstalled(package.Id, Fingerprint(package));
                 SetPackageState(package.Id, PackageState.Ready);
                 Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", package.Id));
+                if (package.Group == ModelGroups.Tools)
+                {
+                    // Retention: a tool's download is not needed once it is in place, and sources
+                    // waiting for the tools can start (S3).
+                    foreach (var file in package.Files)
+                    {
+                        try { File.Delete(_store.FilePath(file)); }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                    }
+                    KickAcquisition();
+                }
             }
             var llm = _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId());
             if (llm is not null && !LlmReady(llm))
@@ -387,6 +410,8 @@ public sealed partial class ClipperEngine
             RaiseModelsChanged();
             if (again && self is not null)
                 _ = self.ContinueWith(_ => StartModelsSafely(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            // Tools or audio models that just became ready let waiting sources go on (S3).
+            KickAcquisition();
         }
     }
 
@@ -439,6 +464,9 @@ public sealed partial class ClipperEngine
             case ModelCatalog.WheelsPackage:
                 var folder = Path.GetDirectoryName(_store.FilePath(package.Files[0]))!;
                 _installer.InstallPackages(_store, package, folder, Path.Combine(_logsFolder, "engine-packages.log"), stop);
+                break;
+            case ModelCatalog.FfmpegPackage or ModelCatalog.DenoPackage or ModelCatalog.YtDlpPackage:
+                _installer.InstallTool(_store, package, _store.FilePath(package.Files[0]));
                 break;
         }
     }
@@ -774,6 +802,7 @@ public sealed partial class ClipperEngine
         await _llmGate.WaitAsync().ConfigureAwait(false);
         try { await StopLlmAsync().ConfigureAwait(false); }
         finally { _llmGate.Release(); }
+        await StopSourcesAsync().ConfigureAwait(false);
     }
 
     void CancelLoad()

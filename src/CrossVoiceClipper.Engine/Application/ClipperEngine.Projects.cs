@@ -11,7 +11,7 @@ public sealed partial class ClipperEngine
     {
         lock (_sync)
         {
-            var templates = LatestVersions();
+            var templates = TemplatesById();
             var scanned = Scan(RequireRoot());
             RememberUsage(scanned);
             return scanned.Select(p => ToDto(p, templates)).ToList();
@@ -23,15 +23,16 @@ public sealed partial class ClipperEngine
         lock (_sync) return ToDto(Find(RequireRoot(), id));
     }
 
-    /// <summary>Creates an empty project in its own subfolder (screen 13 A) with a copy of the
-    /// chosen template's latest version (screen 32 B, D21). Without a template, the project
-    /// chooses one later, as a project from before S2 does.</summary>
+    /// <summary>Creates an empty project in its own subfolder (screen 13 A) that uses the chosen
+    /// template, all its categories on (screen 32 B, D83). Without a template, the project chooses
+    /// one later, as a project from before S2 does.</summary>
     public ProjectDto CreateProject(string requestedName, string? templateId = null)
     {
         lock (_sync)
         {
             var name = ProjectName.Validate(requestedName);
-            var template = templateId is null ? null : CopyOf(templateId);
+            var chosen = templateId is null ? null : UsableTemplate(templateId);
+            var template = chosen is null ? null : new ProjectTemplateLink(chosen.Id, chosen.Name, new Dictionary<string, bool>());
             var root = RequireRoot();
             var folderName = ProjectName.ToFolderName(name);
             EnsureUnique(Scan(root), name, folderName, except: null);
@@ -58,16 +59,26 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>Opens a project: it becomes the one whose sources are acquired and watched (S3).</summary>
     public ProjectDto OpenProject(Guid id)
     {
+        ProjectDto dto;
         lock (_sync)
         {
             var project = Readable(Find(RequireRoot(), id));
             ProjectStore.UpdateOpened(project.Folder, _time.GetUtcNow());
+            // Switches that turn every category of its template off no longer count: stored as all
+            // on, for a project that could not be written when its template changed, or whose copy
+            // of a template version differed from the template it now follows (D83).
+            if (project.Record!.Template is { } link && _app.GetTemplate(link.TemplateId) is { } template
+                && ProjectSwitches.AllOff(template.Categories, link.Switches))
+                ProjectStore.TidySwitches(project.Folder, template.Categories.Select(c => c.Id).ToHashSet(), startOver: true);
             Log(DiagnosticLevels.Info, EventCodes.ProjectOpened, ClipperException.Arg("name", project.Record!.Name));
             Raise(HostEventKinds.ProjectsChanged);
-            return ToDto(project with { Record = ProjectStore.Read(project.Folder) });
+            dto = ToDto(project with { Record = ProjectStore.Read(project.Folder) });
         }
+        SetOpenProject(id);
+        return dto;
     }
 
     /// <summary>Renames a project and its subfolder (D58). If Windows blocks the folder rename,

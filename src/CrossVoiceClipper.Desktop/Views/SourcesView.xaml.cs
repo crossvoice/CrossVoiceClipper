@@ -1,0 +1,104 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using CrossVoiceClipper.Desktop.ViewModels;
+
+namespace CrossVoiceClipper.Desktop.Views;
+
+/// <summary>The «Fuentes» tab (41 B, 42 C, 43 A): files and folders dropped on it are added, Ctrl+V
+/// with a link opens the add dialog on it, the space bar plays the preview and Esc closes it.</summary>
+public partial class SourcesView : UserControl
+{
+    public SourcesView() => InitializeComponent();
+
+    SourcesViewModel? Model => DataContext as SourcesViewModel;
+
+    void OnDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(DataFormats.UnicodeText) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    async void OnDrop(object sender, DragEventArgs e)
+    {
+        if (Model is not { } model) return;
+        e.Handled = true;
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] paths && paths.Length > 0) await model.DropAsync(paths);
+        else if (e.Data.GetData(DataFormats.UnicodeText) is string text && LooksLikeLink(text)) await model.AddAsync(text.Trim());
+    }
+
+    async void OnKey(object sender, KeyEventArgs e)
+    {
+        if (Model is not { } model || e.OriginalSource is TextBox) return;
+        if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            if (Clipboard.ContainsFileDropList()) await model.DropAsync([.. Clipboard.GetFileDropList().Cast<string>()]);
+            else if (Clipboard.ContainsText() && Clipboard.GetText() is var text && LooksLikeLink(text)) await model.AddAsync(text.Trim());
+            return;
+        }
+        if (model.Detail is not { } detail || e.OriginalSource is ComboBox) return;
+        if (e.Key == Key.Space)
+        {
+            detail.PlayCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            model.CloseDetail();
+            e.Handled = true;
+        }
+    }
+
+    static bool LooksLikeLink(string text)
+    {
+        var trimmed = text.Trim();
+        return trimmed.Length < 2048 && !trimmed.Contains('\n') && (trimmed.Contains("youtu", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Contains("twitch.tv", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("http", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>«DropDownClosed» is not a routed event, so each list subscribes when it loads.</summary>
+    void LanguageLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ComboBox box) return;
+        box.DropDownClosed -= LanguageClosed;
+        box.DropDownClosed += LanguageClosed;
+    }
+
+    /// <summary>A language list commits its choice when it closes, never while keys move through it.</summary>
+    void LanguageClosed(object? sender, EventArgs e)
+    {
+        if (sender is not ComboBox { SelectedItem: LanguageChoice choice } box) return;
+        switch (box.DataContext)
+        {
+            case SourceFileRow file: file.Choose(choice); break;
+            case SourceRow row: row.Choose(choice); break;
+            case SourceDetailViewModel detail: detail.Choose(choice); break;
+        }
+    }
+
+    /// <summary>On a closed language list, a key opens it (and types into it) instead of changing the
+    /// language at once.</summary>
+    void LanguageKey(object sender, KeyEventArgs e)
+    {
+        if (sender is ComboBox { IsDropDownOpen: false } box && e.Key is not (Key.Tab or Key.Escape or Key.LeftShift or Key.RightShift or Key.LeftCtrl
+                or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.System))
+        {
+            box.IsDropDownOpen = true;
+            if (e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End or Key.Enter or Key.Space or Key.F4) e.Handled = true;
+        }
+    }
+
+    void ShowRowMenu(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.ContextMenu is not { } menu) return;
+        menu.DataContext = button.DataContext;
+        menu.PlacementTarget = button;
+        menu.Placement = PlacementMode.Custom;
+        // Right-aligned under the «⋯» button.
+        menu.CustomPopupPlacementCallback = (popup, target, _) =>
+            [new CustomPopupPlacement(new Point(target.Width - popup.Width, target.Height + 6), PopupPrimaryAxis.Horizontal)];
+        menu.IsOpen = true;
+    }
+}

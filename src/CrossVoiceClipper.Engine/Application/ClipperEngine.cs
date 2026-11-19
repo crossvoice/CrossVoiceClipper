@@ -18,13 +18,16 @@ public sealed class EngineOptions
     internal IRecycleBin? RecycleBin { get; init; }
     /// <summary>Model provisioning and the LLM runtime (S1).</summary>
     public ModelsOptions Models { get; init; } = new();
+    /// <summary>Sources and their acquisition (S3).</summary>
+    public SourcesOptions Sources { get; init; } = new();
     /// <summary>The built-in templates of «this Clipper»; tests give later versions (D72).</summary>
     internal IReadOnlyList<Infrastructure.Categories.BuiltInTemplate>? BuiltInTemplates { get; init; }
 }
 
 /// <summary>The Engine's use cases: settings, the library root and projects (S0), models
-/// (S1), and category templates with each project's categories (S2). Every call is serialized, so a rename never
-/// races a delete or a library move. Failures are typed <see cref="ClipperException"/>s.</summary>
+/// (S1), category templates with each project's categories (S2), and sources with their acquisition
+/// (S3). Every call is serialized, so a rename never races a delete or a library move. Failures are
+/// typed <see cref="ClipperException"/>s.</summary>
 public sealed partial class ClipperEngine
 {
     readonly object _sync = new();
@@ -50,6 +53,7 @@ public sealed partial class ClipperEngine
         var pruned = _diagnostics.Prune();
         if (pruned > 0) Log(DiagnosticLevels.Info, EventCodes.DiagnosticsPruned, ClipperException.Arg("files", pruned.ToString()));
         InitializeModels(options);
+        InitializeSources(options);
     }
 
     /// <summary>Raised for every change and progress step; the Host streams these to clients.</summary>
@@ -198,9 +202,9 @@ public sealed partial class ClipperEngine
     static Guid StableId(string folder) =>
         new(MD5.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(folder).ToUpperInvariant())));
 
-    ProjectDto ToDto(ScannedProject project) => ToDto(project, LatestVersions());
+    ProjectDto ToDto(ScannedProject project) => ToDto(project, TemplatesById());
 
-    ProjectDto ToDto(ScannedProject project, IReadOnlyDictionary<string, (string Name, int? Latest)> templates)
+    ProjectDto ToDto(ScannedProject project, IReadOnlyDictionary<string, TemplateRow> templates)
     {
         var size = SafeMeasure(project.Folder);
         return new ProjectDto(
@@ -212,7 +216,14 @@ public sealed partial class ClipperEngine
             project.Record?.OpenedUtc,
             size.Bytes,
             project.Problem,
-            TemplateInfo(project.Record?.Template, templates));
+            TemplateInfo(project.Record?.Template, project.Record?.Template is { } link ? templates.GetValueOrDefault(link.TemplateId) : null),
+            project.Record is null ? 0 : SafeSourceCount(project.Folder));
+    }
+
+    static int SafeSourceCount(string folder)
+    {
+        try { return ProjectStore.ReadSources(folder).Sources.Count; }
+        catch (ClipperException) { return 0; }
     }
 
     static FolderSize SafeMeasure(string folder)

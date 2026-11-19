@@ -86,7 +86,7 @@ public sealed class HostClient : IDisposable
     public Task DeleteProjectAsync(Guid id, bool permanent, CancellationToken ct = default) => Send<object>(HttpMethod.Delete, $"api/projects/{id:D}?permanent={(permanent ? "true" : "false")}", null, ct);
 
     public Task<ProjectCategoriesDto> ProjectCategoriesAsync(Guid id, CancellationToken ct = default) => Get<ProjectCategoriesDto>($"api/projects/{id:D}/categories", ct);
-    public Task<ProjectCategoriesDto> ChooseProjectTemplateAsync(Guid id, string templateId, CancellationToken ct = default) =>
+    public Task<ProjectCategoriesDto> SetProjectTemplateAsync(Guid id, string templateId, CancellationToken ct = default) =>
         Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/template", new ProjectTemplateRequest(templateId), ct);
     public Task<ProjectCategoriesDto> SetCategoryEnabledAsync(Guid id, string categoryId, bool enabled, CancellationToken ct = default) =>
         Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/categories/{Uri.EscapeDataString(categoryId)}", new CategorySwitchRequest(enabled), ct);
@@ -94,10 +94,6 @@ public sealed class HostClient : IDisposable
         Send<ProjectCategoriesDto>(HttpMethod.Post, $"api/projects/{id:D}/categories/enable-all", null, ct);
     public Task<ProjectCategoriesDto> SetProjectAudioAsync(Guid id, bool? noiseReduction, CancellationToken ct = default) =>
         Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/audio", new ProjectAudioRequest(noiseReduction), ct);
-    public Task<TemplateUpdatePreviewDto> PreviewTemplateUpdateAsync(Guid id, CancellationToken ct = default) =>
-        Get<TemplateUpdatePreviewDto>($"api/projects/{id:D}/template/update", ct);
-    public Task<ProjectCategoriesDto> ApplyTemplateUpdateAsync(Guid id, TemplateUpdateRequest request, CancellationToken ct = default) =>
-        Send<ProjectCategoriesDto>(HttpMethod.Post, $"api/projects/{id:D}/template/update", request, ct);
 
     public Task<ProcessingSettingsDto> ProcessingSettingsAsync(CancellationToken ct = default) => Get<ProcessingSettingsDto>("api/settings/processing", ct);
     public Task<ProcessingSettingsDto> SetProcessingSettingsAsync(ProcessingSettingsDto value, CancellationToken ct = default) =>
@@ -116,12 +112,6 @@ public sealed class HostClient : IDisposable
         Send<TemplateDetailDto>(HttpMethod.Put, $"api/templates/{T(id)}/categories/{T(categoryId)}", request, ct);
     public Task<TemplateDetailDto> RemoveCategoryAsync(string id, string categoryId, CancellationToken ct = default) =>
         Send<TemplateDetailDto>(HttpMethod.Delete, $"api/templates/{T(id)}/categories/{T(categoryId)}", null, ct);
-    public Task<TemplateDetailDto> RestoreCategoryAsync(string id, string categoryId, CancellationToken ct = default) =>
-        Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/categories/{T(categoryId)}/restore", null, ct);
-    public Task<TemplateDetailDto> PublishTemplateAsync(string id, CancellationToken ct = default) =>
-        Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/publish", null, ct);
-    public Task<TemplateDetailDto> DiscardDraftAsync(string id, CancellationToken ct = default) =>
-        Send<TemplateDetailDto>(HttpMethod.Delete, $"api/templates/{T(id)}/draft", null, ct);
 
     public Task<TemplateDetailDto> AcceptBuiltInUpdateAsync(string id, CancellationToken ct = default) =>
         Send<TemplateDetailDto>(HttpMethod.Post, $"api/templates/{T(id)}/builtin-update/accept", null, ct);
@@ -146,6 +136,25 @@ public sealed class HostClient : IDisposable
         Send<ModelsDto>(HttpMethod.Delete, $"api/models/llms/{Uri.EscapeDataString(id)}", null, ct);
     public Task<ModelsDto> LoadLlmAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/llm/load", null, ct, _stream);
     public Task<ModelsDto> ReleaseLlmAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/llm/release", null, ct);
+
+    public Task CloseProjectAsync(Guid id, CancellationToken ct = default) => Send<object>(HttpMethod.Post, $"api/projects/{id:D}/close", null, ct);
+    public Task<ProjectSourcesDto> SourcesAsync(Guid id, CancellationToken ct = default) => Get<ProjectSourcesDto>($"api/projects/{id:D}/sources", ct);
+    /// <summary>No time limit: a large folder takes a while to list.</summary>
+    public Task<SourcesAddedDto> AddSourcesAsync(Guid id, SourceAddRequest request, CancellationToken ct = default) =>
+        Send<SourcesAddedDto>(HttpMethod.Post, $"api/projects/{id:D}/sources", request, ct, _stream);
+    public Task<ProjectSourcesDto> RemoveSourceAsync(Guid id, Guid sourceId, CancellationToken ct = default) =>
+        Send<ProjectSourcesDto>(HttpMethod.Delete, $"api/projects/{id:D}/sources/{sourceId:D}", null, ct);
+    public Task<ProjectSourcesDto> RetrySourceAsync(Guid id, Guid sourceId, CancellationToken ct = default) =>
+        Send<ProjectSourcesDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/{sourceId:D}/retry", null, ct);
+    public Task<ProjectSourcesDto> SetSourceLanguageAsync(Guid id, Guid sourceId, SourceLanguageRequest request, CancellationToken ct = default) =>
+        Send<ProjectSourcesDto>(HttpMethod.Put, $"api/projects/{id:D}/sources/{sourceId:D}/language", request, ct);
+    public Task<ProjectSourcesDto> SetSourceRangeAsync(Guid id, Guid sourceId, SourceRangeRequest request, CancellationToken ct = default) =>
+        Send<ProjectSourcesDto>(HttpMethod.Put, $"api/projects/{id:D}/sources/{sourceId:D}/range", request, ct);
+    public Task<WaveformDto> WaveformAsync(Guid id, Guid itemId, int bins, CancellationToken ct = default) =>
+        Get<WaveformDto>($"api/projects/{id:D}/sources/items/{itemId:D}/waveform?bins={bins}", ct);
+    /// <summary>No time limit: reading a link can wait for yt-dlp to update itself first (D77).</summary>
+    public Task<LinkCheckDto> CheckLinkAsync(string url, CancellationToken ct = default) =>
+        Send<LinkCheckDto>(HttpMethod.Post, "api/links/check", new LinkCheckRequest(url), ct, _stream);
 
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);

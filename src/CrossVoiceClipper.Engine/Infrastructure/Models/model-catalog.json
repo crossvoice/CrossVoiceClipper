@@ -340,6 +340,45 @@
    "downloadBytes": 38603975
   },
   {
+   "id": "tools.ffmpeg",
+   "group": "tools",
+   "files": [
+    {
+     "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip",
+     "path": "tools/downloads/ffmpeg.zip",
+     "size": 114768076,
+     "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba"
+    }
+   ],
+   "downloadBytes": 114768076
+  },
+  {
+   "id": "tools.deno",
+   "group": "tools",
+   "files": [
+    {
+     "url": "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip",
+     "path": "tools/downloads/deno.zip",
+     "size": 42917472,
+     "sha256": "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf"
+    }
+   ],
+   "downloadBytes": 42917472
+  },
+  {
+   "id": "tools.ytdlp",
+   "group": "tools",
+   "files": [
+    {
+     "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.10.26/yt-dlp.exe",
+     "path": "tools/downloads/yt-dlp.exe",
+     "size": 23575744,
+     "sha256": "f5389d3698ecde4ef06f4e6b1ce0294fe9ac1396228c8990b8d3416d6d177a7d"
+    }
+   ],
+   "downloadBytes": 23575744
+  },
+  {
    "id": "audio.transcription",
    "group": "audio",
    "files": [

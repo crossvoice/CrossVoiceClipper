@@ -60,23 +60,19 @@ public sealed class TemplateListItem(TemplateSummaryDto dto)
     public string Name => Dto.Name;
     public bool IsBuiltIn => Dto.BuiltIn;
     public bool IsMine => !Dto.BuiltIn;
-    public bool HasDraft => Dto.HasDraft;
     public string Meta
     {
         get
         {
             var categories = Loc.Plural("Templates.CategoryCount", Dto.CategoryCount);
-            if (Dto.LatestVersion is not int version) return Loc.Format("Templates.Meta.Unpublished", ("categories", categories));
-            var projects = Dto.ProjectCount == 0 ? Loc.Text("Templates.Meta.NoProjects")
-                : Dto.ProjectsBehind == 0 ? Loc.Plural("Templates.Meta.Projects", Dto.ProjectCount)
-                : Loc.Plural("Templates.Meta.ProjectsBehind", Dto.ProjectCount, ("behind", Dto.ProjectsBehind));
-            return Loc.Format("Templates.Meta", ("version", version), ("categories", categories), ("projects", projects));
+            var projects = Dto.ProjectCount == 0 ? Loc.Text("Templates.Meta.NoProjects") : Loc.Plural("Templates.Meta.Projects", Dto.ProjectCount);
+            return Loc.Format("Templates.Meta", ("categories", categories), ("projects", projects));
         }
     }
 }
 
-/// <summary>A category chip of the selected template, with its draft mark.</summary>
-public sealed class CategoryChipItem(CategoryDto category, string? mark) : ObservableObject
+/// <summary>A category chip of the selected template.</summary>
+public sealed class CategoryChipItem(CategoryDto category) : ObservableObject
 {
     bool _selected;
     public CategoryDto Category { get; } = category;
@@ -84,16 +80,14 @@ public sealed class CategoryChipItem(CategoryDto category, string? mark) : Obser
     public string Name => Category.Name;
     public string Suffix => CategoryDisplay.KindSuffix(Category);
     public bool HasSuffix => Suffix.Length > 0;
-    /// <summary>«added», «changed» or «removed» in the draft, or null.</summary>
-    public string? Mark { get; } = mark;
-    public bool IsRemoved => Mark == CategoryChanges.Removed;
     public string Tooltip => CategoryDisplay.Tooltip(Category);
     public bool IsSelected { get => _selected; set => Set(ref _selected, value); }
 }
 
 /// <summary>The Categories page (screen 31 A): templates, the selected template's categories as
-/// one list of chips with the draft's marks, and the selected category's editor (D73, D74). Every
-/// template is edited; built-in ones are not renamed or deleted (D72).</summary>
+/// one list of chips, and the selected category's editor (D73, D74). Every template is edited;
+/// built-in ones are not renamed or deleted (D72). Edits save themselves and reach the projects that
+/// use the template at once (D83).</summary>
 public sealed class CategoriesPageViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
@@ -108,15 +102,13 @@ public sealed class CategoriesPageViewModel : ObservableObject
     {
         _shell = shell;
         NewTemplateCommand = new RelayCommand(async () => await NewTemplateAsync(null));
-        DuplicateCommand = new RelayCommand(async () => { if (Selected is { } t) await NewTemplateAsync(t.Dto); }, () => Selected is { Dto.LatestVersion: not null });
+        DuplicateCommand = new RelayCommand(async () => { if (Selected is { } t) await NewTemplateAsync(t.Dto); }, () => Selected is { Dto.CategoryCount: > 0 });
         RenameCommand = new RelayCommand(async () => await RenameAsync(), () => CanManage);
         DeleteCommand = new RelayCommand(async () => await DeleteAsync(), () => CanManage);
-        RemoveChipCommand = new RelayCommand(async p => { if (p is CategoryChipItem chip) await RemoveChipAsync(chip); }, _ => CanEdit);
+        RemoveChipCommand = new RelayCommand(async p => { if (p is CategoryChipItem chip) await RemoveCategoryAsync(chip.Id); }, _ => CanEdit);
         AcceptBuiltInCommand = new RelayCommand(async () => await BuiltInChoiceAsync(accept: true));
         KeepBuiltInCommand = new RelayCommand(async () => await BuiltInChoiceAsync(accept: false));
         AddCategoryCommand = new RelayCommand(async () => await AddCategoryAsync(), () => CanEdit);
-        PublishCommand = new RelayCommand(async () => await PublishAsync(), () => CanEdit && ChangeCount > 0);
-        DiscardCommand = new RelayCommand(async () => await DiscardAsync(), () => CanEdit && ChangeCount > 0);
         SelectChipCommand = new RelayCommand(p => { if (p is CategoryChipItem chip) SelectedChip = chip; });
         ClearCategoryQueryCommand = new RelayCommand(() => CategoryQuery = "");
     }
@@ -131,10 +123,8 @@ public sealed class CategoriesPageViewModel : ObservableObject
     public ICommand RenameCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand AddCategoryCommand { get; }
-    public ICommand PublishCommand { get; }
-    public ICommand DiscardCommand { get; }
     public ICommand SelectChipCommand { get; }
-    /// <summary>The «x» of a chip: removes the category from the draft (D73).</summary>
+    /// <summary>The «x» of a chip: removes the category, after a confirmation (D73, D83).</summary>
     public ICommand RemoveChipCommand { get; }
     public ICommand AcceptBuiltInCommand { get; }
     public ICommand KeepBuiltInCommand { get; }
@@ -160,7 +150,7 @@ public sealed class CategoriesPageViewModel : ObservableObject
     }
 
     public bool HasCategoryQuery => CategoryQuery.Trim().Length > 0;
-    int ShownCount => Chips.Count(c => !c.IsRemoved);
+    int ShownCount => Chips.Count;
     public bool NoCategoryMatch => HasCategoryQuery && Chips.Count == 0;
 
     /// <summary>«24 categorías», or «3 de 24» while searching.</summary>
@@ -234,41 +224,22 @@ public sealed class CategoriesPageViewModel : ObservableObject
     public bool CanManage => Detail is { Summary.BuiltIn: false };
     public bool HasBuiltInUpdate => Detail?.Summary.BuiltInUpdate is not null;
     public string BuiltInUpdateTitle => Loc.Format("Templates.BuiltInUpdate.Title", ("name", Detail?.Summary.Name ?? ""));
-    public int ChangeCount => Detail?.ChangeCount ?? 0;
-    public bool HasChanges => CanEdit && ChangeCount > 0;
-    public bool IsEmpty => Detail is { Categories.Count: 0, Removed.Count: 0 };
+    public bool IsEmpty => Detail is { Categories.Count: 0 };
     public string TemplateName => Detail?.Summary.Name ?? "";
 
-    /// <summary>«Versión 2», «Versión 3 · borrador» or «Borrador · sin publicar».</summary>
-    public string VersionText => Detail?.Summary switch
-    {
-        null => "",
-        { LatestVersion: null } => Loc.Text("Templates.Version.Unpublished"),
-        { LatestVersion: int v } when HasChanges => Loc.Format("Templates.Version.Draft", ("version", v + 1)),
-        { LatestVersion: int v } => Loc.Format("Templates.Version", ("version", v)),
-    };
-
-    public bool VersionIsDraft => HasChanges || Detail?.Summary.LatestVersion is null;
-    public PillKind VersionKind => VersionIsDraft ? PillKind.Warn : PillKind.Neutral;
-
+    /// <summary>«De serie · La usan 2 proyectos, que siguen cada cambio».</summary>
     public string SubtitleText
     {
         get
         {
             if (Detail?.Summary is not { } s) return "";
-            if (s.BuiltIn && !HasChanges && s.LatestVersion == 1) return Loc.Text("Templates.Subtitle.BuiltIn");
             var parts = new List<string>();
             if (s.BuiltIn) parts.Add(Loc.Text("Templates.Subtitle.BuiltInShort"));
             if (s.BasedOn is { } source) parts.Add(Loc.Format("Templates.Subtitle.BasedOn", ("name", source)));
-            parts.Add(s.ProjectCount == 0 ? Loc.Text("Templates.Subtitle.NoProjects")
-                : s.ProjectsBehind > 0 ? Loc.Plural("Templates.Subtitle.Behind", s.ProjectsBehind)
-                : Loc.Plural("Templates.Subtitle.UpToDate", s.ProjectCount));
+            parts.Add(s.ProjectCount == 0 ? Loc.Text("Templates.Subtitle.NoProjects") : Loc.Plural("Templates.Subtitle.Projects", s.ProjectCount));
             return string.Join(" · ", parts);
         }
     }
-
-    public string DraftText => Loc.Plural("Templates.Draft.Changes", ChangeCount);
-    public string PublishText => Loc.Format("Templates.Publish", ("version", (Detail?.Summary.LatestVersion ?? 0) + 1));
 
     public string? Error
     {
@@ -345,10 +316,7 @@ public sealed class CategoriesPageViewModel : ObservableObject
         var sameTemplate = Detail?.Summary.Id == detail.Summary.Id;
         Detail = detail;
         Error = null;
-        var removed = detail.Removed.Select(c => new CategoryChipItem(c, CategoryChanges.Removed)).ToList();
-        var chips = detail.Categories.Select(c => new CategoryChipItem(c, detail.Changes.GetValueOrDefault(c.Id))).ToList();
-        // A removed category shows after the others, struck through.
-        var all = chips.Concat(removed).ToList();
+        var all = detail.Categories.Select(c => new CategoryChipItem(c)).ToList();
         if (!sameTemplate) _categoryQuery = "";
         _chips = all;
         RebuildChips();
@@ -357,9 +325,9 @@ public sealed class CategoriesPageViewModel : ObservableObject
         Raise(nameof(CategoryCountText));
         Raise(nameof(NoCategoryMatch));
         var target = all.FirstOrDefault(c => c.Id == keep) ?? (sameTemplate ? null : all.FirstOrDefault());
-        if (target is not null && Editor is { } editor && editor.CategoryId == target.Id && editor.IsRemoved == target.IsRemoved && sameTemplate)
+        if (target is not null && Editor is { } editor && editor.CategoryId == target.Id && sameTemplate)
         {
-            // Keep the editor (and what is being typed); only its marks and lists follow.
+            // Keep the editor (and what is being typed); only its lists follow.
             if (_selectedChip is not null) _selectedChip.IsSelected = false;
             _selectedChip = target;
             target.IsSelected = true;
@@ -388,6 +356,7 @@ public sealed class CategoriesPageViewModel : ObservableObject
 
     async Task DeleteAsync()
     {
+        if (Editor is { } editor) await editor.FlushAsync();
         if (Detail?.Summary is not { } s) return;
         var text = s.ProjectCount == 0 ? Loc.Text("Templates.DeleteDialog.NoProjects") : Loc.Plural("Templates.DeleteDialog.Projects", s.ProjectCount);
         var done = await _shell.Dialogs.ConfirmAsync(_shell, Loc.Text("Templates.DeleteDialog.Caption"),
@@ -405,54 +374,6 @@ public sealed class CategoriesPageViewModel : ObservableObject
         await RefreshListAsync();
     }
 
-    async Task PublishAsync()
-    {
-        // Everything typed is saved first, so the version holds what the editor shows.
-        if (Editor is { } editor) await editor.FlushAsync();
-        if (Detail is not { } detail) return;
-        var version = (detail.Summary.LatestVersion ?? 0) + 1;
-        var summary = Loc.Format("Templates.PublishDialog.Text",
-            ("added", detail.Changes.Count(c => c.Value == CategoryChanges.Added)),
-            ("changed", detail.Changes.Count(c => c.Value == CategoryChanges.Changed)),
-            ("removed", detail.Removed.Count));
-        var projects = detail.Summary.ProjectCount == 0 ? "" : "\n\n" + Loc.Plural("Templates.PublishDialog.Projects", detail.Summary.ProjectCount, ("version", detail.Summary.LatestVersion ?? 0));
-        TemplateDetailDto? published = null;
-        var done = await _shell.Dialogs.ConfirmAsync(_shell, Loc.Format("Templates.PublishDialog.Caption", ("name", detail.Summary.Name)),
-            Loc.Format("Templates.PublishDialog.Question", ("version", version)), summary + projects,
-            Loc.Format("Templates.Publish", ("version", version)), danger: false,
-            async () => published = await _shell.Client.PublishTemplateAsync(detail.Summary.Id));
-        if (done && published is not null)
-        {
-            ForgetSuggestions(detail.Summary.Id);
-            ShowDetail(published, SelectedChip?.Id);
-            await RefreshListAsync();
-        }
-    }
-
-    async Task DiscardAsync()
-    {
-        // Pending saves land before the dialog, never after the discard (review finding 2).
-        if (Editor is { } editor) await editor.FlushAsync();
-        if (Detail is not { } detail) return;
-        TemplateDetailDto? discarded = null;
-        var text = detail.Summary.LatestVersion is not int v ? Loc.Text("Templates.DiscardDialog.Empty")
-            : detail.Summary.BuiltInUpdate is not null ? Loc.Format("Templates.DiscardDialog.TextBuiltInUpdate", ("version", v))
-            : Loc.Format("Templates.DiscardDialog.Text", ("version", v));
-        var done = await _shell.Dialogs.ConfirmAsync(_shell, Loc.Text("Templates.DiscardDialog.Caption"),
-            Loc.Plural("Templates.DiscardDialog.Question", detail.ChangeCount), text, Loc.Text("Templates.Discard"), danger: true,
-            async () => discarded = await _shell.Client.DiscardDraftAsync(detail.Summary.Id));
-        if (done && discarded is not null)
-        {
-            ForgetSuggestions(detail.Summary.Id);
-            // A new editor: the discarded text must not stay in the fields.
-            var keep = SelectedChip?.Id;
-            Editor = null;
-            _selectedChip = null;
-            ShowDetail(discarded, keep);
-            await RefreshListAsync();
-        }
-    }
-
     readonly HashSet<string> _removing = [];
     DateTime _lastRemovalUtc = DateTime.MinValue;
 
@@ -462,26 +383,53 @@ public sealed class CategoriesPageViewModel : ObservableObject
     public bool JustRemoved => DateTime.UtcNow - _lastRemovalUtc < TimeSpan.FromMilliseconds(500);
     public void NoteRemoval() => _lastRemovalUtc = DateTime.UtcNow;
 
-    async Task RemoveChipAsync(CategoryChipItem chip)
+    /// <summary>Removes a category after a confirmation: it cannot be undone, and the projects that use
+    /// the template stop looking for it (D83). What is being typed in the editor lands first; a
+    /// cancelled removal lets the editor save again.</summary>
+    public async Task RemoveCategoryAsync(string categoryId)
     {
-        if (Detail is not { } detail || chip.IsRemoved || JustRemoved) return;
-        if (Editor is { } editor && editor.CategoryId == chip.Id)
-        {
-            editor.RemoveCommand.Execute(null);
-            return;
-        }
+        if (Detail is not { } detail || JustRemoved) return;
         // A second click while the first removal runs does nothing (review of D72–D74, finding 7).
-        if (!_removing.Add(chip.Id)) return;
+        if (!_removing.Add(categoryId)) return;
+        var editor = Editor;
+        var own = editor?.CategoryId == categoryId;
+        TemplateDetailDto? removed = null;
         try
         {
-            if (Editor is { } other) await other.FlushAsync();
-            var removed = await _shell.Client.RemoveCategoryAsync(detail.Summary.Id, chip.Id);
+            if (editor is not null)
+            {
+                if (own) await editor.FreezeAsync();
+                else await editor.FlushAsync();
+            }
+            var shown = Detail is { } now && now.Summary.Id == detail.Summary.Id ? now : detail;
+            if (shown.Categories.FirstOrDefault(c => c.Id == categoryId) is not { } category) return;
+            // The project list is read again, so a project copied into the library since counts
+            // before an irreversible removal (review of D83, L8).
+            var projects = shown.Summary.ProjectCount;
+            try
+            {
+                await _shell.Client.ProjectsAsync();
+                projects = (await _shell.Client.TemplateAsync(detail.Summary.Id)).Summary.ProjectCount;
+            }
+            catch (HostApiException) { }
+            var text = projects == 0 ? Loc.Text("Templates.RemoveDialog.NoProjects") : Loc.Plural("Templates.RemoveDialog.Projects", projects);
+            var done = await _shell.Dialogs.ConfirmAsync(_shell, Loc.Text("Templates.RemoveDialog.Caption"),
+                Loc.Format("Templates.RemoveDialog.Question", ("name", category.Name)), text, Loc.Text("Templates.RemoveDialog.Action"), danger: true,
+                async () => removed = await _shell.Client.RemoveCategoryAsync(detail.Summary.Id, categoryId));
+            if (!done || removed is null) return;
             NoteRemoval();
-            ShowDetail(removed, SelectedChip?.Id);
+            if (Detail?.Summary.Id == detail.Summary.Id)
+            {
+                if (own) ReplaceEditor(removed, null);
+                else ShowDetail(removed, SelectedChip?.Id);
+            }
             await RefreshListAsync();
         }
-        catch (HostApiException ex) { _shell.ShowError(ex); }
-        finally { _removing.Remove(chip.Id); }
+        finally
+        {
+            _removing.Remove(categoryId);
+            if (own && removed is null) editor?.Thaw();
+        }
     }
 
     async Task BuiltInChoiceAsync(bool accept)
@@ -508,19 +456,12 @@ public sealed class CategoriesPageViewModel : ObservableObject
             // The click was for this template: if another one is shown by now, nothing happens
             // (validation of the review fixes, N1).
             if (Detail is not { } latest || latest.Summary.Id != detail.Summary.Id) return;
-            if (latest.Summary.HasDraft && latest.ChangeCount > 0)
-            {
-                // Like «Descartar cambios», losing the draft is confirmed (review of D72–D74, finding 4).
-                await _shell.Dialogs.ConfirmAsync(_shell, Loc.Format("Templates.BuiltInUpdate.ConfirmCaption", ("name", latest.Summary.Name)),
-                    Loc.Plural("Templates.BuiltInUpdate.ConfirmQuestion", latest.ChangeCount), Loc.Text("Templates.BuiltInUpdate.ConfirmText"),
-                    Loc.Text("Templates.BuiltInUpdate.Accept"), danger: true,
-                    async () => updated = await _shell.Client.AcceptBuiltInUpdateAsync(latest.Summary.Id));
-            }
-            else
-            {
-                try { updated = await _shell.Client.AcceptBuiltInUpdateAsync(latest.Summary.Id); }
-                catch (HostApiException ex) { _shell.ShowError(ex); }
-            }
+            // A waiting version means the user edited the template: replacing the edits, also in the
+            // projects that use it, is confirmed (review of D72–D74, finding 4).
+            await _shell.Dialogs.ConfirmAsync(_shell, Loc.Format("Templates.BuiltInUpdate.ConfirmCaption", ("name", latest.Summary.Name)),
+                Loc.Text("Templates.BuiltInUpdate.ConfirmQuestion"), Loc.Text("Templates.BuiltInUpdate.ConfirmText"),
+                Loc.Text("Templates.BuiltInUpdate.Accept"), danger: true,
+                async () => updated = await _shell.Client.AcceptBuiltInUpdateAsync(latest.Summary.Id));
             if (updated is null) return;
             ForgetSuggestions(latest.Summary.Id);
             ReplaceEditor(updated, SelectedChip?.Id);
@@ -542,11 +483,15 @@ public sealed class CategoriesPageViewModel : ObservableObject
 
     public bool HasSuggestionUndo(string templateId, string categoryId) => _suggestionUndo.ContainsKey((templateId, categoryId));
 
+    /// <summary>The category was edited after «Usar»: «Deshacer» would now undo those edits too, in
+    /// every project, so it goes (review of D83, L6).</summary>
+    public void EditedAfterSuggestion(string templateId, string categoryId) => _suggestionUndo.Remove((templateId, categoryId));
+
     /// <summary>A category whose suggestion was undone offers the suggestions again, even with
     /// the text it had.</summary>
     public bool SuggestionsReopened(string templateId, string categoryId) => _suggestionsReopened.Contains((templateId, categoryId));
 
-    /// <summary>Publishing, discarding or taking Clipper's version ends every «Deshacer» of the template.</summary>
+    /// <summary>Taking Clipper's version ends every «Deshacer» of the template.</summary>
     void ForgetSuggestions(string templateId)
     {
         foreach (var key in _suggestionUndo.Keys.Where(k => k.Template == templateId).ToList()) _suggestionUndo.Remove(key);
@@ -619,7 +564,7 @@ public sealed class CategoriesPageViewModel : ObservableObject
         ShowDetail(detail, categoryId);
     }
 
-    /// <summary>The list's counts and draft marks, without reloading the selected template.</summary>
+    /// <summary>The list's counts, without reloading the selected template.</summary>
     public async Task RefreshListAsync()
     {
         try
@@ -670,8 +615,8 @@ public sealed class SoundOption(CategoryEditorViewModel owner, string group, boo
 }
 
 /// <summary>The category editor (31 A). Every change saves itself after a short pause, sending
-/// only the fields that changed, so a refused name never blocks the definition (D70). A removed
-/// category is shown read-only.</summary>
+/// only the fields that changed, so a refused name never blocks the definition (D70), and reaches
+/// the projects that use the template at once (D83).</summary>
 public sealed class CategoryEditorViewModel : ObservableObject
 {
     readonly CategoriesPageViewModel _page;
@@ -703,30 +648,24 @@ public sealed class CategoryEditorViewModel : ObservableObject
         foreach (var e in text.Examples) Examples.Add(new ExampleItem(this, e));
         foreach (var g in SoundGroups.All) Sounds.Add(new SoundOption(this, g, category.SoundGroups.Contains(g)));
         _loading = false;
-        IsReadOnly = chip.IsRemoved;
         SuggestionGroups = [new SuggestionGroupOption(null, Loc.Text("Category.Suggestions.AllGroups")),
             .. (page.Suggestions?.Groups ?? []).Select(g => new SuggestionGroupOption(g.Id, Pick(g.Label)))];
         _suggestionGroup = SuggestionGroups[0];
         UseSuggestionCommand = new RelayCommand(async p => { if (p is SuggestionRow row) await _page.ApplySuggestionAsync(this, row.Dto); });
         UndoSuggestionCommand = new RelayCommand(async () => await _page.UndoSuggestionAsync(this));
-        _offersSuggestions = !chip.IsRemoved && chip.Mark == CategoryChanges.Added && page.Suggestions is not null
+        _offersSuggestions = page.Suggestions is not null
             && !page.HasSuggestionUndo(_templateId, chip.Id)
             && (_definition.Trim().Length == 0 || page.SuggestionsReopened(_templateId, chip.Id));
         RebuildSuggestions();
-        AddExampleCommand = new RelayCommand(() => { Examples.Add(new ExampleItem(this, "")); ExamplesEdited(); }, () => !IsReadOnly);
-        RemoveCommand = new RelayCommand(async () => await RemoveAsync(), () => !IsReadOnly);
-        RestoreCommand = new RelayCommand(async () => await RestoreAsync());
+        AddExampleCommand = new RelayCommand(() => { Examples.Add(new ExampleItem(this, "")); ExamplesEdited(); });
+        RemoveCommand = new RelayCommand(async () => await _page.RemoveCategoryAsync(CategoryId));
     }
 
     public string CategoryId => _chip.Id;
-    public bool IsReadOnly { get; }
-    public bool IsEditable => !IsReadOnly;
-    public bool IsRemoved => _chip.IsRemoved;
     public ObservableCollection<ExampleItem> Examples { get; } = [];
     public ObservableCollection<SoundOption> Sounds { get; } = [];
     public ICommand AddExampleCommand { get; }
     public ICommand RemoveCommand { get; }
-    public ICommand RestoreCommand { get; }
 
     // ------------------------------------------------------------------ suggestions (D73)
 
@@ -739,11 +678,11 @@ public sealed class CategoryEditorViewModel : ObservableObject
     public ICommand UseSuggestionCommand { get; }
     public ICommand UndoSuggestionCommand { get; }
 
-    /// <summary>A new category opened without a definition shows the suggestions, as in the
-    /// prototype; they stay while it is edited, so the layout does not move while typing.</summary>
+    /// <summary>A category opened without a definition, as a new one is, shows the suggestions, as in
+    /// the prototype; they stay while it is edited, so the layout does not move while typing.</summary>
     public bool ShowsSuggestions => _offersSuggestions;
-    /// <summary>«Deshacer» shows only while the category is still new in the draft.</summary>
-    public bool HasSuggestionUndo => !IsReadOnly && _chip.Mark == CategoryChanges.Added && _page.HasSuggestionUndo(_templateId, CategoryId);
+    /// <summary>«Deshacer» shows after «Usar», while Clipper is open.</summary>
+    public bool HasSuggestionUndo => _page.HasSuggestionUndo(_templateId, CategoryId);
 
     /// <summary>The examples and exclusions show under the definition while the suggestions take
     /// the right, and on the right otherwise: one presenter each, never both (finding 9).</summary>
@@ -788,24 +727,6 @@ public sealed class CategoryEditorViewModel : ObservableObject
         Raise(nameof(SuggestionStatus));
     }
 
-    public string Eyebrow => _chip.Mark switch
-    {
-        CategoryChanges.Added => Loc.Text("Category.Editor.Added"),
-        CategoryChanges.Changed => Loc.Text("Category.Editor.Changed"),
-        CategoryChanges.Removed => Loc.Text("Category.Editor.Removed"),
-        _ => Loc.Text("Category.Editor.Eyebrow"),
-    };
-
-    public string MarkText => _chip.Mark switch
-    {
-        CategoryChanges.Added => Loc.Text("Category.Mark.Added"),
-        CategoryChanges.Changed => Loc.Text("Category.Mark.Changed"),
-        _ => "",
-    };
-
-    public bool HasMark => MarkText.Length > 0;
-    public bool MarkIsAdded => _chip.Mark == CategoryChanges.Added;
-
     public string Title => Name.Trim().Length > 0 ? Name : _chip.Name;
 
     public string Name
@@ -845,11 +766,11 @@ public sealed class CategoryEditorViewModel : ObservableObject
     }
 
     public bool HasNameError => NameError is not null;
-    public string SavedText => IsReadOnly ? "" : Loc.Text("Category.Editor.Autosave");
+    public string SavedText => Loc.Text("Category.Editor.Autosave");
 
     void SetKind(string kind)
     {
-        if (_kind == kind || IsReadOnly) return;
+        if (_kind == kind) return;
         _kind = kind;
         _kindDirty = true;
         Raise(nameof(IsSpeech));
@@ -875,7 +796,6 @@ public sealed class CategoryEditorViewModel : ObservableObject
 
     public void RemoveExample(ExampleItem item)
     {
-        if (IsReadOnly) return;
         Examples.Remove(item);
         ExamplesEdited();
     }
@@ -900,7 +820,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
 
     void Schedule()
     {
-        if (IsReadOnly || _loading || _frozen) return;
+        if (_loading || _frozen) return;
         _save.Stop();
         _save.Start();
     }
@@ -920,15 +840,11 @@ public sealed class CategoryEditorViewModel : ObservableObject
         return SaveAsync();
     }
 
-    /// <summary>The page refreshed: keep what the user typed, follow the marks and lists.</summary>
+    /// <summary>The page refreshed: keep what the user typed, follow the lists.</summary>
     public void Refresh(TemplateDetailDto detail, CategoryChipItem chip)
     {
         _chip = chip;
         Raise(nameof(HasSuggestionUndo));
-        Raise(nameof(Eyebrow));
-        Raise(nameof(MarkText));
-        Raise(nameof(HasMark));
-        Raise(nameof(MarkIsAdded));
     }
 
     bool Dirty => _nameDirty || _kindDirty || _soundsDirty || _textDirty;
@@ -948,8 +864,8 @@ public sealed class CategoryEditorViewModel : ObservableObject
 
     bool IsCurrent => _page.Editor == this && _page.Detail?.Summary.Id == _templateId;
 
-    /// <summary>A saved draft reaches the page only while it still shows this template and this
-    /// editor; otherwise only the list's marks follow (review finding 1).</summary>
+    /// <summary>A saved template reaches the page only while it still shows this template and this
+    /// editor; otherwise only the list follows (review finding 1).</summary>
     void Deliver(TemplateDetailDto detail)
     {
         if (IsCurrent) _page.OnSaved(detail);
@@ -975,6 +891,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
             Language: Loc.Instance.Language);
         var (name, kind, sounds, text) = (_nameDirty, _kindDirty, _soundsDirty, _textDirty);
         _nameDirty = _kindDirty = _soundsDirty = _textDirty = false;
+        _page.EditedAfterSuggestion(_templateId, CategoryId);
         try
         {
             Deliver(await _page.Shell.Client.UpdateCategoryAsync(_templateId, CategoryId, request));
@@ -1006,46 +923,6 @@ public sealed class CategoryEditorViewModel : ObservableObject
             // Changes typed during the request stay dirty too.
             _nameDirty |= name; _kindDirty |= kind; _soundsDirty |= sounds; _textDirty |= text;
             Report(ex);
-        }
-    }
-
-    bool _removing;
-
-    async Task RemoveAsync()
-    {
-        // A second click while the removal runs does nothing (review of D72–D74, finding 7).
-        if (_removing || _page.JustRemoved) return;
-        _removing = true;
-        // Edits of a category being removed are dropped; a save in flight lands first.
-        _save.Stop();
-        _nameDirty = _kindDirty = _soundsDirty = _textDirty = false;
-        await _chain;
-        try
-        {
-            var detail = await _page.Shell.Client.RemoveCategoryAsync(_templateId, CategoryId);
-            _page.NoteRemoval();
-            _page.ShowDetail(detail, CategoryId);
-            _ = _page.RefreshListAsync();
-        }
-        catch (HostApiException ex)
-        {
-            _removing = false;
-            _page.Shell.ShowError(ex);
-        }
-    }
-
-    async Task RestoreAsync()
-    {
-        try
-        {
-            var detail = await _page.Shell.Client.RestoreCategoryAsync(_templateId, CategoryId);
-            _page.ShowDetail(detail, null);
-            _page.SelectedChip = _page.Chips.FirstOrDefault(c => c.Id == CategoryId);
-            _ = _page.RefreshListAsync();
-        }
-        catch (HostApiException ex)
-        {
-            _page.Error = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
         }
     }
 }

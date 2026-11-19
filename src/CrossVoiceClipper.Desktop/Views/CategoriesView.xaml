@@ -8,15 +8,12 @@
   <!-- Screen 31 A (D69) in the prototype's arrangement (D73): templates on the left; on the right,
        the selected template's categories as chips across the whole width, in one list (D74), with a search,
        and below them the selected category's editor, its fields on the left and the suggestions
-       (a new category) or its examples on the right. Every template is edited in a draft that
-       saves itself (D70, D72). -->
+       (a new category) or its examples on the right. Every edit saves itself and reaches the
+       projects that use the template at once (D83). -->
   <UserControl.Resources>
     <Style x:Key="ChipName" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
       <Setter Property="TextWrapping" Value="NoWrap"/>
-      <Style.Triggers>
-        <DataTrigger Binding="{Binding IsRemoved}" Value="True"><Setter Property="TextDecorations" Value="Strikethrough"/></DataTrigger>
-      </Style.Triggers>
     </Style>
     <!-- A category's examples and exclusions: on the editor's right, or under the definition while
          the suggestions take the right. -->
@@ -24,7 +21,7 @@
       <StackPanel>
         <Grid Margin="0,0,0,5">
           <TextBlock Text="{l:Loc Category.Editor.Examples}" Style="{StaticResource Clipper.Label}" Margin="0"/>
-          <Button Style="{StaticResource Clipper.Link}" Command="{Binding AddExampleCommand}" Content="{l:Loc Category.Editor.AddExample}" HorizontalAlignment="Right" Visibility="{Binding IsEditable, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AddExample"/>
+          <Button Style="{StaticResource Clipper.Link}" Command="{Binding AddExampleCommand}" Content="{l:Loc Category.Editor.AddExample}" HorizontalAlignment="Right" AutomationProperties.AutomationId="AddExample"/>
         </Grid>
         <ItemsControl ItemsSource="{Binding Examples}">
           <ItemsControl.ItemTemplate>
@@ -32,10 +29,8 @@
               <Grid Margin="0,0,0,5">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock Text="“" Foreground="{DynamicResource Clipper.Accent}" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
-                <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MinHeight="34" FontSize="13"
-                         IsReadOnly="{Binding DataContext.IsReadOnly, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
-                <Button Grid.Column="2" Style="{StaticResource Clipper.CaptionButton}" Command="{Binding RemoveCommand}" CommandParameter="{Binding}" ToolTip="{l:Loc Category.Editor.RemoveExample}" Margin="4,0,0,0"
-                        Visibility="{Binding DataContext.IsEditable, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={x:Static ui:Converters.TrueToVisible}}">
+                <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MinHeight="34" FontSize="13"/>
+                <Button Grid.Column="2" Style="{StaticResource Clipper.CaptionButton}" Command="{Binding RemoveCommand}" CommandParameter="{Binding}" ToolTip="{l:Loc Category.Editor.RemoveExample}" Margin="4,0,0,0">
                   <ui:Icon Data="{x:Static ui:Icons.Close}" Size="12"/>
                 </Button>
               </Grid>
@@ -44,7 +39,7 @@
         </ItemsControl>
 
         <TextBlock Text="{l:Loc Category.Editor.Exclude}" Style="{StaticResource Clipper.Label}" Margin="0,8,0,5"/>
-        <TextBox Style="{StaticResource Clipper.TextArea}" Text="{Binding Exclude, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}" MinHeight="72" MaxHeight="140" AutomationProperties.AutomationId="CategoryExclude"/>
+        <TextBox Style="{StaticResource Clipper.TextArea}" Text="{Binding Exclude, UpdateSourceTrigger=PropertyChanged}" MinHeight="72" MaxHeight="140" AutomationProperties.AutomationId="CategoryExclude"/>
       </StackPanel>
     </DataTemplate>
   </UserControl.Resources>
@@ -77,7 +72,6 @@
                   <WrapPanel Margin="0,4,0,4">
                     <ui:Pill Text="{l:Loc Templates.Tag.BuiltIn}" Margin="0,0,6,0" Visibility="{Binding IsBuiltIn, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                     <ui:Pill Text="{l:Loc Templates.Tag.Mine}" Kind="Info" Margin="0,0,6,0" Visibility="{Binding IsMine, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-                    <ui:Pill Text="{l:Loc Templates.Tag.Draft}" Kind="Warn" Visibility="{Binding HasDraft, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                   </WrapPanel>
                   <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}"/>
                 </StackPanel>
@@ -101,10 +95,7 @@
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <StackPanel>
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="{Binding TemplateName}" Style="{StaticResource Clipper.Section}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="480" AutomationProperties.AutomationId="TemplateTitle"/>
-                  <ui:Pill Text="{Binding VersionText}" Kind="{Binding VersionKind}" Margin="12,0,0,0" AutomationProperties.AutomationId="TemplateVersion"/>
-                </StackPanel>
+                <TextBlock Text="{Binding TemplateName}" Style="{StaticResource Clipper.Section}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="480" HorizontalAlignment="Left" AutomationProperties.AutomationId="TemplateTitle"/>
                 <TextBlock Text="{Binding SubtitleText}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,4,0,0"/>
               </StackPanel>
               <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
@@ -167,14 +158,13 @@
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <RadioButton Style="{StaticResource Clipper.CategoryChip}" GroupName="TemplateCategories" Tag="{Binding Mark}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                      <RadioButton Style="{StaticResource Clipper.CategoryChip}" GroupName="TemplateCategories" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                Command="{Binding DataContext.SelectChipCommand, ElementName=Root}" CommandParameter="{Binding}" ToolTip="{Binding Tooltip}"
                                AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="{Binding Id, StringFormat=Category_{0}}">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Style="{StaticResource ChipName}" VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="{Binding Suffix, Mode=OneWay}" Foreground="{DynamicResource Clipper.Secondary}" FontSize="12"/></TextBlock>
                       <Button Style="{StaticResource Clipper.ChipClose}" Command="{Binding DataContext.RemoveChipCommand, ElementName=Root}" CommandParameter="{Binding}"
-                              ToolTip="{l:Loc Category.Editor.Remove}" Visibility="{Binding IsRemoved, Converter={x:Static ui:Converters.FalseToVisible}}"
-                              AutomationProperties.AutomationId="{Binding Id, StringFormat=RemoveCategory_{0}}"/>
+                              ToolTip="{l:Loc Category.Editor.Remove}" AutomationProperties.AutomationId="{Binding Id, StringFormat=RemoveCategory_{0}}"/>
                     </StackPanel>
                   </RadioButton>
                     </DataTemplate>
@@ -188,13 +178,6 @@
               </StackPanel>
             </ScrollViewer>
 
-            <StackPanel Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding HasChanges, Converter={x:Static ui:Converters.TrueToVisible}}">
-              <Ellipse Width="7" Height="7" Fill="{DynamicResource Clipper.Active}" Margin="0,0,7,0"/>
-              <TextBlock Text="{l:Loc Templates.Legend.Added}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,16,0"/>
-              <Ellipse Width="7" Height="7" Fill="{DynamicResource Clipper.Accent}" Margin="0,0,7,0"/>
-              <TextBlock Text="{l:Loc Templates.Legend.Changed}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,16,0"/>
-              <TextBlock Text="{l:Loc Templates.Legend.Removed}" Style="{StaticResource Clipper.SmallSecondary}" TextDecorations="Strikethrough"/>
-            </StackPanel>
           </StackPanel>
         </Border>
 
@@ -207,26 +190,13 @@
               <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel>
-                  <TextBlock Text="{Binding Eyebrow}" Style="{StaticResource Clipper.SmallSecondary}"/>
-                  <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                    <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Section}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="520" AutomationProperties.AutomationId="CategoryTitle"/>
-                    <ui:Pill Text="{Binding MarkText}" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding HasMark, Converter={x:Static ui:Converters.TrueToVisible}}">
-                      <ui:Pill.Style>
-                        <Style TargetType="ui:Pill" BasedOn="{StaticResource {x:Type ui:Pill}}">
-                          <Setter Property="Kind" Value="Info"/>
-                          <Style.Triggers><DataTrigger Binding="{Binding MarkIsAdded}" Value="True"><Setter Property="Kind" Value="Ok"/></DataTrigger></Style.Triggers>
-                        </Style>
-                      </ui:Pill.Style>
-                    </ui:Pill>
-                  </StackPanel>
+                  <TextBlock Text="{l:Loc Category.Editor.Eyebrow}" Style="{StaticResource Clipper.SmallSecondary}"/>
+                  <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Section}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="520" Margin="0,2,0,0" HorizontalAlignment="Left" AutomationProperties.AutomationId="CategoryTitle"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="{Binding SavedText}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                  <Button Style="{StaticResource Clipper.DangerCompact}" Command="{Binding RemoveCommand}" Visibility="{Binding IsEditable, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="RemoveCategory">
+                  <Button Style="{StaticResource Clipper.DangerCompact}" Command="{Binding RemoveCommand}" AutomationProperties.AutomationId="RemoveCategory">
                     <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Category.Editor.Remove}" Foreground="{DynamicResource Clipper.Error}" FontSize="13"/></StackPanel>
-                  </Button>
-                  <Button Style="{StaticResource Clipper.AccentOutline}" Command="{Binding RestoreCommand}" Visibility="{Binding IsRemoved, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="RestoreCategory">
-                    <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Refresh}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Category.Editor.Restore}"/></StackPanel>
                   </Button>
                 </StackPanel>
               </Grid>
@@ -237,7 +207,7 @@
                   <!-- Left: what the category is and looks for. -->
                   <StackPanel>
                     <TextBlock Text="{l:Loc Category.Editor.Name}" Style="{StaticResource Clipper.Label}"/>
-                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}" MaxLength="40" ui:Hint.Invalid="{Binding HasNameError}" AutomationProperties.AutomationId="CategoryName"/>
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" ui:Hint.Invalid="{Binding HasNameError}" AutomationProperties.AutomationId="CategoryName"/>
                     <TextBlock Text="{Binding NameError}" Style="{StaticResource Clipper.ErrorText}" Margin="0,6,0,0" Visibility="{Binding HasNameError, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="CategoryNameError"/>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding HasSuggestionUndo, Converter={x:Static ui:Converters.TrueToVisible}}">
                       <TextBlock Text="{l:Loc Category.Suggestions.Applied}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -245,7 +215,7 @@
                     </StackPanel>
 
                     <TextBlock Text="{l:Loc Category.Editor.Kind}" Style="{StaticResource Clipper.Label}" Margin="0,12,0,5"/>
-                    <Border Style="{StaticResource Clipper.SegmentFrame}" IsEnabled="{Binding IsEditable}">
+                    <Border Style="{StaticResource Clipper.SegmentFrame}">
                       <StackPanel Orientation="Horizontal">
                         <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="CategoryKind" IsChecked="{Binding IsSpeech}" Content="{l:Loc Category.Kind.Speech}" AutomationProperties.AutomationId="KindSpeech"/>
                         <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="CategoryKind" IsChecked="{Binding IsSound}" Content="{l:Loc Category.Kind.Sound}" AutomationProperties.AutomationId="KindSound"/>
@@ -253,7 +223,7 @@
                       </StackPanel>
                     </Border>
                     <TextBlock Text="{l:Loc Category.Editor.KindHint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,5,0,0" Visibility="{Binding ShowsSounds, Converter={x:Static ui:Converters.FalseToVisible}}"/>
-                    <ItemsControl ItemsSource="{Binding Sounds}" Margin="0,8,0,0" IsEnabled="{Binding IsEditable}" Visibility="{Binding ShowsSounds, Converter={x:Static ui:Converters.TrueToVisible}}">
+                    <ItemsControl ItemsSource="{Binding Sounds}" Margin="0,8,0,0" Visibility="{Binding ShowsSounds, Converter={x:Static ui:Converters.TrueToVisible}}">
                       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate><CheckBox Style="{StaticResource Clipper.SoundChip}" IsChecked="{Binding IsOn}" Content="{Binding Name}"/></DataTemplate>
@@ -261,7 +231,7 @@
                     </ItemsControl>
 
                     <TextBlock Text="{l:Loc Category.Editor.Definition}" Style="{StaticResource Clipper.Label}" Margin="0,12,0,5"/>
-                    <TextBox Style="{StaticResource Clipper.TextArea}" Text="{Binding Definition, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsReadOnly}" MinHeight="96" MaxHeight="160" AutomationProperties.AutomationId="CategoryDefinition"/>
+                    <TextBox Style="{StaticResource Clipper.TextArea}" Text="{Binding Definition, UpdateSourceTrigger=PropertyChanged}" MinHeight="96" MaxHeight="160" AutomationProperties.AutomationId="CategoryDefinition"/>
                     <ContentControl Content="{Binding ExamplesLeft}" Focusable="False" IsTabStop="False" Margin="0,12,0,0"
                                     Visibility="{Binding ShowsSuggestions, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                   </StackPanel>
@@ -305,25 +275,10 @@
         </StackPanel>
         </ScrollViewer>
 
-        <!-- Error and the draft's publish bar -->
+        <!-- A failed action -->
         <StackPanel Grid.Row="1">
           <Border Style="{StaticResource Clipper.Banner}" Padding="12,10" Margin="0,10,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}">
             <TextBlock Text="{Binding Error}" FontSize="13" AutomationProperties.AutomationId="TemplateError"/>
-          </Border>
-          <Border Style="{StaticResource Clipper.DraftBar}" Margin="0,10,0,0" Visibility="{Binding HasChanges, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="DraftBar">
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding DraftText}" Style="{StaticResource Clipper.Strong}"/>
-                <TextBlock Text="{l:Loc Templates.Draft.Note}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,0"/>
-              </StackPanel>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="{l:Loc Templates.Discard}" Command="{Binding DiscardCommand}" Margin="0,0,8,0" AutomationProperties.AutomationId="DiscardDraft"/>
-                <Button Style="{StaticResource Clipper.Primary}" Command="{Binding PublishCommand}" AutomationProperties.AutomationId="PublishTemplate">
-                  <TextBlock Text="{Binding PublishText}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
-                </Button>
-              </StackPanel>
-            </Grid>
           </Border>
         </StackPanel>
       </Grid>

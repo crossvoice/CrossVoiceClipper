@@ -25,6 +25,9 @@ internal sealed record ModelCatalog(int Schema, string CatalogVersion, IReadOnly
     public const string PythonPackage = "engine.python";
     public const string WheelsPackage = "engine.packages";
     public const string LlamaPackage = "engine.llama";
+    public const string FfmpegPackage = "tools.ffmpeg";
+    public const string DenoPackage = "tools.deno";
+    public const string YtDlpPackage = "tools.ytdlp";
 
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { NumberHandling = JsonNumberHandling.Strict };
 

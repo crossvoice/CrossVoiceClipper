@@ -22,6 +22,8 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyVoiceMargin = "voice_margin";
     public const string KeyClipMaxSeconds = "clip_max_seconds";
     public const string KeyLastTemplate = "last_template";
+    /// <summary>When yt-dlp's update was last tried (D77), as a round-trip UTC time.</summary>
+    public const string KeyLinkToolChecked = "link_tool_checked_utc";
 
     public static readonly IReadOnlyList<Migration> Migrations =
     [
@@ -50,6 +52,31 @@ internal sealed class AppStore(string dataDirectory)
                    builtin_version = (SELECT MAX(version) FROM template_versions v WHERE v.template_id = templates.id),
                    builtin_base = (SELECT MAX(version) FROM template_versions v WHERE v.template_id = templates.id)
                WHERE built_in = 1;
+               """),
+        // S3, D83: templates have no versions or drafts. Each keeps its current categories, which
+        // projects follow at once: a draft's content, otherwise the latest version's. A built-in
+        // template the user changed (a draft, or a version Clipper did not publish) is marked edited,
+        // so a later Clipper still asks before replacing it (D72).
+        new(5, """
+               CREATE TABLE templates_live (id TEXT PRIMARY KEY, name TEXT NOT NULL, built_in INTEGER NOT NULL,
+                   based_on TEXT NULL, created_utc TEXT NOT NULL, content TEXT NOT NULL, updated_utc TEXT NOT NULL,
+                   builtin_version INTEGER NULL, builtin_edited INTEGER NOT NULL DEFAULT 0, builtin_pending INTEGER NULL);
+               INSERT INTO templates_live (id, name, built_in, based_on, created_utc, content, updated_utc,
+                   builtin_version, builtin_edited, builtin_pending)
+               SELECT t.id, t.name, t.built_in, t.based_on, t.created_utc,
+                   COALESCE(d.content, v.content, '[]'), COALESCE(d.updated_utc, v.published_utc, t.created_utc),
+                   t.builtin_version,
+                   CASE WHEN t.built_in = 1 AND (d.template_id IS NOT NULL OR v.version <> COALESCE(t.builtin_base, v.version))
+                        THEN 1 ELSE 0 END,
+                   t.builtin_pending
+               FROM templates t
+               LEFT JOIN template_drafts d ON d.template_id = t.id
+               LEFT JOIN template_versions v ON v.template_id = t.id
+                   AND v.version = (SELECT MAX(x.version) FROM template_versions x WHERE x.template_id = t.id);
+               DROP TABLE template_drafts;
+               DROP TABLE template_versions;
+               DROP TABLE templates;
+               ALTER TABLE templates_live RENAME TO templates;
                """),
     ];
 
@@ -124,18 +151,15 @@ internal sealed class AppStore(string dataDirectory)
         command.ExecuteNonQuery();
     });
 
-    // ------------------------------------------------------------------ templates (S2)
+    // ------------------------------------------------------------------ templates (S2, D83)
 
     public IReadOnlyList<TemplateRow> ListTemplates() => SqliteStore.Guard("templates read", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath);
         using var command = connection.CreateCommand();
         command.CommandText = """
-            SELECT t.id, t.name, t.built_in, t.based_on, t.created_utc,
-                   (SELECT MAX(version) FROM template_versions v WHERE v.template_id = t.id),
-                   (SELECT COUNT(*) FROM template_drafts d WHERE d.template_id = t.id),
-                   t.builtin_version, t.builtin_base, t.builtin_pending
-            FROM templates t ORDER BY t.built_in DESC, t.created_utc, t.name;
+            SELECT id, name, built_in, based_on, created_utc, content, builtin_version, builtin_edited, builtin_pending
+            FROM templates ORDER BY built_in DESC, created_utc, name;
             """;
         using var reader = command.ExecuteReader();
         var result = new List<TemplateRow>();
@@ -148,27 +172,47 @@ internal sealed class AppStore(string dataDirectory)
     static TemplateRow ReadTemplate(SqliteDataReader reader) => new(
         reader.GetString(0), reader.GetString(1), reader.GetInt64(2) != 0, reader.IsDBNull(3) ? null : reader.GetString(3),
         DateTimeOffset.Parse(reader.GetString(4), System.Globalization.CultureInfo.InvariantCulture),
-        reader.IsDBNull(5) ? null : reader.GetInt32(5), reader.GetInt64(6) > 0,
-        reader.IsDBNull(7) ? null : reader.GetInt32(7), reader.IsDBNull(8) ? null : reader.GetInt32(8), reader.IsDBNull(9) ? null : reader.GetInt32(9));
+        ContentJson.Read(reader.GetString(5)),
+        reader.IsDBNull(6) ? null : reader.GetInt32(6), reader.GetInt64(7) != 0, reader.IsDBNull(8) ? null : reader.GetInt32(8));
 
-    /// <summary>A template and, when given, its first version, in one transaction.</summary>
-    public void InsertTemplate(TemplateRow row, int? version, IReadOnlyList<CategoryDto>? content, DateTimeOffset utc) => SqliteStore.Guard("template create", () =>
+    public void InsertTemplate(TemplateRow row, DateTimeOffset utc) => SqliteStore.Guard("template create", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath);
-        using var transaction = connection.BeginTransaction();
-        Execute(connection, transaction, "INSERT INTO templates (id, name, built_in, based_on, created_utc, builtin_version, builtin_base) VALUES ($id, $name, $b, $based, $c, $bv, $bb);",
+        Execute(connection, null, """
+            INSERT INTO templates (id, name, built_in, based_on, created_utc, content, updated_utc, builtin_version, builtin_edited)
+            VALUES ($id, $name, $b, $based, $c, $content, $u, $bv, $be);
+            """,
             ("$id", row.Id), ("$name", row.Name), ("$b", row.BuiltIn ? 1 : 0), ("$based", row.BasedOn), ("$c", row.CreatedUtc.ToString("O")),
-            ("$bv", row.BuiltInVersion), ("$bb", row.BuiltInBase));
-        if (version is int v && content is not null) InsertVersion(connection, transaction, row.Id, v, content, utc);
-        transaction.Commit();
+            ("$content", ContentJson.Write(row.Categories)), ("$u", utc.ToString("O")), ("$bv", row.BuiltInVersion), ("$be", row.BuiltInEdited ? 1 : 0));
     });
 
-    /// <summary>A built-in template's state against this Clipper's version of it (D72).</summary>
-    public void SetBuiltInState(string id, int? builtInVersion, int? builtInBase, int? pending) => SqliteStore.Guard("built-in template state write", () =>
+    /// <summary>The template's categories after an edit; <paramref name="builtInEdited"/> also
+    /// records whether a built-in template now differs from Clipper's (D72).</summary>
+    public void SaveContent(string id, IReadOnlyList<CategoryDto> content, bool builtInEdited, DateTimeOffset utc) => SqliteStore.Guard("template write", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath);
-        Execute(connection, null, "UPDATE templates SET builtin_version = $v, builtin_base = $b, builtin_pending = $p WHERE id = $id;",
-            ("$id", id), ("$v", builtInVersion), ("$b", builtInBase), ("$p", pending));
+        Execute(connection, null, "UPDATE templates SET content = $c, updated_utc = $u, builtin_edited = $e WHERE id = $id;",
+            ("$id", id), ("$c", ContentJson.Write(content)), ("$u", utc.ToString("O")), ("$e", builtInEdited ? 1 : 0));
+    });
+
+    /// <summary>This Clipper's version of a built-in template (D72): its categories and state in
+    /// one statement, so a crash never leaves one without the other.</summary>
+    public void ApplyBuiltIn(string id, IReadOnlyList<CategoryDto> content, int builtInVersion, DateTimeOffset utc) => SqliteStore.Guard("built-in template write", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        Execute(connection, null, """
+            UPDATE templates SET content = $c, updated_utc = $u, builtin_version = $v, builtin_edited = 0, builtin_pending = NULL
+            WHERE id = $id;
+            """, ("$id", id), ("$c", ContentJson.Write(content)), ("$u", utc.ToString("O")), ("$v", builtInVersion));
+    });
+
+    /// <summary>A built-in template's state against this Clipper's version of it (D72): the version
+    /// last applied or kept, and a newer one waiting for the user's choice.</summary>
+    public void SetBuiltInState(string id, int? builtInVersion, int? pending) => SqliteStore.Guard("built-in template state write", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        Execute(connection, null, "UPDATE templates SET builtin_version = $v, builtin_pending = $p WHERE id = $id;",
+            ("$id", id), ("$v", builtInVersion), ("$p", pending));
     });
 
     public void RenameTemplate(string id, string name) => SqliteStore.Guard("template rename", () =>
@@ -183,71 +227,6 @@ internal sealed class AppStore(string dataDirectory)
         Execute(connection, null, "DELETE FROM templates WHERE id = $id;", ("$id", id));
     });
 
-    public (int Version, IReadOnlyList<CategoryDto> Categories)? LatestVersion(string id) => SqliteStore.Guard("template version read", () =>
-    {
-        using var connection = SqliteStore.Open(DatabasePath);
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT version, content FROM template_versions WHERE template_id = $id ORDER BY version DESC LIMIT 1;";
-        command.Parameters.AddWithValue("$id", id);
-        using var reader = command.ExecuteReader();
-        if (!reader.Read()) return ((int, IReadOnlyList<CategoryDto>)?)null;
-        return (reader.GetInt32(0), ContentJson.Read(reader.GetString(1)));
-    });
-
-    /// <summary>Publishes this Clipper's version of a built-in template (D72): the version, the
-    /// built-in state and, when asked, the draft's removal in one transaction, so a crash never
-    /// leaves the version without its state (review of D72–D74, finding 5).</summary>
-    public void PublishBuiltIn(string id, int version, IReadOnlyList<CategoryDto> content, DateTimeOffset utc, int builtInVersion, bool dropDraft) =>
-        SqliteStore.Guard("built-in template publish", () =>
-    {
-        using var connection = SqliteStore.Open(DatabasePath);
-        using var transaction = connection.BeginTransaction();
-        InsertVersion(connection, transaction, id, version, content, utc);
-        Execute(connection, transaction, "UPDATE templates SET builtin_version = $v, builtin_base = $b, builtin_pending = NULL WHERE id = $id;",
-            ("$id", id), ("$v", builtInVersion), ("$b", version));
-        if (dropDraft) Execute(connection, transaction, "DELETE FROM template_drafts WHERE template_id = $id;", ("$id", id));
-        transaction.Commit();
-    });
-
-    /// <summary>Publishes a draft: the new version and the draft's removal in one transaction.</summary>
-    public void Publish(string id, int version, IReadOnlyList<CategoryDto> content, DateTimeOffset utc) => SqliteStore.Guard("template publish", () =>
-    {
-        using var connection = SqliteStore.Open(DatabasePath);
-        using var transaction = connection.BeginTransaction();
-        InsertVersion(connection, transaction, id, version, content, utc);
-        Execute(connection, transaction, "DELETE FROM template_drafts WHERE template_id = $id;", ("$id", id));
-        transaction.Commit();
-    });
-
-    public TemplateDraft? GetDraft(string id) => SqliteStore.Guard("template draft read", () =>
-    {
-        using var connection = SqliteStore.Open(DatabasePath);
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT base_version, content FROM template_drafts WHERE template_id = $id;";
-        command.Parameters.AddWithValue("$id", id);
-        using var reader = command.ExecuteReader();
-        return reader.Read() ? new TemplateDraft(reader.IsDBNull(0) ? null : reader.GetInt32(0), ContentJson.Read(reader.GetString(1))) : null;
-    });
-
-    public void SaveDraft(string id, int? baseVersion, IReadOnlyList<CategoryDto> content, DateTimeOffset utc) => SqliteStore.Guard("template draft write", () =>
-    {
-        using var connection = SqliteStore.Open(DatabasePath);
-        Execute(connection, null, """
-            INSERT INTO template_drafts (template_id, base_version, content, updated_utc) VALUES ($id, $b, $c, $u)
-            ON CONFLICT(template_id) DO UPDATE SET base_version = excluded.base_version, content = excluded.content, updated_utc = excluded.updated_utc;
-            """, ("$id", id), ("$b", baseVersion), ("$c", ContentJson.Write(content)), ("$u", utc.ToString("O")));
-    });
-
-    public void DeleteDraft(string id) => SqliteStore.Guard("template draft delete", () =>
-    {
-        using var connection = SqliteStore.Open(DatabasePath);
-        Execute(connection, null, "DELETE FROM template_drafts WHERE template_id = $id;", ("$id", id));
-    });
-
-    static void InsertVersion(SqliteConnection connection, SqliteTransaction transaction, string id, int version, IReadOnlyList<CategoryDto> content, DateTimeOffset utc) =>
-        Execute(connection, transaction, "INSERT INTO template_versions (template_id, version, content, published_utc) VALUES ($id, $v, $c, $u);",
-            ("$id", id), ("$v", version), ("$c", ContentJson.Write(content)), ("$u", utc.ToString("O")));
-
     static void Execute(SqliteConnection connection, SqliteTransaction? transaction, string sql, params (string Name, object? Value)[] parameters)
     {
         using var command = connection.CreateCommand();
@@ -260,12 +239,12 @@ internal sealed class AppStore(string dataDirectory)
     internal SqliteConnection OpenForTests() => SqliteStore.Open(DatabasePath);
 }
 
-/// <summary>A category template (D12): built in (edited, not renamed or deleted, D72) or the
-/// user's own.</summary>
-internal sealed record TemplateRow(string Id, string Name, bool BuiltIn, string? BasedOn, DateTimeOffset CreatedUtc, int? LatestVersion = null, bool HasDraft = false,
-    int? BuiltInVersion = null, int? BuiltInBase = null, int? BuiltInPending = null);
-
-internal sealed record TemplateDraft(int? BaseVersion, IReadOnlyList<CategoryDto> Categories);
+/// <summary>A category template (D12, D83) with its current categories: built in (edited, not
+/// renamed or deleted, D72) or the user's own. <see cref="BuiltInVersion"/> is the Clipper version of
+/// a built-in template last applied or kept, <see cref="BuiltInEdited"/> whether the user changed it
+/// since, and <see cref="BuiltInPending"/> a newer Clipper version waiting for the user's choice.</summary>
+internal sealed record TemplateRow(string Id, string Name, bool BuiltIn, string? BasedOn, DateTimeOffset CreatedUtc,
+    IReadOnlyList<CategoryDto> Categories, int? BuiltInVersion = null, bool BuiltInEdited = false, int? BuiltInPending = null);
 
 /// <summary>An LLM file the user imported (D66), identified by its content hash.</summary>
 internal sealed record ImportedLlm(string Id, string Name, string FileName, long SizeBytes, string Sha256, DateTimeOffset AddedUtc);

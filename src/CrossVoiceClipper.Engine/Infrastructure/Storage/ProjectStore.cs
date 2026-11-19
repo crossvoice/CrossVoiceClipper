@@ -6,25 +6,17 @@ using Microsoft.Data.Sqlite;
 
 namespace CrossVoiceClipper.Engine.Infrastructure.Storage;
 
-internal sealed record ProjectRecord(Guid Id, string Name, DateTimeOffset CreatedUtc, DateTimeOffset? OpenedUtc, ProjectTemplateCopy? Template = null);
+internal sealed record ProjectRecord(Guid Id, string Name, DateTimeOffset CreatedUtc, DateTimeOffset? OpenedUtc, ProjectTemplateLink? Template = null);
 
-/// <summary>The copy of a template version a project keeps (D21, D70), with its switches
-/// (D36): a category without a stored switch is on.</summary>
-internal sealed record ProjectTemplateCopy(
-    string TemplateId,
-    string TemplateName,
-    int Version,
-    IReadOnlyList<CategoryDto> Categories,
-    IReadOnlyDictionary<string, bool> Switches)
-{
-    public bool IsEnabled(string categoryId) => !Switches.TryGetValue(categoryId, out var on) || on;
-    public int EnabledCount => Categories.Count(c => IsEnabled(c.Id));
-}
+/// <summary>The template a project uses (D83) and its switches (D36). The project follows the
+/// template as it is now; <see cref="TemplateName"/> is kept to name a template that was deleted.
+/// A category without a stored switch is on.</summary>
+internal sealed record ProjectTemplateLink(string TemplateId, string TemplateName, IReadOnlyDictionary<string, bool> Switches);
 
 /// <summary>Project-scope storage (Technical Architecture §2.4): one database inside each
 /// project's subfolder of the library. A subfolder is a project when it holds this file.
 /// Every SQLite failure surfaces as a typed storage error.</summary>
-internal static class ProjectStore
+internal static partial class ProjectStore
 {
     public const string FileName = "clipper-project.db";
     public const string KeyNoiseReduction = "noise_reduction";
@@ -40,6 +32,7 @@ internal static class ProjectStore
                );
                """),
         // S2: the template copy, the category switches and the audio override (D14, D21, D36).
+        // Version 4 drops the copy (D83).
         new(2, """
                CREATE TABLE project_template (
                    id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -51,6 +44,65 @@ internal static class ProjectStore
                );
                CREATE TABLE category_switches (category_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL);
                CREATE TABLE project_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+               """),
+        // S3: sources and their files (D25, D76–D78). Paths of audio copies are relative to the
+        // project folder; the origin is provenance only. A file's identity is the hash of its
+        // decoded audio, so the same audio is never added twice.
+        new(3, """
+               CREATE TABLE sources (
+                   id TEXT PRIMARY KEY,
+                   kind TEXT NOT NULL,
+                   name TEXT NOT NULL,
+                   origin TEXT NOT NULL,
+                   added_utc TEXT NOT NULL,
+                   position INTEGER NOT NULL,
+                   manual_language TEXT NULL,
+                   range_start_ms INTEGER NULL,
+                   range_end_ms INTEGER NULL
+               );
+               CREATE TABLE source_items (
+                   id TEXT PRIMARY KEY,
+                   source_id TEXT NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+                   name TEXT NOT NULL,
+                   relative_path TEXT NULL,
+                   position INTEGER NOT NULL,
+                   added_utc TEXT NOT NULL,
+                   added_by_watch INTEGER NOT NULL DEFAULT 0,
+                   original_size INTEGER NULL,
+                   original_sha256 TEXT NULL,
+                   audio_sha256 TEXT NULL,
+                   audio_file TEXT NULL,
+                   duration_ms INTEGER NULL,
+                   audio_bytes INTEGER NULL,
+                   state TEXT NOT NULL,
+                   error_code TEXT NULL,
+                   error_args TEXT NULL,
+                   detected_language TEXT NULL,
+                   language_doubtful INTEGER NOT NULL DEFAULT 0,
+                   language_agreeing INTEGER NOT NULL DEFAULT 0,
+                   language_counted INTEGER NOT NULL DEFAULT 0,
+                   manual_language TEXT NULL
+               );
+               CREATE UNIQUE INDEX source_items_audio ON source_items(audio_sha256) WHERE audio_sha256 IS NOT NULL;
+               CREATE INDEX source_items_original ON source_items(original_sha256);
+               CREATE INDEX source_items_source ON source_items(source_id);
+               """),
+        // S3, D83: a project follows its template as it is now, so it keeps which template it uses
+        // and the name it had. The copy of a template version stays, unread, in legacy_version and
+        // legacy_content: a project whose template was deleted in S2 has its categories nowhere else.
+        new(4, """
+               CREATE TABLE project_template_link (
+                   id INTEGER PRIMARY KEY CHECK (id = 1),
+                   template_id TEXT NOT NULL,
+                   template_name TEXT NOT NULL,
+                   assigned_utc TEXT NOT NULL,
+                   legacy_version INTEGER NULL,
+                   legacy_content TEXT NULL
+               );
+               INSERT INTO project_template_link (id, template_id, template_name, assigned_utc, legacy_version, legacy_content)
+                   SELECT id, template_id, template_name, assigned_utc, version, content FROM project_template;
+               DROP TABLE project_template;
+               ALTER TABLE project_template_link RENAME TO project_template;
                """),
     ];
 
@@ -117,16 +169,16 @@ internal static class ProjectStore
         }
     }
 
-    static ProjectTemplateCopy? ReadTemplate(SqliteConnection connection)
+    static ProjectTemplateLink? ReadTemplate(SqliteConnection connection)
     {
-        string templateId, templateName, content;
-        int version;
+        string templateId, templateName;
         using (var command = connection.CreateCommand())
         {
-            command.CommandText = "SELECT template_id, template_name, version, content FROM project_template WHERE id = 1;";
+            // The same columns in the version 2 and 3 table, which a read does not migrate.
+            command.CommandText = "SELECT template_id, template_name FROM project_template WHERE id = 1;";
             using var reader = command.ExecuteReader();
             if (!reader.Read()) return null;
-            (templateId, templateName, version, content) = (reader.GetString(0), reader.GetString(1), reader.GetInt32(2), reader.GetString(3));
+            (templateId, templateName) = (reader.GetString(0), reader.GetString(1));
         }
         var switches = new Dictionary<string, bool>();
         using (var command = connection.CreateCommand())
@@ -135,7 +187,7 @@ internal static class ProjectStore
             using var reader = command.ExecuteReader();
             while (reader.Read()) switches[reader.GetString(0)] = reader.GetInt64(1) != 0;
         }
-        return new ProjectTemplateCopy(templateId, templateName, version, ContentJson.Read(content), switches);
+        return new ProjectTemplateLink(templateId, templateName, switches);
     }
 
     /// <summary>The project's audio override (D14): null follows the global setting.</summary>
@@ -155,19 +207,38 @@ internal static class ProjectStore
     public static void UpdateOpened(string projectFolder, DateTimeOffset openedUtc) =>
         Update(projectFolder, "UPDATE project SET opened_utc = $value;", openedUtc.ToString("O", CultureInfo.InvariantCulture));
 
-    /// <summary>Replaces the template copy, keeping the switches of the categories that remain
-    /// and setting the ones given in <paramref name="switches"/>; switches of categories that are
-    /// gone are dropped. One transaction.</summary>
-    public static void ReplaceTemplate(string projectFolder, ProjectTemplateCopy template, DateTimeOffset utc) => Write(projectFolder, "project template write", (connection, transaction) =>
+    /// <summary>Makes the project use another template (D82): its switches start over, so all its
+    /// categories are on. One transaction; an old copy of a template version goes with the change.</summary>
+    public static void SetTemplate(string projectFolder, ProjectTemplateLink template, DateTimeOffset utc) => Write(projectFolder, "project template write", (connection, transaction) =>
     {
+        Run(connection, transaction, "DELETE FROM category_switches;");
+        Run(connection, transaction, "DELETE FROM project_template;");
         WriteTemplate(connection, transaction, template, utc);
-        var ids = template.Categories.Select(c => c.Id).ToHashSet();
-        foreach (var stale in ReadSwitchIds(connection, transaction).Where(id => !ids.Contains(id)))
+    });
+
+    /// <summary>The name of the project's template, kept to name it once it is deleted (D83).</summary>
+    public static void SetTemplateName(string projectFolder, string name) => Write(projectFolder, "project template write", (connection, transaction) =>
+        Run(connection, transaction, "UPDATE project_template SET template_name = $n;", ("$n", name)));
+
+    /// <summary>After a template's categories changed: the switches of categories it no longer has
+    /// go, and with <paramref name="startOver"/> all of them go, so every category is on (D83). One
+    /// transaction.</summary>
+    public static void TidySwitches(string projectFolder, IReadOnlyCollection<string> categoryIds, bool startOver) => Write(projectFolder, "category switch write", (connection, transaction) =>
+    {
+        if (startOver)
+        {
+            Run(connection, transaction, "DELETE FROM category_switches;");
+            return;
+        }
+        foreach (var stale in ReadSwitchIds(connection, transaction).Where(id => !categoryIds.Contains(id)))
             Run(connection, transaction, "DELETE FROM category_switches WHERE category_id = $id;", ("$id", stale));
     });
 
-    public static void SetSwitches(string projectFolder, IReadOnlyDictionary<string, bool> switches) => Write(projectFolder, "category switch write", (connection, transaction) =>
+    /// <summary>Writes switches; with <paramref name="startOver"/>, the stored ones go first, in the
+    /// same transaction.</summary>
+    public static void SetSwitches(string projectFolder, IReadOnlyDictionary<string, bool> switches, bool startOver) => Write(projectFolder, "category switch write", (connection, transaction) =>
     {
+        if (startOver) Run(connection, transaction, "DELETE FROM category_switches;");
         foreach (var (id, enabled) in switches)
             Run(connection, transaction, """
                 INSERT INTO category_switches (category_id, enabled) VALUES ($id, $on)
@@ -184,14 +255,13 @@ internal static class ProjectStore
         else Run(connection, transaction, "DELETE FROM project_settings WHERE key = $k;", ("$k", KeyNoiseReduction));
     });
 
-    static void WriteTemplate(SqliteConnection connection, SqliteTransaction transaction, ProjectTemplateCopy template, DateTimeOffset utc)
+    static void WriteTemplate(SqliteConnection connection, SqliteTransaction transaction, ProjectTemplateLink template, DateTimeOffset utc)
     {
         Run(connection, transaction, """
-            INSERT INTO project_template (id, template_id, template_name, version, content, assigned_utc) VALUES (1, $t, $n, $v, $c, $u)
+            INSERT INTO project_template (id, template_id, template_name, assigned_utc) VALUES (1, $t, $n, $u)
             ON CONFLICT(id) DO UPDATE SET template_id = excluded.template_id, template_name = excluded.template_name,
-                version = excluded.version, content = excluded.content, assigned_utc = excluded.assigned_utc;
-            """, ("$t", template.TemplateId), ("$n", template.TemplateName), ("$v", template.Version),
-            ("$c", ContentJson.Write(template.Categories)), ("$u", utc.ToString("O", CultureInfo.InvariantCulture)));
+                assigned_utc = excluded.assigned_utc;
+            """, ("$t", template.TemplateId), ("$n", template.TemplateName), ("$u", utc.ToString("O", CultureInfo.InvariantCulture)));
         foreach (var (id, enabled) in template.Switches)
             Run(connection, transaction, """
                 INSERT INTO category_switches (category_id, enabled) VALUES ($id, $on)

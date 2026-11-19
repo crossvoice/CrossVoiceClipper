@@ -646,8 +646,7 @@
     </ControlTemplate></Setter.Value></Setter>
   </Style>
 
-  <!-- A category of a template (31 A): selectable, with the draft's mark in Tag
-       («added» green dot, «changed» blue dot, «removed» struck through). -->
+  <!-- A category of a template (31 A): selectable. -->
   <Style x:Key="Clipper.CategoryChip" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
     <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
@@ -657,26 +656,9 @@
     <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
       <Border x:Name="Frame" Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="6" Padding="11,7">
-        <StackPanel Orientation="Horizontal">
-          <Ellipse x:Name="Dot" Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed"/>
-          <ContentPresenter VerticalAlignment="Center"/>
-        </StackPanel>
+        <ContentPresenter VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
-        <Trigger Property="Tag" Value="added">
-          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.OkBorder}"/>
-          <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Clipper.Active}"/>
-          <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
-        </Trigger>
-        <Trigger Property="Tag" Value="changed">
-          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.AccentBorder}"/>
-          <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Clipper.Accent}"/>
-          <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
-        </Trigger>
-        <Trigger Property="Tag" Value="removed">
-          <Setter TargetName="Frame" Property="Background" Value="Transparent"/>
-          <Setter Property="Foreground" Value="{DynamicResource Clipper.Muted}"/>
-        </Trigger>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
         <Trigger Property="IsChecked" Value="True">
           <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
@@ -917,12 +899,28 @@
     </ControlTemplate></Setter.Value></Setter>
   </Style>
 
-  <!-- The draft bar under a template being edited (31 A). -->
-  <Style x:Key="Clipper.DraftBar" TargetType="Border">
-    <Setter Property="Background" Value="{DynamicResource Clipper.WarnBackground}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.WarnBorder}"/>
-    <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="CornerRadius" Value="8"/>
-    <Setter Property="Padding" Value="14,12"/>
-  </Style>
+  <!-- A template card (32 B): its name and tag, its count and its first categories. Used by the
+       create dialog and by «Cambiar plantilla» (D82). -->
+  <DataTemplate x:Key="Clipper.TemplateCard">
+    <RadioButton Style="{StaticResource Clipper.RadioCard}" GroupName="TemplateCards" IsChecked="{Binding IsChosen}" Margin="0,0,0,8"
+                 AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="{Binding Id, StringFormat=TemplateCard_{0}}">
+      <StackPanel>
+        <Grid>
+          <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" FontSize="15"/>
+          <ui:Pill Text="{Binding TagText}" Kind="{Binding TagKind}" HorizontalAlignment="Right"/>
+        </Grid>
+        <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,6"/>
+        <ItemsControl ItemsSource="{Binding Preview}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="5" Padding="7,2" Margin="0,0,5,5">
+                <TextBlock Text="{Binding}" Style="{StaticResource Clipper.SmallSecondary}" FontSize="11" TextWrapping="NoWrap"/>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </RadioButton>
+  </DataTemplate>
 </ResourceDictionary>

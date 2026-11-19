@@ -18,10 +18,12 @@ public sealed class ProjectItem(ProjectDto dto) : ObservableObject
     // From the name, like the preview in the create dialog, so the color never jumps.
     public Brush CoverBrush => Display.CoverBrush(Dto.Name);
     public bool IsProblem => Dto.ProblemCode is not null;
-    public string Subtitle => IsProblem ? Display.ErrorTitle(Dto.ProblemCode!) : Loc.Text("Projects.EmptyProject");
-    public string StateText => IsProblem ? Loc.Text("Projects.State.Problem") : Loc.Text("Projects.State.Empty");
-    public PillKind StateKind => IsProblem ? PillKind.Err : PillKind.Neutral;
-    public string Sources => "0";
+    public string Subtitle => IsProblem ? Display.ErrorTitle(Dto.ProblemCode!)
+        : Dto.SourceCount > 0 ? Loc.Plural("Project.Sources.Count", Dto.SourceCount) : Loc.Text("Projects.EmptyProject");
+    public string StateText => IsProblem ? Loc.Text("Projects.State.Problem")
+        : Dto.SourceCount > 0 ? Loc.Plural("Project.Sources.Count", Dto.SourceCount) : Loc.Text("Projects.State.Empty");
+    public PillKind StateKind => IsProblem ? PillKind.Err : Dto.SourceCount > 0 ? PillKind.Info : PillKind.Neutral;
+    public string Sources => Dto.SourceCount.ToString("N0", Loc.Instance.Culture);
     public string Voices => "0";
     public string Clips => "0";
     public string Review => "—";
@@ -30,9 +32,9 @@ public sealed class ProjectItem(ProjectDto dto) : ObservableObject
     public string Opened => Dto.OpenedUtc is { } opened ? Display.DateAndTime(opened) : Loc.Text("Detail.NeverOpened");
     public string Size => Display.Bytes(Dto.SizeBytes);
     public string Folder => Loc.Format("Common.LibraryFolder", ("folder", Dto.FolderName));
-    public bool HasTemplate => Dto.Template is not null;
-    public string TemplateText => Dto.Template is { } t ? Loc.Format("Project.Template.Title", ("name", t.Name), ("version", t.Version)) : Loc.Text("Detail.NoTemplate");
-    public string CategoriesText => Dto.Template is { } t ? Loc.Format("Project.Categories.Enabled", ("on", t.EnabledCount), ("total", t.CategoryCount)) : "—";
+    public bool HasTemplate => Dto.Template is { TemplateDeleted: false };
+    public string TemplateText => Dto.Template is { TemplateDeleted: false } t ? t.Name : Loc.Text("Detail.NoTemplate");
+    public string CategoriesText => Dto.Template is { TemplateDeleted: false } t ? Loc.Format("Project.Categories.Enabled", ("on", t.EnabledCount), ("total", t.CategoryCount)) : "—";
     public string ProblemHelp => IsProblem ? Display.ErrorHelp(Dto.ProblemCode!, new Dictionary<string, string> { ["name"] = Dto.FolderName }) : "";
 }
 
@@ -173,7 +175,7 @@ public sealed class ProjectsViewModel : ObservableObject
             var suggested = await _shell.Client.SuggestedTemplateAsync();
             var keep = NewTemplate?.Dto.Id ?? suggested;
             TemplateChoices.Clear();
-            foreach (var t in templates.Where(t => t.LatestVersion is not null)) TemplateChoices.Add(new TemplateChoice(t));
+            foreach (var t in templates.Where(t => t.CategoryCount > 0)) TemplateChoices.Add(new TemplateChoice(t));
             NewTemplate = TemplateChoices.FirstOrDefault(c => c.Dto.Id == keep) ?? TemplateChoices.FirstOrDefault();
         }
         catch (HostApiException) { }

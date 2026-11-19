@@ -32,9 +32,9 @@ public static class CategoryTexts
 /// and what does not belong.</summary>
 public sealed record CategoryTextDto(string Definition, IReadOnlyList<string> Examples, string Exclude);
 
-/// <summary>One category of a template version. <see cref="Id"/> is stable inside its
-/// template, across versions and renames; <see cref="Name"/> becomes the export name and the
-/// <c>.cvo</c> command, so it is never translated (D26, D28, D70).</summary>
+/// <summary>One category of a template. <see cref="Id"/> is stable inside its template, across
+/// edits and renames; <see cref="Name"/> becomes the export name and the <c>.cvo</c> command, so it
+/// is never translated (D26, D28, D70).</summary>
 public sealed record CategoryDto(
     string Id,
     string Name,
@@ -43,40 +43,23 @@ public sealed record CategoryDto(
     IReadOnlyList<string> SoundGroups,
     IReadOnlyDictionary<string, CategoryTextDto> Texts);
 
-/// <summary>A category template as listed on the Categories page (screen 31 A).</summary>
+/// <summary>A category template as listed on the Categories page (screen 31 A). Templates have no
+/// versions (D83): every edit applies at once to the projects that use it.
+/// <see cref="BuiltInUpdate"/> is a later Clipper's version of an edited built-in template, waiting
+/// for the user's choice (D72).</summary>
 public sealed record TemplateSummaryDto(
     string Id,
     string Name,
     bool BuiltIn,
-    int? LatestVersion,
-    bool HasDraft,
     int CategoryCount,
     string? BasedOn,
     int ProjectCount,
-    int ProjectsBehind,
     int? BuiltInUpdate = null);
 
-/// <summary>A template with the categories it shows: its draft when there is one, otherwise
-/// its latest version. <see cref="Changes"/> marks the draft's categories as «added» or
-/// «changed», and <see cref="Removed"/> holds the latest version's categories the draft
-/// removed.</summary>
-public sealed record TemplateDetailDto(
-    TemplateSummaryDto Summary,
-    IReadOnlyList<CategoryDto> Categories,
-    IReadOnlyDictionary<string, string> Changes,
-    IReadOnlyList<CategoryDto> Removed)
-{
-    public int ChangeCount => Changes.Count + Removed.Count;
-}
+/// <summary>A template with its categories, in template order.</summary>
+public sealed record TemplateDetailDto(TemplateSummaryDto Summary, IReadOnlyList<CategoryDto> Categories);
 
-public static class CategoryChanges
-{
-    public const string Added = "added";
-    public const string Changed = "changed";
-    public const string Removed = "removed";
-}
-
-/// <summary>A new template: empty, or a copy of another template's latest version.</summary>
+/// <summary>A new template: empty, or a copy of another template's categories.</summary>
 public sealed record TemplateCreateRequest(string Name, string? CopyFrom);
 
 public sealed record TemplateNameRequest(string Name);
@@ -106,7 +89,7 @@ public sealed record CategorySuggestionsDto(IReadOnlyList<SuggestionGroupDto> Gr
 
 public sealed record ApplySuggestionRequest(string SuggestionId);
 
-/// <summary>Changes one category of a template's draft. A null field stays as it is; an empty
+/// <summary>Changes one category of a template. A null field stays as it is; an empty
 /// <see cref="Group"/> means no group. When the texts of a built-in, bilingual category are
 /// edited, the category keeps one text of the user's own, starting from <see cref="Language"/>
 /// (D70).</summary>
@@ -122,20 +105,15 @@ public sealed record CategoryUpdateRequest(
 
 // ---------------------------------------------------------------- projects
 
-/// <summary>The template copy a project keeps (D21, D70). <see cref="TemplateId"/> is null
-/// when the template no longer exists; <see cref="LatestVersion"/> is the template's newest
-/// published version, when it still exists.</summary>
+/// <summary>The template a project uses (D83): the project follows it as it is now, with its own
+/// switches (D36). When the template was deleted, <see cref="TemplateDeleted"/> is true,
+/// <see cref="Name"/> is the name it had, and the project chooses another one.</summary>
 public sealed record ProjectTemplateDto(
-    string? TemplateId,
+    string TemplateId,
     string Name,
-    int Version,
-    int? LatestVersion,
+    bool TemplateDeleted,
     int CategoryCount,
-    int EnabledCount)
-{
-    public bool TemplateDeleted => TemplateId is null;
-    public bool UpdateAvailable => LatestVersion is int latest && latest > Version;
-}
+    int EnabledCount);
 
 public sealed record ProjectCreateRequest(string Name, string? TemplateId);
 
@@ -155,32 +133,6 @@ public sealed record ProjectCategoriesDto(
     IReadOnlyList<ProjectCategoryDto> Categories,
     bool? NoiseReductionOverride,
     bool NoiseReductionDefault);
-
-/// <summary>One difference between two versions of a template, by category identity.</summary>
-public sealed record CategoryChangeDto(
-    string CategoryId,
-    string Change,
-    CategoryDto? Before,
-    CategoryDto? After,
-    bool NameChanged,
-    bool GroupChanged,
-    bool KindChanged,
-    bool TextChanged,
-    bool? EnabledBefore);
-
-/// <summary>What updating a project to its template's latest version would change
-/// (screen 34 B, D21).</summary>
-public sealed record TemplateUpdatePreviewDto(
-    Guid ProjectId,
-    string TemplateName,
-    int FromVersion,
-    int ToVersion,
-    IReadOnlyList<CategoryChangeDto> Changes,
-    int UnchangedCount);
-
-/// <summary>Updates a project to <see cref="ToVersion"/>, switching on the new categories
-/// listed in <see cref="Enable"/>; switches of the other categories carry over.</summary>
-public sealed record TemplateUpdateRequest(int ToVersion, IReadOnlyList<string> Enable);
 
 // ---------------------------------------------------------------- global settings
 

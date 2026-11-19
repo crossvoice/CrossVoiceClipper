@@ -48,9 +48,38 @@ public sealed class Dialogs
         return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
     }
 
+    /// <summary>«Cambiar plantilla» (D82): the project's categories after the change, or null.</summary>
+    public Task<ProjectCategoriesDto?> ChangeTemplateAsync(ShellViewModel shell, Guid project, string projectName, ProjectTemplateDto current)
+    {
+        var dialog = new ChangeTemplateDialog(shell, project, projectName, current);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
     /// <summary>A confirmation that runs <paramref name="run"/> itself and shows a failure in place.</summary>
     public Task<bool> ConfirmAsync(ShellViewModel shell, string caption, string question, string consequence, string action, bool danger, Func<Task> run) =>
         Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, consequence, action, danger, run)) == true);
+
+    /// <summary>The add dialog (42 A); <paramref name="link"/> opens it on the link, filled in.</summary>
+    public Task<SourcesAddedDto?> AddSourceAsync(ShellViewModel shell, Guid project, string? link)
+    {
+        var dialog = new AddSourceDialog(shell, this, project, link);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
+    /// <summary>Video and audio files; several at once make one source each.</summary>
+    public IReadOnlyList<string> PickMediaFiles(string title, Window? owner = null)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = title, Multiselect = true, CheckFileExists = true,
+            Filter = Localization.Loc.Text("Sources.Add.Filter") + "|" + MediaPattern + "|" + Localization.Loc.Text("Sources.Add.FilterAll") + "|*.*",
+        };
+        return dialog.ShowDialog(owner ?? Owner) == true ? dialog.FileNames : [];
+    }
+
+    // The extensions the Engine accepts (Domain.MediaFiles).
+    const string MediaPattern = "*.mp4;*.mkv;*.avi;*.mov;*.webm;*.m4v;*.wmv;*.flv;*.ts;*.mts;*.m2ts;*.mpg;*.mpeg;*.3gp;*.ogv;"
+        + "*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.oga;*.opus;*.wma;*.aif;*.aiff;*.mka;*.ac3;*.eac3";
 
     public void ShowDiagnostics(ShellViewModel shell)
     {
@@ -65,13 +94,13 @@ public sealed class Dialogs
         _diagnostics.Show();
     }
 
-    public string? PickFolder(string title, string? initial)
+    public string? PickFolder(string title, string? initial, Window? owner = null)
     {
         var dialog = new OpenFolderDialog { Title = title, Multiselect = false };
         var existing = initial;
         while (!string.IsNullOrEmpty(existing) && !Directory.Exists(existing)) existing = Path.GetDirectoryName(existing);
         if (!string.IsNullOrEmpty(existing)) dialog.InitialDirectory = existing;
-        return dialog.ShowDialog(Owner) == true ? dialog.FolderName : null;
+        return dialog.ShowDialog(owner ?? Owner) == true ? dialog.FolderName : null;
     }
 
     public string? PickFile(string title, string filter)

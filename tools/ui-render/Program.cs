@@ -26,6 +26,10 @@ static class Program
     static int Main(string[] args)
     {
         var output = Path.GetFullPath(args.Length > 0 ? args[0] : "ui-render");
+        // S3: «--s3 store fixtures» renders the sources screens with a real model store (tools and
+        // models installed), so acquisition, language detection and link checks are real.
+        var at = Array.IndexOf(args, "--s3");
+        (string Store, string Fixtures)? s3 = at >= 0 && args.Length > at + 2 ? (args[at + 1], args[at + 2]) : null;
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/CrossVoiceClipper.Desktop;component/Theme/{name}.xaml") });
@@ -34,7 +38,11 @@ static class Program
         var code = 0;
         app.Dispatcher.InvokeAsync(async () =>
         {
-            try { await new Renderer(output).RunAsync(); }
+            try
+            {
+                if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
+                else await new Renderer(output).RunAsync();
+            }
             catch (Exception ex) { Console.Error.WriteLine(ex); code = 1; }
             finally { app.Shutdown(); }
         });
@@ -81,21 +89,13 @@ sealed class Renderer(string output)
             Loc.Instance.SetLanguage(Languages.English);
             await ShootAsync(ids, "en");
 
-            // The update itself, through the page's command.
+            // A change of template (D82), as the dialog makes it, then the project's settings.
             Loc.Instance.SetLanguage(Languages.Spanish);
-            var tarkov = await OpenAsync(ids.Tarkov, settingsTab: true);
-            tarkov.Settings.UpdateCommand.Execute(null);
-            await Settle();
-            if (_shell.Page is TemplateUpdateViewModel update)
-            {
-                update.ApplyCommand.Execute(null);
-                await Settle(1500);
-            }
+            await Client.SetProjectTemplateAsync(ids.Tarkov, "game-communication");
             var after = await Client.ProjectAsync(ids.Tarkov);
-            if (after.Template is not { Version: 2 }) _problems.Add($"update: project at version {after.Template?.Version}");
-            if (_shell.Page is ProjectViewModel back) back.IsSettingsTab = true;
-            await Settle();
-            Shot("33B-tras-actualizar-es");
+            if (after.Template is not { TemplateId: "game-communication", EnabledCount: 18 }) _problems.Add($"change: project at {after.Template?.TemplateId} with {after.Template?.EnabledCount} on");
+            await OpenAsync(ids.Tarkov, settingsTab: true);
+            Shot("33B-tras-cambiar-es");
 
             await CheckCategoryEditorAsync(ids.TemplateId);
         }
@@ -111,7 +111,131 @@ sealed class Renderer(string output)
         Console.WriteLine(diagnostics.Count == 0 ? "no problems" : "problems:\n" + string.Join("\n", diagnostics));
     }
 
-    sealed record Ids(Guid Tarkov, Guid Old, string TemplateId);
+    sealed record Ids(Guid Tarkov, Guid Old, string TemplateId, Guid Orphan);
+
+    /// <summary>Slice S3 (D80): the Sources tab (41 B) while files are copied and once they are
+    /// ready, the empty project (42 C), the add dialog with a checked link (42 A), the preview with a
+    /// range (43 A) and the tools row on the Models page, in Spanish and English. The Host uses the
+    /// given model store, so every state shown was reached by the real tools and models.</summary>
+    public async Task RunSourcesAsync(string store, string fixtures)
+    {
+        Directory.CreateDirectory(output);
+        var data = Path.Combine(_temp, "data");
+        _data = data;
+        _connection = new HostConnection(data);
+        var host = HostApp.Build(new ClipperHostOptions
+        {
+            PipeName = _connection.PipeName,
+            Engine = new EngineOptions { DataDirectory = data, Models = new ModelsOptions { StoreFolder = Path.GetFullPath(store), ResumeOnStart = false } },
+        });
+        await host.StartAsync();
+        try
+        {
+            await Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.Spanish, Path.Combine(_temp, "Biblioteca")));
+            Loc.Instance.SetLanguage(Languages.Spanish);
+            _shell = new ShellViewModel(_connection, new Dialogs());
+            Attach(new MainWindow { DataContext = _shell });
+            var mandalorian = await Client.CreateProjectAsync("Mandalorian", "game-communication");
+            var tarkov = await Client.CreateProjectAsync("Escape from Tarkov", "squire-boy");
+
+            // 42 C: a project with no sources.
+            await OpenSourcesAsync(tarkov.Id);
+            Shot("42C-sin-fuentes-es");
+
+            // 41 B while copying, then ready.
+            var season = Path.Combine(_temp, "Originales", "Temporada 1");
+            Directory.CreateDirectory(season);
+            File.Copy(Path.Combine(fixtures, "excerpts", "futurama-s01e01.wav"), Path.Combine(season, "S01E01.wav"));
+            File.Copy(Path.Combine(fixtures, "excerpts", "rickmorty-s01e01.wav"), Path.Combine(season, "S01E02.wav"));
+            File.Copy(Path.Combine(fixtures, "excerpts", "neenoh-stream.wav"), Path.Combine(season, "S01E03.wav"));
+            var behind = Path.Combine(_temp, "Originales", "Detrás de las cámaras.wav");
+            File.Copy(Path.Combine(fixtures, "excerpts", "squireboy-battlecries.wav"), behind);
+            var sources = await OpenSourcesAsync(mandalorian.Id);
+            await sources.DropAsync([season, behind]);
+            await Settle(250);
+            Shot("41B-copiando-es");
+            await WaitReadyAsync(mandalorian.Id, 4);
+            await sources.RefreshAsync();
+            await Settle();
+            Shot("41B-fuentes-es");
+
+            // 43 A: the preview of the single file, with a range.
+            var row = sources.Rows.First(r => !r.IsFolder);
+            sources.OpenDetail(row);
+            await Settle(1500);
+            if (sources.Detail is { } detail)
+            {
+                detail.IsRanged = true;
+                detail.RangeStart = 12_000;
+                detail.RangeEnd = 150_000;
+                await Settle(1500);
+            }
+            else _problems.Add("43A: the preview did not open");
+            if (sources.Detail is { AudioReady: false }) _problems.Add("43A: Windows did not open the FLAC copy for playback");
+            Shot("43A-tramo-es");
+            sources.CloseDetail();
+
+            // 42 A: the add dialog with a checked link.
+            await ShotDialogAsync("42A-anadir-enlace-es", new AddSourceDialog(_shell, new Dialogs(), mandalorian.Id, "https://www.youtube.com/watch?v=jNQXAC9IVRw"), 9000);
+            await ShotDialogAsync("42A-enlace-rechazado-es", new AddSourceDialog(_shell, new Dialogs(), mandalorian.Id, "https://www.youtube.com/playlist?list=PLbpi6ZahtOH6Blw3RGYpWkSByi_T7Rygb"), 9000);
+
+            // The tools row on the Models page (41 sheet, case 9).
+            _shell.ShowModels();
+            await Settle(1500);
+            Shot("21A-herramientas-es");
+
+            // English.
+            await Client.SetLanguageAsync(Languages.English);
+            Loc.Instance.SetLanguage(Languages.English);
+            sources = await OpenSourcesAsync(mandalorian.Id);
+            await Settle();
+            Shot("41B-fuentes-en");
+            await OpenSourcesAsync(tarkov.Id);
+            Shot("42C-sin-fuentes-en");
+            sources = await OpenSourcesAsync(mandalorian.Id);
+            sources.OpenDetail(sources.Rows.First(r => !r.IsFolder));
+            await Settle(1500);
+            Shot("43A-tramo-en");
+            sources.CloseDetail();
+            await ShotDialogAsync("42A-anadir-enlace-en", new AddSourceDialog(_shell, new Dialogs(), mandalorian.Id, "https://www.youtube.com/watch?v=jNQXAC9IVRw"), 9000);
+            var final = await Client.SourcesAsync(mandalorian.Id);
+            var stored = final.Sources.Single(s => s.Kind == SourceKind.File).Range;
+            if (stored is not { StartMs: 12_000, EndMs: 150_000 }) _problems.Add($"43A: the range was not stored: {stored}");
+            foreach (var item in final.Sources.SelectMany(s => s.Items))
+                if (item.State != SourceItemState.Ready) _problems.Add($"41B: {item.Name} is {item.State} {item.ErrorCode}");
+        }
+        finally
+        {
+            _source?.Dispose();
+            await host.StopAsync();
+            await host.DisposeAsync();
+            try { Directory.Delete(_temp, recursive: true); } catch (IOException) { }
+        }
+        File.WriteAllLines(Path.Combine(output, "problems.txt"), _problems);
+        Console.WriteLine(_problems.Count == 0 ? "no problems" : "problems:\n" + string.Join("\n", _problems));
+    }
+
+    async Task<SourcesViewModel> OpenSourcesAsync(Guid id)
+    {
+        await _shell.OpenProjectAsync(await Client.ProjectAsync(id));
+        var project = (ProjectViewModel)_shell.Page!;
+        project.IsSourcesTab = true;
+        await project.Sources.RefreshAsync();
+        await Settle();
+        return project.Sources;
+    }
+
+    async Task WaitReadyAsync(Guid project, int count)
+    {
+        var until = DateTime.UtcNow.AddMinutes(5);
+        while (DateTime.UtcNow < until)
+        {
+            var items = (await Client.SourcesAsync(project)).Sources.SelectMany(s => s.Items).ToList();
+            if (items.Count >= count && items.All(i => i.State is SourceItemState.Ready or SourceItemState.Failed)) return;
+            await Task.Delay(300);
+        }
+        _problems.Add("41B: the sources did not finish in 5 minutes");
+    }
 
     /// <summary>Drives the Categories page's view models through «Usar», «Deshacer», a late edit
     /// and a double «x», and checks what the Engine stored (review of D72–D74, findings 1, 2, 7).
@@ -158,16 +282,7 @@ sealed class Renderer(string output)
         if (Definition(final) != "Texto propio de prueba") _problems.Add($"check: after a late edit the Engine stored «{Definition(final)}»");
         if (page.Editor?.Definition != Definition(final)) _problems.Add($"check: the editor shows «{page.Editor?.Definition}», the Engine «{Definition(final)}»");
 
-        // 3. A double «x» removes once, with no error, and leaves the next chip alone.
-        await Settle(700);
-        var other = page.Chips.First(c => c.Name == "Extract");
-        page.RemoveChipCommand.Execute(other);
-        page.RemoveChipCommand.Execute(other);
-        await Settle(1500);
-        if (_shell.Banner is not null) _problems.Add($"check: a double «x» showed «{_shell.Banner.Title}»");
-        var afterRemoval = await Client.TemplateAsync(templateId);
-        if (afterRemoval.Categories.Any(c => c.Name == "Extract")) _problems.Add("check: «x» did not remove Extract");
-        if (afterRemoval.Removed.Count != 2) _problems.Add($"check: a double «x» removed {afterRemoval.Removed.Count - 1} categories");
+        // A removal asks first (D83) in a modal window, which an off-screen run cannot open.
         Console.WriteLine("checked the category editor");
     }
 
@@ -180,11 +295,16 @@ sealed class Renderer(string output)
         await Client.CreateProjectAsync("Collinfurze", "game-communication");
         var tarkov = (await Client.CreateProjectAsync("Escape from Tarkov", template)).Id;
         var old = (await Client.CreateProjectAsync("Antiguo")).Id;
+        // A project whose template is deleted chooses another (D83).
+        var gone = (await Client.CreateTemplateAsync(new TemplateCreateRequest("Partida antigua", "game-communication"))).Summary.Id;
+        var orphan = (await Client.CreateProjectAsync("Huérfano", gone)).Id;
+        await Client.DeleteTemplateAsync(gone);
         var categories = (await Client.TemplateAsync(template)).Categories;
         string Id(string name) => categories.First(c => c.Name == name).Id;
         foreach (var name in new[] { "Sit", "Whinging", "Bye" }) await Client.SetCategoryEnabledAsync(tarkov, Id(name), false);
 
-        // Version 2: Grenade and Extract added, Sit removed, Reviving renamed, Enemy redefined.
+        // Edits that reach the project at once (D83): Grenade and Extract added, Sit removed,
+        // Reviving renamed, Enemy redefined.
         await Client.UpdateCategoryAsync(template, Id("Reviving"), new CategoryUpdateRequest(Name: "Healing"));
         await Client.UpdateCategoryAsync(template, Id("Enemy"), new CategoryUpdateRequest(Definition: "El hablante avisa de jugadores enemigos cerca o a la vista.", Language: Languages.Spanish));
         await Client.RemoveCategoryAsync(template, Id("Sit"));
@@ -193,9 +313,8 @@ sealed class Renderer(string output)
             var added = await Client.AddCategoryAsync(template, new CategoryAddRequest(name, null));
             await Client.UpdateCategoryAsync(template, added.CategoryId, new CategoryUpdateRequest(Definition: definition, Language: Languages.Spanish));
         }
-        await Client.PublishTemplateAsync(template);
 
-        // A draft of version 3: Scav added, Enemy edited, Bye removed.
+        // More edits: Scav added, Enemy edited, Bye removed.
         var scav = await Client.AddCategoryAsync(template, new CategoryAddRequest("Scav", null));
         await Client.UpdateCategoryAsync(template, scav.CategoryId, new CategoryUpdateRequest(
             Definition: "El hablante avisa de que hay scavs (enemigos que controla la partida) cerca o a la vista.",
@@ -212,10 +331,10 @@ sealed class Renderer(string output)
         {
             connection.Open();
             using var command = connection.CreateCommand();
-            command.CommandText = "UPDATE templates SET builtin_pending = 2 WHERE id = 'game-communication';";
+            command.CommandText = "UPDATE templates SET builtin_pending = 2, builtin_edited = 1 WHERE id = 'game-communication';";
             command.ExecuteNonQuery();
         }
-        return new Ids(tarkov, old, template);
+        return new Ids(tarkov, old, template, orphan);
     }
 
     async Task ShootAsync(Ids ids, string language)
@@ -276,12 +395,18 @@ sealed class Renderer(string output)
         tarkov.IsSummaryTab = true;
         await Settle();
         Shot($"17-resumen-con-plantilla-{language}");
-        tarkov.Settings.UpdateCommand.Execute(null);
-        await Settle();
-        Shot($"34B-actualizar-{language}");
+        var current = (await Client.ProjectAsync(ids.Tarkov)).Template!;
+        await ShotDialogAsync($"33-cambiar-plantilla-{language}", new ChangeTemplateDialog(_shell, ids.Tarkov, "Escape from Tarkov", current));
 
         await OpenAsync(ids.Old, settingsTab: true);
         Shot($"33-sin-plantilla-{language}");
+        await OpenAsync(ids.Orphan, settingsTab: true);
+        Shot($"33-plantilla-eliminada-{language}");
+
+        var scavCategory = (await Client.TemplateAsync(ids.TemplateId)).Categories.First(c => c.Name == "Scav");
+        await ShotDialogAsync($"31-quitar-categoria-{language}", new ConfirmDialog(Loc.Text("Templates.RemoveDialog.Caption"),
+            Loc.Format("Templates.RemoveDialog.Question", ("name", scavCategory.Name)), Loc.Plural("Templates.RemoveDialog.Projects", 1),
+            Loc.Text("Templates.RemoveDialog.Action"), danger: true, () => Task.CompletedTask), settle: 400);
 
         _shell.ShowSettings();
         await Settle();
@@ -330,7 +455,7 @@ sealed class Renderer(string output)
         await Settle(300);
     }
 
-    async Task ShotDialogAsync(string name, Window dialog)
+    async Task ShotDialogAsync(string name, Window dialog, int settle = 1500)
     {
         var content = (FrameworkElement)dialog.Content;
         dialog.Content = null;
@@ -342,7 +467,7 @@ sealed class Renderer(string output)
             SizeToContent = SizeToContent.Height,
         };
         dialog.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent, dialog));
-        await Settle(1500);
+        await Settle(settle);
         Shot(name, host);
     }
 

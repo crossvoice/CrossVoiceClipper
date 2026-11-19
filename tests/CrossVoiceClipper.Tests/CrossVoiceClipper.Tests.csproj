@@ -7,6 +7,10 @@
     <RootNamespace>CrossVoiceClipper.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Public release files of yt-dlp 2026.10.26, to check its signature verification (D77). -->
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
     <ProjectReference Include="..\..\src\CrossVoiceClipper.Host\CrossVoiceClipper.Host.csproj" />
   </ItemGroup>

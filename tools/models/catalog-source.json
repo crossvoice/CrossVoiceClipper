@@ -30,6 +30,36 @@
       "target": "engine/downloads/llama-server.zip"
     },
     {
+      "id": "tools.ffmpeg",
+      "group": "tools",
+      "kind": "github-release",
+      "repo": "GyanD/codexffmpeg",
+      "tag": "9.0.2",
+      "asset": "ffmpeg-9.0.2-essentials_build.zip",
+      "target": "tools/downloads/ffmpeg.zip",
+      "note": "D77: gyan's GPLv3 essentials build. No LGPL build has permanent versioned URLs (S3 research); Clipper runs ffmpeg.exe and ffprobe.exe as separate programs."
+    },
+    {
+      "id": "tools.deno",
+      "group": "tools",
+      "kind": "github-release",
+      "repo": "denoland/deno",
+      "tag": "v2.9.8",
+      "asset": "deno-x86_64-pc-windows-msvc.zip",
+      "target": "tools/downloads/deno.zip",
+      "note": "D77: the JavaScript runtime yt-dlp needs for YouTube since 2025.11."
+    },
+    {
+      "id": "tools.ytdlp",
+      "group": "tools",
+      "kind": "github-release",
+      "repo": "yt-dlp/yt-dlp",
+      "tag": "2026.10.26",
+      "asset": "yt-dlp.exe",
+      "target": "tools/downloads/yt-dlp.exe",
+      "note": "D77: the first yt-dlp; later versions come from its signed releases (YtDlpUpdater)."
+    },
+    {
       "id": "audio.transcription",
       "group": "audio",
       "kind": "hf",

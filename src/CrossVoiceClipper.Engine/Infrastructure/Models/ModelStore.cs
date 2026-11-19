@@ -20,6 +20,14 @@ internal sealed class ModelStore(string root)
     public string LlamaFolder => Path.Combine(Root, "engine", "llama");
     public string LlamaServerExe => Path.Combine(LlamaFolder, "llama-server.exe");
     public string LockFile => Path.Combine(Root, "engine", "requirements.lock");
+    /// <summary>The acquisition tools (D77): FFmpeg and Deno pinned, yt-dlp updating itself.</summary>
+    public string FfmpegFolder => Path.Combine(Root, "tools", "ffmpeg");
+    public string FfmpegExe => Path.Combine(FfmpegFolder, "ffmpeg.exe");
+    public string FfprobeExe => Path.Combine(FfmpegFolder, "ffprobe.exe");
+    public string DenoFolder => Path.Combine(Root, "tools", "deno");
+    public string DenoExe => Path.Combine(DenoFolder, "deno.exe");
+    public string YtDlpFolder => Path.Combine(Root, "tools", "yt-dlp");
+    public string YtDlpExe => Path.Combine(YtDlpFolder, "yt-dlp.exe");
     public string ImportedFolder(string id) => Path.Combine(Root, "llm", id);
 
     sealed record Marker(string Fingerprint, DateTimeOffset InstalledUtc, string? Detail);

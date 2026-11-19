@@ -93,7 +93,16 @@ public sealed class ShellViewModel : ObservableObject
         get => _page;
         private set
         {
+            var old = _page;
             if (!Set(ref _page, value)) return;
+            // Leaving a project page stops its preview. Back to the projects list or into another
+            // project, the project is no longer open, so its sources are no longer acquired or watched
+            // (D40, D78); other pages keep it open.
+            if (old is ProjectViewModel left && !(value is ProjectViewModel same && same.Item.Id == left.Item.Id))
+            {
+                left.Sources.Leave();
+                if (value is ProjectsViewModel) _closing = CloseProjectAsync(left.Item.Id);
+            }
             Raise(nameof(IsProjectsSection));
             Raise(nameof(IsSettingsSection));
             Raise(nameof(IsModelsSection));
@@ -102,7 +111,7 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
-    public bool IsProjectsSection => Page is ProjectsViewModel or ProjectViewModel or TemplateUpdateViewModel;
+    public bool IsProjectsSection => Page is ProjectsViewModel or ProjectViewModel;
     public bool IsCategoriesSection => Page is CategoriesPageViewModel;
     public bool IsSettingsSection => Page is SettingsViewModel;
     public bool IsModelsSection => Page is ModelsPageViewModel;
@@ -151,7 +160,6 @@ public sealed class ShellViewModel : ObservableObject
         FirstStartViewModel or FirstStartModelsViewModel => Loc.Text("Footer.Status.FirstStart"),
         SettingsViewModel or ModelsPageViewModel or CategoriesPageViewModel => Loc.Text("Footer.Status.Global"),
         ProjectViewModel project => Loc.Format("Footer.Status.Project", ("name", project.Item.Name)),
-        TemplateUpdateViewModel update => Loc.Format("Footer.Status.Project", ("name", update.ProjectName)),
         ProjectsViewModel { Unavailable: true } => Loc.Text("Footer.Status.Unavailable"),
         ProjectsViewModel projects => Loc.Plural("Footer.Status.Projects", projects.ProjectCount),
         _ => Loc.Text("App.Title"),
@@ -226,19 +234,6 @@ public sealed class ShellViewModel : ObservableObject
         _ = Categories.RefreshAsync();
     }
 
-    /// <summary>The template update of a project (screen 34 B); back returns to its tab.</summary>
-    public void ShowTemplateUpdate(ProjectViewModel project, TemplateUpdatePreviewDto preview)
-    {
-        NavigationEnabled = true;
-        Page = new TemplateUpdateViewModel(this, project, preview);
-    }
-
-    /// <summary>Back to an open project, on its «Ajustes del proyecto» tab.</summary>
-    public void ReturnToProject(ProjectViewModel project)
-    {
-        Page = project;
-        _ = project.RefreshAsync();
-    }
 
     public void ShowSettings()
     {
@@ -251,6 +246,7 @@ public sealed class ShellViewModel : ObservableObject
     {
         try
         {
+            if (_closing is { } closing) await closing;
             var opened = await Client.OpenProjectAsync(project.Id);
             Page = new ProjectViewModel(this, opened);
         }
@@ -258,6 +254,16 @@ public sealed class ShellViewModel : ObservableObject
         {
             ShowError(ex);
         }
+    }
+
+    /// <summary>The last close sent to the Host: an open waits for it, so a quick reopen of the same
+    /// project is never closed by a late close (review M6).</summary>
+    Task? _closing;
+
+    async Task CloseProjectAsync(Guid id)
+    {
+        try { await Client.CloseProjectAsync(id); }
+        catch (HostApiException) { }
     }
 
     /// <summary>Shows a failed action as a dismissible banner, or the Host banner.</summary>
@@ -304,7 +310,8 @@ public sealed class ShellViewModel : ObservableObject
         {
             case ProjectsViewModel: await Projects.RefreshAsync(); break;
             case SettingsViewModel: await Settings.RefreshAsync(); break;
-            case ProjectViewModel project: await project.RefreshAsync(); break;
+            // A restarted Host does not know which project is open: open it again (review M6).
+            case ProjectViewModel project: await project.ReopenAsync(); break;
             case CategoriesPageViewModel: await Categories.RefreshAsync(); break;
         }
         await Models.RefreshAsync();
@@ -351,6 +358,23 @@ public sealed class ShellViewModel : ObservableObject
                 break;
             case HostEventKinds.ModelsChanged:
                 _ = Models.RefreshAsync();
+                if (Page is ProjectViewModel { IsSourcesTab: true } waiting) _ = waiting.Sources.RefreshAsync();
+                break;
+            case HostEventKinds.SourcesChanged:
+                if (Page is ProjectViewModel changed && item.Data.GetValueOrDefault("project") == changed.Item.Id.ToString("D"))
+                {
+                    _ = changed.Sources.RefreshAsync();
+                    changed.OnSourcesChanged();
+                }
+                break;
+            case HostEventKinds.SourcesProgress:
+                if (Page is ProjectViewModel moving && item.Data.GetValueOrDefault("project") == moving.Item.Id.ToString("D")
+                    && Guid.TryParse(item.Data.GetValueOrDefault("item"), out var file) && int.TryParse(item.Data.GetValueOrDefault("percent"), out var percent))
+                    moving.Sources.OnProgress(file, percent);
+                break;
+            case HostEventKinds.SourcesDuplicate:
+                if (Page is ProjectViewModel told && item.Data.GetValueOrDefault("project") == told.Item.Id.ToString("D"))
+                    told.Sources.OnDuplicate(item.Data);
                 break;
             case HostEventKinds.ModelsProgress:
                 if (long.TryParse(item.Data.GetValueOrDefault("done"), out var bytesDone) && long.TryParse(item.Data.GetValueOrDefault("total"), out var bytesTotal))

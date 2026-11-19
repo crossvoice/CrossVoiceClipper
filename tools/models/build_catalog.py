@@ -2,6 +2,10 @@
 
 Usage (from the repository root, with a Python 3.13 that has pip 25 or later):
     python tools/models/build_catalog.py
+    python tools/models/build_catalog.py --only tools.ffmpeg tools.deno tools.ytdlp
+
+With --only, just the named packages are resolved; every other package and LLM is kept exactly as
+it is in the current output, so pins that did not change (and their fingerprints) stay the same.
 
 Writes src/CrossVoiceClipper.Engine/Infrastructure/Models/model-catalog.json, embedded in the
 Engine. Every file there has its URL, size and SHA-256:
@@ -90,10 +94,18 @@ def main():
     # pip resolves wheels for the interpreter it runs in: it must match Clipper's target.
     if sys.version_info[:2] != (3, 13) or sys.platform != "win32" or sys.maxsize <= 2**32:
         raise SystemExit("run this with a 64-bit CPython 3.13 on Windows")
+    only = set(sys.argv[sys.argv.index("--only") + 1:]) if "--only" in sys.argv else None
+    current = json.loads(OUTPUT.read_text(encoding="utf-8")) if only else None
+    kept = {p["id"]: p for p in current["packages"]} if current else {}
     source = json.loads(SOURCE.read_text(encoding="utf-8"))
     catalog = {"schema": 1, "catalogVersion": source["catalogVersion"],
                "generatedBy": "tools/models/build_catalog.py", "packages": [], "llms": []}
     for entry in source["packages"]:
+        if only is not None and entry["id"] not in only:
+            if entry["id"] not in kept:
+                raise SystemExit(f"{entry['id']} is not in the current catalog; resolve it with --only")
+            catalog["packages"].append(kept[entry["id"]])
+            continue
         lock = None
         if entry["kind"] == "github-release":
             files = github_asset(entry)
@@ -114,7 +126,9 @@ def main():
             package["lock"] = lock
         catalog["packages"].append(package)
         print(f"{entry['id']}: {len(files)} files, {package['downloadBytes'] / 1e9:.2f} GB", flush=True)
-    for llm in source["llms"]:
+    if current is not None:
+        catalog["llms"] = current["llms"]
+    for llm in ([] if current is not None else source["llms"]):
         files = hf_files(llm["repo"], llm["revision"], [llm["file"]], llm["target"])
         catalog["llms"].append({k: llm[k] for k in ("id", "name", "quantization", "gpuMemoryBytes",
                                                      "contextSize", "recommended")} | {"files": files})

@@ -13,7 +13,7 @@ static partial class SourceTests
     [
         "App", "Window", "Brand", "Nav", "Footer", "Tip", "Banner", "Common", "Projects", "Library", "Detail", "Project",
         "Settings", "FirstStart", "NameDialog", "Delete", "ChangeLibrary", "Diagnostics", "Time", "Models",
-        "Templates", "Category", "Update",
+        "Templates", "Category", "ChangeTemplate", "Sources",
     ];
 
     // Brand words and symbols that are the same in every language.
@@ -88,6 +88,19 @@ static partial class SourceTests
                 .Concat(EventCodes.All.Select(c => $"Event.{c}"))
                 .Where(k => !catalog.ContainsKey(k)).ToList();
             Assert.True(missing.Count == 0, "missing: " + string.Join(", ", missing));
+        });
+
+        t.Add("localization: every language a source can have is named in both catalogs (S3)", () =>
+        {
+            // «Lang.» keys are built at run time from the Engine's list, so the key scan cannot see them.
+            foreach (var file in new[] { "Strings.resx", "Strings.es.resx" })
+            {
+                var catalog = Catalog(file);
+                var missing = SourceLanguages.Codes.Where(c => !catalog.ContainsKey("Lang." + c)).ToList();
+                Assert.True(missing.Count == 0, $"{file}: languages without a name: " + string.Join(", ", missing));
+                var extra = catalog.Keys.Where(k => k.StartsWith("Lang.", StringComparison.Ordinal) && !SourceLanguages.Codes.Contains(k[5..])).ToList();
+                Assert.True(extra.Count == 0, $"{file}: names of unknown languages: " + string.Join(", ", extra));
+            }
         });
 
         t.Add("localization: XAML has no public literal text", () =>

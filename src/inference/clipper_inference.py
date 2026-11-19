@@ -7,7 +7,8 @@ adapted from jrgillick/laughter-detection, MIT). Models load from the store name
 CLIPPER_MODELS environment variable and never touch the network.
 
 Slice S1 implements the engine check («verify»): load each model on the GPU, run it once on
-synthetic audio, and release it. Later slices add the processing operations.
+synthetic audio, and release it. Slice S3 adds «detect_language» (D18). Later slices add the
+other processing operations.
 """
 
 import gc
@@ -209,7 +210,41 @@ def verify(_request):
     return result
 
 
-OPERATIONS = {"verify": verify, "ping": lambda _r: {"pid": os.getpid()}}
+_whisper = None
+
+
+def whisper_model():
+    """The transcription model, loaded once and kept while the process lives."""
+    global _whisper
+    if _whisper is None:
+        from faster_whisper import WhisperModel
+
+        _whisper = WhisperModel(str(MODELS / "audio" / "transcription"), device=DEVICE, compute_type="float16",
+                                local_files_only=True)
+    return _whisper
+
+
+def detect_language(request):
+    """The language of each piece (S3, D18): 16 kHz mono WAV files written by the Host with FFmpeg.
+    faster-whisper's own decoder is not used: its 1.2.1 call to av.open passes an argument the
+    pinned av 19.0.2 no longer accepts. A piece without speech has no language."""
+    import soundfile
+
+    model = whisper_model()
+    pieces = []
+    for path in request["pieces"]:
+        audio, rate = soundfile.read(path, dtype="float32", always_2d=True)
+        if rate != SAMPLE_RATE:
+            raise ValueError(f"{path}: {rate} Hz, expected {SAMPLE_RATE}")
+        try:
+            language, probability, _ = model.detect_language(audio=audio.mean(axis=1), vad_filter=True)
+            pieces.append({"language": language, "probability": round(float(probability), 4)})
+        except ValueError:  # the VAD found no speech in the piece
+            pieces.append({"language": None, "probability": 0.0})
+    return {"pieces": pieces}
+
+
+OPERATIONS = {"verify": verify, "detect_language": detect_language, "ping": lambda _r: {"pid": os.getpid()}}
 
 
 def protocol_stream():
@@ -228,6 +263,7 @@ def main():
         if not line.strip():
             continue
         started = time.perf_counter()
+        request = {}
         try:
             request = json.loads(line)
             if request.get("op") == "quit":
@@ -235,6 +271,10 @@ def main():
             reply = {"ok": True, **OPERATIONS[request["op"]](request)}
         except Exception as error:  # reported to the Host as a typed failure
             reply = {"ok": False, "error": f"{type(error).__name__}: {error}"}
+        # S3: the reply carries its request's id, so the Host never takes a late reply to an
+        # abandoned request for the answer to a new one.
+        if isinstance(request, dict) and "id" in request:
+            reply["id"] = request["id"]
         reply["seconds"] = round(time.perf_counter() - started, 3)
         print(json.dumps(reply), file=stdout, flush=True)
 

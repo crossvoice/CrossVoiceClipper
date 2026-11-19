@@ -10,7 +10,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
-public enum ModelRowKind { Engine, Transcription, Voices, Sounds, Llm }
+public enum ModelRowKind { Engine, Tools, Transcription, Voices, Sounds, Llm }
 
 /// <summary>What a download row or a model tile says about its state (screens 22 B and 21 A).</summary>
 public enum ModelRowState { Missing, Waiting, Downloading, Offline, Paused, Installing, Checking, Installed, Verified, Ready, Failed }
@@ -59,6 +59,7 @@ public sealed class ModelRow : ObservableObject
     public Geometry Icon => Kind switch
     {
         ModelRowKind.Engine => Icons.Engine,
+        ModelRowKind.Tools => Icons.Tool,
         ModelRowKind.Transcription => Icons.Wave,
         ModelRowKind.Voices => Icons.Voice,
         ModelRowKind.Sounds => Icons.Spark,
@@ -68,6 +69,7 @@ public sealed class ModelRow : ObservableObject
     public string Title => Kind switch
     {
         ModelRowKind.Engine => Loc.Text("Models.Engine.Name"),
+        ModelRowKind.Tools => Loc.Text("Models.Tools.Name"),
         ModelRowKind.Transcription => Loc.Text("Models.Transcription.Name"),
         ModelRowKind.Voices => Loc.Text("Models.Voices.Name"),
         ModelRowKind.Sounds => Loc.Text("Models.Sounds.Name"),
@@ -79,6 +81,7 @@ public sealed class ModelRow : ObservableObject
     public string Description => Kind switch
     {
         ModelRowKind.Engine => Loc.Text("Models.Engine.Text"),
+        ModelRowKind.Tools => Loc.Text("Models.Tools.Text"),
         ModelRowKind.Transcription => Loc.Text("Models.Transcription.Text"),
         ModelRowKind.Voices => Loc.Text("Models.Voices.Text"),
         ModelRowKind.Sounds => Loc.Text("Models.Sounds.Text"),
@@ -88,7 +91,12 @@ public sealed class ModelRow : ObservableObject
     };
 
     /// <summary>The tiles have less room: the engine drops «se instala una vez».</summary>
-    public string TileDescription => Kind == ModelRowKind.Engine ? Loc.Text("Models.Engine.TileText") : Description;
+    public string TileDescription => Kind switch
+    {
+        ModelRowKind.Engine => Loc.Text("Models.Engine.TileText"),
+        ModelRowKind.Tools => Loc.Text("Models.Tools.TileText"),
+        _ => Description,
+    };
 
     public string SizeText => Display.Gigabytes(Size);
 
@@ -562,7 +570,9 @@ public sealed class ModelsState : ObservableObject
     {
         var dto = _dto!;
         var offline = Offline;
-        var rows = new List<ModelRow> { EngineRow(dto, offline) };
+        var rows = new List<ModelRow> { GroupRow(dto, offline, ModelGroups.Engine, ModelRowKind.Engine) };
+        // S3: FFmpeg, Deno and yt-dlp as one row, after the engine (sheet 41, case 9).
+        if (dto.Packages.Any(p => p.Group == ModelGroups.Tools)) rows.Add(GroupRow(dto, offline, ModelGroups.Tools, ModelRowKind.Tools));
         foreach (var (id, kind) in AudioRows)
             if (dto.Packages.FirstOrDefault(p => p.Id == id) is { } package)
                 rows.Add(new ModelRow(this, kind, null, package.DownloadBytes, package.DoneBytes, Map(package.State, offline, false),
@@ -601,10 +611,11 @@ public sealed class ModelsState : ObservableObject
     };
 
     /// <summary>The engine's four parts (Python, llama-server, the packages and their check on
-    /// the GPU) as one row: its size is their downloads, and it is verified only when all four are.</summary>
-    ModelRow EngineRow(ModelsDto dto, bool offline)
+    /// the GPU) as one row: its size is their downloads, and it is verified only when all four are.
+    /// The acquisition tools (S3) are one row the same way.</summary>
+    ModelRow GroupRow(ModelsDto dto, bool offline, string group, ModelRowKind kind)
     {
-        var parts = dto.Packages.Where(p => p.Group == ModelGroups.Engine).ToList();
+        var parts = dto.Packages.Where(p => p.Group == group).ToList();
         var failed = parts.FirstOrDefault(p => p.State == PackageState.Failed);
         bool Any(PackageState state) => parts.Any(p => p.State == state);
         var state =
@@ -618,7 +629,7 @@ public sealed class ModelsState : ObservableObject
             : parts.Where(p => p.DownloadBytes > 0).All(p => p.State == PackageState.Ready) ? ModelRowState.Installed
             : Any(PackageState.Waiting) ? ModelRowState.Waiting
             : ModelRowState.Missing;
-        return new ModelRow(this, ModelRowKind.Engine, null, parts.Sum(p => p.DownloadBytes), parts.Sum(p => p.DoneBytes), state,
+        return new ModelRow(this, kind, null, parts.Sum(p => p.DownloadBytes), parts.Sum(p => p.DoneBytes), state,
             failed?.ErrorCode, ArgsFor(dto, failed?.ErrorCode));
     }
 

@@ -11,10 +11,10 @@ using CrossVoiceClipper.Host;
 
 namespace CrossVoiceClipper.Tests;
 
-/// <summary>Slice S2: global category templates with versions and drafts (D12, D21, D70),
-/// the built-in templates (D28, D71), each project's template copy and switches (D36), the
-/// template update with its preview, the audio override (D14) and the processing defaults
-/// (D15, D19).</summary>
+/// <summary>Slice S2 with D82 and D83: global category templates without versions, whose edits
+/// reach their projects at once (D12, D70, D83), the built-in templates (D28, D71, D72), each
+/// project's template and switches (D36), changing a project's template (D82), the audio override
+/// (D14) and the processing defaults (D15, D19).</summary>
 static class CategoryTests
 {
     sealed class World : IDisposable
@@ -74,6 +74,8 @@ static class CategoryTests
 
     static int Count(ClipperEngine engine, string code) => engine.ReadDiagnostics().Count(e => e.Code == code);
 
+    static IReadOnlyList<CategoryDto> Content(string data, string id) => new AppStore(data).GetTemplate(id)!.Categories;
+
     public static void Register(TestRunner t)
     {
         t.Add("templates: the built-in templates are complete and bilingual (D28, D43, D71)", () =>
@@ -113,23 +115,19 @@ static class CategoryTests
             }
         });
 
-        t.Add("templates: the built-in templates are published once, and a missing version comes back", () =>
+        t.Add("templates: the built-in templates are added once, and lost categories come back", () =>
         {
             using var w = new World();
             var list = w.Engine.ListTemplates();
             Assert.Equal("Game communication,Squire Boy", string.Join(",", list.Select(x => x.Name)), "built-in templates first");
-            Assert.True(list.All(x => x.BuiltIn && x.LatestVersion == 1 && !x.HasDraft), "version 1, read-only, no draft");
+            Assert.True(list.All(x => x is { BuiltIn: true, BuiltInUpdate: null, ProjectCount: 0 }), "built in, nothing waiting");
             Assert.Equal(18, list[0].CategoryCount, "Game communication count");
             w.Engine = w.New();
             Assert.Equal(1, w.Engine.ListTemplates().Count(x => x.Id == SquireBoy), "a restart adds nothing");
             using (var connection = new AppStore(w.Data).OpenForTests())
-            {
-                using var command = connection.CreateCommand();
-                command.CommandText = "DELETE FROM template_versions WHERE template_id = 'squire-boy';";
-                command.ExecuteNonQuery();
-            }
+                SqliteStore.Execute(connection, "UPDATE templates SET content = '[]' WHERE id = 'squire-boy';");
             w.Engine = w.New();
-            Assert.Equal(1, w.Engine.GetTemplate(SquireBoy).Summary.LatestVersion, "the version of this Clipper is published again");
+            Assert.Equal(29, w.Engine.GetTemplate(SquireBoy).Categories.Count, "this Clipper's categories come back");
             Assert.True(w.Engine.ReadDiagnostics().Any(e => e.Code == EventCodes.BuiltInTemplateUpdated), "recorded in diagnostics");
         });
 
@@ -146,10 +144,10 @@ static class CategoryTests
             }
             var engine = new ClipperEngine(new EngineOptions { DataDirectory = data, Time = w.Time, RecycleBin = w.Bin });
             using (var connection = new AppStore(data).OpenForTests())
-                Assert.Equal(4, SqliteStore.CurrentVersion(connection), "migrated to the S2 schema");
+                Assert.Equal(AppStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "migrated to the current schema");
             Assert.True(engine.GetSettings() is { Language: Languages.Spanish, FirstStartCompleted: true }, "settings kept");
             Assert.Equal(1, new AppStore(data).ListImportedLlms().Count, "imported model kept");
-            Assert.Equal(2, engine.ListTemplates().Count, "built-in templates published");
+            Assert.Equal(2, engine.ListTemplates().Count, "built-in templates added");
         });
 
         t.Add("templates: a stored built-in name follows this Clipper's", () =>
@@ -159,134 +157,126 @@ static class CategoryTests
                 SqliteStore.Execute(connection, "UPDATE templates SET name = 'Old name' WHERE id = 'squire-boy';");
             w.Engine = w.New();
             Assert.Equal("Squire Boy", w.Engine.GetTemplate(SquireBoy).Summary.Name, "renamed back");
-            Assert.Equal(1, w.Engine.GetTemplate(SquireBoy).Summary.LatestVersion, "no new version for a rename");
+            Assert.Equal(29, w.Engine.GetTemplate(SquireBoy).Categories.Count, "its categories untouched");
         });
 
         t.Add("templates: built-in templates are edited, not renamed or deleted (D72)", () =>
         {
             using var w = new World();
-            var yes = w.Engine.GetTemplate(GameCommunication).Categories[0].Id;
             Assert.Fails(ErrorCodes.TemplateReadOnly, () => w.Engine.RenameTemplate(GameCommunication, "Otra"));
             Assert.Fails(ErrorCodes.TemplateReadOnly, () => w.Engine.DeleteTemplate(SquireBoy));
             var added = w.Engine.AddCategory(SquireBoy, new CategoryAddRequest("Scav", "Tactical"));
-            Assert.True(added.Template.Summary is { BuiltIn: true, HasDraft: true, LatestVersion: 1 }, "a draft over version 1");
-            w.Engine.UpdateCategory(SquireBoy, added.CategoryId, new CategoryUpdateRequest(Definition: "Avisar de un scav.", Language: Languages.Spanish));
-            var published = w.Engine.PublishTemplate(SquireBoy);
-            Assert.True(published.Summary is { LatestVersion: 2, HasDraft: false }, "published as version 2");
-            Assert.True(published.Categories.Any(c => c.Name == "Scav"), "the new category is in version 2");
-            w.Engine.UpdateCategory(GameCommunication, yes, new CategoryUpdateRequest(Definition: "x", Language: Languages.Spanish));
-            Assert.True(w.Engine.GetTemplate(GameCommunication).Summary.HasDraft, "a draft of the other one");
-            var discarded = w.Engine.DiscardDraft(GameCommunication);
-            Assert.True(discarded.Summary is { HasDraft: false, LatestVersion: 1 }, "discarded");
+            Assert.True(added.Template.Summary.BuiltIn && added.Template.Categories.Any(c => c.Id == added.CategoryId), "the category is in the template at once (D83)");
+            var defined = w.Engine.UpdateCategory(SquireBoy, added.CategoryId, new CategoryUpdateRequest(Definition: "Avisar de un scav.", Language: Languages.Spanish));
+            Assert.Equal("Avisar de un scav.", Def(defined.Categories.Single(c => c.Id == added.CategoryId)), "and so is its definition");
+            Assert.True(new AppStore(w.Data).GetTemplate(SquireBoy)!.BuiltInEdited, "marked as edited by the user");
+            Assert.True(!new AppStore(w.Data).GetTemplate(GameCommunication)!.BuiltInEdited, "the other one is not");
             Assert.Fails(ErrorCodes.TemplateNotFound, () => w.Engine.GetTemplate("nope"));
         });
 
         t.Add("templates: a later Clipper's version applies on its own unless the user edited it (D72)", () =>
         {
             using var w = new World();
-            // The user edits Squire Boy and publishes version 2; Game communication stays untouched.
+            // The user edits Squire Boy; Game communication stays untouched. A project follows Squire Boy.
             var scav = w.Engine.AddCategory(SquireBoy, new CategoryAddRequest("Scav", null));
             w.Engine.UpdateCategory(SquireBoy, scav.CategoryId, new CategoryUpdateRequest(Definition: "Avisar de un scav.", Language: Languages.Spanish));
-            w.Engine.PublishTemplate(SquireBoy);
+            var project = w.Engine.CreateProject("Collin", SquireBoy);
 
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 2));
             var game = w.Engine.GetTemplate(GameCommunication);
-            Assert.True(game.Summary is { LatestVersion: 2, BuiltInUpdate: null, HasDraft: false }, "unedited: published on its own as version 2");
+            Assert.True(game.Summary.BuiltInUpdate is null, "unedited: applied on its own");
             Assert.Equal("Definición 2", Def(game.Categories[0]), "with the new content");
             var squire = w.Engine.GetTemplate(SquireBoy);
-            Assert.True(squire.Summary is { LatestVersion: 2, BuiltInUpdate: 2 }, "edited: waits for the user's choice");
-            Assert.True(squire.Categories.Any(c => c.Name == "Scav"), "the user's version stays");
+            Assert.Equal(2, squire.Summary.BuiltInUpdate, "edited: waits for the user's choice");
+            Assert.True(squire.Categories.Any(c => c.Name == "Scav"), "the user's categories stay");
             Assert.Equal(1, Count(w.Engine, EventCodes.BuiltInTemplateUpdateAvailable), "recorded once");
+            var applied = Count(w.Engine, EventCodes.BuiltInTemplateUpdated);
 
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 2));
             Assert.Equal(2, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "still waiting after a restart");
-            Assert.Equal(2, w.Engine.GetTemplate(GameCommunication).Summary.LatestVersion, "no second version for the same Clipper version");
+            Assert.Equal(applied, Count(w.Engine, EventCodes.BuiltInTemplateUpdated), "the same Clipper version is not applied twice");
             Assert.Equal(1, Count(w.Engine, EventCodes.BuiltInTemplateUpdateAvailable), "not recorded again");
 
-            // «Usar la de Clipper»: Clipper's content becomes the next version, and the draft goes.
-            w.Engine.UpdateCategory(SquireBoy, scav.CategoryId, new CategoryUpdateRequest(Name: "Scavenger"));
+            // «Usar la de Clipper»: Clipper's categories replace the user's, in the project too.
             var accepted = w.Engine.AcceptBuiltInUpdate(SquireBoy);
-            Assert.True(accepted.Summary is { LatestVersion: 3, BuiltInUpdate: null, HasDraft: false }, "published as version 3, draft dropped");
-            Assert.True(accepted.Categories.All(c => c.Name != "Scav" && c.Name != "Scavenger"), "Clipper's categories");
+            Assert.True(accepted.Summary.BuiltInUpdate is null, "nothing waits");
+            Assert.True(accepted.Categories.All(c => c.Name != "Scav"), "Clipper's categories");
             Assert.Equal("Definición 2", Def(accepted.Categories[0]), "Clipper's new content");
+            Assert.True(w.Engine.GetProjectCategories(project.Id).Categories.All(c => c.Category.Name != "Scav"), "the project follows (D83)");
             Assert.Equal(1, Count(w.Engine, EventCodes.BuiltInTemplateUpdateAccepted), "accepted recorded");
 
             // Accepted and not edited again: Clipper's next version applies on its own.
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 3));
-            Assert.True(w.Engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 4, BuiltInUpdate: null }, "version 3 of Clipper applied as version 4");
+            var third = w.Engine.GetTemplate(SquireBoy);
+            Assert.True(third.Summary.BuiltInUpdate is null && Def(third.Categories[0]) == "Definición 3", "version 3 of Clipper applied");
 
             // «Mantener la mía»: the user's edits stay, and the next Clipper version asks again.
-            var yes = w.Engine.GetTemplate(SquireBoy).Categories[0].Id;
+            var yes = third.Categories[0].Id;
             w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "La mía.", Language: Languages.Spanish));
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 4));
-            Assert.Equal(4, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "a draft counts as an edit");
+            Assert.Equal(4, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "an edit makes it wait");
             var kept = w.Engine.KeepBuiltInEdits(SquireBoy);
-            Assert.True(kept.Summary is { LatestVersion: 4, BuiltInUpdate: null, HasDraft: true }, "kept with its draft");
+            Assert.True(kept.Summary.BuiltInUpdate is null, "kept");
             Assert.Equal("La mía.", Def(kept.Categories[0]), "the user's text");
             Assert.Equal(1, Count(w.Engine, EventCodes.BuiltInTemplateUpdateKept), "kept recorded");
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 4));
             Assert.Equal(null, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "the same Clipper version does not ask again");
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 5));
             Assert.Equal(5, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "a later one asks again");
-            Assert.True(w.Engine.AcceptBuiltInUpdate(GameCommunication).Summary is { LatestVersion: 2, BuiltInUpdate: null }, "accepting with nothing pending changes nothing");
+            var nothing = w.Engine.AcceptBuiltInUpdate(GameCommunication);
+            Assert.True(nothing.Summary.BuiltInUpdate is null && Def(nothing.Categories[0]) == "Definición 2", "accepting with nothing pending changes nothing");
         });
 
-        t.Add("templates: a waiting Clipper version applies once the user's edits are gone (review of D72)", () =>
+        t.Add("templates: a built-in template changed back to Clipper's is unedited again (D72)", () =>
         {
             using var w = new World();
-            var yes = w.Engine.GetTemplate(SquireBoy).Categories[0].Id;
-            // Only a draft: the update waits; discarding the draft lets it apply.
-            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Borrador.", Language: Languages.Spanish));
+            // An added category, then removed: the content is Clipper's again.
+            var scav = w.Engine.AddCategory(SquireBoy, new CategoryAddRequest("Scav", null)).CategoryId;
+            Assert.True(new AppStore(w.Data).GetTemplate(SquireBoy)!.BuiltInEdited, "edited while it differs");
+            w.Engine.RemoveCategory(SquireBoy, scav);
+            Assert.True(!new AppStore(w.Data).GetTemplate(SquireBoy)!.BuiltInEdited, "unedited once it is Clipper's again");
             w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 2));
-            Assert.True(w.Engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 1, BuiltInUpdate: 2, HasDraft: true }, "waiting while the draft exists");
-            var discarded = w.Engine.DiscardDraft(SquireBoy);
-            Assert.True(discarded.Summary is { LatestVersion: 2, BuiltInUpdate: null, HasDraft: false }, "applied once the draft is discarded");
-            Assert.Equal("Definición 2", Def(discarded.Categories[0]), "Clipper's content");
+            Assert.Equal("Definición 2", Def(w.Engine.GetTemplate(SquireBoy).Categories[0]), "a later version applies on its own");
 
-            // Waiting, then the draft goes while Clipper is closed: the next start applies it.
-            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Otro borrador.", Language: Languages.Spanish));
+            // Waiting, then the edits go: the content of the version applied before is not kept, so
+            // Clipper cannot tell, and the user still chooses.
+            scav = w.Engine.AddCategory(SquireBoy, new CategoryAddRequest("Scav", null)).CategoryId;
             w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 3));
             Assert.Equal(3, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "waiting for version 3");
-            using (var connection = new AppStore(w.Data).OpenForTests())
-                SqliteStore.Execute(connection, "DELETE FROM template_drafts WHERE template_id = 'squire-boy';");
+            w.Engine.RemoveCategory(SquireBoy, scav);
             w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 3));
-            Assert.True(w.Engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 3, BuiltInUpdate: null }, "applied at the next start");
-
-            // «Mantener la mía», then discard: nothing waits, so nothing is published.
-            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Mía.", Language: Languages.Spanish));
-            w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 4));
-            w.Engine.KeepBuiltInEdits(SquireBoy);
-            Assert.True(w.Engine.DiscardDraft(SquireBoy).Summary is { LatestVersion: 3, BuiltInUpdate: null }, "kept version 4 is not applied by a discard");
-            w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 5));
-            Assert.True(w.Engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 4, BuiltInUpdate: null }, "unedited again: version 5 applies on its own");
+            Assert.Equal(3, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "still the user's choice after a restart");
+            var applied = w.Engine.AcceptBuiltInUpdate(SquireBoy);
+            Assert.True(applied.Summary.BuiltInUpdate is null && Def(applied.Categories[0]) == "Definición 3", "taken when the user chooses it");
+            Assert.True(!new AppStore(w.Data).GetTemplate(SquireBoy)!.BuiltInEdited, "and unedited from then on");
         });
 
-        t.Add("templates: a built-in version and its state are written in one transaction (review of D72)", () =>
+        t.Add("templates: a built-in version and its state are written in one statement (review of D72)", () =>
         {
             using var w = new World();
-            var yes = w.Engine.GetTemplate(SquireBoy).Categories[0].Id;
-            w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "Borrador.", Language: Languages.Spanish));
-            // The state write fails after version 2 is written: nothing of it may stay.
+            // The state write fails: the categories may not change without it.
             using (var connection = new AppStore(w.Data).OpenForTests())
                 SqliteStore.Execute(connection, "CREATE TRIGGER refuse_state BEFORE UPDATE OF builtin_version ON templates BEGIN SELECT RAISE(ABORT, 'refused'); END;");
             var failed = false;
-            try { new AppStore(w.Data).PublishBuiltIn(SquireBoy, 2, Bumped(SquireBoy, 2).Categories, w.Time.GetUtcNow(), 2, dropDraft: true); }
+            try { new AppStore(w.Data).ApplyBuiltIn(SquireBoy, Bumped(SquireBoy, 2).Categories, 2, w.Time.GetUtcNow()); }
             catch (ClipperException) { failed = true; }
             Assert.True(failed, "the write fails");
             var row = new AppStore(w.Data).GetTemplate(SquireBoy)!;
-            Assert.True(row is { BuiltInVersion: 1, BuiltInBase: 1, BuiltInPending: null, HasDraft: true, LatestVersion: 1 }, "no version 2, state and draft unchanged");
+            Assert.True(row is { BuiltInVersion: 1, BuiltInPending: null, BuiltInEdited: false } && Def(row.Categories[0]) != "Definición 2", "categories and state unchanged");
             using (var connection = new AppStore(w.Data).OpenForTests())
                 SqliteStore.Execute(connection, "DROP TRIGGER refuse_state;");
-            new AppStore(w.Data).PublishBuiltIn(SquireBoy, 2, Bumped(SquireBoy, 2).Categories, w.Time.GetUtcNow(), 2, dropDraft: true);
-            Assert.True(new AppStore(w.Data).GetTemplate(SquireBoy) is { BuiltInVersion: 2, BuiltInBase: 2, HasDraft: false, LatestVersion: 2 }, "written whole once allowed");
+            new AppStore(w.Data).ApplyBuiltIn(SquireBoy, Bumped(SquireBoy, 2).Categories, 2, w.Time.GetUtcNow());
+            var written = new AppStore(w.Data).GetTemplate(SquireBoy)!;
+            Assert.True(written.BuiltInVersion == 2 && Def(written.Categories[0]) == "Definición 2", "written whole once allowed");
         });
 
         t.Add("templates: a group alone is not a change (D74)", () =>
         {
             var squire = Unchanged(SquireBoy).Categories;
             var regrouped = squire.Select(c => c with { Group = null }).ToList();
-            Assert.Equal(0, TemplateContent.Diff(squire, regrouped).Count, "no change for groups");
-            Assert.True(TemplateContent.SameContent(squire, regrouped), "same content");
+            Assert.True(TemplateContent.SameContent(squire, regrouped), "same content without groups");
+            Assert.True(TemplateContent.SameContent(squire, squire.Reverse().ToList()), "order alone is not a change");
+            Assert.True(!TemplateContent.SameContent(squire, squire.Skip(1).ToList()), "a missing category is");
         });
 
         t.Add("templates: built-in content never changes without a new version (D72)", () =>
@@ -328,10 +318,70 @@ static class CategoryTests
             }
             var engine = new ClipperEngine(new EngineOptions { DataDirectory = data, Time = w.Time, RecycleBin = w.Bin });
             using (var connection = new AppStore(data).OpenForTests())
-                Assert.Equal(4, SqliteStore.CurrentVersion(connection), "migrated");
-            Assert.True(engine.ListTemplates().All(x => x is { BuiltIn: true, LatestVersion: 1, BuiltInUpdate: null }), "nothing to choose");
+                Assert.Equal(AppStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "migrated");
+            Assert.True(engine.ListTemplates().All(x => x is { BuiltIn: true, BuiltInUpdate: null }), "nothing to choose");
             engine = new ClipperEngine(new EngineOptions { DataDirectory = data, Time = w.Time, RecycleBin = w.Bin, BuiltInTemplates = [Bumped(SquireBoy, 2), Unchanged(GameCommunication)] });
-            Assert.True(engine.GetTemplate(SquireBoy).Summary is { LatestVersion: 2, BuiltInUpdate: null }, "unedited: the later version applies on its own");
+            var squire = engine.GetTemplate(SquireBoy);
+            Assert.True(squire.Summary.BuiltInUpdate is null && Def(squire.Categories[0]) == "Definición 2", "unedited: the later version applies on its own");
+        });
+
+        t.Add("templates: versions and drafts become each template's current categories (D83)", () =>
+        {
+            using var w = new World();
+            var data = w.Temp.Sub("s3-data");
+            Directory.CreateDirectory(data);
+            static string Json(IEnumerable<CategoryDto> categories) => ContentJson.Write(categories.ToList());
+            var game = Unchanged(GameCommunication).Categories;
+            var squire = Unchanged(SquireBoy).Categories;
+            var mine = squire.Take(3).ToList();
+            var draft = squire.Take(4).ToList();
+            using (var connection = new AppStore(data).OpenForTests())
+            {
+                SqliteStore.Migrate(connection, AppStore.Migrations.Where(m => m.Version <= 4).ToList(), "application");
+                using var command = connection.CreateCommand();
+                // Game communication: the user published version 2 over Clipper's 1. Squire Boy: Clipper's
+                // only. A user template: versions 1 and 2, and a draft over version 2.
+                command.CommandText = """
+                    INSERT INTO templates (id, name, built_in, based_on, created_utc, builtin_version, builtin_base, builtin_pending) VALUES
+                        ('game-communication', 'Game communication', 1, NULL, '2026-11-18T10:00:00.0000000+00:00', 1, 1, 2),
+                        ('squire-boy', 'Squire Boy', 1, NULL, '2026-11-18T10:00:00.0000000+00:00', 1, 1, NULL),
+                        ('mine', 'Mía', 0, 'Squire Boy', '2026-11-18T11:00:00.0000000+00:00', NULL, NULL, NULL);
+                    INSERT INTO template_versions (template_id, version, content, published_utc) VALUES
+                        ('game-communication', 1, $game, '2026-11-18T10:00:00.0000000+00:00'),
+                        ('game-communication', 2, $game2, '2026-11-18T12:00:00.0000000+00:00'),
+                        ('squire-boy', 1, $squire, '2026-11-18T10:00:00.0000000+00:00'),
+                        ('mine', 1, $mine1, '2026-11-18T11:00:00.0000000+00:00'),
+                        ('mine', 2, $mine, '2026-11-18T11:30:00.0000000+00:00');
+                    INSERT INTO template_drafts (template_id, base_version, content, updated_utc) VALUES
+                        ('mine', 2, $draft, '2026-11-18T13:00:00.0000000+00:00'),
+                        ('squire-boy', 1, $squireDraft, '2026-11-18T14:00:00.0000000+00:00');
+                    """;
+                command.Parameters.AddWithValue("$game", Json(game));
+                command.Parameters.AddWithValue("$game2", Json(game.Skip(1)));
+                command.Parameters.AddWithValue("$squire", Json(squire));
+                command.Parameters.AddWithValue("$mine1", Json(squire.Take(2)));
+                command.Parameters.AddWithValue("$mine", Json(mine));
+                command.Parameters.AddWithValue("$draft", Json(draft));
+                command.Parameters.AddWithValue("$squireDraft", Json(squire.Skip(1)));
+                command.ExecuteNonQuery();
+            }
+            var engine = new ClipperEngine(new EngineOptions { DataDirectory = data, Time = w.Time, RecycleBin = w.Bin });
+            using (var connection = new AppStore(data).OpenForTests())
+            {
+                Assert.Equal(AppStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "migrated");
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('template_versions', 'template_drafts');";
+                Assert.Equal(0L, (long)command.ExecuteScalar()!, "no versions or drafts left");
+            }
+            Assert.Equal(4, engine.GetTemplate("mine").Categories.Count, "a draft's content is the template's");
+            Assert.Equal("Squire Boy", engine.GetTemplate("mine").Summary.BasedOn, "with its origin");
+            Assert.Equal(17, engine.GetTemplate(GameCommunication).Categories.Count, "the user's latest version");
+            Assert.True(new AppStore(data).GetTemplate(GameCommunication)!.BuiltInEdited, "a version the user published is an edit");
+            Assert.Equal(2, engine.GetTemplate(GameCommunication).Summary.BuiltInUpdate, "a waiting Clipper version is carried");
+            Assert.True(new AppStore(data).GetTemplate(SquireBoy)!.BuiltInEdited, "a draft is an edit");
+            Assert.Equal(28, engine.GetTemplate(SquireBoy).Categories.Count, "and its content is the template's");
+            engine = new ClipperEngine(new EngineOptions { DataDirectory = data, Time = w.Time, RecycleBin = w.Bin, BuiltInTemplates = [Bumped(GameCommunication, 2), Bumped(SquireBoy, 2)] });
+            Assert.Equal(2, engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "an edited one waits for the user");
         });
 
         t.Add("suggestions: the prototype's 50 suggestions, bilingual and valid (D73)", () =>
@@ -373,14 +423,14 @@ static class CategoryTests
             Assert.Fails(ErrorCodes.CategoryNotFound, () => w.Engine.ApplySuggestion(mine, "nope", "yes"));
             // A built-in template takes suggestions too (D72).
             var game = w.Engine.AddCategory(GameCommunication, new CategoryAddRequest("Nueva", null));
-            Assert.True(w.Engine.ApplySuggestion(GameCommunication, game.CategoryId, "goodbye").Categories.Any(c => c.Name == "Goodbye"), "in a built-in draft");
+            Assert.True(w.Engine.ApplySuggestion(GameCommunication, game.CategoryId, "goodbye").Categories.Any(c => c.Name == "Goodbye"), "in a built-in template");
         });
 
-        t.Add("templates: a copy is published at once with its own name; names are unique", () =>
+        t.Add("templates: a copy has its own name and the same categories; names are unique", () =>
         {
             using var w = new World();
             var copy = w.CopyOfSquireBoy();
-            Assert.True(!copy.Summary.BuiltIn && copy.Summary.LatestVersion == 1 && !copy.Summary.HasDraft, "published version 1, no draft");
+            Assert.True(!copy.Summary.BuiltIn && copy.Summary.BuiltInUpdate is null, "a user template");
             Assert.Equal("Squire Boy", copy.Summary.BasedOn, "based on");
             Assert.Equal(29, copy.Categories.Count, "categories copied");
             Assert.True(copy.Categories.Select(c => c.Id).SequenceEqual(w.Engine.GetTemplate(SquireBoy).Categories.Select(c => c.Id)), "same category identities");
@@ -392,61 +442,74 @@ static class CategoryTests
             var renamed = w.Engine.RenameTemplate(copy.Summary.Id, "Tarkov · PMC");
             Assert.Equal("Tarkov · PMC", renamed.Summary.Name, "renamed");
             Assert.Equal(0, w.Engine.ListTemplates().Single(x => x.Id == copy.Summary.Id).ProjectCount, "no project yet");
-            w.Engine.CreateProject("Uno", copy.Summary.Id);
+            var project = w.Engine.CreateProject("Uno", copy.Summary.Id);
             Assert.Equal(1, w.Engine.ListTemplates().Single(x => x.Id == copy.Summary.Id).ProjectCount, "the new project is counted");
+            Assert.Equal("Tarkov · PMC", w.Engine.GetProject(project.Id).Template!.Name, "the project shows the template's name");
+            w.Engine.RenameTemplate(copy.Summary.Id, "Tarkov");
+            Assert.Equal("Tarkov", w.Engine.GetProject(project.Id).Template!.Name, "and follows a rename");
         });
 
-        t.Add("templates: an empty template needs categories with definitions and sounds before publishing", () =>
+        t.Add("templates: an empty template is used by no project until it has a category", () =>
         {
             using var w = new World();
             var empty = w.Engine.CreateTemplate(new TemplateCreateRequest("Mía", null));
-            Assert.True(empty.Summary.LatestVersion is null && empty.Summary.HasDraft && empty.Categories.Count == 0, "a draft with no categories");
-            Assert.Fails(ErrorCodes.TemplateEmpty, () => w.Engine.PublishTemplate(empty.Summary.Id));
+            Assert.True(empty.Categories.Count == 0 && empty.Summary.BasedOn is null, "no categories");
+            var failure = Assert.Fails(ErrorCodes.TemplateEmpty, () => w.Engine.CreateProject("P", empty.Summary.Id));
+            Assert.Equal("Mía", failure.Args["name"], "names the template");
+            var old = w.Engine.CreateProject("Antiguo");
+            Assert.Fails(ErrorCodes.TemplateEmpty, () => w.Engine.SetProjectTemplate(old.Id, empty.Summary.Id));
+            // A category still being written counts: classification leaves it out until it is complete.
             var added = w.Engine.AddCategory(empty.Summary.Id, new CategoryAddRequest("Grito", null));
-            Assert.Equal(CategoryChanges.Added, added.Template.Changes[added.CategoryId], "marked as added");
-            Assert.Fails(ErrorCodes.CategoryDefinitionEmpty, () => w.Engine.PublishTemplate(empty.Summary.Id));
-            w.Engine.UpdateCategory(empty.Summary.Id, added.CategoryId, new CategoryUpdateRequest(Definition: "Un grito sin palabras.", Kind: CategoryKinds.Sound));
-            var failure = Assert.Fails(ErrorCodes.CategorySoundGroupsRequired, () => w.Engine.PublishTemplate(empty.Summary.Id));
-            Assert.Equal("Grito", failure.Args["name"], "names the category");
-            w.Engine.UpdateCategory(empty.Summary.Id, added.CategoryId, new CategoryUpdateRequest(SoundGroups: [SoundGroups.Screams]));
-            var published = w.Engine.PublishTemplate(empty.Summary.Id);
-            Assert.True(published.Summary.LatestVersion == 1 && !published.Summary.HasDraft && published.ChangeCount == 0, "version 1, draft gone");
-            Assert.Equal(CategoryTexts.Own, published.Categories[0].Texts.Keys.Single(), "the user's own text");
+            Assert.Equal(CategoryTexts.Own, added.Template.Categories[0].Texts.Keys.Single(), "the user's own text");
+            var project = w.Engine.CreateProject("P", empty.Summary.Id);
+            Assert.True(project.Template is { CategoryCount: 1, EnabledCount: 1 }, "usable with one category");
+            Assert.Equal(empty.Summary.Id, w.Engine.SuggestedTemplateId(), "proposed next once it has categories");
         });
 
-        t.Add("templates: the draft marks changes, restores and discards (D21)", () =>
+        t.Add("templates: edits apply at once, to the template and its projects (D83)", () =>
         {
             using var w = new World();
             var id = w.CopyOfSquireBoy().Summary.Id;
+            var project = w.Engine.CreateProject("Escape from Tarkov", id);
             var yes = ByName(w.Engine.GetTemplate(id).Categories, "Yes");
             var changed = w.Engine.UpdateCategory(id, yes.Id, new CategoryUpdateRequest(Exclude: "Nada más.", Language: Languages.Spanish));
             var newYes = ByName(changed.Categories, "Yes");
             Assert.Equal(CategoryTexts.Own, newYes.Texts.Keys.Single(), "an edited built-in text becomes the user's own (D70)");
             Assert.Equal(yes.Texts[Languages.Spanish].Definition, newYes.Texts[CategoryTexts.Own].Definition, "starting from the language the user sees");
-            Assert.Equal(CategoryChanges.Changed, changed.Changes[yes.Id], "marked as changed");
+            var inProject = w.Engine.GetProjectCategories(project.Id).Categories.Single(c => c.Category.Id == yes.Id).Category;
+            Assert.Equal("Nada más.", TemplateContent.TextFor(inProject, Languages.Spanish).Exclude, "the project sees the edit at once");
+            w.Engine.UpdateCategory(id, yes.Id, new CategoryUpdateRequest(Name: "Aye"));
+            Assert.True(w.Engine.GetProjectCategories(project.Id).Categories.Any(c => c.Category.Name == "Aye"), "and the rename");
+
+            var stamp = new AppStore(w.Data).GetTemplate(id)!;
             var bye = ByName(changed.Categories, "Bye");
-            var byeIndex = changed.Categories.ToList().IndexOf(bye);
+            var sameText = w.Engine.UpdateCategory(id, bye.Id, new CategoryUpdateRequest(Definition: bye.Texts[Languages.Spanish].Definition, Language: Languages.Spanish));
+            Assert.True(ByName(sameText.Categories, "Bye").Texts.ContainsKey(Languages.English), "retyping the same text keeps it bilingual");
+            w.Engine.UpdateCategory(id, bye.Id, new CategoryUpdateRequest(Group: "Personal"));
+            var back = w.Engine.UpdateCategory(id, bye.Id, new CategoryUpdateRequest(Group: "Emote"));
+            Assert.True(TemplateContent.SameContent(stamp.Categories, back.Categories), "a move to another group and back changes no content");
+
             var removed = w.Engine.RemoveCategory(id, bye.Id);
-            Assert.True(removed.Removed.Any(c => c.Id == bye.Id) && removed.Categories.All(c => c.Id != bye.Id), "Bye removed in the draft");
-            Assert.Equal(2, removed.ChangeCount, "two changes");
-            Assert.True(removed.Summary.HasDraft && removed.Summary.LatestVersion == 1, "still version 1 with a draft");
-            var restored = w.Engine.RestoreCategory(id, bye.Id);
-            Assert.Equal(byeIndex, restored.Categories.ToList().FindIndex(c => c.Id == bye.Id), "Bye back in its place");
-            Assert.Equal(0, restored.Removed.Count, "nothing removed");
-            var discarded = w.Engine.DiscardDraft(id);
-            Assert.True(!discarded.Summary.HasDraft && discarded.ChangeCount == 0, "draft discarded");
-            Assert.Equal(yes.Texts[Languages.English].Definition, ByName(discarded.Categories, "Yes").Texts[Languages.English].Definition, "back to version 1");
-            var unchanged = w.Engine.UpdateCategory(id, yes.Id, new CategoryUpdateRequest(Name: "Yes"));
-            Assert.Equal(0, unchanged.ChangeCount, "an edit that changes nothing marks nothing");
-            Assert.True(!unchanged.Summary.HasDraft, "and leaves no draft");
-            var sameText = w.Engine.UpdateCategory(id, yes.Id, new CategoryUpdateRequest(Definition: yes.Texts[Languages.Spanish].Definition, Language: Languages.Spanish));
-            Assert.True(sameText.ChangeCount == 0 && ByName(sameText.Categories, "Yes").Texts.ContainsKey(Languages.English), "retyping the same text keeps it bilingual");
-            var bye2 = ByName(sameText.Categories, "Bye");
-            w.Engine.UpdateCategory(id, bye2.Id, new CategoryUpdateRequest(Group: "Personal"));
-            var back = w.Engine.UpdateCategory(id, bye2.Id, new CategoryUpdateRequest(Group: "Emote"));
-            Assert.True(back.ChangeCount == 0 && !back.Summary.HasDraft, "a move to another group and back leaves no draft");
-            var published = w.Engine.PublishTemplate(id);
-            Assert.True(published.Summary.LatestVersion == 1 && !published.Summary.HasDraft, "an unchanged draft is dropped, not published");
+            Assert.True(removed.Categories.All(c => c.Id != bye.Id), "Bye removed from the template");
+            var after = w.Engine.GetProjectCategories(project.Id);
+            Assert.True(after.Categories.All(c => c.Category.Id != bye.Id) && after.Template is { CategoryCount: 28, EnabledCount: 28 }, "and from the project");
+            Assert.Fails(ErrorCodes.CategoryNotFound, () => w.Engine.RemoveCategory(id, bye.Id));
+        });
+
+        t.Add("templates: a template that projects use keeps one category; removals are recorded (review of D83, M1, L7)", () =>
+        {
+            using var w = new World();
+            var id = w.Engine.CreateTemplate(new TemplateCreateRequest("Una", null)).Summary.Id;
+            var uno = w.Engine.AddCategory(id, new CategoryAddRequest("uno", null)).CategoryId;
+            var project = w.Engine.CreateProject("P", id);
+            var failure = Assert.Fails(ErrorCodes.TemplateLastCategory, () => w.Engine.RemoveCategory(id, uno));
+            Assert.Equal("Una", failure.Args["name"], "names the template");
+            Assert.True(w.Engine.GetProject(project.Id).Template is { CategoryCount: 1, EnabledCount: 1 }, "the project keeps it");
+            var dos = w.Engine.AddCategory(id, new CategoryAddRequest("dos", null)).CategoryId;
+            w.Engine.RemoveCategory(id, uno);
+            Assert.True(w.Engine.ReadDiagnostics().Any(e => e.Code == EventCodes.TemplateCategoryRemoved && e.Args["name"] == "uno" && e.Args["template"] == "Una"), "the removal recorded");
+            w.Engine.SetProjectTemplate(project.Id, GameCommunication);
+            Assert.Equal(0, w.Engine.RemoveCategory(id, dos).Categories.Count, "unused, a template can be emptied");
         });
 
         t.Add("templates: category names and groups follow their rules", () =>
@@ -480,12 +543,12 @@ static class CategoryTests
             Assert.Fails(ErrorCodes.InvalidRequest, () => w.Engine.UpdateCategory(id, sit.Id, new CategoryUpdateRequest(Kind: "music")));
         });
 
-        t.Add("projects: a project keeps a copy of its template and its switches (D21, D36)", () =>
+        t.Add("projects: a project follows its template with its own switches (D36, D83)", () =>
         {
             using var w = new World();
             Assert.Equal(GameCommunication, w.Engine.SuggestedTemplateId(), "Game communication is proposed first");
             var project = w.Engine.CreateProject("Collinfurze", SquireBoy);
-            Assert.True(project.Template is { Version: 1, CategoryCount: 29, EnabledCount: 29, UpdateAvailable: false, TemplateDeleted: false }, "copy of version 1, all on");
+            Assert.True(project.Template is { TemplateId: SquireBoy, CategoryCount: 29, EnabledCount: 29, TemplateDeleted: false }, "the template, all on");
             Assert.Equal("Squire Boy", project.Template!.Name, "template name");
             Assert.Equal(SquireBoy, w.Engine.SuggestedTemplateId(), "the last template used is proposed next");
             var categories = w.Engine.GetProjectCategories(project.Id);
@@ -494,8 +557,17 @@ static class CategoryTests
             var off = w.Engine.SetCategoryEnabled(project.Id, sit.Id, false);
             Assert.Equal(28, off.Template!.EnabledCount, "one off");
             var renamed = w.Engine.RenameProject(project.Id, "Collin");
-            Assert.Equal(28, renamed.Template!.EnabledCount, "the copy moves with the folder");
+            Assert.Equal(28, renamed.Template!.EnabledCount, "the switches move with the folder");
             Assert.Equal(28, w.Engine.ListProjects().Single().Template!.EnabledCount, "listed with its template");
+
+            // A category added to the template starts on; one removed goes; the switches stay.
+            var scav = w.Engine.AddCategory(SquireBoy, new CategoryAddRequest("Scav", null)).CategoryId;
+            var grown = w.Engine.GetProjectCategories(project.Id);
+            Assert.True(grown.Categories.Single(c => c.Category.Id == scav).Enabled && grown.Template is { CategoryCount: 30, EnabledCount: 29 }, "Scav on, Sit still off");
+            var whinging = ByName(grown.Categories.Select(c => c.Category), "Whinging");
+            w.Engine.RemoveCategory(SquireBoy, whinging.Id);
+            Assert.True(w.Engine.GetProject(project.Id).Template is { CategoryCount: 29, EnabledCount: 28 }, "Whinging gone");
+
             Assert.Equal(29, w.Engine.EnableAllCategories(project.Id).Template!.EnabledCount, "all on again");
             Assert.Fails(ErrorCodes.CategoryNotFound, () => w.Engine.SetCategoryEnabled(project.Id, "nope", true));
             Assert.Fails(ErrorCodes.TemplateNotFound, () => w.Engine.CreateProject("Otro", "nope"));
@@ -510,7 +582,6 @@ static class CategoryTests
                 var added = w.Engine.AddCategory(id, new CategoryAddRequest(name, null));
                 w.Engine.UpdateCategory(id, added.CategoryId, new CategoryUpdateRequest(Definition: "Algo."));
             }
-            w.Engine.PublishTemplate(id);
             var project = w.Engine.CreateProject("P", id);
             var ids = w.Engine.GetProjectCategories(project.Id).Categories.Select(c => c.Category.Id).ToList();
             w.Engine.SetCategoryEnabled(project.Id, ids[0], false);
@@ -519,15 +590,100 @@ static class CategoryTests
             Assert.Equal(1, w.Engine.SetCategoryEnabled(project.Id, ids[0], false).Template!.EnabledCount, "switching off an off category changes nothing");
         });
 
-        t.Add("projects: a project without a template chooses one once", () =>
+        t.Add("projects: a project left with none of its categories on gets all of them on (D83)", () =>
+        {
+            using var w = new World();
+            var id = w.Engine.CreateTemplate(new TemplateCreateRequest("Dos", null)).Summary.Id;
+            var uno = w.Engine.AddCategory(id, new CategoryAddRequest("uno", null)).CategoryId;
+            var dos = w.Engine.AddCategory(id, new CategoryAddRequest("dos", null)).CategoryId;
+            var project = w.Engine.CreateProject("P", id);
+            w.Engine.SetCategoryEnabled(project.Id, dos, false);
+            w.Engine.RemoveCategory(id, uno);
+            var left = w.Engine.GetProjectCategories(project.Id);
+            Assert.True(left.Categories.Single().Enabled && left.Template is { EnabledCount: 1 }, "the only category left is on");
+            var tres = w.Engine.AddCategory(id, new CategoryAddRequest("tres", null)).CategoryId;
+            var grown = w.Engine.GetProjectCategories(project.Id);
+            Assert.True(grown.Categories.All(c => c.Enabled), "a category added later does not switch it off again");
+            Assert.Equal(1, w.Engine.SetCategoryEnabled(project.Id, tres, false).Template!.EnabledCount, "the switches work as before");
+        });
+
+        t.Add("projects: switches that leave none on are stored as all on, before an added category too (review of D83, M2)", () =>
+        {
+            using var w = new World();
+            var folder = Path.Combine(w.Library, "Desde S3");
+            Directory.CreateDirectory(folder);
+            var game = w.Engine.GetTemplate(GameCommunication).Categories;
+            // A copy of a version that had every category but «yes» off, and only «yes» was then removed
+            // from the template: every switch the project stores is off.
+            var yes = game[0].Id;
+            using (var connection = ProjectStore.OpenForTests(folder))
+            {
+                SqliteStore.Migrate(connection, ProjectStore.Migrations.Where(m => m.Version <= 3).ToList(), "project");
+                var offs = string.Join(" ", game.Skip(1).Select(c => $"INSERT INTO category_switches (category_id, enabled) VALUES ('{c.Id}', 0);"));
+                SqliteStore.Execute(connection, $"""
+                    INSERT INTO project (id, name, created_utc) VALUES ('{Guid.NewGuid():D}', 'Desde S3', '2026-11-18T10:00:00.0000000+00:00');
+                    INSERT INTO project_template (id, template_id, template_name, version, content, assigned_utc)
+                        VALUES (1, 'game-communication', 'Game communication', 1, '[]', '2026-11-18T10:00:00.0000000+00:00');
+                    {offs}
+                    """);
+            }
+            using (var connection = new AppStore(w.Data).OpenForTests())
+                SqliteStore.Execute(connection, $"UPDATE templates SET content = '{ContentJson.Write(game.Skip(1).ToList()).Replace("'", "''")}' WHERE id = 'game-communication';");
+            var project = w.Engine.ListProjects().Single(p => p.Name == "Desde S3");
+            Assert.Equal(17, project.Template!.EnabledCount, "read as all on");
+            w.Engine.AddCategory(GameCommunication, new CategoryAddRequest("Scav", null));
+            Assert.True(w.Engine.GetProjectCategories(project.Id).Categories.All(c => c.Enabled), "an added category does not switch the others off");
+
+            // A project that could not be written when its template changed is tidied when it opens.
+            using (var connection = ProjectStore.OpenForTests(folder))
+            {
+                var all = w.Engine.GetTemplate(GameCommunication).Categories;
+                SqliteStore.Execute(connection, string.Join(" ", all.Select(c => $"INSERT INTO category_switches (category_id, enabled) VALUES ('{c.Id}', 0) ON CONFLICT(category_id) DO UPDATE SET enabled = 0;")));
+            }
+            w.Engine.OpenProject(project.Id);
+            using (var connection = ProjectStore.OpenForTests(folder))
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = "SELECT COUNT(*) FROM category_switches;";
+                Assert.Equal(0L, (long)command.ExecuteScalar()!, "stored as all on when it opens");
+            }
+        });
+
+        t.Add("projects: a category that comes back to a template starts on (review of D83, L3)", () =>
+        {
+            using var w = new World();
+            var project = w.Engine.CreateProject("P", GameCommunication);
+            var insult = ByName(w.Engine.GetTemplate(GameCommunication).Categories, "insult").Id;
+            w.Engine.SetCategoryEnabled(project.Id, insult, false);
+            w.Engine.RemoveCategory(GameCommunication, insult);
+            w.Engine = w.NewWith(Bumped(GameCommunication, 2), Unchanged(SquireBoy));
+            w.Engine.AcceptBuiltInUpdate(GameCommunication);
+            var back = w.Engine.GetProjectCategories(project.Id).Categories.Single(c => c.Category.Id == insult);
+            Assert.True(back.Enabled, "Clipper's version brings it back, on");
+        });
+
+        t.Add("projects: a project chooses a template, and changes to another with all on (D82)", () =>
         {
             using var w = new World();
             var project = w.Engine.CreateProject("Antiguo");
             Assert.True(project.Template is null, "no template");
             Assert.Fails(ErrorCodes.ProjectTemplateMissing, () => w.Engine.EnableAllCategories(project.Id));
-            var chosen = w.Engine.ChooseProjectTemplate(project.Id, GameCommunication);
-            Assert.True(chosen.Template is { Version: 1, CategoryCount: 18 }, "Game communication version 1");
-            Assert.Fails(ErrorCodes.ProjectTemplateAssigned, () => w.Engine.ChooseProjectTemplate(project.Id, SquireBoy));
+            var chosen = w.Engine.SetProjectTemplate(project.Id, GameCommunication);
+            Assert.True(chosen.Template is { TemplateId: GameCommunication, CategoryCount: 18, EnabledCount: 18 }, "Game communication, all on");
+            Assert.Equal(1, Count(w.Engine, EventCodes.ProjectTemplateChosen), "the first choice recorded");
+            var first = chosen.Categories[0].Category.Id;
+            w.Engine.SetCategoryEnabled(project.Id, first, false);
+            var same = w.Engine.SetProjectTemplate(project.Id, GameCommunication);
+            Assert.Equal(17, same.Template!.EnabledCount, "choosing the same template changes nothing");
+            var changed = w.Engine.SetProjectTemplate(project.Id, SquireBoy);
+            Assert.True(changed.Template is { TemplateId: SquireBoy, CategoryCount: 29, EnabledCount: 29 }, "Squire Boy, all on");
+            Assert.Equal(1, Count(w.Engine, EventCodes.ProjectTemplateChanged), "the change recorded");
+            Assert.Equal(SquireBoy, w.Engine.SuggestedTemplateId(), "proposed for the next project");
+            Assert.Equal(1, w.Engine.ListTemplates().Single(x => x.Id == SquireBoy).ProjectCount, "counted for its new template");
+            Assert.Equal(0, w.Engine.ListTemplates().Single(x => x.Id == GameCommunication).ProjectCount, "and no longer for the old one");
+            var back = w.Engine.SetProjectTemplate(project.Id, GameCommunication);
+            Assert.Equal(18, back.Template!.EnabledCount, "switches start over on every change");
+            Assert.Fails(ErrorCodes.TemplateNotFound, () => w.Engine.SetProjectTemplate(project.Id, "nope"));
         });
 
         t.Add("projects: a project database from S1 reads without a template and migrates on its first change", () =>
@@ -545,71 +701,69 @@ static class CategoryTests
             Assert.True(w.Engine.GetProjectCategories(listed.Id) is { Template: null, NoiseReductionOverride: null }, "no categories, follows the global audio");
             w.Engine.OpenProject(listed.Id);
             using (var connection = ProjectStore.OpenForTests(folder))
-                Assert.Equal(2, SqliteStore.CurrentVersion(connection), "an open migrates it to the S2 schema");
+                Assert.Equal(ProjectStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "an open migrates it to the current schema");
             Assert.True(w.Engine.GetProject(listed.Id).Template is null, "still without a template");
-            w.Engine.ChooseProjectTemplate(listed.Id, SquireBoy);
+            w.Engine.SetProjectTemplate(listed.Id, SquireBoy);
             Assert.Equal("Desde S1", w.Engine.GetProject(listed.Id).Name, "name kept");
         });
 
-        t.Add("projects: a template update shows its impact and keeps the switches (D21, D70)", () =>
+        t.Add("projects: a project's template copy becomes its template as it is now (D83)", () =>
         {
             using var w = new World();
-            var id = w.CopyOfSquireBoy().Summary.Id;
-            var project = w.Engine.CreateProject("Escape from Tarkov", id);
-            var v1 = w.Engine.GetTemplate(id).Categories;
-            var whinging = ByName(v1, "Whinging");
-            w.Engine.SetCategoryEnabled(project.Id, whinging.Id, false);
-            Assert.Fails(ErrorCodes.ProjectUpToDate, () => w.Engine.PreviewTemplateUpdate(project.Id));
-
-            var reviving = ByName(v1, "Reviving");
-            var enemy = ByName(v1, "Enemy");
-            var sit = ByName(v1, "Sit");
-            w.Engine.UpdateCategory(id, reviving.Id, new CategoryUpdateRequest(Name: "Healing"));
-            w.Engine.UpdateCategory(id, enemy.Id, new CategoryUpdateRequest(Definition: "El hablante avisa de jugadores enemigos.", Language: Languages.Spanish));
-            w.Engine.RemoveCategory(id, sit.Id);
-            var grenade = w.Engine.AddCategory(id, new CategoryAddRequest("Grenade", "Tactical")).CategoryId;
-            var extract = w.Engine.AddCategory(id, new CategoryAddRequest("Extract", "Tactical")).CategoryId;
-            w.Engine.UpdateCategory(id, grenade, new CategoryUpdateRequest(Definition: "Granada."));
-            w.Engine.UpdateCategory(id, extract, new CategoryUpdateRequest(Definition: "Extracción."));
-            Assert.Equal(1, w.Engine.GetProject(project.Id).Template!.Version, "a draft changes no project");
-            var published = w.Engine.PublishTemplate(id);
-            Assert.True(published.Summary is { LatestVersion: 2, ProjectCount: 1, ProjectsBehind: 1 }, "version 2; one project behind");
-            Assert.True(w.Engine.GetProject(project.Id).Template is { Version: 1, LatestVersion: 2, UpdateAvailable: true }, "the project shows the new version");
-
-            var preview = w.Engine.PreviewTemplateUpdate(project.Id);
-            Assert.True(preview is { FromVersion: 1, ToVersion: 2, UnchangedCount: 26 }, $"from 1 to 2, 26 unchanged ({preview.UnchangedCount})");
-            var kinds = preview.Changes.Select(c => c.Change + ":" + (c.After ?? c.Before)!.Name).OrderBy(x => x, StringComparer.Ordinal);
-            Assert.Equal("added:Extract,added:Grenade,changed:Enemy,changed:Healing,removed:Sit", string.Join(",", kinds), "changes");
-            var rename = preview.Changes.Single(c => c.CategoryId == reviving.Id);
-            Assert.True(rename is { NameChanged: true, TextChanged: false, EnabledBefore: true }, "Reviving renamed");
-            Assert.True(preview.Changes.Single(c => c.CategoryId == enemy.Id) is { TextChanged: true, NameChanged: false }, "Enemy redefined");
-            Assert.True(preview.Changes.Single(c => c.CategoryId == sit.Id).EnabledBefore == true, "Sit was on");
-
-            Assert.Fails(ErrorCodes.ProjectUpdateStale, () => w.Engine.ApplyTemplateUpdate(project.Id, new TemplateUpdateRequest(3, [])));
-            var updated = w.Engine.ApplyTemplateUpdate(project.Id, new TemplateUpdateRequest(2, [grenade]));
-            Assert.True(updated.Template is { Version: 2, LatestVersion: 2, UpdateAvailable: false, CategoryCount: 30 }, "version 2 with 30 categories");
-            Assert.True(updated.Categories.Single(c => c.Category.Id == grenade).Enabled, "Grenade switched on");
-            Assert.True(!updated.Categories.Single(c => c.Category.Id == extract).Enabled, "Extract left off");
-            Assert.True(!updated.Categories.Single(c => c.Category.Id == whinging.Id).Enabled, "Whinging still off");
-            Assert.Equal("Healing", updated.Categories.Single(c => c.Category.Id == reviving.Id).Category.Name, "renamed in the project");
-            Assert.True(updated.Categories.All(c => c.Category.Id != sit.Id), "Sit gone");
-            Assert.Equal(28, updated.Template!.EnabledCount, "28 on");
-            Assert.Equal(0, w.Engine.GetTemplate(id).Summary.ProjectsBehind, "no project behind");
+            var folder = Path.Combine(w.Library, "Desde S3");
+            Directory.CreateDirectory(folder);
+            var squire = w.Engine.GetTemplate(SquireBoy).Categories;
+            var sit = ByName(squire, "Sit").Id;
+            using (var connection = ProjectStore.OpenForTests(folder))
+            {
+                SqliteStore.Migrate(connection, ProjectStore.Migrations.Where(m => m.Version <= 3).ToList(), "project");
+                using var command = connection.CreateCommand();
+                // A copy of an older version, with three categories only, and Sit off.
+                command.CommandText = $"""
+                    INSERT INTO project (id, name, created_utc) VALUES ('{Guid.NewGuid():D}', 'Desde S3', '2026-11-18T10:00:00.0000000+00:00');
+                    INSERT INTO project_template (id, template_id, template_name, version, content, assigned_utc)
+                        VALUES (1, 'squire-boy', 'Squire Boy', 1, $content, '2026-11-18T10:00:00.0000000+00:00');
+                    INSERT INTO category_switches (category_id, enabled) VALUES ('{sit}', 0);
+                    """;
+                command.Parameters.AddWithValue("$content", ContentJson.Write(squire.Take(3).ToList()));
+                command.ExecuteNonQuery();
+            }
+            var listed = w.Engine.ListProjects().Single();
+            Assert.True(listed.Template is { TemplateId: SquireBoy, CategoryCount: 29, EnabledCount: 28, TemplateDeleted: false }, "the template as it is now, Sit still off");
+            using (var connection = ProjectStore.OpenForTests(folder))
+                Assert.Equal(3, SqliteStore.CurrentVersion(connection), "reading does not migrate it");
+            w.Engine.OpenProject(listed.Id);
+            using (var connection = ProjectStore.OpenForTests(folder))
+            {
+                Assert.Equal(ProjectStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "an open migrates it");
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT group_concat(name) FROM pragma_table_info('project_template');";
+                Assert.Equal("id,template_id,template_name,assigned_utc,legacy_version,legacy_content", command.ExecuteScalar() as string, "the copy kept aside");
+                command.CommandText = "SELECT legacy_content FROM project_template;";
+                Assert.Equal(3, ContentJson.Read((string)command.ExecuteScalar()!).Count, "with its categories, which nothing reads (review of D83, M3)");
+            }
+            Assert.Equal(28, w.Engine.GetProject(listed.Id).Template!.EnabledCount, "switches kept");
         });
 
-        t.Add("projects: a deleted template leaves the project its copy", () =>
+        t.Add("projects: a project whose template is deleted chooses another (D83)", () =>
         {
             using var w = new World();
             var id = w.CopyOfSquireBoy().Summary.Id;
             var project = w.Engine.CreateProject("P", id);
+            var sit = ByName(w.Engine.GetProjectCategories(project.Id).Categories.Select(c => c.Category), "Sit");
+            w.Engine.SetCategoryEnabled(project.Id, sit.Id, false);
+            w.Engine.RenameTemplate(id, "Tarkov");
             w.Engine.DeleteTemplate(id);
             var info = w.Engine.GetProject(project.Id).Template!;
-            Assert.True(info is { TemplateDeleted: true, Version: 1, CategoryCount: 29, LatestVersion: null }, "copy kept, no versions");
-            Assert.Equal("Tarkov PMC", info.Name, "the name it had");
-            Assert.Fails(ErrorCodes.ProjectTemplateMissing, () => w.Engine.PreviewTemplateUpdate(project.Id));
-            var sit = ByName(w.Engine.GetProjectCategories(project.Id).Categories.Select(c => c.Category), "Sit");
-            Assert.Equal(28, w.Engine.SetCategoryEnabled(project.Id, sit.Id, false).Template!.EnabledCount, "switches still work");
+            Assert.True(info is { TemplateDeleted: true, CategoryCount: 0, EnabledCount: 0 }, "marked deleted, no categories");
+            Assert.Equal("Tarkov", info.Name, "the name it last had (review of D83, L2)");
+            Assert.Equal(0, w.Engine.GetProjectCategories(project.Id).Categories.Count, "nothing to switch");
+            Assert.Fails(ErrorCodes.ProjectTemplateMissing, () => w.Engine.SetCategoryEnabled(project.Id, sit.Id, true));
+            Assert.Fails(ErrorCodes.ProjectTemplateMissing, () => w.Engine.EnableAllCategories(project.Id));
             Assert.Equal(GameCommunication, w.Engine.SuggestedTemplateId(), "a deleted template is not proposed");
+            var chosen = w.Engine.SetProjectTemplate(project.Id, GameCommunication);
+            Assert.True(chosen.Template is { TemplateDeleted: false, TemplateId: GameCommunication, EnabledCount: 18 }, "another template, all on");
+            Assert.Equal(1, Count(w.Engine, EventCodes.ProjectTemplateChanged), "recorded as a change");
         });
 
         t.Add("projects: the audio override follows or replaces the global setting (D14)", () =>
@@ -675,12 +829,12 @@ static class CategoryTests
                 var waiting = (await client.TemplatesAsync()).Single(x => x.Id == SquireBoy);
                 Assert.Equal(2, waiting.BuiltInUpdate, "waiting through the Host");
                 var accepted = await client.AcceptBuiltInUpdateAsync(SquireBoy);
-                Assert.True(accepted.Summary is { LatestVersion: 2, BuiltInUpdate: null, HasDraft: false }, "Clipper's version published, the draft dropped");
+                Assert.True(accepted.Summary.BuiltInUpdate is null, "Clipper's version taken");
                 Assert.True(accepted.Categories.All(c => c.Name != "Scav"), "Clipper's categories");
             });
         });
 
-        t.Add("api: templates, a project's categories and its update through the Host", async () =>
+        t.Add("api: templates, a project's categories and its template through the Host", async () =>
         {
             using var temp = new TempDir();
             var pipe = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N");
@@ -699,33 +853,34 @@ static class CategoryTests
                 Assert.Equal(GameCommunication, await client.SuggestedTemplateAsync(), "suggested template");
                 await Assert.FailsAsync(ErrorCodes.TemplateReadOnly, () => client.RenameTemplateAsync(SquireBoy, "x"));
                 Assert.Equal(50, (await client.CategorySuggestionsAsync()).Suggestions.Count, "suggestions");
-                var builtInDraft = await client.AddCategoryAsync(SquireBoy, new CategoryAddRequest("Nueva", null));
-                var suggested = await client.ApplySuggestionAsync(SquireBoy, builtInDraft.CategoryId, "goodbye");
-                Assert.True(suggested.Summary.HasDraft && suggested.Categories.Any(c => c.Name == "Goodbye"), "a built-in template edited through the Host (D72)");
+                var builtIn = await client.AddCategoryAsync(SquireBoy, new CategoryAddRequest("Nueva", null));
+                var suggested = await client.ApplySuggestionAsync(SquireBoy, builtIn.CategoryId, "goodbye");
+                Assert.True(suggested.Categories.Any(c => c.Name == "Goodbye"), "a built-in template edited through the Host (D72)");
                 Assert.Equal(null, (await client.KeepBuiltInEditsAsync(SquireBoy)).Summary.BuiltInUpdate, "keep with nothing pending");
-                Assert.Equal(1, (await client.AcceptBuiltInUpdateAsync(SquireBoy)).Summary.LatestVersion, "accept with nothing pending");
-                await client.DiscardDraftAsync(SquireBoy);
+                Assert.Equal(null, (await client.AcceptBuiltInUpdateAsync(SquireBoy)).Summary.BuiltInUpdate, "accept with nothing pending");
+                await client.RemoveCategoryAsync(SquireBoy, builtIn.CategoryId);
                 var copy = await client.CreateTemplateAsync(new TemplateCreateRequest("Mine", SquireBoy));
+                Assert.Equal(29, copy.Categories.Count, "a copy of Clipper's categories");
                 var project = await client.CreateProjectAsync("Tarkov", copy.Summary.Id);
                 Assert.Equal(29, project.Template!.EnabledCount, "created with the copy");
                 var yes = ByName(copy.Categories, "Yes");
-                var draft = await client.UpdateCategoryAsync(copy.Summary.Id, yes.Id, new CategoryUpdateRequest(Name: "Aye"));
-                Assert.Equal(1, draft.ChangeCount, "one change in the draft");
+                await client.UpdateCategoryAsync(copy.Summary.Id, yes.Id, new CategoryUpdateRequest(Name: "Aye"));
                 await Assert.FailsAsync(ErrorCodes.CategoryNameTaken, () => client.AddCategoryAsync(copy.Summary.Id, new CategoryAddRequest("no", null)));
-                await client.PublishTemplateAsync(copy.Summary.Id);
-                var preview = await client.PreviewTemplateUpdateAsync(project.Id);
-                Assert.True(preview.Changes.Single() is { NameChanged: true }, "the rename");
-                var categories = await client.ApplyTemplateUpdateAsync(project.Id, new TemplateUpdateRequest(preview.ToVersion, null!));
-                Assert.True(categories.Categories.Any(c => c.Category.Name == "Aye"), "updated");
+                var categories = await client.ProjectCategoriesAsync(project.Id);
+                Assert.True(categories.Categories.Any(c => c.Category.Name == "Aye"), "the project follows the rename (D83)");
                 var off = await client.SetCategoryEnabledAsync(project.Id, yes.Id, false);
                 Assert.Equal(28, off.Template!.EnabledCount, "switched off");
+                var changed = await client.SetProjectTemplateAsync(project.Id, GameCommunication);
+                Assert.True(changed.Template is { TemplateId: GameCommunication, EnabledCount: 18 }, "changed template, all on (D82)");
+                await client.SetProjectTemplateAsync(project.Id, copy.Summary.Id);
                 var audio = await client.SetProjectAudioAsync(project.Id, true);
                 Assert.Equal(true, audio.NoiseReductionOverride, "audio override");
                 var settings = await client.SetProcessingSettingsAsync(new ProcessingSettingsDto(true, 0.72, 0.13, 8));
                 Assert.Equal(8, (await client.ProcessingSettingsAsync()).ClipMaxSeconds, "processing settings");
                 await Assert.FailsAsync(ErrorCodes.SettingsOutOfRange, () => client.SetProcessingSettingsAsync(settings with { ClipMaxSeconds = 50 }));
                 await client.DeleteTemplateAsync(copy.Summary.Id);
-                Assert.True((await client.ProjectAsync(project.Id)).Template!.TemplateDeleted, "the project keeps its copy");
+                Assert.True((await client.ProjectAsync(project.Id)).Template!.TemplateDeleted, "the project's template is gone");
+                await Assert.FailsAsync(ErrorCodes.ProjectTemplateMissing, () => client.EnableAllCategoriesAsync(project.Id));
             }
             finally
             {
