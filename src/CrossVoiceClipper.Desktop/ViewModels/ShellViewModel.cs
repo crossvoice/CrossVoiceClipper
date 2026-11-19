@@ -25,7 +25,7 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 /// <summary>The main window: navigation, the global banner, tips and the status line.</summary>
 public sealed class ShellViewModel : ObservableObject
 {
-    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11"];
+    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -100,8 +100,7 @@ public sealed class ShellViewModel : ObservableObject
             // acquired, watched or prepared (D40, D78); other pages keep it open.
             if (old is ProjectViewModel left && !(value is ProjectViewModel same && same.Item.Id == left.Item.Id))
             {
-                left.Sources.Leave();
-                left.Voices.Leave();
+                left.Leave();
                 if (value is ProjectsViewModel) _closing = CloseProjectAsync(left.Item.Id);
             }
             Raise(nameof(IsProjectsSection));
@@ -160,6 +159,7 @@ public sealed class ShellViewModel : ObservableObject
     {
         FirstStartViewModel or FirstStartModelsViewModel => Loc.Text("Footer.Status.FirstStart"),
         SettingsViewModel or ModelsPageViewModel or CategoriesPageViewModel => Loc.Text("Footer.Status.Global"),
+        ProjectViewModel { IsExtracting: true } extracting => Loc.Format("Footer.Status.Extracting", ("name", extracting.Item.Name)),
         ProjectViewModel project => Loc.Format("Footer.Status.Project", ("name", project.Item.Name)),
         ProjectsViewModel { Unavailable: true } => Loc.Text("Footer.Status.Unavailable"),
         ProjectsViewModel projects => Loc.Plural("Footer.Status.Projects", projects.ProjectCount),
@@ -363,6 +363,8 @@ public sealed class ShellViewModel : ObservableObject
                 if (Page is ProjectViewModel { IsSourcesTab: true } waiting) _ = waiting.Sources.RefreshAsync();
                 // S4: the audio models decide whether the voices can be prepared (51 sheet, case 2).
                 if (Page is ProjectViewModel { IsVoicesTab: true } voices) voices.Voices.RefreshSoon();
+                // S5: and whether «Extraer» is possible (61 sheet, cases 9 and «faltan modelos»).
+                if (Page is ProjectViewModel extractable) extractable.Extraction.RefreshSoon();
                 break;
             case HostEventKinds.SourcesChanged:
                 if (Page is ProjectViewModel changed && item.Data.GetValueOrDefault("project") == changed.Item.Id.ToString("D"))
@@ -370,10 +372,43 @@ public sealed class ShellViewModel : ObservableObject
                     _ = changed.Sources.RefreshAsync();
                     changed.OnSourcesChanged();
                     changed.Voices.RefreshSoon();
+                    changed.Extraction.RefreshSoon();
                 }
                 break;
             case HostEventKinds.VoicesChanged:
-                if (Page is ProjectViewModel heard && item.Data.GetValueOrDefault("project") == heard.Item.Id.ToString("D")) heard.Voices.RefreshSoon();
+                if (Page is ProjectViewModel heard && item.Data.GetValueOrDefault("project") == heard.Item.Id.ToString("D"))
+                {
+                    heard.Voices.RefreshSoon();
+                    // S5: the recognized characters and the prepared files decide whether «Extraer» is possible.
+                    heard.Extraction.RefreshSoon();
+                }
+                break;
+            case HostEventKinds.ExtractionChanged:
+                if (Page is ProjectViewModel extracting && item.Data.GetValueOrDefault("project") == extracting.Item.Id.ToString("D")) extracting.Extraction.RefreshSoon();
+                break;
+            case HostEventKinds.ExtractionProgress:
+                // S5 (61 A): one file's stage and percentage, without a refresh of the whole tab.
+                if (Page is ProjectViewModel progressing && item.Data.GetValueOrDefault("project") == progressing.Item.Id.ToString("D")
+                    && Guid.TryParse(item.Data.GetValueOrDefault("item"), out var extracted)
+                    && Enum.TryParse<ExtractionStage>(item.Data.GetValueOrDefault("stage"), out var extractionStage))
+                {
+                    int.TryParse(item.Data.GetValueOrDefault("percent"), out var extractionShare);
+                    progressing.Extraction.OnProgress(extracted, extractionStage, extractionShare);
+                }
+                break;
+            case HostEventKinds.ExtractionConsole:
+                // My check of s5: the «Modelo local» box of the file being extracted.
+                if (Page is ProjectViewModel consoled && item.Data.GetValueOrDefault("project") == consoled.Item.Id.ToString("D")
+                    && Guid.TryParse(item.Data.GetValueOrDefault("item"), out var consoleItem))
+                    consoled.Extraction.OnConsole(consoleItem);
+                break;
+            case HostEventKinds.ClipsChanged:
+                // The Library's table and badge, and the extraction's totals.
+                if (Page is ProjectViewModel clipped && item.Data.GetValueOrDefault("project") == clipped.Item.Id.ToString("D"))
+                {
+                    clipped.Library.RefreshSoon();
+                    clipped.Extraction.RefreshSoon();
+                }
                 break;
             case HostEventKinds.PreparationProgress:
                 // S4 (53 A): one file's stage and percentage, without a refresh of the whole table.
@@ -384,6 +419,8 @@ public sealed class ShellViewModel : ObservableObject
                     int.TryParse(item.Data.GetValueOrDefault("percent"), out var share);
                     preparing.Sources.OnPreparation(prepared, stage, share);
                     preparing.Voices.OnPreparation(prepared, stage);
+                    // S5 (61 A): the Engine gives a preparing file its percentage; the Preparar line follows.
+                    if (preparing.IsExtractionTab) preparing.Extraction.RefreshSoon();
                 }
                 break;
             case HostEventKinds.SourcesProgress:

@@ -132,11 +132,9 @@ Tus clips.</value></data>
   <data name="Project.Tab.Sources" xml:space="preserve"><value>Fuentes</value></data>
   <data name="Project.Tab.Voices" xml:space="preserve"><value>Voces</value></data>
   <data name="Project.Tab.Extraction" xml:space="preserve"><value>Extracción</value></data>
-  <data name="Project.Tab.Review" xml:space="preserve"><value>Revisión</value></data>
   <data name="Project.Tab.Library" xml:space="preserve"><value>Biblioteca</value></data>
   <data name="Project.Empty.Title" xml:space="preserve"><value>Este proyecto todavía está vacío</value></data>
   <data name="Project.Empty.Text" xml:space="preserve"><value>Cuando tenga fuentes, aquí verás su siguiente paso, sus voces y sus clips.</value></data>
-  <data name="Project.Empty.Tabs" xml:space="preserve"><value>Las pestañas en gris se activan en próximas versiones.</value></data>
   <data name="Project.Details" xml:space="preserve"><value>Detalles</value></data>
   <data name="Settings.Eyebrow" xml:space="preserve"><value>GESTIÓN GLOBAL</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Ajustes</value></data>
@@ -1116,4 +1114,234 @@ Tus clips.</value></data>
   <data name="Models.Gpu.Others.One" xml:space="preserve"><value>{names} no aparece: no es compatible con Clipper.</value></data>
   <data name="Models.Gpu.Others.Other" xml:space="preserve"><value>{names} no aparecen: no son compatibles con Clipper.</value></data>
   <data name="Models.Gpu.NamesSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="Error.extraction.failed.Title" xml:space="preserve"><value>No se pudo extraer</value></data>
+  <data name="Error.extraction.failed.Help" xml:space="preserve"><value>Algo falló dos veces al extraer esta fuente; las demás siguen. Prueba «Reintentar»; el detalle está en el diagnóstico.</value></data>
+  <data name="Error.extraction.not_ready.Title" xml:space="preserve"><value>Todavía no se puede extraer</value></data>
+  <data name="Error.extraction.not_ready.Help" xml:space="preserve"><value>Hace falta una fuente preparada, un personaje reconocido y los modelos instalados.</value></data>
+  <data name="Error.clip.not_found.Title" xml:space="preserve"><value>El clip ya no existe</value></data>
+  <data name="Error.clip.not_found.Help" xml:space="preserve"><value>Puede que su fuente se haya vuelto a extraer. La lista se ha actualizado.</value></data>
+  <data name="Error.clip.audio_failed.Title" xml:space="preserve"><value>No se pudo leer el audio del clip</value></data>
+  <data name="Error.clip.audio_failed.Help" xml:space="preserve"><value>Puede que su archivo se haya movido o borrado fuera de Clipper; el detalle está en el diagnóstico.</value></data>
+  <data name="Event.extraction.started" xml:space="preserve"><value>Extracción iniciada</value></data>
+  <data name="Event.extraction.paused" xml:space="preserve"><value>Extracción en pausa</value></data>
+  <data name="Event.extraction.resumed" xml:space="preserve"><value>Extracción reanudada</value></data>
+  <data name="Event.extraction.cancelled" xml:space="preserve"><value>Extracción cancelada</value></data>
+  <data name="Event.extraction.item_done" xml:space="preserve"><value>Fuente extraída: {name} ({published} publicados, {pending} pendientes)</value></data>
+  <data name="Event.extraction.item_retried" xml:space="preserve"><value>Algo falló al extraer una fuente; se extrae otra vez</value></data>
+  <data name="Event.extraction.translation_failed" xml:space="preserve"><value>No se pudieron traducir los clips de {name}; se queda su texto original</value></data>
+  <data name="Event.extraction.classification_retried" xml:space="preserve"><value>La clasificación de una fuente falló; se intenta otra vez</value></data>
+  <data name="Footer.Status.Extracting" xml:space="preserve"><value>CrossVoice Clipper · Extrayendo {name}</value></data>
+  <data name="Tip.12" xml:space="preserve"><value>Las fuentes que se preparen después de pulsar «Extraer» entran solas en la cola.</value></data>
+  <data name="Tip.13" xml:space="preserve"><value>Pausar conserva lo terminado; al reanudar, la fuente en curso sigue donde se quedó.</value></data>
+  <data name="Tip.14" xml:space="preserve"><value>La Biblioteca es de solo lectura por ahora: escucha los clips y mira por qué están pendientes.</value></data>
+  <data name="Sources.Prep.DetectingSounds" xml:space="preserve"><value>Detectando sonidos</value></data>
+  <data name="Models.Denoise.Name" xml:space="preserve"><value>Reducción de ruido</value></data>
+  <data name="Models.Denoise.Text" xml:space="preserve"><value>Limpia la música y el ruido detrás de la voz</value></data>
+  <data name="Extraction.Eyebrow" xml:space="preserve"><value>EXTRACCIÓN</value></data>
+  <data name="Extraction.Title" xml:space="preserve"><value>Extraer los clips de {name}</value></data>
+  <data name="Extraction.Subtitle" xml:space="preserve"><value>Se procesan una a una las fuentes preparadas de este proyecto, solo mientras está abierto.</value></data>
+  <data name="Extraction.Names.And" xml:space="preserve"><value>{first} y {last}</value></data>
+  <data name="Extraction.Names.More.One" xml:space="preserve"><value>{names} y 1 más</value></data>
+  <data name="Extraction.Names.More.Other" xml:space="preserve"><value>{names} y {count} más</value></data>
+  <data name="Extraction.Prepared.One" xml:space="preserve"><value>1 fuente preparada</value></data>
+  <data name="Extraction.Prepared.Other" xml:space="preserve"><value>{count} fuentes preparadas</value></data>
+  <data name="Extraction.Prepared.None" xml:space="preserve"><value>Ninguna fuente preparada todavía</value></data>
+  <data name="Extraction.Prepared.List" xml:space="preserve"><value>{names}.</value></data>
+  <data name="Extraction.Prepared.NoneText" xml:space="preserve"><value>Las fuentes se preparan solas al añadirlas en Fuentes.</value></data>
+  <data name="Extraction.Preparing.One" xml:space="preserve"><value>{names} se está preparando y entrará sola al terminar.</value></data>
+  <data name="Extraction.Preparing.Other" xml:space="preserve"><value>{names} se están preparando y entrarán solas al terminar.</value></data>
+  <data name="Extraction.Voices.One" xml:space="preserve"><value>1 personaje reconocido</value></data>
+  <data name="Extraction.Voices.Other" xml:space="preserve"><value>{count} personajes reconocidos</value></data>
+  <data name="Extraction.Voices.None" xml:space="preserve"><value>Ningún personaje reconocido</value></data>
+  <data name="Extraction.Voices.Missing.One" xml:space="preserve"><value>{names} aún no está reconocido, así que sus frases no darán clips.</value></data>
+  <data name="Extraction.Voices.Missing.Other" xml:space="preserve"><value>{names} aún no están reconocidos, así que sus frases no darán clips.</value></data>
+  <data name="Extraction.Voices.NoneText" xml:space="preserve"><value>Confirma muestras en Voces para que las frases tengan dueño.</value></data>
+  <data name="Extraction.Categories.One" xml:space="preserve"><value>1 categoría activa</value></data>
+  <data name="Extraction.Categories.Other" xml:space="preserve"><value>{count} categorías activas</value></data>
+  <data name="Extraction.Categories.Template" xml:space="preserve"><value>De la plantilla {template}.</value></data>
+  <data name="Extraction.Noise.On" xml:space="preserve"><value>Reducción de ruido activada</value></data>
+  <data name="Extraction.Noise.Off" xml:space="preserve"><value>Reducción de ruido desactivada</value></data>
+  <data name="Extraction.Noise.OnText" xml:space="preserve"><value>Se limpian los clips con música o ruido detrás y las frases marcadas «con ruido».</value></data>
+  <data name="Extraction.Noise.OffText" xml:space="preserve"><value>Los clips con música o ruido detrás quedarán pendientes. Se activa en Ajustes del proyecto.</value></data>
+  <data name="Extraction.Explain.Before" xml:space="preserve"><value>Clipper busca en cada fuente las frases y los sonidos que encajan en tus categorías. </value></data>
+  <data name="Extraction.Explain.Safe" xml:space="preserve"><value>Los clips seguros se publican solos</value></data>
+  <data name="Extraction.Explain.Middle" xml:space="preserve"><value>; los dudosos quedan </value></data>
+  <data name="Extraction.Explain.Pending" xml:space="preserve"><value>pendientes</value></data>
+  <data name="Extraction.Explain.After" xml:space="preserve"><value> en la Biblioteca, con el motivo. Puedes pausar cuando quieras.</value></data>
+  <data name="Extraction.Start" xml:space="preserve"><value>Extraer</value></data>
+  <data name="Extraction.Estimate" xml:space="preserve"><value>Unos {time} para {sources} en esta tarjeta gráfica</value></data>
+  <data name="Extraction.EstimateHours" xml:space="preserve"><value>Unas {time} para {sources} en esta tarjeta gráfica</value></data>
+  <data name="Extraction.EstimateShort" xml:space="preserve"><value>Menos de un minuto para {sources} en esta tarjeta gráfica</value></data>
+  <data name="Extraction.Before.Title" xml:space="preserve"><value>Antes de empezar</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Cuanto mejor conozca Clipper cada voz, más clips se publican solos. El medidor de aprendizaje de Voces te dice cuándo una voz está lista.</value></data>
+  <data name="Extraction.Before.None" xml:space="preserve"><value>Aún no hay personajes reconocidos.</value></data>
+  <data name="Extraction.Before.Note" xml:space="preserve"><value>Puedes seguir confirmando voces durante la extracción: cuenta para las fuentes que aún no se han extraído.</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Aprendizaje {percent} %</value></data>
+  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Aprendiendo</value></data>
+  <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Lista</value></data>
+  <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Aún aprendiendo</value></data>
+  <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Aún no hay fuentes preparadas.</value></data>
+  <data name="Extraction.Blocked.NoPrepared.Text" xml:space="preserve"><value>Podrás extraer cuando la primera termine de prepararse.</value></data>
+  <data name="Extraction.Blocked.NoVoices.Title" xml:space="preserve"><value>Aún no hay ningún personaje reconocido.</value></data>
+  <data name="Extraction.Blocked.NoVoices.Text" xml:space="preserve"><value>Confirma muestras en Voces para que las frases tengan dueño.</value></data>
+  <data name="Extraction.Blocked.NoModels.Title" xml:space="preserve"><value>Faltan modelos para extraer.</value></data>
+  <data name="Extraction.Blocked.NoModels.Text" xml:space="preserve"><value>Instala los modelos de audio y el modelo de lenguaje en la página Modelos.</value></data>
+  <data name="Extraction.Blocked.NoGpu.Title" xml:space="preserve"><value>Clipper necesita una tarjeta gráfica compatible para extraer.</value></data>
+  <data name="Extraction.Blocked.NoGpu.Text" xml:space="preserve"><value>Revisa la página Modelos.</value></data>
+  <data name="Extraction.Blocked.ShowSources" xml:space="preserve"><value>Ir a Fuentes</value></data>
+  <data name="Extraction.Blocked.ShowVoices" xml:space="preserve"><value>Ir a Voces</value></data>
+  <data name="Extraction.Blocked.ShowModels" xml:space="preserve"><value>Ir a Modelos</value></data>
+  <data name="Extraction.Tile.Sources" xml:space="preserve"><value>FUENTES EXTRAÍDAS</value></data>
+  <data name="Extraction.Tile.SourcesValue" xml:space="preserve"><value>{done} de {total}</value></data>
+  <data name="Extraction.Tile.Published" xml:space="preserve"><value>CLIPS PUBLICADOS</value></data>
+  <data name="Extraction.Tile.Pending" xml:space="preserve"><value>CLIPS POR REVISAR</value></data>
+  <data name="Extraction.Tile.PendingNote" xml:space="preserve"><value>Esperan en la Biblioteca</value></data>
+  <data name="Extraction.Tile.Left" xml:space="preserve"><value>TIEMPO RESTANTE</value></data>
+  <data name="Extraction.Tile.LessThanMinute" xml:space="preserve"><value>Menos de 1 min</value></data>
+  <data name="Extraction.Stage.Prepare" xml:space="preserve"><value>Preparar</value></data>
+  <data name="Extraction.Stage.Classify" xml:space="preserve"><value>Clasificar</value></data>
+  <data name="Extraction.Stage.Clean" xml:space="preserve"><value>Limpiar ruido</value></data>
+  <data name="Extraction.Stage.Publish" xml:space="preserve"><value>Publicar</value></data>
+  <data name="Extraction.Row.Preparing" xml:space="preserve"><value>Preparando</value></data>
+  <data name="Extraction.Row.PreparingNew" xml:space="preserve"><value>Preparando · entrará sola</value></data>
+  <data name="Extraction.Row.Queued" xml:space="preserve"><value>En cola</value></data>
+  <data name="Extraction.Row.Classifying" xml:space="preserve"><value>Clasificando · {percent} %</value></data>
+  <data name="Extraction.Row.Cleaning" xml:space="preserve"><value>Limpiando ruido · {percent} %</value></data>
+  <data name="Extraction.Row.Publishing" xml:space="preserve"><value>Publicando · {percent} %</value></data>
+  <data name="Extraction.Row.Done" xml:space="preserve"><value>{published} · {pending}</value></data>
+  <data name="Extraction.Row.Published.One" xml:space="preserve"><value>1 publicado</value></data>
+  <data name="Extraction.Row.Published.Other" xml:space="preserve"><value>{count} publicados</value></data>
+  <data name="Extraction.Row.Pending.One" xml:space="preserve"><value>1 pendiente</value></data>
+  <data name="Extraction.Row.Pending.Other" xml:space="preserve"><value>{count} pendientes</value></data>
+  <data name="Extraction.Row.NoClips" xml:space="preserve"><value>Sin clips</value></data>
+  <data name="Extraction.Row.Failed" xml:space="preserve"><value>No se pudo extraer</value></data>
+  <data name="Extraction.Row.Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Extraction.Row.New" xml:space="preserve"><value>nuevo</value></data>
+  <data name="Extraction.Empty" xml:space="preserve"><value>Todavía no hay fuentes preparadas; las que se preparen entrarán solas.</value></data>
+  <data name="Extraction.Translation" xml:space="preserve"><value>La traducción de los clips al español se hace después, sin parar la extracción.</value></data>
+  <data name="Extraction.Pause" xml:space="preserve"><value>Pausar</value></data>
+  <data name="Extraction.Resume" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="Extraction.Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Extraction.ShowLibrary" xml:space="preserve"><value>Ver en la Biblioteca</value></data>
+  <data name="Extraction.Pill.Running" xml:space="preserve"><value>● Extrayendo {current} de {total}</value></data>
+  <data name="Extraction.Pill.Paused" xml:space="preserve"><value>● En pausa · {done} de {total}</value></data>
+  <data name="Extraction.Pill.Finished.One" xml:space="preserve"><value>✓ Extracción terminada · 1 fuente</value></data>
+  <data name="Extraction.Pill.Finished.Other" xml:space="preserve"><value>✓ Extracción terminada · {count} fuentes</value></data>
+  <data name="Extraction.Cancel.Caption" xml:space="preserve"><value>Extracción</value></data>
+  <data name="Extraction.Cancel.Question" xml:space="preserve"><value>¿Cancelar la extracción?</value></data>
+  <data name="Extraction.Cancel.Kept.One" xml:space="preserve"><value>La fuente terminada conserva sus clips.</value></data>
+  <data name="Extraction.Cancel.Kept.Other" xml:space="preserve"><value>Las {count} fuentes terminadas conservan sus clips.</value></data>
+  <data name="Extraction.Cancel.KeptNone" xml:space="preserve"><value>Todavía no ha terminado ninguna fuente.</value></data>
+  <data name="Extraction.Cancel.Running" xml:space="preserve"><value>{name} vuelve a quedar sin extraer.</value></data>
+  <data name="Extraction.Cancel.New" xml:space="preserve"><value>Las fuentes nuevas ya no entrarán solas hasta que pulses «Extraer».</value></data>
+  <data name="Extraction.Cancel.Keep" xml:space="preserve"><value>Seguir extrayendo</value></data>
+  <data name="Extraction.Cancel.Action" xml:space="preserve"><value>Cancelar la extracción</value></data>
+  <data name="Clips.Filter.All" xml:space="preserve"><value>Todos {count}</value></data>
+  <data name="Clips.Filter.Published" xml:space="preserve"><value>Publicados {count}</value></data>
+  <data name="Clips.Filter.Pending" xml:space="preserve"><value>Pendientes {count}</value></data>
+  <data name="Clips.Filter.AllCharacters" xml:space="preserve"><value>Todos los personajes</value></data>
+  <data name="Clips.Filter.AllCategories" xml:space="preserve"><value>Todas las categorías</value></data>
+  <data name="Clips.Filter.NoCategory" xml:space="preserve"><value>Sin categoría</value></data>
+  <data name="Clips.Filter.AllKinds" xml:space="preserve"><value>Frases y sonidos</value></data>
+  <data name="Clips.Filter.Speech" xml:space="preserve"><value>Frases</value></data>
+  <data name="Clips.Filter.Sounds" xml:space="preserve"><value>Sonidos especiales</value></data>
+  <data name="Clips.Column.Clip" xml:space="preserve"><value>Clip</value></data>
+  <data name="Clips.Column.Character" xml:space="preserve"><value>Personaje</value></data>
+  <data name="Clips.Column.Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Clips.Column.Source" xml:space="preserve"><value>Fuente</value></data>
+  <data name="Clips.Column.Duration" xml:space="preserve"><value>Duración</value></data>
+  <data name="Clips.Column.State" xml:space="preserve"><value>Estado</value></data>
+  <data name="Clips.NoWords" xml:space="preserve"><value>Sin palabras</value></data>
+  <data name="Clips.Sound.Laughter" xml:space="preserve"><value>Risa</value></data>
+  <data name="Clips.Sound.Screams" xml:space="preserve"><value>Grito</value></data>
+  <data name="Clips.Sound.Crying" xml:space="preserve"><value>Llanto o quejido</value></data>
+  <data name="Clips.Sound.Sighs" xml:space="preserve"><value>Suspiro o esfuerzo</value></data>
+  <data name="Clips.Sound.Unknown" xml:space="preserve"><value>Sonido especial</value></data>
+  <data name="Clips.Proposed" xml:space="preserve"><value>{name} (propuesto)</value></data>
+  <data name="Clips.NoCharacter" xml:space="preserve"><value>Sin personaje</value></data>
+  <data name="Clips.Where" xml:space="preserve"><value>{item} · {time}</value></data>
+  <data name="Clips.Range" xml:space="preserve"><value>{item} · {start}–{end}</value></data>
+  <data name="Clips.State.Published" xml:space="preserve"><value>✓ Publicado</value></data>
+  <data name="Clips.State.Pending" xml:space="preserve"><value>● Pendiente</value></data>
+  <data name="Clips.Reason.Voice" xml:space="preserve"><value>Voz dudosa</value></data>
+  <data name="Clips.Reason.Category" xml:space="preserve"><value>La categoría no está clara</value></data>
+  <data name="Clips.Reason.Uncategorized" xml:space="preserve"><value>Sin categoría</value></data>
+  <data name="Clips.Reason.Edges" xml:space="preserve"><value>Bordes dudosos</value></data>
+  <data name="Clips.Reason.Transcription" xml:space="preserve"><value>Transcripción dudosa</value></data>
+  <data name="Clips.Reason.Background" xml:space="preserve"><value>Ruido de fondo sin limpiar</value></data>
+  <data name="Clips.Reason.TooLong" xml:space="preserve"><value>Demasiado largo</value></data>
+  <data name="Clips.Reason.SoundWho" xml:space="preserve"><value>Sonido: falta saber de quién es</value></data>
+  <data name="Clips.Reason.SoundGroup" xml:space="preserve"><value>Sonido que no se publica solo</value></data>
+  <data name="Clips.Reason.Other" xml:space="preserve"><value>Espera a que lo revises</value></data>
+  <data name="Clips.Reason.None" xml:space="preserve"><value>Pasó todas las comprobaciones</value></data>
+  <data name="Clips.Detail.Character" xml:space="preserve"><value>Personaje</value></data>
+  <data name="Clips.Detail.Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Clips.Detail.Source" xml:space="preserve"><value>Fuente</value></data>
+  <data name="Clips.Detail.Duration" xml:space="preserve"><value>Duración</value></data>
+  <data name="Clips.Detail.ClassifiedBy" xml:space="preserve"><value>Clasificado por</value></data>
+  <data name="Clips.Detail.DetectedBy" xml:space="preserve"><value>Detectado por</value></data>
+  <data name="Clips.Detail.How" xml:space="preserve"><value>CÓMO SE DECIDIÓ</value></data>
+  <data name="Clips.Detail.Note" xml:space="preserve"><value>Aprobar, corregir o recortar llegará pronto aquí mismo.</value></data>
+  <data name="Clips.Detail.Choose" xml:space="preserve"><value>Elige un clip para escucharlo y ver cómo se decidió.</value></data>
+  <data name="Clips.How.VoiceOk" xml:space="preserve"><value>Voz de {name} reconocida</value></data>
+  <data name="Clips.How.VoiceDoubtful" xml:space="preserve"><value>Voz dudosa: puede no ser de {name}</value></data>
+  <data name="Clips.How.VoiceUnknown" xml:space="preserve"><value>Voz dudosa: no se sabe de quién es</value></data>
+  <data name="Clips.How.CategoryOk" xml:space="preserve"><value>Categoría «{category}» confirmada</value></data>
+  <data name="Clips.How.CategoryDoubtful" xml:space="preserve"><value>Categoría: la comprobación no confirmó «{category}»</value></data>
+  <data name="Clips.How.Uncategorized" xml:space="preserve"><value>Sin categoría: no se pudo clasificar</value></data>
+  <data name="Clips.How.EdgesOk" xml:space="preserve"><value>Bordes limpios</value></data>
+  <data name="Clips.How.EdgesDoubtful" xml:space="preserve"><value>Bordes dudosos: otra frase empieza o acaba justo al lado</value></data>
+  <data name="Clips.How.TranscriptionOk" xml:space="preserve"><value>Transcripción segura</value></data>
+  <data name="Clips.How.TranscriptionDoubtful" xml:space="preserve"><value>Transcripción poco segura</value></data>
+  <data name="Clips.How.Cleaned" xml:space="preserve"><value>Ruido de fondo limpiado</value></data>
+  <data name="Clips.How.CleanedVoiceChanged" xml:space="preserve"><value>Ruido limpiado, pero la voz cambió al limpiarlo</value></data>
+  <data name="Clips.How.Background" xml:space="preserve"><value>Música o ruido detrás sin limpiar</value></data>
+  <data name="Clips.How.NoBackground" xml:space="preserve"><value>Sin ruido de fondo</value></data>
+  <data name="Clips.How.TooLong" xml:space="preserve"><value>Más largo que el límite de duración</value></data>
+  <data name="Clips.How.Sound" xml:space="preserve"><value>Sonido especial: {group}, sin palabras</value></data>
+  <data name="Clips.How.SoundGroup" xml:space="preserve"><value>Sonido especial: {group}, que no se publica solo</value></data>
+  <data name="Clips.How.WhoCertain" xml:space="preserve"><value>De quién es: {name}</value></data>
+  <data name="Clips.How.WhoProposed" xml:space="preserve"><value>De quién es: {name} habla justo antes o después; está propuesto, falta confirmarlo</value></data>
+  <data name="Clips.How.WhoUnknown" xml:space="preserve"><value>De quién es: no se sabe</value></data>
+  <data name="Clips.PlayFailed" xml:space="preserve"><value>No se pudo reproducir el audio de este clip.</value></data>
+  <data name="Clips.Empty.Title" xml:space="preserve"><value>Todavía no hay clips</value></data>
+  <data name="Clips.Empty.Text" xml:space="preserve"><value>Los clips aparecen aquí cuando la extracción los publica o los deja pendientes.</value></data>
+  <data name="Clips.Empty.Show" xml:space="preserve"><value>Ir a Extracción</value></data>
+  <data name="Clips.NoMatches" xml:space="preserve"><value>Ningún clip con estos filtros.</value></data>
+  <data name="Extraction.Row.Reextract" xml:space="preserve"><value>Volver a extraer</value></data>
+  <data name="Extraction.Row.ReextractTooltip" xml:space="preserve"><value>Sustituye sus clips pendientes y conserva los publicados.</value></data>
+  <data name="Extraction.Pill.FinishedFailed.One" xml:space="preserve"><value>● Extracción terminada · 1 fuente no se pudo extraer</value></data>
+  <data name="Extraction.Pill.FinishedFailed.Other" xml:space="preserve"><value>● Extracción terminada · {count} fuentes no se pudieron extraer</value></data>
+  <data name="Extraction.Pill.AllFailed.One" xml:space="preserve"><value>● 1 fuente no se pudo extraer</value></data>
+  <data name="Extraction.Pill.AllFailed.Other" xml:space="preserve"><value>● {count} fuentes no se pudieron extraer</value></data>
+  <data name="Clips.RetiredCategory" xml:space="preserve"><value>Categoría retirada</value></data>
+  <data name="Clips.SoundModel" xml:space="preserve"><value>Modelo de sonidos (AST)</value></data>
+  <data name="Clips.How.CategoryRetired" xml:space="preserve"><value>Su categoría ya no está en la plantilla del proyecto</value></data>
+  <data name="Extraction.Tile.PublishedNote" xml:space="preserve"><value>Pasaron todos los controles</value></data>
+  <data name="Extraction.Row.PreparingPercent" xml:space="preserve"><value>Preparando · {percent} %</value></data>
+  <data name="Extraction.Row.WaitingPreparation" xml:space="preserve"><value>En cola para preparar</value></data>
+  <data name="ModelConsole.Show" xml:space="preserve"><value>Ver el modelo</value></data>
+  <data name="ModelConsole.Hide" xml:space="preserve"><value>Ocultar el modelo</value></data>
+  <data name="ModelConsole.Header" xml:space="preserve"><value>Modelo local · {activity}</value></data>
+  <data name="ModelConsole.Note" xml:space="preserve"><value>Las explicaciones del modelo tal como las escribe, en inglés</value></data>
+  <data name="ModelConsole.Activity.Idle" xml:space="preserve"><value>en espera</value></data>
+  <data name="ModelConsole.Activity.Done" xml:space="preserve"><value>terminado</value></data>
+  <data name="ModelConsole.Activity.Loading" xml:space="preserve"><value>cargando el modelo de lenguaje…</value></data>
+  <data name="ModelConsole.Activity.Classifying" xml:space="preserve"><value>clasificando</value></data>
+  <data name="ModelConsole.Activity.Checking" xml:space="preserve"><value>comprobando las categorías</value></data>
+  <data name="ModelConsole.Activity.Translating" xml:space="preserve"><value>traduciendo</value></data>
+  <data name="ModelConsole.Classification" xml:space="preserve"><value>Propuesta de clasificación · grupo {batch} de {batches}</value></data>
+  <data name="ModelConsole.Check" xml:space="preserve"><value>Comprobación de categoría · {number}</value></data>
+  <data name="ModelConsole.Attempt" xml:space="preserve"><value>intento {attempt} de 3</value></data>
+  <data name="ModelConsole.OneByOne" xml:space="preserve"><value>frase a frase</value></data>
+  <data name="ModelConsole.Separator" xml:space="preserve"><value> · </value></data>
+  <data name="ModelConsole.Retry" xml:space="preserve"><value>La respuesta no encajaba con lo pedido (intento {attempt} de 3); se pide otra vez.</value></data>
+  <data name="ModelConsole.Fragment" xml:space="preserve"><value>Fragmento: {text}</value></data>
+  <data name="ModelConsole.Category" xml:space="preserve"><value>Categoría: {name}</value></data>
+  <data name="ModelConsole.NoCategory" xml:space="preserve"><value>ninguna</value></data>
+  <data name="ModelConsole.Fits" xml:space="preserve"><value>Coincide con la definición: {answer}</value></data>
+  <data name="ModelConsole.Yes" xml:space="preserve"><value>Sí</value></data>
+  <data name="ModelConsole.No" xml:space="preserve"><value>No</value></data>
+  <data name="ModelConsole.Empty" xml:space="preserve"><value>Las respuestas del modelo aparecerán aquí al terminar cada una.</value></data>
+  <data name="ModelConsole.Trimmed" xml:space="preserve"><value>[Se muestran solo las respuestas más recientes.]</value></data>
 </root>

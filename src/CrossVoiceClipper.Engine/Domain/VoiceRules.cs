@@ -14,7 +14,7 @@ internal sealed record Transcript(string? Language, double DurationSeconds, IRea
 
 /// <summary>A phrase of a prepared file (S4): a stretch of speech short enough to be a clip, with its
 /// text, in seconds from the start of the prepared audio.</summary>
-internal sealed record SplitPhrase(double Start, double End, string Text, double Quality);
+internal sealed record SplitPhrase(double Start, double End, string Text, double Quality, IReadOnlyList<TranscriptWord>? Words = null);
 
 /// <summary>The numbers of slice S4's preparation and voices (D15, D85–D87). The ones marked
 /// «measured» come from the fixture measurement in research/s4-voices.</summary>
@@ -80,7 +80,7 @@ internal static class VoiceRules
     /// references (D88).</summary>
     public const VoiceScoring Scoring = VoiceScoring.Centroid;
     /// <summary>Changes when phrases, fingerprints or groups would come out differently.</summary>
-    public const string PipelineVersion = "s4-prepare-1";
+    public const string PipelineVersion = "s5-prepare-1";
 
     /// <summary>Splits each segment's words into phrases like the prototype: on a pause, on a sentence
     /// end followed by a gap, or when a phrase runs too long; phrases outside 0.12–10 s are dropped.</summary>
@@ -117,7 +117,7 @@ internal static class VoiceRules
         var end = words[^1].End;
         if (end - start < MinPhrase || end - start > MaxPhrase) return;
         var text = string.Concat(words.Select(w => w.Text)).Trim();
-        phrases.Add(new SplitPhrase(start, end, text, quality));
+        phrases.Add(new SplitPhrase(start, end, text, quality, words.ToList()));
     }
 
     /// <summary>A phrase's identity: its file's audio and its span, so preparing the same audio again

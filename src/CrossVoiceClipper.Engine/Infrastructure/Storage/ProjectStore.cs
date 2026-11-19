@@ -167,6 +167,52 @@ internal static partial class ProjectStore
                    PRIMARY KEY (item_id, flag)
                );
                """),
+        // S5: extraction (D96–D106). A phrase keeps its words; a file keeps its special-sound windows, its
+        // extraction (what it depended on) and its clips. Everything about a file goes with it; a clip whose
+        // character is removed keeps no character.
+        new(6, """
+               ALTER TABLE phrases ADD COLUMN words TEXT NULL;
+               CREATE TABLE sound_windows (
+                   item_id TEXT PRIMARY KEY REFERENCES source_items(id) ON DELETE CASCADE,
+                   window_s REAL NOT NULL,
+                   hop_s REAL NOT NULL,
+                   offset_ms INTEGER NOT NULL,
+                   columns TEXT NOT NULL,
+                   data BLOB NOT NULL
+               );
+               CREATE TABLE extractions (
+                   item_id TEXT PRIMARY KEY REFERENCES source_items(id) ON DELETE CASCADE,
+                   identity TEXT NOT NULL,
+                   stage TEXT NOT NULL,
+                   error_code TEXT NULL,
+                   published INTEGER NOT NULL DEFAULT 0,
+                   pending INTEGER NOT NULL DEFAULT 0,
+                   extracted_utc TEXT NOT NULL
+               );
+               CREATE TABLE clips (
+                   id TEXT PRIMARY KEY,
+                   item_id TEXT NOT NULL REFERENCES source_items(id) ON DELETE CASCADE,
+                   kind TEXT NOT NULL,
+                   start_ms INTEGER NOT NULL,
+                   end_ms INTEGER NOT NULL,
+                   text TEXT NOT NULL,
+                   translation TEXT NULL,
+                   translation_language TEXT NULL,
+                   voice_id TEXT NULL REFERENCES voices(id) ON DELETE SET NULL,
+                   voice_proposed INTEGER NOT NULL DEFAULT 0,
+                   category_id TEXT NULL,
+                   sound_group TEXT NULL,
+                   state TEXT NOT NULL,
+                   reasons TEXT NOT NULL,
+                   model TEXT NOT NULL,
+                   cleaned INTEGER NOT NULL DEFAULT 0,
+                   master_file TEXT NOT NULL,
+                   sha256 TEXT NOT NULL,
+                   phrase_ids TEXT NOT NULL,
+                   created_utc TEXT NOT NULL
+               );
+               CREATE INDEX clips_item ON clips(item_id);
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

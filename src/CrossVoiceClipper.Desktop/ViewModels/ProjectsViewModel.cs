@@ -25,8 +25,9 @@ public sealed class ProjectItem(ProjectDto dto) : ObservableObject
     public PillKind StateKind => IsProblem ? PillKind.Err : Dto.SourceCount > 0 ? PillKind.Info : PillKind.Neutral;
     public string Sources => Dto.SourceCount.ToString("N0", Loc.Instance.Culture);
     public string Voices => "0";
-    public string Clips => "0";
-    public string Review => "—";
+    public string Clips => Dto.ClipCount.ToString("N0", Loc.Instance.Culture);
+    // S5: pending clips wait in the Library, where they are reviewed (D106).
+    public string Review => Dto.PendingCount > 0 ? Dto.PendingCount.ToString("N0", Loc.Instance.Culture) : "—";
     public string Activity => Display.Relative(Dto.OpenedUtc ?? Dto.CreatedUtc);
     public string Created => Display.DateAndTime(Dto.CreatedUtc);
     public string Opened => Dto.OpenedUtc is { } opened ? Display.DateAndTime(opened) : Loc.Text("Detail.NeverOpened");

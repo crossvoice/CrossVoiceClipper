@@ -41,6 +41,19 @@ or network:
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s4-20261119\screens --s4
 ```
 
+Slice S5 adds `--s5`: the Extraction tab (61 A: before «Extraer», no character recognized, no
+compatible graphics card, running, paused with a failed source, finished), the cancel question, the
+Library (62 A: empty, a speech clip and a special sound chosen, the pending, «Sin categoría» and
+sounds filters) and the Models page's noise reduction row, in Spanish and English. Extraction is not
+run: the Host has the S4 fakes, and the Extraction tab and the Library are given the S5 mockups'
+illustrative data in the Host's contracts (`ExtractionRender.cs`), with a synthetic signal as a clip's
+audio, so nothing is heard and no model is needed. It checks the banner's buttons per state, a row's
+stages, «extraction.progress» moving a row, the waveform and the filters.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s5-20261119\desktop --s5
+```
+
 `--player` (D89) renders nothing: on the WPF dispatcher it drives the Desktop's `PcmPlayer` and
 `PhrasePlayer` with silent pieces, so nothing is heard, and checks the pieces they ask for, the
 position while playing, Stop, the end of a file, a failed piece, quick toggles and a sample from its

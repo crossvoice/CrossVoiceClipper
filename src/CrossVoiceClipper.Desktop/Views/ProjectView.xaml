@@ -5,9 +5,10 @@
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
              xmlns:views="clr-namespace:CrossVoiceClipper.Desktop.Views"
              x:Name="ProjectRoot">
-  <!-- Screen 17 B: an open project with every tab in work order (later ones disabled), S3's
-       «Fuentes» (screen 41 B), S4's «Voces» (screen 51 A) and S2's last tab, «Ajustes del
-       proyecto» (screen 33 B). -->
+  <!-- Screen 17 B: an open project with every tab in work order, S3's «Fuentes» (screen 41 B),
+       S4's «Voces» (screen 51 A), S5's «Extracción» and «Biblioteca» (screens 61 A and 62 A; the
+       «Revisión» tab is gone, D106) and S2's last tab, «Ajustes del proyecto» (screen 33 B). While
+       the extraction runs or is paused, the banner shows its state and its buttons on every tab. -->
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Button Style="{StaticResource Clipper.Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.AutomationId="BackToProjects">
@@ -23,13 +24,33 @@
           <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,8"/>
           <StackPanel Orientation="Horizontal">
             <ui:Pill Text="{Binding Item.StateText}" Kind="{Binding Item.StateKind}"/>
+            <!-- S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada». -->
+            <ui:Pill Text="{Binding Extraction.PillText}" Kind="{Binding Extraction.PillKind}" Margin="8,0,0,0" Visibility="{Binding Extraction.HasPill, Converter={x:Static ui:Converters.TrueToVisible}}"
+                     AutomationProperties.AutomationId="ExtractionPill"/>
             <!-- S4 (51 A): the voices need the user. -->
             <ui:Pill Text="{l:Loc Voices.Hero.Attention}" Kind="Warn" Margin="8,0,0,0" Visibility="{Binding VoicesAttention, Converter={x:Static ui:Converters.TrueToVisible}}"
                      AutomationProperties.AutomationId="VoicesAttention"/>
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-          <Button Command="{Binding RenameCommand}" Margin="0,0,10,0" AutomationProperties.AutomationId="RenameProject">
+          <!-- S5 (61 A, 61 sheet cases 2, 3 and 7): the extraction's buttons take «Renombrar»'s place. -->
+          <Button Command="{Binding Extraction.PauseCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowPause, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="PauseExtraction">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.PauseLine}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Pause}"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Clipper.Primary}" Command="{Binding Extraction.ResumeCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowResume, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="ResumeExtraction">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Play}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Resume}"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Clipper.Primary}" Command="{Binding Extraction.ShowLibraryCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowLibrary, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="ExtractionShowLibrary">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.ShowLibrary}"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Clipper.Danger}" Command="{Binding Extraction.CancelCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowCancel, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="CancelExtraction">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Foreground="{DynamicResource Clipper.Error}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Cancel}"/></StackPanel>
+          </Button>
+          <Button Command="{Binding RenameCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowRename, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="RenameProject">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Pencil}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Detail.Rename}"/></StackPanel>
           </Button>
           <Button x:Name="More" Style="{StaticResource Clipper.IconButton}" Click="ShowMenu" ToolTip="{l:Loc Project.More}" AutomationProperties.AutomationId="ProjectMenu">
@@ -60,9 +81,10 @@
                      ui:TabBadge.Text="{Binding SourcesBadge}" AutomationProperties.AutomationId="ProjectTabSources"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Voices}" IsChecked="{Binding IsVoicesTab}" GroupName="ProjectTabs"
                      ui:TabBadge.Text="{Binding VoicesBadge}" ui:TabBadge.Warn="{Binding VoicesAttention}" AutomationProperties.AutomationId="ProjectTabVoices"/>
-        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Extraction}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
-        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Review}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
-        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Library}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
+        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Extraction}" IsChecked="{Binding IsExtractionTab}" GroupName="ProjectTabs"
+                     AutomationProperties.AutomationId="ProjectTabExtraction"/>
+        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Library}" IsChecked="{Binding IsLibraryTab}" GroupName="ProjectTabs"
+                     ui:TabBadge.Text="{Binding LibraryBadge}" AutomationProperties.AutomationId="ProjectTabLibrary"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Settings}" IsChecked="{Binding IsSettingsTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSettings"/>
       </StackPanel>
     </Border>
@@ -70,6 +92,8 @@
     <views:ProjectSettingsView Grid.Row="3" DataContext="{Binding Settings}" Visibility="{Binding DataContext.IsSettingsTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <views:SourcesView Grid.Row="3" DataContext="{Binding Sources}" Visibility="{Binding DataContext.IsSourcesTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <views:VoicesView Grid.Row="3" DataContext="{Binding Voices}" Visibility="{Binding DataContext.IsVoicesTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+    <views:ExtractionView Grid.Row="3" DataContext="{Binding Extraction}" Visibility="{Binding DataContext.IsExtractionTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+    <views:LibraryView Grid.Row="3" DataContext="{Binding Library}" Visibility="{Binding DataContext.IsLibraryTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <Grid Grid.Row="3" Visibility="{Binding IsSummaryTab, Converter={x:Static ui:Converters.TrueToVisible}}">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
       <Border Style="{StaticResource Clipper.Panel}" Margin="0,0,18,0">
@@ -95,7 +119,6 @@
               <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Voice}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Project.Voices.Show}"/></StackPanel>
             </Button>
           </StackPanel>
-          <TextBlock Text="{l:Loc Project.Empty.Tabs}" Style="{StaticResource Clipper.SmallMuted}" TextAlignment="Center" Margin="0,16,0,0"/>
         </StackPanel>
       </Border>
       <Border Grid.Column="1" Style="{StaticResource Clipper.Panel}">

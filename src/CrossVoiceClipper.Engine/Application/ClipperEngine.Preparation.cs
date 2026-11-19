@@ -15,6 +15,9 @@ public sealed class VoicesOptions
     /// <summary>How long a file waits before it is prepared again after its first failure.</summary>
     public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(2);
     internal IVoicePreparer? Preparer { get; init; }
+    /// <summary>S5: the special-sound step. By default the inference process's when the preparer is the real one;
+    /// with a fake preparer and none given, no windows are stored (tests).</summary>
+    internal ISoundDetector? SoundDetector { get; init; }
 }
 
 /// <summary>Slice S4, preparation (D87 points 1, 2, 11): every ready file of the open project is
@@ -26,6 +29,7 @@ public sealed class VoicesOptions
 public sealed partial class ClipperEngine
 {
     IVoicePreparer _preparer = null!;
+    ISoundDetector? _soundDetector;
     InferenceHost _inference = null!;
     string _prepareFolder = null!;
     TimeSpan _prepareRetry;
@@ -53,6 +57,7 @@ public sealed partial class ClipperEngine
     {
         var voices = options.Voices;
         _preparer = voices.Preparer ?? new InferenceVoicePreparer(AudioEngineReady, _inference);
+        _soundDetector = voices.SoundDetector ?? (voices.Preparer is null ? new InferenceSoundDetector(_inference) : null);
         _prepareFolder = voices.WorkFolder ?? Path.Combine(options.DataDirectory, "work", "prepare");
         _prepareRetry = voices.RetryDelay;
         try { if (Directory.Exists(_prepareFolder)) Directory.Delete(_prepareFolder, recursive: true); }
@@ -60,9 +65,9 @@ public sealed partial class ClipperEngine
         Directory.CreateDirectory(_prepareFolder);
     }
 
-    /// <summary>The models a preparation depends on: the transcription and voice models of this Clipper.</summary>
+    /// <summary>The models a preparation depends on: the transcription, voice and sound models of this Clipper (S5).</summary>
     string PreparationModels() =>
-        string.Concat(_catalog.Packages.Where(p => p.Id is "audio.transcription" or "audio.voices").Select(p => p.Fingerprint));
+        string.Concat(_catalog.Packages.Where(p => p.Id is "audio.transcription" or "audio.voices" or "audio.sounds").Select(p => p.Fingerprint));
 
     /// <summary>The language a file is transcribed in: chosen by hand, or detected.</summary>
     static string? PreparationLanguage(SourceRecord source, SourceItemRecord item) =>
@@ -265,7 +270,16 @@ public sealed partial class ClipperEngine
             }
             var vectors = await _preparer.EmbedAsync(wav, spans, p => PrepareProgress(job, PreparationState.AnalyzingVoices, p * 0.9), stop.Token).ConfigureAwait(false);
 
-            var records = BuildPhrases(item, split, spanOf, vectors, offset, out var speechMs, out var share);
+            // S5 (D96): AST's windows for the special sounds, found later by extraction.
+            SoundWindowsRecord? sounds = null;
+            if (_soundDetector is not null)
+            {
+                PrepareProgress(job, PreparationState.DetectingSounds, 0);
+                var detected = await _soundDetector.DetectAsync(wav, seconds, p => PrepareProgress(job, PreparationState.DetectingSounds, p), stop.Token).ConfigureAwait(false);
+                sounds = new SoundWindowsRecord(job.ItemId, detected.WindowSeconds, detected.HopSeconds, (long)Math.Round(offset * 1000), detected.Columns, detected.Rows);
+            }
+
+            var records = BuildPhrases(item, split, spanOf, vectors, offset, out var speechMs, out var share, out var words);
             var preparation = new PreparationRecord(job.ItemId, identity, PreparationState.Prepared, null, null, transcript.Language ?? PreparationLanguage(source, item),
                 speechMs, share, _time.GetUtcNow());
             lock (_sync)
@@ -276,7 +290,9 @@ public sealed partial class ClipperEngine
                 var currentSource = now.Sources.FirstOrDefault(s => s.Id == job.SourceId);
                 var currentItem = now.Items.FirstOrDefault(i => i.Id == job.ItemId);
                 if (currentSource is null || currentItem is null || PreparationIdentity(currentSource, currentItem) != identity) throw new OperationCanceledException();
-                ProjectStore.SavePreparation(folder, preparation, records);
+                ProjectStore.SavePreparation(folder, preparation, records, words, sounds);
+                // Inside the lock, so extraction never reads recognition built on the previous preparation (review 17).
+                InvalidateRecognition();
             }
             lock (_prepareSync)
             {
@@ -285,6 +301,8 @@ public sealed partial class ClipperEngine
                 if (_prepareRestarted?.Item == job.ItemId) _prepareRestarted = null;
             }
             InvalidateRecognition();
+            // S5 (D98): a file prepared after «Extraer» joins the queue by itself.
+            KickExtraction();
             SafeLog(DiagnosticLevels.Info, EventCodes.PreparationDone, new Dictionary<string, string>
             {
                 ["name"] = item.Name, ["phrases"] = records.Count.ToString(CultureInfo.InvariantCulture),
@@ -347,6 +365,8 @@ public sealed partial class ClipperEngine
                     KickPreparationLater(_failureBackoff);
                 }
                 InvalidateRecognition();
+                // A queue waiting for this file stops waiting (review 20).
+                KickExtraction();
             }
         }
         finally
@@ -368,8 +388,9 @@ public sealed partial class ClipperEngine
     /// <summary>The phrases of a prepared file: their ids, fingerprints, mixed-voice marks, voice groups
     /// and sample order. Times move from the prepared range to the whole audio copy.</summary>
     static List<PhraseRecord> BuildPhrases(SourceItemRecord item, IReadOnlyList<SplitPhrase> split, IReadOnlyDictionary<int, (int Main, int Head, int Tail)> spanOf,
-        IReadOnlyList<float[]?> vectors, double offset, out long speechMs, out double share)
+        IReadOnlyList<float[]?> vectors, double offset, out long speechMs, out double share, out Dictionary<string, IReadOnlyList<PhraseWord>> words)
     {
+        words = [];
         var phrases = new List<(SplitPhrase Phrase, float[]? Vector, bool Unstable)>();
         for (var i = 0; i < split.Count; i++)
         {
@@ -401,6 +422,9 @@ public sealed partial class ClipperEngine
             var endMs = (long)Math.Round((phrase.End + offset) * 1000);
             var id = VoiceRules.PhraseId(item.AudioSha256 ?? item.Id.ToString("N"), startMs, endMs);
             if (!seen.Add(id)) continue;
+            // S5: the words with their times in the audio copy, for classification and cutting.
+            words[id] = (phrase.Words ?? []).Select(w => new PhraseWord((long)Math.Round((w.Start + offset) * 1000), (long)Math.Round((w.End + offset) * 1000),
+                w.Text, w.Probability)).ToList();
             records.Add(new PhraseRecord(id, item.Id, startMs, endMs, phrase.Text, phrase.Quality, vector, unstable,
                 groupOf.TryGetValue(i, out var group) ? group : null, rankOf.TryGetValue(i, out var rank) ? rank : null));
         }

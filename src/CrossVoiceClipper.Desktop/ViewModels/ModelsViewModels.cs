@@ -10,7 +10,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
-public enum ModelRowKind { Engine, Tools, Transcription, Voices, Sounds, Llm }
+public enum ModelRowKind { Engine, Tools, Transcription, Voices, Sounds, Denoise, Llm }
 
 /// <summary>What a download row or a model tile says about its state (screens 22 B and 21 A).</summary>
 public enum ModelRowState { Missing, Waiting, Downloading, Offline, Paused, Installing, Checking, Installed, Verified, Ready, Failed }
@@ -63,6 +63,7 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Transcription => Icons.Wave,
         ModelRowKind.Voices => Icons.Voice,
         ModelRowKind.Sounds => Icons.Spark,
+        ModelRowKind.Denoise => Icons.Denoise,
         _ => Icons.Chip,
     };
 
@@ -73,6 +74,7 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Transcription => Loc.Text("Models.Transcription.Name"),
         ModelRowKind.Voices => Loc.Text("Models.Voices.Name"),
         ModelRowKind.Sounds => Loc.Text("Models.Sounds.Name"),
+        ModelRowKind.Denoise => Loc.Text("Models.Denoise.Name"),
         _ => Llm is { Source: LlmSource.Imported }
             ? Loc.Format("Models.Llm.ImportedName", ("name", Llm.Name))
             : Loc.Format("Models.Llm.RowName", ("name", Llm?.Name)),
@@ -85,6 +87,7 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Transcription => Loc.Text("Models.Transcription.Text"),
         ModelRowKind.Voices => Loc.Text("Models.Voices.Text"),
         ModelRowKind.Sounds => Loc.Text("Models.Sounds.Text"),
+        ModelRowKind.Denoise => Loc.Text("Models.Denoise.Text"),
         _ => Llm?.GpuMemoryBytes is long memory
             ? Loc.Format("Models.Llm.RowText", ("memory", Display.Bytes(memory)))
             : Loc.Text("Models.Active.Text"),
@@ -303,6 +306,8 @@ public sealed class ModelsState : ObservableObject
         ("audio.transcription", ModelRowKind.Transcription),
         ("audio.voices", ModelRowKind.Voices),
         ("audio.sounds", ModelRowKind.Sounds),
+        // S5: MossFormer2_SE_48K (D103).
+        ("audio.denoise", ModelRowKind.Denoise),
     ];
 
     readonly ShellViewModel _shell;

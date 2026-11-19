@@ -12,6 +12,8 @@ if (args.Length >= 5 && args[0] == "--live-sources")
 // Live qualification of S4's real chain (GPU, the S1 store, the S4 measurement's synthetic files), never part of the normal run.
 if (args.Length >= 6 && args[0] == "--live-voices") return await LiveVoices.RunAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 5 && args[0] == "--live-audio") return await LiveAudio.RunAsync(args[1], args[2], args[3], args[4..]);
+// S5: --live-extraction <store> <work> <evidence> <file> [<file>...]
+if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();
 EngineTests.Register(runner);
@@ -21,4 +23,6 @@ CategoryTests.Register(runner);
 AcquisitionTests.Register(runner);
 SourceTests.Register(runner);
 VoiceTests.Register(runner);
+ExtractionTests.Register(runner);
+LlmClassifierTests.Register(runner);
 return await runner.RunAsync(args);

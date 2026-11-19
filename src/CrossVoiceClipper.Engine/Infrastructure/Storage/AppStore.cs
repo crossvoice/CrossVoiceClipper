@@ -82,6 +82,8 @@ internal sealed class AppStore(string dataDirectory)
                DROP TABLE templates;
                ALTER TABLE templates_live RENAME TO templates;
                """),
+        // S5 (D104): the English translation of a category text the user wrote, by the hash of its text.
+        new(6, "CREATE TABLE category_translations (hash TEXT PRIMARY KEY, content TEXT NOT NULL, translated_utc TEXT NOT NULL);"),
     ];
 
     public string DatabasePath { get; } = Path.Combine(dataDirectory, FileName);
@@ -241,6 +243,30 @@ internal sealed class AppStore(string dataDirectory)
     }
 
     internal SqliteConnection OpenForTests() => SqliteStore.Open(DatabasePath);
+
+    /// <summary>S5 (D104): a category text's English translation, kept until its text changes.</summary>
+    public CategoryTextDto? GetCategoryTranslation(string hash) => SqliteStore.Guard("category translation read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT content FROM category_translations WHERE hash = $h;";
+        command.Parameters.AddWithValue("$h", hash);
+        return command.ExecuteScalar() is string json ? System.Text.Json.JsonSerializer.Deserialize<CategoryTextDto>(json) : null;
+    });
+
+    public void SetCategoryTranslation(string hash, CategoryTextDto text) => SqliteStore.Guard("category translation write", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO category_translations (hash, content, translated_utc) VALUES ($h, $c, $u)
+            ON CONFLICT(hash) DO UPDATE SET content = excluded.content, translated_utc = excluded.translated_utc;
+            """;
+        command.Parameters.AddWithValue("$h", hash);
+        command.Parameters.AddWithValue("$c", System.Text.Json.JsonSerializer.Serialize(text));
+        command.Parameters.AddWithValue("$u", DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        command.ExecuteNonQuery();
+    });
 }
 
 /// <summary>A category template (D12, D83) with its current categories: built in (edited, not

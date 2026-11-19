@@ -365,6 +365,7 @@ public sealed partial class ClipperEngine
     {
         CancelJobOf(sourceId, null);
         CancelPreparationOf(sourceId);
+        lock (_sync) CancelExtractionOf(sourceId, ProjectFolder(projectId));
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
@@ -382,13 +383,19 @@ public sealed partial class ClipperEngine
             if (aside is not null) RecycleAside(aside);
             lock (_acquisitionSync) foreach (var item in items) { _progress.Remove(item.Id); _retryAfter.Remove(item.Id); }
             Log(DiagnosticLevels.Info, EventCodes.SourceRemoved, ClipperException.Arg("name", source.Name));
-            // Its phrases, references and answers went with its files (D87 point 9).
+            // Its phrases, references and answers went with its files (D87 point 9); its clips too (S5),
+            // so their masters go.
+            SweepMasters(folder);
             InvalidateRecognition();
             RaiseSources(projectId);
             RaiseVoices(projectId);
+            RaiseClips(projectId);
+            RaiseExtraction(projectId);
             var dto = SourcesDto(projectId, folder, ProjectStore.ReadSources(folder));
             if (source.Kind == SourceKind.Folder) Task.Run(RefreshWatch);
             KickAcquisition();
+            // A queue waiting for this source's files stops waiting (review 20).
+            KickExtraction();
             return dto;
         }
     }
@@ -653,10 +660,13 @@ public sealed partial class ClipperEngine
         {
             CancelJobOf(null, null);
             CancelPreparationOf(null);
+            CancelExtraction();
         }
         RefreshWatch();
         KickAcquisition();
         KickPreparation();
+        // S5 (D40, D98): the open project's queue goes on by itself when it was started.
+        KickExtraction();
     }
 
     public void CloseProject(Guid projectId)
@@ -1350,6 +1360,7 @@ public sealed partial class ClipperEngine
         // The preparation is cancelled before the shared inference process is stopped, so a running
         // transcription never holds the shutdown (review 1).
         CancelPreparationOf(null);
+        CancelExtraction();
         _watch.Dispose();
         await _language.StopAsync().ConfigureAwait(false);
         await StopPreparationAsync().ConfigureAwait(false);

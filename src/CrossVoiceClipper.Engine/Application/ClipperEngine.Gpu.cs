@@ -62,7 +62,12 @@ public sealed partial class ClipperEngine
         Log(DiagnosticLevels.Info, EventCodes.GpuChosen, ClipperException.Arg("name", card.Name ?? uuid));
         bool loaded;
         lock (_modelsSync) loaded = _llmState is LlmRuntimeState.Loaded or LlmRuntimeState.Loading;
-        if (loaded) await ReleaseLlmAsync().ConfigureAwait(false);
+        if (loaded)
+        {
+            // A running file starts again on the new card (review 4).
+            CancelExtraction();
+            await ReleaseLlmCoreAsync().ConfigureAwait(false);
+        }
         await _inference.ReleaseIfIdleAsync().ConfigureAwait(false);
         RaiseModelsChanged();
         return GetModels();

@@ -68,9 +68,12 @@ public sealed class Dialogs
         return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
     }
 
-    /// <summary>A confirmation that runs <paramref name="run"/> itself and shows a failure in place.</summary>
-    public Task<bool> ConfirmAsync(ShellViewModel shell, string caption, string question, string consequence, string action, bool danger, Func<Task> run) =>
-        Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, consequence, action, danger, run)) == true);
+    /// <summary>A confirmation that runs <paramref name="run"/> itself and shows a failure in place;
+    /// <paramref name="cancel"/> names the default button when «Cancelar» would be ambiguous (S5:
+    /// «Seguir extrayendo»).</summary>
+    public Task<bool> ConfirmAsync(ShellViewModel shell, string caption, string question, string consequence, string action, bool danger, Func<Task> run,
+        string? cancel = null) =>
+        Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, consequence, action, danger, run, cancel)) == true);
 
     /// <summary>The add dialog (42 A); <paramref name="link"/> opens it on the link, filled in.</summary>
     public Task<SourcesAddedDto?> AddSourceAsync(ShellViewModel shell, Guid project, string? link)

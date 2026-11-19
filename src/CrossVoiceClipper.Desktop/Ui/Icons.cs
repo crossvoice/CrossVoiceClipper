@@ -65,6 +65,13 @@ public static class Icons
     public static readonly Geometry Mic = G("M9,5 a3,3 0 0 1 6,0 v6 a3,3 0 0 1 -6,0 z M5,11 a7,7 0 0 0 14,0 M12,18 v3");
     public static readonly Geometry Undo = G("M9,14 L4,9 l5,-5 M4,9 h11 a5,5 0 0 1 0,10 h-3");
 
+    // Slice S5 (docs/design/s5-extraction-20261119/build.py): extraction, the Library and noise reduction.
+    /// <summary>Two strokes, for «Pausar» inside a button (the filled <see cref="Pause"/> is for fills).</summary>
+    public static readonly Geometry PauseLine = G("M8,5 v14 M16,5 v14");
+    public static readonly Geometry Users = G("M5.5,8 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 M2.5,20 a6.5,6.5 0 0 1 13,0 M16,4.5 a3.5,3.5 0 0 1 0,7 M18,14 a6.5,6.5 0 0 1 3.5,6");
+    /// <summary>Noise reduction: a voice's bars with a spark of cleaning.</summary>
+    public static readonly Geometry Denoise = G("M3,12 h2 M7,9 v6 M11,6 v12 M15,10 v4 M18.5,3 l0.9,2.1 l2.1,0.9 l-2.1,0.9 l-0.9,2.1 l-0.9,-2.1 l-2.1,-0.9 l2.1,-0.9 z");
+
     static Geometry G(string data)
     {
         var geometry = Geometry.Parse(data);

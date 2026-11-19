@@ -154,6 +154,19 @@ public static class HostApp
             return Results.NoContent();
         });
 
+        // S5: extraction and the Library.
+        api.MapGet("/projects/{id:guid}/extraction", (Guid id) => engine.GetExtraction(id));
+        api.MapPost("/projects/{id:guid}/extraction/start", (Guid id) => engine.StartExtraction(id));
+        api.MapPost("/projects/{id:guid}/extraction/pause", (Guid id) => engine.PauseExtraction(id));
+        api.MapPost("/projects/{id:guid}/extraction/resume", (Guid id) => engine.ResumeExtraction(id));
+        api.MapPost("/projects/{id:guid}/extraction/cancel", (Guid id) => engine.CancelExtraction(id));
+        api.MapPost("/projects/{id:guid}/sources/items/{itemId:guid}/reextract", (Guid id, Guid itemId) => engine.Reextract(id, itemId));
+        api.MapGet("/projects/{id:guid}/extraction/items/{iid:guid}/console", (Guid id, Guid iid) => engine.GetExtractionConsole(id, iid));
+        api.MapGet("/projects/{id:guid}/clips", (Guid id) => engine.GetClips(id));
+        // A piece of a clip's master: 48 kHz mono 16-bit samples, at most 30 s.
+        api.MapGet("/projects/{id:guid}/clips/{clipId}/audio", (Guid id, string clipId, long start, long length) =>
+            Results.Bytes(engine.ReadClipAudio(id, clipId, start, length), "application/octet-stream"));
+
         api.MapGet("/settings/processing", () => engine.GetProcessingSettings());
         api.MapPut("/settings/processing", (ProcessingSettingsDto request) => engine.SetProcessingSettings(request));
 

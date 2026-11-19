@@ -120,7 +120,7 @@ static class VoiceTests
         }).ToList();
     }
 
-    sealed class World : IDisposable
+    internal sealed class World : IDisposable
     {
         public readonly TempDir Temp = new();
         public readonly FakeRecycleBin Bin;
@@ -133,8 +133,13 @@ static class VoiceTests
         public ClipperEngine Engine;
         public Guid Project;
 
-        public World(bool open = true, IVoicePreparer? preparer = null)
+        readonly ExtractionOptions? _extraction;
+        readonly ISoundDetector? _sounds;
+
+        public World(bool open = true, IVoicePreparer? preparer = null, ExtractionOptions? extraction = null, ISoundDetector? sounds = null)
         {
+            _extraction = extraction;
+            _sounds = sounds;
             Bin = new FakeRecycleBin(Temp.Sub("bin"));
             Engine = New(preparer);
             Engine.CompleteFirstStart(new FirstStartRequest(Languages.Spanish, Library));
@@ -155,7 +160,8 @@ static class VoiceTests
                 DataDirectory = Data, Time = Time, RecycleBin = Bin,
                 Models = new ModelsOptions { ResumeOnStart = false },
                 Sources = new SourcesOptions { Media = Media, Language = Language, Links = Links, DiskRetry = TimeSpan.FromMilliseconds(200) },
-                Voices = new VoicesOptions { Preparer = preparer ?? Preparer, RetryDelay = TimeSpan.FromMilliseconds(50) },
+                Voices = new VoicesOptions { Preparer = preparer ?? Preparer, RetryDelay = TimeSpan.FromMilliseconds(50), SoundDetector = _sounds },
+                Extraction = _extraction ?? new ExtractionOptions(),
             });
             engine.EventRaised += e => { lock (Events) Events.Add(e); };
             return engine;
@@ -823,6 +829,7 @@ static class VoiceTests
             using var w = new World(open: false);
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
                 SqliteStore.Execute(connection, """
+                    DROP TABLE clips; DROP TABLE extractions; DROP TABLE sound_windows;
                     DROP TABLE item_flags; DROP TABLE source_answers; DROP TABLE phrase_labels; DROP TABLE voices;
                     DROP TABLE phrases; DROP TABLE preparations; DELETE FROM schema_migrations WHERE version >= 5;
                     """);
@@ -831,7 +838,7 @@ static class VoiceTests
                 Assert.Equal(4, SqliteStore.CurrentVersion(connection), "reading does not migrate it");
             w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Mando"));
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
-                Assert.Equal(5, SqliteStore.CurrentVersion(connection), "a write migrates it");
+                Assert.Equal(ProjectStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "a write migrates it to the current version");
             foreach (var (stored, expected) in new[] { ("0.65|0.10", (0.35, 0.10)), ("0.72|0.13", (0.40, 0.13)), ("0.60|0.10", (0.30, 0.08)), ("0.80|0.16", (0.45, 0.16)) })
             {
                 w.Engine.ShutdownAsync().Wait();

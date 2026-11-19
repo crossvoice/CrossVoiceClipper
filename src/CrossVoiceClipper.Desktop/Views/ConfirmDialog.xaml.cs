@@ -12,10 +12,11 @@ public partial class ConfirmDialog : Window
     readonly Func<Task> _action;
     bool _busy;
 
-    public ConfirmDialog(string caption, string question, string consequence, string action, bool danger, Func<Task> run)
+    public ConfirmDialog(string caption, string question, string consequence, string action, bool danger, Func<Task> run, string? cancel = null)
     {
         _action = run;
         InitializeComponent();
+        if (cancel is not null) CancelButton.Content = cancel;
         Title = CaptionText.Text = caption;
         Question.Text = question;
         Consequence.Text = consequence;

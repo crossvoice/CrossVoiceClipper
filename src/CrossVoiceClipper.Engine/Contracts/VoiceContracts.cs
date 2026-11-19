@@ -12,6 +12,8 @@ public enum PreparationState
     Transcribing,
     /// <summary>Taking the voice fingerprints and grouping the voices.</summary>
     AnalyzingVoices,
+    /// <summary>S5: finding the special sounds (D96).</summary>
+    DetectingSounds,
     Prepared,
     Failed,
 }

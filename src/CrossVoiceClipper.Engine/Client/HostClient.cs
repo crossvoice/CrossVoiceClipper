@@ -184,6 +184,28 @@ public sealed class HostClient : IDisposable
     public Task<ModelsDto> ChooseGpuAsync(string uuid, CancellationToken ct = default) =>
         Send<ModelsDto>(HttpMethod.Post, "api/models/gpu", new GpuChoiceRequest(uuid), ct);
 
+    // S5: extraction and the Library.
+    public Task<ExtractionDto> ExtractionAsync(Guid id, CancellationToken ct = default) =>
+        Get<ExtractionDto>($"api/projects/{id:D}/extraction", ct);
+    public Task<ExtractionDto> StartExtractionAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/start", null, ct);
+    public Task<ExtractionDto> PauseExtractionAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/pause", null, ct);
+    public Task<ExtractionDto> ResumeExtractionAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/resume", null, ct);
+    public Task<ExtractionDto> CancelExtractionAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/cancel", null, ct);
+    public Task<ExtractionDto> ReextractAsync(Guid id, Guid itemId, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/items/{itemId:D}/reextract", null, ct);
+    /// <summary>A file's «Modelo local» box: the model's activity and its latest responses.</summary>
+    public Task<ExtractionConsoleDto> ExtractionConsoleAsync(Guid id, Guid itemId, CancellationToken ct = default) =>
+        Get<ExtractionConsoleDto>($"api/projects/{id:D}/extraction/items/{itemId:D}/console", ct);
+    public Task<ClipLibraryDto> ClipsAsync(Guid id, CancellationToken ct = default) =>
+        Get<ClipLibraryDto>($"api/projects/{id:D}/clips", ct);
+    /// <summary>A piece of a clip's master: 48 kHz mono 16-bit samples, at most 30 s, empty past its end.</summary>
+    public Task<byte[]> ClipAudioAsync(Guid id, string clipId, long startMs, long lengthMs, CancellationToken ct = default) =>
+        Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/audio?start={startMs}&length={lengthMs}"), ct);
+
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);
     public Task<string> DiagnosticsFolderAsync(CancellationToken ct = default) => Get<string>("api/diagnostics/folder", ct);

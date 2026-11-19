@@ -73,7 +73,10 @@ public sealed record ProjectDto(
     long SizeBytes,
     string? ProblemCode,
     ProjectTemplateDto? Template = null,
-    int SourceCount = 0);
+    int SourceCount = 0,
+    // S5: the project's clips, and how many of them are pending (D24, D106).
+    int ClipCount = 0,
+    int PendingCount = 0);
 
 public sealed record ProjectNameRequest(string Name);
 
@@ -123,6 +126,15 @@ public static class HostEventKinds
     public const string VoicesChanged = "voices.changed";
     /// <summary>Preparation progress of one file; data: project, item, stage, percent.</summary>
     public const string PreparationProgress = "preparation.progress";
+    /// <summary>A project's extraction started, paused, resumed, was cancelled, or a file changed stage
+    /// (S5); data: project.</summary>
+    public const string ExtractionChanged = "extraction.changed";
+    /// <summary>Extraction progress of one file; data: project, item, stage, percent.</summary>
+    public const string ExtractionProgress = "extraction.progress";
+    /// <summary>A file's «Modelo local» box changed: a response finished or the model's activity moved.</summary>
+    public const string ExtractionConsole = "extraction.console";
+    /// <summary>A project's clips changed: a file's clips were stored or translated (S5); data: project.</summary>
+    public const string ClipsChanged = "clips.changed";
 }
 
 public static class DiagnosticLevels

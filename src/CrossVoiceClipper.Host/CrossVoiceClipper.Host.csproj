@@ -15,5 +15,7 @@
   <ItemGroup>
     <!-- The Python inference process (D63), run with the provisioned interpreter. -->
     <None Include="..\inference\clipper_inference.py" Link="inference\clipper_inference.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- S5 (D103): MossFormer2_SE_48K's network code, vendored under Apache-2.0 with its LICENSE. -->
+    <None Include="..\inference\mossformer2_se\*.py;..\inference\mossformer2_se\LICENSE" Link="inference\mossformer2_se\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

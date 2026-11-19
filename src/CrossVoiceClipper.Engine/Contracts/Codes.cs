@@ -107,6 +107,10 @@ public static class ErrorCodes
     public const string PhraseNotFound = "voice.phrase_not_found";
     public const string ItemNotPrepared = "voice.item_not_prepared";
     public const string PreparationFailed = "voice.prepare_failed";
+    public const string ExtractionFailed = "extraction.failed";
+    public const string ExtractionNotReady = "extraction.not_ready";
+    public const string ClipNotFound = "clip.not_found";
+    public const string ClipAudioFailed = "clip.audio_failed";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -127,7 +131,7 @@ public static class ErrorCodes
         SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
-        PreparationFailed,
+        PreparationFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed,
     ];
 }
 
@@ -191,6 +195,14 @@ public static class EventCodes
     public const string VoiceStrictnessChanged = "voice.strictness_changed";
     public const string SourceAnswered = "voice.source_answered";
     public const string GpuChosen = "models.gpu_chosen";
+    public const string ExtractionStarted = "extraction.started";
+    public const string ExtractionPaused = "extraction.paused";
+    public const string ExtractionResumed = "extraction.resumed";
+    public const string ExtractionCancelled = "extraction.cancelled";
+    public const string ExtractionDone = "extraction.item_done";
+    public const string ExtractionRetried = "extraction.item_retried";
+    public const string TranslationFailed = "extraction.translation_failed";
+    public const string ClassificationRetried = "extraction.classification_retried";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -204,7 +216,8 @@ public static class EventCodes
         BuiltInTemplateUpdateAccepted, BuiltInTemplateUpdateKept, SourceAdded, SourceRemoved, SourceItemReady, SourceItemWatched,
         SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, LinkToolUpdated,
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged,
-        SourceAnswered, GpuChosen,
+        SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ExtractionDone,
+        ExtractionRetried, TranslationFailed, ClassificationRetried,
     ];
 }
 

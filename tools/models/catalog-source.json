@@ -92,6 +92,16 @@
           "sha256": "bfe450e41926a4e9de2abf007c9a13fa8420439eaa1383e986563c565f5ef206"
         }
       ]
+    },
+    {
+      "id": "audio.denoise",
+      "group": "audio",
+      "kind": "hf",
+      "repo": "alibabasglab/MossFormer2_SE_48K",
+      "revision": "eff8c97925c8bec812af707814b3e5d777fd4503",
+      "files": ["last_best_checkpoint.pt"],
+      "target": "audio/denoise",
+      "note": "D103: MossFormer2_SE_48K (Alibaba ClearerVoice-Studio, Apache-2.0), 48 kHz noise reduction on the GPU; its network code is vendored in src/inference/mossformer2_se."
     }
   ],
   "llms": [

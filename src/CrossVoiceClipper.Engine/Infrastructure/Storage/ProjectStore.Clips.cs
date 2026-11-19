@@ -1,0 +1,274 @@
+using System.Globalization;
+using System.Text.Json;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using Microsoft.Data.Sqlite;
+
+namespace CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+/// <summary>A word of a phrase (S5): its times in milliseconds of the audio copy, its text and the
+/// transcription's probability.</summary>
+internal sealed record PhraseWord(long StartMs, long EndMs, string Text, double Probability);
+
+/// <summary>A file's special-sound windows (S5, D96): AST's scores per window of
+/// <see cref="WindowSeconds"/> moved by <see cref="HopSeconds"/>, from <see cref="OffsetMs"/> of the
+/// audio copy (the prepared range's start). Columns are the four sound groups, speech, music and effects.</summary>
+internal sealed record SoundWindowsRecord(Guid ItemId, double WindowSeconds, double HopSeconds, long OffsetMs,
+    IReadOnlyList<string> Columns, IReadOnlyList<float[]> Rows)
+{
+    public int Column(string name) => Columns.ToList().IndexOf(name);
+}
+
+/// <summary>A file's extraction (S5): what it depended on and how it ended.</summary>
+internal sealed record ExtractionRecord(Guid ItemId, string Identity, ExtractionStage Stage, string? ErrorCode, int Published, int Pending,
+    DateTimeOffset ExtractedUtc);
+
+/// <summary>A clip (S5): its span in the audio copy, what it says or what sound it is, whose and which
+/// category, whether it published by itself and why not, and its master.</summary>
+internal sealed record ClipRecord(
+    string Id,
+    Guid ItemId,
+    ClipKind Kind,
+    long StartMs,
+    long EndMs,
+    string Text,
+    string? Translation,
+    string? TranslationLanguage,
+    Guid? VoiceId,
+    bool VoiceProposed,
+    string? CategoryId,
+    string? SoundGroup,
+    ClipState State,
+    IReadOnlyList<string> Reasons,
+    string Model,
+    bool Cleaned,
+    string MasterFile,
+    string Sha256,
+    IReadOnlyList<string> PhraseIds,
+    DateTimeOffset CreatedUtc)
+{
+    public long DurationMs => EndMs - StartMs;
+}
+
+internal static partial class ProjectStore
+{
+    const int ClipsVersion = 6;
+
+    static readonly JsonSerializerOptions WordsJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+    /// <summary>The words of every phrase of a file, by phrase id; empty for a file prepared before S5.</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>> ReadPhraseWords(string projectFolder, Guid itemId) => SqliteStore.Guard("phrase words read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>>)new Dictionary<string, IReadOnlyList<PhraseWord>>();
+        var result = new Dictionary<string, IReadOnlyList<PhraseWord>>();
+        foreach (var (id, json) in Query(connection, $"SELECT id, words FROM phrases WHERE item_id = '{Id(itemId)}' AND words IS NOT NULL;",
+                     r => (r.GetString(0), r.GetString(1))))
+        {
+            try { result[id] = JsonSerializer.Deserialize<List<PhraseWord>>(json, WordsJson) ?? []; }
+            catch (JsonException ex) { throw new ClipperException(ErrorCodes.ProjectUnreadable, $"words of {id}: {ex.Message}", inner: ex); }
+        }
+        return result;
+    });
+
+    public static SoundWindowsRecord? ReadSoundWindows(string projectFolder, Guid itemId) => SqliteStore.Guard("sound windows read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return null;
+        var rows = Query(connection, $"SELECT window_s, hop_s, offset_ms, columns, data FROM sound_windows WHERE item_id = '{Id(itemId)}';",
+            r => (Window: r.GetDouble(0), Hop: r.GetDouble(1), Offset: r.GetInt64(2), Columns: r.GetString(3), Data: (byte[])r.GetValue(4)));
+        if (rows.Count == 0) return null;
+        var row = rows[0];
+        var columns = row.Columns.Split(',');
+        var floats = new float[row.Data.Length / 4];
+        Buffer.BlockCopy(row.Data, 0, floats, 0, floats.Length * 4);
+        var list = new List<float[]>();
+        for (var i = 0; i + columns.Length <= floats.Length; i += columns.Length) list.Add(floats[i..(i + columns.Length)]);
+        return new SoundWindowsRecord(itemId, row.Window, row.Hop, row.Offset, columns, list);
+    });
+
+    static void WritePreparationExtras(SqliteConnection connection, SqliteTransaction transaction, Guid itemId,
+        IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>>? words, SoundWindowsRecord? sounds)
+    {
+        if (words is not null)
+            foreach (var (phraseId, list) in words)
+                Run(connection, transaction, "UPDATE phrases SET words = $words WHERE id = $id;",
+                    ("$id", phraseId), ("$words", JsonSerializer.Serialize(list, WordsJson)));
+        Run(connection, transaction, "DELETE FROM sound_windows WHERE item_id = $id;", ("$id", Id(itemId)));
+        if (sounds is null) return;
+        var flat = sounds.Rows.SelectMany(r => r).ToArray();
+        var bytes = new byte[flat.Length * 4];
+        Buffer.BlockCopy(flat, 0, bytes, 0, bytes.Length);
+        Run(connection, transaction, """
+            INSERT INTO sound_windows (item_id, window_s, hop_s, offset_ms, columns, data) VALUES ($id, $window, $hop, $offset, $columns, $data);
+            """, ("$id", Id(itemId)), ("$window", sounds.WindowSeconds), ("$hop", sounds.HopSeconds), ("$offset", sounds.OffsetMs),
+            ("$columns", string.Join(',', sounds.Columns)), ("$data", bytes));
+    }
+
+    // ------------------------------------------------------------------ extractions and clips
+
+    public static IReadOnlyList<ExtractionRecord> ReadExtractions(string projectFolder) => SqliteStore.Guard("extractions read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyList<ExtractionRecord>)[];
+        return Query(connection, "SELECT item_id, identity, stage, error_code, published, pending, extracted_utc FROM extractions;",
+            r => new ExtractionRecord(Guid.Parse(r.GetString(0)), r.GetString(1), Enum.Parse<ExtractionStage>(r.GetString(2)), NullableString(r, 3),
+                r.GetInt32(4), r.GetInt32(5), Utc(r.GetString(6))));
+    });
+
+    /// <summary>How many clips a project has and how many are pending (the Projects page).</summary>
+    public static (int Total, int Pending) CountClips(string projectFolder) => SqliteStore.Guard("clips count", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (0, 0);
+        var row = Query(connection, "SELECT COUNT(*), COALESCE(SUM(CASE WHEN state = 'Pending' THEN 1 ELSE 0 END), 0) FROM clips;",
+            r => (r.GetInt32(0), r.GetInt32(1)));
+        return row.Count == 0 ? (0, 0) : row[0];
+    });
+
+    public static IReadOnlyList<ClipRecord> ReadClips(string projectFolder) => SqliteStore.Guard("clips read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyList<ClipRecord>)[];
+        return Query(connection, """
+            SELECT id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, category_id, sound_group,
+                   state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc
+            FROM clips ORDER BY created_utc DESC, item_id, start_ms;
+            """, ReadClip);
+    });
+
+    static ClipRecord ReadClip(SqliteDataReader r) => new(
+        r.GetString(0), Guid.Parse(r.GetString(1)), Enum.Parse<ClipKind>(r.GetString(2)), r.GetInt64(3), r.GetInt64(4), r.GetString(5),
+        NullableString(r, 6), NullableString(r, 7), r.IsDBNull(8) ? null : Guid.Parse(r.GetString(8)), r.GetInt64(9) != 0, NullableString(r, 10),
+        NullableString(r, 11), Enum.Parse<ClipState>(r.GetString(12)), Split(r.GetString(13)), r.GetString(14), r.GetInt64(15) != 0,
+        r.GetString(16), r.GetString(17), Split(r.GetString(18)), Utc(r.GetString(19)));
+
+    static IReadOnlyList<string> Split(string text) => text.Length == 0 ? [] : text.Split(',');
+
+    /// <summary>Stores a file's extraction: its pending clips are replaced by the new ones (a published clip
+    /// stays, and a new clip overlapping a published one by more than half is not added), and its extraction
+    /// recorded, in one transaction. Returns the clips replaced, whose masters the caller removes.</summary>
+    /// <summary>How many published and pending clips each file has (61 A, review 13).</summary>
+    public static IReadOnlyDictionary<Guid, (int Published, int Pending)> CountClipsByItem(string projectFolder) => SqliteStore.Guard("clips count", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return new Dictionary<Guid, (int, int)>();
+        return Query(connection, """
+            SELECT item_id, COALESCE(SUM(CASE WHEN state = 'Published' THEN 1 ELSE 0 END), 0), COALESCE(SUM(CASE WHEN state = 'Pending' THEN 1 ELSE 0 END), 0)
+            FROM clips GROUP BY item_id;
+            """, r => (Item: Guid.Parse(r.GetString(0)), Published: r.GetInt32(1), Pending: r.GetInt32(2)))
+            .ToDictionary(x => x.Item, x => (x.Published, x.Pending));
+    });
+
+    /// <summary>Stores a file's extraction: its pending clips are replaced and its published ones kept; a new clip
+    /// that overlaps a kept one by more than half is not stored. <paramref name="writeMaster"/> puts the master of
+    /// each clip that is stored in place just before its row, so a kept clip's master is never written over
+    /// (review 1). Returns the clips stored and the pending ones replaced.</summary>
+    public static (IReadOnlyList<ClipRecord> Inserted, IReadOnlyList<ClipRecord> Replaced) SaveExtraction(string projectFolder, ExtractionRecord extraction,
+        IReadOnlyList<ClipRecord> clips, Action<ClipRecord> writeMaster)
+    {
+        var replaced = new List<ClipRecord>();
+        var inserted = new List<ClipRecord>();
+        Write(projectFolder, "extraction write", (connection, transaction) =>
+        {
+            var item = Id(extraction.ItemId);
+            if (!Exists(connection, transaction, "SELECT 1 FROM source_items WHERE id = $id;", item)) return;
+            var existing = QueryIn(connection, transaction, $"""
+                SELECT id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, category_id, sound_group,
+                       state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc
+                FROM clips WHERE item_id = '{item}';
+                """, ReadClip);
+            var published = existing.Where(c => c.State == ClipState.Published).ToList();
+            replaced.AddRange(existing.Where(c => c.State != ClipState.Published));
+            Run(connection, transaction, "DELETE FROM clips WHERE item_id = $id AND state <> $published;", ("$id", item), ("$published", nameof(ClipState.Published)));
+            foreach (var clip in clips)
+            {
+                if (published.Any(p => p.Id == clip.Id || Overlap(p, clip) > 0.5 * Math.Min(p.DurationMs, clip.DurationMs))) continue;
+                if (inserted.Any(c => c.Id == clip.Id)) continue;
+                writeMaster(clip);
+                InsertClip(connection, transaction, clip);
+                inserted.Add(clip);
+            }
+            Run(connection, transaction, """
+                INSERT INTO extractions (item_id, identity, stage, error_code, published, pending, extracted_utc)
+                VALUES ($item, $identity, $stage, $error, $published, $pending, $utc)
+                ON CONFLICT(item_id) DO UPDATE SET identity = excluded.identity, stage = excluded.stage, error_code = excluded.error_code,
+                    published = excluded.published, pending = excluded.pending, extracted_utc = excluded.extracted_utc;
+                """, ("$item", item), ("$identity", extraction.Identity), ("$stage", extraction.Stage.ToString()), ("$error", extraction.ErrorCode),
+                ("$published", extraction.Published), ("$pending", extraction.Pending),
+                ("$utc", extraction.ExtractedUtc.ToString("O", CultureInfo.InvariantCulture)));
+        });
+        return (inserted, replaced);
+    }
+
+    static long Overlap(ClipRecord a, ClipRecord b) => Math.Max(0, Math.Min(a.EndMs, b.EndMs) - Math.Max(a.StartMs, b.StartMs));
+
+    static void InsertClip(SqliteConnection connection, SqliteTransaction transaction, ClipRecord c) => Run(connection, transaction, """
+        INSERT INTO clips (id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, category_id,
+                           sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc)
+        VALUES ($id, $item, $kind, $start, $end, $text, $translation, $tlang, $voice, $proposed, $category, $group, $state, $reasons, $model,
+                $cleaned, $master, $sha, $phrases, $utc)
+        ON CONFLICT(id) DO NOTHING;
+        """, ("$id", c.Id), ("$item", Id(c.ItemId)), ("$kind", c.Kind.ToString()), ("$start", c.StartMs), ("$end", c.EndMs), ("$text", c.Text),
+        ("$translation", c.Translation), ("$tlang", c.TranslationLanguage), ("$voice", c.VoiceId?.ToString("D")), ("$proposed", c.VoiceProposed ? 1 : 0),
+        ("$category", c.CategoryId), ("$group", c.SoundGroup), ("$state", c.State.ToString()), ("$reasons", string.Join(',', c.Reasons)),
+        ("$model", c.Model), ("$cleaned", c.Cleaned ? 1 : 0), ("$master", c.MasterFile), ("$sha", c.Sha256), ("$phrases", string.Join(',', c.PhraseIds)),
+        ("$utc", c.CreatedUtc.ToString("O", CultureInfo.InvariantCulture)));
+
+    /// <summary>Records a failed extraction; the file's clips stay as they were.</summary>
+    public static void SaveExtractionFailure(string projectFolder, ExtractionRecord extraction) =>
+        Write(projectFolder, "extraction write", (connection, transaction) =>
+        {
+            var item = Id(extraction.ItemId);
+            if (!Exists(connection, transaction, "SELECT 1 FROM source_items WHERE id = $id;", item)) return;
+            Run(connection, transaction, """
+                INSERT INTO extractions (item_id, identity, stage, error_code, published, pending, extracted_utc)
+                VALUES ($item, $identity, $stage, $error, 0, 0, $utc)
+                ON CONFLICT(item_id) DO UPDATE SET identity = excluded.identity, stage = excluded.stage, error_code = excluded.error_code,
+                    extracted_utc = excluded.extracted_utc;
+                """, ("$item", item), ("$identity", extraction.Identity), ("$stage", extraction.Stage.ToString()), ("$error", extraction.ErrorCode),
+                ("$utc", extraction.ExtractedUtc.ToString("O", CultureInfo.InvariantCulture)));
+        });
+
+    /// <summary>«Reintentar» or «Volver a extraer»: the file's extraction record goes, so it is queued again.</summary>
+    public static void ClearExtraction(string projectFolder, Guid itemId) =>
+        Write(projectFolder, "extraction write", (connection, transaction) =>
+            Run(connection, transaction, "DELETE FROM extractions WHERE item_id = $id;", ("$id", Id(itemId))));
+
+    /// <summary>Stores the translations of clips (D32), by clip id.</summary>
+    public static void SaveTranslations(string projectFolder, IReadOnlyDictionary<string, string> translations, string language) =>
+        Write(projectFolder, "translation write", (connection, transaction) =>
+        {
+            foreach (var (id, text) in translations)
+                Run(connection, transaction, "UPDATE clips SET translation = $text, translation_language = $language WHERE id = $id;",
+                    ("$id", id), ("$text", text), ("$language", language));
+        });
+
+    public static string? ReadSetting(string projectFolder, string key) => SqliteStore.Guard("project settings read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < 2) return null;
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT value FROM project_settings WHERE key = $key;";
+        command.Parameters.AddWithValue("$key", key);
+        return command.ExecuteScalar() as string;
+    });
+
+    public static void WriteSetting(string projectFolder, string key, string? value) => Write(projectFolder, "project settings write", (connection, transaction) =>
+    {
+        if (value is null) Run(connection, transaction, "DELETE FROM project_settings WHERE key = $key;", ("$key", key));
+        else Run(connection, transaction, "INSERT INTO project_settings (key, value) VALUES ($key, $value) ON CONFLICT(key) DO UPDATE SET value = excluded.value;",
+            ("$key", key), ("$value", value));
+    });
+
+    static List<T> QueryIn<T>(SqliteConnection connection, SqliteTransaction transaction, string sql, Func<SqliteDataReader, T> read)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        using var reader = command.ExecuteReader();
+        var result = new List<T>();
+        while (reader.Read()) result.Add(read(reader));
+        return result;
+    }
+}

@@ -1,0 +1,1185 @@
+using System.Buffers.Binary;
+using System.Globalization;
+using System.Security.Cryptography;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Inference;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+namespace CrossVoiceClipper.Engine.Application;
+
+public sealed class ExtractionOptions
+{
+    /// <summary>Where extraction stages its audio; by default «work\extract» under the application data,
+    /// emptied at every start (retention).</summary>
+    public string? WorkFolder { get; init; }
+    /// <summary>How long a file waits before it is extracted again after its first failure.</summary>
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(2);
+    internal IClipClassifier? Classifier { get; init; }
+    internal IClipAudio? Audio { get; init; }
+    /// <summary>Units per call to the classifier (<see cref="ExtractionRules.ClassifyChunk"/>; tests use fewer).</summary>
+    internal int ClassifyChunk { get; init; } = ExtractionRules.ClassifyChunk;
+}
+
+/// <summary>Slice S5, extraction (D96–D106, Technical Architecture §12): once the user presses «Extraer», every
+/// prepared file of the open project is extracted, one at a time: its phrases are classified by the local
+/// language model and its special sounds mapped to categories, noisy clips are cleaned, each clip is checked
+/// and published by itself or left pending with its reasons, and its master is written. A file is extracted
+/// once; preparing it again extracts it again.</summary>
+public sealed partial class ClipperEngine
+{
+    const string ExtractionKey = "extraction";
+    const string ExtractionStarted = "started";
+    const string ExtractionPausedValue = "paused";
+    const string ClipsFolder = "clips";
+
+    IClipClassifier _classifier = null!;
+    IClipAudio _clipAudio = null!;
+    string _extractFolder = null!;
+    TimeSpan _extractRetry;
+    int _classifyChunk;
+
+    /// <summary>Guards the extraction state below; taken inside the Engine's lock, never around it.</summary>
+    readonly object _extractSync = new();
+    bool _extracting;
+    bool _extractAgain;
+    CancellationTokenSource? _extractJob;
+    Guid? _extractItem;
+    Guid? _extractProject;
+    ExtractionStage _extractStage;
+    int _extractPercent;
+    long _lastExtractProgress;
+    bool _extractLoadedLlm;
+    readonly Dictionary<Guid, (string Identity, int Count)> _extractAttempts = [];
+    readonly Dictionary<Guid, long> _extractRetryAfter = [];
+    /// <summary>What the language model already answered for a file's units, by the units' content, while the
+    /// Clipper runs: a paused or interrupted file goes on from it (README point 2, review 2).</summary>
+    readonly Dictionary<Guid, (string Key, Dictionary<string, ClassifyMatch> Units)> _classifyMemo = [];
+    /// <summary>Clips whose translation was tried in this session, by clip and language (review 16).</summary>
+    readonly HashSet<string> _translateTried = [];
+
+    /// <summary>A file's «Modelo local» box (the prototype's model console): what the model is doing for it and
+    /// its latest responses, kept while the Clipper runs.</summary>
+    sealed class ItemConsole
+    {
+        public ModelActivity Activity;
+        public readonly List<ModelResponseDto> Responses = [];
+        public bool Trimmed;
+        public int Sequence;
+        public int Checks;
+    }
+
+    readonly Dictionary<Guid, ItemConsole> _consoles = [];
+    /// <summary>Responses kept per file (the prototype kept 40 in all).</summary>
+    const int ConsoleResponses = 60;
+
+    void InitializeExtraction(EngineOptions options)
+    {
+        var extraction = options.Extraction;
+        _classifier = extraction.Classifier ?? new LlmClipClassifier(LlmEndpointAsync,
+            () => SafeLog(DiagnosticLevels.Info, EventCodes.ClassificationRetried, null));
+        _classifyChunk = Math.Max(1, extraction.ClassifyChunk);
+        _clipAudio = extraction.Audio ?? new InferenceClipAudio(() => _store.FfmpegExe, _inference, AudioEngineReady);
+        _extractFolder = extraction.WorkFolder ?? Path.Combine(options.DataDirectory, "work", "extract");
+        _extractRetry = extraction.RetryDelay;
+        try { if (Directory.Exists(_extractFolder)) Directory.Delete(_extractFolder, recursive: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        Directory.CreateDirectory(_extractFolder);
+    }
+
+    /// <summary>The language model for the queue: loaded when classification needs it (D66's runtime),
+    /// released when the queue pauses or ends if the queue loaded it, and kept while more files are on their way
+    /// (review 20).</summary>
+    async Task<(Uri BaseAddress, string ApiKey)> LlmEndpointAsync(CancellationToken cancellation)
+    {
+        var server = _llm;
+        if (server is null || server.HasExited)
+        {
+            Guid? item, project;
+            var previous = ModelActivity.Idle;
+            lock (_extractSync)
+            {
+                (item, project) = (_extractItem, _extractProject);
+                if (item is { } running) previous = ConsoleOf(running).Activity;
+            }
+            if (item is { } loading && project is { } owner) SetActivity(owner, loading, ModelActivity.Loading);
+            try { await LoadLlmAsync(cancellation).ConfigureAwait(false); }
+            finally
+            {
+                if (item is { } loaded && project is { } owner2) SetActivity(owner2, loaded, previous);
+            }
+            lock (_extractSync) _extractLoadedLlm = true;
+            server = _llm ?? throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "the language model did not load", ClipperException.Arg("reason", "start"));
+        }
+        return (server.BaseAddress, server.ApiKey);
+    }
+
+    string ActiveLlmName()
+    {
+        var id = ActiveLlmId();
+        return _catalog.Llms.FirstOrDefault(l => l.Id == id)?.Name ?? _app.ListImportedLlms().FirstOrDefault(l => l.Id == id)?.Name ?? id;
+    }
+
+    const string SoundModelName = "AST AudioSet";
+
+    // ------------------------------------------------------------------ state
+
+    ExtractionRun ReadRun(string folder) => ProjectStore.ReadSetting(folder, ExtractionKey) switch
+    {
+        ExtractionStarted => ExtractionRun.Running,
+        ExtractionPausedValue => ExtractionRun.Paused,
+        _ => ExtractionRun.Stopped,
+    };
+
+    string ExtractionIdentity(SourceRecord source, SourceItemRecord item) => ExtractionRules.Identity(PreparationIdentity(source, item));
+
+    bool NoiseReductionFor(string folder) => ProjectStore.ReadNoiseReduction(folder) ?? ReadProcessing().NoiseReduction;
+
+    /// <summary>The project's active categories and the ones the language model classifies with: complete
+    /// speech categories with their English texts (D101, D104; a user's own text is translated later).</summary>
+    (IReadOnlyList<CategoryDto> Active, IReadOnlyList<CategoryDto> Speech) ActiveCategories(ScannedProject project)
+    {
+        var link = project.Record?.Template;
+        var template = link is null ? null : _app.GetTemplate(link.TemplateId);
+        if (link is null || template is null) return ([], []);
+        var on = ProjectSwitches.Enabled(template.Categories, link.Switches);
+        var active = template.Categories.Where(c => on.Contains(c.Id)).ToList();
+        var speech = active.Where(c => c.Kind is CategoryKinds.Speech or CategoryKinds.SpeechOrSound && ExtractionRules.ClassificationText(c) is not null).ToList();
+        var sound = active.Where(c => c.Kind is CategoryKinds.Sound or CategoryKinds.SpeechOrSound && c.SoundGroups.Count > 0).ToList();
+        return (active.Where(c => speech.Contains(c) || sound.Contains(c)).ToList(), speech);
+    }
+
+    // ------------------------------------------------------------------ the worker
+
+    sealed record ExtractJob(Guid ProjectId, Guid SourceId, Guid ItemId);
+
+    void KickExtraction()
+    {
+        if (_classifier is null || _clipAudio is null) return;
+        lock (_extractSync)
+        {
+            if (_extracting)
+            {
+                _extractAgain = true;
+                return;
+            }
+            _extracting = true;
+            _extractAgain = false;
+        }
+        _ = Task.Run(ExtractLoopAsync);
+    }
+
+    void KickExtractionLater(TimeSpan delay) => _ = Task.Delay(delay).ContinueWith(_ => KickExtraction(), TaskScheduler.Default);
+
+    async Task ExtractLoopAsync()
+    {
+        try
+        {
+            while (true)
+            {
+                ExtractJob? job;
+                try { job = NextExtraction(); }
+                catch (Exception ex)
+                {
+                    SafeLog(DiagnosticLevels.Error, ex is ClipperException typed ? typed.Code : ErrorCodes.Unexpected, null, ex.ToString());
+                    lock (_extractSync) _extracting = false;
+                    KickExtractionLater(_diskRetry);
+                    return;
+                }
+                if (job is null)
+                {
+                    // Review 16: clips left untranslated (a pause, a failure, another interface language) are
+                    // translated once nothing else waits.
+                    if (await TranslateMissingAsync().ConfigureAwait(false)) continue;
+                    bool release;
+                    lock (_extractSync) release = _extractLoadedLlm;
+                    // README point 12: the language model the queue loaded is released when it pauses or ends,
+                    // not while files are still on their way (review 20). Decided before the loop ends, so no
+                    // other loop is using it.
+                    if (release && !ExtractionWorkAhead())
+                    {
+                        lock (_extractSync) _extractLoadedLlm = false;
+                        await ReleaseLlmCoreAsync().ConfigureAwait(false);
+                    }
+                    lock (_extractSync)
+                    {
+                        if (_extractAgain)
+                        {
+                            _extractAgain = false;
+                            continue;
+                        }
+                        _extracting = false;
+                    }
+                    return;
+                }
+                await ExtractAsync(job).ConfigureAwait(false);
+            }
+        }
+        catch (Exception ex)
+        {
+            lock (_extractSync) _extracting = false;
+            KickExtractionLater(_diskRetry);
+            SafeLog(DiagnosticLevels.Error, ErrorCodes.Unexpected, null, ex.ToString());
+        }
+    }
+
+    ExtractJob? NextExtraction()
+    {
+        Guid? project;
+        lock (_acquisitionSync) project = _openProject;
+        if (project is not { } projectId || !_clipAudio.Ready) return null;
+        long? soonest = null;
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            if (ReadRun(folder) != ExtractionRun.Running) return null;
+            var data = ProjectStore.ReadSources(folder);
+            var preparations = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId);
+            var extractions = ProjectStore.ReadExtractions(folder).ToDictionary(e => e.ItemId);
+            var now = Environment.TickCount64;
+            foreach (var source in data.Sources)
+            foreach (var item in Visible(data, source.Id))
+            {
+                if (item.State != SourceItemState.Ready || item.AudioFile is null) continue;
+                if (!preparations.TryGetValue(item.Id, out var preparation) || preparation.State != PreparationState.Prepared || !IsCurrent(source, item, preparation)) continue;
+                if (extractions.TryGetValue(item.Id, out var extraction) && extraction.Identity == ExtractionIdentity(source, item)) continue;
+                long until;
+                lock (_extractSync) until = _extractRetryAfter.GetValueOrDefault(item.Id);
+                if (until > now)
+                {
+                    soonest = Math.Min(soonest ?? long.MaxValue, until - now);
+                    continue;
+                }
+                return new ExtractJob(projectId, source.Id, item.Id);
+            }
+        }
+        if (soonest is { } wait) KickExtractionLater(TimeSpan.FromMilliseconds(wait + 20));
+        return null;
+    }
+
+    /// <summary>Whether the open project's running queue has files still on their way: being added, prepared,
+    /// or waiting to be tried again (review 20).</summary>
+    bool ExtractionWorkAhead()
+    {
+        Guid? project;
+        lock (_acquisitionSync) project = _openProject;
+        if (project is not { } projectId) return false;
+        var now = Environment.TickCount64;
+        lock (_extractSync)
+            if (_extractRetryAfter.Values.Any(until => until > now)) return true;
+        try
+        {
+            lock (_sync)
+            {
+                var folder = ProjectFolder(projectId);
+                if (ReadRun(folder) != ExtractionRun.Running) return false;
+                var data = ProjectStore.ReadSources(folder);
+                var preparations = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId);
+                var extractions = ProjectStore.ReadExtractions(folder).ToDictionary(e => e.ItemId);
+                foreach (var source in data.Sources)
+                foreach (var item in Visible(data, source.Id))
+                {
+                    if (item.State is SourceItemState.Waiting or SourceItemState.Downloading or SourceItemState.Copying or SourceItemState.DetectingLanguage) return true;
+                    if (item.State != SourceItemState.Ready || item.AudioFile is null) continue;
+                    if (extractions.TryGetValue(item.Id, out var extraction) && extraction.Identity == ExtractionIdentity(source, item)) continue;
+                    if (preparations.TryGetValue(item.Id, out var preparation) && preparation.State == PreparationState.Failed && IsCurrent(source, item, preparation)) continue;
+                    return true;
+                }
+            }
+        }
+        catch (ClipperException)
+        {
+            return false;
+        }
+        return false;
+    }
+
+    sealed record Candidate(
+        string Id,
+        ClipKind Kind,
+        long StartMs,
+        long EndMs,
+        string Text,
+        Guid? VoiceId,
+        bool VoiceProposed,
+        string? CategoryId,
+        string? SoundGroup,
+        ClipFacts Facts,
+        IReadOnlyList<string> PhraseIds,
+        bool NeedsCleaning)
+    {
+        public bool Cleaned { get; set; }
+        public bool VoiceLost { get; set; }
+        public string? CleanMaster { get; set; }
+    }
+
+    async Task ExtractAsync(ExtractJob job)
+    {
+        using var stop = new CancellationTokenSource();
+        lock (_extractSync)
+        {
+            lock (_acquisitionSync) if (_openProject != job.ProjectId) return;
+            _extractJob = stop;
+            _extractItem = job.ItemId;
+            _extractProject = job.ProjectId;
+            _extractStage = ExtractionStage.Classifying;
+            _extractPercent = 0;
+        }
+        RaiseExtraction(job.ProjectId);
+        var work = Path.Combine(_extractFolder, job.ItemId.ToString("N"));
+        string? identity = null;
+        try
+        {
+            if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
+            Directory.CreateDirectory(work);
+            var flac = Path.Combine(work, "audio.flac");
+            string folder;
+            SourceRecord source;
+            SourceItemRecord item;
+            PreparationRecord preparation;
+            List<ExtractionPhrase> phrases;
+            Guid? answered;
+            SoundWindowsRecord? windows;
+            IReadOnlyList<CategoryDto> active, speechCategories;
+            Recognition recognition;
+            bool noiseReduction;
+            long maxMs;
+            string language;
+            lock (_sync)
+            {
+                folder = ProjectFolder(job.ProjectId);
+                var project = Readable(Find(RequireRoot(), job.ProjectId));
+                var data = ProjectStore.ReadSources(folder);
+                source = data.Sources.FirstOrDefault(s => s.Id == job.SourceId) ?? throw new OperationCanceledException();
+                item = data.Items.FirstOrDefault(i => i.Id == job.ItemId) ?? throw new OperationCanceledException();
+                if (item.AudioFile is null) throw new OperationCanceledException();
+                identity = ExtractionIdentity(source, item);
+                recognition = RecognitionFor(job.ProjectId, folder, data);
+                preparation = recognition.Preparation(item.Id) ?? throw new OperationCanceledException();
+                // Review 17: only the file's current preparation is extracted.
+                if (preparation.State != PreparationState.Prepared || !IsCurrent(source, item, preparation)) throw new OperationCanceledException();
+                var words = ProjectStore.ReadPhraseWords(folder, item.Id);
+                windows = ProjectStore.ReadSoundWindows(folder, item.Id);
+                answered = recognition.Answers.TryGetValue(item.Id, out var answer) ? answer.VoiceId : null;
+                phrases = [];
+                foreach (var p in recognition.Data.Phrases.Where(p => p.ItemId == item.Id).OrderBy(p => p.StartMs))
+                {
+                    var voice = recognition.PhraseVoice.GetValueOrDefault(p.Id);
+                    var doubtful = false;
+                    if (voice is null && recognition.Matches.TryGetValue(p.Id, out var match) && match.BestId is { } best
+                        && recognition.Models.TryGetValue(best, out var bestModel) && VoiceMatcher.Doubtful(match, bestModel))
+                    {
+                        voice = best;
+                        doubtful = true;
+                    }
+                    var noisy = recognition.Labels.TryGetValue(p.Id, out var label) && label.Kind == PhraseLabelKind.Noisy;
+                    var list = words.TryGetValue(p.Id, out var w) && w.Count > 0 ? w : [new PhraseWord(p.StartMs, p.EndMs, p.Text, 1)];
+                    phrases.Add(new ExtractionPhrase(p.Id, p.StartMs, p.EndMs, p.Text, p.Quality, list, voice, doubtful, noisy));
+                }
+                (active, speechCategories) = ActiveCategories(project);
+                noiseReduction = NoiseReductionFor(folder);
+                maxMs = ReadProcessing().ClipMaxSeconds * 1000L;
+                language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
+                File.Copy(AudioPath(folder, item.AudioFile), flac, overwrite: true);
+            }
+            var fileEnd = item.DurationMs ?? phrases.LastOrDefault()?.EndMs ?? 0;
+            var fileWords = phrases.SelectMany(p => p.Words).OrderBy(w => w.StartMs).ToList();
+
+            // Clasificar: the units and the language model (D101, D104).
+            var units = ExtractionRules.Units(phrases, maxMs);
+            var categories = new List<ClassifyCategory>();
+            foreach (var c in speechCategories)
+            {
+                var text = ExtractionRules.ClassificationText(c)!;
+                if (!c.Texts.ContainsKey(Languages.English) || string.IsNullOrWhiteSpace(c.Texts[Languages.English].Definition))
+                    text = await EnglishTextAsync(text, stop.Token).ConfigureAwait(false);
+                categories.Add(new ClassifyCategory(c.Id, text));
+            }
+            var classifyUnits = units.Select((u, i) => new ClassifyUnit(u.Id, u.Words.Select(w => w.Text.Trim()).ToList(),
+                PhraseText(phrases, u.StartMs, before: true), PhraseText(phrases, u.EndMs, before: false))).ToList();
+            var model = ActiveLlmName();
+            var names = speechCategories.ToDictionary(c => c.Id, c => c.Name);
+            if (units.Count > 0) SetActivity(job.ProjectId, job.ItemId, ModelActivity.Classifying);
+            var matches = await ClassifyAsync(job, classifyUnits, categories, names, model, stop.Token).ConfigureAwait(false);
+            SetActivity(job.ProjectId, job.ItemId, ModelActivity.Idle);
+
+            var candidates = new List<Candidate>();
+            foreach (var match in matches)
+            {
+                var unit = units.FirstOrDefault(u => u.Id == match.UnitId);
+                if (unit is null || unit.VoiceId is null) continue;
+                if (match.CategoryId is null && !match.Failed) continue;
+                var first = Math.Clamp(match.FirstWord, 0, unit.Words.Count - 1);
+                var last = Math.Clamp(match.LastWord, first, unit.Words.Count - 1);
+                var span = unit.Words.Skip(first).Take(last - first + 1).ToList();
+                var previous = fileWords.LastOrDefault(w => w.EndMs <= span[0].StartMs && !ReferenceEquals(w, span[0]))?.EndMs;
+                var next = fileWords.FirstOrDefault(w => w.StartMs >= span[^1].EndMs && !ReferenceEquals(w, span[^1]))?.StartMs;
+                var (start, end, clean, tooLong) = ExtractionRules.Cut(span[0].StartMs, span[^1].EndMs, previous, next, fileEnd, maxMs);
+                var noisy = ExtractionRules.Noisy(ExtractionRules.Background(windows, start, end)) || unit.Noisy;
+                var quality = unit.Phrases.Min(p => p.Quality);
+                var facts = new ClipFacts(ClipKind.Speech, !unit.Doubtful, match.Verified, match.Failed, clean,
+                    ExtractionRules.Confident(quality, span), tooLong, noisy);
+                var text = string.Concat(span.Select(w => w.Text)).Trim();
+                // A doubtful character is only proposed (review 19).
+                candidates.Add(new Candidate(ExtractionRules.ClipId(item.AudioSha256 ?? item.Id.ToString("N"), ClipKind.Speech, start, end), ClipKind.Speech,
+                    start, end, text, unit.VoiceId, unit.Doubtful, match.CategoryId, null, facts, unit.Phrases.Select(p => p.Id).ToList(),
+                    noisy && noiseReduction));
+            }
+            // Special sounds (D96, D102): from the stored windows, where no words were heard.
+            foreach (var sound in ExtractionRules.SoundEvents(windows, fileWords, maxMs))
+            {
+                var category = ExtractionRules.SoundCategory(sound.Group, active);
+                if (category is null) continue;
+                var (voice, certain) = ExtractionRules.SoundVoice(answered, phrases, sound.StartMs, sound.EndMs);
+                // The sound's own stretch, already within the limit; its edges were checked against every word (review 6).
+                var start = Math.Max(0, sound.StartMs);
+                var end = fileEnd > 0 ? Math.Min(sound.EndMs, fileEnd) : sound.EndMs;
+                if (end - start < ExtractionRules.MinSoundMs) continue;
+                var noisy = ExtractionRules.Noisy(ExtractionRules.Background(windows, start, end));
+                var facts = new ClipFacts(ClipKind.Sound, true, true, false, sound.CleanEdges, true, false, noisy, certain && voice is not null, sound.Group);
+                candidates.Add(new Candidate(ExtractionRules.ClipId(item.AudioSha256 ?? item.Id.ToString("N"), ClipKind.Sound, start, end), ClipKind.Sound,
+                    start, end, "", voice, voice is not null && !certain, category.Id, sound.Group, facts, [], false));
+            }
+            candidates = candidates.GroupBy(c => c.Id).Select(g => g.First()).ToList();
+
+            // Limpiar ruido (D99, D103): cleaned with context, then its voice checked again.
+            ExtractProgress(job, ExtractionStage.Cleaning, 0);
+            var toClean = candidates.Where(c => c.NeedsCleaning).ToList();
+            var cleanedWavs = new List<(Candidate Candidate, string Wav)>();
+            for (var i = 0; i < toClean.Count; i++)
+            {
+                var c = toClean[i];
+                var lead = Math.Min(ExtractionRules.CleanContextMs, c.StartMs);
+                var piece = Path.Combine(work, $"{c.Id}.raw.wav");
+                var clean = Path.Combine(work, $"{c.Id}.clean.wav");
+                var master = Path.Combine(work, $"{c.Id}.wav");
+                await _clipAudio.CutRawAsync(flac, c.StartMs - lead, c.EndMs - c.StartMs + lead + ExtractionRules.CleanContextMs, piece, stop.Token).ConfigureAwait(false);
+                await _clipAudio.DenoiseAsync(piece, clean, stop.Token).ConfigureAwait(false);
+                await _clipAudio.TrimAsync(clean, lead, c.EndMs - c.StartMs, master, ExtractionRules.FadeMs, stop.Token).ConfigureAwait(false);
+                c.CleanMaster = master;
+                cleanedWavs.Add((c, master));
+                ExtractProgress(job, ExtractionStage.Cleaning, (i + 1) / (double)toClean.Count * 0.8);
+            }
+            if (cleanedWavs.Count > 0)
+            {
+                var vectors = await _clipAudio.FingerprintsAsync(cleanedWavs.Select(c => c.Wav).ToList(), stop.Token).ConfigureAwait(false);
+                var usable = recognition.Models.Values.Where(m => m.References.Count >= VoiceRules.MinReferences).ToList();
+                var others = recognition.Data.Labels.Where(l => l.Kind == PhraseLabelKind.Other && l.Vector is not null).Select(l => l.Vector!).ToList();
+                for (var i = 0; i < cleanedWavs.Count; i++)
+                {
+                    var c = cleanedWavs[i].Candidate;
+                    var hasModel = c.VoiceId is { } v && recognition.Models.TryGetValue(v, out var m) && m.References.Count >= VoiceRules.MinReferences;
+                    var still = !hasModel || (vectors[i] is { } vector && VoiceMatcher.Match(vector, usable, others).VoiceId == c.VoiceId);
+                    c.Cleaned = true;
+                    c.VoiceLost = !still;
+                }
+            }
+            ExtractProgress(job, ExtractionStage.Cleaning, 1);
+
+            // Publicar: masters, the decision and the store.
+            ExtractProgress(job, ExtractionStage.Publishing, 0);
+            var records = new List<ClipRecord>();
+            var now = _time.GetUtcNow();
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                var c = candidates[i];
+                var master = c.CleanMaster ?? Path.Combine(work, $"{c.Id}.wav");
+                if (c.CleanMaster is null)
+                    await _clipAudio.CutAsync(flac, c.StartMs, c.EndMs - c.StartMs, master, ExtractionRules.FadeMs, stop.Token).ConfigureAwait(false);
+                var facts = c.Facts with { Background = c.Facts.Background && (!c.Cleaned || c.VoiceLost) };
+                var (state, reasons) = ExtractionRules.Decide(facts);
+                if (c.Kind == ClipKind.Sound && c.VoiceId is null && !reasons.Contains(ClipReasons.SoundWho)) reasons.Insert(0, ClipReasons.SoundWho);
+                records.Add(new ClipRecord(c.Id, item.Id, c.Kind, c.StartMs, c.EndMs, c.Text, null, null, c.VoiceId, c.VoiceProposed, c.CategoryId, c.SoundGroup,
+                    reasons.Count == 0 ? ClipState.Published : state, reasons, c.Kind == ClipKind.Sound ? SoundModelName : model, c.Cleaned,
+                    $"{ClipsFolder}/{c.Id}.wav", Sha256Of(master), c.PhraseIds, now));
+                ExtractProgress(job, ExtractionStage.Publishing, (i + 1) / (double)Math.Max(1, candidates.Count) * 0.8);
+            }
+            IReadOnlyList<ClipRecord> replaced, stored;
+            lock (_sync)
+            {
+                folder = ProjectFolder(job.ProjectId);
+                var data = ProjectStore.ReadSources(folder);
+                var currentSource = data.Sources.FirstOrDefault(s => s.Id == job.SourceId);
+                var currentItem = data.Items.FirstOrDefault(i => i.Id == job.ItemId);
+                if (currentSource is null || currentItem is null || ExtractionIdentity(currentSource, currentItem) != identity) throw new OperationCanceledException();
+                if (ReadRun(folder) == ExtractionRun.Stopped) throw new OperationCanceledException();
+                var clipsFolder = Path.Combine(folder, ClipsFolder);
+                Directory.CreateDirectory(clipsFolder);
+                var extraction = new ExtractionRecord(item.Id, identity, ExtractionStage.Done, null, records.Count(r => r.State == ClipState.Published),
+                    records.Count(r => r.State == ClipState.Pending), now);
+                // Only the masters of the clips stored are written: a kept published clip's master never changes
+                // (README point 7, review 1); one replaced and not stored again is deleted (review 14).
+                var (inserted, replacedNow) = ProjectStore.SaveExtraction(folder, extraction, records,
+                    r => File.Copy(Path.Combine(work, $"{r.Id}.wav"), Path.Combine(clipsFolder, $"{r.Id}.wav"), overwrite: true));
+                stored = inserted;
+                replaced = replacedNow;
+                var kept = inserted.Select(r => r.Id).ToHashSet();
+                foreach (var old in replaced.Where(r => !kept.Contains(r.Id)))
+                    try { File.Delete(Path.Combine(folder, old.MasterFile.Replace('/', Path.DirectorySeparatorChar))); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            lock (_extractSync)
+            {
+                _extractAttempts.Remove(job.ItemId);
+                _extractRetryAfter.Remove(job.ItemId);
+                _classifyMemo.Remove(job.ItemId);
+            }
+            SafeLog(DiagnosticLevels.Info, EventCodes.ExtractionDone, new Dictionary<string, string>
+            {
+                ["name"] = item.Name, ["published"] = stored.Count(r => r.State == ClipState.Published).ToString(CultureInfo.InvariantCulture),
+                ["pending"] = stored.Count(r => r.State == ClipState.Pending).ToString(CultureInfo.InvariantCulture),
+            });
+            RaiseClips(job.ProjectId);
+
+            // Translation (D32): afterwards, never stopping the queue.
+            var sourceLanguage = preparation.Language;
+            var texts = stored.Where(r => r.Kind == ClipKind.Speech && r.Text.Length > 0).Select(r => (r.Id, r.Text)).ToList();
+            if (texts.Count > 0 && sourceLanguage is not null && sourceLanguage != language)
+            {
+                SetActivity(job.ProjectId, job.ItemId, ModelActivity.Translating);
+                try
+                {
+                    var translations = await _classifier.TranslateAsync(texts, language, stop.Token).ConfigureAwait(false);
+                    if (translations.Count > 0)
+                    {
+                        lock (_sync) ProjectStore.SaveTranslations(ProjectFolder(job.ProjectId), translations, language);
+                        RaiseClips(job.ProjectId);
+                    }
+                }
+                catch (Exception ex) when (ex is ClipperException or IOException)
+                {
+                    SafeLog(DiagnosticLevels.Warning, EventCodes.TranslationFailed, ClipperException.Arg("name", item.Name), ex.ToString());
+                }
+                finally
+                {
+                    SetActivity(job.ProjectId, job.ItemId, ModelActivity.Idle);
+                }
+            }
+            ExtractProgress(job, ExtractionStage.Publishing, 1);
+        }
+        catch (OperationCanceledException)
+        {
+            // Paused, cancelled, changed or the project closed: extracted again when it is next due.
+        }
+        catch (Exception) when (stop.IsCancellationRequested)
+        {
+            // Stopped meanwhile (a pause, «Liberar memoria», another language model or card): what failed was the
+            // stop itself, not the file (review 4).
+        }
+        catch (Exception ex) when (IsDiskFull(ex))
+        {
+            lock (_extractSync) _extractRetryAfter[job.ItemId] = Environment.TickCount64 + (long)_diskRetry.TotalMilliseconds;
+            SafeLog(DiagnosticLevels.Error, ErrorCodes.SourceDiskFull, null, ex.ToString());
+            KickExtractionLater(_diskRetry);
+        }
+        catch (Exception ex)
+        {
+            var code = ex is ClipperException typed ? typed.Code : ex is IOException or UnauthorizedAccessException ? ErrorCodes.ExtractionFailed : ErrorCodes.Unexpected;
+            int attempts;
+            lock (_extractSync)
+            {
+                var previous = _extractAttempts.GetValueOrDefault(job.ItemId);
+                attempts = (identity is not null && previous.Identity == identity ? previous.Count : 0) + 1;
+                _extractAttempts[job.ItemId] = (identity ?? "", attempts);
+                _extractRetryAfter[job.ItemId] = Environment.TickCount64 + (long)(identity is null ? _failureBackoff : _extractRetry).TotalMilliseconds;
+            }
+            SafeLog(DiagnosticLevels.Error, code, ex is ClipperException { Args.Count: > 0 } withArgs ? withArgs.Args : null, ex.ToString());
+            if (identity is null) KickExtractionLater(_failureBackoff);
+            else if (attempts < 2)
+            {
+                SafeLog(DiagnosticLevels.Info, EventCodes.ExtractionRetried, ClipperException.Arg("item", job.ItemId.ToString("D")));
+                KickExtractionLater(_extractRetry);
+            }
+            else
+            {
+                lock (_extractSync) _extractAttempts.Remove(job.ItemId);
+                try
+                {
+                    lock (_sync)
+                        ProjectStore.SaveExtractionFailure(ProjectFolder(job.ProjectId), new ExtractionRecord(job.ItemId, identity, ExtractionStage.Failed,
+                            code == ErrorCodes.Unexpected ? ErrorCodes.ExtractionFailed : code, 0, 0, _time.GetUtcNow()));
+                }
+                catch (Exception store) when (store is ClipperException or IOException or UnauthorizedAccessException)
+                {
+                    lock (_extractSync) _extractRetryAfter[job.ItemId] = Environment.TickCount64 + (long)_failureBackoff.TotalMilliseconds;
+                    SafeLog(DiagnosticLevels.Error, ErrorCodes.StorageFailed, null, store.ToString());
+                    KickExtractionLater(_failureBackoff);
+                }
+            }
+        }
+        finally
+        {
+            SetActivity(job.ProjectId, job.ItemId, ModelActivity.Idle);
+            lock (_extractSync)
+            {
+                _extractJob = null;
+                _extractItem = null;
+                _extractProject = null;
+            }
+            try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            RaiseExtraction(job.ProjectId);
+        }
+    }
+
+    /// <summary>Retention: masters in the project's «clips» folder that no clip names any more (a removed source's
+    /// clips went with its rows) are deleted. Called inside the Engine's lock.</summary>
+    static void SweepMasters(string folder)
+    {
+        var clips = Path.Combine(folder, ClipsFolder);
+        if (!Directory.Exists(clips)) return;
+        var kept = ProjectStore.ReadClips(folder).Select(c => Path.GetFileName(c.MasterFile)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in Directory.EnumerateFiles(clips, "*.wav"))
+        {
+            if (kept.Contains(Path.GetFileName(file))) continue;
+            try { File.Delete(file); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Classifies a file's units in calls of <see cref="ExtractionOptions.ClassifyChunk"/>, keeping each
+    /// call's answers by the units' content, the model and the categories: after a pause only the rest is asked
+    /// (README point 2, review 2).</summary>
+    async Task<IReadOnlyList<ClassifyMatch>> ClassifyAsync(ExtractJob job, IReadOnlyList<ClassifyUnit> units, IReadOnlyList<ClassifyCategory> categories,
+        IReadOnlyDictionary<string, string> categoryNames, string model, CancellationToken cancellation)
+    {
+        if (units.Count == 0) return [];
+        var memoKey = $"{model}\u0001{string.Join('\u0002', categories.Select(c => c.Id + ":" + ExtractionRules.TextHash(c.Text)))}";
+        Dictionary<string, ClassifyMatch> memo;
+        lock (_extractSync)
+        {
+            if (!_classifyMemo.TryGetValue(job.ItemId, out var kept) || kept.Key != memoKey)
+            {
+                kept = (memoKey, []);
+                _classifyMemo[job.ItemId] = kept;
+            }
+            memo = kept.Units;
+        }
+        var keys = units.Select(UnitKey).ToList();
+        List<int> todo;
+        lock (_extractSync) todo = Enumerable.Range(0, units.Count).Where(i => !memo.ContainsKey(keys[i])).ToList();
+        var done = units.Count - todo.Count;
+        ExtractProgress(job, ExtractionStage.Classifying, done / (double)units.Count);
+        var groups = (units.Count + ExtractionRules.BatchSize - 1) / ExtractionRules.BatchSize;
+        for (var at = 0; at < todo.Count; at += _classifyChunk)
+        {
+            var chunk = todo.Skip(at).Take(_classifyChunk).ToList();
+            var before = done;
+            var chunkUnits = chunk.Select(i => units[i]).ToList();
+            var proposals = new Dictionary<string, ClassifierAnswer>();
+            // The «Modelo local» box: each finished response, as the model gave it (README point 12's console).
+            void Responded(ClassifierResponse response)
+            {
+                if (response.Starting)
+                {
+                    SetActivity(job.ProjectId, job.ItemId, ModelActivity.Checking);
+                    return;
+                }
+                string Fragment(string unitId, int first, int last, bool whole)
+                {
+                    var unit = chunkUnits.FirstOrDefault(u => u.Id == unitId);
+                    if (unit is null || unit.Words.Count == 0) return "";
+                    if (whole) return string.Join(" ", unit.Words).Trim();
+                    first = Math.Clamp(first, 0, unit.Words.Count - 1);
+                    last = Math.Clamp(last, first, unit.Words.Count - 1);
+                    return string.Join(" ", unit.Words.Skip(first).Take(last - first + 1)).Trim();
+                }
+                string? Name(string? id) => id is null ? null : categoryNames.GetValueOrDefault(id, id);
+                var lines = new List<ModelLineDto>();
+                foreach (var answer in response.Answers)
+                {
+                    if (response.Phase == ClassifierPhase.Classify)
+                    {
+                        proposals[answer.UnitId] = answer;
+                        lines.Add(new ModelLineDto(Fragment(answer.UnitId, answer.FirstWord, answer.LastWord, answer.CategoryId is null), answer.CategoryId,
+                            Name(answer.CategoryId), null, answer.Reason));
+                    }
+                    else
+                    {
+                        var proposal = proposals.GetValueOrDefault(answer.UnitId);
+                        lines.Add(new ModelLineDto(proposal is null ? Fragment(answer.UnitId, 0, 0, true) : Fragment(answer.UnitId, proposal.FirstWord, proposal.LastWord, false),
+                            proposal?.CategoryId, Name(proposal?.CategoryId), answer.Fits, answer.Reason));
+                    }
+                }
+                AddResponse(job.ProjectId, job.ItemId, (sequence, checks) => response.Error is not null
+                    ? new ModelResponseDto(sequence, ModelResponseKind.Retry, response.Phase == ClassifierPhase.Classify ? before / ExtractionRules.BatchSize + response.Batch : checks + 1,
+                        response.Phase == ClassifierPhase.Classify ? groups : 0, response.Attempt, response.OneByOne, [])
+                    : response.Phase == ClassifierPhase.Classify
+                        ? new ModelResponseDto(sequence, ModelResponseKind.Classification, before / ExtractionRules.BatchSize + response.Batch, groups, response.Attempt, response.OneByOne, lines)
+                        : new ModelResponseDto(sequence, ModelResponseKind.Check, checks + 1, 0, response.Attempt, false, lines),
+                    countsCheck: response.Error is null && response.Phase == ClassifierPhase.Check);
+            }
+            SetActivity(job.ProjectId, job.ItemId, ModelActivity.Classifying);
+            var answers = await _classifier.ClassifyAsync(chunkUnits, categories,
+                p => ExtractProgress(job, ExtractionStage.Classifying, (before + p * chunk.Count) / units.Count), Responded, cancellation).ConfigureAwait(false);
+            lock (_extractSync)
+                foreach (var answer in answers)
+                    if (chunk.FirstOrDefault(i => units[i].Id == answer.UnitId, -1) is var index and >= 0) memo[keys[index]] = answer;
+            done += chunk.Count;
+        }
+        lock (_extractSync)
+            return units.Select((u, i) => memo.TryGetValue(keys[i], out var m) ? m with { UnitId = u.Id } : null).OfType<ClassifyMatch>().ToList();
+    }
+
+    /// <summary>The box of a file; called inside <see cref="_extractSync"/>.</summary>
+    ItemConsole ConsoleOf(Guid itemId)
+    {
+        if (!_consoles.TryGetValue(itemId, out var console)) _consoles[itemId] = console = new ItemConsole();
+        return console;
+    }
+
+    void SetActivity(Guid projectId, Guid itemId, ModelActivity activity)
+    {
+        lock (_extractSync)
+        {
+            var console = ConsoleOf(itemId);
+            if (console.Activity == activity) return;
+            console.Activity = activity;
+        }
+        RaiseConsole(projectId, itemId);
+    }
+
+    /// <summary>Adds a finished response to a file's box (<paramref name="make"/> gets its sequence number and the
+    /// checks already shown), dropping the oldest past <see cref="ConsoleResponses"/>.</summary>
+    void AddResponse(Guid projectId, Guid itemId, Func<int, int, ModelResponseDto> make, bool countsCheck)
+    {
+        lock (_extractSync)
+        {
+            var console = ConsoleOf(itemId);
+            console.Responses.Add(make(++console.Sequence, console.Checks));
+            if (countsCheck) console.Checks++;
+            while (console.Responses.Count > ConsoleResponses)
+            {
+                console.Responses.RemoveAt(0);
+                console.Trimmed = true;
+            }
+        }
+        RaiseConsole(projectId, itemId);
+    }
+
+    void RaiseConsole(Guid projectId, Guid itemId) => Raise(HostEventKinds.ExtractionConsole, new Dictionary<string, string>
+    {
+        ["project"] = projectId.ToString("D"), ["item"] = itemId.ToString("D"),
+    });
+
+    static string UnitKey(ClassifyUnit unit) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+        $"{string.Join('\u0001', unit.Words)}\u0002{unit.Previous}\u0002{unit.Next}")))[..32];
+
+    /// <summary>Translates speech clips of the open project still without a translation in the interface language
+    /// (a pause or failure during their file's translation, or another interface language since), each tried once
+    /// per session (review 16). True when it asked the model.</summary>
+    async Task<bool> TranslateMissingAsync()
+    {
+        Guid? project;
+        lock (_acquisitionSync) project = _openProject;
+        if (project is not { } projectId) return false;
+        var texts = new List<(string Id, string Text)>();
+        string language, name;
+        try
+        {
+            lock (_sync)
+            {
+                var folder = ProjectFolder(projectId);
+                if (ReadRun(folder) != ExtractionRun.Running) return false;
+                name = Path.GetFileName(folder);
+                language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
+                var spoken = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId, p => p.Language);
+                lock (_extractSync)
+                    foreach (var c in ProjectStore.ReadClips(folder))
+                    {
+                        if (texts.Count >= 50) break;
+                        if (c.Kind != ClipKind.Speech || c.Text.Length == 0 || c.TranslationLanguage == language) continue;
+                        if (spoken.GetValueOrDefault(c.ItemId) is not { } from || from == language) continue;
+                        if (_translateTried.Add($"{c.Id}|{language}")) texts.Add((c.Id, c.Text));
+                    }
+            }
+        }
+        catch (ClipperException)
+        {
+            return false;
+        }
+        if (texts.Count == 0) return false;
+        using var stop = new CancellationTokenSource();
+        lock (_extractSync)
+        {
+            _extractJob = stop;
+            _extractProject = projectId;
+        }
+        try
+        {
+            var translations = await _classifier.TranslateAsync(texts, language, stop.Token).ConfigureAwait(false);
+            if (translations.Count > 0)
+            {
+                lock (_sync) ProjectStore.SaveTranslations(ProjectFolder(projectId), translations, language);
+                RaiseClips(projectId);
+            }
+        }
+        catch (Exception ex) when (stop.IsCancellationRequested || ex is OperationCanceledException)
+        {
+            // Paused or cancelled: they are tried again later.
+            lock (_extractSync) foreach (var (id, _) in texts) _translateTried.Remove($"{id}|{language}");
+        }
+        catch (Exception ex) when (ex is ClipperException or IOException)
+        {
+            SafeLog(DiagnosticLevels.Warning, EventCodes.TranslationFailed, ClipperException.Arg("name", name), ex.ToString());
+        }
+        finally
+        {
+            lock (_extractSync)
+            {
+                _extractJob = null;
+                _extractProject = null;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>«Liberar memoria» while the queue uses the language model pauses the queue, so it does not load
+    /// the model again by itself (review 4).</summary>
+    void PauseExtractionUsingLlm()
+    {
+        Guid? project;
+        bool using_;
+        lock (_extractSync)
+        {
+            project = _extractProject;
+            using_ = _extractLoadedLlm || _extractJob is not null;
+        }
+        if (!using_) return;
+        lock (_acquisitionSync) project ??= _openProject;
+        if (project is not { } id) return;
+        try { PauseExtraction(id); }
+        catch (ClipperException) { }
+    }
+
+    /// <summary>The phrase just before <paramref name="ms"/> (or just after it), as context for the model.</summary>
+    static string? PhraseText(IReadOnlyList<ExtractionPhrase> phrases, long ms, bool before) =>
+        before ? phrases.LastOrDefault(p => p.EndMs <= ms - 1)?.Text : phrases.FirstOrDefault(p => p.StartMs >= ms + 1)?.Text;
+
+    /// <summary>A category the user wrote, in English for classification (D104), kept by the hash of its text.</summary>
+    async Task<CategoryTextDto> EnglishTextAsync(CategoryTextDto own, CancellationToken cancellation)
+    {
+        var hash = ExtractionRules.TextHash(own);
+        if (_app.GetCategoryTranslation(hash) is { } kept) return kept;
+        // A text the model could not translate is used as the user wrote it and asked again next time (review 15).
+        if (await _classifier.TranslateCategoryAsync(own, cancellation).ConfigureAwait(false) is not { } english) return own;
+        _app.SetCategoryTranslation(hash, english);
+        return english;
+    }
+
+    static string Sha256Of(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexStringLower(SHA256.HashData(stream));
+    }
+
+    void ExtractProgress(ExtractJob job, ExtractionStage stage, double fraction)
+    {
+        var percent = (int)Math.Round(Math.Clamp(fraction, 0, 1) * 100);
+        bool changedStage;
+        lock (_extractSync)
+        {
+            if (_extractItem != job.ItemId || (_extractStage == stage && _extractPercent == percent)) return;
+            changedStage = _extractStage != stage;
+            _extractStage = stage;
+            _extractPercent = percent;
+            if (changedStage) Interlocked.Exchange(ref _lastExtractProgress, 0);
+        }
+        if (changedStage) RaiseExtraction(job.ProjectId);
+        var now = Environment.TickCount64;
+        if (now - Interlocked.Read(ref _lastExtractProgress) < 250 && percent < 100 && percent > 0) return;
+        Interlocked.Exchange(ref _lastExtractProgress, now);
+        Raise(HostEventKinds.ExtractionProgress, new Dictionary<string, string>
+        {
+            ["project"] = job.ProjectId.ToString("D"), ["source"] = job.SourceId.ToString("D"), ["item"] = job.ItemId.ToString("D"),
+            ["stage"] = stage.ToString(), ["percent"] = percent.ToString(CultureInfo.InvariantCulture),
+        });
+    }
+
+    void RaiseExtraction(Guid projectId) => Raise(HostEventKinds.ExtractionChanged, ClipperException.Arg("project", projectId.ToString("D")));
+
+    void RaiseClips(Guid projectId) => Raise(HostEventKinds.ClipsChanged, ClipperException.Arg("project", projectId.ToString("D")));
+
+    void CancelExtraction()
+    {
+        CancellationTokenSource? stop;
+        lock (_extractSync) stop = _extractJob;
+        try { stop?.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
+    /// <summary>Stops the running file when it belongs to the source being removed (a range or language change
+    /// needs no stop: the identity check stores nothing stale).</summary>
+    void CancelExtractionOf(Guid? sourceId, string? folder)
+    {
+        Guid? item;
+        lock (_extractSync) item = _extractItem;
+        if (item is null) return;
+        if (sourceId is not null && folder is not null)
+        {
+            var data = ProjectStore.ReadSources(folder);
+            if (data.Items.FirstOrDefault(i => i.Id == item)?.SourceId != sourceId) return;
+        }
+        CancelExtraction();
+    }
+
+    // ------------------------------------------------------------------ API
+
+    /// <summary>The Extraction tab (61 A).</summary>
+    public ExtractionDto GetExtraction(Guid projectId)
+    {
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), projectId));
+            var folder = project.Folder;
+            var data = ProjectStore.ReadSources(folder);
+            var r = RecognitionFor(projectId, folder, data);
+            var extractions = ProjectStore.ReadExtractions(folder).ToDictionary(e => e.ItemId);
+            var counts = ProjectStore.CountClipsByItem(folder);
+            Dictionary<Guid, int> responses;
+            lock (_extractSync) responses = _consoles.ToDictionary(c => c.Key, c => c.Value.Responses.Count);
+            var run = ReadRun(folder);
+            Guid? runningItem;
+            ExtractionStage runningStage;
+            int runningPercent;
+            lock (_extractSync) (runningItem, runningStage, runningPercent) = (_extractProject == projectId ? _extractItem : null, _extractStage, _extractPercent);
+            var startedUtc = ProjectStore.ReadSetting(folder, "extraction_started_utc") is { } text
+                && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var utc) ? utc : (DateTimeOffset?)null;
+            var items = new List<ExtractionItemDto>();
+            int published = 0, pending = 0, prepared = 0, extracted = 0;
+            long remainingSpeech = 0;
+            foreach (var source in data.Sources)
+            foreach (var item in Visible(data, source.Id))
+            {
+                if (item.State != SourceItemState.Ready || item.AudioFile is null) continue;
+                var current = r.Current.Contains(item.Id);
+                extractions.TryGetValue(item.Id, out var extraction);
+                var done = extraction is not null && extraction.Identity == ExtractionIdentity(source, item);
+                ExtractionStage stage;
+                int? percent = null;
+                if (runningItem == item.Id) { stage = runningStage; percent = runningPercent; }
+                else if (!current)
+                {
+                    stage = ExtractionStage.Preparing;
+                    // 61 A: the Preparar line fills with the preparation's own progress.
+                    var (state, preparing, _) = PreparationOf(source, item, r.Preparation(item.Id), true);
+                    // Null while it waits for its turn: 61 A says it is queued for preparation.
+                    percent = state is PreparationState.Transcribing or PreparationState.AnalyzingVoices or PreparationState.DetectingSounds ? preparing ?? 0 : null;
+                }
+                else if (done) stage = extraction!.Stage;
+                else stage = ExtractionStage.Queued;
+                if (current) prepared++;
+                if (done && extraction!.Stage == ExtractionStage.Done) extracted++;
+                // The clips as they are now, from the clips table (review 13).
+                var (itemPublished, itemPending) = counts.GetValueOrDefault(item.Id);
+                published += itemPublished;
+                pending += itemPending;
+                if (!done) remainingSpeech += r.Speech.GetValueOrDefault(item.Id);
+                // 61 A «nuevo»: a file added after «Extraer», by a watched folder or by hand.
+                var isNew = startedUtc is { } s && item.AddedUtc > s;
+                items.Add(new ExtractionItemDto(item.Id, source.Id, item.Name, source.Name, stage, percent,
+                    itemPublished, itemPending, done && extraction!.Stage == ExtractionStage.Failed ? extraction.ErrorCode : null, isNew,
+                    responses.GetValueOrDefault(item.Id)));
+            }
+            var voices = r.Voices.Values.OrderBy(v => v.Position).Select(v => new ExtractionVoiceDto(v.Id, v.Name, r.References(v.Id), Learning(r, v.Id),
+                r.Recognizes(v.Id) || r.Answers.Values.Any(a => a.VoiceId == v.Id))).ToList();
+            string? blocked = null;
+            GpuDto? gpu;
+            lock (_modelsSync) gpu = _gpu;
+            // A PC whose card is known not to be compatible (D61); an unknown card does not block.
+            if (gpu is not null && gpu.Status != GpuStatus.Compatible) blocked = "noGpu";
+            // The audio models and FFmpeg, and the active language model when the real one classifies.
+            else if (!_clipAudio.Ready || _classifier is LlmClipClassifier && ListLlms().FirstOrDefault(l => l.Active)?.State != PackageState.Ready) blocked = "noModels";
+            else if (prepared == 0) blocked = "noPrepared";
+            else if (!voices.Any(v => v.Recognized)) blocked = "noVoices";
+            var (active, _) = ActiveCategories(project);
+            // A rough estimate, measured live on the RTX 5090 with Qwen 3.5 4B (two Tarkov videos, 3.8 min of
+            // speech in 288 s): about 75 s per minute of speech, all stages.
+            double? left = remainingSpeech > 0 ? remainingSpeech / 60000.0 * 75 : null;
+            return new ExtractionDto(projectId, run, blocked is null, blocked, prepared, extracted, published, pending, left, voices,
+                active.Count, NoiseReductionFor(folder), items);
+        }
+    }
+
+    /// <summary>«Extraer» (D98): the queue takes the prepared files, and later ones by themselves.</summary>
+    public ExtractionDto StartExtraction(Guid projectId)
+    {
+        lock (_sync)
+        {
+            var dto = GetExtraction(projectId);
+            if (!dto.CanStart) throw new ClipperException(ErrorCodes.ExtractionNotReady, dto.Blocked ?? "", ClipperException.Arg("reason", dto.Blocked ?? ""));
+            var folder = ProjectFolder(projectId);
+            ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
+            ProjectStore.WriteSetting(folder, "extraction_started_utc", _time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture));
+            Log(DiagnosticLevels.Info, EventCodes.ExtractionStarted, ClipperException.Arg("project", projectId.ToString("D")));
+        }
+        RaiseExtraction(projectId);
+        KickExtraction();
+        lock (_sync) return GetExtraction(projectId);
+    }
+
+    public ExtractionDto PauseExtraction(Guid projectId)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            if (ReadRun(folder) == ExtractionRun.Running)
+            {
+                ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionPausedValue);
+                Log(DiagnosticLevels.Info, EventCodes.ExtractionPaused, ClipperException.Arg("project", projectId.ToString("D")));
+            }
+        }
+        CancelExtraction();
+        RaiseExtraction(projectId);
+        // An idle queue that kept the language model releases it now.
+        KickExtraction();
+        lock (_sync) return GetExtraction(projectId);
+    }
+
+    public ExtractionDto ResumeExtraction(Guid projectId)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            if (ReadRun(folder) == ExtractionRun.Paused) ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
+            Log(DiagnosticLevels.Info, EventCodes.ExtractionResumed, ClipperException.Arg("project", projectId.ToString("D")));
+        }
+        RaiseExtraction(projectId);
+        KickExtraction();
+        lock (_sync) return GetExtraction(projectId);
+    }
+
+    /// <summary>Cancel (README point 2): finished files keep their clips, the running one stays unextracted, and
+    /// new files wait for «Extraer».</summary>
+    public ExtractionDto CancelExtraction(Guid projectId)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            ProjectStore.WriteSetting(folder, ExtractionKey, null);
+            Log(DiagnosticLevels.Info, EventCodes.ExtractionCancelled, ClipperException.Arg("project", projectId.ToString("D")));
+        }
+        CancelExtraction();
+        RaiseExtraction(projectId);
+        KickExtraction();
+        lock (_sync) return GetExtraction(projectId);
+    }
+
+    /// <summary>«Volver a extraer» (README point 3): the file is extracted again; its pending clips are replaced
+    /// and its published ones kept.</summary>
+    public ExtractionDto Reextract(Guid projectId, Guid itemId)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            if (ProjectStore.ReadSources(folder).Items.All(i => i.Id != itemId))
+                throw new ClipperException(ErrorCodes.SourceNotFound, itemId.ToString("D"), ClipperException.Arg("id", itemId.ToString("D")));
+            ProjectStore.ClearExtraction(folder, itemId);
+            lock (_extractSync)
+            {
+                _extractAttempts.Remove(itemId);
+                _extractRetryAfter.Remove(itemId);
+                _classifyMemo.Remove(itemId);
+                _consoles.Remove(itemId);
+            }
+        }
+        RaiseExtraction(projectId);
+        KickExtraction();
+        lock (_sync) return GetExtraction(projectId);
+    }
+
+    /// <summary>A file's «Modelo local» box: the model's activity and its latest responses for that file.</summary>
+    public ExtractionConsoleDto GetExtractionConsole(Guid projectId, Guid itemId)
+    {
+        lock (_sync) Readable(Find(RequireRoot(), projectId));
+        lock (_extractSync)
+            return _consoles.TryGetValue(itemId, out var console)
+                ? new ExtractionConsoleDto(projectId, itemId, console.Activity, console.Trimmed, console.Responses.ToList())
+                : new ExtractionConsoleDto(projectId, itemId, ModelActivity.Idle, false, []);
+    }
+
+    /// <summary>The Library (62 A): every clip of the project with its names, and the filters' options.</summary>
+    public ClipLibraryDto GetClips(Guid projectId)
+    {
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), projectId));
+            var folder = project.Folder;
+            var data = ProjectStore.ReadSources(folder);
+            var clips = ProjectStore.ReadClips(folder);
+            var voices = ProjectStore.ReadVoices(folder, withVectors: false).Voices.ToDictionary(v => v.Id);
+            var link = project.Record?.Template;
+            var template = link is null ? null : _app.GetTemplate(link.TemplateId);
+            var categories = template?.Categories.ToDictionary(c => c.Id) ?? [];
+            var items = data.Items.ToDictionary(i => i.Id);
+            var sources = data.Sources.ToDictionary(s => s.Id);
+            var language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
+            var list = clips.Select(c =>
+            {
+                items.TryGetValue(c.ItemId, out var item);
+                var source = item is null ? null : sources.GetValueOrDefault(item.SourceId);
+                // A translation into another language (the interface changed since) is not shown; it is redone (D32).
+                var translation = c.TranslationLanguage == language ? c.Translation : null;
+                return new ClipDto(c.Id, c.ItemId, item?.Name ?? "", source?.Name ?? "", c.Kind, c.StartMs, c.EndMs, c.Text, translation,
+                    c.VoiceId, c.VoiceId is { } v && voices.TryGetValue(v, out var voice) ? voice.Name : null, c.VoiceProposed,
+                    c.CategoryId, c.CategoryId is { } k && categories.TryGetValue(k, out var category) ? category.Name : null, c.SoundGroup,
+                    c.State, c.Reasons, c.Model, c.Cleaned, c.DurationMs, c.CreatedUtc);
+            }).ToList();
+            var voiceOptions = list.Where(c => c.VoiceId is not null).GroupBy(c => c.VoiceId!.Value)
+                .Select(g => new ClipOptionDto(g.Key.ToString("D"), g.First().VoiceName ?? "", g.Count())).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            var categoryOptions = list.Where(c => c.CategoryId is not null).GroupBy(c => c.CategoryId!)
+                // A category no longer in the template has no name: the Desktop shows it as retired (review 10).
+                .Select(g => new ClipOptionDto(g.Key, g.First().CategoryName ?? "", g.Count())).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            return new ClipLibraryDto(projectId, list.Count, list.Count(c => c.State == ClipState.Published), list.Count(c => c.State == ClipState.Pending),
+                list, voiceOptions, categoryOptions);
+        }
+    }
+
+    /// <summary>A piece of a clip's master as raw 48 kHz mono 16-bit samples, at most 30 s (like S4's source
+    /// audio, D89); empty past its end.</summary>
+    public byte[] ReadClipAudio(Guid projectId, string clipId, long startMs, long lengthMs)
+    {
+        string path;
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var clip = ProjectStore.ReadClips(folder).FirstOrDefault(c => c.Id == clipId)
+                ?? throw new ClipperException(ErrorCodes.ClipNotFound, clipId, ClipperException.Arg("id", clipId));
+            path = Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar));
+        }
+        try
+        {
+            using var stream = File.OpenRead(path);
+            var (dataStart, dataLength) = WavData(stream);
+            var from = Math.Max(0, startMs) * 48 * 2;
+            var length = Math.Clamp(lengthMs, 0, 30000) * 48 * 2;
+            if (from >= dataLength) return [];
+            length = Math.Min(length, dataLength - from);
+            var bytes = new byte[length];
+            stream.Position = dataStart + from;
+            stream.ReadExactly(bytes);
+            return bytes;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or EndOfStreamException)
+        {
+            throw new ClipperException(ErrorCodes.ClipAudioFailed, $"{path}: {ex.Message}", ClipperException.Arg("id", clipId), ex);
+        }
+    }
+
+    /// <summary>Where the samples of a PCM WAV start and how many bytes they take.</summary>
+    static (long Start, long Length) WavData(Stream stream)
+    {
+        Span<byte> header = stackalloc byte[12];
+        stream.ReadExactly(header);
+        if (!header[..4].SequenceEqual("RIFF"u8) || !header[8..12].SequenceEqual("WAVE"u8)) throw new InvalidDataException("not a WAV file");
+        Span<byte> chunk = stackalloc byte[8];
+        while (stream.Position + 8 <= stream.Length)
+        {
+            stream.ReadExactly(chunk);
+            var size = BinaryPrimitives.ReadUInt32LittleEndian(chunk[4..]);
+            if (chunk[..4].SequenceEqual("data"u8)) return (stream.Position, Math.Min(size, stream.Length - stream.Position));
+            stream.Position += size + (size & 1);
+        }
+        throw new InvalidDataException("no data chunk");
+    }
+}

@@ -22,6 +22,8 @@ public sealed class EngineOptions
     public SourcesOptions Sources { get; init; } = new();
     /// <summary>Preparation and voices (S4).</summary>
     public VoicesOptions Voices { get; init; } = new();
+    /// <summary>Extraction and clips (S5).</summary>
+    public ExtractionOptions Extraction { get; init; } = new();
     /// <summary>The built-in templates of «this Clipper»; tests give later versions (D72).</summary>
     internal IReadOnlyList<Infrastructure.Categories.BuiltInTemplate>? BuiltInTemplates { get; init; }
 }
@@ -58,6 +60,7 @@ public sealed partial class ClipperEngine
         InitializeModels(options);
         InitializeSources(options);
         InitializeVoices(options);
+        InitializeExtraction(options);
     }
 
     /// <summary>Raised for every change and progress step; the Host streams these to clients.</summary>
@@ -211,6 +214,7 @@ public sealed partial class ClipperEngine
     ProjectDto ToDto(ScannedProject project, IReadOnlyDictionary<string, TemplateRow> templates)
     {
         var size = SafeMeasure(project.Folder);
+        var clips = project.Record is null ? (Total: 0, Pending: 0) : SafeClipCount(project.Folder);
         return new ProjectDto(
             project.Id,
             project.Record?.Name ?? project.FolderName,
@@ -221,7 +225,17 @@ public sealed partial class ClipperEngine
             size.Bytes,
             project.Problem,
             TemplateInfo(project.Record?.Template, project.Record?.Template is { } link ? templates.GetValueOrDefault(link.TemplateId) : null),
-            project.Record is null ? 0 : SafeSourceCount(project.Folder));
+            project.Record is null ? 0 : SafeSourceCount(project.Folder))
+        {
+            ClipCount = clips.Total,
+            PendingCount = clips.Pending,
+        };
+    }
+
+    static (int Total, int Pending) SafeClipCount(string folder)
+    {
+        try { return ProjectStore.CountClips(folder); }
+        catch (ClipperException) { return (0, 0); }
     }
 
     static int SafeSourceCount(string folder)

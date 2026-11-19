@@ -32,6 +32,8 @@ static class Program
         (string Store, string Fixtures)? s3 = at >= 0 && args.Length > at + 2 ? (args[at + 1], args[at + 2]) : null;
         // S4: «--s4» renders the voices screens with fake media, language and preparation (no models).
         var s4 = args.Contains("--s4");
+        // S5: «--s5» renders the Extraction tab and the Library with the mockups' illustrative data.
+        var s5 = args.Contains("--s5");
         // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
         var player = args.Contains("--player");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -46,6 +48,7 @@ static class Program
             {
                 if (player) code = await PlayerCheck.RunAsync();
                 else if (s4) code = await new Renderer(output).RunVoicesAsync();
+                else if (s5) code = await new Renderer(output).RunExtractionAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

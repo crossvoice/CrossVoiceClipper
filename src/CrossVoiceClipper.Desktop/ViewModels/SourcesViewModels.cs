@@ -88,6 +88,7 @@ public static class SourceText
         PreparationState.Queued => "Sources.Prep.Queued",
         PreparationState.Transcribing => "Sources.Prep.Transcribing",
         PreparationState.AnalyzingVoices => "Sources.Prep.Analyzing",
+        PreparationState.DetectingSounds => "Sources.Prep.DetectingSounds",
         PreparationState.Prepared => "Sources.Prep.Prepared",
         PreparationState.Failed => "Sources.Prep.Failed",
         _ => "Sources.State.Ready",
@@ -187,7 +188,7 @@ public sealed class SourceFileRow : ObservableObject
     // a bar while it downloads, copies, transcribes or analyzes, and a line with a dot otherwise.
     public bool ShowOk => InPreparation ? _preparation == PreparationState.Prepared : IsReady;
     public bool ShowError => InPreparation ? _preparation == PreparationState.Failed : IsFailed;
-    public bool ShowProgress => InPreparation ? _preparation is PreparationState.Transcribing or PreparationState.AnalyzingVoices : HasProgress;
+    public bool ShowProgress => InPreparation ? _preparation is PreparationState.Transcribing or PreparationState.AnalyzingVoices or PreparationState.DetectingSounds : HasProgress;
     public bool ShowDot => !ShowOk && !ShowError && !ShowProgress;
     public Brush DotBrush => VoiceText.BrushOf(!InPreparation ? "Clipper.Accent"
         : _preparation == PreparationState.WaitingForModels ? "Clipper.Warning" : "Clipper.Muted");

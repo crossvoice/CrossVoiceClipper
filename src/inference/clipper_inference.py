@@ -9,7 +9,9 @@ CLIPPER_MODELS environment variable and never touch the network.
 Slice S1 implements the engine check («verify»): load each model on the GPU, run it once on
 synthetic audio, and release it. Slice S3 adds «detect_language» (D18). Slice S4 adds «transcribe»
 (words with their times) and «embed» (voice fingerprints), with one model in GPU memory at a time
-and progress lines for long requests. Later slices add the other processing operations.
+and progress lines for long requests. Slice S5 adds «sounds» (AST over a file in sliding windows: the
+special-sound groups, speech, music and effects, D96) and «denoise» (MossFormer2_SE_48K on a 48 kHz
+clip, D99, D103; its model code is vendored in mossformer2_se/ under Apache-2.0).
 """
 
 import gc
@@ -23,6 +25,21 @@ PROTOCOL = 1
 MODELS = Path(os.environ.get("CLIPPER_MODELS", "."))
 DEVICE = "cuda"
 SAMPLE_RATE = 16000
+HERE = Path(__file__).resolve().parent
+
+# S5 (D96, measured in research/s5-extraction): the AudioSet labels that score each special-sound group
+# (Groan counts as whimpering, as I heard it), plus speech, and the prototype's music and effects
+# labels for the background check (music: any label naming music; effects: its list).
+SOUND_GROUPS = {
+    "laughter": ["Laughter", "Baby laughter", "Giggle", "Snicker", "Belly laugh", "Chuckle, chortle"],
+    "screams": ["Screaming", "Battle cry"],
+    "cryingWhimpering": ["Crying, sobbing", "Baby cry, infant cry", "Whimper", "Wail, moan", "Groan"],
+    "sighsEffort": ["Sigh", "Grunt"],
+}
+EFFECT_NAMES = {"sound effect", "explosion", "gunshot, gunfire", "machine gun", "engine", "vehicle", "noise",
+                "environmental noise", "wind noise (microphone)", "hubbub, speech noise, speech babble",
+                "traffic noise, roadway noise"}
+SOUND_COLUMNS = list(SOUND_GROUPS) + ["speech", "music", "effects"]
 
 
 def torch_module():
@@ -95,6 +112,64 @@ def run_sounds(handle):
     with torch.inference_mode():
         scores = model(**inputs.to(DEVICE)).logits.sigmoid()
     return {"labels": int(scores.shape[-1])}
+
+
+def load_denoise():
+    """MossFormer2_SE_48K (Alibaba ClearerVoice-Studio, Apache-2.0): the vendored network with its
+    checkpoint from the store."""
+    torch = torch_module()
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    from mossformer2_se.mossformer2_se_wrapper import TestNet
+
+    model = TestNet()
+    checkpoint = torch.load(MODELS / "audio" / "denoise" / "last_best_checkpoint.pt", map_location="cpu", weights_only=True)
+    state = checkpoint.get("model", checkpoint)
+    own = model.state_dict()
+    loaded = 0
+    for key in own:
+        for candidate in (key, "module." + key, "model." + key, "module.model." + key):
+            if candidate in state and state[candidate].shape == own[key].shape:
+                own[key] = state[candidate]
+                loaded += 1
+                break
+    if loaded != len(own):
+        raise RuntimeError(f"MossFormer2 checkpoint: {loaded} of {len(own)} tensors")
+    model.load_state_dict(own)
+    return model.to(DEVICE).eval()
+
+
+def run_denoise(model):
+    import numpy as np
+
+    out = enhance_48k(model, np.repeat(test_audio(1.0), 3))
+    return {"samples": int(len(out))}
+
+
+def enhance_48k(model, audio):
+    """ClearerVoice-Studio's one-pass 48 kHz decoding: Kaldi fbank (60 bins, 40 ms Hamming frames every
+    8 ms) with its deltas -> mask -> STFT x mask -> inverse STFT. A frame of silence is added at the end so
+    the uncentred STFT reaches the clip's last samples, and removed afterwards."""
+    import torchaudio
+
+    torch = torch_module()
+    torch.manual_seed(0)
+    length = len(audio)
+    x = torch.from_numpy(audio.astype("float32")) * 32768.0
+    x = torch.cat([x, torch.zeros(1920)])
+    with torch.inference_mode():
+        fbank = torchaudio.compliance.kaldi.fbank(x.unsqueeze(0), dither=1.0, frame_length=40.0, frame_shift=8.0,
+                                                  num_mel_bins=60, sample_frequency=48000, window_type="hamming")
+        tr = fbank.transpose(0, 1)
+        d1 = torchaudio.functional.compute_deltas(tr)
+        d2 = torchaudio.functional.compute_deltas(d1)
+        features = torch.cat([fbank, d1.transpose(0, 1), d2.transpose(0, 1)], dim=1).unsqueeze(0).to(DEVICE)
+        mask = model(features)[-1]
+        window = torch.hamming_window(1920, periodic=False, device=DEVICE)
+        spectrum = torch.stft(x.to(DEVICE), 1920, 384, 1920, center=False, window=window, return_complex=True)
+        masked = spectrum * mask.permute(2, 1, 0)[:, :, 0]
+        out = torch.istft(masked, n_fft=1920, hop_length=384, win_length=1920, window=window, center=False, length=len(x))
+    return (out[:length] / 32768.0).float().cpu().numpy()
 
 
 def laughter_network(torch):
@@ -175,6 +250,7 @@ MODEL_LOADERS = {
     "voices": (load_voices, run_voices),
     "sounds": (load_sounds, run_sounds),
     "laughter": (load_laughter, run_laughter),
+    "denoise": (load_denoise, run_denoise),
 }
 
 
@@ -231,6 +307,10 @@ def use_model(name):
                                          local_files_only=True)
         elif name == "voices":
             _loaded[name] = load_voices()
+        elif name == "sounds":
+            _loaded[name] = load_sounds()
+        elif name == "denoise":
+            _loaded[name] = load_denoise()
         else:
             raise ValueError(f"unknown model {name}")
     return _loaded[name]
@@ -320,6 +400,50 @@ def embed(request):
     return {"embeddings": result}
 
 
+def sounds(request):
+    """S5 preparation (D96): AST over a 16 kHz WAV in windows of «window» seconds moved by «hop», in
+    batches. Per window, the four special-sound groups (the highest of each group's labels), speech, music
+    and effects, rounded to three decimals. The Host finds the special sounds where no words were heard."""
+    import numpy as np
+
+    torch = torch_module()
+    processor, model = use_model("sounds")
+    audio = read_wav(request["wav"])
+    window, hop = float(request.get("window", 2.0)), float(request.get("hop", 1.0))
+    size, step = int(window * SAMPLE_RATE), int(hop * SAMPLE_RATE)
+    starts = list(range(0, max(len(audio) - size, 0) + 1, step)) if len(audio) else []
+    labels = {name: int(i) for i, name in model.config.id2label.items()}
+    columns = [[labels[name] for name in names] for names in SOUND_GROUPS.values()]
+    columns.append([labels["Speech"]])
+    columns.append([int(i) for i, name in model.config.id2label.items() if "music" in name.lower()])
+    columns.append([int(i) for i, name in model.config.id2label.items() if name.lower() in EFFECT_NAMES])
+    rows, last = [], 0.0
+    with torch.inference_mode():
+        for offset in range(0, len(starts), 32):
+            pieces = [np.ascontiguousarray(audio[s:s + size]) for s in starts[offset:offset + 32]]
+            inputs = processor(pieces, sampling_rate=SAMPLE_RATE, return_tensors="pt")
+            raw = model(**inputs.to(DEVICE)).logits.sigmoid()
+            values = torch.stack([raw[:, ix].max(dim=1).values for ix in columns], dim=1).cpu().numpy()
+            rows.extend([[round(float(v), 3) for v in row] for row in values])
+            fraction = min(1.0, (offset + len(pieces)) / max(len(starts), 1))
+            if fraction - last >= 0.05:
+                last = fraction
+                progress(request, fraction)
+    return {"window": window, "hop": hop, "columns": SOUND_COLUMNS, "scores": rows}
+
+
+def denoise(request):
+    """S5 (D99, D103): cleans a 48 kHz mono WAV with MossFormer2_SE_48K into another WAV."""
+    import soundfile
+
+    audio, rate = soundfile.read(request["input"], dtype="float32", always_2d=True)
+    if rate != 48000:
+        raise ValueError(f"{request['input']}: {rate} Hz, expected 48000")
+    out = enhance_48k(use_model("denoise"), audio[:, 0] if audio.shape[1] == 1 else audio.mean(axis=1))
+    soundfile.write(request["output"], out, 48000, subtype="FLOAT")
+    return {"samples": int(len(out))}
+
+
 _protocol = None
 
 
@@ -330,7 +454,7 @@ def progress(request, fraction):
 
 
 OPERATIONS = {"verify": verify, "detect_language": detect_language, "transcribe": transcribe, "embed": embed,
-              "ping": lambda _r: {"pid": os.getpid()}}
+              "sounds": sounds, "denoise": denoise, "ping": lambda _r: {"pid": os.getpid()}}
 
 
 def protocol_stream():

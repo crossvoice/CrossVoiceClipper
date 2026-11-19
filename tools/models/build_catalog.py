@@ -78,7 +78,14 @@ def pip_lock(entry):
     for item in resolved["install"]:
         info = item["download_info"]
         url = info["url"]
-        sha = info["archive_info"]["hashes"]["sha256"]
+        archive = info.get("archive_info", {})
+        sha = (archive.get("hashes") or {}).get("sha256")
+        if not sha and str(archive.get("hash", "")).startswith("sha256="):
+            sha = archive["hash"].split("=", 1)[1]
+        if not sha:
+            # Some indexes (download.pytorch.org for Jinja2 in 2026-11) publish no hash: the wheel is
+            # downloaded and hashed here, so the lock still pins its exact bytes.
+            sha = hashlib.sha256(get(url)).hexdigest()
         name = urllib.parse.unquote(url.rsplit("/", 1)[1].split("#")[0])
         size = int(urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers=AGENT),
                                           timeout=120).headers["Content-Length"])

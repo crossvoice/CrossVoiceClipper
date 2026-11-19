@@ -353,6 +353,8 @@ public sealed partial class ClipperEngine
                     KickAcquisition();
                     // S4: files that waited for the models are prepared (review 3).
                     KickPreparation();
+                    // S5: and prepared files waiting for the audio work are extracted (review 12).
+                    KickExtraction();
                 }
             }
             var llm = _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId());
@@ -418,6 +420,8 @@ public sealed partial class ClipperEngine
             KickAcquisition();
             // S4: files that waited for the models are prepared (review 3).
             KickPreparation();
+            // S5: and prepared files waiting for the audio work are extracted (review 12).
+            KickExtraction();
         }
     }
 
@@ -591,7 +595,12 @@ public sealed partial class ClipperEngine
             _app.Set((AppStore.KeyActiveLlm, id));
             Log(DiagnosticLevels.Info, EventCodes.ModelsLlmActivated, ClipperException.Arg("name", llm.Name));
         }
-        if (_llmId is not null && _llmId != id) ReleaseLlmAsync().GetAwaiter().GetResult();
+        if (_llmId is not null && _llmId != id)
+        {
+            // The running file starts again with the new model (review 4).
+            CancelExtraction();
+            ReleaseLlmCoreAsync().GetAwaiter().GetResult();
+        }
         RaiseModelsChanged();
         return download ? StartModels() : GetModels();
     }
@@ -748,8 +757,15 @@ public sealed partial class ClipperEngine
         }
     }
 
-    /// <summary>«Liberar memoria» (D66).</summary>
+    /// <summary>«Liberar memoria» (D66). An extraction using the model is paused first, so it neither fails nor
+    /// loads the model again by itself (review 4).</summary>
     public async Task<ModelsDto> ReleaseLlmAsync()
+    {
+        PauseExtractionUsingLlm();
+        return await ReleaseLlmCoreAsync().ConfigureAwait(false);
+    }
+
+    async Task<ModelsDto> ReleaseLlmCoreAsync()
     {
         CancelLoad();
         await _llmGate.WaitAsync().ConfigureAwait(false);
@@ -761,6 +777,7 @@ public sealed partial class ClipperEngine
                 Log(DiagnosticLevels.Info, EventCodes.ModelsLlmReleased);
             }
             lock (_modelsSync) { _llmState = LlmRuntimeState.NotLoaded; _llmId = null; _llmError = null; _llmMemory = null; }
+            lock (_extractSync) _extractLoadedLlm = false;
             RaiseModelsChanged();
             return GetModels();
         }

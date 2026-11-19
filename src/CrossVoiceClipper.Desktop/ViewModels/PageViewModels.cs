@@ -39,11 +39,12 @@ public static class AppVersion
         typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 }
 
-public enum ProjectTab { Summary, Sources, Voices, Settings }
+public enum ProjectTab { Summary, Sources, Voices, Extraction, Library, Settings }
 
 /// <summary>An open project (screen 17 B): banner, tabs in work order and a summary, the
-/// «Fuentes» tab of S3 (screen 41 B), the «Voces» tab of S4 (screen 51 A) and the «Ajustes del
-/// proyecto» tab of S2 (screen 33 B).</summary>
+/// «Fuentes» tab of S3 (screen 41 B), the «Voces» tab of S4 (screen 51 A), the «Extracción» and
+/// «Biblioteca» tabs of S5 (screens 61 A and 62 A; no separate «Revisión» tab, D106) and the «Ajustes
+/// del proyecto» tab of S2 (screen 33 B).</summary>
 public sealed class ProjectViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
@@ -56,20 +57,20 @@ public sealed class ProjectViewModel : ObservableObject
         _item = new ProjectItem(project);
         Sources = new SourcesViewModel(shell, this);
         Voices = new VoicesViewModel(shell, this);
+        Extraction = new ExtractionViewModel(shell, this);
+        Library = new LibraryViewModel(shell, this);
         BackCommand = new RelayCommand(shell.ShowProjects);
         // The preview holds an audio copy open: it closes before the project folder is renamed or
         // deleted, or Windows would block them (review M4).
         RenameCommand = new RelayCommand(async () =>
         {
-            Sources.Leave();
-            Voices.Leave();
+            Leave();
             var renamed = await shell.Dialogs.RenameProjectAsync(shell, Item.Dto);
             if (renamed is not null) Item = new ProjectItem(renamed);
         });
         DeleteCommand = new RelayCommand(async () =>
         {
-            Sources.Leave();
-            Voices.Leave();
+            Leave();
             if (await shell.Dialogs.DeleteProjectAsync(shell, Item.Dto)) shell.ShowProjects();
         });
         OpenFolderCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(Item.Dto.FolderPath));
@@ -82,8 +83,20 @@ public sealed class ProjectViewModel : ObservableObject
         _tab = project.Template is not { TemplateDeleted: false } ? ProjectTab.Settings : ProjectTab.Sources;
         _ = Settings.RefreshAsync();
         _ = Sources.RefreshAsync();
-        // The voices give the tab its badge and the banner its pill, whatever tab shows (S4).
+        // The voices give the tab its badge and the banner its pill, whatever tab shows (S4); the
+        // extraction gives the banner its pill and buttons, and the clips the Library's badge (S5).
         _ = Voices.RefreshAsync();
+        _ = Extraction.RefreshAsync();
+        _ = Library.RefreshAsync();
+    }
+
+    /// <summary>The page or the project's folder goes away: previews and playback stop, so nothing of the
+    /// project is held open.</summary>
+    public void Leave()
+    {
+        Sources.Leave();
+        Voices.Leave();
+        Library.Leave();
     }
 
     protected override void OnLanguageChanged() => Item = new ProjectItem(Item.Dto);
@@ -91,6 +104,8 @@ public sealed class ProjectViewModel : ObservableObject
     public ProjectSettingsViewModel Settings { get; }
     public SourcesViewModel Sources { get; }
     public VoicesViewModel Voices { get; }
+    public ExtractionViewModel Extraction { get; }
+    public LibraryViewModel Library { get; }
     public ICommand ShowSourcesCommand { get; }
     public ICommand ShowVoicesCommand { get; }
 
@@ -112,6 +127,18 @@ public sealed class ProjectViewModel : ObservableObject
         set { if (value) SetTab(ProjectTab.Voices); }
     }
 
+    public bool IsExtractionTab
+    {
+        get => _tab == ProjectTab.Extraction;
+        set { if (value) SetTab(ProjectTab.Extraction); }
+    }
+
+    public bool IsLibraryTab
+    {
+        get => _tab == ProjectTab.Library;
+        set { if (value) SetTab(ProjectTab.Library); }
+    }
+
     public bool IsSettingsTab
     {
         get => _tab == ProjectTab.Settings;
@@ -125,6 +152,8 @@ public sealed class ProjectViewModel : ObservableObject
         Raise(nameof(IsSummaryTab));
         Raise(nameof(IsSourcesTab));
         Raise(nameof(IsVoicesTab));
+        Raise(nameof(IsExtractionTab));
+        Raise(nameof(IsLibraryTab));
         Raise(nameof(IsSettingsTab));
         if (tab == ProjectTab.Settings) _ = Settings.RefreshAsync();
         if (tab == ProjectTab.Sources) _ = Sources.RefreshAsync();
@@ -132,6 +161,10 @@ public sealed class ProjectViewModel : ObservableObject
         // Leaving the voices stops a sample that plays.
         if (tab == ProjectTab.Voices) _ = Voices.RefreshAsync();
         else Voices.Leave();
+        if (tab == ProjectTab.Extraction) _ = Extraction.RefreshAsync();
+        // Leaving the Library stops a clip that plays.
+        if (tab == ProjectTab.Library) _ = Library.RefreshAsync();
+        else Library.Leave();
     }
 
     /// <summary>The tabs' counts (51 A): the sources, and the characters in the warning color when the
@@ -139,6 +172,8 @@ public sealed class ProjectViewModel : ObservableObject
     public string SourcesBadge => Item.Dto.SourceCount > 0 ? Item.Dto.SourceCount.ToString("N0", Loc.Instance.Culture) : "";
     public string VoicesBadge => Voices.CharacterCount > 0 ? Voices.CharacterCount.ToString("N0", Loc.Instance.Culture) : "";
     public bool VoicesAttention => Voices.NeedsAttention;
+    /// <summary>The Library's count: every clip, published or pending (62 A).</summary>
+    public string LibraryBadge => Library.Total > 0 ? Library.Total.ToString("N0", Loc.Instance.Culture) : "";
 
     /// <summary>Called by <see cref="VoicesViewModel"/> after each refresh.</summary>
     public void OnVoicesChanged()
@@ -146,6 +181,15 @@ public sealed class ProjectViewModel : ObservableObject
         Raise(nameof(VoicesBadge));
         Raise(nameof(VoicesAttention));
     }
+
+    /// <summary>Called by <see cref="ExtractionViewModel"/> after each refresh: the footer says «Extrayendo».</summary>
+    public void OnExtractionChanged() => _shell.RefreshStatus();
+
+    /// <summary>Called by <see cref="LibraryViewModel"/> after each refresh.</summary>
+    public void OnLibraryChanged() => Raise(nameof(LibraryBadge));
+
+    /// <summary>Running and not finished: the footer status says the project is being extracted.</summary>
+    public bool IsExtracting => Extraction.ShowPause;
 
     /// <summary>After the Host restarted, the project is opened again so its sources go on.</summary>
     public async Task ReopenAsync()
@@ -188,6 +232,7 @@ public sealed class ProjectViewModel : ObservableObject
             Raise(nameof(HasSources));
             Raise(nameof(SourceCountText));
             Raise(nameof(SourcesBadge));
+            Extraction.OnProjectChanged();
             _shell.RefreshStatus();
         }
     }
@@ -210,6 +255,8 @@ public sealed class ProjectViewModel : ObservableObject
             await Settings.RefreshAsync();
             if (IsSourcesTab) await Sources.RefreshAsync();
             await Voices.RefreshAsync();
+            await Extraction.RefreshAsync();
+            if (IsLibraryTab) await Library.RefreshAsync();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable)
         {

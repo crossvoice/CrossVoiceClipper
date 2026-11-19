@@ -131,7 +131,8 @@ internal static partial class ProjectStore
     /// <summary>Stores a finished preparation: the file's phrases are replaced by the new ones and its
     /// preparation recorded, in one transaction. Labels stay, and a label whose phrase came back takes
     /// its new fingerprint, so references follow a new voice model (review 12).</summary>
-    public static void SavePreparation(string projectFolder, PreparationRecord preparation, IReadOnlyList<PhraseRecord> phrases) =>
+    public static void SavePreparation(string projectFolder, PreparationRecord preparation, IReadOnlyList<PhraseRecord> phrases,
+        IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>>? words = null, SoundWindowsRecord? sounds = null) =>
         Write(projectFolder, "preparation write", (connection, transaction) =>
         {
             var item = Id(preparation.ItemId);
@@ -149,6 +150,8 @@ internal static partial class ProjectStore
                 UPDATE phrase_labels SET embedding = (SELECT p.embedding FROM phrases p WHERE p.id = phrase_labels.phrase_id)
                 WHERE item_id = $item AND EXISTS (SELECT 1 FROM phrases p WHERE p.id = phrase_labels.phrase_id AND p.embedding IS NOT NULL);
                 """, ("$item", item));
+            // S5: the phrases' words and the file's special-sound windows.
+            WritePreparationExtras(connection, transaction, preparation.ItemId, words, sounds);
             UpsertPreparation(connection, transaction, preparation);
         });
 
@@ -201,6 +204,12 @@ internal static partial class ProjectStore
         Run(connection, transaction, "UPDATE phrase_labels SET voice_id = NULL WHERE voice_id = $id AND kind = 'Other';", ("$id", Id(voiceId)));
         Run(connection, transaction, "DELETE FROM phrase_labels WHERE voice_id = $id;", ("$id", Id(voiceId)));
         Run(connection, transaction, "DELETE FROM source_answers WHERE voice_id = $id;", ("$id", Id(voiceId)));
+        // S5: the character's clips stay, without character and pending.
+        Run(connection, transaction, """
+            UPDATE clips SET state = 'Pending', voice_id = NULL,
+                reasons = CASE WHEN reasons = '' THEN 'voice' WHEN ',' || reasons || ',' LIKE '%,voice,%' THEN reasons ELSE reasons || ',voice' END
+            WHERE voice_id = $id;
+            """, ("$id", Id(voiceId)));
         Run(connection, transaction, "DELETE FROM voices WHERE id = $id;", ("$id", Id(voiceId)));
     });
 

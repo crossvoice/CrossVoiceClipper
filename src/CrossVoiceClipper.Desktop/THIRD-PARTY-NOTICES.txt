@@ -21,3 +21,11 @@ Microsoft.Data.Sqlite, SQLitePCLRaw
 Bouncy Castle Cryptography for .NET (BouncyCastle.Cryptography 2.7.0)
   Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
   Licensed under the MIT License. Used to check the signature of yt-dlp's release checksums.
+
+MossFormer2_SE_48K network code (ClearerVoice-Studio)
+  By the ClearerVoice-Studio authors (Shengkui Zhao and contributors); layer_norm.py Copyright 2018
+  Northwestern Polytechnical University (Ke Wang); mossformer2_block.py based on lucidrains/FLASH-pytorch
+  (MIT License). Licensed under the Apache License 2.0; the license is in inference\mossformer2_se\LICENSE. Vendored from
+  github.com/modelscope/ClearerVoice-Studio (clearvoice/clearvoice/models/mossformer2_se) for the noise
+  reduction; mossformer2_block.py is modified as its header notes. The model weights are downloaded at
+  first start from huggingface.co/alibabasglab/MossFormer2_SE_48K (Apache-2.0).

@@ -33,6 +33,8 @@
   <SolidColorBrush x:Key="Clipper.WarnBackground" Color="#1C1810"/>
   <SolidColorBrush x:Key="Clipper.DashedBorder" Color="#55545B"/>
   <SolidColorBrush x:Key="Clipper.RowHover" Color="#18181B"/>
+  <!-- Slice S5 (s5.css .stg): the track under the running stage of a file in the extraction queue. -->
+  <SolidColorBrush x:Key="Clipper.StageTrack" Color="#22364D"/>
 
   <LinearGradientBrush x:Key="Clipper.HeroBrush" StartPoint="0,0" EndPoint="1,0">
     <GradientStop Color="#0E2238" Offset="0"/><GradientStop Color="#0F1824" Offset="0.55"/><GradientStop Color="#101318" Offset="1"/>
