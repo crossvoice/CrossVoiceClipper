@@ -15,6 +15,10 @@ internal interface ILlmServer : IAsyncDisposable
     bool HasExited { get; }
 }
 
+/// <summary>The card chosen on a PC with more than one (S4): its name, and its place among the cards
+/// that share that name.</summary>
+internal sealed record ChosenCard(string Name, int SameNameIndex);
+
 internal interface ILlmServerLauncher
 {
     Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation);
@@ -23,9 +27,51 @@ internal interface ILlmServerLauncher
 /// <summary>llama.cpp's llama-server as a long-lived child of the Host (D63), on a free
 /// loopback port with a random API key, so other local programs cannot use it. It belongs to
 /// the Host's job object.</summary>
-internal sealed class LlamaServerLauncher : ILlmServerLauncher
+internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : ILlmServerLauncher
 {
     public static readonly TimeSpan LoadTimeout = TimeSpan.FromMinutes(3);
+
+    /// <summary>The Vulkan device of the chosen card (S4), from «llama-server --list-devices»: the card
+    /// with the chosen card's name, the n-th one when several share it (Vulkan and nvidia-smi list the
+    /// same cards in the same order). Null when no card was chosen or none matches, so llama-server
+    /// keeps its own choice.</summary>
+    static async Task<string?> DeviceAsync(string serverExe, ChosenCard card, CancellationToken cancellation)
+    {
+        var start = new ProcessStartInfo(serverExe)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            WorkingDirectory = Path.GetDirectoryName(serverExe)!,
+        };
+        start.ArgumentList.Add("--list-devices");
+        using var process = Process.Start(start);
+        if (process is null) return null;
+        ChildProcessJob.Assign(process);
+        var output = process.StandardOutput.ReadToEndAsync(cancellation);
+        var errors = process.StandardError.ReadToEndAsync(cancellation);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+        try { await process.WaitForExitAsync(limit.Token).ConfigureAwait(false); }
+        catch (OperationCanceledException)
+        {
+            try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+            if (cancellation.IsCancellationRequested) throw;
+            return null;
+        }
+        return MatchDevice((await output.ConfigureAwait(false)) + "\n" + (await errors.ConfigureAwait(false)), card);
+    }
+
+    /// <summary>The device name («Vulkan1») of the card among «--list-devices» lines such as
+    /// «  Vulkan1: NVIDIA GeForce RTX 3070 (8192 MiB, 7000 MiB free)».</summary>
+    internal static string? MatchDevice(string listing, ChosenCard card)
+    {
+        var same = listing.Split('\n').Select(l => l.Trim())
+            .Where(l => l.StartsWith("Vulkan", StringComparison.Ordinal) && l.Contains(':'))
+            .Select(l => (Device: l[..l.IndexOf(':')], Name: l[(l.IndexOf(':') + 1)..].Trim()))
+            // The name up to « (», exactly: «RTX 3070» is not «RTX 3070 Ti» (review 7).
+            .Where(d => string.Equals(d.Name.Split(" (")[0].Trim(), card.Name, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        return card.SameNameIndex < same.Count ? same[card.SameNameIndex].Device : null;
+    }
 
     public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation)
     {
@@ -39,6 +85,12 @@ internal sealed class LlamaServerLauncher : ILlmServerLauncher
         foreach (var a in new[] { "-m", modelPath, "-ngl", "99", "-c", contextSize.ToString(), "--host", "127.0.0.1",
                      "--port", port.ToString(), "-np", "1", "--no-webui", "--api-key", key })
             start.ArgumentList.Add(a);
+        // S4: the card the user chose on a PC with more than one (D87 point 10).
+        if (chosen?.Invoke() is { } card && await DeviceAsync(serverExe, card, cancellation).ConfigureAwait(false) is { } device)
+        {
+            start.ArgumentList.Add("--device");
+            start.ArgumentList.Add(device);
+        }
         var log = ChildEnvironment.OpenLog(logPath, append: false);
         var tail = new Queue<string>();
         void Record(string? line)

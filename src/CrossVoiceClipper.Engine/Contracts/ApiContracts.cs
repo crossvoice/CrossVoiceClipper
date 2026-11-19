@@ -118,6 +118,11 @@ public static class HostEventKinds
     /// <summary>A file was not added because its audio is already in the project (sheet case 3);
     /// data: project, name, source, item (where it already is).</summary>
     public const string SourcesDuplicate = "sources.duplicate";
+    /// <summary>A project's characters, references, answers or recognition changed, or a file finished
+    /// its preparation (S4); data: project.</summary>
+    public const string VoicesChanged = "voices.changed";
+    /// <summary>Preparation progress of one file; data: project, item, stage, percent.</summary>
+    public const string PreparationProgress = "preparation.progress";
 }
 
 public static class DiagnosticLevels

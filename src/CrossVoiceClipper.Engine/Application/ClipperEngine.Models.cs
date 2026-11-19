@@ -95,7 +95,7 @@ public sealed partial class ClipperEngine
         _gpuProbe = models.Gpu ?? new NvidiaSmiProbe();
         _installer = models.Installer ?? new EngineInstaller(models.InferenceScript
             ?? Path.Combine(AppContext.BaseDirectory, "inference", "clipper_inference.py"));
-        _llmLauncher = models.LlmLauncher ?? new LlamaServerLauncher();
+        _llmLauncher = models.LlmLauncher ?? new LlamaServerLauncher(ChosenCardForLlm);
         _retryDelay = models.RetryDelay;
         _freeSpace = models.FreeSpace;
         _logsFolder = Path.Combine(_diagnostics.FolderPath, "models");
@@ -130,9 +130,11 @@ public sealed partial class ClipperEngine
         lock (_modelsSync) gpu = refreshGpu ? null : _gpu;
         if (gpu is null)
         {
-            gpu = _gpuProbe.Probe(); // outside the lock: nvidia-smi can be slow
+            gpu = ShownGpu(Gpus(refreshGpu)); // outside the lock: nvidia-smi can be slow
             lock (_modelsSync) _gpu = gpu;
         }
+        var gpus = Gpus(false);
+        var chosenGpu = ChosenGpu();
         // The run's state is read before the packages, so a run reported as ended never comes
         // with package states from before it ended.
         bool running, paused;
@@ -164,7 +166,7 @@ public sealed partial class ClipperEngine
             }
             var provisioning = new ProvisioningDto(running, paused, done, total, retryAt, error, errorArgs);
             var runtime = new LlmRuntimeDto(_llmState, _llmId, _llmMemory, _llmError);
-            return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready);
+            return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready, gpus, chosenGpu);
         }
     }
 
@@ -349,6 +351,8 @@ public sealed partial class ClipperEngine
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                     }
                     KickAcquisition();
+                    // S4: files that waited for the models are prepared (review 3).
+                    KickPreparation();
                 }
             }
             var llm = _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId());
@@ -412,6 +416,8 @@ public sealed partial class ClipperEngine
                 _ = self.ContinueWith(_ => StartModelsSafely(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
             // Tools or audio models that just became ready let waiting sources go on (S3).
             KickAcquisition();
+            // S4: files that waited for the models are prepared (review 3).
+            KickPreparation();
         }
     }
 

@@ -25,7 +25,7 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 /// <summary>The main window: navigation, the global banner, tips and the status line.</summary>
 public sealed class ShellViewModel : ObservableObject
 {
-    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8"];
+    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -95,12 +95,13 @@ public sealed class ShellViewModel : ObservableObject
         {
             var old = _page;
             if (!Set(ref _page, value)) return;
-            // Leaving a project page stops its preview. Back to the projects list or into another
-            // project, the project is no longer open, so its sources are no longer acquired or watched
-            // (D40, D78); other pages keep it open.
+            // Leaving a project page stops its preview and its samples. Back to the projects list or
+            // into another project, the project is no longer open, so its sources are no longer
+            // acquired, watched or prepared (D40, D78); other pages keep it open.
             if (old is ProjectViewModel left && !(value is ProjectViewModel same && same.Item.Id == left.Item.Id))
             {
                 left.Sources.Leave();
+                left.Voices.Leave();
                 if (value is ProjectsViewModel) _closing = CloseProjectAsync(left.Item.Id);
             }
             Raise(nameof(IsProjectsSection));
@@ -173,6 +174,7 @@ public sealed class ShellViewModel : ObservableObject
         Raise(nameof(ShowModelsProgress));
         Raise(nameof(ModelsNavTooltip));
         Raise(nameof(StatusText));
+        if (Page is ProjectViewModel project) project.Voices.OnModelsProgress();
     }
 
     public async Task InitializeAsync()
@@ -359,12 +361,29 @@ public sealed class ShellViewModel : ObservableObject
             case HostEventKinds.ModelsChanged:
                 _ = Models.RefreshAsync();
                 if (Page is ProjectViewModel { IsSourcesTab: true } waiting) _ = waiting.Sources.RefreshAsync();
+                // S4: the audio models decide whether the voices can be prepared (51 sheet, case 2).
+                if (Page is ProjectViewModel { IsVoicesTab: true } voices) voices.Voices.RefreshSoon();
                 break;
             case HostEventKinds.SourcesChanged:
                 if (Page is ProjectViewModel changed && item.Data.GetValueOrDefault("project") == changed.Item.Id.ToString("D"))
                 {
                     _ = changed.Sources.RefreshAsync();
                     changed.OnSourcesChanged();
+                    changed.Voices.RefreshSoon();
+                }
+                break;
+            case HostEventKinds.VoicesChanged:
+                if (Page is ProjectViewModel heard && item.Data.GetValueOrDefault("project") == heard.Item.Id.ToString("D")) heard.Voices.RefreshSoon();
+                break;
+            case HostEventKinds.PreparationProgress:
+                // S4 (53 A): one file's stage and percentage, without a refresh of the whole table.
+                if (Page is ProjectViewModel preparing && item.Data.GetValueOrDefault("project") == preparing.Item.Id.ToString("D")
+                    && Guid.TryParse(item.Data.GetValueOrDefault("item"), out var prepared)
+                    && Enum.TryParse<PreparationState>(item.Data.GetValueOrDefault("stage"), out var stage))
+                {
+                    int.TryParse(item.Data.GetValueOrDefault("percent"), out var share);
+                    preparing.Sources.OnPreparation(prepared, stage, share);
+                    preparing.Voices.OnPreparation(prepared, stage);
                 }
                 break;
             case HostEventKinds.SourcesProgress:

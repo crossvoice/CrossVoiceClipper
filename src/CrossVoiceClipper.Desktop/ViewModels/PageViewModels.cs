@@ -39,10 +39,11 @@ public static class AppVersion
         typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 }
 
-public enum ProjectTab { Summary, Sources, Settings }
+public enum ProjectTab { Summary, Sources, Voices, Settings }
 
 /// <summary>An open project (screen 17 B): banner, tabs in work order and a summary, the
-/// «Fuentes» tab of S3 (screen 41 B) and the «Ajustes del proyecto» tab of S2 (screen 33 B).</summary>
+/// «Fuentes» tab of S3 (screen 41 B), the «Voces» tab of S4 (screen 51 A) and the «Ajustes del
+/// proyecto» tab of S2 (screen 33 B).</summary>
 public sealed class ProjectViewModel : ObservableObject
 {
     readonly ShellViewModel _shell;
@@ -54,36 +55,44 @@ public sealed class ProjectViewModel : ObservableObject
         _shell = shell;
         _item = new ProjectItem(project);
         Sources = new SourcesViewModel(shell, this);
+        Voices = new VoicesViewModel(shell, this);
         BackCommand = new RelayCommand(shell.ShowProjects);
         // The preview holds an audio copy open: it closes before the project folder is renamed or
         // deleted, or Windows would block them (review M4).
         RenameCommand = new RelayCommand(async () =>
         {
             Sources.Leave();
+            Voices.Leave();
             var renamed = await shell.Dialogs.RenameProjectAsync(shell, Item.Dto);
             if (renamed is not null) Item = new ProjectItem(renamed);
         });
         DeleteCommand = new RelayCommand(async () =>
         {
             Sources.Leave();
+            Voices.Leave();
             if (await shell.Dialogs.DeleteProjectAsync(shell, Item.Dto)) shell.ShowProjects();
         });
         OpenFolderCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(Item.Dto.FolderPath));
         Settings = new ProjectSettingsViewModel(shell, this);
         ShowSourcesCommand = new RelayCommand(() => IsSourcesTab = true);
+        ShowVoicesCommand = new RelayCommand(() => IsVoicesTab = true);
         // A project without a template, or whose template was deleted, opens on its settings, where
         // it chooses one (33, case 1; D83);
         // the others on their sources, the first step of the work (S3).
         _tab = project.Template is not { TemplateDeleted: false } ? ProjectTab.Settings : ProjectTab.Sources;
         _ = Settings.RefreshAsync();
         _ = Sources.RefreshAsync();
+        // The voices give the tab its badge and the banner its pill, whatever tab shows (S4).
+        _ = Voices.RefreshAsync();
     }
 
     protected override void OnLanguageChanged() => Item = new ProjectItem(Item.Dto);
 
     public ProjectSettingsViewModel Settings { get; }
     public SourcesViewModel Sources { get; }
+    public VoicesViewModel Voices { get; }
     public ICommand ShowSourcesCommand { get; }
+    public ICommand ShowVoicesCommand { get; }
 
     public bool IsSummaryTab
     {
@@ -95,6 +104,12 @@ public sealed class ProjectViewModel : ObservableObject
     {
         get => _tab == ProjectTab.Sources;
         set { if (value) SetTab(ProjectTab.Sources); }
+    }
+
+    public bool IsVoicesTab
+    {
+        get => _tab == ProjectTab.Voices;
+        set { if (value) SetTab(ProjectTab.Voices); }
     }
 
     public bool IsSettingsTab
@@ -109,10 +124,27 @@ public sealed class ProjectViewModel : ObservableObject
         _tab = tab;
         Raise(nameof(IsSummaryTab));
         Raise(nameof(IsSourcesTab));
+        Raise(nameof(IsVoicesTab));
         Raise(nameof(IsSettingsTab));
         if (tab == ProjectTab.Settings) _ = Settings.RefreshAsync();
         if (tab == ProjectTab.Sources) _ = Sources.RefreshAsync();
         else Sources.Leave();
+        // Leaving the voices stops a sample that plays.
+        if (tab == ProjectTab.Voices) _ = Voices.RefreshAsync();
+        else Voices.Leave();
+    }
+
+    /// <summary>The tabs' counts (51 A): the sources, and the characters in the warning color when the
+    /// voices need the user, who also sees «Voces por confirmar» in the banner.</summary>
+    public string SourcesBadge => Item.Dto.SourceCount > 0 ? Item.Dto.SourceCount.ToString("N0", Loc.Instance.Culture) : "";
+    public string VoicesBadge => Voices.CharacterCount > 0 ? Voices.CharacterCount.ToString("N0", Loc.Instance.Culture) : "";
+    public bool VoicesAttention => Voices.NeedsAttention;
+
+    /// <summary>Called by <see cref="VoicesViewModel"/> after each refresh.</summary>
+    public void OnVoicesChanged()
+    {
+        Raise(nameof(VoicesBadge));
+        Raise(nameof(VoicesAttention));
     }
 
     /// <summary>After the Host restarted, the project is opened again so its sources go on.</summary>
@@ -155,6 +187,7 @@ public sealed class ProjectViewModel : ObservableObject
             Raise(nameof(Meta));
             Raise(nameof(HasSources));
             Raise(nameof(SourceCountText));
+            Raise(nameof(SourcesBadge));
             _shell.RefreshStatus();
         }
     }
@@ -176,6 +209,7 @@ public sealed class ProjectViewModel : ObservableObject
             Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id));
             await Settings.RefreshAsync();
             if (IsSourcesTab) await Sources.RefreshAsync();
+            await Voices.RefreshAsync();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable)
         {
@@ -250,7 +284,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string NoiseReductionState => Loc.Text(NoiseReduction ? "Settings.Noise.On" : "Settings.Noise.Off");
 
-    /// <summary>Minimum similarity as a whole percentage (30–95).</summary>
+    /// <summary>Minimum similarity as a whole percentage, within D88's range (10–70).</summary>
     public double SimilarityPercent
     {
         get => Math.Round(_processing.VoiceMinSimilarity * 100);

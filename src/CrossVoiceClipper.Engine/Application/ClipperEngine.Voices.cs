@@ -1,0 +1,661 @@
+using System.Globalization;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+namespace CrossVoiceClipper.Engine.Application;
+
+/// <summary>Slice S4, voices (D13, D15, D85–D88): a project's characters, the references the user
+/// confirms, recognition across all its sources, the varied samples to assign and the single-voice
+/// question. Recognition is worked out from the stored fingerprints, never by running a model, and kept
+/// until something it depends on changes.</summary>
+public sealed partial class ClipperEngine
+{
+    public const int VoiceNameMaxLength = 40;
+
+    readonly object _voicesSync = new();
+    int _recognitionVersion;
+    (Guid Project, int Version, string Sources, Recognition Value)? _recognitionCache;
+
+    /// <summary>What recognition says about a project now.</summary>
+    sealed class Recognition
+    {
+        public required ProjectSources Sources { get; init; }
+        public required ProjectVoicesData Data { get; init; }
+        public required IReadOnlyDictionary<Guid, PreparationRecord> Preparations { get; init; }
+        /// <summary>Files whose preparation is finished and matches what they depend on now.</summary>
+        public required HashSet<Guid> Current { get; init; }
+        public required IReadOnlyDictionary<Guid, VoiceRecord> Voices { get; init; }
+        public required IReadOnlyDictionary<Guid, VoiceModel> Models { get; init; }
+        public required IReadOnlyDictionary<Guid, (double Min, double Margin, bool Automatic)> Strictness { get; init; }
+        /// <summary>Recognition as it was before the project's last answers, for the meter (D93); null with fewer.</summary>
+        public Recognition? Previous { get; init; }
+
+        /// <summary>For each phrase, where the previous one of its file ends and the next one starts (D94).</summary>
+        public IReadOnlyDictionary<string, (long? PreviousEnd, long? NextStart)> Neighbours => _neighbours ??= BuildNeighbours();
+        IReadOnlyDictionary<string, (long? PreviousEnd, long? NextStart)>? _neighbours;
+
+        Dictionary<string, (long? PreviousEnd, long? NextStart)> BuildNeighbours()
+        {
+            var result = new Dictionary<string, (long?, long?)>();
+            foreach (var file in Data.Phrases.GroupBy(p => p.ItemId))
+            {
+                var ordered = file.OrderBy(p => p.StartMs).ToList();
+                long? reached = null;
+                for (var i = 0; i < ordered.Count; i++)
+                {
+                    // The latest end of every earlier phrase, so a longer overlapping one is not entered either.
+                    result[ordered[i].Id] = (reached, i + 1 < ordered.Count ? ordered[i + 1].StartMs : null);
+                    reached = Math.Max(reached ?? long.MinValue, ordered[i].EndMs);
+                }
+            }
+            return result;
+        }
+        public required IReadOnlyDictionary<string, LabelRecord> Labels { get; init; }
+        public required IReadOnlyDictionary<Guid, AnswerRecord> Answers { get; init; }
+        /// <summary>The character of every phrase of a current file, or null.</summary>
+        public required IReadOnlyDictionary<string, Guid?> PhraseVoice { get; init; }
+        /// <summary>What automatic recognition said about the phrases nobody labeled or answered.</summary>
+        public required IReadOnlyDictionary<string, VoiceMatch> Matches { get; init; }
+        public required IReadOnlyDictionary<Guid, long> Speech { get; init; }
+        public required IReadOnlyDictionary<Guid, long> Unrecognized { get; init; }
+        public required IReadOnlyDictionary<Guid, Dictionary<Guid, long>> VoiceSpeech { get; init; }
+        public HashSet<Guid> Asking { get; } = [];
+
+        public PreparationRecord? Preparation(Guid itemId) => Preparations.GetValueOrDefault(itemId);
+
+        public int References(Guid voiceId) => Models.TryGetValue(voiceId, out var model) ? model.References.Count : 0;
+
+        public bool Recognizes(Guid voiceId) => References(voiceId) >= VoiceRules.MinReferences;
+
+        public double UnrecognizedShare(Guid itemId) =>
+            Speech.GetValueOrDefault(itemId) is > 0 and var speech ? Unrecognized.GetValueOrDefault(itemId) / (double)speech : 0;
+
+        public ItemVoicesDto? ItemVoices(Guid itemId)
+        {
+            if (!Current.Contains(itemId)) return null;
+            var speech = Speech.GetValueOrDefault(itemId);
+            var heard = VoiceSpeech.GetValueOrDefault(itemId) ?? [];
+            var names = heard.Where(v => v.Value >= Math.Max(1500, speech * 0.05) && Voices.ContainsKey(v.Key))
+                .OrderByDescending(v => v.Value).Select(v => Voices[v.Key].Name).ToList();
+            // The Sources column (53 A) still shows the speech nobody recognizes where it matters: a file that
+            // asks the single-voice question, or one with more than a quarter of it once a character is
+            // recognized. D90 removed only the left-panel notice for those files.
+            var worth = Asking.Contains(itemId) || !Answers.ContainsKey(itemId) && Voices.Keys.Any(Recognizes)
+                && UnrecognizedShare(itemId) > VoiceRules.UnrecognizedShare;
+            return new ItemVoicesDto(names, speech, Unrecognized.GetValueOrDefault(itemId), worth);
+        }
+    }
+
+    void InvalidateRecognition()
+    {
+        lock (_voicesSync)
+        {
+            _recognitionVersion++;
+            _recognitionCache = null;
+        }
+    }
+
+    /// <summary>Recognition of the open project changed (Settings' strictness): tell its pages.</summary>
+    void RaiseOpenVoices()
+    {
+        Guid? project;
+        lock (_acquisitionSync) project = _openProject;
+        if (project is { } id)
+        {
+            RaiseVoices(id);
+            RaiseSources(id);
+        }
+    }
+
+    /// <summary>The project's recognition, from the cache while nothing it depends on changed: the voices
+    /// data (any write invalidates it) and the sources as they are now (files added, copied again,
+    /// renamed, or their states), compared by a short signature (review 6). Called inside the Engine's lock.</summary>
+    Recognition RecognitionFor(Guid projectId, string folder, ProjectSources? sources = null)
+    {
+        sources ??= ProjectStore.ReadSources(folder);
+        var signature = SourcesSignature(sources);
+        int version;
+        lock (_voicesSync)
+        {
+            if (_recognitionCache is { } cache && cache.Project == projectId && cache.Version == _recognitionVersion && cache.Sources == signature)
+                return cache.Value;
+            version = _recognitionVersion;
+        }
+        var value = BuildRecognition(sources, ProjectStore.ReadVoices(folder));
+        lock (_voicesSync)
+            if (version == _recognitionVersion) _recognitionCache = (projectId, version, signature, value);
+        return value;
+    }
+
+    static string SourcesSignature(ProjectSources sources)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var s in sources.Sources) text.Append(s.Id).Append(s.Name).Append(s.ManualLanguage).Append(s.RangeStartMs).Append(s.RangeEndMs).Append('|');
+        foreach (var i in sources.Items)
+            text.Append(i.Id).Append(i.Name).Append(i.State).Append(i.AudioSha256).Append(i.AudioFile).Append(i.ManualLanguage).Append(i.DetectedLanguage).Append('|');
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text.ToString())));
+    }
+
+    Recognition BuildRecognition(ProjectSources sources, ProjectVoicesData data, Guid? overrideVoice = null, double overrideMin = 0, double overrideMargin = 0,
+        bool withPrevious = true)
+    {
+        var defaults = ReadProcessing();
+        var preparations = data.Preparations.ToDictionary(p => p.ItemId);
+        var sourceOf = sources.Sources.ToDictionary(s => s.Id);
+        var current = new HashSet<Guid>();
+        foreach (var item in sources.Items)
+            if (item.State == SourceItemState.Ready && sourceOf.TryGetValue(item.SourceId, out var source)
+                && preparations.TryGetValue(item.Id, out var preparation) && preparation.State == PreparationState.Prepared && IsCurrent(source, item, preparation))
+                current.Add(item.Id);
+        var voices = data.Voices.ToDictionary(v => v.Id);
+        var referencesOf = data.Voices.ToDictionary(v => v.Id, v =>
+            (IReadOnlyList<float[]>)data.Labels.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == v.Id && l.Vector is not null).Select(l => l.Vector!).ToList());
+        var others = data.Labels.Where(l => l.Kind == PhraseLabelKind.Other && l.Vector is not null).Select(l => l.Vector!).ToList();
+        // A character without its own values follows the automatic strictness (D91), from Settings' values.
+        var strictness = data.Voices.ToDictionary(v => v.Id, v => v.Id == overrideVoice
+            ? (overrideMin, overrideMargin, false)
+            : v.MinSimilarity is { } own ? (own, v.Margin ?? defaults.VoiceMargin, false)
+            : (AutoStrictness.Minimum(referencesOf[v.Id], others, defaults.VoiceMinSimilarity), defaults.VoiceMargin, true));
+        var models = data.Voices.ToDictionary(v => v.Id, v => new VoiceModel(v.Id, referencesOf[v.Id], strictness[v.Id].Item1, strictness[v.Id].Item2));
+        var usable = models.Values.Where(m => m.References.Count >= VoiceRules.MinReferences).ToList();
+        var labels = data.Labels.ToDictionary(l => l.PhraseId);
+        var answers = data.Answers.ToDictionary(a => a.ItemId);
+        var phraseVoice = new Dictionary<string, Guid?>();
+        var matches = new Dictionary<string, VoiceMatch>();
+        var speech = new Dictionary<Guid, long>();
+        var unrecognized = new Dictionary<Guid, long>();
+        var voiceSpeech = new Dictionary<Guid, Dictionary<Guid, long>>();
+        foreach (var phrase in data.Phrases)
+        {
+            if (!current.Contains(phrase.ItemId)) continue;
+            Guid? voice = null;
+            // A reference or «con ruido» (D92) is its character's; only references shape the voice.
+            if (labels.TryGetValue(phrase.Id, out var label)) voice = label.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy ? label.VoiceId : null;
+            else if (answers.TryGetValue(phrase.ItemId, out var answer)) voice = answer.VoiceId;
+            else if (phrase.Vector is not null)
+            {
+                var match = VoiceMatcher.Match(phrase.Vector, usable, others);
+                matches[phrase.Id] = match;
+                voice = match.VoiceId;
+            }
+            phraseVoice[phrase.Id] = voice;
+            speech[phrase.ItemId] = speech.GetValueOrDefault(phrase.ItemId) + phrase.DurationMs;
+            if (voice is { } v)
+            {
+                if (!voiceSpeech.TryGetValue(phrase.ItemId, out var heard)) voiceSpeech[phrase.ItemId] = heard = [];
+                heard[v] = heard.GetValueOrDefault(v) + phrase.DurationMs;
+            }
+            else unrecognized[phrase.ItemId] = unrecognized.GetValueOrDefault(phrase.ItemId) + phrase.DurationMs;
+        }
+        // The meter (D93) needs recognition without the project's last answers.
+        var previous = withPrevious && overrideVoice is null && data.Labels.Count >= VoiceRules.LearningAnswers && usable.Count > 0
+            ? BuildRecognition(sources, data with { Labels = data.Labels.OrderBy(l => l.LabeledUtc).SkipLast(VoiceRules.LearningAnswers).ToList() }, withPrevious: false)
+            : null;
+        var recognition = new Recognition
+        {
+            Sources = sources, Data = data, Preparations = preparations, Current = current, Voices = voices, Models = models,
+            Strictness = strictness, Labels = labels, Answers = answers, PhraseVoice = phraseVoice, Matches = matches,
+            Speech = speech, Unrecognized = unrecognized, VoiceSpeech = voiceSpeech, Previous = previous,
+        };
+        foreach (var item in Questions(recognition)) recognition.Asking.Add(item);
+        return recognition;
+    }
+
+    /// <summary>Files that ask the single-voice question (D85): one voice holds nearly all their speech,
+    /// nobody answered for them, the user did not say «No, hay más voces», and the confirmed voices do
+    /// not already recognize them.</summary>
+    static IEnumerable<Guid> Questions(Recognition r) => r.Sources.Items
+        .Where(i => r.Current.Contains(i.Id) && !r.Answers.ContainsKey(i.Id) && !r.Data.Flagged(i.Id, ItemFlags.SingleVoiceDeclined)
+            && r.Preparations[i.Id].LargestShare >= VoiceRules.SingleVoiceShare && r.Speech.GetValueOrDefault(i.Id) > 0
+            && r.UnrecognizedShare(i.Id) > VoiceRules.UnrecognizedShare)
+        .Select(i => i.Id);
+
+    // ------------------------------------------------------------------ reading (51 A)
+
+    /// <summary>The Voices tab: the characters, «Muestras por asignar» (<paramref name="pool"/> samples,
+    /// or only one file's with <paramref name="itemId"/>, which the Desktop no longer asks for since D90),
+    /// the single-voice questions and the answered sources.</summary>
+    public ProjectVoicesDto GetVoices(Guid projectId, int pool = VoiceRules.SampleLimit, Guid? itemId = null)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var r = RecognitionFor(projectId, folder);
+            var questions = Questions(r).ToList();
+            var asking = questions.ToHashSet();
+            var visible = r.Sources.Sources.SelectMany(s => Visible(r.Sources, s.Id)).ToList();
+            // Samples come from the prepared files that nobody answered for and that do not ask the question.
+            var poolItems = visible.Where(i => r.Current.Contains(i.Id) && !r.Answers.ContainsKey(i.Id) && !asking.Contains(i.Id)
+                && (itemId is null || i.Id == itemId)).ToList();
+            var samplesOf = r.Data.Phrases.Where(p => p.SampleRank is not null).GroupBy(p => p.ItemId).ToDictionary(g => g.Key, g => g.ToList());
+            var byItem = poolItems.Select(i => (samplesOf.GetValueOrDefault(i.Id) ?? [])
+                    .Where(p => r.Labels.ContainsKey(p.Id) || r.PhraseVoice.GetValueOrDefault(p.Id) is null)
+                    .OrderBy(p => p.SampleRank).ToList())
+                .Where(list => list.Count > 0).ToList();
+            var interleaved = new List<PhraseRecord>();
+            for (var round = 0; byItem.Any(l => l.Count > round); round++)
+                foreach (var list in byItem.Where(l => l.Count > round)) interleaved.Add(list[round]);
+            var take = Math.Clamp(pool, 1, 500);
+            var shown = interleaved.Take(take).Select(p => Phrase(folder, r, p)).ToList();
+            var voices = r.Data.Voices.Select(v => VoiceDtoOf(r, v)).ToList();
+            var prepared = visible.Count(i => r.Current.Contains(i.Id));
+            var modelsReady = _preparer.Ready;
+            var preparing = visible.Count(i => i.State == SourceItemState.Ready && i.AudioFile is not null
+                && PreparationOf(r.Sources.Sources.First(s => s.Id == i.SourceId), i, r.Preparation(i.Id), modelsReady).State
+                    is PreparationState.Queued or PreparationState.Transcribing or PreparationState.AnalyzingVoices);
+            string? restarted;
+            lock (_prepareSync)
+                restarted = _prepareRestarted is { } notice && notice.Project == projectId
+                    && visible.Any(i => i.Id == notice.Item) && !r.Current.Contains(notice.Item) ? notice.Name : null;
+            return new ProjectVoicesDto(projectId, voices, shown, shown.Count(p => p.Label is not null), Math.Max(0, interleaved.Count - shown.Count),
+                byItem.Count, questions.Select(id => Question(folder, r, id)).ToList(),
+                r.Data.Answers.Where(a => r.Sources.Items.Any(i => i.Id == a.ItemId)).Select(a => AnsweredOf(r, a)).ToList(),
+                prepared, visible.Count, preparing, modelsReady, VoiceRules.MinReferences, restarted);
+        }
+    }
+
+    /// <summary>A character's detail (51, shared): its references, suggestions that look like it, and
+    /// how much of the project its strictness recognizes.</summary>
+    public VoiceDetailDto GetVoice(Guid projectId, Guid voiceId)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var r = RecognitionFor(projectId, folder);
+            var voice = r.Voices.GetValueOrDefault(voiceId) ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
+            var references = r.Data.Labels.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == voiceId)
+                .OrderBy(l => l.LabeledUtc).Select(l => Phrase(folder, r, l)).Where(p => p is not null).Select(p => p!).ToList();
+            return new VoiceDetailDto(projectId, VoiceDtoOf(r, voice), references, Suggestions(folder, r, voiceId), Count(r, voiceId));
+        }
+    }
+
+    /// <summary>The character of every phrase of the project's prepared files (the live check compares it
+    /// with a known truth).</summary>
+    internal IReadOnlyDictionary<string, Guid?> PhraseVoices(Guid projectId)
+    {
+        lock (_sync) return RecognitionFor(projectId, ProjectFolder(projectId)).PhraseVoice;
+    }
+
+    /// <summary>What a strictness would recognize for one character, before it is chosen (D87 point 8).</summary>
+    public VoiceCountDto GetVoiceCount(Guid projectId, Guid voiceId, double minSimilarity, double margin)
+    {
+        CheckStrictness(minSimilarity, margin);
+        lock (_sync)
+        {
+            var r = RecognitionFor(projectId, ProjectFolder(projectId));
+            if (r.Data.Voices.All(v => v.Id != voiceId)) throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
+            return Count(BuildRecognition(r.Sources, r.Data, voiceId, minSimilarity, margin), voiceId);
+        }
+    }
+
+    static VoiceDto VoiceDtoOf(Recognition r, VoiceRecord v)
+    {
+        var references = r.References(v.Id);
+        var answered = r.Data.Answers.Count(a => a.VoiceId == v.Id);
+        var state = references >= VoiceRules.MinReferences ? VoiceState.Recognized
+            : references > 0 ? VoiceState.NeedsMore
+            : answered > 0 ? VoiceState.AnsweredOnly : VoiceState.NoReferences;
+        var (min, margin, automatic) = r.Strictness[v.Id];
+        return new VoiceDto(v.Id, v.Name, references, state, new VoiceStrictnessDto(min, margin, automatic), answered, Security(r, v.Id), Learning(r, v.Id));
+    }
+
+    /// <summary>The meter's bar (D93): of the phrases recognition gives the character by itself now, the share
+    /// the project's last answers left as they were (given before and now); references, «con ruido» and whole
+    /// answered sources are left out, since they never change (review). Null until it was already recognized
+    /// before those answers.</summary>
+    static double? Learning(Recognition r, Guid voiceId)
+    {
+        if (!r.Recognizes(voiceId) || r.Previous is not { } before || !before.Recognizes(voiceId)) return null;
+        var now = r.Matches.Where(p => p.Value.VoiceId == voiceId).Select(p => p.Key).ToHashSet();
+        var then = before.Matches.Where(p => p.Value.VoiceId == voiceId).Select(p => p.Key).ToHashSet();
+        if (now.Count == 0) return null;
+        var changed = now.Count(p => !then.Contains(p)) + then.Count(p => !now.Contains(p));
+        return Math.Round(Math.Clamp(1 - changed / (double)now.Count, 0, 1), 3);
+    }
+
+    /// <summary>The meter (D91): of the phrases recognition decides on its own that look like the character
+    /// (recognized as it, or doubtful for it), the share recognized; 1 when nothing is left undecided
+    /// (everything like it is confirmed, review 7); null while it is not recognized.</summary>
+    static double? Security(Recognition r, Guid voiceId)
+    {
+        if (!r.Recognizes(voiceId) || !r.Models.TryGetValue(voiceId, out var model)) return null;
+        int recognized = 0, doubtful = 0;
+        foreach (var match in r.Matches.Values)
+        {
+            if (match.VoiceId == voiceId) recognized++;
+            else if (VoiceMatcher.Doubtful(match, model)) doubtful++;
+        }
+        return recognized + doubtful == 0 ? 1.0 : Math.Round(recognized / (double)(recognized + doubtful), 3);
+    }
+
+    static VoiceCountDto Count(Recognition r, Guid voiceId)
+    {
+        var phrases = r.Data.Phrases.Where(p => r.PhraseVoice.TryGetValue(p.Id, out var v) && v == voiceId).ToList();
+        var model = r.Models.GetValueOrDefault(voiceId);
+        var doubtful = model is null ? 0 : r.Matches.Values.Count(m => VoiceMatcher.Doubtful(m, model));
+        return new VoiceCountDto(phrases.Count, phrases.Sum(p => p.DurationMs), phrases.Select(p => p.ItemId).Distinct().Count(), doubtful);
+    }
+
+    /// <summary>A character's suggestions, which learn from every answer (D90): first phrases that look like
+    /// it and nobody attributed to anyone, most alike first; then a few phrases already attributed to it,
+    /// one per file, least alike first, to catch a voice that slipped in. From prepared files nobody
+    /// answered for; never a phrase confirmed for a character. A phrase marked «No es de la lista» from
+    /// this character's suggestions is not suggested to it again, but may be to another character; one
+    /// marked in «Muestras por asignar» is suggested only to a character added after it was marked: a new
+    /// character starts its confirmations from zero.</summary>
+    static List<PhraseDto> Suggestions(string folder, Recognition r, Guid voiceId)
+    {
+        if (!r.Models.TryGetValue(voiceId, out var model) || model.References.Count == 0) return [];
+        var created = r.Voices[voiceId].CreatedUtc;
+        var (min, _, _) = r.Strictness[voiceId];
+        var candidates = r.Data.Phrases
+            .Where(p => r.Current.Contains(p.ItemId) && p.Vector is not null && !p.Unstable && !r.Answers.ContainsKey(p.ItemId)
+                && p.DurationMs is >= (long)(VoiceRules.SampleMin * 1000) and <= (long)(VoiceRules.SampleMax * 1000)
+                && (!r.Labels.TryGetValue(p.Id, out var label) || label.Kind == PhraseLabelKind.Other
+                    && (label.VoiceId is { } from ? from != voiceId : label.LabeledUtc < created)))
+            .Select(p => (Phrase: p, Score: VoiceMath.Dot(p.Vector!, model.Centroid)))
+            .ToList();
+        var doubtful = candidates
+            .Where(x => r.PhraseVoice.GetValueOrDefault(x.Phrase.Id) is null && x.Score >= min - VoiceRules.DoubtfulBand)
+            .OrderByDescending(x => x.Score).Take(VoiceRules.SuggestionLimit)
+            .Select(x => Phrase(folder, r, x.Phrase) with { Similarity = Math.Round(x.Score, 3) });
+        var attributed = candidates
+            .Where(x => !r.Labels.ContainsKey(x.Phrase.Id) && r.PhraseVoice.GetValueOrDefault(x.Phrase.Id) == voiceId)
+            .GroupBy(x => x.Phrase.ItemId).Select(g => g.MinBy(x => x.Score))
+            .OrderBy(x => x.Score).Take(VoiceRules.AttributedLimit)
+            .Select(x => Phrase(folder, r, x.Phrase) with { Similarity = Math.Round(x.Score, 3), Attributed = true });
+        return [.. doubtful, .. attributed];
+    }
+
+    SingleVoiceQuestionDto Question(string folder, Recognition r, Guid itemId)
+    {
+        var item = r.Sources.Items.First(i => i.Id == itemId);
+        var source = r.Sources.Sources.First(s => s.Id == item.SourceId);
+        var phrases = r.Data.Phrases.Where(p => p.ItemId == itemId).ToList();
+        var samples = phrases.Where(p => p.SampleRank is not null).OrderBy(p => p.SampleRank).Take(3).Select(p => Phrase(folder, r, p)).ToList();
+        // A character whose references resemble the file's voice is proposed by name.
+        Guid? suggested = null;
+        var vectors = phrases.Where(p => p.Vector is not null).Select(p => p.Vector!).ToList();
+        if (vectors.Count > 0)
+        {
+            var center = VoiceMath.Normalize(VoiceMath.Mean(vectors));
+            var best = r.Models.Values.Where(m => m.References.Count > 0)
+                .Select(m => (m.Id, Score: VoiceMath.Dot(center, m.Centroid))).OrderByDescending(x => x.Score).FirstOrDefault();
+            if (best.Id != Guid.Empty && best.Score >= r.Strictness[best.Id].Min) suggested = best.Id;
+        }
+        return new SingleVoiceQuestionDto(itemId, item.Name, source.Id, source.Name, source.Kind, samples, suggested);
+    }
+
+    static AnsweredItemDto AnsweredOf(Recognition r, AnswerRecord answer)
+    {
+        var item = r.Sources.Items.First(i => i.Id == answer.ItemId);
+        var source = r.Sources.Sources.First(s => s.Id == item.SourceId);
+        return new AnsweredItemDto(item.Id, item.Name, source.Id, source.Name, answer.VoiceId);
+    }
+
+    static PhraseDto Phrase(string folder, Recognition r, PhraseRecord p)
+    {
+        var item = r.Sources.Items.First(i => i.Id == p.ItemId);
+        var source = r.Sources.Sources.First(s => s.Id == item.SourceId);
+        var label = r.Labels.GetValueOrDefault(p.Id);
+        var (playStart, playEnd) = PlayWindow(r, p.Id, p.StartMs, p.EndMs, item.DurationMs);
+        return new PhraseDto(p.Id, item.Id, item.Name, source.Id, source.Name, p.StartMs, p.EndMs, p.Text,
+            item.AudioFile is null ? null : AudioPath(folder, item.AudioFile), label?.Kind, label?.VoiceId, PlayStartMs: playStart, PlayEndMs: playEnd);
+    }
+
+    /// <summary>What a sample plays (D94): 0.10 s before its start and 0.25 s after its end, never into the
+    /// previous or next phrase of its file, nor before 0 or past the file's end.</summary>
+    static (long Start, long End) PlayWindow(Recognition r, string phraseId, long start, long end, long? duration)
+    {
+        var (previousEnd, nextStart) = r.Neighbours.GetValueOrDefault(phraseId);
+        var playStart = Math.Max(Math.Max(0, start - VoiceRules.PlayLeadMs), Math.Min(start, previousEnd ?? 0));
+        var playEnd = end + VoiceRules.PlayTailMs;
+        if (nextStart is { } next) playEnd = Math.Min(playEnd, Math.Max(end, next));
+        if (duration is { } length) playEnd = Math.Min(playEnd, Math.Max(end, length));
+        return (playStart, playEnd);
+    }
+
+    static PhraseDto? Phrase(string folder, Recognition r, LabelRecord l)
+    {
+        var item = r.Sources.Items.FirstOrDefault(i => i.Id == l.ItemId);
+        if (item is null) return null;
+        var source = r.Sources.Sources.First(s => s.Id == item.SourceId);
+        var (playStart, playEnd) = PlayWindow(r, l.PhraseId, l.StartMs, l.EndMs, item.DurationMs);
+        return new PhraseDto(l.PhraseId, item.Id, item.Name, source.Id, source.Name, l.StartMs, l.EndMs, l.Text,
+            item.AudioFile is null ? null : AudioPath(folder, item.AudioFile), l.Kind, l.VoiceId, PlayStartMs: playStart, PlayEndMs: playEnd);
+    }
+
+    // ------------------------------------------------------------------ characters
+
+    /// <summary>Names are unique in the project and safe in a file name, since they name the exported
+    /// files (D26, D87 point 9).</summary>
+    static string CheckVoiceName(string? name, IEnumerable<VoiceRecord> voices, Guid? except = null)
+    {
+        var trimmed = (name ?? "").Trim();
+        if (trimmed.Length == 0) throw new ClipperException(ErrorCodes.VoiceNameEmpty);
+        if (trimmed.Length > VoiceNameMaxLength)
+            throw new ClipperException(ErrorCodes.VoiceNameTooLong, trimmed, ClipperException.Arg("max", VoiceNameMaxLength.ToString(CultureInfo.InvariantCulture)));
+        if (trimmed.Any(c => char.IsControl(c) || Path.GetInvalidFileNameChars().Contains(c)) || trimmed.EndsWith('.') || ProjectName.IsReservedDeviceName(trimmed))
+            throw new ClipperException(ErrorCodes.VoiceNameInvalid, trimmed, ClipperException.Arg("name", trimmed));
+        if (voices.Any(v => v.Id != except && string.Equals(v.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
+            throw new ClipperException(ErrorCodes.VoiceNameTaken, trimmed, ClipperException.Arg("name", trimmed));
+        return trimmed;
+    }
+
+    VoiceRecord NewVoice(string? name, IReadOnlyList<VoiceRecord> voices) =>
+        new(Guid.NewGuid(), CheckVoiceName(name, voices), voices.Count == 0 ? 0 : voices.Max(v => v.Position) + 1, _time.GetUtcNow(), null, null);
+
+    public VoiceDto AddVoice(Guid projectId, VoiceCreateRequest request)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var data = ProjectStore.ReadVoices(folder, withVectors: false);
+            var voice = NewVoice(request.Name, data.Voices);
+            ProjectStore.AddVoice(folder, voice);
+            Log(DiagnosticLevels.Info, EventCodes.VoiceAdded, ClipperException.Arg("name", voice.Name));
+            VoicesChanged(projectId);
+            return VoiceOf(projectId, folder, voice.Id);
+        }
+    }
+
+    public VoiceDto RenameVoice(Guid projectId, Guid voiceId, VoiceNameRequest request)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var data = ProjectStore.ReadVoices(folder, withVectors: false);
+            var voice = data.Voices.FirstOrDefault(v => v.Id == voiceId) ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
+            var name = CheckVoiceName(request.Name, data.Voices, voiceId);
+            if (name != voice.Name)
+            {
+                ProjectStore.RenameVoice(folder, voiceId, name);
+                Log(DiagnosticLevels.Info, EventCodes.VoiceRenamed, new Dictionary<string, string> { ["from"] = voice.Name, ["to"] = name });
+            }
+            VoicesChanged(projectId);
+            return VoiceOf(projectId, folder, voiceId);
+        }
+    }
+
+    /// <summary>Removes a character (D87 point 9): its references go back to the samples to assign and
+    /// its answers are undone.</summary>
+    public void RemoveVoice(Guid projectId, Guid voiceId)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var voice = ProjectStore.ReadVoices(folder, withVectors: false).Voices.FirstOrDefault(v => v.Id == voiceId)
+                ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
+            ProjectStore.DeleteVoice(folder, voiceId);
+            Log(DiagnosticLevels.Info, EventCodes.VoiceRemoved, ClipperException.Arg("name", voice.Name));
+            VoicesChanged(projectId);
+        }
+    }
+
+    static void CheckStrictness(double minSimilarity, double margin)
+    {
+        if (minSimilarity is < ProcessingLimits.MinSimilarityLow - 1e-9 or > ProcessingLimits.MinSimilarityHigh + 1e-9
+            || margin is < ProcessingLimits.MarginLow - 1e-9 or > ProcessingLimits.MarginHigh + 1e-9)
+            throw new ClipperException(ErrorCodes.SettingsOutOfRange, $"{minSimilarity}/{margin}");
+    }
+
+    /// <summary>A character's own strictness (D15); null values follow Settings again.</summary>
+    public VoiceDto SetVoiceStrictness(Guid projectId, Guid voiceId, VoiceStrictnessRequest request)
+    {
+        if (request.MinSimilarity is { } min && request.Margin is { } margin) CheckStrictness(min, margin);
+        else if (request.MinSimilarity is not null || request.Margin is not null)
+            throw new ClipperException(ErrorCodes.InvalidRequest, "both values or neither");
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var voice = ProjectStore.ReadVoices(folder, withVectors: false).Voices.FirstOrDefault(v => v.Id == voiceId)
+                ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
+            ProjectStore.SetVoiceStrictness(folder, voiceId,
+                request.MinSimilarity is { } m ? Math.Round(m, 2) : null, request.Margin is { } g ? Math.Round(g, 2) : null);
+            Log(DiagnosticLevels.Info, EventCodes.VoiceStrictnessChanged, new Dictionary<string, string>
+            {
+                ["name"] = voice.Name,
+                ["value"] = request.MinSimilarity is null ? "default" : $"{request.MinSimilarity:0.00}/{request.Margin:0.00}",
+            });
+            VoicesChanged(projectId);
+            return VoiceOf(projectId, folder, voiceId);
+        }
+    }
+
+    // ------------------------------------------------------------------ confirming
+
+    /// <summary>What the user says about a phrase (D87 point 4): a character's (a reference), «No es de la
+    /// lista», «Varias voces», or nothing. «+ Otro personaje» creates the character with the label.</summary>
+    public void SetPhraseLabel(Guid projectId, string phraseId, PhraseLabelRequest request)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            // The cached recognition holds the voices data as stored now (every write invalidates it).
+            var data = RecognitionFor(projectId, folder).Data;
+            var existing = data.Labels.FirstOrDefault(l => l.PhraseId == phraseId);
+            var phrase = data.Phrases.FirstOrDefault(p => p.Id == phraseId);
+            if (phrase is null && existing is null) throw new ClipperException(ErrorCodes.PhraseNotFound, phraseId);
+            if (request.Kind is null)
+            {
+                ProjectStore.SetLabel(folder, phraseId, null);
+                VoicesChanged(projectId);
+                return;
+            }
+            VoiceRecord? created = null;
+            Guid? voiceId = null;
+            if (request.Kind == PhraseLabelKind.Other && request.VoiceId is { } from)
+            {
+                // «No» on a character's suggestion (D90): «No es de la lista» for every character's recognition,
+                // remembering whose suggestion it was, so only that character is not suggested it again.
+                if (data.Voices.All(v => v.Id != from)) throw new ClipperException(ErrorCodes.VoiceNotFound, from.ToString("D"));
+                voiceId = from;
+            }
+            else if (request.Kind == PhraseLabelKind.Noisy)
+            {
+                // «Es X, con ruido» (D92) names an existing character.
+                if (request.VoiceId is not { } noisy) throw new ClipperException(ErrorCodes.InvalidRequest, "a noisy phrase needs its character");
+                if (data.Voices.All(v => v.Id != noisy)) throw new ClipperException(ErrorCodes.VoiceNotFound, noisy.ToString("D"));
+                voiceId = noisy;
+            }
+            else if (request.Kind == PhraseLabelKind.Voice)
+            {
+                if (request.VoiceId is { } id)
+                {
+                    if (data.Voices.All(v => v.Id != id)) throw new ClipperException(ErrorCodes.VoiceNotFound, id.ToString("D"));
+                    voiceId = id;
+                }
+                else if (data.Voices.FirstOrDefault(v => string.Equals(v.Name, request.NewVoiceName?.Trim(), StringComparison.OrdinalIgnoreCase)) is { } same)
+                    // A name that is already a character's means that character, as «Sí, todo es de X» does (review 16).
+                    voiceId = same.Id;
+                else
+                {
+                    created = NewVoice(request.NewVoiceName, data.Voices);
+                    voiceId = created.Id;
+                }
+            }
+            var label = phrase is not null
+                ? new LabelRecord(phrase.Id, phrase.ItemId, request.Kind.Value, voiceId, phrase.StartMs, phrase.EndMs, phrase.Text, phrase.Vector, _time.GetUtcNow())
+                : existing! with { Kind = request.Kind.Value, VoiceId = voiceId, LabeledUtc = _time.GetUtcNow() };
+            ProjectStore.SetLabel(folder, phraseId, label, created);
+            if (created is not null) Log(DiagnosticLevels.Info, EventCodes.VoiceAdded, ClipperException.Arg("name", created.Name));
+            VoicesChanged(projectId);
+        }
+    }
+
+    /// <summary>«Sí, todo es de X» (D85): the whole file is the character's, by the user's word, without
+    /// references. Both values null undo it («Cambiar la respuesta»).</summary>
+    public void AnswerSource(Guid projectId, Guid itemId, SourceAnswerRequest request)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var sources = ProjectStore.ReadSources(folder);
+            var item = sources.Items.FirstOrDefault(i => i.Id == itemId) ?? throw new ClipperException(ErrorCodes.SourceNotFound, itemId.ToString("D"));
+            var data = ProjectStore.ReadVoices(folder, withVectors: false);
+            if (request.VoiceId is null && request.NewVoiceName is null)
+            {
+                ProjectStore.SetAnswer(folder, itemId, null);
+                VoicesChanged(projectId);
+                return;
+            }
+            var source = sources.Sources.First(s => s.Id == item.SourceId);
+            if (!IsCurrent(source, item, data.Preparations.FirstOrDefault(p => p.ItemId == itemId)))
+                throw new ClipperException(ErrorCodes.ItemNotPrepared, item.Name, ClipperException.Arg("name", item.Name));
+            VoiceRecord? created = null;
+            Guid voiceId;
+            if (request.VoiceId is { } id)
+            {
+                if (data.Voices.All(v => v.Id != id)) throw new ClipperException(ErrorCodes.VoiceNotFound, id.ToString("D"));
+                voiceId = id;
+            }
+            else
+            {
+                // A name that is already a character's means that character.
+                var same = data.Voices.FirstOrDefault(v => string.Equals(v.Name, request.NewVoiceName!.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (same is not null) voiceId = same.Id;
+                else
+                {
+                    created = NewVoice(request.NewVoiceName, data.Voices);
+                    voiceId = created.Id;
+                }
+            }
+            ProjectStore.SetAnswer(folder, itemId, new AnswerRecord(itemId, voiceId, _time.GetUtcNow()), created);
+            ProjectStore.SetItemFlag(folder, itemId, ItemFlags.SingleVoiceDeclined, false, _time.GetUtcNow());
+            Log(DiagnosticLevels.Info, EventCodes.SourceAnswered, new Dictionary<string, string>
+            {
+                ["name"] = item.Name, ["voice"] = created?.Name ?? data.Voices.First(v => v.Id == voiceId).Name,
+            });
+            VoicesChanged(projectId);
+        }
+    }
+
+    /// <summary>«No, hay más voces» on the single-voice question: its samples go to the ones to assign.</summary>
+    public void DeclineSingleVoice(Guid projectId, Guid itemId) => FlagItem(projectId, itemId, ItemFlags.SingleVoiceDeclined);
+
+    void FlagItem(Guid projectId, Guid itemId, string flag)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            if (ProjectStore.ReadSources(folder).Items.All(i => i.Id != itemId)) throw new ClipperException(ErrorCodes.SourceNotFound, itemId.ToString("D"));
+            ProjectStore.SetItemFlag(folder, itemId, flag, true, _time.GetUtcNow());
+            VoicesChanged(projectId);
+        }
+    }
+
+    /// <summary>After a change: recognition is worked out again, and the Voices and Sources pages told.</summary>
+    void VoicesChanged(Guid projectId)
+    {
+        InvalidateRecognition();
+        RaiseVoices(projectId);
+        RaiseSources(projectId);
+    }
+
+    VoiceDto VoiceOf(Guid projectId, string folder, Guid voiceId)
+    {
+        var r = RecognitionFor(projectId, folder);
+        return VoiceDtoOf(r, r.Voices[voiceId]);
+    }
+}

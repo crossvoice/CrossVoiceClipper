@@ -800,7 +800,7 @@ Your clips.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>This audio can't be played on this PC.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} source</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} sources</value></data>
-  <data name="Project.Sources.Next" xml:space="preserve"><value>Preparing the voices comes in a coming version of Clipper; your sources are ready for it.</value></data>
+  <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper prepares your sources on its own: it transcribes them and takes each voice's fingerprint. In «Voices» you say who is speaking.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>See the sources</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Tools</value></data>
   <data name="Models.Tools.Text" xml:space="preserve"><value>Copy the audio of your sources and download links · yt-dlp updates itself</value></data>
@@ -907,6 +907,8 @@ Your clips.</value></data>
   <data name="Lang.yue" xml:space="preserve"><value>Cantonese</value></data>
   <data name="Error.source.remove_blocked.Title" xml:space="preserve"><value>«{name}» can't be removed right now</value></data>
   <data name="Error.source.remove_blocked.Help" xml:space="preserve"><value>Its audio copy is in use, perhaps by another program. Close it and try again; nothing was removed.</value></data>
+  <data name="Error.source.audio_failed.Title" xml:space="preserve"><value>This audio couldn't be played</value></data>
+  <data name="Error.source.audio_failed.Help" xml:space="preserve"><value>Clipper couldn't read this part of the audio copy. Try again; if it keeps failing, add the file again.</value></data>
   <data name="Sources.Confirm.Tooltip" xml:space="preserve"><value>It's {language}: confirm</value></data>
   <data name="Sources.Doubtful.FolderTooltip" xml:space="preserve"><value>Some episodes' language is not certain: check them in the list.</value></data>
   <data name="Templates.Subtitle.Projects.One" xml:space="preserve"><value>{count} project uses it and follows every change</value></data>
@@ -932,4 +934,186 @@ Your clips.</value></data>
   <data name="Error.template.last_category.Title" xml:space="preserve"><value>«{name}» needs at least one category</value></data>
   <data name="Error.template.last_category.Help" xml:space="preserve"><value>Projects use this template. Add another category before removing this one, or change those projects' template.</value></data>
   <data name="Event.template.category_removed" xml:space="preserve"><value>Category removed from {template}: {name}</value></data>
+  <data name="Error.voice.not_found.Title" xml:space="preserve"><value>The character no longer exists</value></data>
+  <data name="Error.voice.not_found.Help" xml:space="preserve"><value>It may have been removed a moment ago. The list has been updated.</value></data>
+  <data name="Error.voice.name_empty.Title" xml:space="preserve"><value>The name is missing</value></data>
+  <data name="Error.voice.name_empty.Help" xml:space="preserve"><value>Type the character's name.</value></data>
+  <data name="Error.voice.name_too_long.Title" xml:space="preserve"><value>The name is too long</value></data>
+  <data name="Error.voice.name_too_long.Help" xml:space="preserve"><value>A character's name has at most {max} characters.</value></data>
+  <data name="Error.voice.name_invalid.Title" xml:space="preserve"><value>That name can't be used</value></data>
+  <data name="Error.voice.name_invalid.Help" xml:space="preserve"><value>«{name}» has characters a file name can't have (\ / : * ? " &lt; &gt; |) or ends in a dot. The name names the exported files.</value></data>
+  <data name="Error.voice.name_taken.Title" xml:space="preserve"><value>That name is taken</value></data>
+  <data name="Error.voice.name_taken.Help" xml:space="preserve"><value>There is already a character called {name}.</value></data>
+  <data name="Error.voice.phrase_not_found.Title" xml:space="preserve"><value>That phrase is no longer there</value></data>
+  <data name="Error.voice.phrase_not_found.Help" xml:space="preserve"><value>Its source may have been removed or prepared again. The list has been updated.</value></data>
+  <data name="Error.voice.item_not_prepared.Title" xml:space="preserve"><value>«{name}» isn't prepared yet</value></data>
+  <data name="Error.voice.item_not_prepared.Help" xml:space="preserve"><value>Wait until its preparation finishes and answer again.</value></data>
+  <data name="Error.voice.prepare_failed.Title" xml:space="preserve"><value>Couldn't be prepared</value></data>
+  <data name="Error.voice.prepare_failed.Help" xml:space="preserve"><value>The audio engine failed twice with this file; the other files go on. Try «Retry»; the details are in the diagnostics.</value></data>
+  <data name="Event.voice.prepared" xml:space="preserve"><value>File prepared: {name} ({phrases} phrases)</value></data>
+  <data name="Event.voice.prepare_retried" xml:space="preserve"><value>The audio engine closed; a file is being prepared again</value></data>
+  <data name="Event.voice.added" xml:space="preserve"><value>Character added: {name}</value></data>
+  <data name="Event.voice.renamed" xml:space="preserve"><value>Character renamed: {from} → {to}</value></data>
+  <data name="Event.voice.removed" xml:space="preserve"><value>Character removed: {name}</value></data>
+  <data name="Event.voice.strictness_changed" xml:space="preserve"><value>Strictness of {name}: {value}</value></data>
+  <data name="Event.voice.source_answered" xml:space="preserve"><value>All the audio of «{name}» is {voice}'s</value></data>
+  <data name="Event.models.gpu_chosen" xml:space="preserve"><value>Graphics card chosen: {name}</value></data>
+  <data name="Voices.Hero.Attention" xml:space="preserve"><value>● Voices to confirm</value></data>
+  <data name="Project.Voices.Show" xml:space="preserve"><value>See the voices</value></data>
+  <data name="Tip.9" xml:space="preserve"><value>Assigning «Not on the list» helps too: it teaches Clipper voices it must not mix up.</value></data>
+  <data name="Tip.10" xml:space="preserve"><value>Preparing is transcribing and taking each voice's fingerprint. It's done once per file; moving the library doesn't repeat it.</value></data>
+  <data name="Tip.11" xml:space="preserve"><value>A lower strictness finds more of a character's phrases, but sends more clips to review.</value></data>
+  <data name="Voices.Title" xml:space="preserve"><value>Voices</value></data>
+  <data name="Voices.Add" xml:space="preserve"><value>Add character</value></data>
+  <data name="Voices.Characters" xml:space="preserve"><value>CHARACTERS</value></data>
+  <data name="Voices.Pending" xml:space="preserve"><value>TO CONFIRM</value></data>
+  <data name="Voices.NoCharacters" xml:space="preserve"><value>No characters yet. Add one or assign samples.</value></data>
+  <data name="Voices.NoCharactersQuestion" xml:space="preserve"><value>No characters yet. Answer the question or add one.</value></data>
+  <data name="Voices.Join" xml:space="preserve"><value>{first} · {second}</value></data>
+  <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} reference</value></data>
+  <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} references</value></data>
+  <data name="Voices.Entry.Step" xml:space="preserve"><value>{step} strictness</value></data>
+  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>{count} missing</value></data>
+  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>{count} missing</value></data>
+  <data name="Voices.Entry.None" xml:space="preserve"><value>No references yet</value></data>
+  <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>very lenient</value></data>
+  <data name="Voices.Step.Lenient" xml:space="preserve"><value>lenient</value></data>
+  <data name="Voices.Step.Normal" xml:space="preserve"><value>normal</value></data>
+  <data name="Voices.Step.Strict" xml:space="preserve"><value>strict</value></data>
+  <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>very strict</value></data>
+  <data name="Voices.Step.Custom" xml:space="preserve"><value>custom</value></data>
+  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automatic</value></data>
+  <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Recognized</value></data>
+  <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Needs more samples</value></data>
+  <data name="Voices.State.NoReferences" xml:space="preserve"><value>Assign it samples</value></data>
+  <data name="Voices.State.AnsweredOnly" xml:space="preserve"><value>✓ A whole source is theirs</value></data>
+  <data name="Voices.Pool.Title" xml:space="preserve"><value>Samples to assign</value></data>
+  <data name="Voices.Pool.Entry" xml:space="preserve"><value>{assigned} of {total} · from {files}</value></data>
+  <data name="Voices.Pool.Files.One" xml:space="preserve"><value>{count} prepared file</value></data>
+  <data name="Voices.Pool.Files.Other" xml:space="preserve"><value>{count} prepared files</value></data>
+  <data name="Voices.Question.Line" xml:space="preserve"><value>{kind} · a single voice</value></data>
+  <data name="Voices.Question.State" xml:space="preserve"><value>● Whose is it?</value></data>
+  <data name="Voices.Models.Title" xml:space="preserve"><value>The audio models are missing</value></data>
+  <data name="Voices.Models.Downloading" xml:space="preserve"><value>The voices are prepared when the download finishes ({percent} %).</value></data>
+  <data name="Voices.Models.Text" xml:space="preserve"><value>The voices are prepared once they are installed.</value></data>
+  <data name="Voices.Models.Show" xml:space="preserve"><value>See Models</value></data>
+  <data name="Voices.Restarted.Title" xml:space="preserve"><value>The audio engine closed and Clipper opened it again</value></data>
+  <data name="Voices.Restarted.Text" xml:space="preserve"><value>{file} is being prepared again. Your voices and references were not touched.</value></data>
+  <data name="Voices.Empty.Title" xml:space="preserve"><value>No sources yet</value></data>
+  <data name="Voices.Empty.Text" xml:space="preserve"><value>Add sources in the Sources tab: they are prepared on their own and their samples show up here.</value></data>
+  <data name="Voices.Preparing.Title" xml:space="preserve"><value>Preparing the sources</value></data>
+  <data name="Voices.Preparing.Text" xml:space="preserve"><value>{prepared} of {total} files prepared. The samples show up as soon as the first one is done; there's no need to wait for all of them.</value></data>
+  <data name="Voices.Waiting.Title" xml:space="preserve"><value>No samples yet</value></data>
+  <data name="Voices.Waiting.Text" xml:space="preserve"><value>They show up as soon as the first source is prepared.</value></data>
+  <data name="Voices.Done.Title" xml:space="preserve"><value>No samples left to assign</value></data>
+  <data name="Voices.Done.Text" xml:space="preserve"><value>Every sample has an answer or is already recognized. «10 more» brings more when there are any.</value></data>
+  <data name="Voices.Pool.Subtitle" xml:space="preserve"><value>Varied phrases from the prepared sources. Listen to each one and say who is speaking: only what you confirm is used as a reference.</value></data>
+  <data name="Voices.Pool.Assigned" xml:space="preserve"><value>{assigned} of {total} assigned</value></data>
+  <data name="Voices.Pool.More" xml:space="preserve"><value>10 more</value></data>
+  <data name="Voices.Who" xml:space="preserve"><value>Who is speaking?</value></data>
+  <data name="Voices.Chip.Other" xml:space="preserve"><value>+ Another character</value></data>
+  <data name="Voices.Chip.NotListed" xml:space="preserve"><value>Not on the list</value></data>
+  <data name="Voices.Chip.Mixed" xml:space="preserve"><value>Several voices or unclear</value></data>
+  <data name="Voices.Chip.NameHint" xml:space="preserve"><value>Character's name</value></data>
+  <data name="Voices.Chip.Clear" xml:space="preserve"><value>Click again to clear the answer</value></data>
+  <data name="Voices.Play" xml:space="preserve"><value>Listen</value></data>
+  <data name="Voices.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Voices.PlayFailed" xml:space="preserve"><value>The audio of this phrase could not be played.</value></data>
+  <data name="Voices.Quote" xml:space="preserve"><value>“{text}”</value></data>
+  <data name="Voices.Meta" xml:space="preserve"><value>{item} · {time} · {length}</value></data>
+  <data name="Voices.Seconds" xml:space="preserve"><value>{n} s</value></data>
+  <data name="Voices.Character.Remove" xml:space="preserve"><value>Remove character…</value></data>
+  <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} reference</value></data>
+  <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} references</value></data>
+  <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} of {min} references</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Their voice is recognized; 5 or more varied references work better. Suggestions learn from every answer: confirming one makes it a reference, and «No» marks it «Not on the list».</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>{count} more reference and their voice is recognized; 5 or more varied ones work better. Until then, their phrases are not recognized or extracted as theirs.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>{count} more references and their voice is recognized; 5 or more varied ones work better. Until then, their phrases are not recognized or extracted as theirs.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Assign them at least {min} samples in «Samples to assign»; 5 or more varied references work better.</value></data>
+  <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>A whole source is theirs because you said so. To recognize their voice in the other sources, assign them at least {min} references.</value></data>
+  <data name="Voices.Character.Empty" xml:space="preserve"><value>No references or suggestions yet.</value></data>
+  <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · confirmed by you</value></data>
+  <data name="Voices.Reference" xml:space="preserve"><value>✓ Reference</value></data>
+  <data name="Voices.Reference.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Very similar</value></data>
+  <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Similar</value></data>
+  <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Already {name}</value></data>
+  <data name="Voices.Suggestion.Rejected" xml:space="preserve"><value>«{text}» now counts as «Not on the list».</value></data>
+  <data name="Voices.Suggestion.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>How well Clipper has learned {name}</value></data>
+  <data name="Voices.Meter.Auto" xml:space="preserve"><value>Automatic strictness · minimum similarity {similarity} % · lead {margin} %</value></data>
+  <data name="Voices.Meter.Manual" xml:space="preserve"><value>Strictness set by hand · minimum similarity {similarity} % · lead {margin} %</value></data>
+  <data name="Voices.Meter.Fix" xml:space="preserve"><value>Set it by hand</value></data>
+  <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Back to automatic</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>The bar is how little your last answers still change what is recognized; the strictness adjusts itself to them.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>The bar is how little your last answers still change what is recognized; the strictness is set by hand.</value></data>
+  <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>It needs {count} more reference: the meter starts once their voice is recognized.</value></data>
+  <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>It needs {count} more references: the meter starts once their voice is recognized.</value></data>
+  <data name="Voices.Meter.Learning" xml:space="preserve"><value>Learning</value></data>
+  <data name="Voices.Meter.Almost" xml:space="preserve"><value>Almost there</value></data>
+  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Recognized · {percent} % learned</value></data>
+  <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Recognized · learning</value></data>
+  <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
+  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Of what sounds like {name}, Clipper already decides {percent} %; {doubtful}.</value></data>
+  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Of what sounds like {name}, Clipper already decides {percent} %.</value></data>
+  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>The bar measures how little your last answers still change: it starts after a few more answers.</value></data>
+  <data name="Voices.Meter.Learned" xml:space="preserve"><value>Learned</value></data>
+  <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} reference</value></data>
+  <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} references</value></data>
+  <data name="Voices.References.Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Voices.References.Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Voices.Suggestion.Unclear" xml:space="preserve"><value>Unclear</value></data>
+  <data name="Voices.Suggestion.UnclearDone" xml:space="preserve"><value>«{text}» is now «Unclear».</value></data>
+  <data name="Voices.Suggestion.Noisy" xml:space="preserve"><value>It's {name}, noisy</value></data>
+  <data name="Voices.Suggestion.NoisyDone" xml:space="preserve"><value>«{text}» counts as {name}'s, noisy, and is not a reference.</value></data>
+  <data name="Voices.Suggestion.Yes" xml:space="preserve"><value>It's {name}</value></data>
+  <data name="Voices.Suggestion.No" xml:space="preserve"><value>No</value></data>
+  <data name="Voices.Answered.Title" xml:space="preserve"><value>All the audio of «{name}» is theirs</value></data>
+  <data name="Voices.Answered.Text" xml:space="preserve"><value>You confirmed it. This source needs no references.</value></data>
+  <data name="Voices.Answered.Change" xml:space="preserve"><value>Change the answer</value></data>
+  <data name="Voices.Strictness.Hint" xml:space="preserve"><value>Stricter: fewer phrases of another person, but more of theirs slip through.</value></data>
+  <data name="Voices.Count.Title" xml:space="preserve"><value>With this strictness, in the whole project</value></data>
+  <data name="Voices.Count.Phrases.One" xml:space="preserve"><value>{count} phrase</value></data>
+  <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} phrases</value></data>
+  <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} file</value></data>
+  <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} files</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} doubtful one would go to review</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} doubtful ones would go to review</value></data>
+  <data name="Voices.Remove.Caption" xml:space="preserve"><value>Remove character</value></data>
+  <data name="Voices.Remove.Question" xml:space="preserve"><value>Remove {name}?</value></data>
+  <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Their {count} reference is no longer used and that sample goes back to «Samples to assign». No audio is deleted.</value></data>
+  <data name="Voices.Remove.Text.Other" xml:space="preserve"><value>Their {count} references are no longer used and those samples go back to «Samples to assign». No audio is deleted.</value></data>
+  <data name="Voices.Remove.TextNone" xml:space="preserve"><value>They have no references. No audio is deleted.</value></data>
+  <data name="Voices.Remove.Answers" xml:space="preserve"><value>Their «Yes, it's all {name}» answers are undone.</value></data>
+  <data name="Voices.Remove.Action" xml:space="preserve"><value>Remove character</value></data>
+  <data name="Voices.NameDialog.Add.Caption" xml:space="preserve"><value>Add character</value></data>
+  <data name="Voices.NameDialog.Add.Action" xml:space="preserve"><value>Add</value></data>
+  <data name="Voices.NameDialog.Rename.Caption" xml:space="preserve"><value>Rename character</value></data>
+  <data name="Voices.NameDialog.Rename.Action" xml:space="preserve"><value>Rename</value></data>
+  <data name="Voices.NameDialog.Name" xml:space="preserve"><value>Character's name</value></data>
+  <data name="Voices.NameDialog.Hint" xml:space="preserve"><value>The name names the exported files (Mando_hello1_…), so it can't repeat in the project.</value></data>
+  <data name="Voices.Question.Eyebrow" xml:space="preserve"><value>A SINGLE VOICE</value></data>
+  <data name="Voices.Question.Title" xml:space="preserve"><value>Only one voice is heard in «{name}»</value></data>
+  <data name="Voices.Question.Text" xml:space="preserve"><value>Listen to these samples. If all the audio is the same character's, there's no need to confirm samples one by one.</value></data>
+  <data name="Voices.Question.Ask" xml:space="preserve"><value>Whose is all the audio of this source?</value></data>
+  <data name="Voices.Question.Yes" xml:space="preserve"><value>Yes, it's all {name}</value></data>
+  <data name="Voices.Question.YesEmpty" xml:space="preserve"><value>Yes, it's all…</value></data>
+  <data name="Voices.Question.No" xml:space="preserve"><value>No, there are more voices</value></data>
+  <data name="Voices.Question.Hint" xml:space="preserve"><value>You can change the answer whenever you want.</value></data>
+  <data name="Sources.Column.Preparation" xml:space="preserve"><value>Preparation</value></data>
+  <data name="Sources.Column.Voices" xml:space="preserve"><value>Voices heard</value></data>
+  <data name="Sources.Prep.WaitingModels" xml:space="preserve"><value>Waiting for the models</value></data>
+  <data name="Sources.Prep.Queued" xml:space="preserve"><value>Queued for preparation</value></data>
+  <data name="Sources.Prep.Transcribing" xml:space="preserve"><value>Transcribing</value></data>
+  <data name="Sources.Prep.Analyzing" xml:space="preserve"><value>Analyzing the voices</value></data>
+  <data name="Sources.Prep.Prepared" xml:space="preserve"><value>✓ Prepared</value></data>
+  <data name="Sources.Prep.Failed" xml:space="preserve"><value>Couldn't be prepared</value></data>
+  <data name="Sources.Folder.Prepared" xml:space="preserve"><value>{prepared} of {total} prepared</value></data>
+  <data name="Sources.Voices.Separator" xml:space="preserve"><value> · </value></data>
+  <data name="Sources.Voices.Unrecognized" xml:space="preserve"><value>{minutes} min unrecognized</value></data>
+  <data name="Sources.Voices.UnrecognizedAfter" xml:space="preserve"><value> · {minutes} min unrecognized</value></data>
+  <data name="Sources.Tooltip" xml:space="preserve"><value>{kind} · {origin}</value></data>
+  <data name="Models.Gpu.Others.One" xml:space="preserve"><value>{names} isn't listed: it isn't compatible with Clipper.</value></data>
+  <data name="Models.Gpu.Others.Other" xml:space="preserve"><value>{names} aren't listed: they aren't compatible with Clipper.</value></data>
+  <data name="Models.Gpu.NamesSeparator" xml:space="preserve"><value>, </value></data>
 </root>

@@ -7,7 +7,8 @@
              xmlns:views="clr-namespace:CrossVoiceClipper.Desktop.Views">
   <!-- Screen 21 A: the active model strip in its four states (21 states sheet), the language
        model cards with «Importar modelo…», the engine and audio models included with this
-       version, and the model folder. Problems follow 23 A. -->
+       version, and the model folder. Problems follow 23 A. S4 (54 B): the strip's graphics card
+       becomes a list on a PC with more than one compatible card. -->
   <UserControl.Resources>
     <Style x:Key="KeyValue" TargetType="TextBlock" BasedOn="{StaticResource Clipper.Small}">
       <Setter Property="TextWrapping" Value="NoWrap"/>
@@ -136,12 +137,24 @@
           </StackPanel>
           <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,30,0">
             <TextBlock Text="{l:Loc Models.Active.Gpu}" Style="{StaticResource Clipper.SmallSecondary}"/>
-            <StackPanel Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" Visibility="{Binding Owner.CanChooseGpu, Converter={x:Static ui:Converters.FalseToVisible}}">
               <TextBlock Text="{Binding Owner.GpuName}" TextWrapping="NoWrap"/>
               <TextBlock Text=" · " Visibility="{Binding Owner.GpuCompatible, Converter={x:Static ui:Converters.FalseToVisible}}"/>
               <TextBlock Text="{Binding Owner.GpuStateText}" Foreground="{DynamicResource Clipper.Error}" TextWrapping="NoWrap"
                          Visibility="{Binding Owner.GpuCompatible, Converter={x:Static ui:Converters.FalseToVisible}}"/>
             </StackPanel>
+            <!-- S4 (54 B): with more than one compatible card, the card is chosen here (D87 point 10). -->
+            <ComboBox Width="330" Margin="0,4,0,0" ItemsSource="{Binding Owner.GpuChoices}" SelectedItem="{Binding Owner.SelectedGpu}"
+                      Visibility="{Binding Owner.CanChooseGpu, Converter={x:Static ui:Converters.TrueToVisible}}"
+                      AutomationProperties.Name="{l:Loc Models.Active.Gpu}" AutomationProperties.AutomationId="GpuChoice">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="{Binding Owner.IncompatibleGpusText}" Style="{StaticResource Clipper.SmallMuted}" MaxWidth="330" HorizontalAlignment="Left" Margin="0,5,0,0"
+                       Visibility="{Binding Owner.IncompatibleGpusText, Converter={x:Static ui:Converters.NotEmptyToVisible}}"/>
+            <TextBlock Text="{Binding Owner.GpuError}" Style="{StaticResource Clipper.ErrorText}" MaxWidth="330" HorizontalAlignment="Left" Margin="0,5,0,0"
+                       Visibility="{Binding Owner.GpuError, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="GpuChoiceError"/>
           </StackPanel>
           <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,24,0">
             <Grid>

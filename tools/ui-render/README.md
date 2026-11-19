@@ -20,6 +20,37 @@ How it works:
 Limits: tooltips, popups and the darkened window behind a dialog are not drawn, and dialogs are
 drawn without their window frame.
 
+Slice S4 adds `--s4`: the Voices tab (51 A, a character with its strictness, the 51 sheet states),
+the single-voice question (52 A), preparation in the Sources tab (53 A), the graphics card list on
+the Models page (54 B) and the Settings strictness, in Spanish and English. It needs no model, tool
+or network:
+
+- the Host gets fake media, language detection, links, preparation and GPU probe. They implement
+  the Engine's internal interfaces through `DispatchProxy` (`VoicesRender.cs`), so the Engine grants
+  this tool no access; preparation answers from scripted lines with a fake voice fingerprint per
+  voice, as the tests' fake does;
+- a file can fail (`Fail`) or hold at a share of its transcription (`Hold`), which gives the
+  «No se pudo preparar», «Transcribiendo 38 %», audio engine restarted and preparing states;
+- downloads never leave the process: the Models page shows the download waiting;
+- after the shots it drives the view models through a chip, a taken name at «+ Otro personaje»,
+  a strictness step and «Usar la de Ajustes», «Sí, todo es de…» and a graphics card choice, and
+  checks what the Engine stored;
+- WPF binding errors are collected with the missing catalog keys; any problem makes the run exit 1.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s4-20261119\screens --s4
+```
+
+`--player` (D89) renders nothing: on the WPF dispatcher it drives the Desktop's `PcmPlayer` and
+`PhrasePlayer` with silent pieces, so nothing is heard, and checks the pieces they ask for, the
+position while playing, Stop, the end of a file, a failed piece, quick toggles and a sample from its
+start to its end. It needs a sound output device and says nothing about what is heard; the exactness
+of the pieces is checked by the tests and by `--live-audio` in the test project.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe unused --player
+```
+
 ```powershell
 dotnet build tools\ui-render\UiRender.csproj -c Debug
 ```

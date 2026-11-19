@@ -119,7 +119,40 @@ public static class HostApp
             engine.SetSourceRange(id, sourceId, request));
         api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/waveform", (Guid id, Guid itemId, int? bins) =>
             engine.GetWaveform(id, itemId, bins ?? 1000));
+        // A piece of the copy to listen to, decoded exactly: 48 kHz mono 16-bit samples.
+        api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/audio", async (Guid id, Guid itemId, long start, long length, CancellationToken cancellation) =>
+            Results.Bytes(await engine.GetAudioAsync(id, itemId, start, length, cancellation), "application/octet-stream"));
         api.MapPost("/links/check", (LinkCheckRequest request, CancellationToken cancellation) => engine.CheckLinkAsync(request.Url, cancellation));
+
+        // S4: preparation and voices.
+        api.MapGet("/projects/{id:guid}/voices", (Guid id, int? pool, Guid? item) => engine.GetVoices(id, pool ?? 24, item));
+        api.MapPost("/projects/{id:guid}/voices", (Guid id, VoiceCreateRequest request) => engine.AddVoice(id, request));
+        api.MapGet("/projects/{id:guid}/voices/{voiceId:guid}", (Guid id, Guid voiceId) => engine.GetVoice(id, voiceId));
+        api.MapPut("/projects/{id:guid}/voices/{voiceId:guid}/name", (Guid id, Guid voiceId, VoiceNameRequest request) => engine.RenameVoice(id, voiceId, request));
+        api.MapDelete("/projects/{id:guid}/voices/{voiceId:guid}", (Guid id, Guid voiceId) =>
+        {
+            engine.RemoveVoice(id, voiceId);
+            return Results.NoContent();
+        });
+        api.MapPut("/projects/{id:guid}/voices/{voiceId:guid}/strictness", (Guid id, Guid voiceId, VoiceStrictnessRequest request) =>
+            engine.SetVoiceStrictness(id, voiceId, request));
+        api.MapGet("/projects/{id:guid}/voices/{voiceId:guid}/count", (Guid id, Guid voiceId, double min, double margin) =>
+            engine.GetVoiceCount(id, voiceId, min, margin));
+        api.MapPut("/projects/{id:guid}/phrases/{phraseId}/label", (Guid id, string phraseId, PhraseLabelRequest request) =>
+        {
+            engine.SetPhraseLabel(id, phraseId, request);
+            return Results.NoContent();
+        });
+        api.MapPut("/projects/{id:guid}/sources/items/{itemId:guid}/answer", (Guid id, Guid itemId, SourceAnswerRequest request) =>
+        {
+            engine.AnswerSource(id, itemId, request);
+            return Results.NoContent();
+        });
+        api.MapPost("/projects/{id:guid}/sources/items/{itemId:guid}/decline-single", (Guid id, Guid itemId) =>
+        {
+            engine.DeclineSingleVoice(id, itemId);
+            return Results.NoContent();
+        });
 
         api.MapGet("/settings/processing", () => engine.GetProcessingSettings());
         api.MapPut("/settings/processing", (ProcessingSettingsDto request) => engine.SetProcessingSettings(request));
@@ -151,6 +184,7 @@ public static class HostApp
         api.MapDelete("/models/llms/{id}", (string id) => engine.RemoveLlm(id));
         api.MapPost("/models/llm/load", (CancellationToken cancellation) => engine.LoadLlmAsync(cancellation));
         api.MapPost("/models/llm/release", () => engine.ReleaseLlmAsync());
+        api.MapPost("/models/gpu", (GpuChoiceRequest request) => engine.ChooseGpuAsync(request.Uuid));
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));
@@ -182,14 +216,15 @@ public static class HostApp
     static int Status(string code) => code switch
     {
         ErrorCodes.ProjectNotFound or ErrorCodes.ModelsLlmNotFound or ErrorCodes.TemplateNotFound or ErrorCodes.CategoryNotFound
-            or ErrorCodes.SourceNotFound => StatusCodes.Status404NotFound,
+            or ErrorCodes.SourceNotFound or ErrorCodes.VoiceNotFound or ErrorCodes.PhraseNotFound => StatusCodes.Status404NotFound,
         ErrorCodes.Unexpected or ErrorCodes.StorageFailed => StatusCodes.Status500InternalServerError,
         ErrorCodes.InvalidRequest or ErrorCodes.LanguageUnsupported or ErrorCodes.LibraryPathInvalid
             or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid
             or ErrorCodes.ModelsImportInvalid or ErrorCodes.SettingsOutOfRange or ErrorCodes.TemplateNameEmpty
             or ErrorCodes.TemplateNameTooLong or ErrorCodes.CategoryNameEmpty or ErrorCodes.CategoryNameTooLong
             or ErrorCodes.CategoryNameInvalid or ErrorCodes.SourcePathInvalid or ErrorCodes.SourceFileUnsupported
-            or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid => StatusCodes.Status400BadRequest,
+            or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid
+            or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status409Conflict,
     };
 
@@ -212,7 +247,8 @@ public static class HostApp
         or ErrorCodes.TemplateEmpty or ErrorCodes.TemplateLastCategory or ErrorCodes.ProjectLastCategory or ErrorCodes.SettingsOutOfRange
         or ErrorCodes.TemplateReadOnly or ErrorCodes.SourcePathInvalid or ErrorCodes.SourceFileUnsupported
         or ErrorCodes.SourceFolderEmpty or ErrorCodes.SourceDuplicate or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceRangeNotAllowed
-        or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid or ErrorCodes.LinkUnsupportedSite;
+        or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid or ErrorCodes.LinkUnsupportedSite
+        or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid or ErrorCodes.VoiceNameTaken;
 }
 
 /// <summary>Fans engine events out to every connected event-stream client.</summary>

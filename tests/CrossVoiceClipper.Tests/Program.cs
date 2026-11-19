@@ -9,6 +9,10 @@ if (args.Length >= 3 && args[0] == "--live-provision") return await LiveProvisio
 if (args.Length >= 5 && args[0] == "--live-sources")
     return await LiveSources.RunAsync(args[1], args[2], args[3], args[4], args.Length > 5 ? args[5] : "https://www.youtube.com/watch?v=jNQXAC9IVRw");
 
+// Live qualification of S4's real chain (GPU, the S1 store, the S4 measurement's synthetic files), never part of the normal run.
+if (args.Length >= 6 && args[0] == "--live-voices") return await LiveVoices.RunAsync(args[1], args[2], args[3], args[4], args[5]);
+if (args.Length >= 5 && args[0] == "--live-audio") return await LiveAudio.RunAsync(args[1], args[2], args[3], args[4..]);
+
 var runner = new TestRunner();
 EngineTests.Register(runner);
 HostApiTests.Register(runner);
@@ -16,4 +20,5 @@ ModelTests.Register(runner);
 CategoryTests.Register(runner);
 AcquisitionTests.Register(runner);
 SourceTests.Register(runner);
+VoiceTests.Register(runner);
 return await runner.RunAsync(args);

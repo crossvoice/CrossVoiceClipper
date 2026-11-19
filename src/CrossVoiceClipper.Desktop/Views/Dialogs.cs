@@ -55,6 +55,19 @@ public sealed class Dialogs
         return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
     }
 
+    /// <summary>«+ Añadir personaje» in the Voices tab (51 A); the new character, or null.</summary>
+    public Task<VoiceDto?> AddVoiceAsync(ShellViewModel shell, Guid project)
+    {
+        var dialog = new VoiceNameDialog(shell, project, null);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
+    public Task<VoiceDto?> RenameVoiceAsync(ShellViewModel shell, Guid project, VoiceDto voice)
+    {
+        var dialog = new VoiceNameDialog(shell, project, voice);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
     /// <summary>A confirmation that runs <paramref name="run"/> itself and shows a failure in place.</summary>
     public Task<bool> ConfirmAsync(ShellViewModel shell, string caption, string question, string consequence, string action, bool danger, Func<Task> run) =>
         Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, consequence, action, danger, run)) == true);

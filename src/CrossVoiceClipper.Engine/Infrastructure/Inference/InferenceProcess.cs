@@ -29,7 +29,8 @@ internal sealed class InferenceProcess : IAsyncDisposable
     public JsonObject Hello { get; }
     public bool HasExited => _process.HasExited;
 
-    public static async Task<InferenceProcess> StartAsync(string pythonExe, string script, string modelsRoot, string logPath, CancellationToken cancellation)
+    public static async Task<InferenceProcess> StartAsync(string pythonExe, string script, string modelsRoot, string logPath, CancellationToken cancellation,
+        string? gpu = null)
     {
         cancellation.ThrowIfCancellationRequested();
         var start = new ProcessStartInfo(pythonExe)
@@ -44,6 +45,8 @@ internal sealed class InferenceProcess : IAsyncDisposable
         start.Environment["CLIPPER_MODELS"] = modelsRoot;
         start.Environment["HF_HUB_OFFLINE"] = "1";
         start.Environment["TRANSFORMERS_OFFLINE"] = "1";
+        // S4: the graphics card the user chose, by its UUID, on a PC with more than one (D87 point 10).
+        if (gpu is not null) start.Environment["CUDA_VISIBLE_DEVICES"] = gpu;
         var log = ChildEnvironment.OpenLog(logPath, append: true);
         Process? process = null;
         try
@@ -82,8 +85,11 @@ internal sealed class InferenceProcess : IAsyncDisposable
     }
 
     /// <summary>Sends one request and waits for its reply. A failure reply becomes
-    /// <paramref name="failureCode"/> with the process's message as detail.</summary>
-    public async Task<JsonObject> RequestAsync(JsonObject request, string failureCode, TimeSpan timeout, CancellationToken cancellation)
+    /// <paramref name="failureCode"/> with the process's message as detail. While a long request
+    /// runs (S4), the process may send progress lines with the request's id and no «ok»; they go
+    /// to <paramref name="progress"/>.</summary>
+    public async Task<JsonObject> RequestAsync(JsonObject request, string failureCode, TimeSpan timeout, CancellationToken cancellation,
+        Action<double>? progress = null)
     {
         await _gate.WaitAsync(cancellation).ConfigureAwait(false);
         try
@@ -92,20 +98,30 @@ internal sealed class InferenceProcess : IAsyncDisposable
             limit.CancelAfter(timeout);
             await _process.StandardInput.WriteLineAsync(request.ToJsonString().AsMemory(), limit.Token).ConfigureAwait(false);
             await _process.StandardInput.FlushAsync(limit.Token).ConfigureAwait(false);
-            var line = await _process.StandardOutput.ReadLineAsync(limit.Token).ConfigureAwait(false)
-                ?? throw new ClipperException(failureCode, $"the inference process exited during «{request["op"]}»");
             JsonObject reply;
-            try { reply = JsonNode.Parse(line)!.AsObject(); }
-            catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+            while (true)
             {
-                throw new ClipperException(failureCode, $"unreadable reply to «{request["op"]}»: {line}", inner: ex);
+                var line = await _process.StandardOutput.ReadLineAsync(limit.Token).ConfigureAwait(false)
+                    ?? throw new ClipperException(failureCode, $"the inference process exited during «{request["op"]}»",
+                        ClipperException.Arg("reason", "exited"));
+                try { reply = JsonNode.Parse(line)!.AsObject(); }
+                catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+                {
+                    throw new ClipperException(failureCode, $"unreadable reply to «{request["op"]}»: {line}", inner: ex);
+                }
+                if (reply["ok"] is null && reply["progress"] is JsonNode fraction && request["id"] is JsonNode own && (string?)reply["id"] == (string?)own)
+                {
+                    progress?.Invoke(Math.Clamp((double?)fraction ?? 0, 0, 1));
+                    continue;
+                }
+                break;
             }
             // A request with an id must get its own reply (S3): anything else is a late answer to an
             // abandoned request, and the caller stops the process.
             if (request["id"] is JsonNode id && (string?)reply["id"] != (string?)id)
-                throw new ClipperException(failureCode, $"the reply to «{request["op"]}» belongs to another request: {line}");
+                throw new ClipperException(failureCode, $"the reply to «{request["op"]}» belongs to another request: {reply.ToJsonString()}");
             if (reply["ok"]?.GetValue<bool>() != true)
-                throw new ClipperException(failureCode, (string?)reply["error"] ?? line);
+                throw new ClipperException(failureCode, (string?)reply["error"] ?? reply.ToJsonString());
             return reply;
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)

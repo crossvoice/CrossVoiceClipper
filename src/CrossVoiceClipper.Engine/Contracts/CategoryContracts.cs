@@ -136,17 +136,17 @@ public sealed record ProjectCategoriesDto(
 
 // ---------------------------------------------------------------- global settings
 
-/// <summary>Processing defaults shared by every project (D14, D15, D19, D70).</summary>
+/// <summary>Processing defaults shared by every project (D14, D15, D19, D70, D88).</summary>
 public sealed record ProcessingSettingsDto(bool NoiseReduction, double VoiceMinSimilarity, double VoiceMargin, int ClipMaxSeconds);
 
 public static class ProcessingLimits
 {
     public const bool DefaultNoiseReduction = true;
-    public const double DefaultMinSimilarity = 0.65;
+    public const double DefaultMinSimilarity = 0.35;
     public const double DefaultMargin = 0.10;
     public const int DefaultClipMaxSeconds = 10;
-    public const double MinSimilarityLow = 0.30;
-    public const double MinSimilarityHigh = 0.95;
+    public const double MinSimilarityLow = 0.10;
+    public const double MinSimilarityHigh = 0.70;
     public const double MarginLow = 0.00;
     public const double MarginHigh = 0.40;
     public const int ClipSecondsLow = 2;
@@ -155,21 +155,25 @@ public static class ProcessingLimits
     public static ProcessingSettingsDto Defaults => new(DefaultNoiseReduction, DefaultMinSimilarity, DefaultMargin, DefaultClipMaxSeconds);
 }
 
-/// <summary>The five steps of the voice strictness scale (screen 35 B). «Normal» is the
-/// prototype's 0.65 and 0.10 (D15); «Muy permisiva» starts at the 0.50 I used for a hard
-/// voice in the prototype.</summary>
+/// <summary>The five steps of the voice strictness scale (screen 35 B), as measured on the S4 fixtures
+/// (D88): the cosine similarity of a phrase's voice fingerprint to the centroid of a character's
+/// references, and its lead over the next character. «Normal» is 0.35 and 0.10.</summary>
 public static class VoiceStrictness
 {
     public sealed record Step(string Key, double MinSimilarity, double Margin);
 
     public static readonly IReadOnlyList<Step> Steps =
     [
-        new("veryLenient", 0.50, 0.05),
-        new("lenient", 0.58, 0.08),
+        new("veryLenient", 0.25, 0.05),
+        new("lenient", 0.30, 0.08),
         new("normal", ProcessingLimits.DefaultMinSimilarity, ProcessingLimits.DefaultMargin),
-        new("strict", 0.72, 0.13),
-        new("veryStrict", 0.80, 0.16),
+        new("strict", 0.40, 0.13),
+        new("veryStrict", 0.45, 0.16),
     ];
+
+    /// <summary>The scale before D88 (S2), whose saved values move to the step in the same place.</summary>
+    public static readonly IReadOnlyList<(double MinSimilarity, double Margin)> FormerSteps =
+        [(0.50, 0.05), (0.58, 0.08), (0.65, 0.10), (0.72, 0.13), (0.80, 0.16)];
 
     /// <summary>The step whose two values match, or null for custom values.</summary>
     public static Step? Match(double minSimilarity, double margin) =>

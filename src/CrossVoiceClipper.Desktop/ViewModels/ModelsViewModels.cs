@@ -281,6 +281,17 @@ public sealed class ActiveModelStrip(ModelsState owner, ModelsDto dto, LlmDto ll
     public string? RecommendedId => Recommended?.Id;
 }
 
+/// <summary>A compatible graphics card in the Models page's list (S4, screen 54 B): «name · 32 GB».</summary>
+public sealed class GpuChoice(GpuDto dto)
+{
+    public GpuDto Dto { get; } = dto;
+    public string? Uuid => Dto.Uuid;
+    public string Name => Dto.MemoryBytes is long memory
+        ? Loc.Format("Models.Gpu.Name", ("name", Dto.Name ?? Dto.Uuid ?? ""), ("memory", Display.GpuMemory(memory)))
+        : Dto.Name ?? Dto.Uuid ?? "";
+    public override string ToString() => Name;
+}
+
 /// <summary>The models as the Host reports them, shared by the first-start step (22 B), the
 /// Models page (21 A), the navigation entry, the footer and the projects note (22 B2). It
 /// refetches on «models.changed» and moves the progress bars on «models.progress».</summary>
@@ -304,6 +315,9 @@ public sealed class ModelsState : ObservableObject
     bool _busy;
     bool _importing;
     string? _importError;
+    GpuChoice? _selectedGpu;
+    bool _choosingGpu;
+    string? _gpuError;
 
     public ModelsState(ShellViewModel shell) : base(followLanguage: true)
     {
@@ -371,6 +385,76 @@ public sealed class ModelsState : ObservableObject
             if (gpu?.Name is null) return Loc.Text("Models.Gpu.NotFound");
             return gpu.MemoryBytes is long memory ? Loc.Format("Models.Gpu.Name", ("name", gpu.Name), ("memory", Display.GpuMemory(memory))) : gpu.Name;
         }
+    }
+
+    // ------------------------------------------------------------------ the graphics card choice (S4, 54 B)
+
+    /// <summary>Every compatible NVIDIA card; a list shows only when there is more than one (D87 point 10).</summary>
+    public IReadOnlyList<GpuChoice> GpuChoices { get; private set; } = [];
+    public bool CanChooseGpu => GpuChoices.Count > 1;
+
+    /// <summary>The card Clipper uses; choosing another tells the Host at once.</summary>
+    public GpuChoice? SelectedGpu
+    {
+        get => _selectedGpu;
+        set
+        {
+            if (value is null || value == _selectedGpu) return;
+            _selectedGpu = value;
+            Raise();
+            if (value.Uuid is { } uuid && uuid != (_dto?.ChosenGpu ?? _dto?.Gpu.Uuid)) _ = ChooseGpuAsync(uuid);
+        }
+    }
+
+    /// <summary>The NVIDIA cards that are not offered, named in a muted note.</summary>
+    public string IncompatibleGpusText
+    {
+        get
+        {
+            var others = (_dto?.Gpus ?? []).Where(g => g.Status != GpuStatus.Compatible && g.Name is not null).Select(g => g.Name!).ToList();
+            return !CanChooseGpu || others.Count == 0 ? ""
+                : Loc.Plural("Models.Gpu.Others", others.Count, ("names", string.Join(Loc.Text("Models.Gpu.NamesSeparator"), others)));
+        }
+    }
+
+    /// <summary>A failed choice, shown under the list (S0: the error at the action).</summary>
+    public string? GpuError
+    {
+        get => _gpuError;
+        private set => Set(ref _gpuError, value);
+    }
+
+    async Task ChooseGpuAsync(string uuid)
+    {
+        if (_choosingGpu) return;
+        _choosingGpu = true;
+        GpuError = null;
+        try
+        {
+            var version = ++_version;
+            var result = await _shell.Client.ChooseGpuAsync(uuid);
+            if (version == _version) Apply(result);
+        }
+        catch (HostApiException ex)
+        {
+            GpuError = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+            await RefreshAsync(refreshGpu: true);
+        }
+        finally
+        {
+            _choosingGpu = false;
+        }
+    }
+
+    void BuildGpuChoices(ModelsDto dto)
+    {
+        var compatible = (dto.Gpus ?? []).Where(g => g.Status == GpuStatus.Compatible && g.Uuid is not null).ToList();
+        // The same cards keep their entries, so the open list and its selection stay.
+        if (!compatible.Select(g => g.Uuid).SequenceEqual(GpuChoices.Select(c => c.Uuid))
+            || compatible.Zip(GpuChoices).Any(p => p.First != p.Second.Dto))
+            GpuChoices = compatible.Select(g => new GpuChoice(g)).ToList();
+        var chosen = dto.ChosenGpu ?? dto.Gpu.Uuid;
+        _selectedGpu = GpuChoices.FirstOrDefault(c => c.Uuid == chosen) ?? GpuChoices.FirstOrDefault();
     }
 
     public string GpuStateText => _dto?.Gpu.Status switch
@@ -593,6 +677,7 @@ public sealed class ModelsState : ObservableObject
 
         ActiveStrip = active is null ? null : new ActiveModelStrip(this, dto, active);
         Banner = BuildBanner(dto);
+        BuildGpuChoices(dto);
     }
 
     static IReadOnlyDictionary<string, string>? ArgsFor(ModelsDto dto, string? code) =>

@@ -87,9 +87,11 @@ public sealed partial class ClipperEngine
             _links = new YtDlpLinkTool(() => _store.YtDlpExe, () => _store.DenoExe, () => _store.FfmpegFolder, new YtDlpUpdater(http, () => _store.YtDlpExe));
         }
         else _links = sources.Links;
-        _language = sources.Language ?? new InferenceLanguageDetector(AudioEngineReady, () => new InferencePaths(
+        // S4: one supervisor of the inference process, shared by language detection and preparation.
+        _inference = new InferenceHost(() => new InferencePaths(
             _store.PythonExe, options.Models.InferenceScript ?? Path.Combine(AppContext.BaseDirectory, "inference", "clipper_inference.py"),
-            _store.Root, Path.Combine(_logsFolder, "inference.log")));
+            _store.Root, Path.Combine(_logsFolder, "inference.log"), ChosenGpu()));
+        _language = sources.Language ?? new InferenceLanguageDetector(AudioEngineReady, _inference);
         _workFolder = sources.WorkFolder ?? Path.Combine(options.DataDirectory, "work", "sources");
         _watchSettle = sources.WatchSettle;
         _diskRetry = sources.DiskRetry;
@@ -136,15 +138,18 @@ public sealed partial class ClipperEngine
             progress = new(_progress);
             blocking = _openProject == projectId ? _blocking : null;
         }
-        var sources = data.Sources.Select(s => SourceDto(folder, s, Visible(data, s.Id).ToList(), progress)).ToList();
+        var recognition = RecognitionFor(projectId, folder, data);
+        var modelsReady = _preparer.Ready;
+        var sources = data.Sources.Select(s => SourceDto(folder, s, Visible(data, s.Id).ToList(), progress, recognition, modelsReady)).ToList();
         var durations = sources.SelectMany(s => s.Items).Where(i => i.DurationMs is not null).Select(i => i.DurationMs!.Value).ToList();
         return new ProjectSourcesDto(projectId, sources, sources.Sum(s => s.AudioBytes), durations.Count == 0 ? null : durations.Sum(),
             _media.Ready && _links.Ready, _language.Ready, blocking?.Code, blocking?.Args ?? new Dictionary<string, string>());
     }
 
-    SourceDto SourceDto(string folder, SourceRecord source, IReadOnlyList<SourceItemRecord> items, IReadOnlyDictionary<Guid, int> progress)
+    SourceDto SourceDto(string folder, SourceRecord source, IReadOnlyList<SourceItemRecord> items, IReadOnlyDictionary<Guid, int> progress, Recognition recognition,
+        bool modelsReady)
     {
-        var itemDtos = items.Select(i => ItemDto(folder, source, i, progress)).ToList();
+        var itemDtos = items.Select(i => WithPreparation(ItemDto(folder, source, i, progress), source, i, recognition, modelsReady)).ToList();
         var known = itemDtos.Select(i => i.Language.Code).Where(c => c is not null).Distinct().ToList();
         var language = source.ManualLanguage ?? (known.Count == 1 ? known[0] : null);
         var range = source.RangeStartMs is { } start && source.RangeEndMs is { } end ? new SourceRangeDto(start, end) : null;
@@ -166,6 +171,17 @@ public sealed partial class ClipperEngine
         return new SourceItemDto(item.Id, item.Name, item.RelativePath, item.DurationMs, item.State, percent, item.ErrorCode,
             item.ErrorArgs ?? new Dictionary<string, string>(), language, item.AudioBytes ?? 0,
             item.AudioFile is null ? null : AudioPath(folder, item.AudioFile), item.AddedByWatch);
+    }
+
+    /// <summary>S4: a file's preparation and the voices heard in it (53 A).</summary>
+    SourceItemDto WithPreparation(SourceItemDto dto, SourceRecord source, SourceItemRecord item, Recognition recognition, bool modelsReady)
+    {
+        var (state, percent, error) = PreparationOf(source, item, recognition.Preparation(item.Id), modelsReady);
+        return dto with
+        {
+            Preparation = state, PreparationPercent = percent, PreparationErrorCode = error,
+            Voices = state == PreparationState.Prepared ? recognition.ItemVoices(item.Id) : null,
+        };
     }
 
     static string AudioPath(string projectFolder, string relative) => Path.Combine(projectFolder, relative.Replace('/', Path.DirectorySeparatorChar));
@@ -348,12 +364,14 @@ public sealed partial class ClipperEngine
     public ProjectSourcesDto RemoveSource(Guid projectId, Guid sourceId)
     {
         CancelJobOf(sourceId, null);
+        CancelPreparationOf(sourceId);
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
             var data = ProjectStore.ReadSources(folder);
             var source = data.Sources.FirstOrDefault(s => s.Id == sourceId) ?? throw new ClipperException(ErrorCodes.SourceNotFound, sourceId.ToString("D"));
             var items = data.ItemsOf(sourceId).ToList();
+            WaitForDecodes();
             var aside = MoveAudioAside(folder, items.Where(i => i.AudioFile is not null).ToList(), source.Name);
             ProjectStore.DeleteSource(folder, sourceId);
             // Files hidden as duplicates of this source's audio elsewhere are now the only copy: they go on.
@@ -364,7 +382,10 @@ public sealed partial class ClipperEngine
             if (aside is not null) RecycleAside(aside);
             lock (_acquisitionSync) foreach (var item in items) { _progress.Remove(item.Id); _retryAfter.Remove(item.Id); }
             Log(DiagnosticLevels.Info, EventCodes.SourceRemoved, ClipperException.Arg("name", source.Name));
+            // Its phrases, references and answers went with its files (D87 point 9).
+            InvalidateRecognition();
             RaiseSources(projectId);
+            RaiseVoices(projectId);
             var dto = SourcesDto(projectId, folder, ProjectStore.ReadSources(folder));
             if (source.Kind == SourceKind.Folder) Task.Run(RefreshWatch);
             KickAcquisition();
@@ -447,10 +468,14 @@ public sealed partial class ClipperEngine
                     : item with { State = SourceItemState.Waiting, ErrorCode = null, ErrorArgs = null });
                 lock (_acquisitionSync) _retryAfter.Remove(item.Id);
             }
+            // S4: a failed preparation is queued again too.
+            RetryPreparation(folder, sourceId);
+            InvalidateRecognition();
             RaiseSources(projectId);
             dto = SourcesDto(projectId, folder, ProjectStore.ReadSources(folder));
         }
         KickAcquisition();
+        KickPreparation();
         return dto;
     }
 
@@ -481,10 +506,14 @@ public sealed partial class ClipperEngine
                 if (state != item.State) ProjectStore.UpdateItem(folder, item with { State = state });
             }
             Log(DiagnosticLevels.Info, EventCodes.SourceLanguageChosen, new Dictionary<string, string> { ["language"] = request.Language ?? "detected", ["source"] = source.Name });
+            // S4: another language means transcribing again (D87 point 1).
+            CancelStalePreparation(folder);
+            InvalidateRecognition();
             RaiseSources(projectId);
             dto = SourcesDto(projectId, folder, ProjectStore.ReadSources(folder));
         }
         KickAcquisition();
+        KickPreparation();
         return dto;
     }
 
@@ -510,7 +539,12 @@ public sealed partial class ClipperEngine
                 if (start == 0 && end == duration) ProjectStore.SetRange(folder, sourceId, null, null);
                 else ProjectStore.SetRange(folder, sourceId, start, end);
             }
+            // S4: a file with another range is prepared again (D87 point 2).
+            CancelStalePreparation(folder);
+            InvalidateRecognition();
+            KickPreparation();
             RaiseSources(projectId);
+            RaiseVoices(projectId);
             return SourcesDto(projectId, folder, ProjectStore.ReadSources(folder));
         }
     }
@@ -549,6 +583,60 @@ public sealed partial class ClipperEngine
         return new WaveformDto(duration, values);
     }
 
+    /// <summary>The longest piece of audio one request decodes; a longer preview asks for the next.</summary>
+    public const long AudioPieceMaxMs = 30_000;
+
+    /// <summary>A piece of a copied file to listen to: <paramref name="lengthMs"/> from
+    /// <paramref name="startMs"/>, decoded exactly by FFmpeg as 48 kHz mono 16-bit samples (empty at the
+    /// end of the file). The S3 preview and the S4 samples play these, so what is heard is what the
+    /// times say; no audio file is written (D87 point 12).</summary>
+    public async Task<byte[]> GetAudioAsync(Guid projectId, Guid itemId, long startMs, long lengthMs, CancellationToken cancellation)
+    {
+        if (startMs < 0 || lengthMs <= 0) throw new ClipperException(ErrorCodes.InvalidRequest, $"piece {startMs} + {lengthMs} ms");
+        string flac;
+        long length;
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var item = ProjectStore.ReadSources(folder).Items.FirstOrDefault(i => i.Id == itemId)
+                ?? throw new ClipperException(ErrorCodes.SourceNotFound, itemId.ToString("D"));
+            if (item.AudioFile is null || item.DurationMs is null) throw new ClipperException(ErrorCodes.SourceNotFound, $"{itemId:D} is not copied yet");
+            if (!_media.Ready) throw new ClipperException(ErrorCodes.SourceToolsMissing, "FFmpeg is not installed");
+            flac = AudioPath(folder, item.AudioFile);
+            length = Math.Min(Math.Min(lengthMs, AudioPieceMaxMs), item.DurationMs.Value - startMs);
+            if (length <= 0) return [];
+            // Counted inside the lock, so a removal, rename, delete or library move, which waits for the
+            // running pieces inside it, never meets a piece starting after its wait (review 3).
+            lock (_decodeSync) _decodes++;
+        }
+        try
+        {
+            return await _media.DecodeAsync(flac, startMs, length, cancellation).ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_decodeSync)
+            {
+                _decodes--;
+                Monitor.PulseAll(_decodeSync);
+            }
+        }
+    }
+
+    readonly object _decodeSync = new();
+    int _decodes;
+
+    /// <summary>Waits, inside the Engine's lock, for the pieces FFmpeg is decoding: FFmpeg holds the copy
+    /// open while it reads (well under a second), and a moved or recycled copy would fail. After 3 s
+    /// it goes on and the move reports what is in use, as before.</summary>
+    void WaitForDecodes()
+    {
+        var until = Environment.TickCount64 + 3000;
+        lock (_decodeSync)
+            while (_decodes > 0 && Environment.TickCount64 < until)
+                Monitor.Wait(_decodeSync, (int)Math.Max(1, until - Environment.TickCount64));
+    }
+
     // ------------------------------------------------------------------ the open project
 
     /// <summary>Only the open project is acquired and watched (D40, D78).</summary>
@@ -561,9 +649,14 @@ public sealed partial class ClipperEngine
             _openProject = projectId;
             _blocking = null;
         }
-        if (previous is not null && previous != projectId) CancelJobOf(null, null);
+        if (previous is not null && previous != projectId)
+        {
+            CancelJobOf(null, null);
+            CancelPreparationOf(null);
+        }
         RefreshWatch();
         KickAcquisition();
+        KickPreparation();
     }
 
     public void CloseProject(Guid projectId)
@@ -919,6 +1012,8 @@ public sealed partial class ClipperEngine
             try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             RaiseSources(job.ProjectId);
+            // S4: a file that became ready is prepared next.
+            KickPreparation();
         }
     }
 
@@ -1252,7 +1347,11 @@ public sealed partial class ClipperEngine
     {
         lock (_acquisitionSync) _openProject = null;
         CancelJobOf(null, null);
+        // The preparation is cancelled before the shared inference process is stopped, so a running
+        // transcription never holds the shutdown (review 1).
+        CancelPreparationOf(null);
         _watch.Dispose();
         await _language.StopAsync().ConfigureAwait(false);
+        await StopPreparationAsync().ConfigureAwait(false);
     }
 }

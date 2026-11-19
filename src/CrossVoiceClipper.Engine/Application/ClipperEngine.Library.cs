@@ -130,6 +130,7 @@ public sealed partial class ClipperEngine
         var done = new List<(string From, string To)>();
         var index = 0;
         var failing = "";
+        WaitForDecodes();
         try
         {
             foreach (var project in projects)

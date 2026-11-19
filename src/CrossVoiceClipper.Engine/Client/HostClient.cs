@@ -152,9 +152,37 @@ public sealed class HostClient : IDisposable
         Send<ProjectSourcesDto>(HttpMethod.Put, $"api/projects/{id:D}/sources/{sourceId:D}/range", request, ct);
     public Task<WaveformDto> WaveformAsync(Guid id, Guid itemId, int bins, CancellationToken ct = default) =>
         Get<WaveformDto>($"api/projects/{id:D}/sources/items/{itemId:D}/waveform?bins={bins}", ct);
+    /// <summary>A piece of a copied file to listen to, decoded exactly: 48 kHz mono 16-bit samples,
+    /// at most 30 s per request, empty at the end of the file.</summary>
+    public Task<byte[]> AudioAsync(Guid id, Guid itemId, long startMs, long lengthMs, CancellationToken ct = default) =>
+        Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/audio?start={startMs}&length={lengthMs}"), ct);
     /// <summary>No time limit: reading a link can wait for yt-dlp to update itself first (D77).</summary>
     public Task<LinkCheckDto> CheckLinkAsync(string url, CancellationToken ct = default) =>
         Send<LinkCheckDto>(HttpMethod.Post, "api/links/check", new LinkCheckRequest(url), ct, _stream);
+
+    // S4: preparation and voices.
+    public Task<ProjectVoicesDto> VoicesAsync(Guid id, int pool = 24, Guid? itemId = null, CancellationToken ct = default) =>
+        Get<ProjectVoicesDto>($"api/projects/{id:D}/voices?pool={pool}" + (itemId is { } item ? $"&item={item:D}" : ""), ct);
+    public Task<VoiceDto> AddVoiceAsync(Guid id, string name, CancellationToken ct = default) =>
+        Send<VoiceDto>(HttpMethod.Post, $"api/projects/{id:D}/voices", new VoiceCreateRequest(name), ct);
+    public Task<VoiceDetailDto> VoiceAsync(Guid id, Guid voiceId, CancellationToken ct = default) =>
+        Get<VoiceDetailDto>($"api/projects/{id:D}/voices/{voiceId:D}", ct);
+    public Task<VoiceDto> RenameVoiceAsync(Guid id, Guid voiceId, string name, CancellationToken ct = default) =>
+        Send<VoiceDto>(HttpMethod.Put, $"api/projects/{id:D}/voices/{voiceId:D}/name", new VoiceNameRequest(name), ct);
+    public Task RemoveVoiceAsync(Guid id, Guid voiceId, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Delete, $"api/projects/{id:D}/voices/{voiceId:D}", null, ct);
+    public Task<VoiceDto> SetVoiceStrictnessAsync(Guid id, Guid voiceId, VoiceStrictnessRequest request, CancellationToken ct = default) =>
+        Send<VoiceDto>(HttpMethod.Put, $"api/projects/{id:D}/voices/{voiceId:D}/strictness", request, ct);
+    public Task<VoiceCountDto> VoiceCountAsync(Guid id, Guid voiceId, double min, double margin, CancellationToken ct = default) =>
+        Get<VoiceCountDto>(FormattableString.Invariant($"api/projects/{id:D}/voices/{voiceId:D}/count?min={min}&margin={margin}"), ct);
+    public Task SetPhraseLabelAsync(Guid id, string phraseId, PhraseLabelRequest request, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Put, $"api/projects/{id:D}/phrases/{Uri.EscapeDataString(phraseId)}/label", request, ct);
+    public Task AnswerSourceAsync(Guid id, Guid itemId, SourceAnswerRequest request, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Put, $"api/projects/{id:D}/sources/items/{itemId:D}/answer", request, ct);
+    public Task DeclineSingleVoiceAsync(Guid id, Guid itemId, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Post, $"api/projects/{id:D}/sources/items/{itemId:D}/decline-single", null, ct);
+    public Task<ModelsDto> ChooseGpuAsync(string uuid, CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Post, "api/models/gpu", new GpuChoiceRequest(uuid), ct);
 
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);
@@ -215,6 +243,7 @@ public sealed class HostClient : IDisposable
                 catch (JsonException) { }
                 throw new HostApiException(error ?? new ApiErrorDto(ErrorCodes.Unexpected, new Dictionary<string, string>(), $"HTTP {(int)response.StatusCode}"));
             }
+            if (typeof(T) == typeof(byte[])) return (T)(object)await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
             if (typeof(T) == typeof(object) || response.Content.Headers.ContentLength == 0) return default!;
             return (await response.Content.ReadFromJsonAsync<T>(Json, ct).ConfigureAwait(false))!;
         }

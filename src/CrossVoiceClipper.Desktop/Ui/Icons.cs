@@ -58,6 +58,12 @@ public static class Icons
     /// <summary>Filled shapes: draw them with a fill, not a stroke.</summary>
     public static readonly Geometry Play = G("M8,5 v14 l11,-7 z");
     public static readonly Geometry Pause = G("M7,5 h3.5 v14 h-3.5 z M13.5,5 h3.5 v14 h-3.5 z");
+    /// <summary>Filled: a sample that is playing stops with it (S4).</summary>
+    public static readonly Geometry Stop = G("M6.5,6.5 h11 v11 h-11 z");
+
+    // Slice S4 (docs/design/s4-voices-20261119/build.py): voices, the single-voice question and answers.
+    public static readonly Geometry Mic = G("M9,5 a3,3 0 0 1 6,0 v6 a3,3 0 0 1 -6,0 z M5,11 a7,7 0 0 0 14,0 M12,18 v3");
+    public static readonly Geometry Undo = G("M9,14 L4,9 l5,-5 M4,9 h11 a5,5 0 0 1 0,10 h-3");
 
     static Geometry G(string data)
     {

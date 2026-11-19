@@ -30,6 +30,10 @@ static class Program
         // models installed), so acquisition, language detection and link checks are real.
         var at = Array.IndexOf(args, "--s3");
         (string Store, string Fixtures)? s3 = at >= 0 && args.Length > at + 2 ? (args[at + 1], args[at + 2]) : null;
+        // S4: «--s4» renders the voices screens with fake media, language and preparation (no models).
+        var s4 = args.Contains("--s4");
+        // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
+        var player = args.Contains("--player");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/CrossVoiceClipper.Desktop;component/Theme/{name}.xaml") });
@@ -40,7 +44,9 @@ static class Program
         {
             try
             {
-                if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
+                if (player) code = await PlayerCheck.RunAsync();
+                else if (s4) code = await new Renderer(output).RunVoicesAsync();
+                else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }
             catch (Exception ex) { Console.Error.WriteLine(ex); code = 1; }
@@ -51,7 +57,7 @@ static class Program
     }
 }
 
-sealed class Renderer(string output)
+sealed partial class Renderer(string output)
 {
     const int WsPopup = unchecked((int)0x80000000);
     readonly string _temp = Path.Combine(Path.GetTempPath(), "clipper-ui-render", Guid.NewGuid().ToString("N")[..8]);

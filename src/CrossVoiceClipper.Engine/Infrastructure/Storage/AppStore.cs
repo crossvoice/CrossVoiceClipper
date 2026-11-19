@@ -21,6 +21,10 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyVoiceMinSimilarity = "voice_min_similarity";
     public const string KeyVoiceMargin = "voice_margin";
     public const string KeyClipMaxSeconds = "clip_max_seconds";
+    /// <summary>«2» once the voice strictness values follow the scale of D88.</summary>
+    public const string KeyVoiceScale = "voice_scale";
+    /// <summary>The graphics card chosen on a PC with more than one compatible card (S4), by its UUID.</summary>
+    public const string KeyGpu = "gpu_uuid";
     public const string KeyLastTemplate = "last_template";
     /// <summary>When yt-dlp's update was last tried (D77), as a round-trip UTC time.</summary>
     public const string KeyLinkToolChecked = "link_tool_checked_utc";

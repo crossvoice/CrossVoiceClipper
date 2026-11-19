@@ -315,10 +315,24 @@
     <Setter Property="ToolTipService.InitialShowDelay" Value="150"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
       <Border x:Name="Frame" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,3" Padding="16,11,16,11">
-        <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" TextWrapping="NoWrap"/>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" TextWrapping="NoWrap"/>
+          <!-- S4: the tab's count («Voces 4»), in the warning color when it needs attention. -->
+          <Border x:Name="Badge" MinWidth="20" Height="20" CornerRadius="10" Padding="6,0" Margin="8,0,0,0" VerticalAlignment="Center"
+                  Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1"
+                  Visibility="{TemplateBinding ui:TabBadge.Text, Converter={x:Static ui:Converters.NotEmptyToVisible}}">
+            <TextBlock x:Name="BadgeText" Text="{TemplateBinding ui:TabBadge.Text}" FontSize="11" Foreground="{DynamicResource Clipper.Secondary}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+          </Border>
+        </StackPanel>
       </Border>
       <ControlTemplate.Triggers>
         <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/></Trigger>
+        <Trigger Property="ui:TabBadge.Warn" Value="True">
+          <Setter TargetName="Badge" Property="Background" Value="{DynamicResource Clipper.WarnBackground}"/>
+          <Setter TargetName="Badge" Property="BorderBrush" Value="{DynamicResource Clipper.WarnBorder}"/>
+          <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource Clipper.Warning}"/>
+        </Trigger>
         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#5E5D64"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
       </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>

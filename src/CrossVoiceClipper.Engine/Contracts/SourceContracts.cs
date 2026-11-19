@@ -42,7 +42,13 @@ public sealed record SourceItemDto(
     // The project's audio copy (48 kHz mono FLAC), for preview; null until copied.
     string? AudioPath,
     // Added by watching its folder after the source was added (D78).
-    bool AddedByWatch);
+    bool AddedByWatch,
+    // S4: its preparation (53 A), with the percent while it runs and the code when it failed.
+    PreparationState Preparation = PreparationState.NotReady,
+    int? PreparationPercent = null,
+    string? PreparationErrorCode = null,
+    // S4: the characters heard in it once prepared (53 A).
+    ItemVoicesDto? Voices = null);
 
 /// <summary>A range inside a single-file or link source, in milliseconds.</summary>
 public sealed record SourceRangeDto(long StartMs, long EndMs);

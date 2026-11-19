@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Services;
 using CrossVoiceClipper.Desktop.Ui;
 using CrossVoiceClipper.Engine.Client;
 using CrossVoiceClipper.Engine.Contracts;
@@ -78,7 +79,49 @@ public static class SourceText
             ? Icons.Music : Icons.Film,
     };
 
-    public static string State(SourceItemDto item, bool toolsReady) => item.State switch
+    /// <summary>A file whose acquisition is done shows its preparation instead (S4, 53 A).</summary>
+    public static bool InPreparation(SourceItemDto item) => item.State == SourceItemState.Ready && item.Preparation != PreparationState.NotReady;
+
+    public static string Preparation(PreparationState state) => Loc.Text(state switch
+    {
+        PreparationState.WaitingForModels => "Sources.Prep.WaitingModels",
+        PreparationState.Queued => "Sources.Prep.Queued",
+        PreparationState.Transcribing => "Sources.Prep.Transcribing",
+        PreparationState.AnalyzingVoices => "Sources.Prep.Analyzing",
+        PreparationState.Prepared => "Sources.Prep.Prepared",
+        PreparationState.Failed => "Sources.Prep.Failed",
+        _ => "Sources.State.Ready",
+    });
+
+    public static PillKind PreparationKind(PreparationState state) => state switch
+    {
+        PreparationState.Prepared => PillKind.Ok,
+        PreparationState.Failed => PillKind.Err,
+        PreparationState.WaitingForModels => PillKind.Warn,
+        _ => PillKind.Info,
+    };
+
+    /// <summary>The characters heard in some files, most heard first, and the speech nobody recognizes
+    /// in those that ask for it (D86).</summary>
+    public static (string Names, long UnrecognizedMs) Heard(IEnumerable<SourceItemDto> items)
+    {
+        var order = new Dictionary<string, (int Count, int First)>();
+        long unrecognized = 0;
+        foreach (var voices in items.Select(i => i.Voices).OfType<ItemVoicesDto>())
+        {
+            foreach (var name in voices.Characters)
+                order[name] = order.TryGetValue(name, out var seen) ? (seen.Count + 1, seen.First) : (1, order.Count);
+            if (voices.AskForVoices) unrecognized += voices.UnrecognizedMs;
+        }
+        var names = string.Join(Loc.Text("Sources.Voices.Separator"), order.OrderByDescending(p => p.Value.Count).ThenBy(p => p.Value.First).Select(p => p.Key));
+        return (names, unrecognized);
+    }
+
+    /// <summary>«3 min sin reconocer», after the names (« · 3 min sin reconocer») when there are some.</summary>
+    public static string Unrecognized((string Names, long UnrecognizedMs) heard) => heard.UnrecognizedMs <= 0 ? ""
+        : Loc.Format(heard.Names.Length > 0 ? "Sources.Voices.UnrecognizedAfter" : "Sources.Voices.Unrecognized", ("minutes", VoiceText.Minutes(heard.UnrecognizedMs)));
+
+    public static string State(SourceItemDto item, bool toolsReady) => InPreparation(item) ? Preparation(item.Preparation) : item.State switch
     {
         SourceItemState.Waiting => Loc.Text(toolsReady ? "Sources.State.Waiting" : "Sources.State.WaitingTools"),
         SourceItemState.Downloading => Loc.Text("Sources.State.Downloading"),
@@ -96,6 +139,8 @@ public static class SourceText
         SourceItemState.WaitingForModels => PillKind.Warn,
         _ => PillKind.Info,
     };
+
+    public static PillKind StateKind(SourceItemDto item) => InPreparation(item) ? PreparationKind(item.Preparation) : StateKind(item.State);
 }
 
 /// <summary>One file in the table: a folder's episode, or the single file of a file or link source.
@@ -106,6 +151,8 @@ public sealed class SourceFileRow : ObservableObject
     SourceItemDto _dto;
     bool _toolsReady;
     int? _progress;
+    PreparationState _preparation;
+    int? _preparationPercent;
     LanguageChoice? _language;
 
     public SourceFileRow(SourcesViewModel owner, SourceRow parent, SourceItemDto dto, bool toolsReady)
@@ -115,6 +162,8 @@ public sealed class SourceFileRow : ObservableObject
         _dto = dto;
         _toolsReady = toolsReady;
         _progress = dto.ProgressPercent;
+        _preparation = dto.Preparation;
+        _preparationPercent = dto.PreparationPercent;
         _language = dto.Language.Code is { } code ? owner.Choice(code) : null;
         ConfirmCommand = new RelayCommand(async () => await ConfirmAsync());
     }
@@ -125,16 +174,35 @@ public sealed class SourceFileRow : ObservableObject
     public string Name => _dto.Name;
     public string DurationText => SourceText.Clock(_dto.DurationMs);
     public bool IsNew => _dto.AddedByWatch && _dto.State != SourceItemState.Ready;
-    public string StateText => SourceText.State(_dto, _toolsReady);
-    public PillKind StateKind => SourceText.StateKind(_dto.State);
+    /// <summary>Once its acquisition is done, the state column shows its preparation (S4, 53 A).</summary>
+    bool InPreparation => _dto.State == SourceItemState.Ready && _preparation != PreparationState.NotReady;
+    public string StateText => InPreparation ? SourceText.Preparation(_preparation) : SourceText.State(_dto, _toolsReady);
+    public PillKind StateKind => InPreparation ? SourceText.PreparationKind(_preparation) : SourceText.StateKind(_dto.State);
     public bool IsReady => _dto.State == SourceItemState.Ready;
     public bool IsFailed => _dto.State == SourceItemState.Failed;
     /// <summary>A plain line with a dot, for the states that are on their way.</summary>
     public bool IsWorking => !IsReady && !IsFailed && !HasProgress;
     public bool HasProgress => _dto.State is SourceItemState.Downloading or SourceItemState.Copying && _progress is not null;
-    public int Progress => _progress ?? 0;
-    public string ProgressText => Display.Percent(Progress);
-    public string? ErrorHelp => _dto.ErrorCode is { } code ? Display.ErrorHelp(code, _dto.ErrorArgs) : null;
+    // The state column (41 B with 53 A): a green pill when ready or prepared, a red one when it failed,
+    // a bar while it downloads, copies, transcribes or analyzes, and a line with a dot otherwise.
+    public bool ShowOk => InPreparation ? _preparation == PreparationState.Prepared : IsReady;
+    public bool ShowError => InPreparation ? _preparation == PreparationState.Failed : IsFailed;
+    public bool ShowProgress => InPreparation ? _preparation is PreparationState.Transcribing or PreparationState.AnalyzingVoices : HasProgress;
+    public bool ShowDot => !ShowOk && !ShowError && !ShowProgress;
+    public Brush DotBrush => VoiceText.BrushOf(!InPreparation ? "Clipper.Accent"
+        : _preparation == PreparationState.WaitingForModels ? "Clipper.Warning" : "Clipper.Muted");
+    public int Progress => InPreparation ? _preparationPercent ?? 0 : _progress ?? 0;
+    /// <summary>«38 %», as in 53 A.</summary>
+    public string ProgressText => Loc.Format("Settings.Voices.Percent", ("n", Display.Percent(Progress)));
+    public string? ErrorHelp => InPreparation
+        ? _dto.PreparationErrorCode is { } failed ? Display.ErrorHelp(failed, null) : null
+        : _dto.ErrorCode is { } code ? Display.ErrorHelp(code, _dto.ErrorArgs) : null;
+    // «Voces que se oyen» (53 A).
+    (string Names, long UnrecognizedMs) Heard => SourceText.Heard([_dto]);
+    public string VoicesText => Heard.Names;
+    public string? VoicesTooltip => VoicesText.Length > 0 ? VoicesText : null;
+    public string UnrecognizedText => SourceText.Unrecognized(Heard);
+    public string NoVoicesText => Heard is { Names.Length: 0, UnrecognizedMs: <= 0 } ? "—" : "";
     public bool Doubtful => _dto.Language.Doubtful;
     public string ConfirmTooltip => _dto.Language.Code is { } code ? Loc.Format("Sources.Confirm.Tooltip", ("language", Loc.Text("Lang." + code))) : "";
     public bool HasLanguage => _dto.AudioPath is not null || _dto.Language.Code is not null;
@@ -163,6 +231,8 @@ public sealed class SourceFileRow : ObservableObject
         _dto = dto;
         _toolsReady = toolsReady;
         _progress = dto.ProgressPercent ?? (dto.State is SourceItemState.Downloading or SourceItemState.Copying ? _progress : null);
+        _preparation = dto.Preparation;
+        _preparationPercent = dto.PreparationPercent;
         _language = dto.Language.Code is { } code ? _owner.Choice(code) : null;
         Raise(string.Empty);
     }
@@ -171,10 +241,23 @@ public sealed class SourceFileRow : ObservableObject
     {
         if (_progress == percent) return;
         _progress = percent;
-        Raise(nameof(Progress));
-        Raise(nameof(ProgressText));
-        Raise(nameof(HasProgress));
-        Raise(nameof(IsWorking));
+        RaiseState();
+    }
+
+    /// <summary>«preparation.progress» (S4): the stage and percentage move without a refresh.</summary>
+    public void UpdatePreparation(PreparationState stage, int percent)
+    {
+        if (_preparation == stage && _preparationPercent == percent) return;
+        _preparation = stage;
+        _preparationPercent = percent;
+        RaiseState();
+    }
+
+    void RaiseState()
+    {
+        foreach (var name in new[] { nameof(Progress), nameof(ProgressText), nameof(HasProgress), nameof(IsWorking), nameof(StateText), nameof(StateKind),
+                     nameof(ShowOk), nameof(ShowError), nameof(ShowProgress), nameof(ShowDot), nameof(DotBrush) })
+            Raise(name);
     }
 }
 
@@ -216,9 +299,21 @@ public sealed class SourceRow : ObservableObject
         ? SourceText.Total(_dto.Items.Any(i => i.DurationMs is not null) ? _dto.Items.Sum(i => i.DurationMs ?? 0) : null)
         : SourceText.Total(Single?.Dto.DurationMs);
     public int ReadyCount => _dto.Items.Count(i => i.State == SourceItemState.Ready);
-    public bool HasFailures => _dto.Items.Any(i => i.State == SourceItemState.Failed);
-    public string FolderStateText => Loc.Format("Sources.Folder.Ready", ("ready", ReadyCount), ("total", _dto.Items.Count));
-    public PillKind FolderStateKind => ReadyCount == _dto.Items.Count ? PillKind.Ok : HasFailures ? PillKind.Warn : PillKind.Info;
+    /// <summary>A failed copy or a failed preparation: «Reintentar» queues it again.</summary>
+    public bool HasFailures => _dto.Items.Any(i => i.State == SourceItemState.Failed || SourceText.InPreparation(i) && i.Preparation == PreparationState.Failed);
+    /// <summary>Once some file is being prepared, a folder counts its prepared files (53 A).</summary>
+    bool AnyPreparation => _dto.Items.Any(SourceText.InPreparation);
+    public int PreparedCount => _dto.Items.Count(i => SourceText.InPreparation(i) && i.Preparation == PreparationState.Prepared);
+    public string FolderStateText => AnyPreparation
+        ? Loc.Format("Sources.Folder.Prepared", ("prepared", PreparedCount), ("total", _dto.Items.Count))
+        : Loc.Format("Sources.Folder.Ready", ("ready", ReadyCount), ("total", _dto.Items.Count));
+    public PillKind FolderStateKind => (AnyPreparation ? PreparedCount : ReadyCount) == _dto.Items.Count ? PillKind.Ok : HasFailures ? PillKind.Warn : PillKind.Info;
+    // «Voces que se oyen» (53 A): a folder gathers its files' characters.
+    (string Names, long UnrecognizedMs) Heard => SourceText.Heard(_dto.Items);
+    public string VoicesText => Heard.Names;
+    public string? VoicesTooltip => VoicesText.Length > 0 ? VoicesText : null;
+    public string UnrecognizedText => SourceText.Unrecognized(Heard);
+    public string NoVoicesText => Heard is { Names.Length: 0, UnrecognizedMs: <= 0 } ? "—" : "";
     public bool CanPreview => !IsFolder && Single?.Dto.AudioPath is not null;
     public bool Mixed => _dto.LanguageMixed;
     public bool HasLanguage => _dto.Items.Any(i => i.AudioPath is not null) || _dto.Language is not null;
@@ -229,7 +324,8 @@ public sealed class SourceRow : ObservableObject
     public string ConfirmTooltip => Single?.ConfirmTooltip ?? "";
     public ICommand? ConfirmCommand => Single?.ConfirmCommand;
     public IReadOnlyList<LanguageChoice> Languages => _owner.Languages;
-    public string Tooltip => _dto.Origin;
+    /// <summary>The kind of source and where it comes from; the kind left the table for the voices (53 A).</summary>
+    public string Tooltip => Loc.Format("Sources.Tooltip", ("kind", TypeText), ("origin", _dto.Origin));
 
     public bool IsExpanded
     {
@@ -457,6 +553,12 @@ public sealed class SourcesViewModel : ObservableObject
         if (_files.TryGetValue(item, out var file)) file.UpdateProgress(percent);
     }
 
+    /// <summary>«preparation.progress» (S4, 53 A): one file's stage and bar, without a refresh.</summary>
+    public void OnPreparation(Guid item, PreparationState stage, int percent)
+    {
+        if (_files.TryGetValue(item, out var file)) file.UpdatePreparation(stage, percent);
+    }
+
     /// <summary>«sources.duplicate» (41 sheet, case 3).</summary>
     public void OnDuplicate(IReadOnlyDictionary<string, string> data) =>
         Notice = Loc.Format("Sources.Duplicate", ("name", data.GetValueOrDefault("name")), ("item", data.GetValueOrDefault("item")),
@@ -599,7 +701,7 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
     const long MinRangeMs = 2000;
     readonly ShellViewModel _shell;
     readonly SourcesViewModel _owner;
-    readonly MediaPlayer _player = new();
+    readonly PcmPlayer _player = new();
     readonly DispatcherTimer _clock;
     readonly DispatcherTimer _save;
     SourceDto _dto;
@@ -623,9 +725,19 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
         _clock.Tick += (_, _) => Tick();
         _save = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
         _save.Tick += async (_, _) => { _save.Stop(); await SaveRangeAsync(); };
-        _player.MediaEnded += (_, _) => Stop();
-        _player.MediaFailed += (_, e) => PlayError = Loc.Text("Sources.Detail.PlayFailed");
-        _player.MediaOpened += (_, _) => { AudioReady = true; System.Windows.Input.CommandManager.InvalidateRequerySuggested(); };
+        // Pieces decoded exactly by the Host: Windows' own FLAC decoder lands far from the time asked.
+        _player.Ended += () =>
+        {
+            Stop();
+            _position = _player.PositionMs;
+            Raise(nameof(Position));
+            Raise(nameof(PositionText));
+        };
+        _player.Failed += _ =>
+        {
+            Stop();
+            PlayError = Loc.Text("Sources.Detail.PlayFailed");
+        };
         PlayCommand = new RelayCommand(TogglePlay, () => AudioReady);
         CloseCommand = new RelayCommand(owner.CloseDetail);
         RemoveCommand = new RelayCommand(async () => { if (Row is { } row) await owner.RemoveAsync(row); });
@@ -652,7 +764,7 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
         ("kind", _dto.Kind == SourceKind.Link ? SourceText.LinkKind(_dto.Origin) : SourceText.Kind(_dto.Kind)), ("origin", _dto.Origin),
         ("duration", SourceText.Clock(Item.DurationMs)), ("size", Display.Bytes(Item.AudioBytes)));
     public string StateText => SourceText.State(Item, true);
-    public PillKind StateKind => SourceText.StateKind(Item.State);
+    public PillKind StateKind => SourceText.StateKind(Item);
     public IReadOnlyList<float> Peaks => _peaks;
     public long DurationMs => Item.DurationMs ?? 0;
     public bool Doubtful => Item.Language.Doubtful;
@@ -664,7 +776,7 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
     public bool NoLanguage => Item.Language.Code is null;
     public string? PlayError { get; private set { field = value; Raise(); Raise(nameof(HasPlayError)); } }
     public bool HasPlayError => PlayError is not null;
-    /// <summary>Windows opened the project's audio copy, so it can be played.</summary>
+    /// <summary>The file has its audio copy in the project, so it can be played.</summary>
     public bool AudioReady { get; private set { field = value; Raise(); } }
 
     LanguageChoice? _language;
@@ -755,7 +867,8 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
         set
         {
             _position = Math.Clamp(value, 0, DurationMs);
-            _player.Position = TimeSpan.FromMilliseconds(_position);
+            // A click on the waveform while playing goes on playing from there.
+            if (Playing) StartPlayer();
             Raise();
             Raise(nameof(PositionText));
         }
@@ -787,8 +900,11 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
         {
             _owner.ShowError(ex);
         }
-        // The panel may have been closed while the waveform loaded: never reopen the file then.
-        if (!_disposed && Item.AudioPath is { } path && File.Exists(path)) _player.Open(new Uri(path));
+        if (!_disposed && Item.AudioPath is not null)
+        {
+            AudioReady = true;
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        }
     }
 
     /// <summary>A refresh of the sources while the panel is open.</summary>
@@ -863,28 +979,42 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
     {
         if (Playing)
         {
-            _player.Pause();
-            Playing = false;
-            _clock.Stop();
+            Stop();
+            _position = _player.PositionMs;
+            Raise(nameof(Position));
+            Raise(nameof(PositionText));
             return;
         }
         PlayError = null;
-        if (_ranged && (_position < _start || _position >= _end)) Position = _start;
-        _player.Play();
+        if (_ranged && (_position < _start || _position >= _end)) _position = _start;
+        else if (_position >= DurationMs) _position = 0;
         Playing = true;
+        StartPlayer();
         _clock.Start();
+        Raise(nameof(Position));
+        Raise(nameof(PositionText));
+    }
+
+    void StartPlayer()
+    {
+        var item = Item.Id;
+        var project = _owner.ProjectId;
+        // To the end of the file: the clock stops at the range's end as it is when reached, so editing
+        // the range or switching to the whole file while playing takes effect (review 1).
+        _player.Play((start, length, stop) => _shell.Client.AudioAsync(project, item, start, length, stop), _position, DurationMs);
     }
 
     void Stop()
     {
-        _player.Pause();
+        _player.Stop();
         Playing = false;
         _clock.Stop();
     }
 
     void Tick()
     {
-        _position = (long)_player.Position.TotalMilliseconds;
+        if (!_player.Playing) return;
+        _position = _player.PositionMs;
         if (_ranged && _position >= _end)
         {
             Stop();
@@ -898,12 +1028,12 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        _clock.Stop();
+        Stop();
         if (_save.IsEnabled)
         {
             _save.Stop();
             _ = SaveRangeAsync();
         }
-        _player.Close();
+        _player.Dispose();
     }
 }

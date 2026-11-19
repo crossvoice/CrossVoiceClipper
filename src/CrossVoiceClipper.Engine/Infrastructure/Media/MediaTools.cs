@@ -26,6 +26,11 @@ internal interface IMediaTools
     /// <summary>Writes <paramref name="seconds"/> of the copy from <paramref name="startSeconds"/> as
     /// 16 kHz mono float WAV, the transcription model's input.</summary>
     Task ExtractPieceAsync(string flac, double startSeconds, double seconds, string outputWav, CancellationToken cancellation);
+
+    /// <summary>Decodes <paramref name="lengthMs"/> of the copy from <paramref name="startMs"/>, exactly,
+    /// as 48 kHz mono 16-bit samples in memory, for listening (my S4 check: Windows' own FLAC
+    /// decoder lands seconds to tens of seconds away from a requested time in a long copy).</summary>
+    Task<byte[]> DecodeAsync(string flac, long startMs, long lengthMs, CancellationToken cancellation);
 }
 
 /// <summary>FFmpeg and ffprobe from the model store (D77), run as child processes of the Host's job
@@ -116,10 +121,32 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
         [
             "-nostdin", "-hide_banner", "-nostats", "-v", "error",
             "-ss", startSeconds.ToString("0.###", CultureInfo.InvariantCulture), "-t", seconds.ToString("0.###", CultureInfo.InvariantCulture),
-            "-i", flac, "-ac", "1", "-ar", "16000", "-c:a", "pcm_f32le", "-f", "wav", "-y", outputWav,
+            "-i", flac, "-ac", "1", "-ar", "16000", "-c:a", "pcm_f32le", "-f", "wav", "-rf64", "auto", "-y", outputWav,
         ]);
         var (code, errors) = await RunAsync(start, cancellation).ConfigureAwait(false);
         if (code != 0) throw Failure(errors, $"FFmpeg exited with {code} cutting {flac}", noAudio: false, failureCode: ErrorCodes.SourceLanguageFailed);
+    }
+
+    public async Task<byte[]> DecodeAsync(string flac, long startMs, long lengthMs, CancellationToken cancellation)
+    {
+        // FFmpeg's input seek decodes up to the exact time; whole milliseconds are whole samples at 48 kHz,
+        // so consecutive pieces join without a gap.
+        var start = Start(ffmpeg(),
+        [
+            "-nostdin", "-hide_banner", "-nostats", "-v", "error",
+            "-ss", (startMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture), "-t", (lengthMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture),
+            "-i", flac, "-ac", "1", "-ar", SampleRate.ToString(CultureInfo.InvariantCulture), "-f", "s16le", "-c:a", "pcm_s16le", "pipe:1",
+        ]);
+        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceAudioFailed, "FFmpeg did not start");
+        ChildProcessJob.Assign(process);
+        using var kill = cancellation.Register(() => Kill(process));
+        var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        using var pcm = new MemoryStream((int)Math.Min(int.MaxValue, lengthMs * SampleRate / 1000 * 2 + 4096));
+        await process.StandardOutput.BaseStream.CopyToAsync(pcm, cancellation).ConfigureAwait(false);
+        await process.WaitForExitAsync(cancellation).ConfigureAwait(false);
+        var text = await errors.ConfigureAwait(false);
+        if (process.ExitCode != 0) throw Failure(text, $"FFmpeg exited with {process.ExitCode} decoding {flac}", noAudio: false, failureCode: ErrorCodes.SourceAudioFailed);
+        return pcm.ToArray();
     }
 
     /// <summary>The input's length in seconds (0 when unknown); a file without an audio track is

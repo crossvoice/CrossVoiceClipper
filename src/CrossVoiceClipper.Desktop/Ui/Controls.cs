@@ -74,6 +74,41 @@ public static class Nav
     public static void SetSelected(DependencyObject d, bool value) => d.SetValue(SelectedProperty, value);
 }
 
+/// <summary>A project tab's count badge (S4: «Fuentes 2», «Voces 4»), in the warning color when
+/// the tab needs attention. An empty text hides it.</summary>
+public static class TabBadge
+{
+    public static readonly DependencyProperty TextProperty = DependencyProperty.RegisterAttached("Text", typeof(string), typeof(TabBadge), new FrameworkPropertyMetadata(null));
+    public static readonly DependencyProperty WarnProperty = DependencyProperty.RegisterAttached("Warn", typeof(bool), typeof(TabBadge), new FrameworkPropertyMetadata(false));
+
+    public static string? GetText(DependencyObject d) => (string?)d.GetValue(TextProperty);
+    public static void SetText(DependencyObject d, string? value) => d.SetValue(TextProperty, value);
+    public static bool GetWarn(DependencyObject d) => (bool)d.GetValue(WarnProperty);
+    public static void SetWarn(DependencyObject d, bool value) => d.SetValue(WarnProperty, value);
+}
+
+/// <summary>Moves the keyboard focus to an element when its value turns true, such as a name field
+/// that appears in place of a button (S4: «+ Otro personaje»).</summary>
+public static class FocusWhen
+{
+    public static readonly DependencyProperty ActiveProperty = DependencyProperty.RegisterAttached("Active", typeof(bool), typeof(FocusWhen),
+        new FrameworkPropertyMetadata(false, OnActive));
+
+    public static bool GetActive(DependencyObject d) => (bool)d.GetValue(ActiveProperty);
+    public static void SetActive(DependencyObject d, bool value) => d.SetValue(ActiveProperty, value);
+
+    static void OnActive(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not true || d is not UIElement element) return;
+        // After the layout pass that makes it visible.
+        element.Dispatcher.BeginInvoke(() =>
+        {
+            element.Focus();
+            (element as TextBox)?.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+}
+
 public static class Converters
 {
     public static readonly IValueConverter NotEmptyToVisible = new Lambda(v => v is string s && s.Length > 0 || v is int i && i > 0 ? Visibility.Visible : Visibility.Collapsed);

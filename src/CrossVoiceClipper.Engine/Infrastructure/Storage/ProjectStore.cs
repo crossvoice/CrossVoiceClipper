@@ -104,6 +104,69 @@ internal static partial class ProjectStore
                DROP TABLE project_template;
                ALTER TABLE project_template_link RENAME TO project_template;
                """),
+        // S4: preparation and voices (D13, D15, D85–D87). A file's preparation records what it
+        // depended on (its identity); its phrases carry their text, voice fingerprint, voice group and
+        // sample order. Labels are what the user confirmed about a phrase, kept with their own span,
+        // text and fingerprint, so a reference survives a file being prepared again. An answer is
+        // «todo el audio de esta fuente es de X» (D85). Everything about a file goes with it.
+        new(5, """
+               CREATE TABLE preparations (
+                   item_id TEXT PRIMARY KEY REFERENCES source_items(id) ON DELETE CASCADE,
+                   identity TEXT NOT NULL,
+                   state TEXT NOT NULL,
+                   error_code TEXT NULL,
+                   error_args TEXT NULL,
+                   language TEXT NULL,
+                   speech_ms INTEGER NOT NULL DEFAULT 0,
+                   largest_share REAL NOT NULL DEFAULT 0,
+                   prepared_utc TEXT NOT NULL
+               );
+               CREATE TABLE phrases (
+                   id TEXT PRIMARY KEY,
+                   item_id TEXT NOT NULL REFERENCES source_items(id) ON DELETE CASCADE,
+                   start_ms INTEGER NOT NULL,
+                   end_ms INTEGER NOT NULL,
+                   text TEXT NOT NULL,
+                   quality REAL NOT NULL,
+                   embedding BLOB NULL,
+                   unstable INTEGER NOT NULL DEFAULT 0,
+                   voice_group INTEGER NULL,
+                   sample_rank INTEGER NULL
+               );
+               CREATE INDEX phrases_item ON phrases(item_id);
+               CREATE TABLE voices (
+                   id TEXT PRIMARY KEY,
+                   name TEXT NOT NULL,
+                   position INTEGER NOT NULL,
+                   created_utc TEXT NOT NULL,
+                   min_similarity REAL NULL,
+                   margin REAL NULL
+               );
+               CREATE UNIQUE INDEX voices_name ON voices(name COLLATE NOCASE);
+               CREATE TABLE phrase_labels (
+                   phrase_id TEXT PRIMARY KEY,
+                   item_id TEXT NOT NULL REFERENCES source_items(id) ON DELETE CASCADE,
+                   kind TEXT NOT NULL,
+                   voice_id TEXT NULL REFERENCES voices(id) ON DELETE CASCADE,
+                   start_ms INTEGER NOT NULL,
+                   end_ms INTEGER NOT NULL,
+                   text TEXT NOT NULL,
+                   embedding BLOB NULL,
+                   labeled_utc TEXT NOT NULL
+               );
+               CREATE INDEX phrase_labels_voice ON phrase_labels(voice_id);
+               CREATE TABLE source_answers (
+                   item_id TEXT PRIMARY KEY REFERENCES source_items(id) ON DELETE CASCADE,
+                   voice_id TEXT NOT NULL REFERENCES voices(id) ON DELETE CASCADE,
+                   answered_utc TEXT NOT NULL
+               );
+               CREATE TABLE item_flags (
+                   item_id TEXT NOT NULL REFERENCES source_items(id) ON DELETE CASCADE,
+                   flag TEXT NOT NULL,
+                   flagged_utc TEXT NOT NULL,
+                   PRIMARY KEY (item_id, flag)
+               );
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

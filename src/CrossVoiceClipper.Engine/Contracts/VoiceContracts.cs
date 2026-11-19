@@ -1,0 +1,141 @@
+namespace CrossVoiceClipper.Engine.Contracts;
+
+/// <summary>Where one file is in its preparation (S4, D87 point 1): transcription and a voice
+/// fingerprint per phrase, once its acquisition is done.</summary>
+public enum PreparationState
+{
+    /// <summary>Not ready for preparation yet: still downloading, copying or detecting its language.</summary>
+    NotReady,
+    /// <summary>Waiting for the audio models to be installed.</summary>
+    WaitingForModels,
+    Queued,
+    Transcribing,
+    /// <summary>Taking the voice fingerprints and grouping the voices.</summary>
+    AnalyzingVoices,
+    Prepared,
+    Failed,
+}
+
+/// <summary>What the user confirmed about a phrase (D87 point 4).</summary>
+public enum PhraseLabelKind
+{
+    /// <summary>The phrase is this character's: a reference.</summary>
+    Voice,
+    /// <summary>«No es de la lista»: someone who is not a character; it teaches what not to confuse.</summary>
+    Other,
+    /// <summary>«Varias voces o no se entiende» (also «No está claro», D91): it counts for nobody.</summary>
+    Mixed,
+    /// <summary>«Es X, con ruido» (D92): the character's phrase, not a reference, marked noisy for extraction.</summary>
+    Noisy,
+}
+
+/// <summary>A character's state in the Voices tab.</summary>
+public enum VoiceState
+{
+    /// <summary>No references and no answered source yet.</summary>
+    NoReferences,
+    /// <summary>Fewer than <see cref="ProjectVoicesDto.MinReferences"/> references: not recognized yet.</summary>
+    NeedsMore,
+    /// <summary>Recognized from its references.</summary>
+    Recognized,
+    /// <summary>No references, but whole sources are attributed to it by the user (D85).</summary>
+    AnsweredOnly,
+}
+
+/// <summary>A character's strictness: the values in use and whether Clipper sets them from the answers
+/// (D91) or the user fixed them by hand.</summary>
+public sealed record VoiceStrictnessDto(double MinSimilarity, double Margin, bool Automatic);
+
+public sealed record VoiceDto(
+    Guid Id,
+    string Name,
+    int References,
+    VoiceState State,
+    VoiceStrictnessDto Strictness,
+    // Sources attributed to it with «Sí, todo es de X» (D85).
+    int AnsweredSources,
+    // The share decided of what looks like it (D91), 0–1; null while it is not recognized.
+    double? Security = null,
+    // The meter's bar (D93), 0–1: the share of its phrases the last answers left as they were; null while learning.
+    double? Learning = null);
+
+/// <summary>One phrase as the Voices tab shows it: its text, where it is, and how to play it (the
+/// project's audio copy between its start and end; no audio file is written, D87 point 12).</summary>
+public sealed record PhraseDto(
+    string Id,
+    Guid ItemId,
+    string ItemName,
+    Guid SourceId,
+    string SourceName,
+    long StartMs,
+    long EndMs,
+    string Text,
+    string? AudioPath,
+    PhraseLabelKind? Label,
+    Guid? VoiceId,
+    // For a suggestion: how much it resembles the character, 0–1.
+    double? Similarity = null,
+    // For a suggestion: already attributed to the character, shown to catch a voice that slipped in (D90).
+    bool Attributed = false,
+    // What is played (D94): a little before and after the phrase, never into its neighbours.
+    long? PlayStartMs = null,
+    long? PlayEndMs = null);
+
+/// <summary>The single-voice question for one file (D85).</summary>
+public sealed record SingleVoiceQuestionDto(
+    Guid ItemId,
+    string ItemName,
+    Guid SourceId,
+    string SourceName,
+    SourceKind SourceKind,
+    IReadOnlyList<PhraseDto> Samples,
+    // A character whose references resemble the voice; null to propose a new one.
+    Guid? SuggestedVoiceId);
+
+/// <summary>A file attributed whole to a character (D85), which «Cambiar la respuesta» undoes.</summary>
+public sealed record AnsweredItemDto(Guid ItemId, string ItemName, Guid SourceId, string SourceName, Guid VoiceId);
+
+/// <summary>Everything the Voices tab shows (screen 51 A).</summary>
+public sealed record ProjectVoicesDto(
+    Guid ProjectId,
+    IReadOnlyList<VoiceDto> Voices,
+    // «Muestras por asignar»: varied samples of the prepared files, assigned ones included.
+    IReadOnlyList<PhraseDto> Pool,
+    int PoolAssigned,
+    // Samples that «Otras 10» can still bring.
+    int PoolMore,
+    // Files whose samples the pool shows.
+    int PoolItems,
+    IReadOnlyList<SingleVoiceQuestionDto> Questions,
+    IReadOnlyList<AnsweredItemDto> Answered,
+    int ItemsPrepared,
+    int ItemsTotal,
+    // Files queued or being prepared right now.
+    int ItemsPreparing,
+    bool ModelsReady,
+    int MinReferences,
+    // The file being prepared again because the audio engine closed during its first attempt (sheet case 3).
+    string? RestartedItem = null);
+
+/// <summary>How much of the project a strictness recognizes for one character (D87 point 8).</summary>
+public sealed record VoiceCountDto(int Phrases, long SpeechMs, int Items, int Doubtful);
+
+/// <summary>A character's detail: its references, suggestions that look like it, and its count.</summary>
+public sealed record VoiceDetailDto(Guid ProjectId, VoiceDto Voice, IReadOnlyList<PhraseDto> References, IReadOnlyList<PhraseDto> Suggestions, VoiceCountDto Count);
+
+/// <summary>What a file sounds like after preparation, for the Sources tab (53 A): the characters heard
+/// in it, most heard first, and the speech no character recognizes. <c>AskForVoices</c>: that speech is
+/// worth showing (a single-voice question, or more than a quarter of it once a character is recognized).</summary>
+public sealed record ItemVoicesDto(IReadOnlyList<string> Characters, long SpeechMs, long UnrecognizedMs, bool AskForVoices);
+
+public sealed record VoiceCreateRequest(string Name);
+public sealed record VoiceNameRequest(string Name);
+/// <summary>Null values follow Settings again.</summary>
+/// <summary>Fixed values for a character («Fijarla a mano», D91); both null go back to the automatic strictness.</summary>
+public sealed record VoiceStrictnessRequest(double? MinSimilarity, double? Margin);
+/// <summary>A phrase's answer: a character (by id or a new name), «No es de la lista» (with the character whose
+/// suggestion it was, D90), «Varias voces», «Es X, con ruido» (with its character, D92), or no kind to
+/// remove it.</summary>
+public sealed record PhraseLabelRequest(PhraseLabelKind? Kind, Guid? VoiceId, string? NewVoiceName);
+/// <summary>«Sí, todo es de X» (D85), with an existing character or a new name; both null remove the answer.</summary>
+public sealed record SourceAnswerRequest(Guid? VoiceId, string? NewVoiceName);

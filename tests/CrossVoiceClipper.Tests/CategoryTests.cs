@@ -781,17 +781,18 @@ static class CategoryTests
         t.Add("settings: processing defaults, their ranges and persistence (D14, D15, D19)", () =>
         {
             using var w = new World();
-            Assert.Equal(ProcessingLimits.Defaults, w.Engine.GetProcessingSettings(), "prototype defaults: on, 0.65, 0.10, 10 s");
-            Assert.Equal("normal", VoiceStrictness.Match(0.65, 0.10)?.Key, "the defaults are the «Normal» step");
-            var set = w.Engine.SetProcessingSettings(new ProcessingSettingsDto(false, 0.5, 0.05, 30));
-            Assert.Equal(new ProcessingSettingsDto(false, 0.5, 0.05, 30), set, "stored");
+            Assert.Equal(ProcessingLimits.Defaults, w.Engine.GetProcessingSettings(), "defaults: on, 0.35, 0.10 (D88), 10 s");
+            Assert.Equal("normal", VoiceStrictness.Match(0.35, 0.10)?.Key, "the defaults are the «Normal» step");
+            var set = w.Engine.SetProcessingSettings(new ProcessingSettingsDto(false, 0.25, 0.05, 30));
+            Assert.Equal(new ProcessingSettingsDto(false, 0.25, 0.05, 30), set, "stored");
             Assert.Equal("veryLenient", VoiceStrictness.Match(set.VoiceMinSimilarity, set.VoiceMargin)?.Key, "«Muy permisiva»");
             Assert.Fails(ErrorCodes.SettingsOutOfRange, () => w.Engine.SetProcessingSettings(set with { ClipMaxSeconds = 1 }));
             Assert.Fails(ErrorCodes.SettingsOutOfRange, () => w.Engine.SetProcessingSettings(set with { ClipMaxSeconds = 31 }));
-            Assert.Fails(ErrorCodes.SettingsOutOfRange, () => w.Engine.SetProcessingSettings(set with { VoiceMinSimilarity = 0.99 }));
+            Assert.Fails(ErrorCodes.SettingsOutOfRange, () => w.Engine.SetProcessingSettings(set with { VoiceMinSimilarity = 0.71 }));
+            Assert.Fails(ErrorCodes.SettingsOutOfRange, () => w.Engine.SetProcessingSettings(set with { VoiceMinSimilarity = 0.09 }));
             Assert.Fails(ErrorCodes.SettingsOutOfRange, () => w.Engine.SetProcessingSettings(set with { VoiceMargin = -0.1 }));
             w.Engine = w.New();
-            Assert.Equal(new ProcessingSettingsDto(false, 0.5, 0.05, 30), w.Engine.GetProcessingSettings(), "kept across a restart");
+            Assert.Equal(new ProcessingSettingsDto(false, 0.25, 0.05, 30), w.Engine.GetProcessingSettings(), "kept across a restart");
         });
 
         t.Add("api: «Usar la de Clipper» through the Host with a waiting version (D72)", async () =>
@@ -875,7 +876,7 @@ static class CategoryTests
                 await client.SetProjectTemplateAsync(project.Id, copy.Summary.Id);
                 var audio = await client.SetProjectAudioAsync(project.Id, true);
                 Assert.Equal(true, audio.NoiseReductionOverride, "audio override");
-                var settings = await client.SetProcessingSettingsAsync(new ProcessingSettingsDto(true, 0.72, 0.13, 8));
+                var settings = await client.SetProcessingSettingsAsync(new ProcessingSettingsDto(true, 0.40, 0.13, 8));
                 Assert.Equal(8, (await client.ProcessingSettingsAsync()).ClipMaxSeconds, "processing settings");
                 await Assert.FailsAsync(ErrorCodes.SettingsOutOfRange, () => client.SetProcessingSettingsAsync(settings with { ClipMaxSeconds = 50 }));
                 await client.DeleteTemplateAsync(copy.Summary.Id);

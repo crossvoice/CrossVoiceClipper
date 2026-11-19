@@ -7,8 +7,9 @@ adapted from jrgillick/laughter-detection, MIT). Models load from the store name
 CLIPPER_MODELS environment variable and never touch the network.
 
 Slice S1 implements the engine check («verify»): load each model on the GPU, run it once on
-synthetic audio, and release it. Slice S3 adds «detect_language» (D18). Later slices add the
-other processing operations.
+synthetic audio, and release it. Slice S3 adds «detect_language» (D18). Slice S4 adds «transcribe»
+(words with their times) and «embed» (voice fingerprints), with one model in GPU memory at a time
+and progress lines for long requests. Later slices add the other processing operations.
 """
 
 import gc
@@ -189,6 +190,8 @@ def verify(_request):
     torch = torch_module()
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is not available to PyTorch")
+    _loaded.clear()
+    release()
     properties = torch.cuda.get_device_properties(0)
     result = {
         "torch": torch.__version__, "cuda": torch.version.cuda, "device": properties.name,
@@ -210,41 +213,124 @@ def verify(_request):
     return result
 
 
-_whisper = None
+_loaded = {}
+
+
+def use_model(name):
+    """One model in GPU memory at a time (S4): asking for another releases the one loaded, so the
+    transcription model and the voice model never wait side by side, and an 8 GB card keeps room
+    for the language model (D62)."""
+    if name not in _loaded:
+        for other in list(_loaded):
+            del _loaded[other]
+        release()
+        if name == "transcription":
+            from faster_whisper import WhisperModel
+
+            _loaded[name] = WhisperModel(str(MODELS / "audio" / "transcription"), device=DEVICE, compute_type="float16",
+                                         local_files_only=True)
+        elif name == "voices":
+            _loaded[name] = load_voices()
+        else:
+            raise ValueError(f"unknown model {name}")
+    return _loaded[name]
 
 
 def whisper_model():
-    """The transcription model, loaded once and kept while the process lives."""
-    global _whisper
-    if _whisper is None:
-        from faster_whisper import WhisperModel
+    return use_model("transcription")
 
-        _whisper = WhisperModel(str(MODELS / "audio" / "transcription"), device=DEVICE, compute_type="float16",
-                                local_files_only=True)
-    return _whisper
+
+def read_wav(path):
+    """A 16 kHz mono WAV written by the Host with FFmpeg, as float32 samples."""
+    import soundfile
+
+    audio, rate = soundfile.read(path, dtype="float32", always_2d=True)
+    if rate != SAMPLE_RATE:
+        raise ValueError(f"{path}: {rate} Hz, expected {SAMPLE_RATE}")
+    # FFmpeg writes mono: a view, not a copy, so a long file is not held twice in memory.
+    return audio[:, 0] if audio.shape[1] == 1 else audio.mean(axis=1)
 
 
 def detect_language(request):
     """The language of each piece (S3, D18): 16 kHz mono WAV files written by the Host with FFmpeg.
     faster-whisper's own decoder is not used: its 1.2.1 call to av.open passes an argument the
     pinned av 19.0.2 no longer accepts. A piece without speech has no language."""
-    import soundfile
-
     model = whisper_model()
     pieces = []
     for path in request["pieces"]:
-        audio, rate = soundfile.read(path, dtype="float32", always_2d=True)
-        if rate != SAMPLE_RATE:
-            raise ValueError(f"{path}: {rate} Hz, expected {SAMPLE_RATE}")
+        audio = read_wav(path)
         try:
-            language, probability, _ = model.detect_language(audio=audio.mean(axis=1), vad_filter=True)
+            language, probability, _ = model.detect_language(audio=audio, vad_filter=True)
             pieces.append({"language": language, "probability": round(float(probability), 4)})
         except ValueError:  # the VAD found no speech in the piece
             pieces.append({"language": None, "probability": 0.0})
     return {"pieces": pieces}
 
 
-OPERATIONS = {"verify": verify, "detect_language": detect_language, "ping": lambda _r: {"pid": os.getpid()}}
+def transcribe(request):
+    """S4 preparation: the words of a file and their times, with the prototype's settings
+    (batched large-v3-turbo with its VAD, beam 5, no conditioning on earlier text). The Host
+    splits the words into phrases. Progress lines carry the request's id while it runs."""
+    audio = read_wav(request["wav"])
+    duration = max(len(audio) / SAMPLE_RATE, 0.001)
+    from faster_whisper import BatchedInferencePipeline
+
+    runner = BatchedInferencePipeline(model=whisper_model())
+    segments, info = runner.transcribe(audio, language=request.get("language"), task="transcribe", batch_size=8, beam_size=5,
+                                       word_timestamps=True, vad_filter=True, condition_on_previous_text=False)
+    result, last = [], 0.0
+    for segment in segments:
+        words = [{"start": round(float(w.start), 3), "end": round(float(w.end), 3), "word": w.word,
+                  "probability": round(float(w.probability), 4)} for w in (segment.words or [])]
+        result.append({"start": round(float(segment.start), 3), "end": round(float(segment.end), 3), "text": segment.text,
+                       "avg_logprob": round(float(segment.avg_logprob), 4), "words": words})
+        fraction = min(1.0, float(segment.end) / duration)
+        if fraction - last >= 0.02:
+            last = fraction
+            progress(request, fraction)
+    return {"language": info.language, "duration": round(duration, 3), "segments": result}
+
+
+def embed(request):
+    """S4 preparation: one L2-normalised voice fingerprint (SpeechBrain ECAPA, 192 values) per span
+    of the WAV, as base64 float32. Spans shorter than 0.1 s have none."""
+    import base64
+
+    import numpy as np
+
+    torch = torch_module()
+    audio = read_wav(request["wav"])
+    model = use_model("voices")
+    spans = request["spans"]
+    result, last = [], 0.0
+    with torch.inference_mode():
+        for index, (start, end) in enumerate(spans):
+            piece = audio[int(start * SAMPLE_RATE):int(end * SAMPLE_RATE)]
+            if len(piece) < SAMPLE_RATE // 10:
+                result.append(None)
+                continue
+            value = model.encode_batch(torch.from_numpy(np.ascontiguousarray(piece)).unsqueeze(0)).squeeze().float().cpu().numpy()
+            norm = float(np.linalg.norm(value))
+            value = (value / norm if norm > 0 else value).astype("<f4")
+            result.append(base64.b64encode(value.tobytes()).decode("ascii"))
+            fraction = (index + 1) / len(spans)
+            if fraction - last >= 0.05:
+                last = fraction
+                progress(request, fraction)
+    return {"embeddings": result}
+
+
+_protocol = None
+
+
+def progress(request, fraction):
+    """A progress line for a running request: it carries the request's id and no «ok»."""
+    if _protocol is not None and "id" in request:
+        print(json.dumps({"id": request["id"], "progress": round(fraction, 3)}), file=_protocol, flush=True)
+
+
+OPERATIONS = {"verify": verify, "detect_language": detect_language, "transcribe": transcribe, "embed": embed,
+              "ping": lambda _r: {"pid": os.getpid()}}
 
 
 def protocol_stream():
@@ -257,7 +343,9 @@ def protocol_stream():
 
 
 def main():
+    global _protocol
     stdout = protocol_stream()
+    _protocol = stdout
     print(json.dumps({"ready": True, "pid": os.getpid(), "protocol": PROTOCOL}), file=stdout, flush=True)
     for line in sys.stdin:
         if not line.strip():

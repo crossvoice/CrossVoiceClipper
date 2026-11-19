@@ -8,6 +8,9 @@ namespace CrossVoiceClipper.Engine.Infrastructure.Models;
 internal interface IGpuProbe
 {
     GpuDto Probe();
+
+    /// <summary>Every NVIDIA card (S4); fakes that know one card give it alone.</summary>
+    IReadOnlyList<GpuDto> ProbeAll() => [Probe()];
 }
 
 /// <summary>Reads the NVIDIA GPU through nvidia-smi, which the NVIDIA driver installs. It runs
@@ -18,16 +21,18 @@ internal sealed class NvidiaSmiProbe : IGpuProbe
     static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
     static readonly GpuDto None = new(null, null, null, null, GpuStatus.NotFound);
 
-    public GpuDto Probe()
+    public GpuDto Probe() => Best(ProbeAll());
+
+    public IReadOnlyList<GpuDto> ProbeAll()
     {
         var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe");
-        if (!File.Exists(exe)) return None;
-        var output = Run(exe, "name,memory.total,driver_version,compute_cap");
-        if (output is not null) return Parse(output);
+        if (!File.Exists(exe)) return [None];
+        var output = Run(exe, "name,memory.total,driver_version,compute_cap,uuid");
+        if (output is not null) return ParseAll(output) is { Count: > 0 } all ? all : [None];
         // Drivers older than the compute_cap field reject the query: ask without it, so the
         // answer says the driver is too old rather than that there is no GPU.
         var legacy = Run(exe, "name,memory.total,driver_version");
-        return legacy is null ? None : ParseLegacy(legacy);
+        return [legacy is null ? None : ParseLegacy(legacy)];
     }
 
     /// <summary>The query's output, or null when nvidia-smi fails or does not answer in time.</summary>
@@ -55,17 +60,29 @@ internal sealed class NvidiaSmiProbe : IGpuProbe
 
     /// <summary>Picks the most capable GPU from nvidia-smi's CSV lines
     /// («name, MiB, driver, capability»).</summary>
-    public static GpuDto Parse(string csv)
+    public static GpuDto Parse(string csv) => Best(ParseAll(csv));
+
+    /// <summary>Every card of nvidia-smi's CSV lines («name, MiB, driver, capability[, uuid]»), in its order.</summary>
+    public static IReadOnlyList<GpuDto> ParseAll(string csv)
     {
-        GpuDto? best = null;
+        var result = new List<GpuDto>();
         foreach (var line in csv.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var parts = line.Split(',', StringSplitOptions.TrimEntries);
             if (parts.Length < 4) continue;
             var memory = Memory(parts[1]);
-            var gpu = new GpuDto(parts[0], memory, parts[2], parts[3], GpuRequirement.Evaluate(parts[0], memory, parts[2], parts[3]));
-            if (best is null || Rank(gpu).CompareTo(Rank(best)) > 0) best = gpu;
+            result.Add(new GpuDto(parts[0], memory, parts[2], parts[3], GpuRequirement.Evaluate(parts[0], memory, parts[2], parts[3]),
+                parts.Length >= 5 && parts[4].Length > 0 ? parts[4] : null));
         }
+        return result;
+    }
+
+    /// <summary>The most capable card: a compatible one first, then the one with the most memory.</summary>
+    public static GpuDto Best(IReadOnlyList<GpuDto> gpus)
+    {
+        GpuDto? best = null;
+        foreach (var gpu in gpus)
+            if (best is null || Rank(gpu).CompareTo(Rank(best)) > 0) best = gpu;
         return best ?? None;
     }
 

@@ -114,8 +114,29 @@ public sealed partial class ClipperEngine
                 (AppStore.KeyClipMaxSeconds, value.ClipMaxSeconds.ToString(invariant)));
             Log(DiagnosticLevels.Info, EventCodes.ProcessingSettingsChanged);
             Raise(HostEventKinds.SettingsChanged);
+            // A character that follows Settings is recognized with the new values (D15).
+            InvalidateRecognition();
+            RaiseOpenVoices();
             return ReadProcessing();
         }
+    }
+
+    /// <summary>D88: voice strictness values saved under the S2 scale move to the step in the same place
+    /// of the new scale; a custom value moves to the step of the nearest former one. Nothing recognized
+    /// voices before S4, so no result changes. Runs once.</summary>
+    void MigrateVoiceScale()
+    {
+        if (_app.Get(AppStore.KeyVoiceScale) == "2") return;
+        var invariant = CultureInfo.InvariantCulture;
+        var changes = new List<(string, string)> { (AppStore.KeyVoiceScale, "2") };
+        if (double.TryParse(_app.Get(AppStore.KeyVoiceMinSimilarity), NumberStyles.Float, invariant, out var similarity))
+        {
+            var index = VoiceStrictness.FormerSteps.Select((s, i) => (s, i)).OrderBy(x => Math.Abs(x.s.MinSimilarity - similarity)).First().i;
+            var step = VoiceStrictness.Steps[index];
+            changes.Add((AppStore.KeyVoiceMinSimilarity, step.MinSimilarity.ToString("0.00", invariant)));
+            changes.Add((AppStore.KeyVoiceMargin, step.Margin.ToString("0.00", invariant)));
+        }
+        _app.Set([.. changes]);
     }
 
     ProcessingSettingsDto ReadProcessing()

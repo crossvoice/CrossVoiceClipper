@@ -20,6 +20,8 @@ public sealed class EngineOptions
     public ModelsOptions Models { get; init; } = new();
     /// <summary>Sources and their acquisition (S3).</summary>
     public SourcesOptions Sources { get; init; } = new();
+    /// <summary>Preparation and voices (S4).</summary>
+    public VoicesOptions Voices { get; init; } = new();
     /// <summary>The built-in templates of «this Clipper»; tests give later versions (D72).</summary>
     internal IReadOnlyList<Infrastructure.Categories.BuiltInTemplate>? BuiltInTemplates { get; init; }
 }
@@ -50,10 +52,12 @@ public sealed partial class ClipperEngine
         _app.Initialize();
         _builtIns = options.BuiltInTemplates ?? Infrastructure.Categories.BuiltInTemplates.All;
         SyncBuiltInTemplates();
+        MigrateVoiceScale();
         var pruned = _diagnostics.Prune();
         if (pruned > 0) Log(DiagnosticLevels.Info, EventCodes.DiagnosticsPruned, ClipperException.Arg("files", pruned.ToString()));
         InitializeModels(options);
         InitializeSources(options);
+        InitializeVoices(options);
     }
 
     /// <summary>Raised for every change and progress step; the Host streams these to clients.</summary>

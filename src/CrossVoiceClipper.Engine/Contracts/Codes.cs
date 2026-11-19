@@ -90,6 +90,7 @@ public static class ErrorCodes
     public const string SourceLanguageUnsupported = "source.language_unsupported";
     public const string SourceLanguageFailed = "source.language_failed";
     public const string SourceRemoveBlocked = "source.remove_blocked";
+    public const string SourceAudioFailed = "source.audio_failed";
     public const string LinkInvalid = "link.invalid";
     public const string LinkUnsupportedSite = "link.unsupported_site";
     public const string LinkPlaylist = "link.playlist";
@@ -98,6 +99,14 @@ public static class ErrorCodes
     public const string LinkUnavailable = "link.unavailable";
     public const string LinkCheckFailed = "link.check_failed";
     public const string LinkDownloadFailed = "link.download_failed";
+    public const string VoiceNotFound = "voice.not_found";
+    public const string VoiceNameEmpty = "voice.name_empty";
+    public const string VoiceNameTooLong = "voice.name_too_long";
+    public const string VoiceNameInvalid = "voice.name_invalid";
+    public const string VoiceNameTaken = "voice.name_taken";
+    public const string PhraseNotFound = "voice.phrase_not_found";
+    public const string ItemNotPrepared = "voice.item_not_prepared";
+    public const string PreparationFailed = "voice.prepare_failed";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -115,8 +124,10 @@ public static class ErrorCodes
         CategoryNameTaken, ProjectLastCategory, ProjectTemplateMissing,
         SourceNotFound, SourcePathInvalid, SourceFileUnsupported, SourceFolderEmpty, SourceNoAudio, SourceDuplicate,
         SourceCopyFailed, SourceDiskFull, SourceOriginUnavailable, SourceToolsMissing, SourceRangeInvalid, SourceRangeNotAllowed,
-        SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
+        SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
+        VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
+        PreparationFailed,
     ];
 }
 
@@ -172,6 +183,14 @@ public static class EventCodes
     public const string SourceOriginBack = "source.origin_back";
     public const string LinkToolUpdated = "link.tool_updated";
     public const string LinkToolUpdateFailed = "link.tool_update_failed";
+    public const string PreparationDone = "voice.prepared";
+    public const string PreparationRetried = "voice.prepare_retried";
+    public const string VoiceAdded = "voice.added";
+    public const string VoiceRenamed = "voice.renamed";
+    public const string VoiceRemoved = "voice.removed";
+    public const string VoiceStrictnessChanged = "voice.strictness_changed";
+    public const string SourceAnswered = "voice.source_answered";
+    public const string GpuChosen = "models.gpu_chosen";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -184,7 +203,8 @@ public static class EventCodes
         BuiltInTemplateUpdated, ProjectTemplateChosen, ProjectTemplateChanged, BuiltInTemplateUpdateAvailable,
         BuiltInTemplateUpdateAccepted, BuiltInTemplateUpdateKept, SourceAdded, SourceRemoved, SourceItemReady, SourceItemWatched,
         SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, LinkToolUpdated,
-        LinkToolUpdateFailed,
+        LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged,
+        SourceAnswered, GpuChosen,
     ];
 }
 

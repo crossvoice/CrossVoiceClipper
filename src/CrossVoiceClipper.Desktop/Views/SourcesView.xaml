@@ -7,7 +7,9 @@
              DragOver="OnDragOver" Drop="OnDrop" PreviewKeyDown="OnKey">
   <!-- Slice S3 (D80): the «Fuentes» tab as one table (41 B) with folders unfolding into their
        episodes, the empty project (42 C), the page conditions of the 41 sheet and the preview
-       panel of a file or link (43 A). Files and folders can be dropped on it; Ctrl+V pastes a link. -->
+       panel of a file or link (43 A). Files and folders can be dropped on it; Ctrl+V pastes a link.
+       Slice S4 (53 A): once a file is acquired its state becomes its preparation, and a column
+       says which characters are heard in it; the kind of source moved to the name's tooltip. -->
   <UserControl.Resources>
     <Style x:Key="Head" TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallSecondary}">
       <Setter Property="VerticalAlignment" Value="Center"/>
@@ -35,23 +37,36 @@
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
-    <!-- A file's state: ready, failed, a bar while it downloads or copies, or a line with a dot. -->
+    <!-- A file's state: ready or prepared, failed, a bar while it downloads, copies, transcribes or
+         analyzes the voices, or a line with a dot. -->
     <DataTemplate x:Key="FileState">
       <Grid VerticalAlignment="Center">
-        <ui:Pill Text="{Binding StateText}" Kind="Ok" HorizontalAlignment="Left" Visibility="{Binding IsReady, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-        <ui:Pill Text="{Binding StateText}" Kind="Err" HorizontalAlignment="Left" ToolTip="{Binding ErrorHelp}" Visibility="{Binding IsFailed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-        <StackPanel Width="200" HorizontalAlignment="Left" Visibility="{Binding HasProgress, Converter={x:Static ui:Converters.TrueToVisible}}">
+        <ui:Pill Text="{Binding StateText}" Kind="Ok" HorizontalAlignment="Left" Visibility="{Binding ShowOk, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        <ui:Pill Text="{Binding StateText}" Kind="Err" HorizontalAlignment="Left" ToolTip="{Binding ErrorHelp}" Visibility="{Binding ShowError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        <StackPanel Width="200" HorizontalAlignment="Left" Visibility="{Binding ShowProgress, Converter={x:Static ui:Converters.TrueToVisible}}">
           <Grid>
             <TextBlock Text="{Binding StateText}" Style="{StaticResource Clipper.SmallSecondary}"/>
             <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Clipper.SmallSecondary}" HorizontalAlignment="Right"/>
           </Grid>
           <ProgressBar Style="{StaticResource Clipper.Bar}" Height="4" Value="{Binding Progress, Mode=OneWay}" Maximum="100" Margin="0,4,0,0"/>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Visibility="{Binding IsWorking, Converter={x:Static ui:Converters.TrueToVisible}}">
-          <Ellipse Width="7" Height="7" Fill="{DynamicResource Clipper.Accent}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <StackPanel Orientation="Horizontal" Visibility="{Binding ShowDot, Converter={x:Static ui:Converters.TrueToVisible}}">
+          <Ellipse Width="7" Height="7" Fill="{Binding DotBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
           <TextBlock Text="{Binding StateText}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
         </StackPanel>
       </Grid>
+    </DataTemplate>
+
+    <!-- «Voces que se oyen» (53 A): the characters heard, and the speech nobody recognizes. -->
+    <DataTemplate x:Key="Heard">
+      <TextBlock Style="{StaticResource Cell}" ToolTip="{Binding VoicesTooltip}">
+        <Run Text="{Binding VoicesText, Mode=OneWay}"/><Run Text="{Binding UnrecognizedText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Warning}"/><Run Text="{Binding NoVoicesText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}"/>
+      </TextBlock>
+    </DataTemplate>
+    <DataTemplate x:Key="HeardEpisode">
+      <TextBlock Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}" ToolTip="{Binding VoicesTooltip}">
+        <Run Text="{Binding VoicesText, Mode=OneWay}"/><Run Text="{Binding UnrecognizedText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Warning}"/><Run Text="{Binding NoVoicesText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}"/>
+      </TextBlock>
     </DataTemplate>
   </UserControl.Resources>
 
@@ -145,12 +160,12 @@
           </Grid>
           <Border Grid.Row="1" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="12,8">
             <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="110"/><ColumnDefinition Width="230"/><ColumnDefinition Width="250"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
               <TextBlock Text="{l:Loc Sources.Column.Source}" Style="{StaticResource Head}"/>
-              <TextBlock Grid.Column="1" Text="{l:Loc Sources.Column.Type}" Style="{StaticResource Head}"/>
-              <TextBlock Grid.Column="2" Text="{l:Loc Sources.Column.Duration}" Style="{StaticResource Head}"/>
-              <TextBlock Grid.Column="3" Text="{l:Loc Sources.Column.Language}" Style="{StaticResource Head}"/>
-              <TextBlock Grid.Column="4" Text="{l:Loc Sources.Column.State}" Style="{StaticResource Head}"/>
+              <TextBlock Grid.Column="1" Text="{l:Loc Sources.Column.Duration}" Style="{StaticResource Head}"/>
+              <TextBlock Grid.Column="2" Text="{l:Loc Sources.Column.Language}" Style="{StaticResource Head}"/>
+              <TextBlock Grid.Column="3" Text="{l:Loc Sources.Column.Preparation}" Style="{StaticResource Head}"/>
+              <TextBlock Grid.Column="4" Text="{l:Loc Sources.Column.Voices}" Style="{StaticResource Head}"/>
             </Grid>
           </Border>
           <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -160,7 +175,7 @@
                   <StackPanel>
                     <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,7">
                       <Grid MinHeight="34">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="110"/><ColumnDefinition Width="230"/><ColumnDefinition Width="250"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding Tooltip}">
                           <Button Style="{StaticResource Clipper.CaptionButton}" Width="22" Height="22" Margin="-4,0,4,0" Command="{Binding ToggleCommand}" Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.TrueToVisible}}">
                             <Grid>
@@ -170,10 +185,7 @@
                           </Button>
                           <Border Width="22" Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.FalseToVisible}}"/>
                           <ui:Icon Data="{Binding Icon}" Size="17" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,10,0"/>
-                          <TextBlock Text="{Binding Name}" Style="{StaticResource Cell}" FontSize="14" FontWeight="SemiBold" MaxWidth="420"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding TypeText}" Style="{StaticResource Cell}"/>
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource Cell}" FontSize="14" FontWeight="SemiBold" MaxWidth="300"/>
                           <Border Style="{StaticResource Watch}" Visibility="{Binding Watched, Converter={x:Static ui:Converters.TrueToVisible}}" ToolTip="{l:Loc Sources.Watched.Tooltip}">
                             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Eye}" Size="12" Foreground="{DynamicResource Clipper.Active}" Margin="0,0,5,0"/><TextBlock Text="{l:Loc Sources.Watched}" FontSize="12" Foreground="{DynamicResource Clipper.Active}"/></StackPanel>
                           </Border>
@@ -181,8 +193,8 @@
                             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Eye}" Size="12" Foreground="{DynamicResource Clipper.Warning}" Margin="0,0,5,0"/><TextBlock Text="{l:Loc Sources.Unavailable}" FontSize="12" Foreground="{DynamicResource Clipper.Warning}"/></StackPanel>
                           </Border>
                         </StackPanel>
-                        <TextBlock Grid.Column="2" Text="{Binding DurationText}" Style="{StaticResource Cell}"/>
-                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Grid.Column="1" Text="{Binding DurationText}" Style="{StaticResource Cell}"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                           <ComboBox Width="160" Style="{StaticResource LanguageList}" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language, Mode=OneWay}"
                                     Visibility="{Binding HasLanguage, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.Name="{l:Loc Sources.Column.Language}"/>
                           <TextBlock Text="{l:Loc Sources.Unknown}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Muted}" Visibility="{Binding NoLanguage, Converter={x:Static ui:Converters.TrueToVisible}}"/>
@@ -196,10 +208,11 @@
                             <ui:Icon Data="{x:Static ui:Icons.Check}" Size="14" Foreground="{DynamicResource Clipper.Active}"/>
                           </Button>
                         </StackPanel>
-                        <Grid Grid.Column="4" VerticalAlignment="Center">
+                        <Grid Grid.Column="3" VerticalAlignment="Center">
                           <ui:Pill Text="{Binding FolderStateText}" Kind="{Binding FolderStateKind}" HorizontalAlignment="Left" Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                           <ContentControl Content="{Binding Single}" ContentTemplate="{StaticResource FileState}" Focusable="False" Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.FalseToVisible}}"/>
                         </Grid>
+                        <ContentPresenter Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource Heard}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <Button x:Name="RowMenu" Grid.Column="5" Style="{StaticResource Clipper.IconButton}" HorizontalAlignment="Right" Click="ShowRowMenu" ToolTip="{l:Loc Sources.Menu.More}" AutomationProperties.AutomationId="SourceMenu">
                           <ui:Icon Data="{x:Static ui:Icons.Dots}" Thickness="2.6"/>
                           <Button.ContextMenu>
@@ -245,16 +258,15 @@
                         <DataTemplate>
                           <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,5">
                             <Grid MinHeight="30">
-                              <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="110"/><ColumnDefinition Width="230"/><ColumnDefinition Width="250"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
                               <StackPanel Orientation="Horizontal" Margin="54,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Dto.RelativePath}">
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}" MaxWidth="360"/>
                                 <Border BorderBrush="{DynamicResource Clipper.AccentBorder}" BorderThickness="1" CornerRadius="10" Padding="7,0" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsNew, Converter={x:Static ui:Converters.TrueToVisible}}">
                                   <TextBlock Text="{l:Loc Sources.New}" FontSize="11" Foreground="{DynamicResource Clipper.Accent}"/>
                                 </Border>
                               </StackPanel>
-                              <TextBlock Grid.Column="1" Text="{l:Loc Sources.Kind.Episode}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}"/>
-                              <TextBlock Grid.Column="2" Text="{Binding DurationText}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}"/>
-                              <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                              <TextBlock Grid.Column="1" Text="{Binding DurationText}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}"/>
+                              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <ComboBox Width="160" Style="{StaticResource LanguageList}" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language, Mode=OneWay}"
                                           Visibility="{Binding HasLanguage, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.Name="{l:Loc Sources.Column.Language}"/>
                                 <TextBlock Text="{l:Loc Sources.Unknown}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Muted}" Visibility="{Binding NoLanguage, Converter={x:Static ui:Converters.TrueToVisible}}"/>
@@ -263,7 +275,8 @@
                                   <ui:Icon Data="{x:Static ui:Icons.Check}" Size="14" Foreground="{DynamicResource Clipper.Active}"/>
                                 </Button>
                               </StackPanel>
-                              <ContentPresenter Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource FileState}" VerticalAlignment="Center"/>
+                              <ContentPresenter Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource FileState}" VerticalAlignment="Center"/>
+                              <ContentPresenter Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource HeardEpisode}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             </Grid>
                           </Border>
                         </DataTemplate>

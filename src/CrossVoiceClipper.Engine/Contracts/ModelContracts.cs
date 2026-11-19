@@ -12,7 +12,9 @@ public enum GpuStatus
     DriverTooOld,
 }
 
-public sealed record GpuDto(string? Name, long? MemoryBytes, string? DriverVersion, string? ComputeCapability, GpuStatus Status);
+public sealed record GpuDto(string? Name, long? MemoryBytes, string? DriverVersion, string? ComputeCapability, GpuStatus Status,
+    // S4: the card's UUID, which identifies it when there is more than one (D87 point 10).
+    string? Uuid = null);
 
 public enum PackageState { Missing, Waiting, Downloading, Paused, Installing, Checking, Ready, Failed }
 
@@ -59,7 +61,13 @@ public sealed record ModelsDto(
     IReadOnlyList<ModelPackageDto> Packages,
     IReadOnlyList<LlmDto> Llms,
     LlmRuntimeDto Runtime,
-    bool Ready);
+    bool Ready,
+    // S4: every NVIDIA card, and the one chosen when more than one is compatible (54 B).
+    IReadOnlyList<GpuDto>? Gpus = null,
+    string? ChosenGpu = null);
+
+/// <summary>S4: the graphics card Clipper uses, by its UUID.</summary>
+public sealed record GpuChoiceRequest(string Uuid);
 
 public sealed record LlmImportRequest(string Path);
 

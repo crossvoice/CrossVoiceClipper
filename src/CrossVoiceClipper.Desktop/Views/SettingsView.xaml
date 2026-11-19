@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
-             xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui">
+             xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+             xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels">
   <!-- Screen 15 B: grouped rows, with S2's «Procesado» group (screen 35 B). S10 adds error
        reports and the version notice. The version itself is in the window caption, as in
        Overlay. -->
@@ -70,10 +71,10 @@
                   <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
                   <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                   <TextBlock Text="{l:Loc Settings.Voices.Similarity}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
-                  <Slider Grid.Column="1" Style="{StaticResource Clipper.Slider}" Minimum="30" Maximum="95" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding SimilarityPercent}" AutomationProperties.AutomationId="SettingsSimilarity"/>
+                  <Slider Grid.Column="1" Style="{StaticResource Clipper.Slider}" Minimum="{x:Static vm:StrictnessRange.SimilarityLow}" Maximum="{x:Static vm:StrictnessRange.SimilarityHigh}" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding SimilarityPercent}" AutomationProperties.AutomationId="SettingsSimilarity"/>
                   <TextBlock Grid.Column="2" Text="{Binding SimilarityText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13"/>
                   <TextBlock Grid.Row="1" Text="{l:Loc Settings.Voices.Margin}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="0,8,0,0"/>
-                  <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource Clipper.Slider}" Minimum="0" Maximum="40" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding MarginPercent}" Margin="0,8,0,0" AutomationProperties.AutomationId="SettingsMargin"/>
+                  <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource Clipper.Slider}" Minimum="{x:Static vm:StrictnessRange.MarginLow}" Maximum="{x:Static vm:StrictnessRange.MarginHigh}" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding MarginPercent}" Margin="0,8,0,0" AutomationProperties.AutomationId="SettingsMargin"/>
                   <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding MarginText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13" Margin="0,8,0,0"/>
                 </Grid>
               </StackPanel>

@@ -102,6 +102,7 @@ public sealed partial class ClipperEngine
             {
                 if (Directory.Exists(newFolder) && !ProjectName.SameName(project.FolderName, folderName))
                     throw new ClipperException(ErrorCodes.ProjectFolderExists, newFolder, ClipperException.Arg("folder", folderName));
+                WaitForDecodes();
                 try
                 {
                     MoveFolder(oldFolder, newFolder);
@@ -157,6 +158,7 @@ public sealed partial class ClipperEngine
         {
             var project = Find(RequireRoot(), id);
             var name = project.Record?.Name ?? project.FolderName;
+            WaitForDecodes();
             if (!permanent)
             {
                 var capacity = _recycleBin.Check(project.Folder, Folders.Measure(project.Folder).Bytes);

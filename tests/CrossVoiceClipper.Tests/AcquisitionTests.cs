@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using CrossVoiceClipper.Engine.Application;
@@ -52,6 +53,34 @@ static partial class AcquisitionTests
 
         public Task ExtractPieceAsync(string flac, double startSeconds, double seconds, string outputWav, CancellationToken cancellation) =>
             File.WriteAllTextAsync(outputWav, $"{File.ReadAllText(flac)} {startSeconds}", cancellation);
+
+        /// <summary>The pieces asked for, as (file, start, length) in milliseconds.</summary>
+        public readonly List<(string Flac, long StartMs, long LengthMs)> Decoded = [];
+
+        /// <summary>Each sample holds its own position in the file (sample index modulo 30000), so a
+        /// test can tell exactly where a piece starts and whether two pieces join.</summary>
+        /// <summary>When set, a decode holds the copy open, as FFmpeg does, until it completes.</summary>
+        public TaskCompletionSource? DecodeGate;
+        public TaskCompletionSource Decoding = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<byte[]> DecodeAsync(string flac, long startMs, long lengthMs, CancellationToken cancellation)
+        {
+            lock (Decoded) Decoded.Add((flac, startMs, lengthMs));
+            if (!File.Exists(flac)) throw new ClipperException(ErrorCodes.SourceAudioFailed, flac + " is missing");
+            if (DecodeGate is { } gate)
+            {
+                using var open = new FileStream(flac, FileMode.Open, FileAccess.Read, FileShare.Read);
+                Decoding.TrySetResult();
+                await gate.Task.WaitAsync(cancellation);
+            }
+            var first = startMs * 48;
+            var bytes = new byte[lengthMs * 48 * 2];
+            for (long i = 0; i < lengthMs * 48; i++)
+                BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan((int)i * 2), Sample(first + i));
+            return bytes;
+        }
+
+        public static short Sample(long index) => (short)(index % 30000);
     }
 
     internal sealed class FakeLanguage : ILanguageDetector
@@ -611,9 +640,11 @@ static partial class AcquisitionTests
         t.Add("sources: an S2 project gains sources and keeps its template; S2's own reader is unchanged", () =>
         {
             using var w = new World(open: false);
-            // The S2 schema: version 2, with its template copy and without the S3 tables.
+            // The S2 schema: version 2, with its template copy and without the S3 and S4 tables.
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
                 SqliteStore.Execute(connection, """
+                    DROP TABLE item_flags; DROP TABLE source_answers; DROP TABLE phrase_labels; DROP TABLE voices;
+                    DROP TABLE phrases; DROP TABLE preparations;
                     DROP TABLE source_items; DROP TABLE sources;
                     CREATE TABLE copy (id INTEGER PRIMARY KEY CHECK (id = 1), template_id TEXT NOT NULL, template_name TEXT NOT NULL,
                         version INTEGER NOT NULL, content TEXT NOT NULL, assigned_utc TEXT NOT NULL);

@@ -6,7 +6,8 @@
              xmlns:views="clr-namespace:CrossVoiceClipper.Desktop.Views"
              x:Name="ProjectRoot">
   <!-- Screen 17 B: an open project with every tab in work order (later ones disabled), S3's
-       «Fuentes» (screen 41 B) and S2's last tab, «Ajustes del proyecto» (screen 33 B). -->
+       «Fuentes» (screen 41 B), S4's «Voces» (screen 51 A) and S2's last tab, «Ajustes del
+       proyecto» (screen 33 B). -->
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Button Style="{StaticResource Clipper.Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.AutomationId="BackToProjects">
@@ -20,7 +21,12 @@
         <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
           <TextBlock Text="{Binding Item.Name}" FontSize="{DynamicResource Clipper.ProjectTitleSize}" FontWeight="SemiBold" AutomationProperties.AutomationId="ProjectTitle"/>
           <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,8"/>
-          <ui:Pill Text="{Binding Item.StateText}" Kind="{Binding Item.StateKind}"/>
+          <StackPanel Orientation="Horizontal">
+            <ui:Pill Text="{Binding Item.StateText}" Kind="{Binding Item.StateKind}"/>
+            <!-- S4 (51 A): the voices need the user. -->
+            <ui:Pill Text="{l:Loc Voices.Hero.Attention}" Kind="Warn" Margin="8,0,0,0" Visibility="{Binding VoicesAttention, Converter={x:Static ui:Converters.TrueToVisible}}"
+                     AutomationProperties.AutomationId="VoicesAttention"/>
+          </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
           <Button Command="{Binding RenameCommand}" Margin="0,0,10,0" AutomationProperties.AutomationId="RenameProject">
@@ -50,8 +56,10 @@
     <Border Grid.Row="2" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Margin="0,16,0,18">
       <StackPanel Orientation="Horizontal">
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Summary}" IsChecked="{Binding IsSummaryTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSummary"/>
-        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Sources}" IsChecked="{Binding IsSourcesTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSources"/>
-        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Voices}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
+        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Sources}" IsChecked="{Binding IsSourcesTab}" GroupName="ProjectTabs"
+                     ui:TabBadge.Text="{Binding SourcesBadge}" AutomationProperties.AutomationId="ProjectTabSources"/>
+        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Voices}" IsChecked="{Binding IsVoicesTab}" GroupName="ProjectTabs"
+                     ui:TabBadge.Text="{Binding VoicesBadge}" ui:TabBadge.Warn="{Binding VoicesAttention}" AutomationProperties.AutomationId="ProjectTabVoices"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Extraction}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Review}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Library}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}" GroupName="ProjectTabs"/>
@@ -61,6 +69,7 @@
 
     <views:ProjectSettingsView Grid.Row="3" DataContext="{Binding Settings}" Visibility="{Binding DataContext.IsSettingsTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <views:SourcesView Grid.Row="3" DataContext="{Binding Sources}" Visibility="{Binding DataContext.IsSourcesTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+    <views:VoicesView Grid.Row="3" DataContext="{Binding Voices}" Visibility="{Binding DataContext.IsVoicesTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <Grid Grid.Row="3" Visibility="{Binding IsSummaryTab, Converter={x:Static ui:Converters.TrueToVisible}}">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
       <Border Style="{StaticResource Clipper.Panel}" Margin="0,0,18,0">
@@ -72,14 +81,20 @@
             <TextBlock Text="{l:Loc Project.Empty.Title}" Style="{StaticResource Clipper.Section}" FontSize="26" TextAlignment="Center" Margin="0,18,0,0"/>
             <TextBlock Text="{l:Loc Project.Empty.Text}" Style="{StaticResource Clipper.Subtitle}" TextAlignment="Center" Margin="0,12,0,0"/>
           </StackPanel>
-          <!-- S3: the next step of a project with sources is their preparation, which comes in S4. -->
+          <!-- S4: sources are prepared on their own; the next step is saying who speaks in «Voces». -->
           <StackPanel Visibility="{Binding HasSources, Converter={x:Static ui:Converters.TrueToVisible}}">
             <TextBlock Text="{Binding SourceCountText}" Style="{StaticResource Clipper.Section}" FontSize="26" TextAlignment="Center" Margin="0,18,0,0"/>
             <TextBlock Text="{l:Loc Project.Sources.Next}" Style="{StaticResource Clipper.Subtitle}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0"/>
           </StackPanel>
-          <Button Style="{StaticResource Clipper.AccentOutline}" Command="{Binding ShowSourcesCommand}" HorizontalAlignment="Center" Margin="0,18,0,0">
-            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Project.Sources.Show}"/></StackPanel>
-          </Button>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+            <Button Style="{StaticResource Clipper.AccentOutline}" Command="{Binding ShowSourcesCommand}">
+              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Project.Sources.Show}"/></StackPanel>
+            </Button>
+            <Button Style="{StaticResource Clipper.AccentOutline}" Command="{Binding ShowVoicesCommand}" Margin="10,0,0,0" Visibility="{Binding HasSources, Converter={x:Static ui:Converters.TrueToVisible}}"
+                    AutomationProperties.AutomationId="SummaryShowVoices">
+              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Voice}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Project.Voices.Show}"/></StackPanel>
+            </Button>
+          </StackPanel>
           <TextBlock Text="{l:Loc Project.Empty.Tabs}" Style="{StaticResource Clipper.SmallMuted}" TextAlignment="Center" Margin="0,16,0,0"/>
         </StackPanel>
       </Border>

@@ -1,0 +1,268 @@
+using System.Globalization;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using Microsoft.Data.Sqlite;
+
+namespace CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+/// <summary>A file's preparation (S4): what it depended on, and how it ended.</summary>
+internal sealed record PreparationRecord(
+    Guid ItemId,
+    string Identity,
+    PreparationState State,
+    string? ErrorCode,
+    IReadOnlyDictionary<string, string>? ErrorArgs,
+    string? Language,
+    long SpeechMs,
+    double LargestShare,
+    DateTimeOffset PreparedUtc);
+
+/// <summary>A phrase of a prepared file. Times are in milliseconds from the start of the file's audio
+/// copy, so a range only decides which phrases exist.</summary>
+internal sealed record PhraseRecord(
+    string Id,
+    Guid ItemId,
+    long StartMs,
+    long EndMs,
+    string Text,
+    double Quality,
+    float[]? Vector,
+    bool Unstable,
+    int? Group,
+    int? SampleRank)
+{
+    public long DurationMs => EndMs - StartMs;
+}
+
+/// <summary>A character of the project (D13) with its own strictness, or null to follow Settings (D15).</summary>
+internal sealed record VoiceRecord(Guid Id, string Name, int Position, DateTimeOffset CreatedUtc, double? MinSimilarity, double? Margin);
+
+/// <summary>What the user confirmed about a phrase (D87 point 4): a character's (a reference), «No es de
+/// la lista», or «Varias voces o no se entiende». It keeps its own span, text and fingerprint.</summary>
+internal sealed record LabelRecord(
+    string PhraseId,
+    Guid ItemId,
+    PhraseLabelKind Kind,
+    Guid? VoiceId,
+    long StartMs,
+    long EndMs,
+    string Text,
+    float[]? Vector,
+    DateTimeOffset LabeledUtc);
+
+/// <summary>«Todo el audio de esta fuente es de X» (D85).</summary>
+internal sealed record AnswerRecord(Guid ItemId, Guid VoiceId, DateTimeOffset AnsweredUtc);
+
+internal static class ItemFlags
+{
+    /// <summary>«No, hay más voces» on the single-voice question.</summary>
+    public const string SingleVoiceDeclined = "single_voice_declined";
+    // «unrecognized_dismissed» («No me interesa» on a file nobody recognized) may still be stored from
+    // candidate s4; D90 removed that notice and nothing reads it.
+}
+
+/// <summary>Everything about a project's voices, as stored.</summary>
+internal sealed record ProjectVoicesData(
+    IReadOnlyList<PreparationRecord> Preparations,
+    IReadOnlyList<PhraseRecord> Phrases,
+    IReadOnlyList<VoiceRecord> Voices,
+    IReadOnlyList<LabelRecord> Labels,
+    IReadOnlyList<AnswerRecord> Answers,
+    IReadOnlyList<(Guid ItemId, string Flag)> Flags)
+{
+    public static readonly ProjectVoicesData Empty = new([], [], [], [], [], []);
+    public bool Flagged(Guid itemId, string flag) => Flags.Any(f => f.ItemId == itemId && f.Flag == flag);
+}
+
+internal static partial class ProjectStore
+{
+    const int VoicesVersion = 5;
+
+    /// <summary>The project's preparations and voices; a project from before S4 has none. Read without
+    /// migrating. A value this Clipper cannot read is a typed <see cref="ErrorCodes.ProjectUnreadable"/>.</summary>
+    public static ProjectVoicesData ReadVoices(string projectFolder, bool withVectors = true)
+    {
+        try { return ReadVoicesCore(projectFolder, withVectors); }
+        catch (Exception ex) when (ex is ArgumentException or FormatException or System.Text.Json.JsonException or OverflowException)
+        {
+            throw new ClipperException(ErrorCodes.ProjectUnreadable, $"{projectFolder}: {ex.Message}", inner: ex);
+        }
+    }
+
+    static ProjectVoicesData ReadVoicesCore(string projectFolder, bool withVectors) => SqliteStore.Guard("voices read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < VoicesVersion) return ProjectVoicesData.Empty;
+        var preparations = Query(connection, """
+            SELECT item_id, identity, state, error_code, error_args, language, speech_ms, largest_share, prepared_utc FROM preparations;
+            """, r => new PreparationRecord(Guid.Parse(r.GetString(0)), r.GetString(1), Enum.Parse<PreparationState>(r.GetString(2)),
+            NullableString(r, 3), ReadArgs(NullableString(r, 4)), NullableString(r, 5), r.GetInt64(6), r.GetDouble(7), Utc(r.GetString(8))));
+        var phrases = Query(connection, $"""
+            SELECT id, item_id, start_ms, end_ms, text, quality, {(withVectors ? "embedding" : "NULL")}, unstable, voice_group, sample_rank
+            FROM phrases ORDER BY item_id, start_ms;
+            """, r => new PhraseRecord(r.GetString(0), Guid.Parse(r.GetString(1)), r.GetInt64(2), r.GetInt64(3), r.GetString(4), r.GetDouble(5),
+            r.IsDBNull(6) ? null : VoiceMath.FromBytes((byte[])r.GetValue(6)), r.GetInt64(7) != 0,
+            r.IsDBNull(8) ? null : r.GetInt32(8), r.IsDBNull(9) ? null : r.GetInt32(9)));
+        var voices = Query(connection, "SELECT id, name, position, created_utc, min_similarity, margin FROM voices ORDER BY position;",
+            r => new VoiceRecord(Guid.Parse(r.GetString(0)), r.GetString(1), r.GetInt32(2), Utc(r.GetString(3)),
+                r.IsDBNull(4) ? null : r.GetDouble(4), r.IsDBNull(5) ? null : r.GetDouble(5)));
+        var labels = Query(connection, """
+            SELECT phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc FROM phrase_labels ORDER BY labeled_utc;
+            """, r => new LabelRecord(r.GetString(0), Guid.Parse(r.GetString(1)), Enum.Parse<PhraseLabelKind>(r.GetString(2)),
+            r.IsDBNull(3) ? null : Guid.Parse(r.GetString(3)), r.GetInt64(4), r.GetInt64(5), r.GetString(6),
+            r.IsDBNull(7) ? null : VoiceMath.FromBytes((byte[])r.GetValue(7)), Utc(r.GetString(8))));
+        var answers = Query(connection, "SELECT item_id, voice_id, answered_utc FROM source_answers;",
+            r => new AnswerRecord(Guid.Parse(r.GetString(0)), Guid.Parse(r.GetString(1)), Utc(r.GetString(2))));
+        var flags = Query(connection, "SELECT item_id, flag FROM item_flags;", r => (Guid.Parse(r.GetString(0)), r.GetString(1)));
+        return new ProjectVoicesData(preparations, phrases, voices, labels, answers, flags);
+    });
+
+    /// <summary>The preparations alone, without phrases (the worker's scan and «Reintentar»).</summary>
+    public static IReadOnlyList<PreparationRecord> ReadPreparations(string projectFolder) => SqliteStore.Guard("preparations read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < VoicesVersion) return (IReadOnlyList<PreparationRecord>)[];
+        return Query(connection, """
+            SELECT item_id, identity, state, error_code, error_args, language, speech_ms, largest_share, prepared_utc FROM preparations;
+            """, r => new PreparationRecord(Guid.Parse(r.GetString(0)), r.GetString(1), Enum.Parse<PreparationState>(r.GetString(2)),
+            NullableString(r, 3), ReadArgs(NullableString(r, 4)), NullableString(r, 5), r.GetInt64(6), r.GetDouble(7), Utc(r.GetString(8))));
+    });
+
+    /// <summary>Stores a finished preparation: the file's phrases are replaced by the new ones and its
+    /// preparation recorded, in one transaction. Labels stay, and a label whose phrase came back takes
+    /// its new fingerprint, so references follow a new voice model (review 12).</summary>
+    public static void SavePreparation(string projectFolder, PreparationRecord preparation, IReadOnlyList<PhraseRecord> phrases) =>
+        Write(projectFolder, "preparation write", (connection, transaction) =>
+        {
+            var item = Id(preparation.ItemId);
+            if (!Exists(connection, transaction, "SELECT 1 FROM source_items WHERE id = $id;", item)) return;
+            Run(connection, transaction, "DELETE FROM phrases WHERE item_id = $id;", ("$id", item));
+            foreach (var phrase in phrases)
+                Run(connection, transaction, """
+                    INSERT INTO phrases (id, item_id, start_ms, end_ms, text, quality, embedding, unstable, voice_group, sample_rank)
+                    VALUES ($id, $item, $start, $end, $text, $quality, $vector, $unstable, $group, $rank)
+                    ON CONFLICT(id) DO NOTHING;
+                    """, ("$id", phrase.Id), ("$item", item), ("$start", phrase.StartMs), ("$end", phrase.EndMs), ("$text", phrase.Text),
+                    ("$quality", phrase.Quality), ("$vector", phrase.Vector is null ? null : VoiceMath.ToBytes(phrase.Vector)),
+                    ("$unstable", phrase.Unstable ? 1 : 0), ("$group", phrase.Group), ("$rank", phrase.SampleRank));
+            Run(connection, transaction, """
+                UPDATE phrase_labels SET embedding = (SELECT p.embedding FROM phrases p WHERE p.id = phrase_labels.phrase_id)
+                WHERE item_id = $item AND EXISTS (SELECT 1 FROM phrases p WHERE p.id = phrase_labels.phrase_id AND p.embedding IS NOT NULL);
+                """, ("$item", item));
+            UpsertPreparation(connection, transaction, preparation);
+        });
+
+    /// <summary>Records a failed preparation; the file's earlier phrases, if any, are dropped, since
+    /// they no longer match what it depends on.</summary>
+    public static void SavePreparationFailure(string projectFolder, PreparationRecord preparation) =>
+        Write(projectFolder, "preparation write", (connection, transaction) =>
+        {
+            var item = Id(preparation.ItemId);
+            if (!Exists(connection, transaction, "SELECT 1 FROM source_items WHERE id = $id;", item)) return;
+            Run(connection, transaction, "DELETE FROM phrases WHERE item_id = $id;", ("$id", item));
+            UpsertPreparation(connection, transaction, preparation);
+        });
+
+    /// <summary>«Reintentar»: the file's failed preparation goes, so it is queued again.</summary>
+    public static void ClearPreparation(string projectFolder, Guid itemId) =>
+        Write(projectFolder, "preparation write", (connection, transaction) =>
+            Run(connection, transaction, "DELETE FROM preparations WHERE item_id = $id;", ("$id", Id(itemId))));
+
+    static void UpsertPreparation(SqliteConnection connection, SqliteTransaction transaction, PreparationRecord p) =>
+        Run(connection, transaction, """
+            INSERT INTO preparations (item_id, identity, state, error_code, error_args, language, speech_ms, largest_share, prepared_utc)
+            VALUES ($id, $identity, $state, $err, $eargs, $lang, $speech, $share, $utc)
+            ON CONFLICT(item_id) DO UPDATE SET identity = excluded.identity, state = excluded.state, error_code = excluded.error_code,
+                error_args = excluded.error_args, language = excluded.language, speech_ms = excluded.speech_ms,
+                largest_share = excluded.largest_share, prepared_utc = excluded.prepared_utc;
+            """, ("$id", Id(p.ItemId)), ("$identity", p.Identity), ("$state", p.State.ToString()), ("$err", p.ErrorCode),
+            ("$eargs", WriteArgs(p.ErrorArgs)), ("$lang", p.Language), ("$speech", p.SpeechMs), ("$share", p.LargestShare),
+            ("$utc", Text(p.PreparedUtc)));
+
+    public static void AddVoice(string projectFolder, VoiceRecord voice) => Write(projectFolder, "voice add", (connection, transaction) =>
+        Run(connection, transaction, """
+            INSERT INTO voices (id, name, position, created_utc, min_similarity, margin) VALUES ($id, $name, $position, $utc, $min, $margin);
+            """, ("$id", Id(voice.Id)), ("$name", voice.Name), ("$position", voice.Position), ("$utc", Text(voice.CreatedUtc)),
+            ("$min", voice.MinSimilarity), ("$margin", voice.Margin)));
+
+    public static void RenameVoice(string projectFolder, Guid voiceId, string name) => Write(projectFolder, "voice rename", (connection, transaction) =>
+        Run(connection, transaction, "UPDATE voices SET name = $name WHERE id = $id;", ("$id", Id(voiceId)), ("$name", name)));
+
+    public static void SetVoiceStrictness(string projectFolder, Guid voiceId, double? minSimilarity, double? margin) =>
+        Write(projectFolder, "voice strictness write", (connection, transaction) =>
+            Run(connection, transaction, "UPDATE voices SET min_similarity = $min, margin = $margin WHERE id = $id;",
+                ("$id", Id(voiceId)), ("$min", minSimilarity), ("$margin", margin)));
+
+    /// <summary>Removes a character (D87 point 9): its references and its answers go with it, in one
+    /// transaction, so its samples are unassigned again. «No es de la lista» said on its suggestions stays,
+    /// for no character in particular (D90).</summary>
+    public static void DeleteVoice(string projectFolder, Guid voiceId) => Write(projectFolder, "voice delete", (connection, transaction) =>
+    {
+        Run(connection, transaction, "UPDATE phrase_labels SET voice_id = NULL WHERE voice_id = $id AND kind = 'Other';", ("$id", Id(voiceId)));
+        Run(connection, transaction, "DELETE FROM phrase_labels WHERE voice_id = $id;", ("$id", Id(voiceId)));
+        Run(connection, transaction, "DELETE FROM source_answers WHERE voice_id = $id;", ("$id", Id(voiceId)));
+        Run(connection, transaction, "DELETE FROM voices WHERE id = $id;", ("$id", Id(voiceId)));
+    });
+
+    /// <summary>A label for a phrase, replacing the one it had; null removes it. With
+    /// <paramref name="newVoice"/>, the character is created in the same transaction («+ Otro personaje»).</summary>
+    public static void SetLabel(string projectFolder, string phraseId, LabelRecord? label, VoiceRecord? newVoice = null) =>
+        Write(projectFolder, "label write", (connection, transaction) =>
+        {
+            if (newVoice is { } voice)
+                Run(connection, transaction, """
+                    INSERT INTO voices (id, name, position, created_utc, min_similarity, margin) VALUES ($id, $name, $position, $utc, NULL, NULL);
+                    """, ("$id", Id(voice.Id)), ("$name", voice.Name), ("$position", voice.Position), ("$utc", Text(voice.CreatedUtc)));
+            Run(connection, transaction, "DELETE FROM phrase_labels WHERE phrase_id = $id;", ("$id", phraseId));
+            if (label is null) return;
+            Run(connection, transaction, """
+                INSERT INTO phrase_labels (phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc)
+                VALUES ($phrase, $item, $kind, $voice, $start, $end, $text, $vector, $utc);
+                """, ("$phrase", label.PhraseId), ("$item", Id(label.ItemId)), ("$kind", label.Kind.ToString()),
+                ("$voice", label.VoiceId is { } v ? Id(v) : null), ("$start", label.StartMs), ("$end", label.EndMs), ("$text", label.Text),
+                ("$vector", label.Vector is null ? null : VoiceMath.ToBytes(label.Vector)), ("$utc", Text(label.LabeledUtc)));
+        });
+
+    /// <summary>«Todo el audio de esta fuente es de X» (D85); null removes the answer. With
+    /// <paramref name="newVoice"/>, the character is created in the same transaction.</summary>
+    public static void SetAnswer(string projectFolder, Guid itemId, AnswerRecord? answer, VoiceRecord? newVoice = null) =>
+        Write(projectFolder, "answer write", (connection, transaction) =>
+        {
+            if (newVoice is { } voice)
+                Run(connection, transaction, """
+                    INSERT INTO voices (id, name, position, created_utc, min_similarity, margin) VALUES ($id, $name, $position, $utc, NULL, NULL);
+                    """, ("$id", Id(voice.Id)), ("$name", voice.Name), ("$position", voice.Position), ("$utc", Text(voice.CreatedUtc)));
+            Run(connection, transaction, "DELETE FROM source_answers WHERE item_id = $id;", ("$id", Id(itemId)));
+            if (answer is not null)
+                Run(connection, transaction, "INSERT INTO source_answers (item_id, voice_id, answered_utc) VALUES ($id, $voice, $utc);",
+                    ("$id", Id(itemId)), ("$voice", Id(answer.VoiceId)), ("$utc", Text(answer.AnsweredUtc)));
+        });
+
+    public static void SetItemFlag(string projectFolder, Guid itemId, string flag, bool on, DateTimeOffset utc) =>
+        Write(projectFolder, "item flag write", (connection, transaction) =>
+        {
+            if (on)
+                Run(connection, transaction, "INSERT INTO item_flags (item_id, flag, flagged_utc) VALUES ($id, $flag, $utc) ON CONFLICT DO NOTHING;",
+                    ("$id", Id(itemId)), ("$flag", flag), ("$utc", Text(utc)));
+            else Run(connection, transaction, "DELETE FROM item_flags WHERE item_id = $id AND flag = $flag;", ("$id", Id(itemId)), ("$flag", flag));
+        });
+
+    static List<T> Query<T>(SqliteConnection connection, string sql, Func<SqliteDataReader, T> read)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        using var reader = command.ExecuteReader();
+        var result = new List<T>();
+        while (reader.Read()) result.Add(read(reader));
+        return result;
+    }
+
+    static bool Exists(SqliteConnection connection, SqliteTransaction transaction, string sql, string id)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        command.Parameters.AddWithValue("$id", id);
+        return command.ExecuteScalar() is not null;
+    }
+}
