@@ -1,0 +1,237 @@
+using System.Diagnostics;
+using System.IO;
+using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Services;
+using CrossVoiceClipper.Desktop.ViewModels;
+using CrossVoiceClipper.Desktop.Views;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Host;
+
+namespace CrossVoiceClipper.UiRender;
+
+/// <summary>Slice S7 (D106, D108–D113): the Library with the clip editor (71 A), trimming, context, a split and a join
+/// (72), the editor's states (73: a sound without a character, «Rechazados», a reviewed clip, a failed save, the
+/// reclassification notice, the search) and the dialogs of 74 (extracting the whole Library again, reclassifying), in
+/// Spanish and English. The Host runs in this process with the S4 fakes; the Library gets S5's illustrative data with
+/// S7's fields, and the audio is a synthetic signal. Problems go to problems.txt and make the run fail.</summary>
+sealed partial class Renderer
+{
+    public async Task<int> RunEditingAsync()
+    {
+        Directory.CreateDirectory(output);
+        var bindings = new BindingErrors();
+        PresentationTraceSources.DataBindingSource.Listeners.Add(bindings);
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+        var data = Path.Combine(_temp, "data");
+        _data = data;
+        _connection = new HostConnection(data);
+        var fakes = new VoiceFakes();
+        var host = HostApp.Build(new ClipperHostOptions { PipeName = _connection.PipeName, Engine = fakes.Options(data) });
+        await host.StartAsync();
+        try
+        {
+            await Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.Spanish, Path.Combine(_temp, "Biblioteca")));
+            Loc.Instance.SetLanguage(Languages.Spanish);
+            _shell = new ShellViewModel(_connection, new Dialogs());
+            Attach(new MainWindow { DataContext = _shell });
+            var mandalorian = (await Client.CreateProjectAsync("Mandalorian", "game-communication")).Id;
+            foreach (var language in new[] { Languages.Spanish, Languages.English })
+            {
+                await Client.SetLanguageAsync(language);
+                Loc.Instance.SetLanguage(language);
+                await Settle(1200);
+                await ShootEditorAsync(language, mandalorian);
+            }
+        }
+        finally
+        {
+            _source?.Dispose();
+            await host.StopAsync();
+            await host.DisposeAsync();
+            PresentationTraceSources.DataBindingSource.Listeners.Remove(bindings);
+            try { Directory.Delete(_temp, recursive: true); } catch (IOException) { }
+        }
+        _problems.AddRange(bindings.Errors.Distinct().Select(e => "binding: " + e));
+        File.WriteAllLines(Path.Combine(output, "problems.txt"), _problems);
+        Console.WriteLine(_problems.Count == 0 ? "no problems" : $"{_problems.Count} problems, see problems.txt");
+        return _problems.Count == 0 ? 0 : 1;
+    }
+
+    async Task ShootEditorAsync(string language, Guid id)
+    {
+        var project = await ProjectTabAsync(id, p => p.IsLibraryTab = true);
+        var library = project.Library;
+        library.AudioSource = S5Data.AudioOrFailure;
+        library.CopyAudio = (item, start, length, stop) => S5Data.Audio(item.ToString("N"), start, length, stop);
+        var data = S7Data.Library(id, language);
+        library.Apply(data);
+        await Settle(400);
+
+        // 71 A: a pending clip in the editor.
+        library.IsPending = true;
+        await Settle(300);
+        library.Selected = library.Rows.First(r => r.Dto.Text.StartsWith("The guild", StringComparison.Ordinal));
+        await Settle(900);
+        var detail = library.Detail;
+        if (detail is not { Peaks.Count: > 0 }) _problems.Add($"71A ({language}): the waveform did not load");
+        if (detail?.MainText != Loc.Text("Clips.Edit.ApproveNext")) _problems.Add($"71A ({language}): the main action reads «{detail?.MainText}»");
+        if (detail?.Single?.CategoryId != "thanks") _problems.Add($"71A ({language}): the category is not chosen");
+        Shot($"71A-editor-pendiente-{language}");
+
+        // 72 case 1: context, then edges dragged out of their place.
+        detail!.IsContextView = true;
+        await Settle(900);
+        if (detail.Peaks is not { Count: > 0 } || detail.UsesMaster) _problems.Add($"72 ({language}): the context waveform did not load from the copy");
+        detail.RangeStart -= 1200;
+        detail.RangeEnd += 700;
+        await Settle(600);
+        if (!detail.Dirty) _problems.Add($"72 ({language}): dragged edges do not make a draft");
+        Shot($"72-recortar-con-contexto-{language}");
+
+        // 72 case 2: two cut marks give three fragments, the last without a category.
+        detail.Position = detail.RangeStart + (detail.RangeEnd - detail.RangeStart) / 3;
+        detail.SplitCommand.Execute(null);
+        detail.Position = detail.RangeStart + 2 * (detail.RangeEnd - detail.RangeStart) / 3;
+        detail.SplitCommand.Execute(null);
+        detail.Fragments[2].CategoryId = null;
+        await Settle(600);
+        if (detail.Fragments.Count != 3) _problems.Add($"72 ({language}): {detail.Fragments.Count} fragments after two cuts");
+        if (!detail.HasHint) _problems.Add($"72 ({language}): a fragment without a category gives no hint");
+        Shot($"72-dividir-{language}");
+        detail.DiscardCommand.Execute(null);
+        await Settle(300);
+        if (detail.Dirty) _problems.Add($"72 ({language}): «Descartar los cambios» left a draft");
+
+        // 73 case 4: a failed save keeps the draft (the clips are not in the Host, so it says the clip no longer exists).
+        detail.RangeEnd -= 200;
+        await library.SaveAsync(detail);
+        await Settle(500);
+        if (!detail.HasSaveError || !detail.Dirty) _problems.Add($"73 ({language}): a failed save did not stay at the action with the draft");
+        Shot($"73-error-al-guardar-{language}");
+        detail.DiscardCommand.Execute(null);
+        // «clip.not_found» asks the Host for the Library again, which has none of these clips: the data comes back.
+        await Settle(1200);
+        library.Apply(data);
+        await Settle(300);
+
+        // Review 2: a draft stays in the editor when the search takes its clip out of the list, and a filter brings it back.
+        var drafted = library.Detail!;
+        drafted.RangeEnd -= 150;
+        library.Search = "zzz-nothing";
+        await Settle(300);
+        if (!ReferenceEquals(library.Detail, drafted) || !drafted.Dirty) _problems.Add($"review 2 ({language}): the search dropped the draft");
+        library.Search = "";
+        await Settle(300);
+        drafted.DiscardCommand.Execute(null);
+        await Settle(300);
+
+        // Review 3: a laugh whose character is only proposed asks for it before approving (D102).
+        library.Selected = library.Rows.First(r => r.Dto.Kind == ClipKind.Sound && r.Dto.VoiceProposed);
+        await Settle(600);
+        if (library.Detail is not { HasHint: true } proposed || proposed.Single?.VoiceId is not null) _problems.Add($"review 3 ({language}): a proposed character is taken as chosen");
+
+        // 73 case 1: a special sound nobody holds.
+        library.Selected = library.Rows.First(r => r.Id == S7Data.Nobody);
+        await Settle(800);
+        if (library.Detail is not { HasHint: true } sound || sound.Hint != Loc.Text("Clips.Edit.HintWho")) _problems.Add($"73 ({language}): the sound without a character gives no hint");
+        Shot($"73-sonido-sin-personaje-{language}");
+
+        // 72 cases 3 and 4: joining with the next clip.
+        library.IsAll = true;
+        await Settle(300);
+        library.Selected = library.Rows.First(r => r.Dto.Text.StartsWith("Stay close", StringComparison.Ordinal));
+        await Settle(800);
+        var stay = library.Detail!;
+        if (!stay.JoinCommand.CanExecute(null)) _problems.Add($"72 ({language}): the next clip cannot be joined");
+        stay.JoinCommand.Execute(null);
+        await Settle(800);
+        if (!stay.IsJoined || stay.MainText != Loc.Text("Clips.Edit.SaveChanges")) _problems.Add($"72 ({language}): the join does not show");
+        Shot($"72-unir-{language}");
+        stay.DiscardCommand.Execute(null);
+
+        // 73 case 7: a clip the user reviewed.
+        library.Selected = library.Rows.First(r => r.Id == S7Data.Reviewed);
+        await Settle(800);
+        if (library.Detail is not { } reviewed || !reviewed.Lines.Any(l => l.Text == Loc.Text("Clips.Edit.ReviewedByYou")) || reviewed.UndoText != Loc.Format("Clips.Edit.UndoCount", ("count", "1")))
+            _problems.Add($"73 ({language}): the reviewed clip is not shown as such");
+        Shot($"73-publicado-revisado-{language}");
+
+        // 73 case 2: «Rechazados».
+        library.IsRejected = true;
+        await Settle(600);
+        if (library.Rows.Count != 1 || library.Detail?.MainText != Loc.Text("Clips.Edit.Recover")) _problems.Add($"73 ({language}): «Rechazados» does not show the rejected clip with «Recuperar»");
+        Shot($"73-rechazados-{language}");
+
+        // 73 case 8: the search, and «Buscar en todos».
+        library.Search = "zzz";
+        await Settle(300);
+        if (library.ShowSearchAll) _problems.Add($"73 ({language}): «Buscar en todos» shows without a match anywhere being possible");
+        library.Search = language == Languages.Spanish ? "gremio" : "guild";
+        await Settle(400);
+        if (!library.ShowSearchAll) _problems.Add($"73 ({language}): no «Buscar en todos» when the search finds nothing among the rejected");
+        Shot($"73-buscar-sin-resultados-{language}");
+        library.SearchAllCommand.Execute(null);
+        await Settle(400);
+        if (library.Rows.Count == 0 || library.Rows.Any(r => !r.Searchable.Contains(ClipText.Plain(library.Search)))) _problems.Add($"73 ({language}): the search over all clips is wrong");
+        Shot($"73-buscar-{language}");
+        library.Search = "";
+        await Settle(300);
+
+        // 73 cases 5 and 6: the reclassification notice, and its dialog.
+        library.Apply(S7Data.Library(id, language, due: true));
+        await Settle(500);
+        if (!library.HasDue || !library.DueText.Contains("Qwen 3.5 4B")) _problems.Add($"73 ({language}): no reclassification notice");
+        Shot($"73-reclasificar-{language}");
+        await ShotDialogAsync($"74-reclasificar-{language}", new ConfirmDialog(Loc.Text("Clips.Reclassify.Caption"), Loc.Format("Clips.Reclassify.Question", ("count", "12")),
+            Loc.Format("Clips.Reclassify.Model", ("models", "Qwen 3.5 4B"), ("active", "Qwen3.6-35B-A3B")), Loc.Text("Clips.Reclassify.Action"), false, () => Task.CompletedTask));
+
+        // 74 case 2: extracting the whole Library again (D109).
+        await ShotDialogAsync($"74-volver-a-extraer-{language}", new ReextractLibraryDialog(_shell, id, "Mandalorian", library.Data!));
+        library.Apply(S7Data.Library(id, language));
+        await Settle(300);
+    }
+}
+
+/// <summary>S5's Library with S7's fields: a clip the user reviewed, a rejected one, a sound nobody holds, a clip right
+/// after «Stay close…» to join, the editor's choices and, on request, clips due for reclassification (D22).</summary>
+static class S7Data
+{
+    public const string Reviewed = "clip-00";
+    public const string Rejected = "clip-09";
+    public const string Nobody = "clip-s7-sound";
+    const string Next = "clip-s7-next";
+
+    static readonly HashSet<string> SoundCategories = ["laugh", "scream", "effort", "cry", "sigh"];
+
+    public static ClipLibraryDto Library(Guid project, string language, bool due = false)
+    {
+        var s5 = S5Data.Library(project, language);
+        var clips = s5.Clips.Select(c => c.Id switch
+        {
+            Reviewed => c with { Reviewed = true, UndoSteps = 1 },
+            Rejected => c with { State = ClipState.Rejected, Reviewed = true },
+            _ => due && c.State == ClipState.Pending && c.Kind == ClipKind.Speech ? c with { Due = true, Model = "Qwen 3.5 4B" } : c,
+        }).ToList();
+        var stay = clips.First(c => c.Text.StartsWith("Stay close", StringComparison.Ordinal));
+        clips.Add(stay with
+        {
+            Id = Next, StartMs = stay.EndMs + 500, EndMs = stay.EndMs + 1700, DurationMs = 1200, Text = "Come on, move.",
+            Translation = language == Languages.Spanish ? "Vamos, muévete." : null, Reviewed = false, UndoSteps = 0,
+        });
+        var sound = clips.First(c => c.Kind == ClipKind.Sound);
+        clips.Add(sound with
+        {
+            Id = Nobody, StartMs = sound.StartMs + 60_000, EndMs = sound.StartMs + 60_700, DurationMs = 700, VoiceId = null, VoiceName = null, VoiceProposed = false,
+            CategoryId = "effort", CategoryName = "effort", SoundGroup = SoundGroups.SighsEffort, State = ClipState.Pending,
+            Reasons = [ClipReasons.SoundWho, ClipReasons.SoundGroup],
+        });
+        var characters = s5.Voices.Select(v => v with { Count = 0 }).ToList();
+        var categories = s5.Categories.Where(c => c.Name.Length > 0)
+            .Select(c => new ClipCategoryChoiceDto(c.Id, c.Name, SoundCategories.Contains(c.Id) ? CategoryKinds.Sound : CategoryKinds.Speech)).ToList();
+        if (categories.All(c => c.Id != "effort")) categories.Add(new ClipCategoryChoiceDto("effort", "effort", CategoryKinds.Sound));
+        var dueCount = clips.Count(c => c.Due);
+        return new ClipLibraryDto(project, clips.Count(c => c.State != ClipState.Rejected), clips.Count(c => c.State == ClipState.Published),
+            clips.Count(c => c.State == ClipState.Pending), clips, s5.Voices, s5.Categories, clips.Count(c => c.State == ClipState.Rejected), dueCount, null,
+            characters, categories, "Qwen3.6-35B-A3B", due ? ["Qwen 3.5 4B"] : [], [], 10_000);
+    }
+}

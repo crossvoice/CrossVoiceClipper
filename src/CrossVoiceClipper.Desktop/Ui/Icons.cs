@@ -64,6 +64,11 @@ public static class Icons
     // Slice S4 (docs/design/s4-voices-20261119/build.py): voices, the single-voice question and answers.
     public static readonly Geometry Mic = G("M9,5 a3,3 0 0 1 6,0 v6 a3,3 0 0 1 -6,0 z M5,11 a7,7 0 0 0 14,0 M12,18 v3");
     public static readonly Geometry Undo = G("M9,14 L4,9 l5,-5 M4,9 h11 a5,5 0 0 1 0,10 h-3");
+    // S7: the clip editor (71 A, 72).
+    public static readonly Geometry Scissors = G("M9,7 a3,3 0 1 1 -6,0 a3,3 0 1 1 6,0 M9,17 a3,3 0 1 1 -6,0 a3,3 0 1 1 6,0 M8.5,8.5 L20,19 M8.5,15.5 L20,5");
+    public static readonly Geometry Join = G("M4,7 h6 v10 h-6 M20,7 h-6 v10 h6 M10,12 h4");
+    public static readonly Geometry Skip = G("M6,5 l9,7 l-9,7 z M18,5 v14");
+    public static readonly Geometry ChevronLeft = G("M15,6 l-6,6 l6,6");
 
     // Slice S5 (docs/design/s5-extraction-20261119/build.py): extraction, the Library and noise reduction.
     /// <summary>Two strokes, for «Pausar» inside a button (the filled <see cref="Pause"/> is for fills).</summary>

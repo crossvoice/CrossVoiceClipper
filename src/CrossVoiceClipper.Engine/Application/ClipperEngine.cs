@@ -229,7 +229,14 @@ public sealed partial class ClipperEngine
         {
             ClipCount = clips.Total,
             PendingCount = clips.Pending,
+            VoiceCount = project.Record is null ? 0 : SafeVoiceCount(project.Folder),
         };
+    }
+
+    static int SafeVoiceCount(string folder)
+    {
+        try { return ProjectStore.CountVoices(folder); }
+        catch (ClipperException) { return 0; }
     }
 
     static (int Total, int Pending) SafeClipCount(string folder)

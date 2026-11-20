@@ -126,6 +126,27 @@ static class LlmClassifierTests
             Assert.Equal("id", verifyItem["properties"]!.AsObject().First().Key, "the check's schema too");
         });
 
+        t.Add("llm classifier: words go numbered, and a part that stops mid-sentence comes back as whole sentences (s7.1)", async () =>
+        {
+            using var server = new FakeLlmServer();
+            var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")));
+            server.Answer = request =>
+            {
+                if (System(request).StartsWith("You check", StringComparison.Ordinal))
+                    return Results(Lines(request).Select(l => new JsonObject { ["id"] = (string)l!["id"]!, ["reason"] = "r", ["fits"] = true }));
+                // The model miscounts: the line ends at word 6, it says 4.
+                return Results([Classified("u0", "follow", 0, 4)]);
+            };
+            var units = new List<ClassifyUnit> { new("u0", ["Follow", "me", "now,", "and", "stay", "close", "behind."], null, null) };
+            var match = (await classifier.ClassifyAsync(units, [Follow], _ => { }, _ => { }, CancellationToken.None)).Single();
+            Assert.True(match.FirstWord == 0 && match.LastWord == 6, $"to the sentence end: {match.FirstWord}..{match.LastWord}");
+            var words = Lines(server.Requests[0])[0]!["words"]!.AsArray().Select(w => (string)w!).ToList();
+            Assert.True(words[0] == "0:Follow" && words[6] == "6:behind.", "each word with its number: " + string.Join(" ", words));
+            Assert.True(System(server.Requests[0]).Contains("numbers of the first and last word", StringComparison.Ordinal), "the prompt asks for the numbers");
+            var check = Lines(server.Requests.Last())[0]!;
+            Assert.True(check.ToJsonString().Contains("behind", StringComparison.Ordinal), "the check sees the whole sentence");
+        });
+
         t.Add("llm classifier: a batch that never fits is classified unit by unit; an unreadable check confirms nothing", async () =>
         {
             using var server = new FakeLlmServer();

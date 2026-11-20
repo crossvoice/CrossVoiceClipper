@@ -45,7 +45,11 @@ internal sealed record ClipRecord(
     string MasterFile,
     string Sha256,
     IReadOnlyList<string> PhraseIds,
-    DateTimeOffset CreatedUtc)
+    DateTimeOffset CreatedUtc,
+    // S7: approved, edited or rejected by the user (D112 point 9).
+    bool Reviewed = false,
+    // S7: the hash of its category's text when it was classified (D70, D83); null for sounds and S5's clips.
+    string? CategoryHash = null)
 {
     public long DurationMs => EndMs - StartMs;
 }
@@ -53,6 +57,10 @@ internal sealed record ClipRecord(
 internal static partial class ProjectStore
 {
     const int ClipsVersion = 6;
+    const int EditsVersion = 7;
+
+    const string ClipColumns = "id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, " +
+        "category_id, sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc, reviewed, category_hash";
 
     static readonly JsonSerializerOptions WordsJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
@@ -121,33 +129,52 @@ internal static partial class ProjectStore
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
         if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (0, 0);
-        var row = Query(connection, "SELECT COUNT(*), COALESCE(SUM(CASE WHEN state = 'Pending' THEN 1 ELSE 0 END), 0) FROM clips;",
+        var row = Query(connection, "SELECT COALESCE(SUM(CASE WHEN state <> 'Rejected' THEN 1 ELSE 0 END), 0), COALESCE(SUM(CASE WHEN state = 'Pending' THEN 1 ELSE 0 END), 0) FROM clips;",
             r => (r.GetInt32(0), r.GetInt32(1)));
         return row.Count == 0 ? (0, 0) : row[0];
+    });
+
+    /// <summary>How many characters a project has (S7: the Projects card).</summary>
+    public static int CountVoices(string projectFolder) => SqliteStore.Guard("voices count", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < 5) return 0;
+        var row = Query(connection, "SELECT COUNT(*) FROM voices;", r => r.GetInt32(0));
+        return row.Count == 0 ? 0 : row[0];
     });
 
     public static IReadOnlyList<ClipRecord> ReadClips(string projectFolder) => SqliteStore.Guard("clips read", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
         if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyList<ClipRecord>)[];
-        return Query(connection, """
-            SELECT id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, category_id, sound_group,
-                   state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc
-            FROM clips ORDER BY created_utc DESC, item_id, start_ms;
-            """, ReadClip);
+        return Query(connection, $"SELECT {Columns(connection)} FROM clips ORDER BY created_utc DESC, item_id, start_ms;", ReadClip);
     });
+
+    /// <summary>One clip by its id, or null (S7: playing or editing a clip no longer reads every clip).</summary>
+    public static ClipRecord? ReadClip(string projectFolder, string clipId) => SqliteStore.Guard("clip read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return null;
+        using var command = connection.CreateCommand();
+        command.CommandText = $"SELECT {Columns(connection)} FROM clips WHERE id = $id;";
+        command.Parameters.AddWithValue("$id", clipId);
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? ReadClip(reader) : null;
+    });
+
+    /// <summary>The clip columns this database has: S5's, or S7's with «reviewed» and «category_hash».</summary>
+    static string Columns(SqliteConnection connection) => SqliteStore.CurrentVersion(connection) >= EditsVersion
+        ? ClipColumns
+        : ClipColumns.Replace(", reviewed, category_hash", ", 0, NULL");
 
     static ClipRecord ReadClip(SqliteDataReader r) => new(
         r.GetString(0), Guid.Parse(r.GetString(1)), Enum.Parse<ClipKind>(r.GetString(2)), r.GetInt64(3), r.GetInt64(4), r.GetString(5),
         NullableString(r, 6), NullableString(r, 7), r.IsDBNull(8) ? null : Guid.Parse(r.GetString(8)), r.GetInt64(9) != 0, NullableString(r, 10),
         NullableString(r, 11), Enum.Parse<ClipState>(r.GetString(12)), Split(r.GetString(13)), r.GetString(14), r.GetInt64(15) != 0,
-        r.GetString(16), r.GetString(17), Split(r.GetString(18)), Utc(r.GetString(19)));
+        r.GetString(16), r.GetString(17), Split(r.GetString(18)), Utc(r.GetString(19)), r.GetInt64(20) != 0, NullableString(r, 21));
 
     static IReadOnlyList<string> Split(string text) => text.Length == 0 ? [] : text.Split(',');
 
-    /// <summary>Stores a file's extraction: its pending clips are replaced by the new ones (a published clip
-    /// stays, and a new clip overlapping a published one by more than half is not added), and its extraction
-    /// recorded, in one transaction. Returns the clips replaced, whose masters the caller removes.</summary>
     /// <summary>How many published and pending clips each file has (61 A, review 13).</summary>
     public static IReadOnlyDictionary<Guid, (int Published, int Pending)> CountClipsByItem(string projectFolder) => SqliteStore.Guard("clips count", () =>
     {
@@ -160,30 +187,40 @@ internal static partial class ProjectStore
             .ToDictionary(x => x.Item, x => (x.Published, x.Pending));
     });
 
-    /// <summary>Stores a file's extraction: its pending clips are replaced and its published ones kept; a new clip
-    /// that overlaps a kept one by more than half is not stored. <paramref name="writeMaster"/> puts the master of
+    /// <summary>Stores a file's extraction: its pending clips are replaced and its published and rejected ones kept
+    /// (D108, D112 point 9); a new clip that overlaps a kept one by more than half is not stored, so a rejected clip
+    /// never comes back. <paramref name="writeMaster"/> puts the master of
     /// each clip that is stored in place just before its row, so a kept clip's master is never written over
     /// (review 1). Returns the clips stored and the pending ones replaced.</summary>
-    public static (IReadOnlyList<ClipRecord> Inserted, IReadOnlyList<ClipRecord> Replaced) SaveExtraction(string projectFolder, ExtractionRecord extraction,
-        IReadOnlyList<ClipRecord> clips, Action<ClipRecord> writeMaster)
+    public static (IReadOnlyList<ClipRecord> Inserted, IReadOnlyList<ClipRecord> Replaced, IReadOnlyList<long> DroppedEdits) SaveExtraction(string projectFolder,
+        ExtractionRecord extraction, IReadOnlyList<ClipRecord> clips, Action<ClipRecord> writeMaster)
     {
         var replaced = new List<ClipRecord>();
         var inserted = new List<ClipRecord>();
+        var dropped = new List<long>();
         Write(projectFolder, "extraction write", (connection, transaction) =>
         {
             var item = Id(extraction.ItemId);
             if (!Exists(connection, transaction, "SELECT 1 FROM source_items WHERE id = $id;", item)) return;
-            var existing = QueryIn(connection, transaction, $"""
-                SELECT id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, category_id, sound_group,
-                       state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc
-                FROM clips WHERE item_id = '{item}';
-                """, ReadClip);
-            var published = existing.Where(c => c.State == ClipState.Published).ToList();
-            replaced.AddRange(existing.Where(c => c.State != ClipState.Published));
-            Run(connection, transaction, "DELETE FROM clips WHERE item_id = $id AND state <> $published;", ("$id", item), ("$published", nameof(ClipState.Published)));
+            var existing = QueryIn(connection, transaction, $"SELECT {Columns(connection)} FROM clips WHERE item_id = '{item}';", ReadClip);
+            var kept = existing.Where(c => c.State != ClipState.Pending).ToList();
+            replaced.AddRange(existing.Where(c => c.State == ClipState.Pending));
+            Run(connection, transaction, "DELETE FROM clips WHERE item_id = $id AND state = $pending;", ("$id", item), ("$pending", nameof(ClipState.Pending)));
+            // S7 (review 9): a replaced pending clip that came from a decision («Recuperar») takes that decision's history
+            // with it, so a clip extracted again with the same id starts with nothing to undo.
+            if (SqliteStore.CurrentVersion(connection) >= EditsVersion && replaced.Count > 0)
+            {
+                var gone = replaced.Select(r => r.Id).ToHashSet();
+                foreach (var e in QueryIn(connection, transaction, $"SELECT id, item_id, kind, before, after, created_utc FROM clip_edits WHERE item_id = '{item}';", ReadEdit))
+                {
+                    if (!e.After.Any(gone.Contains)) continue;
+                    Run(connection, transaction, "DELETE FROM clip_edits WHERE id = $id;", ("$id", e.Id));
+                    dropped.Add(e.Id);
+                }
+            }
             foreach (var clip in clips)
             {
-                if (published.Any(p => p.Id == clip.Id || Overlap(p, clip) > 0.5 * Math.Min(p.DurationMs, clip.DurationMs))) continue;
+                if (kept.Any(p => p.Id == clip.Id || Overlap(p, clip) > 0.5 * Math.Min(p.DurationMs, clip.DurationMs))) continue;
                 if (inserted.Any(c => c.Id == clip.Id)) continue;
                 writeMaster(clip);
                 InsertClip(connection, transaction, clip);
@@ -198,18 +235,18 @@ internal static partial class ProjectStore
                 ("$published", extraction.Published), ("$pending", extraction.Pending),
                 ("$utc", extraction.ExtractedUtc.ToString("O", CultureInfo.InvariantCulture)));
         });
-        return (inserted, replaced);
+        return (inserted, replaced, dropped);
     }
 
     static long Overlap(ClipRecord a, ClipRecord b) => Math.Max(0, Math.Min(a.EndMs, b.EndMs) - Math.Max(a.StartMs, b.StartMs));
 
     static void InsertClip(SqliteConnection connection, SqliteTransaction transaction, ClipRecord c) => Run(connection, transaction, """
         INSERT INTO clips (id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, category_id,
-                           sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc)
+                           sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc, reviewed, category_hash)
         VALUES ($id, $item, $kind, $start, $end, $text, $translation, $tlang, $voice, $proposed, $category, $group, $state, $reasons, $model,
-                $cleaned, $master, $sha, $phrases, $utc)
+                $cleaned, $master, $sha, $phrases, $utc, $reviewed, $chash)
         ON CONFLICT(id) DO NOTHING;
-        """, ("$id", c.Id), ("$item", Id(c.ItemId)), ("$kind", c.Kind.ToString()), ("$start", c.StartMs), ("$end", c.EndMs), ("$text", c.Text),
+        """, ("$reviewed", c.Reviewed ? 1 : 0), ("$chash", c.CategoryHash), ("$id", c.Id), ("$item", Id(c.ItemId)), ("$kind", c.Kind.ToString()), ("$start", c.StartMs), ("$end", c.EndMs), ("$text", c.Text),
         ("$translation", c.Translation), ("$tlang", c.TranslationLanguage), ("$voice", c.VoiceId?.ToString("D")), ("$proposed", c.VoiceProposed ? 1 : 0),
         ("$category", c.CategoryId), ("$group", c.SoundGroup), ("$state", c.State.ToString()), ("$reasons", string.Join(',', c.Reasons)),
         ("$model", c.Model), ("$cleaned", c.Cleaned ? 1 : 0), ("$master", c.MasterFile), ("$sha", c.Sha256), ("$phrases", string.Join(',', c.PhraseIds)),

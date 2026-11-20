@@ -628,7 +628,8 @@ public sealed class CategoryEditorViewModel : ObservableObject
     string _definition;
     string _exclude;
     string? _nameError;
-    bool _nameDirty, _kindDirty, _soundsDirty, _textDirty;
+    bool _nameDirty, _kindDirty, _soundsDirty, _textDirty, _multiDirty;
+    bool _multi;
     bool _loading;
 
     public CategoryEditorViewModel(CategoriesPageViewModel page, TemplateDetailDto detail, CategoryChipItem chip) : base(followLanguage: true)
@@ -641,6 +642,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
         var category = chip.Category;
         _name = category.Name;
         _kind = category.Kind;
+        _multi = category.MultiSentence;
         var text = CategoryDisplay.Text(category);
         _definition = text.Definition;
         _exclude = text.Exclude;
@@ -747,6 +749,15 @@ public sealed class CategoryEditorViewModel : ObservableObject
     public bool IsSpeechOrSound { get => _kind == CategoryKinds.SpeechOrSound; set { if (value) SetKind(CategoryKinds.SpeechOrSound); } }
     public bool ShowsSounds => _kind != CategoryKinds.Speech;
 
+    /// <summary>D114: «Puede ocupar varias oraciones», for categories of words.</summary>
+    public bool MultiSentence
+    {
+        get => _multi;
+        set { if (Set(ref _multi, value)) { _multiDirty = true; Schedule(); } }
+    }
+
+    public bool ShowsMultiSentence => _kind != CategoryKinds.Sound;
+
     public string Definition
     {
         get => _definition;
@@ -777,6 +788,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
         Raise(nameof(IsSound));
         Raise(nameof(IsSpeechOrSound));
         Raise(nameof(ShowsSounds));
+        Raise(nameof(ShowsMultiSentence));
         Schedule();
     }
 
@@ -847,7 +859,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
         Raise(nameof(HasSuggestionUndo));
     }
 
-    bool Dirty => _nameDirty || _kindDirty || _soundsDirty || _textDirty;
+    bool Dirty => _nameDirty || _kindDirty || _soundsDirty || _textDirty || _multiDirty;
 
     /// <summary>Saves run one after another, each sending what is dirty when it starts, so an
     /// older text never lands after a newer one (review finding 5).</summary>
@@ -888,9 +900,10 @@ public sealed class CategoryEditorViewModel : ObservableObject
             Definition: _textDirty ? Definition : null,
             Examples: _textDirty ? Examples.Select(e => e.Text).Where(e => e.Trim().Length > 0).ToList() : null,
             Exclude: _textDirty ? Exclude : null,
-            Language: Loc.Instance.Language);
-        var (name, kind, sounds, text) = (_nameDirty, _kindDirty, _soundsDirty, _textDirty);
-        _nameDirty = _kindDirty = _soundsDirty = _textDirty = false;
+            Language: Loc.Instance.Language,
+            MultiSentence: _multiDirty ? _multi : null);
+        var (name, kind, sounds, text, multi) = (_nameDirty, _kindDirty, _soundsDirty, _textDirty, _multiDirty);
+        _nameDirty = _kindDirty = _soundsDirty = _textDirty = _multiDirty = false;
         _page.EditedAfterSuggestion(_templateId, CategoryId);
         try
         {
@@ -905,7 +918,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
                 _nameDirty = true;
             }
             else Report(ex);
-            if (kind || sounds || text)
+            if (kind || sounds || text || multi)
             {
                 try
                 {
@@ -913,7 +926,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
                 }
                 catch (HostApiException other)
                 {
-                    _kindDirty |= kind; _soundsDirty |= sounds; _textDirty |= text;
+                    _kindDirty |= kind; _soundsDirty |= sounds; _textDirty |= text; _multiDirty |= multi;
                     Report(other);
                 }
             }
@@ -921,7 +934,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
         catch (HostApiException ex)
         {
             // Changes typed during the request stay dirty too.
-            _nameDirty |= name; _kindDirty |= kind; _soundsDirty |= sounds; _textDirty |= text;
+            _nameDirty |= name; _kindDirty |= kind; _soundsDirty |= sounds; _textDirty |= text; _multiDirty |= multi;
             Report(ex);
         }
     }

@@ -13,6 +13,10 @@ if (args.Length >= 5 && args[0] == "--live-sources")
 if (args.Length >= 6 && args[0] == "--live-voices") return await LiveVoices.RunAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 5 && args[0] == "--live-audio") return await LiveAudio.RunAsync(args[1], args[2], args[3], args[4..]);
 // S5: --live-extraction <store> <work> <evidence> <file> [<file>...]
+// S7: «--live-editing store data evidence» measures the Library on a copy of a real project.
+// s7.1: «--live-reextract store data evidence project» extracts a copied project again, without and with D114.
+if (args.Length >= 5 && args[0] == "--live-reextract") return await LiveReextract.RunAsync(args[1], args[2], args[3], args[4]);
+if (args.Length >= 4 && args[0] == "--live-editing") return await LiveEditing.RunAsync(args[1], args[2], args[3]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();
@@ -24,5 +28,6 @@ AcquisitionTests.Register(runner);
 SourceTests.Register(runner);
 VoiceTests.Register(runner);
 ExtractionTests.Register(runner);
+EditingTests.Register(runner);
 LlmClassifierTests.Register(runner);
 return await runner.RunAsync(args);

@@ -62,9 +62,9 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
         Choose a category only when the line clearly does what its definition says.
         The answer none is not the category "no": "no" is a refusal or a denial.
         Never pick the closest category when none really fits, and never use one category as a catch-all.
-        Each line comes as its words, numbered from 0, with the lines before and after it for context.
-        When you choose a category, give the first and last word of the part of the line that does it: usually the whole line,
-        a shorter part only when the rest clearly does something else.
+        Each line comes as its words, each written as its number and the word («0:Hello»), with the lines before and after it for context.
+        When you choose a category, give the numbers of the first and last word of the part of the line that does it: usually the whole
+        line, a shorter part only when the rest clearly does something else.
         Write the reason (at most 20 words) before the category.
 
         Categories:
@@ -160,7 +160,8 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
         var user = new JsonArray([.. batch.Select(u => (JsonNode)new JsonObject
         {
             ["id"] = u.Id,
-            ["words"] = new JsonArray([.. u.Words.Select(w => (JsonNode)JsonValue.Create(w.Trim())!)]),
+            // My check of s7: each word carries its number, so the model does not count long lines itself.
+            ["words"] = new JsonArray([.. u.Words.Select((w, i) => (JsonNode)JsonValue.Create($"{i}:{w.Trim()}")!)]),
             ["previous"] = u.Previous,
             ["next"] = u.Next,
         })]).ToJsonString();
@@ -185,6 +186,8 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
                 // Without a strict grammar the model could name something else (review 18).
                 if (!categoryIds.Contains(category)) throw new FormatException($"{category} is not one of the categories given");
                 if (a > b || b >= unit.Words.Count) throw new FormatException($"words {a}..{b} of {id} outside 0..{unit.Words.Count - 1}");
+                // A part that stops mid-sentence is widened to whole sentences (my check of s7).
+                (a, b) = ExtractionRules.SnapToSentences(unit.Words, a, b);
                 list.Add(new ClassifyMatch(id, category, a, b, (string?)node["reason"] ?? "", false));
             }
             return list;

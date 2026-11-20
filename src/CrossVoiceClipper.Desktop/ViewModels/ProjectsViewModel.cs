@@ -24,7 +24,8 @@ public sealed class ProjectItem(ProjectDto dto) : ObservableObject
         : Dto.SourceCount > 0 ? Loc.Plural("Project.Sources.Count", Dto.SourceCount) : Loc.Text("Projects.State.Empty");
     public PillKind StateKind => IsProblem ? PillKind.Err : Dto.SourceCount > 0 ? PillKind.Info : PillKind.Neutral;
     public string Sources => Dto.SourceCount.ToString("N0", Loc.Instance.Culture);
-    public string Voices => "0";
+    // S7: the project's characters.
+    public string Voices => Dto.VoiceCount.ToString("N0", Loc.Instance.Culture);
     public string Clips => Dto.ClipCount.ToString("N0", Loc.Instance.Culture);
     // S5: pending clips wait in the Library, where they are reviewed (D106).
     public string Review => Dto.PendingCount > 0 ? Dto.PendingCount.ToString("N0", Loc.Instance.Culture) : "—";

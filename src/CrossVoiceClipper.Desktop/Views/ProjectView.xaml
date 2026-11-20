@@ -63,6 +63,16 @@
                 <MenuItem Header="{l:Loc Project.Menu.OpenFolder}" Command="{Binding OpenFolderCommand}">
                   <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.External}"/></MenuItem.Icon>
                 </MenuItem>
+                <!-- S7 (D22, D109): the Library's own actions, while it shows. -->
+                <Separator Visibility="{Binding IsLibraryTab, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                <MenuItem Header="{l:Loc Clips.Menu.Reclassify}" Command="{Binding Library.ReclassifyCommand}" Visibility="{Binding IsLibraryTab, Converter={x:Static ui:Converters.TrueToVisible}}"
+                          AutomationProperties.AutomationId="LibraryMenuReclassify">
+                  <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Refresh}"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Loc Clips.Menu.Reextract}" Command="{Binding Library.ReextractCommand}" Visibility="{Binding IsLibraryTab, Converter={x:Static ui:Converters.TrueToVisible}}"
+                          AutomationProperties.AutomationId="LibraryMenuReextract">
+                  <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Refresh}"/></MenuItem.Icon>
+                </MenuItem>
                 <Separator/>
                 <MenuItem Header="{l:Loc Project.Menu.Delete}" Style="{StaticResource Clipper.DangerMenuItem}" Command="{Binding DeleteCommand}">
                   <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}"/></MenuItem.Icon>

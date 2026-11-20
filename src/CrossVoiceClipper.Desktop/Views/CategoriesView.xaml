@@ -230,6 +230,13 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
+                    <!-- D114: a category whose lines can span several sentences, such as quotes. -->
+                    <StackPanel Margin="0,12,0,0" Visibility="{Binding ShowsMultiSentence, Converter={x:Static ui:Converters.TrueToVisible}}">
+                      <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding MultiSentence}" Content="{l:Loc Category.Editor.MultiSentence}"
+                                AutomationProperties.AutomationId="CategoryMultiSentence"/>
+                      <TextBlock Text="{l:Loc Category.Editor.MultiSentenceHint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+
                     <TextBlock Text="{l:Loc Category.Editor.Definition}" Style="{StaticResource Clipper.Label}" Margin="0,12,0,5"/>
                     <TextBox Style="{StaticResource Clipper.TextArea}" Text="{Binding Definition, UpdateSourceTrigger=PropertyChanged}" MinHeight="96" MaxHeight="160" AutomationProperties.AutomationId="CategoryDefinition"/>
                     <ContentControl Content="{Binding ExamplesLeft}" Focusable="False" IsTabStop="False" Margin="0,12,0,0"

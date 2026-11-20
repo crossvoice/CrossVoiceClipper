@@ -76,7 +76,9 @@ public sealed record ProjectDto(
     int SourceCount = 0,
     // S5: the project's clips, and how many of them are pending (D24, D106).
     int ClipCount = 0,
-    int PendingCount = 0);
+    int PendingCount = 0,
+    // S7: the project's characters (the Projects card).
+    int VoiceCount = 0);
 
 public sealed record ProjectNameRequest(string Name);
 

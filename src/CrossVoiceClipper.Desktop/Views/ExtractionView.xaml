@@ -245,10 +245,11 @@
         </Border>
       </Grid>
 
-      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <!-- S7 (my note on s5.1): the list follows the running file until the user scrolls it. -->
+      <ScrollViewer x:Name="RowsScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" ScrollChanged="RowsScrolled">
         <StackPanel>
           <TextBlock Text="{l:Loc Extraction.Empty}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Margin="4,0,0,0" Visibility="{Binding NoItems, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-          <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" AutomationProperties.AutomationId="ExtractionRows">
+          <ItemsControl x:Name="RowsList" ItemsSource="{Binding Rows}" Focusable="False" AutomationProperties.AutomationId="ExtractionRows">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border Style="{StaticResource Clipper.PanelRaised}" Padding="14,10" Margin="0,0,0,8" AutomationProperties.Name="{Binding Name}">

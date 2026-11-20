@@ -37,6 +37,9 @@ public enum ClipState
     Published,
     /// <summary>Doubtful: it waits in the Library with its reasons; edited in S7 (D106).</summary>
     Pending,
+    /// <summary>Rejected by the user (D108): kept with its audio in «Rechazados», never exported, and never
+    /// created again by an extraction.</summary>
+    Rejected,
 }
 
 /// <summary>Why a clip is pending (D24, D102), as «Cómo se decidió» shows it.</summary>
@@ -160,9 +163,49 @@ public sealed record ClipDto(
     string Model,
     bool Cleaned,
     long DurationMs,
-    DateTimeOffset CreatedUtc);
+    DateTimeOffset CreatedUtc,
+    // S7: the user approved, edited or rejected it (D112 point 9); no extraction or reclassification changes it.
+    bool Reviewed = false,
+    // S7: pending and classified with another model or an older text of its category (D22, D70, D83).
+    bool Due = false,
+    // S7: how many saved changes «Deshacer» can take back (D112 point 10).
+    int UndoSteps = 0);
 
+/// <summary>The Library: <see cref="Total"/> counts published and pending clips; rejected ones are counted apart
+/// (D108). <see cref="Due"/> pending clips can be reclassified (D22); <see cref="Reclassifying"/> while it runs.</summary>
 public sealed record ClipLibraryDto(Guid ProjectId, int Total, int Published, int Pending, IReadOnlyList<ClipDto> Clips,
-    IReadOnlyList<ClipOptionDto> Voices, IReadOnlyList<ClipOptionDto> Categories);
+    IReadOnlyList<ClipOptionDto> Voices, IReadOnlyList<ClipOptionDto> Categories,
+    int Rejected = 0,
+    int Due = 0,
+    ReclassifyProgressDto? Reclassifying = null,
+    // The editor's choices: every character of the project, and the active categories with their kind.
+    IReadOnlyList<ClipOptionDto>? CharacterChoices = null,
+    IReadOnlyList<ClipCategoryChoiceDto>? CategoryChoices = null,
+    // The active language model's name, which reclassification uses.
+    string? ActiveModel = null,
+    // Why the Library has due clips: the models that classified them, and the categories whose text changed.
+    IReadOnlyList<string>? DueModels = null,
+    IReadOnlyList<string>? DueCategories = null,
+    // The clip duration limit (D19), so the editor keeps every fragment within it.
+    long MaxClipMs = 10_000);
 
 public sealed record ClipOptionDto(string Id, string Name, int Count);
+
+/// <summary>An active category the editor offers, with its kind (CategoryKinds) so a clip only gets one that fits.</summary>
+public sealed record ClipCategoryChoiceDto(string Id, string Name, string Kind);
+
+/// <summary>Reclassification's progress (D22): <see cref="Done"/> of <see cref="Total"/> clips.</summary>
+public sealed record ReclassifyProgressDto(int Done, int Total);
+
+/// <summary>One fragment of a saved clip: its character and category.</summary>
+public sealed record ClipFragmentRequest(Guid? VoiceId, string? CategoryId);
+
+/// <summary>A clip's draft as the editor saves it (71 A, D112): its edges in milliseconds of the audio copy, the
+/// cut marks inside them, one fragment per piece, and the next clip to join, if any. Saving approves it.</summary>
+public sealed record ClipSaveRequest(long StartMs, long EndMs, IReadOnlyList<long>? Cuts, IReadOnlyList<ClipFragmentRequest> Fragments, string? JoinNext);
+
+/// <summary>What a save, rejection, recovery or undo left: the Library as it is now and the clips it produced.</summary>
+public sealed record ClipChangeDto(ClipLibraryDto Library, IReadOnlyList<string> Produced);
+
+/// <summary>«Volver a extraer toda la Biblioteca» (D109): keep the clips the user reviewed, or delete everything.</summary>
+public sealed record LibraryReextractRequest(bool KeepReviewed);

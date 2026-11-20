@@ -188,6 +188,8 @@ public sealed partial class ClipperEngine
                 }
                 if (job is null)
                 {
+                    // S7 (D22): a requested reclassification runs once no file is due.
+                    if (await ReclassifyAsync().ConfigureAwait(false)) continue;
                     // Review 16: clips left untranslated (a pause, a failure, another interface language) are
                     // translated once nothing else waits.
                     if (await TranslateMissingAsync().ConfigureAwait(false)) continue;
@@ -385,22 +387,37 @@ public sealed partial class ClipperEngine
             var fileEnd = item.DurationMs ?? phrases.LastOrDefault()?.EndMs ?? 0;
             var fileWords = phrases.SelectMany(p => p.Words).OrderBy(w => w.StartMs).ToList();
 
-            // Clasificar: the units and the language model (D101, D104).
-            var units = ExtractionRules.Units(phrases, maxMs);
-            var categories = new List<ClassifyCategory>();
+            // Clasificar: the units and the language model (D101, D104). Categories that span sentences (D114) are asked
+            // with units of consecutive sentences; the others with one sentence per unit, as before.
+            var categories = new List<(ClassifyCategory Category, bool Spans)>();
             foreach (var c in speechCategories)
             {
                 var text = ExtractionRules.ClassificationText(c)!;
                 if (!c.Texts.ContainsKey(Languages.English) || string.IsNullOrWhiteSpace(c.Texts[Languages.English].Definition))
                     text = await EnglishTextAsync(text, stop.Token).ConfigureAwait(false);
-                categories.Add(new ClassifyCategory(c.Id, text));
+                categories.Add((new ClassifyCategory(c.Id, text), c.MultiSentence));
             }
-            var classifyUnits = units.Select((u, i) => new ClassifyUnit(u.Id, u.Words.Select(w => w.Text.Trim()).ToList(),
-                PhraseText(phrases, u.StartMs, before: true), PhraseText(phrases, u.EndMs, before: false))).ToList();
+            var single = categories.Where(c => !c.Spans).Select(c => c.Category).ToList();
+            var spanning = categories.Where(c => c.Spans).Select(c => c.Category).ToList();
+            var units = new List<ExtractionUnit>();
+            if (single.Count > 0) units.AddRange(ExtractionRules.Units(phrases, maxMs));
+            var spanningUnits = spanning.Count > 0 ? ExtractionRules.SpanningUnits(phrases, maxMs) : [];
+            units.AddRange(spanningUnits);
+            ClassifyUnit ToClassify(ExtractionUnit u) => new(u.Id, u.Words.Select(w => w.Text.Trim()).ToList(),
+                PhraseText(phrases, u.StartMs, before: true), PhraseText(phrases, u.EndMs, before: false));
             var model = ActiveLlmName();
             var names = speechCategories.ToDictionary(c => c.Id, c => c.Name);
+            var categoryHashes = CategoryHashes(speechCategories);
+            // One memory for both passes, so a pause goes on from what either already answered (review 2).
+            var memoScope = $"{model}\u0001{string.Join('\u0002', categories.Select(c => $"{c.Category.Id}:{ExtractionRules.TextHash(c.Category.Text)}:{c.Spans}"))}";
             if (units.Count > 0) SetActivity(job.ProjectId, job.ItemId, ModelActivity.Classifying);
-            var matches = await ClassifyAsync(job, classifyUnits, categories, names, model, stop.Token).ConfigureAwait(false);
+            var matches = new List<ClassifyMatch>();
+            if (single.Count > 0)
+                matches.AddRange(await ClassifyAsync(job, units.Where(u => !spanningUnits.Contains(u)).Select(ToClassify).ToList(), single, names, model, stop.Token,
+                    "s", memoScope).ConfigureAwait(false));
+            if (spanning.Count > 0)
+                matches.AddRange(await ClassifyAsync(job, spanningUnits.Select(ToClassify).ToList(), spanning, names, model, stop.Token, "m", memoScope)
+                    .ConfigureAwait(false));
             SetActivity(job.ProjectId, job.ItemId, ModelActivity.Idle);
 
             var candidates = new List<Candidate>();
@@ -491,7 +508,8 @@ public sealed partial class ClipperEngine
                 if (c.Kind == ClipKind.Sound && c.VoiceId is null && !reasons.Contains(ClipReasons.SoundWho)) reasons.Insert(0, ClipReasons.SoundWho);
                 records.Add(new ClipRecord(c.Id, item.Id, c.Kind, c.StartMs, c.EndMs, c.Text, null, null, c.VoiceId, c.VoiceProposed, c.CategoryId, c.SoundGroup,
                     reasons.Count == 0 ? ClipState.Published : state, reasons, c.Kind == ClipKind.Sound ? SoundModelName : model, c.Cleaned,
-                    $"{ClipsFolder}/{c.Id}.wav", Sha256Of(master), c.PhraseIds, now));
+                    $"{ClipsFolder}/{c.Id}.wav", Sha256Of(master), c.PhraseIds, now,
+                    CategoryHash: c.Kind == ClipKind.Speech && c.CategoryId is { } k ? categoryHashes.GetValueOrDefault(k) : null));
                 ExtractProgress(job, ExtractionStage.Publishing, (i + 1) / (double)Math.Max(1, candidates.Count) * 0.8);
             }
             IReadOnlyList<ClipRecord> replaced, stored;
@@ -509,8 +527,9 @@ public sealed partial class ClipperEngine
                     records.Count(r => r.State == ClipState.Pending), now);
                 // Only the masters of the clips stored are written: a kept published clip's master never changes
                 // (README point 7, review 1); one replaced and not stored again is deleted (review 14).
-                var (inserted, replacedNow) = ProjectStore.SaveExtraction(folder, extraction, records,
+                var (inserted, replacedNow, droppedEdits) = ProjectStore.SaveExtraction(folder, extraction, records,
                     r => File.Copy(Path.Combine(work, $"{r.Id}.wav"), Path.Combine(clipsFolder, $"{r.Id}.wav"), overwrite: true));
+                DeleteHistory(folder, droppedEdits);
                 stored = inserted;
                 replaced = replacedNow;
                 var kept = inserted.Select(r => r.Id).ToHashSet();
@@ -628,6 +647,7 @@ public sealed partial class ClipperEngine
     {
         var clips = Path.Combine(folder, ClipsFolder);
         if (!Directory.Exists(clips)) return;
+        SweepHistory(folder);
         var kept = ProjectStore.ReadClips(folder).Select(c => Path.GetFileName(c.MasterFile)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var file in Directory.EnumerateFiles(clips, "*.wav"))
         {
@@ -641,10 +661,10 @@ public sealed partial class ClipperEngine
     /// call's answers by the units' content, the model and the categories: after a pause only the rest is asked
     /// (README point 2, review 2).</summary>
     async Task<IReadOnlyList<ClassifyMatch>> ClassifyAsync(ExtractJob job, IReadOnlyList<ClassifyUnit> units, IReadOnlyList<ClassifyCategory> categories,
-        IReadOnlyDictionary<string, string> categoryNames, string model, CancellationToken cancellation)
+        IReadOnlyDictionary<string, string> categoryNames, string model, CancellationToken cancellation, string pass = "", string? memoScope = null)
     {
         if (units.Count == 0) return [];
-        var memoKey = $"{model}\u0001{string.Join('\u0002', categories.Select(c => c.Id + ":" + ExtractionRules.TextHash(c.Text)))}";
+        var memoKey = memoScope ?? $"{model}\u0001{string.Join('\u0002', categories.Select(c => c.Id + ":" + ExtractionRules.TextHash(c.Text)))}";
         Dictionary<string, ClassifyMatch> memo;
         lock (_extractSync)
         {
@@ -655,7 +675,9 @@ public sealed partial class ClipperEngine
             }
             memo = kept.Units;
         }
-        var keys = units.Select(UnitKey).ToList();
+        // A pass of its own (D114) keeps a one-sentence unit asked for spanning categories apart from the same sentence asked
+        // for the others.
+        var keys = units.Select(u => pass + UnitKey(u)).ToList();
         List<int> todo;
         lock (_extractSync) todo = Enumerable.Range(0, units.Count).Where(i => !memo.ContainsKey(keys[i])).ToList();
         var done = units.Count - todo.Count;
@@ -1098,7 +1120,8 @@ public sealed partial class ClipperEngine
                 : new ExtractionConsoleDto(projectId, itemId, ModelActivity.Idle, false, []);
     }
 
-    /// <summary>The Library (62 A): every clip of the project with its names, and the filters' options.</summary>
+    /// <summary>The Library (62 A, 71 A): every clip of the project with its names, whether it was reviewed, can be
+    /// reclassified and undone, the filters' options and the editor's choices.</summary>
     public ClipLibraryDto GetClips(Guid projectId)
     {
         lock (_sync)
@@ -1111,6 +1134,10 @@ public sealed partial class ClipperEngine
             var link = project.Record?.Template;
             var template = link is null ? null : _app.GetTemplate(link.TemplateId);
             var categories = template?.Categories.ToDictionary(c => c.Id) ?? [];
+            var (active, speech) = ActiveCategories(project);
+            var hashes = CategoryHashes(speech);
+            var activeModel = ActiveModelOrNull();
+            var steps = UndoSteps(ProjectStore.ReadEdits(folder));
             var items = data.Items.ToDictionary(i => i.Id);
             var sources = data.Sources.ToDictionary(s => s.Id);
             var language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
@@ -1123,16 +1150,57 @@ public sealed partial class ClipperEngine
                 return new ClipDto(c.Id, c.ItemId, item?.Name ?? "", source?.Name ?? "", c.Kind, c.StartMs, c.EndMs, c.Text, translation,
                     c.VoiceId, c.VoiceId is { } v && voices.TryGetValue(v, out var voice) ? voice.Name : null, c.VoiceProposed,
                     c.CategoryId, c.CategoryId is { } k && categories.TryGetValue(k, out var category) ? category.Name : null, c.SoundGroup,
-                    c.State, c.Reasons, c.Model, c.Cleaned, c.DurationMs, c.CreatedUtc);
+                    c.State, c.Reasons, c.Model, c.Cleaned, c.DurationMs, c.CreatedUtc, c.Reviewed, IsDue(c, activeModel, hashes),
+                    steps.GetValueOrDefault(c.Id));
             }).ToList();
+            var dueClips = clips.Where(c => IsDue(c, activeModel, hashes)).ToList();
+            var dueModels = dueClips.Where(c => activeModel is not null && c.Model != activeModel).Select(c => c.Model).Distinct().ToList();
+            var dueCategories = dueClips.Where(c => c.CategoryId is { } id && c.CategoryHash is { } stored && hashes.TryGetValue(id, out var now) && now != stored)
+                .Select(c => categories.TryGetValue(c.CategoryId!, out var dto) ? dto.Name : c.CategoryId!).Distinct().ToList();
+            (Guid ProjectId, int Done, int Total)? running;
+            lock (_extractSync) running = _reclassify;
+            var characterChoices = voices.Values.OrderBy(v => v.Position).Select(v => new ClipOptionDto(v.Id.ToString("D"), v.Name, 0)).ToList();
+            var categoryChoices = active.Select(c => new ClipCategoryChoiceDto(c.Id, c.Name, c.Kind)).ToList();
             var voiceOptions = list.Where(c => c.VoiceId is not null).GroupBy(c => c.VoiceId!.Value)
                 .Select(g => new ClipOptionDto(g.Key.ToString("D"), g.First().VoiceName ?? "", g.Count())).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             var categoryOptions = list.Where(c => c.CategoryId is not null).GroupBy(c => c.CategoryId!)
                 // A category no longer in the template has no name: the Desktop shows it as retired (review 10).
                 .Select(g => new ClipOptionDto(g.Key, g.First().CategoryName ?? "", g.Count())).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-            return new ClipLibraryDto(projectId, list.Count, list.Count(c => c.State == ClipState.Published), list.Count(c => c.State == ClipState.Pending),
-                list, voiceOptions, categoryOptions);
+            return new ClipLibraryDto(projectId, list.Count(c => c.State != ClipState.Rejected), list.Count(c => c.State == ClipState.Published),
+                list.Count(c => c.State == ClipState.Pending), list, voiceOptions, categoryOptions, list.Count(c => c.State == ClipState.Rejected),
+                dueClips.Count, running is { } r && r.ProjectId == projectId ? new ReclassifyProgressDto(r.Done, r.Total) : null,
+                characterChoices, categoryChoices, activeModel, dueModels, dueCategories, ReadProcessing().ClipMaxSeconds * 1000L);
         }
+    }
+
+    /// <summary>How many decisions «Deshacer» can take back for each clip: the chain of edits that led to it (D112
+    /// point 10).</summary>
+    static Dictionary<string, int> UndoSteps(IReadOnlyList<ClipEditRecord> edits)
+    {
+        // Edits by the clips they produced, oldest first, so each step back is a lookup (review 12).
+        var byProduct = new Dictionary<string, List<ClipEditRecord>>();
+        foreach (var edit in edits)
+            foreach (var id in edit.After)
+                (byProduct.TryGetValue(id, out var list) ? list : byProduct[id] = []).Add(edit);
+        var steps = new Dictionary<string, int>();
+        foreach (var id in byProduct.Keys)
+        {
+            var count = 0;
+            var at = id;
+            var below = long.MaxValue;
+            // Follow each edit back to the first clip it replaced, through older edits only.
+            while (count < 1000 && byProduct.TryGetValue(at, out var candidates))
+            {
+                var edit = candidates.LastOrDefault(e => e.Id < below);
+                if (edit is null) break;
+                count++;
+                below = edit.Id;
+                if (edit.Before.Count == 0) break;
+                at = edit.Before[0].Id;
+            }
+            steps[id] = count;
+        }
+        return steps;
     }
 
     /// <summary>A piece of a clip's master as raw 48 kHz mono 16-bit samples, at most 30 s (like S4's source
@@ -1143,7 +1211,7 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var clip = ProjectStore.ReadClips(folder).FirstOrDefault(c => c.Id == clipId)
+            var clip = ProjectStore.ReadClip(folder, clipId)
                 ?? throw new ClipperException(ErrorCodes.ClipNotFound, clipId, ClipperException.Arg("id", clipId));
             path = Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar));
         }

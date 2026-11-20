@@ -153,6 +153,63 @@ internal static class ExtractionRules
         return units;
     }
 
+    /// <summary>D114: the longest pause between two sentences of one line of a category that spans sentences.</summary>
+    public const long SpanGapMs = 1000;
+
+    /// <summary>The units of a file for the categories that span sentences (D114): consecutive phrases of the same
+    /// character join while each pause is under <see cref="SpanGapMs"/> (or a phrase ends unfinished within
+    /// <see cref="BridgeGapMs"/>) and the whole fits <paramref name="maxMs"/>; a phrase nobody holds keeps them apart.</summary>
+    public static List<ExtractionUnit> SpanningUnits(IReadOnlyList<ExtractionPhrase> phrases, long maxMs)
+    {
+        var units = new List<ExtractionUnit>();
+        var ordered = phrases.OrderBy(p => p.StartMs).ToList();
+        var i = 0;
+        while (i < ordered.Count)
+        {
+            if (ordered[i].VoiceId is null)
+            {
+                i++;
+                continue;
+            }
+            var group = new List<ExtractionPhrase> { ordered[i] };
+            while (i + 1 < ordered.Count)
+            {
+                var current = group[^1];
+                var next = ordered[i + 1];
+                var gap = next.StartMs - current.EndMs;
+                if (next.VoiceId is null || next.VoiceId != current.VoiceId || next.EndMs - group[0].StartMs > maxMs) break;
+                if (gap >= SpanGapMs && !(Unfinished(current.Text) && gap <= BridgeGapMs)) break;
+                group.Add(next);
+                i++;
+            }
+            units.Add(new ExtractionUnit($"m{units.Count}", group));
+            i++;
+        }
+        return units;
+    }
+
+    /// <summary>Whether a word ends a sentence: a full stop, question or exclamation mark, or an ellipsis, before any
+    /// closing quote or bracket.</summary>
+    public static bool EndsSentence(string word)
+    {
+        var text = word.Trim().TrimEnd('"', '\'', '»', ')', ']', '”', '’');
+        return text.EndsWith('.') || text.EndsWith('?') || text.EndsWith('!') || text.EndsWith('…');
+    }
+
+    /// <summary>The part of a line the model chose, widened to whole sentences: it starts after the sentence end
+    /// before it and ends at the end of its last sentence. The model gives the part as word positions it counts
+    /// itself and miscounts long lines (my check of s7: 21 of 45 clips stopped 1–3 words early); a part
+    /// that stops mid-sentence is taken to the end of that sentence.</summary>
+    public static (int First, int Last) SnapToSentences(IReadOnlyList<string> words, int first, int last)
+    {
+        if (words.Count == 0) return (first, last);
+        first = Math.Clamp(first, 0, words.Count - 1);
+        last = Math.Clamp(last, first, words.Count - 1);
+        while (first > 0 && !EndsSentence(words[first - 1])) first--;
+        while (last < words.Count - 1 && !EndsSentence(words[last])) last++;
+        return (first, last);
+    }
+
     /// <summary>A clip's span from its words: <see cref="LeadMs"/> before the first and <see cref="TailMs"/>
     /// after the last, never into the previous or next word of the file, nor past its ends. The margins shrink
     /// so the clip fits <paramref name="maxMs"/>; it is too long only when its words alone are (review 5). Its

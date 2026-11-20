@@ -1,0 +1,357 @@
+using System.Globalization;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+namespace CrossVoiceClipper.Engine.Application;
+
+/// <summary>Editing in the Library (slice S7, D106, D108–D112; Technical Architecture §13): a clip's draft is saved
+/// as one decision (edges, cut marks, fragments, a join), a clip is rejected or recovered, any decision can be
+/// undone, and a whole Library can be extracted again.</summary>
+public sealed partial class ClipperEngine
+{
+    const string HistoryFolder = "history";
+    /// <summary>The shortest fragment a save accepts (the prototype's 0.12 s).</summary>
+    const long MinFragmentMs = 120;
+    /// <summary>The longest gap to the next clip that «Unir con el siguiente» joins (D112 point 5).</summary>
+    const long JoinGapMs = 1500;
+
+    static ClipperException Invalid(string reason, string detail) =>
+        new(ErrorCodes.ClipEditInvalid, detail, ClipperException.Arg("reason", reason));
+
+    static ClipperException NotFound(string clipId) => new(ErrorCodes.ClipNotFound, clipId, ClipperException.Arg("id", clipId));
+
+    static bool Fits(string categoryKind, ClipKind kind) => kind == ClipKind.Speech
+        ? categoryKind is CategoryKinds.Speech or CategoryKinds.SpeechOrSound
+        : categoryKind is CategoryKinds.Sound or CategoryKinds.SpeechOrSound;
+
+    /// <summary>The next clip of the same file after <paramref name="clip"/> that «Unir con el siguiente» could join,
+    /// and why it cannot when it cannot: "none", "gap", "voice", "kind" or "long" (D112 point 5).</summary>
+    static (ClipRecord? Next, string? Problem) NextToJoin(IReadOnlyList<ClipRecord> clips, ClipRecord clip, long draftStart, long maxMs, bool checkLength = true)
+    {
+        var next = clips.Where(c => c.ItemId == clip.ItemId && c.Id != clip.Id && c.State != ClipState.Rejected && c.StartMs > clip.StartMs)
+            .OrderBy(c => c.StartMs).FirstOrDefault();
+        if (next is null) return (null, "none");
+        if (next.StartMs - clip.EndMs > JoinGapMs) return (next, "gap");
+        if (next.Kind != clip.Kind) return (next, "kind");
+        if (next.VoiceId != clip.VoiceId) return (next, "voice");
+        if (checkLength && next.EndMs - draftStart > maxMs) return (next, "long");
+        return (next, null);
+    }
+
+    /// <summary>Saves a clip's draft (D112): approving it, with its edges, cut marks, fragments and a join. The audio
+    /// is cut again from the project's copy only when the edges, cuts or join changed it.</summary>
+    public async Task<ClipChangeDto> SaveClipAsync(Guid projectId, string clipId, ClipSaveRequest request, CancellationToken cancellation)
+    {
+        string folder, flac, sha;
+        ClipRecord clip;
+        ClipRecord? next = null;
+        List<(long Start, long End, ClipFragmentRequest Choice)> pieces;
+        Dictionary<string, IReadOnlyList<PhraseWord>> words;
+        Dictionary<string, CategoryDto> categories;
+        bool audioChanged, clean;
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), projectId));
+            folder = project.Folder;
+            clip = ProjectStore.ReadClip(folder, clipId) ?? throw NotFound(clipId);
+            if (clip.State == ClipState.Rejected) throw Invalid("rejected", $"{clipId} is rejected");
+            var item = ProjectStore.ReadSources(folder).Items.FirstOrDefault(i => i.Id == clip.ItemId) ?? throw NotFound(clipId);
+            if (item.AudioFile is null || item.DurationMs is not { } duration)
+                throw new ClipperException(ErrorCodes.SourceNotFound, $"{item.Id:D} has no audio copy", ClipperException.Arg("id", item.Id.ToString("D")));
+            var maxMs = ReadProcessing().ClipMaxSeconds * 1000L;
+            if (request.StartMs < 0 || request.EndMs > duration || request.EndMs - request.StartMs < MinFragmentMs)
+                throw Invalid("edges", $"{request.StartMs}–{request.EndMs} of {duration}");
+            if (request.JoinNext is { } joinId)
+            {
+                // The saved span and each fragment are checked below against the limit (review 5).
+                var (candidate, problem) = NextToJoin(ProjectStore.ReadClips(folder), clip, request.StartMs, maxMs, checkLength: false);
+                if (candidate?.Id != joinId || problem is not null) throw Invalid("join", $"{joinId}: {problem ?? "not the next clip"}");
+                next = candidate;
+                if (request.EndMs < next.StartMs) throw Invalid("join", $"the edges end before {joinId}");
+            }
+            var cuts = (request.Cuts ?? []).OrderBy(c => c).ToList();
+            var bounds = new List<long> { request.StartMs };
+            bounds.AddRange(cuts);
+            bounds.Add(request.EndMs);
+            pieces = [];
+            for (var i = 0; i + 1 < bounds.Count; i++)
+            {
+                if (bounds[i + 1] - bounds[i] < MinFragmentMs) throw Invalid("short", $"fragment {i + 1} is {bounds[i + 1] - bounds[i]} ms");
+                if (bounds[i + 1] - bounds[i] > maxMs) throw Invalid("long", $"fragment {i + 1} is {bounds[i + 1] - bounds[i]} ms");
+            }
+            if (request.Fragments.Count != bounds.Count - 1) throw Invalid("fragments", $"{request.Fragments.Count} choices for {bounds.Count - 1} fragments");
+            var voices = ProjectStore.ReadVoices(folder, withVectors: false).Voices.Select(v => v.Id).ToHashSet();
+            var (active, _) = ActiveCategories(project);
+            categories = active.ToDictionary(c => c.Id);
+            for (var i = 0; i < request.Fragments.Count; i++)
+            {
+                var choice = request.Fragments[i];
+                if (choice.VoiceId is not { } voice || !voices.Contains(voice)) throw Invalid("voice", $"fragment {i + 1}");
+                if (choice.CategoryId is not { } category || !categories.TryGetValue(category, out var dto) || !Fits(dto.Kind, clip.Kind))
+                    throw Invalid("category", $"fragment {i + 1}");
+                pieces.Add((bounds[i], bounds[i + 1], choice));
+            }
+            audioChanged = request.StartMs != clip.StartMs || request.EndMs != clip.EndMs || cuts.Count > 0 || next is not null;
+            clean = clip.Cleaned || next?.Cleaned == true;
+            words = ProjectStore.ReadPhraseWords(folder, item.Id).ToDictionary(p => p.Key, p => p.Value);
+            flac = AudioPath(folder, item.AudioFile);
+            sha = item.AudioSha256 ?? item.Id.ToString("N");
+            if (audioChanged)
+            {
+                // The same audio work extraction uses (FFmpeg and the inference process, D103).
+                if (!_clipAudio.Ready) throw new ClipperException(ErrorCodes.ModelsNotReady, "the audio work is not ready");
+                // Counted inside the lock, like a listened piece: a move or removal waits for this cut (S3 review 3).
+                lock (_decodeSync) _decodes++;
+            }
+        }
+
+        var now = _time.GetUtcNow();
+        var work = Path.Combine(_extractFolder, "edit-" + Guid.NewGuid().ToString("N"));
+        var produced = new List<ClipRecord>();
+        try
+        {
+            if (audioChanged) Directory.CreateDirectory(work);
+            foreach (var (start, end, choice) in pieces)
+            {
+                var id = audioChanged ? ExtractionRules.ClipId(sha, clip.Kind, start, end) : clip.Id;
+                var (text, phraseIds) = clip.Kind == ClipKind.Sound ? ("", (IReadOnlyList<string>)[])
+                    : audioChanged ? WordsIn(words, start, end) : (clip.Text, clip.PhraseIds);
+                // A text that did not change keeps its translation; a join puts both together; any other is made again (D32).
+                string? translation = null, translationLanguage = null;
+                if (text == clip.Text)
+                    (translation, translationLanguage) = (clip.Translation, clip.TranslationLanguage);
+                else if (next is not null && pieces.Count == 1 && clip.Translation is not null && next.Translation is not null && clip.TranslationLanguage == next.TranslationLanguage
+                         && text == $"{clip.Text} {next.Text}".Trim())
+                    (translation, translationLanguage) = ($"{clip.Translation.Trim()} {next.Translation.Trim()}", clip.TranslationLanguage);
+                var master = $"{ClipsFolder}/{id}.wav";
+                var hash = clip.Sha256;
+                if (audioChanged)
+                {
+                    var wav = Path.Combine(work, $"{id}.wav");
+                    await CutMasterAsync(flac, start, end, clean, work, wav, cancellation).ConfigureAwait(false);
+                    hash = Sha256Of(wav);
+                }
+                var category = choice.CategoryId!;
+                produced.Add(new ClipRecord(id, clip.ItemId, clip.Kind, start, end, clip.Kind == ClipKind.Sound ? "" : text, translation, translationLanguage,
+                    choice.VoiceId, false, category, clip.SoundGroup, ClipState.Published, [], clip.Model, audioChanged ? clean : clip.Cleaned, master, hash,
+                    clip.Kind == ClipKind.Sound ? [] : phraseIds, clip.CreatedUtc, Reviewed: true,
+                    CategoryHash: category == clip.CategoryId ? clip.CategoryHash : null));
+            }
+        }
+        finally
+        {
+            if (audioChanged)
+                lock (_decodeSync)
+                {
+                    _decodes--;
+                    Monitor.PulseAll(_decodeSync);
+                }
+        }
+        try
+        {
+            var before = next is null ? new List<ClipRecord> { clip } : [clip, next];
+            Store(projectId, ClipEditKinds.Save, before, produced, audioChanged ? work : null);
+        }
+        finally
+        {
+            try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        SafeLog(DiagnosticLevels.Info, EventCodes.ClipEdited, new Dictionary<string, string>
+        {
+            ["id"] = clipId, ["fragments"] = produced.Count.ToString(CultureInfo.InvariantCulture), ["audio"] = audioChanged ? "true" : "false",
+        });
+        RaiseClips(projectId);
+        TranslateSoonIfLoaded(produced);
+        return new ClipChangeDto(GetClips(projectId), produced.Select(p => p.Id).ToList());
+    }
+
+    /// <summary>The words of a file whose middle falls inside a span, as one text, and the phrases they belong to.</summary>
+    static (string Text, IReadOnlyList<string> PhraseIds) WordsIn(IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>> words, long start, long end)
+    {
+        var inside = words.SelectMany(p => p.Value.Select(w => (Phrase: p.Key, Word: w)))
+            .Where(x => (x.Word.StartMs + x.Word.EndMs) / 2 >= start && (x.Word.StartMs + x.Word.EndMs) / 2 <= end)
+            .OrderBy(x => x.Word.StartMs).ToList();
+        return (string.Concat(inside.Select(x => x.Word.Text)).Trim(), inside.Select(x => x.Phrase).Distinct().ToList());
+    }
+
+    /// <summary>A master cut from the project's audio copy; a cleaned clip is cut with context, cleaned and trimmed, as
+    /// extraction does (D103).</summary>
+    async Task CutMasterAsync(string flac, long start, long end, bool clean, string work, string output, CancellationToken cancellation)
+    {
+        if (!clean)
+        {
+            await _clipAudio.CutAsync(flac, start, end - start, output, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
+            return;
+        }
+        var lead = Math.Min(ExtractionRules.CleanContextMs, start);
+        var raw = Path.Combine(work, Path.GetFileNameWithoutExtension(output) + ".raw.wav");
+        var cleaned = Path.Combine(work, Path.GetFileNameWithoutExtension(output) + ".clean.wav");
+        await _clipAudio.CutRawAsync(flac, start - lead, end - start + lead + ExtractionRules.CleanContextMs, raw, cancellation).ConfigureAwait(false);
+        await _clipAudio.DenoiseAsync(raw, cleaned, cancellation).ConfigureAwait(false);
+        await _clipAudio.TrimAsync(cleaned, lead, end - start, output, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
+    }
+
+    /// <summary>Stores a decision with its masters: the new masters go into «clips», the replaced ones are kept in
+    /// «clips\history\&lt;edit&gt;» inside the transaction, and removed from «clips» once it is stored.</summary>
+    void Store(Guid projectId, string kind, IReadOnlyList<ClipRecord> before, IReadOnlyList<ClipRecord> after, string? work)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var clips = Path.Combine(folder, ClipsFolder);
+            var reused = after.Select(a => a.Id).ToHashSet();
+            var replacedFiles = before.Where(b => !reused.Contains(b.Id)).ToList();
+            ProjectStore.ApplyEdit(folder, before[0].ItemId, kind, before, after, _time.GetUtcNow(), editId =>
+            {
+                if (work is null) return;
+                Directory.CreateDirectory(clips);
+                // Every replaced master is kept first, a reused id's too, before the new masters are written (review 13).
+                var history = Path.Combine(clips, HistoryFolder, editId.ToString(CultureInfo.InvariantCulture));
+                Directory.CreateDirectory(history);
+                foreach (var old in before)
+                {
+                    var path = MasterPath(folder, old);
+                    if (File.Exists(path)) File.Copy(path, Path.Combine(history, Path.GetFileName(path)), overwrite: true);
+                }
+                foreach (var product in after)
+                    File.Copy(Path.Combine(work, $"{product.Id}.wav"), Path.Combine(clips, $"{product.Id}.wav"), overwrite: true);
+            });
+            if (work is null) return;
+            foreach (var old in replacedFiles) TryDelete(MasterPath(folder, old));
+        }
+    }
+
+    /// <summary>Removes the history folders of dropped edits.</summary>
+    static void DeleteHistory(string folder, IEnumerable<long> edits)
+    {
+        var history = Path.Combine(folder, ClipsFolder, HistoryFolder);
+        foreach (var edit in edits)
+        {
+            var path = Path.Combine(history, edit.ToString(CultureInfo.InvariantCulture));
+            try { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Retention (review 10): history folders whose edit no longer exists (a removed source's edits went with
+    /// its rows) are deleted. Called inside the Engine's lock with the masters sweep.</summary>
+    static void SweepHistory(string folder)
+    {
+        var history = Path.Combine(folder, ClipsFolder, HistoryFolder);
+        if (!Directory.Exists(history)) return;
+        var edits = ProjectStore.ReadEdits(folder).Select(e => e.Id).ToHashSet();
+        foreach (var path in Directory.EnumerateDirectories(history))
+        {
+            if (long.TryParse(Path.GetFileName(path), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && edits.Contains(id)) continue;
+            try { Directory.Delete(path, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>Review 4: clips whose translation was cleared are translated at once when the language model is already
+    /// loaded (the queue's idle translation, §12); otherwise the next time the queue runs, so an edit never loads it.</summary>
+    void TranslateSoonIfLoaded(IReadOnlyList<ClipRecord> produced)
+    {
+        if (produced.All(p => p.Translation is not null || p.Text.Length == 0)) return;
+        if (_llm is { HasExited: false }) KickExtraction();
+    }
+
+    static string MasterPath(string folder, ClipRecord clip) => Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar));
+
+    static void TryDelete(string path)
+    {
+        try { File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>«Rechazar» (D108): the clip moves to «Rechazados» with its master and its reasons.</summary>
+    public ClipChangeDto RejectClip(Guid projectId, string clipId)
+    {
+        ClipRecord clip;
+        lock (_sync) clip = ProjectStore.ReadClip(ProjectFolder(projectId), clipId) ?? throw NotFound(clipId);
+        if (clip.State == ClipState.Rejected) return new ClipChangeDto(GetClips(projectId), [clipId]);
+        Store(projectId, ClipEditKinds.Reject, [clip], [clip with { State = ClipState.Rejected, Reviewed = true }], null);
+        SafeLog(DiagnosticLevels.Info, EventCodes.ClipRejected, ClipperException.Arg("id", clipId));
+        RaiseClips(projectId);
+        return new ClipChangeDto(GetClips(projectId), [clipId]);
+    }
+
+    /// <summary>«Recuperar» (D108): a rejected clip goes back to «Pendientes», no longer reviewed.</summary>
+    public ClipChangeDto RecoverClip(Guid projectId, string clipId)
+    {
+        ClipRecord clip;
+        lock (_sync) clip = ProjectStore.ReadClip(ProjectFolder(projectId), clipId) ?? throw NotFound(clipId);
+        if (clip.State != ClipState.Rejected) return new ClipChangeDto(GetClips(projectId), [clipId]);
+        Store(projectId, ClipEditKinds.Recover, [clip], [clip with { State = ClipState.Pending, Reviewed = false }], null);
+        SafeLog(DiagnosticLevels.Info, EventCodes.ClipRecovered, ClipperException.Arg("id", clipId));
+        RaiseClips(projectId);
+        return new ClipChangeDto(GetClips(projectId), [clipId]);
+    }
+
+    /// <summary>«Deshacer» (D112 point 10): the latest decision that produced the clip is undone; its products go and
+    /// the clips it replaced come back with their masters.</summary>
+    public ClipChangeDto UndoClip(Guid projectId, string clipId)
+    {
+        List<string> restored;
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var edit = ProjectStore.ReadEdits(folder).LastOrDefault(e => e.After.Contains(clipId))
+                ?? throw new ClipperException(ErrorCodes.ClipUndoUnavailable, $"{clipId} has no change to undo", ClipperException.Arg("reason", "none"));
+            var clips = Path.Combine(folder, ClipsFolder);
+            var history = Path.Combine(clips, HistoryFolder, edit.Id.ToString(CultureInfo.InvariantCulture));
+            var removed = ProjectStore.UndoEdit(folder, edit.Id, () =>
+            {
+                foreach (var old in edit.Before)
+                {
+                    var kept = Path.Combine(history, Path.GetFileName(old.MasterFile));
+                    if (File.Exists(kept)) File.Copy(kept, MasterPath(folder, old), overwrite: true);
+                }
+            });
+            var back = edit.Before.Select(b => b.Id).ToHashSet();
+            foreach (var product in removed.Where(p => !back.Contains(p.Id))) TryDelete(MasterPath(folder, product));
+            try { if (Directory.Exists(history)) Directory.Delete(history, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            restored = edit.Before.Select(b => b.Id).ToList();
+        }
+        SafeLog(DiagnosticLevels.Info, EventCodes.ClipUndone, ClipperException.Arg("id", clipId));
+        RaiseClips(projectId);
+        return new ClipChangeDto(GetClips(projectId), restored);
+    }
+
+    /// <summary>«Volver a extraer toda la Biblioteca» (D109): the clips the user did not review go (or every clip and
+    /// the history), every file's extraction is forgotten and the queue starts again with the active model.</summary>
+    public ClipLibraryDto ReextractLibrary(Guid projectId, LibraryReextractRequest request)
+    {
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            var (removed, dropped) = ProjectStore.ResetLibrary(folder, request.KeepReviewed);
+            foreach (var clip in removed) TryDelete(MasterPath(folder, clip));
+            DeleteHistory(folder, dropped);
+            ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
+            ProjectStore.WriteSetting(folder, ReclassifyKey, null);
+            lock (_extractSync)
+            {
+                _extractAttempts.Clear();
+                _extractRetryAfter.Clear();
+                _classifyMemo.Clear();
+                _consoles.Clear();
+                _reclassify = null;
+            }
+            Log(DiagnosticLevels.Info, EventCodes.LibraryReextracted, new Dictionary<string, string>
+            {
+                ["project"] = projectId.ToString("D"), ["kept"] = request.KeepReviewed ? "reviewed" : "none",
+                ["removed"] = removed.Count.ToString(CultureInfo.InvariantCulture),
+            });
+        }
+        // The file being extracted now starts again from the beginning.
+        CancelExtraction();
+        RaiseExtraction(projectId);
+        RaiseClips(projectId);
+        KickExtraction();
+        return GetClips(projectId);
+    }
+}

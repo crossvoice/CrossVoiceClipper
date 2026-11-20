@@ -1133,7 +1133,7 @@ Your clips.</value></data>
   <data name="Footer.Status.Extracting" xml:space="preserve"><value>CrossVoice Clipper · Extracting {name}</value></data>
   <data name="Tip.12" xml:space="preserve"><value>New sources prepared after you press «Extract» join the queue by themselves.</value></data>
   <data name="Tip.13" xml:space="preserve"><value>Pausing keeps what is finished; when you resume, the source in progress goes on where it stopped.</value></data>
-  <data name="Tip.14" xml:space="preserve"><value>The Library is read-only for now: listen to the clips and see why they are pending.</value></data>
+  <data name="Tip.14" xml:space="preserve"><value>Drag the blue edges to trim a clip; «With context» lets you lengthen it.</value></data>
   <data name="Sources.Prep.DetectingSounds" xml:space="preserve"><value>Detecting sounds</value></data>
   <data name="Models.Denoise.Name" xml:space="preserve"><value>Noise reduction</value></data>
   <data name="Models.Denoise.Text" xml:space="preserve"><value>Cleans music and noise behind the voice</value></data>
@@ -1281,7 +1281,6 @@ Your clips.</value></data>
   <data name="Clips.Detail.ClassifiedBy" xml:space="preserve"><value>Classified by</value></data>
   <data name="Clips.Detail.DetectedBy" xml:space="preserve"><value>Detected by</value></data>
   <data name="Clips.Detail.How" xml:space="preserve"><value>HOW IT WAS DECIDED</value></data>
-  <data name="Clips.Detail.Note" xml:space="preserve"><value>Approving, correcting or trimming will come soon, right here.</value></data>
   <data name="Clips.Detail.Choose" xml:space="preserve"><value>Choose a clip to hear it and see how it was decided.</value></data>
   <data name="Clips.How.VoiceOk" xml:space="preserve"><value>{name}'s voice recognized</value></data>
   <data name="Clips.How.VoiceDoubtful" xml:space="preserve"><value>Doubtful voice: it may not be {name}</value></data>
@@ -1344,4 +1343,104 @@ Your clips.</value></data>
   <data name="ModelConsole.No" xml:space="preserve"><value>No</value></data>
   <data name="ModelConsole.Empty" xml:space="preserve"><value>The model's answers appear here as each one finishes.</value></data>
   <data name="ModelConsole.Trimmed" xml:space="preserve"><value>[Only the latest answers are shown.]</value></data>
+  <data name="Error.clip.edit_invalid.Title" xml:space="preserve"><value>The change couldn't be saved</value></data>
+  <data name="Error.clip.edit_invalid.Help" xml:space="preserve"><value>Check the edges, the fragments and their character and category; each piece needs at least 0.12 s and fits the duration limit.</value></data>
+  <data name="Error.clip.changed.Title" xml:space="preserve"><value>The clip changed meanwhile</value></data>
+  <data name="Error.clip.changed.Help" xml:space="preserve"><value>Another change, an extraction or a reclassification touched it. The list has been updated; discard your changes and look again.</value></data>
+  <data name="Error.clip.undo_unavailable.Title" xml:space="preserve"><value>There is nothing to undo</value></data>
+  <data name="Error.clip.undo_unavailable.Help" xml:space="preserve"><value>This clip has no saved change left, or a later change of one of its pieces must be undone first.</value></data>
+  <data name="Event.clip.edited" xml:space="preserve"><value>Clip saved from the Library</value></data>
+  <data name="Event.clip.rejected" xml:space="preserve"><value>Clip rejected</value></data>
+  <data name="Event.clip.recovered" xml:space="preserve"><value>Clip recovered</value></data>
+  <data name="Event.clip.undone" xml:space="preserve"><value>A change of a clip was undone</value></data>
+  <data name="Event.clip.library_reextracted" xml:space="preserve"><value>A whole Library is being extracted again</value></data>
+  <data name="Event.clip.reclassify_requested" xml:space="preserve"><value>Reclassification of pending clips requested</value></data>
+  <data name="Event.clip.reclassify_done" xml:space="preserve"><value>Pending clips reclassified</value></data>
+  <data name="Tip.15" xml:space="preserve"><value>Every change in the Library can be undone, even another day.</value></data>
+  <data name="Clips.State.Rejected" xml:space="preserve"><value>✕ Rejected</value></data>
+  <data name="Clips.Filter.Rejected" xml:space="preserve"><value>Rejected {count}</value></data>
+  <data name="Clips.Reviewed" xml:space="preserve"><value>· reviewed</value></data>
+  <data name="Clips.Search" xml:space="preserve"><value>Search the text or the translation</value></data>
+  <data name="Clips.SearchAll" xml:space="preserve"><value>Search in all</value></data>
+  <data name="Clips.Divider" xml:space="preserve"><value>Drag to make the table or the editor wider</value></data>
+  <data name="Clips.Menu.Reclassify" xml:space="preserve"><value>Reclassify the pending clips…</value></data>
+  <data name="Clips.Menu.Reextract" xml:space="preserve"><value>Extract the whole Library again…</value></data>
+  <data name="Clips.Edit.ClipView" xml:space="preserve"><value>Clip</value></data>
+  <data name="Clips.Edit.ContextView" xml:space="preserve"><value>With context</value></data>
+  <data name="Clips.Edit.MoreBefore" xml:space="preserve"><value>Add 5 s before</value></data>
+  <data name="Clips.Edit.MoreAfter" xml:space="preserve"><value>Add 5 s after</value></data>
+  <data name="Clips.Edit.Listen" xml:space="preserve"><value>Listen</value></data>
+  <data name="Clips.Edit.Split" xml:space="preserve"><value>Split here</value></data>
+  <data name="Clips.Edit.SplitHelp" xml:space="preserve"><value>Puts a cut mark at the playhead; drag a mark to move it, right-click it to remove it.</value></data>
+  <data name="Clips.Edit.ClearCuts" xml:space="preserve"><value>Remove the cuts</value></data>
+  <data name="Clips.Edit.Join" xml:space="preserve"><value>Join with the next</value></data>
+  <data name="Clips.Edit.Unjoin" xml:space="preserve"><value>Separate again</value></data>
+  <data name="Clips.Edit.UnjoinHelp" xml:space="preserve"><value>The next clip stays as it was.</value></data>
+  <data name="Clips.Edit.JoinHelp" xml:space="preserve"><value>Joins {text}, the next clip of this source.</value></data>
+  <data name="Clips.Edit.JoinGap" xml:space="preserve"><value>The next clip starts {seconds} s later; only clips at most 1.5 s apart can be joined.</value></data>
+  <data name="Clips.Edit.JoinVoice" xml:space="preserve"><value>The next clip is another character's.</value></data>
+  <data name="Clips.Edit.JoinKind" xml:space="preserve"><value>The next clip is not the same kind (a phrase and a sound).</value></data>
+  <data name="Clips.Edit.JoinLong" xml:space="preserve"><value>Together they would pass the duration limit.</value></data>
+  <data name="Clips.Edit.JoinNone" xml:space="preserve"><value>There is no next clip in this source.</value></data>
+  <data name="Clips.Edit.Joined" xml:space="preserve"><value>Joined with {text}.</value></data>
+  <data name="Clips.Edit.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Clips.Edit.UndoCount" xml:space="preserve"><value>Undo ({count})</value></data>
+  <data name="Clips.Edit.Time" xml:space="preserve"><value>{at} / {length} s</value></data>
+  <data name="Clips.Edit.Fragment" xml:space="preserve"><value>Fragment {n}</value></data>
+  <data name="Clips.Edit.Fragments" xml:space="preserve"><value>Fragments of this clip</value></data>
+  <data name="Clips.Edit.ChooseWho" xml:space="preserve"><value>Choose who it is</value></data>
+  <data name="Clips.Edit.ChooseCategory" xml:space="preserve"><value>Choose a category</value></data>
+  <data name="Clips.Edit.HintWho" xml:space="preserve"><value>Choose the character to approve it</value></data>
+  <data name="Clips.Edit.HintVoice" xml:space="preserve"><value>Choose the character</value></data>
+  <data name="Clips.Edit.HintCategory" xml:space="preserve"><value>Choose the category</value></data>
+  <data name="Clips.Edit.HintTooLong" xml:space="preserve"><value>A fragment passes {seconds} s</value></data>
+  <data name="Clips.Edit.ApproveNext" xml:space="preserve"><value>Approve and next</value></data>
+  <data name="Clips.Edit.ApproveFragments" xml:space="preserve"><value>Approve the {count} fragments</value></data>
+  <data name="Clips.Edit.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Clips.Edit.Recover" xml:space="preserve"><value>Recover</value></data>
+  <data name="Clips.Edit.Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Clips.Edit.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Clips.Edit.Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Clips.Edit.SavingCleaning" xml:space="preserve"><value>Saving and cleaning the noise again on the graphics card…</value></data>
+  <data name="Clips.Edit.KeptHere" xml:space="preserve"><value>Your changes are still here.</value></data>
+  <data name="Clips.Edit.Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Clips.Edit.Discard" xml:space="preserve"><value>Discard the changes</value></data>
+  <data name="Clips.Edit.ReviewedByYou" xml:space="preserve"><value>Reviewed by you</value></data>
+  <data name="Clips.Edit.RejectedByYou" xml:space="preserve"><value>Rejected by you</value></data>
+  <data name="Clips.Edit.OtherModel" xml:space="preserve"><value>Classified with {model}, an earlier model</value></data>
+  <data name="Clips.Edit.ClassifiedBy" xml:space="preserve"><value>Classified by {model}</value></data>
+  <data name="Clips.Edit.DetectedBySounds" xml:space="preserve"><value>Detected by the sound model</value></data>
+  <data name="Clips.Notice.Approved" xml:space="preserve"><value>Clip approved.</value></data>
+  <data name="Clips.Notice.Saved" xml:space="preserve"><value>Changes saved.</value></data>
+  <data name="Clips.Notice.Split" xml:space="preserve"><value>Clip split into fragments.</value></data>
+  <data name="Clips.Notice.Joined" xml:space="preserve"><value>Clips joined.</value></data>
+  <data name="Clips.Notice.Rejected" xml:space="preserve"><value>Clip rejected.</value></data>
+  <data name="Clips.Notice.Recovered" xml:space="preserve"><value>Clip recovered: it is pending again.</value></data>
+  <data name="Clips.Notice.Undone" xml:space="preserve"><value>Change undone.</value></data>
+  <data name="Clips.Discard.Caption" xml:space="preserve"><value>Library</value></data>
+  <data name="Clips.Discard.Question" xml:space="preserve"><value>Discard the changes of this clip?</value></data>
+  <data name="Clips.Discard.Consequence" xml:space="preserve"><value>Edges, cuts, a join or choices you haven't saved are lost.</value></data>
+  <data name="Clips.Discard.Action" xml:space="preserve"><value>Discard</value></data>
+  <data name="Clips.Discard.Keep" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="Clips.Due.Model" xml:space="preserve"><value>{count} pending clips were classified with {models}. The active model is {active}.</value></data>
+  <data name="Clips.Due.Category" xml:space="preserve"><value>{count} pending clips were classified with an older text of {categories}.</value></data>
+  <data name="Clips.Due.Running" xml:space="preserve"><value>Reclassifying {done} of {total}…</value></data>
+  <data name="Clips.Due.Action" xml:space="preserve"><value>Reclassify</value></data>
+  <data name="Clips.Reclassify.Caption" xml:space="preserve"><value>Library</value></data>
+  <data name="Clips.Reclassify.Question" xml:space="preserve"><value>Reclassify {count} pending clips?</value></data>
+  <data name="Clips.Reclassify.Model" xml:space="preserve"><value>They were classified with {models}. They are classified again with {active}, with the same edges and character. The ones confirmed publish by themselves; the rest stay pending with their new reason. The ones you reviewed are not touched.</value></data>
+  <data name="Clips.Reclassify.Category" xml:space="preserve"><value>Their category's text changed. They are classified again with {active}, with the same edges and character. The ones confirmed publish by themselves; the rest stay pending. The ones you reviewed are not touched.</value></data>
+  <data name="Clips.Reclassify.Action" xml:space="preserve"><value>Reclassify</value></data>
+  <data name="Clips.Reextract.Caption" xml:space="preserve"><value>Library</value></data>
+  <data name="Clips.Reextract.Question" xml:space="preserve"><value>Extract the whole Library of {project} again?</value></data>
+  <data name="Clips.Reextract.Model" xml:space="preserve"><value>Every source is extracted again with the active model, {model}.</value></data>
+  <data name="Clips.Reextract.Keep" xml:space="preserve"><value>Keep what you reviewed</value></data>
+  <data name="Clips.Reextract.KeepText" xml:space="preserve"><value>{kept} clips stay: {approved} approved or edited and {rejected} rejected. The {auto} automatic ones are made again ({published} published by themselves and {pending} pending).</value></data>
+  <data name="Clips.Reextract.KeepNone" xml:space="preserve"><value>You haven't reviewed any clip yet: the {total} clips are made again.</value></data>
+  <data name="Clips.Reextract.Wipe" xml:space="preserve"><value>Delete everything</value></data>
+  <data name="Clips.Reextract.WipeText" xml:space="preserve"><value>The {total} clips are deleted with their audio, including the {kept} you reviewed. It can't be undone.</value></data>
+  <data name="Clips.Reextract.WipeNone" xml:space="preserve"><value>The {total} clips are deleted with their audio and extracted again. It can't be undone.</value></data>
+  <data name="Clips.Reextract.Action" xml:space="preserve"><value>Extract again</value></data>
+  <data name="Category.Editor.MultiSentence" xml:space="preserve"><value>Can span several sentences</value></data>
+  <data name="Category.Editor.MultiSentenceHint" xml:space="preserve"><value>For quotes and long lines: consecutive sentences of the same character with short pauses are classified together.</value></data>
 </root>

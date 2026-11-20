@@ -111,6 +111,12 @@ public static class ErrorCodes
     public const string ExtractionNotReady = "extraction.not_ready";
     public const string ClipNotFound = "clip.not_found";
     public const string ClipAudioFailed = "clip.audio_failed";
+    /// <summary>S7: a save the Engine cannot apply (edges, fragments, the join or the choices); its reason in "reason".</summary>
+    public const string ClipEditInvalid = "clip.edit_invalid";
+    /// <summary>S7: the clip changed since the editor read it (another save, an extraction or a reclassification).</summary>
+    public const string ClipChanged = "clip.changed";
+    /// <summary>S7: nothing to undo, or a later change of one of its clips must be undone first.</summary>
+    public const string ClipUndoUnavailable = "clip.undo_unavailable";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -131,7 +137,7 @@ public static class ErrorCodes
         SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
-        PreparationFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed,
+        PreparationFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipUndoUnavailable,
     ];
 }
 
@@ -203,6 +209,13 @@ public static class EventCodes
     public const string ExtractionRetried = "extraction.item_retried";
     public const string TranslationFailed = "extraction.translation_failed";
     public const string ClassificationRetried = "extraction.classification_retried";
+    public const string ClipEdited = "clip.edited";
+    public const string ClipRejected = "clip.rejected";
+    public const string ClipRecovered = "clip.recovered";
+    public const string ClipUndone = "clip.undone";
+    public const string LibraryReextracted = "clip.library_reextracted";
+    public const string ReclassifyRequested = "clip.reclassify_requested";
+    public const string ReclassifyDone = "clip.reclassify_done";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -217,7 +230,8 @@ public static class EventCodes
         SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, LinkToolUpdated,
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged,
         SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ExtractionDone,
-        ExtractionRetried, TranslationFailed, ClassificationRetried,
+        ExtractionRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
+        LibraryReextracted, ReclassifyRequested, ReclassifyDone,
     ];
 }
 

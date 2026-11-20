@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace CrossVoiceClipper.Engine.Contracts;
 
 /// <summary>What a category looks for (D35): a spoken phrase, a wordless special sound, or
@@ -41,7 +43,11 @@ public sealed record CategoryDto(
     string? Group,
     string Kind,
     IReadOnlyList<string> SoundGroups,
-    IReadOnlyDictionary<string, CategoryTextDto> Texts);
+    IReadOnlyDictionary<string, CategoryTextDto> Texts,
+    // D114: a speech category whose lines can span several sentences (quotes): consecutive sentences of the same
+    // character with short pauses are classified together. Written only when on, so a template's stored content, and
+    // a built-in template's fingerprint (D72), stay as they were.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool MultiSentence = false);
 
 /// <summary>A category template as listed on the Categories page (screen 31 A). Templates have no
 /// versions (D83): every edit applies at once to the projects that use it.
@@ -101,7 +107,9 @@ public sealed record CategoryUpdateRequest(
     string? Definition = null,
     IReadOnlyList<string>? Examples = null,
     string? Exclude = null,
-    string Language = Languages.English);
+    string Language = Languages.English,
+    // D114: «Puede ocupar varias oraciones».
+    bool? MultiSentence = null);
 
 // ---------------------------------------------------------------- projects
 

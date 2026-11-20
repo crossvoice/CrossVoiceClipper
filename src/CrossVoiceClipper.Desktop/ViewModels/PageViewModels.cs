@@ -59,7 +59,7 @@ public sealed class ProjectViewModel : ObservableObject
         Voices = new VoicesViewModel(shell, this);
         Extraction = new ExtractionViewModel(shell, this);
         Library = new LibraryViewModel(shell, this);
-        BackCommand = new RelayCommand(shell.ShowProjects);
+        BackCommand = shell.ShowProjectsCommand;
         // The preview holds an audio copy open: it closes before the project folder is renamed or
         // deleted, or Windows would block them (review M4).
         RenameCommand = new RelayCommand(async () =>

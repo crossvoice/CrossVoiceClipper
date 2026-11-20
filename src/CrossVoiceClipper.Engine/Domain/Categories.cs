@@ -100,7 +100,10 @@ public static class TemplateContent
             if (text.Definition != current.Definition || text.Exclude != current.Exclude || !text.Examples.SequenceEqual(current.Examples))
                 item = item with { Texts = new Dictionary<string, CategoryTextDto> { [CategoryTexts.Own] = text } };
         }
+        if (request.MultiSentence is { } multi) item = item with { MultiSentence = multi };
         if (item.Kind == CategoryKinds.Speech && item.SoundGroups.Count > 0) item = item with { SoundGroups = [] };
+        // D114: only words span sentences; a sound-only category never does.
+        if (item.Kind == CategoryKinds.Sound && item.MultiSentence) item = item with { MultiSentence = false };
         // A group left empty by a move disappears on its own: groups are just names.
         list[index] = item;
         if (!SameGroup(previousGroup, item.Group) && list.Count(c => SameGroup(c.Group, item.Group)) > 1)
@@ -151,7 +154,7 @@ public static class TemplateContent
         if (a.Count != b.Count) return false;
         var other = b.ToDictionary(c => c.Id);
         return a.All(c => other.TryGetValue(c.Id, out var o) && o.Name == c.Name && o.Kind == c.Kind
-            && o.SoundGroups.SequenceEqual(c.SoundGroups) && SameTexts(o.Texts, c.Texts));
+            && o.SoundGroups.SequenceEqual(c.SoundGroups) && SameTexts(o.Texts, c.Texts) && o.MultiSentence == c.MultiSentence);
     }
 
     static bool SameTexts(IReadOnlyDictionary<string, CategoryTextDto> a, IReadOnlyDictionary<string, CategoryTextDto> b) =>

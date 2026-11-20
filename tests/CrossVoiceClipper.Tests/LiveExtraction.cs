@@ -13,7 +13,7 @@ static class LiveExtraction
 {
     /// <summary>The repository's inference script, found upwards from this program (it may run from a copy of its
     /// folder, so builds are not locked meanwhile).</summary>
-    static string RepositoryScript()
+    internal static string RepositoryScript()
     {
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
         {

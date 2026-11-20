@@ -54,6 +54,16 @@ stages, «extraction.progress» moving a row, the waveform and the filters.
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s5-20261119\desktop --s5
 ```
 
+Slice S7 adds `--s7`: the Library with the clip editor (71 A: a pending clip; 72: context, dragged edges,
+two cut marks, a failed save, a join; 73: a sound nobody holds, a reviewed clip, «Rechazados», the search
+and «Buscar en todos», the reclassification notice) and the dialogs of 74 (reclassifying, extracting the
+whole Library again), in Spanish and English, with S5's data and S7's fields (`EditingRender.cs`). It
+checks the main action per state, the draft, the fragments and their hint, the join and the search.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s7-20261119\render --s7
+```
+
 `--player` (D89) renders nothing: on the WPF dispatcher it drives the Desktop's `PcmPlayer` and
 `PhrasePlayer` with silent pieces, so nothing is heard, and checks the pieces they ask for, the
 position while playing, Stop, the end of a file, a failed piece, quick toggles and a sample from its

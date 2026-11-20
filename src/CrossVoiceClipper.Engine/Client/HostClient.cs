@@ -206,6 +206,20 @@ public sealed class HostClient : IDisposable
     public Task<byte[]> ClipAudioAsync(Guid id, string clipId, long startMs, long lengthMs, CancellationToken ct = default) =>
         Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/audio?start={startMs}&length={lengthMs}"), ct);
 
+    // S7: editing in the Library.
+    public Task<ClipChangeDto> SaveClipAsync(Guid id, string clipId, ClipSaveRequest request, CancellationToken ct = default) =>
+        Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/save", request, ct);
+    public Task<ClipChangeDto> RejectClipAsync(Guid id, string clipId, CancellationToken ct = default) =>
+        Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/reject", null, ct);
+    public Task<ClipChangeDto> RecoverClipAsync(Guid id, string clipId, CancellationToken ct = default) =>
+        Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/recover", null, ct);
+    public Task<ClipChangeDto> UndoClipAsync(Guid id, string clipId, CancellationToken ct = default) =>
+        Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/undo", null, ct);
+    public Task<ClipLibraryDto> ReclassifyAsync(Guid id, CancellationToken ct = default) =>
+        Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reclassify", null, ct);
+    public Task<ClipLibraryDto> ReextractLibraryAsync(Guid id, bool keepReviewed, CancellationToken ct = default) =>
+        Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reextract", new LibraryReextractRequest(keepReviewed), ct);
+
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);
     public Task<string> DiagnosticsFolderAsync(CancellationToken ct = default) => Get<string>("api/diagnostics/folder", ct);

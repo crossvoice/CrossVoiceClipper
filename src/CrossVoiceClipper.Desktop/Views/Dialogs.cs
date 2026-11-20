@@ -75,6 +75,13 @@ public sealed class Dialogs
         string? cancel = null) =>
         Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, consequence, action, danger, run, cancel)) == true);
 
+    /// <summary>«Volver a extraer toda la Biblioteca» (D109): the Library after the reset, or null when cancelled.</summary>
+    public Task<ClipLibraryDto?> ReextractLibraryAsync(ShellViewModel shell, Guid project, string projectName, ClipLibraryDto library)
+    {
+        var dialog = new ReextractLibraryDialog(shell, project, projectName, library);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
     /// <summary>The add dialog (42 A); <paramref name="link"/> opens it on the link, filled in.</summary>
     public Task<SourcesAddedDto?> AddSourceAsync(ShellViewModel shell, Guid project, string? link)
     {

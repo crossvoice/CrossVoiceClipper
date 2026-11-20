@@ -167,6 +167,15 @@ public static class HostApp
         api.MapGet("/projects/{id:guid}/clips/{clipId}/audio", (Guid id, string clipId, long start, long length) =>
             Results.Bytes(engine.ReadClipAudio(id, clipId, start, length), "application/octet-stream"));
 
+        // S7: editing in the Library (D106, D108–D112).
+        api.MapPost("/projects/{id:guid}/clips/{clipId}/save", (Guid id, string clipId, ClipSaveRequest request, CancellationToken cancellation) =>
+            engine.SaveClipAsync(id, clipId, request, cancellation));
+        api.MapPost("/projects/{id:guid}/clips/{clipId}/reject", (Guid id, string clipId) => engine.RejectClip(id, clipId));
+        api.MapPost("/projects/{id:guid}/clips/{clipId}/recover", (Guid id, string clipId) => engine.RecoverClip(id, clipId));
+        api.MapPost("/projects/{id:guid}/clips/{clipId}/undo", (Guid id, string clipId) => engine.UndoClip(id, clipId));
+        api.MapPost("/projects/{id:guid}/clips/reclassify", (Guid id) => engine.RequestReclassify(id));
+        api.MapPost("/projects/{id:guid}/clips/reextract", (Guid id, LibraryReextractRequest request) => engine.ReextractLibrary(id, request));
+
         api.MapGet("/settings/processing", () => engine.GetProcessingSettings());
         api.MapPut("/settings/processing", (ProcessingSettingsDto request) => engine.SetProcessingSettings(request));
 

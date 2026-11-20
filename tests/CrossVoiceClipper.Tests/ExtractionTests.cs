@@ -28,6 +28,8 @@ static class ExtractionTests
         public int CategoryTranslations;
         public bool FailTranslation { get; set; }
         public bool FailCategory { get; set; }
+        /// <summary>S7: the verification confirms every category, «maybe» included.</summary>
+        public bool VerifyAll { get; set; }
         public TaskCompletionSource? Gate { get; set; }
         /// <summary>Calls that pass before <see cref="Gate"/> holds the rest.</summary>
         public int GateAfter { get; set; }
@@ -48,7 +50,7 @@ static class ExtractionTests
                 if (text.Contains("crash")) { result.Add(new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "", false, Failed: true)); continue; }
                 var category = text.Contains("follow") ? "follow" : text.Contains("thanks") ? "thanks" : null;
                 if (category is null || categories.All(c => c.Id != category)) { result.Add(new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "none", false)); continue; }
-                result.Add(new ClassifyMatch(unit.Id, category, 0, unit.Words.Count - 1, "keyword", !text.Contains("maybe")));
+                result.Add(new ClassifyMatch(unit.Id, category, 0, unit.Words.Count - 1, "keyword", VerifyAll || !text.Contains("maybe")));
             }
             // The «Modelo local» box: one proposal for the call and, when something was categorized, one check.
             responded(new ClassifierResponse(ClassifierPhase.Classify, 1, 1, 1, false,
@@ -171,7 +173,7 @@ static class ExtractionTests
         return new SoundWindowsRecord(Guid.NewGuid(), 2, 1, 0, FakeSounds.Columns, rows);
     }
 
-    sealed class Setup : IDisposable
+    internal sealed class Setup : IDisposable
     {
         public readonly FakeClassifier Classifier = new();
         public readonly FakeClipAudio Audio = new();
@@ -253,7 +255,7 @@ static class ExtractionTests
         public void Dispose() => W.Dispose();
     }
 
-    static List<Line> MandoLines() =>
+    internal static List<Line> MandoLines() =>
     [
         new(5, 7, "Follow me now", "Mando"),
         new(10, 12, "Thanks for the help friend", "Mando"),

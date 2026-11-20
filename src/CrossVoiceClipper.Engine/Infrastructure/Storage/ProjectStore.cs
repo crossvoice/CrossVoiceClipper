@@ -213,6 +213,22 @@ internal static partial class ProjectStore
                );
                CREATE INDEX clips_item ON clips(item_id);
                """),
+        // S7: editing in the Library (D106, D108–D112). A clip the user approved, edited or rejected is reviewed;
+        // a speech clip remembers its category's text at classification, so a changed category marks it (D70, D83);
+        // every stored decision keeps the rows it replaced, so it can be undone (D112 point 10).
+        new(7, """
+               ALTER TABLE clips ADD COLUMN reviewed INTEGER NOT NULL DEFAULT 0;
+               ALTER TABLE clips ADD COLUMN category_hash TEXT NULL;
+               CREATE TABLE clip_edits (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   item_id TEXT NOT NULL REFERENCES source_items(id) ON DELETE CASCADE,
+                   kind TEXT NOT NULL,
+                   before TEXT NOT NULL,
+                   after TEXT NOT NULL,
+                   created_utc TEXT NOT NULL
+               );
+               CREATE INDEX clip_edits_item ON clip_edits(item_id);
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

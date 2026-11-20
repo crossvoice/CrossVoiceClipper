@@ -25,7 +25,7 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 /// <summary>The main window: navigation, the global banner, tips and the status line.</summary>
 public sealed class ShellViewModel : ObservableObject
 {
-    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14"];
+    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -40,13 +40,18 @@ public sealed class ShellViewModel : ObservableObject
         Host = host;
         Dialogs = dialogs;
         // Commands first: the page view models below take some of them.
-        ShowProjectsCommand = new RelayCommand(ShowProjects, () => NavigationEnabled);
-        ShowSettingsCommand = new RelayCommand(ShowSettings, () => NavigationEnabled);
-        ShowModelsCommand = new RelayCommand(ShowModels, () => NavigationEnabled);
-        ShowCategoriesCommand = new RelayCommand(ShowCategories, () => NavigationEnabled);
+        // S7 (D112 point 11): leaving a project with a clip's draft asks first.
+        ShowProjectsCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowProjects), () => NavigationEnabled);
+        ShowSettingsCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowSettings), () => NavigationEnabled);
+        ShowModelsCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowModels), () => NavigationEnabled);
+        ShowCategoriesCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowCategories), () => NavigationEnabled);
         ShowDiagnosticsCommand = new RelayCommand(() => Dialogs.ShowDiagnostics(this));
         RetryHostCommand = new RelayCommand(async () => await RetryHostAsync());
-        ExitCommand = new RelayCommand(() => Application.Current.Shutdown());
+        ExitCommand = new RelayCommand(() => _ = LeaveThenAsync(() =>
+        {
+            ExitConfirmed = true;
+            Application.Current.Shutdown();
+        }));
         Models = new ModelsState(this);
         ModelsPage = new ModelsPageViewModel(this);
         Projects = new ProjectsViewModel(this);
@@ -211,6 +216,21 @@ public sealed class ShellViewModel : ObservableObject
     {
         NavigationEnabled = false;
         Page = new FirstStartModelsViewModel(this, step1);
+    }
+
+    /// <summary>A clip's draft in the open project's Library would be lost (D112 point 11).</summary>
+    public bool HasDraft => Page is ProjectViewModel { Library.HasDraft: true };
+
+    /// <summary>Set once the user chose to leave, so closing the window does not ask twice.</summary>
+    public bool ExitConfirmed { get; private set; }
+
+    /// <summary>Runs <paramref name="next"/> after asking whether to discard a clip's draft, when there is one.</summary>
+    async Task LeaveThenAsync(Action next)
+    {
+        if (HasDraft && !await Dialogs.ConfirmAsync(this, Loc.Text("Clips.Discard.Caption"), Loc.Text("Clips.Discard.Question"),
+                Loc.Text("Clips.Discard.Consequence"), Loc.Text("Clips.Discard.Action"), true, () => Task.CompletedTask, Loc.Text("Clips.Discard.Keep")))
+            return;
+        next();
     }
 
     public void ShowProjects() => _ = ShowProjectsPageAsync();
