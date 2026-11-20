@@ -25,7 +25,7 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 /// <summary>The main window: navigation, the global banner, tips and the status line.</summary>
 public sealed class ShellViewModel : ObservableObject
 {
-    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15"];
+    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15", "Tip.16"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -45,6 +45,7 @@ public sealed class ShellViewModel : ObservableObject
         ShowSettingsCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowSettings), () => NavigationEnabled);
         ShowModelsCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowModels), () => NavigationEnabled);
         ShowCategoriesCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowCategories), () => NavigationEnabled);
+        ShowExportsCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowExports), () => NavigationEnabled);
         ShowDiagnosticsCommand = new RelayCommand(() => Dialogs.ShowDiagnostics(this));
         RetryHostCommand = new RelayCommand(async () => await RetryHostAsync());
         ExitCommand = new RelayCommand(() => _ = LeaveThenAsync(() =>
@@ -57,6 +58,7 @@ public sealed class ShellViewModel : ObservableObject
         Projects = new ProjectsViewModel(this);
         Settings = new SettingsViewModel(this);
         Categories = new CategoriesPageViewModel(this);
+        ExportProfiles = new ExportProfilesPageViewModel(this);
         _tips = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         _tips.Tick += (_, _) => { _tip = (_tip + 1) % TipKeys.Length; Raise(nameof(TipText)); };
         _tips.Start();
@@ -80,11 +82,14 @@ public sealed class ShellViewModel : ObservableObject
     public ModelsPageViewModel ModelsPage { get; }
     /// <summary>The global categories and templates (S2, screen 31 A).</summary>
     public CategoriesPageViewModel Categories { get; }
+    /// <summary>The global export profiles (S8, screen 82 B).</summary>
+    public ExportProfilesPageViewModel ExportProfiles { get; }
 
     public ICommand ShowProjectsCommand { get; }
     public ICommand ShowSettingsCommand { get; }
     public ICommand ShowModelsCommand { get; }
     public ICommand ShowCategoriesCommand { get; }
+    public ICommand ShowExportsCommand { get; }
     public ICommand ShowDiagnosticsCommand { get; }
     public ICommand RetryHostCommand { get; }
     public ICommand ExitCommand { get; }
@@ -112,12 +117,14 @@ public sealed class ShellViewModel : ObservableObject
             Raise(nameof(IsSettingsSection));
             Raise(nameof(IsModelsSection));
             Raise(nameof(IsCategoriesSection));
+            Raise(nameof(IsExportsSection));
             Raise(nameof(StatusText));
         }
     }
 
     public bool IsProjectsSection => Page is ProjectsViewModel or ProjectViewModel;
     public bool IsCategoriesSection => Page is CategoriesPageViewModel;
+    public bool IsExportsSection => Page is ExportProfilesPageViewModel;
     public bool IsSettingsSection => Page is SettingsViewModel;
     public bool IsModelsSection => Page is ModelsPageViewModel;
     bool IsFirstStart => Page is FirstStartViewModel or FirstStartModelsViewModel;
@@ -257,6 +264,13 @@ public sealed class ShellViewModel : ObservableObject
     }
 
 
+    public void ShowExports()
+    {
+        NavigationEnabled = true;
+        Page = ExportProfiles;
+        _ = ExportProfiles.RefreshAsync();
+    }
+
     public void ShowSettings()
     {
         NavigationEnabled = true;
@@ -335,6 +349,7 @@ public sealed class ShellViewModel : ObservableObject
             // A restarted Host does not know which project is open: open it again (review M6).
             case ProjectViewModel project: await project.ReopenAsync(); break;
             case CategoriesPageViewModel: await Categories.RefreshAsync(); break;
+            case ExportProfilesPageViewModel: await ExportProfiles.RefreshAsync(); break;
         }
         await Models.RefreshAsync();
     }
@@ -428,6 +443,8 @@ public sealed class ShellViewModel : ObservableObject
                 {
                     clipped.Library.RefreshSoon();
                     clipped.Extraction.RefreshSoon();
+                    // S8: what an export would write follows the Library.
+                    if (clipped.IsExportTab) clipped.Export.RefreshSoon();
                 }
                 break;
             case HostEventKinds.PreparationProgress:
@@ -451,6 +468,18 @@ public sealed class ShellViewModel : ObservableObject
             case HostEventKinds.SourcesDuplicate:
                 if (Page is ProjectViewModel told && item.Data.GetValueOrDefault("project") == told.Item.Id.ToString("D"))
                     told.Sources.OnDuplicate(item.Data);
+                break;
+            case HostEventKinds.ExportsChanged:
+                // S8: the profiles, the export folder or a project's export.
+                if (Page is ExportProfilesPageViewModel) _ = ExportProfiles.RefreshAsync();
+                if (Page is SettingsViewModel) _ = Settings.RefreshAsync();
+                if (Page is ProjectViewModel exporting && (!item.Data.TryGetValue("project", out var exported) || exported == exporting.Item.Id.ToString("D")))
+                    exporting.Export.RefreshSoon();
+                break;
+            case HostEventKinds.ExportProgress:
+                if (Page is ProjectViewModel exportProgress && item.Data.GetValueOrDefault("project") == exportProgress.Item.Id.ToString("D")
+                    && int.TryParse(item.Data.GetValueOrDefault("done"), out var exportDone) && int.TryParse(item.Data.GetValueOrDefault("total"), out var exportTotal))
+                    exportProgress.Export.OnProgress(exportDone, exportTotal);
                 break;
             case HostEventKinds.ModelsProgress:
                 if (long.TryParse(item.Data.GetValueOrDefault("done"), out var bytesDone) && long.TryParse(item.Data.GetValueOrDefault("total"), out var bytesTotal))

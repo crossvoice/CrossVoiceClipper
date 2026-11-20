@@ -39,7 +39,7 @@ public static class AppVersion
         typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 }
 
-public enum ProjectTab { Summary, Sources, Voices, Extraction, Library, Settings }
+public enum ProjectTab { Summary, Sources, Voices, Extraction, Library, Export, Settings }
 
 /// <summary>An open project (screen 17 B): banner, tabs in work order and a summary, the
 /// «Fuentes» tab of S3 (screen 41 B), the «Voces» tab of S4 (screen 51 A), the «Extracción» and
@@ -59,6 +59,7 @@ public sealed class ProjectViewModel : ObservableObject
         Voices = new VoicesViewModel(shell, this);
         Extraction = new ExtractionViewModel(shell, this);
         Library = new LibraryViewModel(shell, this);
+        Export = new ExportViewModel(shell, this);
         BackCommand = shell.ShowProjectsCommand;
         // The preview holds an audio copy open: it closes before the project folder is renamed or
         // deleted, or Windows would block them (review M4).
@@ -106,6 +107,8 @@ public sealed class ProjectViewModel : ObservableObject
     public VoicesViewModel Voices { get; }
     public ExtractionViewModel Extraction { get; }
     public LibraryViewModel Library { get; }
+    /// <summary>S8: the «Exportación» tab (81 B).</summary>
+    public ExportViewModel Export { get; }
     public ICommand ShowSourcesCommand { get; }
     public ICommand ShowVoicesCommand { get; }
 
@@ -139,6 +142,12 @@ public sealed class ProjectViewModel : ObservableObject
         set { if (value) SetTab(ProjectTab.Library); }
     }
 
+    public bool IsExportTab
+    {
+        get => _tab == ProjectTab.Export;
+        set { if (value) SetTab(ProjectTab.Export); }
+    }
+
     public bool IsSettingsTab
     {
         get => _tab == ProjectTab.Settings;
@@ -154,8 +163,10 @@ public sealed class ProjectViewModel : ObservableObject
         Raise(nameof(IsVoicesTab));
         Raise(nameof(IsExtractionTab));
         Raise(nameof(IsLibraryTab));
+        Raise(nameof(IsExportTab));
         Raise(nameof(IsSettingsTab));
         if (tab == ProjectTab.Settings) _ = Settings.RefreshAsync();
+        if (tab == ProjectTab.Export) _ = Export.RefreshAsync();
         if (tab == ProjectTab.Sources) _ = Sources.RefreshAsync();
         else Sources.Leave();
         // Leaving the voices stops a sample that plays.
@@ -257,6 +268,7 @@ public sealed class ProjectViewModel : ObservableObject
             await Voices.RefreshAsync();
             await Extraction.RefreshAsync();
             if (IsLibraryTab) await Library.RefreshAsync();
+            if (IsExportTab) await Export.RefreshAsync();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable)
         {
@@ -310,6 +322,8 @@ public sealed class SettingsViewModel : ObservableObject
         _shell = shell;
         ChangeLibraryCommand = new RelayCommand(async () => { await shell.Dialogs.ChangeLibraryAsync(shell); await RefreshAsync(); });
         OpenLibraryCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(Library?.Root));
+        ChangeExportFolderCommand = new RelayCommand(async () => await ChangeExportFolderAsync());
+        OpenExportFolderCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(ExportFolder?.Folder), () => ExportFolder is { } f && System.IO.Directory.Exists(f.Folder));
         OpenDiagnosticsCommand = shell.ShowDiagnosticsCommand;
         OpenLicensesCommand = new RelayCommand(() => shell.Dialogs.OpenFile(Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt")));
         CustomizeCommand = new RelayCommand(() => Customize = !Customize);
@@ -445,6 +459,28 @@ public sealed class SettingsViewModel : ObservableObject
     public string ErrorsTodayText => _errorsToday == 0 ? "" : Loc.Plural("Settings.Diagnostics.Errors", _errorsToday);
     public ICommand ChangeLibraryCommand { get; }
     public ICommand OpenLibraryCommand { get; }
+
+    // ------------------------------------------------------------------ the export folder (S8, D117)
+
+    ExportFolderDto? _exportFolder;
+    public ExportFolderDto? ExportFolder
+    {
+        get => _exportFolder;
+        private set { Set(ref _exportFolder, value); Raise(nameof(ExportFolderPath)); Raise(nameof(ExportFolderNote)); }
+    }
+
+    public string ExportFolderPath => ExportFolder?.Folder ?? "";
+    public string ExportFolderNote => Loc.Text(ExportFolder?.IsDefault == true ? "Settings.Exports.Default" : "Settings.Exports.Text");
+    public ICommand ChangeExportFolderCommand { get; }
+    public ICommand OpenExportFolderCommand { get; }
+
+    async Task ChangeExportFolderAsync()
+    {
+        var chosen = _shell.Dialogs.PickFolder(Loc.Text("Export.Folder.Pick"), ExportFolder?.Folder);
+        if (chosen is null) return;
+        try { ExportFolder = await _shell.Client.SetExportFolderAsync(chosen); }
+        catch (HostApiException ex) { _shell.ShowError(ex); }
+    }
     public ICommand OpenDiagnosticsCommand { get; }
     public ICommand OpenLicensesCommand { get; }
 
@@ -457,6 +493,7 @@ public sealed class SettingsViewModel : ObservableObject
             Language = LanguageOption.All.FirstOrDefault(l => l.Code == (settings.Language ?? Loc.Instance.Language));
             _applying = false;
             Library = await _shell.Client.LibraryAsync();
+            ExportFolder = await _shell.Client.ExportFolderAsync();
             var changes = _processingChanges;
             var processing = await _shell.Client.ProcessingSettingsAsync();
             if (!_saveProcessing.IsEnabled && changes == _processingChanges)

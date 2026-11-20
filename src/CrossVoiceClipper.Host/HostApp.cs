@@ -176,6 +176,22 @@ public static class HostApp
         api.MapPost("/projects/{id:guid}/clips/reclassify", (Guid id) => engine.RequestReclassify(id));
         api.MapPost("/projects/{id:guid}/clips/reextract", (Guid id, LibraryReextractRequest request) => engine.ReextractLibrary(id, request));
 
+        // S8: exports (D116–D121).
+        api.MapGet("/exports/profiles", () => engine.ListExportProfiles());
+        api.MapPost("/exports/profiles", (ExportProfileRequest request) => engine.CreateExportProfile(request));
+        api.MapPut("/exports/profiles/{profileId}", (string profileId, ExportProfileRequest request) => engine.UpdateExportProfile(profileId, request));
+        api.MapDelete("/exports/profiles/{profileId}", (string profileId) =>
+        {
+            engine.DeleteExportProfile(profileId);
+            return Results.NoContent();
+        });
+        api.MapGet("/exports/folder", () => engine.GetExportFolder());
+        api.MapPut("/exports/folder", (ExportFolderRequest request) => engine.SetExportFolder(request.Path));
+        api.MapGet("/projects/{id:guid}/export", (Guid id) => engine.GetExportState(id));
+        api.MapPost("/projects/{id:guid}/export/preview", (Guid id, ExportRequest request) => engine.PreviewExport(id, request));
+        api.MapPost("/projects/{id:guid}/export/start", (Guid id, ExportRequest request) => engine.StartExport(id, request));
+        api.MapPost("/projects/{id:guid}/export/cancel", (Guid id) => Results.Json(engine.CancelExport(id), HostClient.Json));
+
         api.MapGet("/settings/processing", () => engine.GetProcessingSettings());
         api.MapPut("/settings/processing", (ProcessingSettingsDto request) => engine.SetProcessingSettings(request));
 
@@ -238,7 +254,7 @@ public static class HostApp
     static int Status(string code) => code switch
     {
         ErrorCodes.ProjectNotFound or ErrorCodes.ModelsLlmNotFound or ErrorCodes.TemplateNotFound or ErrorCodes.CategoryNotFound
-            or ErrorCodes.SourceNotFound or ErrorCodes.VoiceNotFound or ErrorCodes.PhraseNotFound => StatusCodes.Status404NotFound,
+            or ErrorCodes.SourceNotFound or ErrorCodes.VoiceNotFound or ErrorCodes.PhraseNotFound or ErrorCodes.ExportProfileNotFound => StatusCodes.Status404NotFound,
         ErrorCodes.Unexpected or ErrorCodes.StorageFailed => StatusCodes.Status500InternalServerError,
         ErrorCodes.InvalidRequest or ErrorCodes.LanguageUnsupported or ErrorCodes.LibraryPathInvalid
             or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid
@@ -246,7 +262,9 @@ public static class HostApp
             or ErrorCodes.TemplateNameTooLong or ErrorCodes.CategoryNameEmpty or ErrorCodes.CategoryNameTooLong
             or ErrorCodes.CategoryNameInvalid or ErrorCodes.SourcePathInvalid or ErrorCodes.SourceFileUnsupported
             or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid
-            or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid => StatusCodes.Status400BadRequest,
+            or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid
+            or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileInvalid
+            or ErrorCodes.ExportProfileNameInvalid => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status409Conflict,
     };
 
@@ -270,7 +288,9 @@ public static class HostApp
         or ErrorCodes.TemplateReadOnly or ErrorCodes.SourcePathInvalid or ErrorCodes.SourceFileUnsupported
         or ErrorCodes.SourceFolderEmpty or ErrorCodes.SourceDuplicate or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceRangeNotAllowed
         or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid or ErrorCodes.LinkUnsupportedSite
-        or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid or ErrorCodes.VoiceNameTaken;
+        or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid or ErrorCodes.VoiceNameTaken
+        or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileNameTaken
+        or ErrorCodes.ExportProfileInvalid or ErrorCodes.ExportProfileReadOnly or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ExportFolderInLibrary;
 }
 
 /// <summary>Fans engine events out to every connected event-stream client.</summary>

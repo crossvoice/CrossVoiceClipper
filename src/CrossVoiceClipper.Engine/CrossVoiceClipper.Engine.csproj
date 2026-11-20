@@ -7,6 +7,8 @@
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <!-- 7z with LZMA2 for .cvo exports (S8), the library and settings CrossVoice Overlay writes them with (D51). -->
+    <PackageReference Include="SharpCompress" Version="0.50.5" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.15" />
   </ItemGroup>
   <ItemGroup>

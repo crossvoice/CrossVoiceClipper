@@ -14,6 +14,8 @@ internal interface IRecycleBin
 {
     RecycleCapacity Check(string folder, long sizeBytes);
     void Recycle(string folder);
+    /// <summary>S8: sends files to the Recycle Bin in one operation (the files of an earlier export, D118).</summary>
+    void RecycleFiles(IReadOnlyList<string> files);
 }
 
 /// <summary>The Windows Recycle Bin (D58). Windows recycles an item only when it is no larger
@@ -57,6 +59,20 @@ internal sealed class WindowsRecycleBin : IRecycleBin
             throw new ClipperException(ErrorCodes.ProjectDeleteBlocked, $"SHFileOperation returned 0x{result:X} (aborted: {operation.fAnyOperationsAborted}) for {folder}");
         if (Directory.Exists(folder))
             throw new ClipperException(ErrorCodes.ProjectDeleteBlocked, $"{folder} still exists after SHFileOperation");
+    }
+
+    public void RecycleFiles(IReadOnlyList<string> files)
+    {
+        if (files.Count == 0) return;
+        var operation = new ShFileOpStruct
+        {
+            wFunc = FoDelete,
+            pFrom = string.Join("\0", files.Select(Path.GetFullPath)) + "\0\0",
+            fFlags = FofAllowUndo | FofNoConfirmation | FofNoErrorUi | FofSilent | FofWantNukeWarning,
+        };
+        var result = SHFileOperationW(ref operation);
+        if (result != 0 || operation.fAnyOperationsAborted)
+            throw new ClipperException(ErrorCodes.ExportFailed, $"SHFileOperation returned 0x{result:X} (aborted: {operation.fAnyOperationsAborted}) for {files.Count} files");
     }
 
     static bool IsFixed(string path)

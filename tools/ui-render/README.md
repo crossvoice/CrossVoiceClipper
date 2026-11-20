@@ -64,6 +64,15 @@ checks the main action per state, the draft, the fragments and their hint, the j
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s7-20261119\render --s7
 ```
 
+Slice S8 adds `--s8`: the project's «Exportación» tab (81 B: a `.cvo` with its Overlay page, a folder exported again,
+running, done, failed, a character without clips), the export profiles page (82 B) with its dialog (editing and
+duplicating) and the export folder in Ajustes, in Spanish and English (`ExportRender.cs`). The profiles and the folder
+are the Host's; the tab gets the S8 mockups' illustrative data through `ExportViewModel.Apply`. Nothing is exported.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s8-20261120\desktop --s8
+```
+
 `--player` (D89) renders nothing: on the WPF dispatcher it drives the Desktop's `PcmPlayer` and
 `PhrasePlayer` with silent pieces, so nothing is heard, and checks the pieces they ask for, the
 position while playing, Stop, the end of a file, a failed piece, quick toggles and a sample from its

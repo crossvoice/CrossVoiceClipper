@@ -1443,4 +1443,169 @@ Tus clips.</value></data>
   <data name="Clips.Reextract.Action" xml:space="preserve"><value>Volver a extraer</value></data>
   <data name="Category.Editor.MultiSentence" xml:space="preserve"><value>Puede ocupar varias oraciones</value></data>
   <data name="Category.Editor.MultiSentenceHint" xml:space="preserve"><value>Para citas y frases largas: las oraciones seguidas del mismo personaje con pausas cortas se clasifican juntas.</value></data>
+  <data name="Error.export.profile_not_found.Title" xml:space="preserve"><value>El perfil de exportación ya no existe</value></data>
+  <data name="Error.export.profile_not_found.Help" xml:space="preserve"><value>Puede que se haya eliminado. La lista se ha actualizado.</value></data>
+  <data name="Error.export.profile_name_empty.Title" xml:space="preserve"><value>El perfil necesita un nombre</value></data>
+  <data name="Error.export.profile_name_empty.Help" xml:space="preserve"><value>Escribe un nombre para el perfil.</value></data>
+  <data name="Error.export.profile_name_too_long.Title" xml:space="preserve"><value>El nombre es demasiado largo</value></data>
+  <data name="Error.export.profile_name_too_long.Help" xml:space="preserve"><value>Usa como máximo {max} caracteres.</value></data>
+  <data name="Error.export.profile_name_taken.Title" xml:space="preserve"><value>Ese nombre ya se usa</value></data>
+  <data name="Error.export.profile_name_taken.Help" xml:space="preserve"><value>Otro perfil se llama «{name}» o exporta a una carpeta con el mismo nombre. Elige otro nombre.</value></data>
+  <data name="Error.export.profile_read_only.Title" xml:space="preserve"><value>Los perfiles de serie no se pueden cambiar</value></data>
+  <data name="Error.export.profile_read_only.Help" xml:space="preserve"><value>Duplícalo para cambiar el formato o la calidad.</value></data>
+  <data name="Error.export.profile_invalid.Title" xml:space="preserve"><value>Ese perfil no se puede guardar</value></data>
+  <data name="Error.export.profile_invalid.Help" xml:space="preserve"><value>Revisa su formato, calidad y frecuencia.</value></data>
+  <data name="Error.export.folder_unavailable.Title" xml:space="preserve"><value>La carpeta de exportación no está disponible</value></data>
+  <data name="Error.export.folder_unavailable.Help" xml:space="preserve"><value>Clipper no puede crear ni escribir «{path}». Conecta su unidad o elige otra carpeta. Nada cambió.</value></data>
+  <data name="Error.export.blocked.Title" xml:space="preserve"><value>Esta exportación no puede empezar</value></data>
+  <data name="Error.export.blocked.Help" xml:space="preserve"><value>Comprueba que el personaje tiene clips publicados y que no hay otra exportación en marcha.</value></data>
+  <data name="Error.export.name_taken.Title" xml:space="preserve"><value>Un archivo tuyo tiene el nombre de un clip</value></data>
+  <data name="Error.export.name_taken.Help" xml:space="preserve"><value>«{name}» no lo escribió Clipper, así que nunca se reemplaza. Muévelo o renómbralo y vuelve a exportar. Nada cambió.</value></data>
+  <data name="Error.export.disk_full.Title" xml:space="preserve"><value>El disco está lleno</value></data>
+  <data name="Error.export.disk_full.Help" xml:space="preserve"><value>Libera espacio o elige una carpeta de exportación en otra unidad. Nada cambió.</value></data>
+  <data name="Error.export.failed.Title" xml:space="preserve"><value>No se pudo escribir la exportación</value></data>
+  <data name="Error.export.failed.Help" xml:space="preserve"><value>Nada cambió en el destino; los detalles están en los diagnósticos.</value></data>
+  <data name="Event.export.done" xml:space="preserve"><value>Exportación terminada</value></data>
+  <data name="Event.export.cancelled" xml:space="preserve"><value>Exportación cancelada</value></data>
+  <data name="Event.export.profile_created" xml:space="preserve"><value>Perfil de exportación creado</value></data>
+  <data name="Event.export.profile_changed" xml:space="preserve"><value>Perfil de exportación cambiado</value></data>
+  <data name="Event.export.profile_deleted" xml:space="preserve"><value>Perfil de exportación eliminado</value></data>
+  <data name="Event.export.folder_changed" xml:space="preserve"><value>Carpeta de exportación cambiada</value></data>
+  <data name="Event.export.file_untouched" xml:space="preserve"><value>Se dejó como estaba un archivo cambiado fuera de Clipper</value></data>
+  <data name="Project.Tab.Export" xml:space="preserve"><value>Exportación</value></data>
+  <data name="Settings.Exports.Title" xml:space="preserve"><value>Carpeta de exportación</value></data>
+  <data name="Settings.Exports.Text" xml:space="preserve"><value>Dentro, una carpeta por proyecto y otra por perfil. Cambiarla no mueve lo ya exportado.</value></data>
+  <data name="Settings.Exports.Default" xml:space="preserve"><value>La carpeta por defecto; se crea con la primera exportación. Dentro, una carpeta por proyecto y otra por perfil.</value></data>
+  <data name="Settings.Exports.Change" xml:space="preserve"><value>Cambiar…</value></data>
+  <data name="Export.Target.Folder" xml:space="preserve"><value>Carpeta de audio</value></data>
+  <data name="Export.Target.Cvo" xml:space="preserve"><value>CrossVoice Overlay (.cvo)</value></data>
+  <data name="Export.Quality.Lossless" xml:space="preserve"><value>Sin pérdida</value></data>
+  <data name="Export.Quality.Overlay" xml:space="preserve"><value>Parámetros de Overlay</value></data>
+  <data name="Export.Quality.Kbps" xml:space="preserve"><value>{n} kbps</value></data>
+  <data name="Export.Mono" xml:space="preserve"><value>mono</value></data>
+  <data name="Export.Profile.CvoSummary" xml:space="preserve"><value>.cvo · un personaje · Opus como Overlay</value></data>
+  <data name="Export.Profile.FolderSummary" xml:space="preserve"><value>Carpeta de audio · {format} · {quality} · {rate}</value></data>
+  <data name="Export.Profile.CvoFormat" xml:space="preserve"><value>Opus · Parámetros de Overlay · 48 kHz mono</value></data>
+  <data name="Export.Profile.BuiltIn" xml:space="preserve"><value>De serie</value></data>
+  <data name="Export.Profile.Yours" xml:space="preserve"><value>Tuyo</value></data>
+  <data name="Export.Format.wav" xml:space="preserve"><value>WAV</value></data>
+  <data name="Export.Format.wav.Text" xml:space="preserve"><value>Sin pérdida</value></data>
+  <data name="Export.Format.flac" xml:space="preserve"><value>FLAC</value></data>
+  <data name="Export.Format.flac.Text" xml:space="preserve"><value>Sin pérdida, más pequeño</value></data>
+  <data name="Export.Format.opus" xml:space="preserve"><value>Opus</value></data>
+  <data name="Export.Format.opus.Text" xml:space="preserve"><value>Ligero, ideal para voz</value></data>
+  <data name="Export.Format.mp3" xml:space="preserve"><value>MP3</value></data>
+  <data name="Export.Format.mp3.Text" xml:space="preserve"><value>Compatible con todo</value></data>
+  <data name="Export.Format.vorbis" xml:space="preserve"><value>OGG Vorbis</value></data>
+  <data name="Export.Format.vorbis.Text" xml:space="preserve"><value>Juegos y motores</value></data>
+  <data name="Export.Format.aac" xml:space="preserve"><value>AAC (.m4a)</value></data>
+  <data name="Export.Format.aac.Text" xml:space="preserve"><value>Apple y móviles</value></data>
+  <data name="Export.Profiles.Eyebrow" xml:space="preserve"><value>GESTIÓN GLOBAL</value></data>
+  <data name="Export.Profiles.Title" xml:space="preserve"><value>Perfiles de exportación</value></data>
+  <data name="Export.Profiles.Subtitle" xml:space="preserve"><value>Cómo salen tus clips hacia Overlay u otras aplicaciones. Se guardan en {folder}</value></data>
+  <data name="Export.Profiles.ChangeInSettings" xml:space="preserve"><value>Cambiar en Ajustes</value></data>
+  <data name="Export.Profiles.New" xml:space="preserve"><value>Nuevo perfil</value></data>
+  <data name="Export.Profiles.Column.Profile" xml:space="preserve"><value>Perfil</value></data>
+  <data name="Export.Profiles.Column.Target" xml:space="preserve"><value>Destino</value></data>
+  <data name="Export.Profiles.Column.Format" xml:space="preserve"><value>Formato y calidad</value></data>
+  <data name="Export.Profiles.Column.LastUse" xml:space="preserve"><value>Último uso</value></data>
+  <data name="Export.Profiles.Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Export.Profiles.Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Export.Profiles.Note" xml:space="preserve"><value>Los perfiles de serie no se editan: duplícalos para cambiar el formato o la calidad. Los nombres de archivo son siempre Personaje_categoríaN_texto, y las carpetas de audio llevan siempre su catálogo en JSON y CSV.</value></data>
+  <data name="Export.Edit.New.Caption" xml:space="preserve"><value>Nuevo perfil de exportación</value></data>
+  <data name="Export.Edit.Duplicate.Caption" xml:space="preserve"><value>Duplicar perfil de exportación</value></data>
+  <data name="Export.Edit.Edit.Caption" xml:space="preserve"><value>Editar perfil de exportación</value></data>
+  <data name="Export.Edit.CopyName" xml:space="preserve"><value>{name} copia</value></data>
+  <data name="Export.Edit.Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Export.Edit.Target" xml:space="preserve"><value>Destino</value></data>
+  <data name="Export.Edit.Format" xml:space="preserve"><value>Formato</value></data>
+  <data name="Export.Edit.Quality" xml:space="preserve"><value>Calidad</value></data>
+  <data name="Export.Edit.Rate" xml:space="preserve"><value>Frecuencia</value></data>
+  <data name="Export.Edit.Channels" xml:space="preserve"><value>Canales</value></data>
+  <data name="Export.Edit.Mono" xml:space="preserve"><value>Mono, como los clips</value></data>
+  <data name="Export.Edit.CvoNote" xml:space="preserve"><value>Un .cvo lleva siempre un personaje en una página, con el estilo Classic y el Opus de Overlay. Los atajos y la apariencia se completan en Overlay.</value></data>
+  <data name="Export.Edit.Names" xml:space="preserve"><value>Nombres de archivo</value></data>
+  <data name="Export.Edit.NamesText" xml:space="preserve"><value>Personaje_categoríaN_texto{ext} · por ejemplo Mando_follow3_stay_close{ext}</value></data>
+  <data name="Export.Edit.NamesCvo" xml:space="preserve"><value>Personaje.cvo; cada variante se llama como su archivo: Mando_follow3_stay_close</value></data>
+  <data name="Export.Edit.Catalog" xml:space="preserve"><value>Catálogo</value></data>
+  <data name="Export.Edit.CatalogText" xml:space="preserve"><value>Siempre JSON y CSV: archivo, personaje, categoría, texto, traducción, fuente, inicio y fin, duración, aprobación, modelo, fecha y huella.</value></data>
+  <data name="Export.Edit.Create" xml:space="preserve"><value>Crear</value></data>
+  <data name="Export.Edit.Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Export.Edit.Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Export.Delete.Caption" xml:space="preserve"><value>Eliminar perfil de exportación</value></data>
+  <data name="Export.Delete.Question" xml:space="preserve"><value>¿Eliminar «{name}»?</value></data>
+  <data name="Export.Delete.Consequence" xml:space="preserve"><value>Las carpetas que exportó se quedan donde están.</value></data>
+  <data name="Export.Profile" xml:space="preserve"><value>Perfil de exportación</value></data>
+  <data name="Export.Character" xml:space="preserve"><value>Personaje</value></data>
+  <data name="Export.Characters" xml:space="preserve"><value>Personajes</value></data>
+  <data name="Export.AllCharacters" xml:space="preserve"><value>todos los personajes</value></data>
+  <data name="Export.AllCharacters.Count" xml:space="preserve"><value>Todos los personajes · {n} publicados</value></data>
+  <data name="Export.CharacterOption" xml:space="preserve"><value>{name} · {n} publicados</value></data>
+  <data name="Export.Destination" xml:space="preserve"><value>Destino</value></data>
+  <data name="Export.Folder.Change" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="Export.Folder.Pick" xml:space="preserve"><value>Elige la carpeta de exportación</value></data>
+  <data name="Export.FolderNote" xml:space="preserve"><value>La carpeta de exportación se elige en Ajustes y sirve para todos los proyectos.</value></data>
+  <data name="Export.Preview.Title" xml:space="preserve"><value>Lo que se generará</value></data>
+  <data name="Export.Page.Meta" xml:space="preserve"><value>Página 1 de 1 · Classic</value></data>
+  <data name="Export.Page.Note" xml:space="preserve"><value>Cada categoría es una voiceline y sus clips, sus variantes; una voiceline vacía se puede llenar en Overlay. Overlay decide cómo se reproducen.</value></data>
+  <data name="Export.Generated" xml:space="preserve"><value>Se generará</value></data>
+  <data name="Export.Generated.Cvo" xml:space="preserve"><value>{file} · 1 página · {voicelines} voicelines · {variants} variantes</value></data>
+  <data name="Export.Generated.CvoText" xml:space="preserve"><value>Opus como Overlay · estilo Classic · sin atajos</value></data>
+  <data name="Export.Generated.Folder" xml:space="preserve"><value>{files} · {format}</value></data>
+  <data name="Export.Generated.FolderText" xml:space="preserve"><value>{quality} · {rate} mono, con catalog.json y catalog.csv</value></data>
+  <data name="Export.Files.One" xml:space="preserve"><value>1 archivo</value></data>
+  <data name="Export.Files.Other" xml:space="preserve"><value>{count} archivos</value></data>
+  <data name="Export.Folder.First" xml:space="preserve"><value>Una carpeta que se exporta por primera vez. Si vuelves a exportar, queda igual que la Biblioteca: cada clip conserva su nombre y número.</value></data>
+  <data name="Export.Out.Title" xml:space="preserve"><value>QUEDA FUERA O VACÍO</value></data>
+  <data name="Export.Out.Empty" xml:space="preserve"><value>{n} voicelines vacías ({names}…) para llenar en Overlay</value></data>
+  <data name="Export.Out.Long" xml:space="preserve"><value>{n} clips de más de 10 s: Overlay pedirá recortarlos al importar</value></data>
+  <data name="Export.Out.Pending" xml:space="preserve"><value>{n} pendientes quedan fuera: solo se exportan los publicados</value></data>
+  <data name="Export.Out.Categories" xml:space="preserve"><value>{n} clips publicados de categorías desactivadas o quitadas quedan fuera</value></data>
+  <data name="Export.Sync.Title" xml:space="preserve"><value>Comparado con lo que exportaste {when}</value></data>
+  <data name="Export.Sync.Added" xml:space="preserve"><value>clips nuevos</value></data>
+  <data name="Export.Sync.Changed" xml:space="preserve"><value>clips que editaste: se reescriben con su mismo número</value></data>
+  <data name="Export.Sync.Removed" xml:space="preserve"><value>ya no están publicados: van a la Papelera</value></data>
+  <data name="Export.Sync.Same" xml:space="preserve"><value>siguen igual</value></data>
+  <data name="Export.Sync.Untouched" xml:space="preserve"><value>cambiados fuera de Clipper: se dejan como están</value></data>
+  <data name="Export.Sync.Note" xml:space="preserve"><value>Los archivos que no escribió Clipper no se tocan nunca.</value></data>
+  <data name="Export.Action" xml:space="preserve"><value>Exportar</value></data>
+  <data name="Export.Action.Cvo" xml:space="preserve"><value>Exportar {file}</value></data>
+  <data name="Export.Action.Folder" xml:space="preserve"><value>Exportar {files}</value></data>
+  <data name="Export.OpenFolder" xml:space="preserve"><value>Abrir la carpeta</value></data>
+  <data name="Export.CopyPath" xml:space="preserve"><value>Copiar ruta</value></data>
+  <data name="Export.Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Export.Replaces.Cvo" xml:space="preserve"><value>Reemplaza el {file} de {when}</value></data>
+  <data name="Export.Replaces.Folder" xml:space="preserve"><value>Actualiza la carpeta exportada {when}</value></data>
+  <data name="Export.Blocked.NoClips" xml:space="preserve"><value>No hay clips publicados que exportar.</value></data>
+  <data name="Export.Blocked.NoClipsOf" xml:space="preserve"><value>{name} no tiene clips publicados: {pending} esperan revisión en la Biblioteca.</value></data>
+  <data name="Export.Blocked.NoCharacter" xml:space="preserve"><value>Un .cvo necesita un personaje: el proyecto aún no tiene.</value></data>
+  <data name="Export.Blocked.Exporting" xml:space="preserve"><value>Hay otra exportación en marcha; esta podrá empezar cuando termine.</value></data>
+  <data name="Export.Blocked.Profile" xml:space="preserve"><value>Ese perfil ya no existe.</value></data>
+  <data name="Export.Running.Title" xml:space="preserve"><value>Exportando {name}</value></data>
+  <data name="Export.Running.Count" xml:space="preserve"><value>{done} de {total}</value></data>
+  <data name="Export.Running.Opus" xml:space="preserve"><value>Codificando en Opus</value></data>
+  <data name="Export.Running.Files" xml:space="preserve"><value>Escribiendo los archivos</value></data>
+  <data name="Export.Running.Cancel" xml:space="preserve"><value>Cancelar deja la carpeta como estaba: lo nuevo se escribe aparte y se cambia al terminar.</value></data>
+  <data name="Export.Done.Title" xml:space="preserve"><value>{name} listo</value></data>
+  <data name="Export.Done.Cvo" xml:space="preserve"><value>{voicelines} voicelines · {variants} variantes · {size}</value></data>
+  <data name="Export.Done.Folder" xml:space="preserve"><value>{files} · {size}</value></data>
+  <data name="Export.Done.Sync" xml:space="preserve"><value>{added} nuevos · {changed} reescritos · {removed} a la Papelera · {same} igual</value></data>
+  <data name="Export.Done.CvoHint" xml:space="preserve"><value>En Overlay, importa el archivo: aparece como un Profile nuevo y se abre en el Workspace para que le pongas atajos y apariencia. Si lo importas otra vez, Overlay crea otro Profile; no actualiza el anterior.</value></data>
+  <data name="Export.Cancelled" xml:space="preserve"><value>Exportación cancelada: el destino está como estaba.</value></data>
+  <data name="Export.History.Title" xml:space="preserve"><value>EXPORTACIONES ANTERIORES</value></data>
+  <data name="Export.History.Cvo" xml:space="preserve"><value>{profile} · {name}.cvo</value></data>
+  <data name="Export.History.Folder" xml:space="preserve"><value>{profile} · {who}</value></data>
+  <data name="Export.History.CvoResult" xml:space="preserve"><value>{voicelines} voicelines · {variants} variantes</value></data>
+  <data name="Tip.16" xml:space="preserve"><value>El .cvo lleva un personaje; para otro personaje, exporta otro .cvo.</value></data>
+  <data name="Error.export.profile_name_invalid.Title" xml:space="preserve"><value>Windows no puede usar ese nombre</value></data>
+  <data name="Error.export.profile_name_invalid.Help" xml:space="preserve"><value>«{name}» está reservado para dispositivos (como CON o NUL). Elige otro nombre.</value></data>
+  <data name="Error.export.folder_in_library.Title" xml:space="preserve"><value>La carpeta de exportación no puede estar en la Biblioteca</value></data>
+  <data name="Error.export.folder_in_library.Help" xml:space="preserve"><value>Las exportaciones se mezclarían con los proyectos. Elige una carpeta fuera de la Biblioteca.</value></data>
+  <data name="Error.export.file_in_use.Title" xml:space="preserve"><value>Un archivo de la exportación está abierto en otro programa</value></data>
+  <data name="Error.export.file_in_use.Help" xml:space="preserve"><value>Cierra «{name}» (por ejemplo en Excel o en un reproductor) y vuelve a exportar. Nada cambió.</value></data>
+  <data name="Error.export.incomplete.Title" xml:space="preserve"><value>La exportación se detuvo a medias</value></data>
+  <data name="Error.export.incomplete.Help" xml:space="preserve"><value>Vuelve a exportar para terminar la carpeta. Los archivos que no escribió Clipper no se tocaron; los detalles están en los diagnósticos.</value></data>
+  <data name="Error.export.tools_missing.Title" xml:space="preserve"><value>FFmpeg aún no está instalado</value></data>
+  <data name="Error.export.tools_missing.Help" xml:space="preserve"><value>Llega con los modelos: termina su descarga en Modelos y vuelve a exportar. Una exportación WAV 48 kHz funciona sin él.</value></data>
+  <data name="Export.Blocked.Names" xml:space="preserve"><value>Un archivo de otro personaje tendría el mismo nombre: renombra un personaje o una categoría, o exporta todos los personajes.</value></data>
 </root>

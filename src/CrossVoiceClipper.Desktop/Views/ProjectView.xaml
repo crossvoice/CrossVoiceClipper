@@ -95,6 +95,7 @@
                      AutomationProperties.AutomationId="ProjectTabExtraction"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Library}" IsChecked="{Binding IsLibraryTab}" GroupName="ProjectTabs"
                      ui:TabBadge.Text="{Binding LibraryBadge}" AutomationProperties.AutomationId="ProjectTabLibrary"/>
+        <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Export}" IsChecked="{Binding IsExportTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabExport"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Settings}" IsChecked="{Binding IsSettingsTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSettings"/>
       </StackPanel>
     </Border>
@@ -104,6 +105,7 @@
     <views:VoicesView Grid.Row="3" DataContext="{Binding Voices}" Visibility="{Binding DataContext.IsVoicesTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <views:ExtractionView Grid.Row="3" DataContext="{Binding Extraction}" Visibility="{Binding DataContext.IsExtractionTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <views:LibraryView Grid.Row="3" DataContext="{Binding Library}" Visibility="{Binding DataContext.IsLibraryTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+    <views:ExportView Grid.Row="3" DataContext="{Binding Export}" Visibility="{Binding DataContext.IsExportTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <Grid Grid.Row="3" Visibility="{Binding IsSummaryTab, Converter={x:Static ui:Converters.TrueToVisible}}">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
       <Border Style="{StaticResource Clipper.Panel}" Margin="0,0,18,0">

@@ -20,6 +20,7 @@
     <DataTemplate DataType="{x:Type vm:FirstStartModelsViewModel}"><views:FirstStartModelsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ModelsPageViewModel}"><views:ModelsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CategoriesPageViewModel}"><views:CategoriesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ExportProfilesPageViewModel}"><views:ExportProfilesView/></DataTemplate>
   </Window.Resources>
 
   <Border x:Name="Frame" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1">
@@ -82,7 +83,7 @@
                                Visibility="{Binding ShowModelsProgress, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                 </Grid>
               </Button>
-              <Button Style="{StaticResource Clipper.NavItem}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}">
+              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowExportsCommand}" ui:Nav.Selected="{Binding IsExportsSection}" AutomationProperties.AutomationId="NavExports">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Export}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Exports}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
               <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowSettingsCommand}" ui:Nav.Selected="{Binding IsSettingsSection}" AutomationProperties.AutomationId="NavSettings">

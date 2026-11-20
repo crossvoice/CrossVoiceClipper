@@ -238,10 +238,10 @@ static class EditingTests
             var (s, _, mando) = Extracted();
             using var _s = s;
             var before = s.Engine.GetClips(s.Project).Clips.OrderBy(c => c.Id).ToList();
-            // The S5 schema: version 6, without «reviewed», «category_hash» and the history.
+            // The S5 schema: version 6, without «reviewed», «category_hash», the history and S8's export tables.
             using (var connection = ProjectStore.OpenForTests(s.W.ProjectFolder))
                 SqliteStore.Execute(connection, """
-                    DROP TABLE clip_edits; ALTER TABLE clips DROP COLUMN reviewed; ALTER TABLE clips DROP COLUMN category_hash;
+                    DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; ALTER TABLE clips DROP COLUMN reviewed; ALTER TABLE clips DROP COLUMN category_hash;
                     DELETE FROM schema_migrations WHERE version >= 7;
                     """);
             var read = s.Engine.GetClips(s.Project).Clips.OrderBy(c => c.Id).ToList();

@@ -117,6 +117,34 @@ public static class ErrorCodes
     public const string ClipChanged = "clip.changed";
     /// <summary>S7: nothing to undo, or a later change of one of its clips must be undone first.</summary>
     public const string ClipUndoUnavailable = "clip.undo_unavailable";
+    // S8: exports (D116–D121).
+    public const string ExportProfileNotFound = "export.profile_not_found";
+    public const string ExportProfileNameEmpty = "export.profile_name_empty";
+    public const string ExportProfileNameTooLong = "export.profile_name_too_long";
+    public const string ExportProfileNameTaken = "export.profile_name_taken";
+    /// <summary>A built-in export profile cannot be edited or deleted (D29); it can be duplicated.</summary>
+    public const string ExportProfileReadOnly = "export.profile_read_only";
+    /// <summary>A format, quality or sample rate an export profile cannot take; the field in "field".</summary>
+    public const string ExportProfileInvalid = "export.profile_invalid";
+    /// <summary>The export folder cannot be created or written; its path in "path".</summary>
+    public const string ExportFolderUnavailable = "export.folder_unavailable";
+    /// <summary>An export that cannot start; why in "reason" (ExportPreviewDto.Blocked).</summary>
+    public const string ExportBlocked = "export.blocked";
+    /// <summary>A file Clipper did not write has the name an exported clip needs; its name in "name".</summary>
+    public const string ExportNameTaken = "export.name_taken";
+    public const string ExportDiskFull = "export.disk_full";
+    /// <summary>Encoding or writing an export failed; nothing in the destination changed.</summary>
+    public const string ExportFailed = "export.failed";
+    /// <summary>A profile name Windows cannot use as a folder (CON, NUL…).</summary>
+    public const string ExportProfileNameInvalid = "export.profile_name_invalid";
+    /// <summary>The export folder would be the library or inside it (D117).</summary>
+    public const string ExportFolderInLibrary = "export.folder_in_library";
+    /// <summary>A file the export must replace or move is open in another program; its name in "name". Nothing changed.</summary>
+    public const string ExportFileInUse = "export.file_in_use";
+    /// <summary>An export stopped after it started changing the folder; exporting again finishes it.</summary>
+    public const string ExportIncomplete = "export.incomplete";
+    /// <summary>FFmpeg, which encodes exports, is not installed yet (it comes with the models).</summary>
+    public const string ExportToolsMissing = "export.tools_missing";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -138,6 +166,9 @@ public static class ErrorCodes
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
         PreparationFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipUndoUnavailable,
+        ExportProfileNotFound, ExportProfileNameEmpty, ExportProfileNameTooLong, ExportProfileNameTaken, ExportProfileReadOnly,
+        ExportProfileInvalid, ExportFolderUnavailable, ExportBlocked, ExportNameTaken, ExportDiskFull, ExportFailed,
+        ExportProfileNameInvalid, ExportFolderInLibrary, ExportFileInUse, ExportIncomplete, ExportToolsMissing,
     ];
 }
 
@@ -216,6 +247,14 @@ public static class EventCodes
     public const string LibraryReextracted = "clip.library_reextracted";
     public const string ReclassifyRequested = "clip.reclassify_requested";
     public const string ReclassifyDone = "clip.reclassify_done";
+    public const string ExportDone = "export.done";
+    public const string ExportCancelled = "export.cancelled";
+    public const string ExportProfileCreated = "export.profile_created";
+    public const string ExportProfileChanged = "export.profile_changed";
+    public const string ExportProfileDeleted = "export.profile_deleted";
+    public const string ExportFolderChanged = "export.folder_changed";
+    /// <summary>A file of an earlier export changed outside Clipper, so it was left as it is (D118).</summary>
+    public const string ExportFileUntouched = "export.file_untouched";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -231,7 +270,8 @@ public static class EventCodes
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged,
         SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ExtractionDone,
         ExtractionRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
-        LibraryReextracted, ReclassifyRequested, ReclassifyDone,
+        LibraryReextracted, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
+        ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched,
     ];
 }
 

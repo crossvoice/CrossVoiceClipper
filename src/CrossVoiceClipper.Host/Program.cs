@@ -10,7 +10,7 @@ using CrossVoiceClipper.Host;
 //   --pipe <name> --data <application data folder> [--parent-pid <pid>]
 // It serves the local API until the parent process exits or it is stopped.
 var pipe = Argument(args, "--pipe") ?? "CrossVoiceClipper.Host";
-var data = Argument(args, "--data") ?? DefaultDataDirectory();
+var data = Path.GetFullPath(Argument(args, "--data") ?? DefaultDataDirectory());
 var parent = int.TryParse(Argument(args, "--parent-pid"), out var pid) ? pid : (int?)null;
 
 WebApplication app;

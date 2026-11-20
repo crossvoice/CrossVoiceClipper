@@ -17,10 +17,11 @@ public partial class App : Application
     HostConnection? _host;
 
     /// <summary>Application data: the application database and diagnostics. The variable
-    /// CROSSVOICE_CLIPPER_DATA points it elsewhere, for isolated runs.</summary>
-    public static string DataDirectory { get; } =
-        Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_DATA")
-        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossVoiceClipper");
+    /// CROSSVOICE_CLIPPER_DATA points it elsewhere, for isolated runs; a relative path is taken from the folder the
+    /// Desktop was started in and made absolute, since the Host starts in the Desktop's own folder (my check of s8).</summary>
+    public static string DataDirectory { get; } = Path.GetFullPath(
+        Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_DATA") is { Length: > 0 } chosen ? chosen
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossVoiceClipper"));
 
     protected override async void OnStartup(StartupEventArgs e)
     {

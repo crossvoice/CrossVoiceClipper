@@ -129,6 +129,8 @@ static class VoiceTests
         public readonly AcquisitionTests.FakeLanguage Language = new();
         public readonly AcquisitionTests.FakeLinks Links = new();
         public readonly FakePreparer Preparer = new();
+        /// <summary>S8: exports encode with a fake and go to the test's own folder, never to the user's Documents.</summary>
+        public readonly ExportTests.FakeEncoder Encoder = new();
         public readonly List<HostEventDto> Events = [];
         public ClipperEngine Engine;
         public Guid Project;
@@ -162,6 +164,7 @@ static class VoiceTests
                 Sources = new SourcesOptions { Media = Media, Language = Language, Links = Links, DiskRetry = TimeSpan.FromMilliseconds(200) },
                 Voices = new VoicesOptions { Preparer = preparer ?? Preparer, RetryDelay = TimeSpan.FromMilliseconds(50), SoundDetector = _sounds },
                 Extraction = _extraction ?? new ExtractionOptions(),
+                Exports = new ExportOptions { Encoder = Encoder, DefaultFolder = Temp.Sub("Exportaciones") },
             });
             engine.EventRaised += e => { lock (Events) Events.Add(e); };
             return engine;
@@ -829,7 +832,7 @@ static class VoiceTests
             using var w = new World(open: false);
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
                 SqliteStore.Execute(connection, """
-                    DROP TABLE clip_edits; DROP TABLE clips; DROP TABLE extractions; DROP TABLE sound_windows;
+                    DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; DROP TABLE clips; DROP TABLE extractions; DROP TABLE sound_windows;
                     DROP TABLE item_flags; DROP TABLE source_answers; DROP TABLE phrase_labels; DROP TABLE voices;
                     DROP TABLE phrases; DROP TABLE preparations; DELETE FROM schema_migrations WHERE version >= 5;
                     """);

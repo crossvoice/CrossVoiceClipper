@@ -229,6 +229,36 @@ internal static partial class ProjectStore
                );
                CREATE INDEX clip_edits_item ON clip_edits(item_id);
                """),
+        // S8: exports (D118). Per destination folder (its normalized path), each exported clip's number, file and what it
+        // was written from with its catalog entry, the last number of each character and category, and the project's finished exports.
+        new(8, """
+               CREATE TABLE export_files (
+                   folder_key TEXT NOT NULL,
+                   clip_id TEXT NOT NULL,
+                   voice_id TEXT NOT NULL,
+                   category_id TEXT NOT NULL,
+                   number INTEGER NOT NULL,
+                   file TEXT NOT NULL,
+                   source_sha256 TEXT NOT NULL,
+                   encoding TEXT NOT NULL,
+                   file_sha256 TEXT NOT NULL,
+                   entry TEXT NOT NULL,
+                   PRIMARY KEY (folder_key, clip_id)
+               );
+               CREATE TABLE export_numbers (folder_key TEXT NOT NULL, series TEXT NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (folder_key, series));
+               CREATE TABLE exports (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   folder_key TEXT NOT NULL,
+                   profile_id TEXT NOT NULL,
+                   profile_name TEXT NOT NULL,
+                   target TEXT NOT NULL,
+                   voice_name TEXT NULL,
+                   path TEXT NOT NULL,
+                   files INTEGER NOT NULL,
+                   voicelines INTEGER NOT NULL,
+                   utc TEXT NOT NULL
+               );
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

@@ -137,6 +137,10 @@ public static class HostEventKinds
     public const string ExtractionConsole = "extraction.console";
     /// <summary>A project's clips changed: a file's clips were stored or translated (S5); data: project.</summary>
     public const string ClipsChanged = "clips.changed";
+    /// <summary>Export profiles, the export folder, or a project's export changed (S8); data: project, when it is one.</summary>
+    public const string ExportsChanged = "exports.changed";
+    /// <summary>A running export's progress; data: project, done, total.</summary>
+    public const string ExportProgress = "exports.progress";
 }
 
 public static class DiagnosticLevels

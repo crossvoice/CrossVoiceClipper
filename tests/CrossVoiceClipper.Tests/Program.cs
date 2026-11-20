@@ -17,6 +17,8 @@ if (args.Length >= 5 && args[0] == "--live-audio") return await LiveAudio.RunAsy
 // s7.1: «--live-reextract store data evidence project» extracts a copied project again, without and with D114.
 if (args.Length >= 5 && args[0] == "--live-reextract") return await LiveReextract.RunAsync(args[1], args[2], args[3], args[4]);
 if (args.Length >= 4 && args[0] == "--live-editing") return await LiveEditing.RunAsync(args[1], args[2], args[3]);
+// S8: «--live-export store data evidence project» exports a copied project with every profile and the real FFmpeg.
+if (args.Length >= 5 && args[0] == "--live-export") return await LiveExport.RunAsync(args[1], args[2], args[3], args[4]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();
@@ -29,5 +31,6 @@ SourceTests.Register(runner);
 VoiceTests.Register(runner);
 ExtractionTests.Register(runner);
 EditingTests.Register(runner);
+ExportTests.Register(runner);
 LlmClassifierTests.Register(runner);
 return await runner.RunAsync(args);

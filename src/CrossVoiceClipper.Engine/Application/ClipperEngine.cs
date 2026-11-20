@@ -24,6 +24,8 @@ public sealed class EngineOptions
     public VoicesOptions Voices { get; init; } = new();
     /// <summary>Extraction and clips (S5).</summary>
     public ExtractionOptions Extraction { get; init; } = new();
+    /// <summary>Exports (S8).</summary>
+    public ExportOptions Exports { get; init; } = new();
     /// <summary>The built-in templates of «this Clipper»; tests give later versions (D72).</summary>
     internal IReadOnlyList<Infrastructure.Categories.BuiltInTemplate>? BuiltInTemplates { get; init; }
 }
@@ -61,6 +63,7 @@ public sealed partial class ClipperEngine
         InitializeSources(options);
         InitializeVoices(options);
         InitializeExtraction(options);
+        InitializeExports(options);
     }
 
     /// <summary>Raised for every change and progress step; the Host streams these to clients.</summary>

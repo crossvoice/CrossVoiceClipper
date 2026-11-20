@@ -826,6 +826,7 @@ public sealed partial class ClipperEngine
         try { await StopLlmAsync().ConfigureAwait(false); }
         finally { _llmGate.Release(); }
         await StopSourcesAsync().ConfigureAwait(false);
+        await StopExportsAsync().ConfigureAwait(false);
     }
 
     void CancelLoad()

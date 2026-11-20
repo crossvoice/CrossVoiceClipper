@@ -28,6 +28,14 @@ public sealed class Dialogs
     public Task<bool> RemoveModelAsync(ShellViewModel shell, LlmDto model) =>
         Task.FromResult(Modal(shell, new RemoveModelDialog(shell, model)) == true);
 
+    /// <summary>S8 (82 B): a new, duplicated or edited export profile; true when the profiles changed.</summary>
+    public Task<bool> EditExportProfileAsync(ShellViewModel shell, ExportProfileDto? edit, ExportProfileDto? copyFrom, IReadOnlyList<ExportProfileDto> existing)
+    {
+        var dialog = new ExportProfileDialog(shell, edit, copyFrom, existing);
+        Modal(shell, dialog);
+        return Task.FromResult(dialog.Changed);
+    }
+
     /// <summary>A new template, empty or a copy (screen 31, sheet case 2); with
     /// <paramref name="copyFrom"/>, a duplicate of that template.</summary>
     public Task<TemplateDetailDto?> NewTemplateAsync(ShellViewModel shell, TemplateSummaryDto? copyFrom)

@@ -55,6 +55,22 @@ static class HostApiTests
 
     public static void Register(TestRunner t)
     {
+        t.Add("host: export profiles and the export folder over the named pipe (S8)", async () =>
+        {
+            await using var s = await Server.StartAsync();
+            var profiles = await s.Client.ExportProfilesAsync();
+            Assert.True(profiles.Count == 4 && profiles.All(p => p.BuiltIn), "the built-in profiles");
+            var created = await s.Client.CreateExportProfileAsync(new ExportProfileRequest("MP3", ExportTarget.AudioFolder, ExportFormats.Mp3, 192, 44100));
+            var updated = await s.Client.UpdateExportProfileAsync(created.Id, new ExportProfileRequest("MP3 128", created.Target, created.Format, 128, created.SampleRate));
+            Assert.True(updated.BitrateKbps == 128 && updated.Name == "MP3 128" && updated.SampleRate == 44100, "edited");
+            await Assert.FailsAsync(ErrorCodes.ExportProfileReadOnly, () => s.Client.DeleteExportProfileAsync("overlay"));
+            await Assert.FailsAsync(ErrorCodes.ExportProfileInvalid, () => s.Client.CreateExportProfileAsync(new ExportProfileRequest("X", ExportTarget.AudioFolder, ExportFormats.Mp3, 5, 48000)));
+            await s.Client.DeleteExportProfileAsync(created.Id);
+            Assert.Equal(4, (await s.Client.ExportProfilesAsync()).Count, "deleted");
+            var folder = await s.Client.SetExportFolderAsync(Path.Combine(s.Library, "..", "Exportaciones"));
+            Assert.True(!folder.IsDefault && Directory.Exists(folder.Folder) && (await s.Client.ExportFolderAsync()).Folder == folder.Folder, "set and read back");
+        });
+
         t.Add("host: status, first start and the project basics over the named pipe", async () =>
         {
             await using var s = await Server.StartAsync();

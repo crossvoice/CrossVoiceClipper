@@ -36,6 +36,8 @@ static class Program
         var s5 = args.Contains("--s5");
         // S7: «--s7» renders the Library's clip editor (71 A, 72, 73, 74) with S5's data and S7's fields.
         var s7 = args.Contains("--s7");
+        // S8: «--s8» renders the Exportación tab, the export profiles and the export folder in Ajustes.
+        var s8 = args.Contains("--s8");
         // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
         var player = args.Contains("--player");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -52,6 +54,7 @@ static class Program
                 else if (s4) code = await new Renderer(output).RunVoicesAsync();
                 else if (s5) code = await new Renderer(output).RunExtractionAsync();
                 else if (s7) code = await new Renderer(output).RunEditingAsync();
+                else if (s8) code = await new Renderer(output).RunExportsAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

@@ -148,4 +148,14 @@ sealed class FakeRecycleBin(string bin) : IRecycleBin
         Directory.Move(folder, System.IO.Path.Combine(bin, System.IO.Path.GetFileName(folder) + "-" + Recycled.Count));
         Recycled.Add(folder);
     }
+
+    public void RecycleFiles(IReadOnlyList<string> files)
+    {
+        Directory.CreateDirectory(bin);
+        foreach (var file in files)
+        {
+            File.Move(file, System.IO.Path.Combine(bin, System.IO.Path.GetFileName(file) + "-" + Recycled.Count));
+            Recycled.Add(file);
+        }
+    }
 }

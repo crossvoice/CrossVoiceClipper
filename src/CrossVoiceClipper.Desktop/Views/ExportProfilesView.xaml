@@ -1,0 +1,67 @@
+<UserControl x:Class="CrossVoiceClipper.Desktop.Views.ExportProfilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+             xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+             x:Name="Root">
+  <!-- Screen 82 B (D120): every export profile in one table; «Editar» opens a profile of the user's own in a dialog with
+       «Guardar», and any profile can be duplicated. The four built-in ones are read-only (D29). -->
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,18">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="{l:Loc Export.Profiles.Eyebrow}" Style="{StaticResource Clipper.Eyebrow}"/>
+        <TextBlock Text="{l:Loc Export.Profiles.Title}" Style="{StaticResource Clipper.PageTitle}"/>
+        <TextBlock Style="{StaticResource Clipper.Subtitle}" TextWrapping="Wrap">
+          <Run Text="{Binding Subtitle, Mode=OneWay}"/><Run Text=" · "/><Hyperlink Command="{Binding ChangeFolderCommand}" Foreground="{DynamicResource Clipper.Accent}" TextDecorations="{x:Null}"><Run Text="{l:Loc Export.Profiles.ChangeInSettings}"/></Hyperlink>
+        </TextBlock>
+      </StackPanel>
+      <Button Grid.Column="1" Style="{StaticResource Clipper.Primary}" Command="{Binding NewCommand}" VerticalAlignment="Bottom" AutomationProperties.AutomationId="ExportNewProfile">
+        <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Plus}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Export.Profiles.New}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/></StackPanel>
+      </Button>
+    </Grid>
+    <Border Grid.Row="1" Style="{StaticResource Clipper.Panel}" VerticalAlignment="Top" Padding="14,8">
+      <StackPanel>
+        <Grid Margin="10,6,10,8">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="190"/><ColumnDefinition/><ColumnDefinition Width="170"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{l:Loc Export.Profiles.Column.Profile}" Style="{StaticResource Clipper.SmallSecondary}"/>
+          <TextBlock Grid.Column="1" Text="{l:Loc Export.Profiles.Column.Target}" Style="{StaticResource Clipper.SmallSecondary}"/>
+          <TextBlock Grid.Column="2" Text="{l:Loc Export.Profiles.Column.Format}" Style="{StaticResource Clipper.SmallSecondary}"/>
+          <TextBlock Grid.Column="3" Text="{l:Loc Export.Profiles.Column.LastUse}" Style="{StaticResource Clipper.SmallSecondary}"/>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="ExportProfileTable">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,1,0,0" Padding="10,9">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="190"/><ColumnDefinition/><ColumnDefinition Width="170"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" VerticalAlignment="Center"/>
+                    <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="9" Padding="7,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Kind}" FontSize="11.5" Foreground="{DynamicResource Clipper.Secondary}"/>
+                    </Border>
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Target}" VerticalAlignment="Center" FontSize="13"/>
+                  <TextBlock Grid.Column="2" Text="{Binding FormatText}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Grid.Column="3" Text="{Binding LastUse}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
+                  <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DataContext.EditCommand, ElementName=Root}" CommandParameter="{Binding}"
+                            Visibility="{Binding BuiltIn, Converter={x:Static ui:Converters.FalseToVisible}}" AutomationProperties.AutomationId="ExportEditProfile">
+                      <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Pencil}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Export.Profiles.Edit}"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DataContext.DuplicateCommand, ElementName=Root}" CommandParameter="{Binding}"
+                            Margin="8,0,0,0" AutomationProperties.AutomationId="ExportDuplicateProfile">
+                      <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Copy}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Export.Profiles.Duplicate}"/></StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{l:Loc Export.Profiles.Note}" Style="{StaticResource Clipper.SmallMuted}" Margin="10,12,10,6" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

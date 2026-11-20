@@ -255,6 +255,26 @@ public sealed class HostClient : IDisposable
         }
     }
 
+    // S8: exports.
+    public Task<IReadOnlyList<ExportProfileDto>> ExportProfilesAsync(CancellationToken ct = default) =>
+        Get<IReadOnlyList<ExportProfileDto>>("api/exports/profiles", ct);
+    public Task<ExportProfileDto> CreateExportProfileAsync(ExportProfileRequest request, CancellationToken ct = default) =>
+        Send<ExportProfileDto>(HttpMethod.Post, "api/exports/profiles", request, ct);
+    public Task<ExportProfileDto> UpdateExportProfileAsync(string id, ExportProfileRequest request, CancellationToken ct = default) =>
+        Send<ExportProfileDto>(HttpMethod.Put, $"api/exports/profiles/{Uri.EscapeDataString(id)}", request, ct);
+    public Task DeleteExportProfileAsync(string id, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Delete, $"api/exports/profiles/{Uri.EscapeDataString(id)}", null, ct);
+    public Task<ExportFolderDto> ExportFolderAsync(CancellationToken ct = default) => Get<ExportFolderDto>("api/exports/folder", ct);
+    public Task<ExportFolderDto> SetExportFolderAsync(string path, CancellationToken ct = default) =>
+        Send<ExportFolderDto>(HttpMethod.Put, "api/exports/folder", new ExportFolderRequest(path), ct);
+    public Task<ExportStateDto> ExportStateAsync(Guid id, CancellationToken ct = default) => Get<ExportStateDto>($"api/projects/{id:D}/export", ct);
+    public Task<ExportPreviewDto> PreviewExportAsync(Guid id, ExportRequest request, CancellationToken ct = default) =>
+        Send<ExportPreviewDto>(HttpMethod.Post, $"api/projects/{id:D}/export/preview", request, ct);
+    public Task<ExportRunDto> StartExportAsync(Guid id, ExportRequest request, CancellationToken ct = default) =>
+        Send<ExportRunDto>(HttpMethod.Post, $"api/projects/{id:D}/export/start", request, ct);
+    public Task<ExportRunDto?> CancelExportAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExportRunDto?>(HttpMethod.Post, $"api/projects/{id:D}/export/cancel", null, ct);
+
     Task<T> Get<T>(string path, CancellationToken ct) => Send<T>(HttpMethod.Get, path, null, ct);
 
     async Task<T> Send<T>(HttpMethod method, string path, object? body, CancellationToken ct, HttpClient? client = null)

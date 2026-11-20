@@ -28,6 +28,8 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyLastTemplate = "last_template";
     /// <summary>When yt-dlp's update was last tried (D77), as a round-trip UTC time.</summary>
     public const string KeyLinkToolChecked = "link_tool_checked_utc";
+    /// <summary>The export folder (D117); unset until the user chooses one or the first export runs.</summary>
+    public const string KeyExportFolder = "export_folder";
 
     public static readonly IReadOnlyList<Migration> Migrations =
     [
@@ -84,6 +86,12 @@ internal sealed class AppStore(string dataDirectory)
                """),
         // S5 (D104): the English translation of a category text the user wrote, by the hash of its text.
         new(6, "CREATE TABLE category_translations (hash TEXT PRIMARY KEY, content TEXT NOT NULL, translated_utc TEXT NOT NULL);"),
+        // S8: export profiles (D17, D29). Built-in ones are written by the Engine at start; bitrate is null for lossless formats.
+        new(7, """
+               CREATE TABLE export_profiles (id TEXT PRIMARY KEY, name TEXT NOT NULL, built_in INTEGER NOT NULL, target TEXT NOT NULL,
+                   format TEXT NOT NULL, bitrate INTEGER NULL, sample_rate INTEGER NOT NULL, position INTEGER NOT NULL,
+                   created_utc TEXT NOT NULL, last_used_utc TEXT NULL);
+               """),
     ];
 
     public string DatabasePath { get; } = Path.Combine(dataDirectory, FileName);
@@ -244,6 +252,50 @@ internal sealed class AppStore(string dataDirectory)
 
     internal SqliteConnection OpenForTests() => SqliteStore.Open(DatabasePath);
 
+    // ------------------------------------------------------------------ export profiles (S8)
+
+    public IReadOnlyList<ExportProfileRow> ListExportProfiles() => SqliteStore.Guard("export profiles read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT id, name, built_in, target, format, bitrate, sample_rate, position, created_utc, last_used_utc FROM export_profiles ORDER BY built_in DESC, position, created_utc;";
+        using var reader = command.ExecuteReader();
+        var result = new List<ExportProfileRow>();
+        while (reader.Read())
+            result.Add(new ExportProfileRow(reader.GetString(0), reader.GetString(1), reader.GetInt64(2) != 0,
+                Enum.Parse<ExportTarget>(reader.GetString(3)), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetInt32(5),
+                reader.GetInt32(6), reader.GetInt32(7), DateTimeOffset.Parse(reader.GetString(8), System.Globalization.CultureInfo.InvariantCulture),
+                reader.IsDBNull(9) ? null : DateTimeOffset.Parse(reader.GetString(9), System.Globalization.CultureInfo.InvariantCulture)));
+        return result;
+    });
+
+    /// <summary>Creates or replaces a profile; its last use is kept.</summary>
+    public void SaveExportProfile(ExportProfileRow row) => SqliteStore.Guard("export profile write", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        Execute(connection, null, """
+            INSERT INTO export_profiles (id, name, built_in, target, format, bitrate, sample_rate, position, created_utc, last_used_utc)
+            VALUES ($id, $name, $b, $target, $format, $bitrate, $rate, $position, $created, $used)
+            ON CONFLICT(id) DO UPDATE SET name = excluded.name, built_in = excluded.built_in, target = excluded.target,
+                format = excluded.format, bitrate = excluded.bitrate, sample_rate = excluded.sample_rate, position = excluded.position;
+            """,
+            ("$id", row.Id), ("$name", row.Name), ("$b", row.BuiltIn ? 1 : 0), ("$target", row.Target.ToString()), ("$format", row.Format),
+            ("$bitrate", row.BitrateKbps), ("$rate", row.SampleRate), ("$position", row.Position), ("$created", row.CreatedUtc.ToString("O")),
+            ("$used", row.LastUsedUtc?.ToString("O")));
+    });
+
+    public void SetExportProfileUsed(string id, DateTimeOffset utc) => SqliteStore.Guard("export profile write", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        Execute(connection, null, "UPDATE export_profiles SET last_used_utc = $u WHERE id = $id;", ("$id", id), ("$u", utc.ToString("O")));
+    });
+
+    public void DeleteExportProfile(string id) => SqliteStore.Guard("export profile delete", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        Execute(connection, null, "DELETE FROM export_profiles WHERE id = $id;", ("$id", id));
+    });
+
     /// <summary>S5 (D104): a category text's English translation, kept until its text changes.</summary>
     public CategoryTextDto? GetCategoryTranslation(string hash) => SqliteStore.Guard("category translation read", () =>
     {
@@ -275,6 +327,10 @@ internal sealed class AppStore(string dataDirectory)
 /// since, and <see cref="BuiltInPending"/> a newer Clipper version waiting for the user's choice.</summary>
 internal sealed record TemplateRow(string Id, string Name, bool BuiltIn, string? BasedOn, DateTimeOffset CreatedUtc,
     IReadOnlyList<CategoryDto> Categories, int? BuiltInVersion = null, bool BuiltInEdited = false, int? BuiltInPending = null);
+
+/// <summary>An export profile (D17, D29) as stored.</summary>
+internal sealed record ExportProfileRow(string Id, string Name, bool BuiltIn, ExportTarget Target, string Format, int? BitrateKbps, int SampleRate,
+    int Position, DateTimeOffset CreatedUtc, DateTimeOffset? LastUsedUtc);
 
 /// <summary>An LLM file the user imported (D66), identified by its content hash.</summary>
 internal sealed record ImportedLlm(string Id, string Name, string FileName, long SizeBytes, string Sha256, DateTimeOffset AddedUtc);
