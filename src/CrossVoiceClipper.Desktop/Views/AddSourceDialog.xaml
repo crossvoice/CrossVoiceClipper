@@ -28,6 +28,34 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- S9 (91 A, D131): one audio track to choose. -->
+    <Style x:Key="TrackRow" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,0,0,7"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="Frame" Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="8" Padding="14,10">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center">
+              <Ellipse x:Name="Ring" Stroke="{DynamicResource Clipper.Secondary}" StrokeThickness="2"/>
+              <Ellipse x:Name="Dot" Fill="{DynamicResource Clipper.Accent}" Margin="4" Visibility="Collapsed"/>
+            </Grid>
+            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+            <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.SelectedSoft}"/>
+            <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Clipper.Accent}"/>
+            <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
   </Window.Resources>
   <Border Style="{StaticResource Clipper.DialogCard}">
     <StackPanel>
@@ -92,6 +120,31 @@
         </Border>
       </StackPanel>
 
+      <!-- S9 (91 A, D131): the files or folder chosen, when they bring several audio tracks, and which one to copy. -->
+      <StackPanel x:Name="TrackPanel" Margin="0,16,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="AddTrackPanel">
+        <Border Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Padding="10,8">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <ui:Icon x:Name="ChosenIcon" Data="{x:Static ui:Icons.Folder}" Size="16" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="ChosenText" Grid.Column="1" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.AutomationId="AddTrackChosen"/>
+            <Button Grid.Column="2" Style="{StaticResource Clipper.Link}" Content="{l:Loc Sources.Add.Track.Change}" Click="ChangeClick" Margin="10,0,0,0"/>
+          </Grid>
+        </Border>
+        <StackPanel x:Name="TrackReading" Orientation="Horizontal" Margin="0,12,0,0">
+          <Ellipse Width="7" Height="7" Fill="{DynamicResource Clipper.Accent}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <TextBlock Text="{l:Loc Sources.Add.Track.Reading}" Style="{StaticResource Clipper.SmallSecondary}"/>
+        </StackPanel>
+        <StackPanel x:Name="TrackChoice" Visibility="Collapsed">
+          <TextBlock Text="{l:Loc Sources.Add.Track.Label}" Style="{StaticResource Clipper.Label}" Margin="0,14,0,2"/>
+          <TextBlock x:Name="TrackLead" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" Margin="0,0,0,9" AutomationProperties.AutomationId="AddTrackLead"/>
+          <StackPanel x:Name="TrackRows" AutomationProperties.AutomationId="AddTrackRows"/>
+          <StackPanel x:Name="TrackLater" Orientation="Horizontal" Margin="0,6,0,0">
+            <ui:Icon Data="{x:Static ui:Icons.Info}" Size="13" Foreground="{DynamicResource Clipper.Secondary}" Margin="0,2,7,0" VerticalAlignment="Top"/>
+            <TextBlock Text="{l:Loc Sources.Add.Track.Later}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" MaxWidth="660"/>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+
       <Border x:Name="ErrorBox" Style="{StaticResource Clipper.Banner}" Padding="12,9" Margin="0,14,0,0" Visibility="Collapsed">
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -104,7 +157,7 @@
       </Border>
 
       <Grid Margin="0,22,0,0">
-        <TextBlock Text="{l:Loc Sources.Add.DropHint}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="FooterNote" Text="{l:Loc Sources.Add.DropHint}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
           <Button Content="{l:Loc Common.Cancel}" Click="Cancel" Margin="0,0,10,0"/>
           <Button x:Name="AddButton" Style="{StaticResource Clipper.Primary}" IsDefault="True" Click="AddClick" IsEnabled="False" AutomationProperties.AutomationId="AddSourceConfirm">

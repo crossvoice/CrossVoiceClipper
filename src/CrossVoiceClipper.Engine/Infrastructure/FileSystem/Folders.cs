@@ -1,4 +1,7 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Win32.SafeHandles;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 
@@ -38,8 +41,74 @@ internal static class Folders
         return x.StartsWith(y, StringComparison.OrdinalIgnoreCase) || y.StartsWith(x, StringComparison.OrdinalIgnoreCase);
     }
 
-    public static bool SameVolume(string a, string b) =>
-        string.Equals(Path.GetPathRoot(a), Path.GetPathRoot(b), StringComparison.OrdinalIgnoreCase);
+    /// <summary>S9: whether two folders (or the nearest folders that exist above them) are on the same volume, by the
+    /// volume's identity rather than the drive letter, so a volume mounted in a folder, a junction to another drive or a
+    /// subst drive are told apart. When either cannot be told, false: a copy is always right, only slower.</summary>
+    public static bool SameVolume(string a, string b)
+    {
+        var x = VolumeOf(a);
+        var y = VolumeOf(b);
+        return x is not null && y is not null && string.Equals(x, y, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The volume a folder is on («Volume{GUID}»), from the final path of its nearest existing folder; null on a
+    /// network share or when it cannot be opened.</summary>
+    internal static string? VolumeOf(string path)
+    {
+        var existing = NearestExisting(path);
+        if (existing is null) return null;
+        using var handle = CreateFileW(existing, FileReadAttributes, FileShareAll, IntPtr.Zero, OpenExisting, FileFlagBackupSemantics, IntPtr.Zero);
+        if (handle.IsInvalid) return null;
+        var buffer = new StringBuilder(1024);
+        var length = GetFinalPathNameByHandleW(handle, buffer, buffer.Capacity, VolumeNameGuid);
+        if (length == 0 || length >= buffer.Capacity) return null;
+        var final = buffer.ToString();
+        var start = final.IndexOf("Volume{", StringComparison.OrdinalIgnoreCase);
+        var end = start < 0 ? -1 : final.IndexOf('}', start);
+        return start < 0 || end < 0 ? null : final[start..(end + 1)];
+    }
+
+    /// <summary>Free and total bytes of the volume that holds <paramref name="path"/> (S9: a volume mounted in a folder
+    /// counts, not the drive letter's).</summary>
+    public static (long? Free, long? Total) Space(string path)
+    {
+        var existing = NearestExisting(path);
+        if (existing is null) return (null, null);
+        return GetDiskFreeSpaceExW(existing.EndsWith('\\') ? existing : existing + "\\", out var free, out var total, out _)
+            ? ((long)free, (long)total) : (null, null);
+    }
+
+    static string? NearestExisting(string path)
+    {
+        try
+        {
+            var current = Path.GetFullPath(path);
+            while (!Directory.Exists(current))
+            {
+                var parent = Path.GetDirectoryName(current);
+                if (parent is null) return null;
+                current = parent;
+            }
+            return current;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return null; }
+    }
+
+    const uint FileReadAttributes = 0x80;
+    const uint FileShareAll = 0x1 | 0x2 | 0x4;
+    const uint OpenExisting = 3;
+    const uint FileFlagBackupSemantics = 0x02000000;
+    const uint VolumeNameGuid = 0x1;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern int GetFinalPathNameByHandleW(SafeFileHandle file, StringBuilder path, int length, uint flags);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool GetDiskFreeSpaceExW(string directory, out ulong freeForCaller, out ulong total, out ulong free);
 
     public static FolderSize Measure(string folder)
     {

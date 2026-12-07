@@ -161,7 +161,7 @@
                 <ui:Icon Data="{x:Static ui:Icons.ChevronRight}" Size="14"/>
               </Button>
             </Grid>
-            <TextBlock Text="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,8,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,8,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
 
             <!-- Clip or context, and what the editor does. -->
             <Grid Margin="0,10,0,0">
@@ -269,10 +269,10 @@
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Error}" Size="16" VerticalAlignment="Top" Margin="0,1,10,0"/>
               <StackPanel Grid.Column="1">
-                <TextBlock Text="{Binding SaveError}" FontSize="13" TextWrapping="Wrap"/>
+                <ui:ErrorTextBlock Message="{Binding SaveError}" FontSize="13" TextWrapping="Wrap"/>
                 <TextBlock Text="{l:Loc Clips.Edit.KeptHere}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <Button Style="{StaticResource Clipper.Compact}" Command="{Binding RetryCommand}" Content="{l:Loc Clips.Edit.Retry}" Margin="0,0,8,0" AutomationProperties.AutomationId="EditorRetry"/>
+                  <Button Style="{StaticResource Clipper.Compact}" Command="{Binding RetryCommand}" Content="{Binding RetryText}" Margin="0,0,8,0" AutomationProperties.AutomationId="EditorRetry"/>
                   <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DiscardCommand}" Content="{l:Loc Clips.Edit.Discard}" AutomationProperties.AutomationId="EditorDiscard"/>
                 </StackPanel>
               </StackPanel>

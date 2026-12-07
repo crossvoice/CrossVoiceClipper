@@ -60,7 +60,7 @@
             <Border Style="{StaticResource Clipper.BannerWarn}" Padding="10,8" Margin="0,6,0,4" Visibility="{Binding HasSwitchError, Converter={x:Static ui:Converters.TrueToVisible}}">
               <StackPanel Orientation="Horizontal">
                 <ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Warning}" Size="16" Margin="0,0,10,0"/>
-                <TextBlock Text="{Binding SwitchError}" FontSize="13" AutomationProperties.AutomationId="ProjectSwitchError"/>
+                <ui:ErrorTextBlock Message="{Binding SwitchError}" FontSize="13" AutomationProperties.AutomationId="ProjectSwitchError"/>
               </StackPanel>
             </Border>
             <ItemsControl ItemsSource="{Binding Switches}" Margin="0,4,0,0">

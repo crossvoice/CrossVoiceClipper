@@ -146,9 +146,9 @@ public partial class ProjectNameDialog : Window
             return;
         }
         // Name answers explain themselves; other failures also get their title.
-        ErrorText.Text = NameCodes.Contains(ex.Code)
+        ErrorText.Message = NameCodes.Contains(ex.Code)
             ? Display.ErrorHelp(ex.Code, ex.Error.Args)
-            : Display.ErrorTitle(ex.Code) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+            : Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
         ErrorText.Visibility = Visibility.Visible;
         NameBox.Focus();
     }

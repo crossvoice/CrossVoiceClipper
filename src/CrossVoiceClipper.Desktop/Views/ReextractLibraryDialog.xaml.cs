@@ -61,7 +61,7 @@ public partial class ReextractLibraryDialog : Window
         catch (HostApiException ex)
         {
             LoadingText.Visibility = Visibility.Collapsed;
-            ErrorText.Text = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+            ErrorText.Message = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
             ErrorText.Visibility = Visibility.Visible;
             _busy = false;
             Action.IsEnabled = CancelButton.IsEnabled = KeepOption.IsEnabled = WipeOption.IsEnabled = true;

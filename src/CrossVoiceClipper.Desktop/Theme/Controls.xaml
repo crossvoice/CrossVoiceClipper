@@ -154,6 +154,11 @@
   </Style>
   <!-- Slice S1: a warning banner (Clipper keeps working), model cards and an informative inline
        message. The strip of a model that could not load uses Clipper.HeroErrBrush. -->
+  <!-- S9 (sheet 93): a notice that something was put right, with the accent of S0's info banner. -->
+  <Style x:Key="Clipper.BannerInfo" TargetType="Border" BasedOn="{StaticResource Clipper.Banner}">
+    <Setter Property="Background" Value="{DynamicResource Clipper.SelectedSoft}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.AccentBorder}"/>
+  </Style>
   <Style x:Key="Clipper.BannerWarn" TargetType="Border" BasedOn="{StaticResource Clipper.Banner}">
     <Setter Property="Background" Value="{DynamicResource Clipper.WarnBackground}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Clipper.WarnBorder}"/>

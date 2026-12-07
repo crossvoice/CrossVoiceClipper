@@ -35,9 +35,43 @@ static partial class AcquisitionTests
 
         public static string Content(string id, long durationMs = 600_000) => $"AUDIO {id} {durationMs}";
 
-        public async Task<AudioCopy> CopyAudioAsync(string input, string outputFlac, Action<double>? progress, CancellationToken cancellation)
+        /// <summary>S9: a file with several audio tracks, «eng,spa*,eng:Commentary» (language, «*» for the default, «:» a
+        /// title); track k's audio is «id#k», so each track is other audio.</summary>
+        public static string Content(string id, string tracks, long durationMs = 600_000) => $"AUDIO {id} {durationMs} {tracks}";
+
+        /// <summary>The track each copy took, in order.</summary>
+        public readonly List<int> Tracks = [];
+
+        public async Task<IReadOnlyList<AudioTrackDto>> ProbeTracksAsync(string input, CancellationToken cancellation)
+        {
+            var parts = (await File.ReadAllTextAsync(input, cancellation)).Split(' ');
+            if (parts[0] != "AUDIO") return [];
+            if (parts.Length < 4) return [new AudioTrackDto(0, null, null, 2, true)];
+            var tracks = parts[3].Split(',').Select((spec, i) =>
+            {
+                var main = spec.EndsWith('*');
+                var clean = spec.TrimEnd('*');
+                var title = clean.Contains(':') ? clean[(clean.IndexOf(':') + 1)..] : null;
+                var language = clean.Split(':')[0];
+                return new AudioTrackDto(i, language == "-" ? null : language, title, 2, main);
+            }).ToList();
+            var first = tracks.FindIndex(t => t.Main);
+            return tracks.Select((t, i) => t with { Main = i == (first < 0 ? 0 : first) }).ToList();
+        }
+
+        public async Task<long> DurationMsAsync(string input, CancellationToken cancellation) =>
+            long.Parse((await File.ReadAllTextAsync(input, cancellation)).Split(' ')[2]);
+
+        public Task<byte[]> DecodeTrackAsync(string input, int track, long startMs, long lengthMs, CancellationToken cancellation)
+        {
+            lock (Tracks) Decoded.Add((input + "#" + track, startMs, lengthMs));
+            return Task.FromResult(new byte[lengthMs * 96]);
+        }
+
+        public async Task<AudioCopy> CopyAudioAsync(string input, string outputFlac, Action<double>? progress, CancellationToken cancellation, int track = 0)
         {
             Interlocked.Increment(ref Copies);
+            lock (Tracks) Tracks.Add(track);
             Copying.TrySetResult();
             if (Gate is { } gate) await gate.Task.WaitAsync(cancellation);
             if (FailWith is { } code) throw new ClipperException(code, "fake failure");
@@ -45,10 +79,11 @@ static partial class AcquisitionTests
             var parts = (await File.ReadAllTextAsync(input, cancellation)).Split(' ');
             if (parts[0] != "AUDIO") throw new ClipperException(ErrorCodes.SourceNoAudio, input + " has no audio track");
             progress?.Invoke(0.5);
-            await File.WriteAllTextAsync(outputFlac, "FLAC " + parts[1], cancellation);
+            var audio = track == 0 ? parts[1] : $"{parts[1]}#{track}";
+            await File.WriteAllTextAsync(outputFlac, "FLAC " + audio, cancellation);
             var duration = long.Parse(parts[2]);
             var peaks = Enumerable.Range(0, (int)(duration / 10)).Select(i => (byte)(i % 200 + 10)).ToArray();
-            return new AudioCopy(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(parts[1]))), duration, new FileInfo(outputFlac).Length, peaks);
+            return new AudioCopy(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(audio))), duration, new FileInfo(outputFlac).Length, peaks);
         }
 
         public Task ExtractPieceAsync(string flac, double startSeconds, double seconds, string outputWav, CancellationToken cancellation) =>
@@ -643,6 +678,7 @@ static partial class AcquisitionTests
             // The S2 schema: version 2, with its template copy and without the S3, S4 and S5 tables.
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
                 SqliteStore.Execute(connection, """
+                    DROP TABLE extraction_memo;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; DROP TABLE clips; DROP TABLE extractions; DROP TABLE sound_windows;
                     DROP TABLE item_flags; DROP TABLE source_answers; DROP TABLE phrase_labels; DROP TABLE voices;
                     DROP TABLE phrases; DROP TABLE preparations;

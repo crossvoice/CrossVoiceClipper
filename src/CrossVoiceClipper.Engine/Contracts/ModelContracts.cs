@@ -33,7 +33,8 @@ public sealed record LlmDto(
     PackageState State,
     long DoneBytes,
     bool Active,
-    string? ErrorCode);
+    string? ErrorCode,
+    bool GpuMemoryMeasured = false);
 
 public enum LlmRuntimeState { NotLoaded, Loading, Loaded, Failed }
 

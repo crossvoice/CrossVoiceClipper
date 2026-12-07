@@ -20,7 +20,7 @@
       <StackPanel Margin="22">
         <TextBlock Text="{l:Loc Templates.NameDialog.Name}" Style="{StaticResource Clipper.Label}"/>
         <TextBox x:Name="NameBox" TextChanged="NameChanged" AutomationProperties.AutomationId="TemplateNameBox"/>
-        <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="TemplateNameError"/>
+        <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="TemplateNameError"/>
         <StackPanel x:Name="StartPanel" Margin="0,16,0,0">
           <TextBlock Text="{l:Loc Templates.NameDialog.Start}" Style="{StaticResource Clipper.Label}"/>
           <RadioButton x:Name="EmptyOption" Style="{StaticResource Clipper.RadioCard}" GroupName="Start" Margin="0,0,0,8" AutomationProperties.AutomationId="TemplateStartEmpty">

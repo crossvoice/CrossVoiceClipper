@@ -638,7 +638,7 @@ public sealed class FirstStartViewModel : ObservableObject
         }
         catch (HostApiException ex)
         {
-            Error = Display.ErrorTitle(ex.Code) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+            Error = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
         }
         finally
         {

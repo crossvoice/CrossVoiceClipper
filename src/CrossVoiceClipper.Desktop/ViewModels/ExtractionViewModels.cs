@@ -56,8 +56,11 @@ public static class ModelConsoleText
         if (console is null || console.Responses.Count == 0) return Loc.Text("ModelConsole.Empty");
         var text = new StringBuilder();
         if (console.Trimmed) text.AppendLine(Loc.Text("ModelConsole.Trimmed")).AppendLine();
+        var shown = 0;
         foreach (var response in console.Responses)
         {
+            // S9 (sheet 93 case 7): the answers kept from before a restart end with a line that says so.
+            if (shown++ == console.Restored && console.Restored > 0) text.AppendLine(Loc.Text("ModelConsole.Restored")).AppendLine();
             if (response.Kind == ModelResponseKind.Retry)
             {
                 text.AppendLine(Loc.Format("ModelConsole.Retry", ("attempt", response.Attempt))).AppendLine();
@@ -75,12 +78,15 @@ public static class ModelConsoleText
             foreach (var line in response.Lines)
             {
                 text.AppendLine(Loc.Format("ModelConsole.Fragment", ("text", line.Fragment)));
-                text.AppendLine(Loc.Format("ModelConsole.Category", ("name", line.CategoryName ?? line.CategoryId ?? Loc.Text("ModelConsole.NoCategory"))));
+                // S9: a category that is no longer known is named as such, never by its internal id.
+                text.AppendLine(Loc.Format("ModelConsole.Category", ("name", line.CategoryName
+                    ?? Loc.Text(line.CategoryId is null ? "ModelConsole.NoCategory" : "ModelConsole.UnknownCategory"))));
                 if (line.Fits is { } fits) text.AppendLine(Loc.Format("ModelConsole.Fits", ("answer", Loc.Text(fits ? "ModelConsole.Yes" : "ModelConsole.No"))));
                 if (line.Reason.Length > 0) text.AppendLine(line.Reason);
                 text.AppendLine();
             }
         }
+        if (console.Restored > 0 && console.Restored == console.Responses.Count) text.AppendLine(Loc.Text("ModelConsole.Restored"));
         return text.ToString().TrimEnd();
     }
 }

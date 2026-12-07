@@ -22,6 +22,8 @@ static class LlmClassifierTests
         readonly CancellationTokenSource _stop = new();
         public readonly List<JsonObject> Requests = [];
         public Func<JsonObject, string> Answer { get; set; } = _ => "{}";
+        /// <summary>S9: why an answer stopped («stop»; «length» when cut at the token limit).</summary>
+        public Func<JsonObject, string> Finish { get; set; } = _ => "stop";
 
         public FakeLlmServer()
         {
@@ -58,15 +60,16 @@ static class LlmClassifierTests
             var body = new byte[length];
             await stream.ReadExactlyAsync(body);
             var request = JsonNode.Parse(body)!.AsObject();
-            string content;
+            string content, finish;
             lock (Requests)
             {
                 Requests.Add(request);
+                finish = Finish(request);
                 content = Answer(request);
             }
             var reply = Encoding.UTF8.GetBytes(new JsonObject
             {
-                ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = content } }),
+                ["choices"] = new JsonArray(new JsonObject { ["message"] = new JsonObject { ["content"] = content }, ["finish_reason"] = finish }),
             }.ToJsonString());
             await stream.WriteAsync(Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {reply.Length}\r\nConnection: close\r\n\r\n"));
             await stream.WriteAsync(reply);
@@ -85,8 +88,13 @@ static class LlmClassifierTests
 
     static string Results(IEnumerable<JsonObject> results) => new JsonObject { ["results"] = new JsonArray([.. results]) }.ToJsonString();
 
+    // Both formats' fields, so one answer fits whichever the classifier asked for (S9, D130).
     static JsonObject Classified(string id, string category, int first, int last) =>
-        new() { ["id"] = id, ["reason"] = "r", ["category"] = category, ["first_word"] = first, ["last_word"] = last };
+        new()
+        {
+            ["id"] = id, ["reason"] = "r", ["category"] = category, ["first_word"] = first, ["last_word"] = last,
+            ["first_sentence"] = first, ["last_sentence"] = last,
+        };
 
     static readonly ClassifyCategory Follow = new("follow", new CategoryTextDto("Asks to be followed.", ["Follow me."], ""));
 
@@ -96,7 +104,7 @@ static class LlmClassifierTests
         {
             using var server = new FakeLlmServer();
             var retries = 0;
-            var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")), () => Interlocked.Increment(ref retries));
+            var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")), _ => Interlocked.Increment(ref retries));
             server.Answer = request =>
             {
                 if (System(request).StartsWith("You check", StringComparison.Ordinal))
@@ -129,7 +137,8 @@ static class LlmClassifierTests
         t.Add("llm classifier: words go numbered, and a part that stops mid-sentence comes back as whole sentences (s7.1)", async () =>
         {
             using var server = new FakeLlmServer();
-            var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")));
+            // S9: S7's format is no longer the default; it is kept, and this test keeps it working.
+            var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key"))) { Format = ClassifyLineFormat.NumberedWords };
             server.Answer = request =>
             {
                 if (System(request).StartsWith("You check", StringComparison.Ordinal))
@@ -145,6 +154,60 @@ static class LlmClassifierTests
             Assert.True(System(server.Requests[0]).Contains("numbers of the first and last word", StringComparison.Ordinal), "the prompt asks for the numbers");
             var check = Lines(server.Requests.Last())[0]!;
             Assert.True(check.ToJsonString().Contains("behind", StringComparison.Ordinal), "the check sees the whole sentence");
+        });
+
+        t.Add("llm classifier: the line goes as its text, several sentences numbered, and the part comes back by sentences (S9, D130)", async () =>
+        {
+            using var server = new FakeLlmServer();
+            var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")));
+            server.Answer = request =>
+            {
+                if (System(request).StartsWith("You check", StringComparison.Ordinal))
+                    return Results(Lines(request).Select(l => new JsonObject { ["id"] = (string)l!["id"]!, ["reason"] = "r", ["fits"] = true }));
+                // The second sentence of «quote» does it; «one» has one sentence, so its numbers do not matter.
+                return Results([Classified("quote", "follow", 1, 1), Classified("one", "follow", 0, 7)]);
+            };
+            var units = new List<ClassifyUnit>
+            {
+                new("quote", ["Hold", "on.", "Follow", "me", "now.", "Then", "rest"], "Before", "After"),
+                new("one", ["Follow", "me."], null, null),
+            };
+            var matches = await classifier.ClassifyAsync(units, [Follow], _ => { }, _ => { }, CancellationToken.None);
+            var quote = matches.Single(m => m.UnitId == "quote");
+            Assert.True(quote is { CategoryId: "follow", FirstWord: 2, LastWord: 4 }, $"the second sentence: {quote.FirstWord}..{quote.LastWord}");
+            var one = matches.Single(m => m.UnitId == "one");
+            Assert.True(one is { FirstWord: 0, LastWord: 1 }, $"a line of one sentence is whole: {one.FirstWord}..{one.LastWord}");
+            var lines = Lines(server.Requests[0]);
+            var first = lines.Single(l => (string)l!["id"]! == "quote")!;
+            Assert.Equal("Hold on. Follow me now. Then rest", (string)first["line"]!, "the line as its text");
+            Assert.True(first["sentences"]!.AsArray().Select(n => (string)n!).SequenceEqual(["0: Hold on.", "1: Follow me now.", "2: Then rest"]), "numbered sentences");
+            Assert.True(lines.Single(l => (string)l!["id"]! == "one")!["sentences"] is null && first["words"] is null, "no sentences for one, no numbered words");
+            var schema = server.Requests[0]["response_format"]!["json_schema"]!["schema"]!["properties"]!["results"]!["items"]!["properties"]!.AsObject();
+            Assert.True(schema.ContainsKey("first_sentence") && !schema.ContainsKey("first_word"), "the schema asks for sentences");
+            Assert.True(System(server.Requests[0]).Contains("first and last sentence", StringComparison.Ordinal), "the prompt asks for sentences");
+        });
+
+        t.Add("llm classifier: a span one past the end is read as an exclusive end, and a cut-off answer says so (S9)", async () =>
+        {
+            using var server = new FakeLlmServer();
+            var errors = new List<string>();
+            var retried = new List<string>();
+            var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")), retried.Add) { Format = ClassifyLineFormat.NumberedWords };
+            var cut = true;
+            server.Finish = request => System(request).StartsWith("You classify", StringComparison.Ordinal) && cut ? "length" : "stop";
+            server.Answer = request =>
+            {
+                if (System(request).StartsWith("You check", StringComparison.Ordinal))
+                    return Results(Lines(request).Select(l => new JsonObject { ["id"] = (string)l!["id"]!, ["reason"] = "r", ["fits"] = true }));
+                if (cut) { cut = false; return "{\"results\": [{\"id\": \"u0\", \"reas"; }
+                // The 4B's habit (s8.2): one word, last word 1.
+                return Results([Classified("u0", "follow", 0, 1)]);
+            };
+            var units = new List<ClassifyUnit> { new("u0", ["Follow!"], null, null) };
+            var match = (await classifier.ClassifyAsync(units, [Follow], _ => { }, r => { if (r.Error is { } e) errors.Add(e); }, CancellationToken.None)).Single();
+            Assert.True(match is { CategoryId: "follow", FirstWord: 0, LastWord: 0, Failed: false }, "accepted as the whole word");
+            Assert.True(errors.Count == 1 && errors[0].Contains("cut off", StringComparison.Ordinal), "the cut answer is named: " + string.Join(" | ", errors));
+            Assert.True(retried.Count == 1 && retried[0].Contains("cut off", StringComparison.Ordinal), "the reason reaches the retry log");
         });
 
         t.Add("llm classifier: a batch that never fits is classified unit by unit; an unreadable check confirms nothing", async () =>

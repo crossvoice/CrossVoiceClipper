@@ -31,6 +31,27 @@ internal static partial class ProjectStore
         return Query(connection, "SELECT id, item_id, kind, before, after, created_utc FROM clip_edits ORDER BY id;", ReadEdit);
     });
 
+    /// <summary>S9 retention (D127): the stored decisions older than <paramref name="cutoff"/> go in one transaction;
+    /// gives their ids, so their history folders can be removed. A clip they produced stays as it is; it only can no
+    /// longer be undone that far.</summary>
+    public static IReadOnlyList<long> PruneEdits(string projectFolder, DateTimeOffset cutoff)
+    {
+        var dropped = new List<long>();
+        var version = SqliteStore.Guard("clip edits prune", () =>
+        {
+            using var probe = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+            return SqliteStore.CurrentVersion(probe);
+        });
+        if (version < EditsVersion) return dropped;
+        Write(projectFolder, "clip edits prune", (connection, transaction) =>
+        {
+            foreach (var (id, utc) in QueryIn(connection, transaction, "SELECT id, created_utc FROM clip_edits;", r => (r.GetInt64(0), r.GetString(1))))
+                if (Utc(utc) < cutoff) dropped.Add(id);
+            foreach (var id in dropped) Run(connection, transaction, "DELETE FROM clip_edits WHERE id = $id;", ("$id", id));
+        });
+        return dropped;
+    }
+
     static ClipEditRecord ReadEdit(SqliteDataReader r)
     {
         try
@@ -127,6 +148,8 @@ internal static partial class ProjectStore
         {
             var clips = QueryIn(connection, transaction, $"SELECT {Columns(connection)} FROM clips;", ReadClip);
             removed.AddRange(clips.Where(c => !keepReviewed || !c.Reviewed));
+            // S9: every file is extracted again from the start.
+            DeleteMemoIn(connection, transaction, null);
             foreach (var clip in removed) Run(connection, transaction, "DELETE FROM clips WHERE id = $id;", ("$id", clip.Id));
             Run(connection, transaction, "DELETE FROM extractions;");
             var edits = QueryIn(connection, transaction, "SELECT id, item_id, kind, before, after, created_utc FROM clip_edits ORDER BY id;", ReadEdit);

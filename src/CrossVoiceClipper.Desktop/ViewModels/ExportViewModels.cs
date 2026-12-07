@@ -20,7 +20,8 @@ public static class ExportDisplay
         ExportFormats.Mp3 => "MP3",
         ExportFormats.Vorbis => "OGG Vorbis",
         ExportFormats.Aac => "AAC (.m4a)",
-        _ => p.Format,
+        // S9: a format this version does not know (a profile written by a newer one) is named as such.
+        _ => Localization.Loc.Text("Export.Format.Unknown"),
     };
 
     public static string Rate(int sampleRate) => (sampleRate / 1000.0).ToString("0.#", Loc.Instance.Culture) + " kHz";

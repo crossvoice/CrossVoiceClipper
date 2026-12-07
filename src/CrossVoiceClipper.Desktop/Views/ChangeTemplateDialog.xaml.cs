@@ -106,7 +106,7 @@ public partial class ChangeTemplateDialog : Window
             ErrorText.Visibility = Visibility.Collapsed;
             return;
         }
-        ErrorText.Text = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+        ErrorText.Message = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
         ErrorText.Visibility = Visibility.Visible;
     }
 

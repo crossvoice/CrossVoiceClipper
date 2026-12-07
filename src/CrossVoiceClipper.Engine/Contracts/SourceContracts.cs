@@ -48,7 +48,39 @@ public sealed record SourceItemDto(
     int? PreparationPercent = null,
     string? PreparationErrorCode = null,
     // S4: the characters heard in it once prepared (53 A).
-    ItemVoicesDto? Voices = null);
+    ItemVoicesDto? Voices = null,
+    // S9 (D129): the audio track it was copied from, when the file brought several.
+    AudioTrackUsedDto? Track = null);
+
+/// <summary>S9 (D129, D131): an audio track of a file as ffprobe reads it. <see cref="Index"/> counts the file's audio tracks
+/// from 0; <see cref="Language"/> is the file's tag (ISO 639-2, such as «eng» or «spa»), null when it names none;
+/// <see cref="Main"/> is the track the file marks as default, or the first.</summary>
+public sealed record AudioTrackDto(int Index, string? Language, string? Title, int Channels, bool Main);
+
+/// <summary>S9: which track a source copies. A file goes by <see cref="Language"/> when its chosen track names one, otherwise by
+/// <see cref="Index"/>; a file without that language uses its main track.</summary>
+public sealed record SourceTrackChoice(int Index, string? Language);
+
+/// <summary>S9: the track a file was copied from: its number of <see cref="Count"/>, its language and title, and
+/// <see cref="Fallback"/> when it lacked the language the source chose (<see cref="Wanted"/>) and its main track was used.</summary>
+public sealed record AudioTrackUsedDto(int Index, int Count, string? Language, string? Title, bool Fallback, string? Wanted, int? WantedIndex = null);
+
+/// <summary>S9: the files or folder about to be added, to see whether they bring several audio tracks.</summary>
+public sealed record TrackProbeRequest(SourceKind Kind, IReadOnlyList<string> Paths);
+
+/// <summary>S9 (91 A, sheet 92): the audio tracks of what is about to be added. <see cref="Files"/> media files were read and
+/// <see cref="WithTracks"/> of them bring several. When every one of those has the same tracks, <see cref="Tracks"/> lists them
+/// (chosen by number); when they differ, <see cref="Languages"/> lists each language with how many files bring it (chosen by
+/// language). <see cref="Sample"/> is the file «Escuchar» plays from. Nothing to ask when <see cref="WithTracks"/> is 0.</summary>
+public sealed record TrackProbeDto(int Files, int WithTracks, IReadOnlyList<AudioTrackDto> Tracks, IReadOnlyList<TrackLanguageDto> Languages, string? Sample,
+    long SampleDurationMs = 0);
+
+/// <summary>A language some of the files bring, with how many; <see cref="SampleIndex"/> is its track in the sample file, to
+/// listen to it, or null when the sample lacks it.</summary>
+public sealed record TrackLanguageDto(string Language, int Files, int? SampleIndex = null);
+
+/// <summary>S9: a piece of a track of a file not added yet, to listen to before choosing it.</summary>
+public sealed record TrackAudioRequest(string Path, int Track, long StartMs, long LengthMs);
 
 /// <summary>A range inside a single-file or link source, in milliseconds.</summary>
 public sealed record SourceRangeDto(long StartMs, long EndMs);
@@ -84,7 +116,7 @@ public sealed record ProjectSourcesDto(
     string? BlockingCode,
     IReadOnlyDictionary<string, string> BlockingArgs);
 
-public sealed record SourceAddRequest(SourceKind Kind, IReadOnlyList<string>? Paths, string? Url);
+public sealed record SourceAddRequest(SourceKind Kind, IReadOnlyList<string>? Paths, string? Url, SourceTrackChoice? Track = null);
 
 /// <summary>The sources an add created, and the dropped paths that are not video or audio files.</summary>
 public sealed record SourcesAddedDto(ProjectSourcesDto Sources, IReadOnlyList<Guid> Added, IReadOnlyList<string> Skipped);

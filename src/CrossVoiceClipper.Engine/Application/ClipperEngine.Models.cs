@@ -103,10 +103,18 @@ public sealed partial class ClipperEngine
         _freeSpace = models.FreeSpace;
         _logsFolder = Path.Combine(_diagnostics.FolderPath, "models");
         // Resume off the constructor: a GPU check that fails or hangs must never stop the Host
-        // from starting (projects work without models).
-        if (models.ResumeOnStart && _app.Get(AppStore.KeyModelsWanted) == "true" && !AllReady())
-            _ = Task.Run(StartModelsSafely);
+        // from starting (projects work without models). S9: the store's leftovers go first, off the
+        // constructor too (an old Python folder can take seconds), before anything is installed.
+        var resume = models.ResumeOnStart && _app.Get(AppStore.KeyModelsWanted) == "true";
+        _modelsTidied = Task.Run(() =>
+        {
+            lock (_llmChanges) TidyModelStore();
+            if (resume && !AllReady()) StartModelsSafely();
+        });
     }
+
+    /// <summary>S9: the start's model store sweep; provisioning started by the user waits for it.</summary>
+    Task _modelsTidied = Task.CompletedTask;
 
     /// <summary>Starts provisioning in the background, recording a refusal (no compatible GPU)
     /// as the provisioning error instead of throwing.</summary>
@@ -295,7 +303,14 @@ public sealed partial class ClipperEngine
                 _packageState[key] = (PackageState.Missing, null);
             _provisioningStop = new CancellationTokenSource();
             var stop = _provisioningStop.Token;
-            _provisioning = Task.Run(() => ProvisionAsync(stop), CancellationToken.None);
+            // S9: the start's store sweep finishes first, so it never meets a download or an install.
+            var tidied = _modelsTidied;
+            _provisioning = Task.Run(async () =>
+            {
+                // The sweep may be what started this run: it ends as soon as StartModels returns.
+                await tidied.ConfigureAwait(false);
+                await ProvisionAsync(stop).ConfigureAwait(false);
+            }, CancellationToken.None);
         }
         RaiseModelsChanged();
         return GetModels();
@@ -428,6 +443,31 @@ public sealed partial class ClipperEngine
         }
     }
 
+    const string VerifiedSuffix = ".verified";
+
+    /// <summary>S9: whether a downloaded file was verified against <paramref name="file"/>'s SHA-256 and has not changed
+    /// since (same size and time).</summary>
+    internal static bool Verified(string target, CatalogFile file)
+    {
+        try
+        {
+            var note = target + VerifiedSuffix;
+            if (!File.Exists(note)) return false;
+            var info = new FileInfo(target);
+            return File.ReadAllText(note) == VerifiedNote(info, file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    internal static void MarkVerified(string target, CatalogFile file)
+    {
+        try { File.WriteAllText(target + VerifiedSuffix, VerifiedNote(new FileInfo(target), file)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    static string VerifiedNote(FileInfo info, CatalogFile file) =>
+        $"{info.Length}|{info.LastWriteTimeUtc.Ticks}|{file.Sha256.ToLowerInvariant()}";
+
     /// <summary>Downloads every missing file; a lost connection waits and resumes where it
     /// stopped, as many times as needed, until paused.</summary>
     async Task DownloadFilesAsync(string id, IReadOnlyList<CatalogFile> files, CancellationToken stop)
@@ -437,9 +477,15 @@ public sealed partial class ClipperEngine
             var target = _store.FilePath(file);
             if (File.Exists(target))
             {
+                // S9: a file already verified, unchanged since, is not read again on every run (up to 8 GB of wheels while
+                // the engine check fails).
+                if (Verified(target, file)) continue;
                 if (new FileInfo(target).Length == file.Size
                     && string.Equals(await Downloader.HashAsync(target, stop).ConfigureAwait(false), file.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    MarkVerified(target, file);
                     continue;
+                }
                 File.Delete(target);
             }
             SetPackageState(id, PackageState.Downloading);
@@ -448,6 +494,7 @@ public sealed partial class ClipperEngine
                 try
                 {
                     await _downloader.DownloadAsync(file, target, _ => ReportProgress(), stop).ConfigureAwait(false);
+                    MarkVerified(target, file);
                     lock (_modelsSync) _retryAt = null;
                     break;
                 }
@@ -562,12 +609,22 @@ public sealed partial class ClipperEngine
         foreach (var llm in _app.ListImportedLlms())
         {
             var present = ImportedPresent(llm);
+            // S9: the figure measured after its first load replaces the estimate from its files.
+            var measured = MeasuredGpuMemory(llm.Id);
             result.Add(new LlmDto(llm.Id, llm.Name, Quantization(llm.FileName), LlmSource.Imported, llm.SizeBytes,
-                EstimateGpuMemory(llm.SizeBytes), present ? PackageState.Ready : PackageState.Missing, present ? llm.SizeBytes : 0,
-                llm.Id == active, null));
+                measured ?? EstimateGpuMemory(llm.SizeBytes), present ? PackageState.Ready : PackageState.Missing, present ? llm.SizeBytes : 0,
+                llm.Id == active, null, measured is not null));
         }
         return result;
     }
+
+    const string MeasuredPrefix = "llm_gpu_measured:";
+
+    /// <summary>S9: the GPU memory an imported model used after its last load, kept across restarts: the estimate
+    /// overstates a model whose large token table stays in system memory (my Qwen4: ≈ 28.9 GB, used 13.7 GB).</summary>
+    long? MeasuredGpuMemory(string id) =>
+        long.TryParse(_app.Get(MeasuredPrefix + id), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var bytes)
+            ? bytes : null;
 
     /// <summary>An imported model's GPU memory is estimated from its file: the weights plus
     /// a margin for the context. Recommended models carry a measured figure.</summary>
@@ -711,6 +768,7 @@ public sealed partial class ClipperEngine
         {
             DeleteFolder(_store.ImportedFolder(id));
             _app.RemoveImportedLlm(id);
+            _app.Delete(MeasuredPrefix + id);
         }
         else
         {
@@ -784,6 +842,9 @@ public sealed partial class ClipperEngine
             }
             var memory = ProcessGpuMemory.Read(_llm.ProcessId);
             _llmFailure = null;
+            if (memory is long used && used > 0 && _app.ListImportedLlms().Any(l => l.Id == id))
+                try { _app.Set((MeasuredPrefix + id, used.ToString(System.Globalization.CultureInfo.InvariantCulture))); }
+                catch (ClipperException) { }
             lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; }
             Log(DiagnosticLevels.Info, EventCodes.ModelsLlmLoaded, ClipperException.Arg("id", id));
             RaiseModelsChanged();

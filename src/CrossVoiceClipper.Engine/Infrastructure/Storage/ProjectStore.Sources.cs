@@ -15,7 +15,9 @@ internal sealed record SourceRecord(
     int Position,
     string? ManualLanguage,
     long? RangeStartMs,
-    long? RangeEndMs);
+    long? RangeEndMs,
+    // S9 (D129): the track the source chose, as JSON (SourceTrackChoice); null copies the main track.
+    string? AudioTrack = null);
 
 internal sealed record SourceItemRecord(
     Guid Id,
@@ -38,7 +40,11 @@ internal sealed record SourceItemRecord(
     bool LanguageDoubtful = false,
     int LanguageAgreeing = 0,
     int LanguageCounted = 0,
-    string? ManualLanguage = null)
+    string? ManualLanguage = null,
+    // S9 (D129): the track the file was copied from, as JSON (AudioTrackUsedDto).
+    string? AudioTrack = null,
+    // S9: the original's last write time (UTC ticks) when its hash was taken, so an unchanged file is not hashed again.
+    long? OriginalMtime = null)
 {
     public bool Copied => AudioFile is not null;
 }
@@ -53,6 +59,7 @@ internal sealed record ProjectSources(IReadOnlyList<SourceRecord> Sources, IRead
 internal static partial class ProjectStore
 {
     const int SourcesVersion = 3;
+    const int TracksVersion = 9;
 
     /// <summary>The project's sources; a project from before S3 has none. Read without migrating. A
     /// value this Clipper cannot read (a state from a later one, a damaged row) is a typed
@@ -69,26 +76,31 @@ internal static partial class ProjectStore
     static ProjectSources ReadSourcesCore(string projectFolder) => SqliteStore.Guard("sources read", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
-        if (SqliteStore.CurrentVersion(connection) < SourcesVersion) return ProjectSources.Empty;
+        var version = SqliteStore.CurrentVersion(connection);
+        if (version < SourcesVersion) return ProjectSources.Empty;
+        // S9: the track columns exist from schema 9; an older project is read as it is, without migrating.
+        var tracks = version >= TracksVersion;
         var sources = new List<SourceRecord>();
         using (var command = connection.CreateCommand())
         {
-            command.CommandText = """
-                SELECT id, kind, name, origin, added_utc, position, manual_language, range_start_ms, range_end_ms
+            command.CommandText = $"""
+                SELECT id, kind, name, origin, added_utc, position, manual_language, range_start_ms, range_end_ms{(tracks ? ", audio_track" : "")}
                 FROM sources ORDER BY position;
                 """;
             using var reader = command.ExecuteReader();
             while (reader.Read())
                 sources.Add(new SourceRecord(
                     Guid.Parse(reader.GetString(0)), Enum.Parse<SourceKind>(reader.GetString(1)), reader.GetString(2), reader.GetString(3),
-                    Utc(reader.GetString(4)), reader.GetInt32(5), NullableString(reader, 6), NullableLong(reader, 7), NullableLong(reader, 8)));
+                    Utc(reader.GetString(4)), reader.GetInt32(5), NullableString(reader, 6), NullableLong(reader, 7), NullableLong(reader, 8),
+                    tracks ? NullableString(reader, 9) : null));
         }
         var items = new List<SourceItemRecord>();
         using (var command = connection.CreateCommand())
         {
-            command.CommandText = $"SELECT {ItemColumns} FROM source_items ORDER BY position;";
+            command.CommandText = $"SELECT {ItemColumns}{(tracks ? ", audio_track, original_mtime" : "")} FROM source_items ORDER BY position;";
             using var reader = command.ExecuteReader();
-            while (reader.Read()) items.Add(ReadItem(reader));
+            while (reader.Read())
+                items.Add(ReadItem(reader) with { AudioTrack = tracks ? NullableString(reader, 21) : null, OriginalMtime = tracks ? NullableLong(reader, 22) : null });
         }
         return new ProjectSources(sources, items);
     });
@@ -98,11 +110,11 @@ internal static partial class ProjectStore
         Write(projectFolder, "source add", (connection, transaction) =>
         {
             Run(connection, transaction, """
-                INSERT INTO sources (id, kind, name, origin, added_utc, position, manual_language, range_start_ms, range_end_ms)
-                VALUES ($id, $kind, $name, $origin, $added, $position, $lang, $start, $end);
+                INSERT INTO sources (id, kind, name, origin, added_utc, position, manual_language, range_start_ms, range_end_ms, audio_track)
+                VALUES ($id, $kind, $name, $origin, $added, $position, $lang, $start, $end, $track);
                 """, ("$id", Id(source.Id)), ("$kind", source.Kind.ToString()), ("$name", source.Name), ("$origin", source.Origin),
                 ("$added", Text(source.AddedUtc)), ("$position", source.Position), ("$lang", source.ManualLanguage),
-                ("$start", source.RangeStartMs), ("$end", source.RangeEndMs));
+                ("$start", source.RangeStartMs), ("$end", source.RangeEndMs), ("$track", source.AudioTrack));
             foreach (var item in items) InsertItem(connection, transaction, item);
         });
 
@@ -119,7 +131,8 @@ internal static partial class ProjectStore
                 UPDATE source_items SET name = $name, relative_path = $rel, original_size = $osize, original_sha256 = $osha,
                     audio_sha256 = $asha, audio_file = $afile, duration_ms = $dur, audio_bytes = $abytes, state = $state,
                     error_code = $err, error_args = $eargs, detected_language = $dlang, language_doubtful = $doubt,
-                    language_agreeing = $agree, language_counted = $counted, manual_language = $mlang
+                    language_agreeing = $agree, language_counted = $counted, manual_language = $mlang, audio_track = $track,
+                    original_mtime = $omtime
                 WHERE id = $id;
                 """, ItemParameters(item)));
 
@@ -173,8 +186,8 @@ internal static partial class ProjectStore
 
     static void InsertItem(SqliteConnection connection, SqliteTransaction transaction, SourceItemRecord item) =>
         Run(connection, transaction, $"""
-            INSERT INTO source_items ({ItemColumns}) VALUES ($id, $source, $name, $rel, $position, $added, $watch, $osize, $osha, $asha,
-                $afile, $dur, $abytes, $state, $err, $eargs, $dlang, $doubt, $agree, $counted, $mlang);
+            INSERT INTO source_items ({ItemColumns}, audio_track, original_mtime) VALUES ($id, $source, $name, $rel, $position, $added, $watch, $osize,
+                $osha, $asha, $afile, $dur, $abytes, $state, $err, $eargs, $dlang, $doubt, $agree, $counted, $mlang, $track, $omtime);
             """, [.. ItemParameters(item), ("$source", Id(item.SourceId)), ("$position", item.Position), ("$added", Text(item.AddedUtc)),
             ("$watch", item.AddedByWatch ? 1 : 0)]);
 
@@ -184,7 +197,7 @@ internal static partial class ProjectStore
         ("$asha", item.AudioSha256), ("$afile", item.AudioFile), ("$dur", item.DurationMs), ("$abytes", item.AudioBytes),
         ("$state", item.State.ToString()), ("$err", item.ErrorCode), ("$eargs", WriteArgs(item.ErrorArgs)), ("$dlang", item.DetectedLanguage),
         ("$doubt", item.LanguageDoubtful ? 1 : 0), ("$agree", item.LanguageAgreeing), ("$counted", item.LanguageCounted),
-        ("$mlang", item.ManualLanguage),
+        ("$mlang", item.ManualLanguage), ("$track", item.AudioTrack), ("$omtime", item.OriginalMtime),
     ];
 
     static string Id(Guid id) => id.ToString("D");

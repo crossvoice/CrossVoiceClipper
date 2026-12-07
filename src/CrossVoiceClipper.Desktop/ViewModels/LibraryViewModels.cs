@@ -251,7 +251,8 @@ public sealed class ClipDetail : ObservableObject
         MainCommand = new RelayCommand(() => _ = _owner.SaveAsync(this), () => CanMain);
         SkipCommand = new RelayCommand(() => _owner.Skip(this), () => !_saving);
         RejectCommand = new RelayCommand(() => _ = _owner.RejectAsync(this), () => !_saving && !IsRejected);
-        RetryCommand = new RelayCommand(() => _ = _owner.SaveAsync(this), () => !_saving);
+        // S9: «Reintentar» repeats what failed: a rejection or an undo, not a save (a save approved a pending clip).
+        RetryCommand = new RelayCommand(() => _ = (_retry ?? (() => _owner.SaveAsync(this)))(), () => !_saving);
         DiscardCommand = new RelayCommand(Reset);
         Reset();
     }
@@ -427,6 +428,21 @@ public sealed class ClipDetail : ObservableObject
     }
 
     public bool HasSaveError => SaveError is not null;
+
+    Func<Task>? _retry;
+    string _retryKey = "Clips.Edit.Retry";
+
+    /// <summary>S9: the button that repeats the failed action.</summary>
+    public string RetryText => Loc.Text(_retryKey);
+
+    /// <summary>A failed action at the editor: its message and, unless it was a save, the action «Reintentar» repeats.</summary>
+    public void SetFailure(string message, Func<Task>? retry, string retryKey)
+    {
+        _retry = retry;
+        _retryKey = retryKey;
+        Raise(nameof(RetryText));
+        SaveError = message;
+    }
 
     /// <summary>Its audio could not be played or read (S0: the error at the action).</summary>
     public string? Error
@@ -619,6 +635,7 @@ public sealed class ClipDetail : ObservableObject
         _initialCategory = NormalCategory();
         Fragments.Clear();
         SaveError = null;
+        _retry = null;
         View();
         Rebuild();
         _playedFrom = Dto.StartMs;
@@ -1343,7 +1360,7 @@ public sealed class LibraryViewModel : ObservableObject
         }
         catch (HostApiException ex)
         {
-            detail.SaveError = VoiceText.Error(ex);
+            detail.SetFailure(VoiceText.Error(ex), null, "Clips.Edit.Retry");
             if (ex.Code is ErrorCodes.ClipNotFound or ErrorCodes.ClipChanged) RefreshSoon();
         }
         finally
@@ -1368,7 +1385,7 @@ public sealed class LibraryViewModel : ObservableObject
         }
         catch (HostApiException ex)
         {
-            detail.SaveError = VoiceText.Error(ex);
+            detail.SetFailure(VoiceText.Error(ex), () => RejectAsync(detail), "Clips.Edit.RetryReject");
             if (ex.Code is ErrorCodes.ClipNotFound or ErrorCodes.ClipChanged) RefreshSoon();
         }
         finally
@@ -1402,7 +1419,7 @@ public sealed class LibraryViewModel : ObservableObject
         }
         catch (HostApiException ex)
         {
-            if (Detail is { } detail) detail.SaveError = VoiceText.Error(ex);
+            if (Detail is { } detail) detail.SetFailure(VoiceText.Error(ex), () => UndoAsync(clipId), "Clips.Edit.RetryUndo");
             else _shell.ShowError(ex);
         }
     }

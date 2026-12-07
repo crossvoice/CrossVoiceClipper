@@ -34,7 +34,17 @@ public sealed record LibraryDto(
     long UsedBytes,
     string? DriveName,
     long? FreeBytes,
-    long? TotalBytes);
+    long? TotalBytes,
+    LibraryRecoveryDto? Recovery = null);
+
+/// <summary>S9: a library move that a closed Clipper interrupted, and what the next start did about it, shown once on the
+/// Projects page until dismissed. <see cref="Kind"/> is <see cref="Undone"/> (the projects already moved went back to
+/// <see cref="From"/>) or <see cref="Finished"/> (the library was already in <see cref="To"/>; the old copy was removed).</summary>
+public sealed record LibraryRecoveryDto(string Kind, string From, string To, int Projects)
+{
+    public const string Undone = "undone";
+    public const string Finished = "finished";
+}
 
 public sealed record LibraryCheckRequest(string Path);
 

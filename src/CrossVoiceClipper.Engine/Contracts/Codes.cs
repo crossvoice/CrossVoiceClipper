@@ -116,6 +116,8 @@ public static class ErrorCodes
     public const string ClipEditInvalid = "clip.edit_invalid";
     /// <summary>S7: the clip changed since the editor read it (another save, an extraction or a reclassification).</summary>
     public const string ClipChanged = "clip.changed";
+    /// <summary>S9: a decision in the Library could not write its audio because the library's disk is full; nothing changed.</summary>
+    public const string ClipDiskFull = "clip.disk_full";
     /// <summary>S7: nothing to undo, or a later change of one of its clips must be undone first.</summary>
     public const string ClipUndoUnavailable = "clip.undo_unavailable";
     // S8: exports (D116–D121).
@@ -166,7 +168,7 @@ public static class ErrorCodes
         SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
-        PreparationFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipUndoUnavailable,
+        PreparationFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipDiskFull, ClipUndoUnavailable,
         ExportProfileNotFound, ExportProfileNameEmpty, ExportProfileNameTooLong, ExportProfileNameTaken, ExportProfileReadOnly,
         ExportProfileInvalid, ExportFolderUnavailable, ExportBlocked, ExportNameTaken, ExportDiskFull, ExportFailed,
         ExportProfileNameInvalid, ExportFolderInLibrary, ExportFileInUse, ExportIncomplete, ExportToolsMissing,
@@ -258,9 +260,20 @@ public static class EventCodes
     /// <summary>A file of an earlier export changed outside Clipper, so it was left as it is (D118).</summary>
     public const string ExportFileUntouched = "export.file_untouched";
 
+    /// <summary>S9 retention: what a sweep removed (edits past 7 days, files nothing names, a database compacted).</summary>
+    public const string RetentionDone = "retention.done";
+    /// <summary>S9 retention: a sweep that could not finish; it is tried again at the next open or start.</summary>
+    public const string RetentionFailed = "retention.failed";
+    /// <summary>S9: a project caught in a rename of its letter case got its folder's name back.</summary>
+    public const string ProjectRestored = "project.restored";
+    /// <summary>S9: a day's diagnostics file reached its limit; what followed that day was not written.</summary>
+    public const string DiagnosticsDayFull = "diagnostics.day_full";
+    /// <summary>S9: a library move interrupted by a closed Clipper was undone or finished at the next start.</summary>
+    public const string LibraryMoveRecovered = "library.move_recovered";
+
     public static readonly IReadOnlyList<string> All =
     [
-        HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
+        RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
         LibraryMoved, LibraryOldCopyLeft, LibraryMoveIncomplete, ProjectCreated, ProjectRenamed,
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,

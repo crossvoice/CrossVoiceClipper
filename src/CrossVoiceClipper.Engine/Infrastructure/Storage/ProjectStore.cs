@@ -259,6 +259,20 @@ internal static partial class ProjectStore
                    utc TEXT NOT NULL
                );
                """),
+        // S9: what the language model answered for a file not stored yet and its «Modelo local» box, kept across a
+        // restart (§15); the audio track a source chose and the one each file used (D129).
+        new(9, """
+               CREATE TABLE extraction_memo (
+                   item_id TEXT PRIMARY KEY REFERENCES source_items(id) ON DELETE CASCADE,
+                   memo_key TEXT NOT NULL,
+                   units TEXT NOT NULL,
+                   console TEXT NOT NULL,
+                   updated_utc TEXT NOT NULL
+               );
+               ALTER TABLE sources ADD COLUMN audio_track TEXT NULL;
+               ALTER TABLE source_items ADD COLUMN audio_track TEXT NULL;
+               ALTER TABLE source_items ADD COLUMN original_mtime INTEGER NULL;
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);
@@ -457,6 +471,30 @@ internal static partial class ProjectStore
         foreach (var (name, value) in parameters) command.Parameters.AddWithValue(name, value ?? DBNull.Value);
         command.ExecuteNonQuery();
     }
+
+    /// <summary>S9 retention: SQLite never gives back the pages of deleted rows (a removed source's phrases, a whole
+    /// Library extracted again), so a database whose free pages are at least <see cref="CompactFreeBytes"/> and a
+    /// quarter of the file is rewritten whole. Gives the bytes freed, or null when nothing was done. Called at the
+    /// project's open, when nothing else uses it.</summary>
+    public static long? CompactIfWorthIt(string projectFolder) => SqliteStore.Guard("project compact", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        long Pragma(string name)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = $"PRAGMA {name};";
+            return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+        }
+        var pageSize = Pragma("page_size");
+        var pages = Pragma("page_count");
+        var free = Pragma("freelist_count");
+        if (free * pageSize < CompactFreeBytes || free * 4 < pages) return (long?)null;
+        SqliteStore.Execute(connection, "VACUUM;");
+        return free * pageSize;
+    });
+
+    /// <summary>S9: the free space that makes a project database worth compacting.</summary>
+    internal static long CompactFreeBytes { get; set; } = 16L * 1024 * 1024;
 
     internal static SqliteConnection OpenForTests(string projectFolder) => SqliteStore.Open(DatabasePath(projectFolder));
 }

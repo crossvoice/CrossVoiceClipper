@@ -203,7 +203,22 @@ public sealed partial class ClipperEngine
             var clips = Path.Combine(folder, ClipsFolder);
             var reused = after.Select(a => a.Id).ToHashSet();
             var replacedFiles = before.Where(b => !reused.Contains(b.Id)).ToList();
-            ProjectStore.ApplyEdit(folder, before[0].ItemId, kind, before, after, _time.GetUtcNow(), editId =>
+            try
+            {
+                ApplyEditWithMasters();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // S9: a master that cannot be copied (a full disk, a locked file) stores nothing and is a storage error, not
+                // an unexpected one; what it left in «clips» goes at the project's next open (§15).
+                throw new ClipperException(IsDiskFull(ex) ? ErrorCodes.ClipDiskFull : ErrorCodes.StorageFailed, ex.Message,
+                    ClipperException.Arg("drive", Path.GetPathRoot(folder)?.TrimEnd('\\') ?? ""), ex);
+            }
+            if (work is null) return;
+            foreach (var old in replacedFiles) TryDelete(MasterPath(folder, old));
+            return;
+
+            void ApplyEditWithMasters() => ProjectStore.ApplyEdit(folder, before[0].ItemId, kind, before, after, _time.GetUtcNow(), editId =>
             {
                 if (work is null) return;
                 Directory.CreateDirectory(clips);
@@ -218,8 +233,6 @@ public sealed partial class ClipperEngine
                 foreach (var product in after)
                     File.Copy(Path.Combine(work, $"{product.Id}.wav"), Path.Combine(clips, $"{product.Id}.wav"), overwrite: true);
             });
-            if (work is null) return;
-            foreach (var old in replacedFiles) TryDelete(MasterPath(folder, old));
         }
     }
 
@@ -237,17 +250,19 @@ public sealed partial class ClipperEngine
 
     /// <summary>Retention (review 10): history folders whose edit no longer exists (a removed source's edits went with
     /// its rows) are deleted. Called inside the Engine's lock with the masters sweep.</summary>
-    static void SweepHistory(string folder)
+    static int SweepHistory(string folder)
     {
         var history = Path.Combine(folder, ClipsFolder, HistoryFolder);
-        if (!Directory.Exists(history)) return;
+        if (!Directory.Exists(history)) return 0;
         var edits = ProjectStore.ReadEdits(folder).Select(e => e.Id).ToHashSet();
+        var removed = 0;
         foreach (var path in Directory.EnumerateDirectories(history))
         {
             if (long.TryParse(Path.GetFileName(path), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && edits.Contains(id)) continue;
-            try { Directory.Delete(path, recursive: true); }
+            try { Directory.Delete(path, recursive: true); removed++; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+        return removed;
     }
 
     /// <summary>Review 4: clips whose translation was cleared are translated at once when the language model is already

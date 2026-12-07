@@ -115,8 +115,10 @@ public sealed record ModelLineDto(string Fragment, string? CategoryId, string? C
 public sealed record ModelResponseDto(int Sequence, ModelResponseKind Kind, int Batch, int Batches, int Attempt, bool OneByOne, IReadOnlyList<ModelLineDto> Lines);
 
 /// <summary>The «Modelo local» box of a file: the model's activity and its latest responses, kept in memory
-/// while the Clipper runs (the prototype's model console); <see cref="Trimmed"/> when older ones were dropped.</summary>
-public sealed record ExtractionConsoleDto(Guid ProjectId, Guid ItemId, ModelActivity Activity, bool Trimmed, IReadOnlyList<ModelResponseDto> Responses);
+/// while the Clipper runs (the prototype's model console); <see cref="Trimmed"/> when older ones were dropped. S9: a file not
+/// stored yet keeps them across a restart, and <see cref="Restored"/> says how many of the first came from before it.</summary>
+public sealed record ExtractionConsoleDto(Guid ProjectId, Guid ItemId, ModelActivity Activity, bool Trimmed, IReadOnlyList<ModelResponseDto> Responses,
+    int Restored = 0);
 
 /// <summary>The Extraction tab (61 A): whether it runs, the totals and every file. <see cref="CanStart"/> is
 /// false until one file is prepared and one character recognized (README point 1).</summary>

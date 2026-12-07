@@ -760,8 +760,11 @@ public sealed partial class ClipperEngine
         try
         {
             var size = files.Sum(f => new FileInfo(f).Length);
-            if (_recycleBin.Check(folder, size).Fits) _recycleBin.RecycleFiles(files);
-            else foreach (var file in files) File.Delete(file);
+            if (!_recycleBin.Check(folder, size).Fits) foreach (var file in files) File.Delete(file);
+            else
+                try { _recycleBin.RecycleFiles(files); }
+                // S9: the shell would have deleted them permanently: copies Clipper can write again, deleted as on a volume without a Bin.
+                catch (ClipperException ex) when (ex.Code == ErrorCodes.RecycleBinUnavailable) { foreach (var file in files) File.Delete(file); }
         }
         catch (Exception ex) when (ex is ClipperException or IOException or UnauthorizedAccessException)
         {

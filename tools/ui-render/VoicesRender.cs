@@ -594,9 +594,11 @@ sealed class VoiceFakes
             case "get_Ready": return true;
             case "CopyAudioAsync":
                 var (input, output, progress) = ((string)args[0]!, (string)args[1]!, (Action<double>?)args[2]);
+                var track = args.Length > 4 && args[4] is int chosen ? chosen : 0;
                 return EngineTypes.Later(EngineTypes.Get("Infrastructure.Media.AudioCopy"), Task.Run<object>(() =>
                 {
                     var parts = System.IO.File.ReadAllText(input).Split(' ');
+                    if (track > 0) parts[1] += "#" + track;
                     progress?.Invoke(0.5);
                     System.IO.File.WriteAllText(output, "FLAC " + parts[1]);
                     var duration = long.Parse(parts[2]);
@@ -612,8 +614,32 @@ sealed class VoiceFakes
             case "DecodeAsync":
                 // Silence: the renders never listen.
                 return Task.FromResult(new byte[(long)args[2]! * 48 * 2]);
+            // S9 (D129): a file named «… (eng+,spa~Castellano).mkv» brings those tracks («+» the default, «~» a title); any other, one.
+            case "ProbeTracksAsync":
+                return Task.FromResult<IReadOnlyList<AudioTrackDto>>(Tracks((string)args[0]!));
+            case "DurationMsAsync":
+                return Task.FromResult(long.Parse(System.IO.File.ReadAllText((string)args[0]!).Split(' ')[2]));
+            case "DecodeTrackAsync":
+                return Task.FromResult(new byte[(long)args[3]! * 48 * 2]);
             default: throw new NotSupportedException(method.Name);
         }
+    }
+
+    static List<AudioTrackDto> Tracks(string path)
+    {
+        var name = Path.GetFileNameWithoutExtension(path);
+        var open = name.LastIndexOf('(');
+        if (open < 0 || !name.EndsWith(')')) return [new AudioTrackDto(0, null, null, 2, true)];
+        var tracks = name[(open + 1)..^1].Split(',').Select((spec, i) =>
+        {
+            var main = spec.EndsWith('+');
+            var clean = spec.TrimEnd('+');
+            var title = clean.Contains('~') ? clean[(clean.IndexOf('~') + 1)..] : null;
+            var language = clean.Split('~')[0];
+            return new AudioTrackDto(i, language == "-" ? null : language, title, i == 0 ? 6 : 2, main);
+        }).ToList();
+        var first = tracks.FindIndex(t => t.Main);
+        return tracks.Select((t, i) => t with { Main = i == (first < 0 ? 0 : first) }).ToList();
     }
 
     object? Language(MethodInfo method, object?[] args)

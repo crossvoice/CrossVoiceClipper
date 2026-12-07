@@ -201,6 +201,8 @@ internal static partial class ProjectStore
         Write(projectFolder, "extraction write", (connection, transaction) =>
         {
             var item = Id(extraction.ItemId);
+            // S9: once a file is stored, its answers are no longer needed.
+            DeleteMemoIn(connection, transaction, extraction.ItemId);
             if (!Exists(connection, transaction, "SELECT 1 FROM source_items WHERE id = $id;", item)) return;
             var existing = QueryIn(connection, transaction, $"SELECT {Columns(connection)} FROM clips WHERE item_id = '{item}';", ReadClip);
             var kept = existing.Where(c => c.State != ClipState.Pending).ToList();
@@ -270,7 +272,11 @@ internal static partial class ProjectStore
     /// <summary>«Reintentar» or «Volver a extraer»: the file's extraction record goes, so it is queued again.</summary>
     public static void ClearExtraction(string projectFolder, Guid itemId) =>
         Write(projectFolder, "extraction write", (connection, transaction) =>
-            Run(connection, transaction, "DELETE FROM extractions WHERE item_id = $id;", ("$id", Id(itemId))));
+        {
+            Run(connection, transaction, "DELETE FROM extractions WHERE item_id = $id;", ("$id", Id(itemId)));
+            // S9: a file extracted again starts over, as its answers in memory do.
+            DeleteMemoIn(connection, transaction, itemId);
+        });
 
     /// <summary>Stores the translations of clips (D32), by clip id.</summary>
     public static void SaveTranslations(string projectFolder, IReadOnlyDictionary<string, string> translations, string language) =>

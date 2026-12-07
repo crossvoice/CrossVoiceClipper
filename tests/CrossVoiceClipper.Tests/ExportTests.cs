@@ -335,6 +335,7 @@ static class ExportTests
             var before = s.Engine.GetClips(s.Project).Clips.Select(c => (c.Id, c.State)).OrderBy(c => c.Id).ToList();
             using (var connection = Engine.Infrastructure.Storage.ProjectStore.OpenForTests(s.W.ProjectFolder))
                 Engine.Infrastructure.Storage.SqliteStore.Execute(connection, """
+                    DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports;
                     DELETE FROM schema_migrations WHERE version >= 8;
                     """);

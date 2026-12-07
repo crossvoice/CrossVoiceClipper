@@ -90,7 +90,7 @@ public partial class TemplateNameDialog : Window
             ErrorText.Visibility = Visibility.Collapsed;
             return;
         }
-        ErrorText.Text = NameCodes.Contains(ex.Code)
+        ErrorText.Message = NameCodes.Contains(ex.Code)
             ? Display.ErrorHelp(ex.Code, ex.Error.Args)
             : Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
         ErrorText.Visibility = Visibility.Visible;

@@ -262,6 +262,7 @@ static class EditingTests
             // The S5 schema: version 6, without «reviewed», «category_hash», the history and S8's export tables.
             using (var connection = ProjectStore.OpenForTests(s.W.ProjectFolder))
                 SqliteStore.Execute(connection, """
+                    DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; ALTER TABLE clips DROP COLUMN reviewed; ALTER TABLE clips DROP COLUMN category_hash;
                     DELETE FROM schema_migrations WHERE version >= 7;
                     """);

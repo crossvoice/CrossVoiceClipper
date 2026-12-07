@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text.Json;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.FileSystem;
@@ -170,7 +171,7 @@ public sealed partial class ClipperEngine
         int? percent = item.State is SourceItemState.Downloading or SourceItemState.Copying && progress.TryGetValue(item.Id, out var p) ? p : null;
         return new SourceItemDto(item.Id, item.Name, item.RelativePath, item.DurationMs, item.State, percent, item.ErrorCode,
             item.ErrorArgs ?? new Dictionary<string, string>(), language, item.AudioBytes ?? 0,
-            item.AudioFile is null ? null : AudioPath(folder, item.AudioFile), item.AddedByWatch);
+            item.AudioFile is null ? null : AudioPath(folder, item.AudioFile), item.AddedByWatch, Track: TrackUsed(item));
     }
 
     /// <summary>S4: a file's preparation and the voices heard in it (53 A).</summary>
@@ -241,7 +242,8 @@ public sealed partial class ClipperEngine
                         throw new ClipperException(ErrorCodes.SourceFileUnsupported, string.Join(", ", paths), ClipperException.Arg("name", Path.GetFileName(paths[0])));
                     foreach (var path in valid)
                     {
-                        var source = new SourceRecord(Guid.NewGuid(), SourceKind.File, Path.GetFileNameWithoutExtension(path), path, now, position++, null, null, null);
+                        var source = new SourceRecord(Guid.NewGuid(), SourceKind.File, Path.GetFileNameWithoutExtension(path), path, now, position++, null, null, null,
+                            TrackJson(request.Track));
                         ProjectStore.AddSource(folder, source, [new SourceItemRecord(Guid.NewGuid(), source.Id, Path.GetFileName(path), null, 0, now, false)]);
                         added.Add(source.Id);
                     }
@@ -254,7 +256,7 @@ public sealed partial class ClipperEngine
                     if (data.Sources.FirstOrDefault(s => s.Kind == SourceKind.Folder && Folders.Nested(s.Origin, path)) is { } same)
                         throw new ClipperException(ErrorCodes.SourceDuplicate, path, new Dictionary<string, string> { ["name"] = Path.GetFileName(path), ["source"] = same.Name });
                     var name = Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar)) is { Length: > 0 } n ? n : path;
-                    var source = new SourceRecord(Guid.NewGuid(), SourceKind.Folder, name, path, now, position, null, null, null);
+                    var source = new SourceRecord(Guid.NewGuid(), SourceKind.Folder, name, path, now, position, null, null, null, TrackJson(request.Track));
                     var items = folderFiles.Select((f, i) => new SourceItemRecord(Guid.NewGuid(), source.Id, Path.GetFileName(f), Path.GetRelativePath(path, f), i, now, false)).ToList();
                     ProjectStore.AddSource(folder, source, items);
                     added.Add(source.Id);
@@ -283,6 +285,42 @@ public sealed partial class ClipperEngine
         if (request.Kind == SourceKind.Folder) RefreshWatch();
         KickAcquisition();
         return result;
+    }
+
+    static string? TrackJson(SourceTrackChoice? choice) => choice is null ? null : JsonSerializer.Serialize(choice);
+
+    /// <summary>S9 (91 A): the audio tracks of the files or folder about to be added, read before anything is added, so the
+    /// dialog asks which one only when they bring several. Up to <see cref="TrackProbeLimit"/> files of a folder are read.</summary>
+    public async Task<TrackProbeDto> ProbeTracksAsync(Guid projectId, TrackProbeRequest request, CancellationToken cancellation = default)
+    {
+        lock (_sync) ProjectFolder(projectId);
+        if (!_media.Ready) return new TrackProbeDto(0, 0, [], [], null);
+        IReadOnlyList<string> files;
+        try
+        {
+            files = request.Kind == SourceKind.Folder
+                ? request.Paths is [var folder] && Directory.Exists(folder) ? MediaFiles.Enumerate(Path.GetFullPath(folder)) : []
+                : [.. request.Paths.Where(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p) && MediaFiles.IsMedia(p)).Select(Path.GetFullPath)];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { files = []; }
+        var probed = new List<(string, IReadOnlyList<AudioTrackDto>)>();
+        foreach (var file in files.Take(TrackProbeLimit))
+            probed.Add((file, await _media.ProbeTracksAsync(file, cancellation).ConfigureAwait(false)));
+        var summary = AudioTracks.Summarize(probed);
+        return summary.Sample is { } sample ? summary with { SampleDurationMs = await _media.DurationMsAsync(sample, cancellation).ConfigureAwait(false) } : summary;
+    }
+
+    const int TrackProbeLimit = 200;
+
+    /// <summary>S9 (91 A «Escuchar»): a piece of a track of a file not added yet, decoded by the Host as S4's listening, at
+    /// most 30 s.</summary>
+    public Task<byte[]> TrackAudioAsync(TrackAudioRequest request, CancellationToken cancellation = default)
+    {
+        if (!File.Exists(request.Path) || !MediaFiles.IsMedia(request.Path))
+            throw new ClipperException(ErrorCodes.SourcePathInvalid, request.Path, ClipperException.Arg("path", request.Path));
+        if (request.Track < 0 || request.StartMs < 0 || request.LengthMs is <= 0 or > 30_000)
+            throw new ClipperException(ErrorCodes.InvalidRequest, $"track {request.Track} {request.StartMs}+{request.LengthMs}");
+        return _media.DecodeTrackAsync(request.Path, request.Track, request.StartMs, request.LengthMs, cancellation);
     }
 
     /// <summary>Reads a link before it is added (42 A): its title, length and the size of its audio,
@@ -374,7 +412,21 @@ public sealed partial class ClipperEngine
             var items = data.ItemsOf(sourceId).ToList();
             WaitForDecodes();
             var aside = MoveAudioAside(folder, items.Where(i => i.AudioFile is not null).ToList(), source.Name);
-            ProjectStore.DeleteSource(folder, sourceId);
+            try
+            {
+                ProjectStore.DeleteSource(folder, sourceId);
+            }
+            catch (ClipperException)
+            {
+                // Review of S9: rows that could not be deleted keep their copies, which go back where they were.
+                if (aside is not null)
+                    try { ReturnReferencedCopies(folder, aside); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ClipperException)
+                    {
+                        SafeLog(DiagnosticLevels.Error, EventCodes.ProjectLeftover, ClipperException.Arg("path", aside), ex.Message);
+                    }
+                throw;
+            }
             // Files hidden as duplicates of this source's audio elsewhere are now the only copy: they go on.
             var removedIds = items.Select(i => i.Id.ToString("D")).ToHashSet();
             foreach (var orphan in data.Items.Where(i => i.SourceId != sourceId && i.State == SourceItemState.Duplicate
@@ -446,8 +498,11 @@ public sealed partial class ClipperEngine
         try
         {
             var bytes = Directory.EnumerateFiles(aside).Sum(f => new FileInfo(f).Length);
-            if (_recycleBin.Check(aside, bytes).Fits) _recycleBin.Recycle(aside);
-            else Directory.Delete(aside, recursive: true);
+            if (!_recycleBin.Check(aside, bytes).Fits) Directory.Delete(aside, recursive: true);
+            else
+                try { _recycleBin.Recycle(aside); }
+                // S9: the shell would have deleted them permanently: they are Clipper's own copies, deleted as when they do not fit.
+                catch (ClipperException ex) when (ex.Code == ErrorCodes.RecycleBinUnavailable) { Directory.Delete(aside, recursive: true); }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ClipperException)
         {
@@ -1096,6 +1151,8 @@ public sealed partial class ClipperEngine
     {
         var (source, item) = Current(job);
         string input;
+        // S9 (D129): the audio track copied; links keep the video's main audio (D131 point 10).
+        var track = 0;
         if (source.Kind == SourceKind.Link)
         {
             if (!_links.Ready) throw new ClipperException(ErrorCodes.SourceToolsMissing, "yt-dlp or Deno is not installed");
@@ -1115,12 +1172,25 @@ public sealed partial class ClipperEngine
             // A file still being written (a download, a copy) waits until it is complete.
             if (!FileIsFree(input)) throw new FileBusyException(input);
             item = Change(job, i => i with { State = SourceItemState.Copying, ErrorCode = null, ErrorArgs = null });
-            var (size, sha) = await HashFileAsync(input, stop).ConfigureAwait(false);
-            if (FindDuplicate(job, original: sha) is { } twin) return DropDuplicate(job, twin, input, sha, size);
-            item = Change(job, i => i with { OriginalSize = size, OriginalSha256 = sha });
+            // S9 (D129, D131): the track the source chose; a file of one track has nothing to choose.
+            var tracks = await _media.ProbeTracksAsync(input, stop).ConfigureAwait(false);
+            var used = tracks.Count > 1 ? AudioTracks.Resolve(tracks, TrackChoice(source)) : null;
+            track = used?.Index ?? 0;
+            var usedJson = used is null ? null : JsonSerializer.Serialize(used);
+            item = Change(job, i => i with { AudioTrack = usedJson });
+            // S9: an original already hashed and unchanged since (same size and write time) is not read again, so a retry or
+            // a copy interrupted by a restart does not hash a multi-gigabyte file every time.
+            var original = new FileInfo(input);
+            var (size, mtime) = (original.Length, original.LastWriteTimeUtc.Ticks);
+            var sha = item.OriginalSha256 is { } known && item.OriginalSize == size && item.OriginalMtime == mtime
+                ? known
+                : (await HashFileAsync(input, stop).ConfigureAwait(false)).Sha;
+            // The same bytes copied from another track are other audio (D131 point 8).
+            if (FindDuplicate(job, original: sha, track: track) is { } twin) return DropDuplicate(job, twin, input, sha, size);
+            item = Change(job, i => i with { OriginalSize = size, OriginalSha256 = sha, OriginalMtime = mtime });
         }
         var flac = Path.Combine(work, "audio.flac");
-        var copy = await _media.CopyAudioAsync(input, flac, p => Progress(job, p), stop).ConfigureAwait(false);
+        var copy = await _media.CopyAudioAsync(input, flac, p => Progress(job, p), stop, track).ConfigureAwait(false);
         if (FindDuplicate(job, audio: copy.AudioSha256) is { } same) return DropDuplicate(job, same, input, null, null);
 
         // The language is detected while the copy is still outside the project, so a rename of the
@@ -1236,14 +1306,31 @@ public sealed partial class ClipperEngine
         SafeLog(DiagnosticLevels.Info, EventCodes.SourceLanguageDetected, new Dictionary<string, string> { ["name"] = item.Name, ["language"] = decision.Code ?? "" });
     }
 
-    SourceItemRecord? FindDuplicate(Job job, string? original = null, string? audio = null)
+    SourceItemRecord? FindDuplicate(Job job, string? original = null, string? audio = null, int track = 0)
     {
         lock (_sync)
         {
             var data = ProjectStore.ReadSources(ProjectFolder(job.ProjectId));
             return data.Items.FirstOrDefault(i => i.Id != job.ItemId && i.State != SourceItemState.Duplicate
-                && ((original is not null && i.OriginalSha256 == original) || (audio is not null && i.AudioSha256 == audio)));
+                && ((original is not null && i.OriginalSha256 == original && TrackUsed(i)?.Index is var index && (index ?? 0) == track)
+                    || (audio is not null && i.AudioSha256 == audio)));
         }
+    }
+
+    /// <summary>S9: the track a source chose (D129), or null for the first track, as before S9.</summary>
+    static SourceTrackChoice? TrackChoice(SourceRecord source)
+    {
+        if (source.AudioTrack is null) return null;
+        try { return JsonSerializer.Deserialize<SourceTrackChoice>(source.AudioTrack); }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>S9: the track a file was copied from, when it brought several.</summary>
+    static AudioTrackUsedDto? TrackUsed(SourceItemRecord item)
+    {
+        if (item.AudioTrack is null) return null;
+        try { return JsonSerializer.Deserialize<AudioTrackUsedDto>(item.AudioTrack); }
+        catch (JsonException) { return null; }
     }
 
     /// <summary>The same audio is never added twice (D80 point 3). Inside one watched folder, a file
@@ -1306,8 +1393,12 @@ public sealed partial class ClipperEngine
         RaiseSources(job.ProjectId);
     }
 
+    /// <summary>S9: how many originals were hashed in this process (the tests check a retry does not hash again).</summary>
+    internal static int OriginalHashes;
+
     static async Task<(long Size, string Sha)> HashFileAsync(string path, CancellationToken stop)
     {
+        Interlocked.Increment(ref OriginalHashes);
         await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan | FileOptions.Asynchronous);
         var hash = await SHA256.HashDataAsync(stream, stop).ConfigureAwait(false);
         return (stream.Length, Convert.ToHexStringLower(hash));

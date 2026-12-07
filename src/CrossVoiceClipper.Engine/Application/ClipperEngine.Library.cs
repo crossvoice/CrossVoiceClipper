@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.FileSystem;
@@ -17,20 +18,21 @@ public sealed partial class ClipperEngine
             var root = ConfiguredRoot();
             if (root is null) return new LibraryDto(null, false, false, 0, 0, null, null, null);
             if (!Directory.Exists(root)) return Unavailable(root, $"{root} does not exist or is not reachable");
+            TidyLibrary(root);
             List<ScannedProject> projects;
             try { projects = Scan(root); }
             catch (ClipperException ex) { return Unavailable(root, ex.Detail); }
             NoteAvailability(root, true, null);
             var used = projects.Sum(p => SafeMeasure(p.Folder).Bytes);
             var (free, total) = Space(root);
-            return new LibraryDto(root, true, true, projects.Count, used, DriveName(root), free, total);
+            return new LibraryDto(root, true, true, projects.Count, used, DriveName(root), free, total, ReadRecovery());
         }
     }
 
     LibraryDto Unavailable(string root, string? detail)
     {
         NoteAvailability(root, false, detail);
-        return new LibraryDto(root, true, false, 0, 0, DriveName(root), null, null);
+        return new LibraryDto(root, true, false, 0, 0, DriveName(root), null, null, ReadRecovery());
     }
 
     /// <summary>Records in diagnostics when the library stops or starts being reachable, once
@@ -118,7 +120,10 @@ public sealed partial class ClipperEngine
         var conflicts = projects.Where(p => Directory.Exists(Path.Combine(target, p.FolderName))).Select(p => p.FolderName).ToList();
         if (conflicts.Count > 0)
             throw new ClipperException(ErrorCodes.LibraryMoveConflict, string.Join(", ", conflicts), ClipperException.Arg("names", string.Join(", ", conflicts)));
-        var sameVolume = !_forceCopy && Folders.SameVolume(current, target);
+        // Review of S9: Windows moves a folder only between paths with the same root, even on one volume (a junction, a
+        // volume mounted in a folder), so those are copied.
+        var sameVolume = !_forceCopy && Folders.SameVolume(current, target)
+            && string.Equals(Path.GetPathRoot(current), Path.GetPathRoot(target), StringComparison.OrdinalIgnoreCase);
         if (!sameVolume)
         {
             var needed = projects.Sum(p => SafeMeasure(p.Folder).Bytes);
@@ -131,6 +136,8 @@ public sealed partial class ClipperEngine
         var index = 0;
         var failing = "";
         WaitForDecodes();
+        // S9: a journal first, so a Clipper closed in the middle is put right at the next start (RecoverLibraryMove).
+        WriteMoveJournal(new LibraryMoveJournal(current, target, !sameVolume, [.. projects.Select(p => p.FolderName)]));
         try
         {
             foreach (var project in projects)
@@ -161,6 +168,8 @@ public sealed partial class ClipperEngine
                         new Dictionary<string, string> { ["name"] = Path.GetFileName(to), ["path"] = to }, undo.Message);
                 }
             }
+            // Projects that could not be put back keep the journal, so the next start tries again.
+            if (stranded.Count == 0) DeleteMoveJournal();
             if (stranded.Count > 0)
                 throw new ClipperException(ErrorCodes.LibraryMovePartial, ex.Message,
                     new Dictionary<string, string> { ["names"] = string.Join(", ", stranded), ["path"] = target }, ex);
@@ -177,6 +186,7 @@ public sealed partial class ClipperEngine
                 }
             }
         }
+        DeleteMoveJournal();
         Progress(projects.Count, projects.Count, null);
         Log(DiagnosticLevels.Info, EventCodes.LibraryMoved, new Dictionary<string, string>
         {
@@ -201,19 +211,150 @@ public sealed partial class ClipperEngine
         catch (ArgumentException) { return null; }
     }
 
-    static (long? Free, long? Total) Space(string path)
+    // S9: the volume that holds the folder, also one mounted in a folder (not the drive letter's).
+    static (long? Free, long? Total) Space(string path) => Folders.Space(path);
+
+    // ------------------------------------------------------------------ S9: an interrupted move
+
+    /// <summary>What a library move is doing, written before anything moves (S9, §15).</summary>
+    sealed record LibraryMoveJournal(string From, string To, bool Copy, IReadOnlyList<string> Projects);
+
+    const string MoveJournalFile = "library-move.json";
+    const string RecoveryKey = "library_recovery";
+
+    string MoveJournalPath => Path.Combine(_dataDirectory, MoveJournalFile);
+
+    void WriteMoveJournal(LibraryMoveJournal journal)
+    {
+        var temporary = MoveJournalPath + ".tmp";
+        File.WriteAllText(temporary, JsonSerializer.Serialize(journal));
+        File.Move(temporary, MoveJournalPath, overwrite: true);
+    }
+
+    void DeleteMoveJournal()
+    {
+        try { File.Delete(MoveJournalPath); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log(DiagnosticLevels.Warning, EventCodes.LibraryMoveIncomplete, ClipperException.Arg("path", MoveJournalPath), ex.Message);
+        }
+    }
+
+    /// <summary>At start, when a library move was interrupted (S9): the stored root says how far it got. Before the
+    /// switch, the projects already moved go back (on one drive) or the copies made so far are deleted (across drives);
+    /// after it, the old copies are removed (across drives). The cheap moves back happen at once, before anything reads the
+    /// library; deleting copies, which can be many gigabytes, happens in the background (review of S9). The user is told once,
+    /// only when something was done. While a folder cannot be reached, or a step fails, the journal stays for the next start.
+    /// Nothing here ever stops the Host from starting.</summary>
+    void RecoverLibraryMove()
     {
         try
         {
-            var root = Path.GetPathRoot(path);
-            if (string.IsNullOrEmpty(root)) return (null, null);
-            var drive = new DriveInfo(root);
-            return drive.IsReady ? (drive.AvailableFreeSpace, drive.TotalSize) : (null, null);
+            if (!File.Exists(MoveJournalPath)) return;
+            var journal = JsonSerializer.Deserialize<LibraryMoveJournal>(File.ReadAllText(MoveJournalPath));
+            if (journal is not { From.Length: > 0, To.Length: > 0, Projects: not null })
+            {
+                Log(DiagnosticLevels.Warning, EventCodes.LibraryMoveIncomplete, ClipperException.Arg("path", MoveJournalPath), "unreadable journal");
+                DeleteMoveJournal();
+                return;
+            }
+            if (!Directory.Exists(journal.From) || !Directory.Exists(journal.To))
+            {
+                Log(DiagnosticLevels.Warning, EventCodes.LibraryMoveIncomplete, ClipperException.Arg("path", journal.To), "a folder of the move cannot be reached; tried at the next start");
+                return;
+            }
+            var root = ConfiguredRoot();
+            var switched = root is not null && Folders.SamePath(root, journal.To);
+            if (!journal.Copy)
+            {
+                // On one drive each project moved whole. Before the switch, one in the new folder goes back; after it, the
+                // move had finished and there is nothing to do.
+                var back = 0;
+                var complete = true;
+                if (!switched)
+                    foreach (var name in journal.Projects)
+                    {
+                        var (from, to) = (Path.Combine(journal.From, name), Path.Combine(journal.To, name));
+                        if (!Directory.Exists(to) || Directory.Exists(from)) continue;
+                        try { Directory.Move(to, from); back++; }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                        {
+                            complete = false;
+                            Log(DiagnosticLevels.Warning, EventCodes.LibraryMoveIncomplete, new Dictionary<string, string> { ["name"] = name, ["path"] = to }, ex.Message);
+                        }
+                    }
+                if (!complete) return;
+                if (!switched) TellRecovery(new LibraryRecoveryDto(LibraryRecoveryDto.Undone, journal.From, journal.To, back));
+                DeleteMoveJournal();
+                return;
+            }
+            // Across drives the deletes run in the background: before the switch the copies (the originals are intact), after
+            // it the old folders (the copies were verified before the switch).
+            var doomed = journal.Projects
+                .Select(name => (Delete: Path.Combine(switched ? journal.From : journal.To, name), Keep: Path.Combine(switched ? journal.To : journal.From, name)))
+                .Where(p => Directory.Exists(p.Delete) && Directory.Exists(p.Keep)).ToList();
+            if (doomed.Count == 0)
+            {
+                DeleteMoveJournal();
+                return;
+            }
+            _moveRecovery = Task.Run(() =>
+            {
+                var complete = true;
+                foreach (var (delete, _) in doomed)
+                {
+                    Folders.TryDelete(delete);
+                    if (!Directory.Exists(delete)) continue;
+                    complete = false;
+                    SafeLog(DiagnosticLevels.Warning, EventCodes.LibraryMoveIncomplete, ClipperException.Arg("path", delete));
+                }
+                if (!complete) return;
+                lock (_sync)
+                {
+                    try
+                    {
+                        TellRecovery(new LibraryRecoveryDto(switched ? LibraryRecoveryDto.Finished : LibraryRecoveryDto.Undone, journal.From, journal.To,
+                            switched ? doomed.Count : 0));
+                        DeleteMoveJournal();
+                    }
+                    catch (Exception ex) when (ex is ClipperException or IOException or UnauthorizedAccessException)
+                    {
+                        SafeLog(DiagnosticLevels.Warning, EventCodes.LibraryMoveIncomplete, ClipperException.Arg("path", MoveJournalPath), ex.Message);
+                    }
+                }
+                Raise(HostEventKinds.LibraryChanged);
+            });
         }
-        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
-            return (null, null);
+            SafeLog(DiagnosticLevels.Warning, EventCodes.LibraryMoveIncomplete, ClipperException.Arg("path", MoveJournalPath), ex.Message);
         }
+    }
+
+    /// <summary>The background part of a move's recovery; the tests wait for it.</summary>
+    internal Task MoveRecovery => _moveRecovery;
+    Task _moveRecovery = Task.CompletedTask;
+
+    void TellRecovery(LibraryRecoveryDto recovery)
+    {
+        _app.Set((RecoveryKey, JsonSerializer.Serialize(recovery)));
+        Log(DiagnosticLevels.Warning, EventCodes.LibraryMoveRecovered, new Dictionary<string, string>
+        {
+            ["from"] = recovery.From, ["to"] = recovery.To, ["kind"] = recovery.Kind, ["count"] = recovery.Projects.ToString(CultureInfo.InvariantCulture),
+        });
+    }
+
+    LibraryRecoveryDto? ReadRecovery()
+    {
+        try { return _app.Get(RecoveryKey) is { } json ? JsonSerializer.Deserialize<LibraryRecoveryDto>(json) : null; }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>«Entendido» on the Projects page's notice of an interrupted move.</summary>
+    public LibraryDto DismissLibraryRecovery()
+    {
+        lock (_sync) _app.Delete(RecoveryKey);
+        return GetLibrary();
     }
 
     static bool SafeAny(string folder)

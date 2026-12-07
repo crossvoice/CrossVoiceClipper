@@ -42,6 +42,7 @@ public sealed partial class ClipperEngine
     readonly IRecycleBin _recycleBin;
     readonly TimeProvider _time;
     readonly bool _forceCopy;
+    readonly string _dataDirectory;
     bool? _libraryAvailable;
     string? _libraryAvailableRoot;
 
@@ -49,6 +50,7 @@ public sealed partial class ClipperEngine
     {
         Directory.CreateDirectory(options.DataDirectory);
         _time = options.Time;
+        _dataDirectory = options.DataDirectory;
         _forceCopy = options.ForceCopyOnMove;
         _recycleBin = options.RecycleBin ?? new WindowsRecycleBin();
         _diagnostics = new DiagnosticsStore(options.DataDirectory, _time);
@@ -57,6 +59,8 @@ public sealed partial class ClipperEngine
         _builtIns = options.BuiltInTemplates ?? Infrastructure.Categories.BuiltInTemplates.All;
         SyncBuiltInTemplates();
         MigrateVoiceScale();
+        // S9: a library move a closed Clipper interrupted is put right before anything reads the library.
+        RecoverLibraryMove();
         var pruned = _diagnostics.Prune();
         if (pruned > 0) Log(DiagnosticLevels.Info, EventCodes.DiagnosticsPruned, ClipperException.Arg("files", pruned.ToString()));
         InitializeModels(options);
@@ -179,7 +183,7 @@ public sealed partial class ClipperEngine
         foreach (var folder in folders)
         {
             var name = Path.GetFileName(folder);
-            if (name.Contains(RenamingMarker, StringComparison.Ordinal) || name.Contains(DeletingMarker, StringComparison.Ordinal)) continue;
+            if (IsAside(name)) continue;
             if (!ProjectStore.IsProjectFolder(folder)) continue;
             try
             {

@@ -6,7 +6,9 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <!-- Spanish catalog. Every key of Strings.resx has its translation here. -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
-  <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper no pudo iniciarse. Los detalles están en {folder}.</value></data>
+  <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper no ha podido arrancar.
+Los detalles están en el diagnóstico:
+{folder}</value></data>
   <!-- Loading screen phrases (screen 18 B, D59). -->
   <data name="Splash.Message01" xml:space="preserve"><value>Afilando las tijeras…</value></data>
   <data name="Splash.Message02" xml:space="preserve"><value>Recortando los silencios…</value></data>
@@ -1622,4 +1624,53 @@ Tus clips.</value></data>
   <data name="Error.export.tools_missing.Title" xml:space="preserve"><value>FFmpeg aún no está instalado</value></data>
   <data name="Error.export.tools_missing.Help" xml:space="preserve"><value>Llega con los modelos: termina su descarga en Modelos y vuelve a exportar. Una exportación WAV 48 kHz funciona sin él.</value></data>
   <data name="Export.Blocked.Names" xml:space="preserve"><value>Un archivo de otro personaje tendría el mismo nombre: renombra un personaje o una categoría, o exporta todos los personajes.</value></data>
+  <data name="Error.clip.disk_full.Title" xml:space="preserve"><value>No hay espacio en {drive} para guardar el clip</value></data>
+  <data name="Error.clip.disk_full.Help" xml:space="preserve"><value>Libera espacio y vuelve a intentarlo. Nada ha cambiado.</value></data>
+  <data name="Error.desktop.background_failed.Title" xml:space="preserve"><value>Algo ha fallado</value></data>
+  <data name="Error.desktop.background_failed.Help" xml:space="preserve"><value>Clipper sigue funcionando. Los detalles están en el diagnóstico.</value></data>
+  <data name="Event.retention.done" xml:space="preserve"><value>Limpieza en {path}: {edits} ediciones de más de 7 días y {files} archivos que ya no se usaban</value></data>
+  <data name="Event.retention.failed" xml:space="preserve"><value>La limpieza de {path} no terminó; se intentará otra vez</value></data>
+  <data name="Event.project.restored" xml:space="preserve"><value>El proyecto «{name}» ha recuperado el nombre de su carpeta</value></data>
+  <data name="Event.diagnostics.day_full" xml:space="preserve"><value>El diagnóstico de hoy llegó a su límite; lo que siguió hoy no se anotó</value></data>
+  <data name="Event.library.move_recovered" xml:space="preserve"><value>Se arregló el traslado interrumpido de la biblioteca de {from} a {to}</value></data>
+  <data name="Event.desktop.playback_failed" xml:space="preserve"><value>No se pudo reproducir el audio</value></data>
+  <data name="Diagnostics.Word" xml:space="preserve"><value>diagnóstico</value></data>
+  <data name="Error.SeeDiagnostics" xml:space="preserve"><value>Ver diagnóstico</value></data>
+  <data name="Clips.Edit.RetryReject" xml:space="preserve"><value>Reintentar el rechazo</value></data>
+  <data name="Clips.Edit.RetryUndo" xml:space="preserve"><value>Reintentar deshacer</value></data>
+  <data name="Models.Llm.RowTextMeasured" xml:space="preserve"><value>Clasifica y traduce las frases · usó {memory} de memoria de GPU al cargarlo</value></data>
+  <data name="Models.Llm.MemoryMeasured" xml:space="preserve"><value>{size} · medidos al cargarlo</value></data>
+  <data name="ModelConsole.Restored" xml:space="preserve"><value>— Respuestas guardadas antes de cerrar Clipper —</value></data>
+  <data name="ModelConsole.UnknownCategory" xml:space="preserve"><value>una categoría que ya no existe</value></data>
+  <data name="Projects.Recovery.Undone.Title" xml:space="preserve"><value>El traslado de la biblioteca se interrumpió</value></data>
+  <data name="Projects.Recovery.Undone.Text.One" xml:space="preserve"><value>Clipper se cerró mientras movía la biblioteca a {to}. Ha devuelto a {from} el proyecto que ya se había movido: no falta nada. Puedes volver a moverla desde Ajustes.</value></data>
+  <data name="Projects.Recovery.Undone.Text.Other" xml:space="preserve"><value>Clipper se cerró mientras movía la biblioteca a {to}. Ha devuelto a {from} los {count} proyectos que ya se habían movido: no falta nada. Puedes volver a moverla desde Ajustes.</value></data>
+  <data name="Projects.Recovery.Undone.None" xml:space="preserve"><value>Clipper se cerró mientras movía la biblioteca a {to}. La biblioteca sigue en {from}, sin cambios. Puedes volver a moverla desde Ajustes.</value></data>
+  <data name="Projects.Recovery.Finished.Title" xml:space="preserve"><value>Traslado de la biblioteca terminado</value></data>
+  <data name="Projects.Recovery.Finished.Text" xml:space="preserve"><value>La biblioteca ya estaba en {to} cuando Clipper se cerró. Se ha terminado de quitar la copia antigua de {from}.</value></data>
+  <data name="Projects.Recovery.Dismiss" xml:space="preserve"><value>Entendido</value></data>
+  <data name="Export.Format.Unknown" xml:space="preserve"><value>Formato desconocido</value></data>
+  <data name="Sources.Add.Track.Label" xml:space="preserve"><value>Pista de audio</value></data>
+  <data name="Sources.Add.Track.LeadOne" xml:space="preserve"><value>Este archivo trae {tracks} pistas de audio. Elige la que tenga las voces que quieres.</value></data>
+  <data name="Sources.Add.Track.LeadSame" xml:space="preserve"><value>Los {files} archivos traen las mismas {tracks} pistas de audio. Elige la que tenga las voces que quieres.</value></data>
+  <data name="Sources.Add.Track.LeadLanguages" xml:space="preserve"><value>Estos {files} archivos traen pistas distintas. Elige el idioma: un archivo que no lo traiga usará su pista principal.</value></data>
+  <data name="Sources.Add.Track.Reading" xml:space="preserve"><value>Mirando las pistas de audio…</value></data>
+  <data name="Sources.Add.Track.Number" xml:space="preserve"><value>Pista {number}</value></data>
+  <data name="Sources.Add.Track.Main" xml:space="preserve"><value>pista principal</value></data>
+  <data name="Sources.Add.Track.NoLanguage" xml:space="preserve"><value>idioma sin indicar</value></data>
+  <data name="Sources.Add.Track.Files" xml:space="preserve"><value>la traen {count} de {total} archivos</value></data>
+  <data name="Sources.Add.Track.Listen" xml:space="preserve"><value>Escuchar</value></data>
+  <data name="Sources.Add.Track.Stop" xml:space="preserve"><value>Parar</value></data>
+  <data name="Sources.Add.Track.Later" xml:space="preserve"><value>Los archivos que aparezcan después en la carpeta usarán la misma pista. Si alguno no la trae, se usará su pista principal y lo verás en su fila.</value></data>
+  <data name="Sources.Add.Track.OneTrack" xml:space="preserve"><value>Si un archivo trae una sola pista, se añade sin preguntar.</value></data>
+  <data name="Sources.Track.Mono" xml:space="preserve"><value>mono</value></data>
+  <data name="Sources.Track.Stereo" xml:space="preserve"><value>estéreo</value></data>
+  <data name="Sources.Track.Channels" xml:space="preserve"><value>{count} canales</value></data>
+  <data name="Sources.Track.Used" xml:space="preserve"><value>Audio: {language} · pista {number} de {count}</value></data>
+  <data name="Sources.Track.Fallback" xml:space="preserve"><value>Pista principal: no traía {language}</value></data>
+  <data name="Sources.Track.Unknown" xml:space="preserve"><value>pista {number}</value></data>
+  <data name="Sources.Add.Track.Chosen" xml:space="preserve"><value>{name} · {path}</value></data>
+  <data name="Sources.Add.Track.ChosenFiles" xml:space="preserve"><value>{count} archivos · {path}</value></data>
+  <data name="Sources.Add.Track.Change" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="Sources.Track.FallbackNumber" xml:space="preserve"><value>Pista principal: no traía la pista {number}</value></data>
 </root>

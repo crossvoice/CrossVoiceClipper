@@ -67,7 +67,17 @@ public sealed partial class ClipperEngine
         public bool Trimmed;
         public int Sequence;
         public int Checks;
+        /// <summary>S9: how many of the first responses came from before a restart.</summary>
+        public int Restored;
     }
+
+    /// <summary>S9: a box as it is stored with the file's answers.</summary>
+    sealed record StoredConsole(bool Trimmed, int Sequence, int Checks, List<ModelResponseDto> Responses);
+
+    static readonly System.Text.Json.JsonSerializerOptions MemoJson = new(System.Text.Json.JsonSerializerDefaults.Web);
+
+    /// <summary>S9: the classifier's way of asking (D130's sentence format); answers kept under another one are not reused.</summary>
+    const string ClassifierVersion = "s9-sentences";
 
     readonly Dictionary<Guid, ItemConsole> _consoles = [];
     /// <summary>Responses kept per file (the prototype kept 40 in all).</summary>
@@ -77,7 +87,9 @@ public sealed partial class ClipperEngine
     {
         var extraction = options.Extraction;
         _classifier = extraction.Classifier ?? new LlmClipClassifier(LlmEndpointAsync,
-            () => SafeLog(DiagnosticLevels.Info, EventCodes.ClassificationRetried, null));
+            // S9: why an answer was asked again, with the file being extracted, so the diagnostics can tell.
+            reason => SafeLog(DiagnosticLevels.Info, EventCodes.ClassificationRetried,
+                _extractItem is { } item ? ClipperException.Arg("item", item.ToString("D")) : null, reason));
         _classifyChunk = Math.Max(1, extraction.ClassifyChunk);
         _clipAudio = extraction.Audio ?? new InferenceClipAudio(() => _store.FfmpegExe, _inference, AudioEngineReady);
         _extractFolder = extraction.WorkFolder ?? Path.Combine(options.DataDirectory, "work", "extract");
@@ -433,7 +445,8 @@ public sealed partial class ClipperEngine
             var names = speechCategories.ToDictionary(c => c.Id, c => c.Name);
             var categoryHashes = CategoryHashes(speechCategories);
             // One memory for both passes, so a pause goes on from what either already answered (review 2).
-            var memoScope = $"{model}\u0001{string.Join('\u0002', categories.Select(c => $"{c.Category.Id}:{ExtractionRules.TextHash(c.Category.Text)}:{c.Spans}"))}";
+            // S9: the classifier's version is part of it, so answers given in another line format are not reused.
+            var memoScope = $"{ClassifierVersion}\u0001{model}\u0001{string.Join('\u0002', categories.Select(c => $"{c.Category.Id}:{ExtractionRules.TextHash(c.Category.Text)}:{c.Spans}"))}";
             if (units.Count > 0) SetActivity(job.ProjectId, job.ItemId, ModelActivity.Classifying);
             var matches = new List<ClassifyMatch>();
             if (single.Count > 0)
@@ -692,19 +705,22 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>Retention: masters in the project's «clips» folder that no clip names any more (a removed source's
-    /// clips went with its rows) are deleted. Called inside the Engine's lock.</summary>
-    static void SweepMasters(string folder)
+    /// clips went with its rows, or a Clipper closed during a save) are deleted, with the history folders of edits that no
+    /// longer exist. Called inside the Engine's lock, at a source's removal and at the project's open (S9). Returns how
+    /// many went.</summary>
+    static int SweepMasters(string folder)
     {
         var clips = Path.Combine(folder, ClipsFolder);
-        if (!Directory.Exists(clips)) return;
-        SweepHistory(folder);
+        if (!Directory.Exists(clips)) return 0;
+        var removed = SweepHistory(folder);
         var kept = ProjectStore.ReadClips(folder).Select(c => Path.GetFileName(c.MasterFile)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var file in Directory.EnumerateFiles(clips, "*.wav"))
         {
             if (kept.Contains(Path.GetFileName(file))) continue;
-            try { File.Delete(file); }
+            try { File.Delete(file); removed++; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+        return removed;
     }
 
     /// <summary>Classifies a file's units in calls of <see cref="ExtractionOptions.ClassifyChunk"/>, keeping each
@@ -716,11 +732,14 @@ public sealed partial class ClipperEngine
         if (units.Count == 0) return [];
         var memoKey = memoScope ?? $"{model}\u0001{string.Join('\u0002', categories.Select(c => c.Id + ":" + ExtractionRules.TextHash(c.Text)))}";
         Dictionary<string, ClassifyMatch> memo;
+        // S9: after a restart, what was stored for the file. Read and installed in one step, the Engine's lock first (the allowed
+        // order), so a whole Library extracted again meanwhile cannot bring stale answers back (review of S9).
+        lock (_sync)
         lock (_extractSync)
         {
             if (!_classifyMemo.TryGetValue(job.ItemId, out var kept) || kept.Key != memoKey)
             {
-                kept = (memoKey, []);
+                kept = (memoKey, RestoreMemo(job, memoKey) ?? []);
                 _classifyMemo[job.ItemId] = kept;
             }
             memo = kept.Units;
@@ -788,9 +807,66 @@ public sealed partial class ClipperEngine
                 foreach (var answer in answers)
                     if (chunk.FirstOrDefault(i => units[i].Id == answer.UnitId, -1) is var index and >= 0) memo[keys[index]] = answer;
             done += chunk.Count;
+            StoreMemo(job, memoKey, memo);
         }
         lock (_extractSync)
             return units.Select((u, i) => memo.TryGetValue(keys[i], out var m) ? m with { UnitId = u.Id } : null).OfType<ClassifyMatch>().ToList();
+    }
+
+    /// <summary>S9: the answers stored for a file under <paramref name="memoKey"/>, and its box when the Clipper has none for
+    /// it yet (a restart); null when nothing fits. Called inside the Engine's lock.</summary>
+    Dictionary<string, ClassifyMatch>? RestoreMemo(ExtractJob job, string memoKey)
+    {
+        ExtractionMemoRecord? stored;
+        try { stored = ProjectStore.ReadMemo(ProjectFolder(job.ProjectId), job.ItemId); }
+        catch (ClipperException) { return null; }
+        if (stored is null) return null;
+        RestoreConsole(stored);
+        if (stored.Key != memoKey) return null;
+        try { return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, ClassifyMatch>>(stored.Units, MemoJson); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>S9: a stored box becomes the file's box when the Clipper has none for it (after a restart).</summary>
+    void RestoreConsole(ExtractionMemoRecord stored)
+    {
+        StoredConsole? console;
+        try { console = System.Text.Json.JsonSerializer.Deserialize<StoredConsole>(stored.Console, MemoJson); }
+        catch (System.Text.Json.JsonException) { return; }
+        if (console is null) return;
+        lock (_extractSync)
+        {
+            if (_consoles.ContainsKey(stored.ItemId)) return;
+            var box = new ItemConsole { Trimmed = console.Trimmed, Sequence = console.Sequence, Checks = console.Checks, Restored = console.Responses.Count };
+            box.Responses.AddRange(console.Responses);
+            _consoles[stored.ItemId] = box;
+        }
+    }
+
+    /// <summary>S9: what the model answered for the file so far and its box, stored after each call, so a restart goes on
+    /// from there. A failure to store is recorded and never stops the extraction.</summary>
+    void StoreMemo(ExtractJob job, string memoKey, Dictionary<string, ClassifyMatch> memo)
+    {
+        lock (_sync)
+        {
+            string units, console;
+            lock (_extractSync)
+            {
+                // Only the memory this call works on: a file extracted again, or a whole Library, dropped it meanwhile.
+                if (!_classifyMemo.TryGetValue(job.ItemId, out var kept) || kept.Key != memoKey || !ReferenceEquals(kept.Units, memo)) return;
+                units = System.Text.Json.JsonSerializer.Serialize(kept.Units, MemoJson);
+                var box = ConsoleOf(job.ItemId);
+                console = System.Text.Json.JsonSerializer.Serialize(new StoredConsole(box.Trimmed, box.Sequence, box.Checks, [.. box.Responses]), MemoJson);
+            }
+            try
+            {
+                ProjectStore.WriteMemo(ProjectFolder(job.ProjectId), new ExtractionMemoRecord(job.ItemId, memoKey, units, console), _time.GetUtcNow());
+            }
+            catch (ClipperException ex)
+            {
+                SafeLog(DiagnosticLevels.Warning, ErrorCodes.StorageFailed, null, $"extraction memo: {ex.Detail}");
+            }
+        }
     }
 
     /// <summary>The box of a file; called inside <see cref="_extractSync"/>.</summary>
@@ -824,6 +900,8 @@ public sealed partial class ClipperEngine
             {
                 console.Responses.RemoveAt(0);
                 console.Trimmed = true;
+                // The answers from before a restart are the first: one trimmed is one fewer of them (review of S9).
+                if (console.Restored > 0) console.Restored--;
             }
         }
         RaiseConsole(projectId, itemId);
@@ -1222,10 +1300,21 @@ public sealed partial class ClipperEngine
     /// <summary>A file's «Modelo local» box: the model's activity and its latest responses for that file.</summary>
     public ExtractionConsoleDto GetExtractionConsole(Guid projectId, Guid itemId)
     {
-        lock (_sync) Readable(Find(RequireRoot(), projectId));
+        ExtractionMemoRecord? stored = null;
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), projectId));
+            bool known;
+            lock (_extractSync) known = _consoles.ContainsKey(itemId);
+            // S9: the box of a file paused before a restart comes back with its answers.
+            if (!known)
+                try { stored = ProjectStore.ReadMemo(project.Folder, itemId); }
+                catch (ClipperException) { }
+        }
+        if (stored is not null) RestoreConsole(stored);
         lock (_extractSync)
             return _consoles.TryGetValue(itemId, out var console)
-                ? new ExtractionConsoleDto(projectId, itemId, console.Activity, console.Trimmed, console.Responses.ToList())
+                ? new ExtractionConsoleDto(projectId, itemId, console.Activity, console.Trimmed, console.Responses.ToList(), console.Restored)
                 : new ExtractionConsoleDto(projectId, itemId, ModelActivity.Idle, false, []);
     }
 

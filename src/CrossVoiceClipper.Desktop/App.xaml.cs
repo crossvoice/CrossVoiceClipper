@@ -38,6 +38,7 @@ public partial class App : Application
 
         Loc.Instance.SetLanguage(Loc.WindowsLanguage());
         _host = new HostConnection(DataDirectory);
+        PcmPlayer.FailureRecorder = ex => _host?.Record(DiagnosticLevels.Warning, PlaybackFailedCode, ex.ToString());
         DispatcherUnhandledException += (_, args) =>
         {
             Unexpected(args.Exception);
@@ -45,9 +46,12 @@ public partial class App : Application
             // running without a window. Once it exists, the start shows it whatever happens.
             args.Handled = MainWindow is not null;
             if (!args.Handled) FailStart(args.Exception);
+            else TellBackgroundFailure();
         };
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
+            // Recorded only: a task nobody waited for is found by the finalizer, possibly much later, and may be a harmless
+            // call cut short by a Host restart (review of S9), so it shows no banner.
             Unexpected(args.Exception);
             args.SetObserved();
         };
@@ -100,6 +104,9 @@ public partial class App : Application
 
     /// <summary>Records an unexpected exception: in the Host's diagnostics when it is
     /// reachable, and always in a local file, since the Host may be the thing that failed.</summary>
+    /// <summary>S9: a playback that failed, recorded by the Desktop.</summary>
+    public const string PlaybackFailedCode = "desktop.playback_failed";
+
     void Unexpected(Exception ex)
     {
         _host?.Record(DiagnosticLevels.Error, ErrorCodes.Unexpected, ex.ToString());
@@ -115,9 +122,18 @@ public partial class App : Application
         catch (Exception logging) when (logging is IOException or UnauthorizedAccessException) { }
     }
 
+    /// <summary>S9 (sheet 93 case 5): a failure outside any action shows the general banner with «Ver diagnóstico»; before
+    /// S9 it was only recorded and the user saw nothing.</summary>
+    void TellBackgroundFailure()
+    {
+        if (MainWindow?.DataContext is ShellViewModel shell) shell.ShowBackgroundFailure();
+    }
+
+    /// <summary>S9 (sheet 93 case 9): a plain message with the diagnostics folder, never the exception's own text.</summary>
     void FailStart(Exception ex)
     {
-        MessageBox.Show(Loc.Format("App.StartFailed", ("folder", Path.Combine(DataDirectory, "diagnostics"))) + Environment.NewLine + Environment.NewLine + ex.Message,
+        _ = ex;
+        MessageBox.Show(Loc.Format("App.StartFailed", ("folder", Path.Combine(DataDirectory, "diagnostics"))),
             Loc.Text("App.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
         Shutdown(1);
     }

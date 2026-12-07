@@ -832,6 +832,7 @@ static class VoiceTests
             using var w = new World(open: false);
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
                 SqliteStore.Execute(connection, """
+                    DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; DROP TABLE clips; DROP TABLE extractions; DROP TABLE sound_windows;
                     DROP TABLE item_flags; DROP TABLE source_answers; DROP TABLE phrase_labels; DROP TABLE voices;
                     DROP TABLE phrases; DROP TABLE preparations; DELETE FROM schema_migrations WHERE version >= 5;

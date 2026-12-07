@@ -69,7 +69,7 @@ public partial class VoiceNameDialog : Window
             ErrorText.Visibility = Visibility.Collapsed;
             return;
         }
-        ErrorText.Text = VoiceText.NameError(ex);
+        ErrorText.Message = VoiceText.NameError(ex);
         ErrorText.Visibility = Visibility.Visible;
         NameBox.Focus();
     }

@@ -205,7 +205,7 @@
             </Border>
             <TextBlock Text="{l:Loc Export.Cancelled}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,16,0,0" Visibility="{Binding IsCancelled, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <Border Style="{StaticResource Clipper.Banner}" Padding="12,10" Margin="0,16,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}">
-              <TextBlock Text="{Binding Error}" TextWrapping="Wrap" FontSize="13"/>
+              <ui:ErrorTextBlock Message="{Binding Error}" TextWrapping="Wrap" FontSize="13"/>
             </Border>
 
             <StackPanel Margin="0,18,0,0" Visibility="{Binding HasHistory, Converter={x:Static ui:Converters.TrueToVisible}}">

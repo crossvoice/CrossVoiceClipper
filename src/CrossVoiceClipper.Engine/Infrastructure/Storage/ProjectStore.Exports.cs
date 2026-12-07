@@ -67,7 +67,12 @@ internal static partial class ProjectStore
             """, ("$k", folderKey), ("$profile", history.ProfileId), ("$name", history.ProfileName), ("$target", history.Target.ToString()),
             ("$voice", history.VoiceName), ("$path", history.Path), ("$files", history.Files), ("$voicelines", history.Voicelines),
             ("$utc", history.Utc.ToString("O", CultureInfo.InvariantCulture)));
+        // S9 retention: only the latest exports are kept, the ones the Exportación tab reads.
+        Run(connection, transaction, "DELETE FROM exports WHERE id NOT IN (SELECT id FROM exports ORDER BY id DESC LIMIT $n);", ("$n", ExportHistoryKept));
     });
+
+    /// <summary>S9: how many finished exports a project keeps.</summary>
+    public const int ExportHistoryKept = 20;
 
     /// <summary>The project's finished exports, newest first.</summary>
     public static IReadOnlyList<ExportHistoryRecord> ReadExportHistory(string projectFolder, int limit = 20) => SqliteStore.Guard("export history read", () =>

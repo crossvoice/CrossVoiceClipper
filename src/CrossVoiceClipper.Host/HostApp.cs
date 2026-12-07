@@ -83,6 +83,7 @@ public static class HostApp
         api.MapGet("/library", () => engine.GetLibrary());
         api.MapPost("/library/check", (LibraryCheckRequest request) => engine.CheckLibrary(request.Path));
         api.MapPost("/library/change", (LibraryChangeRequest request) => engine.ChangeLibrary(request));
+        api.MapPost("/library/recovery/dismiss", () => engine.DismissLibraryRecovery());
 
         api.MapGet("/projects", () => engine.ListProjects());
         api.MapPost("/projects", (ProjectCreateRequest request) => engine.CreateProject(request.Name, request.TemplateId));
@@ -123,6 +124,11 @@ public static class HostApp
         api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/audio", async (Guid id, Guid itemId, long start, long length, CancellationToken cancellation) =>
             Results.Bytes(await engine.GetAudioAsync(id, itemId, start, length, cancellation), "application/octet-stream"));
         api.MapPost("/links/check", (LinkCheckRequest request, CancellationToken cancellation) => engine.CheckLinkAsync(request.Url, cancellation));
+        // S9 (D129, 91 A): the audio tracks of what is about to be added, and a piece of one to listen to.
+        api.MapPost("/projects/{id:guid}/sources/tracks", (Guid id, TrackProbeRequest request, CancellationToken cancellation) =>
+            engine.ProbeTracksAsync(id, request, cancellation));
+        api.MapPost("/tracks/audio", async (TrackAudioRequest request, CancellationToken cancellation) =>
+            Results.Bytes(await engine.TrackAudioAsync(request, cancellation), "application/octet-stream"));
 
         // S4: preparation and voices.
         api.MapGet("/projects/{id:guid}/voices", (Guid id, int? pool, Guid? item) => engine.GetVoices(id, pool ?? 24, item));

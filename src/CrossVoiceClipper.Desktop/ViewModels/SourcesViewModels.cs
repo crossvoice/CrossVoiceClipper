@@ -23,6 +23,67 @@ public sealed class LanguageChoice(string code)
 /// <summary>Durations, states and type names of sources, shared by the table and the panel.</summary>
 public static class SourceText
 {
+    // ISO 639-2 bibliographic codes that differ from the terminology ones .NET knows (S9, D129).
+    static readonly Dictionary<string, string> Bibliographic = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fre"] = "fr", ["ger"] = "de", ["chi"] = "zh", ["dut"] = "nl", ["cze"] = "cs", ["gre"] = "el", ["per"] = "fa", ["rum"] = "ro",
+        ["slo"] = "sk", ["ice"] = "is", ["alb"] = "sq", ["arm"] = "hy", ["baq"] = "eu", ["bur"] = "my", ["geo"] = "ka", ["mac"] = "mk",
+        ["mao"] = "mi", ["may"] = "ms", ["tib"] = "bo", ["wel"] = "cy",
+    };
+
+    /// <summary>S9: the name of a track's language tag (ISO 639-2 such as «spa», or a two-letter code) in the interface
+    /// language: Clipper's own language names first, then Windows'; null for a track that names none.</summary>
+    public static string? TrackLanguage(string? tag)
+    {
+        if (string.IsNullOrWhiteSpace(tag)) return null;
+        var two = tag.Length == 2 ? tag.ToLowerInvariant() : Bibliographic.GetValueOrDefault(tag);
+        if (two is null)
+        {
+            var culture = System.Globalization.CultureInfo.GetCultures(System.Globalization.CultureTypes.NeutralCultures)
+                .FirstOrDefault(c => string.Equals(c.ThreeLetterISOLanguageName, tag, StringComparison.OrdinalIgnoreCase));
+            two = culture?.TwoLetterISOLanguageName;
+        }
+        if (two is null) return tag.ToUpperInvariant();
+        if (Loc.Has("Lang." + two)) return Loc.Text("Lang." + two);
+        try { return System.Globalization.CultureInfo.GetCultureInfo(two).DisplayName; }
+        catch (System.Globalization.CultureNotFoundException) { return tag.ToUpperInvariant(); }
+    }
+
+    /// <summary>S9: a track's channels: mono, stereo, 5.1, 7.1 or a count.</summary>
+    public static string Channels(int channels) => channels switch
+    {
+        1 => Loc.Text("Sources.Track.Mono"),
+        2 => Loc.Text("Sources.Track.Stereo"),
+        6 => "5.1",
+        8 => "7.1",
+        _ => Loc.Format("Sources.Track.Channels", ("count", channels)),
+    };
+
+    /// <summary>S9 (91 A): a track's name in the dialog: its language, or «Pista n» when it names none.</summary>
+    public static string TrackTitle(AudioTrackDto track) =>
+        TrackLanguage(track.Language) ?? Loc.Format("Sources.Add.Track.Number", ("number", track.Index + 1));
+
+    /// <summary>S9 (91 A): what else is known of a track: no language, channels, its own title, the main one.</summary>
+    public static string TrackDetail(AudioTrackDto track)
+    {
+        var parts = new List<string>();
+        if (track.Language is null) parts.Add(Loc.Text("Sources.Add.Track.NoLanguage"));
+        if (track.Channels > 0) parts.Add(Channels(track.Channels));
+        if (track.Title is { Length: > 0 } title) parts.Add("«" + title + "»");
+        if (track.Main) parts.Add(Loc.Text("Sources.Add.Track.Main"));
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>S9 (sheet 92 cases 4 and 5): which track a file was copied from, or its fallback to the main track.</summary>
+    public static string? TrackUsed(AudioTrackUsedDto? track) => track switch
+    {
+        null => null,
+        { Fallback: true, Wanted: { } wanted } => Loc.Format("Sources.Track.Fallback", ("language", TrackLanguage(wanted) ?? wanted)),
+        { Fallback: true, WantedIndex: { } index } => Loc.Format("Sources.Track.FallbackNumber", ("number", index + 1)),
+        _ => Loc.Format("Sources.Track.Used", ("language", TrackLanguage(track.Language) ?? Loc.Format("Sources.Track.Unknown", ("number", track.Index + 1))),
+            ("number", track.Index + 1), ("count", track.Count)),
+    };
+
     /// <summary>«39:12», «1:02:05» or, for totals, «5 h 41 min».</summary>
     public static string Clock(long? ms)
     {
@@ -178,6 +239,9 @@ public sealed class SourceFileRow : ObservableObject
     /// <summary>Once its acquisition is done, the state column shows its preparation (S4, 53 A).</summary>
     bool InPreparation => _dto.State == SourceItemState.Ready && _preparation != PreparationState.NotReady;
     public string StateText => InPreparation ? SourceText.Preparation(_preparation) : SourceText.State(_dto, _toolsReady);
+    /// <summary>S9 (sheet 92 case 4): a file that lacked the language its source chose, copied from its main track.</summary>
+    public string? TrackNote => _dto.Track is { Fallback: true } ? SourceText.TrackUsed(_dto.Track) : null;
+    public bool HasTrackNote => TrackNote is not null;
     public PillKind StateKind => InPreparation ? SourceText.PreparationKind(_preparation) : SourceText.StateKind(_dto.State);
     public bool IsReady => _dto.State == SourceItemState.Ready;
     public bool IsFailed => _dto.State == SourceItemState.Failed;
@@ -257,7 +321,7 @@ public sealed class SourceFileRow : ObservableObject
     void RaiseState()
     {
         foreach (var name in new[] { nameof(Progress), nameof(ProgressText), nameof(HasProgress), nameof(IsWorking), nameof(StateText), nameof(StateKind),
-                     nameof(ShowOk), nameof(ShowError), nameof(ShowProgress), nameof(ShowDot), nameof(DotBrush) })
+                     nameof(ShowOk), nameof(ShowError), nameof(ShowProgress), nameof(ShowDot), nameof(DotBrush), nameof(TrackNote), nameof(HasTrackNote) })
             Raise(name);
     }
 }
@@ -598,6 +662,19 @@ public sealed class SourcesViewModel : ObservableObject
     {
         try
         {
+            // S9 (91 A, D131): files or a folder that bring several audio tracks ask which one, in «Añadir fuente».
+            if (request.Kind is SourceKind.File or SourceKind.Folder && request.Track is null && request.Paths is { Count: > 0 } paths)
+            {
+                TrackProbeDto? probe;
+                // Review of S9: tracks that cannot be read never stop an add that worked before S9.
+                try { probe = await _shell.Client.ProbeTracksAsync(ProjectId, new TrackProbeRequest(request.Kind, paths)); }
+                catch (HostApiException) { probe = null; }
+                if (probe is { WithTracks: > 0 })
+                {
+                    if (await _shell.Dialogs.AddSourceTracksAsync(_shell, ProjectId, request.Kind, paths, probe) is { } chosen) Accept(chosen);
+                    return;
+                }
+            }
             Accept(await _shell.Client.AddSourcesAsync(ProjectId, request));
         }
         catch (HostApiException ex)
@@ -766,6 +843,9 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
         ("duration", SourceText.Clock(Item.DurationMs)), ("size", Display.Bytes(Item.AudioBytes)));
     public string StateText => SourceText.State(Item, true);
     public PillKind StateKind => SourceText.StateKind(Item);
+    /// <summary>S9 (sheet 92 case 5): which audio track the file was copied from, when it brought several.</summary>
+    public string? TrackText => SourceText.TrackUsed(Item.Track);
+    public bool HasTrackText => TrackText is not null;
     public IReadOnlyList<float> Peaks => _peaks;
     public long DurationMs => Item.DurationMs ?? 0;
     public bool Doubtful => Item.Language.Doubtful;
@@ -922,7 +1002,7 @@ public sealed class SourceDetailViewModel : ObservableObject, IDisposable
         }
         // Follow the Host's language without sending it back as a new choice.
         _language = Item.Language.Code is { } code ? _owner.Choice(code) : null;
-        foreach (var name in new[] { nameof(Title), nameof(Subtitle), nameof(StateText), nameof(StateKind), nameof(Doubtful), nameof(DoubtText),
+        foreach (var name in new[] { nameof(Title), nameof(Subtitle), nameof(StateText), nameof(StateKind), nameof(TrackText), nameof(HasTrackText), nameof(Doubtful), nameof(DoubtText),
                      nameof(ConfirmText), nameof(NoLanguage), nameof(Language), nameof(DurationMs), nameof(TotalText), nameof(DurationText) })
             Raise(name);
     }

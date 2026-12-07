@@ -20,7 +20,7 @@
       <StackPanel Margin="22">
         <TextBlock x:Name="Question" FontSize="16" FontWeight="SemiBold"/>
         <TextBlock x:Name="Consequence" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,8,0,0"/>
-        <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ConfirmError"/>
+        <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ConfirmError"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
           <Button x:Name="CancelButton" Content="{l:Loc Common.Cancel}" IsCancel="True" IsDefault="True" Click="Cancel" Margin="0,0,10,0" AutomationProperties.AutomationId="ConfirmCancel"/>
           <Button x:Name="Action" Click="ActionClick" AutomationProperties.AutomationId="ConfirmAction">

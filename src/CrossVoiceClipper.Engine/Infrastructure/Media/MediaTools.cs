@@ -18,10 +18,20 @@ internal interface IMediaTools
 {
     bool Ready { get; }
 
-    /// <summary>Decodes the first audio track of <paramref name="input"/> once, into a 48 kHz mono
-    /// FLAC at <paramref name="outputFlac"/>, and returns the hash of the decoded 16-bit samples:
-    /// the same audio in another container or file name has the same identity.</summary>
-    Task<AudioCopy> CopyAudioAsync(string input, string outputFlac, Action<double>? progress, CancellationToken cancellation);
+    /// <summary>Decodes audio track <paramref name="track"/> (S9, D129; the first until S9) of <paramref name="input"/> once,
+    /// into a 48 kHz mono FLAC at <paramref name="outputFlac"/>, and returns the hash of the decoded 16-bit samples: the same
+    /// audio in another container or file name has the same identity.</summary>
+    Task<AudioCopy> CopyAudioAsync(string input, string outputFlac, Action<double>? progress, CancellationToken cancellation, int track = 0);
+
+    /// <summary>S9 (D129): the audio tracks of a file, in order; a file without audio has none.</summary>
+    Task<IReadOnlyList<Contracts.AudioTrackDto>> ProbeTracksAsync(string input, CancellationToken cancellation);
+
+    /// <summary>S9: a file's length in milliseconds (0 when unknown), to listen from the middle of a track.</summary>
+    Task<long> DurationMsAsync(string input, CancellationToken cancellation);
+
+    /// <summary>S9: <paramref name="lengthMs"/> of track <paramref name="track"/> of a file not added yet, from
+    /// <paramref name="startMs"/>, as 48 kHz mono 16-bit samples, to listen to before choosing it.</summary>
+    Task<byte[]> DecodeTrackAsync(string input, int track, long startMs, long lengthMs, CancellationToken cancellation);
 
     /// <summary>Writes <paramref name="seconds"/> of the copy from <paramref name="startSeconds"/> as
     /// 16 kHz mono float WAV, the transcription model's input.</summary>
@@ -42,13 +52,13 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
 
     public bool Ready => File.Exists(ffmpeg()) && File.Exists(ffprobe());
 
-    public async Task<AudioCopy> CopyAudioAsync(string input, string outputFlac, Action<double>? progress, CancellationToken cancellation)
+    public async Task<AudioCopy> CopyAudioAsync(string input, string outputFlac, Action<double>? progress, CancellationToken cancellation, int track = 0)
     {
-        var duration = await ProbeAsync(input, cancellation).ConfigureAwait(false);
+        var duration = await ProbeAsync(input, cancellation, track).ConfigureAwait(false);
         var start = Start(ffmpeg(),
         [
             "-nostdin", "-hide_banner", "-nostats", "-v", "error", "-i", input, "-map_metadata", "-1",
-            "-filter_complex", "[0:a:0]aresample=48000,aformat=sample_fmts=s16:channel_layouts=mono,asplit=2[f][p]",
+            "-filter_complex", $"[0:a:{track.ToString(CultureInfo.InvariantCulture)}]aresample=48000,aformat=sample_fmts=s16:channel_layouts=mono,asplit=2[f][p]",
             "-map", "[f]", "-c:a", "flac", "-compression_level", "5", "-y", outputFlac,
             "-map", "[p]", "-f", "s16le", "-c:a", "pcm_s16le", "pipe:1",
             "-progress", "pipe:2",
@@ -149,11 +159,68 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
         return pcm.ToArray();
     }
 
-    /// <summary>The input's length in seconds (0 when unknown); a file without an audio track is
-    /// <see cref="ErrorCodes.SourceNoAudio"/>.</summary>
-    async Task<double> ProbeAsync(string input, CancellationToken cancellation)
+    public async Task<IReadOnlyList<AudioTrackDto>> ProbeTracksAsync(string input, CancellationToken cancellation)
     {
-        var start = Start(ffprobe(), ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=index:format=duration", "-of", "json", input]);
+        var start = Start(ffprobe(), ["-v", "error", "-select_streams", "a", "-show_entries",
+            "stream=index,channels:stream_tags=language,title:stream_disposition=default", "-of", "json", input]);
+        int code;
+        string output;
+        // Review of S9: a probe that cannot run gives no tracks (the file is copied from its first track, as before S9).
+        try { (code, output, _) = await ReadAsync(start, cancellation).ConfigureAwait(false); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or ClipperException or IOException or InvalidOperationException) { return []; }
+        if (code != 0) return [];
+        JsonObject? json = null;
+        try { json = JsonNode.Parse(output) as JsonObject; }
+        catch (System.Text.Json.JsonException) { }
+        var streams = json?["streams"] as JsonArray ?? [];
+        var tracks = new List<AudioTrackDto>();
+        foreach (var stream in streams.OfType<JsonObject>())
+        {
+            var language = ((string?)stream["tags"]?["language"])?.Trim().ToLowerInvariant();
+            if (language is "" or "und" or "unk" or "zxx" or "mis") language = null;
+            var title = ((string?)stream["tags"]?["title"])?.Trim();
+            var channels = stream["channels"] is JsonValue c && c.TryGetValue<int>(out var n) ? n : 0;
+            var isDefault = stream["disposition"]?["default"] is JsonValue d && d.TryGetValue<int>(out var flag) && flag == 1;
+            tracks.Add(new AudioTrackDto(tracks.Count, language, string.IsNullOrEmpty(title) ? null : title, channels, isDefault));
+        }
+        // The main track is the one the file marks as default, or the first.
+        var main = tracks.FindIndex(t => t.Main);
+        return tracks.Select((t, i) => t with { Main = i == (main < 0 ? 0 : main) }).ToList();
+    }
+
+    public async Task<long> DurationMsAsync(string input, CancellationToken cancellation)
+    {
+        try { return (long)(await ProbeAsync(input, cancellation).ConfigureAwait(false) * 1000); }
+        catch (ClipperException) { return 0; }
+    }
+
+    public async Task<byte[]> DecodeTrackAsync(string input, int track, long startMs, long lengthMs, CancellationToken cancellation)
+    {
+        var start = Start(ffmpeg(),
+        [
+            "-nostdin", "-hide_banner", "-nostats", "-v", "error",
+            "-ss", (startMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture), "-t", (lengthMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture),
+            "-i", input, "-map", $"0:a:{track.ToString(CultureInfo.InvariantCulture)}",
+            "-ac", "1", "-ar", SampleRate.ToString(CultureInfo.InvariantCulture), "-f", "s16le", "-c:a", "pcm_s16le", "pipe:1",
+        ]);
+        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceAudioFailed, "FFmpeg did not start");
+        ChildProcessJob.Assign(process);
+        using var kill = cancellation.Register(() => Kill(process));
+        var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        using var pcm = new MemoryStream();
+        await process.StandardOutput.BaseStream.CopyToAsync(pcm, cancellation).ConfigureAwait(false);
+        await process.WaitForExitAsync(cancellation).ConfigureAwait(false);
+        var text = await errors.ConfigureAwait(false);
+        if (process.ExitCode != 0) throw Failure(text, $"FFmpeg exited with {process.ExitCode} decoding track {track} of {input}", noAudio: false, failureCode: ErrorCodes.SourceAudioFailed);
+        return pcm.ToArray();
+    }
+
+    /// <summary>The input's length in seconds (0 when unknown); a file without that audio track is
+    /// <see cref="ErrorCodes.SourceNoAudio"/>.</summary>
+    async Task<double> ProbeAsync(string input, CancellationToken cancellation, int track = 0)
+    {
+        var start = Start(ffprobe(), ["-v", "error", "-select_streams", $"a:{track.ToString(CultureInfo.InvariantCulture)}",
+            "-show_entries", "stream=index:format=duration", "-of", "json", input]);
         using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, "ffprobe did not start");
         ChildProcessJob.Assign(process);
         using var kill = cancellation.Register(() => Kill(process));
@@ -191,9 +258,23 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = false,
             StandardErrorEncoding = Encoding.UTF8,
+            // S9: ffprobe's JSON is UTF-8 (a track's title can have accents); raw samples are read from the base stream.
+            StandardOutputEncoding = Encoding.UTF8,
         };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         return start;
+    }
+
+    /// <summary>Runs a program to the end: its exit code, standard output and errors.</summary>
+    internal static async Task<(int Code, string Output, string Errors)> ReadAsync(ProcessStartInfo start, CancellationToken cancellation)
+    {
+        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, $"{start.FileName} did not start");
+        ChildProcessJob.Assign(process);
+        using var kill = cancellation.Register(() => Kill(process));
+        var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+        var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        await process.WaitForExitAsync(cancellation).ConfigureAwait(false);
+        return (process.ExitCode, await output.ConfigureAwait(false), await errors.ConfigureAwait(false));
     }
 
     internal static async Task<(int Code, string Errors)> RunAsync(ProcessStartInfo start, CancellationToken cancellation)

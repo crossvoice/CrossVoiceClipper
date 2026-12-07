@@ -196,6 +196,22 @@ internal static class ExtractionRules
         return text.EndsWith('.') || text.EndsWith('?') || text.EndsWith('!') || text.EndsWith('…');
     }
 
+    /// <summary>The sentences of a line as ranges of its words: each ends at a word that ends a sentence, and the
+    /// words after the last such word form one more (S9, D130).</summary>
+    public static IReadOnlyList<(int First, int Last)> SentenceRanges(IReadOnlyList<string> words)
+    {
+        var ranges = new List<(int, int)>();
+        var start = 0;
+        for (var i = 0; i < words.Count; i++)
+        {
+            if (!EndsSentence(words[i])) continue;
+            ranges.Add((start, i));
+            start = i + 1;
+        }
+        if (start < words.Count) ranges.Add((start, words.Count - 1));
+        return ranges;
+    }
+
     /// <summary>The part of a line the model chose, widened to whole sentences: it starts after the sentence end
     /// before it and ends at the end of its last sentence. The model gives the part as word positions it counts
     /// itself and miscounts long lines (my check of s7: 21 of 45 clips stopped 1–3 words early); a part

@@ -29,6 +29,8 @@ if (args.Length >= 6 && args[0] == "--live-model-extract") return await LiveMode
 // language model with Clipper's classifier on S5's labeled fixtures.
 if (args.Length >= 8 && args[0] == "--live-classify-models")
     return await LiveClassifyModels.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6], args[7..]);
+// S9: «--live-recycle evidence» checks the real Recycle Bin: a temporary folder recycled with no window, one on a share refused.
+if (args.Length >= 2 && args[0] == "--live-recycle") return LiveRecycle.Run(args[1]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();
@@ -43,4 +45,5 @@ ExtractionTests.Register(runner);
 EditingTests.Register(runner);
 ExportTests.Register(runner);
 LlmClassifierTests.Register(runner);
+RobustnessTests.Register(runner);
 return await runner.RunAsync(args);

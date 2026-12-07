@@ -38,9 +38,20 @@ public sealed class Loc : INotifyPropertyChanged
     public static string Format(string key, IReadOnlyDictionary<string, string>? args)
     {
         var text = Text(key);
-        if (args is null) return text;
-        foreach (var (name, value) in args) text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
+        // S9: placeholders nobody fills are dropped from the template first, so a user's own «{…}» in a value stays.
+        if (text.Contains('{')) text = WithoutPlaceholders(text, args);
+        if (args is not null)
+            foreach (var (name, value) in args) text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
         return text;
+    }
+
+    /// <summary>S9: a placeholder nobody fills (an error raised without the name it mentions) is never shown as «{name}»:
+    /// it goes with the quotes around it («No se pudo eliminar «{name}»» reads «No se pudo eliminar»).</summary>
+    static string WithoutPlaceholders(string template, IReadOnlyDictionary<string, string>? args)
+    {
+        bool Unfilled(System.Text.RegularExpressions.Match m) => args is null || !args.ContainsKey(m.Groups[1].Value);
+        template = System.Text.RegularExpressions.Regex.Replace(template, @"\s?«\{([A-Za-z]+)\}»", m => Unfilled(m) ? "" : m.Value);
+        return System.Text.RegularExpressions.Regex.Replace(template, @"\s?\{([A-Za-z]+)\}", m => Unfilled(m) ? "" : m.Value);
     }
 
     public static string Format(string key, params (string Name, object? Value)[] args) =>

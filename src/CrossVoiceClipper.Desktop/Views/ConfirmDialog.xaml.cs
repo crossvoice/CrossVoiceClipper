@@ -41,7 +41,7 @@ public partial class ConfirmDialog : Window
         }
         catch (HostApiException ex)
         {
-            ErrorText.Text = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+            ErrorText.Message = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
             ErrorText.Visibility = Visibility.Visible;
             _busy = false;
             Action.IsEnabled = CancelButton.IsEnabled = true;

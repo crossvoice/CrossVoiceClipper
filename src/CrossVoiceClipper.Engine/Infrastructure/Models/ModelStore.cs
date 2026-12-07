@@ -32,6 +32,9 @@ internal sealed class ModelStore(string root)
 
     sealed record Marker(string Fingerprint, DateTimeOffset InstalledUtc, string? Detail);
 
+    /// <summary>S9: how many times a marker's replacement is tried, 20 ms apart.</summary>
+    const int MarkerAttempts = 25;
+
     string MarkerPath(string id) => Path.Combine(Root, MarkerFolder, id + ".json");
 
     public bool IsInstalled(string id, string fingerprint)
@@ -40,7 +43,10 @@ internal sealed class ModelStore(string root)
         {
             var path = MarkerPath(id);
             if (!File.Exists(path)) return false;
-            var marker = JsonSerializer.Deserialize<Marker>(File.ReadAllText(path));
+            // S9: read with delete sharing, so a marker being replaced (File.Move over it) never fails because the Models
+            // page is reading it at that moment (the intermittent «a new Python means installing the packages again»).
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var marker = JsonSerializer.Deserialize<Marker>(stream);
             return marker?.Fingerprint == fingerprint;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
@@ -55,7 +61,20 @@ internal sealed class ModelStore(string root)
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(new Marker(fingerprint, DateTimeOffset.UtcNow, detail)));
-        File.Move(temporary, path, overwrite: true);
+        // S9: Windows refuses to replace a file someone has open, even for an instant (the Models page reading markers:
+        // the intermittent «a new Python means installing the packages again»), so the replacement is tried again briefly.
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Move(temporary, path, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < MarkerAttempts)
+            {
+                Thread.Sleep(20);
+            }
+        }
     }
 
     public void ClearMarker(string id)

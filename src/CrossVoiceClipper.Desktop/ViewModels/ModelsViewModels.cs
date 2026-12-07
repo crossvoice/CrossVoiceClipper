@@ -88,8 +88,9 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Voices => Loc.Text("Models.Voices.Text"),
         ModelRowKind.Sounds => Loc.Text("Models.Sounds.Text"),
         ModelRowKind.Denoise => Loc.Text("Models.Denoise.Text"),
+        // S9 (sheet 93 case 6): an imported model's figure measured at its last load, not the estimate from its files.
         _ => Llm?.GpuMemoryBytes is long memory
-            ? Loc.Format("Models.Llm.RowText", ("memory", Display.Bytes(memory)))
+            ? Loc.Format(Llm.GpuMemoryMeasured ? "Models.Llm.RowTextMeasured" : "Models.Llm.RowText", ("memory", Display.Bytes(memory)))
             : Loc.Text("Models.Active.Text"),
     };
 
@@ -175,7 +176,8 @@ public sealed class LlmCard(ModelsState owner, LlmDto dto, ModelRow? download) :
     public string Title => IsImported ? Loc.Format("Models.Llm.ImportedName", ("name", dto.Name)) : dto.Name;
     public string Description => Loc.Text("Models.Llm.RecommendedText");
     public string SizeText => Display.Gigabytes(dto.SizeBytes);
-    public string MemoryText => dto.GpuMemoryBytes is long memory ? Loc.Format("Models.Llm.MemoryValue", ("size", Display.Bytes(memory))) : "—";
+    public string MemoryText => dto.GpuMemoryBytes is long memory
+        ? Loc.Format(dto.GpuMemoryMeasured ? "Models.Llm.MemoryMeasured" : "Models.Llm.MemoryValue", ("size", Display.Bytes(memory))) : "—";
     public Brush IconBrush => (Brush)Application.Current.FindResource(IsImported ? "Clipper.Secondary" : "Clipper.Accent");
 
     /// <summary>The active model's download while it is not there yet, shown as the rows show it.</summary>

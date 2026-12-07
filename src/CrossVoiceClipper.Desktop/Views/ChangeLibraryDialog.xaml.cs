@@ -145,7 +145,7 @@ public partial class ChangeLibraryDialog : Window
 
     void ShowError(HostApiException ex)
     {
-        ErrorText.Text = Display.ErrorTitle(ex.Code) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
+        ErrorText.Message = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
         ErrorText.Visibility = Visibility.Visible;
     }
 

@@ -98,6 +98,8 @@ public sealed class ShellViewModel : ObservableObject
     public event Action<int, int, string?>? LibraryMoveProgress;
     public event Action? DiagnosticsChanged;
 
+    Guid? _openProject;
+
     public object? Page
     {
         get => _page;
@@ -113,6 +115,9 @@ public sealed class ShellViewModel : ObservableObject
                 left.Leave();
                 if (value is ProjectsViewModel) _closing = CloseProjectAsync(left.Item.Id);
             }
+            // S9: which project the Host has open, also while another page shows, so a restarted Host opens it again.
+            if (value is ProjectViewModel entered) _openProject = entered.Item.Id;
+            else if (value is ProjectsViewModel or FirstStartViewModel) _openProject = null;
             Raise(nameof(IsProjectsSection));
             Raise(nameof(IsSettingsSection));
             Raise(nameof(IsModelsSection));
@@ -317,6 +322,20 @@ public sealed class ShellViewModel : ObservableObject
         };
     }
 
+    /// <summary>S9: the general banner's code for a failure outside any action (Desktop only).</summary>
+    public const string BackgroundFailedCode = "desktop.background_failed";
+
+    /// <summary>S9 (sheet 93 case 5): a failure outside any action, unless a banner already says more.</summary>
+    public void ShowBackgroundFailure()
+    {
+        if (Banner is not null) return;
+        Banner = new BannerViewModel(BackgroundFailedCode, null)
+        {
+            DiagnosticsCommand = ShowDiagnosticsCommand,
+            DismissCommand = new RelayCommand(() => Banner = null),
+        };
+    }
+
     BannerViewModel HostBanner(string code, IReadOnlyDictionary<string, string>? args = null) => new(code, args)
     {
         RetryCommand = RetryHostCommand,
@@ -350,6 +369,13 @@ public sealed class ShellViewModel : ObservableObject
             case ProjectViewModel project: await project.ReopenAsync(); break;
             case CategoriesPageViewModel: await Categories.RefreshAsync(); break;
             case ExportProfilesPageViewModel: await ExportProfiles.RefreshAsync(); break;
+        }
+        // S9: Models, Settings, Categories and Exportación keep the project open; a restarted Host opens it again too
+        // (the audit: its queue stayed idle until the user went back to it).
+        if (Page is not ProjectViewModel && _openProject is Guid open)
+        {
+            try { await Client.OpenProjectAsync(open); }
+            catch (HostApiException) { _openProject = null; }
         }
         await Models.RefreshAsync();
     }

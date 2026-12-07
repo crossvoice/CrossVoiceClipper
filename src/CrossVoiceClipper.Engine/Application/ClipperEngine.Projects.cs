@@ -67,6 +67,8 @@ public sealed partial class ClipperEngine
         {
             var project = Readable(Find(RequireRoot(), id));
             ProjectStore.UpdateOpened(project.Folder, _time.GetUtcNow());
+            // S9: what the project leaves behind goes before its workers start (D127, §15).
+            TidyProject(project.Folder);
             // Switches that turn every category of its template off no longer count: stored as all
             // on, for a project that could not be written when its template changed, or whose copy
             // of a template version differed from the template it now follows (D83).
@@ -138,6 +140,10 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>S9: project folders the shell refused to recycle in this run, because Windows would have deleted them
+    /// permanently; their delete asks for the explicit permanent delete (D58).</summary>
+    readonly HashSet<string> _recycleRefused = new(StringComparer.OrdinalIgnoreCase);
+
     public DeleteCheckDto CheckDelete(Guid id)
     {
         lock (_sync)
@@ -145,6 +151,9 @@ public sealed partial class ClipperEngine
             var project = Find(RequireRoot(), id);
             var size = Folders.Measure(project.Folder);
             var capacity = _recycleBin.Check(project.Folder, size.Bytes);
+            // S9: a folder the shell refused to recycle (Windows would have deleted it permanently) is told as such.
+            if (capacity.Fits && _recycleRefused.Contains(project.Folder))
+                capacity = new RecycleCapacity(false, ErrorCodes.RecycleBinUnavailable, capacity.CapacityBytes);
             return new DeleteCheckDto(id, size.Bytes, size.Files, capacity.Fits, capacity.ReasonCode);
         }
     }
@@ -162,9 +171,22 @@ public sealed partial class ClipperEngine
             if (!permanent)
             {
                 var capacity = _recycleBin.Check(project.Folder, Folders.Measure(project.Folder).Bytes);
-                if (!capacity.Fits)
+                if (!capacity.Fits || _recycleRefused.Contains(project.Folder))
                     throw new ClipperException(capacity.ReasonCode ?? ErrorCodes.RecycleBinUnavailable, project.Folder, ClipperException.Arg("name", name));
-                _recycleBin.Recycle(project.Folder);
+                try
+                {
+                    _recycleBin.Recycle(project.Folder);
+                }
+                catch (ClipperException ex) when (ex.Code == ErrorCodes.RecycleBinUnavailable)
+                {
+                    // S9: the shell would have deleted it permanently and refused instead; the dialog offers that explicitly.
+                    _recycleRefused.Add(project.Folder);
+                    throw new ClipperException(ErrorCodes.RecycleBinUnavailable, ex.Detail, ClipperException.Arg("name", name), ex);
+                }
+                catch (ClipperException ex) when (!ex.Args.ContainsKey("name"))
+                {
+                    throw new ClipperException(ex.Code, ex.Detail, ClipperException.Arg("name", name), ex);
+                }
                 Log(DiagnosticLevels.Info, EventCodes.ProjectRecycled, ClipperException.Arg("name", name));
             }
             else

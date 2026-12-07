@@ -76,8 +76,21 @@
       </Button>
     </Grid>
 
+    <StackPanel Grid.Row="1">
+    <!-- S9 (sheet 93 cases 1 and 2): a library move a closed Clipper interrupted, put right at this start. -->
+    <Border Style="{StaticResource Clipper.BannerInfo}" Margin="0,20,0,0" Visibility="{Binding HasRecovery, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryRecoveryBanner">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Accent}" Size="20" Margin="0,1,14,0" VerticalAlignment="Top"/>
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="{Binding RecoveryTitle}" Style="{StaticResource Clipper.Strong}" FontSize="15"/>
+          <TextBlock Text="{Binding RecoveryMessage}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Button Grid.Column="2" Style="{StaticResource Clipper.Compact}" Command="{Binding DismissRecoveryCommand}" Content="{l:Loc Projects.Recovery.Dismiss}" VerticalAlignment="Top" Margin="14,0,0,0" AutomationProperties.AutomationId="LibraryRecoveryDismiss"/>
+      </Grid>
+    </Border>
     <!-- Library unavailable (16 A) -->
-    <Border Grid.Row="1" Style="{StaticResource Clipper.Banner}" Margin="0,20,0,0" Visibility="{Binding Unavailable, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryUnavailableBanner">
+    <Border Style="{StaticResource Clipper.Banner}" Margin="0,20,0,0" Visibility="{Binding Unavailable, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryUnavailableBanner">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
         <ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Error}" Size="22" Margin="0,1,14,0" VerticalAlignment="Top"/>
@@ -96,6 +109,7 @@
         </StackPanel>
       </Grid>
     </Border>
+    </StackPanel>
 
     <!-- Count and search -->
     <Grid Grid.Row="2" Margin="0,22,0,14" Visibility="{Binding HasProjects, Converter={x:Static ui:Converters.TrueToVisible}}">
@@ -137,7 +151,7 @@
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Plus}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Projects.Create}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/></StackPanel>
               </Button>
             </Grid>
-            <TextBlock Text="{Binding InlineError}" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="{Binding InlineError, Converter={x:Static ui:Converters.NotEmptyToVisible}}"/>
+            <ui:ErrorTextBlock Message="{Binding InlineError}" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="{Binding InlineError, Converter={x:Static ui:Converters.NotEmptyToVisible}}"/>
             <TextBlock Text="{l:Loc Projects.EmptyHint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,10,0,0"/>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DownloadNote}" Focusable="False" Margin="0,20,0,0"
                             Visibility="{Binding Models.Downloading, Converter={x:Static ui:Converters.TrueToVisible}}"/>

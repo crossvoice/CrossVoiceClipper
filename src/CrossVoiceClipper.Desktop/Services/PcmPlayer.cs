@@ -9,6 +9,9 @@ namespace CrossVoiceClipper.Desktop.Services;
 /// at a time; public members and events belong to the thread that created it.</summary>
 public sealed class PcmPlayer : IDisposable
 {
+    /// <summary>S9: where a failed playback is recorded (the Host's diagnostics); set once by the application.</summary>
+    public static Action<Exception>? FailureRecorder { get; set; }
+
     public const int Rate = 48000;
     const long FirstPieceMs = 4_000;
     const long PieceMs = 15_000;
@@ -154,6 +157,8 @@ public sealed class PcmPlayer : IDisposable
         }
         catch (Exception ex)
         {
+            // S9: a playback that fails is recorded in the diagnostics, not only told at the button.
+            FailureRecorder?.Invoke(ex);
             // A piece already being fetched is not needed any more.
             run.Cancel();
             Post(generation, () =>

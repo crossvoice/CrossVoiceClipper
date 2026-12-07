@@ -62,6 +62,11 @@ public sealed class ProjectsViewModel : ObservableObject
         DeleteCommand = new RelayCommand(async p => { if (Target(p) is { } item) await DeleteAsync(item); });
         OpenFolderCommand = new RelayCommand(p => _shell.Dialogs.OpenFolder(p as string ?? Library?.Root));
         RetryCommand = new RelayCommand(async () => await RefreshAsync());
+        DismissRecoveryCommand = new RelayCommand(async () =>
+        {
+            try { Library = await _shell.Client.DismissLibraryRecoveryAsync(); }
+            catch (HostApiException ex) { _shell.ShowError(ex); }
+        });
         ChooseOtherFolderCommand = new RelayCommand(async () => { await _shell.Dialogs.ChangeLibraryAsync(_shell); await RefreshAsync(); });
     }
 
@@ -84,6 +89,17 @@ public sealed class ProjectsViewModel : ObservableObject
     public ICommand RetryCommand { get; }
     public ICommand ChooseOtherFolderCommand { get; }
     public ICommand ShowDiagnosticsCommand => _shell.ShowDiagnosticsCommand;
+    public ICommand DismissRecoveryCommand { get; }
+
+    /// <summary>S9 (sheet 93 cases 1 and 2): a library move a closed Clipper interrupted, put right at this start.</summary>
+    public bool HasRecovery => Library?.Recovery is not null;
+    public bool RecoveryUndone => Library?.Recovery?.Kind == LibraryRecoveryDto.Undone;
+    public string RecoveryTitle => Loc.Text(RecoveryUndone ? "Projects.Recovery.Undone.Title" : "Projects.Recovery.Finished.Title");
+    public string RecoveryMessage => Library?.Recovery is not { } r ? "" : !RecoveryUndone
+        ? Loc.Format("Projects.Recovery.Finished.Text", ("from", r.From), ("to", r.To))
+        : r.Projects == 0
+            ? Loc.Format("Projects.Recovery.Undone.None", ("from", r.From), ("to", r.To))
+            : Loc.Plural("Projects.Recovery.Undone.Text", r.Projects, ("from", r.From), ("to", r.To));
     /// <summary>The models' download, for the note that projects can be created meanwhile (22 B2).</summary>
     public ModelsState Models => _shell.Models;
 

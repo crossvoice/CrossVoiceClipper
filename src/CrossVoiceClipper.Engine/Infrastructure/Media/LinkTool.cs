@@ -47,7 +47,8 @@ internal sealed class YtDlpLinkTool(Func<string> ytDlp, Func<string> deno, Func<
 
     IEnumerable<string> Common() =>
     [
-        "--ignore-config", "--no-cookies", "--no-cookies-from-browser", "--no-playlist", "--no-warnings", "--color", "never",
+        // S9: «--no-cache-dir», so nothing grows in the user's profile outside Clipper's data.
+        "--ignore-config", "--no-cache-dir", "--no-cookies", "--no-cookies-from-browser", "--no-playlist", "--no-warnings", "--color", "never",
         // Only the pinned Deno runs JavaScript, with the challenge scripts bundled in yt-dlp.exe: nothing
         // else is fetched or run.
         "--no-js-runtimes", "--js-runtimes", "deno:" + deno(), "--no-remote-components", "--ffmpeg-location", ffmpegFolder(),

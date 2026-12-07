@@ -26,7 +26,7 @@
         <StackPanel Grid.Column="1">
           <TextBlock Text="{l:Loc NameDialog.Name}" Style="{StaticResource Clipper.Label}"/>
           <TextBox x:Name="NameBox" TextChanged="NameChanged" AutomationProperties.AutomationId="ProjectNameBox"/>
-          <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ProjectNameError"/>
+          <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ProjectNameError"/>
           <TextBlock x:Name="HintText" Style="{StaticResource Clipper.SmallMuted}" Margin="0,8,0,0"/>
         </StackPanel>
       </Grid>

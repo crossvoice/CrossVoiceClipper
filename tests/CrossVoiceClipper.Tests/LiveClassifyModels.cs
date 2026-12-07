@@ -63,21 +63,34 @@ static class LiveClassifyModels
         };
         var results = new List<object>();
         var ok = true;
+        // S9 (D130): «format=words|sentences», «tolerate=on|off» and «context=N» before a model set how the models after
+        // them are run, so one call compares the classifier's variants.
+        var format = ClassifyLineFormat.NumberedWords;
+        var tolerate = false;
+        var context = 4096;
         foreach (var model in models)
         {
-            var name = Path.GetFileNameWithoutExtension(model);
+            if (model.StartsWith("format=", StringComparison.Ordinal)) { format = model[7..] == "sentences" ? ClassifyLineFormat.Sentences : ClassifyLineFormat.NumberedWords; continue; }
+            if (model.StartsWith("tolerate=", StringComparison.Ordinal)) { tolerate = model[9..] == "on"; continue; }
+            if (model.StartsWith("context=", StringComparison.Ordinal)) { context = int.Parse(model[8..], System.Globalization.CultureInfo.InvariantCulture); continue; }
+            var variant = $"{(format == ClassifyLineFormat.Sentences ? "sentences" : "words")}{(tolerate ? "-tolerant" : "")}-ctx{context}";
+            var name = Path.GetFileNameWithoutExtension(model) + "." + variant;
             var folder = Path.Combine(evidence, name);
             Directory.CreateDirectory(folder);
-            var result = new Dictionary<string, object?> { ["model"] = Path.GetFileName(model) };
+            var result = new Dictionary<string, object?> { ["model"] = Path.GetFileName(model), ["variant"] = variant };
             try
             {
                 var launcher = new LlamaServerLauncher(() => new ChosenCard(card, 0));
                 var watch = Stopwatch.StartNew();
-                await using var server = await launcher.StartAsync(serverExe, model, 4096, Path.Combine(folder, "llama-server.log"), CancellationToken.None);
+                await using var server = await launcher.StartAsync(serverExe, model, context, Path.Combine(folder, "llama-server.log"), CancellationToken.None);
                 result["load_seconds"] = Math.Round(watch.Elapsed.TotalSeconds, 1);
                 result["gpu_memory_bytes"] = ProcessGpuMemory.Read(server.ProcessId);
                 var retried = 0;
-                var classifier = new LlmClipClassifier(_ => Task.FromResult((server.BaseAddress, server.ApiKey)), () => Interlocked.Increment(ref retried));
+                var classifier = new LlmClipClassifier(_ => Task.FromResult((server.BaseAddress, server.ApiKey)), _ => Interlocked.Increment(ref retried))
+                {
+                    Format = format,
+                    ExclusiveEndTolerated = tolerate,
+                };
                 var firstReasons = new Dictionary<string, string>();
                 var checkReasons = new Dictionary<string, string>();
                 var errors = new List<string>();

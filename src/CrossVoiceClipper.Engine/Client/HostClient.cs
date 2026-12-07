@@ -73,6 +73,9 @@ public sealed class HostClient : IDisposable
     public Task<LibraryCheckDto> CheckLibraryAsync(string path, CancellationToken ct = default) => Send<LibraryCheckDto>(HttpMethod.Post, "api/library/check", new LibraryCheckRequest(path), ct);
     /// <summary>No time limit: moving a large library across drives can take hours, and the
     /// Host finishes or undoes the move on its own.</summary>
+    /// <summary>S9: «Entendido» on the notice of a library move a closed Clipper interrupted.</summary>
+    public Task<LibraryDto> DismissLibraryRecoveryAsync(CancellationToken ct = default) =>
+        Send<LibraryDto>(HttpMethod.Post, "api/library/recovery/dismiss", null, ct);
     public Task<LibraryDto> ChangeLibraryAsync(LibraryChangeRequest request, CancellationToken ct = default) => Send<LibraryDto>(HttpMethod.Post, "api/library/change", request, ct, _stream);
 
     public Task<IReadOnlyList<ProjectDto>> ProjectsAsync(CancellationToken ct = default) => Get<IReadOnlyList<ProjectDto>>("api/projects", ct);
@@ -154,6 +157,14 @@ public sealed class HostClient : IDisposable
         Get<WaveformDto>($"api/projects/{id:D}/sources/items/{itemId:D}/waveform?bins={bins}", ct);
     /// <summary>A piece of a copied file to listen to, decoded exactly: 48 kHz mono 16-bit samples,
     /// at most 30 s per request, empty at the end of the file.</summary>
+    /// <summary>S9 (D129): the audio tracks of files or a folder about to be added.</summary>
+    public Task<TrackProbeDto> ProbeTracksAsync(Guid id, TrackProbeRequest request, CancellationToken ct = default) =>
+        Send<TrackProbeDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/tracks", request, ct);
+
+    /// <summary>S9: a piece of a track of a file not added yet (48 kHz mono 16-bit samples).</summary>
+    public Task<byte[]> TrackAudioAsync(TrackAudioRequest request, CancellationToken ct = default) =>
+        Send<byte[]>(HttpMethod.Post, "api/tracks/audio", request, ct);
+
     public Task<byte[]> AudioAsync(Guid id, Guid itemId, long startMs, long lengthMs, CancellationToken ct = default) =>
         Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/audio?start={startMs}&length={lengthMs}"), ct);
     /// <summary>No time limit: reading a link can wait for yt-dlp to update itself first (D77).</summary>

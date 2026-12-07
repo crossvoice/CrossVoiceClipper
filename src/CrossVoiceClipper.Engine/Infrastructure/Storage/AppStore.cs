@@ -112,6 +112,15 @@ internal sealed class AppStore(string dataDirectory)
         return command.ExecuteScalar() as string;
     });
 
+    public void Delete(string key) => SqliteStore.Guard("settings delete", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM settings WHERE key = $k;";
+        command.Parameters.AddWithValue("$k", key);
+        command.ExecuteNonQuery();
+    });
+
     /// <summary>Writes several settings in one transaction.</summary>
     public void Set(params (string Key, string Value)[] values) => SqliteStore.Guard("settings write", () =>
     {

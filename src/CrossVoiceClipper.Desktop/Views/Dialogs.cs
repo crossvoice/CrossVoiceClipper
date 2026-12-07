@@ -97,6 +97,14 @@ public sealed class Dialogs
         return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
     }
 
+    /// <summary>S9 (91 A): files or a folder that bring several audio tracks, dropped, pasted or picked on the page, open
+    /// «Añadir fuente» at its track step.</summary>
+    public Task<SourcesAddedDto?> AddSourceTracksAsync(ShellViewModel shell, Guid project, SourceKind kind, IReadOnlyList<string> paths, TrackProbeDto probe)
+    {
+        var dialog = new AddSourceDialog(shell, this, project, kind, paths, probe);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
     /// <summary>Video and audio files; several at once make one source each.</summary>
     public IReadOnlyList<string> PickMediaFiles(string title, Window? owner = null)
     {

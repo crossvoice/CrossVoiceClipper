@@ -62,7 +62,7 @@
         </Border>
         <TextBlock Text="{l:Loc Export.Edit.Catalog}" Style="{StaticResource Clipper.Label}" Margin="0,16,0,4"/>
         <TextBlock x:Name="CatalogText" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap"/>
-        <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,12,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ExportProfileError"/>
+        <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,12,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ExportProfileError"/>
         <Grid Margin="0,20,0,0">
           <Button x:Name="DeleteButton" Style="{StaticResource Clipper.Danger}" HorizontalAlignment="Left" Click="DeleteClick" Visibility="Collapsed" AutomationProperties.AutomationId="ExportProfileDelete">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Trash}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Export.Edit.Delete}"/></StackPanel>
