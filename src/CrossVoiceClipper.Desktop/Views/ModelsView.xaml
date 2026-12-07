@@ -74,7 +74,7 @@
               <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding MemoryText}" Style="{StaticResource KeyValue}"/>
             </Grid>
             <ProgressBar Style="{StaticResource Clipper.Bar}" Foreground="{Binding Download.BarBrush}" Value="{Binding Download.Progress, Mode=OneWay}" Maximum="100" Margin="0,10,0,0"
-                         Visibility="{Binding Download, Converter={x:Static ui:Converters.NotNullToVisible}}"/>
+                         Visibility="{Binding ShowDownloadBar, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           </StackPanel>
         </DockPanel>
       </Border>

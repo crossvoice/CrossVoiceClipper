@@ -283,6 +283,7 @@ Your clips.</value></data>
   <data name="Models.State.Installed" xml:space="preserve"><value>Installed</value></data>
   <data name="Models.State.Waiting" xml:space="preserve"><value>Waiting</value></data>
   <data name="Models.State.Missing" xml:space="preserve"><value>Not downloaded</value></data>
+  <data name="Models.State.FilesMissing" xml:space="preserve"><value>Files missing</value></data>
   <data name="Models.State.Failed" xml:space="preserve"><value>✕ Failed</value></data>
   <data name="Models.Reason.Verification" xml:space="preserve"><value>The file was not correct and has been deleted</value></data>
   <data name="Models.Reason.Download" xml:space="preserve"><value>The server did not deliver it</value></data>
@@ -444,6 +445,7 @@ Your clips.</value></data>
   <data name="Error.models.not_ready.Help" xml:space="preserve"><value>Wait for the download to finish in Models.</value></data>
   <data name="Error.models.llm_load_failed.Title" xml:space="preserve"><value>The language model could not be loaded</value></data>
   <data name="Error.models.llm_load_failed.Help" xml:space="preserve"><value>It may not fit in the graphics card's memory. Close other applications, such as a game, or use the recommended model.</value></data>
+  <data name="Error.models.llm_load_failed.unsupported.Help" xml:space="preserve"><value>This model doesn't work with this version of Clipper. Use another one, such as the recommended model.</value></data>
   <data name="Error.models.llm_not_found.Title" xml:space="preserve"><value>That model is no longer there</value></data>
   <data name="Error.models.llm_not_found.Help" xml:space="preserve"><value>Open Models again.</value></data>
   <data name="Error.models.llm_in_use.Title" xml:space="preserve"><value>That model is in use</value></data>
@@ -461,6 +463,8 @@ Your clips.</value></data>
   <data name="Event.models.llm_released" xml:space="preserve"><value>Language model memory freed</value></data>
   <data name="Error.models.import_failed.Title" xml:space="preserve"><value>The model could not be imported</value></data>
   <data name="Error.models.import_failed.Help" xml:space="preserve"><value>Clipper could not read or copy the file. Check that it is not open in another program and that the drive has free space, then try again.</value></data>
+  <data name="Error.models.import_part_missing.Title" xml:space="preserve"><value>A part of the model is missing</value></data>
+  <data name="Error.models.import_part_missing.Help" xml:space="preserve"><value>This model comes in {count} files and {file} is not next to the one you chose. Put every part in the same folder, with its original name, and import it again.</value></data>
   <data name="Templates.Eyebrow" xml:space="preserve"><value>GLOBAL MANAGEMENT</value></data>
   <data name="Templates.Title" xml:space="preserve"><value>Categories and templates</value></data>
   <data name="Templates.Subtitle" xml:space="preserve"><value>Define once what to look for and use it in all your projects.</value></data>
@@ -1128,6 +1132,7 @@ Your clips.</value></data>
   <data name="Event.extraction.cancelled" xml:space="preserve"><value>Extraction cancelled</value></data>
   <data name="Event.extraction.item_done" xml:space="preserve"><value>Source extracted: {name} ({published} published, {pending} pending)</value></data>
   <data name="Event.extraction.item_retried" xml:space="preserve"><value>Something failed while extracting a source; it is extracted again</value></data>
+  <data name="Event.extraction.failed_retried" xml:space="preserve"><value>Every source that could not be extracted is extracted again</value></data>
   <data name="Event.extraction.translation_failed" xml:space="preserve"><value>The clips of {name} couldn't be translated; their original text stays</value></data>
   <data name="Event.extraction.classification_retried" xml:space="preserve"><value>The classification of a source failed; it is tried again</value></data>
   <data name="Footer.Status.Extracting" xml:space="preserve"><value>CrossVoice Clipper · Extracting {name}</value></data>
@@ -1188,6 +1193,12 @@ Your clips.</value></data>
   <data name="Extraction.Blocked.NoModels.Text" xml:space="preserve"><value>Install the audio models and the language model on the Models page.</value></data>
   <data name="Extraction.Blocked.NoGpu.Title" xml:space="preserve"><value>Clipper needs a compatible graphics card to extract.</value></data>
   <data name="Extraction.Blocked.NoGpu.Text" xml:space="preserve"><value>Check the Models page.</value></data>
+  <data name="Extraction.Blocked.LlmUnsupported.Title" xml:space="preserve"><value>The active language model doesn't work with this version of Clipper.</value></data>
+  <data name="Extraction.Blocked.LlmUnsupported.Text" xml:space="preserve"><value>Choose another model on the Models page, then try again.</value></data>
+  <data name="Extraction.Blocked.LlmMemory.Title" xml:space="preserve"><value>The language model doesn't fit in the graphics card's memory.</value></data>
+  <data name="Extraction.Blocked.LlmMemory.Text" xml:space="preserve"><value>Close other applications, such as a game, or choose a smaller model on the Models page, then try again.</value></data>
+  <data name="Extraction.Blocked.LlmFailed.Title" xml:space="preserve"><value>The language model could not be loaded.</value></data>
+  <data name="Extraction.Blocked.LlmFailed.Text" xml:space="preserve"><value>Try another model on the Models page, such as the recommended one, then try again.</value></data>
   <data name="Extraction.Blocked.ShowSources" xml:space="preserve"><value>Go to Sources</value></data>
   <data name="Extraction.Blocked.ShowVoices" xml:space="preserve"><value>Go to Voices</value></data>
   <data name="Extraction.Blocked.ShowModels" xml:space="preserve"><value>Go to Models</value></data>
@@ -1313,6 +1324,8 @@ Your clips.</value></data>
   <data name="Extraction.Pill.FinishedFailed.Other" xml:space="preserve"><value>● Extraction finished · {count} sources couldn't be extracted</value></data>
   <data name="Extraction.Pill.AllFailed.One" xml:space="preserve"><value>● 1 source couldn't be extracted</value></data>
   <data name="Extraction.Pill.AllFailed.Other" xml:space="preserve"><value>● {count} sources couldn't be extracted</value></data>
+  <data name="Extraction.RetryFailed.One" xml:space="preserve"><value>Retry the source</value></data>
+  <data name="Extraction.RetryFailed.Other" xml:space="preserve"><value>Retry the {count} sources</value></data>
   <data name="Clips.RetiredCategory" xml:space="preserve"><value>Retired category</value></data>
   <data name="Clips.SoundModel" xml:space="preserve"><value>Sound model (AST)</value></data>
   <data name="Clips.How.CategoryRetired" xml:space="preserve"><value>Its category is no longer in the project's template</value></data>
@@ -1441,6 +1454,7 @@ Your clips.</value></data>
   <data name="Clips.Reextract.WipeText" xml:space="preserve"><value>The {total} clips are deleted with their audio, including the {kept} you reviewed. It can't be undone.</value></data>
   <data name="Clips.Reextract.WipeNone" xml:space="preserve"><value>The {total} clips are deleted with their audio and extracted again. It can't be undone.</value></data>
   <data name="Clips.Reextract.Action" xml:space="preserve"><value>Extract again</value></data>
+  <data name="Clips.Reextract.Loading" xml:space="preserve"><value>Loading the language model to check that it works…</value></data>
   <data name="Category.Editor.MultiSentence" xml:space="preserve"><value>Can span several sentences</value></data>
   <data name="Category.Editor.MultiSentenceHint" xml:space="preserve"><value>For quotes and long lines: consecutive sentences of the same character with short pauses are classified together.</value></data>
   <data name="Error.export.profile_not_found.Title" xml:space="preserve"><value>The export profile no longer exists</value></data>

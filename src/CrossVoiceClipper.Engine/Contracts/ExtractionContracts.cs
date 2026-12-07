@@ -124,7 +124,9 @@ public sealed record ExtractionDto(
     Guid ProjectId,
     ExtractionRun Run,
     bool CanStart,
-    // Why «Extraer» is not possible yet: "noPrepared", "noVoices", "noModels", "noGpu", or null.
+    // Why «Extraer» is not possible yet: "noPrepared", "noVoices", "noModels", "noGpu", or null. Or (s8.1) why the
+    // active language model did not load, "llmUnsupported", "llmMemory" or "llmFailed": the queue paused, and
+    // «Extraer» and «Reanudar» try it again, so CanStart stays true.
     string? Blocked,
     int Prepared,
     int Extracted,

@@ -160,6 +160,7 @@ public static class HostApp
         api.MapPost("/projects/{id:guid}/extraction/pause", (Guid id) => engine.PauseExtraction(id));
         api.MapPost("/projects/{id:guid}/extraction/resume", (Guid id) => engine.ResumeExtraction(id));
         api.MapPost("/projects/{id:guid}/extraction/cancel", (Guid id) => engine.CancelExtraction(id));
+        api.MapPost("/projects/{id:guid}/extraction/retry-failed", (Guid id) => engine.RetryFailedExtraction(id));
         api.MapPost("/projects/{id:guid}/sources/items/{itemId:guid}/reextract", (Guid id, Guid itemId) => engine.Reextract(id, itemId));
         api.MapGet("/projects/{id:guid}/extraction/items/{iid:guid}/console", (Guid id, Guid iid) => engine.GetExtractionConsole(id, iid));
         api.MapGet("/projects/{id:guid}/clips", (Guid id) => engine.GetClips(id));
@@ -258,7 +259,7 @@ public static class HostApp
         ErrorCodes.Unexpected or ErrorCodes.StorageFailed => StatusCodes.Status500InternalServerError,
         ErrorCodes.InvalidRequest or ErrorCodes.LanguageUnsupported or ErrorCodes.LibraryPathInvalid
             or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid
-            or ErrorCodes.ModelsImportInvalid or ErrorCodes.SettingsOutOfRange or ErrorCodes.TemplateNameEmpty
+            or ErrorCodes.ModelsImportInvalid or ErrorCodes.ModelsImportPartMissing or ErrorCodes.SettingsOutOfRange or ErrorCodes.TemplateNameEmpty
             or ErrorCodes.TemplateNameTooLong or ErrorCodes.CategoryNameEmpty or ErrorCodes.CategoryNameTooLong
             or ErrorCodes.CategoryNameInvalid or ErrorCodes.SourcePathInvalid or ErrorCodes.SourceFileUnsupported
             or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid
@@ -281,7 +282,7 @@ public static class HostApp
     // Validation answers to what the user typed are recorded, but not as errors.
     static bool IsUserInput(string code) => code is ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong
         or ErrorCodes.ProjectNameInvalid or ErrorCodes.ProjectNameTaken or ErrorCodes.ProjectFolderExists
-        or ErrorCodes.RecycleBinTooLarge or ErrorCodes.RecycleBinUnavailable or ErrorCodes.ModelsImportInvalid
+        or ErrorCodes.RecycleBinTooLarge or ErrorCodes.RecycleBinUnavailable or ErrorCodes.ModelsImportInvalid or ErrorCodes.ModelsImportPartMissing
         or ErrorCodes.ModelsLlmInUse or ErrorCodes.TemplateNameEmpty or ErrorCodes.TemplateNameTooLong or ErrorCodes.TemplateNameTaken
         or ErrorCodes.CategoryNameEmpty or ErrorCodes.CategoryNameTooLong or ErrorCodes.CategoryNameInvalid or ErrorCodes.CategoryNameTaken
         or ErrorCodes.TemplateEmpty or ErrorCodes.TemplateLastCategory or ErrorCodes.ProjectLastCategory or ErrorCodes.SettingsOutOfRange

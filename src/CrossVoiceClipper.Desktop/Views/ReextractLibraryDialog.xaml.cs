@@ -50,6 +50,8 @@ public partial class ReextractLibraryDialog : Window
         if (_busy) return;
         _busy = true;
         Action.IsEnabled = CancelButton.IsEnabled = KeepOption.IsEnabled = WipeOption.IsEnabled = false;
+        ErrorText.Visibility = Visibility.Collapsed;
+        LoadingText.Visibility = Visibility.Visible;
         try
         {
             Result = await _shell.Client.ReextractLibraryAsync(_project, KeepOption.IsChecked == true);
@@ -58,6 +60,7 @@ public partial class ReextractLibraryDialog : Window
         }
         catch (HostApiException ex)
         {
+            LoadingText.Visibility = Visibility.Collapsed;
             ErrorText.Text = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);
             ErrorText.Visibility = Visibility.Visible;
             _busy = false;

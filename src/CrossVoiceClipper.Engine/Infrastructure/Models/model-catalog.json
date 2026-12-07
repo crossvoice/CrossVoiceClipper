@@ -345,13 +345,13 @@
    "group": "engine",
    "files": [
     {
-     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12503/llama-b12503-bin-win-vulkan-x64.zip",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13030/llama-b13030-bin-win-vulkan-x64.zip",
      "path": "engine/downloads/llama-server.zip",
-     "size": 38603975,
-     "sha256": "6c83027548f989a4d5c9502b31b580dc5e1254998bd49c1d78e85f316900d118"
+     "size": 38682370,
+     "sha256": "339bb9549e724218c1b662e8989bca1b99f2dc2b8280e4dfd46d84f922916e15"
     }
    ],
-   "downloadBytes": 38603975
+   "downloadBytes": 38682370
   },
   {
    "id": "tools.ffmpeg",

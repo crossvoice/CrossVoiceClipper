@@ -25,8 +25,8 @@
       "group": "engine",
       "kind": "github-release",
       "repo": "ggml-org/llama.cpp",
-      "tag": "b12503",
-      "asset": "llama-b12503-bin-win-vulkan-x64.zip",
+      "tag": "b13030",
+      "asset": "llama-b13030-bin-win-vulkan-x64.zip",
       "target": "engine/downloads/llama-server.zip"
     },
     {

@@ -174,6 +174,27 @@ static class EditingTests
             Assert.True(!Directory.Exists(Path.Combine(ClipsFolder(s), "history")) || Directory.GetDirectories(Path.Combine(ClipsFolder(s), "history")).Length == 0, "no history files");
         });
 
+        t.Add("editing: «Volver a extraer toda la Biblioteca» loads the language model first; one that does not load deletes nothing (s8.1)", () =>
+        {
+            var (s, _, _) = Extracted();
+            using var _s = s;
+            var before = s.Engine.GetClips(s.Project).Clips.Count;
+            var masters = Directory.GetFiles(ClipsFolder(s), "*.wav").Length;
+            Assert.True(before > 0 && masters == before, "an extracted Library");
+            s.Classifier.LoadFailure = "unsupported";
+            var error = Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => s.Engine.ReextractLibrary(s.Project, new LibraryReextractRequest(KeepReviewed: false)));
+            Assert.Equal("unsupported", error.Args["reason"], "the reason reaches the dialog");
+            Assert.Equal(before, s.Engine.GetClips(s.Project).Clips.Count, "no clip deleted");
+            Assert.Equal(masters, Directory.GetFiles(ClipsFolder(s), "*.wav").Length, "no master deleted");
+            Assert.True(s.Engine.GetExtraction(s.Project).Items.All(i => i.Stage == ExtractionStage.Done), "every file stays extracted");
+            s.Classifier.LoadFailure = null;
+            var prepared = s.Classifier.Prepared;
+            var classified = s.Classifier.Classified;
+            var wiped = s.Engine.ReextractLibrary(s.Project, new LibraryReextractRequest(KeepReviewed: false));
+            Assert.True(wiped.Clips.Count == 0 && s.Classifier.Prepared == prepared + 1, "a model that loads lets it go ahead");
+            s.WaitUntil(() => s.Classifier.Classified > classified && s.Engine.GetExtraction(s.Project).Items.Single().Stage == ExtractionStage.Done, "extracted again");
+        });
+
         t.Add("editing: reclassification asks the active model again for due clips, publishes what now passes and keeps reviewed ones (D22)", () =>
         {
             var (s, _, mando) = Extracted();

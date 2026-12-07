@@ -38,6 +38,8 @@ static class Program
         var s7 = args.Contains("--s7");
         // S8: «--s8» renders the Exportación tab, the export profiles and the export folder in Ajustes.
         var s8 = args.Contains("--s8");
+        // s8.1: «--s8.1» renders the Models page with an imported split model that lacks a part.
+        var s81 = args.Contains("--s8.1");
         // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
         var player = args.Contains("--player");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -55,6 +57,7 @@ static class Program
                 else if (s5) code = await new Renderer(output).RunExtractionAsync();
                 else if (s7) code = await new Renderer(output).RunEditingAsync();
                 else if (s8) code = await new Renderer(output).RunExportsAsync();
+                else if (s81) code = await new Renderer(output).RunSplitModelsAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

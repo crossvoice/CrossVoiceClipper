@@ -107,8 +107,14 @@ public static class Display
     public static string ErrorTitle(string code, IReadOnlyDictionary<string, string>? args) =>
         Loc.Has("Error." + code + ".Title") ? Loc.Format("Error." + code + ".Title", args) : Loc.Text("Error." + ErrorCodes.Unexpected + ".Title");
 
-    public static string ErrorHelp(string code, IReadOnlyDictionary<string, string>? args) =>
-        Loc.Has("Error." + code + ".Help") ? Loc.Format("Error." + code + ".Help", args) : Loc.Text("Error." + ErrorCodes.Unexpected + ".Help");
+    /// <summary>The error's help; a code whose «reason» has its own help uses it (s8.1: a language model this
+    /// version of Clipper cannot read).</summary>
+    public static string ErrorHelp(string code, IReadOnlyDictionary<string, string>? args)
+    {
+        if (args?.GetValueOrDefault("reason") is { Length: > 0 } reason && Loc.Has("Error." + code + "." + reason + ".Help"))
+            return Loc.Format("Error." + code + "." + reason + ".Help", args);
+        return Loc.Has("Error." + code + ".Help") ? Loc.Format("Error." + code + ".Help", args) : Loc.Text("Error." + ErrorCodes.Unexpected + ".Help");
+    }
 
     /// <summary>The text of a diagnostics event: its error title, or its event message.</summary>
     public static string EventMessage(DiagnosticEventDto item)

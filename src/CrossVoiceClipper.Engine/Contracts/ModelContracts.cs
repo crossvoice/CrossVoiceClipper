@@ -37,7 +37,9 @@ public sealed record LlmDto(
 
 public enum LlmRuntimeState { NotLoaded, Loading, Loaded, Failed }
 
-public sealed record LlmRuntimeDto(LlmRuntimeState State, string? LlmId, long? GpuMemoryBytes, string? ErrorCode);
+/// <summary>The language model's runtime; <see cref="ErrorReason"/> is a failed load's «reason» (s8.1), such as
+/// «unsupported» or «memory».</summary>
+public sealed record LlmRuntimeDto(LlmRuntimeState State, string? LlmId, long? GpuMemoryBytes, string? ErrorCode, string? ErrorReason = null);
 
 /// <summary>The background download and installation (screen 22 B).</summary>
 public sealed record ProvisioningDto(

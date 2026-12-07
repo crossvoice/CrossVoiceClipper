@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
@@ -72,6 +73,8 @@ public sealed partial class ClipperEngine
     string? _llmId;
     LlmRuntimeState _llmState = LlmRuntimeState.NotLoaded;
     string? _llmError;
+    /// <summary>The «reason» of the last load failure (s8.1), so the Models page says the same as the Extraction tab.</summary>
+    string? _llmErrorReason;
     long? _llmMemory;
     readonly SemaphoreSlim _llmGate = new(1, 1);
     CancellationTokenSource? _llmLoading;
@@ -165,7 +168,7 @@ public sealed partial class ClipperEngine
                 _llmMemory = null;
             }
             var provisioning = new ProvisioningDto(running, paused, done, total, retryAt, error, errorArgs);
-            var runtime = new LlmRuntimeDto(_llmState, _llmId, _llmMemory, _llmError);
+            var runtime = new LlmRuntimeDto(_llmState, _llmId, _llmMemory, _llmError, _llmError is null ? null : _llmErrorReason);
             return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready, gpus, chosenGpu);
         }
     }
@@ -558,7 +561,7 @@ public sealed partial class ClipperEngine
         }
         foreach (var llm in _app.ListImportedLlms())
         {
-            var present = File.Exists(Path.Combine(_store.ImportedFolder(llm.Id), llm.FileName));
+            var present = ImportedPresent(llm);
             result.Add(new LlmDto(llm.Id, llm.Name, Quantization(llm.FileName), LlmSource.Imported, llm.SizeBytes,
                 EstimateGpuMemory(llm.SizeBytes), present ? PackageState.Ready : PackageState.Missing, present ? llm.SizeBytes : 0,
                 llm.Id == active, null));
@@ -593,6 +596,7 @@ public sealed partial class ClipperEngine
                         ClipperException.Arg("reason", gpu.Status.ToString()));
             }
             _app.Set((AppStore.KeyActiveLlm, id));
+            _llmFailure = null;
             Log(DiagnosticLevels.Info, EventCodes.ModelsLlmActivated, ClipperException.Arg("name", llm.Name));
         }
         if (_llmId is not null && _llmId != id)
@@ -607,47 +611,80 @@ public sealed partial class ClipperEngine
 
     /// <summary>Uses an LLM file already on the PC (D66). It is hard-linked into the store when
     /// it is on the same drive, so it takes no extra space, and copied otherwise. Its identity
-    /// is its content hash, never its path.</summary>
+    /// is its content hash, never its path. A model split into several files is imported whole
+    /// from any of its parts: every part goes into the store with its own name, the identity
+    /// hashes the parts in order (a model in one file keeps the hash of that file) and a missing
+    /// part refuses the import.</summary>
     public ModelsDto ImportLlm(string path)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || !path.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase))
             throw new ClipperException(ErrorCodes.ModelsImportInvalid, path, ClipperException.Arg("path", path ?? ""));
+        var directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        var parts = GgufParts.Names(Path.GetFileName(path)).Select(name => new FileInfo(Path.Combine(directory, name))).ToList();
+        if (parts.FirstOrDefault(p => !p.Exists) is { } missing)
+            throw new ClipperException(ErrorCodes.ModelsImportPartMissing, $"{missing.FullName} is missing",
+                new Dictionary<string, string> { ["file"] = missing.Name, ["count"] = parts.Count.ToString(CultureInfo.InvariantCulture) });
+        // Reading and hashing take minutes for a large model, so they run before the lock that
+        // «Usar» and «Quitar» also take; only the store and the registration are serialized.
+        string sha;
+        try
+        {
+            var magic = new byte[4];
+            foreach (var part in parts)
+                using (var probe = File.OpenRead(part.FullName))
+                    if (probe.Read(magic) != 4 || magic[0] != 'G' || magic[1] != 'G' || magic[2] != 'U' || magic[3] != 'F')
+                        throw new ClipperException(ErrorCodes.ModelsImportInvalid, $"{part.FullName} is not a GGUF file", ClipperException.Arg("path", part.FullName));
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var buffer = new byte[1 << 20];
+            foreach (var part in parts)
+            {
+                using var stream = new FileStream(part.FullName, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);
+                int read;
+                while ((read = stream.Read(buffer)) > 0) hash.AppendData(buffer, 0, read);
+            }
+            sha = Convert.ToHexStringLower(hash.GetHashAndReset());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new ClipperException(ErrorCodes.ModelsImportFailed, $"{path}: {ex.Message}", ClipperException.Arg("path", path), ex);
+        }
+        var id = "imported-" + sha[..12];
+        var folder = _store.ImportedFolder(id);
         lock (_llmChanges)
         {
             try
             {
-                var magic = new byte[4];
-                using (var probe = File.OpenRead(path))
-                    if (probe.Read(magic) != 4 || magic[0] != 'G' || magic[1] != 'G' || magic[2] != 'U' || magic[3] != 'F')
-                        throw new ClipperException(ErrorCodes.ModelsImportInvalid, $"{path} is not a GGUF file", ClipperException.Arg("path", path));
-                string sha;
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
-                    sha = Convert.ToHexStringLower(SHA256.HashData(stream));
-                var id = "imported-" + sha[..12];
-                var source = new FileInfo(path);
-                var folder = _store.ImportedFolder(id);
-                var target = Path.Combine(folder, source.Name);
-                // A copy cut short by a closed Clipper is redone, never registered.
-                if (File.Exists(target) && new FileInfo(target).Length != source.Length) File.Delete(target);
-                if (!File.Exists(target))
+                foreach (var part in parts)
                 {
+                    var target = Path.Combine(folder, part.Name);
+                    // A copy cut short by a closed Clipper is redone, never registered.
+                    if (File.Exists(target) && new FileInfo(target).Length != part.Length) File.Delete(target);
+                    if (File.Exists(target)) continue;
                     Directory.CreateDirectory(folder);
-                    if (!CreateHardLink(target, path, IntPtr.Zero))
+                    if (!CreateHardLink(target, part.FullName, IntPtr.Zero))
                     {
                         var temporary = target + ".tmp";
-                        File.Copy(path, temporary, overwrite: true);
+                        File.Copy(part.FullName, temporary, overwrite: true);
                         File.Move(temporary, target, overwrite: true);
                     }
                 }
                 if (_app.ListImportedLlms().All(l => l.Id != id))
                 {
-                    var name = Path.GetFileNameWithoutExtension(path);
-                    _app.AddImportedLlm(new ImportedLlm(id, name, source.Name, source.Length, sha, _time.GetUtcNow()));
+                    var name = GgufParts.ModelName(parts[0].Name);
+                    _app.AddImportedLlm(new ImportedLlm(id, name, parts[0].Name, parts.Sum(p => p.Length), sha, _time.GetUtcNow()));
                     Log(DiagnosticLevels.Info, EventCodes.ModelsLlmImported, ClipperException.Arg("name", name));
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                // Copies of other parts can be many gigabytes: an import that failed leaves nothing an
+                // unregistered folder would hide from «Quitar»; a registered one loses only its temporary copies.
+                try
+                {
+                    if (_app.ListImportedLlms().All(l => l.Id != id)) DeleteFolder(folder);
+                    else foreach (var part in parts) File.Delete(Path.Combine(folder, part.Name + ".tmp"));
+                }
+                catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException or ClipperException) { }
                 throw new ClipperException(ErrorCodes.ModelsImportFailed, $"{path}: {ex.Message}", ClipperException.Arg("path", path), ex);
             }
         }
@@ -721,7 +758,7 @@ public sealed partial class ClipperEngine
             var context = _catalog.Llms.FirstOrDefault(l => l.Id == id)?.ContextSize ?? 4096;
             // Not tied to the request: «Liberar memoria» and shutdown cancel a load in progress.
             using var loading = new CancellationTokenSource();
-            lock (_modelsSync) { _llmState = LlmRuntimeState.Loading; _llmId = id; _llmError = null; _llmMemory = null; _llmLoading = loading; }
+            lock (_modelsSync) { _llmState = LlmRuntimeState.Loading; _llmId = id; _llmError = null; _llmErrorReason = null; _llmMemory = null; _llmLoading = loading; }
             RaiseModelsChanged();
             try
             {
@@ -736,7 +773,7 @@ public sealed partial class ClipperEngine
             catch (Exception ex)
             {
                 var error = ex as ClipperException ?? new ClipperException(ErrorCodes.ModelsLlmLoadFailed, ex.Message, ClipperException.Arg("reason", "start"), ex);
-                lock (_modelsSync) { _llmState = LlmRuntimeState.Failed; _llmError = error.Code; }
+                lock (_modelsSync) { _llmState = LlmRuntimeState.Failed; _llmError = error.Code; _llmErrorReason = error.Args.GetValueOrDefault("reason"); }
                 Log(DiagnosticLevels.Error, error.Code, error.Args, error.Detail);
                 RaiseModelsChanged();
                 throw error;
@@ -746,6 +783,7 @@ public sealed partial class ClipperEngine
                 lock (_modelsSync) _llmLoading = null;
             }
             var memory = ProcessGpuMemory.Read(_llm.ProcessId);
+            _llmFailure = null;
             lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; }
             Log(DiagnosticLevels.Info, EventCodes.ModelsLlmLoaded, ClipperException.Arg("id", id));
             RaiseModelsChanged();
@@ -799,9 +837,16 @@ public sealed partial class ClipperEngine
         var catalog = _catalog.Llms.FirstOrDefault(l => l.Id == id);
         if (catalog is not null) return LlmReady(catalog) ? _store.FilePath(catalog.Files[0]) : null;
         var imported = _app.ListImportedLlms().FirstOrDefault(l => l.Id == id);
-        if (imported is null) return null;
-        var path = Path.Combine(_store.ImportedFolder(id), imported.FileName);
-        return File.Exists(path) ? path : null;
+        // llama.cpp is given the first part and finds the others next to it.
+        return imported is not null && ImportedPresent(imported) ? Path.Combine(_store.ImportedFolder(id), GgufParts.Names(imported.FileName)[0]) : null;
+    }
+
+    /// <summary>An imported model is on the PC when every one of its parts is in the store. A
+    /// split model imported before its parts were imported together has only its first part.</summary>
+    bool ImportedPresent(ImportedLlm llm)
+    {
+        var folder = _store.ImportedFolder(llm.Id);
+        return GgufParts.Names(llm.FileName).All(name => File.Exists(Path.Combine(folder, name)));
     }
 
     /// <summary>Stops background work and child processes when the Host shuts down.</summary>

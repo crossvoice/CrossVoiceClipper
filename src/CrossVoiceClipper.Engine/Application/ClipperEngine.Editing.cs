@@ -322,9 +322,21 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>«Volver a extraer toda la Biblioteca» (D109): the clips the user did not review go (or every clip and
-    /// the history), every file's extraction is forgotten and the queue starts again with the active model.</summary>
+    /// the history), every file's extraction is forgotten and the queue starts again with the active model. The
+    /// active language model is loaded first (s8.1): one that cannot load refuses the request with its reason, and
+    /// nothing is deleted.</summary>
     public ClipLibraryDto ReextractLibrary(Guid projectId, LibraryReextractRequest request)
     {
+        lock (_sync) ProjectFolder(projectId);
+        _llmFailure = null;
+        try { _classifier.PrepareAsync(CancellationToken.None).GetAwaiter().GetResult(); }
+        catch (OperationCanceledException ex)
+        {
+            // «Liberar memoria» or closing Clipper during the load: nothing is deleted.
+            throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "the load was cancelled", ClipperException.Arg("reason", "start"), ex);
+        }
+        try
+        {
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
@@ -346,6 +358,13 @@ public sealed partial class ClipperEngine
                 ["project"] = projectId.ToString("D"), ["kept"] = request.KeepReviewed ? "reviewed" : "none",
                 ["removed"] = removed.Count.ToString(CultureInfo.InvariantCulture),
             });
+        }
+        }
+        catch
+        {
+            // The model it loaded is the queue's: an idle queue releases it.
+            KickExtraction();
+            throw;
         }
         // The file being extracted now starts again from the beginning.
         CancelExtraction();

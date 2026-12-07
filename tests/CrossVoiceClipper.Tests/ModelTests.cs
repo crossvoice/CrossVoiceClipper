@@ -6,6 +6,7 @@ using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Inference;
 using CrossVoiceClipper.Engine.Infrastructure.Models;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
 using CrossVoiceClipper.Host;
 
 namespace CrossVoiceClipper.Tests;
@@ -204,6 +205,154 @@ static class ModelTests
             Assert.True(models.Llms.Single(l => l.Id == recommended.Id).Active && models.Ready, "active and ready");
             Assert.True(models.Storage.InstalledBytes > models.Packages.Where(p => p.Group == ModelGroups.Audio).Sum(p => p.DownloadBytes),
                 "the installed size covers the engine, the audio models and the LLM");
+        });
+
+        t.Add("models: a model split into several files is imported whole, from any of its parts", async () =>
+        {
+            using var fixture = new Fixture();
+            fixture.Engine.StartModels();
+            await fixture.WaitAsync(m => !m.Provisioning.Running);
+            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended);
+            var folder = fixture.Temp.Sub("downloads");
+            Directory.CreateDirectory(folder);
+            string[] names = ["Big-UD-IQ2_M-00001-of-00003.gguf", "Big-UD-IQ2_M-00002-of-00003.gguf", "Big-UD-IQ2_M-00003-of-00003.gguf"];
+            var contents = names.Select((_, i) => (byte[])[.. "GGUF"u8.ToArray(), .. Bytes(5_000 + i * 1_000, i + 3)]).ToArray();
+            for (var i = 0; i < names.Length; i++) File.WriteAllBytes(Path.Combine(folder, names[i]), contents[i]);
+
+            // Chosen by its second part: every part comes in, each with its own name.
+            var imported = fixture.Engine.ImportLlm(Path.Combine(folder, names[1])).Llms.Single(l => l.Source == LlmSource.Imported);
+            Assert.Equal("Big-UD-IQ2_M", imported.Name, "the name without the part suffix");
+            Assert.Equal("IQ2_M", imported.Quantization, "the quantization");
+            Assert.Equal((long)contents.Sum(c => c.Length), imported.SizeBytes, "the size of every part");
+            Assert.Equal(PackageState.Ready, imported.State, "ready");
+            var whole = Convert.ToHexStringLower(SHA256.HashData(contents.SelectMany(c => c).ToArray()));
+            Assert.Equal("imported-" + whole[..12], imported.Id, "the identity hashes the parts in order");
+            var store = new ModelStore(fixture.Temp.Sub("models"));
+            var stored = store.ImportedFolder(imported.Id);
+            Assert.Equal(string.Join("|", names), string.Join("|", Directory.GetFiles(stored).Select(Path.GetFileName).Order()), "every part in the store");
+            Assert.True(names.All(n => ModelStore.LinkCount(Path.Combine(stored, n)) == 2), "each part is a hard link");
+            Assert.Equal(1, fixture.Engine.ImportLlm(Path.Combine(folder, names[0])).Llms.Count(l => l.Source == LlmSource.Imported), "no duplicate from another part");
+
+            // llama.cpp is given the first part and finds the others next to it.
+            fixture.Engine.ActivateLlm(imported.Id);
+            await fixture.Engine.LoadLlmAsync();
+            Assert.Equal(Path.Combine(stored, names[0]), fixture.Launcher.LastModel, "the first part is loaded");
+            await fixture.Engine.ReleaseLlmAsync();
+            fixture.Engine.ActivateLlm(recommended.Id);
+
+            // A store that lacks a part (a split model imported before its parts came together)
+            // cannot be used; importing it again brings the part back, and it can be removed.
+            File.Delete(Path.Combine(stored, names[2]));
+            Assert.Equal(PackageState.Missing, fixture.Engine.GetModels().Llms.Single(l => l.Id == imported.Id).State, "a part is missing");
+            Assert.Fails(ErrorCodes.ModelsNotReady, () => fixture.Engine.ActivateLlm(imported.Id));
+            Assert.Equal(PackageState.Ready, fixture.Engine.ImportLlm(Path.Combine(folder, names[2])).Llms.Single(l => l.Id == imported.Id).State, "repaired");
+            File.Delete(Path.Combine(stored, names[0]));
+            fixture.Engine.RemoveLlm(imported.Id);
+            Assert.True(!Directory.Exists(stored), "removed while incomplete");
+            Assert.True(names.All(n => File.Exists(Path.Combine(folder, n))), "the original files are untouched");
+
+            // A missing part refuses the import and registers nothing; so does a part that is not a GGUF file.
+            var half = fixture.Temp.Sub("half");
+            Directory.CreateDirectory(half);
+            File.WriteAllBytes(Path.Combine(half, "Half-Q4_K_M-00001-of-00002.gguf"), [.. "GGUF"u8.ToArray(), .. Bytes(3_000, 9)]);
+            var error = Assert.Fails(ErrorCodes.ModelsImportPartMissing, () => fixture.Engine.ImportLlm(Path.Combine(half, "Half-Q4_K_M-00001-of-00002.gguf")));
+            Assert.Equal("Half-Q4_K_M-00002-of-00002.gguf", error.Args["file"], "the missing part is named");
+            Assert.Equal("2", error.Args["count"], "the number of parts");
+            File.WriteAllText(Path.Combine(half, "Half-Q4_K_M-00002-of-00002.gguf"), "hello");
+            Assert.Fails(ErrorCodes.ModelsImportInvalid, () => fixture.Engine.ImportLlm(Path.Combine(half, "Half-Q4_K_M-00001-of-00002.gguf")));
+            Assert.Equal(0, fixture.Engine.GetModels().Llms.Count(l => l.Source == LlmSource.Imported), "nothing registered");
+
+            // A model in one file keeps the identity of that file, as imported before.
+            var single = fixture.Temp.Sub("Single-Q8_0-00001-of-00001.gguf");
+            File.WriteAllBytes(single, [.. "GGUF"u8.ToArray(), .. Bytes(4_000, 11)]);
+            var one = fixture.Engine.ImportLlm(single).Llms.Single(l => l.Source == LlmSource.Imported);
+            Assert.Equal("imported-" + Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(single)))[..12], one.Id, "the identity of one file");
+            Assert.Equal("Single-Q8_0-00001-of-00001", one.Name, "a single part keeps its whole name");
+        });
+
+        t.Add("models: the part names of a split model, as llama.cpp derives them", () =>
+        {
+            Assert.Equal("M-00001-of-00003.gguf|M-00002-of-00003.gguf|M-00003-of-00003.gguf", string.Join("|", GgufParts.Names("M-00002-OF-00003.GGUF")), "any part, any case");
+            Assert.Equal("M-00004-of-00003.gguf", string.Join("|", GgufParts.Names("M-00004-of-00003.gguf")), "a number past the count is one file");
+            Assert.Equal("M-00001-of-00001.gguf", string.Join("|", GgufParts.Names("M-00001-of-00001.gguf")), "one part of one");
+            Assert.Equal("M-1-of-2.gguf", string.Join("|", GgufParts.Names("M-1-of-2.gguf")), "five digits only");
+            Assert.Equal("Big Model", GgufParts.ModelName("Big Model-00001-of-00002.gguf"), "the name without the suffix");
+            Assert.Equal("plain", GgufParts.ModelName("plain.gguf"), "a plain file");
+            return Task.CompletedTask;
+        });
+
+        t.Add("models: a split model imported before s8.1 waits for its parts; a failed import leaves nothing", async () =>
+        {
+            using var fixture = new Fixture();
+            fixture.Engine.StartModels();
+            await fixture.WaitAsync(m => !m.Provisioning.Running);
+            var folder = fixture.Temp.Sub("downloads");
+            Directory.CreateDirectory(folder);
+            string[] names = ["Old-Q4_K_M-00001-of-00002.gguf", "Old-Q4_K_M-00002-of-00002.gguf"];
+            var contents = names.Select((_, i) => (byte[])[.. "GGUF"u8.ToArray(), .. Bytes(4_000 + i * 500, i + 21)]).ToArray();
+            for (var i = 0; i < names.Length; i++) File.WriteAllBytes(Path.Combine(folder, names[i]), contents[i]);
+
+            // What s8 registered when the second part was chosen: that file alone, under its own hash and name.
+            var store = new ModelStore(fixture.Temp.Sub("models"));
+            var oldId = "imported-" + Convert.ToHexStringLower(SHA256.HashData(contents[1]))[..12];
+            Directory.CreateDirectory(store.ImportedFolder(oldId));
+            File.Copy(Path.Combine(folder, names[1]), Path.Combine(store.ImportedFolder(oldId), names[1]));
+            new AppStore(fixture.Temp.Sub("data")).AddImportedLlm(new ImportedLlm(oldId, "Old-Q4_K_M-00002-of-00002", names[1], contents[1].Length, oldId, DateTimeOffset.UtcNow));
+            Assert.Equal(PackageState.Missing, fixture.Engine.GetModels().Llms.Single(l => l.Id == oldId).State, "the old entry lacks a part");
+            Assert.Fails(ErrorCodes.ModelsNotReady, () => fixture.Engine.ActivateLlm(oldId));
+            // With every part next to it, llama.cpp is given the first part, not the one recorded.
+            File.Copy(Path.Combine(folder, names[0]), Path.Combine(store.ImportedFolder(oldId), names[0]));
+            fixture.Engine.ActivateLlm(oldId);
+            await fixture.Engine.LoadLlmAsync();
+            Assert.Equal(Path.Combine(store.ImportedFolder(oldId), names[0]), fixture.Launcher.LastModel, "the first part is loaded");
+            await fixture.Engine.ReleaseLlmAsync();
+            fixture.Engine.ActivateLlm(fixture.Engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended).Id);
+            fixture.Engine.RemoveLlm(oldId);
+            Assert.True(!Directory.Exists(store.ImportedFolder(oldId)), "the old entry is removed");
+
+            // A failure while the parts go into the store (here the second part's name is taken by a folder)
+            // leaves no files behind and registers nothing.
+            var newId = "imported-" + Convert.ToHexStringLower(SHA256.HashData(contents.SelectMany(c => c).ToArray()))[..12];
+            Directory.CreateDirectory(Path.Combine(store.ImportedFolder(newId), names[1]));
+            Assert.Fails(ErrorCodes.ModelsImportFailed, () => fixture.Engine.ImportLlm(Path.Combine(folder, names[0])));
+            Assert.True(!Directory.Exists(store.ImportedFolder(newId)), "nothing left in the store");
+            Assert.Equal(0, fixture.Engine.GetModels().Llms.Count(l => l.Source == LlmSource.Imported), "nothing registered");
+            Assert.Equal(PackageState.Ready, fixture.Engine.ImportLlm(Path.Combine(folder, names[0])).Llms.Single(l => l.Id == newId).State, "the next import works");
+        });
+
+        t.Add("models: a language model that does not load is remembered through the real classifier, and cleared (s8.1)", async () =>
+        {
+            using var fixture = new Fixture();
+            fixture.Engine.StartModels();
+            await fixture.WaitAsync(m => !m.Provisioning.Running);
+            fixture.Engine.CompleteFirstStart(new FirstStartRequest(Languages.English, fixture.Temp.Sub("library")));
+            var project = fixture.Engine.CreateProject("Mandalorian", "game-communication").Id;
+            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended).Id;
+
+            // «Volver a extraer toda la Biblioteca» loads the model first through llama-server's launcher.
+            fixture.Launcher.Fail = true;
+            var error = Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => fixture.Engine.ReextractLibrary(project, new LibraryReextractRequest(KeepReviewed: false)));
+            Assert.Equal("memory", error.Args["reason"], "the launcher's reason");
+            Assert.Equal(1, fixture.Launcher.Starts, "one start");
+            Assert.Equal("memory", fixture.Engine.LlmFailureReason, "remembered for the Extraction tab");
+            Assert.Equal("memory", fixture.Engine.GetModels().Runtime.ErrorReason, "the Models page has the reason");
+            // Activating a model clears it; a load that works clears it too.
+            fixture.Engine.ActivateLlm(recommended);
+            Assert.True(fixture.Engine.LlmFailureReason is null, "cleared by activating a model");
+            Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => fixture.Engine.ReextractLibrary(project, new LibraryReextractRequest(KeepReviewed: false)));
+            Assert.Equal(2, fixture.Launcher.Starts, "the Library request tries again");
+            fixture.Launcher.Fail = false;
+            await fixture.Engine.LoadLlmAsync();
+            Assert.True(fixture.Engine.LlmFailureReason is null && fixture.Engine.GetModels().Runtime.ErrorReason is null, "cleared by a load that works");
+            await fixture.Engine.ReleaseLlmAsync();
+
+            // A load cancelled by «Liberar memoria» refuses the request but is not remembered as a failure.
+            fixture.Launcher.Delay = TimeSpan.FromSeconds(30);
+            var request = Task.Run(() => fixture.Engine.ReextractLibrary(project, new LibraryReextractRequest(KeepReviewed: false)));
+            await fixture.WaitAsync(m => m.Runtime.State == LlmRuntimeState.Loading);
+            await fixture.Engine.ReleaseLlmAsync();
+            await Assert.FailsAsyncCore(ErrorCodes.ModelsLlmLoadFailed, () => request);
+            Assert.True(fixture.Engine.LlmFailureReason is null, "a cancelled load is not a failure");
         });
 
         t.Add("models: «Liberar memoria» cancels a load in progress", async () =>
@@ -491,8 +640,11 @@ static class ModelTests
         public bool Cancelled;
         public TimeSpan Delay = TimeSpan.Zero;
 
+        public int Starts;
+
         public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation)
         {
+            Interlocked.Increment(ref Starts);
             if (Fail) throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "out of memory", ClipperException.Arg("reason", "memory"));
             LastModel = modelPath;
             try { await Task.Delay(Delay, cancellation); }

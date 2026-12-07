@@ -1,0 +1,179 @@
+using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Categories;
+using CrossVoiceClipper.Engine.Infrastructure.Inference;
+
+namespace CrossVoiceClipper.Tests;
+
+/// <summary>Live measurement, never part of the normal run: how well each language model classifies with Clipper's
+/// own classifier (the instructions, batches of 5, the explicit «none» and the verification pass of
+/// <see cref="LlmClipClassifier"/>) against the Game communication template's English texts. The data is S5's
+/// (reports/S5-MEASUREMENT-20261119.md): the 180 labeled fixture clips, as their cached transcripts, and the 280
+/// unlabeled utterances of the five fixture excerpts, each with the utterances before and after it as context.
+/// Each model runs alone on the chosen card through the real llama-server, one after another.
+/// A clip is one unit and an utterance is one unit; the product's own splitting into sentences is not applied.</summary>
+static class LiveClassifyModels
+{
+    static readonly string[] Excerpts = ["futurama-s01e01", "rickmorty-s01e01", "neenoh-stream", "squireboy-battlecries", "tarkov-scav"];
+
+    sealed record Item(string Id, string Text, string? Expected, string? FixtureCategory, string? Character, string? Language, string? Excerpt);
+
+    public static async Task<int> RunAsync(string serverExe, string card, string fixtures, string clipTranscripts, string excerptTranscripts,
+        string evidence, IReadOnlyList<string> models)
+    {
+        Directory.CreateDirectory(evidence);
+        var template = BuiltInTemplates.All.Single(t => t.Id == BuiltInTemplates.GameCommunication);
+        var offered = template.Categories.Where(c => c.Kind is CategoryKinds.Speech or CategoryKinds.SpeechOrSound).ToList();
+        var categories = offered.Select(c => new ClassifyCategory(c.Id, ExtractionRules.ClassificationText(c)!)).ToList();
+        var ids = categories.Select(c => c.Id).ToHashSet();
+
+        // The fixture clips: the cached transcript, or the fixture's own text when nothing was transcribed (as S5).
+        var manifest = JsonNode.Parse(File.ReadAllText(fixtures + "/manifest.json"))!;
+        var transcripts = JsonNode.Parse(File.ReadAllText(clipTranscripts))!;
+        var clips = new List<Item>();
+        foreach (var clip in manifest["clips"]!.AsArray())
+        {
+            var id = (string)clip!["id"]!;
+            var text = ((string?)transcripts[id]?["text"])?.Trim();
+            if (string.IsNullOrEmpty(text)) text = (string)clip["text"]!;
+            var category = (string?)clip["category"];
+            clips.Add(new Item($"c{clips.Count}", text, category is not null && ids.Contains(category) ? category : null, category,
+                (string?)clip["character"], (string?)transcripts[id]?["language"], null));
+        }
+        var excerpts = new List<List<Item>>();
+        var s4 = JsonNode.Parse(File.ReadAllText(excerptTranscripts))!;
+        var count = 0;
+        foreach (var name in Excerpts)
+            excerpts.Add([.. s4[name]!["utterances"]!.AsArray().Select(u => new Item($"e{count++}", ((string)u!["text"]!).Trim(), null, null, null, null, name))]);
+
+        static ClassifyUnit Unit(Item item, string? previous, string? next) =>
+            new(item.Id, item.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), previous, next);
+
+        var summary = new Dictionary<string, object?>
+        {
+            ["card"] = card,
+            ["server"] = serverExe,
+            ["categories"] = categories.Select(c => c.Id).ToList(),
+            ["clips"] = clips.Count,
+            ["clips_expected_category"] = clips.Count(c => c.Expected is not null),
+            ["excerpt_utterances"] = count,
+        };
+        var results = new List<object>();
+        var ok = true;
+        foreach (var model in models)
+        {
+            var name = Path.GetFileNameWithoutExtension(model);
+            var folder = Path.Combine(evidence, name);
+            Directory.CreateDirectory(folder);
+            var result = new Dictionary<string, object?> { ["model"] = Path.GetFileName(model) };
+            try
+            {
+                var launcher = new LlamaServerLauncher(() => new ChosenCard(card, 0));
+                var watch = Stopwatch.StartNew();
+                await using var server = await launcher.StartAsync(serverExe, model, 4096, Path.Combine(folder, "llama-server.log"), CancellationToken.None);
+                result["load_seconds"] = Math.Round(watch.Elapsed.TotalSeconds, 1);
+                result["gpu_memory_bytes"] = ProcessGpuMemory.Read(server.ProcessId);
+                var retried = 0;
+                var classifier = new LlmClipClassifier(_ => Task.FromResult((server.BaseAddress, server.ApiKey)), () => Interlocked.Increment(ref retried));
+                var firstReasons = new Dictionary<string, string>();
+                var checkReasons = new Dictionary<string, string>();
+                var errors = new List<string>();
+                void Responded(ClassifierResponse response)
+                {
+                    if (response.Error is { } error) errors.Add($"{response.Phase} {response.Batch}/{response.Batches} attempt {response.Attempt}: {error}");
+                    foreach (var a in response.Answers)
+                        (response.Phase == ClassifierPhase.Classify ? firstReasons : checkReasons)[a.UnitId] = a.Reason;
+                }
+                watch.Restart();
+                var matches = new Dictionary<string, ClassifyMatch>();
+                foreach (var m in await classifier.ClassifyAsync([.. clips.Select(c => Unit(c, null, null))], categories, _ => { }, Responded, CancellationToken.None))
+                    matches[m.UnitId] = m;
+                var clipSeconds = watch.Elapsed.TotalSeconds;
+                foreach (var excerpt in excerpts)
+                {
+                    var units = excerpt.Select((u, i) => Unit(u, i > 0 ? excerpt[i - 1].Text : null, i + 1 < excerpt.Count ? excerpt[i + 1].Text : null)).ToList();
+                    foreach (var m in await classifier.ClassifyAsync(units, categories, _ => { }, Responded, CancellationToken.None))
+                        matches[m.UnitId] = m;
+                }
+                result["classify_seconds"] = Math.Round(watch.Elapsed.TotalSeconds, 1);
+                result["clips_seconds"] = Math.Round(clipSeconds, 1);
+                result["answers_asked_again"] = retried;
+                result["asked_again_because"] = errors;
+                result["gpu_memory_bytes_after"] = ProcessGpuMemory.Read(server.ProcessId);
+                result["score"] = Score(clips, excerpts.SelectMany(e => e).ToList(), matches);
+                var rows = clips.Concat(excerpts.SelectMany(e => e)).Select(i =>
+                {
+                    var m = matches.GetValueOrDefault(i.Id);
+                    return new
+                    {
+                        i.Id, i.Excerpt, i.Character, i.Language, i.FixtureCategory, i.Expected, i.Text,
+                        category = m?.CategoryId, verified = m?.Verified ?? false, failed = m?.Failed ?? true,
+                        words = m is null ? null : $"{m.FirstWord}..{m.LastWord}",
+                        reason = firstReasons.GetValueOrDefault(i.Id), check = checkReasons.GetValueOrDefault(i.Id),
+                    };
+                }).ToList();
+                await File.WriteAllTextAsync(Path.Combine(folder, "answers.json"), JsonSerializer.Serialize(rows, new JsonSerializerOptions { WriteIndented = true }));
+            }
+            catch (Exception ex)
+            {
+                result["error"] = ex.ToString();
+                ok = false;
+            }
+            results.Add(result);
+            Console.WriteLine(JsonSerializer.Serialize(result));
+        }
+        summary["models"] = results;
+        var json = JsonSerializer.Serialize(summary, new JsonSerializerOptions { WriteIndented = true });
+        await File.WriteAllTextAsync(Path.Combine(evidence, "classify-models.json"), json);
+        Console.WriteLine(json);
+        return ok ? 0 : 1;
+    }
+
+    /// <summary>A verified category is published straight away; a category the check rejects goes to review with it
+    /// (S5's proposal 1), so «right, in review» is not lost.</summary>
+    static object Score(IReadOnlyList<Item> clips, IReadOnlyList<Item> excerpts, IReadOnlyDictionary<string, ClassifyMatch> matches)
+    {
+        ClassifyMatch? M(Item i) => matches.GetValueOrDefault(i.Id);
+        var positives = clips.Where(c => c.Expected is not null).ToList();
+        var nulls = clips.Where(c => c.Expected is null).ToList();
+        bool Published(Item i) => M(i) is { Verified: true, Failed: false, CategoryId: not null };
+        bool Review(Item i) => M(i) is { Verified: false, Failed: false, CategoryId: not null };
+        return new
+        {
+            positives = new
+            {
+                n = positives.Count,
+                published_right = positives.Count(i => Published(i) && M(i)!.CategoryId == i.Expected),
+                published_wrong = positives.Count(i => Published(i) && M(i)!.CategoryId != i.Expected),
+                review_right = positives.Count(i => Review(i) && M(i)!.CategoryId == i.Expected),
+                review_wrong = positives.Count(i => Review(i) && M(i)!.CategoryId != i.Expected),
+                none = positives.Count(i => M(i) is { Failed: false, CategoryId: null }),
+                failed = positives.Count(i => M(i) is null or { Failed: true }),
+            },
+            expected_none = new
+            {
+                n = nulls.Count,
+                kept_none = nulls.Count(i => M(i) is { Failed: false, CategoryId: null }),
+                published = nulls.Count(Published),
+                review = nulls.Count(Review),
+            },
+            excerpts = new
+            {
+                n = excerpts.Count,
+                published = excerpts.Count(Published),
+                review = excerpts.Count(Review),
+                failed = excerpts.Count(i => M(i) is null or { Failed: true }),
+                published_by_category = excerpts.Where(Published).GroupBy(i => M(i)!.CategoryId!).OrderByDescending(g => g.Count()).ToDictionary(g => g.Key, g => g.Count()),
+            },
+            per_category = positives.GroupBy(i => i.Expected!).OrderBy(g => g.Key).ToDictionary(g => g.Key,
+                g => new { n = g.Count(), published_right = g.Count(i => Published(i) && M(i)!.CategoryId == i.Expected), first_pass_right = g.Count(i => M(i)?.CategoryId == i.Expected) }),
+            by_language = positives.GroupBy(i => i.Language ?? "?").OrderBy(g => g.Key).ToDictionary(g => g.Key,
+                g => new { n = g.Count(), published_right = g.Count(i => Published(i) && M(i)!.CategoryId == i.Expected) }),
+            wrong = positives.Where(i => M(i)?.CategoryId is { } c && c != i.Expected).GroupBy(i => $"{i.Expected}->{M(i)!.CategoryId}{(Published(i) ? " (published)" : "")}")
+                .OrderByDescending(g => g.Count()).Take(15).ToDictionary(g => g.Key, g => g.Count()),
+        };
+    }
+}

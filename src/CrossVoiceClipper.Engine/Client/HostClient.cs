@@ -195,6 +195,9 @@ public sealed class HostClient : IDisposable
         Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/resume", null, ct);
     public Task<ExtractionDto> CancelExtractionAsync(Guid id, CancellationToken ct = default) =>
         Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/cancel", null, ct);
+    /// <summary>s8.3: every file whose extraction failed goes back to the queue.</summary>
+    public Task<ExtractionDto> RetryFailedExtractionAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/retry-failed", null, ct);
     public Task<ExtractionDto> ReextractAsync(Guid id, Guid itemId, CancellationToken ct = default) =>
         Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/items/{itemId:D}/reextract", null, ct);
     /// <summary>A file's «Modelo local» box: the model's activity and its latest responses.</summary>

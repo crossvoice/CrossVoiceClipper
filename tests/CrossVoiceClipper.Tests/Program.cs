@@ -19,6 +19,16 @@ if (args.Length >= 5 && args[0] == "--live-reextract") return await LiveReextrac
 if (args.Length >= 4 && args[0] == "--live-editing") return await LiveEditing.RunAsync(args[1], args[2], args[3]);
 // S8: «--live-export store data evidence project» exports a copied project with every profile and the real FFmpeg.
 if (args.Length >= 5 && args[0] == "--live-export") return await LiveExport.RunAsync(args[1], args[2], args[3], args[4]);
+// s8.1: «--live-split-import store data evidence part» imports a real split GGUF model, loads it and removes it.
+if (args.Length >= 5 && args[0] == "--live-split-import") return await LiveSplitImport.RunAsync(args[1], args[2], args[3], args[4]);
+// s8.1: «--live-llm-failure store data evidence project part» checks a model llama-server cannot load on a copied project.
+if (args.Length >= 6 && args[0] == "--live-llm-failure") return await LiveLlmFailure.RunAsync(args[1], args[2], args[3], args[4], args[5]);
+// s8.2: «--live-model-extract store data evidence project part» extracts a copied project again with an imported model.
+if (args.Length >= 6 && args[0] == "--live-model-extract") return await LiveModelExtract.RunAsync(args[1], args[2], args[3], args[4], args[5]);
+// s8.2: «--live-classify-models server card fixtures clip-transcripts excerpt-transcripts evidence model...» measures each
+// language model with Clipper's classifier on S5's labeled fixtures.
+if (args.Length >= 8 && args[0] == "--live-classify-models")
+    return await LiveClassifyModels.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6], args[7..]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();

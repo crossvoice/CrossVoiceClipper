@@ -54,6 +54,7 @@ public static class ErrorCodes
     public const string ModelsLlmInUse = "models.llm_in_use";
     public const string ModelsImportInvalid = "models.import_invalid";
     public const string ModelsImportFailed = "models.import_failed";
+    public const string ModelsImportPartMissing = "models.import_part_missing";
 
     public const string SettingsOutOfRange = "settings.out_of_range";
 
@@ -156,7 +157,7 @@ public static class ErrorCodes
         RecycleBinTooLarge, RecycleBinUnavailable, StorageNewerVersion, StorageFailed,
         ModelsGpuUnavailable, ModelsDiskSpaceInsufficient, ModelsDownloadInterrupted, ModelsDownloadFailed,
         ModelsVerificationFailed, ModelsInstallFailed, ModelsEngineCheckFailed, ModelsNotReady,
-        ModelsLlmLoadFailed, ModelsLlmNotFound, ModelsLlmInUse, ModelsImportInvalid, ModelsImportFailed,
+        ModelsLlmLoadFailed, ModelsLlmNotFound, ModelsLlmInUse, ModelsImportInvalid, ModelsImportFailed, ModelsImportPartMissing,
         SettingsOutOfRange, TemplateNotFound, TemplateNameEmpty, TemplateNameTooLong, TemplateNameTaken, TemplateReadOnly,
         TemplateEmpty, TemplateLastCategory, CategoryNotFound, CategoryNameEmpty, CategoryNameTooLong, CategoryNameInvalid,
         CategoryNameTaken, ProjectLastCategory, ProjectTemplateMissing,
@@ -238,6 +239,7 @@ public static class EventCodes
     public const string ExtractionCancelled = "extraction.cancelled";
     public const string ExtractionDone = "extraction.item_done";
     public const string ExtractionRetried = "extraction.item_retried";
+    public const string ExtractionFailedRetried = "extraction.failed_retried";
     public const string TranslationFailed = "extraction.translation_failed";
     public const string ClassificationRetried = "extraction.classification_retried";
     public const string ClipEdited = "clip.edited";
@@ -269,7 +271,7 @@ public static class EventCodes
         SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, LinkToolUpdated,
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged,
         SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ExtractionDone,
-        ExtractionRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
+        ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
         LibraryReextracted, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
         ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched,
     ];

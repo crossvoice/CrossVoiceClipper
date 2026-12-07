@@ -117,7 +117,8 @@ public sealed class ModelRow : ObservableObject
         ModelRowState.Installed => Loc.Text("Models.State.Installed"),
         ModelRowState.Waiting => Loc.Text("Models.State.Waiting"),
         ModelRowState.Failed => Loc.Text("Models.State.Failed"),
-        _ => Loc.Text("Models.State.Missing"),
+        // An imported model is never downloaded: a missing one lacks one of its files.
+        _ => Llm is { Source: LlmSource.Imported } ? Loc.Text("Models.State.FilesMissing") : Loc.Text("Models.State.Missing"),
     };
 
     public PillKind StateKind => State switch
@@ -182,11 +183,14 @@ public sealed class LlmCard(ModelsState owner, LlmDto dto, ModelRow? download) :
     public bool ShowRetry => download?.IsFailed == true;
     public bool ShowDownloadPill => download?.StateIsPill == true;
     public bool ShowDownloadText => download is { StateIsPill: false };
+    /// <summary>The download bar; an imported model is never downloaded, so it has none.</summary>
+    public bool ShowDownloadBar => download is not null && !IsImported;
     public bool ShowVerified => IsActive && IsReady && IsRecommended;
     public bool ShowUse => !IsActive && IsReady;
     /// <summary>A model on the PC that is not active can be removed (D66); a recommended one
-    /// comes back with «Descargar y usar».</summary>
-    public bool ShowRemove => !IsActive && IsReady;
+    /// comes back with «Descargar y usar». An imported model that lacks one of its files can be
+    /// removed too, since it cannot be used.</summary>
+    public bool ShowRemove => !IsActive && (IsReady || IsImported);
     /// <summary>A recommended model that is not on the PC: activating it starts its download.</summary>
     public bool ShowDownload => !IsActive && !IsReady && IsRecommended;
 }
@@ -229,7 +233,8 @@ public sealed class ActiveModelStrip(ModelsState owner, ModelsDto dto, LlmDto ll
         : llm.Quantization is { } quantization ? Loc.Format("Models.Active.Name", ("name", llm.Name), ("quantization", quantization)) : llm.Name;
 
     public string Text => IsFailed
-        ? Display.ErrorHelp(dto.Runtime.ErrorCode ?? ErrorCodes.ModelsLlmLoadFailed, null)
+        ? Display.ErrorHelp(dto.Runtime.ErrorCode ?? ErrorCodes.ModelsLlmLoadFailed,
+            dto.Runtime.ErrorReason is { } reason ? new Dictionary<string, string> { ["reason"] = reason } : null)
         : Loc.Text("Models.Active.Text");
 
     public bool IsFailed => Runtime == LlmRuntimeState.Failed;
@@ -677,7 +682,14 @@ public sealed class ModelsState : ObservableObject
 
         LlmItems.Clear();
         foreach (var llm in dto.Llms.OrderByDescending(l => l.Source == LlmSource.Recommended))
-            LlmItems.Add(new LlmCard(this, llm, llm.Active && llm.State != PackageState.Ready ? llmRow : null));
+        {
+            // An imported model that lacks one of its files says so on its card, active or not.
+            var row = llm.State == PackageState.Ready ? null
+                : llm.Active ? llmRow
+                : llm.Source == LlmSource.Imported ? new ModelRow(this, ModelRowKind.Llm, llm, llm.SizeBytes, llm.DoneBytes, ModelRowState.Missing, null, null)
+                : null;
+            LlmItems.Add(new LlmCard(this, llm, row));
+        }
         LlmItems.Add(new ImportTile(this));
 
         ActiveStrip = active is null ? null : new ActiveModelStrip(this, dto, active);
@@ -853,7 +865,7 @@ public sealed class ModelsState : ObservableObject
             var result = await _shell.Client.ImportLlmAsync(path);
             if (version == _version) Apply(result);
         }
-        catch (HostApiException ex) when (ex.Code == ErrorCodes.ModelsImportInvalid)
+        catch (HostApiException ex) when (ex.Code is ErrorCodes.ModelsImportInvalid or ErrorCodes.ModelsImportPartMissing)
         {
             // The error at the action (S0, D58): under the tile that started it.
             ImportError = Display.ErrorTitle(ex.Code, ex.Error.Args) + ". " + Display.ErrorHelp(ex.Code, ex.Error.Args);

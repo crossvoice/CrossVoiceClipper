@@ -73,6 +73,19 @@ are the Host's; the tab gets the S8 mockups' illustrative data through `ExportVi
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s8-20261120\desktop --s8
 ```
 
+Candidate s8.1 adds `--s8.1`: the Models page (21 A) with an imported model split into two files that lacks one of them
+in the store, as a split model imported before s8.1 is: «Faltan archivos» on its card, «Quitar» only while it is not
+active and no download bar, in Spanish and English (`ModelsRender.cs`). The models are tiny fake GGUF files imported
+through the Host; nothing is loaded. It also renders the Extraction tab paused because the language model did not
+load (each reason, in red, with «Reanudar») and checks the reason-specific help of a load failure.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s8.1-20261206\render --s8.1
+```
+
+Candidate s8.3 adds checks to `--s5`'s finished states: «Reintentar las N fuentes» shows in the project banner only when a
+finished extraction has failed files, with the right count, and its command reaches the Host.
+
 `--player` (D89) renders nothing: on the WPF dispatcher it drives the Desktop's `PcmPlayer` and
 `PhrasePlayer` with silent pieces, so nothing is heard, and checks the pieces they ask for, the
 position while playing, Stop, the end of a file, a failed piece, quick toggles and a sample from its

@@ -34,11 +34,28 @@ static class ExtractionTests
         /// <summary>Calls that pass before <see cref="Gate"/> holds the rest.</summary>
         public int GateAfter { get; set; }
         public readonly List<IReadOnlyList<ClassifyCategory>> Categories = [];
+        /// <summary>s8.1: the language model «does not load» for this reason, as the real classifier's first request
+        /// throws when llama-server cannot start.</summary>
+        public string? LoadFailure { get; set; }
+        /// <summary>s8.3: a file with a line saying «explode» fails its classification every time while this is on.</summary>
+        public bool Explode { get; set; } = true;
+        public int Prepared;
+
+        ClipperException LoadError(string reason) => new(ErrorCodes.ModelsLlmLoadFailed, "fake", ClipperException.Arg("reason", reason));
+
+        public Task PrepareAsync(CancellationToken cancellation)
+        {
+            Interlocked.Increment(ref Prepared);
+            return LoadFailure is { } reason ? Task.FromException(LoadError(reason)) : Task.CompletedTask;
+        }
 
         public async Task<IReadOnlyList<ClassifyMatch>> ClassifyAsync(IReadOnlyList<ClassifyUnit> units, IReadOnlyList<ClassifyCategory> categories,
             Action<double> progress, Action<ClassifierResponse> responded, CancellationToken cancellation)
         {
             var call = Interlocked.Increment(ref Classified);
+            if (LoadFailure is { } failure) throw LoadError(failure);
+            if (Explode && units.Any(u => string.Join(" ", u.Words).Contains("explode", StringComparison.OrdinalIgnoreCase)))
+                throw new ClipperException(ErrorCodes.ExtractionFailed, "fake: the file fails");
             lock (Categories) Categories.Add(categories);
             if (Gate is { } gate && call > GateAfter) await gate.Task.WaitAsync(cancellation);
             Interlocked.Add(ref UnitsClassified, units.Count);
@@ -586,6 +603,93 @@ static class ExtractionTests
             Assert.Equal(ExtractionStage.Done, s.WaitDone().Items.Single().Stage, "resumed and finished");
         });
 
+        t.Add("extraction: a language model that does not load pauses the queue once with the reason; «Reanudar» tries again (s8.1)", () =>
+        {
+            using var s = new Setup();
+            s.English();
+            s.MandoFile("ep1", MandoLines());
+            s.MandoFile("ep2", MandoLines());
+            s.Classifier.LoadFailure = "unsupported";
+            s.Engine.StartExtraction(s.Project);
+            s.WaitUntil(() => s.Engine.GetExtraction(s.Project).Run == ExtractionRun.Paused, "paused by the model");
+            var paused = s.Engine.GetExtraction(s.Project);
+            Assert.Equal("llmUnsupported", paused.Blocked, "the reason");
+            Assert.True(paused.CanStart, "the reason is said, but trying again stays possible (review of s8.1)");
+            Assert.Equal(1, s.Classifier.Classified, "one attempt, not one per file");
+            Assert.True(paused.Items.All(i => i.Stage != ExtractionStage.Failed && i.Error is null), "no file is failed");
+            // «Reanudar» tries again; this time it does not fit in memory.
+            s.Classifier.LoadFailure = "memory";
+            s.Engine.ResumeExtraction(s.Project);
+            s.WaitUntil(() => s.Engine.GetExtraction(s.Project) is { Run: ExtractionRun.Paused, Blocked: "llmMemory" }, "paused again");
+            Assert.Equal(2, s.Classifier.Classified, "one more attempt");
+            s.Classifier.LoadFailure = "start";
+            s.Engine.ResumeExtraction(s.Project);
+            s.WaitUntil(() => s.Engine.GetExtraction(s.Project) is { Run: ExtractionRun.Paused, Blocked: "llmFailed" }, "any other reason");
+            // Cancelled, the reason stays said and «Extraer» tries again (review of s8.1).
+            var stopped = s.Engine.CancelExtraction(s.Project);
+            Assert.True(stopped is { Run: ExtractionRun.Stopped, Blocked: "llmFailed", CanStart: true }, "«Extraer» stays possible");
+            s.Classifier.LoadFailure = null;
+            s.Engine.StartExtraction(s.Project);
+            var done = s.WaitDone(files: 2);
+            Assert.True(done.Blocked is null && done.Items.All(i => i.Stage == ExtractionStage.Done), "both files extracted once it loads");
+            Assert.True(s.Engine.GetClips(s.Project).Clips.Count > 0, "with their clips");
+        });
+
+        t.Add("extraction: «Reintentar las fuentes» extracts every failed file again and leaves the extracted ones (s8.3)", () =>
+        {
+            using var s = new Setup();
+            s.English();
+            s.MandoFile("ep1", MandoLines());
+            s.MandoFile("ep2", [.. MandoLines(), new(30, 32, "Explode the door", "Mando")]);
+            s.MandoFile("ep3", [.. MandoLines(), new(30, 32, "Explode the wall", "Mando")]);
+            s.Engine.StartExtraction(s.Project);
+            var ended = s.WaitDone(files: 3);
+            Assert.Equal(2, ended.Items.Count(i => i.Stage == ExtractionStage.Failed), "two files failed");
+            Assert.True(ended.Items.Where(i => i.Stage == ExtractionStage.Failed).All(i => i.Error == ErrorCodes.ExtractionFailed), "with their error");
+            var extracted = s.Engine.GetClips(s.Project).Clips.Select(c => c.Id).ToHashSet();
+            var classified = s.Classifier.Classified;
+            s.Classifier.Explode = false;
+            var retried = s.Engine.RetryFailedExtraction(s.Project);
+            Assert.True(retried.Items.All(i => i.Stage != ExtractionStage.Failed && i.Error is null), "no file is failed any more");
+            Assert.Equal(ExtractionRun.Running, retried.Run, "the queue goes on");
+            var done = s.WaitDone(files: 3);
+            Assert.True(done.Items.All(i => i.Stage == ExtractionStage.Done), "all three extracted");
+            Assert.Equal(classified + 2, s.Classifier.Classified, "only the two failed files were classified again");
+            Assert.True(extracted.All(id => s.Engine.GetClips(s.Project).Clips.Any(c => c.Id == id)), "the first file's clips stay");
+            // Nothing failed: nothing changes.
+            var again = s.Engine.RetryFailedExtraction(s.Project);
+            Assert.True(again.Items.All(i => i.Stage == ExtractionStage.Done), "extracted files are not extracted again");
+            Assert.Equal(classified + 2, s.Classifier.Classified, "no classification");
+        });
+
+        t.Add("extraction: «Reintentar las fuentes» refuses when no character is recognized, and failed files stay failed (review of s8.3)", () =>
+        {
+            using var s = new Setup();
+            s.English();
+            var (_, _, mando) = s.MandoFile("ep1", [.. MandoLines(), new(30, 32, "Explode the door", "Mando")]);
+            s.Engine.StartExtraction(s.Project);
+            s.WaitDone();
+            s.Engine.RemoveVoice(s.Project, mando);
+            var blocked = s.Engine.GetExtraction(s.Project);
+            Assert.Equal("noVoices", blocked.Blocked, "nothing to recognize now");
+            s.Classifier.Explode = false;
+            string? code = null;
+            try { s.Engine.RetryFailedExtraction(s.Project); }
+            catch (ClipperException ex) { code = ex.Code; }
+            Assert.Equal(ErrorCodes.ExtractionNotReady, code, "refused with the reason «Extraer» gives");
+            Assert.Equal(ExtractionStage.Failed, s.Engine.GetExtraction(s.Project).Items.Single().Stage, "the file stays failed");
+        });
+
+        t.Add("extraction: llama-server's log says why the model did not load (s8.1)", () =>
+        {
+            Assert.Equal("unsupported", LlamaServerLauncher.FailureReason(
+                "E llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'"), "Qwen4's tokenizer in b12503");
+            Assert.Equal("unsupported", LlamaServerLauncher.FailureReason("E llama_model_load: error loading model: unknown model architecture: 'foo'"), "an architecture");
+            Assert.Equal("memory", LlamaServerLauncher.FailureReason("ggml_vulkan: Device memory allocation of size 123 failed: ErrorOutOfDeviceMemory"), "memory");
+            Assert.Equal("start", LlamaServerLauncher.FailureReason("E srv  load_model: failed to load model"), "anything else");
+            return Task.CompletedTask;
+        });
+
         t.Add("extraction: «Extraer» waits for a prepared file and a recognized character", () =>
         {
             using var s = new Setup();
@@ -653,6 +757,8 @@ static class ExtractionTests
             Assert.Equal(ExtractionRun.Paused, (await client.PauseExtractionAsync(project)).Run, "paused over the API");
             Assert.Equal(ExtractionRun.Running, (await client.ResumeExtractionAsync(project)).Run, "resumed over the API");
             Assert.Equal(ExtractionRun.Stopped, (await client.CancelExtractionAsync(project)).Run, "cancelled over the API");
+            // s8.3: «Reintentar las fuentes» over the API; nothing failed, so the file stays extracted.
+            Assert.Equal(ExtractionStage.Done, (await client.RetryFailedExtractionAsync(project)).Items.Single().Stage, "retried over the API");
             await app.StopAsync();
         });
     }

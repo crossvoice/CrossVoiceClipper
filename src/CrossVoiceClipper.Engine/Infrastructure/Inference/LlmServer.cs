@@ -60,6 +60,19 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
         return MatchDevice((await output.ConfigureAwait(false)) + "\n" + (await errors.ConfigureAwait(false)), card);
     }
 
+    /// <summary>Why llama-server exited before it was ready, from the end of its log: «memory» when the model did not
+    /// fit, «unsupported» when this llama.cpp cannot read the model (s8.1: Qwen4's tokenizer in b12503), else «start».</summary>
+    internal static string FailureReason(string log)
+    {
+        if (log.Contains("unknown pre-tokenizer type", StringComparison.OrdinalIgnoreCase)
+            || log.Contains("unknown model architecture", StringComparison.OrdinalIgnoreCase)) return "unsupported";
+        if (log.Contains("out of memory", StringComparison.OrdinalIgnoreCase)
+            || log.Contains("failed to allocate", StringComparison.OrdinalIgnoreCase)
+            || log.Contains("ErrorOutOfDeviceMemory", StringComparison.OrdinalIgnoreCase)
+            || log.Contains("OUT_OF_DEVICE_MEMORY", StringComparison.OrdinalIgnoreCase)) return "memory";
+        return "start";
+    }
+
     /// <summary>The device name («Vulkan1») of the card among «--list-devices» lines such as
     /// «  Vulkan1: NVIDIA GeForce RTX 3070 (8192 MiB, 7000 MiB free)».</summary>
     internal static string? MatchDevice(string listing, ChosenCard card)
@@ -130,11 +143,7 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
                 string reason;
                 lock (log) reason = string.Join("\n", tail);
                 await server.DisposeAsync().ConfigureAwait(false);
-                var memory = reason.Contains("out of memory", StringComparison.OrdinalIgnoreCase)
-                    || reason.Contains("failed to allocate", StringComparison.OrdinalIgnoreCase)
-                    || reason.Contains("ErrorOutOfDeviceMemory", StringComparison.OrdinalIgnoreCase)
-                    || reason.Contains("OUT_OF_DEVICE_MEMORY", StringComparison.OrdinalIgnoreCase);
-                throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, reason, ClipperException.Arg("reason", memory ? "memory" : "start"));
+                throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, reason, ClipperException.Arg("reason", FailureReason(reason)));
             }
             try
             {

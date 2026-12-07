@@ -87,6 +87,19 @@ public sealed partial class ClipperEngine
         Directory.CreateDirectory(_extractFolder);
     }
 
+    /// <summary>A language model the queue could not load (s8.1), with llama-server's reason («unsupported»,
+    /// «memory», «start» or «timeout»). While it is the active model, the queue does not try again by itself: it
+    /// pauses once and the Extraction tab says why, instead of failing every file. Another model, a load that
+    /// works, «Reanudar» and «Volver a extraer toda la Biblioteca» clear it.</summary>
+    sealed record LlmFailure(string LlmId, string Reason);
+
+    volatile LlmFailure? _llmFailure;
+
+    static string LoadReason(ClipperException error) => error.Args.GetValueOrDefault("reason") ?? "start";
+
+    /// <summary>Why the active language model did not load when the queue last tried it, or null.</summary>
+    internal string? LlmFailureReason => _llmFailure is { } failed && failed.LlmId == ActiveLlmId() ? failed.Reason : null;
+
     /// <summary>The language model for the queue: loaded when classification needs it (D66's runtime),
     /// released when the queue pauses or ends if the queue loaded it, and kept while more files are on their way
     /// (review 20).</summary>
@@ -95,6 +108,9 @@ public sealed partial class ClipperEngine
         var server = _llm;
         if (server is null || server.HasExited)
         {
+            var activeId = ActiveLlmId();
+            if (_llmFailure is { } failed && failed.LlmId == activeId)
+                throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "the language model did not load before", ClipperException.Arg("reason", failed.Reason));
             Guid? item, project;
             var previous = ModelActivity.Idle;
             lock (_extractSync)
@@ -104,12 +120,19 @@ public sealed partial class ClipperEngine
             }
             if (item is { } loading && project is { } owner) SetActivity(owner, loading, ModelActivity.Loading);
             try { await LoadLlmAsync(cancellation).ConfigureAwait(false); }
+            catch (ClipperException error) when (error.Code == ErrorCodes.ModelsLlmLoadFailed)
+            {
+                _llmFailure = new LlmFailure(activeId, LoadReason(error));
+                throw;
+            }
             finally
             {
                 if (item is { } loaded && project is { } owner2) SetActivity(owner2, loaded, previous);
             }
+            // A load cancelled by «Liberar memoria» or by closing Clipper returns without a server: a cancellation,
+            // never a failure the queue would remember (review of s8.1).
+            server = _llm ?? throw new OperationCanceledException("the language model's load was cancelled");
             lock (_extractSync) _extractLoadedLlm = true;
-            server = _llm ?? throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "the language model did not load", ClipperException.Arg("reason", "start"));
         }
         return (server.BaseAddress, server.ApiKey);
     }
@@ -329,6 +352,7 @@ public sealed partial class ClipperEngine
         }
         RaiseExtraction(job.ProjectId);
         var work = Path.Combine(_extractFolder, job.ItemId.ToString("N"));
+        var jobLlm = ActiveLlmId();
         string? identity = null;
         try
         {
@@ -585,6 +609,32 @@ public sealed partial class ClipperEngine
             // Stopped meanwhile (a pause, «Liberar memoria», another language model or card): what failed was the
             // stop itself, not the file (review 4).
         }
+        catch (ClipperException ex) when (ex.Code == ErrorCodes.ModelsLlmLoadFailed)
+        {
+            // The language model did not load (s8.1): the queue pauses once with the reason, which the Extraction
+            // tab shows, and the file stays due; it is not counted as failed.
+            if (_llmFailure?.LlmId != jobLlm) _llmFailure = new LlmFailure(jobLlm, LoadReason(ex));
+            SafeLog(DiagnosticLevels.Error, ex.Code, ex.Args, ex.ToString());
+            try
+            {
+                lock (_sync)
+                {
+                    var folder = ProjectFolder(job.ProjectId);
+                    if (ReadRun(folder) == ExtractionRun.Running && jobLlm == ActiveLlmId())
+                    {
+                        ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionPausedValue);
+                        Log(DiagnosticLevels.Info, EventCodes.ExtractionPaused, new Dictionary<string, string>
+                        {
+                            ["project"] = job.ProjectId.ToString("D"), ["reason"] = _llmFailure?.Reason ?? "start",
+                        });
+                    }
+                }
+            }
+            catch (Exception store) when (store is ClipperException or IOException or UnauthorizedAccessException)
+            {
+                SafeLog(DiagnosticLevels.Error, ErrorCodes.StorageFailed, null, store.ToString());
+            }
+        }
         catch (Exception ex) when (IsDiskFull(ex))
         {
             lock (_extractSync) _extractRetryAfter[job.ItemId] = Environment.TickCount64 + (long)_diskRetry.TotalMilliseconds;
@@ -836,9 +886,10 @@ public sealed partial class ClipperEngine
                 RaiseClips(projectId);
             }
         }
-        catch (Exception ex) when (stop.IsCancellationRequested || ex is OperationCanceledException)
+        catch (Exception ex) when (stop.IsCancellationRequested || ex is OperationCanceledException
+            || ex is ClipperException { Code: ErrorCodes.ModelsLlmLoadFailed })
         {
-            // Paused or cancelled: they are tried again later.
+            // Paused or cancelled, or the language model did not load (s8.1): they are tried again later.
             lock (_extractSync) foreach (var (id, _) in texts) _translateTried.Remove($"{id}|{language}");
         }
         catch (Exception ex) when (ex is ClipperException or IOException)
@@ -1014,11 +1065,17 @@ public sealed partial class ClipperEngine
             else if (!_clipAudio.Ready || _classifier is LlmClipClassifier && ListLlms().FirstOrDefault(l => l.Active)?.State != PackageState.Ready) blocked = "noModels";
             else if (prepared == 0) blocked = "noPrepared";
             else if (!voices.Any(v => v.Recognized)) blocked = "noVoices";
+            // The active language model did not load (s8.1), until another model, a load that works, «Extraer» or
+            // «Reanudar».
+            else if (LlmFailureReason is { } reason)
+                blocked = reason switch { "unsupported" => "llmUnsupported", "memory" => "llmMemory", _ => "llmFailed" };
             var (active, _) = ActiveCategories(project);
             // A rough estimate, measured live on the RTX 5090 with Qwen 3.5 4B (two Tarkov videos, 3.8 min of
             // speech in 288 s): about 75 s per minute of speech, all stages.
             double? left = remainingSpeech > 0 ? remainingSpeech / 60000.0 * 75 : null;
-            return new ExtractionDto(projectId, run, blocked is null, blocked, prepared, extracted, published, pending, left, voices,
+            // A language model that did not load is said, but «Extraer» tries it again (review of s8.1).
+            var canStart = blocked is null || blocked.StartsWith("llm", StringComparison.Ordinal);
+            return new ExtractionDto(projectId, run, canStart, blocked, prepared, extracted, published, pending, left, voices,
                 active.Count, NoiseReductionFor(folder), items);
         }
     }
@@ -1026,6 +1083,8 @@ public sealed partial class ClipperEngine
     /// <summary>«Extraer» (D98): the queue takes the prepared files, and later ones by themselves.</summary>
     public ExtractionDto StartExtraction(Guid projectId)
     {
+        // «Extraer» tries the language model again after it did not load (s8.1).
+        _llmFailure = null;
         lock (_sync)
         {
             var dto = GetExtraction(projectId);
@@ -1060,6 +1119,8 @@ public sealed partial class ClipperEngine
 
     public ExtractionDto ResumeExtraction(Guid projectId)
     {
+        // «Reanudar» tries the language model again after it did not load (s8.1).
+        _llmFailure = null;
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
@@ -1084,6 +1145,54 @@ public sealed partial class ClipperEngine
         CancelExtraction();
         RaiseExtraction(projectId);
         KickExtraction();
+        lock (_sync) return GetExtraction(projectId);
+    }
+
+    /// <summary>«Reintentar las fuentes» (s8.3): every file whose extraction failed is extracted again, as «Reintentar»
+    /// does for one; the files extracted are not touched. A running queue tries the language model again, as «Reanudar»
+    /// does; with failed files, a reason other than the model that keeps «Extraer» from starting refuses it (review of
+    /// s8.3). With nothing failed it changes nothing.</summary>
+    public ExtractionDto RetryFailedExtraction(Guid projectId)
+    {
+        var failed = new List<Guid>();
+        try
+        {
+            lock (_sync)
+            {
+                var folder = ProjectFolder(projectId);
+                var dto = GetExtraction(projectId);
+                var ids = dto.Items.Where(i => i.Stage == ExtractionStage.Failed).Select(i => i.ItemId).ToList();
+                if (ids.Count > 0 && dto.Blocked is { } blocked && !blocked.StartsWith("llm", StringComparison.Ordinal))
+                    throw new ClipperException(ErrorCodes.ExtractionNotReady, blocked, ClipperException.Arg("reason", blocked));
+                if (ids.Count > 0 && ReadRun(folder) == ExtractionRun.Running) _llmFailure = null;
+                foreach (var id in ids)
+                {
+                    ProjectStore.ClearExtraction(folder, id);
+                    lock (_extractSync)
+                    {
+                        _extractAttempts.Remove(id);
+                        _extractRetryAfter.Remove(id);
+                        _classifyMemo.Remove(id);
+                        _consoles.Remove(id);
+                    }
+                    failed.Add(id);
+                }
+                if (failed.Count > 0)
+                    Log(DiagnosticLevels.Info, EventCodes.ExtractionFailedRetried, new Dictionary<string, string>
+                    {
+                        ["project"] = projectId.ToString("D"), ["count"] = failed.Count.ToString(CultureInfo.InvariantCulture),
+                    });
+            }
+        }
+        finally
+        {
+            // Files already back in the queue are extracted even when a later one could not be cleared (review of s8.3).
+            if (failed.Count > 0)
+            {
+                RaiseExtraction(projectId);
+                KickExtraction();
+            }
+        }
         lock (_sync) return GetExtraction(projectId);
     }
 

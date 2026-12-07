@@ -42,6 +42,11 @@
                   AutomationProperties.AutomationId="ResumeExtraction">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Play}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Resume}"/></StackPanel>
           </Button>
+          <!-- s8.3: a finished extraction with failed sources retries them all at once. -->
+          <Button Command="{Binding Extraction.RetryFailedCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowRetryFailed, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="RetryFailedExtraction">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Refresh}" Margin="0,0,8,0"/><TextBlock Text="{Binding Extraction.RetryFailedText}"/></StackPanel>
+          </Button>
           <Button Style="{StaticResource Clipper.Primary}" Command="{Binding Extraction.ShowLibraryCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowLibrary, Converter={x:Static ui:Converters.TrueToVisible}}"
                   AutomationProperties.AutomationId="ExtractionShowLibrary">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.ShowLibrary}"/></StackPanel>

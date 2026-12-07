@@ -365,6 +365,7 @@ public sealed class ExtractionViewModel : ObservableObject
         PauseCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.PauseExtractionAsync(id)), () => !_busy);
         ResumeCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.ResumeExtractionAsync(id)), () => !_busy);
         CancelCommand = new RelayCommand(async () => await CancelAsync(), () => !_busy);
+        RetryFailedCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.RetryFailedExtractionAsync(id)), () => !_busy);
         ShowSourcesCommand = new RelayCommand(() => project.IsSourcesTab = true);
         ShowVoicesCommand = new RelayCommand(() => project.IsVoicesTab = true);
         ShowLibraryCommand = new RelayCommand(() => project.IsLibraryTab = true);
@@ -391,6 +392,7 @@ public sealed class ExtractionViewModel : ObservableObject
     public ICommand PauseCommand { get; }
     public ICommand ResumeCommand { get; }
     public ICommand CancelCommand { get; }
+    public ICommand RetryFailedCommand { get; }
     public ICommand ShowSourcesCommand { get; }
     public ICommand ShowVoicesCommand { get; }
     public ICommand ShowLibraryCommand { get; }
@@ -421,6 +423,9 @@ public sealed class ExtractionViewModel : ObservableObject
     public bool ShowResume => IsPaused;
     public bool ShowCancel => IsPaused || IsRunning && !IsFinished;
     public bool ShowLibrary => IsFinished && DoneCount > 0;
+    /// <summary>s8.3: a finished extraction with failed files offers to try them all again, not only row by row.</summary>
+    public bool ShowRetryFailed => IsFinished && FailedCount > 0;
+    public string RetryFailedText => Loc.Plural("Extraction.RetryFailed", FailedCount);
     /// <summary>«Renombrar» gives its place to the extraction's buttons (61 A); the «⋯» menu keeps it.</summary>
     public bool ShowRename => !IsActive;
 
@@ -523,8 +528,9 @@ public sealed class ExtractionViewModel : ObservableObject
     // ------------------------------------------------------------------ why «Extraer» is not possible (61 sheet)
 
     public bool IsBlocked => _data?.Blocked is not null;
-    /// <summary>Case 9: no compatible graphics card is an error; the others are warnings.</summary>
-    public bool BlockedIsError => _data?.Blocked == "noGpu";
+    /// <summary>Case 9: no compatible graphics card is an error, and so is a language model that did not load
+    /// (s8.1); the others are warnings.</summary>
+    public bool BlockedIsError => _data?.Blocked is "noGpu" or "llmUnsupported" or "llmMemory" or "llmFailed";
     public bool BlockedIsWarning => IsBlocked && !BlockedIsError;
 
     public string BlockedTitle => Loc.Text(_data?.Blocked switch
@@ -532,6 +538,9 @@ public sealed class ExtractionViewModel : ObservableObject
         "noPrepared" => "Extraction.Blocked.NoPrepared.Title",
         "noVoices" => "Extraction.Blocked.NoVoices.Title",
         "noGpu" => "Extraction.Blocked.NoGpu.Title",
+        "llmUnsupported" => "Extraction.Blocked.LlmUnsupported.Title",
+        "llmMemory" => "Extraction.Blocked.LlmMemory.Title",
+        "llmFailed" => "Extraction.Blocked.LlmFailed.Title",
         _ => "Extraction.Blocked.NoModels.Title",
     });
 
@@ -540,6 +549,9 @@ public sealed class ExtractionViewModel : ObservableObject
         "noPrepared" => "Extraction.Blocked.NoPrepared.Text",
         "noVoices" => "Extraction.Blocked.NoVoices.Text",
         "noGpu" => "Extraction.Blocked.NoGpu.Text",
+        "llmUnsupported" => "Extraction.Blocked.LlmUnsupported.Text",
+        "llmMemory" => "Extraction.Blocked.LlmMemory.Text",
+        "llmFailed" => "Extraction.Blocked.LlmFailed.Text",
         _ => "Extraction.Blocked.NoModels.Text",
     });
 

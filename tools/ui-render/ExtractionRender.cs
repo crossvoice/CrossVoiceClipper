@@ -113,6 +113,7 @@ sealed partial class Renderer
         extraction.Apply(S5Data.Running(id));
         await Settle(500);
         if (!extraction.ShowPause || !extraction.ShowCancel || extraction.ShowRename || extraction.ShowResume) _problems.Add($"61A ({language}): wrong banner buttons while running");
+        if (extraction.ShowRetryFailed) _problems.Add($"s8.3 ({language}): «Reintentar las fuentes» shows while running");
         var current = extraction.Rows.First(r => r.Name == "S01E04");
         if (!current.Stages[0].IsDone || !current.Stages[1].IsCurrent || current.Stages[1].Percent != 62) _problems.Add($"61A ({language}): S01E04's stages are wrong");
         if (!extraction.Rows.Where(r => r.Dto.Stage == ExtractionStage.Done).All(r => r.IsDone && r.RetryCommand.CanExecute(null)))
@@ -163,6 +164,7 @@ sealed partial class Renderer
         extraction.Apply(S5Data.Paused(id));
         await Settle(500);
         if (!extraction.ShowResume || extraction.ShowPause || !extraction.ShowCancel) _problems.Add($"61 sheet 2 ({language}): wrong banner buttons while paused");
+        if (extraction.ShowRetryFailed) _problems.Add($"s8.3 ({language}): «Reintentar las fuentes» shows while paused");
         if (!extraction.Rows.Any(r => r.IsFailed)) _problems.Add($"61 sheet 5 ({language}): no failed row");
         if (extraction.PillText != Loc.Format("Extraction.Pill.Paused", ("done", 4), ("total", 9))) _problems.Add($"61 sheet 2 ({language}): the pill does not count the failed file: «{extraction.PillText}»");
         Shot($"61A-en-pausa-{language}");
@@ -172,18 +174,31 @@ sealed partial class Renderer
         extraction.Apply(S5Data.Finished(id));
         await Settle(500);
         if (!extraction.IsFinished || !extraction.ShowLibrary || extraction.ShowCancel) _problems.Add($"61 sheet 7 ({language}): not shown as finished");
+        if (extraction.ShowRetryFailed) _problems.Add($"s8.3 ({language}): «Reintentar las fuentes» shows with nothing failed");
         Shot($"61A-terminada-{language}");
 
         // Review 5: finished with a failed file (amber), and every file failed (red, no «terminada»).
         extraction.Apply(S5Data.FinishedWithFailure(id));
         await Settle(300);
         if (extraction.PillKind != Desktop.Ui.PillKind.Warn || !extraction.ShowLibrary) _problems.Add($"61 sheet 7 ({language}): a failed file is not shown in the pill");
+        // s8.3: a finished extraction with failed sources offers to retry them all.
+        if (!extraction.ShowRetryFailed || extraction.RetryFailedText != Loc.Plural("Extraction.RetryFailed", 1))
+            _problems.Add($"s8.3 ({language}): one failed source, but «{extraction.RetryFailedText}» shown {extraction.ShowRetryFailed}");
         Shot($"61A-terminada-con-fallo-{language}");
         extraction.Apply(S5Data.AllFailed(id));
         await Settle(300);
         if (extraction.PillKind != Desktop.Ui.PillKind.Err || extraction.ShowLibrary || extraction.PillText.Contains('✓'))
             _problems.Add($"61 sheet 7 ({language}): every file failed but the pill reads «{extraction.PillText}»");
+        if (!extraction.ShowRetryFailed || extraction.RetryFailedText != Loc.Plural("Extraction.RetryFailed", 2))
+            _problems.Add($"s8.3 ({language}): every source failed, but «{extraction.RetryFailedText}» shown {extraction.ShowRetryFailed}");
         Shot($"61A-todas-fallidas-{language}");
+        // s8.3: the button works through the Host: the seeded project has nothing failed, so the queue comes back as it is.
+        var bannerBefore = _shell.Banner;
+        extraction.RetryFailedCommand.Execute(null);
+        await Settle(800);
+        // A missing route or a Host error would show a banner and then refresh the real data (review of s8.3).
+        if (_shell.Banner is not null && !ReferenceEquals(_shell.Banner, bannerBefore) || extraction.ShowRetryFailed || extraction.Rows.Any(r => r.IsFailed))
+            _problems.Add($"s8.3 ({language}): «Reintentar las fuentes» did not reach the Host ({_shell.Banner?.Code})");
     }
 
     async Task ShootLibraryAsync(string language, Guid id)
@@ -285,6 +300,13 @@ static class S5Data
 
     public static ExtractionDto NoGpu(Guid project) =>
         Dto(project, ExtractionRun.Stopped, [.. Enumerable.Range(1, 8).Select(e => Row(e, ExtractionStage.Queued))], null, "noGpu");
+
+    /// <summary>s8.1: the queue paused because the active language model did not load.</summary>
+    public static ExtractionDto ModelFailed(Guid project, string blocked) => Dto(project, ExtractionRun.Paused,
+    [
+        Row(1, ExtractionStage.Done, published: 14, pending: 5), Row(2, ExtractionStage.Done, published: 11, pending: 6),
+        .. Enumerable.Range(3, 6).Select(e => Row(e, ExtractionStage.Queued)),
+    ], 1080, blocked);
 
     public static ExtractionDto Running(Guid project) => Dto(project, ExtractionRun.Running,
     [
