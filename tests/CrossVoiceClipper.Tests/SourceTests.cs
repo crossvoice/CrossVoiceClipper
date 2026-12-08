@@ -6,7 +6,8 @@ namespace CrossVoiceClipper.Tests;
 
 /// <summary>Checks on the source tree (D10, D50): the Spanish and English catalogs
 /// match, every key the Desktop uses exists, public text in XAML comes from the catalogs, and
-/// the Desktop uses only the Engine's Contracts and Client.</summary>
+/// the Desktop uses only the Engine's Contracts and Client. L1: they read the Windows Desktop's source, so they run on Windows,
+/// where the Desktop is built; the Linux build carries no repository.</summary>
 static partial class SourceTests
 {
     static readonly string[] KeySections =
@@ -41,7 +42,7 @@ static partial class SourceTests
 
     public static void Register(TestRunner t)
     {
-        t.Add("localization: Spanish and English catalogs have the same keys and placeholders", () =>
+        t.AddWindows("localization: Spanish and English catalogs have the same keys and placeholders", () =>
         {
             var en = Catalog("Strings.resx");
             var es = Catalog("Strings.es.resx");
@@ -53,7 +54,7 @@ static partial class SourceTests
             Assert.True(placeholders.Count == 0, "same placeholders: " + string.Join(", ", placeholders));
         });
 
-        t.Add("localization: every key used by the Desktop exists", () =>
+        t.AddWindows("localization: every key used by the Desktop exists", () =>
         {
             var catalog = Catalog("Strings.resx");
             var used = new HashSet<string>();
@@ -67,7 +68,7 @@ static partial class SourceTests
             Assert.True(missing.Count == 0, "keys missing from the catalog: " + string.Join(", ", missing));
         });
 
-        t.Add("localization: the loading screen has exactly its phrases in both catalogs", () =>
+        t.AddWindows("localization: the loading screen has exactly its phrases in both catalogs", () =>
         {
             // The keys are built at run time (Splash.Message01...), so the key scan above cannot see them.
             var source = File.ReadAllText(Path.Combine(Desktop, "Views", "StartupSplash.cs"));
@@ -81,7 +82,7 @@ static partial class SourceTests
             }
         });
 
-        t.Add("localization: every error and event code has its text", () =>
+        t.AddWindows("localization: every error and event code has its text", () =>
         {
             var catalog = Catalog("Strings.resx");
             var missing = ErrorCodes.All.SelectMany(c => new[] { $"Error.{c}.Title", $"Error.{c}.Help" })
@@ -90,7 +91,7 @@ static partial class SourceTests
             Assert.True(missing.Count == 0, "missing: " + string.Join(", ", missing));
         });
 
-        t.Add("localization: every language a source can have is named in both catalogs (S3)", () =>
+        t.AddWindows("localization: every language a source can have is named in both catalogs (S3)", () =>
         {
             // «Lang.» keys are built at run time from the Engine's list, so the key scan cannot see them.
             foreach (var file in new[] { "Strings.resx", "Strings.es.resx" })
@@ -103,7 +104,7 @@ static partial class SourceTests
             }
         });
 
-        t.Add("localization: every report type, area and replacement word is named in both catalogs (S10)", () =>
+        t.AddWindows("localization: every report type, area and replacement word is named in both catalogs (S10)", () =>
         {
             // «Report.Type.», «Report.Area.» and «Report.Token.» keys are built at run time from the Engine's lists.
             var expected = new[] { ReportCatalog.Technical, ReportCatalog.Suggestion }.Select(k => "Report.Type." + k)
@@ -117,7 +118,7 @@ static partial class SourceTests
             }
         });
 
-        t.Add("localization: XAML has no public literal text", () =>
+        t.AddWindows("localization: XAML has no public literal text", () =>
         {
             var offenders = new List<string>();
             foreach (var file in Files("*.xaml"))
@@ -130,7 +131,7 @@ static partial class SourceTests
             Assert.True(offenders.Count == 0, "literals: " + string.Join("; ", offenders));
         });
 
-        t.Add("theme: resource keys are unique across the theme dictionaries", () =>
+        t.AddWindows("theme: resource keys are unique across the theme dictionaries", () =>
         {
             // A brush and a style with the same key make the later one win silently, and a
             // DynamicResource then receives the wrong type at run time.
@@ -141,7 +142,7 @@ static partial class SourceTests
             Assert.True(duplicates.Count == 0, "duplicate keys: " + string.Join(", ", duplicates));
         });
 
-        t.Add("theme: no Loaded trigger animates a template part by name", () =>
+        t.AddWindows("theme: no Loaded trigger animates a template part by name", () =>
         {
             // A collapsed control is loaded before its template exists, so a storyboard that
             // looks a part up by name fails (my S1 check: 26 diagnostics errors). The
@@ -152,7 +153,7 @@ static partial class SourceTests
             Assert.True(offenders.Count == 0, "files: " + string.Join(", ", offenders));
         });
 
-        t.Add("layering: the Desktop uses only the Engine's Contracts and Client", () =>
+        t.AddWindows("layering: the Desktop uses only the Engine's Contracts and Client", () =>
         {
             var offenders = Files("*.cs")
                 .Where(f => InternalLayer().IsMatch(File.ReadAllText(f)))

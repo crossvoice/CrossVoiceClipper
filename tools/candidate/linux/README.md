@@ -17,7 +17,7 @@ x86-64 (D143), for my Kubuntu PC with the RTX 3080 (D142). There is no interface
 - Ubuntu 24.04 or 26.04 (Kubuntu included), x86-64.
 - The NVIDIA driver, 570.124.06 or later (for example Ubuntu's `nvidia-driver-580`), checked with `nvidia-smi`.
 - The Vulkan loader for llama-server: `sudo apt install libvulkan1 vulkan-tools`; `vulkaninfo --summary` lists the card.
-- About 15 GB free for the engine and a model, wherever the data folder goes.
+- About 20 GB free wherever the data folder goes: the engine asks for 18 GB while it installs and keeps 13 GB.
 
 Unpack with `tar -xzf <name>-linux.tar.gz`. The scripts are run with `sh`, so they need no execute bit; they set it on the
 programs themselves.
@@ -28,8 +28,8 @@ programs themselves.
 sh run-suite.sh
 ```
 
-It writes `evidence/suite-<time>/results.json` and `output.txt`. Tests of something only Windows has (its Recycle Bin, the
-desktop's named pipe) are listed as skipped.
+It writes `evidence/suite-<time>/results.json` and `output.txt`. Tests of something only Windows has (its Recycle Bin, a file
+open in another program blocking a rename, the Desktop's source) are listed as skipped.
 
 ## The engine and S5's chain
 

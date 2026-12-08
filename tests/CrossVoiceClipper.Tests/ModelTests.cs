@@ -588,7 +588,8 @@ static class ModelTests
         public void InstallPython(ModelStore store, string archive)
         {
             lock (Calls) Calls.Add("python");
-            Directory.CreateDirectory(store.PythonFolder);
+            // python.exe sits in the folder itself on Windows, bin/python3 below it on Linux.
+            Directory.CreateDirectory(Path.GetDirectoryName(store.PythonExe)!);
             File.WriteAllText(store.PythonExe, "fake");
         }
 
