@@ -1051,10 +1051,14 @@ public sealed partial class ClipperEngine
 
     void RaiseClips(Guid projectId) => Raise(HostEventKinds.ClipsChanged, ClipperException.Arg("project", projectId.ToString("D")));
 
-    void CancelExtraction()
+    void CancelExtraction() => StopExtractionJob(null);
+
+    /// <summary>Stops the running job; with a project, only when the job is that project's. L3.4: a browser tab whose project
+    /// waits for another tab (D156) can pause or cancel its own queue, which must leave the working project's file alone.</summary>
+    void StopExtractionJob(Guid? projectId)
     {
         CancellationTokenSource? stop;
-        lock (_extractSync) stop = _extractJob;
+        lock (_extractSync) stop = projectId is null || _extractProject == projectId ? _extractJob : null;
         try { stop?.Cancel(); }
         catch (ObjectDisposedException) { }
     }
@@ -1188,7 +1192,7 @@ public sealed partial class ClipperEngine
                 Log(DiagnosticLevels.Info, EventCodes.ExtractionPaused, ClipperException.Arg("project", projectId.ToString("D")));
             }
         }
-        CancelExtraction();
+        StopExtractionJob(projectId);
         RaiseExtraction(projectId);
         // An idle queue that kept the language model releases it now.
         KickExtraction();
@@ -1220,7 +1224,7 @@ public sealed partial class ClipperEngine
             ProjectStore.WriteSetting(folder, ExtractionKey, null);
             Log(DiagnosticLevels.Info, EventCodes.ExtractionCancelled, ClipperException.Arg("project", projectId.ToString("D")));
         }
-        CancelExtraction();
+        StopExtractionJob(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);

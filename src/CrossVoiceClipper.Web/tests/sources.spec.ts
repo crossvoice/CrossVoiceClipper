@@ -21,7 +21,7 @@ for (const language of ['es', 'en'] as const) {
       await openProject(page, 'Mandalorian');
       // D158: a project with a template opens on «Fuentes», between Resumen and Ajustes del proyecto.
       // L3.3 (D160): «Voces» joins between Fuentes and Ajustes del proyecto.
-      await expect(page.locator('[role="tab"]')).toHaveCount(4);
+      await expect(page.locator('[role="tab"]')).toHaveCount(5);
       await expect(page.getByTestId('ProjectTabSources')).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByTestId('SourceRow')).toHaveCount(4);
       // D156: the tab opened the project in the Engine, so its files are copied: the file without audio fails.

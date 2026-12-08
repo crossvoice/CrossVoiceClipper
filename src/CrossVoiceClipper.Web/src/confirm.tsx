@@ -6,7 +6,11 @@ import { ApiError } from './api';
 import { Button, Dialog, DialogHead, ErrorText } from './components';
 import { errorHelp, errorTitle, t } from './i18n';
 
-export type ConfirmRequest = { caption: string; question: string; consequence: string; action: string; danger: boolean; run: () => Promise<void> };
+export type ConfirmRequest = {
+  caption: string; question: string; consequence: string; action: string; danger: boolean; run: () => Promise<void>;
+  /** The cancel button's text, «Cancelar» by default (L3.4: «Seguir extrayendo», 61 sheet case 3). */
+  keep?: string;
+};
 
 function ConfirmDialog({ request, onDone }: { request: ConfirmRequest; onDone: (done: boolean) => void }) {
   const [busy, setBusy] = useState(false);
@@ -31,7 +35,7 @@ function ConfirmDialog({ request, onDone }: { request: ConfirmRequest; onDone: (
       {request.consequence && <p className="secondary" style={{ marginTop: 10, lineHeight: 1.5 }} data-testid="ConfirmText">{request.consequence}</p>}
       <div style={{ marginTop: 10 }}><ErrorText message={error} testId="ConfirmError" /></div>
       <div className="dialog-actions">
-        <Button onClick={() => onDone(false)} disabled={busy} autoFocus testId="ConfirmCancel">{t('Common.Cancel')}</Button>
+        <Button onClick={() => onDone(false)} disabled={busy} autoFocus testId="ConfirmCancel">{request.keep ?? t('Common.Cancel')}</Button>
         <Button kind={request.danger ? 'danger-fill' : 'primary'} onClick={act} disabled={busy} testId="ConfirmAction">{request.action}</Button>
       </div>
     </Dialog>

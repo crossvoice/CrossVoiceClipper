@@ -11,6 +11,7 @@ import type {
   LinkCheckDto, OpenProjectDto, ProjectSourcesDto, SourceAddRequest, SourcesAddedDto, SourceTrackChoice, TrackProbeDto, UploadDto, WaveformDto,
 } from './generated/contracts';
 import type { PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
+import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -259,6 +260,16 @@ export const api = {
   answerSource: (id: string, itemId: string, voiceId: string | null, newVoiceName: string | null) =>
     put<void>(`projects/${id}/sources/items/${itemId}/answer`, { voiceId, newVoiceName }),
   declineSingleVoice: (id: string, itemId: string) => post<void>(`projects/${id}/sources/items/${itemId}/decline-single`),
+
+  // L3.4: S5's extraction queue (Technical Architecture §12).
+  extraction: (id: string) => get<ExtractionDto>(`projects/${id}/extraction`),
+  startExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/start`),
+  pauseExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/pause`),
+  resumeExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/resume`),
+  cancelExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/cancel`),
+  retryFailedExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/retry-failed`),
+  reextract: (id: string, itemId: string) => post<ExtractionDto>(`projects/${id}/sources/items/${itemId}/reextract`),
+  extractionConsole: (id: string, itemId: string) => get<ExtractionConsoleDto>(`projects/${id}/extraction/items/${itemId}/console`),
 };
 
 export type { SourceTrackChoice };

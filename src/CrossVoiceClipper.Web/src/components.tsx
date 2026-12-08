@@ -6,13 +6,13 @@ import { t } from './i18n';
 
 type ButtonKind = '' | 'primary' | 'accent-outline' | 'compact' | 'compact primary' | 'danger' | 'compact danger' | 'danger-fill' | 'link' | 'ghost';
 
-export function Button({ kind = '', icon, children, onClick, disabled, title, testId, type = 'button', autoFocus }: {
+export function Button({ kind = '', icon, children, onClick, disabled, title, testId, type = 'button', autoFocus, expanded }: {
   kind?: ButtonKind; icon?: IconName; children?: ReactNode; onClick?: () => void; disabled?: boolean; title?: string; testId?: string;
-  type?: 'button' | 'submit'; autoFocus?: boolean;
+  type?: 'button' | 'submit'; autoFocus?: boolean; expanded?: boolean;
 }) {
   return (
     <button type={type} className={'btn ' + kind + (children ? '' : ' icon')} onClick={onClick} disabled={disabled} title={title} aria-label={children ? undefined : title}
-      data-testid={testId} autoFocus={autoFocus}>
+      data-testid={testId} autoFocus={autoFocus} aria-expanded={expanded}>
       {icon && <Icon name={icon} size={kind.includes('compact') ? 14 : 16} />}
       {children}
     </button>

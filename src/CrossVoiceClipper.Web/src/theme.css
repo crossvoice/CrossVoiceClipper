@@ -28,6 +28,7 @@
   --hover: #263240;
   --accent-border: #2B5A8A;
   --ok-border: #2F5E45;
+  --stage-track: #12304F;
   --warn-border: #6B5730;
   --err-border: #6B3434;
   --err-background: #1C1213;
@@ -436,3 +437,37 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .gauge-zones i:nth-child(3) { background: var(--active); }
 .gauge-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #E7BF70 0%, #58A6FF 70%, #69DA9B 100%); background-size: 100% 100%; }
 .gauge-needle { position: absolute; right: -1px; top: -2px; bottom: -2px; width: 3px; border-radius: 1.5px; background: var(--text); }
+
+/* L3.4: Extracción (61 A with the 61 sheet, D162): before «Extraer» the panel and «Antes de empezar»; once started four totals and one
+   row per file with its four stages and the «Modelo local» box. */
+.extraction-before { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 18px; flex: 1; min-height: 0; }
+.extraction-before-main { overflow: auto; padding: 22px 26px; }
+.extraction-before-side { display: flex; flex-direction: column; padding: 20px 22px; min-height: 0; }
+.extraction-line { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--row-line); }
+.extraction-line .strong { font-size: 15px; }
+.extraction-voices { flex: 1; min-height: 0; overflow: auto; margin-top: 18px; }
+.extraction-voice { display: flex; gap: 14px; margin: 0 0 20px 16px; }
+.extraction-voice .strong { font-size: 15px; }
+.extraction-blocked { padding: 12px 14px; align-items: center; }
+.extraction-queue { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.extraction-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.panel.extraction-tile { padding: 14px 16px; }
+.tile-value { font-size: 26px; font-weight: 700; margin-top: 4px; white-space: nowrap; }
+.extraction-rows { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
+.panel.extraction-row { padding: 10px 14px; margin-bottom: 8px; }
+.extraction-row-grid { display: grid; grid-template-columns: minmax(220px, 3fr) 5fr 230px; align-items: center; }
+.extraction-row-grid .strong { font-size: 15px; }
+.extraction-stages { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 12px; }
+.stage { margin: 0 3px; min-width: 0; text-align: center; }
+.stage-line { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.stage-line > i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.stage.done .stage-line, .stage.done .stage-line > i { background: var(--active); }
+.stage.current .stage-line { background: var(--stage-track); }
+.stage-text { font-size: 13px; color: var(--disabled); margin-top: 7px; }
+.stage.done .stage-text { color: var(--active); }
+.stage.current .stage-text { color: var(--accent); }
+.extraction-right { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 2px; }
+.extraction-right .btn.link { font-size: 13px; }
+.model-console { background: var(--window); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0 2px; }
+.model-console-text { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0;
+  min-height: 90px; max-height: 300px; overflow: auto; color: var(--text); }

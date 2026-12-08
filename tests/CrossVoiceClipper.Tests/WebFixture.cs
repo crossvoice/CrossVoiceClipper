@@ -32,6 +32,11 @@ namespace CrossVoiceClipper.Tests;
 /// where three voices take turns and an interview with one voice (the single-voice question), prepared before the Host starts;
 /// «Mando» recognized with references and answers enough for its meter, «Cara Dune» with one reference, and «Escape from Tarkov»
 /// without sources.</item>
+/// <item><c>extraction</c> (L3.4): the same fakes with the tests' fake classifier and clip audio (S5): «Mandalorian» with a season
+/// folder of three episodes, each answered as all Mando's, prepared before the Host starts; the classifier is held at a gate, so the
+/// first episode stays «Clasificando» until the checks send «release» on the input («hold» holds it again), and the third episode
+/// fails its classification until they send «mend». «Escape from Tarkov» has one prepared file answered as «PMC», for a second tab to take the
+/// work (D156).</item>
 /// </list></summary>
 static class WebFixture
 {
@@ -69,8 +74,15 @@ static class WebFixture
         }
         var sources = new SourcesOptions();
         var voices = new VoicesOptions();
+        var extraction = new ExtractionOptions();
         if (scenario == "voices") voices = new VoicesOptions { Preparer = Preparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
-        if (scenario is "sources" or "voices")
+        if (scenario == "extraction")
+        {
+            voices = new VoicesOptions { Preparer = ExtractionPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+            Classifier.Gate = Gate();
+            extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+        }
+        if (scenario is "sources" or "voices" or "extraction")
         {
             var language_ = new AcquisitionTests.FakeLanguage();
             // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
@@ -91,10 +103,11 @@ static class WebFixture
                 BuiltInTemplates = builtIns,
                 Sources = sources,
                 Voices = voices,
+                Extraction = extraction,
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario != "first-start" && scenario != "no-gpu" && scenario != "templates" && scenario != "voices")
+        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
             if (scenario == "projects")
@@ -107,6 +120,7 @@ static class WebFixture
         if (scenario == "no-gpu") engine.CompleteFirstStart(new FirstStartRequest(language, library));
         if (scenario == "sources") SeedSources(engine, data, language, library);
         if (scenario == "voices") SeedVoices(engine, data, language, library);
+        if (scenario == "extraction") SeedExtraction(engine, data, language, library);
         if (scenario is "empty" or "projects" or "ready") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
@@ -124,6 +138,10 @@ static class WebFixture
             {
                 if (line.Trim() == "drop") hub.DisconnectAll();
                 if (line.Trim() == "launch") { Console.Out.WriteLine(gate.NewLaunch(endpoint.Address).ToString()); Console.Out.Flush(); }
+                // L3.4: the «extraction» scenario's classifier lets its calls through, or holds them again.
+                if (line.Trim() == "release") { var held = Classifier.Gate; Classifier.Gate = null; held?.TrySetResult(); }
+                if (line.Trim() == "hold") Classifier.Gate = Gate();
+                if (line.Trim() == "mend") Classifier.Explode = false;
             }
         }), app.WaitForShutdownAsync());
         await app.StopAsync();
@@ -221,6 +239,57 @@ static class WebFixture
         var cara = pool.First(p => p.Text.Contains("drink", StringComparison.Ordinal) || p.Text.Contains("retired", StringComparison.Ordinal));
         engine.SetPhraseLabel(mando, cara.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, null, "Cara Dune"));
         engine.CloseProject(mando);
+    }
+
+    /// <summary>L3.4: the «extraction» scenario's classifier (keywords: «follow», «thanks», «maybe» not confirmed, «explode» fails).</summary>
+    static readonly ExtractionTests.FakeClassifier Classifier = new();
+
+    /// <summary>The classifier's gate: released from the input's thread, so its calls go on elsewhere and later commands are read (review
+    /// of L3.4).</summary>
+    static TaskCompletionSource Gate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>L3.4: Mando's lines in the three episodes (the third fails its classification) and the PMC's in the raid.</summary>
+    static VoiceTests.FakePreparer ExtractionPreparer()
+    {
+        List<VoiceTests.Line> Lines(string voice, params string[] texts) =>
+            texts.Select((text, i) => new VoiceTests.Line(5 + i * 5, 7 + i * 5, text, voice)).ToList();
+        var preparer = new VoiceTests.FakePreparer();
+        preparer.Scripts["ep1"] = Lines("mando", "Follow me now", "Thanks for the help friend", "The weather is nice today", "Maybe follow the river");
+        preparer.Scripts["ep2"] = Lines("mando", "Follow the light", "Thanks again", "Nothing to see here");
+        preparer.Scripts["ep3"] = Lines("mando", "We will explode the door", "Follow my lead");
+        preparer.Scripts["customs"] = Lines("pmc", "Follow me to the exit", "Thanks for the cover");
+        return preparer;
+    }
+
+    /// <summary>L3.4: the «extraction» scenario's projects, prepared and answered before the Host starts; no extraction started.</summary>
+    static void SeedExtraction(ClipperEngine engine, string data, string language, string library)
+    {
+        engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        var media = Path.Combine(data, "media");
+        var season = Path.Combine(media, "Temporada 1");
+        Directory.CreateDirectory(season);
+        for (var i = 1; i <= 3; i++) File.WriteAllText(Path.Combine(season, $"S01E0{i}.mkv"), AcquisitionTests.FakeMedia.Content("ep" + i, 600_000));
+        File.WriteAllText(Path.Combine(media, "Raid en Customs.mkv"), AcquisitionTests.FakeMedia.Content("customs", 600_000));
+        var mando = engine.CreateProject("Mandalorian", BuiltInTemplates.GameCommunication).Id;
+        var tarkov = engine.CreateProject("Escape from Tarkov", BuiltInTemplates.GameCommunication).Id;
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.Folder, [season], null));
+        engine.AddSources(tarkov, new SourceAddRequest(SourceKind.File, [Path.Combine(media, "Raid en Customs.mkv")], null));
+        void Prepare(Guid project, int count, string character)
+        {
+            engine.OpenProject(project);
+            var until = DateTime.UtcNow.AddSeconds(20);
+            while (engine.GetSources(project).Sources.SelectMany(s => s.Items).Count(i => i.Preparation == PreparationState.Prepared) < count)
+            {
+                if (DateTime.UtcNow > until) throw new TimeoutException("the extraction scenario's files were not prepared");
+                Thread.Sleep(50);
+            }
+            var voice = engine.AddVoice(project, new VoiceCreateRequest(character)).Id;
+            foreach (var item in engine.GetSources(project).Sources.SelectMany(s => s.Items))
+                engine.AnswerSource(project, item.Id, new SourceAnswerRequest(voice, null));
+            engine.CloseProject(project);
+        }
+        Prepare(mando, 3, "Mando");
+        Prepare(tarkov, 1, "PMC");
     }
 
     static readonly Dictionary<string, byte[]> Files = [];

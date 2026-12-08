@@ -3,6 +3,8 @@
 // project in the Engine, so its sources are acquired, watched and prepared; if another tab then opens another project, this one
 // waits and says so with «Trabajar aquí» (141 A). After a reconnection the tab only says again which project it shows. L3.3 adds
 // «Voces» (51 A, D160) between Fuentes and Ajustes del proyecto, whose data also gives the tab its badge and the hero «Voces por confirmar».
+// L3.4 adds «Extracción» (61 A, D162) between Voces and Ajustes del proyecto, whose data gives the hero its extraction pill and buttons
+// (in «Renombrar»'s place while it runs) and the footer its «Extrayendo»; a tab whose project waits shows «En espera».
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -16,11 +18,13 @@ import { MoreMenu } from '../menu';
 import { DeleteProjectDialog } from '../pages/DeleteProjectDialog';
 import { ProjectNameDialog } from '../pages/ProjectNameDialog';
 import { SourcesTab } from '../sources/Sources';
+import { ExtractionHeroButtons, ExtractionTab } from '../extraction/Extraction';
+import { derive, useProjectExtraction } from '../extraction/model';
 import { needsAttention, useProjectVoices } from '../voices/model';
 import { VoicesTab } from '../voices/Voices';
 import { ProjectSettings } from './ProjectSettings';
 
-type Tab = 'summary' | 'sources' | 'voices' | 'settings';
+type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'settings';
 
 function state(p: ProjectDto): [string, PillKind] {
   if (p.problemCode !== null) return [t('Projects.State.Problem'), 'err'];
@@ -41,6 +45,12 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   const voices = useProjectVoices(projectId, tab === 'voices');
   const attention = needsAttention(voices.data);
   const characters = voices.data?.voices.length ?? 0;
+  // The extraction gives the hero its pill and buttons and the footer its «Extrayendo», whatever tab shows (S5); a project another tab
+  // took waits (D156, D162 point 4).
+  const waiting = opened && working !== null && working.projectId !== projectId;
+  const extraction = useProjectExtraction(projectId, tab === 'extraction', waiting);
+  const extractionState = derive(extraction.data, waiting);
+  useEffect(() => { shell.setProjectExtracting(extractionState.extracting); }, [shell, extractionState.extracting]);
 
   const gone = useCallback(() => shell.showProjects(), [shell]);
   const refresh = useCallback(async () => {
@@ -127,12 +137,16 @@ export function ProjectPage({ projectId }: { projectId: string }) {
               <div className="small secondary" style={{ margin: '3px 0 8px' }} data-testid="ProjectMeta">{meta}</div>
               <div className="row" style={{ gap: 8 }}>
                 <Pill kind={stateKind}>{project.problemCode !== null ? errorTitle(project.problemCode) : stateText}</Pill>
+                {/* S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada»; «En espera» while another tab works. */}
+                {extractionState.pill && <Pill kind={extractionState.pill[1]} testId="ExtractionPill">{extractionState.pill[0]}</Pill>}
                 {attention && <Pill kind="warn" testId="VoicesAttention">{t('Voices.Hero.Attention')}</Pill>}
               </div>
             </div>
           </div>
           <div className="row">
-            {project.problemCode === null && <Button icon="pencil" onClick={() => setDialog('rename')} testId="RenameProject">{t('Detail.Rename')}</Button>}
+            <ExtractionHeroButtons projectId={project.id} extraction={extraction} />
+            {/* «Renombrar» gives its place to the extraction's buttons (61 A); the «⋯» menu keeps it. */}
+            {project.problemCode === null && !extractionState.active && <Button icon="pencil" onClick={() => setDialog('rename')} testId="RenameProject">{t('Detail.Rename')}</Button>}
             <MoreMenu title={t('Project.More')} testId="ProjectMenu" items={[
               ...(project.problemCode === null ? [{ label: t('Detail.Rename'), icon: 'pencil' as const, hint: 'F2', onClick: () => setDialog('rename') }] : []),
               { label: shell.platform === 'linux' ? t('Common.OpenInFileManager') : t('Project.Menu.OpenFolder'), icon: 'external', onClick: () => void reveal(), testId: 'ProjectMenuOpenFolder' },
@@ -152,6 +166,9 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         <button type="button" role="tab" aria-selected={tab === 'voices'} className={'tab' + (tab === 'voices' ? ' on' : '')} onClick={() => setTab('voices')} data-testid="ProjectTabVoices">
           {t('Project.Tab.Voices')}{characters > 0 && <span className={'count' + (attention ? ' warn' : '')} data-testid="VoicesBadge">{characters}</span>}
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'extraction'} className={'tab' + (tab === 'extraction' ? ' on' : '')} onClick={() => setTab('extraction')} data-testid="ProjectTabExtraction">
+          {t('Project.Tab.Extraction')}
+        </button>
         <button type="button" role="tab" aria-selected={tab === 'settings'} className={'tab' + (tab === 'settings' ? ' on' : '')} onClick={() => setTab('settings')} data-testid="ProjectTabSettings">
           {t('Project.Tab.Settings')}
         </button>
@@ -169,6 +186,10 @@ export function ProjectPage({ projectId }: { projectId: string }) {
       <div className="tab-body">
         {tab === 'sources' && <SourcesTab projectId={project.id} onCountChanged={() => void refresh()} />}
         {tab === 'voices' && <VoicesTab projectId={project.id} voices={voices} onShowSources={() => setTab('sources')} />}
+        {tab === 'extraction' && (
+          <ExtractionTab projectId={project.id} projectName={project.name} templateName={template?.name ?? null} extraction={extraction}
+            onShowSources={() => setTab('sources')} onShowVoices={() => setTab('voices')} />
+        )}
         {tab === 'settings' && <ProjectSettings projectId={project.id} projectName={project.name} onProjectChanged={() => void refresh()} onGone={gone} />}
         {tab === 'summary' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 18, flex: 1, minHeight: 0 }} data-testid="ProjectSummary">

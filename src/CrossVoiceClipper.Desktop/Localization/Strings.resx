@@ -1857,4 +1857,5 @@ Your clips.</value></data>
   <data name="Web.Files.Chosen.Other" xml:space="preserve"><value>{count} files chosen · {size}</value></data>
   <data name="Web.Files.ManyHint" xml:space="preserve"><value>Ctrl or Shift to choose several; only video and audio are listed</value></data>
   <data name="Web.Files.NothingMedia" xml:space="preserve"><value>There are no folders, videos or audio files here.</value></data>
+  <data name="Web.Extraction.Pill.Waiting" xml:space="preserve"><value>● Waiting · {done} of {total}</value></data>
 </root>

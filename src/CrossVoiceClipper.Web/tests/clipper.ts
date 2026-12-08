@@ -9,7 +9,7 @@ import type { Page } from '@playwright/test';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'ready' | 'no-gpu' | 'templates' | 'sources' | 'voices';
+export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'ready' | 'no-gpu' | 'templates' | 'sources' | 'voices' | 'extraction';
 export type Clipper = { launch: string; web: string; key: string; library: string; data: string; process: ChildProcess; stop: () => Promise<void> };
 
 const windows = process.platform === 'win32';

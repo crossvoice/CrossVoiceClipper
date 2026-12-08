@@ -1794,6 +1794,7 @@
   "Web.Closed.Retry": "Volver a intentar",
   "Web.Closed.Text": "Se cerró porque no quedaba ninguna pestaña abierta ni trabajo en marcha, o porque se apagó el equipo. Tus proyectos están a salvo.",
   "Web.Closed.Title": "CrossVoice Clipper se ha cerrado",
+  "Web.Extraction.Pill.Waiting": "● En espera · {done} de {total}",
   "Web.Files.Back": "Atrás",
   "Web.Files.Choose": "Elegir esta carpeta",
   "Web.Files.Chosen.One": "{count} archivo elegido · {size}",

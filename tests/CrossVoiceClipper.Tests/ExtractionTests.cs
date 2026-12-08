@@ -455,6 +455,25 @@ static class ExtractionTests
             Assert.True(s.Engine.GetClips(s.Project).Clips.Any(c => c.Text.Contains("light")), "extracted after «Extraer»");
         });
 
+        t.Add("extraction (L3.4): pausing or cancelling a project that is not being extracted leaves the running file alone", () =>
+        {
+            // A browser tab whose project waits for another tab (D156) can pause or cancel its own queue. The other project here is
+            // stopped; the fix does not depend on its run state, only on which project the running job belongs to.
+            using var s = new Setup();
+            s.Classifier.Gate = new TaskCompletionSource();
+            s.MandoFile("ep1", MandoLines());
+            var other = s.Engine.CreateProject("Escape from Tarkov", "game-communication").Id;
+            s.Engine.StartExtraction(s.Project);
+            s.WaitUntil(() => s.Classifier.Classified >= 1, "the first call to the classifier");
+            Assert.Equal(ExtractionRun.Stopped, s.Engine.PauseExtraction(other).Run, "the other project has nothing to pause");
+            Assert.Equal(ExtractionRun.Stopped, s.Engine.CancelExtraction(other).Run, "nor to cancel");
+            Thread.Sleep(300);
+            Assert.Equal(1, s.Classifier.Classified, "the running file was not stopped and started again");
+            Assert.Equal(ExtractionStage.Classifying, s.Engine.GetExtraction(s.Project).Items.Single().Stage, "still classifying");
+            s.Classifier.Gate.TrySetResult();
+            Assert.Equal(ExtractionStage.Done, s.WaitDone().Items.Single().Stage, "extracted");
+        });
+
         t.Add("extraction: a file prepared after «Extraer» joins by itself, and a file is extracted once", () =>
         {
             using var s = new Setup();

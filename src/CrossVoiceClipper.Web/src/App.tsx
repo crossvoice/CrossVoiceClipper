@@ -29,6 +29,8 @@ export type Shell = {
   showProject: (id: string) => void;
   /** The open project's name, for the footer. */
   setProjectName: (name: string) => void;
+  /** L3.4: the project shown is being extracted here, so the footer says «Extrayendo «X»» (S5). */
+  setProjectExtracting: (extracting: boolean) => void;
   showFirstStart: () => void;
   showFirstStartModels: () => void;
   /** A failed action outside a dialog: a dismissible banner, or nothing when the live connection already says the Host is gone. */
@@ -74,6 +76,7 @@ export function App() {
   const [page, setPage] = useState<Page>('loading');
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState('');
+  const [projectExtracting, setProjectExtracting] = useState(false);
   const [status, setStatus] = useState<StatusDto | null>(null);
   const [places, setPlaces] = useState<PlacesDto | null>(null);
   const [banner, setBanner] = useState<ApiError | null>(null);
@@ -104,7 +107,7 @@ export function App() {
   const go = useCallback((next: Page, project: string | null = null) => {
     setPage(next);
     setProjectId(project);
-    if (next !== 'project') setProjectName('');
+    if (next !== 'project') { setProjectName(''); setProjectExtracting(false); }
     const hash = next === 'project' && project ? '#/project/' + project : HashOf[next];
     if (hash) history.replaceState(null, '', hash);
   }, []);
@@ -164,6 +167,7 @@ export function App() {
     showSettings: () => go('settings'),
     showProject: (id: string) => go('project', id),
     setProjectName,
+    setProjectExtracting,
     showFirstStart: () => go('first-start'),
     showFirstStartModels: () => go('first-start-models'),
     showError,
@@ -179,7 +183,7 @@ export function App() {
   const statusText = !firstStarting && models.footerStatus ? models.footerStatus
     : firstStarting ? t('Footer.Status.FirstStart')
     : page === 'models' || page === 'categories' || page === 'settings' ? t('Footer.Status.Global')
-    : page === 'project' ? tf('Footer.Status.Project', { name: projectName })
+    : page === 'project' ? tf(projectExtracting ? 'Footer.Status.Extracting' : 'Footer.Status.Project', { name: projectName })
     : projectsStatus.unavailable ? t('Footer.Status.Unavailable')
     : page === 'projects' ? plural('Footer.Status.Projects', projectsStatus.count)
     : t('App.Title');
