@@ -42,6 +42,9 @@ static class Program
         var s81 = args.Contains("--s8.1");
         // S9: «--s9» renders the audio track step (91 A), sheet 92's track notes and sheet 93's notices.
         var s9 = args.Contains("--s9");
+        // S10: «--s10» renders «Incidencias» and «Enviar informe» (101 A), the report form and its states (102 B, sheet 104) and the
+        // version notice (103 A), with a reporting service on localhost.
+        var s10 = args.Contains("--s10");
         // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
         var player = args.Contains("--player");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -61,6 +64,7 @@ static class Program
                 else if (s8) code = await new Renderer(output).RunExportsAsync();
                 else if (s81) code = await new Renderer(output).RunSplitModelsAsync();
                 else if (s9) code = await new Renderer(output).RunRobustnessAsync();
+                else if (s10) code = await new Renderer(output).RunReportsAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

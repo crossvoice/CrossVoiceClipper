@@ -30,6 +30,8 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyLinkToolChecked = "link_tool_checked_utc";
     /// <summary>The export folder (D117); unset until the user chooses one or the first export runs.</summary>
     public const string KeyExportFolder = "export_folder";
+    /// <summary>S10: the reports sent from this PC, newest first, as JSON (ReportSentDto list).</summary>
+    public const string KeyReportsSent = "reports_sent";
 
     public static readonly IReadOnlyList<Migration> Migrations =
     [

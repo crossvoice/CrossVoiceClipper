@@ -148,6 +148,19 @@ public static class ErrorCodes
     public const string ExportIncomplete = "export.incomplete";
     /// <summary>FFmpeg, which encodes exports, is not installed yet (it comes with the models).</summary>
     public const string ExportToolsMissing = "export.tools_missing";
+    // S10: error reports (D33, D134).
+    /// <summary>A report the Engine cannot build: why in "reason" (text, type, area, contact, texts).</summary>
+    public const string ReportInvalid = "report.invalid";
+    /// <summary>The draft a report was previewed with is gone (a restarted Host, or more than an hour); it is gathered again.</summary>
+    public const string ReportDraftExpired = "report.draft_expired";
+    /// <summary>No connection with CrossVoice's reporting service, or it did not answer in time.</summary>
+    public const string ReportUnreachable = "report.unreachable";
+    /// <summary>The reporting service refused the report; its own code in "status".</summary>
+    public const string ReportRefused = "report.refused";
+    /// <summary>The reporting service's limit of reports is reached for now.</summary>
+    public const string ReportLimit = "report.limit";
+    /// <summary>The reporting service failed or answered something Clipper cannot read.</summary>
+    public const string ReportFailed = "report.failed";
 
     public static readonly IReadOnlyList<string> All =
     [
@@ -172,6 +185,7 @@ public static class ErrorCodes
         ExportProfileNotFound, ExportProfileNameEmpty, ExportProfileNameTooLong, ExportProfileNameTaken, ExportProfileReadOnly,
         ExportProfileInvalid, ExportFolderUnavailable, ExportBlocked, ExportNameTaken, ExportDiskFull, ExportFailed,
         ExportProfileNameInvalid, ExportFolderInLibrary, ExportFileInUse, ExportIncomplete, ExportToolsMissing,
+        ReportInvalid, ReportDraftExpired, ReportUnreachable, ReportRefused, ReportLimit, ReportFailed,
     ];
 }
 
@@ -270,10 +284,18 @@ public static class EventCodes
     public const string DiagnosticsDayFull = "diagnostics.day_full";
     /// <summary>S9: a library move interrupted by a closed Clipper was undone or finished at the next start.</summary>
     public const string LibraryMoveRecovered = "library.move_recovered";
+    /// <summary>S10: a report arrived at CrossVoice's reporting service; its reference in "reference".</summary>
+    public const string ReportSent = "report.sent";
+    /// <summary>S10 (D136): the latest release names a newer Clipper; its version in "version" (recorded by the Desktop).</summary>
+    public const string UpdateAvailable = "update.available";
+    /// <summary>S10 (D136): the latest release could not be read; why in "reason" (recorded by the Desktop, as information).</summary>
+    public const string UpdateCheckFailed = "update.check_failed";
+    /// <summary>S10 (D136): the latest release is this Clipper's version or an older one; its version in "version".</summary>
+    public const string UpdateCurrent = "update.current";
 
     public static readonly IReadOnlyList<string> All =
     [
-        RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
+        ReportSent, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
         LibraryMoved, LibraryOldCopyLeft, LibraryMoveIncomplete, ProjectCreated, ProjectRenamed,
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,

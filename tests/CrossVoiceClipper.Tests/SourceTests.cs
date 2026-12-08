@@ -13,7 +13,7 @@ static partial class SourceTests
     [
         "App", "Window", "Brand", "Nav", "Footer", "Tip", "Banner", "Common", "Projects", "Library", "Detail", "Project",
         "Settings", "FirstStart", "NameDialog", "Delete", "ChangeLibrary", "Diagnostics", "Time", "Models",
-        "Templates", "Category", "ChangeTemplate", "Sources", "Voices", "Extraction", "Clips",
+        "Templates", "Category", "ChangeTemplate", "Sources", "Voices", "Extraction", "Clips", "Report", "Update",
     ];
 
     // Brand words and symbols that are the same in every language.
@@ -100,6 +100,20 @@ static partial class SourceTests
                 Assert.True(missing.Count == 0, $"{file}: languages without a name: " + string.Join(", ", missing));
                 var extra = catalog.Keys.Where(k => k.StartsWith("Lang.", StringComparison.Ordinal) && !SourceLanguages.Codes.Contains(k[5..])).ToList();
                 Assert.True(extra.Count == 0, $"{file}: names of unknown languages: " + string.Join(", ", extra));
+            }
+        });
+
+        t.Add("localization: every report type, area and replacement word is named in both catalogs (S10)", () =>
+        {
+            // «Report.Type.», «Report.Area.» and «Report.Token.» keys are built at run time from the Engine's lists.
+            var expected = new[] { ReportCatalog.Technical, ReportCatalog.Suggestion }.Select(k => "Report.Type." + k)
+                .Concat(ReportCatalog.TechnicalAreas.Concat(ReportCatalog.SuggestionAreas).Select(a => "Report.Area." + a))
+                .Concat(ReportCatalog.TokenKinds.Select(k => "Report.Token." + k)).ToList();
+            foreach (var file in new[] { "Strings.resx", "Strings.es.resx" })
+            {
+                var catalog = Catalog(file);
+                var missing = expected.Where(k => !catalog.ContainsKey(k)).ToList();
+                Assert.True(missing.Count == 0, $"{file}: missing: " + string.Join(", ", missing));
             }
         });
 

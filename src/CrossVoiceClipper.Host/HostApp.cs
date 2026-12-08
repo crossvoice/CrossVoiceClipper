@@ -233,6 +233,12 @@ public static class HostApp
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));
+        api.MapGet("/diagnostics/errors", (DateTimeOffset since) => Results.Json(engine.CountErrorsSince(since), HostClient.Json));
+
+        // S10: error reports (D134, D138); a report is sent only by «Enviar informe».
+        api.MapPost("/reports/preview", (ReportPreviewRequest request) => engine.PreviewReport(request));
+        api.MapPost("/reports/send", (ReportSendRequest request, CancellationToken cancellation) => engine.SendReportAsync(request, cancellation));
+        api.MapGet("/reports/sent", () => engine.SentReports());
         api.MapPost("/diagnostics", (DiagnosticReportRequest request) =>
         {
             engine.Report(request.Events);
@@ -271,7 +277,7 @@ public static class HostApp
             or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid
             or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid
             or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileInvalid
-            or ErrorCodes.ExportProfileNameInvalid => StatusCodes.Status400BadRequest,
+            or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ReportInvalid => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status409Conflict,
     };
 
@@ -297,7 +303,8 @@ public static class HostApp
         or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid or ErrorCodes.LinkUnsupportedSite
         or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid or ErrorCodes.VoiceNameTaken
         or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileNameTaken
-        or ErrorCodes.ExportProfileInvalid or ErrorCodes.ExportProfileReadOnly or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ExportFolderInLibrary;
+        or ErrorCodes.ExportProfileInvalid or ErrorCodes.ExportProfileReadOnly or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ExportFolderInLibrary
+        or ErrorCodes.ReportInvalid or ErrorCodes.ReportDraftExpired;
 }
 
 /// <summary>Fans engine events out to every connected event-stream client.</summary>

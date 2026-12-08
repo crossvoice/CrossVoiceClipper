@@ -47,6 +47,8 @@ public sealed class ShellViewModel : ObservableObject
         ShowCategoriesCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowCategories), () => NavigationEnabled);
         ShowExportsCommand = new RelayCommand(() => _ = LeaveThenAsync(ShowExports), () => NavigationEnabled);
         ShowDiagnosticsCommand = new RelayCommand(() => Dialogs.ShowDiagnostics(this));
+        // S10 (103 A): «Descargar» opens the release's page in the browser; Clipper never downloads anything itself.
+        DownloadUpdateCommand = new RelayCommand(() => { if (_updatePage is { } page) Dialogs.OpenWebPage(page); }, () => _updatePage is not null);
         RetryHostCommand = new RelayCommand(async () => await RetryHostAsync());
         ExitCommand = new RelayCommand(() => _ = LeaveThenAsync(() =>
         {
@@ -63,9 +65,10 @@ public sealed class ShellViewModel : ObservableObject
         _tips.Tick += (_, _) => { _tip = (_tip + 1) % TipKeys.Length; Raise(nameof(TipText)); };
         _tips.Start();
         _diagnosticsRefresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        _diagnosticsRefresh.Tick += async (_, _) => { _diagnosticsRefresh.Stop(); await Settings.RefreshDiagnosticsAsync(); DiagnosticsChanged?.Invoke(); };
+        _diagnosticsRefresh.Tick += async (_, _) => { _diagnosticsRefresh.Stop(); await Settings.RefreshDiagnosticsAsync(); DiagnosticsChanged?.Invoke(); await RefreshIssuesAsync(); };
         host.EventReceived += item => Application.Current.Dispatcher.InvokeAsync(() => OnHostEvent(item));
         host.AvailabilityChanged += available => Application.Current.Dispatcher.InvokeAsync(() => OnAvailability(available));
+        _ = CheckForUpdateLaterAsync();
     }
 
     public HostConnection Host { get; }
@@ -91,6 +94,7 @@ public sealed class ShellViewModel : ObservableObject
     public ICommand ShowCategoriesCommand { get; }
     public ICommand ShowExportsCommand { get; }
     public ICommand ShowDiagnosticsCommand { get; }
+    public ICommand DownloadUpdateCommand { get; }
     public ICommand RetryHostCommand { get; }
     public ICommand ExitCommand { get; }
 
@@ -185,6 +189,95 @@ public sealed class ShellViewModel : ObservableObject
 
     public void RefreshStatus() => Raise(nameof(StatusText));
 
+    // ------------------------------------------------------------------ S10: «Incidencias» (101 A)
+
+    int _issues;
+    const string IssuesSeenKey = "issuesSeenUtc";
+
+    /// <summary>The errors recorded since the diagnostics window was last opened (D138 point 1).</summary>
+    public int IssuesCount
+    {
+        get => _issues;
+        private set
+        {
+            if (!Set(ref _issues, value)) return;
+            Raise(nameof(IssuesCountText));
+            Raise(nameof(IssuesTooltip));
+        }
+    }
+
+    public string IssuesCountText => _issues > 99 ? "99+" : _issues.ToString(Loc.Instance.Culture);
+    public string IssuesTooltip => _issues == 0 ? Loc.Text("Nav.Issues.Tooltip") : Loc.Plural("Nav.Issues.TooltipNew", _issues);
+
+    static DateTimeOffset IssuesSeen() =>
+        DesktopPreferences.ReadNumber(IssuesSeenKey) is double ms ? DateTimeOffset.FromUnixTimeMilliseconds((long)ms) : DateTimeOffset.MinValue;
+
+    /// <summary>Opening the diagnostics window clears the count, and so does closing it and every refresh while it shows:
+    /// what arrived meanwhile was seen there (review of S10).</summary>
+    public void MarkIssuesSeen()
+    {
+        DesktopPreferences.WriteNumber(IssuesSeenKey, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        IssuesCount = 0;
+    }
+
+    async Task RefreshIssuesAsync()
+    {
+        // Errors that arrive while the diagnostics window is open are seen there.
+        if (Dialogs.DiagnosticsOpen)
+        {
+            MarkIssuesSeen();
+            return;
+        }
+        try { IssuesCount = await Client.DiagnosticErrorsAsync(IssuesSeen()); }
+        catch (HostApiException) { }
+    }
+
+    // ------------------------------------------------------------------ S10: the version notice (103 A, D136)
+
+    string? _updateVersion;
+    Uri? _updatePage;
+
+    /// <summary>How long after the first page the latest release is read (point 11).</summary>
+    public static TimeSpan UpdateDelay { get; set; } = TimeSpan.FromSeconds(4);
+
+    public bool UpdateAvailable => _updateVersion is not null;
+    public string UpdateText => _updateVersion is null ? "" : Loc.Format("Update.Available", ("version", _updateVersion));
+
+    /// <summary>Shows the notice for <paramref name="version"/>; «Descargar» opens <paramref name="page"/>.</summary>
+    public void ShowUpdate(string version, Uri? page)
+    {
+        _updateVersion = version;
+        _updatePage = page;
+        Raise(nameof(UpdateAvailable));
+        Raise(nameof(UpdateText));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    async Task CheckForUpdateLaterAsync()
+    {
+        try
+        {
+            await FirstView;
+            await Task.Delay(UpdateDelay);
+            // Nothing to read until the repository exists (S11), except a test address.
+            if (UpdateCheck.Source() is not { } source) return;
+            var result = await UpdateCheck.CheckAsync(AppVersion.Current, source);
+            if (result.Newer)
+            {
+                ShowUpdate(result.Latest!, result.Page);
+                Host.Record(DiagnosticLevels.Info, EventCodes.UpdateAvailable, null, new Dictionary<string, string> { ["version"] = result.Latest! });
+            }
+            else if (result.Outcome == "Current")
+                Host.Record(DiagnosticLevels.Info, EventCodes.UpdateCurrent, null, new Dictionary<string, string> { ["version"] = result.Latest ?? "" });
+            else
+                Host.Record(DiagnosticLevels.Info, EventCodes.UpdateCheckFailed, result.Detail, new Dictionary<string, string> { ["reason"] = result.Outcome });
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Host.Record(DiagnosticLevels.Info, EventCodes.UpdateCheckFailed, ex.GetType().Name, new Dictionary<string, string> { ["reason"] = "Unexpected" });
+        }
+    }
+
     /// <summary>Called by <see cref="ModelsState"/> when the models or their progress change.</summary>
     public void OnModelsChanged()
     {
@@ -205,6 +298,7 @@ public sealed class ShellViewModel : ObservableObject
             _ = Models.RefreshAsync();
             if (!settings.FirstStartCompleted) ShowFirstStart();
             else await ShowProjectsPageAsync();
+            _ = RefreshIssuesAsync();
         }
         catch (HostApiException ex)
         {

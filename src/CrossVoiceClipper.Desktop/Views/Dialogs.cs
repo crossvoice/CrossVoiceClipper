@@ -13,6 +13,9 @@ public sealed class Dialogs
 {
     DiagnosticsWindow? _diagnostics;
 
+    /// <summary>S10: whether the diagnostics window is open, so its new errors count as seen.</summary>
+    public bool DiagnosticsOpen => _diagnostics is { IsLoaded: true, WindowState: not WindowState.Minimized };
+
     static Window Owner => Application.Current.MainWindow;
 
     public Task<ProjectDto?> CreateProjectAsync(ShellViewModel shell) => Task.FromResult(ShowName(shell, null));
@@ -120,8 +123,38 @@ public sealed class Dialogs
     const string MediaPattern = "*.mp4;*.mkv;*.avi;*.mov;*.webm;*.m4v;*.wmv;*.flv;*.ts;*.mts;*.m2ts;*.mpg;*.mpeg;*.3gp;*.ogv;"
         + "*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.oga;*.opus;*.wma;*.aif;*.aiff;*.mka;*.ac3;*.eac3";
 
+    /// <summary>S10 (102 B): the report form, one at a time, over the window that opened it (the diagnostics window).</summary>
+    public void ShowReport(ShellViewModel shell, Window? owner = null)
+    {
+        if (_report is { IsLoaded: true })
+        {
+            _report.Activate();
+            return;
+        }
+        _report = new ReportWindow(shell) { Owner = owner ?? Owner };
+        shell.Dimmed = true;
+        try { _report.ShowDialog(); }
+        finally
+        {
+            shell.Dimmed = false;
+            _report = null;
+        }
+    }
+
+    ReportWindow? _report;
+
+    /// <summary>S10 (103 A): opens a release's page in the browser; only an https address.</summary>
+    public void OpenWebPage(Uri page)
+    {
+        if (page.Scheme != Uri.UriSchemeHttps) return;
+        try { Process.Start(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true })?.Dispose(); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+    }
+
     public void ShowDiagnostics(ShellViewModel shell)
     {
+        // S10 (101 A): opening the diagnostics clears the count of new errors next to «Incidencias».
+        shell.MarkIssuesSeen();
         if (_diagnostics is { IsLoaded: true })
         {
             if (_diagnostics.WindowState == WindowState.Minimized) _diagnostics.WindowState = WindowState.Normal;
@@ -129,7 +162,11 @@ public sealed class Dialogs
             return;
         }
         _diagnostics = new DiagnosticsWindow(shell) { Owner = Owner };
-        _diagnostics.Closed += (_, _) => _diagnostics = null;
+        _diagnostics.Closed += (_, _) =>
+        {
+            _diagnostics = null;
+            shell.MarkIssuesSeen();
+        };
         _diagnostics.Show();
     }
 

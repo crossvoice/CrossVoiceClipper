@@ -54,6 +54,19 @@ public sealed class Loc : INotifyPropertyChanged
         return System.Text.RegularExpressions.Regex.Replace(template, @"\s?\{([A-Za-z]+)\}", m => Unfilled(m) ? "" : m.Value);
     }
 
+    /// <summary>S10: a text in a given language with its placeholders filled, without changing the current language (a
+    /// report's English texts).</summary>
+    public static string FormatIn(string key, string language, IReadOnlyDictionary<string, string>? args)
+    {
+        var text = TextIn(key, language);
+        if (text.Contains('{')) text = WithoutPlaceholders(text, args);
+        if (args is not null)
+            foreach (var (name, value) in args) text = text.Replace("{" + name + "}", value, StringComparison.Ordinal);
+        return text;
+    }
+
+    public static bool HasIn(string key, string language) => Resources.GetString(key, CultureFor(language)) is not null;
+
     public static string Format(string key, params (string Name, object? Value)[] args) =>
         Format(key, args.ToDictionary(a => a.Name, a => Convert.ToString(a.Value, Instance.Culture) ?? ""));
 

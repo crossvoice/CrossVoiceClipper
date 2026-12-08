@@ -46,4 +46,5 @@ EditingTests.Register(runner);
 ExportTests.Register(runner);
 LlmClassifierTests.Register(runner);
 RobustnessTests.Register(runner);
+ReportTests.Register(runner);
 return await runner.RunAsync(args);

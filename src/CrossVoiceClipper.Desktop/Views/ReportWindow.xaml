@@ -1,0 +1,230 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.ReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Title="{l:Loc Report.Caption}" Width="1240" Height="790" MinWidth="900" MinHeight="600"
+        Background="{DynamicResource Clipper.Window}" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AutomationProperties.AutomationId="ReportWindow">
+  <!-- Screen 102 B (D138): the report form on the left, «Lo que se enviará» always on the right. -->
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="14,0,6,0">
+        <Grid>
+          <TextBlock Text="{l:Loc Report.Caption}" Style="{StaticResource Clipper.Small}" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource Clipper.CaptionButton}" HorizontalAlignment="Right" Click="CloseClick" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:Loc Common.Close}"><ui:Icon Data="{x:Static ui:Icons.Close}" Size="14"/></Button>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="1" Margin="26,20,26,18">
+        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+          <!-- What the user writes -->
+          <StackPanel IsEnabled="{Binding CanEdit}">
+            <TextBlock Text="{l:Loc Report.Title}" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock Text="{l:Loc Report.Intro}" Style="{StaticResource Clipper.SecondaryText}" Margin="0,4,0,16"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Text="{l:Loc Report.Type}" Style="{StaticResource Clipper.Label}"/>
+                <Border Style="{StaticResource Clipper.SegmentFrame}" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="ReportType" IsChecked="{Binding IsTechnical}" AutomationProperties.AutomationId="ReportTechnical">
+                      <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Wrench}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{l:Loc Report.Type.technical}"/></StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="ReportType" IsChecked="{Binding IsSuggestion}" BorderThickness="0" AutomationProperties.AutomationId="ReportSuggestion">
+                      <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Bulb}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{l:Loc Report.Type.suggestion}"/></StackPanel>
+                    </RadioButton>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="{l:Loc Report.Area}" Style="{StaticResource Clipper.Label}"/>
+                <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" DisplayMemberPath="Label" MinHeight="36" AutomationProperties.AutomationId="ReportArea"/>
+                <TextBlock Text="{l:Loc Report.AreaHint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,4,0,0"
+                           Visibility="{Binding Area, Converter={x:Static ui:Converters.NullToVisible}}"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="{l:Loc Report.What}" Style="{StaticResource Clipper.Label}" Margin="0,14,0,0"/>
+            <TextBox Style="{StaticResource Clipper.TextArea}" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" Height="150" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.AutomationId="ReportText"/>
+            <TextBlock Text="{Binding CounterText}" HorizontalAlignment="Right" FontSize="11" Margin="0,4,0,0">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallMuted}">
+                  <Style.Triggers><DataTrigger Binding="{Binding TextTooLong}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Clipper.Error}"/></DataTrigger></Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+            <TextBlock Text="{l:Loc Report.Contact}" Style="{StaticResource Clipper.Label}" Margin="0,6,0,0"/>
+            <TextBox Text="{Binding Contact, UpdateSourceTrigger=PropertyChanged}" MinHeight="36" ui:Hint.Text="{l:Loc Report.ContactPlaceholder}" ui:Hint.Invalid="{Binding ContactInvalid}" AutomationProperties.AutomationId="ReportContact"/>
+            <TextBlock Text="{l:Loc Report.ContactInvalid}" Style="{StaticResource Clipper.ErrorText}" Margin="0,5,0,0" Visibility="{Binding ContactInvalid, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <TextBlock Text="{l:Loc Report.ContactHint}" Style="{StaticResource Clipper.SmallMuted}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+          </StackPanel>
+
+          <!-- What the report carries -->
+          <Border Grid.Column="2" Style="{StaticResource Clipper.Panel}" Padding="16,14">
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <Grid>
+                <TextBlock Text="{l:Loc Report.WhatGoes}" FontSize="17" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding SizeText}" Style="{StaticResource Clipper.SmallMuted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </Grid>
+              <Grid Grid.Row="1" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                <TextBlock Text="{l:Loc Report.Clipper}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2"/>
+                <TextBlock Grid.Column="1" Text="{Binding ClipperText}" FontSize="12" Margin="0,2" AutomationProperties.AutomationId="ReportClipper"/>
+                <TextBlock Grid.Row="1" Text="{l:Loc Report.Windows}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding WindowsText}" FontSize="12" Margin="0,2" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Row="2" Text="{l:Loc Report.Gpu}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding GpuText}" FontSize="12" Margin="0,2" TextTrimming="CharacterEllipsis"/>
+              </Grid>
+              <StackPanel Grid.Row="2" Margin="0,12,0,4">
+                <TextBlock Text="{Binding EventsTitle}" Style="{StaticResource Clipper.Label}"/>
+                <TextBlock Text="{Binding EventsNote}" Style="{StaticResource Clipper.SmallMuted}" Visibility="{Binding EventsNote, Converter={x:Static ui:Converters.NotEmptyToVisible}}"/>
+              </StackPanel>
+              <Grid Grid.Row="3">
+                <ListBox ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedEvent}" AutomationProperties.AutomationId="ReportEvents">
+                  <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="0,1">
+                          <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Clipper.Raised}"/></Trigger>
+                          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Clipper.SelectedSoft}"/><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate></Setter.Value></Setter>
+                    </Style>
+                  </ListBox.ItemContainerStyle>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="24"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Time}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
+                        <ui:Icon Grid.Column="1" Data="{Binding Icon}" Foreground="{Binding IconBrush}" Size="15" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" ui:TokenText.Text="{Binding Message}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding Code}" Style="{StaticResource Clipper.MonoText}" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="{l:Loc Report.Events.None}" Style="{StaticResource Clipper.SecondaryText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding NoEvents, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              </Grid>
+              <Border Grid.Row="4" Style="{StaticResource Clipper.CodeBlock}" Margin="0,8,0,0" MaxHeight="120"
+                      Visibility="{Binding SelectedEvent, Converter={x:Static ui:Converters.NotNullToVisible}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <TextBlock ui:TokenText.Text="{Binding SelectedDetails}" FontFamily="{DynamicResource Clipper.Mono}" FontSize="12" Foreground="{DynamicResource Clipper.Secondary}"
+                             TextWrapping="Wrap" LineHeight="18" AutomationProperties.AutomationId="ReportEventDetails"/>
+                </ScrollViewer>
+              </Border>
+              <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,10,0,0">
+                <ui:Icon Data="{x:Static ui:Icons.Shield}" Foreground="{DynamicResource Clipper.Active}" Size="15" VerticalAlignment="Top" Margin="0,1,8,0"/>
+                <TextBlock Text="{l:Loc Report.Never}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" MaxWidth="520"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- Consent, a failed send, or the sent report -->
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+          <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+            <Border.Style>
+              <Style TargetType="Border">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsSent}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                  <DataTrigger Binding="{Binding HasError}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <StackPanel Orientation="Horizontal">
+              <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Secondary}" Size="15" Margin="0,0,10,0"/>
+              <TextBlock Text="{l:Loc Report.Consent}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center"/>
+              <Button Style="{StaticResource Clipper.Link}" Click="NoticeClick" Margin="6,0,0,0" FontSize="13" Content="{l:Loc Report.NoticeLink}" VerticalAlignment="Center" AutomationProperties.AutomationId="ReportNotice"/>
+            </StackPanel>
+          </Border>
+          <Border CornerRadius="8" Padding="12,10" BorderThickness="1" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ReportError">
+            <Border.Style>
+              <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Clipper.ErrBackground}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Clipper.ErrBorder}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsLimit}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Clipper.WarnBackground}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.WarnBorder}"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Alert}" Size="16" Margin="0,1,10,0" VerticalAlignment="Top">
+                <ui:Icon.Style>
+                  <Style TargetType="ui:Icon">
+                    <Setter Property="Foreground" Value="{DynamicResource Clipper.Error}"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding IsLimit}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Clipper.Warning}"/></DataTrigger></Style.Triggers>
+                  </Style>
+                </ui:Icon.Style>
+              </ui:Icon>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding ErrorText}" FontSize="13" TextWrapping="Wrap"/>
+                <TextBlock Text="{l:Loc Report.TextKept}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="{Binding ErrorStatus}" Style="{StaticResource Clipper.MonoText}" FontSize="11" VerticalAlignment="Bottom" Margin="12,0,0,0"
+                         Visibility="{Binding ErrorStatus, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="ReportErrorStatus"/>
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource Clipper.BannerInfo}" Visibility="{Binding IsSent, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ReportSent">
+            <StackPanel Orientation="Horizontal">
+              <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.Active}" Size="18" VerticalAlignment="Top" Margin="0,1,12,0"/>
+              <StackPanel>
+                <TextBlock Text="{Binding SentTitle}" FontSize="15" FontWeight="SemiBold" AutomationProperties.AutomationId="ReportSentTitle"/>
+                <TextBlock Text="{l:Loc Report.Sent.Text}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+          <Button Style="{StaticResource Clipper.Link}" HorizontalAlignment="Left" Click="SentClick" FontSize="13" AutomationProperties.AutomationId="ReportSentList">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Layers}" Size="14" Margin="0,0,6,0" Foreground="{DynamicResource Clipper.Accent}"/><TextBlock Text="{Binding SentLinkText}" Foreground="{DynamicResource Clipper.Accent}"/></StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Click="CloseClick" Margin="0,0,10,0" IsEnabled="{Binding Sending, Converter={x:Static ui:Converters.Not}}" AutomationProperties.AutomationId="ReportClose">
+              <Grid>
+                <TextBlock Text="{l:Loc Common.Cancel}" Visibility="{Binding IsSent, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+                <TextBlock Text="{l:Loc Common.Close}" Visibility="{Binding IsSent, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource Clipper.Primary}" Command="{Binding SendCommand}" Visibility="{Binding IsSent, Converter={x:Static ui:Converters.FalseToVisible}}" AutomationProperties.AutomationId="ReportSend">
+              <StackPanel Orientation="Horizontal">
+                <ui:Icon Data="{x:Static ui:Icons.Send}" Size="15" Margin="0,0,8,0" Visibility="{Binding Sending, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+                <TextBlock FontWeight="SemiBold">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Text" Value="{l:Loc Report.Send}"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasError}" Value="True"><Setter Property="Text" Value="{l:Loc Report.Retry}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Sending}" Value="True"><Setter Property="Text" Value="{l:Loc Report.Sending}"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

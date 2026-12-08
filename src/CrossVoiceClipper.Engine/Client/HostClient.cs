@@ -237,6 +237,16 @@ public sealed class HostClient : IDisposable
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);
     public Task<string> DiagnosticsFolderAsync(CancellationToken ct = default) => Get<string>("api/diagnostics/folder", ct);
+    /// <summary>S10: the errors recorded after <paramref name="since"/>, for the count next to «Incidencias».</summary>
+    public Task<int> DiagnosticErrorsAsync(DateTimeOffset since, CancellationToken ct = default) =>
+        Get<int>("api/diagnostics/errors?since=" + Uri.EscapeDataString(since.UtcDateTime.ToString("o", System.Globalization.CultureInfo.InvariantCulture)), ct);
+
+    // S10: error reports (D134, D138).
+    public Task<ReportPreviewDto> PreviewReportAsync(ReportPreviewRequest request, CancellationToken ct = default) =>
+        Send<ReportPreviewDto>(HttpMethod.Post, "api/reports/preview", request, ct);
+    public Task<ReportSentDto> SendReportAsync(ReportSendRequest request, CancellationToken ct = default) =>
+        Send<ReportSentDto>(HttpMethod.Post, "api/reports/send", request, ct);
+    public Task<IReadOnlyList<ReportSentDto>> SentReportsAsync(CancellationToken ct = default) => Get<IReadOnlyList<ReportSentDto>>("api/reports/sent", ct);
 
     /// <summary>The Host's event stream (server-sent events). Ends when the Host stops or the
     /// token is cancelled.</summary>

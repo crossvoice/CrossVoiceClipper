@@ -51,8 +51,6 @@ Your clips.</value></data>
   <data name="Nav.Models" xml:space="preserve"><value>Models</value></data>
   <data name="Nav.Exports" xml:space="preserve"><value>Export</value></data>
   <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Nav.Reports" xml:space="preserve"><value>Reports</value></data>
-  <data name="Nav.ComingSoon" xml:space="preserve"><value>Coming in a future version of Clipper</value></data>
   <data name="Nav.Models.Progress" xml:space="preserve"><value>{percent} %</value></data>
   <data name="Nav.Models.Tooltip" xml:space="preserve"><value>Downloading the engine and the models · {done} of {total} · {left}</value></data>
   <data name="Nav.Models.TooltipPaused" xml:space="preserve"><value>Download paused · {done} of {total}</value></data>
@@ -1673,4 +1671,110 @@ Your clips.</value></data>
   <data name="Sources.Add.Track.ChosenFiles" xml:space="preserve"><value>{count} files · {path}</value></data>
   <data name="Sources.Add.Track.Change" xml:space="preserve"><value>Change</value></data>
   <data name="Sources.Track.FallbackNumber" xml:space="preserve"><value>Main track: it had no track {number}</value></data>
+  <data name="Nav.Issues" xml:space="preserve"><value>Issues</value></data>
+  <data name="Nav.Issues.Tooltip" xml:space="preserve"><value>View issues and diagnostics</value></data>
+  <data name="Nav.Issues.TooltipNew.One" xml:space="preserve"><value>View issues and diagnostics · 1 new error</value></data>
+  <data name="Nav.Issues.TooltipNew.Other" xml:space="preserve"><value>View issues and diagnostics · {count} new errors</value></data>
+  <data name="Update.Available" xml:space="preserve"><value>A new version is available: {version}</value></data>
+  <data name="Update.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Report.Open" xml:space="preserve"><value>Send a report</value></data>
+  <data name="Report.Caption" xml:space="preserve"><value>Send a report · CrossVoice Clipper</value></data>
+  <data name="Report.Title" xml:space="preserve"><value>Send a report</value></data>
+  <data name="Report.Intro" xml:space="preserve"><value>Tell us what went wrong or share an idea.</value></data>
+  <data name="Report.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Report.Type.technical" xml:space="preserve"><value>Technical problem</value></data>
+  <data name="Report.Type.suggestion" xml:space="preserve"><value>Suggestion</value></data>
+  <data name="Report.Area" xml:space="preserve"><value>Area</value></data>
+  <data name="Report.AreaHint" xml:space="preserve"><value>Choose an area for your report.</value></data>
+  <data name="Report.Area.sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Report.Area.voices" xml:space="preserve"><value>Voices</value></data>
+  <data name="Report.Area.extraction" xml:space="preserve"><value>Extraction</value></data>
+  <data name="Report.Area.library" xml:space="preserve"><value>Library</value></data>
+  <data name="Report.Area.exports" xml:space="preserve"><value>Exports</value></data>
+  <data name="Report.Area.models-gpu" xml:space="preserve"><value>Models and graphics card</value></data>
+  <data name="Report.Area.settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Report.Area.performance-startup" xml:space="preserve"><value>Performance and startup</value></data>
+  <data name="Report.Area.other-technical" xml:space="preserve"><value>Other technical problem</value></data>
+  <data name="Report.Area.interface-usability" xml:space="preserve"><value>Interface</value></data>
+  <data name="Report.Area.feature-request" xml:space="preserve"><value>Feature request</value></data>
+  <data name="Report.Area.accessibility" xml:space="preserve"><value>Accessibility</value></data>
+  <data name="Report.Area.other-feedback" xml:space="preserve"><value>Other feedback</value></data>
+  <data name="Report.What" xml:space="preserve"><value>What happened?</value></data>
+  <data name="Report.Counter" xml:space="preserve"><value>{count} / {max}</value></data>
+  <data name="Report.Contact" xml:space="preserve"><value>Contact email (optional)</value></data>
+  <data name="Report.ContactPlaceholder" xml:space="preserve"><value>you@example.com</value></data>
+  <data name="Report.ContactInvalid" xml:space="preserve"><value>Enter a valid email or leave it empty.</value></data>
+  <data name="Report.ContactHint" xml:space="preserve"><value>We will only use it if we need to ask you something about this report. Without an account, it is the only way to answer you.</value></data>
+  <data name="Report.WhatGoes" xml:space="preserve"><value>What will be sent</value></data>
+  <data name="Report.Size" xml:space="preserve"><value>≈ {size}</value></data>
+  <data name="Report.Clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Report.Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Report.Gpu" xml:space="preserve"><value>Graphics card</value></data>
+  <data name="Report.NoGpu" xml:space="preserve"><value>No NVIDIA card was found</value></data>
+  <data name="Report.Driver" xml:space="preserve"><value>driver {version}</value></data>
+  <data name="Report.Events.Title.Loading" xml:space="preserve"><value>Gathering the errors and warnings…</value></data>
+  <data name="Report.Events.Title" xml:space="preserve"><value>Errors and warnings of the last 7 days ({count})</value></data>
+  <data name="Report.Events.Newest" xml:space="preserve"><value>The newest {count} of {total} go.</value></data>
+  <data name="Report.Events.None" xml:space="preserve"><value>No errors or warnings in the last 7 days.</value></data>
+  <data name="Report.Field.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Report.Field.Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Report.Field.Detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="Report.DetailRemoved" xml:space="preserve"><value>a tool's text, left out</value></data>
+  <data name="Report.Never" xml:space="preserve"><value>Audio, transcripts, clip texts and voice profiles are never sent. The names of your projects, files and characters and the paths of your PC are replaced.</value></data>
+  <data name="Report.Consent" xml:space="preserve"><value>When you send it, this report is shared with CrossVoice, without an account.</value></data>
+  <data name="Report.NoticeLink" xml:space="preserve"><value>Privacy notice</value></data>
+  <data name="Report.TextKept" xml:space="preserve"><value>Your text stays in the form.</value></data>
+  <data name="Report.Sent.Title" xml:space="preserve"><value>Report sent · {reference}</value></data>
+  <data name="Report.Sent.TitleNoReference" xml:space="preserve"><value>Report sent</value></data>
+  <data name="Report.Sent.Text" xml:space="preserve"><value>Thank you. If you left your email, we will write to you there if we need anything. Keep the reference if you want to mention it.</value></data>
+  <data name="Report.SentLink" xml:space="preserve"><value>Sent reports ({count})</value></data>
+  <data name="Report.Send" xml:space="preserve"><value>Send report</value></data>
+  <data name="Report.Sending" xml:space="preserve"><value>Sending…</value></data>
+  <data name="Report.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Report.Discard.Caption" xml:space="preserve"><value>Send a report</value></data>
+  <data name="Report.Discard.Question" xml:space="preserve"><value>Discard the report?</value></data>
+  <data name="Report.Discard.Consequence" xml:space="preserve"><value>What you wrote has not been sent and will be lost.</value></data>
+  <data name="Report.Discard.Action" xml:space="preserve"><value>Discard</value></data>
+  <data name="Report.Discard.Keep" xml:space="preserve"><value>Keep writing</value></data>
+  <data name="Report.Notice.Caption" xml:space="preserve"><value>Privacy notice · CrossVoice Clipper</value></data>
+  <data name="Report.Notice.Title" xml:space="preserve"><value>Notice about CrossVoice Clipper's reports</value></data>
+  <data name="Report.Notice.Text" xml:space="preserve"><value>A report is sent only when you press «Send report», after seeing everything it holds. It never carries audio, transcripts, clip texts or voice profiles, and the names of your projects, files and characters and the paths of your PC are replaced.</value></data>
+  <data name="Report.SentList.Caption" xml:space="preserve"><value>Sent reports · CrossVoice Clipper</value></data>
+  <data name="Report.SentList.Title" xml:space="preserve"><value>Reports sent from this PC</value></data>
+  <data name="Report.SentList.Empty" xml:space="preserve"><value>You have not sent any report from this PC yet.</value></data>
+  <data name="Report.SentList.Note" xml:space="preserve"><value>Only on this PC: the date, type, area, beginning of the text and reference of the last 20.</value></data>
+  <data name="Report.Token.project" xml:space="preserve"><value>project</value></data>
+  <data name="Report.Token.source" xml:space="preserve"><value>source</value></data>
+  <data name="Report.Token.file" xml:space="preserve"><value>file</value></data>
+  <data name="Report.Token.folder" xml:space="preserve"><value>folder</value></data>
+  <data name="Report.Token.character" xml:space="preserve"><value>character</value></data>
+  <data name="Report.Token.template" xml:space="preserve"><value>template</value></data>
+  <data name="Report.Token.category" xml:space="preserve"><value>category</value></data>
+  <data name="Report.Token.profile" xml:space="preserve"><value>profile</value></data>
+  <data name="Report.Token.link" xml:space="preserve"><value>link</value></data>
+  <data name="Report.Token.name" xml:space="preserve"><value>name</value></data>
+  <data name="Report.Token.value" xml:space="preserve"><value>value</value></data>
+  <data name="Report.Token.library" xml:space="preserve"><value>library</value></data>
+  <data name="Report.Token.export" xml:space="preserve"><value>export folder</value></data>
+  <data name="Report.Token.user" xml:space="preserve"><value>user</value></data>
+  <data name="Report.Token.computer" xml:space="preserve"><value>computer</value></data>
+  <data name="Report.Token.removed" xml:space="preserve"><value>a tool's text, left out</value></data>
+  <data name="Error.report.invalid.Title" xml:space="preserve"><value>This report cannot be sent.</value></data>
+  <data name="Error.report.invalid.Help" xml:space="preserve"><value>Check the text, the area and the email, and try again.</value></data>
+  <data name="Error.report.draft_expired.Title" xml:space="preserve"><value>The report had to be gathered again.</value></data>
+  <data name="Error.report.draft_expired.Help" xml:space="preserve"><value>Clipper gathered the errors and warnings again. Check what will be sent and press «Try again».</value></data>
+  <data name="Error.report.unreachable.Title" xml:space="preserve"><value>The report could not be sent.</value></data>
+  <data name="Error.report.unreachable.Help" xml:space="preserve"><value>There is no connection with CrossVoice's server. Try again when you are connected.</value></data>
+  <data name="Error.report.refused.Title" xml:space="preserve"><value>CrossVoice's server did not accept the report.</value></data>
+  <data name="Error.report.refused.Help" xml:space="preserve"><value>You can try again later.</value></data>
+  <data name="Error.report.limit.Title" xml:space="preserve"><value>The report limit has been reached for now.</value></data>
+  <data name="Error.report.limit.Help" xml:space="preserve"><value>Try again later.</value></data>
+  <data name="Error.report.failed.Title" xml:space="preserve"><value>CrossVoice's server could not receive the report.</value></data>
+  <data name="Error.report.failed.Help" xml:space="preserve"><value>Try again later.</value></data>
+  <data name="Event.report.sent" xml:space="preserve"><value>Report sent to CrossVoice: {reference}</value></data>
+  <data name="Event.update.available" xml:space="preserve"><value>A new version of Clipper is available: {version}</value></data>
+  <data name="Event.update.check_failed" xml:space="preserve"><value>Could not check for a new version</value></data>
+  <data name="Report.Events.Title.Failed" xml:space="preserve"><value>The errors and warnings could not be gathered. Press «Try again».</value></data>
+  <data name="Report.ErrorStatus" xml:space="preserve"><value>Answer: {status}</value></data>
+  <data name="Event.update.current" xml:space="preserve"><value>Clipper is up to date (latest release: {version})</value></data>
 </root>

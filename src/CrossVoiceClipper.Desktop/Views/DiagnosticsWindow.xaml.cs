@@ -120,5 +120,7 @@ public partial class DiagnosticsWindow : Window
         catch (HostApiException) { }
     }
 
+    void ReportClick(object sender, RoutedEventArgs e) => _shell.Dialogs.ShowReport(_shell, this);
+
     void CloseClick(object sender, RoutedEventArgs e) => Close();
 }

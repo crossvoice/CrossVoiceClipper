@@ -39,6 +39,14 @@
           <TextBlock Text="{l:Loc App.Title}" Style="{StaticResource Clipper.Small}" VerticalAlignment="Center"/>
           <!-- The version next to the name, as in Overlay's caption. -->
           <TextBlock Text="{x:Static vm:AppVersion.Current}" Style="{StaticResource Clipper.SmallSecondary}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.AutomationId="CaptionVersion"/>
+          <!-- S10 (103 A, D136): a newer release, next to the version, as in Overlay. -->
+          <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"
+                      Visibility="{Binding UpdateAvailable, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="UpdateNotice">
+            <TextBlock Text="{Binding UpdateText}" Foreground="{DynamicResource Clipper.Accent}" FontSize="11" VerticalAlignment="Center" AutomationProperties.AutomationId="UpdateNoticeText"/>
+            <Button Command="{Binding DownloadUpdateCommand}" Margin="8,0,0,0" Padding="10,1" MinHeight="22" FontSize="11" BorderBrush="{DynamicResource Clipper.Accent}" AutomationProperties.AutomationId="UpdateDownload">
+              <TextBlock Text="{l:Loc Update.Download}" FontSize="11"/>
+            </Button>
+          </StackPanel>
         </DockPanel>
       </Border>
 
@@ -59,8 +67,16 @@
               </StackPanel>
             </StackPanel>
             <StackPanel DockPanel.Dock="Bottom">
-              <Button Style="{StaticResource Clipper.NavItem}" IsEnabled="False" ToolTip="{l:Loc Nav.ComingSoon}">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Report}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Reports}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+              <!-- S10 (101 A): «Incidencias» opens the diagnostics window, where a report starts; its count is the errors since it was last opened. -->
+              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowDiagnosticsCommand}" ToolTip="{Binding IssuesTooltip}" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="NavIssues">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Issues}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                  <Border Grid.Column="1" MinWidth="20" Height="18" Padding="6,0" CornerRadius="9" Background="{DynamicResource Clipper.ErrBackground}" BorderBrush="{DynamicResource Clipper.ErrBorder}" BorderThickness="1"
+                          VerticalAlignment="Center" Visibility="{Binding IssuesCount, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="NavIssuesCount">
+                    <TextBlock Text="{Binding IssuesCountText}" Foreground="{DynamicResource Clipper.Error}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                </Grid>
               </Button>
               <TextBlock Text="{l:Loc Brand.Tagline}" Style="{StaticResource Clipper.SmallSecondary}" Margin="6,12,0,0" LineHeight="16"/>
             </StackPanel>

@@ -76,6 +76,12 @@ public static class Icons
     public static readonly Geometry Users = G("M5.5,8 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 M2.5,20 a6.5,6.5 0 0 1 13,0 M16,4.5 a3.5,3.5 0 0 1 0,7 M18,14 a6.5,6.5 0 0 1 3.5,6");
     /// <summary>Noise reduction: a voice's bars with a spark of cleaning.</summary>
     public static readonly Geometry Denoise = G("M3,12 h2 M7,9 v6 M11,6 v12 M15,10 v4 M18.5,3 l0.9,2.1 l2.1,0.9 l-2.1,0.9 l-0.9,2.1 l-0.9,-2.1 l-2.1,-0.9 l2.1,-0.9 z");
+    /// <summary>S10: sending a report (a paper plane).</summary>
+    public static readonly Geometry Send = G("M21,3 L10,14 M21,3 l-7,18 l-4,-7 l-7,-4 z");
+    /// <summary>S10: what a report never carries (a shield with a check).</summary>
+    public static readonly Geometry Shield = G("M12,3 l8,3 v6 c0,5 -3.5,8 -8,9 c-4.5,-1 -8,-4 -8,-9 V6 z M9,12 l2,2 l4,-4");
+    /// <summary>S10: a technical problem (a wrench).</summary>
+    public static readonly Geometry Wrench = G("M14.5,5.5 a4,4 0 0 0 5,5 L12,18 a2.1,2.1 0 0 1 -3,-3 l7.5,-7.5 M14.5,5.5 L17,3 l4,4 l-2.5,2.5");
 
     static Geometry G(string data)
     {

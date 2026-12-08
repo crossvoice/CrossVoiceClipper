@@ -103,3 +103,15 @@ dotnet build tools\ui-render\UiRender.csproj -c Debug
 ```powershell
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s2-20261118\screens
 ```
+
+Slice S10 adds `--s10`: «Incidencias» with its count and the diagnostics window's «Enviar informe» (101 A), the report form
+empty and filled with what will be sent (102 B), an invalid email, the service's limit, no connection and a report sent
+(sheet 104), the sent reports and the privacy notice, and the version notice in the caption (103 A) read from a test
+release file, in Spanish and English (`ReportsRender.cs`). Reports go to a small reporting service on 127.0.0.1 inside the
+tool, answering with a receipt or a limit; the exact bytes it received are kept
+as `report-sent-<language>.json`, checked for the transcript and the names it must not hold, and can be run through the
+service's own rules. The Desktop's preferences go to the run's own data folder.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s10-ui-render --s10
+```
