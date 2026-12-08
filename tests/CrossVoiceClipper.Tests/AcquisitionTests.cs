@@ -262,6 +262,7 @@ static partial class AcquisitionTests
     public static void Register(TestRunner t)
     {
         RegisterReview(t);
+        RegisterWeb(t);
         t.Add("sources: the language is decided from several pieces, and weak pieces do not count", () =>
         {
             // The S3 measurement on the Tarkov excerpt: the opening reads English at 0.51 (almost no speech).

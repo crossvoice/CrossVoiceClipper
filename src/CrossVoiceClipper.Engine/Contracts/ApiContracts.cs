@@ -157,6 +157,9 @@ public static class HostEventKinds
     public const string ExportsChanged = "exports.changed";
     /// <summary>A running export's progress; data: project, done, total.</summary>
     public const string ExportProgress = "exports.progress";
+    /// <summary>L3.2 (D156): the project the Engine has open changed (opened, taken by another tab, closed); data: project, empty
+    /// when none is open.</summary>
+    public const string ProjectOpenChanged = "projects.open_changed";
 }
 
 public static class DiagnosticLevels

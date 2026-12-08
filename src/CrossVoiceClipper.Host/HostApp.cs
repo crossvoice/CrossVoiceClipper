@@ -257,7 +257,15 @@ public static class HostApp
         api.MapPost("/projects", (ProjectCreateRequest request) => engine.CreateProject(request.Name, request.TemplateId));
         api.MapGet("/projects/suggested-template", () => Results.Json(engine.SuggestedTemplateId(), HostClient.Json));
         api.MapGet("/projects/{id:guid}", (Guid id) => engine.GetProject(id));
-        api.MapPost("/projects/{id:guid}/open", (Guid id) => engine.OpenProject(id));
+        // L3.2 (D156): a web tab names itself; the tab that opens a project takes the work, and the others are told.
+        api.MapPost("/projects/{id:guid}/open", (HttpContext context, Guid id) =>
+            Tab(context) is { } tab ? engine.OpenProjectInTab(id, tab) : engine.OpenProject(id));
+        api.MapPost("/projects/{id:guid}/view", (HttpContext context, Guid id) =>
+        {
+            engine.ShowProjectInTab(id, Tab(context) ?? throw new ClipperException(ErrorCodes.InvalidRequest, "a web tab is needed"));
+            return Results.NoContent();
+        });
+        api.MapGet("/projects/open", () => engine.GetOpenProject());
         api.MapPut("/projects/{id:guid}/name", (Guid id, ProjectNameRequest request) => engine.RenameProject(id, request.Name));
         api.MapGet("/projects/{id:guid}/delete-check", (Guid id) => engine.CheckDelete(id));
         api.MapDelete("/projects/{id:guid}", (Guid id, bool? permanent) =>
@@ -273,13 +281,21 @@ public static class HostApp
         api.MapPost("/projects/{id:guid}/categories/enable-all", (Guid id) => engine.EnableAllCategories(id));
         api.MapPut("/projects/{id:guid}/audio", (Guid id, ProjectAudioRequest request) => engine.SetProjectAudio(id, request.NoiseReduction));
 
-        api.MapPost("/projects/{id:guid}/close", (Guid id) =>
+        api.MapPost("/projects/{id:guid}/close", (HttpContext context, Guid id) =>
         {
-            engine.CloseProject(id);
+            if (Tab(context) is { } tab) engine.CloseProjectInTab(id, tab);
+            else engine.CloseProject(id);
             return Results.NoContent();
         });
         api.MapGet("/projects/{id:guid}/sources", (Guid id) => engine.GetSources(id));
         api.MapPost("/projects/{id:guid}/sources", (Guid id, SourceAddRequest request) => engine.AddSources(id, request));
+        // L3.2 (D157): a file dropped in the browser, its bytes as the body; any size.
+        api.MapPost("/projects/{id:guid}/uploads", async (HttpContext context, Guid id, string? name) =>
+        {
+            if (context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)
+                limit.MaxRequestBodySize = null;
+            return await engine.ReceiveUploadAsync(id, name, context.Request.Body, context.RequestAborted);
+        });
         api.MapDelete("/projects/{id:guid}/sources/{sourceId:guid}", (Guid id, Guid sourceId) => engine.RemoveSource(id, sourceId));
         api.MapPost("/projects/{id:guid}/sources/{sourceId:guid}/retry", (Guid id, Guid sourceId) => engine.RetrySource(id, sourceId));
         api.MapPut("/projects/{id:guid}/sources/{sourceId:guid}/language", (Guid id, Guid sourceId, SourceLanguageRequest request) =>
@@ -421,7 +437,10 @@ public static class HostApp
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
                 return;
             }
+            // L3.2 (D156): the tab that holds this stream; when it ends, the tab shows no project any more (nothing stops, D144).
+            var tab = ValidTab(context.Request.Query["tab"].ToString());
             using var socket = await context.WebSockets.AcceptWebSocketAsync();
+            if (tab is not null) engine.TabStreamOpened(tab);
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, app.Lifetime.ApplicationStopping);
             var reader = hub.Subscribe(linked.Token);
             // The client never sends anything but its close: reading notices it.
@@ -456,6 +475,7 @@ public static class HostApp
                 }
                 await linked.CancelAsync();
                 await receiving;
+                if (tab is not null) engine.ForgetTab(tab);
             }
         });
 
@@ -488,6 +508,13 @@ public static class HostApp
 
     /// <summary>The header with which the web client asks for a long call's answer to start at once.</summary>
     public const string LongHeader = "X-Clipper-Long";
+    /// <summary>L3.2 (D156): the web tab a call comes from (a random id per page load, the same on its event stream).</summary>
+    public const string TabHeader = "X-Clipper-Tab";
+
+    static string? Tab(HttpContext context) => ValidTab(context.Request.Headers[TabHeader].ToString());
+
+    static string? ValidTab(string? value) =>
+        value is { Length: > 0 and <= 64 } && value.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') ? value : null;
 
     /// <summary>L2 review: Firefox gives up on a request whose answer has not started after 300 s, and a library move or a model
     /// import across drives can take longer. With «X-Clipper-Long: 1» the answer starts at once (200), a space is written every 20 s

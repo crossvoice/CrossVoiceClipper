@@ -1,5 +1,6 @@
 // L3.1: a project in the browser (131 A, D150) with «Resumen» and «Ajustes del proyecto» (33 B, D82), against the «templates»
-// scenario. The browser does not open the project in the Engine (D152): «Abierto» stays «Todavía no se ha abierto».
+// scenario. L3.2 (D156, D158): «Fuentes» joins between them, a project with a template opens on it, and the tab that opens a
+// project opens it in the Engine (once per page load), so «Abierto» is set; back to Projects, the tab leaves it (once).
 import { expect, test } from '@playwright/test';
 import { shot, startClipper } from './clipper';
 
@@ -7,9 +8,12 @@ for (const language of ['es', 'en'] as const) {
   test(`project (${language}): open from the list, the summary, switches, the last category, change template, audio, rename with F2`, async ({ page }) => {
     const clipper = await startClipper('templates', language);
     try {
-      // D152: the browser never opens or closes a project in the Engine (review of L3.1: checked on the wire, not only on screen).
+      // D156: the page opens the project in the Engine once, and leaves it once when it goes back to Projects (checked on the wire).
       const openClose: string[] = [];
-      page.on('request', request => { if (/\/api\/projects\/[^/]+\/(open|close)$/.test(new URL(request.url()).pathname)) openClose.push(request.url()); });
+      page.on('request', request => {
+        const match = /\/api\/projects\/[^/]+\/(open|close)$/.exec(new URL(request.url()).pathname);
+        if (match) openClose.push(match[1]!);
+      });
       await page.goto(clipper.launch);
       await expect(page.getByTestId('ProjectRow')).toHaveCount(3);
       // D153: one click opens a project.
@@ -17,13 +21,15 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ProjectPage')).toBeVisible();
       await expect(page.getByTestId('ProjectTitle')).toHaveText('Mandalorian');
       await expect(page.getByTestId('NavProjects')).toHaveClass(/on/);
-      await expect(page.locator('[role="tab"]')).toHaveCount(2);
+      await expect(page.locator('[role="tab"]')).toHaveCount(3);
+      await expect(page.getByTestId('ProjectTabSources')).toHaveAttribute('aria-selected', 'true');
+      await page.getByTestId('ProjectTabSummary').click();
       await expect(page.getByTestId('ProjectSummary')).toBeVisible();
       await expect(page.getByTestId('FooterStatus')).toContainText('Mandalorian');
       await shot(page, `131A-summary-${language}`);
-      // D152: looking at a project in the browser does not open it in the Engine.
+      // D156: opening it in the browser opens it in the Engine, so «Abierto» is set.
       const never = language === 'es' ? 'Todavía no se ha abierto' : 'Not opened yet';
-      await expect(page.getByTestId('ProjectSummary')).toContainText(never);
+      await expect(page.getByTestId('ProjectSummary')).not.toContainText(never);
 
       await page.getByTestId('ProjectTabSettings').click();
       await expect(page.getByTestId('ProjectTemplateTitle')).toHaveText('Game communication');
@@ -70,7 +76,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ProjectTitle')).toHaveText('Mando');
       await page.getByTestId('BackToProjects').click();
       await expect(page.getByTestId('ProjectRow').filter({ hasText: 'Mando' })).toHaveCount(1);
-      expect(openClose).toEqual([]);
+      // The reload in the middle is a new tab, which opens the project again.
+      expect(openClose).toEqual(['open', 'open', 'close']);
     } finally {
       await clipper.stop();
     }

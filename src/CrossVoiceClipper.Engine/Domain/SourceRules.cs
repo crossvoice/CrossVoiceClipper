@@ -65,13 +65,7 @@ internal static class LanguageDetection
 /// track is found when it is copied.</summary>
 internal static class MediaFiles
 {
-    static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // video
-        ".mp4", ".mkv", ".avi", ".mov", ".webm", ".m4v", ".wmv", ".flv", ".ts", ".mts", ".m2ts", ".mpg", ".mpeg", ".3gp", ".ogv",
-        // audio
-        ".mp3", ".wav", ".flac", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".wma", ".aif", ".aiff", ".mka", ".ac3", ".eac3",
-    };
+    static readonly HashSet<string> Extensions = new(MediaExtensions.Video.Concat(MediaExtensions.Audio).Select(e => "." + e), StringComparer.OrdinalIgnoreCase);
 
     public static IReadOnlyCollection<string> AcceptedExtensions => Extensions;
 

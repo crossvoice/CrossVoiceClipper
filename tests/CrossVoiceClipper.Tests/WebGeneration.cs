@@ -63,10 +63,11 @@ static partial class WebGeneration
             }
             var constants = type.GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => f.IsLiteral && (f.FieldType == typeof(string) || f.FieldType == typeof(int) || f.FieldType == typeof(double) || f.FieldType == typeof(bool))).ToList();
-            // L3.1: a static list of the class's own records (VoiceStrictness.Steps), as JSON with the Host's rules.
+            // L3.1: a static list of the class's own records (VoiceStrictness.Steps), as JSON with the Host's rules; L3.2: and a static
+            // list of strings (SourceLanguages.Codes, MediaExtensions), except a code class's list of all its constants.
             var lists = type.GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => f.IsInitOnly && f.FieldType.IsGenericType && f.FieldType.GetGenericTypeDefinition() == typeof(IReadOnlyList<>)
-                    && f.FieldType.GetGenericArguments()[0].DeclaringType == type).ToList();
+                    && (f.FieldType.GetGenericArguments()[0].DeclaringType == type || f.FieldType.GetGenericArguments()[0] == typeof(string) && f.Name != "All")).ToList();
             var isStatic = type.IsAbstract && type.IsSealed;
             if (!isStatic)
             {

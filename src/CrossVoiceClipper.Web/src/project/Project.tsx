@@ -1,22 +1,23 @@
-// L3.1: an open project (screen 17 B) as 131 A (D150): the Desktop's hero and only the tabs the browser has. In L3.1 those are
-// «Resumen» and «Ajustes del proyecto» (33 B); each later L3 slice adds its tab in the Desktop's order. The browser does not open
-// the project in the Engine in L3.1 (D152): its sources are not acquired, its extraction does not go on and no other project's work
-// stops; L3.2 and L3.4 decide what «open» means with several tabs.
-import { useCallback, useEffect, useState } from 'react';
+// L3.1: an open project (screen 17 B) as 131 A (D150): the Desktop's hero and only the tabs the browser has, in the Desktop's order;
+// L3.2 adds «Fuentes» (41 B), where a project with a template opens, as in the Desktop. L3.2 (D156): opening the page opens the
+// project in the Engine, so its sources are acquired, watched and prepared; if another tab then opens another project, this one
+// waits and says so with «Trabajar aquí» (141 A). After a reconnection the tab only says again which project it shows.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { Button, Cover, Pill, type PillKind } from '../components';
 import { bytes, dateAndTime, day } from '../display';
-import { ErrorCodes, HostEventKinds, type ProjectDto } from '../generated/contracts';
+import { ErrorCodes, HostEventKinds, type OpenProjectDto, type ProjectDto } from '../generated/contracts';
 import { errorTitle, libraryFolder, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { MoreMenu } from '../menu';
 import { DeleteProjectDialog } from '../pages/DeleteProjectDialog';
 import { ProjectNameDialog } from '../pages/ProjectNameDialog';
+import { SourcesTab } from '../sources/Sources';
 import { ProjectSettings } from './ProjectSettings';
 
-type Tab = 'summary' | 'settings';
+type Tab = 'summary' | 'sources' | 'settings';
 
 function state(p: ProjectDto): [string, PillKind] {
   if (p.problemCode !== null) return [t('Projects.State.Problem'), 'err'];
@@ -31,6 +32,8 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   const [tab, setTab] = useState<Tab | null>(null);
   const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
   const [failed, setFailed] = useState(false);
+  const [working, setWorking] = useState<OpenProjectDto | null>(null);
+  const [opened, setOpened] = useState(false);
 
   const gone = useCallback(() => shell.showProjects(), [shell]);
   const refresh = useCallback(async () => {
@@ -40,7 +43,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
       setProject(next);
       shell.setProjectName(next.name);
       // A project without a template, or whose template was deleted, opens on its settings, where it chooses one (33, case 1; D83).
-      setTab(current => current ?? (next.template === null || next.template.templateDeleted ? 'settings' : 'summary'));
+      setTab(current => current ?? (next.template === null || next.template.templateDeleted ? 'settings' : 'sources'));
     } catch (failure) {
       if (failure instanceof ApiError && (failure.code === ErrorCodes.ProjectNotFound || failure.code === ErrorCodes.LibraryRootUnavailable)) gone();
       else { setFailed(true); shell.showError(failure); }
@@ -48,6 +51,27 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   }, [projectId, shell, gone]);
 
   useEffect(() => { void refresh(); }, [refresh, generation]);
+
+  // D156: the page opens the project in the Engine once; after a reconnection it only says again which project it shows.
+  // The open is asked again until it worked once (review of L3.2: a failed first open must not leave the tab only looking).
+  const firstOpen = useRef(true);
+  useEffect(() => {
+    const take = firstOpen.current;
+    (take ? api.openProject(projectId).then(() => { firstOpen.current = false; }) : api.viewProject(projectId))
+      .then(() => setOpened(true))
+      .catch(failure => { if (!(failure instanceof ApiError && failure.code === ErrorCodes.ProjectNotFound)) shell.showError(failure); });
+  }, [projectId, generation, shell]);
+  // Only the latest answer is shown, so two quick changes never leave the banner on the older one (review of L3.2).
+  const workingTicket = useRef(0);
+  const readWorking = useCallback(() => {
+    const ticket = ++workingTicket.current;
+    api.openProjectNow().then(next => { if (ticket === workingTicket.current) setWorking(next); }, () => {});
+  }, []);
+  useEffect(() => { if (opened) readWorking(); }, [opened, readWorking, generation]);
+  useHostEvents([HostEventKinds.ProjectOpenChanged], readWorking);
+  const workHere = async () => {
+    try { await api.openProject(projectId); readWorking(); } catch (failure) { shell.showError(failure); }
+  };
   useHostEvents([HostEventKinds.ProjectsChanged, HostEventKinds.LibraryChanged, HostEventKinds.TemplatesChanged], () => { void refresh(); });
 
   // F2 renames the open project wherever the focus is, as the Desktop's window does (not while typing or with a dialog open).
@@ -112,11 +136,25 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         <button type="button" role="tab" aria-selected={tab === 'summary'} className={'tab' + (tab === 'summary' ? ' on' : '')} onClick={() => setTab('summary')} data-testid="ProjectTabSummary">
           {t('Project.Tab.Summary')}
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'sources'} className={'tab' + (tab === 'sources' ? ' on' : '')} onClick={() => setTab('sources')} data-testid="ProjectTabSources">
+          {t('Project.Tab.Sources')}{project.sourceCount > 0 && <span className="count">{project.sourceCount}</span>}
+        </button>
         <button type="button" role="tab" aria-selected={tab === 'settings'} className={'tab' + (tab === 'settings' ? ' on' : '')} onClick={() => setTab('settings')} data-testid="ProjectTabSettings">
           {t('Project.Tab.Settings')}
         </button>
       </div>
+      {opened && working && working.projectId !== project.id && (
+        <div className="work-banner" role="status" data-testid="WorkingElsewhere">
+          <Icon name="info" size={20} color="var(--accent)" />
+          <div className="grow">
+            <div className="t">{working.name ? tf('Web.Project.Waiting.Title', { name: working.name }) : t('Web.Project.Waiting.TitleNone')}</div>
+            <div className="s">{tf('Web.Project.Waiting.Text', { project: project.name })}</div>
+          </div>
+          <Button kind="primary" onClick={() => void workHere()} testId="WorkHere">{t('Web.Project.WorkHere')}</Button>
+        </div>
+      )}
       <div className="tab-body">
+        {tab === 'sources' && <SourcesTab projectId={project.id} onCountChanged={() => void refresh()} />}
         {tab === 'settings' && <ProjectSettings projectId={project.id} projectName={project.name} onProjectChanged={() => void refresh()} onGone={gone} />}
         {tab === 'summary' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 18, flex: 1, minHeight: 0 }} data-testid="ProjectSummary">
@@ -128,7 +166,15 @@ export function ProjectPage({ projectId }: { projectId: string }) {
                     <div className="section-title" style={{ fontSize: 26, marginTop: 18 }}>{t('Project.Empty.Title')}</div>
                     <div className="subtitle" style={{ marginTop: 12 }}>{t('Project.Empty.Text')}</div>
                   </>
-                ) : <div className="section-title" style={{ fontSize: 26, marginTop: 18 }} data-testid="ProjectSourceCount">{plural('Project.Sources.Count', project.sourceCount)}</div>}
+                ) : (
+                  <>
+                    <div className="section-title" style={{ fontSize: 26, marginTop: 18 }} data-testid="ProjectSourceCount">{plural('Project.Sources.Count', project.sourceCount)}</div>
+                    <div className="subtitle" style={{ marginTop: 12 }}>{t('Project.Sources.Next')}</div>
+                    <div className="row" style={{ justifyContent: 'center', marginTop: 18 }}>
+                      <Button kind="primary" icon="arrow" onClick={() => setTab('sources')} testId="SummaryShowSources">{t('Project.Sources.Show')}</Button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
             <div className="panel stack">

@@ -7,6 +7,9 @@ import type {
   ProjectDto, SettingsDto, StatusDto, TemplateDetailDto, TemplateSummaryDto,
 } from './generated/contracts';
 import { ErrorCodes } from './generated/contracts';
+import type {
+  LinkCheckDto, OpenProjectDto, ProjectSourcesDto, SourceAddRequest, SourcesAddedDto, SourceTrackChoice, TrackProbeDto, UploadDto, WaveformDto,
+} from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -23,22 +26,73 @@ export function onUnreachable(listener: Listener): () => void {
   return () => unreachable.delete(listener);
 }
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** L3.2 (D156): the tab's id, set by live.ts, sent on every call so the Host knows which tab opens or leaves a project. */
+let tab: string | null = null;
+export function setTab(id: string) { tab = id; }
+
+function headers(json: boolean): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (json) result['Content-Type'] = 'application/json';
+  if (tab) result['X-Clipper-Tab'] = tab;
+  return result;
+}
+
+async function call<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
     response = await fetch('/api/' + path, {
       method,
       credentials: 'same-origin',
       cache: 'no-store',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      signal,
+      headers: headers(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (cause) {
+    if (signal?.aborted) throw cause;
     const error = new ApiError(ErrorCodes.HostUnreachable, {}, String(cause), 0);
     unreachable.forEach(listener => listener(error));
     throw error;
   }
   return answer<T>(response);
+}
+
+/** Bytes of the Host (pieces of audio as 48 kHz mono 16-bit samples). */
+async function bytesOf(method: string, path: string, body: unknown, signal?: AbortSignal): Promise<ArrayBuffer> {
+  let response: Response;
+  try {
+    response = await fetch('/api/' + path, {
+      method, credentials: 'same-origin', cache: 'no-store', signal, headers: headers(body !== undefined),
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (cause) {
+    if (signal?.aborted) throw cause;
+    throw new ApiError(ErrorCodes.HostUnreachable, {}, String(cause), 0);
+  }
+  if (!response.ok) return answer<ArrayBuffer>(response);
+  return response.arrayBuffer();
+}
+
+/** L3.2 (D157): a dropped file sent as the body, with its progress; the answer is where the Host keeps it. */
+export function upload(projectId: string, file: File, progress: (sent: number) => void, signal: AbortSignal): Promise<UploadDto> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open('POST', `/api/projects/${projectId}/uploads?name=${encodeURIComponent(file.name)}`);
+    request.withCredentials = true;
+    if (tab) request.setRequestHeader('X-Clipper-Tab', tab);
+    request.upload.onprogress = e => progress(e.loaded);
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) { resolve(JSON.parse(request.responseText) as UploadDto); return; }
+      let dto: ApiErrorDto | null = null;
+      try { dto = JSON.parse(request.responseText) as ApiErrorDto; } catch { dto = null; }
+      reject(new ApiError(dto?.code ?? ErrorCodes.Unexpected, dto?.args ?? {}, dto?.detail ?? `HTTP ${request.status}`, request.status));
+    };
+    request.onerror = () => reject(new ApiError(ErrorCodes.HostUnreachable, {}, 'upload failed', 0));
+    request.onabort = () => reject(new DOMException('aborted', 'AbortError'));
+    if (signal.aborted) { reject(new DOMException('aborted', 'AbortError')); return; }
+    signal.addEventListener('abort', () => request.abort());
+    request.send(file);
+  });
 }
 
 /** A response of the Host: a refusal (no session), a typed error, nothing, or its JSON. */
@@ -92,6 +146,15 @@ export function sendKeepalive(method: 'PUT', path: string, body: unknown): void 
   try {
     void fetch('/api/' + path, { method, credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   } catch { /* the page is going away */ }
+}
+
+/** L3.2 (review): a tab's open, view and close of a project are sent one after another, so a close asked right after an open never
+ * reaches the Host first (it would find nothing to close, and the open would then take the work for a tab on Projects). */
+let projectCalls: Promise<unknown> = Promise.resolve();
+function inOrder<T>(send: () => Promise<T>): Promise<T> {
+  const next = projectCalls.then(send, send);
+  projectCalls = next.catch(() => undefined);
+  return next;
 }
 
 const esc = (id: string) => encodeURIComponent(id);
@@ -158,4 +221,29 @@ export const api = {
   listFolder: (path: string, extensions?: string[]) => post<FolderListDto>('files/list', { path, extensions: extensions ?? null }),
   createFolder: (parent: string, name: string) => post<FolderEntryDto>('files/folder', { parent, name }),
   reveal: (path: string) => post<void>('files/reveal', { path }),
+
+  // L3.2 (D156): opening a project in a tab takes the work; leaving it lets it stop when no other tab shows it.
+  openProject: (id: string) => inOrder(() => post<ProjectDto>(`projects/${id}/open`)),
+  viewProject: (id: string) => inOrder(() => post<void>(`projects/${id}/view`)),
+  closeProject: (id: string) => inOrder(() => post<void>(`projects/${id}/close`)),
+  openProjectNow: () => get<OpenProjectDto>('projects/open'),
+
+  // L3.2: S3 and S9's sources (Technical Architecture §10, §15).
+  sources: (id: string) => get<ProjectSourcesDto>(`projects/${id}/sources`),
+  addSources: (id: string, request: SourceAddRequest) => post<SourcesAddedDto>(`projects/${id}/sources`, request),
+  removeSource: (id: string, sourceId: string) => del<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}`),
+  retrySource: (id: string, sourceId: string) => post<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/retry`),
+  setSourceLanguage: (id: string, sourceId: string, language: string, item: string | null) =>
+    put<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/language`, { language, item }),
+  setSourceRange: (id: string, sourceId: string, startMs: number | null, endMs: number | null) =>
+    put<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/range`, { startMs, endMs }),
+  waveform: (id: string, itemId: string, bins: number) => get<WaveformDto>(`projects/${id}/sources/items/${itemId}/waveform?bins=${bins}`),
+  sourceAudio: (id: string, itemId: string, start: number, length: number, signal?: AbortSignal) =>
+    bytesOf('GET', `projects/${id}/sources/items/${itemId}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
+  checkLink: (url: string, signal?: AbortSignal) => call<LinkCheckDto>('POST', 'links/check', { url }, signal),
+  probeTracks: (id: string, kind: SourceAddRequest['kind'], paths: string[]) => post<TrackProbeDto>(`projects/${id}/sources/tracks`, { kind, paths }),
+  trackAudio: (path: string, track: number, startMs: number, lengthMs: number, signal?: AbortSignal) =>
+    bytesOf('POST', 'tracks/audio', { path, track, startMs, lengthMs }, signal),
 };
+
+export type { SourceTrackChoice };

@@ -2,7 +2,8 @@
 // the folders (Technical Architecture §18): the user's folders and the drives (Windows) or mounted devices (Linux) on the left,
 // the path as clickable parts on top, the folders with their date and contents, «Nueva carpeta», and the chosen path with its
 // facts at the bottom. In file mode it also lists the files with the given extensions (a model's .gguf). Sheet 124 has what
-// can happen: a folder that cannot be opened, a path that does not exist, a new folder, a folder that cannot be written.
+// can happen: a folder that cannot be opened, a path that does not exist, a new folder, a folder that cannot be written. L3.2 (D157):
+// with «multiple», several files are chosen with Ctrl or Shift, for a project's sources.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError } from '../api';
 import { Button, Dialog, DialogHead } from '../components';
@@ -22,6 +23,9 @@ type Props = {
   /** What the chosen path means (the library's free space and whether it can be written); null when nothing is to be said. */
   check?: (path: string) => Promise<FolderFacts | null>;
   onChoose: (path: string) => void;
+  /** L3.2: file mode with several files chosen at once (Ctrl or Shift, as the system's own window). */
+  multiple?: boolean;
+  onChooseMany?: (paths: string[]) => void;
   onClose: () => void;
   testId?: string;
 };
@@ -57,7 +61,10 @@ function contents(entry: FolderEntryDto): string {
   return entry.folders === null ? '' : entry.folders > 0 ? plural('Web.Files.Folders', entry.folders) : '';
 }
 
-export function FolderBrowser({ title, initial, mode = 'folder', extensions, action, check, onChoose, onClose, testId = 'FolderBrowser' }: Props) {
+export function FolderBrowser({ title, initial, mode = 'folder', extensions, action, check, onChoose, multiple = false, onChooseMany, onClose, testId = 'FolderBrowser' }: Props) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const anchor = useRef<string | null>(null);
+  const many = mode === 'file' && multiple;
   const [places, setPlaces] = useState<PlacesDto | null>(null);
   const [listing, setListing] = useState<FolderListDto | null>(null);
   const [history, setHistory] = useState<string[]>([]);
@@ -90,9 +97,11 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
       shown.current = list.path;
       setListing(list);
       setSelected(null);
+      setPicked([]);
+      anchor.current = null;
       setProblem(null);
       setCreating(null);
-      if (mode === 'folder') setPath(list.path);
+      if (mode === 'folder' || multiple) setPath(list.path);
     } catch (error) {
       if (ticket === listingTicket.current && error instanceof ApiError) setProblem({ error, path: folder });
     } finally {
@@ -114,7 +123,7 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
           if (cancelled || navigated.current) return;
           shown.current = list.path;
           setListing(list);
-          if (mode === 'folder' && !typed.current) setPath(folder === start ? list.path : start);
+          if ((mode === 'folder' || multiple) && !typed.current) setPath(folder === start ? list.path : start);
           return;
         } catch {
           const parent: string | null = parentOf(folder);
@@ -143,11 +152,25 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
   }, [path, check, mode]);
 
   const choose = () => {
+    if (many) { if (picked.length > 0) onChooseMany?.(picked); return; }
     const value = mode === 'file' ? selected : path.trim();
     if (value) onChoose(value);
   };
 
-  const clickEntry = (entry: FolderEntryDto) => {
+  const clickEntry = (entry: FolderEntryDto, keys?: { ctrl: boolean; shift: boolean }) => {
+    if (many && !entry.isFolder) {
+      const files = (listing?.entries ?? []).filter(e => !e.isFolder).map(e => e.path);
+      setProblem(null);
+      setSelected(entry.path);
+      if (keys?.shift && anchor.current && files.includes(anchor.current)) {
+        const [a, b] = [files.indexOf(anchor.current), files.indexOf(entry.path)].sort((x, y) => x - y);
+        setPicked(files.slice(a!, b! + 1));
+        return;
+      }
+      anchor.current = entry.path;
+      setPicked(current => keys?.ctrl ? (current.includes(entry.path) ? current.filter(p => p !== entry.path) : [...current, entry.path]) : [entry.path]);
+      return;
+    }
     if (entry.isFolder && !entry.readable) {
       setProblem({ error: new ApiError(ErrorCodes.FilesAccessDenied, { path: entry.path }, null, 409), path: entry.path });
       setSelected(entry.path);
@@ -161,6 +184,7 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
 
   const openEntry = (entry: FolderEntryDto) => {
     if (entry.isFolder) { if (entry.readable) void open(entry.path); else clickEntry(entry); }
+    else if (many) onChooseMany?.(picked.length > 1 && picked.includes(entry.path) ? picked : [entry.path]);
     else if (mode === 'file') onChoose(entry.path);
   };
 
@@ -209,7 +233,8 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
   const isOn = (folder: string) => listing !== null && same(listing.path, folder);
   const entries = listing?.entries ?? [];
   const chosen = mode === 'file' ? selected : path.trim();
-  const canChoose = !!chosen && (mode === 'file' ? entries.some(e => e.path === selected && !e.isFolder) : facts === null || facts.ok);
+  const canChoose = many ? picked.length > 0 : !!chosen && (mode === 'file' ? entries.some(e => e.path === selected && !e.isFolder) : facts === null || facts.ok);
+  const pickedBytes = entries.filter(e => picked.includes(e.path)).reduce((sum, e) => sum + (e.sizeBytes ?? 0), 0);
 
   return (
     <Dialog onClose={onClose} width={1000} label={title} testId={testId}>
@@ -278,13 +303,16 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
             )}
             {createError && <div className="fb-problem error-text" role="alert" data-testid="NewFolderError">{errorTitle(createError.code, createError.args)}. {errorHelp(createError.code, createError.args)}</div>}
             {entries.map(entry => {
-              const on = selected === entry.path;
+              const on = many ? picked.includes(entry.path) : selected === entry.path;
               const icon: IconName = entry.isFolder ? (entry.readable ? 'folder' : 'lock') : 'box';
               return (
                 <div key={entry.path} role="button" tabIndex={0} className={'fb-r' + (on ? ' on' : '') + (entry.isFolder && !entry.readable ? ' dim' : '')}
-                  onClick={() => clickEntry(entry)} onDoubleClick={() => openEntry(entry)}
-                  onKeyDown={e => { if (e.key === 'Enter') openEntry(entry); }} data-testid="FolderEntry" data-name={entry.name}>
-                  <Icon name={icon} size={16} color={on ? 'var(--accent)' : entry.isFolder && !entry.readable ? 'var(--warning)' : 'var(--secondary)'} />
+                  onClick={e => clickEntry(entry, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })} onDoubleClick={() => openEntry(entry)}
+                  onKeyDown={e => { if (e.key === 'Enter') openEntry(entry); if (e.key === ' ' && many) { e.preventDefault(); clickEntry(entry, { ctrl: true, shift: false }); } }}
+                  data-testid="FolderEntry" data-name={entry.name} aria-selected={on}>
+                  {many && !entry.isFolder
+                    ? <span className={'ck' + (on ? ' on' : '')}>{on && <Icon name="check" size={12} color="var(--window)" />}</span>
+                    : <Icon name={entry.isFolder || !many ? icon : 'film'} size={16} color={on ? 'var(--accent)' : entry.isFolder && !entry.readable ? 'var(--warning)' : 'var(--secondary)'} />}
                   <span className="ellipsis">{entry.name}</span>
                   <span className="meta">{entry.isFolder ? shortDate(entry.modifiedUtc) : contents(entry)}</span>
                   <span className="meta">{entry.isFolder ? contents(entry) : ''}</span>
@@ -292,19 +320,21 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
               );
             })}
             {listing && entries.length === 0 && creating === null && !problem && (
-              <div className="fb-problem muted" data-testid="FolderNothing">{mode === 'file' ? tf('Web.Files.NothingFiles', { extensions: (extensions ?? []).map(e => '.' + e).join(', ') }) : t('Web.Files.Nothing')}</div>
+              <div className="fb-problem muted" data-testid="FolderNothing">{many ? t('Web.Files.NothingMedia') : mode === 'file' ? tf('Web.Files.NothingFiles', { extensions: (extensions ?? []).map(e => '.' + e).join(', ') }) : t('Web.Files.Nothing')}</div>
             )}
           </div>
         </div>
         <div className="fb-foot">
           <div className="row">
-            <span className="small secondary" style={{ width: 64 }}>{t(mode === 'file' ? 'Web.Files.File' : 'Web.Files.Path')}</span>
-            <input className="field grow" value={path} onChange={e => { typed.current = true; setPath(e.target.value); setSelected(null); }} readOnly={mode === 'file'}
+            <span className="small secondary" style={{ width: 64 }}>{t(mode === 'file' && !many ? 'Web.Files.File' : 'Web.Files.Path')}</span>
+            <input className="field grow" value={path}
+              onChange={e => { typed.current = true; setPath(e.target.value); setSelected(null); }} readOnly={mode === 'file' && !many}
               onKeyDown={e => { if (e.key === 'Enter' && path.trim()) void open(path.trim()); }} aria-label={t(mode === 'file' ? 'Web.Files.File' : 'Web.Files.Path')} data-testid="FolderPath" />
           </div>
           <div className="spread">
             <div className="facts" data-testid="FolderFacts">
-              {mode === 'file' ? <span className="small secondary">{tf('Web.Files.OnlyExtensions', { extensions: (extensions ?? []).map(e => '.' + e).join(', ') })}</span> : facts?.facts}
+              {many ? <span className="small secondary" data-testid="FolderChosen">{picked.length > 0 ? plural('Web.Files.Chosen', picked.length, { size: bytes(pickedBytes) }) : t('Web.Files.ManyHint')}</span>
+                : mode === 'file' ? <span className="small secondary">{tf('Web.Files.OnlyExtensions', { extensions: (extensions ?? []).map(e => '.' + e).join(', ') })}</span> : facts?.facts}
             </div>
             <div className="row">
               <Button onClick={onClose} testId="FolderCancel">{t('Common.Cancel')}</Button>

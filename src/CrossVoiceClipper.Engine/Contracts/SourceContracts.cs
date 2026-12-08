@@ -101,7 +101,9 @@ public sealed record SourceDto(
     bool LanguageMixed,
     // A watched folder that cannot be reached right now (sheet case 5).
     bool OriginUnavailable,
-    long AudioBytes);
+    long AudioBytes,
+    // L3.2 (D157): a file dropped in the browser and uploaded into the project; it has no original folder to open.
+    bool Uploaded = false);
 
 public sealed record ProjectSourcesDto(
     Guid ProjectId,
@@ -122,6 +124,13 @@ public sealed record SourceAddRequest(SourceKind Kind, IReadOnlyList<string>? Pa
 public sealed record SourcesAddedDto(ProjectSourcesDto Sources, IReadOnlyList<Guid> Added, IReadOnlyList<string> Skipped);
 
 public sealed record LinkCheckRequest(string Url);
+
+/// <summary>L3.2 (D157): a file dropped in the browser, received into the project's «uploads» folder; <see cref="Path"/> is then
+/// added as a file source.</summary>
+public sealed record UploadDto(string Path, string Name);
+
+/// <summary>L3.2 (D156): the project the Engine has open, whose sources are acquired and prepared; null when none is.</summary>
+public sealed record OpenProjectDto(Guid? ProjectId, string? Name);
 
 /// <summary>What a link is before it is added (42 A). A refused link carries the reason
 /// (<see cref="ErrorCodes"/>) and is never downloaded.</summary>
@@ -145,6 +154,16 @@ public sealed record SourceRangeRequest(long? StartMs, long? EndMs);
 /// <summary>The loudness of a file's audio copy, for the preview's waveform (43 A): one value per
 /// bin, 0–1.</summary>
 public sealed record WaveformDto(long DurationMs, IReadOnlyList<float> Peaks);
+
+/// <summary>The files a source accepts (D25): video and audio that FFmpeg reads, without the dot. L3.2: the web client's folder
+/// window lists only these, and only these are uploaded.</summary>
+public static class MediaExtensions
+{
+    public static readonly IReadOnlyList<string> Video =
+        ["mp4", "mkv", "avi", "mov", "webm", "m4v", "wmv", "flv", "ts", "mts", "m2ts", "mpg", "mpeg", "3gp", "ogv"];
+    public static readonly IReadOnlyList<string> Audio =
+        ["mp3", "wav", "flac", "m4a", "aac", "ogg", "oga", "opus", "wma", "aif", "aiff", "mka", "ac3", "eac3"];
+}
 
 /// <summary>The languages Whisper detects and transcribes (faster-whisper 1.2.1, large-v3-turbo).</summary>
 public static class SourceLanguages

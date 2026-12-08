@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Categories;
 using CrossVoiceClipper.Engine.Infrastructure.Models;
 using CrossVoiceClipper.Host;
@@ -23,6 +24,10 @@ namespace CrossVoiceClipper.Tests;
 /// <item><c>no-gpu</c>: no compatible graphics card.</item>
 /// <item><c>templates</c> (L3.1): Squire Boy edited by the user while a later Clipper brings its version 2 (D72), a user template
 /// «Tarkov PMC», and three projects: one on Game communication, one on Squire Boy and one whose template was deleted (D83).</item>
+/// <item><c>sources</c> (L3.2): the tests' media, language and link fakes (S3), files in «media» (a season folder, a video, a file
+/// with an English and a Spanish track, a file with no audio), and three projects: «Mandalorian» with a folder, a file, a link and
+/// the file with no audio, «Escape from Tarkov» with one file, and «Vacío» without sources. Nothing is copied before a tab opens a
+/// project (D156). The second file detected reads as a doubtful language.</item>
 /// </list></summary>
 static class WebFixture
 {
@@ -58,6 +63,16 @@ static class WebFixture
             seed.DeleteTemplate(old.Summary.Id);
             builtIns = [CategoryTests.Bumped(BuiltInTemplates.SquireBoy, 2), BuiltInTemplates.All.Single(b => b.Id == BuiltInTemplates.GameCommunication)];
         }
+        var sources = new SourcesOptions();
+        if (scenario == "sources")
+        {
+            var language_ = new AcquisitionTests.FakeLanguage();
+            // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
+            language_.Piece = i => language_.Calls == 2 && i >= 3 ? new LanguagePiece("es", 0.95) : new LanguagePiece("en", 0.97);
+            var links = new AcquisitionTests.FakeLinks();
+            links.Refuse["https://www.youtube.com/playlist?list=PL0000"] = ErrorCodes.LinkPlaylist;
+            sources = new SourcesOptions { Media = new AcquisitionTests.FakeMedia(), Language = language_, Links = links, WatchSettle = TimeSpan.FromMilliseconds(300) };
+        }
         await using var app = HostApp.Build(new ClipperHostOptions
         {
             Loopback = true,
@@ -68,6 +83,7 @@ static class WebFixture
                 RecycleBin = new FakeRecycleBin(Path.Combine(data, "bin")),
                 Models = models,
                 BuiltInTemplates = builtIns,
+                Sources = sources,
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
@@ -82,6 +98,7 @@ static class WebFixture
             }
         }
         if (scenario == "no-gpu") engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        if (scenario == "sources") SeedSources(engine, data, language, library);
         if (scenario is "empty" or "projects" or "ready") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
@@ -103,6 +120,30 @@ static class WebFixture
         }), app.WaitForShutdownAsync());
         await app.StopAsync();
         return 0;
+    }
+
+    /// <summary>L3.2: the «sources» scenario's files (the fake media's «AUDIO id ms [tracks]») and projects.</summary>
+    static void SeedSources(ClipperEngine engine, string data, string language, string library)
+    {
+        engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        var media = Path.Combine(data, "media");
+        var season = Path.Combine(media, "Temporada 1");
+        Directory.CreateDirectory(season);
+        for (var i = 1; i <= 3; i++) File.WriteAllText(Path.Combine(season, $"S01E0{i}.mkv"), AcquisitionTests.FakeMedia.Content("ep" + i, 2_000_000 + i * 60_000));
+        File.WriteAllText(Path.Combine(media, "Detrás de las cámaras.mkv"), AcquisitionTests.FakeMedia.Content("bts", 1_440_000));
+        File.WriteAllText(Path.Combine(media, "Película dual.mkv"), AcquisitionTests.FakeMedia.Content("dual", "eng*,spa", 5_400_000));
+        File.WriteAllText(Path.Combine(media, "Entrevista.mp4"), AcquisitionTests.FakeMedia.Content("interview", 900_000));
+        File.WriteAllText(Path.Combine(media, "Raid en Customs.mkv"), AcquisitionTests.FakeMedia.Content("customs", 1_860_000));
+        File.WriteAllText(Path.Combine(media, "Notas rotas.mkv"), "not audio");
+        File.WriteAllText(Path.Combine(media, "leeme.txt"), "text");
+        var mando = engine.CreateProject("Mandalorian", BuiltInTemplates.GameCommunication).Id;
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.Folder, [season], null));
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.File, [Path.Combine(media, "Detrás de las cámaras.mkv")], null));
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.Link, null, "https://www.youtube.com/watch?v=abcd1234"));
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.File, [Path.Combine(media, "Notas rotas.mkv")], null));
+        var tarkov = engine.CreateProject("Escape from Tarkov", BuiltInTemplates.GameCommunication).Id;
+        engine.AddSources(tarkov, new SourceAddRequest(SourceKind.File, [Path.Combine(media, "Raid en Customs.mkv")], null));
+        engine.CreateProject(language == "es" ? "Vacío" : "Empty", BuiltInTemplates.GameCommunication);
     }
 
     static readonly Dictionary<string, byte[]> Files = [];

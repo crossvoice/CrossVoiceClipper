@@ -26,7 +26,7 @@ public sealed partial class ClipperEngine
         {
             var edits = ProjectStore.PruneEdits(folder, _time.GetUtcNow() - HistoryKept);
             DeleteHistory(folder, edits);
-            var files = SweepMasters(folder) + SweepSourceCopies(folder);
+            var files = SweepMasters(folder) + SweepSourceCopies(folder) + SweepUploads(folder);
             var aside = 0;
             foreach (var path in Directory.EnumerateDirectories(folder, ".removed-*").ToList())
             {

@@ -157,7 +157,7 @@ public sealed partial class ClipperEngine
         return new SourceDto(source.Id, source.Kind, source.Name, source.Origin, source.AddedUtc, itemDtos,
             range, language, source.ManualLanguage is not null,
             source.ManualLanguage is null && known.Count > 1, source.Kind == SourceKind.Folder && !_watch.IsAvailable(source.Id),
-            items.Sum(i => i.AudioBytes ?? 0));
+            items.Sum(i => i.AudioBytes ?? 0), source.Kind == SourceKind.File && UploadPath(folder, source.Origin) is not null);
     }
 
     static SourceItemDto ItemDto(string folder, SourceRecord source, SourceItemRecord item, IReadOnlyDictionary<Guid, int> progress)
@@ -225,7 +225,9 @@ public sealed partial class ClipperEngine
             {
                 case SourceKind.File:
                 {
-                    var paths = (request.Paths ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Select(Path.GetFullPath).ToList();
+                    // L3.2 (D157): an uploaded file's path from before a rename or a move of the project is read under its current folder.
+                    var paths = (request.Paths ?? []).Where(p => !string.IsNullOrWhiteSpace(p)).Select(Path.GetFullPath)
+                        .Select(p => !File.Exists(p) && UploadPath(folder, p) is { } moved && File.Exists(moved) ? moved : p).ToList();
                     if (paths.Count == 0) throw new ClipperException(ErrorCodes.SourcePathInvalid, "no file given");
                     var valid = new List<string>();
                     foreach (var path in paths)
@@ -434,6 +436,7 @@ public sealed partial class ClipperEngine
                 ProjectStore.UpdateItem(folder, orphan with { State = SourceItemState.Waiting, ErrorCode = null, ErrorArgs = null, OriginalSha256 = null, OriginalSize = null });
             if (aside is not null) RecycleAside(aside);
             lock (_acquisitionSync) foreach (var item in items) { _progress.Remove(item.Id); _retryAfter.Remove(item.Id); }
+            if (source.Kind == SourceKind.File) DropUpload(folder, source.Origin);
             Log(DiagnosticLevels.Info, EventCodes.SourceRemoved, ClipperException.Arg("name", source.Name));
             // Its phrases, references and answers went with its files (D87 point 9); its clips too (S5),
             // so their masters go.
@@ -711,6 +714,8 @@ public sealed partial class ClipperEngine
             _openProject = projectId;
             _blocking = null;
         }
+        if (previous != projectId)
+            Raise(HostEventKinds.ProjectOpenChanged, new Dictionary<string, string> { ["project"] = projectId?.ToString("D") ?? "" });
         if (previous is not null && previous != projectId)
         {
             CancelJobOf(null, null);
@@ -1167,7 +1172,7 @@ public sealed partial class ClipperEngine
         }
         else
         {
-            input = source.Kind == SourceKind.File ? source.Origin : Path.Combine(source.Origin, item.RelativePath ?? item.Name);
+            input = source.Kind == SourceKind.File ? UploadedOrigin(job, source) : Path.Combine(source.Origin, item.RelativePath ?? item.Name);
             if (!File.Exists(input)) throw new ClipperException(ErrorCodes.SourceOriginUnavailable, input, ClipperException.Arg("path", input));
             // A file still being written (a download, a copy) waits until it is complete.
             if (!FileIsFree(input)) throw new FileBusyException(input);
@@ -1272,6 +1277,8 @@ public sealed partial class ClipperEngine
                 ErrorCode = null, ErrorArgs = null,
             };
             ProjectStore.UpdateItem(folder, placed);
+            // L3.2 (D157): an uploaded original is no longer needed once its copy is in the project.
+            if (source.Kind == SourceKind.File && UploadPath(folder, source.Origin) is not null) SweepUploadsQuietly(folder);
         }
         RaiseSources(job.ProjectId);
         return placed;
@@ -1371,6 +1378,7 @@ public sealed partial class ClipperEngine
                     ["source"] = twinSource?.Name ?? "", ["item"] = twin.Name,
                 };
             }
+            if (source.Kind == SourceKind.File) DropUpload(folder, source.Origin);
             SafeLog(DiagnosticLevels.Info, EventCodes.SourceDuplicateSkipped, new Dictionary<string, string> { ["name"] = item.Name, ["source"] = twinSource?.Name ?? "", ["moved"] = moved ? "true" : "false" });
         }
         if (told is not null) Raise(HostEventKinds.SourcesDuplicate, told);

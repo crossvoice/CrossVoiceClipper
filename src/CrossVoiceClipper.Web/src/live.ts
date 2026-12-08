@@ -5,7 +5,7 @@
 // Clipper closed. «Volver a intentar» checks again.
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { HostEventDto } from './generated/contracts';
-import { onUnreachable } from './api';
+import { onUnreachable, setTab } from './api';
 
 export type Connection = 'connecting' | 'online' | 'reconnecting' | 'closed';
 
@@ -26,6 +26,10 @@ let polling: number | null = null;
 let lostAt = 0;
 let started = false;
 
+/** L3.2 (D156): this page load's own id, on its event stream and on its project calls, so the Host knows which project each tab
+ * shows; a reload is a new tab. */
+export const tabId: string = crypto.randomUUID();
+
 function publish(next: Partial<Snapshot>) {
   snapshot = { ...snapshot, ...next };
   listeners.forEach(listener => listener());
@@ -34,6 +38,7 @@ function publish(next: Partial<Snapshot>) {
 function open() {
   socket?.close();
   const address = new URL('/api/events/socket', window.location.href);
+  address.searchParams.set('tab', tabId);
   address.protocol = address.protocol === 'https:' ? 'wss:' : 'ws:';
   const events = new WebSocket(address);
   socket = events;
@@ -96,6 +101,7 @@ function stopPolling() {
 export function startLive() {
   if (started) return;
   started = true;
+  setTab(tabId);
   onUnreachable(() => { if (snapshot.state === 'online') lost(); });
   open();
 }

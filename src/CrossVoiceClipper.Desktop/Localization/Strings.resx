@@ -1840,4 +1840,21 @@ Your clips.</value></data>
   <data name="Error.recycle_bin.too_large.Linux.Help" xml:space="preserve"><value>It would be deleted permanently. Confirm the permanent delete if that is what you want.</value></data>
   <data name="Error.recycle_bin.unavailable.Linux.Help" xml:space="preserve"><value>This disk has no Trash Clipper can use, so the folder would be deleted permanently. Confirm the permanent delete if that is what you want.</value></data>
   <data name="Error.project.rename_blocked.Linux.Help" xml:space="preserve"><value>The system does not allow renaming its folder (check that you can write in the library folder). The project keeps its name.</value></data>
+  <data name="Web.Project.Waiting.Title" xml:space="preserve"><value>Clipper is working on «{name}», open in another tab</value></data>
+  <data name="Web.Project.Waiting.TitleNone" xml:space="preserve"><value>This project is waiting</value></data>
+  <data name="Web.Project.Waiting.Text" xml:space="preserve"><value>{project} is waiting: its sources are copied and prepared when it works here again.</value></data>
+  <data name="Web.Project.WorkHere" xml:space="preserve"><value>Work here</value></data>
+  <data name="Web.Sources.Header.Drop" xml:space="preserve"><value>Drop files here, or paste a link</value></data>
+  <data name="Web.Sources.Empty.Drop" xml:space="preserve"><value>Drop files here</value></data>
+  <data name="Web.Sources.Add.DropHint" xml:space="preserve"><value>You can also drop files on the page.</value></data>
+  <data name="Web.Sources.AddChosen" xml:space="preserve"><value>Add</value></data>
+  <data name="Web.Sources.Uploading" xml:space="preserve"><value>Uploading</value></data>
+  <data name="Web.Sources.UploadFailed" xml:space="preserve"><value>Could not be uploaded</value></data>
+  <data name="Web.Sources.Uploaded" xml:space="preserve"><value>uploaded from the browser</value></data>
+  <data name="Web.Sources.DropFolder" xml:space="preserve"><value>The browser does not say where a dropped folder is: add it with «Add source» › Folder.</value></data>
+  <data name="Web.Sources.Remove.Text.Linux" xml:space="preserve"><value>Its audio copy ({size}) goes to the Trash. Your original files are not touched.</value></data>
+  <data name="Web.Files.Chosen.One" xml:space="preserve"><value>{count} file chosen · {size}</value></data>
+  <data name="Web.Files.Chosen.Other" xml:space="preserve"><value>{count} files chosen · {size}</value></data>
+  <data name="Web.Files.ManyHint" xml:space="preserve"><value>Ctrl or Shift to choose several; only video and audio are listed</value></data>
+  <data name="Web.Files.NothingMedia" xml:space="preserve"><value>There are no folders, videos or audio files here.</value></data>
 </root>

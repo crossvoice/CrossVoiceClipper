@@ -712,6 +712,7 @@ export const HostEventKinds = {
   ClipsChanged: "clips.changed",
   ExportsChanged: "exports.changed",
   ExportProgress: "exports.progress",
+  ProjectOpenChanged: "projects.open_changed",
 } as const;
 
 export const HostExitCodes = {
@@ -748,6 +749,8 @@ export const Languages = {
   Spanish: "es",
   English: "en",
 } as const;
+
+export const LanguagesSupported = ["es","en"] as const;
 
 export interface LaunchDto {
   launch: string;
@@ -851,6 +854,10 @@ export type LlmRuntimeState = "NotLoaded" | "Loading" | "Loaded" | "Failed";
 
 export type LlmSource = "Recommended" | "Imported";
 
+export const MediaExtensionsVideo = ["mp4","mkv","avi","mov","webm","m4v","wmv","flv","ts","mts","m2ts","mpg","mpeg","3gp","ogv"] as const;
+
+export const MediaExtensionsAudio = ["mp3","wav","flac","m4a","aac","ogg","oga","opus","wma","aif","aiff","mka","ac3","eac3"] as const;
+
 export type ModelActivity = "Idle" | "Loading" | "Classifying" | "Checking" | "Translating";
 
 export const ModelGroups = {
@@ -907,6 +914,11 @@ export interface ModelsDto {
   ready: boolean;
   gpus: GpuDto[] | null;
   chosenGpu: string | null;
+}
+
+export interface OpenProjectDto {
+  projectId: string | null;
+  name: string | null;
 }
 
 export type PackageState = "Missing" | "Waiting" | "Downloading" | "Paused" | "Installing" | "Checking" | "Ready" | "Failed";
@@ -1097,6 +1109,12 @@ export const ReportCatalog = {
   SentKept: 20,
 } as const;
 
+export const ReportCatalogTechnicalAreas = ["sources","voices","extraction","library","exports","models-gpu","settings","performance-startup","other-technical"] as const;
+
+export const ReportCatalogSuggestionAreas = ["interface-usability","feature-request","accessibility","other-feedback"] as const;
+
+export const ReportCatalogTokenKinds = ["project","source","file","folder","character","template","category","profile","link","name","value","library","export","user","computer","removed"] as const;
+
 export interface ReportEventDto {
   time: string;
   level: string;
@@ -1202,6 +1220,7 @@ export interface SourceDto {
   languageMixed: boolean;
   originUnavailable: boolean;
   audioBytes: number;
+  uploaded: boolean;
 }
 
 export interface SourceItemDto {
@@ -1240,6 +1259,8 @@ export interface SourceLanguageRequest {
   language: string | null;
   itemId: string | null;
 }
+
+export const SourceLanguagesCodes = ["af","am","ar","as","az","ba","be","bg","bn","bo","br","bs","ca","cs","cy","da","de","el","en","es","et","eu","fa","fi","fo","fr","gl","gu","ha","haw","he","hi","hr","ht","hu","hy","id","is","it","ja","jw","ka","kk","km","kn","ko","la","lb","ln","lo","lt","lv","mg","mi","mk","ml","mn","mr","ms","mt","my","ne","nl","nn","no","oc","pa","pl","ps","pt","ro","ru","sa","sd","si","sk","sl","sn","so","sq","sr","su","sv","sw","ta","te","tg","th","tk","tl","tr","tt","uk","ur","uz","vi","yi","yo","zh","yue"] as const;
 
 export interface SourceRangeDto {
   startMs: number;
@@ -1322,6 +1343,11 @@ export interface TrackProbeDto {
 export interface TrackProbeRequest {
   kind: SourceKind;
   paths: string[];
+}
+
+export interface UploadDto {
+  path: string;
+  name: string;
 }
 
 export interface VoiceCountDto {

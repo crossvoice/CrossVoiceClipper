@@ -25,7 +25,7 @@ export type Shell = {
   showModels: () => void;
   showCategories: () => void;
   showSettings: () => void;
-  /** L3.1 (D150): a project's page; the browser does not open it in the Engine (D152). */
+  /** L3.1 (D150): a project's page; since L3.2 the tab that opens it takes the work (D156). */
   showProject: (id: string) => void;
   /** The open project's name, for the footer. */
   setProjectName: (name: string) => void;
@@ -85,6 +85,17 @@ export function App() {
   firstStartLanguage.current = firstStart.language;
 
   useEffect(() => { startLive(); }, []);
+  // L3.2 (D156): as the Desktop's shell, a project this tab opened stays open on the other pages (Models, Categorías, Ajustes) and is
+  // left when the tab goes back to Projects; the Host lets it stop only when no other tab shows it. Closing the tab stops nothing.
+  const worked = useRef<string | null>(null);
+  useEffect(() => {
+    if (page === 'project' && projectId) { worked.current = projectId; return; }
+    if ((page === 'projects' || page === 'first-start') && worked.current) {
+      const id = worked.current;
+      worked.current = null;
+      void api.closeProject(id).catch(() => {});
+    }
+  }, [page, projectId]);
   useEffect(() => {
     const timer = window.setInterval(() => setTip(i => (i + 1) % TipKeys.length), 20_000);
     return () => window.clearInterval(timer);

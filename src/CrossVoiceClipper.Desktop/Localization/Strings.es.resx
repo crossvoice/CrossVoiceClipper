@@ -1840,4 +1840,21 @@ Tus clips.</value></data>
   <data name="Error.recycle_bin.too_large.Linux.Help" xml:space="preserve"><value>Se eliminaría para siempre. Confirma la eliminación definitiva si es lo que quieres.</value></data>
   <data name="Error.recycle_bin.unavailable.Linux.Help" xml:space="preserve"><value>Este disco no tiene una Papelera que Clipper pueda usar, así que la carpeta se eliminaría para siempre. Confirma la eliminación definitiva si es lo que quieres.</value></data>
   <data name="Error.project.rename_blocked.Linux.Help" xml:space="preserve"><value>El sistema no deja renombrar su carpeta (comprueba que puedes escribir en la carpeta de la biblioteca). El proyecto conserva su nombre.</value></data>
+  <data name="Web.Project.Waiting.Title" xml:space="preserve"><value>Clipper está trabajando en «{name}», abierto en otra pestaña</value></data>
+  <data name="Web.Project.Waiting.TitleNone" xml:space="preserve"><value>Este proyecto está en espera</value></data>
+  <data name="Web.Project.Waiting.Text" xml:space="preserve"><value>{project} ha pasado a esperar: sus fuentes se copian y se preparan cuando vuelva a trabajar aquí.</value></data>
+  <data name="Web.Project.WorkHere" xml:space="preserve"><value>Trabajar aquí</value></data>
+  <data name="Web.Sources.Header.Drop" xml:space="preserve"><value>Arrastra aquí archivos, o pega un enlace</value></data>
+  <data name="Web.Sources.Empty.Drop" xml:space="preserve"><value>Arrastra aquí archivos</value></data>
+  <data name="Web.Sources.Add.DropHint" xml:space="preserve"><value>También puedes arrastrar archivos a la página.</value></data>
+  <data name="Web.Sources.AddChosen" xml:space="preserve"><value>Añadir</value></data>
+  <data name="Web.Sources.Uploading" xml:space="preserve"><value>Subiendo</value></data>
+  <data name="Web.Sources.UploadFailed" xml:space="preserve"><value>No se pudo subir</value></data>
+  <data name="Web.Sources.Uploaded" xml:space="preserve"><value>subido desde el navegador</value></data>
+  <data name="Web.Sources.DropFolder" xml:space="preserve"><value>El navegador no dice dónde está una carpeta que arrastras: añádela con «Añadir fuente» › Carpeta.</value></data>
+  <data name="Web.Sources.Remove.Text.Linux" xml:space="preserve"><value>Su copia del audio ({size}) va a la Papelera. Tus archivos originales no se tocan.</value></data>
+  <data name="Web.Files.Chosen.One" xml:space="preserve"><value>{count} archivo elegido · {size}</value></data>
+  <data name="Web.Files.Chosen.Other" xml:space="preserve"><value>{count} archivos elegidos · {size}</value></data>
+  <data name="Web.Files.ManyHint" xml:space="preserve"><value>Ctrl o Mayús para elegir varios; solo se ven vídeos y audios</value></data>
+  <data name="Web.Files.NothingMedia" xml:space="preserve"><value>Aquí no hay carpetas, vídeos ni audios.</value></data>
 </root>

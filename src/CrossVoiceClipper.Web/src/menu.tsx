@@ -11,7 +11,8 @@ export function MoreMenu({ title, items, testId }: { title: string; items: MenuI
   useEffect(() => {
     if (!open) return;
     const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
+    // L3.2: Escape is also kept from the browser (Firefox's own Escape could stop the page's live connection).
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); } };
     window.addEventListener('mousedown', down);
     window.addEventListener('keydown', key, true);
     return () => { window.removeEventListener('mousedown', down); window.removeEventListener('keydown', key, true); };
