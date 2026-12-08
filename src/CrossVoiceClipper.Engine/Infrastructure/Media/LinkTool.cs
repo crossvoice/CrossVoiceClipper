@@ -185,8 +185,7 @@ internal sealed class YtDlpLinkTool(Func<string> ytDlp, Func<string> deno, Func<
     static async Task<(int Code, string Output, string Errors)> RunProcessAsync(ProcessStartInfo start, Func<string, bool>? onLine,
         CancellationToken limit, CancellationToken cancellation)
     {
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.LinkCheckFailed, "yt-dlp did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.LinkCheckFailed, "yt-dlp did not start");
         using var kill = limit.Register(() => FfmpegMediaTools.Kill(process));
         var output = new StringBuilder();
         var errors = new StringBuilder();

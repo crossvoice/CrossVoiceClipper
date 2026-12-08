@@ -449,20 +449,15 @@ static class ModelTests
         t.Add("models: the API serves the models and refuses a download without a GPU", async () =>
         {
             using var temp = new TempDir();
-            var pipe = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N");
-            var app = HostApp.Build(new ClipperHostOptions
+            var app = TestHost.Build(new EngineOptions
             {
-                PipeName = pipe,
-                Engine = new EngineOptions
-                {
-                    DataDirectory = temp.Sub("data"),
-                    Models = new ModelsOptions { ResumeOnStart = false, Gpu = new FakeGpu(GpuStatus.NotFound) },
-                },
+                DataDirectory = temp.Sub("data"),
+                Models = new ModelsOptions { ResumeOnStart = false, Gpu = new FakeGpu(GpuStatus.NotFound) },
             });
             await app.StartAsync();
             try
             {
-                using var client = new CrossVoiceClipper.Engine.Client.HostClient(pipe);
+                using var client = TestHost.Client(app);
                 var models = await client.ModelsAsync();
                 Assert.Equal(GpuStatus.NotFound, models.Gpu.Status, "the GPU status");
                 Assert.True(models.Llms.Any(l => l.Source == LlmSource.Recommended && l.Active), "the recommended LLM is active by default");

@@ -8,10 +8,18 @@ namespace CrossVoiceClipper.Tests;
 
 sealed class TestRunner
 {
-    readonly List<(string Name, Func<Task> Body)> _tests = [];
+    readonly List<(string Name, Func<Task> Body, string? Only)> _tests = [];
 
-    public void Add(string name, Action body) => _tests.Add((name, () => { body(); return Task.CompletedTask; }));
-    public void Add(string name, Func<Task> body) => _tests.Add((name, body));
+    public void Add(string name, Action body) => _tests.Add((name, () => { body(); return Task.CompletedTask; }, null));
+    public void Add(string name, Func<Task> body) => _tests.Add((name, body, null));
+
+    /// <summary>L1: a test of something only Windows has (its Recycle Bin, its volume identities, a file open in another program
+    /// blocking a rename). It runs on Windows and is listed as skipped elsewhere; its body still returns early off Windows.</summary>
+    public void AddWindows(string name, Action body) => _tests.Add((name, () => { body(); return Task.CompletedTask; }, "Windows"));
+    public void AddWindows(string name, Func<Task> body) => _tests.Add((name, body, "Windows"));
+
+    /// <summary>L1: the Linux form of a Windows-only test, where the same property needs another way to happen.</summary>
+    public void AddLinux(string name, Action body) => _tests.Add((name, () => { body(); return Task.CompletedTask; }, "Linux"));
 
     public async Task<int> RunAsync(string[] args)
     {
@@ -20,8 +28,16 @@ sealed class TestRunner
         var selected = _tests.Where(t => filter is null || t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
         var results = new List<object>();
         var failures = 0;
-        foreach (var (name, body) in selected)
+        var skipped = 0;
+        foreach (var (name, body, only) in selected)
         {
+            if (only is not null && (only == "Windows") != OperatingSystem.IsWindows())
+            {
+                skipped++;
+                Console.WriteLine($"SKIP {name} ({only} only)");
+                results.Add(new { name, result = "skip", reason = only + " only" });
+                continue;
+            }
             var watch = Stopwatch.StartNew();
             try
             {
@@ -36,13 +52,19 @@ sealed class TestRunner
                 results.Add(new { name, result = "fail", ms = watch.ElapsedMilliseconds, error = ex.ToString() });
             }
         }
-        Console.WriteLine($"{selected.Count - failures} passed, {failures} failed, {selected.Count} total");
+        var passed = selected.Count - failures - skipped;
+        Console.WriteLine(skipped == 0
+            ? $"{passed} passed, {failures} failed, {selected.Count} total"
+            : $"{passed} passed, {failures} failed, {skipped} skipped (for the other OS), {selected.Count} total");
         if (evidence is not null)
         {
             Directory.CreateDirectory(evidence);
             File.WriteAllText(Path.Combine(evidence, "results.json"),
-                JsonSerializer.Serialize(new { utc = DateTimeOffset.UtcNow, passed = selected.Count - failures, failed = failures, results },
-                    new JsonSerializerOptions { WriteIndented = true }));
+                JsonSerializer.Serialize(new
+                {
+                    utc = DateTimeOffset.UtcNow, os = System.Runtime.InteropServices.RuntimeInformation.OSDescription,
+                    passed, failed = failures, skipped, results,
+                }, new JsonSerializerOptions { WriteIndented = true }));
         }
         return failures == 0 ? 0 : 1;
     }
@@ -124,6 +146,63 @@ sealed class TempDir : IDisposable
             catch (IOException) { Thread.Sleep(100); }
             catch (UnauthorizedAccessException) { Thread.Sleep(100); }
         }
+    }
+}
+
+/// <summary>L1: a Host for the tests on the transport this OS has: a unique current-user named pipe on Windows, as the
+/// Desktop uses (and as every test did before L1); the loopback transport elsewhere, where named pipes do not exist.</summary>
+static class TestHost
+{
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Microsoft.AspNetCore.Builder.WebApplication, string> Pipes = new();
+
+    /// <summary>The program of this test run, which tests start as a fake child process.</summary>
+    public static string Exe => Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "CrossVoiceClipper.Tests.exe" : "CrossVoiceClipper.Tests");
+
+    public static Microsoft.AspNetCore.Builder.WebApplication Build(CrossVoiceClipper.Engine.Application.EngineOptions engine)
+    {
+        if (!OperatingSystem.IsWindows())
+            return CrossVoiceClipper.Host.HostApp.Build(new CrossVoiceClipper.Host.ClipperHostOptions { Loopback = true, Engine = engine });
+        var pipe = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N");
+        var app = CrossVoiceClipper.Host.HostApp.Build(new CrossVoiceClipper.Host.ClipperHostOptions { PipeName = pipe, Engine = engine });
+        Pipes.Add(app, pipe);
+        return app;
+    }
+
+    /// <summary>The client of a started test Host, as the Desktop (Windows) or a loopback client (elsewhere) connects.</summary>
+    public static HostClient Client(Microsoft.AspNetCore.Builder.WebApplication app) =>
+        CrossVoiceClipper.Host.LoopbackGate.Endpoint(app) is { } loopback ? new HostClient(loopback.Address, loopback.Key)
+        : new HostClient(Pipes.TryGetValue(app, out var pipe) ? pipe : throw new InvalidOperationException("not a test Host"));
+
+    /// <summary>A plain HTTP client on the same transport, for requests the typed client never makes.</summary>
+    public static HttpClient Raw(Microsoft.AspNetCore.Builder.WebApplication app)
+    {
+        if (CrossVoiceClipper.Host.LoopbackGate.Endpoint(app) is { } loopback)
+        {
+            var http = new HttpClient(new SocketsHttpHandler { UseCookies = false, UseProxy = false }) { BaseAddress = loopback.Address };
+            http.DefaultRequestHeaders.Add("Cookie", CrossVoiceClipper.Engine.Contracts.ApiInfo.LoopbackCookie(loopback.Address.Port) + "=" + loopback.Key);
+            return http;
+        }
+        var pipe = Pipes.TryGetValue(app, out var name) ? name : throw new InvalidOperationException("not a test Host");
+        return new HttpClient(new SocketsHttpHandler
+        {
+            ConnectCallback = async (_, ct) =>
+            {
+                var stream = new System.IO.Pipes.NamedPipeClientStream(".", pipe, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
+                await stream.ConnectAsync(ct);
+                return stream;
+            },
+        }) { BaseAddress = new Uri(CrossVoiceClipper.Engine.Contracts.ApiInfo.BaseAddress) };
+    }
+
+    /// <summary>A client of a Host that does not exist: a pipe nobody serves (Windows), or a loopback port nothing listens on.</summary>
+    public static HostClient Unreachable()
+    {
+        if (OperatingSystem.IsWindows()) return new HostClient("CrossVoiceClipper.Tests.nobody." + Guid.NewGuid().ToString("N"));
+        using var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        probe.Start();
+        var port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
+        probe.Stop();
+        return new HostClient(new Uri($"http://127.0.0.1:{port}/"), "nobody");
     }
 }
 

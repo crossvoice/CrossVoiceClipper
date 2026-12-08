@@ -6,17 +6,26 @@ using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Host;
 
-// CrossVoice Clipper Host: started by the Desktop with
+// CrossVoice Clipper Host. The Windows desktop starts it with
 //   --pipe <name> --data <application data folder> [--parent-pid <pid>]
-// It serves the local API until the parent process exits or it is stopped.
-var pipe = Argument(args, "--pipe") ?? "CrossVoiceClipper.Host";
+// and it serves the local API until the parent process exits or it is stopped.
+// L1 (D140): with --web, and always on Linux, it serves the API on loopback HTTP instead (127.0.0.1, a port the system
+// picks, a per-start key) and writes one JSON line on its output with the address and the launch address that hands the key
+// to a browser once: {"web":"http://127.0.0.1:41234/","launch":"http://127.0.0.1:41234/launch?key=…"}.
+var web = args.Contains("--web") || !OperatingSystem.IsWindows();
+var pipe = web ? null : Argument(args, "--pipe") ?? "CrossVoiceClipper.Host";
 var data = Path.GetFullPath(Argument(args, "--data") ?? DefaultDataDirectory());
 var parent = int.TryParse(Argument(args, "--parent-pid"), out var pid) ? pid : (int?)null;
 
 WebApplication app;
 try
 {
-    app = HostApp.Build(new ClipperHostOptions { PipeName = pipe, Engine = new EngineOptions { DataDirectory = data, Reports = ReportsOptions() } });
+    app = HostApp.Build(new ClipperHostOptions
+    {
+        PipeName = pipe,
+        Loopback = web,
+        Engine = new EngineOptions { DataDirectory = data, Reports = ReportsOptions() },
+    });
 }
 catch (ClipperException ex)
 {
@@ -44,7 +53,16 @@ if (parent is not null)
     });
 }
 
-await app.RunAsync();
+if (!web)
+{
+    await app.RunAsync();
+    return 0;
+}
+await app.StartAsync();
+var endpoint = LoopbackGate.Endpoint(app)!;
+Console.Out.WriteLine(JsonSerializer.Serialize(new { web = endpoint.Address.ToString(), launch = endpoint.Launch.ToString() }));
+Console.Out.Flush();
+await app.WaitForShutdownAsync();
 return 0;
 
 static void WriteStartupError(string data, ApiErrorDto error)
@@ -71,6 +89,7 @@ static string? Argument(string[] args, string name)
     return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
 }
 
+// On Linux .NET's local application data is XDG's data folder (~/.local/share), which a new user may not have yet.
 static string DefaultDataDirectory() =>
     Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_DATA")
-    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossVoiceClipper");
+    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "CrossVoiceClipper");

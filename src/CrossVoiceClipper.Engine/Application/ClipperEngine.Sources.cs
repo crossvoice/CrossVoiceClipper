@@ -1043,7 +1043,7 @@ public sealed partial class ClipperEngine
         catch (Exception ex) when (IsDiskFull(ex))
         {
             // A full disk (the library's or the application data's) is a page condition, retried by itself.
-            var drive = Path.GetPathRoot(SafeProjectFolder(job.ProjectId) ?? _workFolder)?.TrimEnd('\\') ?? "";
+            var drive = Folders.VolumeLabel(SafeProjectFolder(job.ProjectId) ?? _workFolder);
             // The file is back to waiting before the banner shows, so the page never shows both a
             // banner and a file still «Copiando».
             UpdateIfPresent(job, i => i with { State = i.Copied ? i.State : SourceItemState.Waiting });

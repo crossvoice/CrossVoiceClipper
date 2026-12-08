@@ -42,6 +42,7 @@ internal sealed class InferenceProcess : IAsyncDisposable
         // -I: isolated mode (no user site, no PYTHON* variables, no script folder on the path).
         foreach (var a in new[] { "-I", "-u", "-X", "utf8", script }) start.ArgumentList.Add(a);
         ChildEnvironment.IsolatePython(start);
+        ChildEnvironment.AddCudaLibraries(start, pythonExe);
         start.Environment["CLIPPER_MODELS"] = modelsRoot;
         start.Environment["HF_HUB_OFFLINE"] = "1";
         start.Environment["TRANSFORMERS_OFFLINE"] = "1";
@@ -51,8 +52,7 @@ internal sealed class InferenceProcess : IAsyncDisposable
         Process? process = null;
         try
         {
-            process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.ModelsEngineCheckFailed, "the inference process did not start");
-            ChildProcessJob.Assign(process);
+            process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.ModelsEngineCheckFailed, "the inference process did not start");
             process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (log) log.WriteLine(e.Data); };
             process.BeginErrorReadLine();
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);

@@ -17,22 +17,17 @@ static class LiveSplitImport
     public static async Task<int> RunAsync(string store, string data, string evidence, string part)
     {
         Directory.CreateDirectory(evidence);
-        var pipe = "CrossVoiceClipper.Split." + Guid.NewGuid().ToString("N");
-        var app = HostApp.Build(new ClipperHostOptions
+        var app = TestHost.Build(new EngineOptions
         {
-            PipeName = pipe,
-            Engine = new EngineOptions
-            {
-                DataDirectory = data,
-                Models = new ModelsOptions { StoreFolder = store, ResumeOnStart = false, InferenceScript = LiveExtraction.RepositoryScript() },
-            },
+            DataDirectory = data,
+            Models = new ModelsOptions { StoreFolder = store, ResumeOnStart = false, InferenceScript = LiveExtraction.RepositoryScript() },
         });
         await app.StartAsync();
         var result = new Dictionary<string, object?>();
         var originals = GgufParts.Names(Path.GetFileName(part)).Select(n => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(part))!, n)).ToList();
         result["parts"] = originals.Select(p => new { name = Path.GetFileName(p), bytes = new FileInfo(p).Length, links = ModelStore.LinkCount(p) }).ToList();
         var ok = false;
-        using var client = new HostClient(pipe);
+        using var client = TestHost.Client(app);
         string? importedId = null;
         string? recommendedId = null;
         try

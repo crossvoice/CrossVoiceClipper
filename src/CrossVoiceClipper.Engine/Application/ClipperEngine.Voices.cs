@@ -436,7 +436,8 @@ public sealed partial class ClipperEngine
         if (trimmed.Length == 0) throw new ClipperException(ErrorCodes.VoiceNameEmpty);
         if (trimmed.Length > VoiceNameMaxLength)
             throw new ClipperException(ErrorCodes.VoiceNameTooLong, trimmed, ClipperException.Arg("max", VoiceNameMaxLength.ToString(CultureInfo.InvariantCulture)));
-        if (trimmed.Any(c => char.IsControl(c) || Path.GetInvalidFileNameChars().Contains(c)) || trimmed.EndsWith('.') || ProjectName.IsReservedDeviceName(trimmed))
+        // L1: Windows' rules on every OS, since the exported files go to Overlay on Windows (D140).
+        if (trimmed.Any(ProjectName.IsInvalidNameChar) || trimmed.EndsWith('.') || ProjectName.IsReservedDeviceName(trimmed))
             throw new ClipperException(ErrorCodes.VoiceNameInvalid, trimmed, ClipperException.Arg("name", trimmed));
         if (voices.Any(v => v.Id != except && string.Equals(v.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
             throw new ClipperException(ErrorCodes.VoiceNameTaken, trimmed, ClipperException.Arg("name", trimmed));

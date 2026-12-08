@@ -43,9 +43,10 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
             WorkingDirectory = Path.GetDirectoryName(serverExe)!,
         };
         start.ArgumentList.Add("--list-devices");
-        using var process = Process.Start(start);
+        // L1: llama-server's libraries next to it, on Linux.
+        if (!OperatingSystem.IsWindows()) start.Environment["LD_LIBRARY_PATH"] = Path.GetDirectoryName(serverExe)!;
+        using var process = ChildProcessJob.Start(start);
         if (process is null) return null;
-        ChildProcessJob.Assign(process);
         var output = process.StandardOutput.ReadToEndAsync(cancellation);
         var errors = process.StandardError.ReadToEndAsync(cancellation);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
@@ -96,8 +97,23 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
             WorkingDirectory = Path.GetDirectoryName(serverExe)!,
         };
         foreach (var a in new[] { "-m", modelPath, "-ngl", "99", "-c", contextSize.ToString(), "--host", "127.0.0.1",
-                     "--port", port.ToString(), "-np", "1", "--no-webui", "--api-key", key })
+                     "--port", port.ToString(), "-np", "1", "--no-webui" })
             start.ArgumentList.Add(a);
+        if (OperatingSystem.IsWindows())
+        {
+            start.ArgumentList.Add("--api-key");
+            start.ArgumentList.Add(key);
+        }
+        else
+        {
+            // Review of L1: on Linux every user can read a process's command line (/proc/<pid>/cmdline), but only its owner its
+            // environment, so the key goes in LLAMA_API_KEY, which llama-server reads as --api-key. Its libraries next to it
+            // are found through the library path as well as through the build's own search path.
+            start.Environment["LLAMA_API_KEY"] = key;
+            var folder = Path.GetDirectoryName(serverExe)!;
+            start.Environment["LD_LIBRARY_PATH"] = start.Environment.TryGetValue("LD_LIBRARY_PATH", out var libraries) && !string.IsNullOrEmpty(libraries)
+                ? folder + ":" + libraries : folder;
+        }
         // S4: the card the user chose on a PC with more than one (D87 point 10).
         if (chosen?.Invoke() is { } card && await DeviceAsync(serverExe, card, cancellation).ConfigureAwait(false) is { } device)
         {
@@ -119,7 +135,7 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
         Process process;
         try
         {
-            process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "llama-server did not start",
+            process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "llama-server did not start",
                 ClipperException.Arg("reason", "start"));
         }
         catch (System.ComponentModel.Win32Exception ex)
@@ -128,7 +144,6 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
             lock (log) log.Dispose();
             throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, ex.Message, ClipperException.Arg("reason", "start"), ex);
         }
-        ChildProcessJob.Assign(process);
         process.OutputDataReceived += (_, e) => Record(e.Data);
         process.ErrorDataReceived += (_, e) => Record(e.Data);
         process.BeginOutputReadLine();

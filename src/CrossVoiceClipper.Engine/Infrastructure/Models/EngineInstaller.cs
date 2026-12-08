@@ -26,30 +26,54 @@ internal sealed class EngineInstaller(string inferenceScript) : IEngineInstaller
     public static readonly TimeSpan PipTimeout = TimeSpan.FromMinutes(30);
     public static readonly TimeSpan CheckTimeout = TimeSpan.FromMinutes(10);
 
-    /// <summary>python-build-standalone's install-only archive holds one «python» folder.</summary>
+    /// <summary>python-build-standalone's install-only archive holds one «python» folder, with «python.exe» at its top on
+    /// Windows and «bin/python3» on Linux (L1).</summary>
     public void InstallPython(ModelStore store, string archive) => Install(store.PythonFolder, staging =>
     {
         using (var file = File.OpenRead(archive))
         using (var gzip = new GZipStream(file, CompressionMode.Decompress))
             TarFile.ExtractToDirectory(gzip, staging, overwriteFiles: true);
         var inner = Path.Combine(staging, "python");
-        if (!File.Exists(Path.Combine(inner, "python.exe")))
-            throw new ClipperException(ErrorCodes.ModelsInstallFailed, "python.exe is missing from the Python archive");
+        var interpreter = OperatingSystem.IsWindows() ? "python.exe" : Path.Combine("bin", "python3");
+        if (!File.Exists(Path.Combine(inner, interpreter)))
+            throw new ClipperException(ErrorCodes.ModelsInstallFailed, $"{interpreter} is missing from the Python archive");
         return inner;
     });
 
+    /// <summary>llama.cpp's Vulkan build: a zip with llama-server.exe at its top on Windows; on Linux (L1) a tar.gz with one
+    /// «llama-b&lt;build&gt;» folder that holds llama-server, its libraries and their links.</summary>
     public void InstallLlama(ModelStore store, string archive) => Install(store.LlamaFolder, staging =>
     {
-        ZipFile.ExtractToDirectory(archive, staging, overwriteFiles: true);
-        if (!File.Exists(Path.Combine(staging, "llama-server.exe")))
-            throw new ClipperException(ErrorCodes.ModelsInstallFailed, "llama-server.exe is missing from the llama.cpp archive");
-        return staging;
+        if (OperatingSystem.IsWindows())
+        {
+            ZipFile.ExtractToDirectory(archive, staging, overwriteFiles: true);
+            if (!File.Exists(Path.Combine(staging, "llama-server.exe")))
+                throw new ClipperException(ErrorCodes.ModelsInstallFailed, "llama-server.exe is missing from the llama.cpp archive");
+            return staging;
+        }
+        Archives.ExtractAll(archive, staging);
+        return LlamaFolderIn(staging, "llama-server")
+            ?? throw new ClipperException(ErrorCodes.ModelsInstallFailed, "llama-server is missing from the llama.cpp archive");
     });
 
-    /// <summary>FFmpeg's archive gives only ffmpeg.exe, ffprobe.exe and its license; Deno's, deno.exe;
-    /// yt-dlp is the program itself, copied where it can later replace itself with a signed release.</summary>
+    /// <summary>The folder of an extracted llama.cpp archive that holds <paramref name="program"/>, at any depth («llama-b13030»
+    /// in b13030's Linux archive; older ones used «build/bin»); the shallowest one first.</summary>
+    internal static string? LlamaFolderIn(string extracted, string program) =>
+        File.Exists(Path.Combine(extracted, program)) ? extracted
+        : Directory.EnumerateFiles(extracted, program, SearchOption.AllDirectories)
+            .Select(Path.GetDirectoryName).OfType<string>()
+            .OrderBy(d => d.Count(c => c == Path.DirectorySeparatorChar)).ThenBy(d => d, StringComparer.Ordinal).FirstOrDefault();
+
+    /// <summary>FFmpeg's archive gives only ffmpeg, ffprobe and its license; Deno's, deno; yt-dlp is the program itself,
+    /// copied where it can later replace itself with a signed release. On Windows the programs end in «.exe»; on Linux
+    /// (L1) FFmpeg comes as a tar.xz and every program gets its execute bit.</summary>
     public void InstallTool(ModelStore store, CatalogPackage package, string download)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            InstallLinuxTool(store, package, download);
+            return;
+        }
         switch (package.Id)
         {
             case ModelCatalog.FfmpegPackage:
@@ -91,6 +115,66 @@ internal sealed class EngineInstaller(string inferenceScript) : IEngineInstaller
         }
     }
 
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    static void InstallLinuxTool(ModelStore store, CatalogPackage package, string download)
+    {
+        switch (package.Id)
+        {
+            case ModelCatalog.FfmpegPackage:
+                Install(store.FfmpegFolder, staging =>
+                {
+                    ExtractFfmpeg(download, staging, "ffmpeg", "ffprobe");
+                    MakeExecutable(Path.Combine(staging, "ffmpeg"), Path.Combine(staging, "ffprobe"));
+                    return staging;
+                });
+                break;
+            case ModelCatalog.DenoPackage:
+                Install(store.DenoFolder, staging =>
+                {
+                    Archives.ExtractAll(download, staging);
+                    var deno = Path.Combine(staging, "deno");
+                    if (!File.Exists(deno)) throw new ClipperException(ErrorCodes.ModelsInstallFailed, "deno is missing from the Deno archive");
+                    MakeExecutable(deno);
+                    return staging;
+                });
+                break;
+            case ModelCatalog.YtDlpPackage:
+                Install(store.YtDlpFolder, staging =>
+                {
+                    var program = Path.Combine(staging, "yt-dlp");
+                    File.Copy(download, program, overwrite: true);
+                    MakeExecutable(program);
+                    return staging;
+                });
+                break;
+            default:
+                throw new ClipperException(ErrorCodes.ModelsInstallFailed, $"unknown tool {package.Id}");
+        }
+    }
+
+    /// <summary>L1: FFmpeg's two programs from the «bin» folder of its archive (zip, tar.gz or tar.xz) and its license
+    /// («LICENSE» or «LICENSE.txt», kept as «LICENSE»), nothing else (no ffplay, no documents).</summary>
+    internal static void ExtractFfmpeg(string archive, string folder, string ffmpeg, string ffprobe)
+    {
+        Archives.ExtractSelected(archive, entry =>
+        {
+            var name = Archives.FileName(entry);
+            if ((string.Equals(name, ffmpeg, StringComparison.OrdinalIgnoreCase) || string.Equals(name, ffprobe, StringComparison.OrdinalIgnoreCase))
+                && entry.Contains("/bin/", StringComparison.OrdinalIgnoreCase))
+                return Path.Combine(folder, name);
+            return name is "LICENSE" or "LICENSE.txt" ? Path.Combine(folder, "LICENSE") : null;
+        });
+        foreach (var program in new[] { ffmpeg, ffprobe })
+            if (!File.Exists(Path.Combine(folder, program)))
+                throw new ClipperException(ErrorCodes.ModelsInstallFailed, $"{program} is missing from the FFmpeg archive");
+    }
+
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    static void MakeExecutable(params string[] files)
+    {
+        foreach (var file in files) File.SetUnixFileMode(file, Media.YtDlpUpdater.Executable);
+    }
+
     /// <summary>Installs the pinned wheels offline: pip may use only the verified files in
     /// <paramref name="wheelFolder"/>, and every one must match its hash in the lock.</summary>
     public void InstallPackages(ModelStore store, CatalogPackage wheels, string wheelFolder, string logPath, CancellationToken cancellation)
@@ -107,8 +191,7 @@ internal sealed class EngineInstaller(string inferenceScript) : IEngineInstaller
             start.ArgumentList.Add(a);
         ChildEnvironment.IsolatePython(start);
         using var log = ChildEnvironment.OpenLog(logPath, append: false);
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.ModelsInstallFailed, "pip did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.ModelsInstallFailed, "pip did not start");
         process.OutputDataReceived += (_, e) => { if (e.Data is not null) lock (log) log.WriteLine(e.Data); };
         process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (log) log.WriteLine(e.Data); };
         process.BeginOutputReadLine();
@@ -166,7 +249,7 @@ internal sealed class EngineInstaller(string inferenceScript) : IEngineInstaller
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
         {
             throw new ClipperException(ErrorCodes.ModelsInstallFailed, $"{target}: {ex.Message}", inner: ex);
         }

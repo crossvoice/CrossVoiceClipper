@@ -164,7 +164,7 @@ public sealed class ReportViewModel : ObservableObject
     }
 
     public string ClipperText => _preview is null ? "" : _preview.System.ClipperVersion + " · " + Loc.Text("Lang." + _preview.System.Language);
-    public string WindowsText => _preview?.System.Windows ?? "";
+    public string WindowsText => _preview?.System.OperatingSystem ?? "";
     public string GpuText => _preview?.System is not { } s ? "" : s.GpuName is null ? Loc.Text("Report.NoGpu")
         : string.Join(" · ", new[] { s.GpuName, s.GpuMemoryBytes is long m ? Display.GpuMemory(m) : null, s.GpuDriver is { } d ? Loc.Format("Report.Driver", ("version", d)) : null }.Where(t => t is not null));
 

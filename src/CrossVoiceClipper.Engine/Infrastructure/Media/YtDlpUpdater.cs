@@ -63,6 +63,9 @@ internal sealed class YtDlpUpdater(HttpClient http, Func<string> exePath)
     /// <summary>The fingerprint of the embedded key, checked when the S3 catalog was built: the key in
     /// yt-dlp's repository, published on keys.openpgp.org, verifies release 2026.10.26.</summary>
     public const string KeyFingerprint = "AC0CBBE6848D6A873464AF4E57CF65933B5A7581";
+    /// <summary>L1: the release's program for this OS: «yt-dlp.exe» on Windows, «yt-dlp_linux» (x86-64) on Linux. The same
+    /// signed SHA2-256SUMS covers both.</summary>
+    public static string Asset => OperatingSystem.IsWindows() ? "yt-dlp.exe" : "yt-dlp_linux";
 
     static readonly Lazy<string> EmbeddedKey = new(() =>
     {
@@ -84,23 +87,29 @@ internal sealed class YtDlpUpdater(HttpClient http, Func<string> exePath)
         var signature = await http.GetByteArrayAsync(ReleaseBase + "SHA2-256SUMS.sig", cancellation).ConfigureAwait(false);
         if (!OpenPgp.Verify(Key, sums, signature))
             throw new ClipperException(ErrorCodes.LinkDownloadFailed, "yt-dlp's SHA2-256SUMS has no valid signature by its release key");
-        var expected = ExpectedHash(sums) ?? throw new ClipperException(ErrorCodes.LinkDownloadFailed, "yt-dlp.exe is not in SHA2-256SUMS");
+        var expected = ExpectedHash(sums, Asset) ?? throw new ClipperException(ErrorCodes.LinkDownloadFailed, $"{Asset} is not in SHA2-256SUMS");
         var exe = exePath();
         if (File.Exists(exe) && Hash(await File.ReadAllBytesAsync(exe, cancellation).ConfigureAwait(false)) == expected) return false;
-        var bytes = await http.GetByteArrayAsync(ReleaseBase + "yt-dlp.exe", cancellation).ConfigureAwait(false);
+        var bytes = await http.GetByteArrayAsync(ReleaseBase + Asset, cancellation).ConfigureAwait(false);
         if (Hash(bytes) != expected)
-            throw new ClipperException(ErrorCodes.LinkDownloadFailed, "the downloaded yt-dlp.exe does not match its signed checksum");
+            throw new ClipperException(ErrorCodes.LinkDownloadFailed, $"the downloaded {Asset} does not match its signed checksum");
         Directory.CreateDirectory(Path.GetDirectoryName(exe)!);
         var part = exe + ".part";
         await File.WriteAllBytesAsync(part, bytes, cancellation).ConfigureAwait(false);
+        // L1: a downloaded program needs its execute bit on Linux.
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(part, Executable);
         File.Move(part, exe, overwrite: true);
         return true;
     }
 
-    /// <summary>The «yt-dlp.exe» line of a GNU-style checksum file.</summary>
-    internal static string? ExpectedHash(byte[] sums) =>
+    /// <summary>rwxr-xr-x, for a program Clipper writes on Linux.</summary>
+    internal const UnixFileMode Executable = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+        | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
+
+    /// <summary>The line of <paramref name="asset"/> («yt-dlp.exe» by default) in a GNU-style checksum file.</summary>
+    internal static string? ExpectedHash(byte[] sums, string asset = "yt-dlp.exe") =>
         Encoding.ASCII.GetString(sums).Split('\n').Select(l => l.Trim().Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries))
-            .Where(p => p.Length == 2 && p[1].TrimStart('*') == "yt-dlp.exe" && p[0].Length == 64)
+            .Where(p => p.Length == 2 && p[1].TrimStart('*') == asset && p[0].Length == 64)
             .Select(p => p[0].ToLowerInvariant()).FirstOrDefault();
 
     static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));

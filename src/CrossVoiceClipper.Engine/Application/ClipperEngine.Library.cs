@@ -121,7 +121,7 @@ public sealed partial class ClipperEngine
         if (conflicts.Count > 0)
             throw new ClipperException(ErrorCodes.LibraryMoveConflict, string.Join(", ", conflicts), ClipperException.Arg("names", string.Join(", ", conflicts)));
         // Review of S9: Windows moves a folder only between paths with the same root, even on one volume (a junction, a
-        // volume mounted in a folder), so those are copied.
+        // volume mounted in a folder), so those are copied. On Linux (L1) every root is «/» and the volume is the mount point.
         var sameVolume = !_forceCopy && Folders.SameVolume(current, target)
             && string.Equals(Path.GetPathRoot(current), Path.GetPathRoot(target), StringComparison.OrdinalIgnoreCase);
         if (!sameVolume)
@@ -207,6 +207,8 @@ public sealed partial class ClipperEngine
 
     static string? DriveName(string path)
     {
+        // L1: on Linux every root is «/», so the mount point names the volume.
+        if (!OperatingSystem.IsWindows()) return Folders.VolumeLabel(path);
         try { return Path.GetPathRoot(path)?.TrimEnd('\\'); }
         catch (ArgumentException) { return null; }
     }

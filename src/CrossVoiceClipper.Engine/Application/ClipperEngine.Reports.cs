@@ -19,8 +19,9 @@ public sealed class ReportsOptions
     public Uri? Endpoint { get; init; }
     internal HttpMessageHandler? Handler { get; init; }
     public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(30);
-    /// <summary>The Windows version a report names; read from the registry when null.</summary>
-    public string? Windows { get; init; }
+    /// <summary>The OS a report names (Windows' version, or the Linux distribution and kernel); read from the system when
+    /// null.</summary>
+    public string? OperatingSystem { get; init; }
 }
 
 /// <summary>Slice S10, error reports (D33, D47, D134, D135, D138): a report is gathered as a draft (what it will carry, with
@@ -203,9 +204,13 @@ public sealed partial class ClipperEngine
             try { gpu = ShownGpu(Gpus(false)); }
             catch (Exception ex) when (ex is ClipperException or IOException or InvalidOperationException or System.ComponentModel.Win32Exception) { gpu = null; }
         }
-        return new ReportSystemDto(ClipperVersion, language, _reports.Windows ?? WindowsName(), gpu?.Name, gpu?.MemoryBytes, gpu?.DriverVersion);
+        return new ReportSystemDto(ClipperVersion, language, _reports.OperatingSystem ?? SystemName(), gpu?.Name, gpu?.MemoryBytes, gpu?.DriverVersion);
     }
 
+    /// <summary>L1: Windows' name and version from the registry, or the Linux distribution and kernel.</summary>
+    static string SystemName() => OperatingSystem.IsWindows() ? WindowsName() : Infrastructure.Platform.LinuxSystem.SystemName();
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     static string WindowsName()
     {
         try
@@ -240,15 +245,17 @@ public sealed partial class ClipperEngine
             templates = _app.ListTemplates();
             profiles = _app.ListExportProfiles();
         }
+        // L1: the known folders as Windows names them (%USERPROFILE%…), or as Linux does ($HOME, XDG's folders).
+        var windows = OperatingSystem.IsWindows();
         var roots = new List<(string, string)>
         {
             (root ?? "", "library"),
             (exportFolder, "export"),
-            (_dataDirectory, "%CROSSVOICE_CLIPPER_DATA%"),
-            (Path.GetTempPath(), "%TEMP%"),
-            (Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "%LOCALAPPDATA%"),
-            (Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "%APPDATA%"),
-            (Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "%USERPROFILE%"),
+            (_dataDirectory, windows ? "%CROSSVOICE_CLIPPER_DATA%" : "$CROSSVOICE_CLIPPER_DATA"),
+            (Path.GetTempPath(), windows ? "%TEMP%" : "$TMPDIR"),
+            (Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), windows ? "%LOCALAPPDATA%" : "$XDG_DATA_HOME"),
+            (Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), windows ? "%APPDATA%" : "$XDG_CONFIG_HOME"),
+            (Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), windows ? "%USERPROFILE%" : "$HOME"),
         };
         var names = new List<(string, string)>();
         foreach (var template in templates.Where(t => !t.BuiltIn))

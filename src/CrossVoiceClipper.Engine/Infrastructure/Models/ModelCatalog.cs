@@ -7,7 +7,10 @@ namespace CrossVoiceClipper.Engine.Infrastructure.Models;
 /// verify it.</summary>
 internal sealed record CatalogFile(string Url, string Path, long Size, string Sha256);
 
-internal sealed record CatalogPackage(string Id, string Group, IReadOnlyList<CatalogFile> Files, long DownloadBytes, IReadOnlyList<string>? Lock)
+/// <param name="Os">L1: «windows» or «linux» for a package built for one OS (the interpreter, the wheels, llama-server and
+/// the tools); null for a package every OS shares (the audio models, the LLMs). It is not part of the fingerprint, so the
+/// Windows packages keep the fingerprints they had before Linux was added.</param>
+internal sealed record CatalogPackage(string Id, string Group, IReadOnlyList<CatalogFile> Files, long DownloadBytes, IReadOnlyList<string>? Lock, string? Os = null)
 {
     /// <summary>Changes when any pinned file changes, so an installed package from an older
     /// catalog is not taken as current.</summary>
@@ -31,12 +34,22 @@ internal sealed record ModelCatalog(int Schema, string CatalogVersion, IReadOnly
 
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { NumberHandling = JsonNumberHandling.Strict };
 
-    public static ModelCatalog LoadEmbedded()
+    /// <summary>L1: the OS this Clipper runs on, as the catalog names it.</summary>
+    public static string CurrentOs => OperatingSystem.IsWindows() ? "windows" : "linux";
+
+    /// <summary>The embedded catalog as this OS sees it.</summary>
+    public static ModelCatalog LoadEmbedded() => LoadEmbeddedAll().ForOs(CurrentOs);
+
+    /// <summary>The embedded catalog with every OS's packages.</summary>
+    public static ModelCatalog LoadEmbeddedAll()
     {
         using var stream = typeof(ModelCatalog).Assembly.GetManifestResourceStream("CrossVoiceClipper.Engine.model-catalog.json")
             ?? throw new InvalidOperationException("The embedded model catalog is missing.");
         return Parse(stream);
     }
+
+    /// <summary>L1: the packages one OS installs: those built for it and those every OS shares, in the catalog's order.</summary>
+    public ModelCatalog ForOs(string os) => this with { Packages = [.. Packages.Where(p => p.Os is null || p.Os == os)] };
 
     public static ModelCatalog Parse(Stream stream)
     {

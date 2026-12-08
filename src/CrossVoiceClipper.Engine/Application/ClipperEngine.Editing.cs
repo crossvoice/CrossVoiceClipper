@@ -1,6 +1,7 @@
 using System.Globalization;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.FileSystem;
 using CrossVoiceClipper.Engine.Infrastructure.Storage;
 
 namespace CrossVoiceClipper.Engine.Application;
@@ -212,7 +213,7 @@ public sealed partial class ClipperEngine
                 // S9: a master that cannot be copied (a full disk, a locked file) stores nothing and is a storage error, not
                 // an unexpected one; what it left in «clips» goes at the project's next open (§15).
                 throw new ClipperException(IsDiskFull(ex) ? ErrorCodes.ClipDiskFull : ErrorCodes.StorageFailed, ex.Message,
-                    ClipperException.Arg("drive", Path.GetPathRoot(folder)?.TrimEnd('\\') ?? ""), ex);
+                    ClipperException.Arg("drive", Folders.VolumeLabel(folder)), ex);
             }
             if (work is null) return;
             foreach (var old in replacedFiles) TryDelete(MasterPath(folder, old));

@@ -2,6 +2,8 @@
   <!-- WPF client of the Host's API (D50). It references the Engine only for its Contracts and
        Client; it never uses the Engine's Domain, Application or Infrastructure layers. -->
   <PropertyGroup>
+    <!-- WPF: Windows only (D140). -->
+    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <RootNamespace>CrossVoiceClipper.Desktop</RootNamespace>
@@ -29,7 +31,9 @@
   </ItemGroup>
   <Target Name="CopyHost" AfterTargets="Build">
     <ItemGroup>
-      <HostOutput Include="$(MSBuildThisFileDirectory)..\CrossVoiceClipper.Host\bin\$(Configuration)\$(TargetFramework)\**\*" />
+      <!-- L1: the Host targets net10.0 (cross-platform), not the Desktop's net10.0-windows. -->
+      <HostOutput Include="$(MSBuildThisFileDirectory)..\CrossVoiceClipper.Host\bin\$(Configuration)\net10.0\**\*"
+                  Exclude="$(MSBuildThisFileDirectory)..\CrossVoiceClipper.Host\bin\$(Configuration)\net10.0\win-x64\**;$(MSBuildThisFileDirectory)..\CrossVoiceClipper.Host\bin\$(Configuration)\net10.0\linux-x64\**" />
     </ItemGroup>
     <Copy SourceFiles="@(HostOutput)" DestinationFiles="@(HostOutput->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>

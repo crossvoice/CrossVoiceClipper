@@ -28,21 +28,16 @@ static class LiveEditing
     public static async Task<int> RunAsync(string store, string data, string evidence)
     {
         Directory.CreateDirectory(evidence);
-        var pipe = "CrossVoiceClipper.Perf." + Guid.NewGuid().ToString("N");
-        var app = HostApp.Build(new ClipperHostOptions
+        var app = TestHost.Build(new EngineOptions
         {
-            PipeName = pipe,
-            Engine = new EngineOptions
-            {
-                DataDirectory = data,
-                Models = new ModelsOptions { StoreFolder = store, ResumeOnStart = false, InferenceScript = LiveExtraction.RepositoryScript() },
-            },
+            DataDirectory = data,
+            Models = new ModelsOptions { StoreFolder = store, ResumeOnStart = false, InferenceScript = LiveExtraction.RepositoryScript() },
         });
         await app.StartAsync();
         var result = new Dictionary<string, object>();
         try
         {
-            using var client = new HostClient(pipe);
+            using var client = TestHost.Client(app);
             var project = (await client.ProjectsAsync()).Single(p => p.Name == "Mandalorian");
             var folder = project.FolderPath;
 

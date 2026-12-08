@@ -53,9 +53,13 @@ static class LiveProvision
             summary["llmLoadSeconds"] = load.Elapsed.TotalSeconds;
             summary["llmRuntime"] = models.Runtime;
             Console.WriteLine($"LLM {models.Runtime.State} in {load.Elapsed.TotalSeconds:0.0} s, GPU memory {models.Runtime.GpuMemoryBytes / 1e9:0.00} GB");
+            // L1: llama-server refuses a request without its key (on Linux the key goes in LLAMA_API_KEY, not the command line).
+            var keyRequired = await KeyRequiredAsync(engine.LoadedLlm);
+            summary["llmKeyRequired"] = keyRequired;
+            Console.WriteLine($"llama-server without its key: {(keyRequired ? "refused" : "ANSWERED")}");
             models = await engine.ReleaseLlmAsync();
             summary["llmAfterRelease"] = models.Runtime.State;
-            return Finish(data, summary, models.Runtime.State == LlmRuntimeState.NotLoaded ? 0 : 1);
+            return Finish(data, summary, models.Runtime.State == LlmRuntimeState.NotLoaded && keyRequired ? 0 : 1);
         }
         catch (Exception ex)
         {
@@ -67,6 +71,19 @@ static class LiveProvision
         {
             await engine.ShutdownAsync();
         }
+    }
+
+    /// <summary>L1: a request without llama-server's key is refused (401), one with it answers.</summary>
+    static async Task<bool> KeyRequiredAsync(CrossVoiceClipper.Engine.Infrastructure.Inference.ILlmServer? server)
+    {
+        if (server is null) return false;
+        // «/tokenize» is not one of llama-server's public endpoints (health and the model list are).
+        using var http = new HttpClient { BaseAddress = server.BaseAddress, Timeout = TimeSpan.FromSeconds(10) };
+        using var without = await http.PostAsync("tokenize", new StringContent("{\"content\":\"a\"}", System.Text.Encoding.UTF8, "application/json"));
+        using var request = new HttpRequestMessage(HttpMethod.Post, "tokenize") { Content = new StringContent("{\"content\":\"a\"}", System.Text.Encoding.UTF8, "application/json") };
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", server.ApiKey);
+        using var with = await http.SendAsync(request);
+        return without.StatusCode == System.Net.HttpStatusCode.Unauthorized && with.IsSuccessStatusCode;
     }
 
     static int Finish(string data, Dictionary<string, object?> summary, int code)

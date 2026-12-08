@@ -169,7 +169,10 @@ public sealed partial class ClipperEngine
     string DefaultExportFolder()
     {
         if (_defaultExportFolder is not null) return _defaultExportFolder;
-        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        // L1: on Linux .NET's MyDocuments is the home folder itself; XDG's documents folder is the user's «Documentos».
+        var documents = OperatingSystem.IsWindows()
+            ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            : Infrastructure.Platform.LinuxSystem.DocumentsFolder();
         var name = (_app.Get(AppStore.KeyLanguage) ?? Languages.English) == Languages.Spanish ? "Exportaciones" : "Exports";
         return Path.Combine(documents, "CrossVoice Clipper", name);
     }

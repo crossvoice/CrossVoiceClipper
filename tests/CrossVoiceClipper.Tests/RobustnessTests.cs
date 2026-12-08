@@ -119,6 +119,10 @@ static class RobustnessTests
             w.Engine = w.New();
             w.Engine.GetLibrary();
             Assert.True(Directory.Exists(folder) && !Directory.Exists(renaming), "the project got its folder back");
+            // L1: the delete is finished off the Engine's lock, in the background (TidyLibrary), so it is waited for: under a full
+            // run's load it could still be running at the next line (first seen failing in L1's candidate run, 1 of 285).
+            var finishing = System.Diagnostics.Stopwatch.StartNew();
+            while (Directory.Exists(doomed) && finishing.Elapsed < TimeSpan.FromSeconds(10)) Thread.Sleep(20);
             Assert.True(!Directory.Exists(doomed), "the permanent delete was finished");
             Assert.True(w.Engine.ListProjects().Any(p => p.Id == w.Project), "and it is listed");
         });
@@ -219,8 +223,9 @@ static class RobustnessTests
             Assert.True(File.Exists(copy) && !Directory.Exists(aside) && !s.W.Bin.Recycled.Contains(aside), "the copy went back, nothing was recycled");
         });
 
-        t.Add("folders: a volume is told by its identity, not by its drive letter (S9)", () =>
+        t.AddWindows("folders: a volume is told by its identity, not by its drive letter (S9)", () =>
         {
+            if (!OperatingSystem.IsWindows()) return;
             using var temp = new TempDir();
             Assert.True(Folders.VolumeOf(temp.Path) is { } volume && volume.StartsWith("Volume{", StringComparison.Ordinal), "a volume identity");
             Assert.True(Folders.SameVolume(temp.Path, Path.Combine(temp.Path, "not", "yet")), "a folder that does not exist yet is on its parent's volume");

@@ -65,8 +65,8 @@ public static class ExportNames
     /// spaces, and runs of spaces collapse, so «Opus / OGG» becomes «Opus OGG».</summary>
     public static string FolderName(string name)
     {
-        var invalid = Path.GetInvalidFileNameChars();
-        var cleaned = new string(name.Select(c => invalid.Contains(c) || char.IsControl(c) ? ' ' : c).ToArray());
+        // L1: Windows' rules on every OS (D140).
+        var cleaned = new string(name.Select(c => ProjectName.IsInvalidNameChar(c) ? ' ' : c).ToArray());
         var folder = string.Join(' ', cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.');
         return folder.Length == 0 ? "Export" : folder;
     }

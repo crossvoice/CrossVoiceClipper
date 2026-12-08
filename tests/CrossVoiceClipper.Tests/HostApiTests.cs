@@ -29,15 +29,10 @@ static class HostApiTests
         public static async Task<Server> StartAsync()
         {
             var temp = new TempDir();
-            var pipe = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N");
             var bin = new FakeRecycleBin(temp.Sub("bin"));
-            var app = HostApp.Build(new ClipperHostOptions
-            {
-                PipeName = pipe,
-                Engine = new EngineOptions { DataDirectory = temp.Sub("data"), RecycleBin = bin },
-            });
+            var app = TestHost.Build(new EngineOptions { DataDirectory = temp.Sub("data"), RecycleBin = bin });
             await app.StartAsync();
-            var server = new Server(app, new HostClient(pipe), bin, temp.Sub("Biblioteca"));
+            var server = new Server(app, TestHost.Client(app), bin, temp.Sub("Biblioteca"));
             server._temp = temp;
             return server;
         }
@@ -98,15 +93,7 @@ static class HostApiTests
             var taken = await Assert.FailsAsync(ErrorCodes.ProjectNameTaken, () => s.Client.CreateProjectAsync("mandalorian"));
             Assert.Equal("mandalorian", taken.Error.Args["name"], "error argument");
             await Assert.FailsAsync(ErrorCodes.LanguageUnsupported, () => s.Client.SetLanguageAsync("fr"));
-            using var raw = new HttpClient(new SocketsHttpHandler
-            {
-                ConnectCallback = async (_, ct) =>
-                {
-                    var pipe = new System.IO.Pipes.NamedPipeClientStream(".", s.Client.PipeName, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
-                    await pipe.ConnectAsync(ct);
-                    return pipe;
-                },
-            }) { BaseAddress = new Uri(ApiInfo.BaseAddress) };
+            using var raw = TestHost.Raw(s.App);
             var response = await raw.PostAsync("api/projects", new StringContent("{ not json", Encoding.UTF8, "application/json"));
             Assert.Equal(400, (int)response.StatusCode, "malformed request status");
             Assert.True((await response.Content.ReadAsStringAsync()).Contains(ErrorCodes.InvalidRequest), "typed request.invalid body");
@@ -152,16 +139,12 @@ static class HostApiTests
             store.Initialize();
             using (var connection = store.OpenForTests())
                 CrossVoiceClipper.Engine.Infrastructure.Storage.SqliteStore.Execute(connection, "INSERT INTO schema_migrations (version, applied_utc) VALUES (99, 'x');");
-            Assert.Fails(ErrorCodes.StorageNewerVersion, () => HostApp.Build(new ClipperHostOptions
-            {
-                PipeName = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N"),
-                Engine = new EngineOptions { DataDirectory = data },
-            }));
+            Assert.Fails(ErrorCodes.StorageNewerVersion, () => TestHost.Build(new EngineOptions { DataDirectory = data }));
         });
 
         t.Add("host: an unreachable host is a typed error", async () =>
         {
-            using var client = new HostClient("CrossVoiceClipper.Tests.nobody." + Guid.NewGuid().ToString("N"));
+            using var client = TestHost.Unreachable();
             await Assert.FailsAsync(ErrorCodes.HostUnreachable, () => client.StatusAsync());
         });
     }

@@ -325,7 +325,9 @@ static partial class AcquisitionTests
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 File.WriteAllText(path, "x");
             }
-            var hidden = temp.Sub("hidden.mkv");
+            // L1: a hidden file is one with Windows' hidden attribute, or on Linux one whose name starts with a dot (how .NET reads
+            // «hidden» there; the attribute does not exist).
+            var hidden = temp.Sub(OperatingSystem.IsWindows() ? "hidden.mkv" : ".hidden.mkv");
             File.WriteAllText(hidden, "x");
             File.SetAttributes(hidden, FileAttributes.Hidden);
             var files = MediaFiles.Enumerate(temp.Path).Select(f => Path.GetRelativePath(temp.Path, f)).ToList();
@@ -708,19 +710,14 @@ static partial class AcquisitionTests
         {
             using var temp = new TempDir();
             var media = new FakeMedia();
-            var pipe = "clipper-test-" + Guid.NewGuid().ToString("N");
-            await using var app = HostApp.Build(new ClipperHostOptions
+            await using var app = TestHost.Build(new EngineOptions
             {
-                PipeName = pipe,
-                Engine = new EngineOptions
-                {
-                    DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
-                    Models = new ModelsOptions { ResumeOnStart = false },
-                    Sources = new SourcesOptions { Media = media, Language = new FakeLanguage(), Links = new FakeLinks() },
-                },
+                DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
+                Models = new ModelsOptions { ResumeOnStart = false },
+                Sources = new SourcesOptions { Media = media, Language = new FakeLanguage(), Links = new FakeLinks() },
             });
             await app.StartAsync();
-            using var client = new HostClient(pipe);
+            using var client = TestHost.Client(app);
             await client.CompleteFirstStartAsync(new FirstStartRequest(Languages.English, temp.Sub("Library")));
             var project = await client.CreateProjectAsync("Tarkov", "squire-boy");
             await client.OpenProjectAsync(project.Id);

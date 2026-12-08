@@ -1,13 +1,14 @@
 <Project>
-  <!-- Shared settings for every CrossVoice Clipper project (Windows only, D57). -->
+  <!-- Shared settings for every CrossVoice Clipper project. The Engine, the Host and the tests are cross-platform
+       (D140, slice L1); the WPF Desktop and tools/ui-render set net10.0-windows themselves. -->
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <PlatformTarget>x64</PlatformTarget>
     <LangVersion>latest</LangVersion>
-    <Version>0.10.0</Version>
+    <Version>0.11.0</Version>
     <Company>CrossVoice</Company>
     <Product>CrossVoice Clipper</Product>
     <Copyright>CrossVoice</Copyright>

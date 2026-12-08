@@ -21,21 +21,26 @@ internal sealed partial class ReportRedactor
     readonly Dictionary<string, int> _counters = new(StringComparer.Ordinal);
     readonly string? _user;
     readonly string? _computer;
+    readonly bool _unix;
 
     /// <param name="words">The word of each <see cref="Contracts.ReportCatalog.TokenKinds"/> kind.</param>
     /// <param name="roots">Known folders and what replaces them («%USERPROFILE%», or a kind such as "library").</param>
     /// <param name="names">Names known to this Clipper (projects, sources, files, voices…) with their kind, replaced wherever
     /// they appear in a text.</param>
+    /// <param name="unixPaths">L1: whether Linux paths («/home/…», «~/…», «file:///…») are recognized too; by default on Linux
+    /// only, so a Windows report reads exactly as before.</param>
     public ReportRedactor(IReadOnlyDictionary<string, string> words, IEnumerable<(string Path, string Replacement)> roots,
-        IEnumerable<(string Value, string Kind)> names, string? user, string? computer)
+        IEnumerable<(string Value, string Kind)> names, string? user, string? computer, bool? unixPaths = null)
     {
         _words = words;
+        _unix = unixPaths ?? !OperatingSystem.IsWindows();
         foreach (var (path, replacement) in roots)
         {
             if (string.IsNullOrWhiteSpace(path)) continue;
             var trimmed = path.TrimEnd('\\', '/');
             if (trimmed.Length < 3) continue;
-            _roots.Add((trimmed, replacement.StartsWith('%') ? replacement : Token(replacement, trimmed)));
+            // «%USERPROFILE%» (Windows) and «$HOME» (Linux, L1) stand as they are; another replacement is a word's kind.
+            _roots.Add((trimmed, replacement.StartsWith('%') || replacement.StartsWith('$') ? replacement : Token(replacement, trimmed)));
         }
         // Longest first, so «%LOCALAPPDATA%\CrossVoiceClipper» wins over «%LOCALAPPDATA%».
         _roots.Sort((a, b) => b.Prefix.Length.CompareTo(a.Prefix.Length));
@@ -185,6 +190,12 @@ internal sealed partial class ReportRedactor
         // A quoted path, as .NET's exceptions write them ('C:\…\The Child.mkv'), is one whole path, spaces and all.
         text = QuotedPath().Replace(text, m => m.Groups["open"].Value + Path(m.Groups["path"].Value) + m.Groups["close"].Value);
         text = AbsolutePath().Replace(text, m => Path(m.Value));
+        if (_unix)
+        {
+            // L1: a Linux path («/home/ana/Vídeos/ep 1.mkv», «~/Vídeos/…», «file:///home/…»), quoted or not.
+            text = UnixQuotedPath().Replace(text, m => m.Groups["open"].Value + Path(m.Groups["path"].Value) + m.Groups["close"].Value);
+            text = UnixAbsolutePath().Replace(text, m => Path(m.Value));
+        }
         foreach (var (value, kind) in _names)
             text = Replace(text, value, () => Token(kind, value));
         // The computer's name first: it can hold the user's («PC-DE-ANA»).
@@ -213,7 +224,16 @@ internal sealed partial class ReportRedactor
         return builder.Append(text, from, text.Length - from).ToString();
     }
 
-    static bool LooksLikePath(string value) => DrivePath().IsMatch(value) || value.StartsWith(@"\\", StringComparison.Ordinal);
+    bool LooksLikePath(string value) => DrivePath().IsMatch(value) || value.StartsWith(@"\\", StringComparison.Ordinal) || (_unix && IsUnixPath(value));
+
+    /// <summary>L1: an absolute Linux path: «/» followed by a name (not a second «/» or a space), the same after «~», or a
+    /// «file://» address of one.</summary>
+    static bool IsUnixPath(string value)
+    {
+        if (value.StartsWith("file://", StringComparison.Ordinal)) value = value[7..];
+        else if (value.StartsWith("~/", StringComparison.Ordinal)) value = value[1..];
+        return value.Length > 1 && value[0] == '/' && value[1] is not ('/' or ' ' or '\t');
+    }
 
     /// <summary>A path with its known folder replaced and every other part that is not Windows' or Clipper's own replaced by a
     /// folder or file word.</summary>
@@ -222,10 +242,23 @@ internal sealed partial class ReportRedactor
         string head, rest;
         var root = _roots.FirstOrDefault(r => path.StartsWith(r.Prefix, StringComparison.OrdinalIgnoreCase)
             && (path.Length == r.Prefix.Length || path[r.Prefix.Length] is '\\' or '/'));
+        // L1: a Linux path keeps «/» between its parts; a Windows path keeps «\», as before.
+        if (_unix && path.StartsWith("file://", StringComparison.Ordinal)) return "file://" + Path(path[7..]);
+        var separator = (path.StartsWith('/') || path.StartsWith('~')) && !path.Contains('\\') ? '/' : '\\';
         if (root.Prefix is not null)
         {
             head = root.Replacement;
             rest = path[root.Prefix.Length..];
+        }
+        else if (_unix && path.StartsWith("~/", StringComparison.Ordinal))
+        {
+            head = "~";
+            rest = path[1..];
+        }
+        else if (_unix && IsUnixPath(path))
+        {
+            head = "";
+            rest = path;
         }
         else if (DrivePath().IsMatch(path))
         {
@@ -240,19 +273,19 @@ internal sealed partial class ReportRedactor
             rest = parts.Length > 2 ? @"\" + parts[2] : "";
         }
         else return Text(path);
-        return head + Segments(rest);
+        return head + Segments(rest, separator);
     }
 
     /// <summary>A path relative to a folder of the project or the library: its parts that are not Clipper's own replaced.</summary>
-    public string RelativePath(string path) => Segments(path);
+    public string RelativePath(string path) => Segments(path, _unix ? '/' : '\\');
 
-    string Segments(string rest)
+    string Segments(string rest, char separator)
     {
         var segments = rest.Split('\\', '/');
         var builder = new StringBuilder();
         for (var i = 0; i < segments.Length; i++)
         {
-            if (i > 0) builder.Append('\\');
+            if (i > 0) builder.Append(separator);
             var segment = segments[i];
             if (segment.Length == 0) continue;
             var last = i == segments.Length - 1;
@@ -280,8 +313,15 @@ internal sealed partial class ReportRedactor
         "ffmpeg.exe", "ffprobe.exe", "yt-dlp.exe", "deno.exe", "host-startup-error.json", "desktop-errors.log",
     };
 
-    static bool KeepSegment(string segment) =>
-        Own.Contains(segment) || Hashlike().IsMatch(segment) || segment.StartsWith("events-", StringComparison.Ordinal)
+    // L1: Linux's own folders and Clipper's programs there, kept only in a Linux report.
+    static readonly HashSet<string> OwnOnLinux = new(StringComparer.Ordinal)
+    {
+        "home", "media", "mnt", "run", "tmp", "var", "opt", "srv", "usr", "lib", ".local", "share", ".config", ".cache",
+        "Trash", "files", "llama-server", "python3", "ffmpeg", "ffprobe", "yt-dlp", "deno",
+    };
+
+    bool KeepSegment(string segment) =>
+        Own.Contains(segment) || (_unix && OwnOnLinux.Contains(segment)) || Hashlike().IsMatch(segment) || segment.StartsWith("events-", StringComparison.Ordinal)
         // a word already put in («‹fuente 1›»)
         || segment.StartsWith(Open, StringComparison.Ordinal) && segment.EndsWith(Close, StringComparison.Ordinal) && segment.IndexOf(Open, 1, StringComparison.Ordinal) < 0;
 
@@ -328,6 +368,17 @@ internal sealed partial class ReportRedactor
     // A path between quotes: '…', "…" or «…».
     [GeneratedRegex(@"(?<open>['""«])(?<path>(?:[A-Za-z]:[\\/]|\\\\)[^'""«»\r\n]*)(?<close>['""»])")]
     private static partial Regex QuotedPath();
+
+    // L1: a Linux path between quotes ('/home/…', '~/…', 'file:///home/…').
+    [GeneratedRegex(@"(?<open>['""«])(?<path>(?:file://|~)?/(?=[^\s/'""«»])[^'""«»\r\n]*)(?<close>['""»])")]
+    private static partial Regex UnixQuotedPath();
+
+    // L1: an unquoted absolute Linux path inside a text, with the same rules as a Windows one below: folders may hold spaces,
+    // the last part is a file up to its extension or a folder up to the end of the line or a punctuation mark. It starts at a
+    // «/» that follows no letter, digit, «/», «:», «.», «~» or «‹» (so not «and/or», «1/2», «https://…» or a word already
+    // put in) and is followed by a name; «~/…» and «file:///…» start one too.
+    [GeneratedRegex(@"(?<![\w%‹/:.~\\-])(?:file://|~)?/(?=[^\s/])(?:(?:(?!\.[A-Za-z0-9]{1,5}\s)[^/\r\n\t""'<>|*?])+/)*(?:[^/\r\n\t""'<>|*?]*?\.[A-Za-z0-9]{1,5}(?=$|[\s""'<>|*?,;:)\].])|[^/\r\n\t""'<>|*?,;)\]]*)", RegexOptions.Multiline)]
+    private static partial Regex UnixAbsolutePath();
 
     // An unquoted absolute path inside a text. Its folders may hold spaces («Program Files (x86)», «Temporada 2»), but a folder
     // never holds a file name followed by a space, so a sentence after a file («…\clip.wav is used by…») is not taken for one.

@@ -3,17 +3,23 @@
 Usage (from the repository root, with a Python 3.13 that has pip 25 or later):
     python tools/models/build_catalog.py
     python tools/models/build_catalog.py --only tools.ffmpeg tools.deno tools.ytdlp
+    python tools/models/build_catalog.py --only engine.packages@linux
 
-With --only, just the named packages are resolved; every other package and LLM is kept exactly as
-it is in the current output, so pins that did not change (and their fingerprints) stay the same.
+With --only, just the named packages are resolved («id» for every OS, «id@os» for one); every other package and LLM is
+kept exactly as it is in the current output, so pins that did not change (and their fingerprints) stay the same.
+
+L1 (D140): the interpreter, the wheels, llama-server and the tools are built per OS («os»: windows or linux); the audio
+models and the LLMs are shared. The Linux wheels are resolved through tools/models/pip_linux.py, which evaluates the
+requirements' markers for Linux, with manylinux x86-64 wheels up to the glibc the source names.
 
 Writes src/CrossVoiceClipper.Engine/Infrastructure/Models/model-catalog.json, embedded in the
 Engine. Every file there has its URL, size and SHA-256:
 - GitHub release assets: the digest GitHub publishes;
 - Hugging Face files: the LFS SHA-256 the Hub publishes for the pinned revision, or, for small
   non-LFS files, the SHA-256 of the bytes fetched at that revision;
-- the inference environment: pip resolves requirements.in with every dependency for this
-  platform (Windows x64, CPython 3.13), and its report gives each wheel's URL and SHA-256.
+- the inference environment: pip resolves requirements.in with every dependency for each platform
+  (Windows x64 on the running interpreter; Linux x86-64 through pip_linux.py; CPython 3.13), and its report gives each
+  wheel's URL and SHA-256.
 """
 
 import hashlib
@@ -66,9 +72,18 @@ def pip_lock(entry):
     requirements = ROOT / entry["requirements"]
     with tempfile.TemporaryDirectory() as folder:
         report = Path(folder) / "report.json"
-        command = [sys.executable, "-m", "pip", "install", "--dry-run", "--ignore-installed",
-                   "--only-binary=:all:", "--quiet", "--report", str(report),
-                   "--index-url", entry["indexes"][0]]
+        if entry.get("os") == "linux":
+            # L1: manylinux x86-64 wheels for CPython 3.13, with the requirements' markers evaluated for Linux.
+            glibc = int(entry["glibc"].split(".")[1])
+            command = [sys.executable, str(ROOT / "tools" / "models" / "pip_linux.py"), "install"]
+            for minor in range(glibc, 16, -1):
+                command += ["--platform", f"manylinux_2_{minor}_x86_64"]
+            command += ["--platform", "manylinux2014_x86_64", "--python-version", "3.13", "--implementation", "cp",
+                        "--abi", "cp313", "--abi", "abi3", "--abi", "none"]
+        else:
+            command = [sys.executable, "-m", "pip", "install"]
+        command += ["--dry-run", "--ignore-installed", "--only-binary=:all:", "--quiet", "--report", str(report),
+                    "--index-url", entry["indexes"][0]]
         for extra in entry["indexes"][1:]:
             command += ["--extra-index-url", extra]
         command += ["-r", str(requirements)]
@@ -97,22 +112,35 @@ def pip_lock(entry):
     return files, lock
 
 
+def key(package):
+    """A package's identity in the catalog: «id» for a shared package, «id@os» for one built for an OS."""
+    return f"{package['id']}@{package['os']}" if package.get("os") else package["id"]
+
+
 def main():
-    # pip resolves wheels for the interpreter it runs in: it must match Clipper's target.
-    if sys.version_info[:2] != (3, 13) or sys.platform != "win32" or sys.maxsize <= 2**32:
-        raise SystemExit("run this with a 64-bit CPython 3.13 on Windows")
+    # pip resolves Windows' wheels for the interpreter it runs in: it must match Clipper's Windows target.
+    if sys.version_info[:2] != (3, 13) or sys.maxsize <= 2**32:
+        raise SystemExit("run this with a 64-bit CPython 3.13")
     only = set(sys.argv[sys.argv.index("--only") + 1:]) if "--only" in sys.argv else None
     current = json.loads(OUTPUT.read_text(encoding="utf-8")) if only else None
-    kept = {p["id"]: p for p in current["packages"]} if current else {}
+    # Before L1 the packages had no «os»: those were Windows' own (the shared audio models aside).
+    kept = {}
+    for package in (current["packages"] if current else []):
+        kept[key(package)] = package
+        if "os" not in package:
+            tagged = {"id": package["id"], "group": package["group"], "os": "windows"}
+            kept.setdefault(f"{package['id']}@windows", tagged | {k: v for k, v in package.items() if k not in tagged})
     source = json.loads(SOURCE.read_text(encoding="utf-8"))
     catalog = {"schema": 1, "catalogVersion": source["catalogVersion"],
                "generatedBy": "tools/models/build_catalog.py", "packages": [], "llms": []}
     for entry in source["packages"]:
-        if only is not None and entry["id"] not in only:
-            if entry["id"] not in kept:
-                raise SystemExit(f"{entry['id']} is not in the current catalog; resolve it with --only")
-            catalog["packages"].append(kept[entry["id"]])
+        if only is not None and entry["id"] not in only and key(entry) not in only:
+            if key(entry) not in kept:
+                raise SystemExit(f"{key(entry)} is not in the current catalog; resolve it with --only")
+            catalog["packages"].append(kept[key(entry)])
             continue
+        if entry["kind"] == "pip-lock" and entry.get("os", "windows") == "windows" and sys.platform != "win32":
+            raise SystemExit("Windows' wheels resolve only on Windows")
         lock = None
         if entry["kind"] == "github-release":
             files = github_asset(entry)
@@ -127,12 +155,14 @@ def main():
             files, lock = pip_lock(entry)
         else:
             raise SystemExit(f"unknown kind {entry['kind']}")
-        package = {"id": entry["id"], "group": entry["group"], "files": files,
-                   "downloadBytes": sum(f["size"] for f in files)}
+        package = {"id": entry["id"], "group": entry["group"]}
+        if entry.get("os"):
+            package["os"] = entry["os"]
+        package |= {"files": files, "downloadBytes": sum(f["size"] for f in files)}
         if lock:
             package["lock"] = lock
         catalog["packages"].append(package)
-        print(f"{entry['id']}: {len(files)} files, {package['downloadBytes'] / 1e9:.2f} GB", flush=True)
+        print(f"{key(entry)}: {len(files)} files, {package['downloadBytes'] / 1e9:.2f} GB", flush=True)
     if current is not None:
         catalog["llms"] = current["llms"]
     for llm in ([] if current is not None else source["llms"]):

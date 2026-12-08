@@ -63,8 +63,7 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
             "-map", "[p]", "-f", "s16le", "-c:a", "pcm_s16le", "pipe:1",
             "-progress", "pipe:2",
         ]);
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, "FFmpeg did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, "FFmpeg did not start");
         using var kill = cancellation.Register(() => Kill(process));
         var errors = new StringBuilder();
         var stderr = Task.Run(async () =>
@@ -147,8 +146,7 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
             "-ss", (startMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture), "-t", (lengthMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture),
             "-i", flac, "-ac", "1", "-ar", SampleRate.ToString(CultureInfo.InvariantCulture), "-f", "s16le", "-c:a", "pcm_s16le", "pipe:1",
         ]);
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceAudioFailed, "FFmpeg did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.SourceAudioFailed, "FFmpeg did not start");
         using var kill = cancellation.Register(() => Kill(process));
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
         using var pcm = new MemoryStream((int)Math.Min(int.MaxValue, lengthMs * SampleRate / 1000 * 2 + 4096));
@@ -203,8 +201,7 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
             "-i", input, "-map", $"0:a:{track.ToString(CultureInfo.InvariantCulture)}",
             "-ac", "1", "-ar", SampleRate.ToString(CultureInfo.InvariantCulture), "-f", "s16le", "-c:a", "pcm_s16le", "pipe:1",
         ]);
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceAudioFailed, "FFmpeg did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.SourceAudioFailed, "FFmpeg did not start");
         using var kill = cancellation.Register(() => Kill(process));
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
         using var pcm = new MemoryStream();
@@ -221,8 +218,7 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
     {
         var start = Start(ffprobe(), ["-v", "error", "-select_streams", $"a:{track.ToString(CultureInfo.InvariantCulture)}",
             "-show_entries", "stream=index:format=duration", "-of", "json", input]);
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, "ffprobe did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, "ffprobe did not start");
         using var kill = cancellation.Register(() => Kill(process));
         var output = process.StandardOutput.ReadToEndAsync(cancellation);
         var errors = process.StandardError.ReadToEndAsync(cancellation);
@@ -268,8 +264,7 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
     /// <summary>Runs a program to the end: its exit code, standard output and errors.</summary>
     internal static async Task<(int Code, string Output, string Errors)> ReadAsync(ProcessStartInfo start, CancellationToken cancellation)
     {
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, $"{start.FileName} did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, $"{start.FileName} did not start");
         using var kill = cancellation.Register(() => Kill(process));
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
@@ -279,8 +274,7 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
 
     internal static async Task<(int Code, string Errors)> RunAsync(ProcessStartInfo start, CancellationToken cancellation)
     {
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, $"{start.FileName} did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.SourceCopyFailed, $"{start.FileName} did not start");
         using var kill = cancellation.Register(() => Kill(process));
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);

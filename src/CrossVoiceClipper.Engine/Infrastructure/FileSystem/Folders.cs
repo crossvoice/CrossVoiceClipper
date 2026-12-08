@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.Win32.SafeHandles;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Platform;
 
 namespace CrossVoiceClipper.Engine.Infrastructure.FileSystem;
 
@@ -48,13 +49,16 @@ internal static class Folders
     {
         var x = VolumeOf(a);
         var y = VolumeOf(b);
-        return x is not null && y is not null && string.Equals(x, y, StringComparison.OrdinalIgnoreCase);
+        return x is not null && y is not null
+            && string.Equals(x, y, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }
 
     /// <summary>The volume a folder is on («Volume{GUID}»), from the final path of its nearest existing folder; null on a
-    /// network share or when it cannot be opened.</summary>
+    /// network share or when it cannot be opened. On Linux (L1) it is the mount point that holds the folder and its file
+    /// system's device, since a rename works only within one mount of one file system.</summary>
     internal static string? VolumeOf(string path)
     {
+        if (!OperatingSystem.IsWindows()) return LinuxSystem.VolumeOf(path);
         var existing = NearestExisting(path);
         if (existing is null) return null;
         using var handle = CreateFileW(existing, FileReadAttributes, FileShareAll, IntPtr.Zero, OpenExisting, FileFlagBackupSemantics, IntPtr.Zero);
@@ -74,8 +78,30 @@ internal static class Folders
     {
         var existing = NearestExisting(path);
         if (existing is null) return (null, null);
+        if (!OperatingSystem.IsWindows())
+        {
+            // L1: on Linux a DriveInfo of any folder reads its file system (statvfs), a mount in a folder included.
+            try
+            {
+                var drive = new DriveInfo(existing);
+                return (drive.AvailableFreeSpace, drive.TotalSize);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return (null, null); }
+        }
         return GetDiskFreeSpaceExW(existing.EndsWith('\\') ? existing : existing + "\\", out var free, out var total, out _)
             ? ((long)free, (long)total) : (null, null);
+    }
+
+    /// <summary>L1: the volume's name in messages («D:» on Windows, as before; the mount point on Linux, where every path's
+    /// root is «/»). Empty when it cannot be told.</summary>
+    public static string VolumeLabel(string path)
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows()) return Path.GetPathRoot(path)?.TrimEnd('\\') ?? "";
+            return LinuxSystem.MountPointOf(path) ?? "/";
+        }
+        catch (ArgumentException) { return ""; }
     }
 
     static string? NearestExisting(string path)

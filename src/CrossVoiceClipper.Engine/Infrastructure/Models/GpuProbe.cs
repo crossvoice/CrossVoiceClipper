@@ -25,23 +25,38 @@ internal sealed class NvidiaSmiProbe : IGpuProbe
 
     public IReadOnlyList<GpuDto> ProbeAll()
     {
-        var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe");
-        if (!File.Exists(exe)) return [None];
-        var output = Run(exe, "name,memory.total,driver_version,compute_cap,uuid");
+        var exe = Locate();
+        if (exe is null) return [None];
+        var output = Run(exe, "--query-gpu=name,memory.total,driver_version,compute_cap,uuid");
         if (output is not null) return ParseAll(output) is { Count: > 0 } all ? all : [None];
         // Drivers older than the compute_cap field reject the query: ask without it, so the
         // answer says the driver is too old rather than that there is no GPU.
-        var legacy = Run(exe, "name,memory.total,driver_version");
+        var legacy = Run(exe, "--query-gpu=name,memory.total,driver_version");
         return [legacy is null ? None : ParseLegacy(legacy)];
     }
 
-    /// <summary>The query's output, or null when nvidia-smi fails or does not answer in time.</summary>
-    static string? Run(string exe, string fields)
+    /// <summary>nvidia-smi, which the NVIDIA driver installs: in System32 on Windows; on Linux (L1) in <c>/usr/bin</c> or
+    /// elsewhere on the <c>PATH</c>. Null when there is none.</summary>
+    internal static string? Locate()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            var exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "nvidia-smi.exe");
+            return File.Exists(exe) ? exe : null;
+        }
+        var folders = new List<string> { "/usr/bin" };
+        folders.AddRange((Environment.GetEnvironmentVariable("PATH") ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries).Where(Path.IsPathRooted));
+        return folders.Select(f => Path.Combine(f, "nvidia-smi")).FirstOrDefault(File.Exists);
+    }
+
+    /// <summary>The CSV output of one nvidia-smi query (<paramref name="query"/> is its «--query-…=fields» argument), or
+    /// null when nvidia-smi fails or does not answer in time.</summary>
+    internal static string? Run(string exe, string query)
     {
         try
         {
             var start = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
-            start.ArgumentList.Add($"--query-gpu={fields}");
+            start.ArgumentList.Add(query);
             start.ArgumentList.Add("--format=csv,noheader,nounits");
             using var process = Process.Start(start)!;
             var read = process.StandardOutput.ReadToEndAsync();
@@ -93,8 +108,7 @@ internal sealed class NvidiaSmiProbe : IGpuProbe
             .Select(l => l.Split(',', StringSplitOptions.TrimEntries)).FirstOrDefault(p => p.Length >= 3);
         if (parts is null) return None;
         var memory = Memory(parts[1]);
-        var oldDriver = !double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var driver)
-            || driver < GpuRequirement.MinDriverVersion;
+        var oldDriver = !GpuRequirement.DriverAtLeast(parts[2], GpuRequirement.MinDriverVersion);
         return new GpuDto(parts[0], memory, parts[2], null, oldDriver ? GpuStatus.DriverTooOld : GpuStatus.BelowFloor);
     }
 

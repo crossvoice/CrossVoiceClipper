@@ -717,26 +717,21 @@ static class ExtractionTests
             var audio = new FakeClipAudio();
             var preparer = new VoiceTests.FakePreparer();
             var media = new AcquisitionTests.FakeMedia();
-            var pipe = "clipper-test-" + Guid.NewGuid().ToString("N");
-            await using var app = HostApp.Build(new ClipperHostOptions
+            await using var app = TestHost.Build(new EngineOptions
             {
-                PipeName = pipe,
-                Engine = new EngineOptions
-                {
-                    DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
-                    Models = new ModelsOptions { ResumeOnStart = false },
-                    Sources = new SourcesOptions { Media = media, Language = new AcquisitionTests.FakeLanguage(), Links = new AcquisitionTests.FakeLinks() },
-                    Voices = new VoicesOptions { Preparer = preparer },
-                    Extraction = new ExtractionOptions { Classifier = classifier, Audio = audio },
-                },
+                DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
+                Models = new ModelsOptions { ResumeOnStart = false },
+                Sources = new SourcesOptions { Media = media, Language = new AcquisitionTests.FakeLanguage(), Links = new AcquisitionTests.FakeLinks() },
+                Voices = new VoicesOptions { Preparer = preparer },
+                Extraction = new ExtractionOptions { Classifier = classifier, Audio = audio },
             });
             await app.StartAsync();
-            using var client = new HostClient(pipe);
+            using var client = TestHost.Client(app);
             await client.CompleteFirstStartAsync(new FirstStartRequest(Languages.English, temp.Sub("Library")));
             var project = (await client.CreateProjectAsync("Mandalorian", "game-communication")).Id;
             await client.OpenProjectAsync(project);
             preparer.Scripts["ep1"] = MandoLines();
-            var path = temp.Sub("Originales") + "\\ep1.mkv";
+            var path = Path.Combine(temp.Sub("Originales"), "ep1.mkv");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, AcquisitionTests.FakeMedia.Content("ep1"));
             await client.AddSourcesAsync(project, new SourceAddRequest(SourceKind.File, [path], null));

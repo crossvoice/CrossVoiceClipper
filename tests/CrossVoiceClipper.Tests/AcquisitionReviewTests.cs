@@ -50,7 +50,7 @@ static partial class AcquisitionTests
         t.Add("sources: a cancelled language detection never lends its reply to the next file (review H1)", async () =>
         {
             using var temp = new TempDir();
-            var exe = Path.Combine(AppContext.BaseDirectory, "CrossVoiceClipper.Tests.exe");
+            var exe = TestHost.Exe;
             var script = temp.Sub("fake-inference.py");
             File.WriteAllText(script, "fake");
             var detector = new InferenceLanguageDetector(() => true, () => new InferencePaths(exe, script, temp.Path, temp.Sub("inference.log")));
@@ -184,8 +184,10 @@ static partial class AcquisitionTests
             Assert.Equal(0, w.Language.Calls, "nothing was detected over it");
         });
 
-        t.Add("sources: removing a source whose audio is in use changes nothing; a full Recycle Bin deletes the copy (review M4)", () =>
+        t.AddWindows("sources: removing a source whose audio is in use changes nothing; a full Recycle Bin deletes the copy (review M4)", () =>
         {
+            // L1: Windows refuses to rename or move a file another program holds open; Linux does not.
+            if (!OperatingSystem.IsWindows()) return;
             using var w = new World();
             w.Engine.AddSources(w.Project, new SourceAddRequest(SourceKind.File, [w.Original("a.mkv", "a")], null));
             var item = Only(w.WaitAllReady(1));
@@ -196,6 +198,19 @@ static partial class AcquisitionTests
                 Assert.True(w.Sources().Sources.Count == 1 && File.Exists(item.AudioPath!) && File.Exists(Path.ChangeExtension(item.AudioPath!, ".peaks")), "row and files kept together");
                 Assert.True(!Directory.EnumerateDirectories(w.ProjectFolder, ".removed-*").Any(), "no half-moved folder left");
             }
+            w.Bin.Capacity = new(false, ErrorCodes.RecycleBinTooLarge, null);
+            w.Engine.RemoveSource(w.Project, source.Id);
+            Assert.True(w.Sources().Sources.Count == 0 && !File.Exists(item.AudioPath!) && w.Bin.Recycled.Count == 0, "deleted when it does not fit the Recycle Bin");
+            Assert.True(!Directory.EnumerateDirectories(w.ProjectFolder, ".removed-*").Any(), "nothing left aside");
+        });
+
+        t.Add("sources: a removed source's copy that does not fit the Recycle Bin is deleted (review M4, on every OS, L1)", () =>
+        {
+            // L1: the half of the M4 test above that does not depend on Windows' open-file rule.
+            using var w = new World();
+            w.Engine.AddSources(w.Project, new SourceAddRequest(SourceKind.File, [w.Original("a.mkv", "a")], null));
+            var item = Only(w.WaitAllReady(1));
+            var source = w.Sources().Sources.Single();
             w.Bin.Capacity = new(false, ErrorCodes.RecycleBinTooLarge, null);
             w.Engine.RemoveSource(w.Project, source.Id);
             Assert.True(w.Sources().Sources.Count == 0 && !File.Exists(item.AudioPath!) && w.Bin.Recycled.Count == 0, "deleted when it does not fit the Recycle Bin");
@@ -263,7 +278,7 @@ static partial class AcquisitionTests
             Assert.True(!OpenPgp.Verify(YtDlpUpdater.Key, sums, foreign), "another key's signature does not verify");
             http.Files[YtDlpUpdater.ReleaseBase + "SHA2-256SUMS"] = sums;
             http.Files[YtDlpUpdater.ReleaseBase + "SHA2-256SUMS.sig"] = foreign;
-            http.Files[YtDlpUpdater.ReleaseBase + "yt-dlp.exe"] = [1, 2, 3];
+            http.Files[YtDlpUpdater.ReleaseBase + YtDlpUpdater.Asset] = [1, 2, 3];
             await Assert.FailsAsyncCore(ErrorCodes.LinkDownloadFailed, () => updater.UpdateAsync(CancellationToken.None));
             Assert.Equal("the installed one", File.ReadAllText(exe), "untouched after a foreign signature");
 

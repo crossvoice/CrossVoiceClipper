@@ -54,7 +54,8 @@ public sealed partial class ClipperEngine
         _time = options.Time;
         _dataDirectory = options.DataDirectory;
         _forceCopy = options.ForceCopyOnMove;
-        _recycleBin = options.RecycleBin ?? new WindowsRecycleBin();
+        // L1: Windows' Recycle Bin, or the freedesktop.org Trash on Linux.
+        _recycleBin = options.RecycleBin ?? (OperatingSystem.IsWindows() ? new WindowsRecycleBin() : FreedesktopTrash.ForCurrentUser());
         _diagnostics = new DiagnosticsStore(options.DataDirectory, _time);
         _app = new AppStore(options.DataDirectory);
         _app.Initialize();

@@ -4,8 +4,10 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.FileSystem;
 using CrossVoiceClipper.Engine.Infrastructure.Inference;
 using CrossVoiceClipper.Engine.Infrastructure.Models;
+using CrossVoiceClipper.Engine.Infrastructure.Platform;
 using CrossVoiceClipper.Engine.Infrastructure.Storage;
 
 namespace CrossVoiceClipper.Engine.Application;
@@ -255,13 +257,22 @@ public sealed partial class ClipperEngine
         var installPending = PackageOrder().Where(p => !PackageReady(p)).Sum(p => InstallBytes.GetValueOrDefault(p.Id));
         string? drive = null;
         long? free = null;
-        try
+        if (!OperatingSystem.IsWindows())
         {
-            var info = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(_store.Root))!);
-            drive = info.Name.TrimEnd('\\');
-            free = info.AvailableFreeSpace;
+            // L1: on Linux every root is «/»; the store's own mount point and its free space.
+            drive = Folders.VolumeLabel(_store.Root);
+            free = Folders.Space(_store.Root).Free;
         }
-        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException) { }
+        else
+        {
+            try
+            {
+                var info = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(_store.Root))!);
+                drive = info.Name.TrimEnd('\\');
+                free = info.AvailableFreeSpace;
+            }
+            catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException) { }
+        }
         if (_freeSpace is not null) free = _freeSpace();
         long used;
         lock (_modelsSync)
@@ -718,7 +729,7 @@ public sealed partial class ClipperEngine
                     if (File.Exists(target) && new FileInfo(target).Length != part.Length) File.Delete(target);
                     if (File.Exists(target)) continue;
                     Directory.CreateDirectory(folder);
-                    if (!CreateHardLink(target, part.FullName, IntPtr.Zero))
+                    if (!HardLink(target, part.FullName))
                     {
                         var temporary = target + ".tmp";
                         File.Copy(part.FullName, temporary, overwrite: true);
@@ -886,6 +897,9 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>L1: the loaded llama-server, for the live check that it refuses a request without its key.</summary>
+    internal ILlmServer? LoadedLlm => _llm;
+
     async Task StopLlmAsync()
     {
         var server = _llm;
@@ -942,6 +956,11 @@ public sealed partial class ClipperEngine
         try { loading?.Cancel(); }
         catch (ObjectDisposedException) { }
     }
+
+    /// <summary>A second name for the user's model file in the store (D66); false when the system refuses (another drive or
+    /// file system), and the caller copies. L1: <c>link(2)</c> on Linux.</summary>
+    static bool HardLink(string newFile, string existingFile) =>
+        OperatingSystem.IsWindows() ? CreateHardLink(newFile, existingFile, IntPtr.Zero) : Posix.Link(existingFile, newFile);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern bool CreateHardLink(string newFile, string existingFile, IntPtr securityAttributes);

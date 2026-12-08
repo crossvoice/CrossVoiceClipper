@@ -798,19 +798,14 @@ static class CategoryTests
         t.Add("api: «Usar la de Clipper» through the Host with a waiting version (D72)", async () =>
         {
             using var temp = new TempDir();
-            var pipe = "clipper-test-" + Guid.NewGuid().ToString("N");
             var data = temp.Sub("data");
             async Task WithHost(IReadOnlyList<BuiltInTemplate>? builtIns, Func<HostClient, Task> body)
             {
-                var app = HostApp.Build(new ClipperHostOptions
-                {
-                    PipeName = pipe,
-                    Engine = new EngineOptions { DataDirectory = data, RecycleBin = new FakeRecycleBin(temp.Sub("bin")), BuiltInTemplates = builtIns },
-                });
+                var app = TestHost.Build(new EngineOptions { DataDirectory = data, RecycleBin = new FakeRecycleBin(temp.Sub("bin")), BuiltInTemplates = builtIns });
                 await app.StartAsync();
                 try
                 {
-                    using var client = new HostClient(pipe);
+                    using var client = TestHost.Client(app);
                     await body(client);
                 }
                 finally
@@ -838,16 +833,11 @@ static class CategoryTests
         t.Add("api: templates, a project's categories and its template through the Host", async () =>
         {
             using var temp = new TempDir();
-            var pipe = "CrossVoiceClipper.Tests." + Guid.NewGuid().ToString("N");
-            var app = HostApp.Build(new ClipperHostOptions
-            {
-                PipeName = pipe,
-                Engine = new EngineOptions { DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")) },
-            });
+            var app = TestHost.Build(new EngineOptions { DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")) });
             await app.StartAsync();
             try
             {
-                using var client = new HostClient(pipe);
+                using var client = TestHost.Client(app);
                 await client.CompleteFirstStartAsync(new FirstStartRequest(Languages.English, temp.Sub("Library")));
                 var templates = await client.TemplatesAsync();
                 Assert.Equal(2, templates.Count, "two built-in templates");

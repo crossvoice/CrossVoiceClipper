@@ -17,7 +17,8 @@ public sealed class HostApiException(ApiErrorDto error, Exception? inner = null)
 }
 
 /// <summary>Client of the Host's local API: HTTP over a current-user named pipe, so no network
-/// port is opened and no other Windows user can connect.</summary>
+/// port is opened and no other Windows user can connect. L1: also over the loopback transport, with the Host's per-start
+/// key as its cookie (the tests where there are no named pipes).</summary>
 public sealed class HostClient : IDisposable
 {
     public static readonly JsonSerializerOptions Json = CreateJson();
@@ -32,7 +33,24 @@ public sealed class HostClient : IDisposable
         _stream = Create(pipeName, Timeout.InfiniteTimeSpan);
     }
 
-    public string PipeName { get; }
+    /// <summary>L1: a client of a loopback Host at <paramref name="address"/> («http://127.0.0.1:&lt;port&gt;/»), which
+    /// sends <paramref name="key"/> as the transport's cookie.</summary>
+    public HostClient(Uri address, string key)
+    {
+        _http = CreateLoopback(address, key, TimeSpan.FromMinutes(30));
+        _stream = CreateLoopback(address, key, Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>The named pipe; null for a loopback client.</summary>
+    public string? PipeName { get; }
+
+    static HttpClient CreateLoopback(Uri address, string key, TimeSpan timeout)
+    {
+        var handler = new SocketsHttpHandler { UseCookies = false, UseProxy = false, PooledConnectionIdleTimeout = TimeSpan.FromSeconds(30) };
+        var http = new HttpClient(handler) { BaseAddress = address, Timeout = timeout };
+        http.DefaultRequestHeaders.Add("Cookie", ApiInfo.LoopbackCookie(address.Port) + "=" + key);
+        return http;
+    }
 
     static JsonSerializerOptions CreateJson()
     {

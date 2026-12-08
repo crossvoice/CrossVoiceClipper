@@ -18,23 +18,18 @@ static class LiveExport
         (store, data, evidence) = (Path.GetFullPath(store), Path.GetFullPath(data), Path.GetFullPath(evidence));
         Directory.CreateDirectory(evidence);
         var exports = Path.Combine(evidence, "exports");
-        var pipe = "CrossVoiceClipper.LiveExport." + Guid.NewGuid().ToString("N");
-        var app = HostApp.Build(new ClipperHostOptions
+        var app = TestHost.Build(new EngineOptions
         {
-            PipeName = pipe,
-            Engine = new EngineOptions
-            {
-                DataDirectory = data,
-                Models = new ModelsOptions { StoreFolder = store, ResumeOnStart = false, InferenceScript = LiveExtraction.RepositoryScript() },
-                Exports = new ExportOptions { DefaultFolder = exports },
-            },
+            DataDirectory = data,
+            Models = new ModelsOptions { StoreFolder = store, ResumeOnStart = false, InferenceScript = LiveExtraction.RepositoryScript() },
+            Exports = new ExportOptions { DefaultFolder = exports },
         });
         await app.StartAsync();
         var result = new Dictionary<string, object>();
         var code = 0;
         try
         {
-            using var client = new HostClient(pipe);
+            using var client = TestHost.Client(app);
             var project = (await client.ProjectsAsync()).Single(p => p.Name == projectName);
             await client.SetExportFolderAsync(exports);
             // A run again on the same copy finds its profiles from the last run.

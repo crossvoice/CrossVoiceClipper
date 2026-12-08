@@ -86,8 +86,7 @@ internal sealed class FfmpegExportEncoder(Func<string> ffmpeg) : IExportEncoder
     /// <summary>Runs FFmpeg; a cancel kills it and waits for it to end, so its half-written outputs can be deleted (review 6).</summary>
     static async Task<(int Code, string Errors)> RunAsync(ProcessStartInfo start, CancellationToken cancellation)
     {
-        using var process = Process.Start(start) ?? throw new ClipperException(ErrorCodes.ExportToolsMissing, $"{start.FileName} did not start");
-        ChildProcessJob.Assign(process);
+        using var process = ChildProcessJob.Start(start) ?? throw new ClipperException(ErrorCodes.ExportToolsMissing, $"{start.FileName} did not start");
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
         try

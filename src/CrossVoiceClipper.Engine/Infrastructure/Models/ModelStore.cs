@@ -15,19 +15,23 @@ internal sealed class ModelStore(string root)
 
     public string FilePath(CatalogFile file) => Path.Combine(Root, file.Path.Replace('/', Path.DirectorySeparatorChar));
 
+    /// <summary>L1: a program's file name on this OS («ffmpeg.exe» on Windows, «ffmpeg» on Linux).</summary>
+    public static string Program(string name) => OperatingSystem.IsWindows() ? name + ".exe" : name;
+
     public string PythonFolder => Path.Combine(Root, "engine", "python");
-    public string PythonExe => Path.Combine(PythonFolder, "python.exe");
+    /// <summary>python-build-standalone's interpreter: «python.exe» at the top on Windows, «bin/python3» on Linux.</summary>
+    public string PythonExe => OperatingSystem.IsWindows() ? Path.Combine(PythonFolder, "python.exe") : Path.Combine(PythonFolder, "bin", "python3");
     public string LlamaFolder => Path.Combine(Root, "engine", "llama");
-    public string LlamaServerExe => Path.Combine(LlamaFolder, "llama-server.exe");
+    public string LlamaServerExe => Path.Combine(LlamaFolder, Program("llama-server"));
     public string LockFile => Path.Combine(Root, "engine", "requirements.lock");
     /// <summary>The acquisition tools (D77): FFmpeg and Deno pinned, yt-dlp updating itself.</summary>
     public string FfmpegFolder => Path.Combine(Root, "tools", "ffmpeg");
-    public string FfmpegExe => Path.Combine(FfmpegFolder, "ffmpeg.exe");
-    public string FfprobeExe => Path.Combine(FfmpegFolder, "ffprobe.exe");
+    public string FfmpegExe => Path.Combine(FfmpegFolder, Program("ffmpeg"));
+    public string FfprobeExe => Path.Combine(FfmpegFolder, Program("ffprobe"));
     public string DenoFolder => Path.Combine(Root, "tools", "deno");
-    public string DenoExe => Path.Combine(DenoFolder, "deno.exe");
+    public string DenoExe => Path.Combine(DenoFolder, Program("deno"));
     public string YtDlpFolder => Path.Combine(Root, "tools", "yt-dlp");
-    public string YtDlpExe => Path.Combine(YtDlpFolder, "yt-dlp.exe");
+    public string YtDlpExe => Path.Combine(YtDlpFolder, Program("yt-dlp"));
     public string ImportedFolder(string id) => Path.Combine(Root, "llm", id);
 
     sealed record Marker(string Fingerprint, DateTimeOffset InstalledUtc, string? Detail);
@@ -104,6 +108,8 @@ internal sealed class ModelStore(string root)
 
     internal static uint LinkCount(string path)
     {
+        // L1: st_nlink on Linux.
+        if (!OperatingSystem.IsWindows()) return (uint)Math.Min(Platform.Posix.LinkCount(path), uint.MaxValue);
         using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         return GetFileInformationByHandle(handle, out var info) ? info.NumberOfLinks : 1;
     }

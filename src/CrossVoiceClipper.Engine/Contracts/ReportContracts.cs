@@ -45,7 +45,7 @@ public static class ReportCatalog
 public sealed record ReportPreviewRequest(string Language, IReadOnlyDictionary<string, string> Words);
 
 /// <summary>The PC facts a report carries (point 3).</summary>
-public sealed record ReportSystemDto(string ClipperVersion, string Language, string Windows, string? GpuName, long? GpuMemoryBytes, string? GpuDriver);
+public sealed record ReportSystemDto(string ClipperVersion, string Language, string OperatingSystem, string? GpuName, long? GpuMemoryBytes, string? GpuDriver);
 
 /// <summary>An error or warning as the report carries it, with its names and paths already replaced; a detail written by a
 /// tool is left out (<see cref="DetailRemoved"/>).</summary>

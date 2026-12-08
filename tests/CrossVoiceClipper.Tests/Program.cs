@@ -2,6 +2,8 @@ using CrossVoiceClipper.Tests;
 
 // Started by a test as a fake inference process (S3): speak the protocol, then exit.
 if (FakeInference.Matches(args)) return FakeInference.Run();
+// L1 (Linux): started by a test as a parent whose child must die with it.
+if (args.Length >= 2 && args[0] == PlatformTests.ParentDeathHelperArgument) return PlatformTests.ParentDeathHelper(args[1]);
 
 // Live qualification of S1's real chain (network, GPU), never part of the normal run.
 if (args.Length >= 3 && args[0] == "--live-provision") return await LiveProvision.RunAsync(args[1], args[2]);
@@ -47,4 +49,6 @@ ExportTests.Register(runner);
 LlmClassifierTests.Register(runner);
 RobustnessTests.Register(runner);
 ReportTests.Register(runner);
+// L1: the Engine and the Host on Windows and Linux.
+PlatformTests.Register(runner);
 return await runner.RunAsync(args);

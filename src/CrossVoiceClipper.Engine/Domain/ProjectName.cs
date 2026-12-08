@@ -43,6 +43,11 @@ public static class ProjectName
         return folder;
     }
 
+    /// <summary>Whether Windows refuses <paramref name="c"/> in a file or folder name: its forbidden characters and the
+    /// control characters, the same set <c>Path.GetInvalidFileNameChars()</c> gives on Windows. L1: names follow Windows'
+    /// rules on every OS, since exports go to Overlay on Windows (D140); on Linux .NET's list holds only «/» and NUL.</summary>
+    public static bool IsInvalidNameChar(char c) => InvalidFolderChars.Contains(c) || char.IsControl(c);
+
     /// <summary>Whether a name is a Windows device name («CON», «COM1.txt»), which cannot be a
     /// file or folder name.</summary>
     public static bool IsReservedDeviceName(string name) => Reserved.Contains(name.Split('.')[0].TrimEnd(' '));

@@ -142,8 +142,10 @@ static class EngineTests
             Assert.Equal("MANDALORIAN", w.Engine.GetProject(p.Id).Name, "name");
         });
 
-        t.Add("projects: rename blocked by an open file changes nothing", () =>
+        t.AddWindows("projects: rename blocked by an open file changes nothing", () =>
         {
+            // L1: Windows refuses to rename or move a file another program holds open; Linux does not.
+            if (!OperatingSystem.IsWindows()) return;
             using var w = new World();
             var p = w.Engine.CreateProject("Mandalorian");
             var file = Path.Combine(w.Folder("Mandalorian"), "video.txt");
@@ -328,8 +330,9 @@ static class EngineTests
             Assert.Equal(1, store.Read().Count, "events older than 7 days are not read");
         });
 
-        t.Add("recycle bin: the real capacity check reads the volume settings", () =>
+        t.AddWindows("recycle bin: the real capacity check reads the volume settings", () =>
         {
+            if (!OperatingSystem.IsWindows()) return;
             // The temporary folder is on a fixed drive: a small folder fits unless the user
             // set that drive to delete immediately (capacity 0).
             using var temp = new TempDir();
@@ -358,8 +361,10 @@ static class EngineTests
             }
         });
 
-        t.Add("projects: a permanent delete blocked by an open file leaves the project whole", () =>
+        t.AddWindows("projects: a permanent delete blocked by an open file leaves the project whole", () =>
         {
+            // L1: Windows refuses to rename or move a file another program holds open; Linux does not.
+            if (!OperatingSystem.IsWindows()) return;
             using var w = new World();
             var p = w.Engine.CreateProject("Collinfurze");
             var file = Path.Combine(w.Folder("Collinfurze"), "video.txt");
@@ -395,8 +400,10 @@ static class EngineTests
             Assert.True(Directory.Exists(w.Folder("Mandalorian")), "folder untouched");
         });
 
-        t.Add("library: a failed move within a volume puts every project back", () =>
+        t.AddWindows("library: a failed move within a volume puts every project back", () =>
         {
+            // L1: Windows refuses to rename or move a file another program holds open; Linux does not.
+            if (!OperatingSystem.IsWindows()) return;
             using var w = new World();
             w.Engine.CreateProject("Alpha");
             w.Engine.CreateProject("Beta");
@@ -410,11 +417,64 @@ static class EngineTests
             Assert.True(!Directory.Exists(Path.Combine(target, "Alpha")), "nothing left in the new folder");
         });
 
+        t.AddLinux("projects: a rename the system refuses changes nothing (Linux: a library folder without write permission, L1)", () =>
+        {
+            if (OperatingSystem.IsWindows()) return;
+            using var w = new World();
+            var p = w.Engine.CreateProject("Mandalorian");
+            File.SetUnixFileMode(w.Library, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            try { Assert.Fails(ErrorCodes.ProjectRenameBlocked, () => w.Engine.RenameProject(p.Id, "Mando")); }
+            finally { File.SetUnixFileMode(w.Library, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); }
+            Assert.Equal("Mandalorian", w.Engine.GetProject(p.Id).Name, "name unchanged");
+            Assert.True(Directory.Exists(w.Folder("Mandalorian")) && !Directory.Exists(w.Folder("Mando")), "folder unchanged");
+        });
+
+        t.AddLinux("projects: a permanent delete the system refuses leaves the project whole (Linux: a library folder without write permission, L1)", () =>
+        {
+            if (OperatingSystem.IsWindows()) return;
+            using var w = new World();
+            var p = w.Engine.CreateProject("Collinfurze");
+            File.SetUnixFileMode(w.Library, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            try { Assert.Fails(ErrorCodes.ProjectDeleteBlocked, () => w.Engine.DeleteProject(p.Id, permanent: true)); }
+            finally { File.SetUnixFileMode(w.Library, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); }
+            Assert.True(File.Exists(Path.Combine(w.Folder("Collinfurze"), ProjectStore.FileName)), "project database still there");
+            Assert.Equal(p.Id, w.Engine.ListProjects().Single().Id, "still listed");
+            Assert.Equal(1, Directory.GetDirectories(w.Library).Length, "no folder set aside");
+        });
+
+        t.AddLinux("library: a failed move within a volume puts every project back (Linux: a folder that cannot move, L1)", () =>
+        {
+            if (OperatingSystem.IsWindows()) return;
+            using var w = new World();
+            w.Engine.CreateProject("Alpha");
+            w.Engine.CreateProject("Beta");
+            var target = w.Temp.Sub("Nueva");
+            // Linux moves a folder whose files are open, but not a folder without write permission to another parent (rename
+            // must update its «..»), so Beta's move fails.
+            var beta = w.Folder("Beta");
+            File.SetUnixFileMode(beta, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            try
+            {
+                Assert.Fails(ErrorCodes.LibraryMoveFailed, () => w.Engine.ChangeLibrary(new LibraryChangeRequest(target, LibraryChangeMode.Move)));
+            }
+            finally
+            {
+                File.SetUnixFileMode(beta, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            }
+            Assert.Equal(w.Library, w.Engine.GetSettings().LibraryRoot, "root unchanged");
+            Assert.True(Directory.Exists(w.Folder("Alpha")) && Directory.Exists(w.Folder("Beta")), "both projects back in the old root");
+            Assert.True(!Directory.Exists(Path.Combine(target, "Alpha")), "nothing left in the new folder");
+        });
+
         t.Add("folders: nesting is detected from a drive root", () =>
         {
-            Assert.True(Folders.Nested(@"D:\", @"D:\Clipper"), "a folder inside a drive root");
-            Assert.True(Folders.Nested(@"D:\Clipper\Biblioteca", @"D:\Clipper"), "a parent folder");
-            Assert.True(!Folders.Nested(@"D:\A", @"D:\AB"), "a sibling with a longer name is not nested");
+            // L1: the same cases with Linux paths there («/» is the root of every path).
+            var (root, clipper, library, a, ab) = OperatingSystem.IsWindows()
+                ? (@"D:\", @"D:\Clipper", @"D:\Clipper\Biblioteca", @"D:\A", @"D:\AB")
+                : ("/", "/media/Clipper", "/media/Clipper/Biblioteca", "/media/A", "/media/AB");
+            Assert.True(Folders.Nested(root, clipper), "a folder inside a drive root");
+            Assert.True(Folders.Nested(library, clipper), "a parent folder");
+            Assert.True(!Folders.Nested(a, ab), "a sibling with a longer name is not nested");
         });
     }
 

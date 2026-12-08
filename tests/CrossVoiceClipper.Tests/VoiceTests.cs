@@ -867,7 +867,7 @@ static class VoiceTests
         t.Add("preparation: the inference supervisor reads progress lines, and starts the process again after it dies (D87 point 11)", async () =>
         {
             using var temp = new TempDir();
-            var exe = Path.Combine(AppContext.BaseDirectory, "CrossVoiceClipper.Tests.exe");
+            var exe = TestHost.Exe;
             var script = temp.Sub("fake-inference.py");
             File.WriteAllText(script, "fake");
             var crash = temp.Sub("crash");
@@ -902,7 +902,7 @@ static class VoiceTests
         t.Add("preparation: with the real supervisor, a process that dies is started again and the file prepared (D87 point 11)", () =>
         {
             var temp = new TempDir();
-            var exe = Path.Combine(AppContext.BaseDirectory, "CrossVoiceClipper.Tests.exe");
+            var exe = TestHost.Exe;
             var script = temp.Sub("fake-inference.py");
             File.WriteAllText(script, "fake");
             var crash = temp.Sub("crash");
@@ -934,20 +934,15 @@ static class VoiceTests
             var media = new AcquisitionTests.FakeMedia();
             var preparer = new FakePreparer();
             preparer.Scripts["api"] = Script(30, 14, ("Mando", 1));
-            var pipe = "clipper-test-" + Guid.NewGuid().ToString("N");
-            await using var app = HostApp.Build(new ClipperHostOptions
+            await using var app = TestHost.Build(new EngineOptions
             {
-                PipeName = pipe,
-                Engine = new EngineOptions
-                {
-                    DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
-                    Models = new ModelsOptions { ResumeOnStart = false, Gpu = new OneCard() },
-                    Sources = new SourcesOptions { Media = media, Language = new AcquisitionTests.FakeLanguage(), Links = new AcquisitionTests.FakeLinks() },
-                    Voices = new VoicesOptions { Preparer = preparer },
-                },
+                DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
+                Models = new ModelsOptions { ResumeOnStart = false, Gpu = new OneCard() },
+                Sources = new SourcesOptions { Media = media, Language = new AcquisitionTests.FakeLanguage(), Links = new AcquisitionTests.FakeLinks() },
+                Voices = new VoicesOptions { Preparer = preparer },
             });
             await app.StartAsync();
-            using var client = new HostClient(pipe);
+            using var client = TestHost.Client(app);
             await client.CompleteFirstStartAsync(new FirstStartRequest(Languages.Spanish, temp.Sub("Biblioteca")));
             var project = await client.CreateProjectAsync("Squire", "game-communication");
             await client.OpenProjectAsync(project.Id);

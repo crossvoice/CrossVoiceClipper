@@ -13,6 +13,11 @@ static class LiveRecycle
 {
     public static int Run(string evidence)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            Console.WriteLine("--live-recycle checks Windows' Recycle Bin; it runs only on Windows.");
+            return 2;
+        }
         Directory.CreateDirectory(evidence);
         var bin = new WindowsRecycleBin();
         var result = new Dictionary<string, object?>();

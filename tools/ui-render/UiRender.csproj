@@ -3,6 +3,8 @@
        pipe of a HostConnection, isolated data, and never-shown HwndSources. No window opens on
        my desktop. -->
   <PropertyGroup>
+    <!-- WPF: Windows only (D140). -->
+    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <UseWPF>true</UseWPF>
     <RootNamespace>CrossVoiceClipper.UiRender</RootNamespace>

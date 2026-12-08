@@ -11,12 +11,17 @@ namespace CrossVoiceClipper.Host;
 
 public sealed class ClipperHostOptions
 {
-    public required string PipeName { get; init; }
+    /// <summary>The Windows desktop's transport: a named pipe only the current user can open (S0).</summary>
+    public string? PipeName { get; init; }
+    /// <summary>L1 (D140, D145): the loopback transport for a browser on the same PC, on 127.0.0.1 with a per-start key
+    /// (<see cref="LoopbackGate"/>). Exactly one of this and <see cref="PipeName"/> is set.</summary>
+    public bool Loopback { get; init; }
     public required EngineOptions Engine { get; init; }
 }
 
-/// <summary>The Host's local API over a current-user named pipe. Typed Engine errors become
-/// <see cref="ApiErrorDto"/> responses and are written to diagnostics.</summary>
+/// <summary>The Host's local API, over a current-user named pipe (the Windows desktop) or, since L1, over loopback HTTP with
+/// its protections (the web installation). Typed Engine errors become <see cref="ApiErrorDto"/> responses and are written
+/// to diagnostics.</summary>
 public static class HostApp
 {
     public static string Version { get; } =
@@ -24,10 +29,24 @@ public static class HostApp
 
     public static WebApplication Build(ClipperHostOptions options, string[]? args = null)
     {
+        if (options.Loopback == (options.PipeName is not null))
+            throw new ArgumentException("A Host listens either on a named pipe or on loopback HTTP.", nameof(options));
         var builder = WebApplication.CreateSlimBuilder(args ?? []);
         builder.Logging.ClearProviders();
-        builder.WebHost.UseNamedPipes(pipes => pipes.CurrentUserOnly = true);
-        builder.WebHost.ConfigureKestrel(kestrel => kestrel.ListenNamedPipe(options.PipeName));
+        LoopbackGate? gate = null;
+        if (options.PipeName is { } pipe)
+        {
+            // Kestrel's named pipes exist only on Windows; elsewhere the Host uses loopback HTTP.
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The named pipe is the Windows desktop's transport.");
+            builder.WebHost.UseNamedPipes(pipes => pipes.CurrentUserOnly = true);
+            builder.WebHost.ConfigureKestrel(kestrel => kestrel.ListenNamedPipe(pipe));
+        }
+        else
+        {
+            gate = new LoopbackGate();
+            builder.Services.AddSingleton(gate);
+            builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(System.Net.IPAddress.Loopback, 0));
+        }
         builder.Services.Configure<JsonOptions>(json =>
         {
             foreach (var converter in HostClient.Json.Converters) json.SerializerOptions.Converters.Add(converter);
@@ -41,6 +60,8 @@ public static class HostApp
         builder.Services.AddSingleton(hub);
 
         var app = builder.Build();
+        // L1: the loopback transport's checks come before anything else answers.
+        if (gate is not null) app.Use(gate.InvokeAsync);
         app.Use(async (context, next) =>
         {
             try

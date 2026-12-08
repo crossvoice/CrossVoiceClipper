@@ -7,6 +7,10 @@ public static class ApiInfo
 {
     public const int Version = 1;
     public const string BaseAddress = "http://clipper.host/";
+
+    /// <summary>L1: the loopback transport's cookie, which carries the Host's per-start key. It is named after the Host's
+    /// port, since a browser shares the cookies of one host between its ports.</summary>
+    public static string LoopbackCookie(int port) => "clipper-" + port.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
 public sealed record StatusDto(string Version, int ApiVersion, int ProcessId);

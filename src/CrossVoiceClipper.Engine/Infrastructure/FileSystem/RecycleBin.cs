@@ -21,6 +21,7 @@ internal interface IRecycleBin
 /// <summary>The Windows Recycle Bin (D58). Windows recycles an item only when it is no larger
 /// than the volume's maximum Recycle Bin size and the volume keeps deleted files at all;
 /// otherwise it deletes the item permanently. Clipper checks that first so it can warn.</summary>
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 internal sealed class WindowsRecycleBin : IRecycleBin
 {
     const string VolumesKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume";
