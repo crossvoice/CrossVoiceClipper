@@ -390,3 +390,49 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .play-button:disabled { opacity: .5; cursor: default; }
 .ck { width: 16px; height: 16px; border: 1.5px solid var(--secondary); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .ck.on { background: var(--accent); border-color: var(--accent); }
+
+/* L3.3: Voces (51 A with 52 A and 56 A, D160): the characters and what asks on the left, the selected entry on the right with the
+   character's meter at the foot outside what scrolls. */
+.tab .count.warn { color: var(--warning); background: var(--warn-background); }
+.voices { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; flex: 1; min-height: 0; }
+.voices-list { display: flex; flex-direction: column; padding: 0; min-height: 0; }
+.voices-list-scroll { overflow: auto; min-height: 0; padding: 0 8px 10px; }
+.voices-eyebrow { font-size: var(--small); letter-spacing: .06em; font-weight: 600; color: var(--muted); margin: 14px 0 8px 12px; }
+.voice-entry { display: flex; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 4px; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--text); cursor: pointer; align-items: center; }
+.voice-entry:hover { background: var(--raised); }
+.voice-entry.on { background: var(--selected); border-color: var(--accent); }
+.voice-avatar { width: 38px; height: 38px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; align-self: flex-start;
+  margin-top: 1px; background: var(--raised); border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--secondary); }
+.voice-avatar.dashed { background: transparent; border: 1px dashed var(--secondary); }
+.voices-panel { display: flex; flex-direction: column; padding: 0; min-height: 0; }
+.voices-panel.question { background: linear-gradient(135deg, #0E2238 0%, #0F1824 55%, #101318 100%); border-color: var(--accent-border); }
+.voices-panel .banner { padding: 12px 14px; }
+.voices-scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px 10px 18px 22px; }
+.voices-state { background: var(--row-hover); padding: 16px 18px; margin-top: 18px; }
+.phrase-row { background: var(--row-hover); border: 1px solid var(--border); border-radius: 8px; padding: 11px 12px; margin: 0 12px 10px 0; }
+.phrase-row.surface { background: var(--surface); }
+.phrase-head { display: flex; gap: 12px; align-items: flex-start; min-width: 0; flex: 1; }
+.phrase-indent { margin-left: 46px; }
+.phrase-play { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); flex: none;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0 0 0 2px; }
+.phrase-play:hover { border-color: var(--secondary); }
+.phrase-play.on { border-color: var(--accent); color: var(--accent); padding: 0; }
+.voice-chip { padding: 4px 10px 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; margin-bottom: 1px; }
+.voice-chip:hover { border-color: var(--secondary); }
+.voice-chip.add { color: var(--secondary); }
+.voice-chip.gap { margin-left: 7px; }
+.voice-chip.on { background: var(--selected); border-color: var(--accent); font-weight: 600; }
+.voice-chip.on.negative { background: var(--warn-background); border-color: var(--warning); color: var(--warning); }
+.field.voice-name-field { width: 200px; min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.voice-meter { padding: 0 24px 18px 22px; flex: none; }
+.voice-count { background: var(--row-hover); padding: 14px 16px; align-self: start; }
+.gauge-label-row { position: relative; height: 18px; margin-top: 8px; }
+.gauge-label { position: absolute; top: 0; transform: translateX(-100%); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.gauge { position: relative; height: 16px; margin-top: 2px; border-radius: 8px; background: var(--raised); }
+.gauge-zones { position: absolute; inset: 0; display: flex; opacity: .22; border-radius: 8px; overflow: hidden; }
+.gauge-zones i:nth-child(1) { background: var(--warning); }
+.gauge-zones i:nth-child(2) { background: var(--accent); }
+.gauge-zones i:nth-child(3) { background: var(--active); }
+.gauge-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #E7BF70 0%, #58A6FF 70%, #69DA9B 100%); background-size: 100% 100%; }
+.gauge-needle { position: absolute; right: -1px; top: -2px; bottom: -2px; width: 3px; border-radius: 1.5px; background: var(--text); }

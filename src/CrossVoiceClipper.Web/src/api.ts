@@ -10,6 +10,7 @@ import { ErrorCodes } from './generated/contracts';
 import type {
   LinkCheckDto, OpenProjectDto, ProjectSourcesDto, SourceAddRequest, SourcesAddedDto, SourceTrackChoice, TrackProbeDto, UploadDto, WaveformDto,
 } from './generated/contracts';
+import type { PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -244,6 +245,20 @@ export const api = {
   probeTracks: (id: string, kind: SourceAddRequest['kind'], paths: string[]) => post<TrackProbeDto>(`projects/${id}/sources/tracks`, { kind, paths }),
   trackAudio: (path: string, track: number, startMs: number, lengthMs: number, signal?: AbortSignal) =>
     bytesOf('POST', 'tracks/audio', { path, track, startMs, lengthMs }, signal),
+
+  // L3.3: S4's voices (Technical Architecture §11).
+  voices: (id: string, pool: number) => get<ProjectVoicesDto>(`projects/${id}/voices?pool=${pool}`),
+  addVoice: (id: string, name: string) => post<VoiceDto>(`projects/${id}/voices`, { name }),
+  voice: (id: string, voiceId: string) => get<VoiceDetailDto>(`projects/${id}/voices/${voiceId}`),
+  renameVoice: (id: string, voiceId: string, name: string) => put<VoiceDto>(`projects/${id}/voices/${voiceId}/name`, { name }),
+  removeVoice: (id: string, voiceId: string) => del<void>(`projects/${id}/voices/${voiceId}`),
+  setVoiceStrictness: (id: string, voiceId: string, minSimilarity: number | null, margin: number | null) =>
+    put<VoiceDto>(`projects/${id}/voices/${voiceId}/strictness`, { minSimilarity, margin }),
+  setPhraseLabel: (id: string, phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newVoiceName: string | null) =>
+    put<void>(`projects/${id}/phrases/${esc(phraseId)}/label`, { kind, voiceId, newVoiceName }),
+  answerSource: (id: string, itemId: string, voiceId: string | null, newVoiceName: string | null) =>
+    put<void>(`projects/${id}/sources/items/${itemId}/answer`, { voiceId, newVoiceName }),
+  declineSingleVoice: (id: string, itemId: string) => post<void>(`projects/${id}/sources/items/${itemId}/decline-single`),
 };
 
 export type { SourceTrackChoice };

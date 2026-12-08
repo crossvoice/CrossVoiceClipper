@@ -1,0 +1,863 @@
+// L3.3: the project's «Voces» tab (S4, screen 51 A with 52 A and 56 A, D85–D94, D160), the Desktop's VoicesView and VoicesViewModel
+// one to one: «Por confirmar» («Muestras por asignar» and the single-voice questions) and the characters on the left; on the right the
+// selected entry, with the character's meter pinned at the foot outside what scrolls; the 51 sheet's banners. The samples play in the
+// browser from pieces the Host decodes exactly (D89), from a little before to a little after the phrase with a short fade (D94).
+// Rows are kept by key, so an open name field, a focus or a slider being moved stay when another tab answers.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api, ApiError } from '../api';
+import { useShell } from '../App';
+import { PcmPlayer } from '../audio';
+import { Button, Pill, type PillKind } from '../components';
+import { useConfirm } from '../confirm';
+import { initials, percent as percentText } from '../display';
+import {
+  ErrorCodes, ProcessingLimits, VoiceStrictnessSteps, type AnsweredItemDto, type PhraseDto, type PhraseLabelKind, type ProjectVoicesDto,
+  type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto,
+} from '../generated/contracts';
+import { plural, t, tf, useLanguage } from '../i18n';
+import { Icon } from '../icons';
+import { MoreMenu } from '../menu';
+import { useModelsSummary } from '../models/summary';
+import { clock, linkKind } from '../sources/text';
+import type { ProjectVoices } from './model';
+import { duration, matchStep, nameError, seconds, stepLabel, stepLower, voiceError, isNameError, type Step } from './text';
+import { VoiceNameDialog } from './VoiceNameDialog';
+
+type Kind = 'pool' | 'character' | 'question';
+type Selection = { kind: Kind; id: string };
+
+const PoolId = '';
+const sameSelection = (a: Selection | null, b: Selection | null) => a?.kind === b?.kind && a?.id === b?.id;
+
+/** What every panel needs from the tab: the data, playback and the label call. */
+type Context = {
+  projectId: string;
+  /** Moves on when a phrase is played, so its row lets an earlier error go (the Desktop's PlayCommand). */
+  played: { id: string; at: number } | null;
+  data: ProjectVoicesDto;
+  version: number;
+  playing: string | null;
+  playFailed: string | null;
+  toggle: (phrase: PhraseDto) => void;
+  label: (phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newName: string | null) => Promise<unknown>;
+  refresh: () => Promise<void>;
+};
+
+function exists(data: ProjectVoicesDto, selection: Selection): boolean {
+  if (selection.kind === 'character') return data.voices.some(v => v.id === selection.id);
+  if (selection.kind === 'question') return data.questions.some(q => q.itemId === selection.id);
+  return true;
+}
+
+/** «Muestras por asignar» when it has samples, else what asks first, else the first character. */
+function defaultSelection(data: ProjectVoicesDto): Selection {
+  if (data.pool.length > 0) return { kind: 'pool', id: PoolId };
+  if (data.questions.length > 0) return { kind: 'question', id: data.questions[0]!.itemId };
+  if (data.voices.length > 0) return { kind: 'character', id: data.voices[0]!.id };
+  return { kind: 'pool', id: PoolId };
+}
+
+export function VoicesTab({ projectId, voices, onShowSources }: { projectId: string; voices: ProjectVoices; onShowSources: () => void }) {
+  useLanguage();
+  const shell = useShell();
+  const models = useModelsSummary();
+  const { data, version, refresh, more } = voices;
+  const [selection, setSelection] = useState<Selection | null>(null);
+  // A character to select as soon as the data has it: one just added, or answered for by name.
+  const wanted = useRef<Selection | null>(null);
+  const wantedName = useRef<string | null>(null);
+  const [dialog, setDialog] = useState<{ rename: VoiceDto | null } | null>(null);
+  const [confirmDialog, ask] = useConfirm();
+  const [origins, setOrigins] = useState<Record<string, string>>({});
+
+  // ------------------------------------------------------------------ playback (D89, D94)
+  const player = useRef<PcmPlayer | null>(null);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [playFailed, setPlayFailed] = useState<string | null>(null);
+  const [played, setPlayed] = useState<{ id: string; at: number } | null>(null);
+  const playingRef = useRef<string | null>(null);
+  const stop = useCallback(() => {
+    player.current?.stop();
+    playingRef.current = null;
+    setPlaying(null);
+  }, []);
+  const toggle = useCallback((phrase: PhraseDto) => {
+    setPlayFailed(null);
+    setPlayed({ id: phrase.id, at: Date.now() });
+    if (playingRef.current === phrase.id) { stop(); return; }
+    stop();
+    if (phrase.audioPath === null) { setPlayFailed(phrase.id); return; }
+    const p = player.current ??= new PcmPlayer();
+    p.onEnded = () => { playingRef.current = null; setPlaying(null); };
+    p.onFailed = () => { playingRef.current = null; setPlaying(null); setPlayFailed(phrase.id); };
+    playingRef.current = phrase.id;
+    setPlaying(phrase.id);
+    p.play((start, length, signal) => api.sourceAudio(projectId, phrase.itemId, start, length, signal),
+      phrase.playStartMs ?? phrase.startMs, phrase.playEndMs ?? phrase.endMs, true);
+  }, [projectId, stop]);
+  // Leaving the tab or the page stops what plays and lets the copy go.
+  useEffect(() => () => { player.current?.dispose(); player.current = null; }, []);
+
+  /** A label for a phrase (D87 point 4); null when it worked. «+ Otro personaje» gives a name. */
+  const label = useCallback(async (phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newName: string | null) => {
+    // A suggestion that leaves the list stops sounding.
+    if (playingRef.current === phraseId) stop();
+    try {
+      await api.setPhraseLabel(projectId, phraseId, kind, voiceId, newName);
+    } catch (failure) {
+      if (!isNameError(failure)) await refresh();
+      return failure;
+    }
+    await refresh();
+    return null;
+  }, [projectId, refresh, stop]);
+
+  // ------------------------------------------------------------------ selection
+  useEffect(() => {
+    if (!data) return;
+    let next = selection;
+    if (wantedName.current !== null) {
+      const name = wantedName.current.toLowerCase();
+      const named = data.voices.find(v => v.name.toLowerCase() === name);
+      if (named) { wanted.current = { kind: 'character', id: named.id }; wantedName.current = null; }
+    }
+    if (wanted.current && exists(data, wanted.current)) { next = wanted.current; wanted.current = null; }
+    if (!next || !exists(data, next)) next = defaultSelection(data);
+    if (!sameSelection(next, selection)) setSelection(next);
+  }, [data, selection]);
+  const current = data && selection && exists(data, selection) ? selection : data ? defaultSelection(data) : null;
+  const choose = (next: Selection) => {
+    wanted.current = null;
+    wantedName.current = null;
+    setSelection(next);
+  };
+  // Another panel stops what plays.
+  const panelKey = current ? current.kind + ':' + current.id : '';
+  useEffect(() => { stop(); }, [panelKey, stop]);
+
+  // A link's question says what kind of link it is, as Fuentes does.
+  const linkSources = data?.questions.filter(q => q.sourceKind === 'Link').map(q => q.sourceId).join('|') ?? '';
+  useEffect(() => {
+    if (!linkSources) return;
+    let cancelled = false;
+    api.sources(projectId).then(s => {
+      if (!cancelled) setOrigins(Object.fromEntries(s.sources.map(x => [x.id, x.origin])));
+    }, () => {});
+    return () => { cancelled = true; };
+  }, [projectId, linkSources]);
+  const kindText = (question: SingleVoiceQuestionDto) => question.sourceKind === 'Folder' ? t('Sources.Kind.Episode')
+    : question.sourceKind === 'Link' ? (origins[question.sourceId] ? linkKind(origins[question.sourceId]!) : t('Sources.Kind.Link'))
+    : t('Sources.Kind.File');
+
+  if (!data || !current) return <div className="center-fill"><span className="spinner" /></div>;
+
+  const ctx: Context = { projectId, played, data, version, playing, playFailed, toggle, label, refresh };
+  const min = data.minReferences;
+
+  // ------------------------------------------------------------------ actions
+  const remove = async (voice: VoiceDto) => {
+    let text = voice.references > 0 ? plural('Voices.Remove.Text', voice.references) : t('Voices.Remove.TextNone');
+    if (voice.answeredSources > 0) text += ' ' + tf('Voices.Remove.Answers', { name: voice.name });
+    const removed = await ask({
+      caption: t('Voices.Remove.Caption'), question: tf('Voices.Remove.Question', { name: voice.name }), consequence: text,
+      action: t('Voices.Remove.Action'), danger: true, run: () => api.removeVoice(projectId, voice.id),
+    });
+    if (!removed) return;
+    setSelection(null);
+    await refresh();
+  };
+  const answer = async (itemId: string, voiceId: string | null, newName: string | null) => {
+    await api.answerSource(projectId, itemId, voiceId, newName);
+    if (voiceId) wanted.current = { kind: 'character', id: voiceId };
+    else wantedName.current = newName;
+    await refresh();
+  };
+  const decline = async (itemId: string) => {
+    await api.declineSingleVoice(projectId, itemId);
+    setSelection(null);
+    await refresh();
+  };
+
+  // ------------------------------------------------------------------ the left panel's entries
+  const entryLine = (s: Selection): string => {
+    if (s.kind === 'character') {
+      const voice = data.voices.find(v => v.id === s.id);
+      if (!voice) return '';
+      if (voice.references === 0) return t('Voices.Entry.None');
+      const count = plural('Voices.Entry.References', voice.references);
+      const second = voice.references < min ? plural('Voices.Entry.Missing', min - voice.references)
+        : tf('Voices.Entry.Step', { step: voice.strictness.automatic ? t('Voices.Step.Automatic') : stepLower(voice.strictness) });
+      return tf('Voices.Join', { first: count, second });
+    }
+    if (s.kind === 'question') {
+      const question = data.questions.find(q => q.itemId === s.id);
+      return question ? tf('Voices.Question.Line', { kind: kindText(question) }) : '';
+    }
+    const files = plural('Voices.Pool.Files', data.itemsPrepared);
+    return data.pool.length === 0 ? files : tf('Voices.Pool.Entry', { assigned: data.poolAssigned, total: data.pool.length, files });
+  };
+  const entryState = (s: Selection): [string, string] => {
+    if (s.kind === 'question') return [t('Voices.Question.State'), 'var(--warning)'];
+    if (s.kind === 'pool') return ['', 'var(--warning)'];
+    const voice = data.voices.find(v => v.id === s.id);
+    switch (voice?.state) {
+      case 'Recognized': return [voice.learning !== null ? tf('Voices.State.RecognizedLearned', { percent: Math.round(voice.learning * 100) }) : t('Voices.State.RecognizedLearning'), 'var(--active)'];
+      case 'NeedsMore': return [t('Voices.State.NeedsMore'), 'var(--warning)'];
+      case 'AnsweredOnly': return [t('Voices.State.AnsweredOnly'), 'var(--active)'];
+      case 'NoReferences': return [t('Voices.State.NoReferences'), 'var(--muted)'];
+      default: return ['', 'var(--muted)'];
+    }
+  };
+  const entry = (s: Selection, title: string) => {
+    const on = sameSelection(s, current);
+    const [state, color] = entryState(s);
+    return (
+      <button type="button" key={s.kind + s.id} className={'voice-entry' + (on ? ' on' : '')} aria-pressed={on} onClick={() => choose(s)}
+        data-testid={s.kind === 'character' ? 'VoiceEntry' : s.kind === 'question' ? 'QuestionEntry' : 'PoolEntry'}>
+        {s.kind === 'character'
+          ? <span className="voice-avatar">{initials(title)}</span>
+          : <span className="voice-avatar dashed"><Icon name={s.kind === 'question' ? 'mic' : 'wave'} size={16} color="var(--accent)" /></span>}
+        <span className="grow">
+          <span className="strong ellipsis" style={{ display: 'block', fontSize: 15 }}>{title}</span>
+          <span className="secondary" style={{ display: 'block', fontSize: 13, marginTop: 2 }}>{entryLine(s)}</span>
+          {state && <span style={{ display: 'block', fontSize: 13, marginTop: 3, color }} data-testid="VoiceEntryState">{state}</span>}
+        </span>
+      </button>
+    );
+  };
+
+  const isQuestion = current.kind === 'question';
+  return (
+    <div className="voices" data-testid="VoicesTab">
+      <div className="panel voices-list" data-testid="VoicesList">
+        <div className="spread" style={{ padding: '16px 16px 4px 20px' }}>
+          <div className="section-title">{t('Voices.Title')}</div>
+          <Button kind="compact" icon="plus" onClick={() => setDialog({ rename: null })} testId="AddCharacter">{t('Voices.Add')}</Button>
+        </div>
+        <div className="voices-list-scroll">
+          <div className="voices-eyebrow">{t('Voices.Pending')}</div>
+          <div data-testid="VoicesPending">
+            {entry({ kind: 'pool', id: PoolId }, t('Voices.Pool.Title'))}
+            {data.questions.map(q => entry({ kind: 'question', id: q.itemId }, q.itemName))}
+          </div>
+          <div className="voices-eyebrow">{t('Voices.Characters')}</div>
+          {data.voices.length === 0 && (
+            <div className="small muted" style={{ margin: '0 12px 8px', fontSize: 13 }}>{t(data.questions.length > 0 ? 'Voices.NoCharactersQuestion' : 'Voices.NoCharacters')}</div>
+          )}
+          <div data-testid="VoicesCharacters">{data.voices.map(v => entry({ kind: 'character', id: v.id }, v.name))}</div>
+        </div>
+      </div>
+
+      <div className={'panel voices-panel' + (isQuestion ? ' question' : '')} data-testid="VoicesPanel">
+        {(!data.modelsReady || data.restartedItem !== null) && (
+          <div className="stack" style={{ gap: 4, padding: '18px 24px 0 22px' }}>
+            {!data.modelsReady && (
+              <div className="banner warn" data-testid="VoicesModelsMissing">
+                <Icon name="alert" size={18} color="var(--warning)" />
+                <div className="grow">
+                  <div className="strong">{t('Voices.Models.Title')}</div>
+                  <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>
+                    {models.downloading ? tf('Voices.Models.Downloading', { percent: percentText(models.percent) }) : t('Voices.Models.Text')}
+                  </div>
+                </div>
+                <Button kind="link" onClick={shell.showModels} testId="VoicesShowModels">{t('Voices.Models.Show')}</Button>
+              </div>
+            )}
+            {data.restartedItem !== null && (
+              <div className="banner warn" data-testid="VoicesRestarted">
+                <Icon name="refresh" size={18} color="var(--warning)" />
+                <div className="grow">
+                  <div className="strong">{t('Voices.Restarted.Title')}</div>
+                  <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>{tf('Voices.Restarted.Text', { file: data.restartedItem })}</div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {current.kind === 'pool' && <PoolPanel ctx={ctx} onMore={() => void more()} onShowSources={onShowSources} />}
+        {current.kind === 'character' && (
+          <CharacterPanel key={current.id} ctx={ctx} voiceId={current.id}
+            onRename={voice => setDialog({ rename: voice })} onRemove={voice => void remove(voice)} />
+        )}
+        {current.kind === 'question' && (() => {
+          const question = data.questions.find(q => q.itemId === current.id)!;
+          return <QuestionPanel key={current.id} ctx={ctx} question={question} onAnswer={answer} onDecline={decline} />;
+        })()}
+      </div>
+      {dialog && (
+        <VoiceNameDialog projectId={projectId} rename={dialog.rename} onClose={() => setDialog(null)}
+          onDone={voice => {
+            const added = dialog.rename === null;
+            setDialog(null);
+            if (added) wanted.current = { kind: 'character', id: voice.id };
+            void refresh();
+          }} />
+      )}
+      {confirmDialog}
+    </div>
+  );
+}
+
+// ==================================================================== a phrase
+
+/** The round play button, the phrase in quotes and where it is: «S01E03 · 12:41 · 2,8 s». */
+function PhraseHead({ ctx, phrase, meta }: { ctx: Context; phrase: PhraseDto; meta?: string }) {
+  const on = ctx.playing === phrase.id;
+  const tip = t(on ? 'Voices.Stop' : 'Voices.Play');
+  const where = tf('Voices.Meta', { item: phrase.itemName, time: clock(phrase.startMs), length: seconds(phrase.endMs - phrase.startMs) });
+  return (
+    <div className="phrase-head">
+      <button type="button" className={'phrase-play' + (on ? ' on' : '')} onClick={() => ctx.toggle(phrase)} title={tip} aria-label={tip} data-testid="PhrasePlay">
+        <Icon name={on ? 'stop' : 'play'} size={12} />
+      </button>
+      <div className="grow">
+        <div className="strong" style={{ fontSize: 15 }} data-testid="PhraseText">{tf('Voices.Quote', { text: phrase.text.trim() })}</div>
+        <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>{meta ?? where}</div>
+      </div>
+    </div>
+  );
+}
+
+function PlayError({ ctx, phrase }: { ctx: Context; phrase: PhraseDto }) {
+  return ctx.playFailed === phrase.id ? <div className="error-text phrase-indent" role="alert" data-testid="PhrasePlayError">{t('Voices.PlayFailed')}</div> : null;
+}
+
+// ==================================================================== «Muestras por asignar» (51 A)
+
+function PoolPanel({ ctx, onMore, onShowSources }: { ctx: Context; onMore: () => void; onShowSources: () => void }) {
+  const { data } = ctx;
+  const rows = data.pool;
+  const has = rows.length > 0;
+  // The 51 sheet's empty states: no sources yet, preparing (case 1), waiting for the models, nothing left.
+  const noSources = data.itemsTotal === 0 && !has;
+  const preparing = !has && data.itemsTotal > 0 && data.modelsReady && data.itemsPrepared < data.itemsTotal;
+  const waiting = !has && data.itemsTotal > 0 && !data.modelsReady && data.itemsPrepared < data.itemsTotal;
+  const done = !has && !noSources && !preparing && !waiting;
+  return (
+    <div className="voices-scroll">
+      <div className="spread" style={{ alignItems: 'flex-start' }}>
+        <div style={{ marginRight: 20 }}>
+          <div className="section-title" style={{ fontSize: 24 }} data-testid="VoicesPanelTitle">{t('Voices.Pool.Title')}</div>
+          <div className="secondary" style={{ fontSize: 13, marginTop: 4 }}>{t('Voices.Pool.Subtitle')}</div>
+        </div>
+        <div className="row">
+          {has && <Pill kind="info" testId="PoolAssigned">{tf('Voices.Pool.Assigned', { assigned: data.poolAssigned, total: rows.length })}</Pill>}
+          {data.poolMore > 0 && <Button icon="refresh" onClick={onMore} testId="VoicesMore">{t('Voices.Pool.More')}</Button>}
+        </div>
+      </div>
+      {(noSources || preparing || waiting || done) && (
+        <div className="panel tight voices-state" data-testid="VoicesPoolState">
+          <div className="row" style={{ gap: 10 }}>
+            {preparing && <span className="dotc" />}
+            <span className="strong" style={{ fontSize: 15 }}>
+              {t(noSources ? 'Voices.Empty.Title' : preparing ? 'Voices.Preparing.Title' : waiting ? 'Voices.Waiting.Title' : 'Voices.Done.Title')}
+            </span>
+          </div>
+          <div className="secondary" style={{ fontSize: 13, marginTop: 6 }}>
+            {noSources ? t('Voices.Empty.Text') : preparing ? tf('Voices.Preparing.Text', { prepared: data.itemsPrepared, total: data.itemsTotal })
+              : waiting ? t('Voices.Waiting.Text') : t('Voices.Done.Text')}
+          </div>
+          {preparing && <div className="bar" style={{ marginTop: 12 }}><i style={{ width: `${(100 * data.itemsPrepared) / data.itemsTotal}%` }} /></div>}
+          {noSources && <div style={{ marginTop: 12 }}><Button kind="compact" icon="arrow" onClick={onShowSources} testId="VoicesShowSources">{t('Project.Sources.Show')}</Button></div>}
+        </div>
+      )}
+      <div style={{ marginTop: 16 }} data-testid="VoicesSamples">
+        {rows.map(phrase => <SampleRow key={phrase.id} ctx={ctx} phrase={phrase} voices={data.voices} />)}
+      </div>
+    </div>
+  );
+}
+
+type Chip = { kind: 'character' | 'add' | 'notListed' | 'mixed'; voiceId: string | null; name: string | null };
+
+/** A sample with its «¿Quién habla?» chips. «+ Otro personaje» opens a name field in its place that creates the character with this
+ * sample; a click on the assigned chip clears the answer. */
+function SampleRow({ ctx, phrase, voices }: { ctx: Context; phrase: PhraseDto; voices: VoiceDto[] }) {
+  const [local, setLocal] = useState<{ kind: PhraseLabelKind | null; voiceId: string | null } | null>(null);
+  const [naming, setNaming] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [nameFailure, setNameFailure] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  // Every refresh confirms the answer: what was shown at once gives way to what the Host has.
+  useEffect(() => { setLocal(null); }, [phrase]);
+  useEffect(() => { if (ctx.played?.id === phrase.id) setError(null); }, [ctx.played, phrase.id]);
+
+  const labelKind = local ? local.kind : phrase.label;
+  const labelVoice = local ? local.voiceId : phrase.voiceId;
+  const assigned = (chip: Chip) => chip.kind === 'character' ? (labelKind === 'Voice' || labelKind === 'Noisy') && labelVoice === chip.voiceId
+    : chip.kind === 'notListed' ? labelKind === 'Other' : chip.kind === 'mixed' ? labelKind === 'Mixed' : false;
+  const chips: Chip[] = [
+    ...voices.map(v => ({ kind: 'character' as const, voiceId: v.id, name: v.name })),
+    { kind: 'add', voiceId: null, name: null }, { kind: 'notListed', voiceId: null, name: null }, { kind: 'mixed', voiceId: null, name: null },
+  ];
+  const cancelName = () => { setNaming(false); setNewName(''); setNameFailure(null); };
+
+  const choose = async (chip: Chip) => {
+    if (chip.kind === 'add') { setNewName(''); setNaming(true); return; }
+    setError(null);
+    const kind: PhraseLabelKind | null = assigned(chip) ? null : chip.kind === 'notListed' ? 'Other' : chip.kind === 'mixed' ? 'Mixed' : 'Voice';
+    const voice = kind === 'Voice' ? chip.voiceId : null;
+    // The answer shows at once; the refresh that follows confirms it.
+    setLocal({ kind, voiceId: voice });
+    const failure = await ctx.label(phrase.id, kind, voice, null);
+    if (failure === null) return;
+    setLocal(null);
+    setError(voiceError(failure));
+  };
+  const confirmName = async () => {
+    const name = newName.trim();
+    if (name.length === 0) { cancelName(); return; }
+    const failure = await ctx.label(phrase.id, 'Voice', null, name);
+    if (failure === null) cancelName();
+    else setNameFailure(nameError(failure));
+  };
+
+  return (
+    <div className="phrase-row" data-testid="SampleRow" data-phrase={phrase.id}>
+      <PhraseHead ctx={ctx} phrase={phrase} />
+      <div className="phrase-indent" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', marginTop: 9 }}>
+        <span className="secondary nowrap" style={{ fontSize: 13, margin: '5px 8px 0 0' }}>{t('Voices.Who')}</span>
+        <div className="chips">
+          {chips.map(chip => {
+            if (chip.kind === 'add' && naming) {
+              return (
+                <input key="add" className={'field voice-name-field' + (nameFailure ? ' invalid' : '')} value={newName} maxLength={40} autoFocus
+                  placeholder={t('Voices.Chip.NameHint')} aria-label={t('Voices.Chip.NameHint')} data-testid="NewCharacterName"
+                  onChange={e => { setNewName(e.target.value); setNameFailure(null); }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') { e.preventDefault(); void confirmName(); }
+                    // Firefox's own Escape could stop the page's live connection (L3.2): it is kept from the browser.
+                    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelName(); }
+                  }} />
+              );
+            }
+            const on = assigned(chip);
+            const text = chip.kind === 'add' ? t('Voices.Chip.Other') : chip.kind === 'notListed' ? t('Voices.Chip.NotListed')
+              : chip.kind === 'mixed' ? t('Voices.Chip.Mixed') : chip.name ?? '';
+            const negative = chip.kind === 'notListed' || chip.kind === 'mixed';
+            return (
+              <button type="button" key={chip.kind + (chip.voiceId ?? '')} onClick={() => void choose(chip)} title={on ? t('Voices.Chip.Clear') : undefined}
+                className={'voice-chip' + (on ? ' on' : '') + (on && negative ? ' negative' : '') + (chip.kind === 'add' ? ' add' : '') + (chip.kind === 'notListed' ? ' gap' : '')}
+                aria-pressed={on} data-testid={chip.kind === 'character' ? 'SpeakerChip' : chip.kind === 'add' ? 'ChipOther' : chip.kind === 'notListed' ? 'ChipNotListed' : 'ChipMixed'}>
+                {text}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {nameFailure && <div className="error-text phrase-indent" role="alert" data-testid="NewCharacterError">{nameFailure}</div>}
+      {error && <div className="error-text phrase-indent" role="alert" data-testid="SampleError">{error}</div>}
+      <PlayError ctx={ctx} phrase={phrase} />
+    </div>
+  );
+}
+
+// ==================================================================== a character (51, shared; D90–D94, 56 A)
+
+function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
+  ctx: Context; voiceId: string; onRename: (voice: VoiceDto) => void; onRemove: (voice: VoiceDto) => void;
+}) {
+  const { data, projectId, refresh } = ctx;
+  const [detail, setDetail] = useState<VoiceDetailDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+  const [referencesOpen, setReferencesOpen] = useState(false);
+  const [rejected, setRejected] = useState<{ phrase: PhraseDto; kind: PhraseLabelKind } | null>(null);
+  const voice = data.voices.find(v => v.id === voiceId) ?? detail?.voice ?? null;
+  const min = data.minReferences;
+  useEffect(() => {
+    const id = ctx.played?.id;
+    if (id) setRowErrors(current => { if (!(id in current)) return current; const next = { ...current }; delete next[id]; return next; });
+  }, [ctx.played]);
+
+  // The references, suggestions and count, from the Host; asked again after every refresh.
+  useEffect(() => {
+    let cancelled = false;
+    api.voice(projectId, voiceId).then(next => { if (!cancelled) setDetail(next); }, failure => {
+      // Removed a moment ago: the tab chooses another entry.
+      if (!cancelled && !(failure instanceof ApiError && failure.code === ErrorCodes.VoiceNotFound)) setError(voiceError(failure));
+    });
+    return () => { cancelled = true; };
+  }, [projectId, voiceId, ctx.version]);
+
+  // ---------------------------------------------------------------- the strictness (D15, D88, D91)
+  const automatic = voice?.strictness.automatic ?? true;
+  const [similarity, setSimilarity] = useState(() => Math.round((voice?.strictness.minSimilarity ?? ProcessingLimits.DefaultMinSimilarity) * 100));
+  const [margin, setMargin] = useState(() => Math.round((voice?.strictness.margin ?? ProcessingLimits.DefaultMargin) * 100));
+  const [manualOpenState, setManualOpen] = useState(false);
+  const [customize, setCustomize] = useState(false);
+  const timer = useRef<number | null>(null);
+  const saving = useRef(false);
+  const values = useRef({ similarity, margin });
+  values.current = { similarity, margin };
+  // A value being moved keeps what the user set until it is saved.
+  const stored = voice ? `${voice.strictness.minSimilarity}|${voice.strictness.margin}` : '';
+  useEffect(() => {
+    if (!voice || timer.current !== null || saving.current) return;
+    setSimilarity(Math.round(voice.strictness.minSimilarity * 100));
+    setMargin(Math.round(voice.strictness.margin * 100));
+    // Every refresh, as the Desktop's ReadStrictness: after a failed save the values never stored go (review of L3.3).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stored, ctx.version]);
+  const leaving = useRef({ projectId, voiceId, refresh });
+  leaving.current = { projectId, voiceId, refresh };
+  useEffect(() => () => {
+    if (timer.current === null) return;
+    window.clearTimeout(timer.current);
+    timer.current = null;
+    // A slider moved less than 400 ms before leaving the character is still saved (review of L3.3).
+    const { projectId: project, voiceId: id, refresh: again } = leaving.current;
+    api.setVoiceStrictness(project, id, values.current.similarity / 100, values.current.margin / 100).then(() => again(), () => again());
+  }, []);
+
+  const save = async (min_: number | null, margin_: number | null) => {
+    saving.current = true;
+    setError(null);
+    try {
+      await api.setVoiceStrictness(projectId, voiceId, min_ === null ? null : Math.round(min_ * 100) / 100, margin_ === null ? null : Math.round(margin_ * 100) / 100);
+    } catch (failure) {
+      setError(voiceError(failure));
+    } finally {
+      saving.current = false;
+    }
+    await refresh();
+  };
+  const clearTimer = () => { if (timer.current !== null) { window.clearTimeout(timer.current); timer.current = null; } };
+  const change = (nextSimilarity: number, nextMargin: number) => {
+    if (nextSimilarity === similarity && nextMargin === margin) return;
+    setSimilarity(nextSimilarity);
+    setMargin(nextMargin);
+    clearTimer();
+    timer.current = window.setTimeout(() => { timer.current = null; void save(values.current.similarity / 100, values.current.margin / 100); }, 400);
+  };
+  /** While automatic no step is chosen, so any step, the current values' too, fixes them. */
+  const isStep = (step: Step) => !automatic && matchStep(similarity / 100, margin / 100) === step;
+  const applyStep = (step: Step) => {
+    if (isStep(step)) return;
+    setSimilarity(Math.round(step.minSimilarity * 100));
+    setMargin(Math.round(step.margin * 100));
+    clearTimer();
+    void save(step.minSimilarity, step.margin);
+  };
+  const backToAutomatic = () => {
+    // A slider moved a moment ago must not fix the values again after this.
+    clearTimer();
+    setManualOpen(false);
+    setCustomize(false);
+    void save(null, null);
+  };
+  const manualOpen = manualOpenState || !automatic;
+  const showFix = automatic && !manualOpen;
+  const showAutomatic = !automatic || manualOpenState;
+
+  if (!voice) return <div className="voices-scroll"><div className="center-fill"><span className="spinner" /></div></div>;
+
+  const name = voice.name;
+  const recognized = voice.state === 'Recognized';
+  const pillText = recognized ? plural('Voices.Character.Recognized', voice.references) : tf('Voices.Character.Progress', { count: voice.references, min });
+  const pillKind: PillKind = recognized ? 'ok' : voice.state === 'AnsweredOnly' ? '' : 'warn';
+  const subtitle = voice.state === 'Recognized' ? t('Voices.Character.Text.Recognized')
+    : voice.state === 'NeedsMore' ? plural('Voices.Character.Text.NeedsMore', min - voice.references)
+    : voice.state === 'AnsweredOnly' ? tf('Voices.Character.Text.Answered', { min }) : tf('Voices.Character.Text.None', { min });
+  const references = detail?.references ?? [];
+  const suggestions = detail?.suggestions ?? [];
+  const answered = data.answered.filter(a => a.voiceId === voiceId);
+  const empty = detail !== null && references.length === 0 && suggestions.length === 0 && answered.length === 0;
+  const count = detail?.count ?? null;
+
+  const rowError = (id: string, message: string | null) => setRowErrors(current => {
+    const next = { ...current };
+    if (message === null) delete next[id]; else next[id] = message;
+    return next;
+  });
+  const yes = async (phrase: PhraseDto) => {
+    rowError(phrase.id, null);
+    const failure = await ctx.label(phrase.id, 'Voice', voiceId, null);
+    if (failure !== null) rowError(phrase.id, voiceError(failure));
+  };
+  /** «No» (D90), «Es X, con ruido» (D92) and «No está claro» (D91): the phrase leaves the list, and «Deshacer» puts it back. */
+  const leave = async (phrase: PhraseDto, kind: PhraseLabelKind) => {
+    rowError(phrase.id, null);
+    setError(null);
+    const failure = await ctx.label(phrase.id, kind, kind === 'Mixed' ? null : voiceId, null);
+    if (failure !== null) setError(voiceError(failure));
+    else setRejected({ phrase, kind });
+  };
+  const undo = async () => {
+    if (!rejected) return;
+    setError(null);
+    // Back to what the phrase had before the answer: nothing, or a «No es de la lista» said for another character (D90).
+    const phrase = rejected.phrase;
+    const failure = phrase.label === 'Other' ? await ctx.label(phrase.id, 'Other', phrase.voiceId, null) : await ctx.label(phrase.id, null, null, null);
+    if (failure !== null) setError(voiceError(failure));
+    else setRejected(null);
+  };
+  const removeReference = async (phrase: PhraseDto) => {
+    rowError(phrase.id, null);
+    const failure = await ctx.label(phrase.id, null, null, null);
+    if (failure !== null) rowError(phrase.id, voiceError(failure));
+  };
+  const changeAnswer = async (item: AnsweredItemDto) => {
+    rowError(item.itemId, null);
+    try { await api.answerSource(projectId, item.itemId, null, null); }
+    catch (failure) { rowError(item.itemId, voiceError(failure)); return; }
+    await refresh();
+  };
+
+  // ---------------------------------------------------------------- the meter (D91, D93, D94)
+  const learning = voice.learning;
+  const hasLearning = recognized && learning !== null;
+  const learningPercent = Math.round((learning ?? 0) * 100);
+  const security = Math.round((voice.security ?? 1) * 100);
+  const meterText = !recognized
+    ? (voice.state === 'AnsweredOnly' ? '' : plural('Voices.Meter.Missing', Math.max(1, min - voice.references)))
+    : (count ? tf('Voices.Meter.Decided', { name, percent: security, doubtful: plural('Voices.Count.Doubtful', count.doubtful) })
+      : tf('Voices.Meter.DecidedShort', { name, percent: security }))
+      + ' ' + t(learning === null ? 'Voices.Meter.StillLearning' : automatic ? 'Voices.Meter.Text' : 'Voices.Meter.TextManual');
+  const showMeter = voice.state !== 'AnsweredOnly';
+
+  return (
+    <>
+      <div className="voices-scroll">
+        <div className="spread" style={{ alignItems: 'flex-start' }}>
+          <div style={{ marginRight: 20, minWidth: 0 }}>
+            <div className="row" style={{ gap: 12 }}>
+              <div className="section-title ellipsis" style={{ fontSize: 24, maxWidth: 460 }} data-testid="VoicesPanelTitle">{name}</div>
+              <Pill kind={pillKind} testId="VoicePill">{pillText}</Pill>
+            </div>
+            <div className="secondary" style={{ fontSize: 13, marginTop: 4 }}>{subtitle}</div>
+          </div>
+          <CharacterMenu voice={voice} onRename={onRename} onRemove={onRemove} />
+        </div>
+        {error && <div className="error-text" role="alert" style={{ marginTop: 10 }} data-testid="VoiceError">{error}</div>}
+
+        <div style={{ marginTop: 16 }}>
+          {rejected && (
+            <div className="row" style={{ margin: '8px 0', gap: 10 }} data-testid="Rejected">
+              <span className="secondary ellipsis" style={{ fontSize: 13, maxWidth: 720 }}>
+                {tf(rejected.kind === 'Mixed' ? 'Voices.Suggestion.UnclearDone' : rejected.kind === 'Noisy' ? 'Voices.Suggestion.NoisyDone' : 'Voices.Suggestion.Rejected',
+                  { text: rejected.phrase.text, name })}
+              </span>
+              <Button kind="link" onClick={() => void undo()} testId="UndoReject">{t('Voices.Suggestion.Undo')}</Button>
+            </div>
+          )}
+          <div data-testid="VoiceSuggestions">
+            {suggestions.map(phrase => (
+              <div key={phrase.id} className="phrase-row" data-testid="SuggestionRow" data-phrase={phrase.id}>
+                {/* D92: the answers under the phrase, next to its play button, as «¿Quién habla?» in the pool. */}
+                <PhraseHead ctx={ctx} phrase={phrase} />
+                <div className="phrase-indent row" style={{ flexWrap: 'wrap', gap: 8, marginTop: 9 }}>
+                  <span style={{ marginRight: 4 }}>
+                    <Pill kind={phrase.attributed ? 'ok' : 'info'}>
+                      {phrase.attributed ? tf('Voices.Suggestion.Attributed', { name })
+                        : t(phrase.similarity !== null && phrase.similarity >= voice.strictness.minSimilarity ? 'Voices.Suggestion.VerySimilar' : 'Voices.Suggestion.Similar')}
+                    </Pill>
+                  </span>
+                  <Button kind="compact" icon="check" onClick={() => void yes(phrase)} testId="ConfirmSuggestion">{tf('Voices.Suggestion.Yes', { name })}</Button>
+                  <Button kind="compact" onClick={() => void leave(phrase, 'Noisy')} testId="NoisySuggestion">{tf('Voices.Suggestion.Noisy', { name })}</Button>
+                  <Button kind="compact" onClick={() => void leave(phrase, 'Mixed')} testId="UnclearSuggestion">{t('Voices.Suggestion.Unclear')}</Button>
+                  <Button kind="compact" icon="close" onClick={() => void leave(phrase, 'Other')} testId="HideSuggestion">{t('Voices.Suggestion.No')}</Button>
+                </div>
+                {rowErrors[phrase.id] && <div className="error-text phrase-indent" role="alert">{rowErrors[phrase.id]}</div>}
+                <PlayError ctx={ctx} phrase={phrase} />
+              </div>
+            ))}
+          </div>
+          {/* D94: the references after the suggestions, folded to one line until opened, so nothing moves while answering. */}
+          {references.length > 0 && (
+            <div className="row" style={{ margin: '10px 0 6px', gap: 4 }}>
+              <span className="strong" style={{ fontSize: 14 }} data-testid="ReferencesLine">{plural('Voices.References.Line', references.length)}</span>
+              <span className="small secondary">·</span>
+              <Button kind="link" onClick={() => setReferencesOpen(o => !o)} testId="ToggleReferences">{t(referencesOpen ? 'Voices.References.Hide' : 'Voices.References.Show')}</Button>
+            </div>
+          )}
+          {referencesOpen && (
+            <div data-testid="VoiceReferences">
+              {references.map(phrase => (
+                <div key={phrase.id} className="phrase-row" data-testid="ReferenceRow" data-phrase={phrase.id}>
+                  <div className="spread" style={{ alignItems: 'center' }}>
+                    <PhraseHead ctx={ctx} phrase={phrase}
+                      meta={tf('Voices.Confirmed', { meta: tf('Voices.Meta', { item: phrase.itemName, time: clock(phrase.startMs), length: seconds(phrase.endMs - phrase.startMs) }) })} />
+                    <div className="row" style={{ gap: 14, marginLeft: 14 }}>
+                      <Pill kind="ok">{t('Voices.Reference')}</Pill>
+                      <Button kind="link" onClick={() => void removeReference(phrase)} testId="RemoveReference">{t('Voices.Reference.Remove')}</Button>
+                    </div>
+                  </div>
+                  {rowErrors[phrase.id] && <div className="error-text phrase-indent" role="alert">{rowErrors[phrase.id]}</div>}
+                  <PlayError ctx={ctx} phrase={phrase} />
+                </div>
+              ))}
+            </div>
+          )}
+          {/* Whole sources answered for this character (51 sheet, case 6). */}
+          <div data-testid="VoiceAnswered">
+            {answered.map(item => (
+              <div key={item.itemId} className="phrase-row" data-testid="AnsweredRow">
+                <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
+                  <span style={{ marginTop: 2 }}><Icon name="check" size={18} color="var(--active)" /></span>
+                  <div className="grow">
+                    <div className="strong" style={{ fontSize: 15 }}>{tf('Voices.Answered.Title', { name: item.itemName })}</div>
+                    <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>{t('Voices.Answered.Text')}</div>
+                  </div>
+                  <Button kind="compact" icon="undo" onClick={() => void changeAnswer(item)} testId="ChangeAnswer">{t('Voices.Answered.Change')}</Button>
+                </div>
+                {rowErrors[item.itemId] && <div className="error-text" role="alert" style={{ marginLeft: 30, marginTop: 6 }}>{rowErrors[item.itemId]}</div>}
+              </div>
+            ))}
+          </div>
+          {empty && <div className="small muted" style={{ fontSize: 13, marginBottom: 10 }}>{t('Voices.Character.Empty')}</div>}
+        </div>
+      </div>
+
+      {/* The meter and the strictness (D91, 56 A), at the foot outside what scrolls, with what it recognizes (D87 point 8). */}
+      <div className="voice-meter" data-testid="VoiceMeter">
+        <div className="divider" style={{ margin: '0 0 14px' }} />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 18 }}>
+          <div style={{ minWidth: 0 }}>
+            <div className="subhead ellipsis">{tf('Voices.Meter.Title', { name })}</div>
+            <div className="small secondary" style={{ marginTop: 3 }}>
+              <span data-testid="VoiceValues">{tf(automatic ? 'Voices.Meter.Auto' : 'Voices.Meter.Manual', { similarity, margin })}</span>
+              {showFix && <> · <Button kind="link" onClick={() => setManualOpen(true)} testId="VoiceFix">{t('Voices.Meter.Fix')}</Button></>}
+              {showAutomatic && <> · <Button kind="link" onClick={backToAutomatic} testId="VoiceAutomatic">{t('Voices.Meter.AutoBack')}</Button></>}
+            </div>
+            {showMeter && (
+              <div>
+                {hasLearning && (
+                  <div className="gauge-label-row">
+                    <span className="gauge-label" style={{ left: `min(calc(${Math.max(learningPercent, 7)}% + 18px), 100%)` }} data-testid="VoiceLearningLabel">
+                      {tf('Voices.Meter.Percent', { percent: learningPercent })}
+                    </span>
+                  </div>
+                )}
+                <div className="gauge" data-testid="VoiceGauge">
+                  <div className="gauge-zones"><i style={{ flex: 80 }} /><i style={{ flex: 15 }} /><i style={{ flex: 5 }} /></div>
+                  {hasLearning && <div className="gauge-fill" style={{ width: `${Math.max(learningPercent, 0)}%` }}><span className="gauge-needle" /></div>}
+                </div>
+                <div className="spread" style={{ marginTop: 4, fontSize: 11 }}>
+                  <span className="muted">{t('Voices.Meter.Learning')}</span><span className="muted">{t('Voices.Meter.Learned')}</span>
+                </div>
+              </div>
+            )}
+            {meterText && <div className="small secondary" style={{ fontSize: 13, marginTop: 8 }} data-testid="VoiceMeterText">{meterText}</div>}
+            {manualOpen && (
+              <div style={{ marginTop: 12 }} data-testid="VoiceManual">
+                <div className="scale" role="radiogroup" aria-label={t('Settings.Voices.Title')} data-testid="VoiceStrictness">
+                  {VoiceStrictnessSteps.map(step => (
+                    <button type="button" key={step.key} role="radio" aria-checked={isStep(step)} className={isStep(step) ? 'on' : ''}
+                      onClick={() => applyStep(step)} data-testid={'VoiceStep_' + step.key}>{stepLabel(step.key)}</button>
+                  ))}
+                </div>
+                <div className="small muted" style={{ marginTop: 8, fontSize: 13 }}>
+                  {t('Voices.Strictness.Hint')} · <Button kind="link" onClick={() => setCustomize(c => !c)} testId="VoiceCustomize">{t('Settings.Voices.Customize')}</Button>
+                </div>
+                {customize && (
+                  <div className="slider-grid" data-testid="VoiceSliders">
+                    <span className="small secondary">{t('Settings.Voices.Similarity')}</span>
+                    <input type="range" min={Math.round(ProcessingLimits.MinSimilarityLow * 100)} max={Math.round(ProcessingLimits.MinSimilarityHigh * 100)} step={1} value={similarity}
+                      onChange={e => change(Number(e.target.value), margin)} aria-label={t('Settings.Voices.Similarity')} data-testid="VoiceSimilarity" />
+                    <span style={{ textAlign: 'right', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: similarity })}</span>
+                    <span className="small secondary">{t('Settings.Voices.Margin')}</span>
+                    <input type="range" min={Math.round(ProcessingLimits.MarginLow * 100)} max={Math.round(ProcessingLimits.MarginHigh * 100)} step={1} value={margin}
+                      onChange={e => change(similarity, Number(e.target.value))} aria-label={t('Settings.Voices.Margin')} data-testid="VoiceMargin" />
+                    <span style={{ textAlign: 'right', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: margin })}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          {count && (
+            <div className="panel raised voice-count" data-testid="VoiceCount">
+              <div className="secondary" style={{ fontSize: 13 }}>{t('Voices.Count.Title')}</div>
+              <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap', gap: '0 14px', marginTop: 6 }}>
+                <span style={{ fontSize: 24, fontWeight: 700 }} data-testid="VoiceCountPhrases">{plural('Voices.Count.Phrases', count.phrases)}</span>
+                <span className="secondary" style={{ fontSize: 15 }}>{tf('Voices.Join', { first: duration(count.speechMs), second: plural('Voices.Count.Files', count.items) })}</span>
+              </div>
+              {count.doubtful > 0 && <div className="warn-text" style={{ fontSize: 13, marginTop: 6 }}>{plural('Voices.Count.Doubtful', count.doubtful)}</div>}
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CharacterMenu({ voice, onRename, onRemove }: { voice: VoiceDto; onRename: (voice: VoiceDto) => void; onRemove: (voice: VoiceDto) => void }) {
+  return (
+    <MoreMenu title={t('Project.More')} testId="VoiceMenu" items={[
+      { label: t('Detail.Rename'), icon: 'pencil', onClick: () => onRename(voice), testId: 'VoiceMenuRename' },
+      'separator',
+      { label: t('Voices.Character.Remove'), icon: 'trash', danger: true, onClick: () => onRemove(voice), testId: 'VoiceMenuRemove' },
+    ]} />
+  );
+}
+
+// ==================================================================== the single-voice question (52 A, D85)
+
+function QuestionPanel({ ctx, question, onAnswer, onDecline }: {
+  ctx: Context; question: SingleVoiceQuestionDto;
+  onAnswer: (itemId: string, voiceId: string | null, newName: string | null) => Promise<void>; onDecline: (itemId: string) => Promise<void>;
+}) {
+  const { data } = ctx;
+  const [name, setName] = useState('');
+  const edited = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  // A character whose references resemble the voice is proposed by name, until the user types.
+  useEffect(() => {
+    if (edited.current || !question.suggestedVoiceId) return;
+    const voice = data.voices.find(v => v.id === question.suggestedVoiceId);
+    if (voice) setName(voice.name);
+  }, [question, data.voices]);
+
+  const trimmed = name.trim();
+  const answer = async () => {
+    if (busy || trimmed.length === 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const match = data.voices.find(v => v.name.toLowerCase() === trimmed.toLowerCase());
+      await onAnswer(question.itemId, match?.id ?? null, match ? null : trimmed);
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const decline = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try { await onDecline(question.itemId); } catch (failure) { setError(failure); } finally { setBusy(false); }
+  };
+  const message = error === null ? null : isNameError(error) ? nameError(error) : voiceError(error);
+  return (
+    <div className="voices-scroll" data-testid="VoicesQuestion">
+      <div className="row" style={{ gap: 10 }}>
+        <Icon name="mic" size={18} color="var(--accent)" />
+        <span className="eyebrow accent">{t('Voices.Question.Eyebrow')}</span>
+      </div>
+      <div className="section-title" style={{ fontSize: 26, marginTop: 14 }} data-testid="VoicesPanelTitle">{tf('Voices.Question.Title', { name: question.itemName })}</div>
+      <div className="secondary" style={{ fontSize: 13, margin: '6px 0 16px' }}>{t('Voices.Question.Text')}</div>
+      {question.samples.map(phrase => (
+        <div key={phrase.id} className="phrase-row surface" data-testid="QuestionSample">
+          <PhraseHead ctx={ctx} phrase={phrase} />
+          <PlayError ctx={ctx} phrase={phrase} />
+        </div>
+      ))}
+      <div className="section-title" style={{ margin: '12px 0' }}>{t('Voices.Question.Ask')}</div>
+      <div className="row" style={{ gap: 12 }}>
+        <input className={'field' + (isNameError(error) ? ' invalid' : '')} style={{ width: 300 }} value={name} maxLength={40}
+          list={data.voices.length > 0 ? 'voice-names' : undefined} placeholder={t('Voices.NameDialog.Name')} aria-label={t('Voices.NameDialog.Name')}
+          onChange={e => { edited.current = true; setName(e.target.value); setError(null); }}
+          onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } }} data-testid="QuestionName" />
+        {data.voices.length > 0 && <datalist id="voice-names">{data.voices.map(v => <option key={v.id} value={v.name} />)}</datalist>}
+        <Button kind="primary" icon="check" onClick={() => void answer()} disabled={busy || trimmed.length === 0} testId="QuestionYes">
+          {trimmed.length > 0 ? tf('Voices.Question.Yes', { name: trimmed }) : t('Voices.Question.YesEmpty')}
+        </Button>
+        <Button onClick={() => void decline()} disabled={busy} testId="QuestionNo">{t('Voices.Question.No')}</Button>
+      </div>
+      {message && <div className="error-text" role="alert" style={{ marginTop: 8 }} data-testid="QuestionError">{message}</div>}
+      <div className="small muted" style={{ fontSize: 13, marginTop: 14 }}>{t('Voices.Question.Hint')}</div>
+    </div>
+  );
+}

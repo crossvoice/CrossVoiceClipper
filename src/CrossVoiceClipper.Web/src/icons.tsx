@@ -58,6 +58,10 @@ const paths = {
   layers: 'M12,3 l9,5 l-9,5 l-9,-5 z M3,13 l9,5 l9,-5',
   volume: 'M4,9 h4 l5,-4 v14 l-5,-4 H4 z M16.5,8.5 a5,5 0 0 1 0,7 M19,6 a8.5,8.5 0 0 1 0,12',
   clock: 'M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,7 v5 l3,2',
+  // L3.3: S4's voices, the Desktop's path data.
+  mic: 'M9,5 a3,3 0 0 1 6,0 v6 a3,3 0 0 1 -6,0 z M5,11 a7,7 0 0 0 14,0 M12,18 v3',
+  stop: 'M6.5,6.5 h11 v11 h-11 z',
+  undo: 'M9,14 L4,9 l5,-5 M4,9 h11 a5,5 0 0 1 0,10 h-3',
 } as const;
 
 export type IconName = keyof typeof paths;

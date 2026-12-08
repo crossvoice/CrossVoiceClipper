@@ -28,6 +28,10 @@ namespace CrossVoiceClipper.Tests;
 /// with an English and a Spanish track, a file with no audio), and three projects: «Mandalorian» with a folder, a file, a link and
 /// the file with no audio, «Escape from Tarkov» with one file, and «Vacío» without sources. Nothing is copied before a tab opens a
 /// project (D156). The second file detected reads as a doubtful language.</item>
+/// <item><c>voices</c> (L3.3): the same fakes with the tests' fake preparer (S4): «Mandalorian» with a season folder of two episodes
+/// where three voices take turns and an interview with one voice (the single-voice question), prepared before the Host starts;
+/// «Mando» recognized with references and answers enough for its meter, «Cara Dune» with one reference, and «Escape from Tarkov»
+/// without sources.</item>
 /// </list></summary>
 static class WebFixture
 {
@@ -64,7 +68,9 @@ static class WebFixture
             builtIns = [CategoryTests.Bumped(BuiltInTemplates.SquireBoy, 2), BuiltInTemplates.All.Single(b => b.Id == BuiltInTemplates.GameCommunication)];
         }
         var sources = new SourcesOptions();
-        if (scenario == "sources")
+        var voices = new VoicesOptions();
+        if (scenario == "voices") voices = new VoicesOptions { Preparer = Preparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+        if (scenario is "sources" or "voices")
         {
             var language_ = new AcquisitionTests.FakeLanguage();
             // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
@@ -84,10 +90,11 @@ static class WebFixture
                 Models = models,
                 BuiltInTemplates = builtIns,
                 Sources = sources,
+                Voices = voices,
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario != "first-start" && scenario != "no-gpu" && scenario != "templates")
+        if (scenario != "first-start" && scenario != "no-gpu" && scenario != "templates" && scenario != "voices")
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
             if (scenario == "projects")
@@ -99,6 +106,7 @@ static class WebFixture
         }
         if (scenario == "no-gpu") engine.CompleteFirstStart(new FirstStartRequest(language, library));
         if (scenario == "sources") SeedSources(engine, data, language, library);
+        if (scenario == "voices") SeedVoices(engine, data, language, library);
         if (scenario is "empty" or "projects" or "ready") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
@@ -144,6 +152,75 @@ static class WebFixture
         var tarkov = engine.CreateProject("Escape from Tarkov", BuiltInTemplates.GameCommunication).Id;
         engine.AddSources(tarkov, new SourceAddRequest(SourceKind.File, [Path.Combine(media, "Raid en Customs.mkv")], null));
         engine.CreateProject(language == "es" ? "Vacío" : "Empty", BuiltInTemplates.GameCommunication);
+    }
+
+    /// <summary>L3.3: the lines of the «voices» scenario's files: three voices taking turns in the episodes, one in the interview.</summary>
+    static VoiceTests.FakePreparer Preparer()
+    {
+        string[] mando = ["This is the way", "I have spoken", "Weapons are part of my religion", "I can bring you in warm", "Stay close kid", "Bad news",
+            "I am not a bounty hunter today", "We need to go now", "Where is the child", "That is not how this works"];
+        string[] cara = ["You look like you could use a drink", "I am retired", "Let me handle this", "Nice shot", "Stay behind me"];
+        string[] greef = ["I have a job for you", "The client is waiting", "Good to see you", "Half up front", "Take the puck"];
+        List<VoiceTests.Line> Episode(int offset)
+        {
+            var lines = new List<VoiceTests.Line>();
+            for (var i = 0; i < 30; i++)
+            {
+                var start = 6 + i * 3.4;
+                var length = 1.3 + (i % 3) * 0.5;
+                var (voice, text) = (i % 6) switch
+                {
+                    0 or 2 or 4 => ("mando", mando[(i / 2 + offset) % mando.Length]),
+                    1 or 5 => ("cara", cara[(i / 3 + offset) % cara.Length]),
+                    _ => ("greef", greef[(i / 6 + offset) % greef.Length]),
+                };
+                lines.Add(new VoiceTests.Line(start, start + length, text, voice));
+            }
+            return lines;
+        }
+        string[] pedro = ["Thank you for having me", "It was a long shoot", "The helmet was heavy", "We had a great crew", "I loved every day"];
+        var preparer = new VoiceTests.FakePreparer();
+        preparer.Scripts["ep1"] = Episode(0);
+        preparer.Scripts["ep2"] = Episode(3);
+        preparer.Scripts["interview"] = Enumerable.Range(0, 15).Select(i => new VoiceTests.Line(5 + i * 3.2, 6.6 + i * 3.2, pedro[i % pedro.Length], "pedro")).ToList();
+        return preparer;
+    }
+
+    /// <summary>L3.3: the «voices» scenario's projects, prepared and answered before the Host starts.</summary>
+    static void SeedVoices(ClipperEngine engine, string data, string language, string library)
+    {
+        engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        var media = Path.Combine(data, "media");
+        var season = Path.Combine(media, "Temporada 1");
+        Directory.CreateDirectory(season);
+        File.WriteAllText(Path.Combine(season, "S01E01.mkv"), AcquisitionTests.FakeMedia.Content("ep1", 1_800_000));
+        File.WriteAllText(Path.Combine(season, "S01E02.mkv"), AcquisitionTests.FakeMedia.Content("ep2", 1_800_000));
+        File.WriteAllText(Path.Combine(media, "Entrevista.mp4"), AcquisitionTests.FakeMedia.Content("interview", 900_000));
+        var mando = engine.CreateProject("Mandalorian", BuiltInTemplates.GameCommunication).Id;
+        engine.CreateProject("Escape from Tarkov", BuiltInTemplates.GameCommunication);
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.Folder, [season], null));
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.File, [Path.Combine(media, "Entrevista.mp4")], null));
+        engine.OpenProject(mando);
+        var until = DateTime.UtcNow.AddSeconds(20);
+        while (engine.GetSources(mando).Sources.SelectMany(s => s.Items).Count(i => i.Preparation == PreparationState.Prepared) < 3)
+        {
+            if (DateTime.UtcNow > until) throw new TimeoutException("the voices scenario's files were not prepared");
+            Thread.Sleep(50);
+        }
+        // Answers in «Muestras por asignar»: five references for Mando (recognized from the third), two «No es de la lista» and
+        // Cara Dune's one reference, so five answers follow his recognition and his meter starts (D93). The phrases are found by
+        // their text.
+        var pool = engine.GetVoices(mando, 200).Pool;
+        var mandoLines = new[] { "This is the way", "I have spoken", "Weapons are part of my religion", "I can bring you in warm", "Stay close kid", "Bad news" };
+        var mine = pool.Where(p => mandoLines.Any(l => p.Text.Trim().TrimEnd('.').Equals(l, StringComparison.Ordinal))).Take(5).ToList();
+        engine.SetPhraseLabel(mando, mine[0].Id, new PhraseLabelRequest(PhraseLabelKind.Voice, null, "Mando"));
+        var mandoId = engine.GetVoices(mando).Voices.Single().Id;
+        foreach (var phrase in mine.Skip(1)) engine.SetPhraseLabel(mando, phrase.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, mandoId, null));
+        var greefs = pool.Where(p => p.Text.Contains("job", StringComparison.Ordinal) || p.Text.Contains("client", StringComparison.Ordinal)).Take(2).ToList();
+        foreach (var phrase in greefs) engine.SetPhraseLabel(mando, phrase.Id, new PhraseLabelRequest(PhraseLabelKind.Other, null, null));
+        var cara = pool.First(p => p.Text.Contains("drink", StringComparison.Ordinal) || p.Text.Contains("retired", StringComparison.Ordinal));
+        engine.SetPhraseLabel(mando, cara.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, null, "Cara Dune"));
+        engine.CloseProject(mando);
     }
 
     static readonly Dictionary<string, byte[]> Files = [];

@@ -1,7 +1,8 @@
 // L3.1: an open project (screen 17 B) as 131 A (D150): the Desktop's hero and only the tabs the browser has, in the Desktop's order;
 // L3.2 adds «Fuentes» (41 B), where a project with a template opens, as in the Desktop. L3.2 (D156): opening the page opens the
 // project in the Engine, so its sources are acquired, watched and prepared; if another tab then opens another project, this one
-// waits and says so with «Trabajar aquí» (141 A). After a reconnection the tab only says again which project it shows.
+// waits and says so with «Trabajar aquí» (141 A). After a reconnection the tab only says again which project it shows. L3.3 adds
+// «Voces» (51 A, D160) between Fuentes and Ajustes del proyecto, whose data also gives the tab its badge and the hero «Voces por confirmar».
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -15,9 +16,11 @@ import { MoreMenu } from '../menu';
 import { DeleteProjectDialog } from '../pages/DeleteProjectDialog';
 import { ProjectNameDialog } from '../pages/ProjectNameDialog';
 import { SourcesTab } from '../sources/Sources';
+import { needsAttention, useProjectVoices } from '../voices/model';
+import { VoicesTab } from '../voices/Voices';
 import { ProjectSettings } from './ProjectSettings';
 
-type Tab = 'summary' | 'sources' | 'settings';
+type Tab = 'summary' | 'sources' | 'voices' | 'settings';
 
 function state(p: ProjectDto): [string, PillKind] {
   if (p.problemCode !== null) return [t('Projects.State.Problem'), 'err'];
@@ -34,6 +37,10 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   const [failed, setFailed] = useState(false);
   const [working, setWorking] = useState<OpenProjectDto | null>(null);
   const [opened, setOpened] = useState(false);
+  // The voices give the tab its badge and the hero its pill, whatever tab shows (S4).
+  const voices = useProjectVoices(projectId, tab === 'voices');
+  const attention = needsAttention(voices.data);
+  const characters = voices.data?.voices.length ?? 0;
 
   const gone = useCallback(() => shell.showProjects(), [shell]);
   const refresh = useCallback(async () => {
@@ -118,7 +125,10 @@ export function ProjectPage({ projectId }: { projectId: string }) {
             <div style={{ minWidth: 0 }}>
               <div className="project-title ellipsis" data-testid="ProjectTitle">{project.name}</div>
               <div className="small secondary" style={{ margin: '3px 0 8px' }} data-testid="ProjectMeta">{meta}</div>
-              <Pill kind={stateKind}>{project.problemCode !== null ? errorTitle(project.problemCode) : stateText}</Pill>
+              <div className="row" style={{ gap: 8 }}>
+                <Pill kind={stateKind}>{project.problemCode !== null ? errorTitle(project.problemCode) : stateText}</Pill>
+                {attention && <Pill kind="warn" testId="VoicesAttention">{t('Voices.Hero.Attention')}</Pill>}
+              </div>
             </div>
           </div>
           <div className="row">
@@ -139,6 +149,9 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         <button type="button" role="tab" aria-selected={tab === 'sources'} className={'tab' + (tab === 'sources' ? ' on' : '')} onClick={() => setTab('sources')} data-testid="ProjectTabSources">
           {t('Project.Tab.Sources')}{project.sourceCount > 0 && <span className="count">{project.sourceCount}</span>}
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'voices'} className={'tab' + (tab === 'voices' ? ' on' : '')} onClick={() => setTab('voices')} data-testid="ProjectTabVoices">
+          {t('Project.Tab.Voices')}{characters > 0 && <span className={'count' + (attention ? ' warn' : '')} data-testid="VoicesBadge">{characters}</span>}
+        </button>
         <button type="button" role="tab" aria-selected={tab === 'settings'} className={'tab' + (tab === 'settings' ? ' on' : '')} onClick={() => setTab('settings')} data-testid="ProjectTabSettings">
           {t('Project.Tab.Settings')}
         </button>
@@ -155,6 +168,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
       )}
       <div className="tab-body">
         {tab === 'sources' && <SourcesTab projectId={project.id} onCountChanged={() => void refresh()} />}
+        {tab === 'voices' && <VoicesTab projectId={project.id} voices={voices} onShowSources={() => setTab('sources')} />}
         {tab === 'settings' && <ProjectSettings projectId={project.id} projectName={project.name} onProjectChanged={() => void refresh()} onGone={gone} />}
         {tab === 'summary' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 18, flex: 1, minHeight: 0 }} data-testid="ProjectSummary">
@@ -172,6 +186,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
                     <div className="subtitle" style={{ marginTop: 12 }}>{t('Project.Sources.Next')}</div>
                     <div className="row" style={{ justifyContent: 'center', marginTop: 18 }}>
                       <Button kind="primary" icon="arrow" onClick={() => setTab('sources')} testId="SummaryShowSources">{t('Project.Sources.Show')}</Button>
+                      <Button kind="accent-outline" icon="voice" onClick={() => setTab('voices')} testId="SummaryShowVoices">{t('Project.Voices.Show')}</Button>
                     </div>
                   </>
                 )}

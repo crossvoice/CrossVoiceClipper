@@ -77,9 +77,10 @@ export function Dialog({ children, onClose, width = 760, busy = false, testId, l
   }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || busy || openDialogs[openDialogs.length - 1] !== self.current) return;
+      if (e.key !== 'Escape' || openDialogs[openDialogs.length - 1] !== self.current) return;
+      // Firefox's own Escape could stop the page's live connection (L3.2), also while the dialog is busy (review of L3.3).
       e.preventDefault();
-      onClose();
+      if (!busy) onClose();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
