@@ -1,13 +1,13 @@
 // Screens 01 B (the projects list with its side detail), 12 B (no projects yet, with 32 C's template), the unavailable library of
-// 16 A, S9's interrupted library move and 22 B2's note while the models download, as the Desktop's ProjectsView. Opening a
-// project comes with L3 (D148 point 9), so the web client has no «Abrir proyecto» in L2.
+// 16 A, S9's interrupted library move and 22 B2's note while the models download, as the Desktop's ProjectsView. Since L3.1 a project
+// opens on its page (131 A, D150) with one click or Enter, without the side panel (D153), and the library changes from Ajustes (D152).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { Banner, Bar, Button, Cover, ErrorText, Pill, type PillKind } from '../components';
-import { bytes, dateAndTime, relative } from '../display';
+import { bytes, relative } from '../display';
 import { ErrorCodes, HostEventKinds, LibraryRecoveryDtoValues, type LibraryDto, type ProjectDto, type TemplateSummaryDto } from '../generated/contracts';
-import { errorHelp, errorTitle, libraryFolder, number, plural, t, tf, useLanguage } from '../i18n';
+import { errorHelp, errorTitle, number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { useModelsSummary } from '../models/summary';
@@ -131,7 +131,7 @@ export function Projects() {
     <thead><tr>
       <th>{t('Projects.Column.Project')}</th><th style={{ width: 100 }}>{t('Projects.Column.Sources')}</th><th style={{ width: 90 }}>{t('Projects.Column.Voices')}</th>
       <th style={{ width: 80 }}>{t('Projects.Column.Clips')}</th><th style={{ width: 120 }}>{t('Projects.Column.Review')}</th><th style={{ width: 140 }}>{t('Projects.Column.State')}</th>
-      <th style={{ width: 140 }}>{t('Projects.Column.Activity')}</th>
+      <th style={{ width: 140 }}>{t('Projects.Column.Activity')}</th><th style={{ width: 96 }} />
     </tr></thead>
   );
 
@@ -141,6 +141,8 @@ export function Projects() {
         if (dialog || !selected || (e.target as HTMLElement).tagName === 'INPUT') return;
         if (e.key === 'F2' && !problem(selected)) { e.preventDefault(); setDialog({ kind: 'rename', project: selected }); }
         if (e.key === 'Delete') { e.preventDefault(); setDialog({ kind: 'delete', project: selected }); }
+        // Enter opens the focused row only (a focused button keeps its own Enter).
+        if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'TR' && !problem(selected)) { e.preventDefault(); shell.showProject(selected.id); }
       }}>
       {header}
       {recovery && (
@@ -218,76 +220,57 @@ export function Projects() {
             <div style={{ margin: '14px 0 6px' }}><Bar value={diskUsed} /></div>
             <div className="small muted">{tf('Projects.Library.DiskUsed', { percent: number(Math.round(diskUsed)) })}</div>
             <div className="divider" />
+            {/* As the Desktop: the library changes from Ajustes (D152); here it only opens. */}
             <div className="row" style={{ flexWrap: 'wrap' }}>
               <Button icon="external" onClick={() => reveal(library?.root)} testId="OpenLibraryFolder">{openLabel}</Button>
-              {/* D148 point 9: the library changes from Projects while the web client has no Ajustes (L3.1). */}
-              <Button icon="folder" onClick={() => setDialog({ kind: 'library' })} testId="ChangeLibrary">{t('Settings.Library.Change')}</Button>
             </div>
           </div>
         </div>
       )}
       {hasProjects && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 18, flex: 1, minHeight: 0 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, gap: 14 }}>
-            {downloadNote}
-            <div className="panel" style={{ padding: '6px 8px', flex: 1, minHeight: 0, overflow: 'auto' }}>
-              <table className="list" data-testid="ProjectList">
-                {tableHead}
-                <tbody>
-                  {items.map(p => {
-                    const [stateText, stateKind] = state(p);
-                    return (
-                      <tr key={p.id} className={selected?.id === p.id ? 'on' : ''} onClick={() => setSelectedId(p.id)} tabIndex={0} data-testid="ProjectRow" data-name={p.name}
-                        onFocus={() => setSelectedId(p.id)}>
-                        <td style={{ height: 62 }}>
-                          <div className="row">
-                            <Cover name={p.name} />
-                            <div style={{ minWidth: 0 }}><div className="strong ellipsis">{p.name}</div><div className="small secondary ellipsis">{subtitle(p)}</div></div>
-                          </div>
-                        </td>
-                        <td>{number(p.sourceCount)}</td>
-                        <td>{number(p.voiceCount)}</td>
-                        <td>{number(p.clipCount)}</td>
-                        <td className="muted">{p.pendingCount > 0 ? number(p.pendingCount) : '—'}</td>
-                        <td><Pill kind={stateKind}>{stateText}</Pill></td>
-                        <td className="secondary nowrap">{relative(p.openedUtc ?? p.createdUtc)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {items.length === 0 && <div className="secondary" style={{ textAlign: 'center', marginTop: 40 }} data-testid="NoMatches">{tf('Projects.NoMatches', { text: search })}</div>}
-            </div>
+        <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, gap: 14, flex: 1 }}>
+          {downloadNote}
+          {/* D153: a click opens the project (its page has rename, open folder and delete); there is no side panel. A project that
+              cannot be read does not open: its row offers its folder and delete, and says why on hover. */}
+          <div className="panel" style={{ padding: '6px 8px', flex: 1, minHeight: 0, overflow: 'auto' }}>
+            <table className="list" data-testid="ProjectList">
+              {tableHead}
+              <tbody>
+                {items.map(p => {
+                  const [stateText, stateKind] = state(p);
+                  const broken = problem(p);
+                  return (
+                    <tr key={p.id} className={selected?.id === p.id ? 'on' : ''} tabIndex={0} data-testid="ProjectRow" data-name={p.name}
+                      title={broken ? errorHelp(p.problemCode!, { name: p.folderName }) : undefined}
+                      onClick={() => { setSelectedId(p.id); if (!broken) shell.showProject(p.id); }}
+                      onFocus={() => setSelectedId(p.id)}>
+                      <td style={{ height: 62 }}>
+                        <div className="row">
+                          <Cover name={p.name} />
+                          <div style={{ minWidth: 0 }}><div className="strong ellipsis">{p.name}</div><div className="small secondary ellipsis">{subtitle(p)}</div></div>
+                        </div>
+                      </td>
+                      <td>{number(p.sourceCount)}</td>
+                      <td>{number(p.voiceCount)}</td>
+                      <td>{number(p.clipCount)}</td>
+                      <td className="muted">{p.pendingCount > 0 ? number(p.pendingCount) : '—'}</td>
+                      <td><Pill kind={stateKind}>{stateText}</Pill></td>
+                      <td className="secondary nowrap">{relative(p.openedUtc ?? p.createdUtc)}</td>
+                      <td className="nowrap" style={{ textAlign: 'right' }} onClick={e => e.stopPropagation()}>
+                        {broken && (
+                          <span className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                            <Button kind="compact" icon="external" title={openLabel} onClick={() => reveal(p.folderPath)} testId="OpenProjectFolder" />
+                            <Button kind="compact danger" icon="trash" title={t('Detail.Delete')} onClick={() => setDialog({ kind: 'delete', project: p })} testId="DeleteBrokenProject" />
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {items.length === 0 && <div className="secondary" style={{ textAlign: 'center', marginTop: 40 }} data-testid="NoMatches">{tf('Projects.NoMatches', { text: search })}</div>}
           </div>
-          {selected && (
-            <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: 14 }} data-testid="ProjectDetail">
-              <div className="row" style={{ gap: 14 }}>
-                <Cover name={selected.name} size="md" />
-                <div style={{ minWidth: 0, maxWidth: 220 }}><div className="subhead">{selected.name}</div><div className="small secondary">{subtitle(selected)}</div></div>
-              </div>
-              {problem(selected) && <div className="warn-text">{errorHelp(selected.problemCode!, { name: selected.folderName })}</div>}
-              <div className="panel raised">
-                <div className="label">{t('Detail.Folder')}</div>
-                <div className="row" style={{ gap: 8 }}><Icon name="folder" color="var(--accent)" /><span className="ellipsis">{libraryFolder(selected.folderName)}</span></div>
-              </div>
-              <div className="kv">
-                <span className="k">{t('Detail.Template')}</span><span data-testid="SelectedProjectTemplate">{selected.template && !selected.template.templateDeleted ? selected.template.name : t('Detail.NoTemplate')}</span>
-                <span className="k">{t('Detail.Categories')}</span>
-                <span>{selected.template && !selected.template.templateDeleted ? tf('Project.Categories.Enabled', { on: selected.template.enabledCount, total: selected.template.categoryCount }) : '—'}</span>
-                <span className="k">{t('Detail.Created')}</span><span>{dateAndTime(selected.createdUtc)}</span>
-                <span className="k">{t('Detail.Used')}</span><span>{bytes(selected.sizeBytes)}</span>
-              </div>
-              <div className="divider" style={{ margin: '2px 0' }} />
-              {/* As the Desktop: a readable project is renamed here (opened with L3); one that cannot be read opens its folder. */}
-              {!problem(selected)
-                ? <div className="row"><Button icon="pencil" onClick={() => setDialog({ kind: 'rename', project: selected })} testId="RenameSelectedProject">{t('Detail.Rename')}</Button></div>
-                : <div className="row"><Button icon="external" onClick={() => reveal(selected.folderPath)} testId="OpenProjectFolder">{openLabel}</Button></div>}
-              <div style={{ marginTop: 'auto' }} className="row">
-                <span className="grow" />
-                <Button kind="compact danger" icon="trash" onClick={() => setDialog({ kind: 'delete', project: selected })} testId="DeleteSelectedProject">{t('Detail.Delete')}</Button>
-              </div>
-            </div>
-          )}
         </div>
       )}
       {dialog?.kind === 'create' && <ProjectNameDialog project={null} onClose={() => setDialog(null)} onDone={created => { setDialog(null); void refresh(created.id); }} />}

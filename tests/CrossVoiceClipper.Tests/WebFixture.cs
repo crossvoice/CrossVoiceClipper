@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Infrastructure.Categories;
 using CrossVoiceClipper.Engine.Infrastructure.Models;
 using CrossVoiceClipper.Host;
 using Microsoft.Extensions.Hosting;
@@ -20,6 +21,8 @@ namespace CrossVoiceClipper.Tests;
 /// <item><c>unavailable</c>: the library folder is gone (16 A).</item>
 /// <item><c>ready</c>: a small catalog fully installed, with the recommended language model.</item>
 /// <item><c>no-gpu</c>: no compatible graphics card.</item>
+/// <item><c>templates</c> (L3.1): Squire Boy edited by the user while a later Clipper brings its version 2 (D72), a user template
+/// «Tarkov PMC», and three projects: one on Game communication, one on Squire Boy and one whose template was deleted (D83).</item>
 /// </list></summary>
 static class WebFixture
 {
@@ -39,6 +42,22 @@ static class WebFixture
             Installer = new ModelTests.FakeInstaller(),
             LlmLauncher = new ModelTests.FakeLauncher(),
         };
+        IReadOnlyList<BuiltInTemplate>? builtIns = null;
+        if (scenario == "templates")
+        {
+            // Seeded by an engine of this Clipper's built-in templates; the Host then runs as a later Clipper with Squire Boy 2.
+            var seed = new ClipperEngine(new EngineOptions { DataDirectory = Path.Combine(data, "app"), RecycleBin = new FakeRecycleBin(Path.Combine(data, "bin")), Models = models });
+            seed.CompleteFirstStart(new FirstStartRequest(language, library));
+            seed.CreateProject("Mandalorian", BuiltInTemplates.GameCommunication);
+            seed.CreateProject("Escape from Tarkov", BuiltInTemplates.SquireBoy);
+            var squire = seed.GetTemplate(BuiltInTemplates.SquireBoy);
+            seed.UpdateCategory(squire.Summary.Id, squire.Categories[0].Id, new CategoryUpdateRequest(Definition: language == "es" ? "Mi propia definición." : "My own definition.", Language: language));
+            seed.CreateTemplate(new TemplateCreateRequest("Tarkov PMC", BuiltInTemplates.SquireBoy));
+            var old = seed.CreateTemplate(new TemplateCreateRequest(language == "es" ? "Plantilla antigua" : "Old template", BuiltInTemplates.GameCommunication));
+            seed.CreateProject("Thomas Sowell", old.Summary.Id);
+            seed.DeleteTemplate(old.Summary.Id);
+            builtIns = [CategoryTests.Bumped(BuiltInTemplates.SquireBoy, 2), BuiltInTemplates.All.Single(b => b.Id == BuiltInTemplates.GameCommunication)];
+        }
         await using var app = HostApp.Build(new ClipperHostOptions
         {
             Loopback = true,
@@ -48,10 +67,11 @@ static class WebFixture
                 DataDirectory = Path.Combine(data, "app"),
                 RecycleBin = new FakeRecycleBin(Path.Combine(data, "bin")),
                 Models = models,
+                BuiltInTemplates = builtIns,
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario != "first-start" && scenario != "no-gpu")
+        if (scenario != "first-start" && scenario != "no-gpu" && scenario != "templates")
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
             if (scenario == "projects")

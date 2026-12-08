@@ -25,7 +25,8 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 /// <summary>The main window: navigation, the global banner, tips and the status line.</summary>
 public sealed class ShellViewModel : ObservableObject
 {
-    static readonly string[] TipKeys = ["Tip.1", "Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15", "Tip.16"];
+    // D153: «Tip.1» (double click to open) no longer applies: one click opens a project.
+    static readonly string[] TipKeys = ["Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15", "Tip.16"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);

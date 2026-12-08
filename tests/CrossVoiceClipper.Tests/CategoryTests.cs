@@ -55,7 +55,7 @@ static class CategoryTests
 
     /// <summary>The built-in template <paramref name="id"/> as a later Clipper would ship it: its
     /// first category redefined, at <paramref name="version"/>.</summary>
-    static BuiltInTemplate Bumped(string id, int version)
+    internal static BuiltInTemplate Bumped(string id, int version)
     {
         var builtIn = BuiltInTemplates.All.Single(b => b.Id == id);
         var categories = builtIn.Categories.ToList();

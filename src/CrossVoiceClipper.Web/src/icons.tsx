@@ -46,6 +46,12 @@ const paths = {
   pauseLine: 'M8,5 v14 M16,5 v14',
   users: 'M5.5,8 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 M2.5,20 a6.5,6.5 0 0 1 13,0 M16,4.5 a3.5,3.5 0 0 1 0,7 M18,14 a6.5,6.5 0 0 1 3.5,6',
   tool: 'M14.7,6.3 a4,4 0 0 0 -5.4,5.4 L4,17 l3,3 l5.3,-5.3 a4,4 0 0 0 5.4,-5.4 l-2.5,2.5 l-2.5,-0.5 l-0.5,-2.5 z',
+  // L3.1: S2's icons (Categories, Ajustes del proyecto, Ajustes), the Desktop's path data.
+  dots: 'M4.2,12 a0.8,0.8 0 1 0 1.6,0 a0.8,0.8 0 1 0 -1.6,0 M11.2,12 a0.8,0.8 0 1 0 1.6,0 a0.8,0.8 0 1 0 -1.6,0 M18.2,12 a0.8,0.8 0 1 0 1.6,0 a0.8,0.8 0 1 0 -1.6,0',
+  copy: 'M8,8 h12 v12 h-12 z M16,8 V5 a1,1 0 0 0 -1,-1 H5 a1,1 0 0 0 -1,1 v10 a1,1 0 0 0 1,1 h3',
+  layers: 'M12,3 l9,5 l-9,5 l-9,-5 z M3,13 l9,5 l9,-5',
+  volume: 'M4,9 h4 l5,-4 v14 l-5,-4 H4 z M16.5,8.5 a5,5 0 0 1 0,7 M19,6 a8.5,8.5 0 0 1 0,12',
+  clock: 'M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,7 v5 l3,2',
 } as const;
 
 export type IconName = keyof typeof paths;

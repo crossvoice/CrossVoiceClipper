@@ -23,7 +23,7 @@
       <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="10,8">
         <Grid>
           <Grid.ColumnDefinitions>
-            <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/>
+            <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="96"/>
           </Grid.ColumnDefinitions>
           <TextBlock Text="{l:Loc Projects.Column.Project}" Style="{StaticResource Clipper.SmallSecondary}"/>
           <TextBlock Grid.Column="1" Text="{l:Loc Projects.Column.Sources}" Style="{StaticResource Clipper.SmallSecondary}"/>
@@ -40,7 +40,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <EventSetter Event="MouseDoubleClick" Handler="RowDoubleClick"/>
+      <EventSetter Event="PreviewMouseLeftButtonUp" Handler="RowClick"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
         <Border x:Name="Row" Background="Transparent" BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1">
           <Grid>
@@ -190,10 +190,10 @@
       </Border>
     </Grid>
 
-    <!-- 01 B: list and side detail -->
+    <!-- 01 B without its side detail (D153): one click opens a project, whose page has rename, open folder and delete. A project
+         that cannot be read does not open: its row offers its folder and delete, and its tooltip says why. -->
     <Grid Grid.Row="3" Visibility="{Binding HasProjects, Converter={x:Static ui:Converters.TrueToVisible}}">
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="360"/></Grid.ColumnDefinitions>
-      <DockPanel Margin="0,0,18,0">
+      <DockPanel>
         <ContentControl DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource DownloadNote}" Focusable="False" Margin="0,0,0,14"
                         Visibility="{Binding Models.Downloading, Converter={x:Static ui:Converters.TrueToVisible}}"/>
         <Border Style="{StaticResource Clipper.Panel}" Padding="8,6">
@@ -208,9 +208,9 @@
                 </ListBox.InputBindings>
                 <ListBox.ItemTemplate>
                   <DataTemplate>
-                    <Grid Height="62" Margin="10,0">
+                    <Grid Height="62" Margin="10,0" Background="Transparent" ToolTip="{Binding ProblemTooltip}">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/>
+                        <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="96"/>
                       </Grid.ColumnDefinitions>
                       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <ui:Cover Size="40" Initials="{Binding Initials}" Background="{Binding CoverBrush}"/>
@@ -225,6 +225,16 @@
                       <TextBlock Grid.Column="4" Text="{Binding Review}" FontSize="13" Foreground="{DynamicResource Clipper.Muted}" VerticalAlignment="Center"/>
                       <ui:Pill Grid.Column="5" Text="{Binding StateText}" Kind="{Binding StateKind}"/>
                       <TextBlock Grid.Column="6" Text="{Binding Activity}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                      <StackPanel Grid.Column="7" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsProblem, Converter={x:Static ui:Converters.TrueToVisible}}">
+                        <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Dto.FolderPath}"
+                                ToolTip="{l:Loc Common.OpenInExplorer}" Margin="0,0,6,0" AutomationProperties.AutomationId="OpenProjectFolder">
+                          <ui:Icon Data="{x:Static ui:Icons.External}" Size="14"/>
+                        </Button>
+                        <Button Style="{StaticResource Clipper.DangerCompact}" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                ToolTip="{l:Loc Detail.Delete}" AutomationProperties.AutomationId="DeleteBrokenProject">
+                          <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="14"/>
+                        </Button>
+                      </StackPanel>
                     </Grid>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -235,56 +245,6 @@
         </Border>
       </DockPanel>
 
-      <Border Grid.Column="1" Style="{StaticResource Clipper.Panel}" DataContext="{Binding Selected}" Visibility="{Binding Converter={x:Static ui:Converters.NotNullToVisible}}">
-        <DockPanel>
-          <Grid DockPanel.Dock="Bottom">
-            <TextBlock Text="{l:Loc Detail.OpenHint}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center"/>
-            <Button Style="{StaticResource Clipper.DangerCompact}" HorizontalAlignment="Right" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" AutomationProperties.AutomationId="DeleteSelectedProject">
-              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Detail.Delete}" Foreground="{DynamicResource Clipper.Error}" FontSize="13"/></StackPanel>
-            </Button>
-          </Grid>
-          <StackPanel>
-            <StackPanel Orientation="Horizontal">
-              <ui:Cover Size="64" Initials="{Binding Initials}" Background="{Binding CoverBrush}"/>
-              <StackPanel Margin="14,0,0,0" VerticalAlignment="Center" MaxWidth="220">
-                <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Subhead}"/>
-                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Clipper.SmallSecondary}"/>
-              </StackPanel>
-            </StackPanel>
-            <TextBlock Text="{Binding ProblemHelp}" Style="{StaticResource Clipper.Warn}" Margin="0,14,0,0" Visibility="{Binding IsProblem, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-            <Border Style="{StaticResource Clipper.PanelRaised}" Margin="0,14,0,0">
-              <StackPanel>
-                <TextBlock Text="{l:Loc Detail.Folder}" Style="{StaticResource Clipper.Label}"/>
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,8,0"/><TextBlock Text="{Binding Folder}"/></StackPanel>
-              </StackPanel>
-            </Border>
-            <Grid Margin="0,14,0,0">
-              <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition/></Grid.ColumnDefinitions>
-              <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-              <TextBlock Text="{l:Loc Detail.Template}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,0,0,8"/>
-              <TextBlock Grid.Column="1" Text="{Binding TemplateText}" FontSize="13" AutomationProperties.AutomationId="SelectedProjectTemplate"/>
-              <TextBlock Grid.Row="1" Text="{l:Loc Detail.Categories}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,0,0,8"/>
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CategoriesText}" FontSize="13"/>
-              <TextBlock Grid.Row="2" Text="{l:Loc Detail.Created}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,0,0,8"/>
-              <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Created}" FontSize="13"/>
-              <TextBlock Grid.Row="3" Text="{l:Loc Detail.Used}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
-              <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Size}" FontSize="13"/>
-            </Grid>
-            <Border Style="{StaticResource Clipper.Divider}" Margin="0,16"/>
-            <StackPanel Orientation="Horizontal" Visibility="{Binding IsProblem, Converter={x:Static ui:Converters.FalseToVisible}}">
-              <Button Style="{StaticResource Clipper.AccentOutline}" Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Margin="0,0,10,0" AutomationProperties.AutomationId="OpenSelectedProject">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Detail.Open}"/></StackPanel>
-              </Button>
-              <Button Command="{Binding DataContext.RenameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" AutomationProperties.AutomationId="RenameSelectedProject">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Pencil}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Detail.Rename}"/></StackPanel>
-              </Button>
-            </StackPanel>
-            <Button HorizontalAlignment="Left" Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Dto.FolderPath}" Visibility="{Binding IsProblem, Converter={x:Static ui:Converters.TrueToVisible}}">
-              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Common.OpenInExplorer}"/></StackPanel>
-            </Button>
-          </StackPanel>
-        </DockPanel>
-      </Border>
     </Grid>
   </Grid>
 </UserControl>

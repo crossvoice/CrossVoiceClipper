@@ -967,7 +967,14 @@ export interface PlacesDto {
 export type PreparationState = "NotReady" | "WaitingForModels" | "Queued" | "Transcribing" | "AnalyzingVoices" | "DetectingSounds" | "Prepared" | "Failed";
 
 export const ProcessingLimits = {
+  DefaultNoiseReduction: true,
+  DefaultMinSimilarity: 0.35,
+  DefaultMargin: 0.1,
   DefaultClipMaxSeconds: 10,
+  MinSimilarityLow: 0.1,
+  MinSimilarityHigh: 0.7,
+  MarginLow: 0,
+  MarginHigh: 0.4,
   ClipSecondsLow: 2,
   ClipSecondsHigh: 30,
 } as const;
@@ -1352,6 +1359,8 @@ export interface VoiceNameRequest {
 }
 
 export type VoiceState = "NoReferences" | "NeedsMore" | "Recognized" | "AnsweredOnly";
+
+export const VoiceStrictnessSteps = [{"key":"veryLenient","minSimilarity":0.25,"margin":0.05},{"key":"lenient","minSimilarity":0.3,"margin":0.08},{"key":"normal","minSimilarity":0.35,"margin":0.1},{"key":"strict","minSimilarity":0.4,"margin":0.13},{"key":"veryStrict","minSimilarity":0.45,"margin":0.16}] as const;
 
 export interface VoiceStrictnessDto {
   minSimilarity: number;

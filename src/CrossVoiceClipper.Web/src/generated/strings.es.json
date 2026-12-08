@@ -583,7 +583,7 @@
   "Event.extraction.started": "Extracción iniciada",
   "Event.extraction.translation_failed": "No se pudieron traducir los clips de {name}; se queda su texto original",
   "Event.files.folder_created": "Carpeta creada",
-  "Event.host.idle_stopped": "Clipper se cerró solo tras {minutes} minutos sin ninguna pestaña del navegador abierta ni trabajo en marcha",
+  "Event.host.idle_stopped": "Clipper se cerró solo tras {seconds} segundos sin ninguna pestaña del navegador abierta ni trabajo en marcha",
   "Event.host.restarted": "El motor se cerró de forma inesperada y se reinició",
   "Event.host.started": "Se inició el motor de Clipper",
   "Event.library.changed": "Carpeta de la biblioteca cambiada",

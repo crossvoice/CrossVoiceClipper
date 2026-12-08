@@ -1,10 +1,11 @@
-// The web client's shell (L2, D141): the Desktop's main window without its caption (the browser has one), with the pages L2
-// brings (D148 point 9): the first start, Projects and Models. Every other section comes with its L3 slice and is not shown.
+// The web client's shell (L2, D141): the Desktop's main window without its caption (the browser has one), with the pages the browser
+// has (D148 point 9): the first start, Projects and Models (L2), and Categories, Ajustes and a project's page with «Resumen» and
+// «Ajustes del proyecto» (L3.1, D150-D152). Every other section comes with its L3 slice and is not shown.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
 import { Banner, Button } from './components';
 import { ErrorCodes, HostEventKinds, type PlacesDto, type StatusDto } from './generated/contracts';
-import { errorHelp, errorTitle, plural, setLanguage, setPlatform, t, useLanguage, browserLanguage } from './i18n';
+import { errorHelp, errorTitle, plural, setLanguage, setPlatform, t, tf, useLanguage, browserLanguage } from './i18n';
 import { Icon, Logo } from './icons';
 import { retryLive, startLive, useConnection, useHostEvents } from './live';
 import { useModelsSummary } from './models/summary';
@@ -12,13 +13,22 @@ import { FirstStart, type FirstStartChoice } from './pages/FirstStart';
 import { FirstStartModels } from './pages/FirstStartModels';
 import { ModelsPage } from './pages/Models';
 import { Projects } from './pages/Projects';
+import { Settings } from './pages/Settings';
+import { Categories } from './categories/Categories';
+import { ProjectPage } from './project/Project';
 
-export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects' | 'models';
+export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects' | 'models' | 'categories' | 'settings' | 'project';
 
 export type Shell = {
   page: Page;
   showProjects: () => void;
   showModels: () => void;
+  showCategories: () => void;
+  showSettings: () => void;
+  /** L3.1 (D150): a project's page; the browser does not open it in the Engine (D152). */
+  showProject: (id: string) => void;
+  /** The open project's name, for the footer. */
+  setProjectName: (name: string) => void;
   showFirstStart: () => void;
   showFirstStartModels: () => void;
   /** A failed action outside a dialog: a dismissible banner, or nothing when the live connection already says the Host is gone. */
@@ -39,18 +49,31 @@ export function useShell(): Shell {
   return shell;
 }
 
-// The tips that speak of what the web client has in L2 (the others name what comes with L3, opening a project included).
-const TipKeys = ['Tip.2', 'Tip.4', 'Tip.5', 'Tip.7', 'Tip.8'];
+// The tips that speak of what the web client has (the others name what comes with later L3 slices). L3.1 adds moving the library
+// in Ajustes; «double click to open» no longer applies, since one click opens a project (D153).
+const TipKeys = ['Tip.2', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8'];
 
-function pageFromHash(): Page {
-  return window.location.hash === '#/models' ? 'models' : 'projects';
+type Route = { page: Page; project: string | null };
+
+function routeFromHash(): Route {
+  const hash = window.location.hash;
+  if (hash === '#/models') return { page: 'models', project: null };
+  if (hash === '#/categories') return { page: 'categories', project: null };
+  if (hash === '#/settings') return { page: 'settings', project: null };
+  const project = /^#\/project\/([0-9a-fA-F-]{36})$/.exec(hash);
+  if (project) return { page: 'project', project: project[1]!.toLowerCase() };
+  return { page: 'projects', project: null };
 }
+
+const HashOf: Partial<Record<Page, string>> = { projects: '#/', models: '#/models', categories: '#/categories', settings: '#/settings' };
 
 export function App() {
   useLanguage();
   const connection = useConnection();
   const models = useModelsSummary();
   const [page, setPage] = useState<Page>('loading');
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projectName, setProjectName] = useState('');
   const [status, setStatus] = useState<StatusDto | null>(null);
   const [places, setPlaces] = useState<PlacesDto | null>(null);
   const [banner, setBanner] = useState<ApiError | null>(null);
@@ -67,9 +90,12 @@ export function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const go = useCallback((next: Page) => {
+  const go = useCallback((next: Page, project: string | null = null) => {
     setPage(next);
-    if (next === 'projects' || next === 'models') history.replaceState(null, '', next === 'models' ? '#/models' : '#/');
+    setProjectId(project);
+    if (next !== 'project') setProjectName('');
+    const hash = next === 'project' && project ? '#/project/' + project : HashOf[next];
+    if (hash) history.replaceState(null, '', hash);
   }, []);
 
   // The first data, and again after a reconnection (generation), as the Desktop does when its Host becomes available.
@@ -88,7 +114,11 @@ export function App() {
         setLanguage(settings.language ?? firstStartLanguage.current);
         setPage(current => {
           if (!settings.firstStartCompleted) return current === 'first-start-models' ? current : 'first-start';
-          if (current === 'loading' || current === 'first-start') return pageFromHash();
+          if (current === 'loading' || current === 'first-start') {
+            const route = routeFromHash();
+            setProjectId(route.project);
+            return route.page;
+          }
           return current;
         });
       } catch (error) {
@@ -119,6 +149,10 @@ export function App() {
     page,
     showProjects: () => go('projects'),
     showModels: () => go('models'),
+    showCategories: () => go('categories'),
+    showSettings: () => go('settings'),
+    showProject: (id: string) => go('project', id),
+    setProjectName,
     showFirstStart: () => go('first-start'),
     showFirstStartModels: () => go('first-start-models'),
     showError,
@@ -133,7 +167,8 @@ export function App() {
   const navEnabled = !firstStarting && page !== 'loading';
   const statusText = !firstStarting && models.footerStatus ? models.footerStatus
     : firstStarting ? t('Footer.Status.FirstStart')
-    : page === 'models' ? t('Footer.Status.Global')
+    : page === 'models' || page === 'categories' || page === 'settings' ? t('Footer.Status.Global')
+    : page === 'project' ? tf('Footer.Status.Project', { name: projectName })
     : projectsStatus.unavailable ? t('Footer.Status.Unavailable')
     : page === 'projects' ? plural('Footer.Status.Projects', projectsStatus.count)
     : t('App.Title');
@@ -150,6 +185,9 @@ export function App() {
       {page === 'first-start-models' && <FirstStartModels />}
       {page === 'projects' && <Projects />}
       {page === 'models' && <ModelsPage />}
+      {page === 'categories' && <Categories />}
+      {page === 'settings' && <Settings />}
+      {page === 'project' && projectId && <ProjectPage key={projectId} projectId={projectId} />}
     </div>
   );
 
@@ -163,13 +201,19 @@ export function App() {
               <div className="word"><div className="name">Cross<em>Voice</em></div><div className="sub">Clipper</div></div>
             </div>
             <nav className="nav" aria-label={t('App.Title')}>
-              <button type="button" className={page === 'projects' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('projects')} data-testid="NavProjects">
+              <button type="button" className={page === 'projects' || page === 'project' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('projects')} data-testid="NavProjects">
                 <Icon name="grid" /><span>{t('Nav.Projects')}</span><span />
+              </button>
+              <button type="button" className={page === 'categories' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('categories')} data-testid="NavCategories">
+                <Icon name="tag" /><span>{t('Nav.Categories')}</span><span />
               </button>
               <button type="button" className={page === 'models' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('models')} title={navEnabled && models.downloading ? models.navTooltip ?? undefined : undefined} data-testid="NavModels">
                 <Icon name="chip" /><span>{t('Nav.Models')}</span>
                 {navEnabled && models.downloading ? <span className="nav-percent" data-testid="NavModelsProgress">{models.navPercentText}</span> : <span />}
                 {navEnabled && models.downloading && <span className="nav-bar"><i style={{ width: `${models.percent}%` }} /></span>}
+              </button>
+              <button type="button" className={page === 'settings' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('settings')} data-testid="NavSettings">
+                <Icon name="sliders" /><span>{t('Nav.Settings')}</span><span />
               </button>
             </nav>
             <div className="bottom">

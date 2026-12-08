@@ -2,8 +2,9 @@
 // §17). Every failure is an ApiError with the Engine's typed code; a Host that does not answer is «host.unreachable», and the
 // live connection (live.ts) decides whether it is reconnecting or closed.
 import type {
-  ApiErrorDto, DeleteCheckDto, FirstStartRequest, FolderEntryDto, FolderListDto, LibraryChangeMode, LibraryCheckDto, LibraryDto,
-  ModelsDto, PlacesDto, ProjectDto, SettingsDto, StatusDto, TemplateDetailDto, TemplateSummaryDto,
+  ApiErrorDto, CategoryAddedDto, CategorySuggestionsDto, CategoryUpdateRequest, DeleteCheckDto, FirstStartRequest, FolderEntryDto,
+  FolderListDto, LibraryChangeMode, LibraryCheckDto, LibraryDto, ModelsDto, PlacesDto, ProcessingSettingsDto, ProjectCategoriesDto,
+  ProjectDto, SettingsDto, StatusDto, TemplateDetailDto, TemplateSummaryDto,
 } from './generated/contracts';
 import { ErrorCodes } from './generated/contracts';
 
@@ -85,6 +86,15 @@ async function long<T>(path: string, body: unknown): Promise<T> {
   return data.result as T;
 }
 
+/** L3.1: a save sent while the tab closes or hides (the category editor's pending edit), which the browser finishes after the page
+ * is gone. Its answer is not read. */
+export function sendKeepalive(method: 'PUT', path: string, body: unknown): void {
+  try {
+    void fetch('/api/' + path, { method, credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch { /* the page is going away */ }
+}
+
+const esc = (id: string) => encodeURIComponent(id);
 const get = <T>(path: string) => call<T>('GET', path);
 const post = <T>(path: string, body?: unknown) => call<T>('POST', path, body ?? {});
 const put = <T>(path: string, body: unknown) => call<T>('PUT', path, body);
@@ -109,7 +119,29 @@ export const api = {
   checkDelete: (id: string) => get<DeleteCheckDto>(`projects/${id}/delete-check`),
   deleteProject: (id: string, permanent: boolean) => del<void>(`projects/${id}?permanent=${permanent ? 'true' : 'false'}`),
   templates: () => get<TemplateSummaryDto[]>('templates'),
-  template: (id: string) => get<TemplateDetailDto>(`templates/${encodeURIComponent(id)}`),
+  template: (id: string) => get<TemplateDetailDto>(`templates/${esc(id)}`),
+
+  // L3.1: S2's templates and categories (Technical Architecture §9).
+  createTemplate: (name: string, copyFrom: string | null) => post<TemplateDetailDto>('templates', { name, copyFrom }),
+  renameTemplate: (id: string, name: string) => put<TemplateDetailDto>(`templates/${esc(id)}/name`, { name }),
+  deleteTemplate: (id: string) => del<void>(`templates/${esc(id)}`),
+  addCategory: (id: string, name: string) => post<CategoryAddedDto>(`templates/${esc(id)}/categories`, { name, group: null }),
+  updateCategory: (id: string, categoryId: string, request: CategoryUpdateRequest) => put<TemplateDetailDto>(`templates/${esc(id)}/categories/${esc(categoryId)}`, request),
+  removeCategory: (id: string, categoryId: string) => del<TemplateDetailDto>(`templates/${esc(id)}/categories/${esc(categoryId)}`),
+  acceptBuiltInUpdate: (id: string) => post<TemplateDetailDto>(`templates/${esc(id)}/builtin-update/accept`),
+  keepBuiltInEdits: (id: string) => post<TemplateDetailDto>(`templates/${esc(id)}/builtin-update/keep`),
+  suggestions: () => get<CategorySuggestionsDto>('categories/suggestions'),
+  applySuggestion: (id: string, categoryId: string, suggestionId: string) =>
+    post<TemplateDetailDto>(`templates/${esc(id)}/categories/${esc(categoryId)}/suggestion`, { suggestionId }),
+
+  projectCategories: (id: string) => get<ProjectCategoriesDto>(`projects/${id}/categories`),
+  setProjectTemplate: (id: string, templateId: string) => put<ProjectCategoriesDto>(`projects/${id}/template`, { templateId }),
+  setCategoryEnabled: (id: string, categoryId: string, enabled: boolean) => put<ProjectCategoriesDto>(`projects/${id}/categories/${esc(categoryId)}`, { enabled }),
+  enableAllCategories: (id: string) => post<ProjectCategoriesDto>(`projects/${id}/categories/enable-all`),
+  setProjectAudio: (id: string, noiseReduction: boolean | null) => put<ProjectCategoriesDto>(`projects/${id}/audio`, { noiseReduction }),
+
+  processing: () => get<ProcessingSettingsDto>('settings/processing'),
+  setProcessing: (value: ProcessingSettingsDto) => put<ProcessingSettingsDto>('settings/processing', value),
 
   models: (refresh = false) => get<ModelsDto>(refresh ? 'models?refresh=true' : 'models'),
   startModels: () => post<ModelsDto>('models/start'),

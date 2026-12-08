@@ -42,7 +42,7 @@ export function Banner({ kind = 'err', title, message, children, onDismiss, test
   );
 }
 
-export function Cover({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
+export function Cover({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
   return <div className={`cover ${size} ${coverClass(name)}`} aria-hidden="true">{initials(name)}</div>;
 }
 

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using CrossVoiceClipper.Engine.Client;
 using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Tests;
@@ -61,7 +62,11 @@ static partial class WebGeneration
                 continue;
             }
             var constants = type.GetFields(BindingFlags.Public | BindingFlags.Static)
-                .Where(f => f.IsLiteral && (f.FieldType == typeof(string) || f.FieldType == typeof(int))).ToList();
+                .Where(f => f.IsLiteral && (f.FieldType == typeof(string) || f.FieldType == typeof(int) || f.FieldType == typeof(double) || f.FieldType == typeof(bool))).ToList();
+            // L3.1: a static list of the class's own records (VoiceStrictness.Steps), as JSON with the Host's rules.
+            var lists = type.GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(f => f.IsInitOnly && f.FieldType.IsGenericType && f.FieldType.GetGenericTypeDefinition() == typeof(IReadOnlyList<>)
+                    && f.FieldType.GetGenericArguments()[0].DeclaringType == type).ToList();
             var isStatic = type.IsAbstract && type.IsSealed;
             if (!isStatic)
             {
@@ -82,10 +87,19 @@ static partial class WebGeneration
                 foreach (var field in constants.OrderBy(f => f.MetadataToken))
                 {
                     var value = field.GetRawConstantValue();
-                    text.Append("  ").Append(field.Name).Append(": ").Append(value is string s ? JsonSerializer.Serialize(s) : value).Append(",\n");
+                    text.Append("  ").Append(field.Name).Append(": ").Append(value switch
+                    {
+                        string s => JsonSerializer.Serialize(s),
+                        bool b => b ? "true" : "false",
+                        double d => d.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                        _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture),
+                    }).Append(",\n");
                 }
                 text.Append("} as const;\n");
             }
+            foreach (var list in lists)
+                text.Append('\n').Append("export const ").Append(type.Name).Append(list.Name).Append(" = ")
+                    .Append(JsonSerializer.Serialize(list.GetValue(null), HostClient.Json)).Append(" as const;\n");
             // A static class's list of every code (ErrorCodes.All, EventCodes.All) is the constants above.
         }
         return text.ToString();

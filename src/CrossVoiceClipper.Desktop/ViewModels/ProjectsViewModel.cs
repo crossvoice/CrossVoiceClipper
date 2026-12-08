@@ -38,6 +38,8 @@ public sealed class ProjectItem(ProjectDto dto) : ObservableObject
     public string TemplateText => Dto.Template is { TemplateDeleted: false } t ? t.Name : Loc.Text("Detail.NoTemplate");
     public string CategoriesText => Dto.Template is { TemplateDeleted: false } t ? Loc.Format("Project.Categories.Enabled", ("on", t.EnabledCount), ("total", t.CategoryCount)) : "—";
     public string ProblemHelp => IsProblem ? Display.ErrorHelp(Dto.ProblemCode!, new Dictionary<string, string> { ["name"] = Dto.FolderName }) : "";
+    /// <summary>D153: without the side panel, a project that cannot be read says why on its row.</summary>
+    public string? ProblemTooltip => IsProblem ? ProblemHelp : null;
 }
 
 public sealed class ProjectsViewModel : ObservableObject

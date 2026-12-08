@@ -1790,7 +1790,7 @@ Tus clips.</value></data>
   <data name="Error.files.failed.Title" xml:space="preserve"><value>No se pudo crear o abrir la carpeta</value></data>
   <data name="Error.files.failed.Help" xml:space="preserve"><value>Los detalles están en el diagnóstico.</value></data>
   <data name="Event.files.folder_created" xml:space="preserve"><value>Carpeta creada</value></data>
-  <data name="Event.host.idle_stopped" xml:space="preserve"><value>Clipper se cerró solo tras {minutes} minutos sin ninguna pestaña del navegador abierta ni trabajo en marcha</value></data>
+  <data name="Event.host.idle_stopped" xml:space="preserve"><value>Clipper se cerró solo tras {seconds} segundos sin ninguna pestaña del navegador abierta ni trabajo en marcha</value></data>
   <data name="Instance.Desktop.Title" xml:space="preserve"><value>CrossVoice Clipper ya está abierto en la app de escritorio</value></data>
   <data name="Instance.Desktop.Text" xml:space="preserve"><value>Solo puede haber uno abierto a la vez con tu biblioteca. Sigue en la app de escritorio, o ciérrala y vuelve a abrir la versión del navegador.</value></data>
   <data name="Instance.Desktop.Go" xml:space="preserve"><value>Ir a la app de escritorio</value></data>

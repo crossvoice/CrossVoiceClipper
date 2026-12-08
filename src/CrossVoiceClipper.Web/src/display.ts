@@ -70,3 +70,11 @@ export function coverClass(name: string): string {
   if (hash === -2147483648) hash = 0;
   return ['c-blue', 'c-teal', 'c-amber', 'c-violet'][Math.abs(hash) % 4]!;
 }
+
+/** «hoy», «ayer» or a date, inside a sentence (the project's meta line), as the Desktop's Display.Day. */
+export function day(iso: string): string {
+  const when = new Date(iso);
+  if (sameDay(when, new Date())) return t('Time.TodayLower');
+  if (sameDay(when, yesterday())) return t('Time.YesterdayLower');
+  return when.toLocaleDateString(locale());
+}

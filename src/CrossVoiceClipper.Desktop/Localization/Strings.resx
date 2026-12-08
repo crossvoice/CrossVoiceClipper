@@ -1790,7 +1790,7 @@ Your clips.</value></data>
   <data name="Error.files.failed.Title" xml:space="preserve"><value>The folder could not be created or opened</value></data>
   <data name="Error.files.failed.Help" xml:space="preserve"><value>The details are in the diagnostics.</value></data>
   <data name="Event.files.folder_created" xml:space="preserve"><value>Folder created</value></data>
-  <data name="Event.host.idle_stopped" xml:space="preserve"><value>Clipper closed by itself after {minutes} minutes with no browser tab open and no work running</value></data>
+  <data name="Event.host.idle_stopped" xml:space="preserve"><value>Clipper closed by itself after {seconds} seconds with no browser tab open and no work running</value></data>
   <data name="Instance.Desktop.Title" xml:space="preserve"><value>CrossVoice Clipper is already open in the desktop app</value></data>
   <data name="Instance.Desktop.Text" xml:space="preserve"><value>Only one can be open at a time with your library. Go on in the desktop app, or close it and open the browser version again.</value></data>
   <data name="Instance.Desktop.Go" xml:space="preserve"><value>Go to the desktop app</value></data>
