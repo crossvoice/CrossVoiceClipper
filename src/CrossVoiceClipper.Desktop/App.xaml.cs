@@ -7,6 +7,7 @@ using CrossVoiceClipper.Desktop.Localization;
 using CrossVoiceClipper.Desktop.Services;
 using CrossVoiceClipper.Desktop.ViewModels;
 using CrossVoiceClipper.Desktop.Views;
+using CrossVoiceClipper.Engine.Client;
 using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop;
@@ -23,12 +24,21 @@ public partial class App : Application
         Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_DATA") is { Length: > 0 } chosen ? chosen
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossVoiceClipper"));
 
+    /// <summary>The name of the mutex that keeps one Desktop per data folder.</summary>
+    static string SingleName => @"Local\CrossVoiceClipper.Desktop."
+        + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(DataDirectory.ToUpperInvariant())))[..16];
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // L2 (D148 point 1): «--web» is the shortcut «CrossVoice Clipper en el navegador»: it opens the web client and exits.
+        if (e.Args.Contains("--web"))
+        {
+            await WebLauncher.RunAsync(this);
+            return;
+        }
         // One Desktop per data folder: a second start brings the first window forward.
-        var dataKey = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(DataDirectory.ToUpperInvariant())))[..16];
-        _single = new Mutex(true, @"Local\CrossVoiceClipper.Desktop." + dataKey, out var first);
+        _single = new Mutex(true, SingleName, out var first);
         if (!first)
         {
             ActivateOtherInstance();
@@ -37,6 +47,12 @@ public partial class App : Application
         }
 
         Loc.Instance.SetLanguage(Loc.WindowsLanguage());
+        // L2 (D147, 122 A): one Clipper per data folder; the browser version may have it open.
+        if (await ClipperInstance.FindAsync(DataDirectory) is { Client: InstanceClients.Web } openInBrowser)
+        {
+            WebLauncher.TellOpenInBrowser(this, openInBrowser);
+            return;
+        }
         _host = new HostConnection(DataDirectory);
         PcmPlayer.FailureRecorder = ex => _host?.Record(DiagnosticLevels.Warning, PlaybackFailedCode, ex.ToString());
         DispatcherUnhandledException += (_, args) =>
@@ -74,6 +90,17 @@ public partial class App : Application
             if (splash is null) window.Show();
             // Becoming available initializes the shell (ShellViewModel.OnAvailability).
             await _host.StartAsync();
+            // L2 (122 A): the browser version took the data folder while this one was starting. Another holder (a desktop Host still
+            // ending after a crash) shows the Host's banner with Retry instead (review of L2).
+            if (_host.LastError?.Code == ErrorCodes.HostDataInUse
+                && (_host.LastError.Args.GetValueOrDefault("client") == InstanceClients.Web
+                    || await ClipperInstance.FindAsync(DataDirectory) is { Client: InstanceClients.Web }))
+            {
+                splash?.Close(fade: false);
+                window.Hide();
+                WebLauncher.TellOpenInBrowser(this, await ClipperInstance.FindAsync(DataDirectory));
+                return;
+            }
             if (splash is not null) await Task.WhenAny(shell.FirstView, Task.Delay(FirstViewLimit));
         }
         catch (Exception ex) when (window is not null)
@@ -145,7 +172,15 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    static void ActivateOtherInstance()
+    /// <summary>L2: whether a desktop app runs on this data folder (its mutex), for the web launcher (122 A).</summary>
+    internal static bool DesktopRunning()
+    {
+        if (!Mutex.TryOpenExisting(SingleName, out var other)) return false;
+        other.Dispose();
+        return true;
+    }
+
+    internal static void ActivateOtherInstance()
     {
         var current = Process.GetCurrentProcess();
         foreach (var other in Process.GetProcessesByName(current.ProcessName))

@@ -1777,4 +1777,67 @@ Your clips.</value></data>
   <data name="Report.Events.Title.Failed" xml:space="preserve"><value>The errors and warnings could not be gathered. Press «Try again».</value></data>
   <data name="Report.ErrorStatus" xml:space="preserve"><value>Answer: {status}</value></data>
   <data name="Event.update.current" xml:space="preserve"><value>Clipper is up to date (latest release: {version})</value></data>
+  <data name="Error.host.data_in_use.Title" xml:space="preserve"><value>CrossVoice Clipper is already open</value></data>
+  <data name="Error.host.data_in_use.Help" xml:space="preserve"><value>Only one can be open at a time with your library. Use the one that is open, or close it first.</value></data>
+  <data name="Error.files.not_found.Title" xml:space="preserve"><value>That folder does not exist</value></data>
+  <data name="Error.files.not_found.Help" xml:space="preserve"><value>Check the path, or create the folder.</value></data>
+  <data name="Error.files.access_denied.Title" xml:space="preserve"><value>This folder cannot be opened</value></data>
+  <data name="Error.files.access_denied.Help" xml:space="preserve"><value>The system does not let Clipper see it. Choose another folder.</value></data>
+  <data name="Error.files.name_invalid.Title" xml:space="preserve"><value>That name is not allowed for a folder</value></data>
+  <data name="Error.files.name_invalid.Help" xml:space="preserve"><value>Folder names follow Windows' rules on every computer: none of \ / : * ? " &lt; &gt; |, and no name such as CON or NUL.</value></data>
+  <data name="Error.files.exists.Title" xml:space="preserve"><value>There is already a folder or file with that name</value></data>
+  <data name="Error.files.exists.Help" xml:space="preserve"><value>Choose another name.</value></data>
+  <data name="Error.files.failed.Title" xml:space="preserve"><value>The folder could not be created or opened</value></data>
+  <data name="Error.files.failed.Help" xml:space="preserve"><value>The details are in the diagnostics.</value></data>
+  <data name="Event.files.folder_created" xml:space="preserve"><value>Folder created</value></data>
+  <data name="Event.host.idle_stopped" xml:space="preserve"><value>Clipper closed by itself after {minutes} minutes with no browser tab open and no work running</value></data>
+  <data name="Instance.Desktop.Title" xml:space="preserve"><value>CrossVoice Clipper is already open in the desktop app</value></data>
+  <data name="Instance.Desktop.Text" xml:space="preserve"><value>Only one can be open at a time with your library. Go on in the desktop app, or close it and open the browser version again.</value></data>
+  <data name="Instance.Desktop.Go" xml:space="preserve"><value>Go to the desktop app</value></data>
+  <data name="Instance.Web.Title" xml:space="preserve"><value>CrossVoice Clipper is open in the browser</value></data>
+  <data name="Instance.Web.Text" xml:space="preserve"><value>Only one can be open at a time with your library. Go on in the browser, or close it there and open the desktop app again.</value></data>
+  <data name="Instance.Web.Open" xml:space="preserve"><value>Open in the browser</value></data>
+  <data name="Web.Reconnect.Title" xml:space="preserve"><value>Reconnecting to CrossVoice Clipper…</value></data>
+  <data name="Web.Reconnect.Text" xml:space="preserve"><value>This tab lost its connection; the work goes on on the computer.</value></data>
+  <data name="Web.Closed.Title" xml:space="preserve"><value>CrossVoice Clipper has closed</value></data>
+  <data name="Web.Closed.Text" xml:space="preserve"><value>It closed because no tab was open and no work was running, or because the computer shut down. Your projects are safe.</value></data>
+  <data name="Web.Closed.Hint" xml:space="preserve"><value>To go on, open it again the way you opened it (its shortcut or its launcher). This tab no longer works: you can close it.</value></data>
+  <data name="Web.Closed.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="FirstStart.Language.BrowserHint" xml:space="preserve"><value>Taken from the browser. The change applies at once.</value></data>
+  <data name="Common.OpenInFileManager" xml:space="preserve"><value>Open in the file manager</value></data>
+  <data name="Web.Files.Places" xml:space="preserve"><value>Places</value></data>
+  <data name="Web.Files.Drives" xml:space="preserve"><value>Drives</value></data>
+  <data name="Web.Files.Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Web.Files.Place.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Web.Files.Place.Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Web.Files.Place.Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="Web.Files.Place.Downloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="Web.Files.Place.Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Web.Files.Place.Music" xml:space="preserve"><value>Music</value></data>
+  <data name="Web.Files.Root" xml:space="preserve"><value>System</value></data>
+  <data name="Web.Files.Drive" xml:space="preserve"><value>Drive {drive}</value></data>
+  <data name="Web.Files.Column.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Web.Files.Column.Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="Web.Files.Column.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Web.Files.Folders.One" xml:space="preserve"><value>1 folder</value></data>
+  <data name="Web.Files.Folders.Other" xml:space="preserve"><value>{count} folders</value></data>
+  <data name="Web.Files.Empty" xml:space="preserve"><value>empty</value></data>
+  <data name="Web.Files.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Web.Files.Up" xml:space="preserve"><value>Parent folder</value></data>
+  <data name="Web.Files.NewFolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="Web.Files.Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Web.Files.Path" xml:space="preserve"><value>Folder</value></data>
+  <data name="Web.Files.File" xml:space="preserve"><value>File</value></data>
+  <data name="Web.Files.Choose" xml:space="preserve"><value>Choose this folder</value></data>
+  <data name="Web.Files.CreateIt" xml:space="preserve"><value>Create it</value></data>
+  <data name="Web.Files.OnlyExtensions" xml:space="preserve"><value>Only folders and {extensions} files are shown</value></data>
+  <data name="Web.Files.Nothing" xml:space="preserve"><value>There are no folders here.</value></data>
+  <data name="Web.Files.NothingFiles" xml:space="preserve"><value>There are no folders or {extensions} files here.</value></data>
+  <data name="Delete.Consequence.Linux" xml:space="preserve"><value>Its folder will go to the Trash with everything in it. You can get it back from there until you empty it.</value></data>
+  <data name="Delete.Permanent.Unavailable.Linux" xml:space="preserve"><value>This disk has no Trash Clipper can use. If you continue, the folder will be deleted for good and cannot be recovered.</value></data>
+  <data name="Models.Import.Choose" xml:space="preserve"><value>Import this file</value></data>
+  <data name="Common.LibraryFolder.Linux" xml:space="preserve"><value>Library/{folder}</value></data>
+  <data name="Error.recycle_bin.too_large.Linux.Help" xml:space="preserve"><value>It would be deleted permanently. Confirm the permanent delete if that is what you want.</value></data>
+  <data name="Error.recycle_bin.unavailable.Linux.Help" xml:space="preserve"><value>This disk has no Trash Clipper can use, so the folder would be deleted permanently. Confirm the permanent delete if that is what you want.</value></data>
+  <data name="Error.project.rename_blocked.Linux.Help" xml:space="preserve"><value>The system does not allow renaming its folder (check that you can write in the library folder). The project keeps its name.</value></data>
 </root>

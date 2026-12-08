@@ -1,0 +1,55 @@
+// Starts a real Clipper Host for one check: CrossVoiceClipper.Tests --web-fixture <scenario> <data> <web root> <language>, on its
+// own temporary data folder, and reads the launch line it prints (Technical Architecture §18).
+import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Page } from '@playwright/test';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'ready' | 'no-gpu';
+export type Clipper = { launch: string; web: string; key: string; library: string; data: string; process: ChildProcess; stop: () => Promise<void> };
+
+const windows = process.platform === 'win32';
+const repo = path.resolve(here, '..', '..', '..');
+export const testsExe = process.env.CLIPPER_TESTS_EXE
+  ?? path.join(repo, 'tests', 'CrossVoiceClipper.Tests', 'bin', 'Debug', 'net10.0', windows ? 'CrossVoiceClipper.Tests.exe' : 'CrossVoiceClipper.Tests');
+export const webRoot = process.env.CLIPPER_WEB_ROOT ?? path.resolve(here, '..', 'dist');
+export const evidence = process.env.CLIPPER_EVIDENCE ?? path.join(repo, '.local', 'evidence', 'l2-web');
+
+export async function startClipper(scenario: Scenario, language: 'es' | 'en' = 'es'): Promise<Clipper> {
+  const data = mkdtempSync(path.join(tmpdir(), 'clipper-web-'));
+  const child = spawn(testsExe, ['--web-fixture', scenario, data, webRoot, language], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const line = await new Promise<string>((resolve, reject) => {
+    let buffer = '';
+    const timer = setTimeout(() => reject(new Error('the fixture Host did not start')), 30_000);
+    child.stdout!.on('data', (chunk: Buffer) => {
+      buffer += chunk.toString('utf8');
+      const end = buffer.indexOf('\n');
+      if (end >= 0) { clearTimeout(timer); resolve(buffer.slice(0, end)); }
+    });
+    child.on('exit', code => { clearTimeout(timer); reject(new Error('the fixture Host ended with ' + code)); });
+  });
+  const info = JSON.parse(line) as { launch: string; web: string; key: string; library: string };
+  const stop = async () => {
+    if (child.exitCode === null) {
+      child.stdin!.end();
+      await Promise.race([new Promise(r => child.once('exit', r)), new Promise(r => setTimeout(r, 8000))]);
+      if (child.exitCode === null) child.kill();
+    }
+    // CLIPPER_KEEP=1 keeps the data folder (its diagnostics) to look at a failure.
+    if (process.env.CLIPPER_KEEP === '1') { console.log('kept: ' + data); return; }
+    try { rmSync(data, { recursive: true, force: true }); } catch { /* a file still held; the temp folder is left */ }
+  };
+  return { ...info, data, process: child, stop };
+}
+
+/** Saves a screen of the check into the evidence folder, by name and language. */
+export async function shot(page: Page, name: string) {
+  const folder = path.join(evidence, 'screens');
+  mkdirSync(folder, { recursive: true });
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(folder, `${name}.png`) });
+}

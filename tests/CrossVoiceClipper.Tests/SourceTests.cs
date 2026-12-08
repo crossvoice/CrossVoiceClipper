@@ -14,7 +14,7 @@ static partial class SourceTests
     [
         "App", "Window", "Brand", "Nav", "Footer", "Tip", "Banner", "Common", "Projects", "Library", "Detail", "Project",
         "Settings", "FirstStart", "NameDialog", "Delete", "ChangeLibrary", "Diagnostics", "Time", "Models",
-        "Templates", "Category", "ChangeTemplate", "Sources", "Voices", "Extraction", "Clips", "Report", "Update",
+        "Templates", "Category", "ChangeTemplate", "Sources", "Voices", "Extraction", "Clips", "Report", "Update", "Instance",
     ];
 
     // Brand words and symbols that are the same in every language.

@@ -576,12 +576,12 @@ static class ModelTests
         }
     }
 
-    sealed class FakeGpu(GpuStatus status) : IGpuProbe
+    internal sealed class FakeGpu(GpuStatus status) : IGpuProbe
     {
         public GpuDto Probe() => new(status == GpuStatus.NotFound ? null : "NVIDIA GeForce RTX 5090", 34_000_000_000, "610.88", "12.0", status);
     }
 
-    sealed class FakeInstaller : IEngineInstaller
+    internal sealed class FakeInstaller : IEngineInstaller
     {
         public readonly List<string> Calls = [];
 
@@ -628,7 +628,7 @@ static class ModelTests
         }
     }
 
-    sealed class FakeLauncher : ILlmServerLauncher
+    internal sealed class FakeLauncher : ILlmServerLauncher
     {
         public string? LastModel;
         public int Disposed;

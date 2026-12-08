@@ -19,6 +19,8 @@ public sealed record StatusDto(string Version, int ApiVersion, int ProcessId);
 public static class HostExitCodes
 {
     public const int StartupError = 3;
+    /// <summary>L2: the web launcher (<c>--open</c>) found the data folder open in the desktop app (D147).</summary>
+    public const int DataInUse = 4;
     /// <summary>Under the data folder's «diagnostics»: the <see cref="ApiErrorDto"/> of a
     /// failed start.</summary>
     public const string StartupErrorFile = "host-startup-error.json";
@@ -163,3 +165,17 @@ public static class DiagnosticLevels
     public const string Warning = "warning";
     public const string Error = "error";
 }
+
+/// <summary>L2 (D147, D148): who has a data folder open, written by its Host beside the lock it holds (<c>host.json</c>, readable
+/// only by the user). <see cref="Client"/> is one of <see cref="InstanceClients"/>; a web Host adds its address and the secret
+/// with which a launcher asks it for a one-time launch address.</summary>
+public sealed record InstanceNoteDto(string Client, int ProcessId, DateTimeOffset StartedUtc, string? Address, string? Launcher);
+
+public static class InstanceClients
+{
+    public const string Desktop = "desktop";
+    public const string Web = "web";
+}
+
+/// <summary>A one-time launch address of a web Host (60 s, D148 point 3).</summary>
+public sealed record LaunchDto(string Launch);

@@ -1,0 +1,1370 @@
+// Generated from CrossVoiceClipper.Engine.Contracts by «CrossVoiceClipper.Tests --generate-web». Do not edit.
+
+export interface AnsweredItemDto {
+  itemId: string;
+  itemName: string;
+  sourceId: string;
+  sourceName: string;
+  voiceId: string;
+}
+
+export interface ApiErrorDto {
+  code: string;
+  args: Record<string, string>;
+  detail: string | null;
+}
+
+export const ApiInfo = {
+  Version: 1,
+  BaseAddress: "http://clipper.host/",
+} as const;
+
+export interface ApplySuggestionRequest {
+  suggestionId: string;
+}
+
+export interface AudioTrackDto {
+  index: number;
+  language: string | null;
+  title: string | null;
+  channels: number;
+  main: boolean;
+}
+
+export interface AudioTrackUsedDto {
+  index: number;
+  count: number;
+  language: string | null;
+  title: string | null;
+  fallback: boolean;
+  wanted: string | null;
+  wantedIndex: number | null;
+}
+
+export interface CategoryAddRequest {
+  name: string;
+  group: string | null;
+}
+
+export interface CategoryAddedDto {
+  template: TemplateDetailDto;
+  categoryId: string;
+}
+
+export interface CategoryDto {
+  id: string;
+  name: string;
+  group: string | null;
+  kind: string;
+  soundGroups: string[];
+  texts: Record<string, CategoryTextDto>;
+  multiSentence?: boolean;
+}
+
+export const CategoryKinds = {
+  Speech: "speech",
+  Sound: "sound",
+  SpeechOrSound: "speechOrSound",
+} as const;
+
+export interface CategorySuggestionDto {
+  id: string;
+  group: string;
+  name: string;
+  kind: string;
+  soundGroups: string[];
+  aliases: string[];
+  label: Record<string, string>;
+  texts: Record<string, CategoryTextDto>;
+}
+
+export interface CategorySuggestionsDto {
+  groups: SuggestionGroupDto[];
+  suggestions: CategorySuggestionDto[];
+}
+
+export interface CategorySwitchRequest {
+  enabled: boolean;
+}
+
+export interface CategoryTextDto {
+  definition: string;
+  examples: string[];
+  exclude: string;
+}
+
+export const CategoryTexts = {
+  Own: "*",
+} as const;
+
+export interface CategoryUpdateRequest {
+  name: string | null;
+  group: string | null;
+  kind: string | null;
+  soundGroups: string[] | null;
+  definition: string | null;
+  examples: string[] | null;
+  exclude: string | null;
+  language: string;
+  multiSentence: boolean | null;
+}
+
+export interface ClipCategoryChoiceDto {
+  id: string;
+  name: string;
+  kind: string;
+}
+
+export interface ClipChangeDto {
+  library: ClipLibraryDto;
+  produced: string[];
+}
+
+export interface ClipDto {
+  id: string;
+  itemId: string;
+  itemName: string;
+  sourceName: string;
+  kind: ClipKind;
+  startMs: number;
+  endMs: number;
+  text: string;
+  translation: string | null;
+  voiceId: string | null;
+  voiceName: string | null;
+  voiceProposed: boolean;
+  categoryId: string | null;
+  categoryName: string | null;
+  soundGroup: string | null;
+  state: ClipState;
+  reasons: string[];
+  model: string;
+  cleaned: boolean;
+  durationMs: number;
+  createdUtc: string;
+  reviewed: boolean;
+  due: boolean;
+  undoSteps: number;
+}
+
+export interface ClipFragmentRequest {
+  voiceId: string | null;
+  categoryId: string | null;
+}
+
+export type ClipKind = "Speech" | "Sound";
+
+export interface ClipLibraryDto {
+  projectId: string;
+  total: number;
+  published: number;
+  pending: number;
+  clips: ClipDto[];
+  voices: ClipOptionDto[];
+  categories: ClipOptionDto[];
+  rejected: number;
+  due: number;
+  reclassifying: ReclassifyProgressDto | null;
+  characterChoices: ClipOptionDto[] | null;
+  categoryChoices: ClipCategoryChoiceDto[] | null;
+  activeModel: string | null;
+  dueModels: string[] | null;
+  dueCategories: string[] | null;
+  maxClipMs: number;
+}
+
+export interface ClipOptionDto {
+  id: string;
+  name: string;
+  count: number;
+}
+
+export const ClipReasons = {
+  Voice: "voice",
+  Category: "category",
+  Uncategorized: "uncategorized",
+  Edges: "edges",
+  Transcription: "transcription",
+  Background: "background",
+  TooLong: "tooLong",
+  SoundWho: "soundWho",
+  SoundGroup: "soundGroup",
+} as const;
+
+export interface ClipSaveRequest {
+  startMs: number;
+  endMs: number;
+  cuts: number[] | null;
+  fragments: ClipFragmentRequest[];
+  joinNext: string | null;
+}
+
+export type ClipState = "Published" | "Pending" | "Rejected";
+
+export interface DeleteCheckDto {
+  id: string;
+  sizeBytes: number;
+  fileCount: number;
+  fitsRecycleBin: boolean;
+  reasonCode: string | null;
+}
+
+export interface DiagnosticEventDto {
+  time: string;
+  level: string;
+  code: string;
+  args: Record<string, string>;
+  detail: string | null;
+  source: string;
+}
+
+export const DiagnosticLevels = {
+  Info: "info",
+  Warning: "warning",
+  Error: "error",
+} as const;
+
+export interface DiagnosticReportRequest {
+  events: DiagnosticEventDto[];
+}
+
+export interface DriveDto {
+  path: string;
+  name: string;
+  label: string | null;
+  freeBytes: number | null;
+  totalBytes: number | null;
+}
+
+export const ErrorCodes = {
+  Unexpected: "unexpected",
+  InvalidRequest: "request.invalid",
+  HostUnreachable: "host.unreachable",
+  HostIncompatible: "host.incompatible",
+  HostDataInUse: "host.data_in_use",
+  LanguageUnsupported: "settings.language_unsupported",
+  FirstStartRequired: "settings.first_start_required",
+  LibraryNotConfigured: "library.not_configured",
+  LibraryRootUnavailable: "library.root_unavailable",
+  LibraryPathInvalid: "library.path_invalid",
+  LibraryNotWritable: "library.not_writable",
+  LibraryNested: "library.nested",
+  LibraryMoveConflict: "library.move_conflict",
+  LibraryMoveFailed: "library.move_failed",
+  LibraryMovePartial: "library.move_partial",
+  LibraryNotEnoughSpace: "library.not_enough_space",
+  ProjectNameEmpty: "project.name_empty",
+  ProjectNameTooLong: "project.name_too_long",
+  ProjectNameInvalid: "project.name_invalid",
+  ProjectNameTaken: "project.name_taken",
+  ProjectFolderExists: "project.folder_exists",
+  ProjectNotFound: "project.not_found",
+  ProjectUnreadable: "project.unreadable",
+  ProjectDuplicate: "project.duplicate",
+  ProjectCreateFailed: "project.create_failed",
+  ProjectRenameBlocked: "project.rename_blocked",
+  ProjectDeleteBlocked: "project.delete_blocked",
+  RecycleBinTooLarge: "recycle_bin.too_large",
+  RecycleBinUnavailable: "recycle_bin.unavailable",
+  StorageNewerVersion: "storage.newer_version",
+  StorageFailed: "storage.failed",
+  ModelsGpuUnavailable: "models.gpu_unavailable",
+  ModelsDiskSpaceInsufficient: "models.disk_space_insufficient",
+  ModelsDownloadInterrupted: "models.download_interrupted",
+  ModelsDownloadFailed: "models.download_failed",
+  ModelsVerificationFailed: "models.verification_failed",
+  ModelsInstallFailed: "models.install_failed",
+  ModelsEngineCheckFailed: "models.engine_check_failed",
+  ModelsNotReady: "models.not_ready",
+  ModelsLlmLoadFailed: "models.llm_load_failed",
+  ModelsLlmNotFound: "models.llm_not_found",
+  ModelsLlmInUse: "models.llm_in_use",
+  ModelsImportInvalid: "models.import_invalid",
+  ModelsImportFailed: "models.import_failed",
+  ModelsImportPartMissing: "models.import_part_missing",
+  SettingsOutOfRange: "settings.out_of_range",
+  TemplateNotFound: "template.not_found",
+  TemplateNameEmpty: "template.name_empty",
+  TemplateNameTooLong: "template.name_too_long",
+  TemplateNameTaken: "template.name_taken",
+  TemplateReadOnly: "template.read_only",
+  TemplateEmpty: "template.empty",
+  TemplateLastCategory: "template.last_category",
+  CategoryNotFound: "category.not_found",
+  CategoryNameEmpty: "category.name_empty",
+  CategoryNameTooLong: "category.name_too_long",
+  CategoryNameInvalid: "category.name_invalid",
+  CategoryNameTaken: "category.name_taken",
+  ProjectLastCategory: "project.last_category",
+  ProjectTemplateMissing: "project.template_missing",
+  SourceNotFound: "source.not_found",
+  SourcePathInvalid: "source.path_invalid",
+  SourceFileUnsupported: "source.file_unsupported",
+  SourceFolderEmpty: "source.folder_empty",
+  SourceNoAudio: "source.no_audio",
+  SourceDuplicate: "source.duplicate",
+  SourceCopyFailed: "source.copy_failed",
+  SourceDiskFull: "source.disk_full",
+  SourceOriginUnavailable: "source.origin_unavailable",
+  SourceToolsMissing: "source.tools_missing",
+  SourceRangeInvalid: "source.range_invalid",
+  SourceRangeNotAllowed: "source.range_not_allowed",
+  SourceLanguageUnsupported: "source.language_unsupported",
+  SourceLanguageFailed: "source.language_failed",
+  SourceRemoveBlocked: "source.remove_blocked",
+  SourceAudioFailed: "source.audio_failed",
+  LinkInvalid: "link.invalid",
+  LinkUnsupportedSite: "link.unsupported_site",
+  LinkPlaylist: "link.playlist",
+  LinkLive: "link.live",
+  LinkProtected: "link.protected",
+  LinkUnavailable: "link.unavailable",
+  LinkCheckFailed: "link.check_failed",
+  LinkDownloadFailed: "link.download_failed",
+  VoiceNotFound: "voice.not_found",
+  VoiceNameEmpty: "voice.name_empty",
+  VoiceNameTooLong: "voice.name_too_long",
+  VoiceNameInvalid: "voice.name_invalid",
+  VoiceNameTaken: "voice.name_taken",
+  PhraseNotFound: "voice.phrase_not_found",
+  ItemNotPrepared: "voice.item_not_prepared",
+  PreparationFailed: "voice.prepare_failed",
+  ExtractionFailed: "extraction.failed",
+  ExtractionNotReady: "extraction.not_ready",
+  ClipNotFound: "clip.not_found",
+  ClipAudioFailed: "clip.audio_failed",
+  ClipEditInvalid: "clip.edit_invalid",
+  ClipChanged: "clip.changed",
+  ClipDiskFull: "clip.disk_full",
+  ClipUndoUnavailable: "clip.undo_unavailable",
+  ExportProfileNotFound: "export.profile_not_found",
+  ExportProfileNameEmpty: "export.profile_name_empty",
+  ExportProfileNameTooLong: "export.profile_name_too_long",
+  ExportProfileNameTaken: "export.profile_name_taken",
+  ExportProfileReadOnly: "export.profile_read_only",
+  ExportProfileInvalid: "export.profile_invalid",
+  ExportFolderUnavailable: "export.folder_unavailable",
+  ExportBlocked: "export.blocked",
+  ExportNameTaken: "export.name_taken",
+  ExportDiskFull: "export.disk_full",
+  ExportFailed: "export.failed",
+  ExportProfileNameInvalid: "export.profile_name_invalid",
+  ExportFolderInLibrary: "export.folder_in_library",
+  ExportFileInUse: "export.file_in_use",
+  ExportIncomplete: "export.incomplete",
+  ExportToolsMissing: "export.tools_missing",
+  ReportInvalid: "report.invalid",
+  ReportDraftExpired: "report.draft_expired",
+  ReportUnreachable: "report.unreachable",
+  ReportRefused: "report.refused",
+  ReportLimit: "report.limit",
+  ReportFailed: "report.failed",
+  FilesNotFound: "files.not_found",
+  FilesAccessDenied: "files.access_denied",
+  FilesNameInvalid: "files.name_invalid",
+  FilesExists: "files.exists",
+  FilesFailed: "files.failed",
+} as const;
+
+export const EventCodes = {
+  HostStarted: "host.started",
+  HostRestarted: "host.restarted",
+  FirstStartCompleted: "settings.first_start_completed",
+  LanguageChanged: "settings.language_changed",
+  LibraryOpened: "library.opened",
+  LibraryChanged: "library.changed",
+  LibraryMoved: "library.moved",
+  LibraryOldCopyLeft: "library.old_copy_left",
+  LibraryMoveIncomplete: "library.move_incomplete",
+  ProjectCreated: "project.created",
+  ProjectRenamed: "project.renamed",
+  ProjectRenameIncomplete: "project.rename_incomplete",
+  ProjectLeftover: "project.leftover",
+  ProjectRecycled: "project.recycled",
+  ProjectOpened: "project.opened",
+  ProjectDeletedPermanently: "project.deleted_permanently",
+  DiagnosticsPruned: "diagnostics.pruned",
+  ModelsProvisioningStarted: "models.provisioning_started",
+  ModelsPackageReady: "models.package_ready",
+  ModelsEngineVerified: "models.engine_verified",
+  ModelsProvisioningCompleted: "models.provisioning_completed",
+  ModelsLlmActivated: "models.llm_activated",
+  ModelsLlmImported: "models.llm_imported",
+  ModelsLlmRemoved: "models.llm_removed",
+  ModelsLlmLoaded: "models.llm_loaded",
+  ModelsLlmReleased: "models.llm_released",
+  ProcessingSettingsChanged: "settings.processing_changed",
+  TemplateCreated: "template.created",
+  TemplateRenamed: "template.renamed",
+  TemplateDeleted: "template.deleted",
+  TemplateCategoryRemoved: "template.category_removed",
+  BuiltInTemplateUpdated: "template.builtin_updated",
+  ProjectTemplateChosen: "project.template_chosen",
+  ProjectTemplateChanged: "project.template_changed",
+  BuiltInTemplateUpdateAvailable: "template.builtin_update_available",
+  BuiltInTemplateUpdateAccepted: "template.builtin_update_accepted",
+  BuiltInTemplateUpdateKept: "template.builtin_update_kept",
+  SourceAdded: "source.added",
+  SourceRemoved: "source.removed",
+  SourceItemReady: "source.item_ready",
+  SourceItemWatched: "source.item_watched",
+  SourceDuplicateSkipped: "source.duplicate_skipped",
+  SourceLanguageDetected: "source.language_detected",
+  SourceLanguageChosen: "source.language_chosen",
+  SourceOriginLost: "source.origin_lost",
+  SourceOriginBack: "source.origin_back",
+  LinkToolUpdated: "link.tool_updated",
+  LinkToolUpdateFailed: "link.tool_update_failed",
+  PreparationDone: "voice.prepared",
+  PreparationRetried: "voice.prepare_retried",
+  VoiceAdded: "voice.added",
+  VoiceRenamed: "voice.renamed",
+  VoiceRemoved: "voice.removed",
+  VoiceStrictnessChanged: "voice.strictness_changed",
+  SourceAnswered: "voice.source_answered",
+  GpuChosen: "models.gpu_chosen",
+  ExtractionStarted: "extraction.started",
+  ExtractionPaused: "extraction.paused",
+  ExtractionResumed: "extraction.resumed",
+  ExtractionCancelled: "extraction.cancelled",
+  ExtractionDone: "extraction.item_done",
+  ExtractionRetried: "extraction.item_retried",
+  ExtractionFailedRetried: "extraction.failed_retried",
+  TranslationFailed: "extraction.translation_failed",
+  ClassificationRetried: "extraction.classification_retried",
+  ClipEdited: "clip.edited",
+  ClipRejected: "clip.rejected",
+  ClipRecovered: "clip.recovered",
+  ClipUndone: "clip.undone",
+  LibraryReextracted: "clip.library_reextracted",
+  ReclassifyRequested: "clip.reclassify_requested",
+  ReclassifyDone: "clip.reclassify_done",
+  ExportDone: "export.done",
+  ExportCancelled: "export.cancelled",
+  ExportProfileCreated: "export.profile_created",
+  ExportProfileChanged: "export.profile_changed",
+  ExportProfileDeleted: "export.profile_deleted",
+  ExportFolderChanged: "export.folder_changed",
+  ExportFileUntouched: "export.file_untouched",
+  RetentionDone: "retention.done",
+  RetentionFailed: "retention.failed",
+  ProjectRestored: "project.restored",
+  DiagnosticsDayFull: "diagnostics.day_full",
+  LibraryMoveRecovered: "library.move_recovered",
+  ReportSent: "report.sent",
+  UpdateAvailable: "update.available",
+  UpdateCheckFailed: "update.check_failed",
+  UpdateCurrent: "update.current",
+  FolderCreated: "files.folder_created",
+  HostIdleStopped: "host.idle_stopped",
+} as const;
+
+export interface ExportCharacterDto {
+  id: string;
+  name: string;
+  published: number;
+  pending: number;
+}
+
+export interface ExportFolderDto {
+  folder: string;
+  isDefault: boolean;
+}
+
+export interface ExportFolderRequest {
+  path: string;
+}
+
+export const ExportFormats = {
+  Wav: "wav",
+  Flac: "flac",
+  Opus: "opus",
+  Mp3: "mp3",
+  Vorbis: "vorbis",
+  Aac: "aac",
+  OverlayOpusKbps: 96,
+  MinKbps: 32,
+  MaxKbps: 320,
+} as const;
+
+export interface ExportHistoryDto {
+  id: number;
+  profileName: string;
+  target: ExportTarget;
+  voiceName: string | null;
+  path: string;
+  files: number;
+  voicelines: number;
+  utc: string;
+}
+
+export type ExportOutcome = "Running" | "Done" | "Cancelled" | "Failed";
+
+export interface ExportPreviewDto {
+  projectId: string;
+  profileId: string;
+  target: ExportTarget;
+  voiceId: string | null;
+  destination: string;
+  fileName: string | null;
+  files: number;
+  voicelines: ExportVoicelineDto[];
+  pending: number;
+  otherCategories: number;
+  longClips: number;
+  sync: ExportSyncDto | null;
+  characters: ExportCharacterDto[];
+  blocked: string | null;
+  previousUtc: string | null;
+}
+
+export interface ExportProfileDto {
+  id: string;
+  name: string;
+  builtIn: boolean;
+  target: ExportTarget;
+  format: string;
+  bitrateKbps: number | null;
+  sampleRate: number;
+  lastUsedUtc: string | null;
+  folderName: string;
+}
+
+export interface ExportProfileRequest {
+  name: string;
+  target: ExportTarget;
+  format: string;
+  bitrateKbps: number | null;
+  sampleRate: number;
+}
+
+export interface ExportRequest {
+  profileId: string;
+  voiceId: string | null;
+}
+
+export interface ExportRunDto {
+  projectId: string;
+  profileId: string;
+  profileName: string;
+  target: ExportTarget;
+  outcome: ExportOutcome;
+  done: number;
+  total: number;
+  path: string;
+  sync: ExportSyncDto | null;
+  voicelines: number;
+  variants: number;
+  bytes: number;
+  error: string | null;
+  errorArgs: Record<string, string> | null;
+  startedUtc: string;
+}
+
+export interface ExportStateDto {
+  projectId: string;
+  profiles: ExportProfileDto[];
+  folder: ExportFolderDto;
+  lastProfileId: string | null;
+  lastVoiceId: string | null;
+  lastAllCharacters: boolean;
+  run: ExportRunDto | null;
+  history: ExportHistoryDto[];
+}
+
+export interface ExportSyncDto {
+  added: number;
+  changed: number;
+  removed: number;
+  same: number;
+  untouched: number;
+}
+
+export type ExportTarget = "AudioFolder" | "Cvo";
+
+export interface ExportVoicelineDto {
+  categoryId: string;
+  name: string;
+  variants: number;
+}
+
+export interface ExtractionConsoleDto {
+  projectId: string;
+  itemId: string;
+  activity: ModelActivity;
+  trimmed: boolean;
+  responses: ModelResponseDto[];
+  restored: number;
+}
+
+export interface ExtractionDto {
+  projectId: string;
+  run: ExtractionRun;
+  canStart: boolean;
+  blocked: string | null;
+  prepared: number;
+  extracted: number;
+  published: number;
+  pending: number;
+  secondsLeft: number | null;
+  voices: ExtractionVoiceDto[];
+  activeCategories: number;
+  noiseReduction: boolean;
+  items: ExtractionItemDto[];
+}
+
+export interface ExtractionItemDto {
+  itemId: string;
+  sourceId: string;
+  name: string;
+  sourceName: string;
+  stage: ExtractionStage;
+  percent: number | null;
+  published: number;
+  pending: number;
+  error: string | null;
+  new: boolean;
+  modelResponses: number;
+}
+
+export type ExtractionRun = "Stopped" | "Running" | "Paused";
+
+export type ExtractionStage = "Preparing" | "Queued" | "Classifying" | "Cleaning" | "Publishing" | "Done" | "Failed";
+
+export interface ExtractionVoiceDto {
+  id: string;
+  name: string;
+  references: number;
+  learning: number | null;
+  recognized: boolean;
+}
+
+export interface FirstStartRequest {
+  language: string;
+  libraryRoot: string;
+}
+
+export interface FolderCreateRequest {
+  parent: string;
+  name: string;
+}
+
+export interface FolderEntryDto {
+  name: string;
+  path: string;
+  isFolder: boolean;
+  modifiedUtc: string | null;
+  sizeBytes: number | null;
+  folders: number | null;
+  empty: boolean | null;
+  readable: boolean;
+}
+
+export interface FolderListDto {
+  path: string;
+  parent: string | null;
+  parts: PathPartDto[];
+  entries: FolderEntryDto[];
+}
+
+export interface FolderListRequest {
+  path: string;
+  extensions: string[] | null;
+}
+
+export interface GpuChoiceRequest {
+  uuid: string;
+}
+
+export interface GpuDto {
+  name: string | null;
+  memoryBytes: number | null;
+  driverVersion: string | null;
+  computeCapability: string | null;
+  status: GpuStatus;
+  uuid: string | null;
+}
+
+export type GpuStatus = "Compatible" | "NotFound" | "BelowFloor" | "DriverTooOld";
+
+export interface HostEventDto {
+  kind: string;
+  data: Record<string, string>;
+}
+
+export const HostEventKinds = {
+  ProjectsChanged: "projects.changed",
+  LibraryChanged: "library.changed",
+  LibraryMoveProgress: "library.move.progress",
+  SettingsChanged: "settings.changed",
+  DiagnosticsAdded: "diagnostics.added",
+  ModelsChanged: "models.changed",
+  ModelsProgress: "models.progress",
+  TemplatesChanged: "templates.changed",
+  SourcesChanged: "sources.changed",
+  SourcesProgress: "sources.progress",
+  SourcesDuplicate: "sources.duplicate",
+  VoicesChanged: "voices.changed",
+  PreparationProgress: "preparation.progress",
+  ExtractionChanged: "extraction.changed",
+  ExtractionProgress: "extraction.progress",
+  ExtractionConsole: "extraction.console",
+  ClipsChanged: "clips.changed",
+  ExportsChanged: "exports.changed",
+  ExportProgress: "exports.progress",
+} as const;
+
+export const HostExitCodes = {
+  StartupError: 3,
+  DataInUse: 4,
+  StartupErrorFile: "host-startup-error.json",
+} as const;
+
+export const InstanceClients = {
+  Desktop: "desktop",
+  Web: "web",
+} as const;
+
+export interface InstanceNoteDto {
+  client: string;
+  processId: number;
+  startedUtc: string;
+  address: string | null;
+  launcher: string | null;
+}
+
+export interface ItemVoicesDto {
+  characters: string[];
+  speechMs: number;
+  unrecognizedMs: number;
+  askForVoices: boolean;
+}
+
+export interface LanguageRequest {
+  language: string;
+}
+
+export const Languages = {
+  Spanish: "es",
+  English: "en",
+} as const;
+
+export interface LaunchDto {
+  launch: string;
+}
+
+export type LibraryChangeMode = "Move" | "Switch";
+
+export interface LibraryChangeRequest {
+  path: string;
+  mode: LibraryChangeMode;
+}
+
+export interface LibraryCheckDto {
+  path: string;
+  exists: boolean;
+  writable: boolean;
+  isEmpty: boolean;
+  projectsFound: number;
+  driveName: string | null;
+  freeBytes: number | null;
+  moveBytes: number;
+  moveConflicts: string[];
+  sameAsCurrent: boolean;
+  problemCode: string | null;
+}
+
+export interface LibraryCheckRequest {
+  path: string;
+}
+
+export interface LibraryDto {
+  root: string | null;
+  configured: boolean;
+  available: boolean;
+  projectCount: number;
+  usedBytes: number;
+  driveName: string | null;
+  freeBytes: number | null;
+  totalBytes: number | null;
+  recovery: LibraryRecoveryDto | null;
+}
+
+export interface LibraryRecoveryDto {
+  kind: string;
+  from: string;
+  to: string;
+  projects: number;
+}
+
+export const LibraryRecoveryDtoValues = {
+  Undone: "undone",
+  Finished: "finished",
+} as const;
+
+export interface LibraryReextractRequest {
+  keepReviewed: boolean;
+}
+
+export interface LinkCheckDto {
+  url: string;
+  accepted: boolean;
+  refusalCode: string | null;
+  title: string | null;
+  uploader: string | null;
+  site: string | null;
+  durationMs: number | null;
+  audioBytesEstimate: number | null;
+}
+
+export interface LinkCheckRequest {
+  url: string;
+}
+
+export interface LlmDto {
+  id: string;
+  name: string;
+  quantization: string | null;
+  source: LlmSource;
+  sizeBytes: number;
+  gpuMemoryBytes: number | null;
+  state: PackageState;
+  doneBytes: number;
+  active: boolean;
+  errorCode: string | null;
+  gpuMemoryMeasured: boolean;
+}
+
+export interface LlmImportRequest {
+  path: string;
+}
+
+export interface LlmRuntimeDto {
+  state: LlmRuntimeState;
+  llmId: string | null;
+  gpuMemoryBytes: number | null;
+  errorCode: string | null;
+  errorReason: string | null;
+}
+
+export type LlmRuntimeState = "NotLoaded" | "Loading" | "Loaded" | "Failed";
+
+export type LlmSource = "Recommended" | "Imported";
+
+export type ModelActivity = "Idle" | "Loading" | "Classifying" | "Checking" | "Translating";
+
+export const ModelGroups = {
+  Engine: "engine",
+  Audio: "audio",
+  Tools: "tools",
+} as const;
+
+export interface ModelLineDto {
+  fragment: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  fits: boolean | null;
+  reason: string;
+}
+
+export interface ModelPackageDto {
+  id: string;
+  group: string;
+  state: PackageState;
+  downloadBytes: number;
+  doneBytes: number;
+  errorCode: string | null;
+}
+
+export interface ModelResponseDto {
+  sequence: number;
+  kind: ModelResponseKind;
+  batch: number;
+  batches: number;
+  attempt: number;
+  oneByOne: boolean;
+  lines: ModelLineDto[];
+}
+
+export type ModelResponseKind = "Classification" | "Check" | "Retry";
+
+export interface ModelStorageDto {
+  folder: string;
+  usedBytes: number;
+  driveName: string | null;
+  freeBytes: number | null;
+  requiredBytes: number;
+  installedBytes: number;
+}
+
+export interface ModelsDto {
+  gpu: GpuDto;
+  storage: ModelStorageDto;
+  provisioning: ProvisioningDto;
+  packages: ModelPackageDto[];
+  llms: LlmDto[];
+  runtime: LlmRuntimeDto;
+  ready: boolean;
+  gpus: GpuDto[] | null;
+  chosenGpu: string | null;
+}
+
+export type PackageState = "Missing" | "Waiting" | "Downloading" | "Paused" | "Installing" | "Checking" | "Ready" | "Failed";
+
+export interface PathPartDto {
+  name: string;
+  path: string;
+}
+
+export interface PhraseDto {
+  id: string;
+  itemId: string;
+  itemName: string;
+  sourceId: string;
+  sourceName: string;
+  startMs: number;
+  endMs: number;
+  text: string;
+  audioPath: string | null;
+  label: PhraseLabelKind | null;
+  voiceId: string | null;
+  similarity: number | null;
+  attributed: boolean;
+  playStartMs: number | null;
+  playEndMs: number | null;
+}
+
+export type PhraseLabelKind = "Voice" | "Other" | "Mixed" | "Noisy";
+
+export interface PhraseLabelRequest {
+  kind: PhraseLabelKind | null;
+  voiceId: string | null;
+  newVoiceName: string | null;
+}
+
+export interface PlaceDto {
+  kind: string;
+  path: string;
+}
+
+export const PlaceKinds = {
+  Home: "home",
+  Desktop: "desktop",
+  Documents: "documents",
+  Downloads: "downloads",
+  Videos: "videos",
+  Music: "music",
+} as const;
+
+export interface PlacesDto {
+  separator: string;
+  home: string;
+  documents: string | null;
+  places: PlaceDto[];
+  drives: DriveDto[];
+}
+
+export type PreparationState = "NotReady" | "WaitingForModels" | "Queued" | "Transcribing" | "AnalyzingVoices" | "DetectingSounds" | "Prepared" | "Failed";
+
+export const ProcessingLimits = {
+  DefaultClipMaxSeconds: 10,
+  ClipSecondsLow: 2,
+  ClipSecondsHigh: 30,
+} as const;
+
+export interface ProcessingSettingsDto {
+  noiseReduction: boolean;
+  voiceMinSimilarity: number;
+  voiceMargin: number;
+  clipMaxSeconds: number;
+}
+
+export interface ProjectAudioRequest {
+  noiseReduction: boolean | null;
+}
+
+export interface ProjectCategoriesDto {
+  projectId: string;
+  template: ProjectTemplateDto | null;
+  categories: ProjectCategoryDto[];
+  noiseReductionOverride: boolean | null;
+  noiseReductionDefault: boolean;
+}
+
+export interface ProjectCategoryDto {
+  category: CategoryDto;
+  enabled: boolean;
+}
+
+export interface ProjectCreateRequest {
+  name: string;
+  templateId: string | null;
+}
+
+export interface ProjectDto {
+  id: string;
+  name: string;
+  folderName: string;
+  folderPath: string;
+  createdUtc: string;
+  openedUtc: string | null;
+  sizeBytes: number;
+  problemCode: string | null;
+  template: ProjectTemplateDto | null;
+  sourceCount: number;
+  clipCount: number;
+  pendingCount: number;
+  voiceCount: number;
+}
+
+export interface ProjectNameRequest {
+  name: string;
+}
+
+export const ProjectNaming = {
+  MaxLength: 80,
+} as const;
+
+export interface ProjectSourcesDto {
+  projectId: string;
+  sources: SourceDto[];
+  audioBytes: number;
+  durationMs: number | null;
+  toolsReady: boolean;
+  languageModelsReady: boolean;
+  blockingCode: string | null;
+  blockingArgs: Record<string, string>;
+}
+
+export interface ProjectTemplateDto {
+  templateId: string;
+  name: string;
+  templateDeleted: boolean;
+  categoryCount: number;
+  enabledCount: number;
+}
+
+export interface ProjectTemplateRequest {
+  templateId: string;
+}
+
+export interface ProjectVoicesDto {
+  projectId: string;
+  voices: VoiceDto[];
+  pool: PhraseDto[];
+  poolAssigned: number;
+  poolMore: number;
+  poolItems: number;
+  questions: SingleVoiceQuestionDto[];
+  answered: AnsweredItemDto[];
+  itemsPrepared: number;
+  itemsTotal: number;
+  itemsPreparing: number;
+  modelsReady: boolean;
+  minReferences: number;
+  restartedItem: string | null;
+}
+
+export interface ProvisioningDto {
+  running: boolean;
+  paused: boolean;
+  doneBytes: number;
+  totalBytes: number;
+  retryAtUtc: string | null;
+  errorCode: string | null;
+  errorArgs: Record<string, string>;
+}
+
+export interface ReclassifyProgressDto {
+  done: number;
+  total: number;
+}
+
+export const ReportCatalog = {
+  CatalogVersion: "clipper-areas/1",
+  Technical: "technical",
+  Suggestion: "suggestion",
+  MaxText: 6000,
+  NoticeVersion: "clipper-reports-1",
+  MaxEvents: 300,
+  SentKept: 20,
+} as const;
+
+export interface ReportEventDto {
+  time: string;
+  level: string;
+  code: string;
+  args: Record<string, string>;
+  detail: string | null;
+  detailRemoved: boolean;
+}
+
+export interface ReportEventTextDto {
+  title: string;
+  help: string;
+}
+
+export interface ReportPreviewDto {
+  draftId: string;
+  system: ReportSystemDto;
+  events: ReportEventDto[];
+  errors: number;
+  warnings: number;
+}
+
+export interface ReportPreviewRequest {
+  language: string;
+  words: Record<string, string>;
+}
+
+export interface ReportSendRequest {
+  draftId: string;
+  type: string;
+  area: string;
+  text: string;
+  contact: string | null;
+  texts: ReportEventTextDto[];
+}
+
+export interface ReportSentDto {
+  sentUtc: string;
+  type: string;
+  area: string;
+  excerpt: string;
+  reference: string | null;
+}
+
+export interface ReportSystemDto {
+  clipperVersion: string;
+  language: string;
+  operatingSystem: string;
+  gpuName: string | null;
+  gpuMemoryBytes: number | null;
+  gpuDriver: string | null;
+}
+
+export interface RevealRequest {
+  path: string;
+}
+
+export interface SettingsDto {
+  language: string | null;
+  libraryRoot: string | null;
+  firstStartCompleted: boolean;
+}
+
+export interface SingleVoiceQuestionDto {
+  itemId: string;
+  itemName: string;
+  sourceId: string;
+  sourceName: string;
+  sourceKind: SourceKind;
+  samples: PhraseDto[];
+  suggestedVoiceId: string | null;
+}
+
+export const SoundGroups = {
+  Laughter: "laughter",
+  Screams: "screams",
+  CryingWhimpering: "cryingWhimpering",
+  SighsEffort: "sighsEffort",
+} as const;
+
+export interface SourceAddRequest {
+  kind: SourceKind;
+  paths: string[] | null;
+  url: string | null;
+  track: SourceTrackChoice | null;
+}
+
+export interface SourceAnswerRequest {
+  voiceId: string | null;
+  newVoiceName: string | null;
+}
+
+export interface SourceDto {
+  id: string;
+  kind: SourceKind;
+  name: string;
+  origin: string;
+  addedUtc: string;
+  items: SourceItemDto[];
+  range: SourceRangeDto | null;
+  language: string | null;
+  languageManual: boolean;
+  languageMixed: boolean;
+  originUnavailable: boolean;
+  audioBytes: number;
+}
+
+export interface SourceItemDto {
+  id: string;
+  name: string;
+  relativePath: string | null;
+  durationMs: number | null;
+  state: SourceItemState;
+  progressPercent: number | null;
+  errorCode: string | null;
+  errorArgs: Record<string, string>;
+  language: SourceLanguageDto;
+  audioBytes: number;
+  audioPath: string | null;
+  addedByWatch: boolean;
+  preparation: PreparationState;
+  preparationPercent: number | null;
+  preparationErrorCode: string | null;
+  voices: ItemVoicesDto | null;
+  track: AudioTrackUsedDto | null;
+}
+
+export type SourceItemState = "Waiting" | "Downloading" | "Copying" | "DetectingLanguage" | "WaitingForModels" | "Ready" | "Failed" | "Duplicate";
+
+export type SourceKind = "File" | "Folder" | "Link";
+
+export interface SourceLanguageDto {
+  code: string | null;
+  manual: boolean;
+  doubtful: boolean;
+  agreeing: number;
+  counted: number;
+}
+
+export interface SourceLanguageRequest {
+  language: string | null;
+  itemId: string | null;
+}
+
+export interface SourceRangeDto {
+  startMs: number;
+  endMs: number;
+}
+
+export interface SourceRangeRequest {
+  startMs: number | null;
+  endMs: number | null;
+}
+
+export interface SourceTrackChoice {
+  index: number;
+  language: string | null;
+}
+
+export interface SourcesAddedDto {
+  sources: ProjectSourcesDto;
+  added: string[];
+  skipped: string[];
+}
+
+export interface StatusDto {
+  version: string;
+  apiVersion: number;
+  processId: number;
+}
+
+export interface SuggestionGroupDto {
+  id: string;
+  label: Record<string, string>;
+}
+
+export interface TemplateCreateRequest {
+  name: string;
+  copyFrom: string | null;
+}
+
+export interface TemplateDetailDto {
+  summary: TemplateSummaryDto;
+  categories: CategoryDto[];
+}
+
+export interface TemplateNameRequest {
+  name: string;
+}
+
+export interface TemplateSummaryDto {
+  id: string;
+  name: string;
+  builtIn: boolean;
+  categoryCount: number;
+  basedOn: string | null;
+  projectCount: number;
+  builtInUpdate: number | null;
+}
+
+export interface TrackAudioRequest {
+  path: string;
+  track: number;
+  startMs: number;
+  lengthMs: number;
+}
+
+export interface TrackLanguageDto {
+  language: string;
+  files: number;
+  sampleIndex: number | null;
+}
+
+export interface TrackProbeDto {
+  files: number;
+  withTracks: number;
+  tracks: AudioTrackDto[];
+  languages: TrackLanguageDto[];
+  sample: string | null;
+  sampleDurationMs: number;
+}
+
+export interface TrackProbeRequest {
+  kind: SourceKind;
+  paths: string[];
+}
+
+export interface VoiceCountDto {
+  phrases: number;
+  speechMs: number;
+  items: number;
+  doubtful: number;
+}
+
+export interface VoiceCreateRequest {
+  name: string;
+}
+
+export interface VoiceDetailDto {
+  projectId: string;
+  voice: VoiceDto;
+  references: PhraseDto[];
+  suggestions: PhraseDto[];
+  count: VoiceCountDto;
+}
+
+export interface VoiceDto {
+  id: string;
+  name: string;
+  references: number;
+  state: VoiceState;
+  strictness: VoiceStrictnessDto;
+  answeredSources: number;
+  security: number | null;
+  learning: number | null;
+}
+
+export interface VoiceNameRequest {
+  name: string;
+}
+
+export type VoiceState = "NoReferences" | "NeedsMore" | "Recognized" | "AnsweredOnly";
+
+export interface VoiceStrictnessDto {
+  minSimilarity: number;
+  margin: number;
+  automatic: boolean;
+}
+
+export interface VoiceStrictnessRequest {
+  minSimilarity: number | null;
+  margin: number | null;
+}
+
+export interface WaveformDto {
+  durationMs: number;
+  peaks: number[];
+}

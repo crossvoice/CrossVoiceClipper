@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Formats.Tar;
 using System.IO.Compression;
@@ -325,9 +326,11 @@ static class PlatformTests
         t.Add("host: the loopback transport needs its key, refuses other hosts and origins, and sends no CORS (L1)", async () =>
         {
             using var temp = new TempDir();
-            await using var app = HostApp.Build(new ClipperHostOptions { Loopback = true, Engine = new EngineOptions { DataDirectory = temp.Sub("data") } });
+            var clock = new ManualTime(DateTimeOffset.UtcNow);
+            await using var app = HostApp.Build(new ClipperHostOptions { Loopback = true, Engine = new EngineOptions { DataDirectory = temp.Sub("data"), Time = clock } });
             await app.StartAsync();
             var endpoint = LoopbackGate.Endpoint(app)!;
+            var gate = app.Services.GetRequiredService<LoopbackGate>();
             Assert.Equal("127.0.0.1", endpoint.Address.Host, "127.0.0.1 only");
             Assert.True(endpoint.Address.Port > 0 && endpoint.Key.Length >= 43, "a port the system picked and a 32-byte key");
             var self = $"http://127.0.0.1:{endpoint.Address.Port}";
@@ -345,9 +348,21 @@ static class PlatformTests
             Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Get, "api/status")).StatusCode, "no cookie, no API");
             Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Get, "api/status", ApiInfo.LoopbackCookie(endpoint.Address.Port) + "=wrong")).StatusCode, "a wrong key");
             Assert.Equal(HttpStatusCode.Forbidden, (await Send(HttpMethod.Get, "launch?key=wrong")).StatusCode, "a wrong launch");
-            var launch = await Send(HttpMethod.Get, endpoint.Launch.PathAndQuery);
+            // L2 (D148 point 3): the launch address carries a one-time code, never the key.
+            Assert.Equal(HttpStatusCode.Forbidden, (await Send(HttpMethod.Get, "launch?key=" + Uri.EscapeDataString(endpoint.Key))).StatusCode, "the key no longer launches");
+            Assert.Equal(HttpStatusCode.Forbidden, (await Send(HttpMethod.Get, "launch?code=" + Uri.EscapeDataString(endpoint.Key))).StatusCode, "the key is not a code");
+            var first = gate.NewLaunch(endpoint.Address);
+            Assert.True(!first.Query.Contains(endpoint.Key, StringComparison.Ordinal), "the key is not in the launch address");
+            var launch = await Send(HttpMethod.Get, first.PathAndQuery);
             Assert.Equal(HttpStatusCode.SeeOther, launch.StatusCode, "the launch sends the browser on");
-            Assert.Equal("/", launch.Headers.Location?.OriginalString, "to the start, without the key");
+            Assert.Equal("/", launch.Headers.Location?.OriginalString, "to the start, without the code");
+            Assert.Equal(HttpStatusCode.Forbidden, (await Send(HttpMethod.Get, first.PathAndQuery)).StatusCode, "a code works once");
+            var late = gate.NewLaunch(endpoint.Address);
+            clock.Now += LoopbackGate.LaunchLife + TimeSpan.FromSeconds(1);
+            Assert.Equal(HttpStatusCode.Forbidden, (await Send(HttpMethod.Get, late.PathAndQuery)).StatusCode, "a code expires after 60 s");
+            var inTime = gate.NewLaunch(endpoint.Address);
+            clock.Now += LoopbackGate.LaunchLife - TimeSpan.FromSeconds(1);
+            Assert.Equal(HttpStatusCode.SeeOther, (await Send(HttpMethod.Get, inTime.PathAndQuery)).StatusCode, "a code works within 60 s");
             var set = string.Join(";", launch.Headers.GetValues("Set-Cookie")).ToLowerInvariant();
             Assert.True(set.Contains(cookie.ToLowerInvariant(), StringComparison.Ordinal) && set.Contains("httponly", StringComparison.Ordinal)
                 && set.Contains("samesite=strict", StringComparison.Ordinal) && set.Contains("path=/", StringComparison.Ordinal), "an HttpOnly, SameSite=Strict cookie: " + set);
@@ -381,7 +396,8 @@ static class PlatformTests
             Assert.Equal(HttpStatusCode.Forbidden, await Site("same-site", "api/status"), "same-site, without Origin");
             Assert.Equal(HttpStatusCode.Forbidden, await Site("cross-site", "api/status"), "cross-site");
             Assert.Equal(HttpStatusCode.OK, await Site("same-origin", "api/status"), "same-origin");
-            Assert.Equal(HttpStatusCode.SeeOther, await Site("none", endpoint.Launch.PathAndQuery), "the user's own navigation to the launch address");
+            Assert.Equal(HttpStatusCode.SeeOther, await Site("none", gate.NewLaunch(endpoint.Address).PathAndQuery), "the user's own navigation to the launch address");
+            Assert.Equal(HttpStatusCode.Forbidden, await Site("same-site", gate.NewLaunch(endpoint.Address).PathAndQuery), "a launch from a page on another port");
         });
 
         t.Add("host: a loopback Host serves the API and its event stream to the typed client (L1)", async () =>

@@ -9,6 +9,9 @@ public static class ErrorCodes
 
     public const string HostUnreachable = "host.unreachable";
     public const string HostIncompatible = "host.incompatible";
+    /// <summary>L2 (D147): another Clipper already has this data folder open; which client in "client" (desktop or web, empty when
+    /// it cannot be told). One Clipper runs per data folder, whichever client opens it.</summary>
+    public const string HostDataInUse = "host.data_in_use";
 
     public const string LanguageUnsupported = "settings.language_unsupported";
     public const string FirstStartRequired = "settings.first_start_required";
@@ -161,10 +164,21 @@ public static class ErrorCodes
     public const string ReportLimit = "report.limit";
     /// <summary>The reporting service failed or answered something Clipper cannot read.</summary>
     public const string ReportFailed = "report.failed";
+    // L2: the folder browser the Host serves to the web client (121 A, 124).
+    /// <summary>The folder or file does not exist.</summary>
+    public const string FilesNotFound = "files.not_found";
+    /// <summary>The system does not let Clipper read the folder.</summary>
+    public const string FilesAccessDenied = "files.access_denied";
+    /// <summary>A new folder's name is empty, too long, or not allowed by Windows' rules.</summary>
+    public const string FilesNameInvalid = "files.name_invalid";
+    /// <summary>A folder or file with that name is already there.</summary>
+    public const string FilesExists = "files.exists";
+    /// <summary>The folder could not be created, or the system's file manager could not open it.</summary>
+    public const string FilesFailed = "files.failed";
 
     public static readonly IReadOnlyList<string> All =
     [
-        Unexpected, InvalidRequest, HostUnreachable, HostIncompatible, LanguageUnsupported, FirstStartRequired,
+        Unexpected, InvalidRequest, HostUnreachable, HostIncompatible, HostDataInUse, LanguageUnsupported, FirstStartRequired,
         LibraryNotConfigured, LibraryRootUnavailable, LibraryPathInvalid, LibraryNotWritable, LibraryNested,
         LibraryMoveConflict, LibraryMoveFailed, LibraryMovePartial, LibraryNotEnoughSpace,
         ProjectNameEmpty, ProjectNameTooLong, ProjectNameInvalid, ProjectNameTaken, ProjectFolderExists,
@@ -186,6 +200,7 @@ public static class ErrorCodes
         ExportProfileInvalid, ExportFolderUnavailable, ExportBlocked, ExportNameTaken, ExportDiskFull, ExportFailed,
         ExportProfileNameInvalid, ExportFolderInLibrary, ExportFileInUse, ExportIncomplete, ExportToolsMissing,
         ReportInvalid, ReportDraftExpired, ReportUnreachable, ReportRefused, ReportLimit, ReportFailed,
+        FilesNotFound, FilesAccessDenied, FilesNameInvalid, FilesExists, FilesFailed,
     ];
 }
 
@@ -292,10 +307,14 @@ public static class EventCodes
     public const string UpdateCheckFailed = "update.check_failed";
     /// <summary>S10 (D136): the latest release is this Clipper's version or an older one; its version in "version".</summary>
     public const string UpdateCurrent = "update.current";
+    /// <summary>L2: a folder was created in the web client's folder browser (the path in the detail).</summary>
+    public const string FolderCreated = "files.folder_created";
+    /// <summary>L2 (D144): the web Host stopped by itself, with no tab open and no work running for the idle time.</summary>
+    public const string HostIdleStopped = "host.idle_stopped";
 
     public static readonly IReadOnlyList<string> All =
     [
-        ReportSent, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
+        FolderCreated, HostIdleStopped, ReportSent, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
         LibraryMoved, LibraryOldCopyLeft, LibraryMoveIncomplete, ProjectCreated, ProjectRenamed,
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,
@@ -316,7 +335,7 @@ public static class EventCodes
 /// itself lives in the Engine's domain.</summary>
 public static class ProjectNaming
 {
-    public static int MaxLength => Domain.ProjectName.MaxLength;
+    public const int MaxLength = Domain.ProjectName.MaxLength;
     public static string FolderName(string name) => Domain.ProjectName.ToFolderName(name.Trim());
 }
 

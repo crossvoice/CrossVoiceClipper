@@ -57,6 +57,40 @@ internal static class LinuxSystem
         return points;
     }
 
+    /// <summary>L2: the devices a user mounts, for the folder browser's «Dispositivos»: the root, and the real file systems
+    /// mounted under «/media», «/run/media» or «/mnt» (a USB disk, a second disk), in mountinfo's order.</summary>
+    public static IReadOnlyList<string> UserMounts()
+    {
+        try { return UserMountsOf(File.ReadAllText("/proc/self/mountinfo")); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ["/"]; }
+    }
+
+    static readonly HashSet<string> PseudoFileSystems = new(StringComparer.Ordinal)
+    {
+        "proc", "sysfs", "tmpfs", "devtmpfs", "devpts", "cgroup", "cgroup2", "securityfs", "pstore", "bpf", "debugfs", "tracefs",
+        "configfs", "fusectl", "mqueue", "hugetlbfs", "autofs", "binfmt_misc", "overlay", "squashfs", "nsfs", "efivarfs", "ramfs",
+        "rpc_pipefs", "fuse.snapfuse", "fuse.portal", "fuse.gvfsd-fuse",
+    };
+
+    /// <summary>The user's mounts in a <c>/proc/self/mountinfo</c> text (see <see cref="UserMounts"/>).</summary>
+    public static IReadOnlyList<string> UserMountsOf(string mountinfo)
+    {
+        var mounts = new List<string> { "/" };
+        foreach (var line in mountinfo.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var fields = line.Split(' ');
+            var dash = Array.IndexOf(fields, "-");
+            if (fields.Length < 5 || dash < 0 || dash + 1 >= fields.Length) continue;
+            var point = Unescape(fields[4]);
+            var type = fields[dash + 1];
+            if (PseudoFileSystems.Contains(type)) continue;
+            var user = point.StartsWith("/media/", StringComparison.Ordinal) || point.StartsWith("/run/media/", StringComparison.Ordinal)
+                || point.StartsWith("/mnt/", StringComparison.Ordinal);
+            if (user && !mounts.Contains(point)) mounts.Add(point);
+        }
+        return mounts;
+    }
+
     /// <summary>The longest mount point that holds <paramref name="realPath"/>.</summary>
     public static string? LongestMountPoint(string realPath, IReadOnlyList<string> mountPoints)
     {
@@ -103,28 +137,39 @@ internal static class LinuxSystem
 
     /// <summary>The user's documents folder: XDG's «XDG_DOCUMENTS_DIR» from <c>user-dirs.dirs</c> («~/Documentos» on a
     /// Spanish desktop), else «~/Documents». .NET's <c>MyDocuments</c> is the home folder itself on Linux.</summary>
-    public static string DocumentsFolder()
+    public static string DocumentsFolder() => UserFolder("DOCUMENTS") ?? Path.Combine(Home(), "Documents");
+
+    /// <summary>L2: one of XDG's user folders («DESKTOP», «DOCUMENTS», «DOWNLOAD», «VIDEOS», «MUSIC»), as <c>user-dirs.dirs</c>
+    /// names it; null when the file does not name it or names the home folder itself.</summary>
+    public static string? UserFolder(string key)
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var home = Home();
         var config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } c && Path.IsPathRooted(c) ? c : Path.Combine(home, ".config");
         try
         {
             var file = Path.Combine(config, "user-dirs.dirs");
-            if (File.Exists(file) && DocumentsFromUserDirs(File.ReadAllText(file), home) is { } documents) return documents;
+            if (File.Exists(file)) return UserFolderFromUserDirs(File.ReadAllText(file), home, key);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        return Path.Combine(home, "Documents");
+        return null;
     }
+
+    static string Home() => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// <summary>The documents folder a <c>user-dirs.dirs</c> text names (<c>XDG_DOCUMENTS_DIR="$HOME/Documentos"</c>), or
     /// null. The home folder alone does not count: that is how the file says «no documents folder».</summary>
-    public static string? DocumentsFromUserDirs(string text, string home)
+    public static string? DocumentsFromUserDirs(string text, string home) => UserFolderFromUserDirs(text, home, "DOCUMENTS");
+
+    /// <summary>The folder a <c>user-dirs.dirs</c> text names for <c>XDG_&lt;key&gt;_DIR</c>, or null (missing, relative, or the
+    /// home folder itself).</summary>
+    public static string? UserFolderFromUserDirs(string text, string home, string key)
     {
+        var prefix = "XDG_" + key + "_DIR=";
         foreach (var raw in text.Split('\n'))
         {
             var line = raw.Trim();
-            if (!line.StartsWith("XDG_DOCUMENTS_DIR=", StringComparison.Ordinal)) continue;
-            var value = line["XDG_DOCUMENTS_DIR=".Length..].Trim().Trim('"');
+            if (!line.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            var value = line[prefix.Length..].Trim().Trim('"');
             if (value.StartsWith("$HOME", StringComparison.Ordinal)) value = home + value["$HOME".Length..];
             if (!Path.IsPathRooted(value)) return null;
             var folder = Path.TrimEndingDirectorySeparator(value);

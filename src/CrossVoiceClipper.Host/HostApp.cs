@@ -17,6 +17,11 @@ public sealed class ClipperHostOptions
     /// (<see cref="LoopbackGate"/>). Exactly one of this and <see cref="PipeName"/> is set.</summary>
     public bool Loopback { get; init; }
     public required EngineOptions Engine { get; init; }
+    /// <summary>L2 (D141): the built web client a loopback Host serves from its own origin; null or missing serves only the API.</summary>
+    public string? WebRoot { get; init; }
+    /// <summary>L2 (D144, D148 point 5): a loopback Host stops by itself once no tab has had the event stream open and no work has
+    /// run for this long; null never stops.</summary>
+    public TimeSpan? IdleStop { get; init; }
 }
 
 /// <summary>The Host's local API, over a current-user named pipe (the Windows desktop) or, since L1, over loopback HTTP with
@@ -31,19 +36,38 @@ public static class HostApp
     {
         if (options.Loopback == (options.PipeName is not null))
             throw new ArgumentException("A Host listens either on a named pipe or on loopback HTTP.", nameof(options));
+        if (options.PipeName is not null && !OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("The named pipe is the Windows desktop's transport.");
+        // L2 (D147): one Clipper per data folder, whichever client; a second Host refuses to start with host.data_in_use.
+        var instance = InstanceLock.Acquire(options.Engine.DataDirectory, TimeSpan.FromSeconds(3));
+        try
+        {
+            return Build(options, args, instance);
+        }
+        catch
+        {
+            instance.Dispose();
+            throw;
+        }
+    }
+
+    static WebApplication Build(ClipperHostOptions options, string[]? args, InstanceLock instance)
+    {
+        var started = DateTimeOffset.UtcNow;
+        try { started = new DateTimeOffset(System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()); }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or System.ComponentModel.Win32Exception) { }
         var builder = WebApplication.CreateSlimBuilder(args ?? []);
         builder.Logging.ClearProviders();
         LoopbackGate? gate = null;
-        if (options.PipeName is { } pipe)
+        if (options.PipeName is { } pipe && OperatingSystem.IsWindows())
         {
-            // Kestrel's named pipes exist only on Windows; elsewhere the Host uses loopback HTTP.
-            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The named pipe is the Windows desktop's transport.");
+            // Kestrel's named pipes exist only on Windows (checked above); elsewhere the Host uses loopback HTTP.
             builder.WebHost.UseNamedPipes(pipes => pipes.CurrentUserOnly = true);
             builder.WebHost.ConfigureKestrel(kestrel => kestrel.ListenNamedPipe(pipe));
         }
         else
         {
-            gate = new LoopbackGate();
+            gate = new LoopbackGate(options.Engine.Time);
             builder.Services.AddSingleton(gate);
             builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(System.Net.IPAddress.Loopback, 0));
         }
@@ -58,10 +82,24 @@ public static class HostApp
         engine.EventRaised += hub.Publish;
         builder.Services.AddSingleton(engine);
         builder.Services.AddSingleton(hub);
+        // Created by the container, so it is disposed with the app, which frees the data folder (L2).
+        builder.Services.AddSingleton(_ => instance);
+        var activity = new HostActivity();
+        builder.Services.AddSingleton(activity);
 
         var app = builder.Build();
+        app.Services.GetRequiredService<InstanceLock>();
         // L1: the loopback transport's checks come before anything else answers.
         if (gate is not null) app.Use(gate.InvokeAsync);
+        // L2 (D144): an API call in flight is work (a library move runs inside its request); the event stream is a tab.
+        app.Use(async (context, next) =>
+        {
+            var counted = context.Request.Path.StartsWithSegments("/api", StringComparison.Ordinal)
+                && !context.Request.Path.StartsWithSegments("/api/events", StringComparison.Ordinal);
+            if (counted) activity.Begin();
+            try { await next(context); }
+            finally { if (counted) activity.End(); }
+        });
         app.Use(async (context, next) =>
         {
             try
@@ -85,11 +123,105 @@ public static class HostApp
                 await Fail(context, engine, ErrorCodes.Unexpected, null, ex.ToString(), StatusCodes.Status500InternalServerError);
             }
         });
+        // L2 (D141): the web client, from the Host's own origin, behind the loopback checks.
+        var web = gate is not null && options.WebRoot is { } root && File.Exists(Path.Combine(root, "index.html"))
+            ? new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(root)) : null;
+        if (web is not null)
+        {
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = web,
+                OnPrepareResponse = file =>
+                {
+                    var headers = file.Context.Response.Headers;
+                    // Vite names every built file after its content, so only the page itself must never be kept.
+                    if (file.File.Name == "index.html") WebPage(file.Context);
+                    else headers.CacheControl = file.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "no-cache";
+                },
+            });
+        }
+        // L2 review: the web client follows the events on a WebSocket, which browsers do not count in their six connections per host
+        // (one event stream per tab would block a seventh tab's calls).
+        if (gate is not null) app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(20) });
+        // Routing after the static files, so a built file is served before the page's fallback matches its path.
+        app.UseRouting();
         Map(app, engine, hub);
+        if (web is not null)
+        {
+            app.MapFallback(async context =>
+            {
+                // An unknown API path is not the page: a client gets a plain 404.
+                if (context.Request.Path.StartsWithSegments("/api", StringComparison.Ordinal) || !HttpMethods.IsGet(context.Request.Method))
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+                WebPage(context);
+                context.Response.ContentType = "text/html; charset=utf-8";
+                await context.Response.SendFileAsync(web.GetFileInfo("index.html"));
+            });
+        }
         // Stop downloads and child processes (llama-server, the inference process) on exit.
         app.Lifetime.ApplicationStopping.Register(() => engine.ShutdownAsync().Wait(TimeSpan.FromSeconds(20)));
+        // L2: the event streams end as soon as the Host starts stopping, so a tab says at once that Clipper is closing instead of
+        // waiting for the shutdown timeout (seen on Linux, where SIGTERM stops the Host in order).
+        app.Lifetime.ApplicationStopping.Register(hub.DisconnectAll);
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            // L2: who holds the data folder, for the other client and for a web launcher (with the address and its secret). A note that
+            // cannot be written is recorded and the Host goes on, its own stop included (review of L2).
+            var endpoint = LoopbackGate.Endpoint(app);
+            try
+            {
+                instance.Publish(new InstanceNoteDto(endpoint is null ? InstanceClients.Desktop : InstanceClients.Web, Environment.ProcessId, started,
+                    endpoint?.Address.AbsoluteUri, endpoint?.Launcher));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                engine.Log(DiagnosticLevels.Warning, ErrorCodes.Unexpected, null, "host.json: " + ex.Message);
+            }
+            if (endpoint is not null && gate is not null && options.IdleStop is { } idle) _ = WatchIdleAsync(app, engine, hub, activity, gate, idle);
+        });
         engine.Log(DiagnosticLevels.Info, EventCodes.HostStarted, ClipperException.Arg("version", Version));
         return app;
+    }
+
+    /// <summary>The web client's page: never kept, and a content security policy that allows only this origin (its WebSocket
+    /// named, since not every browser counts «ws:» as 'self').</summary>
+    static void WebPage(HttpContext context)
+    {
+        var headers = context.Response.Headers;
+        headers.CacheControl = "no-store";
+        headers.ContentSecurityPolicy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; "
+            + $"font-src 'self'; connect-src 'self' ws://{context.Request.Host.Value}; media-src 'self' blob:; object-src 'none'; base-uri 'none'; "
+            + "frame-ancestors 'none'; form-action 'self'";
+    }
+
+    /// <summary>L2 (D144, D148 point 5): the web Host stops by itself once no tab has had the event stream open, no API call has
+    /// been in flight and the Engine has had no work for <paramref name="idle"/>. A tab that comes back after that finds Clipper
+    /// closed (123 A).</summary>
+    static async Task WatchIdleAsync(WebApplication app, ClipperEngine engine, EventHub hub, HostActivity activity, LoopbackGate gate, TimeSpan idle)
+    {
+        // A launch address given and not yet used (a browser still starting) counts too (review of L2).
+        var stopping = app.Lifetime.ApplicationStopping;
+        var step = TimeSpan.FromTicks(Math.Clamp(idle.Ticks / 10, TimeSpan.FromMilliseconds(50).Ticks, TimeSpan.FromSeconds(15).Ticks));
+        var quietSince = (DateTimeOffset?)null;
+        try
+        {
+            while (!stopping.IsCancellationRequested)
+            {
+                await Task.Delay(step, stopping);
+                var quiet = hub.Count == 0 && activity.InFlight == 0 && !gate.LaunchPending && !engine.IsWorking;
+                var now = DateTimeOffset.UtcNow;
+                if (!quiet) { quietSince = null; continue; }
+                quietSince ??= now;
+                if (now - quietSince < idle) continue;
+                engine.Log(DiagnosticLevels.Info, EventCodes.HostIdleStopped, ClipperException.Arg("minutes", idle.TotalMinutes.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
+                app.Lifetime.StopApplication();
+                return;
+            }
+        }
+        catch (OperationCanceledException) { }
     }
 
     static void Map(WebApplication app, ClipperEngine engine, EventHub hub)
@@ -101,9 +233,19 @@ public static class HostApp
         api.MapPut("/settings/language", (LanguageRequest request) => engine.SetLanguage(request.Language));
         api.MapPost("/first-start", (FirstStartRequest request) => engine.CompleteFirstStart(request));
 
+        // L2 (D147 121 A): the folder browser the web client shows, and opening a folder in the system's file manager.
+        api.MapGet("/files/places", () => engine.GetPlaces());
+        api.MapPost("/files/list", (FolderListRequest request) => engine.ListFolder(request));
+        api.MapPost("/files/folder", (FolderCreateRequest request) => engine.CreateFolder(request));
+        api.MapPost("/files/reveal", (RevealRequest request) =>
+        {
+            engine.RevealFolder(request);
+            return Results.NoContent();
+        });
+
         api.MapGet("/library", () => engine.GetLibrary());
         api.MapPost("/library/check", (LibraryCheckRequest request) => engine.CheckLibrary(request.Path));
-        api.MapPost("/library/change", (LibraryChangeRequest request) => engine.ChangeLibrary(request));
+        api.MapPost("/library/change", (HttpContext context, LibraryChangeRequest request) => Long(context, engine, () => engine.ChangeLibrary(request)));
         api.MapPost("/library/recovery/dismiss", () => engine.DismissLibraryRecovery());
 
         api.MapGet("/projects", () => engine.ListProjects());
@@ -246,7 +388,7 @@ public static class HostApp
         api.MapPost("/models/start", () => engine.StartModels());
         api.MapPost("/models/pause", () => engine.PauseModels());
         api.MapPost("/models/llms/{id}/activate", (string id) => engine.ActivateLlm(id));
-        api.MapPost("/models/llms/import", (LlmImportRequest request) => engine.ImportLlm(request.Path));
+        api.MapPost("/models/llms/import", (HttpContext context, LlmImportRequest request) => Long(context, engine, () => engine.ImportLlm(request.Path)));
         api.MapDelete("/models/llms/{id}", (string id) => engine.RemoveLlm(id));
         api.MapPost("/models/llm/load", (CancellationToken cancellation) => engine.LoadLlmAsync(cancellation));
         api.MapPost("/models/llm/release", () => engine.ReleaseLlmAsync());
@@ -266,8 +408,57 @@ public static class HostApp
             return Results.NoContent();
         });
 
-        api.MapGet("/events", async (HttpContext context, CancellationToken cancellation) =>
+        // L2 review: the web client's events on a WebSocket (loopback Hosts only); the same events as /api/events, one text message each.
+        api.MapGet("/events/socket", async (HttpContext context) =>
         {
+            if (!context.WebSockets.IsWebSocketRequest)
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+            using var socket = await context.WebSockets.AcceptWebSocketAsync();
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, app.Lifetime.ApplicationStopping);
+            var reader = hub.Subscribe(linked.Token);
+            // The client never sends anything but its close: reading notices it.
+            var receiving = Task.Run(async () =>
+            {
+                var buffer = new byte[512];
+                try
+                {
+                    while (socket.State == System.Net.WebSockets.WebSocketState.Open)
+                    {
+                        var received = await socket.ReceiveAsync(buffer, linked.Token);
+                        if (received.MessageType == System.Net.WebSockets.WebSocketMessageType.Close) break;
+                    }
+                }
+                catch (Exception ex) when (ex is OperationCanceledException or System.Net.WebSockets.WebSocketException) { }
+                await linked.CancelAsync();
+            });
+            try
+            {
+                await foreach (var item in reader.ReadAllAsync(linked.Token))
+                    await socket.SendAsync(JsonSerializer.SerializeToUtf8Bytes(item, HostClient.Json), System.Net.WebSockets.WebSocketMessageType.Text, true, linked.Token);
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or System.Net.WebSockets.WebSocketException) { }
+            finally
+            {
+                hub.Unsubscribe(reader);
+                // Also when the client closed first: its close is answered, which completes the handshake.
+                if (socket.State is System.Net.WebSockets.WebSocketState.Open or System.Net.WebSockets.WebSocketState.CloseReceived)
+                {
+                    try { await socket.CloseOutputAsync(System.Net.WebSockets.WebSocketCloseStatus.NormalClosure, null, CancellationToken.None); }
+                    catch (Exception ex) when (ex is System.Net.WebSockets.WebSocketException or IOException or ObjectDisposedException) { }
+                }
+                await linked.CancelAsync();
+                await receiving;
+            }
+        });
+
+        api.MapGet("/events", async (HttpContext context, CancellationToken aborted) =>
+        {
+            // L2: a stream also ends when the Host stops, also one opened while it is stopping, so no tab holds the shutdown.
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(aborted, app.Lifetime.ApplicationStopping);
+            var cancellation = linked.Token;
             context.Response.Headers.ContentType = "text/event-stream";
             context.Response.Headers.CacheControl = "no-cache";
             await context.Response.WriteAsync(": connected\n\n", cancellation);
@@ -282,13 +473,77 @@ public static class HostApp
                 }
             }
             catch (OperationCanceledException) { }
+            finally
+            {
+                // L2: a stream that ended (not only one the client left) no longer counts as an open tab (D144).
+                hub.Unsubscribe(reader);
+            }
         });
+    }
+
+    /// <summary>The header with which the web client asks for a long call's answer to start at once.</summary>
+    public const string LongHeader = "X-Clipper-Long";
+
+    /// <summary>L2 review: Firefox gives up on a request whose answer has not started after 300 s, and a library move or a model
+    /// import across drives can take longer. With «X-Clipper-Long: 1» the answer starts at once (200), a space is written every 20 s
+    /// while the work runs, and the body ends as {"result":…} or {"error":ApiErrorDto}, recorded as the error middleware records it.
+    /// The work goes on if the tab leaves (D144), and the request counts as work until the work ends. Without the header (the desktop)
+    /// the call answers as before.</summary>
+    static async Task Long<T>(HttpContext context, ClipperEngine engine, Func<T> work)
+    {
+        if (context.Request.Headers[LongHeader] != "1")
+        {
+            await context.Response.WriteAsJsonAsync(work(), HostClient.Json);
+            return;
+        }
+        context.Response.StatusCode = StatusCodes.Status200OK;
+        context.Response.ContentType = "application/json; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-store";
+        var running = Task.Run(work);
+        var listening = true;
+        async Task Write(string text)
+        {
+            if (!listening) return;
+            try
+            {
+                await context.Response.WriteAsync(text);
+                await context.Response.Body.FlushAsync();
+            }
+            catch (Exception ex) when (ex is IOException or OperationCanceledException or ObjectDisposedException or InvalidOperationException)
+            {
+                // The tab left; the work goes on.
+                listening = false;
+            }
+        }
+        await Write(" ");
+        while (!running.IsCompleted)
+        {
+            await Task.WhenAny(running, Task.Delay(TimeSpan.FromSeconds(20)));
+            if (!running.IsCompleted) await Write(" ");
+        }
+        string body;
+        try
+        {
+            body = "{\"result\":" + JsonSerializer.Serialize(await running, HostClient.Json) + "}";
+        }
+        catch (ClipperException ex)
+        {
+            engine.Log(IsUserInput(ex.Code) ? DiagnosticLevels.Info : DiagnosticLevels.Error, ex.Code, ex.Args, ex.Detail);
+            body = "{\"error\":" + JsonSerializer.Serialize(new ApiErrorDto(ex.Code, ex.Args, ex.Detail), HostClient.Json) + "}";
+        }
+        catch (Exception ex)
+        {
+            engine.Log(DiagnosticLevels.Error, ErrorCodes.Unexpected, null, ex.ToString());
+            body = "{\"error\":" + JsonSerializer.Serialize(new ApiErrorDto(ErrorCodes.Unexpected, new Dictionary<string, string>(), ex.ToString()), HostClient.Json) + "}";
+        }
+        await Write(body);
     }
 
     static int Status(string code) => code switch
     {
         ErrorCodes.ProjectNotFound or ErrorCodes.ModelsLlmNotFound or ErrorCodes.TemplateNotFound or ErrorCodes.CategoryNotFound
-            or ErrorCodes.SourceNotFound or ErrorCodes.VoiceNotFound or ErrorCodes.PhraseNotFound or ErrorCodes.ExportProfileNotFound => StatusCodes.Status404NotFound,
+            or ErrorCodes.SourceNotFound or ErrorCodes.VoiceNotFound or ErrorCodes.PhraseNotFound or ErrorCodes.ExportProfileNotFound
+            or ErrorCodes.FilesNotFound => StatusCodes.Status404NotFound,
         ErrorCodes.Unexpected or ErrorCodes.StorageFailed => StatusCodes.Status500InternalServerError,
         ErrorCodes.InvalidRequest or ErrorCodes.LanguageUnsupported or ErrorCodes.LibraryPathInvalid
             or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid
@@ -298,7 +553,7 @@ public static class HostApp
             or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid
             or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid
             or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileInvalid
-            or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ReportInvalid => StatusCodes.Status400BadRequest,
+            or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ReportInvalid or ErrorCodes.FilesNameInvalid => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status409Conflict,
     };
 
@@ -325,7 +580,18 @@ public static class HostApp
         or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid or ErrorCodes.VoiceNameTaken
         or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileNameTaken
         or ErrorCodes.ExportProfileInvalid or ErrorCodes.ExportProfileReadOnly or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ExportFolderInLibrary
-        or ErrorCodes.ReportInvalid or ErrorCodes.ReportDraftExpired;
+        or ErrorCodes.ReportInvalid or ErrorCodes.ReportDraftExpired
+        // L2: browsing the PC's folders.
+        or ErrorCodes.FilesNotFound or ErrorCodes.FilesAccessDenied or ErrorCodes.FilesNameInvalid or ErrorCodes.FilesExists;
+}
+
+/// <summary>L2 (D144): the API calls in flight, which count as work for the web Host's own stop.</summary>
+public sealed class HostActivity
+{
+    int _inFlight;
+    public int InFlight => Volatile.Read(ref _inFlight);
+    public void Begin() => Interlocked.Increment(ref _inFlight);
+    public void End() => Interlocked.Decrement(ref _inFlight);
 }
 
 /// <summary>Fans engine events out to every connected event-stream client.</summary>
@@ -333,6 +599,12 @@ public sealed class EventHub
 {
     readonly object _sync = new();
     readonly List<Channel<HostEventDto>> _subscribers = [];
+
+    /// <summary>L2 (D144): how many clients follow the event stream; for the web client, its open tabs.</summary>
+    public int Count
+    {
+        get { lock (_sync) return _subscribers.Count; }
+    }
 
     public ChannelReader<HostEventDto> Subscribe(CancellationToken cancellation)
     {
@@ -344,6 +616,21 @@ public sealed class EventHub
             channel.Writer.TryComplete();
         });
         return channel.Reader;
+    }
+
+    /// <summary>Forgets a stream whose response ended.</summary>
+    public void Unsubscribe(ChannelReader<HostEventDto> reader)
+    {
+        lock (_sync) _subscribers.RemoveAll(c => c.Reader == reader);
+    }
+
+    /// <summary>Ends every event stream, as a dropped connection would (the web client's reconnection checks, L2).</summary>
+    internal void DisconnectAll()
+    {
+        lock (_sync)
+        {
+            foreach (var subscriber in _subscribers) subscriber.Writer.TryComplete();
+        }
     }
 
     public void Publish(HostEventDto item)

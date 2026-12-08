@@ -5,6 +5,10 @@ if (FakeInference.Matches(args)) return FakeInference.Run();
 // L1 (Linux): started by a test as a parent whose child must die with it.
 if (args.Length >= 2 && args[0] == PlatformTests.ParentDeathHelperArgument) return PlatformTests.ParentDeathHelper(args[1]);
 
+// L2: «--generate-web» writes the web client's generated contracts and catalogs.
+if (args.Length >= 1 && args[0] == "--generate-web") return WebGeneration.Run();
+// L2: «--web-fixture scenario data web-root [es|en]» serves the web client to its Playwright checks with the tests' fakes.
+if (args.Length >= 4 && args[0] == "--web-fixture") return await WebFixture.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : "es");
 // Live qualification of S1's real chain (network, GPU), never part of the normal run.
 if (args.Length >= 3 && args[0] == "--live-provision") return await LiveProvision.RunAsync(args[1], args[2]);
 // Live qualification of S3's real chain (network, GPU, the S1 store), never part of the normal run.
@@ -51,4 +55,7 @@ RobustnessTests.Register(runner);
 ReportTests.Register(runner);
 // L1: the Engine and the Host on Windows and Linux.
 PlatformTests.Register(runner);
+// L2: what the Host adds for the web client.
+WebTests.Register(runner);
+WebGeneration.Register(runner);
 return await runner.RunAsync(args);

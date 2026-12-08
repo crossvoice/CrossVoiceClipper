@@ -1777,4 +1777,67 @@ Tus clips.</value></data>
   <data name="Report.Events.Title.Failed" xml:space="preserve"><value>No se pudieron reunir los errores y avisos. Pulsa «Reintentar».</value></data>
   <data name="Report.ErrorStatus" xml:space="preserve"><value>Respuesta: {status}</value></data>
   <data name="Event.update.current" xml:space="preserve"><value>Clipper está al día (última versión publicada: {version})</value></data>
+  <data name="Error.host.data_in_use.Title" xml:space="preserve"><value>CrossVoice Clipper ya está abierto</value></data>
+  <data name="Error.host.data_in_use.Help" xml:space="preserve"><value>Solo puede haber uno abierto a la vez con tu biblioteca. Usa el que está abierto, o ciérralo antes.</value></data>
+  <data name="Error.files.not_found.Title" xml:space="preserve"><value>Esa carpeta no existe</value></data>
+  <data name="Error.files.not_found.Help" xml:space="preserve"><value>Revisa la ruta o crea la carpeta.</value></data>
+  <data name="Error.files.access_denied.Title" xml:space="preserve"><value>No se puede abrir esta carpeta</value></data>
+  <data name="Error.files.access_denied.Help" xml:space="preserve"><value>El sistema no deja que Clipper la vea. Elige otra carpeta.</value></data>
+  <data name="Error.files.name_invalid.Title" xml:space="preserve"><value>Ese nombre no vale para una carpeta</value></data>
+  <data name="Error.files.name_invalid.Help" xml:space="preserve"><value>Los nombres de carpeta siguen las reglas de Windows en todos los equipos: sin \ / : * ? " &lt; &gt; | y sin nombres como CON o NUL.</value></data>
+  <data name="Error.files.exists.Title" xml:space="preserve"><value>Ya hay una carpeta o un archivo con ese nombre</value></data>
+  <data name="Error.files.exists.Help" xml:space="preserve"><value>Elige otro nombre.</value></data>
+  <data name="Error.files.failed.Title" xml:space="preserve"><value>No se pudo crear o abrir la carpeta</value></data>
+  <data name="Error.files.failed.Help" xml:space="preserve"><value>Los detalles están en el diagnóstico.</value></data>
+  <data name="Event.files.folder_created" xml:space="preserve"><value>Carpeta creada</value></data>
+  <data name="Event.host.idle_stopped" xml:space="preserve"><value>Clipper se cerró solo tras {minutes} minutos sin ninguna pestaña del navegador abierta ni trabajo en marcha</value></data>
+  <data name="Instance.Desktop.Title" xml:space="preserve"><value>CrossVoice Clipper ya está abierto en la app de escritorio</value></data>
+  <data name="Instance.Desktop.Text" xml:space="preserve"><value>Solo puede haber uno abierto a la vez con tu biblioteca. Sigue en la app de escritorio, o ciérrala y vuelve a abrir la versión del navegador.</value></data>
+  <data name="Instance.Desktop.Go" xml:space="preserve"><value>Ir a la app de escritorio</value></data>
+  <data name="Instance.Web.Title" xml:space="preserve"><value>CrossVoice Clipper está abierto en el navegador</value></data>
+  <data name="Instance.Web.Text" xml:space="preserve"><value>Solo puede haber uno abierto a la vez con tu biblioteca. Sigue en el navegador, o ciérralo allí y vuelve a abrir la app de escritorio.</value></data>
+  <data name="Instance.Web.Open" xml:space="preserve"><value>Abrir en el navegador</value></data>
+  <data name="Web.Reconnect.Title" xml:space="preserve"><value>Reconectando con CrossVoice Clipper…</value></data>
+  <data name="Web.Reconnect.Text" xml:space="preserve"><value>Se perdió la conexión con esta pestaña; el trabajo sigue en el equipo.</value></data>
+  <data name="Web.Closed.Title" xml:space="preserve"><value>CrossVoice Clipper se ha cerrado</value></data>
+  <data name="Web.Closed.Text" xml:space="preserve"><value>Se cerró porque no quedaba ninguna pestaña abierta ni trabajo en marcha, o porque se apagó el equipo. Tus proyectos están a salvo.</value></data>
+  <data name="Web.Closed.Hint" xml:space="preserve"><value>Para seguir, ábrelo otra vez como lo abriste (su acceso directo o su lanzador). Esta pestaña ya no sirve: puedes cerrarla.</value></data>
+  <data name="Web.Closed.Retry" xml:space="preserve"><value>Volver a intentar</value></data>
+  <data name="FirstStart.Language.BrowserHint" xml:space="preserve"><value>Tomado del navegador. El cambio se aplica al momento.</value></data>
+  <data name="Common.OpenInFileManager" xml:space="preserve"><value>Abrir en el gestor de archivos</value></data>
+  <data name="Web.Files.Places" xml:space="preserve"><value>Lugares</value></data>
+  <data name="Web.Files.Drives" xml:space="preserve"><value>Unidades</value></data>
+  <data name="Web.Files.Devices" xml:space="preserve"><value>Dispositivos</value></data>
+  <data name="Web.Files.Place.Home" xml:space="preserve"><value>Carpeta personal</value></data>
+  <data name="Web.Files.Place.Desktop" xml:space="preserve"><value>Escritorio</value></data>
+  <data name="Web.Files.Place.Documents" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Web.Files.Place.Downloads" xml:space="preserve"><value>Descargas</value></data>
+  <data name="Web.Files.Place.Videos" xml:space="preserve"><value>Vídeos</value></data>
+  <data name="Web.Files.Place.Music" xml:space="preserve"><value>Música</value></data>
+  <data name="Web.Files.Root" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Web.Files.Drive" xml:space="preserve"><value>Disco {drive}</value></data>
+  <data name="Web.Files.Column.Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Web.Files.Column.Modified" xml:space="preserve"><value>Modificado</value></data>
+  <data name="Web.Files.Column.Size" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="Web.Files.Folders.One" xml:space="preserve"><value>1 carpeta</value></data>
+  <data name="Web.Files.Folders.Other" xml:space="preserve"><value>{count} carpetas</value></data>
+  <data name="Web.Files.Empty" xml:space="preserve"><value>vacía</value></data>
+  <data name="Web.Files.Back" xml:space="preserve"><value>Atrás</value></data>
+  <data name="Web.Files.Up" xml:space="preserve"><value>Carpeta superior</value></data>
+  <data name="Web.Files.NewFolderName" xml:space="preserve"><value>Nombre de la carpeta</value></data>
+  <data name="Web.Files.Create" xml:space="preserve"><value>Crear</value></data>
+  <data name="Web.Files.Path" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Web.Files.File" xml:space="preserve"><value>Archivo</value></data>
+  <data name="Web.Files.Choose" xml:space="preserve"><value>Elegir esta carpeta</value></data>
+  <data name="Web.Files.CreateIt" xml:space="preserve"><value>Crearla</value></data>
+  <data name="Web.Files.OnlyExtensions" xml:space="preserve"><value>Solo se ven carpetas y archivos {extensions}</value></data>
+  <data name="Web.Files.Nothing" xml:space="preserve"><value>Aquí no hay carpetas.</value></data>
+  <data name="Web.Files.NothingFiles" xml:space="preserve"><value>Aquí no hay carpetas ni archivos {extensions}.</value></data>
+  <data name="Delete.Consequence.Linux" xml:space="preserve"><value>Su carpeta irá a la Papelera con todo lo que contiene. Podrás recuperarla desde allí mientras no la vacíes.</value></data>
+  <data name="Delete.Permanent.Unavailable.Linux" xml:space="preserve"><value>Este disco no tiene una Papelera que Clipper pueda usar. Si continúas, la carpeta se eliminará para siempre y no se podrá recuperar.</value></data>
+  <data name="Models.Import.Choose" xml:space="preserve"><value>Importar este archivo</value></data>
+  <data name="Common.LibraryFolder.Linux" xml:space="preserve"><value>Biblioteca/{folder}</value></data>
+  <data name="Error.recycle_bin.too_large.Linux.Help" xml:space="preserve"><value>Se eliminaría para siempre. Confirma la eliminación definitiva si es lo que quieres.</value></data>
+  <data name="Error.recycle_bin.unavailable.Linux.Help" xml:space="preserve"><value>Este disco no tiene una Papelera que Clipper pueda usar, así que la carpeta se eliminaría para siempre. Confirma la eliminación definitiva si es lo que quieres.</value></data>
+  <data name="Error.project.rename_blocked.Linux.Help" xml:space="preserve"><value>El sistema no deja renombrar su carpeta (comprueba que puedes escribir en la carpeta de la biblioteca). El proyecto conserva su nombre.</value></data>
 </root>
