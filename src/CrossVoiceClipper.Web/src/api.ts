@@ -13,6 +13,7 @@ import type {
 import type { PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
 import type { ClipChangeDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
+import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -282,6 +283,18 @@ export const api = {
   undoClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/undo`),
   reclassify: (id: string) => post<ClipLibraryDto>(`projects/${id}/clips/reclassify`),
   reextractLibrary: (id: string, keepReviewed: boolean) => post<ClipLibraryDto>(`projects/${id}/clips/reextract`, { keepReviewed }),
+
+  // L3.6: S8's exports (Technical Architecture §14): the global profiles and export folder, a project's export.
+  exportProfiles: () => get<ExportProfileDto[]>('exports/profiles'),
+  createExportProfile: (request: ExportProfileRequest) => post<ExportProfileDto>('exports/profiles', request),
+  updateExportProfile: (profileId: string, request: ExportProfileRequest) => put<ExportProfileDto>(`exports/profiles/${esc(profileId)}`, request),
+  deleteExportProfile: (profileId: string) => del<void>(`exports/profiles/${esc(profileId)}`),
+  exportFolder: () => get<ExportFolderDto>('exports/folder'),
+  setExportFolder: (path: string) => put<ExportFolderDto>('exports/folder', { path }),
+  exportState: (id: string) => get<ExportStateDto>(`projects/${id}/export`),
+  previewExport: (id: string, request: ExportRequest) => post<ExportPreviewDto>(`projects/${id}/export/preview`, request),
+  startExport: (id: string, request: ExportRequest) => post<ExportRunDto>(`projects/${id}/export/start`, request),
+  cancelExport: (id: string) => post<ExportRunDto | null>(`projects/${id}/export/cancel`),
 };
 
 export type { SourceTrackChoice };

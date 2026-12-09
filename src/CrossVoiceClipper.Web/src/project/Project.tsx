@@ -8,6 +8,7 @@
 // L3.5 adds «Biblioteca» (71 A, D164) between Extracción and Ajustes del proyecto, with every non-rejected clip as its badge, «Ver en la
 // Biblioteca» in the hero after a finished extraction, and the Library's actions in the «⋯» menu while it shows; a clip's draft asks
 // before it is lost when the page leaves, and the browser's own warning covers closing or reloading the tab.
+// L3.6 adds «Exportación» (81 B, D166) between Biblioteca and Ajustes del proyecto, without a badge.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -29,9 +30,10 @@ import { VoicesTab } from '../voices/Voices';
 import { LibraryTab } from '../library/Library';
 import { useProjectLibrary } from '../library/model';
 import { ReextractLibraryDialog } from '../library/ReextractLibraryDialog';
+import { ExportTab } from '../exports/Export';
 import { ProjectSettings } from './ProjectSettings';
 
-type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'library' | 'settings';
+type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'library' | 'export' | 'settings';
 
 function state(p: ProjectDto): [string, PillKind] {
   if (p.problemCode !== null) return [t('Projects.State.Problem'), 'err'];
@@ -199,6 +201,9 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         <button type="button" role="tab" aria-selected={tab === 'library'} className={'tab' + (tab === 'library' ? ' on' : '')} onClick={() => setTab('library')} data-testid="ProjectTabLibrary">
           {t('Project.Tab.Library')}{library.total > 0 && <span className="count" data-testid="LibraryBadge">{number(library.total)}</span>}
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'export'} className={'tab' + (tab === 'export' ? ' on' : '')} onClick={() => setTab('export')} data-testid="ProjectTabExport">
+          {t('Project.Tab.Export')}
+        </button>
         <button type="button" role="tab" aria-selected={tab === 'settings'} className={'tab' + (tab === 'settings' ? ' on' : '')} onClick={() => setTab('settings')} data-testid="ProjectTabSettings">
           {t('Project.Tab.Settings')}
         </button>
@@ -221,6 +226,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
             onShowSources={() => setTab('sources')} onShowVoices={() => setTab('voices')} />
         )}
         {tab === 'library' && <LibraryTab model={library} onShowExtraction={() => setTab('extraction')} />}
+        {tab === 'export' && <ExportTab projectId={project.id} />}
         {tab === 'settings' && <ProjectSettings projectId={project.id} projectName={project.name} onProjectChanged={() => void refresh()} onGone={gone} />}
         {tab === 'summary' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 18, flex: 1, minHeight: 0 }} data-testid="ProjectSummary">

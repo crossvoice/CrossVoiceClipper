@@ -193,7 +193,10 @@ internal static class FolderBrowser
                 ? new ProcessStartInfo("explorer.exe") { UseShellExecute = false }
                 : new ProcessStartInfo("xdg-open") { UseShellExecute = false };
             info.ArgumentList.Add(folder);
+            // L3.6: the Host is not the foreground process, so on Windows the new Explorer window is brought to the front by hand.
+            var before = OperatingSystem.IsWindows() ? WindowsForeground.ExplorerWindows() : null;
             using var process = Process.Start(info);
+            if (before is not null && OperatingSystem.IsWindows()) WindowsForeground.RaiseNewExplorerWindow(before);
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {

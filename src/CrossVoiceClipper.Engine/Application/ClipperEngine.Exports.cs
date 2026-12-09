@@ -26,7 +26,8 @@ public sealed partial class ClipperEngine
     const string ExportProfileKey = "export_profile";
     const string ExportVoiceKey = "export_voice";
     const string AllCharacters = "all";
-    const long OverlayMaxClipMs = 10_000;
+    /// <summary>D167: Overlay's Gameplay limit per variant, 10 minutes since its C6-APO01 (it was 10 s when S8 was built, D121 point 4).</summary>
+    const long OverlayMaxClipMs = 10 * 60 * 1000;
 
     static readonly DateTimeOffset BuiltInCreated = new(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
 

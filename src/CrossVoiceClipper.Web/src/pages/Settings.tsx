@@ -1,16 +1,18 @@
 // L3.1: global settings, as the Desktop's SettingsView and SettingsViewModel (screen 15 B with S2's «Procesado» group, 35 B), with
 // the groups D151 chose for the browser: General (language), Procesado (noise reduction, the five-step voice strictness scale with
-// «Personalizar», the clip duration) and Biblioteca (the folder with «Cambiar…», the space with «Abrir en el Explorador»). The export
-// folder comes with L3.6, Incidencias with L3.7 and the licenses with S11.
+// «Personalizar», the clip duration) and Biblioteca (the folder with «Cambiar…», the space with «Abrir en el Explorador»). L3.6 adds the
+// export folder to Biblioteca (S8, D117, sheet 83 case 7, D166), chosen in Clipper's folder window. Incidencias come with L3.7 and the
+// licenses with S11.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api } from '../api';
+import { api, ApiError } from '../api';
 import { useShell } from '../App';
-import { Button } from '../components';
+import { Button, ErrorText } from '../components';
 import { bytes } from '../display';
 import {
-  ErrorCodes, HostEventKinds, ProcessingLimits, VoiceStrictnessSteps, type LibraryDto, type ProcessingSettingsDto,
+  ErrorCodes, HostEventKinds, ProcessingLimits, VoiceStrictnessSteps, type ExportFolderDto, type LibraryDto, type ProcessingSettingsDto,
 } from '../generated/contracts';
-import { errorTitle, plural, setLanguage, t, tf, useLanguage, type Language } from '../i18n';
+import { FolderBrowser } from '../files/FolderBrowser';
+import { errorHelp, errorTitle, plural, setLanguage, t, tf, useLanguage, type Language } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { ChangeLibraryDialog } from './ChangeLibraryDialog';
@@ -46,6 +48,9 @@ export function Settings() {
   // Until the stored values arrive, Procesado takes no change: one would save the defaults over them (review of L3.1).
   const [loaded, setLoaded] = useState(false);
   const [changingLibrary, setChangingLibrary] = useState(false);
+  const [exportFolder, setExportFolder] = useState<ExportFolderDto | null>(null);
+  const [pickingExport, setPickingExport] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const current = useRef(processing);
   const changes = useRef(0);
   const timer = useRef<number | null>(null);
@@ -53,6 +58,7 @@ export function Settings() {
   const refresh = useCallback(async () => {
     try {
       setLibrary(await api.library());
+      setExportFolder(await api.exportFolder());
       const seen = changes.current;
       const value = await api.processing();
       // A slider moved during the round trip keeps its value; its own save follows.
@@ -64,7 +70,7 @@ export function Settings() {
   }, [shell]);
 
   useEffect(() => { void refresh(); }, [refresh, generation]);
-  useHostEvents([HostEventKinds.SettingsChanged, HostEventKinds.LibraryChanged, HostEventKinds.ProjectsChanged], () => { void refresh(); });
+  useHostEvents([HostEventKinds.SettingsChanged, HostEventKinds.LibraryChanged, HostEventKinds.ProjectsChanged, HostEventKinds.ExportsChanged], () => { void refresh(); });
   useEffect(() => () => { if (timer.current !== null) { window.clearTimeout(timer.current); void api.setProcessing(current.current).catch(() => {}); } }, []);
 
   const save = async () => {
@@ -100,6 +106,27 @@ export function Settings() {
   const reveal = async () => {
     if (!library?.root) return;
     try { await api.reveal(library.root); } catch (failure) { shell.showError(failure); }
+  };
+
+  /** S8 (D117): the export folder, for every project; what was exported stays where it is. */
+  const changeExportFolder = async (path: string) => {
+    setPickingExport(false);
+    try {
+      setExportFolder(await api.setExportFolder(path));
+      setExportError(null);
+    } catch (failure) {
+      if (failure instanceof ApiError) setExportError(errorTitle(failure.code, failure.args) + '. ' + errorHelp(failure.code, failure.args));
+      else shell.showError(failure);
+    }
+  };
+
+  /** A folder not created yet (the default one before the first export) opens nothing; the Desktop disables the button then, but the
+   * browser does not know whether the folder exists until it asks. */
+  const revealExport = async () => {
+    if (!exportFolder) return;
+    try { await api.reveal(exportFolder.folder); } catch (failure) {
+      if (!(failure instanceof ApiError && failure.code === ErrorCodes.FilesNotFound)) shell.showError(failure);
+    }
   };
 
   const similarity = Math.round(processing.voiceMinSimilarity * 100);
@@ -200,8 +227,24 @@ export function Settings() {
             <div><div className="strong">{t('Settings.Space.Title')}</div><div className="small secondary" style={{ marginTop: 3 }} data-testid="SettingsSpace">{spaceText}</div></div>
             <Button icon="external" onClick={() => void reveal()} disabled={unavailable} testId="OpenLibraryFolder">{t(shell.platform === 'linux' ? 'Common.OpenInFileManager' : 'Common.OpenInExplorer')}</Button>
           </div>
+          <div className="divider" style={{ margin: 0 }} />
+          <div className="setting-row">
+            <Icon name="export" size={20} color="var(--accent)" />
+            <div style={{ minWidth: 0 }}><div className="strong">{t('Settings.Exports.Title')}</div>
+              <div className="small secondary" style={{ marginTop: 3, wordBreak: 'break-all' }} data-testid="SettingsExportFolder">{exportFolder?.folder ?? ''}</div>
+              <div className="small muted" style={{ marginTop: 2 }}>{t(exportFolder?.isDefault ? 'Settings.Exports.Default' : 'Settings.Exports.Text')}</div>
+              <ErrorText message={exportError} testId="SettingsExportError" /></div>
+            <div className="row">
+              <Button icon="external" onClick={() => void revealExport()} disabled={!exportFolder} testId="OpenExportFolder">{t(shell.platform === 'linux' ? 'Common.OpenInFileManager' : 'Common.OpenInExplorer')}</Button>
+              <Button icon="folder" onClick={() => setPickingExport(true)} disabled={!exportFolder} testId="ChangeExportFolder">{t('Settings.Exports.Change')}</Button>
+            </div>
+          </div>
         </div>
       </div>
+      {pickingExport && exportFolder && (
+        <FolderBrowser title={t('Export.Folder.Pick')} initial={exportFolder.folder} action={t('Web.Files.Choose')}
+          onChoose={path => void changeExportFolder(path)} onClose={() => setPickingExport(false)} testId="ExportFolderBrowser" />
+      )}
       {changingLibrary && <ChangeLibraryDialog onClose={() => setChangingLibrary(false)} onDone={() => { setChangingLibrary(false); void refresh(); }} />}
     </div>
   );

@@ -45,7 +45,7 @@ for (const language of ['es', 'en'] as const) {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D164 point 1: Biblioteca between Extracción and Ajustes del proyecto, with every clip that is not rejected as its badge.
-      await expect(page.locator('[role="tab"]')).toHaveCount(6);
+      await expect(page.locator('[role="tab"]')).toHaveCount(7);
       await expect(page.locator('[role="tab"]').nth(4)).toHaveAttribute('data-testid', 'ProjectTabLibrary');
       await expect(page.getByTestId('LibraryBadge')).toHaveText('7');
       await page.getByTestId('ProjectTabLibrary').click();

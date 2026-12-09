@@ -216,7 +216,7 @@ public static class HostApp
                 if (!quiet) { quietSince = null; continue; }
                 quietSince ??= now;
                 if (now - quietSince < idle) continue;
-                // D154: the time in seconds (30 by default); «minutes» stays for older readers of the event.
+                // D154, D168: the time in seconds (10 by default); «minutes» stays for older readers of the event.
                 engine.Log(DiagnosticLevels.Info, EventCodes.HostIdleStopped, new Dictionary<string, string>
                 {
                     ["seconds"] = idle.TotalSeconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture),

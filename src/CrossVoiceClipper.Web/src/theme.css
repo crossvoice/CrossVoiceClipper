@@ -518,3 +518,39 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .decisions { display: flex; flex-wrap: wrap; }
 .decision { display: inline-flex; gap: 5px; align-items: center; margin: 2px 14px 2px 0; font-size: 12px; white-space: nowrap; }
 .menu-item:disabled { color: var(--disabled); cursor: default; background: transparent; }
+
+/* L3.6: S8's Exportación tab (81 B), the export profiles page (82 B) and its dialog */
+.export { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0; }
+.panel.export-left { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.export-profiles { overflow: auto; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.export-profiles .radio { padding: 10px 12px; }
+.export-destination { display: flex; align-items: center; gap: 8px; min-width: 0; border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; background: var(--surface); font-size: 13px; }
+.panel.export-right { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.export-scroll { overflow: auto; min-height: 0; }
+.export-preview { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+.export-generated { font-size: 17px; font-weight: 600; margin-top: 4px; }
+.overlay-page { background: #16191D; border: 1px solid #8793A1; border-radius: 4px; padding: 10px 12px; }
+.overlay-page-name { color: #F4F6FA; font-weight: 600; font-size: 14px; }
+.overlay-page-meta { color: #D3DBE5; font-size: 12px; }
+.overlay-lines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.overlay-line { display: flex; justify-content: space-between; gap: 6px; border: 1px solid rgba(135, 147, 161, .35); border-radius: 2px; padding: 5px 8px; color: #F4F6FA; font-size: 12.5px; min-width: 0; }
+.overlay-line b { color: #B6F55C; font-size: 11.5px; font-weight: 400; }
+.overlay-line.empty { opacity: .45; }
+.export-sync-row { display: grid; grid-template-columns: 22px 54px 1fr; align-items: center; background: var(--raised); border-radius: 6px; padding: 5px 8px; margin-bottom: 4px; font-size: 13px; }
+.export-sign { text-align: center; color: var(--muted); }
+.export-sign.add { color: var(--active); }
+.export-sign.chg { color: var(--accent); }
+.export-sign.del { color: var(--warning); }
+.export-count { text-align: right; margin-right: 10px; font-weight: 600; }
+.inline-info.export-done { align-items: flex-start; margin-bottom: 0; }
+.export-history-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 10px; border-top: 1px solid var(--border); padding: 7px 2px; align-items: center; }
+.export-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.export-note { flex: 1; text-align: right; font-size: 13px; }
+.export-table { padding: 8px 14px; }
+.export-table-row { display: grid; grid-template-columns: 300px 190px minmax(0, 1fr) 170px 220px; align-items: center; gap: 8px; padding: 9px 10px; border-top: 1px solid var(--border); }
+.export-table-row.head { border-top: 0; padding-top: 6px; }
+.export-dialog-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; margin-top: 6px; }
+.export-formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.export-formats .radio { padding: 10px 12px; }
+.export-dialog-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.export-mono { border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 13px; }

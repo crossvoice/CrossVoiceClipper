@@ -41,6 +41,12 @@ namespace CrossVoiceClipper.Tests;
 /// clips, two pending because the check did not confirm their category, one rejected by the user and one approved by the user; the
 /// category «thanks» is redefined after the extraction, so its pending clip is due for reclassification (D22). «Cara Dune» exists without
 /// clips, so the editor offers two characters. «Escape from Tarkov» has no clips (the empty Library).</item>
+/// <item><c>exports</c> (L3.6): the same fakes with S8's fake encoder (each master copied with a prefix, no FFmpeg): «Mandalorian»
+/// extracted before the Host starts, its first episode answered as Mando's and its second as Cara Dune's, exported once to «WAV 48 kHz»
+/// for every character, then one of Mando's published clips rejected, so exporting the folder again removes one file (D118). A profile
+/// of the user's own, «MP3 para Discord». The export folder is the fixture's own «Exportaciones», never the user's. The encoder can be
+/// held: «hold-export» on the input holds the next export's encoding after its first file and answers «held-export», «release-export» lets it go. «Escape from Tarkov» has no
+/// character, so it has nothing to export.</item>
 /// </list></summary>
 static class WebFixture
 {
@@ -86,12 +92,20 @@ static class WebFixture
             Classifier.Gate = Gate();
             extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
         }
+        var exportsOptions = new ExportOptions();
+        if (scenario == "exports")
+        {
+            voices = new VoicesOptions { Preparer = LibraryPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+            extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+            Encoder.GateAfterFiles = 1;
+            exportsOptions = new ExportOptions { DefaultFolder = Path.Combine(data, "Exportaciones"), Encoder = Encoder };
+        }
         if (scenario == "library")
         {
             voices = new VoicesOptions { Preparer = LibraryPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
             extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
         }
-        if (scenario is "sources" or "voices" or "extraction" or "library")
+        if (scenario is "sources" or "voices" or "extraction" or "library" or "exports")
         {
             var language_ = new AcquisitionTests.FakeLanguage();
             // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
@@ -113,10 +127,11 @@ static class WebFixture
                 Sources = sources,
                 Voices = voices,
                 Extraction = extraction,
+                Exports = exportsOptions,
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library"))
+        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
             if (scenario == "projects")
@@ -131,6 +146,7 @@ static class WebFixture
         if (scenario == "voices") SeedVoices(engine, data, language, library);
         if (scenario == "extraction") SeedExtraction(engine, data, language, library);
         if (scenario == "library") SeedLibrary(engine, data, language, library);
+        if (scenario == "exports") SeedExports(engine, data, language, library);
         if (scenario is "empty" or "projects" or "ready") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
@@ -152,6 +168,14 @@ static class WebFixture
                 if (line.Trim() == "release") { var held = Classifier.Gate; Classifier.Gate = null; held?.TrySetResult(); }
                 if (line.Trim() == "hold") Classifier.Gate = Gate();
                 if (line.Trim() == "mend") Classifier.Explode = false;
+                // L3.6: the «exports» scenario's encoder holds the next export, or lets it go.
+                if (line.Trim() == "hold-export")
+                {
+                    Encoder.Gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    Console.Out.WriteLine("held-export");
+                    Console.Out.Flush();
+                }
+                if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
             }
         }), app.WaitForShutdownAsync());
         await app.StopAsync();
@@ -366,6 +390,52 @@ static class WebFixture
         if (seeded.Due == 0 || seeded.Rejected != 1 || seeded.Pending != 2 || seeded.Published != 5 || seeded.Total != 7
             || seeded.Clips.Count(c => c.Reviewed && c.State == ClipState.Published) != 1) throw new InvalidOperationException(
             $"the library scenario: {seeded.Published} published, {seeded.Pending} pending, {seeded.Rejected} rejected, {seeded.Due} due");
+        engine.CloseProject(mando);
+    }
+
+    /// <summary>L3.6: the «exports» scenario's encoder (S8's fake), held by «hold-export».</summary>
+    static readonly ExportTests.FakeEncoder Encoder = new();
+
+    /// <summary>L3.6: the «exports» scenario, extracted and exported once before the Host starts.</summary>
+    static void SeedExports(ClipperEngine engine, string data, string language, string library)
+    {
+        engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        var season = Path.Combine(data, "media", "Temporada 1");
+        Directory.CreateDirectory(season);
+        File.WriteAllText(Path.Combine(season, "S01E01.mkv"), AcquisitionTests.FakeMedia.Content("lib1", 600_000));
+        File.WriteAllText(Path.Combine(season, "S01E02.mkv"), AcquisitionTests.FakeMedia.Content("lib2", 600_000));
+        var mando = engine.CreateProject("Mandalorian", BuiltInTemplates.GameCommunication).Id;
+        engine.CreateProject("Escape from Tarkov", BuiltInTemplates.GameCommunication);
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.Folder, [season], null));
+        engine.OpenProject(mando);
+        void Until(Func<bool> done, string what)
+        {
+            var until = DateTime.UtcNow.AddSeconds(30);
+            while (!done())
+            {
+                if (DateTime.UtcNow > until) throw new TimeoutException("the exports scenario: " + what);
+                Thread.Sleep(50);
+            }
+        }
+        Until(() => engine.GetSources(mando).Sources.SelectMany(s => s.Items).Count(i => i.Preparation == PreparationState.Prepared) == 2, "not prepared");
+        var mandoVoice = engine.AddVoice(mando, new VoiceCreateRequest("Mando")).Id;
+        var cara = engine.AddVoice(mando, new VoiceCreateRequest("Cara Dune")).Id;
+        foreach (var item in engine.GetSources(mando).Sources.SelectMany(s => s.Items))
+            engine.AnswerSource(mando, item.Id, new SourceAnswerRequest(item.Name.Contains("E02", StringComparison.Ordinal) ? cara : mandoVoice, null));
+        engine.StartExtraction(mando);
+        Until(() => engine.GetExtraction(mando).Items is { Count: 2 } items && items.All(i => i.Stage == ExtractionStage.Done), "not extracted");
+        engine.CreateExportProfile(new ExportProfileRequest("MP3 para Discord", ExportTarget.AudioFolder, ExportFormats.Mp3, 192, 44100));
+        engine.StartExport(mando, new ExportRequest("wav-48", null));
+        Until(() => engine.GetExportState(mando).Run is { Outcome: not ExportOutcome.Running }, "not exported");
+        var run = engine.GetExportState(mando).Run!;
+        if (run.Outcome != ExportOutcome.Done) throw new InvalidOperationException("the exports scenario: the first export " + run.Outcome + " " + run.Error);
+        // After the export one of Mando's published clips is rejected: exporting the folder again sends its file to the Recycle Bin.
+        var clips = engine.GetClips(mando).Clips;
+        engine.RejectClip(mando, clips.Single(c => c.Text.Contains("Follow my lead", StringComparison.Ordinal)).Id);
+        var preview = engine.PreviewExport(mando, new ExportRequest("wav-48", null));
+        var cvo = engine.PreviewExport(mando, new ExportRequest("overlay", mandoVoice));
+        if (preview.Sync is not { Removed: 1 } || cvo.Blocked is not null || cvo.Voicelines.All(v => v.Variants > 0) || cvo.Characters.Count != 2)
+            throw new InvalidOperationException($"the exports scenario: sync {preview.Sync}, .cvo {cvo.Blocked} {cvo.Voicelines.Count} {cvo.Characters.Count}");
         engine.CloseProject(mando);
     }
 

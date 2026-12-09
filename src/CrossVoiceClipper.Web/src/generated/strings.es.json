@@ -727,7 +727,7 @@
   "Export.OpenFolder": "Abrir la carpeta",
   "Export.Out.Categories": "{n} clips publicados de categorías desactivadas o quitadas quedan fuera",
   "Export.Out.Empty": "{n} voicelines vacías ({names}…) para llenar en Overlay",
-  "Export.Out.Long": "{n} clips de más de 10 s: Overlay pedirá recortarlos al importar",
+  "Export.Out.Long": "{n} clips de más de 10 min: Overlay pedirá recortarlos al importar",
   "Export.Out.Pending": "{n} pendientes quedan fuera: solo se exportan los publicados",
   "Export.Out.Title": "QUEDA FUERA O VACÍO",
   "Export.Page.Meta": "Página 1 de 1 · Classic",

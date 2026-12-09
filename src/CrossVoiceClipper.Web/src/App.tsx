@@ -1,6 +1,7 @@
 // The web client's shell (L2, D141): the Desktop's main window without its caption (the browser has one), with the pages the browser
 // has (D148 point 9): the first start, Projects and Models (L2), and Categories, Ajustes and a project's page with «Resumen» and
-// «Ajustes del proyecto» (L3.1, D150-D152). Every other section comes with its L3 slice and is not shown.
+// «Ajustes del proyecto» (L3.1, D150-D152). Every other section comes with its L3 slice and is not shown. L3.6 adds «Exportación», the
+// global export profiles (82 B, D166), between Modelos and Ajustes as in the Desktop.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
 import { Banner, Button } from './components';
@@ -16,8 +17,9 @@ import { Projects } from './pages/Projects';
 import { Settings } from './pages/Settings';
 import { Categories } from './categories/Categories';
 import { ProjectPage } from './project/Project';
+import { ExportProfiles } from './exports/ExportProfiles';
 
-export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects' | 'models' | 'categories' | 'settings' | 'project';
+export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects' | 'models' | 'categories' | 'exports' | 'settings' | 'project';
 
 export type Shell = {
   page: Page;
@@ -28,6 +30,8 @@ export type Shell = {
   showModels: () => void;
   showCategories: () => void;
   showSettings: () => void;
+  /** L3.6 (D166): the global export profiles (82 B). */
+  showExports: () => void;
   /** L3.1 (D150): a project's page; since L3.2 the tab that opens it takes the work (D156). */
   showProject: (id: string) => void;
   /** The open project's name, for the footer. */
@@ -66,13 +70,14 @@ function routeFromHash(): Route {
   const hash = window.location.hash;
   if (hash === '#/models') return { page: 'models', project: null };
   if (hash === '#/categories') return { page: 'categories', project: null };
+  if (hash === '#/exports') return { page: 'exports', project: null };
   if (hash === '#/settings') return { page: 'settings', project: null };
   const project = /^#\/project\/([0-9a-fA-F-]{36})$/.exec(hash);
   if (project) return { page: 'project', project: project[1]!.toLowerCase() };
   return { page: 'projects', project: null };
 }
 
-const HashOf: Partial<Record<Page, string>> = { projects: '#/', models: '#/models', categories: '#/categories', settings: '#/settings' };
+const HashOf: Partial<Record<Page, string>> = { projects: '#/', models: '#/models', categories: '#/categories', exports: '#/exports', settings: '#/settings' };
 
 export function App() {
   useLanguage();
@@ -178,6 +183,7 @@ export function App() {
     showModels: () => go('models'),
     showCategories: () => go('categories'),
     showSettings: () => go('settings'),
+    showExports: () => go('exports'),
     showProject: (id: string) => go('project', id),
     setProjectName,
     setProjectExtracting,
@@ -196,7 +202,7 @@ export function App() {
   const navEnabled = !firstStarting && page !== 'loading';
   const statusText = !firstStarting && models.footerStatus ? models.footerStatus
     : firstStarting ? t('Footer.Status.FirstStart')
-    : page === 'models' || page === 'categories' || page === 'settings' ? t('Footer.Status.Global')
+    : page === 'models' || page === 'categories' || page === 'exports' || page === 'settings' ? t('Footer.Status.Global')
     : page === 'project' ? tf(projectExtracting ? 'Footer.Status.Extracting' : 'Footer.Status.Project', { name: projectName })
     : projectsStatus.unavailable ? t('Footer.Status.Unavailable')
     : page === 'projects' ? plural('Footer.Status.Projects', projectsStatus.count)
@@ -215,6 +221,7 @@ export function App() {
       {page === 'projects' && <Projects />}
       {page === 'models' && <ModelsPage />}
       {page === 'categories' && <Categories />}
+      {page === 'exports' && <ExportProfiles />}
       {page === 'settings' && <Settings />}
       {page === 'project' && projectId && <ProjectPage key={projectId} projectId={projectId} />}
     </div>
@@ -240,6 +247,9 @@ export function App() {
                 <Icon name="chip" /><span>{t('Nav.Models')}</span>
                 {navEnabled && models.downloading ? <span className="nav-percent" data-testid="NavModelsProgress">{models.navPercentText}</span> : <span />}
                 {navEnabled && models.downloading && <span className="nav-bar"><i style={{ width: `${models.percent}%` }} /></span>}
+              </button>
+              <button type="button" className={page === 'exports' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('exports')} data-testid="NavExports">
+                <Icon name="export" /><span>{t('Nav.Exports')}</span><span />
               </button>
               <button type="button" className={page === 'settings' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('settings')} data-testid="NavSettings">
                 <Icon name="sliders" /><span>{t('Nav.Settings')}</span><span />

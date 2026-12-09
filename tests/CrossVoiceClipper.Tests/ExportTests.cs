@@ -19,6 +19,8 @@ static class ExportTests
     {
         public bool Ready { get; set; } = true;
         public TaskCompletionSource? Gate { get; set; }
+        /// <summary>L3.6: how many files are encoded before the gate holds (0: before the first), so a held export has progress.</summary>
+        public int GateAfterFiles { get; set; }
         public Exception? Throw { get; set; }
         public List<string> Specs { get; } = [];
         public int Encoded;
@@ -27,9 +29,10 @@ static class ExportTests
         {
             lock (Specs) Specs.Add(spec.Key);
             if (Throw is { } failure) throw failure;
-            if (Gate is { } gate) await gate.Task.WaitAsync(cancellation);
+            if (Gate is { } gate && GateAfterFiles == 0) await gate.Task.WaitAsync(cancellation);
             for (var i = 0; i < jobs.Count; i++)
             {
+                if (i > 0 && i == GateAfterFiles && Gate is { } later) await later.Task.WaitAsync(cancellation);
                 cancellation.ThrowIfCancellationRequested();
                 var bytes = await File.ReadAllBytesAsync(jobs[i].Input, cancellation);
                 await File.WriteAllBytesAsync(jobs[i].Output, [.. Encoding.ASCII.GetBytes(spec.Format + ":"), .. bytes], cancellation);
@@ -305,7 +308,7 @@ static class ExportTests
             Assert.True(Encoding.UTF8.GetString(ReadCvo(again.Path)["profile.json"]).Contains("Mando_follow1_follow_me_now", StringComparison.Ordinal), "the same numbers");
         });
 
-        t.Add("export: a long clip goes into the .cvo too (D121 point 4); a character without clips cannot export", () =>
+        t.Add("export: a long clip goes into the .cvo too (D121 point 4), not counted under Overlay's 10 minutes (D167); a character without clips cannot export", () =>
         {
             using var s = new Setup();
             s.English();
@@ -319,7 +322,7 @@ static class ExportTests
             var longClip = s.Engine.GetClips(s.Project).Clips.Single(c => c.Text.Contains("canyon", StringComparison.Ordinal));
             Assert.True(longClip.State == ClipState.Published && longClip.DurationMs > 10_000, $"a published clip over 10 s: {longClip.State} {longClip.DurationMs}");
             var preview = s.Engine.PreviewExport(s.Project, new ExportRequest("overlay", mando));
-            Assert.True(preview.LongClips == 1 && preview.Voicelines.Single(v => v.Name == "follow").Variants == 2, "counted and kept as a variant");
+            Assert.True(preview.LongClips == 0 && preview.Voicelines.Single(v => v.Name == "follow").Variants == 2, "kept as a variant, and not over Overlay's 10 minutes (D167)");
             var run = Export(s, "overlay", mando);
             Assert.True(run.Outcome == ExportOutcome.Done && Encoding.UTF8.GetString(ReadCvo(run.Path)["profile.json"]).Contains("canyon", StringComparison.Ordinal), "in the .cvo");
             var greef = s.Engine.AddVoice(s.Project, new VoiceCreateRequest("Greef Karga")).Id;

@@ -82,7 +82,7 @@ public sealed record ExportPreviewDto(
     int Pending,
     // Published clips of a category that is switched off or no longer in the template.
     int OtherCategories,
-    // Clips longer than 10 s in a .cvo: Overlay asks to trim them after the import (D121 point 4).
+    // Clips longer than Overlay's limit in a .cvo, 10 minutes since D167 (10 s in S8): Overlay asks to trim them after the import (D121 point 4).
     int LongClips,
     ExportSyncDto? Sync,
     IReadOnlyList<ExportCharacterDto> Characters,

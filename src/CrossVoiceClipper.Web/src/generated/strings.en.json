@@ -727,7 +727,7 @@
   "Export.OpenFolder": "Open the folder",
   "Export.Out.Categories": "{n} published clips of categories switched off or removed stay out",
   "Export.Out.Empty": "{n} empty voicelines ({names}…) to fill in Overlay",
-  "Export.Out.Long": "{n} clips over 10 s: Overlay will ask to trim them after the import",
+  "Export.Out.Long": "{n} clips over 10 min: Overlay will ask to trim them after the import",
   "Export.Out.Pending": "{n} pending clips stay out: only published clips are exported",
   "Export.Out.Title": "STAYS OUT OR EMPTY",
   "Export.Page.Meta": "Page 1 of 1 · Classic",

@@ -15,7 +15,7 @@ namespace CrossVoiceClipper.Host;
 /// picks, a per-start key) and writes one JSON line on its output with the address and a launch address for a browser:
 /// <c>{"web":"http://127.0.0.1:41234/","launch":"http://127.0.0.1:41234/launch?code=…"}</c>.</item>
 /// <item>L2 (D141, D144, D148): a web Host serves the web client from «web» beside it (<c>--web-root</c> names another build), and
-/// stops by itself after 30 seconds without a tab and without work (D154) (<c>--stay</c> keeps it running). The launch address works once, for
+/// stops by itself after 10 seconds without a tab and without work (D154, D168) (<c>--stay</c> keeps it running). The launch address works once, for
 /// 60 s. <c>--open</c> is the launcher: when a web Host already has the data folder, it opens a new tab of it and exits; when the
 /// desktop has it, it says so and exits with code 4; otherwise it becomes the Host and opens the default browser.</item>
 /// </list></summary>
@@ -125,10 +125,10 @@ public static class HostProgram
         }
     }
 
-    /// <summary>D144, D148 point 5, D154: 30 seconds (5 minutes until L3.1); for checks, «CROSSVOICE_CLIPPER_IDLE_SECONDS» gives another time.</summary>
+    /// <summary>D144, D148 point 5, D154, D168: 10 seconds (5 minutes until L3.1, 30 s until L3.6); for checks, «CROSSVOICE_CLIPPER_IDLE_SECONDS» gives another time.</summary>
     static TimeSpan IdleStop() =>
         int.TryParse(Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_IDLE_SECONDS"), out var seconds) && seconds > 0
-            ? TimeSpan.FromSeconds(seconds) : TimeSpan.FromSeconds(30);
+            ? TimeSpan.FromSeconds(seconds) : TimeSpan.FromSeconds(10);
 
     static string InUseMessage(string? client) => client == InstanceClients.Desktop
         ? "CrossVoice Clipper is already open in the desktop app with this data folder."

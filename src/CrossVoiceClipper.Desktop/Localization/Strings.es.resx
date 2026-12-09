@@ -1572,7 +1572,7 @@ Tus clips.</value></data>
   <data name="Export.Folder.First" xml:space="preserve"><value>Una carpeta que se exporta por primera vez. Si vuelves a exportar, queda igual que la Biblioteca: cada clip conserva su nombre y número.</value></data>
   <data name="Export.Out.Title" xml:space="preserve"><value>QUEDA FUERA O VACÍO</value></data>
   <data name="Export.Out.Empty" xml:space="preserve"><value>{n} voicelines vacías ({names}…) para llenar en Overlay</value></data>
-  <data name="Export.Out.Long" xml:space="preserve"><value>{n} clips de más de 10 s: Overlay pedirá recortarlos al importar</value></data>
+  <data name="Export.Out.Long" xml:space="preserve"><value>{n} clips de más de 10 min: Overlay pedirá recortarlos al importar</value></data>
   <data name="Export.Out.Pending" xml:space="preserve"><value>{n} pendientes quedan fuera: solo se exportan los publicados</value></data>
   <data name="Export.Out.Categories" xml:space="preserve"><value>{n} clips publicados de categorías desactivadas o quitadas quedan fuera</value></data>
   <data name="Export.Sync.Title" xml:space="preserve"><value>Comparado con lo que exportaste {when}</value></data>

@@ -28,7 +28,7 @@ for (const language of ['es', 'en'] as const) {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D162 point 1: Extracción between Voces and Ajustes del proyecto, without a badge.
-      await expect(page.locator('[role="tab"]')).toHaveCount(6);
+      await expect(page.locator('[role="tab"]')).toHaveCount(7);
       await expect(page.locator('[role="tab"]').nth(3)).toHaveAttribute('data-testid', 'ProjectTabExtraction');
       await expect(page.getByTestId('ExtractionPill')).toHaveCount(0);
       await page.getByTestId('ProjectTabExtraction').click();

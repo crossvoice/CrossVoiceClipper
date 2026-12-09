@@ -20,7 +20,7 @@ for (const language of ['es', 'en'] as const) {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D160: Voces between Fuentes and Ajustes del proyecto, its badge in the warning color and the hero's «Voces por confirmar».
-      await expect(page.locator('[role="tab"]')).toHaveCount(6);
+      await expect(page.locator('[role="tab"]')).toHaveCount(7);
       await expect(page.locator('[role="tab"]').nth(2)).toHaveAttribute('data-testid', 'ProjectTabVoices');
       await expect(page.getByTestId('VoicesBadge')).toHaveText('2');
       await expect(page.getByTestId('VoicesBadge')).toHaveClass(/warn/);
