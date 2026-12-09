@@ -137,7 +137,7 @@ function ActiveStrip({ view, strip, report }: { view: ModelsView; strip: StripVi
         ) : (
           <div className="nowrap">
             {view.gpuName}
-            {!view.gpuCompatible && <>{' · '}<span style={{ color: 'var(--error)' }}>{view.gpuStateText}</span></>}
+            {view.gpuShowState && <>{' · '}<span style={{ color: view.gpuStateColor }}>{view.gpuStateText}</span></>}
           </div>
         )}
         {view.incompatibleGpusText && <div className="small muted md-gpu-note">{view.incompatibleGpusText}</div>}
@@ -193,7 +193,7 @@ function LlmCard({ card, view, report, onRemove }: { card: CardView; view: Model
         {card.showRetry && <Button kind="compact" icon="refresh" onClick={retry} disabled={view.busy}>{t('Banner.Retry')}</Button>}
         {card.showDownload && (
           <span className="md-accent">
-            <Button kind="compact" icon="download" onClick={activate} disabled={view.busy || !view.gpuCompatible} testId="DownloadLlm">{t('Models.Llm.DownloadAndUse')}</Button>
+            <Button kind="compact" icon="download" onClick={activate} disabled={view.busy || !view.gpuUsable} testId="DownloadLlm">{t('Models.Llm.DownloadAndUse')}</Button>
           </span>
         )}
         {card.showUse && (

@@ -6,10 +6,14 @@ public enum GpuStatus
     Compatible,
     /// <summary>No NVIDIA GPU was found.</summary>
     NotFound,
-    /// <summary>An NVIDIA GPU below the minimum (RTX 3070 class, 8 GB).</summary>
+    /// <summary>An NVIDIA GPU below the minimum (RTX 3070 class, 8 GB) that the engine can still run: Clipper warns and lets it
+    /// work (S11.1, D174, 114 A).</summary>
     BelowFloor,
     /// <summary>A capable GPU whose driver is too old for the inference engine.</summary>
     DriverTooOld,
+    /// <summary>S11.1: an NVIDIA GPU the engine cannot run at all (an architecture older than PyTorch's CUDA 12.8 build, or one that
+    /// does not report it).</summary>
+    Unsupported,
 }
 
 public sealed record GpuDto(string? Name, long? MemoryBytes, string? DriverVersion, string? ComputeCapability, GpuStatus Status,

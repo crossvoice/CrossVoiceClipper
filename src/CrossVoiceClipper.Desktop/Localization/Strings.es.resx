@@ -153,8 +153,8 @@ Tus clips.</value></data>
   <data name="Settings.Diagnostics.Errors.One" xml:space="preserve"><value>● 1 error hoy</value></data>
   <data name="Settings.Diagnostics.Errors.Other" xml:space="preserve"><value>● {count} errores hoy</value></data>
   <data name="Settings.Diagnostics.Open" xml:space="preserve"><value>Ver diagnóstico</value></data>
-  <data name="Settings.Licenses.Title" xml:space="preserve"><value>Licencias de terceros</value></data>
-  <data name="Settings.Licenses.Text" xml:space="preserve"><value>Fuentes, banderas y componentes incluidos en CrossVoice Clipper.</value></data>
+  <data name="Settings.Licenses.Title" xml:space="preserve"><value>Licencias</value></data>
+  <data name="Settings.Licenses.Text" xml:space="preserve"><value>La licencia de CrossVoice Clipper y la de cada componente de otros autores que incluye o descarga.</value></data>
   <data name="Settings.Licenses.Open" xml:space="preserve"><value>Ver licencias</value></data>
   <data name="FirstStart.Eyebrow" xml:space="preserve"><value>PRIMER INICIO · PASO 1 DE 2</value></data>
   <data name="FirstStart.Title" xml:space="preserve"><value>Te damos la bienvenida a CrossVoice Clipper</value></data>
@@ -428,7 +428,7 @@ Tus clips.</value></data>
   <data name="Event.project.deleted_permanently" xml:space="preserve"><value>Proyecto eliminado para siempre: {name}</value></data>
   <data name="Event.diagnostics.pruned" xml:space="preserve"><value>Diagnóstico antiguo eliminado</value></data>
   <data name="Error.models.gpu_unavailable.Title" xml:space="preserve"><value>Clipper necesita una tarjeta gráfica compatible</value></data>
-  <data name="Error.models.gpu_unavailable.Help" xml:space="preserve"><value>Necesita una NVIDIA GeForce RTX 3070 o superior. Si ya tienes una, instala o actualiza su controlador y reinicia Clipper.</value></data>
+  <data name="Error.models.gpu_unavailable.Help" xml:space="preserve"><value>Necesita una tarjeta gráfica NVIDIA de la serie GeForce GTX 16 o RTX 20 en adelante; se recomienda una RTX 3070 o superior. Si ya tienes una, instala o actualiza su controlador y reinicia Clipper.</value></data>
   <data name="Error.models.disk_space_insufficient.Title" xml:space="preserve"><value>No hay espacio suficiente para los modelos</value></data>
   <data name="Error.models.disk_space_insufficient.Help" xml:space="preserve"><value>Libera espacio en el disco de los modelos y pulsa Reintentar.</value></data>
   <data name="Error.models.download_interrupted.Title" xml:space="preserve"><value>Se ha perdido la conexión</value></data>
@@ -1860,4 +1860,25 @@ Tus clips.</value></data>
   <data name="Web.Extraction.Pill.Waiting" xml:space="preserve"><value>● En espera · {done} de {total}</value></data>
   <data name="Report.Linux" xml:space="preserve"><value>Linux</value></data>
   <data name="Tip.3.Linux" xml:space="preserve"><value>Los proyectos eliminados van a la Papelera.</value></data>
+  <data name="Models.Gpu.BelowFloor" xml:space="preserve"><value>por debajo del mínimo</value></data>
+  <data name="Models.Gpu.BelowFloorBanner.Title" xml:space="preserve"><value>Tu tarjeta gráfica está por debajo del mínimo</value></data>
+  <data name="Models.Gpu.BelowFloorBanner.Text" xml:space="preserve"><value>Clipper está pensado para una NVIDIA GeForce RTX 3070 o superior. Con la tuya puede ir más lento o quedarse sin memoria de GPU; puedes descargar los modelos y probar. Si algo falla, lo verás en el diagnóstico.</value></data>
+  <data name="Licenses.Caption" xml:space="preserve"><value>Licencias · CrossVoice Clipper</value></data>
+  <data name="Licenses.Title" xml:space="preserve"><value>Licencias</value></data>
+  <data name="Licenses.Subtitle" xml:space="preserve"><value>CrossVoice Clipper es software libre bajo la licencia {license}. Copyright 2026 CrossVoice.</value></data>
+  <data name="Licenses.Included" xml:space="preserve"><value>Incluido en Clipper</value></data>
+  <data name="Licenses.Downloaded" xml:space="preserve"><value>Se descarga al primer inicio</value></data>
+  <data name="Licenses.ViewText" xml:space="preserve"><value>Ver texto</value></data>
+  <data name="Licenses.Back" xml:space="preserve"><value>Todas las licencias</value></data>
+  <data name="Licenses.CopyAll" xml:space="preserve"><value>Copiar todo</value></data>
+  <data name="Licenses.CopyFailed" xml:space="preserve"><value>No se pudo copiar: otro programa está usando el portapapeles. Vuelve a intentarlo.</value></data>
+  <data name="Licenses.Upstream" xml:space="preserve"><value>Su licencia está en {url}</value></data>
+  <data name="Launch.Used.Title" xml:space="preserve"><value>Abre Clipper desde su acceso directo</value></data>
+  <data name="Launch.Used.Reason" xml:space="preserve"><value>Esta dirección de inicio ya se ha usado, ha caducado o se abrió en otro navegador.</value></data>
+  <data name="Launch.Used.Text" xml:space="preserve"><value>Por seguridad, cada dirección de inicio sirve una sola vez y durante un minuto. CrossVoice Clipper sigue abierto: puedes volver a la pestaña donde lo usabas, o abrir una nueva así:</value></data>
+  <data name="Launch.Used.Windows" xml:space="preserve"><value>Windows:</value></data>
+  <data name="Launch.Used.WindowsText" xml:space="preserve"><value>el acceso directo de CrossVoice Clipper en el navegador, en el menú Inicio o en el escritorio.</value></data>
+  <data name="Launch.Used.Linux" xml:space="preserve"><value>Linux:</value></data>
+  <data name="Launch.Used.LinuxText" xml:space="preserve"><value>CrossVoice Clipper en el menú de aplicaciones.</value></data>
+  <data name="Launch.Used.Local" xml:space="preserve"><value>Clipper solo responde a este equipo (127.0.0.1).</value></data>
 </root>

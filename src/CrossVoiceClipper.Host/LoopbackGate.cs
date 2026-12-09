@@ -27,7 +27,8 @@ public sealed record LoopbackEndpoint(Uri Address, string Key, string Launcher);
 /// requests of a page on another port of 127.0.0.1. <c>/control/</c> refuses any request a browser makes.</item>
 /// <item>No CORS headers are ever sent, and frames, sniffing and referrers are refused.</item>
 /// </list>
-/// A refusal is a bare 401 or 403, with no body.</summary>
+/// A refusal is a bare 401 or 403, with no body; since S11.1 a refused launch address or a refused «/» that the user navigated to
+/// gets <see cref="LaunchPage"/> with the same status (113 B).</summary>
 public sealed class LoopbackGate(TimeProvider time)
 {
     /// <summary>How long a launch code works (D148 point 3).</summary>
@@ -110,7 +111,9 @@ public sealed class LoopbackGate(TimeProvider time)
             headers.CacheControl = "no-store";
             if (!TakeCode(context.Request.Query["code"].ToString()))
             {
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                // S11.1 (113 B): a used or expired address says why and how to open a new tab; it is still refused.
+                if (LaunchPage.IsNavigation(context.Request)) await LaunchPage.WriteAsync(context, StatusCodes.Status403Forbidden);
+                else context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return;
             }
             context.Response.Cookies.Append(cookie, Key, new CookieOptions
@@ -123,7 +126,10 @@ public sealed class LoopbackGate(TimeProvider time)
         }
         if (!context.Request.Cookies.TryGetValue(cookie, out var value) || !Matches(value, Key))
         {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            // S11.1 (113 B): the web client's address opened without the cookie (another browser, an old bookmark) gets the same page.
+            if (context.Request.Path.Equals("/", StringComparison.Ordinal) && LaunchPage.IsNavigation(context.Request))
+                await LaunchPage.WriteAsync(context, StatusCodes.Status401Unauthorized);
+            else context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return;
         }
         await next(context);

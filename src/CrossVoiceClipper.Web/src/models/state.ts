@@ -6,7 +6,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { api, ApiError } from '../api';
 import { ErrorCodes, HostEventKinds, type HostEventDto, type ModelsDto } from '../generated/contracts';
 import { useConnection, useHostEvents } from '../live';
-import { anyFailed, chosenGpu } from './view';
+import { anyFailed, chosenGpu, gpuUsable } from './view';
 
 export type Sample = { time: number; done: number };
 
@@ -147,7 +147,7 @@ export function startModelsIfNeeded(retryProblems: boolean, report: Report): Pro
     try {
       await refreshModels(true);
       const dto = snapshot.dto;
-      if (!dto || dto.ready || dto.gpu.status !== 'Compatible') return;
+      if (!dto || dto.ready || !gpuUsable(dto.gpu.status)) return;
       if (dto.provisioning.running && !dto.provisioning.paused) return;
       if (!retryProblems && (dto.provisioning.errorCode !== null || anyFailed(dto))) return;
       await run(() => api.startModels(), report);

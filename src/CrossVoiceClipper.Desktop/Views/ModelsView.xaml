@@ -139,9 +139,9 @@
             <TextBlock Text="{l:Loc Models.Active.Gpu}" Style="{StaticResource Clipper.SmallSecondary}"/>
             <StackPanel Orientation="Horizontal" Visibility="{Binding Owner.CanChooseGpu, Converter={x:Static ui:Converters.FalseToVisible}}">
               <TextBlock Text="{Binding Owner.GpuName}" TextWrapping="NoWrap"/>
-              <TextBlock Text=" · " Visibility="{Binding Owner.GpuCompatible, Converter={x:Static ui:Converters.FalseToVisible}}"/>
-              <TextBlock Text="{Binding Owner.GpuStateText}" Foreground="{DynamicResource Clipper.Error}" TextWrapping="NoWrap"
-                         Visibility="{Binding Owner.GpuCompatible, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+              <TextBlock Text=" · " Visibility="{Binding Owner.GpuShowState, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <TextBlock Text="{Binding Owner.GpuStateText}" Foreground="{Binding Owner.GpuStateBrush}" TextWrapping="NoWrap"
+                         Visibility="{Binding Owner.GpuShowState, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             </StackPanel>
             <!-- S4 (54 B): with more than one compatible card, the card is chosen here (D87 point 10). -->
             <ComboBox Width="330" Margin="0,4,0,0" ItemsSource="{Binding Owner.GpuChoices}" SelectedItem="{Binding Owner.SelectedGpu}"

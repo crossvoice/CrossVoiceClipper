@@ -96,6 +96,9 @@ public sealed partial class ClipperEngine
 
     public string DiagnosticsFolder => _diagnostics.FolderPath;
 
+    /// <summary>S11.1 (D175, D176 112 A): Clipper's license and the third-party components, for Ajustes' «Licencias».</summary>
+    public LicensesDto Licenses() => Infrastructure.Licenses.Licenses.Read();
+
     // ------------------------------------------------------------------ settings
 
     public SettingsDto GetSettings()

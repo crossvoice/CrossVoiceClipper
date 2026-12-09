@@ -110,7 +110,14 @@ export type BannerView = {
   countdown: boolean;
   retryText: string | null;
   retry: 'start' | 'now' | null;
+  /** S11.1: the amber warning of a card below the floor, which leaves the first start's information in view. */
+  gpuWarning?: boolean;
 };
+
+/** S11.1 (D174, 114 A): a compatible card, or one below the floor, which works with a warning. */
+export function gpuUsable(status: string | undefined): boolean {
+  return status === 'Compatible' || status === 'BelowFloor';
+}
 
 export type GpuChoiceView = { uuid: string; name: string };
 
@@ -350,7 +357,7 @@ function strip(dto: ModelsDto, llm: LlmDto): StripView {
   const used = dto.runtime.gpuMemoryBytes ?? llm.gpuMemoryBytes;
   const total = dto.gpu.memoryBytes;
   const expected = llm.gpuMemoryBytes === null ? '—' : bytes(llm.gpuMemoryBytes);
-  const canLoad = llm.state === 'Ready' && dto.gpu.status === 'Compatible' && dto.packages.some(p => p.id === LlamaPackage && p.state === 'Ready');
+  const canLoad = llm.state === 'Ready' && gpuUsable(dto.gpu.status) && dto.packages.some(p => p.id === LlamaPackage && p.state === 'Ready');
   const name = llm.source === 'Imported' ? tf('Models.Llm.ImportedName', { name: llm.name })
     : llm.quantization ? tf('Models.Active.Name', { name: llm.name, quantization: llm.quantization }) : llm.name;
   const reason = dto.runtime.errorReason;
@@ -427,7 +434,7 @@ function diskTexts(args: Record<string, string>): { title: string; message: stri
  * nothing else can start without it (D61). */
 function banner(dto: ModelsDto, failedRow: boolean): BannerView | null {
   const provisioning = dto.provisioning;
-  if (dto.gpu.status !== 'Compatible') {
+  if (!gpuUsable(dto.gpu.status)) {
     const help = errorHelp(ErrorCodes.ModelsGpuUnavailable);
     return { warning: false, icon: 'gpu', title: errorTitle(ErrorCodes.ModelsGpuUnavailable), message: () => help, countdown: false, retryText: null, retry: null };
   }
@@ -448,13 +455,18 @@ function banner(dto: ModelsDto, failedRow: boolean): BannerView | null {
     const help = errorHelp(code, provisioning.errorArgs);
     return { warning: false, icon: 'alert', title: errorTitle(code, provisioning.errorArgs), message: () => help, countdown: false, retryText: t('Banner.Retry'), retry: 'start' };
   }
+  // S11.1 (D174, 114 A): a card below the floor works, with an amber warning that stays while nothing more urgent shows.
+  if (dto.gpu.status === 'BelowFloor') {
+    const text = t('Models.Gpu.BelowFloorBanner.Text');
+    return { warning: true, icon: 'alert', title: t('Models.Gpu.BelowFloorBanner.Title'), message: () => text, countdown: false, retryText: null, retry: null, gpuWarning: true };
+  }
   return null;
 }
 
 // ------------------------------------------------------------------ the graphics card and its choice (S4, 54 B)
 
 function compatibleGpus(dto: ModelsDto) {
-  return (dto.gpus ?? []).filter(g => g.status === 'Compatible' && g.uuid !== null);
+  return (dto.gpus ?? []).filter(g => gpuUsable(g.status) && g.uuid !== null);
 }
 
 /** The card Clipper uses, among the compatible ones. */
@@ -474,6 +486,7 @@ function gpuStateText(dto: ModelsDto | null): string {
   switch (dto?.gpu.status) {
     case 'Compatible': return t('Models.Gpu.Compatible');
     case 'DriverTooOld': return t('Models.Gpu.OldDriver');
+    case 'BelowFloor': return t('Models.Gpu.BelowFloor');
     default: return t('Models.Gpu.Incompatible');
   }
 }
@@ -555,7 +568,10 @@ export function progress(s: ModelsSnapshot, rows: readonly Row[]): Progress {
 
 export type ModelsView = Progress & {
   busy: boolean;
-  gpuCompatible: boolean;
+  gpuUsable: boolean;
+  gpuShowState: boolean;
+  gpuStateColor: string;
+  gpuIconColor: string;
   rows: RowView[];
   tiles: RowView[];
   cards: CardView[];
@@ -617,7 +633,7 @@ export function modelsView(s: ModelsSnapshot): ModelsView {
     name: g.memoryBytes === null ? g.name ?? g.uuid! : tf('Models.Gpu.Name', { name: g.name ?? g.uuid ?? '', memory: gpuMemory(g.memoryBytes) }),
   })) : [];
   const canChooseGpu = choices.length > 1;
-  const others = (dto?.gpus ?? []).filter(g => g.status !== 'Compatible' && g.name !== null).map(g => g.name!);
+  const others = (dto?.gpus ?? []).filter(g => !gpuUsable(g.status) && g.name !== null).map(g => g.name!);
 
   const verified = tiles.filter(tile => tile.verified).length;
   const info = t('FirstStart.Models.Info').split('{models}');
@@ -626,7 +642,10 @@ export function modelsView(s: ModelsSnapshot): ModelsView {
   return {
     ...progress(s, built.rows),
     busy: s.busy,
-    gpuCompatible: dto?.gpu.status === 'Compatible',
+    gpuUsable: gpuUsable(dto?.gpu.status),
+    gpuShowState: !!dto && dto.gpu.status !== 'Compatible',
+    gpuStateColor: dto?.gpu.status === 'Compatible' ? 'var(--active)' : dto?.gpu.status === 'BelowFloor' ? 'var(--warning)' : 'var(--error)',
+    gpuIconColor: dto?.gpu.status === 'Compatible' ? 'var(--accent)' : dto?.gpu.status === 'BelowFloor' ? 'var(--warning)' : 'var(--error)',
     rows,
     tiles,
     cards,
@@ -642,12 +661,12 @@ export function modelsView(s: ModelsSnapshot): ModelsView {
     gpuError: actionErrorText(s.gpuError),
     totalsText: dto ? tf('Models.Totals', { download: gigabytes(dto.provisioning.totalBytes), disk: bytes(dto.storage.installedBytes) }) : '',
     driveText: tf('Common.DriveFree', { drive: storage?.driveName ?? '', free: bytes(storage?.freeBytes) }),
-    firstStartHint: dto && dto.gpu.status !== 'Compatible' ? t('FirstStart.Models.NoGpuHint')
+    firstStartHint: dto && !gpuUsable(dto.gpu.status) ? t('FirstStart.Models.NoGpuHint')
       : offline ? t('FirstStart.Models.OfflineHint')
       : t('FirstStart.Models.LaterHint'),
     infoBefore: info[0] ?? '',
     infoAfter: info.length > 1 ? info[1]! : '',
-    showFirstStartInfo: shownBanner === null,
+    showFirstStartInfo: shownBanner === null || shownBanner.gpuWarning === true,
     includedText: verified === tiles.length ? tf('Models.Included.AllVerified', { count: verified }) : tf('Models.Included.SomeVerified', { count: verified, total: tiles.length }),
     includedAllVerified: tiles.length > 0 && verified === tiles.length,
     showProgressLine: dto !== null && !dto.ready,

@@ -178,14 +178,7 @@
         "model.safetensors",
         "preprocessor_config.json"
       ],
-      "target": "audio/sounds/ast",
-      "extra": [
-        {
-          "url": "https://raw.githubusercontent.com/jrgillick/laughter-detection/5d5e0327916959d832d95ffbef5f484efc93d799/checkpoints/in_use/resnet_with_augmentation/best.pth.tar",
-          "path": "audio/sounds/laughter/best.pth.tar",
-          "sha256": "bfe450e41926a4e9de2abf007c9a13fa8420439eaa1383e986563c565f5ef206"
-        }
-      ]
+      "target": "audio/sounds/ast"
     },
     {
       "id": "audio.denoise",

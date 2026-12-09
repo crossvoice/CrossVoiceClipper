@@ -1,0 +1,191 @@
+{
+ "comment": "S11.1 (D175, D176 112 A): the one source of Clipper's licenses: Ajustes' «Licencias» in both clients, «Copiar todo» and the THIRD-PARTY-NOTICES.txt beside the program (written by the test program's --generate-web, checked by a test). «text» names a full license text Clipper ships (MIT.txt here, LICENSE at the repository's root for Apache-2.0, the font's OFL file); a downloaded component points to its license upstream instead, since the first start downloads it from there (only some bring a license file, such as the Python wheels). Upstream licenses checked on 2026-12-09 by tools/licenses/check_upstream.py.",
+ "included": [
+  {
+   "name": "Noto Sans",
+   "license": "OFL-1.1",
+   "text": "OFL-1.1",
+   "notice": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). Licensed under the SIL Open Font License, Version 1.1."
+  },
+  {
+   "name": ".NET, ASP.NET Core and WPF",
+   "version": "10.0",
+   "license": "MIT",
+   "text": "MIT",
+   "notice": "Copyright (c) .NET Foundation and Contributors."
+  },
+  {
+   "name": "Microsoft.Data.Sqlite",
+   "version": "10.0.15",
+   "license": "MIT",
+   "text": "MIT",
+   "notice": "Copyright (c) .NET Foundation and Contributors."
+  },
+  {
+   "name": "SQLitePCLRaw",
+   "version": "2.1.13",
+   "license": "Apache-2.0",
+   "text": "Apache-2.0",
+   "notice": "Copyright (c) Eric Sink and SourceGear, LLC. Licensed under the Apache License, Version 2.0."
+  },
+  {
+   "name": "SQLite",
+   "license": "Public domain",
+   "notice": "SQLite is in the public domain (https://www.sqlite.org/copyright.html); bundled by SQLitePCLRaw as e_sqlite3."
+  },
+  {
+   "name": "Bouncy Castle Cryptography for .NET",
+   "version": "2.7.0",
+   "license": "MIT",
+   "text": "MIT",
+   "notice": "Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org). Used to check the signature of yt-dlp's release checksums."
+  },
+  {
+   "name": "SharpCompress",
+   "version": "0.50.5",
+   "license": "MIT",
+   "text": "MIT",
+   "notice": "Copyright (c) 2014 Adam Hathcock. Writes the 7z package of a CrossVoice Overlay Profile (.cvo) export."
+  },
+  {
+   "name": "React, React DOM and scheduler",
+   "version": "19.3.1",
+   "license": "MIT",
+   "text": "MIT",
+   "notice": "Copyright (c) Meta Platforms, Inc. and affiliates. Part of the browser version."
+  },
+  {
+   "name": "MossFormer2_SE_48K network code (ClearerVoice-Studio)",
+   "license": "Apache-2.0",
+   "text": "Apache-2.0",
+   "notice": "By the ClearerVoice-Studio authors (Shengkui Zhao and contributors); layer_norm.py Copyright 2018 Northwestern Polytechnical University (Ke Wang); mossformer2_block.py based on lucidrains/FLASH-pytorch (MIT License) and modified as its header notes. Vendored from github.com/modelscope/ClearerVoice-Studio (clearvoice/clearvoice/models/mossformer2_se) for the noise reduction; its license is also in inference/mossformer2_se/LICENSE."
+  },
+  {
+   "name": "Language flags (Flagpedia)",
+   "license": "Public domain",
+   "notice": "Flag images from Flagpedia / Flagcdn (https://flagpedia.net), the same ones CrossVoice Overlay bundles. The national flag designs are in the public domain."
+  }
+ ],
+ "downloaded": [
+  {
+   "name": "Python (CPython)",
+   "version": "3.13.18",
+   "license": "PSF-2.0",
+   "url": "https://docs.python.org/3.13/license.html",
+   "notice": "Copyright (c) Python Software Foundation. The build is python-build-standalone 20261026 (Astral; its build scripts are MPL-2.0), which includes OpenSSL, SQLite, zlib, libffi and other libraries under their own licenses, installed with it."
+  },
+  {
+   "name": "PyTorch and torchaudio",
+   "version": "2.8.0",
+   "license": "BSD-3-Clause",
+   "url": "https://github.com/pytorch/pytorch/blob/main/LICENSE",
+   "notice": "Copyright (c) Meta Platforms, Inc. and affiliates, and the PyTorch contributors."
+  },
+  {
+   "name": "CTranslate2",
+   "version": "4.8.3",
+   "license": "MIT",
+   "url": "https://github.com/OpenNMT/CTranslate2/blob/master/LICENSE",
+   "notice": "Copyright (c) 2019 OpenNMT."
+  },
+  {
+   "name": "faster-whisper",
+   "version": "1.2.1",
+   "license": "MIT",
+   "url": "https://github.com/SYSTRAN/faster-whisper/blob/master/LICENSE",
+   "notice": "Copyright (c) 2023 SYSTRAN."
+  },
+  {
+   "name": "SpeechBrain",
+   "version": "1.0.3",
+   "license": "Apache-2.0",
+   "url": "https://github.com/speechbrain/speechbrain/blob/develop/LICENSE",
+   "notice": "Copyright (c) the SpeechBrain authors."
+  },
+  {
+   "name": "Transformers",
+   "version": "4.57.6",
+   "license": "Apache-2.0",
+   "url": "https://github.com/huggingface/transformers/blob/main/LICENSE",
+   "notice": "Copyright (c) Hugging Face, Inc. and the Transformers authors."
+  },
+  {
+   "name": "ONNX Runtime",
+   "version": "1.31.0",
+   "license": "MIT",
+   "url": "https://github.com/microsoft/onnxruntime/blob/main/LICENSE",
+   "notice": "Copyright (c) Microsoft Corporation."
+  },
+  {
+   "name": "NVIDIA CUDA libraries (Linux)",
+   "version": "12.8",
+   "license": "NVIDIA proprietary",
+   "url": "https://docs.nvidia.com/cuda/eula/",
+   "notice": "The CUDA runtime, cuBLAS, cuDNN, cuFFT, cuRAND, cuSOLVER, cuSPARSE, cuSPARSELt, cuFile, NVRTC, nvJitLink and CUPTI wheels, under NVIDIA's software license agreements, which allow them to be used as part of an application; NCCL is BSD-3-Clause and NVTX Apache-2.0. On Windows, PyTorch's own wheel carries the CUDA libraries under the same agreements."
+  },
+  {
+   "name": "Other Python packages",
+   "license": "Various",
+   "url": "https://pypi.org",
+   "notice": "certifi (MPL-2.0), cffi (MIT-0), charset-normalizer (MIT), cloudpickle (BSD-3-Clause), colorama (BSD-3-Clause, Windows), einops (MIT), filelock (MIT), flatbuffers (Apache-2.0), fsspec (BSD-3-Clause), hf-xet (Apache-2.0, Linux), huggingface-hub (Apache-2.0), HyperPyYAML (Apache-2.0), idna (BSD-3-Clause), Jinja2 (BSD-3-Clause), joblib (BSD-3-Clause), MarkupSafe (BSD-3-Clause), mpmath (BSD-3-Clause), NetworkX (BSD-3-Clause), NumPy (BSD-3-Clause, 0BSD, MIT, Zlib and CC0-1.0), packaging (Apache-2.0 or BSD-2-Clause), protobuf (BSD-3-Clause), pycparser (BSD-3-Clause), PyAV (BSD-3-Clause, with the FFmpeg libraries it bundles under their own licenses), PyYAML (MIT), regex (Apache-2.0 and CNRI-Python), requests (Apache-2.0), rotary-embedding-torch (MIT), ruamel.yaml and ruamel.yaml.clib (MIT), safetensors (Apache-2.0), SciPy (BSD-3-Clause), sentencepiece (Apache-2.0), setuptools (MIT), soundfile (BSD-3-Clause, with the libsndfile it bundles under its own license), SymPy (BSD-3-Clause), tokenizers (Apache-2.0), tqdm (MPL-2.0 and MIT), Triton (MIT, Linux), typing-extensions (PSF-2.0), urllib3 (MIT). Each package's license is installed with it in the engine's folder."
+  },
+  {
+   "name": "faster-whisper large-v3-turbo",
+   "license": "MIT",
+   "url": "https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+   "notice": "OpenAI's Whisper large-v3-turbo weights (MIT), converted for CTranslate2 by Mobius Labs."
+  },
+  {
+   "name": "SpeechBrain ECAPA-TDNN (spkrec-ecapa-voxceleb)",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb",
+   "notice": "Copyright (c) the SpeechBrain authors."
+  },
+  {
+   "name": "AST (ast-finetuned-audioset-10-10-0.4593)",
+   "license": "BSD-3-Clause",
+   "url": "https://huggingface.co/MIT/ast-finetuned-audioset-10-10-0.4593",
+   "notice": "Audio Spectrogram Transformer by Yuan Gong, Yu-An Chung and James Glass (MIT)."
+  },
+  {
+   "name": "MossFormer2_SE_48K",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/alibabasglab/MossFormer2_SE_48K",
+   "notice": "The noise reduction model's weights, by the ClearerVoice-Studio authors."
+  },
+  {
+   "name": "Qwen 3.5 4B (GGUF)",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF",
+   "notice": "Copyright (c) Alibaba Cloud (Qwen team); quantized to GGUF by Unsloth. The recommended language model; one the user imports keeps its own license."
+  },
+  {
+   "name": "llama.cpp",
+   "version": "b13030",
+   "license": "MIT",
+   "url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+   "notice": "Copyright (c) 2023-2026 The ggml authors."
+  },
+  {
+   "name": "FFmpeg",
+   "version": "9.0.2",
+   "license": "GPL-3.0-or-later",
+   "url": "https://ffmpeg.org/legal.html",
+   "notice": "By the FFmpeg developers. Windows: gyan.dev's essentials build (https://www.gyan.dev/ffmpeg/builds/); Linux: BtbN's GPL build (https://github.com/BtbN/FFmpeg-Builds). These builds are under the GNU General Public License, version 3; the source is at https://ffmpeg.org. Clipper runs it as a separate program."
+  },
+  {
+   "name": "Deno",
+   "version": "2.9.8",
+   "license": "MIT",
+   "url": "https://github.com/denoland/deno/blob/main/LICENSE.md",
+   "notice": "Copyright (c) the Deno authors. Used by yt-dlp for some sites."
+  },
+  {
+   "name": "yt-dlp",
+   "version": "2026.10.26",
+   "license": "Unlicense",
+   "url": "https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE",
+   "notice": "Released into the public domain by its authors (the Unlicense). It updates itself from its signed releases."
+  }
+ ]
+}

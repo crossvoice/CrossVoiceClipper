@@ -5,12 +5,19 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>CrossVoiceClipper.Host</RootNamespace>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- S11.1 (111 A, D176): the same icon as the Desktop (Windows only reads it). -->
+    <ApplicationIcon>..\CrossVoiceClipper.Desktop\Assets\clipper.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- S11.1 (113 B): the page of a used launch address takes its texts from the web client's generated catalogs. -->
+    <EmbeddedResource Include="..\CrossVoiceClipper.Web\src\generated\strings.en.json" LogicalName="CrossVoiceClipper.Host.strings.en.json" WithCulture="false" />
+    <EmbeddedResource Include="..\CrossVoiceClipper.Web\src\generated\strings.es.json" LogicalName="CrossVoiceClipper.Host.strings.es.json" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Python inference process (D63), run with the provisioned interpreter. -->

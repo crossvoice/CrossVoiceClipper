@@ -255,6 +255,8 @@ public sealed class HostClient : IDisposable
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);
     public Task<string> DiagnosticsFolderAsync(CancellationToken ct = default) => Get<string>("api/diagnostics/folder", ct);
+    /// <summary>S11.1 (D176 112 A): Clipper's license and the third-party components.</summary>
+    public Task<LicensesDto> LicensesAsync(CancellationToken ct = default) => Get<LicensesDto>("api/licenses", ct);
     /// <summary>S10: the errors recorded after <paramref name="since"/>, for the count next to «Incidencias».</summary>
     public Task<int> DiagnosticErrorsAsync(DateTimeOffset since, CancellationToken ct = default) =>
         Get<int>("api/diagnostics/errors?since=" + Uri.EscapeDataString(since.UtcDateTime.ToString("o", System.Globalization.CultureInfo.InvariantCulture)), ct);

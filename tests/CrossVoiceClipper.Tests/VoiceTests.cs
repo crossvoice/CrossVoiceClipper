@@ -992,10 +992,11 @@ static class VoiceTests
             var csv = """
                 NVIDIA GeForce RTX 5090, 32607, 591.44, 12.0, GPU-aaaa
                 NVIDIA GeForce RTX 3070, 8192, 591.44, 8.6, GPU-bbbb
-                NVIDIA GeForce GTX 1060, 6144, 591.44, 6.1, GPU-cccc
+                NVIDIA GeForce GTX 980, 4096, 591.44, 5.2, GPU-cccc
                 """;
             var all = NvidiaSmiProbe.ParseAll(csv);
-            Assert.True(all.Count == 3 && all[1].Uuid == "GPU-bbbb" && all[2].Status == GpuStatus.BelowFloor, "every card with its UUID");
+            // S11.1 (D174): a card below the floor is choosable; only one the engine cannot run (Maxwell here) is refused.
+            Assert.True(all.Count == 3 && all[1].Uuid == "GPU-bbbb" && all[2].Status == GpuStatus.Unsupported, "every card with its UUID");
             Assert.Equal("NVIDIA GeForce RTX 5090", NvidiaSmiProbe.Parse(csv).Name, "the best is still the most capable");
             Assert.Equal("NVIDIA GeForce RTX 5090", NvidiaSmiProbe.Parse("NVIDIA GeForce RTX 5090, 32607, 591.44, 12.0").Name, "lines without a UUID still read (S1)");
             var listing = """
@@ -1013,7 +1014,7 @@ static class VoiceTests
             Assert.True(models.Gpus!.Count == 3 && models.ChosenGpu is null, "nothing chosen yet");
             models = w.Engine.ChooseGpuAsync("GPU-bbbb").Result;
             Assert.True(models.ChosenGpu == "GPU-bbbb" && models.Gpu.Name == "NVIDIA GeForce RTX 3070", "the 3070 chosen and shown");
-            Assert.True(w.Engine.ChooseGpuAsync("GPU-cccc").Exception?.InnerException is ClipperException { Code: ErrorCodes.InvalidRequest }, "an incompatible card is refused");
+            Assert.True(w.Engine.ChooseGpuAsync("GPU-cccc").Exception?.InnerException is ClipperException { Code: ErrorCodes.InvalidRequest }, "a card the engine cannot run is refused");
             w.Engine.ShutdownAsync().Wait();
             w.Engine = w.New(new SeveralCards([all[0]]));
             Assert.True(w.Engine.GetModels(true).ChosenGpu is null, "with one card left, the choice no longer applies");

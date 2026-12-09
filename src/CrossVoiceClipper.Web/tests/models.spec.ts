@@ -62,4 +62,21 @@ for (const language of ['es', 'en'] as const) {
       await clipper.stop();
     }
   });
+
+  // S11.1 (114 A, D174): a card below the floor downloads and works, with an amber warning that stays.
+  test(`models (${language}): a card below the floor is warned and works`, async ({ page }) => {
+    const clipper = await startClipper('below-floor', language);
+    try {
+      await page.goto(clipper.launch);
+      await page.getByTestId('NavModels').click();
+      await expect(page.getByTestId('ModelsPage')).toBeVisible();
+      const banner = page.getByTestId('ModelsBanner');
+      await expect(banner).toContainText(language === 'es' ? 'Tu tarjeta gráfica está por debajo del mínimo' : 'Your graphics card is below the minimum', { timeout: 20_000 });
+      await expect(banner).toHaveClass(/warn/);
+      await expect(page.getByTestId('ModelsPage')).toContainText(language === 'es' ? 'por debajo del mínimo' : 'below the minimum');
+      await shot(page, `114A-below-floor-${language}`);
+    } finally {
+      await clipper.stop();
+    }
+  });
 }

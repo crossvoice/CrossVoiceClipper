@@ -65,7 +65,7 @@ try {
     $link.IconLocation = (Join-Path $out 'CrossVoiceClipper.Desktop.exe') + ',0'
     $link.Description = 'CrossVoice Clipper'
     $link.Save()
-    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'inference\clipper_inference.py', 'inference\mossformer2_se\mossformer2_se_wrapper.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'web\fonts\NotoSans-Regular.ttf', 'CrossVoice Clipper en el navegador.lnk')) {
+    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\mossformer2_se_wrapper.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'web\fonts\NotoSans-Regular.ttf', 'CrossVoice Clipper en el navegador.lnk')) {
         if (-not (Test-Path -LiteralPath (Join-Path $out $required))) { throw "missing from the candidate: $required" }
     }
     $desktop = Get-Item -LiteralPath (Join-Path $out 'CrossVoiceClipper.Desktop.exe')
@@ -96,11 +96,15 @@ try {
         # L2: the web client beside the Linux Host, and its Playwright checks with their pinned packages (no node_modules: the
         # script installs them on the Kubuntu PC).
         Copy-Item -LiteralPath $webDist -Destination (Join-Path $linux 'host\web') -Recurse
+        # S11.1 (D175, D176): the licenses and the icon of the menu entry that S11.3's package adds.
+        foreach ($file in @('LICENSE', 'NOTICE', 'src\CrossVoiceClipper.Desktop\THIRD-PARTY-NOTICES.txt', 'tools\icon\crossvoice-clipper.png')) {
+            Copy-Item -LiteralPath (Join-Path $root $file) -Destination $linux
+        }
         $checks = Join-Path $linux 'web-checks'
         New-Item -ItemType Directory -Force -Path (Join-Path $checks 'tests') | Out-Null
         foreach ($file in @('package.json', 'package-lock.json', 'playwright.config.ts')) { Copy-Item -LiteralPath (Join-Path $webProject $file) -Destination $checks }
         Get-ChildItem -LiteralPath (Join-Path $webProject 'tests') -File | Copy-Item -Destination (Join-Path $checks 'tests')
-        foreach ($required in @('host\CrossVoiceClipper.Host', 'host\CrossVoiceClipper.Host.dll', 'host\libe_sqlite3.so', 'host\inference\clipper_inference.py', 'host\web\index.html', 'tests\CrossVoiceClipper.Tests', 'tests\Fixtures\linux-archives\ffmpeg-fixture.tar.xz', 'src\inference\clipper_inference.py', 'src\inference\mossformer2_se\LICENSE', 'web-checks\package-lock.json', 'web-checks\tests\clipper.ts', 'run-suite.sh', 'run-live.sh', 'run-host.sh', 'clipper-web.sh', 'run-web-checks.sh', 'README.md')) {
+        foreach ($required in @('host\CrossVoiceClipper.Host', 'host\CrossVoiceClipper.Host.dll', 'host\libe_sqlite3.so', 'host\inference\clipper_inference.py', 'host\web\index.html', 'tests\CrossVoiceClipper.Tests', 'tests\Fixtures\linux-archives\ffmpeg-fixture.tar.xz', 'src\inference\clipper_inference.py', 'src\inference\mossformer2_se\LICENSE', 'web-checks\package-lock.json', 'web-checks\tests\clipper.ts', 'run-suite.sh', 'run-live.sh', 'run-host.sh', 'clipper-web.sh', 'run-web-checks.sh', 'README.md', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'crossvoice-clipper.png')) {
             if (-not (Test-Path -LiteralPath (Join-Path $linux $required))) { throw "missing from the Linux build: $required" }
         }
         & "$env:SystemRoot\System32\tar.exe" -czf $archive -C (Split-Path -Parent $linux) (Split-Path -Leaf $linux)

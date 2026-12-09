@@ -151,6 +151,9 @@ public sealed class Dialogs
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
 
+    /// <summary>S11.1 (112 A, D176): Ajustes' «Ver licencias», modal over the main window.</summary>
+    public void ShowLicenses(ShellViewModel shell, LicensesDto licenses) => Modal(shell, new LicensesWindow(licenses));
+
     public void ShowDiagnostics(ShellViewModel shell)
     {
         // S10 (101 A): opening the diagnostics clears the count of new errors next to «Incidencias».

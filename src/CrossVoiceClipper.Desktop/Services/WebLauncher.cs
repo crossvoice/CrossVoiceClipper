@@ -21,7 +21,8 @@ static class WebLauncher
     public static async Task RunAsync(App app)
     {
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-        Loc.Instance.SetLanguage(Loc.WindowsLanguage());
+        // S11.1: the language the user saved, before any Host runs; Windows' language on a first start.
+        Loc.Instance.SetLanguage(SavedLanguage.Read(App.DataDirectory) ?? Loc.WindowsLanguage());
         var data = App.DataDirectory;
         var open = await ClipperInstance.FindAsync(data);
         if (open is { Client: InstanceClients.Web } && await OpenTabAsync(open))

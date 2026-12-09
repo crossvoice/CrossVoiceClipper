@@ -46,6 +46,15 @@ static class ModelTests
             Assert.Equal(GpuStatus.BelowFloor, GpuRequirement.Evaluate("NVIDIA GeForce RTX 3050", 6L * 1024 * 1024 * 1024, "610.88", "8.6"), "6 GB");
             Assert.Equal(GpuStatus.DriverTooOld, GpuRequirement.Evaluate("NVIDIA GeForce RTX 3070", gib8, "560.94", "8.6"), "old driver");
             Assert.Equal(GpuStatus.NotFound, GpuRequirement.Evaluate(null, null, null, null), "no GPU");
+            // S11.1 (D174): below the floor is usable with a warning; only what the engine cannot run is refused.
+            Assert.Equal(GpuStatus.Unsupported, GpuRequirement.Evaluate("NVIDIA GeForce GTX 1080", gib8, "610.88", "6.1"), "Pascal: no float16 for the transcription");
+            Assert.Equal(GpuStatus.BelowFloor, GpuRequirement.Evaluate("NVIDIA GeForce GTX 1660", 6L * 1024 * 1024 * 1024, "610.88", "7.5"), "Turing, 6 GB");
+            Assert.Equal(GpuStatus.Unsupported, GpuRequirement.Evaluate("NVIDIA GeForce GTX 980", 4L * 1024 * 1024 * 1024, "610.88", "5.2"), "Maxwell");
+            Assert.Equal(GpuStatus.Unsupported, GpuRequirement.Evaluate("NVIDIA GeForce RTX 2070", gib8, "610.88", null), "no capability");
+            Assert.Equal(GpuStatus.DriverTooOld, GpuRequirement.Evaluate("NVIDIA GeForce RTX 2070", gib8, "560.94", "7.5"), "below the floor, old driver");
+            Assert.True(GpuRequirement.IsUsable(GpuStatus.Compatible) && GpuRequirement.IsUsable(GpuStatus.BelowFloor), "usable");
+            Assert.True(!(GpuRequirement.IsUsable(GpuStatus.Unsupported) || GpuRequirement.IsUsable(GpuStatus.DriverTooOld)
+                || GpuRequirement.IsUsable(GpuStatus.NotFound)), "not usable");
             var parsed = NvidiaSmiProbe.Parse("NVIDIA GeForce GT 1030, 2048, 610.88, 6.1\nNVIDIA GeForce RTX 3080, 10240, 610.88, 8.6\n");
             Assert.Equal("NVIDIA GeForce RTX 3080", parsed.Name, "the capable GPU is chosen");
             Assert.Equal(10240L * 1024 * 1024, parsed.MemoryBytes, "memory from MiB");
@@ -116,13 +125,20 @@ static class ModelTests
             Assert.True(fixture.Engine.ReadDiagnostics().Any(d => d.Code == ErrorCodes.ModelsDownloadInterrupted), "the interruption is recorded");
         });
 
-        t.Add("models: no download without a compatible GPU, or without space", async () =>
+        t.Add("models: no download without a usable GPU, or without space; below the floor downloads (S11.1)", async () =>
         {
-            using (var fixture = new Fixture(gpu: GpuStatus.BelowFloor))
+            using (var fixture = new Fixture(gpu: GpuStatus.Unsupported))
             {
                 var error = Assert.Fails(ErrorCodes.ModelsGpuUnavailable, () => fixture.Engine.StartModels());
-                Assert.Equal("BelowFloor", error.Args["reason"], "the reason");
+                Assert.Equal("Unsupported", error.Args["reason"], "the reason");
                 Assert.Equal(0, fixture.Http.Requests, "nothing downloaded");
+            }
+            using (var fixture = new Fixture(gpu: GpuStatus.BelowFloor))
+            {
+                fixture.Engine.StartModels();
+                var models = await fixture.WaitAsync(m => !m.Provisioning.Running);
+                Assert.True(models.Ready, "a card below the floor downloads and installs (D174)");
+                Assert.Equal(GpuStatus.BelowFloor, models.Gpu.Status, "and keeps its status for the warning");
             }
             using (var fixture = new Fixture(freeSpace: 1000))
             {

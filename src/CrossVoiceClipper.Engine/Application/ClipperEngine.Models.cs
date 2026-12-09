@@ -289,11 +289,11 @@ public sealed partial class ClipperEngine
     // ------------------------------------------------------------------ provisioning (22 B)
 
     /// <summary>Starts or resumes the download and installation in the background. It needs a
-    /// compatible GPU (D61) and enough free space.</summary>
+    /// compatible GPU (D61), or one below the floor (S11.1, D174), and enough free space.</summary>
     public ModelsDto StartModels()
     {
         var gpu = GetModels(refreshGpu: true).Gpu;
-        if (gpu.Status != GpuStatus.Compatible)
+        if (!GpuRequirement.IsUsable(gpu.Status))
             throw new ClipperException(ErrorCodes.ModelsGpuUnavailable, $"{gpu.Name ?? "no NVIDIA GPU"}: {gpu.Status}",
                 ClipperException.Arg("reason", gpu.Status.ToString()));
         lock (_modelsSync)
@@ -659,7 +659,7 @@ public sealed partial class ClipperEngine
             if (download)
             {
                 var gpu = GetModels(refreshGpu: true).Gpu;
-                if (gpu.Status != GpuStatus.Compatible)
+                if (!GpuRequirement.IsUsable(gpu.Status))
                     throw new ClipperException(ErrorCodes.ModelsGpuUnavailable, $"{gpu.Name ?? "no NVIDIA GPU"}: {gpu.Status}",
                         ClipperException.Arg("reason", gpu.Status.ToString()));
             }

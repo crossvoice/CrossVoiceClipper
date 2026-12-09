@@ -35,9 +35,9 @@ export function FirstStartModels() {
           <div>
             <div className="spread md-fs-gpu">
               <div className="row" style={{ minWidth: 0 }}>
-                <Icon name="gpu" size={22} color={view.gpuCompatible ? 'var(--accent)' : 'var(--error)'} />
+                <Icon name="gpu" size={22} color={view.gpuIconColor} />
                 <span className="nowrap" data-testid="FirstStartGpu">
-                  {view.gpuName}{' · '}<span style={{ color: view.gpuCompatible ? 'var(--active)' : 'var(--error)' }}>{view.gpuStateText}</span>
+                  {view.gpuName}{' · '}<span style={{ color: view.gpuStateColor }}>{view.gpuStateText}</span>
                 </span>
               </div>
               <div className="row small secondary nowrap" style={{ gap: 0 }}>

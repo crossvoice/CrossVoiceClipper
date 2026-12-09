@@ -685,7 +685,7 @@ export interface GpuDto {
   uuid: string | null;
 }
 
-export type GpuStatus = "Compatible" | "NotFound" | "BelowFloor" | "DriverTooOld";
+export type GpuStatus = "Compatible" | "NotFound" | "BelowFloor" | "DriverTooOld" | "Unsupported";
 
 export interface HostEventDto {
   kind: string;
@@ -807,6 +807,25 @@ export const LibraryRecoveryDtoValues = {
 
 export interface LibraryReextractRequest {
   keepReviewed: boolean;
+}
+
+export interface LicenseItemDto {
+  name: string;
+  version: string | null;
+  license: string;
+  notice: string;
+  text: string | null;
+  url: string | null;
+}
+
+export interface LicensesDto {
+  version: string;
+  license: string;
+  licenseText: string;
+  notice: string;
+  included: LicenseItemDto[];
+  downloaded: LicenseItemDto[];
+  notices: string;
 }
 
 export interface LinkCheckDto {

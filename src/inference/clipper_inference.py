@@ -2,8 +2,8 @@
 
 A long-lived child of the Host. One JSON request per stdin line, one JSON reply per stdout
 line; diagnostics go to stderr, which the Host writes to a log. The models and calls are the
-prototype's (faster-whisper large-v3-turbo, SpeechBrain ECAPA, AST and the laughter ResNet
-adapted from jrgillick/laughter-detection, MIT). Models load from the store named by the
+prototype's (faster-whisper large-v3-turbo, SpeechBrain ECAPA and AST; the prototype's laughter
+ResNet, unused since S5 (D96), left in S11.1). Models load from the store named by the
 CLIPPER_MODELS environment variable and never touch the network.
 
 Slice S1 implements the engine check («verify»): load each model on the GPU, run it once on
@@ -172,84 +172,10 @@ def enhance_48k(model, audio):
     return (out[:length] / 32768.0).float().cpu().numpy()
 
 
-def laughter_network(torch):
-    from torch import nn
-    from torch.nn import functional as F
-
-    class ResidualBlock(nn.Module):
-        def __init__(self, inputs, outputs, stride=1):
-            super().__init__()
-            self.conv1 = nn.Conv2d(inputs, outputs, 3, stride, 1, bias=True)
-            self.bn1 = nn.BatchNorm2d(outputs)
-            self.conv2 = nn.Conv2d(outputs, outputs, 3, 1, 1, bias=True)
-            self.bn2 = nn.BatchNorm2d(outputs)
-            self.shortcut = nn.Sequential()
-            if stride != 1 or inputs != outputs:
-                self.shortcut = nn.Sequential(nn.Conv2d(inputs, outputs, 1, stride, bias=False),
-                                              nn.BatchNorm2d(outputs))
-
-        def forward(self, value):
-            result = F.relu(self.bn1(self.conv1(value)))
-            return F.relu(self.bn2(self.conv2(result)) + self.shortcut(value))
-
-    class LaughterResNet(nn.Module):
-        def __init__(self):
-            super().__init__()
-            self.conv1 = nn.Conv2d(1, 64, 3, 1, 1, bias=False)
-            self.bn1 = nn.BatchNorm2d(64)
-            self.block1 = self.block(64, 128, 1)
-            self.block2 = self.block(128, 64, 2)
-            self.block3 = self.block(64, 32, 2)
-            self.block4 = self.block(32, 32, 2)
-            self.bn2 = nn.BatchNorm1d(128)
-            self.bn3 = nn.BatchNorm1d(32)
-            self.linear1 = nn.Linear(128, 32)
-            self.linear2 = nn.Linear(32, 1)
-
-        @staticmethod
-        def block(inputs, outputs, stride):
-            return nn.Sequential(ResidualBlock(inputs, outputs, stride), ResidualBlock(outputs, outputs))
-
-        def forward(self, value):
-            value = F.relu(self.bn1(self.conv1(value)))
-            for block in (self.block1, self.block2, self.block3, self.block4):
-                value = block(value)
-            value = F.avg_pool2d(value, 4).flatten(1)
-            value = self.bn2(value)
-            value = F.relu(self.bn3(self.linear1(value)))
-            return torch.sigmoid(self.linear2(value))
-
-    return LaughterResNet()
-
-
-def load_laughter():
-    import numpy as np
-
-    torch = torch_module()
-    checkpoint = MODELS / "audio" / "sounds" / "laughter" / "best.pth.tar"
-    # The original checkpoint holds one NumPy scalar in its training metadata; the restricted
-    # loader allows only these numeric types, as in the prototype.
-    with torch.serialization.safe_globals([
-        (np._core.multiarray.scalar, "numpy.core.multiarray.scalar"), np.dtype, np.dtypes.Float64DType,
-    ]):
-        state = torch.load(checkpoint, map_location="cpu", weights_only=True)["state_dict"]
-    model = laughter_network(torch)
-    model.load_state_dict({key: value.contiguous() for key, value in state.items()})
-    return model.to(DEVICE).eval()
-
-
-def run_laughter(model):
-    torch = torch_module()
-    with torch.inference_mode():
-        value = model(torch.zeros((4, 1, 44, 128), device=DEVICE))
-    return {"windows": int(value.shape[0])}
-
-
 MODEL_LOADERS = {
     "transcription": (load_transcription, run_transcription),
     "voices": (load_voices, run_voices),
     "sounds": (load_sounds, run_sounds),
-    "laughter": (load_laughter, run_laughter),
     "denoise": (load_denoise, run_denoise),
 }
 

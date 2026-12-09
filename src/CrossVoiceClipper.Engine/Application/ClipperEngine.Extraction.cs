@@ -1141,8 +1141,8 @@ public sealed partial class ClipperEngine
             string? blocked = null;
             GpuDto? gpu;
             lock (_modelsSync) gpu = _gpu;
-            // A PC whose card is known not to be compatible (D61); an unknown card does not block.
-            if (gpu is not null && gpu.Status != GpuStatus.Compatible) blocked = "noGpu";
+            // A PC whose card is known not to be usable (D61; a card below the floor works, S11.1); an unknown card does not block.
+            if (gpu is not null && !GpuRequirement.IsUsable(gpu.Status)) blocked = "noGpu";
             // The audio models and FFmpeg, and the active language model when the real one classifies.
             else if (!_clipAudio.Ready || _classifier is LlmClipClassifier && ListLlms().FirstOrDefault(l => l.Active)?.State != PackageState.Ready) blocked = "noModels";
             else if (prepared == 0) blocked = "noPrepared";

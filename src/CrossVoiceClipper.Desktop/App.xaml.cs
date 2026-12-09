@@ -46,7 +46,8 @@ public partial class App : Application
             return;
         }
 
-        Loc.Instance.SetLanguage(Loc.WindowsLanguage());
+        // S11.1: the saved language from the start (the loading screen, the 122 A notice); Windows' language on a first start.
+        Loc.Instance.SetLanguage(SavedLanguage.Read(DataDirectory) ?? Loc.WindowsLanguage());
         // L2 (D147, 122 A): one Clipper per data folder; the browser version may have it open.
         if (await ClipperInstance.FindAsync(DataDirectory) is { Client: InstanceClients.Web } openInBrowser)
         {

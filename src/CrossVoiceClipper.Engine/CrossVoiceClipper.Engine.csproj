@@ -20,6 +20,12 @@
     <EmbeddedResource Include="Infrastructure\Categories\category-suggestions.json" LogicalName="CrossVoiceClipper.Engine.category-suggestions.json" />
     <!-- yt-dlp's release signing key (D77), from its repository's public.key; see YtDlpUpdater. -->
     <EmbeddedResource Include="Infrastructure\Media\yt-dlp-public.key" LogicalName="CrossVoiceClipper.Engine.yt-dlp-public.key" />
+    <!-- S11.1 (D175, D176): Clipper's license, its NOTICE, the third-party list and the full texts Clipper ships. -->
+    <EmbeddedResource Include="Infrastructure\Licenses\third-party.json" LogicalName="CrossVoiceClipper.Engine.licenses.third-party.json" />
+    <EmbeddedResource Include="Infrastructure\Licenses\MIT.txt" LogicalName="CrossVoiceClipper.Engine.licenses.MIT.txt" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="CrossVoiceClipper.Engine.licenses.Apache-2.0.txt" />
+    <EmbeddedResource Include="..\..\NOTICE" LogicalName="CrossVoiceClipper.Engine.licenses.NOTICE.txt" />
+    <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Fonts\NotoSans-OFL.txt" LogicalName="CrossVoiceClipper.Engine.licenses.OFL-1.1.txt" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />

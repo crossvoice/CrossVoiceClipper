@@ -16,6 +16,7 @@ import { errorHelp, errorTitle, plural, setLanguage, t, tf, useLanguage, type La
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { ChangeLibraryDialog } from './ChangeLibraryDialog';
+import { LicensesDialog } from '../licenses/LicensesDialog';
 import { todayStart } from '../issues/text';
 import { Languages } from './FirstStart';
 
@@ -49,6 +50,8 @@ export function Settings() {
   // Until the stored values arrive, Procesado takes no change: one would save the defaults over them (review of L3.1).
   const [loaded, setLoaded] = useState(false);
   const [changingLibrary, setChangingLibrary] = useState(false);
+  const [licenses, setLicenses] = useState(false);
+  const closeLicenses = useCallback(() => setLicenses(false), []);
   const [exportFolder, setExportFolder] = useState<ExportFolderDto | null>(null);
   const [pickingExport, setPickingExport] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -258,12 +261,20 @@ export function Settings() {
                 {errorsToday > 0 && <span style={{ color: 'var(--warning)' }} data-testid="SettingsErrorsToday"> {plural('Settings.Diagnostics.Errors', errorsToday)}</span>}</div></div>
             <Button icon="arrow" onClick={shell.showIssues} testId="OpenDiagnostics">{t('Settings.Diagnostics.Open')}</Button>
           </div>
+          {/* S11.1 (112 A, D176): the licenses, which D151 and D170 left for S11. */}
+          <div className="setting-row">
+            <Icon name="info" size={20} color="var(--accent)" />
+            <div><div className="strong">{t('Settings.Licenses.Title')}</div>
+              <div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Licenses.Text')}</div></div>
+            <Button kind="link" onClick={() => setLicenses(true)} testId="OpenLicenses">{t('Settings.Licenses.Open')}</Button>
+          </div>
         </div>
       </div>
       {pickingExport && exportFolder && (
         <FolderBrowser title={t('Export.Folder.Pick')} initial={exportFolder.folder} action={t('Web.Files.Choose')}
           onChoose={path => void changeExportFolder(path)} onClose={() => setPickingExport(false)} testId="ExportFolderBrowser" />
       )}
+      {licenses && <LicensesDialog onClose={closeLicenses} />}
       {changingLibrary && <ChangeLibraryDialog onClose={() => setChangingLibrary(false)} onDone={() => { setChangingLibrary(false); void refresh(); }} />}
     </div>
   );

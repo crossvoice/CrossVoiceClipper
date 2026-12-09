@@ -69,7 +69,8 @@ static class WebFixture
             RetryDelay = TimeSpan.FromSeconds(2),
             Catalog = ready ? SmallCatalog() : null,
             Http = ready ? new MemoryHttp(Files) : new SlowHttp(),
-            Gpu = new ModelTests.FakeGpu(scenario == "no-gpu" ? GpuStatus.NotFound : GpuStatus.Compatible),
+            // S11.1: «below-floor» has a card below the floor, which works with a warning (D174, 114 A).
+            Gpu = new ModelTests.FakeGpu(scenario switch { "no-gpu" => GpuStatus.NotFound, "below-floor" => GpuStatus.BelowFloor, _ => GpuStatus.Compatible }),
             Installer = new ModelTests.FakeInstaller(),
             LlmLauncher = new ModelTests.FakeLauncher(),
         };
@@ -160,7 +161,7 @@ static class WebFixture
         if (scenario == "library") SeedLibrary(engine, data, language, library);
         if (scenario == "exports") SeedExports(engine, data, language, library);
         if (scenario == "reports") SeedReports(engine, data, library);
-        if (scenario is "empty" or "projects" or "ready") engine.StartModels();
+        if (scenario is "empty" or "projects" or "ready" or "below-floor") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
         var endpoint = LoopbackGate.Endpoint(app)!;

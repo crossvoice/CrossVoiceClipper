@@ -590,3 +590,10 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .sent-reports { margin-top: 12px; padding: 4px 10px; }
 .sent-report { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--border); }
 .sent-report:last-child { border-bottom: 0; }
+
+/* S11.1 (112 A): the licenses dialog. */
+.licenses-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+.licenses-list { padding: 0; max-height: 560px; overflow: auto; }
+.license-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 90px 130px auto; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.license-row:last-child { border-bottom: 0; }
+.licenses-text { margin: 0; padding: 12px 14px; max-height: 560px; overflow: auto; white-space: pre-wrap; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; line-height: 1.55; }

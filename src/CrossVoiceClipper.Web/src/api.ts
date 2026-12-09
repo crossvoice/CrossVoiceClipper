@@ -15,6 +15,7 @@ import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts'
 import type { ClipChangeDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, ReportSendRequest, ReportSentDto, UpdateNoticeDto } from './generated/contracts';
+import type { LicensesDto } from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -300,6 +301,8 @@ export const api = {
   // L3.7: S9 and S10's diagnostics and reports (Technical Architecture §15, §16), and the version notice the Host reads (D170).
   diagnostics: () => get<DiagnosticEventDto[]>('diagnostics'),
   diagnosticsFolder: () => get<string>('diagnostics/folder'),
+  /** S11.1 (D176 112 A): Clipper's license and the third-party components. */
+  licenses: () => get<LicensesDto>('licenses'),
   diagnosticErrors: (since: string) => get<number>(`diagnostics/errors?since=${encodeURIComponent(since)}`),
   previewReport: (request: ReportPreviewRequest) => post<ReportPreviewDto>('reports/preview', request),
   sendReport: (request: ReportSendRequest) => post<ReportSentDto>('reports/send', request),

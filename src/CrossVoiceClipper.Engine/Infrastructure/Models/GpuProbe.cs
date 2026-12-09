@@ -92,7 +92,7 @@ internal sealed class NvidiaSmiProbe : IGpuProbe
         return result;
     }
 
-    /// <summary>The most capable card: a compatible one first, then the one with the most memory.</summary>
+    /// <summary>The most capable card: a compatible one first, then one below the floor (S11.1), then the one with the most memory.</summary>
     public static GpuDto Best(IReadOnlyList<GpuDto> gpus)
     {
         GpuDto? best = null;
@@ -109,11 +109,11 @@ internal sealed class NvidiaSmiProbe : IGpuProbe
         if (parts is null) return None;
         var memory = Memory(parts[1]);
         var oldDriver = !GpuRequirement.DriverAtLeast(parts[2], GpuRequirement.MinDriverVersion);
-        return new GpuDto(parts[0], memory, parts[2], null, oldDriver ? GpuStatus.DriverTooOld : GpuStatus.BelowFloor);
+        return new GpuDto(parts[0], memory, parts[2], null, oldDriver ? GpuStatus.DriverTooOld : GpuStatus.Unsupported);
     }
 
     static long? Memory(string mib) =>
         long.TryParse(mib, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value * 1024 * 1024 : null;
 
-    static (int, long) Rank(GpuDto gpu) => (gpu.Status == GpuStatus.Compatible ? 1 : 0, gpu.MemoryBytes ?? 0);
+    static (int, long) Rank(GpuDto gpu) => (gpu.Status switch { GpuStatus.Compatible => 2, GpuStatus.BelowFloor => 1, _ => 0 }, gpu.MemoryBytes ?? 0);
 }

@@ -9,6 +9,8 @@
     <RootNamespace>CrossVoiceClipper.Desktop</RootNamespace>
     <AssemblyName>CrossVoiceClipper.Desktop</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- S11.1 (111 A, D176): the application icon, built by tools/icon/build_icon.py. -->
+    <ApplicationIcon>Assets\clipper.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
@@ -20,6 +22,9 @@
     <Resource Include="Flags\*.png" />
     <None Include="Fonts\NotoSans-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- S11.1 (D175): Clipper's own license and NOTICE beside the program. -->
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="Localization\Strings.resx">

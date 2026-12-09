@@ -208,6 +208,8 @@ public sealed class ImportTile(ModelsState owner) : ObservableObject
 public sealed class ModelsBanner(Func<string> message) : ObservableObject
 {
     public bool IsWarning { get; init; }
+    /// <summary>S11.1: the amber warning of a card below the floor, which leaves the first start's information in view.</summary>
+    public bool IsGpuWarning { get; init; }
     public Geometry Icon { get; init; } = Icons.Alert;
     public string Title { get; init; } = "";
     public string Message => message();
@@ -278,8 +280,8 @@ public sealed class ActiveModelStrip(ModelsState owner, ModelsDto dto, LlmDto ll
         _ => Loc.Text(CanLoad ? "Models.Runtime.NotLoadedText" : "Models.Runtime.NotReadyText"),
     };
 
-    /// <summary>«Cargar ahora» needs the model file, llama-server and a compatible GPU.</summary>
-    public bool CanLoad => llm.State == PackageState.Ready && dto.Gpu.Status == GpuStatus.Compatible
+    /// <summary>«Cargar ahora» needs the model file, llama-server and a usable GPU (compatible, or below the floor: S11.1).</summary>
+    public bool CanLoad => llm.State == PackageState.Ready && ModelsState.IsUsable(dto.Gpu.Status)
         && dto.Packages.Any(p => p.Id == ModelsState.LlamaPackage && p.State == PackageState.Ready);
 
     public bool ShowLoad => Runtime == LlmRuntimeState.NotLoaded;
@@ -346,7 +348,7 @@ public sealed class ModelsState : ObservableObject
         DownloadCommand = new RelayCommand(async p =>
         {
             if (p is LlmCard card) await RunAsync(() => _shell.Client.ActivateLlmAsync(card.Dto.Id));
-        }, _ => !_busy && GpuCompatible);
+        }, _ => !_busy && GpuUsable);
         RemoveCommand = new RelayCommand(async p =>
         {
             if (p is LlmCard card && await _shell.Dialogs.RemoveModelAsync(_shell, card.Dto)) await RefreshAsync();
@@ -376,7 +378,11 @@ public sealed class ModelsState : ObservableObject
     public bool Offline => Running && _dto!.Provisioning.RetryAtUtc is not null;
     public bool Paused => Offline || Running && _dto!.Provisioning.Paused;
     public bool Downloading => Running && !Ready;
-    public bool GpuCompatible => _dto?.Gpu.Status == GpuStatus.Compatible;
+    /// <summary>S11.1 (D174, 114 A): a compatible card, or one below the floor, which works with a warning.</summary>
+    public bool GpuUsable => _dto is { } dto && IsUsable(dto.Gpu.Status);
+    public static bool IsUsable(GpuStatus status) => status is GpuStatus.Compatible or GpuStatus.BelowFloor;
+    /// <summary>The card's state shows next to its name unless it is compatible.</summary>
+    public bool GpuShowState => _dto is not null && _dto.Gpu.Status != GpuStatus.Compatible;
 
     public IReadOnlyList<ModelRow> DownloadRows { get; private set; } = [];
     public IReadOnlyList<ModelRow> Tiles { get; private set; } = [];
@@ -423,7 +429,7 @@ public sealed class ModelsState : ObservableObject
     {
         get
         {
-            var others = (_dto?.Gpus ?? []).Where(g => g.Status != GpuStatus.Compatible && g.Name is not null).Select(g => g.Name!).ToList();
+            var others = (_dto?.Gpus ?? []).Where(g => !IsUsable(g.Status) && g.Name is not null).Select(g => g.Name!).ToList();
             return !CanChooseGpu || others.Count == 0 ? ""
                 : Loc.Plural("Models.Gpu.Others", others.Count, ("names", string.Join(Loc.Text("Models.Gpu.NamesSeparator"), others)));
         }
@@ -460,7 +466,7 @@ public sealed class ModelsState : ObservableObject
 
     void BuildGpuChoices(ModelsDto dto)
     {
-        var compatible = (dto.Gpus ?? []).Where(g => g.Status == GpuStatus.Compatible && g.Uuid is not null).ToList();
+        var compatible = (dto.Gpus ?? []).Where(g => IsUsable(g.Status) && g.Uuid is not null).ToList();
         // The same cards keep their entries, so the open list and its selection stay.
         if (!compatible.Select(g => g.Uuid).SequenceEqual(GpuChoices.Select(c => c.Uuid))
             || compatible.Zip(GpuChoices).Any(p => p.First != p.Second.Dto))
@@ -473,11 +479,18 @@ public sealed class ModelsState : ObservableObject
     {
         GpuStatus.Compatible => Loc.Text("Models.Gpu.Compatible"),
         GpuStatus.DriverTooOld => Loc.Text("Models.Gpu.OldDriver"),
+        GpuStatus.BelowFloor => Loc.Text("Models.Gpu.BelowFloor"),
         _ => Loc.Text("Models.Gpu.Incompatible"),
     };
 
-    public Brush GpuStateBrush => (Brush)Application.Current.FindResource(GpuCompatible ? "Clipper.Active" : "Clipper.Error");
-    public Brush GpuIconBrush => (Brush)Application.Current.FindResource(GpuCompatible ? "Clipper.Accent" : "Clipper.Error");
+    public Brush GpuStateBrush => (Brush)Application.Current.FindResource(_dto?.Gpu.Status switch
+    {
+        GpuStatus.Compatible => "Clipper.Active", GpuStatus.BelowFloor => "Clipper.Warning", _ => "Clipper.Error",
+    });
+    public Brush GpuIconBrush => (Brush)Application.Current.FindResource(_dto?.Gpu.Status switch
+    {
+        GpuStatus.Compatible => "Clipper.Accent", GpuStatus.BelowFloor => "Clipper.Warning", _ => "Clipper.Error",
+    });
 
     /// <summary>«Descarga 7,8 GB · ocupa ≈ 12,2 GB»: what is downloaded, and what the engine
     /// and the models take once installed.</summary>
@@ -537,14 +550,14 @@ public sealed class ModelsState : ObservableObject
 
     // ------------------------------------------------------------------ first-start step texts
 
-    public string FirstStartHint => Loaded && !GpuCompatible ? Loc.Text("FirstStart.Models.NoGpuHint")
+    public string FirstStartHint => Loaded && !GpuUsable ? Loc.Text("FirstStart.Models.NoGpuHint")
         : Offline ? Loc.Text("FirstStart.Models.OfflineHint")
         : Loc.Text("FirstStart.Models.LaterHint");
 
     string[] InfoParts => Loc.Text("FirstStart.Models.Info").Split("{models}");
     public string InfoBefore => InfoParts[0];
     public string InfoAfter => InfoParts.Length > 1 ? InfoParts[1] : "";
-    public bool ShowFirstStartInfo => Banner is null;
+    public bool ShowFirstStartInfo => Banner is null || Banner.IsGpuWarning;
 
     // ------------------------------------------------------------------ Models page texts
 
@@ -603,7 +616,7 @@ public sealed class ModelsState : ObservableObject
     public async Task StartIfNeededAsync(bool retryProblems)
     {
         await RefreshAsync(refreshGpu: true);
-        if (_dto is not { } dto || dto.Ready || !GpuCompatible) return;
+        if (_dto is not { } dto || dto.Ready || !GpuUsable) return;
         if (dto.Provisioning.Running && !dto.Provisioning.Paused) return;
         if (!retryProblems && (dto.Provisioning.ErrorCode is not null || AnyFailed)) return;
         await RunAsync(() => _shell.Client.StartModelsAsync());
@@ -742,7 +755,7 @@ public sealed class ModelsState : ObservableObject
     ModelsBanner? BuildBanner(ModelsDto dto)
     {
         var provisioning = dto.Provisioning;
-        if (dto.Gpu.Status != GpuStatus.Compatible)
+        if (!IsUsable(dto.Gpu.Status))
         {
             var help = Display.ErrorHelp(ErrorCodes.ModelsGpuUnavailable, null);
             return new ModelsBanner(() => help) { Icon = Icons.Gpu, Title = Display.ErrorTitle(ErrorCodes.ModelsGpuUnavailable) };
@@ -772,6 +785,15 @@ public sealed class ModelsState : ObservableObject
             {
                 Title = Display.ErrorTitle(code, provisioning.ErrorArgs), RetryText = Loc.Text("Banner.Retry"),
                 RetryCommand = RetryCommand, DiagnosticsCommand = ShowDiagnosticsCommand,
+            };
+        }
+        // S11.1 (D174, 114 A): a card below the floor works, with an amber warning that stays while nothing more urgent shows.
+        if (dto.Gpu.Status == GpuStatus.BelowFloor)
+        {
+            var text = Loc.Text("Models.Gpu.BelowFloorBanner.Text");
+            return new ModelsBanner(() => text)
+            {
+                IsWarning = true, IsGpuWarning = true, Icon = Icons.Alert, Title = Loc.Text("Models.Gpu.BelowFloorBanner.Title"),
             };
         }
         return null;

@@ -56,7 +56,7 @@ sh clipper-web.sh
 ```
 
 It opens CrossVoice Clipper in the default browser on a one-time address. Running it again opens another tab of the same
-Clipper. Closing the tab stops nothing; Clipper closes by itself 5 minutes after the last tab closed with no work running, and
+Clipper. Closing the tab stops nothing; Clipper closes by itself 10 seconds after the last tab closed with no work running (D168), and
 also when this terminal closes. A data folder can be given, as for the other scripts: `sh clipper-web.sh ~/clipper-l1-data`.
 
 ## The web client's checks (L2)

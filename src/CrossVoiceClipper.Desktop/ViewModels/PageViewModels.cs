@@ -325,7 +325,12 @@ public sealed class SettingsViewModel : ObservableObject
         ChangeExportFolderCommand = new RelayCommand(async () => await ChangeExportFolderAsync());
         OpenExportFolderCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(ExportFolder?.Folder), () => ExportFolder is { } f && System.IO.Directory.Exists(f.Folder));
         OpenDiagnosticsCommand = shell.ShowDiagnosticsCommand;
-        OpenLicensesCommand = new RelayCommand(() => shell.Dialogs.OpenFile(Path.Combine(AppContext.BaseDirectory, "THIRD-PARTY-NOTICES.txt")));
+        // S11.1 (112 A, D176): the licenses' window, from the Host's list (the same data as THIRD-PARTY-NOTICES.txt).
+        OpenLicensesCommand = new RelayCommand(async () =>
+        {
+            try { shell.Dialogs.ShowLicenses(shell, await shell.Client.LicensesAsync()); }
+            catch (HostApiException ex) { shell.ShowError(ex); }
+        });
         CustomizeCommand = new RelayCommand(() => Customize = !Customize);
         foreach (var step in VoiceStrictness.Steps) Steps.Add(new StrictnessStep(this, step));
         _saveProcessing = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };

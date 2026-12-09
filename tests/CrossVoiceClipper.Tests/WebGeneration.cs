@@ -41,8 +41,14 @@ static partial class WebGeneration
         File.WriteAllText(Path.Combine(Generated, "contracts.ts"), Contracts(), new UTF8Encoding(false));
         foreach (var (file, resx) in Catalogs) File.WriteAllText(Path.Combine(Generated, file), Strings(Resx(resx)), new UTF8Encoding(false));
         Console.WriteLine("written: " + Generated);
+        // S11.1 (D175, D176): THIRD-PARTY-NOTICES.txt, shipped beside the program, from the same data as Ajustes' «Licencias».
+        File.WriteAllText(NoticesFile, Notices(), new UTF8Encoding(false));
+        Console.WriteLine("written: " + NoticesFile);
         return 0;
     }
+
+    static string NoticesFile => Path.Combine(Root, "src", "CrossVoiceClipper.Desktop", "THIRD-PARTY-NOTICES.txt");
+    static string Notices() => CrossVoiceClipper.Engine.Infrastructure.Licenses.Licenses.Read().Notices;
 
     // ------------------------------------------------------------------ the contracts
 
@@ -171,6 +177,21 @@ static partial class WebGeneration
                 && written.Contains("export type LibraryChangeMode = \"Move\" | \"Switch\";", StringComparison.Ordinal)
                 && written.Contains("  openedUtc: string | null;", StringComparison.Ordinal) && written.Contains("  args: Record<string, string>;", StringComparison.Ordinal),
                 "camelCase names, enums by name, nullable fields and dictionaries");
+        });
+
+        t.AddWindows("licenses: THIRD-PARTY-NOTICES.txt is the licenses' data, which names every component and ships its texts (S11.1)", () =>
+        {
+            var written = File.ReadAllText(NoticesFile).Replace("\r\n", "\n");
+            Assert.True(written == Notices(), "src/CrossVoiceClipper.Desktop/THIRD-PARTY-NOTICES.txt is stale: run «CrossVoiceClipper.Tests --generate-web»");
+            var licenses = CrossVoiceClipper.Engine.Infrastructure.Licenses.Licenses.Read();
+            Assert.Equal("Apache-2.0", licenses.License, "Clipper's license (D175)");
+            Assert.True(licenses.LicenseText.Contains("Apache License", StringComparison.Ordinal) && licenses.LicenseText.Contains("Version 2.0, January 2004", StringComparison.Ordinal), "the full Apache-2.0 text");
+            Assert.True(licenses.Notice.StartsWith("CrossVoice Clipper\nCopyright 2026 CrossVoice", StringComparison.Ordinal), "the NOTICE");
+            Assert.True(licenses.Included.All(i => i.Text is not null || i.License == "Public domain"), "every included component ships its license text");
+            Assert.True(licenses.Downloaded.All(i => i.Url is not null && i.Text is null), "every downloaded component points to its upstream");
+            foreach (var name in new[] { "SharpCompress", "Bouncy Castle", "React", "MossFormer2", "FFmpeg", "yt-dlp", "Qwen 3.5 4B", "llama.cpp", "PyTorch", "Deno" })
+                Assert.True(licenses.Included.Concat(licenses.Downloaded).Any(i => i.Name.Contains(name, StringComparison.Ordinal)), "listed: " + name);
+            Assert.True(!(written.Contains("laughter-detection", StringComparison.Ordinal)), "the removed laughter ResNet is not listed");
         });
 
         t.AddWindows("web: the generated catalogs match the .resx catalogs, with the same keys (L2)", () =>

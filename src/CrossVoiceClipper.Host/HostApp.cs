@@ -423,6 +423,8 @@ public static class HostApp
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));
+        // S11.1 (D176 112 A): Ajustes' «Licencias».
+        api.MapGet("/licenses", () => engine.Licenses());
         api.MapGet("/diagnostics/errors", (DateTimeOffset since) => Results.Json(engine.CountErrorsSince(since), HostClient.Json));
 
         // S10: error reports (D134, D138); a report is sent only by «Enviar informe».

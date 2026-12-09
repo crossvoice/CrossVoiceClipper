@@ -1,0 +1,85 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.LicensesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Width="1100" Height="720" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
+        AutomationProperties.AutomationId="LicensesWindow">
+  <!-- S11.1 (112 A, D176): Clipper's license with its NOTICE and the components of other authors, each with «Ver texto». -->
+  <Window.Resources>
+    <Style x:Key="Group" TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallMuted}">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="2,4,0,8"/>
+    </Style>
+    <DataTemplate x:Key="Row">
+      <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="12,8">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="90"/><ColumnDefinition Width="130"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" Margin="0,0,10,0" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="{Binding Version}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Grid.Column="2" Text="{Binding License}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          <Button Grid.Column="3" Style="{StaticResource Clipper.Link}" Content="{l:Loc Licenses.ViewText}" Click="ViewClick" Margin="10,0,0,0"
+                  AutomationProperties.Name="{Binding Name}"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+  <Border Style="{StaticResource Clipper.SecondaryCard}">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Height="34" Padding="14,0,6,0" MouseLeftButtonDown="Drag" Background="Transparent">
+        <Grid>
+          <TextBlock Text="{l:Loc Licenses.Caption}" Style="{StaticResource Clipper.Small}" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource Clipper.CaptionButton}" HorizontalAlignment="Right" Click="CloseClick" ToolTip="{l:Loc Common.Close}"><ui:Icon Data="{x:Static ui:Icons.Close}" Size="14"/></Button>
+        </Grid>
+      </Border>
+      <Grid DockPanel.Dock="Top" Margin="24,18,24,0">
+        <StackPanel>
+          <TextBlock Text="{l:Loc Licenses.Title}" FontSize="20" FontWeight="SemiBold"/>
+          <TextBlock x:Name="Subtitle" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource Clipper.Compact}" Click="CopyAllClick" AutomationProperties.AutomationId="LicensesCopyAll">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Copy}" Margin="0,0,8,0"/><TextBlock x:Name="CopyText" Text="{l:Loc Licenses.CopyAll}"/></StackPanel>
+        </Button>
+      </Grid>
+      <Grid DockPanel.Dock="Bottom" Margin="24,12,24,20">
+        <TextBlock x:Name="ErrorText" Style="{StaticResource Clipper.SmallSecondary}" Foreground="{DynamicResource Clipper.Error}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,140,0" Visibility="Collapsed"/>
+        <Button Content="{l:Loc Common.Close}" HorizontalAlignment="Right" IsCancel="True" IsDefault="True" Click="CloseClick"/>
+      </Grid>
+      <Grid Margin="24,14,24,0">
+        <!-- The list. -->
+        <Grid x:Name="ListView">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{l:Loc Licenses.Included}" Style="{StaticResource Group}"/>
+            <Border Style="{StaticResource Clipper.Panel}" Padding="0">
+              <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl x:Name="Included" ItemTemplate="{StaticResource Row}" AutomationProperties.AutomationId="LicensesIncluded"/></ScrollViewer>
+            </Border>
+          </DockPanel>
+          <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Text="{l:Loc Licenses.Downloaded}" Style="{StaticResource Group}"/>
+            <Border Style="{StaticResource Clipper.Panel}" Padding="0">
+              <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl x:Name="Downloaded" ItemTemplate="{StaticResource Row}" AutomationProperties.AutomationId="LicensesDownloaded"/></ScrollViewer>
+            </Border>
+          </DockPanel>
+        </Grid>
+        <!-- One component's text, «aquí mismo». -->
+        <DockPanel x:Name="TextView" Visibility="Collapsed">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Style="{StaticResource Clipper.Link}" Click="BackClick" AutomationProperties.AutomationId="LicensesBack">
+              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Back}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Licenses.Back}"/></StackPanel>
+            </Button>
+            <TextBlock x:Name="TextTitle" FontWeight="SemiBold" FontSize="14" Margin="16,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Border Style="{StaticResource Clipper.Panel}" Padding="14,10">
+            <ScrollViewer x:Name="TextScroll" VerticalScrollBarVisibility="Auto">
+              <TextBox x:Name="FullText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Clipper.Text}"
+                       FontFamily="{DynamicResource Clipper.Mono}" FontSize="12.5" TextWrapping="Wrap" AutomationProperties.AutomationId="LicensesText"/>
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Border>
+</Window>

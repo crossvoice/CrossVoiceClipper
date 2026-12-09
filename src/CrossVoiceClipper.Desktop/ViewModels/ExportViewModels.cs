@@ -124,6 +124,9 @@ public sealed class ExportViewModel : ObservableObject
     ExportPreviewDto? _data;
     ExportProfileCard? _profile;
     ExportCharacterOption? _character;
+    /// <summary>S11.1: characters the Host refused as gone (removed in Voces while remembered as the last one), skipped as the
+    /// browser does, so the preview is not asked again for them every 120 ms (review of L3.6).</summary>
+    readonly HashSet<Guid> _refused = [];
     bool _loading;
     string? _error;
     int _previewVersion;
@@ -327,21 +330,30 @@ public sealed class ExportViewModel : ObservableObject
     {
         if (_profile is null || _state is null) return;
         var version = ++_previewVersion;
-        var voice = _character?.Id;
+        Guid? Known(Guid? id) => id is { } known && !_refused.Contains(known) ? known : null;
+        Guid? MostPublished(ExportPreviewDto? data) =>
+            data?.Characters.Where(c => !_refused.Contains(c.Id)).OrderByDescending(c => c.Published).Select(c => (Guid?)c.Id).FirstOrDefault();
+        var voice = Known(_character?.Id);
+        Guid? asked = null;
         // A .cvo needs a character: the one chosen, the last one, or the one with the most published clips.
-        if (IsCvo && voice is null) voice = _state.LastVoiceId ?? _data?.Characters.OrderByDescending(c => c.Published).FirstOrDefault()?.Id;
-        if (!IsCvo && _character is null && !_state.LastAllCharacters) voice = _state.LastVoiceId;
+        if (IsCvo && voice is null) voice = Known(_state.LastVoiceId) ?? MostPublished(_data);
+        if (!IsCvo && _character is null && !_state.LastAllCharacters) voice = Known(_state.LastVoiceId);
         try
         {
+            asked = voice;
             var data = await _shell.Client.PreviewExportAsync(_project.Item.Id, new ExportRequest(_profile.Dto.Id, voice));
-            if (IsCvo && voice is null && data.Characters.Count > 0)
-                data = await _shell.Client.PreviewExportAsync(_project.Item.Id, new ExportRequest(_profile.Dto.Id, data.Characters.OrderByDescending(c => c.Published).First().Id));
+            if (IsCvo && voice is null && MostPublished(data) is { } most)
+            {
+                asked = most;
+                data = await _shell.Client.PreviewExportAsync(_project.Item.Id, new ExportRequest(_profile.Dto.Id, most));
+            }
             if (version == _previewVersion) ShowPreview(data);
         }
         catch (HostApiException ex) when (ex.Code == ErrorCodes.VoiceNotFound)
         {
             _character = null;
-            if (version == _previewVersion) PreviewSoon();
+            // Asked again without it; a refusal with no character asked for is not retried, so nothing can loop.
+            if (asked is { } refused && _refused.Add(refused) && version == _previewVersion) PreviewSoon();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable) { }
         catch (HostApiException ex) { _shell.ShowError(ex); }

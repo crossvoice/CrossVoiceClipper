@@ -23,7 +23,7 @@ public sealed partial class ClipperEngine
         return all;
     }
 
-    static List<GpuDto> Choosable(IReadOnlyList<GpuDto> gpus) => gpus.Where(g => g.Status == GpuStatus.Compatible && g.Uuid is not null).ToList();
+    static List<GpuDto> Choosable(IReadOnlyList<GpuDto> gpus) => gpus.Where(g => GpuRequirement.IsUsable(g.Status) && g.Uuid is not null).ToList();
 
     /// <summary>The chosen card's UUID while it is one of several compatible cards; null otherwise, so a
     /// card that was removed never leaves the inference process without a GPU.</summary>

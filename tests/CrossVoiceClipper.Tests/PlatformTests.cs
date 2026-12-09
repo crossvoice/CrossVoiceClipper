@@ -35,7 +35,8 @@ static class PlatformTests
         ["tools.ytdlp"] = "90adcaae03f8381062ab67145e04df9f6d925d2fb7b9ad6e1dbf388593f2f466",
         ["audio.transcription"] = "b915bfa30431dbfea305735a7d4c581d81af5f31fb8549e8d16a35e8d1c2bc86",
         ["audio.voices"] = "d42da412efc73f9e5e0153cf6d2cb3743e072f56aba2e6d434017d8f0e98a83a",
-        ["audio.sounds"] = "935e0d1744019ee12385cbe7c23b74568cbba4d2e60dbbcbba04831c27176bfd",
+        // S11.1: AST alone; the unused laughter ResNet left the package (S10's was 935e0d17…).
+        ["audio.sounds"] = "dfe486dbd568a091561cfe01b0a81ee7f03da95f93b1656dace1573c79c5ff0d",
         ["audio.denoise"] = "e8d106f15254f5e4893b54d0aa2c62b88adbe2594016d540e67ab64565e58030",
     };
 
@@ -398,6 +399,48 @@ static class PlatformTests
             Assert.Equal(HttpStatusCode.OK, await Site("same-origin", "api/status"), "same-origin");
             Assert.Equal(HttpStatusCode.SeeOther, await Site("none", gate.NewLaunch(endpoint.Address).PathAndQuery), "the user's own navigation to the launch address");
             Assert.Equal(HttpStatusCode.Forbidden, await Site("same-site", gate.NewLaunch(endpoint.Address).PathAndQuery), "a launch from a page on another port");
+
+            // S11.1 (113 B): a used address the user navigated to says why, in the browser's language, and is still refused.
+            async Task<(HttpStatusCode Status, string Type, string Body, string? Cookie)> Page(string path, string language)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, path);
+                request.Headers.Add("Sec-Fetch-Mode", "navigate");
+                request.Headers.Add("Accept", "text/html,application/xhtml+xml");
+                request.Headers.Add("Accept-Language", language);
+                using var response = await http.SendAsync(request);
+                return (response.StatusCode, response.Content.Headers.ContentType?.MediaType ?? "", await response.Content.ReadAsStringAsync(),
+                    response.Headers.TryGetValues("Set-Cookie", out var c) ? string.Join(";", c) : null);
+            }
+            var used = await Page(first.PathAndQuery, "es-ES,es;q=0.9,en;q=0.5");
+            Assert.Equal(HttpStatusCode.Forbidden, used.Status, "a used address is still refused");
+            Assert.Equal("text/html", used.Type, "with a page");
+            Assert.True(used.Body.Contains("Abre Clipper desde su acceso directo", StringComparison.Ordinal) && used.Body.Contains("Linux:", StringComparison.Ordinal),
+                "in Spanish, with how to open a new tab");
+            Assert.True(used.Cookie is null && !used.Body.Contains(endpoint.Key, StringComparison.Ordinal), "and no cookie or key");
+            var bare = await Page("/", "en-US,en;q=0.8");
+            Assert.True(bare.Status == HttpStatusCode.Unauthorized && bare.Body.Contains("Open Clipper from its shortcut", StringComparison.Ordinal),
+                "the start without the cookie gets the page in English, still 401");
+            Assert.Equal(0, (await (await Send(HttpMethod.Get, "api/status")).Content.ReadAsByteArrayAsync()).Length, "an API call without the cookie stays a bare 401");
+            Assert.Equal(0, (await (await Send(HttpMethod.Get, first.PathAndQuery)).Content.ReadAsByteArrayAsync()).Length, "a launcher's request stays bare");
+            Assert.Equal("es", LaunchPage.LanguageOf("es-419,en;q=0.5"), "Latin American Spanish");
+            Assert.Equal("en", LaunchPage.LanguageOf("fr-FR,es;q=0.5"), "the first language decides");
+            Assert.Equal("en", LaunchPage.LanguageOf(null), "no header");
+        });
+
+        t.Add("client: the saved language is read before any Host, read-only, and a missing or broken database gives none (S11.1)", () =>
+        {
+            using var temp = new TempDir();
+            var data = temp.Sub("data");
+            Assert.Equal(null, SavedLanguage.Read(data), "no database");
+            Assert.True(!(File.Exists(Path.Combine(data, "clipper.db"))), "nothing created");
+            var engine = new ClipperEngine(new EngineOptions { DataDirectory = data });
+            engine.SetLanguage("es");
+            engine.ShutdownAsync().Wait();
+            Assert.Equal("es", SavedLanguage.Read(data), "the saved language");
+            var broken = temp.Sub("broken");
+            Directory.CreateDirectory(broken);
+            File.WriteAllText(Path.Combine(broken, "clipper.db"), "not a database");
+            Assert.Equal(null, SavedLanguage.Read(broken), "a broken database");
         });
 
         t.Add("host: a loopback Host serves the API and its event stream to the typed client (L1)", async () =>

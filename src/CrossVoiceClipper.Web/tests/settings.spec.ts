@@ -3,6 +3,37 @@ import { expect, test } from '@playwright/test';
 import { shot, startClipper } from './clipper';
 
 for (const language of ['es', 'en'] as const) {
+  // S11.1 (112 A, D176): «Licencias» opens the list, «Ver texto» shows a license in the dialog, «Copiar todo» copies the notices.
+  test(`settings (${language}): the licenses`, async ({ page, browserName }) => {
+    const clipper = await startClipper('empty', language);
+    try {
+      await page.goto(clipper.launch);
+      await page.getByTestId('NavSettings').click();
+      await page.getByTestId('OpenLicenses').click();
+      const dialog = page.getByTestId('LicensesDialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByTestId('LicensesIncluded')).toContainText('Apache-2.0 · NOTICE');
+      await expect(dialog.getByTestId('LicensesIncluded')).toContainText('SharpCompress');
+      await expect(dialog.getByTestId('LicensesDownloaded')).toContainText('FFmpeg');
+      await expect(dialog.getByTestId('LicensesDownloaded')).toContainText('GPL-3.0-or-later');
+      await shot(page, `112A-licenses-${language}`);
+      await dialog.getByTestId('LicensesIncluded').getByRole('button').first().click();
+      await expect(dialog.getByTestId('LicensesText')).toContainText('Copyright 2026 CrossVoice');
+      await expect(dialog.getByTestId('LicensesText')).toContainText('Version 2.0, January 2004');
+      await dialog.getByTestId('LicensesBack').click();
+      await dialog.locator('.license-row', { hasText: 'FFmpeg' }).getByRole('button').click();
+      await expect(dialog.getByTestId('LicensesText')).toContainText('https://ffmpeg.org/legal.html');
+      await dialog.getByTestId('LicensesBack').click();
+      if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await dialog.getByTestId('LicensesCopyAll').click();
+      await expect(dialog.getByTestId('LicensesCopyAll')).toHaveText(language === 'es' ? 'Copiado' : 'Copied');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`settings (${language}): processing saved and kept, and the library changed through the folder browser`, async ({ page }) => {
     const clipper = await startClipper('empty', language);
     try {
