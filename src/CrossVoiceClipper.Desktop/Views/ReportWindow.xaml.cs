@@ -1,18 +1,20 @@
-using System.ComponentModel;
 using System.Windows;
 using CrossVoiceClipper.Desktop.Localization;
 using CrossVoiceClipper.Desktop.ViewModels;
+using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.Views;
 
-/// <summary>The report form, screen 102 B (D138). It gathers its draft when it opens; closing it with something written asks
-/// first (point 8), and it cannot close while a report is being sent.</summary>
+/// <summary>«Informar en GitHub», screen 121 B (D199). It gathers the diagnostics when it opens. «Copiar» puts the text on the clipboard;
+/// «Copiar y abrir GitHub» also opens a new issue in the browser and closes the window. When the clipboard fails, the text stays to be
+/// selected and GitHub is not opened (sheet 122 case 4).</summary>
 public partial class ReportWindow : Window
 {
-    bool _confirmed;
+    readonly ShellViewModel _shell;
 
     public ReportWindow(ShellViewModel shell)
     {
+        _shell = shell;
         Model = new ReportViewModel(shell);
         DataContext = Model;
         InitializeComponent();
@@ -23,26 +25,39 @@ public partial class ReportWindow : Window
 
     void CloseClick(object sender, RoutedEventArgs e) => Close();
 
-    protected override void OnClosing(CancelEventArgs e)
+    async void ReloadClick(object sender, RoutedEventArgs e) => await Model.LoadAsync();
+
+    async void CopyClick(object sender, RoutedEventArgs e)
     {
-        base.OnClosing(e);
-        if (Model.Sending)
-        {
-            e.Cancel = true;
-            return;
-        }
-        if (_confirmed || Model.IsSent || !Model.HasText) return;
-        var discard = new ConfirmDialog(Loc.Text("Report.Discard.Caption"), Loc.Text("Report.Discard.Question"), Loc.Text("Report.Discard.Consequence"),
-            Loc.Text("Report.Discard.Action"), true, () => Task.CompletedTask, Loc.Text("Report.Discard.Keep")) { Owner = this };
-        if (discard.ShowDialog() == true) _confirmed = true;
-        else e.Cancel = true;
+        if (!Copy()) return;
+        // «Copiado» for two seconds (sheet 122 case 3).
+        CopyLabel.Text = Loc.Text("Report.Copied");
+        await Task.Delay(2000);
+        CopyLabel.Text = Loc.Text("Report.Copy");
     }
 
-    void NoticeClick(object sender, RoutedEventArgs e) => new ReportNoticeWindow { Owner = this }.ShowDialog();
-
-    async void SentClick(object sender, RoutedEventArgs e)
+    void CopyOpenClick(object sender, RoutedEventArgs e)
     {
-        var rows = await Model.SentReportsAsync();
-        new SentReportsWindow(rows) { Owner = this }.ShowDialog();
+        if (!Copy()) return;
+        _shell.Dialogs.OpenWebPage(new Uri(ReportCatalog.IssueAddress));
+        Close();
+    }
+
+    bool Copy()
+    {
+        if (!Model.CanCopy) return false;
+        try
+        {
+            Clipboard.SetText(Model.Text);
+            CopyFailed.Visibility = Visibility.Collapsed;
+            return true;
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            CopyFailed.Visibility = Visibility.Visible;
+            IssueText.Focus();
+            IssueText.SelectAll();
+            return false;
+        }
     }
 }

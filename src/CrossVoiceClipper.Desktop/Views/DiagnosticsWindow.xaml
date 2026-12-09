@@ -75,10 +75,10 @@
             <Button x:Name="CopyButton" Style="{StaticResource Clipper.Compact}" Click="Copy">
               <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Copy}" Margin="0,0,8,0"/><TextBlock x:Name="CopyText" Text="{l:Loc Diagnostics.Copy}" FontSize="13"/></StackPanel>
             </Button>
-            <!-- S10 (101 A): a report starts here, as in Overlay. -->
-            <Button Style="{StaticResource Clipper.Compact}" Click="ReportClick" Margin="10,0,0,0" AutomationProperties.AutomationId="DiagnosticsSendReport"
+            <!-- S11.4b (D197): «Informar en GitHub» opens the text it copies (121 B). -->
+            <Button Style="{StaticResource Clipper.Compact}" Click="ReportClick" Margin="10,0,0,0" AutomationProperties.AutomationId="DiagnosticsReportGitHub"
                     Background="{DynamicResource Clipper.Accent}" Foreground="{DynamicResource Clipper.OnAccent}" BorderBrush="{DynamicResource Clipper.Accent}">
-              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Send}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Report.Open}" FontSize="13" FontWeight="SemiBold"/></StackPanel>
+              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Report.Open}" FontSize="13" FontWeight="SemiBold"/></StackPanel>
             </Button>
           </StackPanel>
         </Grid>

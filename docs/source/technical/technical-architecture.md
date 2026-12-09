@@ -1,0 +1,2013 @@
+---
+title: "CrossVoice Clipper — Technical Architecture"
+version: "0.56"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199)"
+date: "2026-11-18"
+---
+
+# CrossVoice Clipper — Technical Architecture
+
+Living specification of components, contracts and technical principles. My decisions
+are cited as D1, D2, and so on (see [DECISIONS](../../crossvoice-clipper/DECISIONS.md)).
+The rest comes from the lessons in the
+[prototype assessment](../../origin/PROTOTYPE-ASSESSMENT-20261118.md) and was settled
+with this version (D54).
+
+## 1. Stack (D5)
+
+As close as possible to CrossVoice Overlay:
+
+- Windows and Linux (D140, supersedes D57's Windows only):
+  - the WPF desktop stays the Windows client, on its named pipe;
+  - a React and TypeScript web client (D141), served by the Host on 127.0.0.1, is the installation for Linux and an
+    option on Windows;
+  - the Engine and the Host are cross-platform .NET (`net10.0`) since L1, with small platform adapters where Windows and
+    Linux differ (§17); the Desktop stays `net10.0-windows`;
+- C# on .NET 10;
+- a GUI-independent Engine that owns the reusable semantics, with the desktop as a
+  client and no private reimplementation of Engine behavior;
+- three main projects, plus tests (D50):
+  - `CrossVoiceClipper.Engine`, with domain, use cases, pipeline and infrastructure as
+    internal layers in folders and namespaces;
+  - `CrossVoiceClipper.Host`, the long-lived Engine process with the local API;
+  - `CrossVoiceClipper.Desktop`, the WPF client;
+- no code dependency on Overlay: its conventions and styles are copied (D51);
+- CrossVoice Overlay's engineering practices: slices with cumulative candidates,
+  a review of every diff and qualification by consumed dependency.
+- CrossVoice Overlay's visual language and WPF component conventions, with a blue accent
+  in place of Overlay's pink (D39). The reference is Overlay's latest published
+  version, and screens are drawn as PNG mockups, one kept, before they are built (D52, D53).
+
+**Model hosting (D63):** S1 measured both hosting options of D42 on the same fixtures
+([report](../../crossvoice-clipper/reports/S1-MODEL-HOSTING-20261118.md)). I chose,
+for transcription quality, a separate long-lived Python inference process with the
+prototype's models and calls, behind an Engine contract:
+
+- **transcription:** faster-whisper (CTranslate2) with large-v3-turbo, float16 on CUDA,
+  batched with its Silero VAD;
+- **voices:** SpeechBrain ECAPA on PyTorch;
+- **special sounds:** AST and the laughter ResNet on PyTorch;
+- **LLM:** llama.cpp's llama-server, as its own long-lived process;
+- **processes:** the Host starts, supervises and restarts both processes. A native abort
+  in a model stops only that process, never the Host and its library operations. Requests
+  and answers are JSON messages, which cost 0.2–1.2 ms per request in S1.
+
+The audio models are fixed by each Clipper version. Only the LLM is chosen from the
+recommended list (D44).
+
+**Accepted costs (D63):**
+- a Python environment with PyTorch for CUDA, provisioned by the download assistant
+  (about 3.5 GB to download);
+- NVIDIA through CUDA, which needs a driver of the 570/572 series or later;
+- NVIDIA only in the first version (D64); AMD waits for CTranslate2 with ROCm on Windows to
+  mature.
+
+Processing runs on the GPU only (D61): there is no CPU inference path, and a PC without a
+compatible GPU is told so. The first version supports an NVIDIA GeForce RTX 3070 or newer
+only (D62, D64), with at least 8 GB of GPU memory; AMD comes later, and Intel is out of
+scope.
+
+## 2. Principles
+
+1. **Code, data and models kept apart.**
+   - Code lives in the repository.
+   - Data lives under one library root chosen in the settings, with one subfolder per
+     project (D16).
+   - Models live in their own model store.
+   - Nothing that belongs to the user lives in the repository.
+2. **Identity by content.** Jobs, caches and signatures are identified by a fingerprint
+   of their content: input audio, model revision, and the settings that affect the
+   result. Never by absolute paths. Stored paths are relative to the library folder.
+
+   *Lesson:* in the prototype, moving the folder forced every source to be prepared again.
+3. **A long-lived Engine.** One local Engine process with an API and progress events.
+   The desktop is a client: it does not spawn a process per action.
+4. **Two storage scopes,** each with versioned migrations and transactional writes,
+   instead of loose JSON files mixed with one database per job:
+   - **application scope:**
+     - the model library, the active model and its load settings (D11);
+     - the recommended model list, maintained as versioned data that can be updated
+       without changing code (D38);
+     - the category catalog and its templates, without versions (D12, D83);
+     - the audio defaults (D14);
+     - the clip duration limit (D19);
+     - the voice threshold default (D15);
+     - the library root (D16);
+     - the export profiles (D17);
+   - **project scope:** one database per project, in the project's subfolder of the
+     library root, with:
+     - sources and their detected or corrected language (D18);
+     - voices and their thresholds (D13, D15);
+     - the template it uses, followed as it is now, with per-project on/off switches
+       (D12, D36, D82, D83);
+     - the audio override (D14);
+     - jobs and clips.
+
+   Changing the global model, a template's categories or a project's template can change
+   classification results. Each result records the model revision and the category
+   definitions it used, so the affected pending clips are identified, not silently reused:
+   - after a model change, pending clips are kept, marked with their model, and
+     reclassified only on an explicit per-project request (D22);
+   - after a category is redefined or removed, its pending clips are marked for explicit
+     reclassification or as from a retired category (D70, D83).
+5. **Retention from day one.** Every cache, task or temporary file has a cleanup policy.
+   Nothing grows without bound.
+6. **Typed errors.** The Engine returns error codes that the interface turns into clear,
+   localized messages. Technical diagnostics are kept and shown in a separate panel.
+   - A condition that blocks a page shows a banner there; an error in an action shows at
+     the action itself (D58).
+   - Every event goes to the local diagnostics window with its code and technical
+     details, and is kept for 7 days (D58).
+   - Clipper sends no error report. «Informar en GitHub» copies the diagnostics, with names and paths
+     replaced and never audio, transcripts or voice profiles, for the user to paste into a public GitHub
+     issue (D33, D197); §16 and §30.
+7. **A staged pipeline with caching.** Each stage (acquire, prepare, detect, classify,
+   translate, publish, export) declares its inputs, and its result is reused while those
+   inputs do not change.
+   - Translation into the interface language is a non-blocking stage: a failure leaves
+     the clip untranslated and the extraction continues (D32).
+   - Each project has its own extraction queue; only the open project is processed (D40).
+   - Link sources are downloaded locally before preparation (D25).
+   - Detection covers speech and four groups of non-speech sounds: laughter, screams,
+     crying and whimpering, and sighs and effort sounds (D35).
+   - Publication applies the controls: clips that pass every one are published, and
+     the rest wait for review (D24).
+8. **Version notice (D41, D136).** Once per start, the desktop reads the latest release of Clipper's
+   GitHub repository and shows a notice with a Download action. It sends no user data and never
+   installs anything (§16).
+9. **Model provisioning (D38).** Models are downloaded on first start by a guided
+   assistant that shows their size and GPU memory and verifies each download (for
+   example by SHA-256, as the prototype did).
+10. **Localization from the start (D10).** User-facing text comes from resource catalogs
+   with stable semantic keys. Spanish and English ship first; the catalogs follow
+   CrossVoice Overlay's conventions so more languages can be added incrementally.
+11. **Proportionate tests:**
+    - Engine tests without real models for the logic;
+    - integration tests with synthetic fixtures;
+    - real data or a hands-on check where it matters.
+
+## 3. Contracts inherited from the prototype
+
+Proven contracts that are kept:
+
+- A catalog with provenance for every clip, with masters in 48 kHz mono WAV (D20; the
+  prototype used PCM16). Clips respect a global maximum duration, 10 s by default (D19).
+- Strict separation between user-confirmed references and automatic assignments.
+- A backup before every destructive edit, and a verifiable Undo.
+- Exclusive reservation of output file names, never reusing retired numbers.
+
+## 4. Masters and exports (D8, D17)
+
+- **Masters (D20):** each clip keeps one 48 kHz mono WAV master in the project folder.
+  Edits work on the master; exports never modify it.
+- **Export profiles:** global and named. Each profile sets:
+  - the target: an audio folder with a catalog, or a `.cvo` Profile;
+  - the audio format (WAV, FLAC, Opus or another) and its encoding parameters.
+
+  The built-in profiles encode Opus with CrossVoice Overlay's conversion parameters,
+  and WAV and FLAC lossless at 48 kHz mono (D45).
+
+  File naming is fixed for every profile (D26): `Character_categoryN_text.ext`, as in
+  the prototype, with exclusive name reservation.
+
+  Built-in profiles (D29): CrossVoice Overlay (`.cvo`), WAV 48 kHz, FLAC and Opus / OGG.
+
+  Transcoding uses the store's FFmpeg (§14).
+- **CrossVoice Overlay Profile (`.cvo`):** follows Overlay's Profile and CVO
+  capability/version rules, with audio in Opus, Overlay's default format (D20).
+  - One export holds one character, chosen by the user. Each category switched on in the project becomes
+    a Voiceline (Overlay's command), empty when the character has no clip of it, and its clips become variants,
+    all on a single page in the Classic style (D23, D27, D116, D121).
+  - Clipper does not define how variants play or how pages are arranged; that belongs
+    to Overlay.
+  - A WAV export dragged into Overlay is converted by Overlay, so Clipper does not
+    duplicate that conversion.
+  - The Profile contains only the page and its slots with variants. Shortcuts,
+    appearance and other Profile data are not generated; the user completes them in
+    Overlay (D46).
+  - The import contract was checked in S8 ([report](../../crossvoice-clipper/reports/S8-CVO-CONTRACT-20261120.md)):
+    manifest 7 with Profile 8 and Ogg Opus audio; §14 has the details.
+- **Audio folder and catalog (D30, D48):** an application-neutral catalog written
+  twice, as versioned JSON for programs and as CSV for spreadsheets. Each entry has:
+  - file, character and category;
+  - text and translation;
+  - source, start and end in the source, and duration;
+  - approval and classifying model;
+  - date and SHA-256.
+
+## 5. Prototype stack, for reference
+
+Python 3.13 engine with faster-whisper, SpeechBrain ECAPA, AST/ResNet, llama-server
+with GGUF models and DeepFilterNet; WPF on .NET 10; NVIDIA GPU with CUDA. D63 keeps its
+models and calls in a separate inference process. Its per-action processes, path-based
+identities and loose state are not kept.
+
+## 6. Components
+
+Layers and dependencies (D50). Each layer only depends on the ones above it in this list:
+
+| Project | Internal layer | Responsibility |
+| --- | --- | --- |
+| `CrossVoiceClipper.Engine` | Domain | Projects, sources, voices, categories and templates, clips, and their rules; no I/O |
+| | Application | Use cases, the staged pipeline, per-project queues and content identities |
+| | Infrastructure | Storage (SQLite), media (FFmpeg, link download), the clients of the Python inference process and llama-server (D63), exports (`.cvo`, audio, catalog), error reports and localization resources |
+| `CrossVoiceClipper.Host` | — | Long-lived process that hosts the Engine and exposes the local API and progress events |
+| `CrossVoiceClipper.Desktop` | — | WPF client (MVVM) of the Host's API; never reaches the infrastructure directly |
+
+## 7. Foundation design (slice S0)
+
+What slice S0 built, and what later slices extend:
+
+- **Engine surface for clients.** The Engine assembly exposes `Contracts` (the API
+  records, typed error codes, event codes and the project-name folder preview) and
+  `Client` (the Host client). The Desktop references only these two namespaces; a
+  maintained test checks it. `Domain`, `Application` and `Infrastructure` stay internal
+  layers.
+- **Local API.** The Host serves HTTP over a named pipe restricted to the current
+  Windows user, so no network port opens. Since L1 it can serve the same API on loopback HTTP instead, with its own
+  protections, for a browser on the same PC (§17); the Desktop keeps the pipe. Requests and answers are JSON; failures are
+  `ApiErrorDto` records with a code, named arguments and technical detail. Progress and
+  change events go out as server-sent events on `/api/events`. Every Engine call is
+  serialized, so a rename never races a delete or a library move.
+- **Process lifetime.** Each Desktop starts its own Host next to it, with a pipe name
+  unique to that Desktop process and the Desktop's process ID. The Host stops when its
+  Desktop exits. If the event stream ends and the Host no longer answers, the Desktop
+  records it, restarts the Host once, and then offers Retry. One start runs at a time, and
+  a Host that still answers is reused, never killed: it may be in the middle of a library
+  move. A typed error that stops the Host from starting, such as a database from a newer
+  Clipper, is written to `diagnostics\host-startup-error.json`, and the Desktop shows it.
+  One Desktop runs per application data folder.
+- **Loading screen (D59).** While the Host starts and the first page loads its data, the
+  Desktop shows the loading screen on its own UI thread. The main window shows once the
+  first page is ready or a banner says why it cannot. That wait is bounded: 20 s for the
+  Host's start and then 10 s for the first page. The loading screen then fades out and
+  hands the foreground to the main window. Its phrases start in the Windows language and
+  switch to the saved language once the Host has read it. It never delays or blocks the
+  start, and a failure inside it is ignored and recorded in diagnostics. If its thread
+  cannot start, the main window shows at once, as before.
+- **Storage.**
+  - Application data lives in `%LOCALAPPDATA%\CrossVoiceClipper` (on Linux `~/.local/share/CrossVoiceClipper`, §17), or in
+    the folder named by `CROSSVOICE_CLIPPER_DATA` for isolated runs. It holds `clipper.db` (settings:
+    language, library root, first start) and `diagnostics\`.
+  - Each project is a subfolder of the library root with a `clipper-project.db` file.
+    The project list is the set of such subfolders, so a library folder used «as it is»
+    shows its projects. Each project has a GUID identity inside its database, kept
+    across renames and moves. Unreadable or duplicated project folders are listed with
+    their problem, never hidden.
+  - When two folders share one identity (a copy made outside Clipper), the folder whose
+    name matches its stored name keeps it. If that does not single one out, every copy is
+    flagged and the user chooses.
+  - SQLite connections are not pooled, so no file stays open and folders can be renamed,
+    moved or deleted. Each database applies versioned migrations, one transaction each,
+    and refuses a schema newer than it knows.
+  - Every SQLite failure becomes the typed `storage.failed`, so the caller can undo what
+    it already changed. Reads open read-write when the file allows it, so SQLite can roll
+    back a journal left by an interrupted write.
+- **Projects (D58).** Names are validated by the Engine, unique ignoring case, and also
+  unique by folder name. Characters Windows does not allow, and reserved device names,
+  change only in the folder name. Rename moves the folder first, then updates the
+  database, and undoes the move if the update fails for any reason; an undo that fails is
+  recorded with the folder's path. A case-only rename goes through a temporary name.
+- **Delete (D58).** Before deleting, the Engine compares the folder size with the
+  volume's maximum Recycle Bin size and its «delete immediately» setting, read from the
+  current user's Recycle Bin registry settings. A folder that fits goes to the Recycle Bin
+  through the shell, which still warns if Windows would delete permanently anyway. A fixed
+  volume without Recycle Bin settings counts as having one; removable and network volumes
+  do not. A folder that does not fit is deleted only on an explicit permanent request. A
+  permanent delete first moves the folder aside, which fails as a whole if a file inside
+  is open, so a blocked delete changes nothing. Anything left after the delete is
+  recorded with its path.
+- **Library folder change (D58).**
+  - *Switch:* the root changes to the chosen folder as it is.
+  - *Move:* within one volume each project folder is moved; across volumes each is copied
+    and verified by size and SHA-256.
+  - The root changes only after every project is in place. A failure, including a failure
+    to save the new root, undoes the moves or copies made so far. A project that cannot
+    be put back is recorded with its path and the call returns `library.move_partial`.
+    Old copies are removed last; one that cannot be removed is recorded, not lost.
+  - Nested roots, including drive roots, and name conflicts are refused before anything
+    moves.
+  - The client gives a move no time limit.
+  - A move interrupted by a closed Clipper is put right at the next start from a journal (S9, §15).
+- **Diagnostics (D58).** One JSON line per event in daily files, kept 7 days. Errors are
+  recorded by the Host as they are returned. The Desktop records its own events, such as
+  the Host stopping, and sends them when the Host is reachable. A Desktop error that
+  happens before the Host answers also goes to `diagnostics\desktop-errors.log`. The
+  library becoming unreachable, or reachable again, is recorded once per change.
+- **Localization (D10).** The Desktop's catalogs are `Strings.resx` (English, neutral) and
+  `Strings.es.resx`, with stable semantic keys. Typed errors map to
+  `Error.<code>.Title` and `.Help`, events to `Event.<code>`. Maintained tests check:
+  - key and placeholder parity between the two catalogs;
+  - that every key used exists;
+  - that every code has its text;
+  - that the XAML has no public literal text.
+- **Visual system.** The Desktop's `Theme\` dictionaries implement the accepted visual
+  system with the S0 components (D56, D58). Theme resource keys are unique; a maintained
+  test checks it.
+- **Tests and candidates.** `tests/CrossVoiceClipper.Tests` is a console program, like
+  Overlay's qualification tests. Each test uses its own temporary folders, a fake Recycle
+  Bin and, for the API, a real Host on a unique pipe. `tools/candidate/Build-Candidate.ps1`
+  builds, runs the tests and publishes the Desktop and the Host into one folder.
+
+## 8. Models and the LLM runtime (slice S1)
+
+What slice S1 built on option B (D63–D67):
+
+- **Model catalog.** `Infrastructure/Models/model-catalog.json`, embedded in the Engine, pins
+  every file: its URL, size and SHA-256. `tools/models/build_catalog.py` builds it from
+  `tools/models/catalog-source.json`. Since L1 the engine and the tools are built per OS and the audio models and the LLMs are
+  shared (§17). The catalog holds:
+  - the engine:
+    - a portable CPython (python-build-standalone);
+    - the inference environment, as 43 exact wheels resolved from
+      `src/inference/requirements.in` with a hashed lock;
+    - llama.cpp's Vulkan llama-server, build b13030 since s8.2 (D124; b12503 before, which could not read
+      Qwen4's tokenizer);
+  - the three audio models;
+  - the recommended LLM, Qwen 3.5 4B Q4_K_S (D44, D66).
+
+  The download is 8.35 GB, and about 13 GB stay on disk once installed. The catalog is
+  versioned data; changing a pinned file changes the package's fingerprint.
+- **Model store.** A fixed folder, «models» under the application data (D66). A package
+  counts as installed only when its marker records the catalog fingerprint it was installed
+  from. Files alone never count, so a half-installed package is never taken as ready.
+- **Download.** Every file goes to «name.part», resumes with HTTP Range, and is verified by
+  size and SHA-256 before it is renamed into place. A wrong file is deleted, and a complete
+  file left by an earlier run is verified again, not trusted.
+  - A lost connection waits 20 s and resumes on its own, as many times as needed. A connection
+    that sends no data for 60 s counts as lost.
+  - A full disk is reported as missing space.
+  - Other HTTP failures and failed checks stop with a typed error until Retry.
+  - It runs in the background (screen 22 B). An unfinished download resumes when Clipper
+    starts again, off the Host's start, so a GPU check that fails or hangs never stops
+    Clipper from starting.
+  - A pause holds until the user resumes, also across restarts. It also stops pip.
+- **Installation.** The Python archive and the llama-server archive are extracted into a
+  staging folder and swapped in. pip then installs the wheels offline:
+  `--no-index --find-links <verified wheels> --require-hashes`, so nothing is fetched at
+  install time and every file must match the lock.
+  - pip and the inference process run isolated from the user's Python and pip settings
+    (`-I`, `--isolated`, and no `PYTHON*` or `PIP_*` variables).
+  - The wheels' marker includes Python's fingerprint, because a new Python means installing
+    them again.
+- **Engine check.** The inference process starts, then loads and runs each audio model once
+  on the GPU with synthetic audio, and reports the device. Once it passes, the download
+  archives are deleted (retention).
+- **Processes (D63).**
+  - **The inference process:** `src/inference/clipper_inference.py`, shipped next to the Host,
+    speaks JSON lines over stdin/stdout. Slice S1 uses it for the engine check; later slices
+    add the processing operations and its supervision.
+  - **llama-server:** runs on a free loopback port with a random API key, so programs that do
+    not know the key cannot use it. Programs of the same Windows user can read the key from
+    its command line; that is accepted for a loopback-only server.
+    - «Cargar ahora» starts it, and «Liberar memoria» stops it or cancels a load in progress
+      (D66).
+    - The GPU memory shown is read from Windows' per-process GPU counters.
+    - A server that dies after loading is shown as failed.
+    - A server that exits before it is ready gives its reason from the end of its log (s8.1):
+      `unsupported` when this llama.cpp cannot read the model («unknown pre-tokenizer type»,
+      «unknown model architecture»), `memory` when it did not fit, else `start`.
+  - **Job object:** both processes belong to a Windows job object that kills them when the
+    Host exits for any reason, so no orphan keeps GPU memory.
+- **LLMs (D66).**
+  - **Recommended LLMs** come from the catalog.
+  - **Imported LLMs** must be GGUF files. They are hard-linked into the store when they are
+    on the same drive and copied otherwise, and identified by their content hash, never by
+    their path. The original file is never touched. The store's used space leaves out such a
+    link while the original still exists, since both names share the same data.
+  - **Split models (s8.1).** llama.cpp opens the first file of a model split into
+    `name-00001-of-0000N.gguf` and finds the others next to it by those exact names
+    (`GgufParts`). Choosing any part imports every part, each with its own name; a missing
+    part refuses the import (`models.import_part_missing`). The identity hashes the parts
+    in order, so a model in one file keeps the hash of that file. The size is the sum of the
+    parts, the name drops the part suffix, and the model is on the PC only while every part
+    is in the store; otherwise its card says «Faltan archivos» and it can be removed. Reading
+    and hashing run before the lock that activation and removal take, and an import that
+    fails while the parts go into the store leaves no files there. Parts are recognized by
+    their names only: a renamed part is taken as a model of its own and fails when it loads.
+  - **Removal:** an LLM that is not active can be removed.
+  - **Active LLM:** one for every project (D11), stored in the application settings. When the
+    stored one no longer exists, the recommended one is active. Activating a recommended model
+    that is not on the PC downloads it.
+  - **Serialized changes:** activate, import and remove are serialized among themselves, as
+    the S0 calls are. A recommended model cannot be removed while a download runs.
+- **GPU check (D62, D64, D67).** nvidia-smi reports the name, memory, driver and compute
+  capability.
+  - **Compatible:** an NVIDIA card with compute capability 8.6 or more and at least 8 GB, and
+    a driver of version 572.61 or later (570.124.06 on Linux, §17).
+  - **Not compatible:** no download starts, and the page says what is missing.
+- **API.**
+  - **Endpoints:** `/api/models` (overview), `/api/models/start` and `/pause`,
+    `/api/models/llms/{id}/activate`, `/api/models/llms/import`,
+    `DELETE /api/models/llms/{id}`, and `/api/models/llm/load` and `/release`.
+  - **Events:** `models.changed`, and `models.progress` with the downloaded and total bytes.
+- **Measured live on my PC** (RTX 5090), from an empty folder:
+  - download, installation and engine check in 3 min 39 s;
+  - Qwen loaded in 7.8 s with 2.9 GB of GPU memory;
+  - a final store of 13.0 GB.
+
+## 9. Categories, templates and settings (slice S2)
+
+What slice S2 built (D69–D75, D79), as my check of S3 changed it: templates have no
+versions or drafts and projects follow them as they are (D83), and a project can change its
+template (D82).
+
+- **One content shape.** A template's categories are a JSON list of `CategoryDto`. Each category
+  has:
+  - a stable `Id` inside its template;
+  - a `Name`, which is the export name, so it is file-safe and unique ignoring case;
+  - an optional `Group`, kept from earlier contents; the Desktop neither shows nor sets it
+    (D74), so a template's categories form one list in template order;
+  - a `Kind` (phrase, special sound, or either) with its `SoundGroups` (D35);
+  - its `Texts`: `es` and `en` for built-in categories, or one text under `*` written by the user.
+    Editing a bilingual text turns it into the user's own, starting from the interface language
+    (D70).
+- **Built-in templates.** `Infrastructure/Categories/builtin-templates.json`, embedded in the
+  Engine and built by `tools/categories/build_builtin.py` from the definitions I settled.
+  Each carries an explicit version.
+  - Built-in templates are edited like user templates; only rename and delete return
+    `template.read_only` (D72).
+  - On start, the Engine adds a built-in template it does not have yet, and puts back this
+    Clipper's categories when a built-in template has none and is unedited. A newer Clipper
+    version of one it has applies on its own when the user never edited it; otherwise it waits in
+    `builtin_pending`, shown as `TemplateSummaryDto.BuiltInUpdate`, until the user takes it
+    («Usar la de Clipper» replaces the user's categories, in the projects too) or keeps their own
+    (asked again only by a further version).
+  - `builtin_edited` is set by any edit that leaves the template different from this Clipper's
+    version of it, and cleared when it is equal again or when Clipper's version is applied. The
+    content of an older Clipper version is not kept, so edits undone after a newer version waits
+    still leave the choice to the user.
+  - `AppStore.ApplyBuiltIn` writes the categories and the built-in state in one statement.
+  - A test pins a hash of each built-in template's content per version, so the content cannot
+    change without a new version.
+  - `EngineOptions.BuiltInTemplates` replaces the embedded set for tests.
+- **Category suggestions (D73).** `Infrastructure/Categories/category-suggestions.json`, embedded:
+  the prototype's 50 suggestions in six groups, each with a name, kind, sounds, aliases, a label
+  and texts in `es` and `en`. Applying one to a category sets its name, kind, sounds and
+  bilingual texts; the name must stay unique. The Desktop offers them for a category without a
+  definition, as a new one is.
+- **Application storage** (`clipper.db`): `templates` holds id, name, built-in flag, the template
+  it was copied from, its current categories (`content`) and, for built-in templates,
+  `builtin_version`, `builtin_edited` and `builtin_pending` (D72). Migrations 3 and 4 created
+  versions and drafts; migration 5 (D83) keeps one content per template, a draft's when there was
+  one and otherwise the latest version's, marks a built-in template edited when it had a draft or
+  a version the user published, and drops `template_versions` and `template_drafts`.
+
+  A user template starts empty or as a copy of another template's categories, which keep their
+  ids. Every edit is stored at once; one that changes nothing writes nothing. A category can be
+  incomplete for a while (no definition yet, or a sound category without sounds): classification
+  (S5) leaves it out until it is complete. A template that projects use keeps at least one
+  category (`template.last_category`, counted from the library at that moment); a removal is
+  recorded in diagnostics. Renaming a template also writes its new name into its projects.
+  Deleting a template leaves the projects that use it without one.
+- **Project storage** (`clipper-project.db`):
+  - `project_template`: one row with the template id, the name it had and when it was chosen
+    (migration 4, D83). Migrations 2 and 3 held a copy of a template version and its number;
+    migration 4 keeps them, unread, in `legacy_version` and `legacy_content`, because a project
+    whose template was deleted in S2 has those categories nowhere else. Choosing another template
+    drops them;
+  - `category_switches`: one row per switched category; a missing row means on;
+  - `project_settings`: the noise reduction override.
+
+  A project database of schema 1 (S0, S1) reads as a project without a template; any older schema
+  reads without migrating and migrates on its first write.
+- **A project's categories (D36, D83).** They are its template's current categories with its
+  switches (`ProjectSwitches.Enabled`): a category added to the template starts on, a removed one
+  is gone. When none of them is on, all are. After any change of which categories a template has
+  (an edit, or Clipper's version of a built-in template), every project that uses it is tidied
+  (`TidyProjects`): with none on before or after, its switches are cleared, so a category added
+  later does not switch the others off again; otherwise the switches of categories that are gone
+  go, so a category that comes back starts on. A project that cannot be written then is tidied
+  when it is next opened. At least one category stays on (`project.last_category`). A project whose template was deleted
+  (`ProjectTemplateDto.TemplateDeleted`) has no categories and chooses another template.
+- **Choosing and changing a template (D82).** `SetProjectTemplate` serves a project without a
+  template, one whose template was deleted, and a change to another one: the switches start
+  over, so all the new template's categories are on. The same template changes nothing. A template
+  without categories cannot be chosen (`template.empty`).
+- **Processing settings.** Application settings keys:
+  - noise reduction (on by default);
+  - voice minimum similarity, 0.30–0.95 (0.65);
+  - margin, 0.00–0.40 (0.10);
+  - clip maximum seconds, 2–30 (10).
+
+  `VoiceStrictness` defines the five steps of the scale in Contracts.
+- **Suggested template.** Creating a project, or choosing a template for one, remembers it, and the
+  next create proposes it while it exists and has categories; otherwise Game communication.
+- **API.**
+  - `/api/templates`, `/api/templates/{id}` with `/name`, `/categories`, `/categories/{cid}`,
+    `/categories/{cid}/suggestion`, `/builtin-update/accept` and `/builtin-update/keep`;
+  - `/api/categories/suggestions`;
+  - `/api/projects/{id}/categories`, `/categories/{cid}`, `/categories/enable-all`, `/template`
+    (choose or change) and `/audio`;
+  - `/api/projects/suggested-template` and `/api/settings/processing`.
+
+  `ProjectDto` carries the template's summary. Event: `templates.changed`, also when a project
+  changes template. The texts of retired codes (publishing, drafts, the update) stay in the
+  catalogs so older diagnostics still read.
+- **Desktop.**
+  - `CategoriesView` (31 A, D73): the chips across the whole width, with a name search and an
+    «x» on each, and the editor below them: fields on the left, examples or, for a new category,
+    the suggestions on the right. The right column scrolls as one page, with the wheel passed to
+    the page wherever the pointer's own list cannot scroll further, and the editor fills the
+    height the chips leave. The editor saves after a 600 ms pause and sends only the fields that
+    changed, so a refused name never blocks the definition. Before «Usar», «Deshacer»,
+    «Usar la de Clipper» or a removal replace a category's content, the editor saves what is
+    pending and then saves nothing more (`FreezeAsync`, `Thaw` on failure or cancel). Removing a
+    category asks first, naming how many projects stop looking for it (D83).
+  - `ProjectSettingsView` is the «Ajustes del proyecto» tab (33 B), with «Cambiar plantilla»
+    (`ChangeTemplateDialog`, D82) and, for a project without a template or whose template was
+    deleted, a banner to choose one. The template update page (34 B) is gone (D83).
+  - The create dialog and «Cambiar plantilla» show template cards (32 B, the `Clipper.TemplateCard`
+    template), and the empty Projects page a template list (32 C).
+  - Settings gains the «Procesado» group (35 B).
+- **Off-screen renders.** `tools/ui-render` lays out the Desktop's real views in never-shown
+  `HwndSource`s. They are bound to the real view models and a Host running in the same process,
+  with isolated data, so screens are checked off-screen, without opening a window.
+
+## 10. Sources and acquisition (slice S3)
+
+What slice S3 built (D25, D76–D80):
+
+- **Sources.** A project's sources live in its database (migration 3): `sources` (kind, name,
+  origin, position, the source's hand-chosen language, the range) and `source_items` (one row per
+  file). The origin, a path or a link, is provenance only. A file source has one item; a folder
+  source has one item per video or audio file, with its path relative to the folder; a link has
+  one item. Projects from S2 read with no sources and migrate on their first write, so S2's own
+  reader refuses a project that S3 has written.
+- **Identity by content (D80 point 3).** An item's identity is the SHA-256 of its decoded audio
+  (48 kHz mono 16-bit samples), unique in the project. Before a local file is copied, the SHA-256
+  of its bytes is compared with the files already there, so the very same file is not even
+  decoded again. Inside a watched folder, a file whose original is gone from its old path keeps
+  its row under the new name (moved or renamed). Another duplicate inside a folder stays as a
+  hidden row (`Duplicate`) that points to its twin, so watching never adds it again, and goes on
+  if the twin's source is removed; a file or link source that repeats audio is dropped. Either way
+  the Desktop is told where the audio already is (`sources.duplicate`). A folder inside, or
+  holding, another folder source is refused.
+- **The audio copy (D76).** FFmpeg decodes the chosen audio track once (the first until S9; §15, D129), through
+  `aresample=48000` and a mono downmix, into two outputs: the FLAC copy and the raw samples on its
+  standard output. The Engine hashes those samples and keeps their loudness, one byte per 10 ms,
+  for the waveform. Copies are staged in `work\sources\<item>` under the application data, and
+  placed in the project's `sources\<audio hash>.flac` (and `.peaks`) in one step of the Engine's
+  lock, so a rename or a library move never sees half of it. The work folder is emptied at every
+  start; an item caught in the middle of a copy starts again.
+- **Acquisition.** One worker, one file at a time, for the open project only (D40, D78): opening
+  a project starts it, going back to the projects list or opening another project stops it, and
+  the file being copied waits until the project is open again. States: `Waiting`, `Downloading`
+  (links), `Copying`, `DetectingLanguage`, `WaitingForModels`, `Ready` and `Failed` with its code.
+  - The worker changes only its own columns, on the row as it is at that moment, so a hand
+    choice or a rename made during a copy is kept.
+  - A failure stays in its file, and the file is not picked again for 30 s even when its failure
+    could not be stored. A file still being written by another program waits 5 s. A full disk,
+    whether FFmpeg, Windows or SQLite reports it, is a page condition (`source.disk_full`) that
+    retries every 30 s. Files of a watched folder that cannot be reached wait for it.
+  - Any failure inside the worker ends that run and schedules another, so it never stays stopped.
+  - «Reintentar» sets a source's failed files waiting again, and copies again a file whose copy was
+    deleted outside Clipper.
+- **Language (D18, D80 point 5).** Up to five pieces of 30 s, centered on evenly spread points,
+  are cut as 16 kHz mono WAV and sent to the inference process's `detect_language` operation
+  (faster-whisper's `detect_language` with its VAD). A piece counts at 0.7 or more; the language
+  is the one most counted pieces give. It is doubtful when no piece counts or when that language
+  has under 75 % of the counted pieces (D81): one clear piece with nothing against it is enough.
+  The mark is worked out from the stored counts each time sources are read, so files detected
+  under an earlier rule follow the current one. Measured on the S1 excerpts: the first 30 s of the
+  Russian Tarkov excerpt read English at 0.51, five pieces read Russian in 4 of 4 counted.
+  Detection runs while the copy is still in the work folder; without the audio models a copied
+  file waits (`WaitingForModels`) and is detected once they are installed. A hand choice, for the
+  file or for the whole source, is never replaced by detection.
+  - The inference process starts on the first request and stops after 3 minutes without one, so
+    the transcription model does not keep GPU memory. Each request carries an id that the process
+    echoes; a request that is cancelled or times out, or a reply with another id or another number
+    of pieces, stops the process, so a late reply is never read as another file's language. Since
+    S4 one supervisor serves every processing operation (§11).
+  - The process reads the pieces with soundfile: faster-whisper 1.2.1's own decoder passes
+    `metadata_errors` to `av.open`, which the pinned av 19.0.2 no longer accepts.
+- **Links (D25, D77).** `yt-dlp -J` reads a link before it is added: `_type` playlist or
+  multi_video, `is_live` or a live `live_status`, `has_drm`, and an extractor other than YouTube,
+  Twitch VOD or Twitch clip are refused with their reason (`link.*`). A link outside YouTube or
+  Twitch is refused before yt-dlp runs. The download takes `bestaudio/best` into the work folder,
+  then the audio is copied like a file and the download deleted. yt-dlp always runs with
+  `--ignore-config --no-cache-dir --no-cookies --no-cookies-from-browser --no-playlist --no-js-runtimes
+  --js-runtimes deno:<pinned deno> --no-remote-components --ffmpeg-location <pinned ffmpeg>
+  --use-extractors youtube,youtube:tab,twitch:vod,twitch:clips`, so no other extractor ever runs on
+  a link («youtube:tab» recognizes playlists to refuse them). The user's proxy settings apply.
+- **Tools (D77).** FFmpeg 9.0.2 (gyan's GPLv3 essentials build, the only Windows build with
+  permanent versioned links), Deno 2.9.8 and yt-dlp 2026.10.26 are packages of the model catalog
+  (group `tools`), downloaded first, before the engine, and verified like the models. Only
+  ffmpeg.exe, ffprobe.exe and FFmpeg's license are extracted; the downloads are deleted once
+  installed. The tools are not part of the engine check's fingerprint, so adding them did not
+  check the engine again. `build_catalog.py --only` resolves just the named packages and keeps
+  every other pin as it is. Installing over an installed part moves the old folder aside as a
+  whole first: a tool in use keeps its folder complete and the install fails until it is retried.
+- **yt-dlp's signed update (D77).** yt-dlp's own `-U` checks the file against the release's
+  checksums but not their signature, so Clipper updates it itself: the latest release's
+  SHA2-256SUMS must carry a valid OpenPGP signature (BouncyCastle) by yt-dlp's release key,
+  embedded in the Engine with its fingerprint `AC0CBBE6848D6A873464AF4E57CF65933B5A7581`
+  (checked against keys.openpgp.org and keyserver.ubuntu.com), and the new yt-dlp.exe must match
+  its signed line before it replaces the old one. It runs at most once a day, before a link is
+  read or downloaded, and after a failure at most once an hour, followed by one more attempt; never
+  while a yt-dlp runs. A failed update is recorded and the installed yt-dlp stays.
+- **Watched folders (D78, D80 point 7).** A `FileSystemWatcher` per folder source of the open
+  project, with subfolders. A change is followed by a scan: a new file is added once its size and
+  time stayed the same for the settle time (3 s) and it opens for reading. One scan per folder runs
+  at a time, and the folder is listed outside the Engine's lock. Opening a project scans its
+  folders first. A watcher's buffer overflow only scans again. A folder that cannot be reached is
+  marked on its source and looked for every 30 s; when it comes back it is scanned again and its
+  files that failed for it go on. Nothing is deleted on its own.
+- **Removing a source (D80 point 8).** Its audio copies are moved aside in the project folder
+  first; if one is in use, the ones moved go back and nothing is removed (`source.remove_blocked`).
+  Then its rows go in one transaction, and the copies go to the Recycle Bin, or are deleted when
+  they do not fit there.
+- **API.**
+  - `/api/projects/{id}/sources` (list, add), `/sources/{sid}` (remove), `/sources/{sid}/retry`,
+    `/sources/{sid}/language`, `/sources/{sid}/range` and `/sources/items/{iid}/waveform`;
+  - `/api/projects/{id}/close` and `/api/links/check`.
+
+  `ProjectDto` gains the source count. Events: `sources.changed`, `sources.progress` (per file,
+  every 250 ms at most) and `sources.duplicate`.
+- **Desktop.**
+  - `SourcesView` (41 B) is the «Fuentes» tab, where a project with a template opens: one table,
+    folders unfolding into their episodes, the language changed in the row, and the 41 sheet's
+    page conditions. A project with no sources shows 42 C. Files and folders can be dropped on the
+    tab, and Ctrl+V with a link opens the add dialog on it.
+  - `AddSourceDialog` (42 A) checks a link 600 ms after typing stops.
+  - The preview panel (43 A) draws the copy's loudness with the `Waveform` control (range edges
+    to drag, a playhead, a click to move it), plays exact pieces of the copy decoded by the Host
+    (§11, D89; WPF's `MediaPlayer` played it until my S4 check), and saves the range 450 ms
+    after the last change.
+  - The Models page and the first-start download show the tools as one row, «Herramientas».
+  - A refresh updates the rows in place, so an open list or the focus stays. A language list
+    commits its choice when it closes (a key on a closed list opens it), and a ✓ confirms a
+    doubtful language in its row.
+  - The preview closes when the tab or the page changes, and before a source is removed or the
+    project renamed or deleted, so its open file never blocks them.
+  - After the Host restarts, the open project is opened again; an open waits for the last close.
+
+## 11. Preparation and voices (slice S4)
+
+What slice S4 built (D13, D15, D85–D88). The numbers marked «measured» come from the fixture
+measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/measure/report.md`).
+
+- **The inference supervisor.** `InferenceHost` owns the one inference process for language
+  detection and preparation, one request at a time: it starts the process on the first request and
+  again after it died, stops it after 3 minutes idle, and stops it after any request that is
+  cancelled, times out, fails or gets a reply that does not fit, so a late reply is never read as
+  another request's. Long requests send progress lines (`{"id", "progress"}`, no `ok`) before their
+  reply. A change of graphics card starts a new process on the next request.
+- **Inference operations.** `transcribe` returns a WAV's segments with their words and times
+  (batched large-v3-turbo with its VAD, beam 5, no conditioning on earlier text, the prototype's
+  settings); `embed` returns one L2-normalised SpeechBrain ECAPA fingerprint (192 floats, base64) per
+  span. The process keeps one model in GPU memory at a time: asking for the other releases it.
+  Measured on an RTX 5090: transcription 0.20 s and fingerprints 0.10 s per minute of audio; peaks of
+  3.5 GiB and 0.8 GiB, 3.7 GiB with both loaded, so one at a time leaves room for the language model on
+  an 8 GB card (not measured on such a card).
+- **Preparation (D87 points 1, 2, 11).** One worker, one file at a time, for the open project only
+  (D40), once a file is ready (S3). It copies the project's FLAC to `work\prepare\<item>` (emptied at
+  every start), cuts the range (single files and links only) as 16 kHz mono WAV, transcribes it in the
+  file's hand-chosen or detected language, splits each segment's words into phrases (a pause over
+  0.45 s, a sentence end followed by at least 0.04 s, or a run over 8.5 s; 0.12–10 s kept), takes a
+  fingerprint per phrase of at least 0.4 s and, for phrases over 3.5 s, of their first and last 1.8 s
+  to mark mixed voices (cosine under 0.50). Phrase times are stored in the copy's time.
+  - **Identity.** A preparation records the hash of the audio, the range, the language, the
+    transcription and voice model fingerprints and the pipeline version. A file whose stored identity
+    differs is prepared again; moving the library or renaming a file changes none of them. Changing a
+    range or a language cancels the file's running preparation and queues it again.
+  - **Failures.** A failed file waits 2 s and is prepared once more, the process having been stopped
+    with the failed request; the Voices tab names it meanwhile (sheet case 3) while that file exists and
+    is not prepared. A second failure for the same identity stores it as failed (`voice.prepare_failed`)
+    until «Reintentar», which S3's retry now also covers. A full disk waits 30 s without counting as a
+    failure; a failure that cannot be stored, or comes before the file's identity is known, waits 30 s.
+    A file waiting for its retry wakes the worker when its wait ends.
+  - **Switching and changes.** A job registers itself only if its project is still the open one, so a
+    switch either drops it or cancels it. A range or language change cancels the running file only when
+    its identity changed. The project's audio copy is copied inside the Engine's lock, as S3's language
+    detection does, so a rename never meets it half read.
+- **Voice groups and samples (D87 point 3).** Phrases are grouped by average linkage on cosine
+  distance, by the nearest-neighbour chain in O(n²) (the same groups as the full tree; above 4,000
+  phrases an even subset is grouped and the rest join their nearest phrase). Groups merged up to 0.48
+  (prototype) choose the samples: the best-supported group first, then the farthest; per group a
+  central sample, a short one, then other styles, 12 s apart, 0.6–7 s, no mixed voices, at most three
+  per group and 24 in all; the rest follow longest first for «Otras 10». The order is stored as each
+  phrase's sample rank. A group over 600 phrases is sampled evenly for this. «Muestras por asignar»
+  shows 24 samples at a time across the files, each file taking its turn in its own order; one file's
+  samples alone show when the file asks for voices.
+- **Single-voice question (D85, D87 point 6).** The share of the speech held by the largest group,
+  with groups merged up to 0.80, is stored with the preparation: measured 0.90–1.00 for single-voice
+  files and 0.34–0.75 for mixed ones, where groups at 0.48 split one voice into 14–56. A file asks when
+  that share is at least 0.85, nobody answered for it, the user did not decline, and the confirmed
+  voices leave more than a quarter of its speech unrecognized. «Sí» stores an answer: every phrase of
+  the file is that character's, with no reference. A character whose references resemble the file's
+  centroid at least by its strictness is proposed by name.
+- **Recognition (D86, D88).** Worked out from the stored fingerprints, never by running a model, and
+  cached per project until a label, a voice, an answer, a preparation, a range, a language, a removal
+  or Settings' strictness changes it, or the sources change (a signature of their files, states, names
+  and languages). A phrase is, in order: its label's character (none for «No es de
+  la lista» or «Varias voces»); its file's answered character; or, by fingerprint, the character whose
+  reference centroid it resembles most when that cosine reaches the character's minimum and leads the
+  next character, or the closest «No es de la lista» sample, by its margin. Only characters with at
+  least 3 references recognize. A phrase that is a character's likeliest and comes within 0.10 of its
+  minimum without passing is doubtful (S5 sends such clips to review). No file asks for voices because
+  of its unrecognized speech (D90); the Sources column still shows it when some character is
+  recognized and more than a quarter of a file's speech is nobody's.
+- **Suggestions (D90, D91).** A character's page suggests, first, up to 3 phrases nobody holds that come
+  within 0.10 of its minimum, most alike first; then 1 phrase already attributed to it, the least alike
+  of a file, marked «Ya es de X». Never a labeled phrase, an unstable one or one of an
+  answered file, except a «No es de la lista» phrase: it is suggested to a character unless it was
+  rejected from that character's own suggestions, or, when marked in «Muestras por asignar», unless the
+  character already existed then. «Es X» stores a reference; «No» stores «No es de la lista» with the
+  character it was said for (`phrase_labels.voice_id`, read only for this), and «Deshacer» removes it;
+  «No está claro» stores «Varias voces o no se entiende» (D91), and «Es X, con ruido» stores the label
+  kind `Noisy` with the character (D92): the phrase is that character's for recognition, counts and
+  the Sources column, but not a reference, so it never shapes the voice or the automatic strictness;
+  S5 reads the mark to decide how such clips go out. Both have «Deshacer». The answers sit under the
+  phrase, next to its play button (D92).
+- **Strictness (D15, D88, D91).** A character without its own values follows the automatic strictness:
+  `AutoStrictness.Minimum` takes each reference's cosine to the centroid of the others and every «No es
+  de la lista» fingerprint's cosine to the whole centroid, and picks the minimum between 0.25 and 0.45
+  (D88's scale), by hundredths, that maximizes the share of references passing minus the share of
+  rejections passing (the higher on a tie); with no rejection, fewer than 2 references, no value that
+  separates them at all, or fingerprints of another length, it is Settings' minimum. The margin
+  is Settings'. It is worked out with the recognition, so every label and Settings' change moves it.
+  «Fijarla a mano» stores own values on D88's scale (a custom minimum from 0.10 to 0.70); both null go
+  back to automatic. Settings saved under the S2 scale move once to the step in the same place
+  (`voice_scale` = 2). A count of what a strictness would recognize is computed without storing it.
+- **The meter (D91, D93, D94).** `VoiceDto.Learning`, the bar: recognition is also worked out without
+  the project's last 5 answers (`Recognition.Previous`, built only when a character is recognized), and
+  the bar is the share of the phrases recognition gives the character by itself now that it also gave it
+  then (1 minus the changed over those now; references, «con ruido» and answered sources never change and
+  are left out); null until the character was recognized before those answers («aprendiendo»). `VoiceDto.Security`, in the text: of
+  the phrases recognition decides by itself (no label, no answered file), those recognized as the
+  character over those recognized or doubtful for it; 1 when none is left undecided. The Desktop shows
+  «Aprendizaje de la voz de X» with its percentage at the needle and three coloured zones (under 80 %,
+  under 95 %, the rest; only the ends are named), pinned at the foot of the character's page outside the list that scrolls, and in the
+  character's state in the left panel, where «Por confirmar» comes first. In the page the suggestions
+  come first and the references fold to one line until opened (D94).
+- **Listening margins (D94).** `PhraseDto.PlayStartMs`/`PlayEndMs`: 0.10 s before the phrase and 0.25 s
+  after it, never into the previous or next phrase of the file nor past its ends (measured: speech goes
+  on past the stored end by 0.26 s at p90). The Desktop plays that window with a 30 ms fade in and
+  out; the stored times stay.
+- **Storage.** Project schema 5: `preparations` (identity, state, language, speech, largest share),
+  `phrases` (span, text, quality, fingerprint, mixed mark, group, sample rank), `voices` (name unique
+  without case, own strictness or null), `phrase_labels` (the user's confirmation with its own span,
+  text and fingerprint, so a reference survives a file prepared again), `source_answers` and
+  `item_flags` («No, hay más voces»; candidate s4's «No me interesa» may remain, unread since D90). All
+  reference their file with cascading deletes, so a removed source takes its phrases, references and
+  answers; removing a character takes its references and answers in one transaction and keeps the
+  «No es de la lista» said on its suggestions, for no character. S3's reader refuses a project S4 has written.
+- **Characters.** Names are trimmed, 1–40 characters, without characters a file name cannot hold or a
+  reserved device name (CON, NUL…), and unique in the project, since they name exported files (D26).
+  «+ Otro personaje» and «Sí, todo es de X» with a new name create the character in the same
+  transaction as the label or answer; with a character's name they use that character. A label whose
+  phrase comes back in a new preparation takes its new fingerprint.
+- **Graphics card (D87 point 10).** nvidia-smi reports every NVIDIA card with its UUID. With more than
+  one compatible card the user chooses one (stored by UUID); the inference process gets
+  `CUDA_VISIBLE_DEVICES=<uuid>` and llama-server `--device VulkanN`, found in its `--list-devices` by
+  the card's name and its place among cards of that name. A chosen card that is no longer present, or
+  is the only compatible one, is ignored; the name is matched exactly up to « (», so a «3070 Ti» is not
+  a «3070». Choosing releases a loaded language model and stops the inference process if it is idle;
+  a running one moves on its next request. Only parsing is tested: no PC with two compatible cards was
+  available.
+- **API.**
+  - `/api/projects/{id}/voices` (read with `pool` and `item`, add), `/voices/{vid}` (read, remove),
+    `/voices/{vid}/name`, `/voices/{vid}/strictness`, `/voices/{vid}/count`,
+    `/phrases/{pid}/label`, `/sources/items/{iid}/answer`, `/sources/items/{iid}/decline-single`,
+    and `/api/models/gpu` (`/sources/items/{iid}/dismiss` went with D90).
+  - `SourceItemDto` gains the preparation state, percent and error, and the voices heard;
+    `ModelsDto` gains every card and the chosen one. Events: `voices.changed` and
+    `preparation.progress` (stage and percent, every 250 ms at most).
+  - `/sources/items/{iid}/audio?start=&length=` (D89) returns a piece of the copy as raw 48 kHz mono
+    16-bit samples, at most 30 s, empty past the end of the file (`source.audio_failed` when FFmpeg
+    fails).
+- **Listening (D89, D87 point 12).** Windows' FLAC decoder, behind WPF's `MediaPlayer`, lands seconds
+  to tens of seconds away from a requested time in a long copy (the copies have no seek table) while
+  reporting that time. The Engine therefore decodes each piece with FFmpeg's exact input seek, outside
+  its lock, into memory; whole milliseconds are whole samples, so consecutive pieces join sample for
+  sample. The Desktop's `PcmPlayer` plays them through Windows' wave output: a 4 s first piece, then
+  15 s pieces fetched ahead, its position read from the device, its events posted to the UI thread.
+  The Voices samples (from a phrase's start to its end) and the S3 preview (play, pause, a click on the
+  waveform, the range's end) use it. Nothing is written to disk and no file is held open between pieces.
+
+## 12. Extraction, special sounds and the read-only Library (slice S5)
+
+What slice S5 builds (D96–D106). The numbers marked «measured» come from the fixture measurement in
+`research/s5-extraction/` ([report](../../crossvoice-clipper/reports/S5-MEASUREMENT-20261119.md)).
+
+- **Preparation, version 2.** The pipeline version moves to `s5-prepare-1` and the sound model joins the
+  models a preparation depends on, so every file is prepared again once; labels survive it, as S4 designed
+  (they keep their own span, text and fingerprint). Three things are added to a preparation:
+  - each phrase keeps its words with their times and probabilities (`phrases.words`, JSON, in
+    milliseconds of the audio copy), which classification and cutting need;
+  - after the fingerprints, the inference operation `sounds` runs AST over the prepared WAV in windows of
+    2 s moved by 1 s, in batches of 32, and returns per window the four special-sound groups (the highest of
+    each group's labels: laughter = Laughter, Baby laughter, Giggle, Snicker, Belly laugh, Chuckle; screams =
+    Screaming, Battle cry; crying and whimpering = Crying, Baby cry, Whimper, Wail/moan, Groan; sighs and
+    effort = Sigh, Grunt), speech, music (labels naming music) and effects (the prototype's list). They are
+    stored per file (`sound_windows`, float32 rows), about 0.75 s per audio minute (measured);
+  - a stage «Detectando sonidos» after «Analizando las voces» in the Sources tab.
+- **Special sounds (D96, D102).** Worked out at extraction from the stored windows, never by running a
+  model again: a run of windows whose best group reaches 0.15, anchored on its strongest wordless window,
+  one where words with probability 0.5 or more cover at most a tenth of it (measured: windows with no
+  transcribed words at 0.15 or more held a special sound in my check 16 of 16 times, windows with
+  words 2 of 4); a run without such a window is speech. The sound is the stretch between the confident words
+  around that window (at least 0.3 s, at most the duration limit around it) and its group the best group of
+  the run's wordless windows. Its edges are clean when no word, however unsure, crosses them or ends or starts
+  within 0.06 s outside them, so a sound against a word waits (`edges`). It maps to the project's active categories that take
+  that group (D71): a `sound` category first, then a `speechOrSound` one, in template order; with none on,
+  nothing is kept. Its character comes from context only: the answered character of a single-voice source
+  (certain), or the recognized character of the phrases within 1.5 s before or after it when they agree
+  (proposed). A voice fingerprint is never used (measured: chance with four characters).
+- **The queue (D40, D98).** «Extraer» stores `extraction = started` in the project's settings; the worker
+  then takes, one file at a time and only for the open project, every prepared file whose stored
+  extraction does not match its current identity (the preparation's identity and `s5-extract-1`; later
+  changes in Voces or in the categories do not extract a file again by themselves, README point 3), so a
+  source prepared later joins by itself and is marked «nuevo» when it was added after «Extraer».
+  «Extraer» needs a prepared file, a recognized character (by references or an answered source), the audio
+  work ready and, with the real classifier, the active language model downloaded. Pause stores `paused`
+  and stops the running file at once; what the language model already answered for it (in calls of 20 units)
+  is kept, also across a restart since S9 (§15), so resuming goes on from there (README point 2), and noise
+  reduction and the masters run again. Cancel removes the setting and stops new files until «Extraer».
+  Opening another project stops the job, and reopening resumes it the same way. «Liberar memoria» while the
+  queue uses the language model pauses it, so the model is not loaded again by itself; activating another
+  model or choosing another card starts the running file again, never failing it. The queue is woken when
+  the audio work becomes ready. «Volver a extraer» extracts a file again from the start. A file whose
+  extraction fails is tried once more after 2 s; a second failure stores it failed until «Reintentar» (S4's
+  contract), on its row or, for every failed file at once, in the project banner (s8.3, D125). Each file goes through four stages shown in the Extraction tab (61 A): Preparar (S4's
+  preparation and the sounds), Clasificar, Limpiar ruido and Publicar.
+- **Units and classification (D101, D104).** A unit is a phrase of a recognized character (by label,
+  answered source or recognition) or a phrase recognition finds doubtful for its likeliest character; a phrase
+  that ends unfinished (a comma, colon or dash, or an English or Spanish function word) joins the very next
+  phrase of the file when it is the same character's, starts within 1.5 s and the pair fits the duration
+  limit; a phrase nobody holds in between keeps them apart. Phrases nobody holds give no clip. Units go to
+  the active LLM (llama-server, loaded by the queue, kept while more files are on their way, being added,
+  prepared or waiting to be tried again, and released when the queue pauses or ends) in batches of 5, with
+  the previous and next phrase as context: temperature 0, thinking off, a strict JSON schema whose answer
+  names the line first and then a category id or `none`, with the first and last word of the part that does
+  it (the whole unit by default); an answer naming a category that was not offered is asked again. Since S9 (D130, §15) a
+  line goes as its text and only a line of several sentences also as its numbered sentences; until S9 each word
+  went with its number («0:Hello»). Either way the part the model gives is widened to whole sentences
+  (`ExtractionRules.SnapToSentences`), because the model miscounts long lines: in my check of `s7`, 21
+  of 45 clips stopped 1–3 words early. A category that can span several sentences (D114) is asked in a pass of
+  its own, with units of consecutive phrases of the same character whose pauses are under 1 s (or an unfinished
+  phrase within 1.5 s), within the duration limit (`ExtractionRules.SpanningUnits`); the other categories keep
+  one sentence per unit. The offered categories are the project's active `speech`
+  and `speechOrSound` categories whose text is complete, described by their English definition, examples
+  and exclusions; a category whose text is only the user's own gets an English translation made once by the
+  LLM and kept in the application database by the hash of its text (D104); when the LLM cannot translate it,
+  the user's text is used and the translation is asked again for the next file. Every categorized part is then
+  checked alone against its category's definition (`fits` true or false). An answer that does not fit the
+  schema is asked again twice with the error; a batch that still fails is classified unit by unit, and a unit
+  that fails keeps its phrase as a pending clip without category.
+- **A language model that does not load (s8.1).** The queue remembers the failure for the model the file
+  tried (`LlmFailure`, in memory) and pauses the project's queue once; the file stays due and is not failed,
+  and later requests fail at once instead of starting llama-server again. A load cancelled by «Liberar
+  memoria» or by closing Clipper is a cancellation, never a failure. Once a file is prepared and a character
+  recognized, the Extraction tab's blocked banner says why, in red, with «Ir a Modelos»: `llmUnsupported`,
+  `llmMemory` or `llmFailed`; `CanStart` stays true, because «Extraer» and «Reanudar» try the model again.
+  Activating a model and a load that works clear it too, and the Models page gives the same reason
+  (`LlmRuntimeDto.ErrorReason`). In my check of s8.1 a model the pinned llama.cpp could not read
+  failed all 25 files, with 76 loads in 90 s.
+- **Cutting.** A clip runs from its first word's start minus 0.10 s to its last word's end plus 0.25 s
+  (D94's measured listening margins), never into the previous or next word. The margins shrink so the clip
+  fits the duration limit (D19); it is too long (`tooLong`) only when its words alone are. Its edges are clean
+  when no word of another part lies within 0.06 s of them. A special sound keeps its own stretch.
+- **Controls and publication (D24, D102).** A speech clip publishes by itself when its voice is recognized
+  (not doubtful; a doubtful character is stored as proposed), its category passed the verification, its edges are clean, its phrase's quality is at least
+  −1.0 and its words' mean probability at least 0.65, it fits the limit, and it is clean of background or
+  was cleaned with its voice still recognized. A special sound publishes by itself only from an answered
+  single-voice source and for laughter or screams, with clean edges. Every other clip is pending with its
+  reasons (`voice`, `category`, `edges`, `transcription`, `tooLong`, `background`, `uncategorized`,
+  `soundWho`, `soundGroup`), shown in the Library as «Cómo se decidió».
+- **Noise (D99, D103).** Background is the highest music and effects score of the windows a clip covers
+  (the prototype's thresholds: music 0.20, effects 0.30). With noise reduction on for the project, a clip
+  with background or from a phrase marked «con ruido» is cut with 0.5 s of context at 48 kHz, cleaned by the
+  inference operation `denoise` (MossFormer2_SE_48K, vendored code, about 3 % of the audio's duration on the
+  RTX 5090, measured), trimmed, and its voice checked again with a new fingerprint against its character
+  (S4's matcher), when the character has at least three references; a character known only by an answered
+  source is not checked. Special sounds are never cleaned (the model is a speech enhancer). With noise
+  reduction off, such a clip is pending (`background`).
+- **Masters (D20).** Each clip is cut by FFmpeg's exact seek from the project's audio copy (or from its
+  cleaned version) into `clips\<clip id>.wav` in the project folder: 48 kHz mono PCM16, a 10 ms fade at each
+  end. Its SHA-256 is stored; masters never change in S5. Only the masters of the clips a file stores are
+  written, each just before its row, so «Volver a extraer» never writes over a kept published clip's master,
+  and a replaced pending clip that is not stored again loses its master.
+- **Translation (D32).** After a file is stored, its clips' texts are translated into the interface language
+  by the LLM in batches, when the source's language differs; a failed translation leaves the original and
+  never stops the queue. Clips still without a translation in the interface language (a pause or failure
+  during their translation, or another interface language since) are translated when the running queue has
+  nothing else to do, each tried once per session; the Library shows only translations in the interface
+  language.
+- **Storage.** Project schema 6: `phrases.words`, `sound_windows`, `extractions` (identity, state, counts,
+  error) and `clips` (span, kind, text, translation and its language, character, category, state, reasons,
+  the classifying or detecting model, cleaned, master file, SHA-256, phrase ids, date). Clips go with their
+  file (cascade); removing a character leaves its clips without character, pending. The application database
+  gains `category_translations` (D104). S4's reader refuses a project S5 has written.
+- **API.** `/api/projects/{id}/extraction` (read) with `/start`, `/pause`, `/resume`, `/cancel`, `/retry-failed`
+  (s8.3: every failed file back in the queue, as its row's «Reintentar» does; extracted files untouched), and
+  `/sources/items/{iid}/reextract` (replaces a file's pending clips and keeps the published ones);
+  `/api/projects/{id}/extraction/items/{iid}/console` (a file's «Modelo local» box: the model's activity and its
+  latest finished responses, up to 60 per file, kept across a restart while the file is not stored, S9);
+  `/api/projects/{id}/clips` (every clip with its names and the filters' options; the Desktop filters by state,
+  character, category and kind) and `/clips/{cid}/audio?start=&length=` (raw 48 kHz mono 16-bit samples read
+  straight from the master WAV, at most 30 s, like S4's source audio). Events: `extraction.changed`,
+  `extraction.progress` (stage and percent, every 250 ms at most), `extraction.console` (a box changed) and
+  `clips.changed`.
+- **Desktop.** The Extraction tab (61 A): the «before Extraer» panel, four totals (counted from the clips as
+  they are now) and one row per file with its stages, «Reintentar» on a failed file and «Volver a extraer» on
+  an extracted one; Pause, Resume and Cancel in the project banner, and «Reintentar las N fuentes» there when a
+  finished extraction has failed files (s8.3, D125); the time left is estimated at about 75 s
+  per minute of speech (measured live on the RTX 5090 with Qwen 3.5 4B). Names get room for the part that
+  tells a series' files apart, with the whole name on hover; only one file is prepared at a time, so the
+  others say «En cola para preparar». The row of the file being extracted opens a «Modelo local» box (the
+  prototype's model console, chosen in my check of `s5`): the model's activity (loading,
+  classifying, checking the categories, translating) and each finished response as it came, a classification
+  of group n of N or a check, each line's fragment, category or «ninguna», the model's literal reason (in
+  English) and, for checks, whether it fits the definition; an answer asked again shows as such. A click
+  closes it, and the next files keep it closed until it is opened again; a finished file closes its box and
+  can open it again while the Clipper runs. The totals read «Clips publicados» (passed every control) and
+  «Clips por revisar» (waiting in the Library). The Library tab (62 A): filters by state,
+  character, category and kind, the clips table and the chosen clip's detail with «Cómo se decidió» (a clip whose
+  category left the template shows «Categoría retirada»); clips
+  play through S4's `PcmPlayer`. The grey «Revisión» tab goes (D106).
+
+## 13. Editing in the Library (slice S7)
+
+What slice S7 builds (D106, D108–D112), on S5's Library (§12). The behavior is the sixteen points of the
+[S7 mockups](../../design/s7-library-editing-20261119/README.md) (D112); screen 71 A (D111).
+
+- **States.** A clip is `Published`, `Pending` or `Rejected` (D108). A clip the user approved or edited is
+  `Published` and marked `reviewed`; a rejected clip is `Rejected` and `reviewed`; «Recuperar» makes it
+  `Pending` and not reviewed again. A pending clip is never reviewed: its edits are a draft in the Desktop
+  until «Aprobar» (or «Rechazar») stores them. Approving or editing clears the clip's reasons (the user's
+  decision replaces the automatic one); a rejected clip keeps them.
+- **One save per decision.** `POST /api/projects/{id}/clips/{cid}/save` carries the draft: the edges (start
+  and end in milliseconds of the audio copy), the cut marks, each fragment's character and category, the next
+  clip to join, and whether to publish. The Engine checks it (edges inside the source, every fragment at least
+  0.12 s and within the duration limit, D19; the joined clip is the next of the same file and kind, starts at
+  most 1.5 s after the end and has the same character; publishing needs a character and an active category
+  that fits the kind on every fragment) and applies it in one transaction: the old rows go to the edit
+  history, the new ones are stored. A save that changes only the character, category or state updates the row
+  in place; a save that does not change the audio keeps the clip's text, phrases and translation. `reject`,
+  `recover` and `undo` are their own calls; «Rechazar» rejects the clip as it is stored, so a draft is dropped.
+- **Audio.** A save that changes the audio cuts each fragment again from the project's audio copy (D76) with
+  the 10 ms fades (§12); a clip that was cleaned is cut with 0.5 s of context, cleaned by `denoise` and
+  trimmed, as at extraction (D103), so a trim or split of a cleaned clip takes a few seconds on the graphics
+  card. Its id comes from its new span (`ExtractionRules.ClipId`), so the master file is new. Texts come from
+  the words of the file that fall inside each fragment (`phrases.words`, so a clip lengthened into its context
+  gains the words there); a special sound keeps no text. A text that did not change keeps its translation and a
+  join puts both translations together; any other translation is cleared and made by the queue's idle
+  translation (§12) the next time the queue runs, so an edit never loads the language model by itself. The audio
+  work must be ready, as for extraction (`models.not_ready` otherwise). Measured on a copy of my project
+  (707 clips): a trim of an uncleaned clip about 130 ms; of a cleaned one 3.3 s the first time (the inference
+  process starts) and about 0.2 s afterwards.
+- **History and undo (D112 point 10).** Each stored decision is one row of `clip_edits` (per file, cascading
+  with it): its kind, the full rows it replaced (JSON) and the ids it produced. Replaced masters move to
+  `clips\history\<edit>\`. «Deshacer» on a clip undoes the latest edit that produced it: its products go
+  (rows and masters) and the replaced rows and masters come back; it is refused, with a typed error, when one of
+  those products was edited again later, or when a clip made since by an extraction holds the same words. History
+  survives restarts and is kept 7 days (D127, §15). The masters sweep (§12) only looks at `clips\*.wav`;
+  it also removes the history folders of edits that no longer exist (a removed source), and a file's extraction
+  drops the history of the pending clips it replaces (a recovered clip extracted again starts with nothing to
+  undo).
+- **Extraction keeps what the user decided (D108, D112 point 9).** A file's extraction replaces only its
+  pending clips; published and rejected ones stay, and a new clip that overlaps a kept one by more than half is
+  not stored, so a rejected clip never comes back.
+- **The whole Library again (D109).** `POST /clips/reextract` with `keepReviewed`: it deletes every clip
+  that is not reviewed (or every clip and the history, with `keepReviewed: false`), keeps every edit a remaining
+  clip can still be undone through (the whole chain back, through splits and joins), removes the masters,
+  clears every extraction record and starts the queue (`extraction = started`), which extracts every file again
+  with the active model. The counts the confirmation shows come from the Library's data. The active language
+  model is loaded first (s8.1, `IClipClassifier.PrepareAsync`), with «Cargando el modelo de lenguaje…» in the
+  dialog: one that cannot load refuses the request with its reason, shown in the dialog, and nothing is deleted
+  (in my check a whole Library was emptied with a model that could not load).
+- **Reclassification (D22, D70, D83).** A pending, unreviewed speech clip is due when the model that
+  classified it is not the active language model, or when the text of its category changed since: each clip
+  now stores the hash of its category's text at classification (`category_hash`; clips from S5 have none and
+  are only marked by model). `POST /clips/reclassify` stores `reclassify = requested` in the project's
+  settings; the extraction worker takes it when no file is due, loads the language model as the queue does,
+  classifies each due clip's words alone (batches of 5, with the previous and next phrase, the check as in
+  §12), keeps its edges and character, and decides again: the category reasons follow the new answer and the
+  other reasons stay; a clip that now passes every control publishes (D112 point 12); «none» leaves it pending
+  without category. Progress goes with the Library's data (done and total), and `clips.changed` after each
+  batch. Only the open project is reclassified, like extraction (D40).
+- **Storage.** Project schema 7: `clips.reviewed`, `clips.category_hash`, the `Rejected` state, and
+  `clip_edits`. An S5 reader refuses a project S7 has written. Reading one clip's master looks the clip up by
+  its id instead of reading every clip (I noticed the prototype was slow from one clip to the next):
+  0.4 ms instead of 3 ms per piece on my 707 clips.
+- **API.** `/api/projects/{id}/clips` gains each clip's `reviewed`, `due` (reclassification) and undo steps,
+  the counts of rejected and due clips, the reclassification's progress, the project's characters and the
+  active categories with their kind (the editor's choices). New calls: `/clips/{cid}/save`,
+  `/clips/{cid}/reject`, `/clips/{cid}/recover`, `/clips/{cid}/undo`, `/clips/reclassify` and
+  `/clips/reextract`; each save returns the clips it produced so the Desktop shows them at once. Context audio
+  is S4's `/sources/items/{iid}/audio` (FFmpeg's exact decode of the copy, at most 30 s a piece). `ProjectDto`
+  gains the number of voices.
+- **Desktop (71 A).** A divider between the table and the editor drags both ways, each panel with a minimum
+  width, and its position is kept (D113). The Library's right panel is the editor: S3's `Waveform`, extended with the context
+  around the clip, the original edges as dashed lines, cut marks and a joined clip; «Clip / Con contexto»;
+  «‹» and «›» (5 s more per side, up to 30 s); Escuchar (the clip, or from the playhead with context), Stop,
+  «Dividir aquí», «Unir con el siguiente» (disabled with its reason), «Deshacer (n)» (with a draft, «Deshacer»
+  drops the draft first); the character and
+  category, or one row per fragment; «Cómo se decidió» in one line («Revisado por ti» for a reviewed clip); and
+  «Aprobar y siguiente», «Saltar» and «Rechazar», or «Guardar cambios» on a published clip and «Recuperar» on a
+  rejected one. A failed save shows its error at the action with «Reintentar» and «Descartar los cambios»;
+  leaving a clip, the tab or the Clipper with a draft asks whether to discard it. The filters gain
+  «Rechazados» and a search over the text and translation (client side, ignoring case and accents); the
+  reclassification notice and «⋯» → «Reclasificar los pendientes…» and «Volver a extraer toda la Biblioteca…»
+  (D109's dialog). Moving between clips stays fast: the master's waveform is read straight from its WAV and
+  cached, the next clips' waveforms are read ahead, context is decoded only when shown, and a save applies the
+  clips it returns without waiting for a refresh. Measured through the pipe on my 707 clips: choosing a
+  clip about 2 ms, the Library about 33 ms, 13 s of context 38 ms, approving 80 ms, undoing 51 ms. «Escuchar» plays
+  the master while the clip is as stored; with a draft or with context it plays the audio copy from the playhead
+  (or the clip's start) to the clip's end, or to the end of what is shown when the playhead is past the clip. The
+  table drops 62 A's source and duration columns, which move to the editor's heading (71 A). Switching tabs keeps a
+  draft; leaving the project or closing the Clipper with one asks first. The divider's position is kept in
+  `desktop.json` in the data folder. The Extraction list scrolls to keep the running file in view until the user
+  scrolls it, and the Projects card counts voices.
+
+## 14. Exports (slice S8)
+
+What slice S8 builds (D17, D26, D29, D30, D45–D48, D116–D121), checked first against Overlay's import in the
+[contract check](../../crossvoice-clipper/reports/S8-CVO-CONTRACT-20261120.md). Screens 81 B and 82 B (D120) with
+the sixteen behavior points of the [S8 mockups](../../design/s8-exports-20261120/README.md), points 3 and 4 changed
+(D121).
+
+- **Profiles (D17, D29).** Application table `export_profiles` (application schema 7): id, name, built in, target
+  (`AudioFolder` or `Cvo`), format, bitrate (null when lossless), sample rate, position, last use. The Engine writes
+  the four built-in profiles at every start (`overlay`, `wav-48`, `flac`, `opus-ogg`), keeping their last use; they
+  are never edited or deleted (`export.profile_read_only`). A profile of the user's own has a name of 1–40 characters
+  whose folder name no other profile uses, one of six formats (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC in `.m4a`), a
+  bitrate of 32–320 kbps for the lossy ones, and 48 or 44.1 kHz; Opus is always 48 kHz, and a `.cvo` profile always
+  encodes Overlay's Opus; a name Windows reserves for devices (CON, NUL…) is refused. Exports are always mono, like the
+  masters.
+- **Encoding (D45).** `IExportEncoder`; the real one runs the store's FFmpeg (D77) with up to 24 clips per process:
+  one FFmpeg reads the masters and writes each output with its own options. Opus is `libopus` at 96 kbps, VBR,
+  complexity 10, 20 ms frames, the `audio` application, 48 kHz, written as Ogg Opus (`.opus`, as Overlay reads it):
+  Overlay's own conversion parameters (Concentus in Overlay). WAV at 48 kHz is the master itself (a copy), FLAC is
+  level 5. An encoding key (format, bitrate, rate) is stored with each exported file, so a changed profile writes its
+  files again.
+- **Names (D26, D119).** `ExportNames`: the character's and category's words joined, each word after the first in
+  capitals, accents dropped (`Señor Ñu` → `SenorNu`, `No ammo` → `NoAmmo`), Latin letters without a decomposition
+  mapped (ø, æ, ß, ł…), other letters dropped; a name with nothing left is its position (`Character3`, `Category5`, D121
+  point 8), and two characters or categories whose joined names are the same get their positions too (`SenorNu2`,
+  `SenorNu3`), so no two share a name in a folder. The clip's own text in lowercase ASCII words joined by `_`, cut at a
+  whole word within 80 characters; a special sound has no text.
+  A profile's folder is its name with characters a file name cannot hold turned into spaces (`Opus / OGG` →
+  `Opus OGG`).
+- **The export folder (D117).** Setting `export_folder`; while unset, `Documents\CrossVoice Clipper\Exportaciones`
+  (`Exports` in English), stored by the first export so a later change of language does not move it. It cannot be the
+  library or inside it (`export.folder_in_library`); a folder that holds the library is fine. An export goes
+  to `<export folder>\<project folder>\<profile folder>`; a `.cvo` is `<character>.cvo` there. Changing the folder
+  moves nothing.
+- **The plan.** Shared by the preview and the export, under the Engine's lock. Only published clips with a character
+  and a category switched on in the project go (D24, D108); pending clips and published clips of a category switched
+  off or retired are counted apart. Clips are taken in source order (source, file, start). Per destination folder
+  (its normalized path), project table `export_files` keeps each exported clip's number, file, master hash, encoding,
+  written file's hash and catalog entry; `export_numbers` keeps the highest number ever given per character and
+  category (project schema 8, with the history table `exports`). A clip keeps its own number; a clip edited in the
+  Library inherits the number of the clip it came from, following S7's `clip_edits` back (the first product of a
+  save, same character and category); a new clip takes the next number, so a number is never given to another clip.
+  A file is new, written again (its name, master or encoding changed, or it is missing or changed on disk) or the
+  same. Records of characters that still exist, outside the export, whose clip the export does not write are kept as
+  they are; every other record not claimed leaves (a clip given to another character, a removed character). A leaving
+  file goes when its hash is still the one Clipper wrote; otherwise it stays and is counted as changed outside Clipper.
+  Hashes are cached by path, size and time, so a preview does not read every file while the Library changes. A file
+  name this export needs that a kept record already uses blocks the export («names»).
+- **An audio folder (D30, D48, D118).** Temporary files a stopped export left (`.<name>.clipper-tmp`) are swept; a
+  file Clipper did not write with the name a clip needs stops the export before anything changes
+  (`export.name_taken`). Every file the export will replace, rename or recycle, and both catalogs, must be free: a
+  catalog open in Excel or a clip open in a player stops it with `export.file_in_use`, checked before encoding and again
+  before the first move. New and changed files are written as `.<name>.clipper-tmp`. Then a journal of the files being
+  put in place is stored in the project (`export_journal:<folder>`); a recorded file of a clip still exported that the
+  user changed goes to the Recycle Bin first; the temporary files are moved into place, the catalog is written
+  (temporary file, then move), and the files that go, checked again against Clipper's hash, are sent to the Recycle Bin
+  in one operation (`IRecycleBin.RecycleFiles`), or deleted on a volume without one, since they are copies Clipper can
+  write again (a failure there is logged and never fails the export). The journal is cleared with the export's
+  record. A cancel or a failure before the first move leaves the folder as it was; a failure after it is
+  `export.incomplete`, and the next export finishes the folder, since the journal marks the files already in place as
+  Clipper's. FFmpeg is killed on a cancel and waited for, so its outputs can be deleted; only temporary files are
+  deleted in the user's folders, folders only inside `data\work\export`.
+- **The catalog (D30, D48, D121 point 13).** `catalog.json`: `format` `crossvoice-clipper-catalog`, `version` 1, the
+  project, the profile, the audio encoding, the export time and one entry per file (clip id, file, character,
+  category, number, kind, text, translation in the interface language with its language, source — the file, or the
+  link of a link source —, start, end and duration in seconds of the source, approval `person` or `system`, the
+  classifying model, the clip's date and the file's SHA-256). `catalog.csv` has the same columns, UTF-8 with a byte
+  order mark, «;» and a decimal comma with the interface in Spanish, «,» and a point in English; a value Excel would read
+  as a formula (starting with `-`, `=`, `+` or `@`) keeps an apostrophe in front.
+- **A `.cvo` (D23, D27, D46, D116, D121).** One character on one page named after it, in a Profile named
+  «Character · Project». Every category switched on in the project becomes a Voiceline in template order, also one
+  with no published clip of the character, which stays empty to be filled in Overlay; its clips are the variants,
+  named after their file name without extension, random selection, gain 1. Clips longer than Overlay's Gameplay limit go in
+  too: Overlay's import leaves the Profile in review until they are trimmed. That limit was 10 s when S8 was built and is 10
+  minutes since Overlay's C6-APO01 (D167), so «Quedan fuera» counts clips over 10 minutes, which no clip reaches (D19). `CvoWriter` writes what Overlay's current import reads:
+  a non-solid 7z with LZMA2 (dictionary 1 MiB) and an uncompressed header, written with SharpCompress 0.50.5, the
+  library and settings Overlay writes with (D51 forbids Overlay's code, not its libraries); `manifest.json` format 7
+  with Profile format 8, every member (`path`, `length`, uppercase `sha256`, `required`, `role`), no entry for itself;
+  `profile.json` format 8 with every member Overlay's codec requires, at a new Profile's defaults (processing, Overlay's
+  default appearance with Noto Sans and the Classic style selected, `cover: null`, behavior `AlwaysVisible`, no
+  shortcuts, description, trims or tactical keys, since a description would need manifest 8); each variant as
+  `audio/<asset id>.opus`. The package is read back and every entry's length and hash checked; then the previous `.cvo`
+  is set aside, the new one moved into place (the old one put back if that fails), and the old one goes to the Recycle
+  Bin. Opus files are encoded in `data\work\export`, deleted afterwards.
+- **Running.** One export at a time in the Host, in the background (`exports.changed`, `exports.progress` at most
+  every 150 ms); it does not stop extraction. Any failure ends it as failed with a typed code (`export.failed` for an
+  unexpected one, `export.tools_missing` without FFmpeg) and frees the next export. A project remembers its last profile and character (`export_profile`,
+  `export_voice`). The run's result stays in memory per project while the Host runs; the history is stored. The Host
+  cancels a running export when it stops.
+- **API.** `/api/exports/profiles` (GET, POST), `/api/exports/profiles/{id}` (PUT, DELETE), `/api/exports/folder`
+  (GET, PUT), `/api/projects/{id}/export` (state), `/export/preview`, `/export/start` and `/export/cancel`. New error
+  codes `export.*`.
+- **Desktop.** «Exportación» in the side navigation opens the profiles table (82 B) with its dialog (name, target,
+  format cards, quality, rate, the fixed names and catalog); the project's «Exportación» tab, after «Biblioteca»
+  (81 B): the profiles as cards, the character (or every character for a folder), the destination with «Cambiar»
+  (the global setting), on the right the Overlay page a `.cvo` creates (Overlay's Classic colors) or what changes in a
+  folder, what stays out or empty, the export's progress with «Cancelar», its result with «Abrir la carpeta» and
+  «Copiar ruta», a failure at the action with «Reintentar», and the previous exports. Ajustes gains the export folder
+  with «Abrir» and «Cambiar…».
+- **Checked against Overlay.** `research/s8-exports/OverlayImportCheck` loads the installed Overlay's own DLLs
+  (read-only, by reflection) and runs the steps its Desktop import runs before staging a Profile: the container, the
+  manifest version, `InspectRequired` for Profile 8 and the Opus decoding of every entry. My Squire Boy export
+  passes it, and so does a `.cvo` of a copy of my Mandalorian project (72 variants, 31 Voicelines, 10 empty).
+  The candidate review that follows in Overlay, and the import by hand, are not covered by it.
+- **Reviewed.** A review of the S8 code found 13 issues (a clip given to another character broke the
+  export's record, a failure after the first move left a folder blocked, an unexpected exception left the Engine
+  «exporting», names that collide or have no Latin letters, previews hashing every file under the Engine's lock, and
+  smaller ones); all are fixed as described above, each with a test.
+
+## 15. Robustness, retention and performance (slice S9)
+
+What slice S9 builds (D127–D131), from the [S9 audit](../../crossvoice-clipper/reports/S9-AUDIT-20261207.md); screen 91 A and sheets 92
+and 93 of the [S9 mockups](../../design/s9-robustness-20261207/README.md).
+
+- **Retention at a project's open** (`ClipperEngine.Retention.cs`, inside the Engine's lock, before its workers start). Edits older than
+  7 days go with their `clips\history\<edit>\` folder (D127): the clip stays as it is and can no longer be undone that far. Then masters,
+  history folders and audio copies (`sources\*.flac` and `.peaks`) that no row names go, and `.removed-*` folders a source removal left
+  are recycled or deleted (D80 point 8), after the copies a row still names are moved back (a removal whose rows could not be
+  deleted also moves them back at once). A database whose free pages are at least 16 MB and a quarter of the file is rewritten
+  (`VACUUM`). Every sweep reads the database first and removes nothing when it cannot; a failure is recorded (`retention.failed`) and the
+  open goes on. A project keeps its latest 20 exports.
+- **Retention elsewhere.** Once per library root and run, a permanent delete cut short (`<name>.deleting-` and eight hexadecimal
+  characters, exactly as Clipper names it) is finished in the background and a project caught in a case-only rename (`.renaming-`, the
+  same way) gets its folder's name back (`project.restored`); a folder the user named with such a word is neither. At start, off the constructor and
+  before any provisioning, the model store loses `*.old-*` and `*.staging` folders, imported-model folders that were never registered
+  that hold a `.tmp` (a copy cut short; one without it may be the only copy of a model and is only recorded), `.tmp` copies in
+  registered ones, the archives of installed packages (tools at once, the engine's once its check passed), partial downloads of
+  files the catalog no longer has, and verification notes without their file. A day's diagnostics file stops at 10 MB with one
+  `diagnostics.day_full` line; the tool logs in `diagnostics\models` are set aside as `.old` past 4 MB. yt-dlp runs with `--no-cache-dir`.
+- **An interrupted library move.** Before anything moves, `library-move.json` in the data folder records the two folders, whether the
+  move copies, and the projects. At the next start the stored root says how far it got: before the switch, projects already moved go back
+  (one drive) or the copies made so far are deleted while their originals are intact (across drives); after it, the old copies are
+  removed. Moves back happen before anything reads the library; deletes, which can be many gigabytes, run in the background. The
+  Projects page says so once, when something was done (`LibraryDto.Recovery`, «Entendido» → `POST /api/library/recovery/dismiss`). A
+  folder that cannot be reached, or a step that fails, keeps the journal for the next start; nothing here stops the Host from starting.
+  A move uses the folders' rename only when both paths share a volume and a root (Windows refuses other renames), and copies otherwise.
+- **Volume identity.** `Folders.SameVolume` compares the volume GUID of each folder's final path (or its nearest existing parent), so a
+  volume mounted in a folder, a junction to another drive and a subst drive are told apart; when either cannot be told, a move copies.
+  Free space is the real volume's (`GetDiskFreeSpaceEx`).
+- **The Recycle Bin without Windows' prompt.** `WindowsRecycleBin` uses the shell's `IFileOperation` with no interface at all, on a thread
+  of its own in a single-threaded apartment. Before each item is deleted, a progress sink cancels any item Windows would delete
+  permanently (no `TSF_DELETE_RECYCLE_IF_POSSIBLE`), which is `recycle_bin.unavailable`: a project then offers its explicit permanent delete
+  (D58, remembered for the run, so the dialog asks for it), and source copies and earlier export files, which Clipper can write again, are
+  deleted. Live: a temporary folder went to the Recycle Bin and one on `\\localhost\c$` was refused and kept.
+- **Hashing.** An original already hashed and unchanged since (same size and write time, `source_items.original_mtime`) is not read again:
+  a retry or a copy interrupted by a restart no longer hashes a multi-gigabyte file every time; a new file is still hashed once, so the
+  very same file is never decoded twice (D80 point 3). A download verified once keeps a note of its size, time and hash
+  (`<file>.verified`) and is not verified again while unchanged.
+- **The classifier's memory.** What the language model answered for a file not stored yet, and its «Modelo local» box, go to
+  `extraction_memo` after each call (project schema 9), read, installed and stored under the Engine's lock with the
+  classifier's version in its key, so a restart goes on from there and the box comes back with a line after the
+  restored answers (`ExtractionConsoleDto.Restored`). The row goes when the file is stored, extracted again, tried again or the whole
+  Library is extracted again; the source's cascade removes it with its file.
+- **Classification (D130).** Lines go as their text, numbered sentences only when there are several, with the part as sentence numbers; an
+  end one past the last number is read as an exclusive end. Measured on S5's fixtures: the recommended 4B publishes 71 right instead of
+  57 with as many wrong, Qwen4 71 instead of 63, Qwen3.6 57 instead of 55 with 8 wrong instead of 13; on my «Thomas Sowell»
+  copy 12 quotes span several sentences instead of 8
+  ([report](../../crossvoice-clipper/reports/S9-CLASSIFIER-FORMAT-20261207.md)). The reason an answer was asked again goes to the
+  diagnostics with the file; an answer cut at the token limit says so.
+- **Audio tracks (D129, D131).** ffprobe reads a file's tracks (language tag, title, channels, the default one). `POST
+  /api/projects/{id}/sources/tracks` reads what is about to be added (up to 200 files of a folder): nothing to ask, the shared tracks, or
+  each language with how many files bring it; `POST /api/tracks/audio` decodes up to 30 s of a track to listen to. A source keeps its
+  choice (`sources.audio_track`: a number and the language of that track); each file resolves it when copied (`AudioTracks.Resolve`): its
+  track in that language, or its main track with `Fallback` (sheet 92 case 4), and keeps what it used (`source_items.audio_track`). Without
+  a choice a file copies its first track, as before S9. The same file with another track is other audio; a duplicate by the original's
+  hash needs the same track. Links keep the video's main audio.
+- **Errors and notices (sheet 93).** A master that cannot be written in a save is `clip.disk_full` or `storage.failed`, never
+  `unexpected`. «Reintentar» after a failed rejection or undo repeats that action. The Desktop's errors at an action are an `ErrorTextBlock`
+  that adds «Ver diagnóstico» when the text names the diagnostics («Diagnostics.Word»); a failure outside any action shows the general
+  banner (`desktop.background_failed`); a failed playback is recorded (`desktop.playback_failed`); a start failure shows the diagnostics
+  folder without the exception's text; a placeholder nobody filled is dropped with its quotes instead of shown as «{name}»; an imported
+  model shows the GPU memory measured at its last load (`LlmDto.GpuMemoryMeasured`); a restarted Host opens the open project again from
+  any page. Install markers are replaced with a short retry, since Windows refuses to replace a file another reader has open (the
+  intermittent «a new Python» test, 30 of 30 runs after the fix).
+- **Storage.** Project schema 9: `extraction_memo`, `sources.audio_track`, `source_items.audio_track` and `source_items.original_mtime`. An
+  S8 reader refuses a project S9 has written; an older project reads as it is and migrates on its first write.
+
+## 16. Error reports and version notice (slice S10)
+
+What slice S10 builds (D133–D138), from the [S10 audit](../../crossvoice-clipper/reports/S10-AUDIT-20261207.md); screens 101 A and 103 A
+of the [S10 mockups](../../design/s10-reports-20261207/README.md). Since S11.4b (§30, D197) Clipper sends no report: what S10 gathers is
+copied by «Informar en GitHub».
+
+- **What leaves the diagnostics** (`ClipperEngine.Reports.cs`). `POST /api/reports/preview` gathers the PC facts (Clipper's version and
+  language, the Windows version read from the registry or the Linux distribution, the graphics card the Models page shows) and the
+  errors and warnings of the diagnostics of the last 7 days, newest first, at most 300, with their counts.
+- **Replacement** (`ReportRedactor`). The known folders become `%USERPROFILE%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%TEMP%`,
+  `%CROSSVOICE_CLIPPER_DATA%`, «library» and «export folder»; every name the user gave or chose (projects and their folders, sources,
+  files, links, characters, templates and categories of his own, export profiles), read from the library when the preview is gathered,
+  becomes a numbered word («‹file 3›»), the same value with the same word throughout, as an argument, inside a detail or as part of a
+  path; the parts of a path that are not Windows' or Clipper's own become folder and file words (a quoted path is taken whole; an
+  unquoted one ends at a file's extension, or at the line's end or a punctuation mark for a folder, so a name with spaces is never half
+  replaced); the Windows user and computer names are replaced; GUIDs and content hashes stay. An argument's kind comes from its key and
+  the event's code; an argument the list does not know stays only when it is technical by its shape. Control characters, direction
+  marks and half characters are left out, and a long detail is cut between whole characters.
+- **What never leaves (D33).** The detail of any `extraction.`, `clip.`, `voice.` and `link.` event and of a few tool failures
+  (`source.audio_failed`, `source.language_failed`, `source.no_audio`, `source.copy_failed`, `source.disk_full`, `export.failed`,
+  `models.llm_load_failed`) is left out and the text says so, as is any detail that names llama-server, FFmpeg, ffprobe, yt-dlp, the
+  inference process, a reply to a request, standard error or a Python traceback, or holds JSON text fields, whatever its code: the
+  local model's errors can quote the lines it was given, so transcripts, and the tools' output carries titles and tags of the user's
+  media. Information events, audio, voice data and the tool logs (`diagnostics\models`) are never read.
+- **Desktop.** «Incidencias» (101 A) opens the diagnostics window and shows the errors recorded since it was last opened (`GET
+  /api/diagnostics/errors?since=`, the moment kept in `desktop.json`); the diagnostics window's «Informar en GitHub» opens 121 B (§30).
+  Closing the diagnostics window, and every refresh while it shows, marks its errors as seen.
+- **Version notice** (`Engine.Client.UpdateCheck`, run by the Desktop; for the browser version the Host runs it, §25). Four seconds after the first page, one anonymous `GET` of the
+  repository's latest release on GitHub's API (fixed user agent, no cookies, no credentials, 10 s, at most 256 KB), or of a test
+  address or JSON file in `CROSSVOICE_CLIPPER_RELEASES_URL`. A newer `tag_name` shows the notice next to the version (103 A); a draft or
+  pre-release is never offered; «Descargar» opens the release's `html_url`, https only. The outcome goes to the diagnostics as
+  information (`update.available`, `update.current`, `update.check_failed`). S11.4 set the repository (D190). With model and tool
+  downloads, it is Clipper's only network contact.
+
+## 17. Windows and Linux (slice L1)
+
+What slice L1 builds (D140, D142, D143, D145), from the [L1 audit](../../crossvoice-clipper/reports/L1-AUDIT-20261208.md). Nothing
+changes for the Windows desktop: the WPF Desktop keeps `net10.0-windows` and its named pipe, and every Windows package of the model
+catalog keeps its fingerprint.
+
+- **Targets.** The Engine, the Host and the tests target `net10.0` (x64); the Desktop and `tools/ui-render` target
+  `net10.0-windows`. With warnings as errors, the platform analyzer refuses any Windows-only API reachable on Linux; the Windows-only
+  code is marked `[SupportedOSPlatform("windows")]` (the Recycle Bin, the GPU counters, the registry's Windows version) and is
+  reached only behind `OperatingSystem.IsWindows()`. The analyzer does not see P/Invoke, so each `kernel32` call has its Linux branch.
+- **Platform adapters** (`Infrastructure/Platform`, and an OS branch inside each class that has a tie; no generic layer):
+
+  | Tie | Windows | Linux |
+  | --- | --- | --- |
+  | Children die with the Host | A job object (`ChildProcessJob`) | `setpriv --pdeathsig KILL` from one long-lived thread, since the signal follows the thread that started the child; the inference process also ends when its stdin closes. A missing or non-executable program fails before setpriv, as on Windows. Only the Host's own children: theirs (yt-dlp's FFmpeg, pip's helpers) end with their work |
+  | Recycle Bin | The shell, as before (`WindowsRecycleBin`) | The freedesktop.org Trash (`FreedesktopTrash`): the home Trash for the home's mount, else `$topdir/.Trash/$uid` (sticky, not a link) or `$topdir/.Trash-$uid`; each item gets its `.trashinfo`; no size limit; a mount without a usable Trash is `recycle_bin.unavailable` |
+  | Hard links, link counts | `CreateHardLink`, `GetFileInformationByHandle` | `link(2)`, `stat(2)` (`Posix`, x86-64 glibc) |
+  | Same volume, free space, the «drive» in messages | Volume GUIDs, `GetDiskFreeSpaceEx`, the drive letter | The mount point of the real path (`realpath`, `/proc/self/mountinfo`; a bind mount is another mount, which rename does not cross) with its file system's device (`st_dev`: a btrfs subvolume is another one), `statvfs` through `DriveInfo`; the mount point alone names it in messages |
+  | GPU | `nvidia-smi.exe` in System32, driver 572.61, GPU memory from the «GPU Process Memory» counters | `nvidia-smi` from `/usr/bin` or the `PATH`, driver 570.124.06 (NVIDIA's minimums for CUDA 12.8 Update 1), versions compared part by part; GPU memory from `nvidia-smi --query-compute-apps` |
+  | Programs and archives | `python.exe`, `*.exe`, zip | `python/bin/python3`, no extension, tar.gz and tar.xz (`Archives`), execute bits set |
+  | Python and CUDA | `PIP_CONFIG_FILE=NUL` | `/dev/null`, and the engine's `nvidia/*/lib` folders first on `LD_LIBRARY_PATH` |
+  | llama-server's key | `--api-key` on the command line | `LLAMA_API_KEY` in its environment, since every Linux user can read a command line; its folder on `LD_LIBRARY_PATH` |
+  | Default folders | `%LOCALAPPDATA%`, Documents | `~/.local/share`, XDG's documents folder (`user-dirs.dirs`) |
+  | The OS the diagnostics name | The registry's Windows version | `/etc/os-release` and the kernel |
+
+  File names follow Windows' rules on every OS (`ProjectName.IsInvalidNameChar`: its forbidden characters and the control
+  characters), so a character named «Mando: S1» is refused on Linux too and every export can be copied to Overlay on Windows.
+- **The report redactor** on Linux (only there, so Windows' text reads exactly as at S10) recognizes Linux paths, quoted
+  or not («/» after no letter, digit, «/», «:» or «.», followed by a name, so URLs, «and/or» and fractions stay; also «~/…» and
+  «file:///…»), replaces `$HOME`, `$XDG_DATA_HOME`, `$XDG_CONFIG_HOME`, `$TMPDIR` and
+  `$CROSSVOICE_CLIPPER_DATA` on Linux as `%USERPROFILE%`… on Windows, keeps Linux's own folder names and joins a Linux path's parts
+  with «/».
+- **The model catalog per OS.** A platform package carries `"os": "windows"` or `"linux"`; the audio models and the LLMs carry none
+  and are shared. Each OS reads only its own and the shared ones, in the same order, so the code is unchanged and the Windows
+  fingerprints are S10's. Linux's (resolved 2026-12-08): python-build-standalone 20261026 for x86-64 Linux, 60 wheels (4.10 GB, torch
+  2.8.0+cu128 manylinux with its `nvidia-*` CUDA wheels and triton) resolved by `tools/models/pip_linux.py`, which evaluates the
+  requirements' markers for Linux, llama.cpp b13030's Ubuntu Vulkan build, BtbN's FFmpeg 9.0.2-branch month-end build
+  (`autobuild-2026-10-31-12-59`), Deno 2.9.8 and `yt-dlp_linux` 2026.10.26; yt-dlp updates itself from the same signed checksums.
+- **The loopback transport** (`LoopbackGate`), for the web client (L2) and the tests where named pipes do not exist. `--web`, and
+  always on Linux: Kestrel listens on 127.0.0.1 only, on a port the system picks. A key of 32 random bytes is made at each start and
+  given to a browser through a launch address the Host writes on its output as one JSON line (`{"web":…,"launch":"…"}`); since L2
+  that address carries a one-time code instead of the key (§18). `/launch` answers with an `HttpOnly`, `SameSite=Strict` cookie named
+  after the port (`clipper-<port>`) and a redirect that drops the code from the address. Every other request needs the cookie (`HostClient` sends it too); only the `Host` header `127.0.0.1:<port>` is
+  accepted (DNS rebinding); a request with an `Origin` must come from the Host's own, and one with `Sec-Fetch-Site` must be
+  `same-origin` or `none` (so the image and audio requests of a page on another port of 127.0.0.1 are refused); no CORS headers are sent; frames, sniffing and
+  referrers are refused; a refusal is a bare 401 or 403. Limits: cookies are shared between the ports of 127.0.0.1, so any page
+  served there that the user's browser opens receives it; no TLS; other devices are a later decision (D145). The one-time launch code, one Host per data folder and «already open in the
+  other client» are L2's (§18).
+- **Tests.** The suite runs on both OSes: on Windows its Hosts use a named pipe, as the Desktop does; elsewhere the loopback transport.
+  Tests of what only Windows does (its Recycle Bin, volume GUIDs, `--live-recycle`, and a file open in another program blocking
+  a rename or a move, which Linux allows) are marked and listed as skipped on Linux; the blocked rename, permanent delete and library
+  move have Linux forms (a folder without write permission). Linux-only tests run the system calls themselves: volumes, links, real
+  paths and free space, the Trash with the system's mount points, a child killed with the process that started it, a program that
+  cannot start. The checks of the Desktop's source (catalogs, XAML, theme, layering) read the repository and run on Windows,
+  where the Desktop is built. The suite runs as a normal user, not root.
+- **The Linux build** (`Build-Candidate.ps1`): the Host and the test program for `linux-x64`, self-contained, with the inference
+  script and the scripts of `tools/candidate/linux` (the suite, S1 and S5's live chains, the Host on loopback), as a tar.gz for the
+  Kubuntu PC.
+- **Checked on my Kubuntu PC (D142, 2026-12-08):** Kubuntu 26.04.1 with an RTX 3080 Ti: the suite (every system call above),
+  the Linux engine's download, install and GPU check (glibc 2.43, the CUDA libraries from the wheels, llama.cpp on Vulkan), a
+  Vulkan llama-server's GPU memory in nvidia-smi's compute processes, and S5's chain. Not checked: Ubuntu 24.04, the Trash in the
+  desktop's file manager, a link download with Deno and yt-dlp.
+
+## 18. The web client (slice L2)
+
+What slice L2 builds (D141, D144, D145, D147, D148), from the [L2 audit](../../crossvoice-clipper/reports/L2-AUDIT-20261208.md) and the
+[L2 mockups](../../design/l2-web-20261208/README.md). The WPF Desktop keeps its named pipe and its behavior; the browser is a second
+client of the same Host and the same library.
+
+- **The client.** `src/CrossVoiceClipper.Web`: React 19 with TypeScript, built by Vite, with the versions CrossVoice Overlay's web tools pins
+  (Node 24, React 19.3, TypeScript 7.0, Vite 8.3, Playwright 1.64; D51). It is not in the solution: the candidate script runs `npm ci`
+  and `npm run build` (type-check, then `dist`). No dependency beyond React; the icons are the Desktop's path data (`icons.tsx`),
+  the styles the visual system's (`theme.css`, D56) with Noto Sans served from the page. It has the shell (the sidebar without a
+  caption, the footer with the tips that apply to it, the page banner), the first start (11 A, 22 B), Models (21 A with 23 A, the
+  graphics card choice, S5's noise reduction row) and Projects (01 B, 12 B, 13 A with 32 B, 14 A, 15 C, 16 A, S9's recovery notice,
+  22 B2's note). Every other section, opening a project and the diagnostics window come with their L3 slice and are not shown
+  (D148 point 9); in L2 the library could be changed from Projects' library panel, which L3.1 moved to Ajustes (§19). The view logic follows the Desktop's
+  ViewModels one to one; product rules stay in the Engine (the folder-name preview of 13 A copies `ProjectName.ToFolderName` and is
+  only a preview). Where the OS matters, the client reads it from the folder browser's separator: «Abrir en el gestor de archivos», the
+  Trash's texts, a project's folder with «/», and an error's `Error.<code>.Linux.Help` where Windows' help would be wrong.
+- **Generated types and catalogs.** `CrossVoiceClipper.Tests --generate-web` writes `src/generated/contracts.ts` from
+  `Engine.Contracts` by reflection, with `HostClient.Json`'s rules (camelCase, enums by name, nullable fields as `| null`, a
+  `WhenWritingDefault` field optional, the code classes and record constants as `as const` objects), and `strings.en.json` and
+  `strings.es.json` from the `.resx` files with the same keys (D141). OpenAPI was not used: many answers go through `Results.Json`
+  and bytes, which a document would lose. Maintained tests (Windows, which has the repository) fail when a generated file is stale,
+  when the web code calls `t`, `tf` or `plural` with a key the catalogs lack, or when a `.tsx` file has public text between tags or
+  in `title`, `placeholder`, `aria-label` or `alt` (§13). Web-only texts take keys of their own (`Web.*`, `Instance.*` and a few
+  in existing sections), added by `tools/localization/l2_strings.py` and `l2_models_strings.py`. The text rules are the Desktop's:
+  named placeholders, `.One`/`.Other` plurals, an unfilled placeholder dropped with its quotes.
+- **Serving it.** A loopback Host serves `web/` beside it (`--web-root` names another build) after the transport's checks of §17:
+  the built files from their own path (`/assets/*` kept for a year, since Vite names them by content), and the page for any other
+  `GET` path except `/api/*`, always with `Cache-Control: no-store` and a content security policy that allows only its own origin
+  (scripts, styles, fonts, images and `connect-src` from `'self'`, no frames, no `eval`). A Host on the named pipe serves no page.
+- **One Clipper per data folder (D147, D148 point 2).** Each Host, on either transport, holds `host.lock` in the data folder open
+  without sharing for its whole life (Windows refuses a second open; on Linux .NET takes an exclusive `flock`), so the system frees it
+  however the Host ends; the file is never deleted, so two Hosts cannot lock two different files. A second Host waits up to 3 s for
+  one that is ending (the desktop kills a stuck Host before starting its own), then refuses to start with `host.data_in_use` and the
+  holder's client in «client». Beside the lock (0600 on Linux), `host.json` says who holds it (`InstanceNoteDto`: desktop or web, the
+  process and its start time, and for the web Host its address and a launcher secret), replaced in one step (retried while a launcher
+  reads it) and only for the user (0600 on Linux); the Host removes it when it ends. A note is current only while its process number
+  still belongs to a process that started at the same time, and a web note only when that Host also answers its launcher with exactly
+  204 (`ClipperInstance.FindAsync`, in the Engine's Client for the Desktop and the Host alike), so a later program on the same port is
+  never taken for Clipper.
+- **The launch (D148 points 1 and 3).** The launch address carries a code of 32 random bytes that works once, for 60 s
+  (`/launch?code=…`, which replaces L1's key in the address); it sets the key's cookie and sends the browser to «/». The Host prints one
+  at start. `/control/status` and `/control/launch` answer only a client that sends the launcher secret from the note and nothing a
+  browser sends (`Origin`, `Sec-Fetch-*`); the second gives a new launch address, so opening the browser version again opens another
+  tab of the running Clipper. A launcher opens only `http://127.0.0.1:<the note's port>/launch?code=…`, never another scheme, host or
+  path (`CROSSVOICE_CLIPPER_NO_BROWSER=1` opens nothing, for checks). The launchers: on Linux `CrossVoiceClipper.Host --web --open` (from `clipper-web.sh` in L2, a menu entry
+  in S11) opens a tab of the running web Host or becomes the Host and opens the default browser (`xdg-open`); finding the desktop it
+  exits with code 4. On Windows the shortcut «CrossVoice Clipper en el navegador» runs `CrossVoiceClipper.Desktop.exe --web`: it opens a
+  tab of the running web Host, or starts `Host --web --open` without a window behind the loading screen (18 B) until the note shows it,
+  then exits; two quick launches wait for the first Host's note. Where the desktop app has the folder, it shows 122 A «CrossVoice Clipper ya está abierto en la app de escritorio» with
+  «Ir a la app de escritorio» and «Cerrar»; the desktop app, finding the browser version (before or while its Host starts), shows
+  «CrossVoice Clipper está abierto en el navegador» with «Abrir en el navegador» and «Cerrar» (only when the holder is the browser
+  version; a desktop Host still ending after a crash shows the Host's banner with Retry). Neither switches clients (D147). The Host's
+  command line is `HostProgram`, which the tests run in their own process.
+- **The Host's own stop (D144, D148 point 5, D154).** A web Host stops by itself once, for 10 seconds (5 minutes until L3.1, D154; 30 seconds until L3.6, D168), no client has followed the events
+  (each tab holds one), no API call has been in flight (a library move runs inside its request), no launch address is waiting for its
+  browser and the Engine has had no work: a model download, acquisition, preparation, extraction, an export or a library move put right
+  after a closed Clipper (`ClipperEngine.IsWorking`). It records `host.idle_stopped`. A stream that ends no longer counts, whichever side
+  ended it, and every stream ends as soon as the Host starts stopping, so a tab says so at once (seen on Linux, where SIGTERM stops it in
+  order). `--stay` keeps a web Host running (the headless `run-host.sh`); `CROSSVOICE_CLIPPER_IDLE_SECONDS` gives checks another time.
+- **Long calls.** Firefox gives up on a request whose answer has not started after 300 s, and a library move or a model import across
+  drives can take longer. With `X-Clipper-Long: 1` (the web client's only), `/api/library/change` and `/api/models/llms/import` answer
+  200 at once, write a space every 20 s while the work runs and end the body with `{"result":…}` or `{"error":ApiErrorDto}`, recorded as
+  the error middleware records it; the work goes on if the tab leaves and counts as in flight until it ends. Without the header (the
+  desktop) they answer as before. A library change whose connection drops waits for the reconnection and asks the library where it is.
+- **Live tabs and reconnecting (D148 points 4 and 6, 123 A).** Every tab follows the events on a WebSocket, `/api/events/socket` (the
+  same events as the desktop's `/api/events` stream, one text message each, behind the same checks). An event stream per tab would have
+  used one of the browser's six connections per host, so a seventh tab could make no call. Tabs refresh what they show on the events the
+  Desktop's shell uses, plus `settings.changed` for a language saved elsewhere, and a first start finished in another tab takes this one
+  to Projects. When the stream drops, the tab
+  shows «Reconectando con CrossVoice Clipper…», is inert (no clicks, no keys) and asks `/api/status` every second (each ask given up
+  after 3 s); when it answers, the stream opens
+  again and every page loads its data again. After 10 s without an answer, or a refusal (the session is gone), the page is replaced by
+  «CrossVoice Clipper se ha cerrado» with how to open it again; a new Host has another address, so the old tab cannot follow it.
+  «Volver a intentar» asks again for 10 s.
+- **The folder browser (D147 121 A, sheet 124).** A browser gives no paths, so the Host lists them: `/api/files/places` (the personal
+  folders that exist, from Windows' known folders or XDG's `user-dirs.dirs`, and the drives: Windows' fixed, removable and connected
+  network drives, a network drive given at most 1 s; on Linux «/» and the real file systems mounted under `/media`, `/run/media` and
+  `/mnt`), `/api/files/list` (a folder's folders and the files with the given extensions, folders first, hidden entries never: Windows'
+  hidden or system attribute, a leading dot on Linux; each folder's folder count and emptiness within 400 ms per listing, a folder that
+  cannot be opened marked so), `/api/files/folder` (a new folder by Windows' name rules on every OS, a name that differs only by case from
+  one already there included) and `/api/files/reveal` (the
+  system's file manager on a folder, or on a file's folder; nothing is ever opened with a program, since `xdg-open` would run a
+  `.desktop` file). Failures are typed: `files.not_found`, `files.access_denied`, `files.name_invalid`, `files.exists`, `files.failed`.
+  The web client shows it as a window with places, the path as clickable parts, «Nueva carpeta», a typed or pasted path (a missing one
+  can be created where its parent exists) and the chosen path's facts from `/api/library/check`; in file mode it lists `.gguf` files
+  for an import.
+- **Tests.** C# tests of the lock and its note, the launcher's codes and control requests and what a launcher opens, the command line
+  (the printed line, the own stop freeing the folder and its note, `--open` and code 4), the web Host's own stop with a waiting launch,
+  streams ending with the Host, the WebSocket, the long calls, the served page and its policy, the folder browser on both OSes (a folder
+  without permission on Linux, a case-only name) and the generators' freshness (with the literal scan's own check). The Playwright
+  checks (`src/CrossVoiceClipper.Web/tests`) run each flow against a real Host with the tests' fakes (`CrossVoiceClipper.Tests
+  --web-fixture <scenario> <data> <web root> <language>`: a GPU, an installer, a llama-server, downloads that never leave the process,
+  a Recycle Bin inside the data folder; scenarios first-start, empty, projects, unavailable, ready, no-gpu; its input takes «drop» to end
+  the event streams), in Spanish and English, seven tabs at once included, and save every screen: Firefox on Windows, as Overlay's web tools; Chromium on Linux, since
+  Playwright's Firefox needs a library Kubuntu 26.04 lacks. The Linux build carries them with `run-web-checks.sh`.
+
+## 19. Web parity: categories, templates and settings (slice L3.1)
+
+What slice L3.1 builds (D150–D154), from the [L3.1 audit](../../crossvoice-clipper/reports/L3.1-AUDIT-20261208.md) and the
+[L3.1 mockups](../../design/l3.1-web-20261208/README.md): S2's screens (§9) in the web client, on the Host's existing API; the Engine, the
+Host and the Desktop are unchanged.
+
+- **The shell** gains Categorías and Ajustes, and a project's page; the address keeps the page (`#/categories`, `#/settings`,
+  `#/project/<id>`), so a reload stays on it. Exportación and Incidencias are still not shown (D148 point 9).
+- **Categorías (31 A).** `categories/model.ts` ports `CategoriesPageViewModel` and `CategoryEditorViewModel` one to one: the 600 ms
+  autosave sending only the changed fields, the saves chained so an older text never lands after a newer one, a refused name kept as
+  typed while the rest saves, `freeze`/`thaw` around «Usar», «Deshacer», «Usar la de Clipper» and a removal, the half-second guard after a
+  removal, the suggestions for a category without a definition. Two browser additions (D152): a pending edit is sent with
+  `fetch(…, { keepalive: true })` on `pagehide` and when the tab hides; and on `templates.changed` an editor with nothing pending takes the
+  stored category (another tab's edit), keeping a field that differs only by the spaces the Engine trims, while an editor with pending text
+  keeps it (last save wins). Dialogs: `TemplateNameDialog`, `AddCategoryDialog` and a confirmation that runs its action itself
+  (`confirm.tsx`, the Desktop's `ConfirmDialog`).
+- **A project's page (131 A, D150).** The Desktop's hero (cover, meta, «Renombrar», F2, the «⋯» menu with rename, open folder and
+  delete) and only the tabs the browser has: «Resumen» (folder, dates, space, without the buttons of later steps) and «Ajustes del
+  proyecto» (33 B: the template with «Cambiar plantilla», the switches with «Activar todas» and `project.last_category`, the audio
+  override, the banner of a project without a template or whose template was deleted, which opens on this tab). It opens from Projects with
+  one click or Enter on a row (D153, in the browser and in the Desktop): Projects has no side detail any more, a project that cannot be read
+  does not open and its row offers its folder and delete, with the reason in its tooltip. **The browser never calls `/api/projects/{id}/open` or `/close` in L3.1** (D152; since L3.2 the tab that opens a project takes the work, §20, D156):
+  `SetOpenProject` cancels another project's acquisition, preparation and extraction, which two tabs on two projects would do to each
+  other (D144), so «Abierto» and «Actividad» do not move for a project looked at in the browser; L3.2 and L3.4 decide what «open» means
+  with several tabs.
+- **Ajustes (15 B with 35 B, D151).** General (the language, which every tab follows through `settings.changed`), Procesado (the five
+  steps and «Personalizar» with the two sliders, the 2–30 s duration, saved after a 400 ms pause, a value moved during a save kept) and
+  Biblioteca (the folder with «Cambiar…» through the 15 C dialog and the folder browser, the space with «Abrir en el Explorador»).
+  Projects' library panel keeps only «Abrir en el Explorador», as the Desktop's.
+- **Generated contracts.** The generator also writes `double` and `bool` constants (`ProcessingLimits`' range) and a static list of a
+  class's own records as JSON (`VoiceStrictnessSteps`), so the scale's steps are the Engine's.
+- **Tests.** The `templates` scenario of `--web-fixture` seeds Squire Boy edited by the user and runs the Host as a later Clipper with
+  Squire Boy 2 (D72), a user template «Tarkov PMC» and a project whose template was deleted. Playwright: Categories (search, add, autosave
+  across a reload, a refused name, a suggestion and «Deshacer», removal, new, duplicate, rename and delete, keep or take Clipper's version),
+  a pending edit kept when the tab reloads and two tabs following each other, a project (the summary, «Abierto» never set, switches, the last
+  category, «Cambiar plantilla», the audio override, F2, the deleted template's banner, delete from the menu), Ajustes (the scale,
+  «Personalizar», the duration, noise reduction, kept after a reload; the library through the folder browser; a language in two tabs), in
+  Spanish and English, every L2 check replayed.
+
+## 20. Web parity: sources (slice L3.2)
+
+What slice L3.2 builds (D156–D158), from the [L3.2 audit](../../crossvoice-clipper/reports/L3.2-AUDIT-20261208.md) and the
+[L3.2 mockups](../../design/l3.2-web-20261208/README.md): S3 and S9's sources (§10, §15) in the web client. The Desktop is unchanged.
+
+- **«Open» with several tabs (141 A, D156).** Each page load names itself with a random id (`live.ts`), on its event socket
+  (`/api/events/socket?tab=`) and on every call (`X-Clipper-Tab`). The Engine keeps which project each tab shows and when it last took
+  the work (`ClipperEngine.Web.cs`, under the acquisition lock, never around the Engine's lock). `POST /api/projects/{id}/open` with a tab
+  opens the project as the Desktop does (acquisition, watching, preparation and extraction for that project only, D128) and records the
+  tab; `/close` with a tab forgets it, and stops the project only when it is the open one and no other tab shows it, in which case the
+  project another tab took most recently is opened instead; `/view` records a tab again after a reconnection without taking the work; a
+  tab is forgotten when its last socket ends (a reconnecting tab opens its new socket before the old one is seen to end), which stops
+  nothing (D144). A tab opening the project already open only records itself, so the open's sweeps (§15) never run under that project's
+  own workers. The client sends a tab's open, view and close one after another, so a close never overtakes its open, and a page asks for
+  the open again until it worked once. Without a tab (the Desktop) open and close are as before. `SetOpenProject`
+  raises `projects.open_changed`, and `GET /api/projects/open` says which project is open (`OpenProjectDto`); a project page whose
+  project is not the open one shows «Clipper está trabajando en «X», abierto en otra pestaña» with «Trabajar aquí», which opens it again.
+  As the Desktop's shell, the web shell leaves a project only when the tab goes back to Projects (other pages keep it open); a reload is
+  a new tab and opens it again.
+- **Fuentes (41 B, D158).** `sources/Sources.tsx` ports `SourcesViewModel`, `SourceRow` and `SourceFileRow` one to one: the table with
+  folders unfolding into their episodes (a folder added while the page shows opens unfolded), the language list in the row (a choice
+  for a single file or a whole folder, ✓ for a doubtful detection), the state cell (a pill, a bar from `sources.progress` or
+  `preparation.progress`, or a line with a dot; a file copied from its main track says so), «Voces que se oyen», the row's menu
+  («Vista previa y tramo», «Reintentar», «Abrir la carpeta original» through `/api/files/reveal`, «Quitar fuente» with its confirmation,
+  the Trash's text on Linux), the page conditions (the tools still missing, a full disk, the duplicate notice, the files skipped), and
+  42 C for a project without sources. The tab sits between Resumen and Ajustes del proyecto, and a project with a template opens on it;
+  Resumen gains the Desktop's «Ver las fuentes». `sources/text.ts` ports `SourceText` (durations, states, tracks, the voices heard).
+- **«Añadir fuente» (42 A with 91 A).** `sources/AddSourceDialog.tsx` ports the Desktop's dialog: «Archivos» and «Carpeta» open the
+  folder window (121 A) and add real paths; a link is checked 600 ms after typing stops; files or a folder with several audio tracks stay
+  at «Pista de audio» (one row per track or per language, «Escuchar» 10 s of the sample file's track). The folder window gains
+  `multiple`: video and audio files only (`MediaExtensions`, a contracts class the Engine's `MediaFiles` is built from), chosen with
+  Ctrl or Shift, the folder path still typed or pasted.
+- **Dropped files (142 A, D157).** A browser gives a dropped file without its path, so each is sent as the body of `POST
+  /api/projects/{id}/uploads?name=` (no size limit, an `XMLHttpRequest` for its progress bar) and kept as `<project>\uploads\<id>\<name>`;
+  only a plain video or audio file name is taken (no path, none of Windows' device names), a cut upload leaves nothing; an upload goes on
+  when the tab or the page changes, and if the page is gone by then its files are added with their first track. The paths are then added as file sources, after the same
+  track probe. Such a source is marked `Uploaded` (no original folder to open). Its file is read under the project's current folder, when it is added and when it is copied, so
+  a renamed or moved project still finds it, and goes once its copy is placed, when it is dropped as a duplicate or its source removed,
+  and, if no source names it, after a day (at the project's open; folders being written are never swept). A dropped folder says to add it
+  with «Carpeta». Ctrl+V with a link on the tab opens the dialog on it.
+- **The preview (43 A).** `sources/Detail.tsx` ports `SourceDetailViewModel`: the copy's peaks (1,400 bins) drawn on a canvas
+  (`Waveform.tsx`) with the range edges and the playhead as elements over it, «Todo el contenido» or «Solo un tramo» (the Desktop's
+  starting range of a twentieth at each end), the two time fields, the range saved 450 ms after the last change (and when the panel
+  closes), the language with the doubt's explanation, the track used, the space bar to play.
+- **Playing audio.** `audio.ts` is the Desktop's `PcmPlayer` with Web Audio: pieces of 4 s of 48 kHz mono 16-bit samples asked from
+  `/sources/items/{iid}/audio` or `/api/tracks/audio` while less than 2.5 s is scheduled, played back to back; L3.3 reuses it.
+- **Tests.** C#: the tab rules (open, a second tab, back to Projects with and without another tab, a closed tab, the Desktop's calls), a
+  project another tab took stopping its copy, the upload (kept, added, gone once copied or as a duplicate, a refused name or type, a path
+  in the name, a renamed project, a removed source, a day unclaimed) and the Host's calls (the header, `/view`, a 40 MB upload past
+  Kestrel's default limit, a socket's tab). Playwright: the `sources` scenario of `--web-fixture` (the tests' media, language and link
+  fakes; a season folder, a file, a link, a file without audio, a file with two tracks; three projects): the table, a doubtful episode,
+  retry, the preview with its range across a reload, remove, adding files, a folder, a link (refused and accepted), the track step, a
+  dropped upload, Ctrl+V, 42 C with Resumen, and two tabs on two projects, in Spanish and English; every L2 and L3.1 check replayed (the
+  L3.1 project check now expects «Fuentes» and the open of D156).
+
+## 21. Web parity: preparation and voices (slice L3.3)
+
+What slice L3.3 builds (D160), from the [L3.3 audit](../../crossvoice-clipper/reports/L3.3-AUDIT-20261208.md): S4's voices (§11) in the web
+client, on the Host's existing API. The Engine, the Host and the Desktop are unchanged; no mockups were drawn, since the desktop settles
+every screen (51 A, 52 A, 56 A) and I confirmed the behavior points (D160). The preparation itself was already in the browser
+since L3.2 (Fuentes' 53 A states, the tab that opens a project takes the work, D156).
+
+- **The tab.** «Voces» sits between Fuentes and Ajustes del proyecto, with the character count as its badge (in the warning color when the
+  voices need the user: a single-voice question, a character with fewer references than needed and no answered source, or prepared files
+  and no characters) and the hero's «Voces por confirmar»; Resumen gains «Ver las voces». `voices/model.ts` keeps the project's voices
+  whatever tab shows, as the Desktop's `VoicesViewModel` does: read again on `voices.changed` and `sources.changed` for the project, and,
+  while the tab shows, on `models.changed` and when `preparation.progress` reports a new stage, at most once every 400 ms, with calls
+  that arrive during a read folded into one more; «Otras 10» asks for ten more samples.
+- **Voices.tsx** ports `VoicesView` and its view models one to one: the left panel (`VoiceEntry`: «Por confirmar» with «Muestras por
+  asignar» and the questions, then the characters with their line and state), the default selection and the character to select once it
+  exists (one just added or answered for by name), the 51 sheet's banners (the audio models missing, with the download percentage and «Ver
+  Modelos»; the audio engine restarted); `PoolPanel`/`SampleRow` (the chips, the answer shown at once and confirmed by the next read, a
+  click on the chosen chip clearing it, «+ Otro personaje» turning into a name field, the empty states); `CharacterPanel` (the suggestions
+  first with «Es X», «Es X, con ruido», «No está claro» and «No», «Deshacer» back to the phrase's earlier label, the references folded,
+  the answered sources with «Cambiar la respuesta», «⋯» with «Renombrar» and «Quitar personaje»; at the foot, outside what scrolls, the
+  meter of D93 with its percentage at the needle and three zones, the decided share, the automatic strictness with «Fijarla a mano», the
+  five steps, «Personalizar» with two sliders saved 400 ms after the last move, «Volver a automática», and the count); `QuestionPanel`
+  (52 A, the name offered from the characters through a `<datalist>`, proposed from the suggested character until the user types).
+  `VoiceNameDialog.tsx` adds and renames a character. Rows are React elements keyed by phrase, so an open name field, a focus or a slider
+  being moved stay when another tab answers (the Desktop's `ListSync`).
+- **Playing a phrase.** One phrase at a time from `PhraseDto.PlayStartMs` to `PlayEndMs` (D94), through L3.2's `audio.ts`, which gains the
+  Desktop's optional 30 ms linear fade in and out (a last piece shorter than 1 s joins the one before, so the fade has room); a second
+  click stops, another panel or leaving the tab stops it, a failure shows «No se pudo reproducir» under that phrase. A strictness slider
+  moved just before leaving a character is still saved, and a failed save shows the stored values again. The preview and the
+  track «Escuchar» play without a fade, as before.
+- **Several tabs.** Two tabs on one project follow each other through the events; a tab whose project waits for another tab (D156) still
+  answers, since labels, answers and strictness are stored and recognition is worked out from stored fingerprints (§11); only the
+  preparation of new files waits.
+- **Texts.** Every text was already in both catalogs for the desktop; L3.3 adds no key, and the generated contracts and catalogs did not
+  change.
+- **Tests.** The `voices` scenario of `--web-fixture` runs the Host with the tests' fake preparer (S4's `VoiceTests.FakePreparer`) and
+  media: «Mandalorian» with a season folder of two episodes where three voices take turns and a one-voice interview, prepared before the
+  Host starts, «Mando» with five references and answers enough for the meter, «Cara Dune» with one; «Escape from Tarkov» without sources.
+  Playwright, in Spanish and English: the tab with its badge and pill, Resumen's button, a chip answered and cleared, «No es de la lista»,
+  «+ Otro personaje» with a refused name and Escape, a new character, a sample played and stopped, «Otras 10»; a character's page (the
+  meter, the count, «No» and «Deshacer», «Es X», the references unfolded and one removed, «Fijarla a mano» with a step, «Personalizar»,
+  «Es X, con ruido» and «No está claro» with «Deshacer», a slider saved, «Volver a automática», rename with a taken name, remove,
+  add); the single-voice question answered, «Cambiar la respuesta», «No, hay más
+  voces», and two tabs on one project, one keeping a name being typed; the audio models missing (the `sources` scenario). Every L2, L3.1
+  and L3.2 check replayed (the project checks now expect four tabs).
+
+## 22. Web parity: extraction (slice L3.4)
+
+What slice L3.4 builds (D162), from the [L3.4 audit](../../crossvoice-clipper/reports/L3.4-AUDIT-20261209.md): S5's extraction queue (§12) in
+the web client, on the Host's existing API; no mockups were drawn, since the desktop settles the screen (61 A with the 61 sheet) and the
+I confirmed the behavior points (D162). S5's read-only Library became S7's Library (D106) and comes whole in L3.5, with «Volver a extraer
+toda la Biblioteca» (D109). The Desktop is unchanged.
+
+- **The tab.** «Extracción» sits between Voces and Ajustes del proyecto, without a badge. `extraction/model.ts` keeps the project's extraction
+  whatever tab shows, as the Desktop's `ExtractionViewModel` does: read again on `extraction.changed`, `sources.changed`, `voices.changed` and
+  `clips.changed` for the project and on `models.changed`, and while the tab shows on `preparation.progress`, at most once every 400 ms with
+  calls during a read folded into one more; `extraction.progress` moves one file's stage and percentage without a read (a stage the row does
+  not know yet asks for one); every command's answer moves a stamp on, so a read that started before it is dropped.
+- **Extraction.tsx** ports `ExtractionView` and its view models one to one: before «Extraer» the four lines (prepared files, recognized
+  characters, active categories with the template, noise reduction), the blocked banner (a warning, red for `noGpu` and the three `llm*`
+  reasons) with «Ir a Fuentes», «Ir a Voces» or «Ir a Modelos», the explanation, «Extraer» with the estimate and the error at the action, and
+  «Antes de empezar» with each recognized character's learning; once started the four totals and one row per file with its name (whole on
+  hover), «nuevo», the four stages, the right text, «Reintentar», «Volver a extraer» and «Ver el modelo». The «Modelo local» box opens by
+  itself on the running file unless the user closed one, closes when the file is done, reads again on `extraction.console` while open, and
+  keeps the newest response in sight unless the user scrolled up; the list follows the running file every 400 ms until the user scrolls it,
+  and again once it is back in view (the Desktop's view code). `extraction/text.ts` ports `ExtractionText`, `ModelConsoleText`, `StageCell`
+  and the row texts.
+- **The hero and the footer.** The extraction pill and Pausar, Reanudar, «Reintentar las N fuentes» and Cancelar (which asks first, with
+  «Seguir extrayendo» as the cancel button: `confirm.tsx` gains its text) take Renombrar's place while the queue runs; the «⋯» menu keeps
+  Renombrar. The footer says «Extrayendo «X»» while the project shown is being extracted. «Ver en la Biblioteca» waits for L3.5.
+- **A tab whose project waits (D156, D162 point 4).** Its stored queue does not move, since only the open project is extracted (D40): the
+  pill reads «● En espera · N de M» (`Web.Extraction.Pill.Waiting`, the slice's only new text, added by `tools/localization/l34_strings.py`),
+  the footer does not say «Extrayendo», and the rows read «En cola», since the Engine reports a running file only for the project it
+  extracts. The buttons still work and keep the choice for when the project works again.
+- **The Engine.** `PauseExtraction` and `CancelExtraction` stopped the running job whatever project it belonged to; the Desktop only pauses
+  the open project, so it never mattered. They now stop it only when it is that project's (`StopExtractionJob`); the other callers (a model
+  or card change, a library move, a source removed, an edit) still stop any job, as before.
+- **Tests.** C#: pausing and cancelling a project that is not being extracted leave the running file alone. The `extraction` scenario of
+  `--web-fixture` runs the Host with the tests' fake preparer, classifier and clip audio: «Mandalorian» with three episodes answered as
+  Mando's, the classifier held at a gate the checks open with «release» on the fixture's input («hold» holds it again), the third episode
+  failing until «mend»;
+  «Escape from Tarkov» with one file. Playwright, in Spanish and English: the tab before «Extraer», «Extraer», the totals, rows and stages,
+  the box opening by itself and closed, Pausar and Reanudar with the box kept closed, Cancelar asked and kept, the finished extraction with a
+  failed file, the box of a finished file, «Reintentar la fuente», «Volver a extraer», the footer; two tabs on one project, and a tab whose
+  project waits («En espera», paused there and resumed after «Trabajar aquí»). Every L2, L3.1, L3.2 and L3.3 check replayed (the project
+  checks now expect five tabs).
+
+## 23. Web parity: the Library (slice L3.5)
+
+What slice L3.5 builds (D164), from the [L3.5 audit](../../crossvoice-clipper/reports/L3.5-AUDIT-20261209.md): S7's Library and its editor
+(§13, on S5's Library of §12) in the web client, on the Host's existing API; no mockups were drawn, since the desktop settles the screen
+(71 A with the sheets 72–74) and I confirmed the behavior points (D164). The Engine, the Host and the Desktop are unchanged.
+
+- **The tab.** «Biblioteca» sits between Extracción and Ajustes del proyecto, with every clip that is not rejected as its badge.
+  `library/model.ts` (`LibraryModel`, the Desktop's `LibraryViewModel`) lives with the project's page, not with the tab, so the Library is
+  read whatever tab shows (it gives the badge) and a clip's draft stays while another tab shows; it is read again on `clips.changed` and
+  `voices.changed` for the project and on `templates.changed`, `models.changed` and `projects.changed`, at most once every 600 ms with calls
+  during a read folded into one more; a decision shows its answer at once. Waveforms are read only while the tab shows.
+- **Library.tsx** ports `LibraryView` one to one: the state filter with its counts, the search over the text and the translation without
+  case or accents, the character, category (with «Sin categoría» and «Categoría retirada») and kind lists, the D22 notice with «Reclasificar»
+  or its progress, the table (play, text and translation, character, category chip, state with «· revisado» and the first reason), «Ningún
+  clip con estos filtros» with «Buscar en todos», the note after a decision with «Deshacer» (8 s), and the empty Library with «Ir a
+  Extracción». A divider between the table and the editor drags both ways with the Desktop's minimum widths (480 and 460); each browser
+  keeps its place (`localStorage`, read and written inside try/catch), not the WPF app's `desktop.json`.
+- **The editor.** `library/editor.ts` (`ClipDraft`, the Desktop's `ClipDetail` and `FragmentDraft`) keeps the draft: edges, cut marks with
+  one character and category per fragment (shortest piece 120 ms), a join with the next clip of the same file (D112 point 5: 1,5 s, the
+  same kind and character, within the duration limit), the view of the clip or of the audio copy around it («Con contexto», 5 s each side,
+  «‹ ›» up to 30 s, stopping where the copy ends), the playhead, the hint of what is missing, the main action's text, «Deshacer» dropping a
+  draft or undoing the last saved change, and the save request. `library/ClipWave.tsx` draws the Desktop's `Waveform` with S7's marks on one
+  canvas (bars, blue range and edges, dashed original edges, amber cut marks, the ruler in seconds from the clip's start, the playhead) with
+  the pointer captured while dragging; a right click on a cut mark removes it, and the browser's menu is kept from that spot only. Peaks come
+  from the master while the view is the clip as it was, otherwise from the audio copy in pieces of at most 30 s; they are cached by key and
+  the next two clips' masters are read ahead. One clip plays at a time with L3.2's player: a master from the table, the copy for a draft or
+  with context.
+- **Decisions** are the Desktop's: one call each; a pending clip approved or rejected moves on to the next clip of the list, any other
+  decision shows the first clip it produced; a failure stays at the action with «Reintentar» (a rejection or an undo repeats itself) and
+  «Descartar los cambios». **Another tab** of the same project follows through `clips.changed`; since the Engine only refuses a clip that
+  changes during the save itself (`clip.changed`), the browser also compares the clip a draft started from with the one it last read, and
+  says `clip.changed` before saving over another tab's decision («Reintentar» then saves the draft over it). A tab whose project waits for
+  another tab (D156) edits clips as usual; its reclassification or whole-Library re-extraction runs when the project works again.
+- **The project's page.** The hero shows «Ver en la Biblioteca» after a finished extraction with clips (`ExtractionHeroButtons`, held back
+  in L3.4); the «⋯» menu gains «Reclasificar los pendientes…» and «Volver a extraer toda la Biblioteca…» while the Library shows (disabled
+  when there is nothing to do; `menu.tsx` gains disabled items). `ReextractLibraryDialog.tsx` ports D109's dialog with both choices and their
+  counts, the active model and the load notice; once answered the Library shows its result and Extracción shows. **A draft** asks with the
+  Desktop's question before another clip, a filter's first clip or the note's «Deshacer» replaces it, and before another page of the web
+  client shows (the shell's leave guard, `App.tsx`); closing or reloading the browser tab gets the browser's own `beforeunload` warning.
+- **Review.** A review of the changes found that the leave guard also stopped automatic navigation (now only the user's
+  navigation asks; `showProjectsNow` for a project that is gone), that a reset did not read the waveform again, that a dropped draft whose
+  clip left the list stayed, that a clip chosen while read ahead kept no waveform, that the playhead redrew every row (rows are memoized),
+  that the list had no keyboard (Up and Down now choose), the play failure's text, a second question leaving the first unanswered
+  (`confirm.tsx` answers it «no»), two refresh events, and fixture and check fragility; all addressed.
+- **Texts.** None new: every text already existed for the desktop, so the generated catalogs did not change (no
+  `tools/localization/l35_strings.py`).
+- **Tests.** The `library` scenario of `--web-fixture` runs the Host with the tests' fake preparer, classifier and clip audio: «Mandalorian»
+  extracted before the Host starts (two episodes answered as Mando's), with published clips, two pending, one rejected and one approved by the
+  user, and the category «thanks» redefined after the extraction so its pending clip is due; «Cara Dune» without clips; «Escape from Tarkov»
+  without clips. Playwright, in Spanish and English: the tab and its badge, the counts, filters and search with «Buscar en todos», a clip's
+  meta and «Cómo se decidió», playing from the table, «Con contexto» and «›», trimming by dragging an edge and undoing the draft, splitting and
+  removing a cut with a right click, a draft asking before another clip, the disabled join's reason, joining saved and undone from the note,
+  approving and moving on, rejecting and recovering, reclassifying, the «⋯» menu and D109's dialog, the divider kept after a reload; two tabs
+  on one project with a decision followed and a changed clip said before saving, the browser's leave warning, leaving the project with a
+  draft, the empty Library, and the whole Library extracted again keeping what was reviewed. Every L2 and L3.1–L3.4 check replayed (the
+  project checks now expect six tabs, and the extraction check sees «Ver en la Biblioteca»).
+
+## 24. Web parity: exports (slice L3.6)
+
+What slice L3.6 builds (D166), from the [L3.6 audit](../../crossvoice-clipper/reports/L3.6-AUDIT-20261209.md): S8's exports (§14) in the web
+client, on the Host's existing API; no mockups were drawn, since the desktop settles the screens (81 B with sheet 83, 82 B with its dialog,
+the export folder in Ajustes) and I confirmed the behavior points (D166). The Host and the Desktop's views are unchanged; the
+Engine changes one limit (D167).
+
+- **The tab.** «Exportación» sits between Biblioteca and Ajustes del proyecto, without a badge. `exports/Export.tsx` ports `ExportView` and
+  `ExportViewModel` one to one and lives with the tab, as the Desktop's reads only while it shows: the state on opening and 300 ms after
+  `exports.changed` (for the project or global), `clips.changed` or `voices.changed` of the project; the preview 120 ms after a change of
+  profile or character, only the latest answer shown. A `.cvo` takes the chosen character, the project's last one, or the one with most
+  published clips; a folder starts with «Todos los personajes», and a character chosen for a `.cvo` stays chosen when a folder profile is
+  chosen, as in the Desktop. `exports.progress` moves the bar without a read. The result can be closed; a failure offers «Reintentar» and
+  «Cambiar»; errors at the action are the export's refusals (`export.blocked`, an unavailable folder, a folder inside the library).
+- **What the browser changes.** «Cambiar» opens Clipper's folder window (121 A, `files/FolderBrowser.tsx`) at the export folder or its
+  nearest parent, and sets the same global folder as Ajustes (`PUT /api/exports/folder`). «Abrir la carpeta» asks the Host to open the PC's
+  file manager (`POST /api/files/reveal`) on the finished export's folder or the destination, and waits until something was exported there
+  (or the last result shows). On Windows the Host is not the foreground process, so a folder it opens came up behind the browser (my
+  check of `l3.6`): `WindowsForeground` notes Explorer's folder windows before starting Explorer, waits up to 5 s for a new one and brings it
+  to the front by joining the foreground window's input for a moment; this serves every «Abrir…» of the web client. «Copiar ruta» uses `navigator.clipboard`. The `.cvo` is not downloaded through the browser (D145). An export runs in the
+  Host's export worker, so every tab of the project shows the same one, a tab whose project waits for another tab (D156) exports as usual,
+  and leaving the tab or the browser does not stop it (it counts as work for D144).
+- **The profiles page.** «Exportación» joins the side navigation between Modelos and Ajustes (`#/exports`). `exports/ExportProfiles.tsx`
+  ports `ExportProfilesView` with its view model and `ExportProfileDialog`: the table with «De serie» or «Tuyo», target, format and last
+  use, «Editar» for the user's own and «Duplicar» for any, «Nuevo perfil», the subtitle with the export folder and «Cambiar en Ajustes»;
+  the dialog with the name (40 characters, «… copia» made unique for a duplicate), the target, the six formats, the quality (64–320 kbps, or
+  «Sin pérdida»), the rate (48 or 44,1 kHz, Opus 48 only), «Mono», the `.cvo` note, the fixed names and catalog, a name error at the field,
+  and «Eliminar» with the Desktop's question. `exports/text.ts` holds `ExportDisplay`'s texts.
+- **Ajustes.** The Biblioteca group gains the export folder with «Predeterminada» or its note, «Abrir en el Explorador» («Abrir en el
+  gestor de archivos» on Linux) and «Cambiar…» through the folder window.
+- **D167.** `OverlayMaxClipMs` is 10 minutes, Overlay's current Gameplay limit per variant; `Export.Out.Long` names 10 min in both catalogs
+  (`tools/localization/l36_strings.py`, which changes that one text). No other text is new.
+- **Tests.** The `exports` scenario of `--web-fixture` runs the Host with L3.5's fakes and S8's fake encoder (each master copied with a
+  prefix; «hold-export» and «release-export» on the input hold and free it): «Mandalorian» extracted before the Host starts, its first
+  episode Mando's and its second Cara Dune's, exported once to «WAV 48 kHz» for every character, then one of Mando's clips rejected; the
+  profile «MP3 para Discord»; the export folder inside the fixture's data; «Escape from Tarkov» without characters. Playwright, in Spanish
+  and English: the tab's place, the cards with the last profile and every character, the folder's changes with one file to the Recycle Bin,
+  a `.cvo`'s Overlay page with empty Voicelines and «Quedan fuera», another character, an export held with its progress in a second tab
+  and cancelled there, a finished `.cvo` with «Copiar ruta» and the history, the folder exported again, the export folder changed through
+  the folder window with a folder inside the library refused, Ajustes showing it, the profiles page with a new, an edited, a duplicated
+  and a deleted profile and a taken name, «Cambiar en Ajustes», and a project with nothing to export. Every L2 and L3.1–L3.5 check
+  replayed (the project checks now expect seven tabs). C#: S8's long-clip test now expects no clip over Overlay's limit (D167).
+
+## 25. Web parity: Incidencias, reports and the version notice (slice L3.7)
+
+What slice L3.7 builds (D170), from the [L3.7 audit](../../crossvoice-clipper/reports/L3.7-AUDIT-20261209.md): S9's diagnostics and S10's
+reports and version notice (§15, §16) in the web client, the last screens of L3. No mockups were drawn: I chose where the
+diagnostics and the form show (a page and a dialog) and confirmed the other behavior points (D170). The Engine's rules and the Desktop's
+views are unchanged; the Host gains the version notice for the browser version.
+
+- **«Incidencias».** The bottom of the sidebar gains «Incidencias» above the tagline, with the red count of errors recorded since this
+  browser last showed it («99+» above 99) and the Desktop's tooltip (`GET /api/diagnostics/errors?since=`, read again 400 ms after
+  `diagnostics.added`). The moment is kept per browser in `localStorage` (`clipper.issuesSeenUtc`): every tab of that browser shares it
+  through the storage event, and another browser or the WPF app (`desktop.json`) keeps its own. Showing the page, every refresh while it
+  shows and leaving it mark the errors seen, as the Desktop's window does.
+- **The page** (`issues/Issues.tsx`, `#/issues`, selected in the sidebar) ports `DiagnosticsWindow`: «Todo», «Errores» and «Avisos» with
+  their counts, the events newest first with time, icon, message and code (arrow keys move the selection), the selected event's
+  «Detalles técnicos» written as the Desktop writes them (`issues/text.ts`), «Solo en tu equipo · 7 días», «Abrir carpeta de registros»
+  (the PC's file manager through `POST /api/files/reveal` on `GET /api/diagnostics/folder`), «Copiar detalles» with `navigator.clipboard`
+  and «Informar en GitHub» (§30). The Desktop's «solo se muestran los eventos de esta ventana» has no browser form: a tab without its Host shows
+  123 A, and the browser records none of its own failures.
+- **«Informar en GitHub»** (`issues/ReportDialog.tsx`): since S11.4b the Desktop's 121 B as a dialog over the page (§30). L3.7 had
+  ported the report form, which went with the sending (D197).
+- **Ajustes** gains «Ayuda» with «Diagnóstico», «● N errores hoy» (errors since local midnight) and «Ver diagnóstico», which shows
+  «Incidencias». The licenses wait for S11 (D151).
+- **The version notice.** The browser version has no Desktop process, so the Host reads the latest release for it (`UpdateNotice`,
+  `GET /api/update` → `UpdateNoticeDto`): once per Host start, the first time a tab asks, with `UpdateCheck`'s rules and source
+  (`ClipperHostOptions.UpdateSource`, by default the repository from S11 or `CROSSVOICE_CLIPPER_RELEASES_URL`), and records
+  `update.available`, `update.current` or `update.check_failed` as information. Each tab asks four seconds after its first page; a newer
+  release shows «Hay una nueva versión disponible: X» with «Descargar» next to the version at the bottom of the sidebar, which opens the
+  release's https page in a new browser tab. The WPF app keeps its own check in the Desktop process (§16).
+- **Tips.** The footer shows the Desktop's whole list; on Linux the Recycle Bin tip reads «Los proyectos eliminados van a la Papelera»
+  (`Tip.3.Linux`). With `Report.Linux` these are the slice's only new texts (`tools/localization/l37_strings.py`).
+- **Tests.** The `reports` scenario: the first start done, three projects, two errors that name «Mandalorian» and the library (one with a
+  tool's text), a warning and an information event, a release file 1.0.0. Playwright, in Spanish and English: the count and its
+  tooltip, the version notice and «Descargar», Ajustes' errors today and «Ver diagnóstico», the page's filters, selection, details and
+  «Copiar detalles», a reload on `#/issues`, a second tab sharing the seen moment; S11.4b's dialog (§30). C#: the Host's notice (a newer
+  release read once for three tabs and recorded once, the current one, a failed read, no source). «Abrir carpeta de registros» opening a
+  real window is not checked (no automated UI driver).
+
+## 26. Release readiness (slice S11.1)
+
+What slice S11.1 builds (D172–D176), from the [S11 audit](../../crossvoice-clipper/reports/S11-AUDIT-20261209.md) and the
+[S11.1 mockups](../../design/s11.1-release-20261209/README.md): what the installers and the public repository need before they are made,
+and three open NEXT_STEPS items. Both clients change where noted; version 0.20.0.
+
+- **The application icon (111 A).** The sidebar's brand mark on a dark tile, drawn once in `tools/icon/clipper.svg`;
+  `tools/icon/build_icon.py` renders it with headless Edge and writes the Windows `.ico` (16–256 px,
+  `src/CrossVoiceClipper.Desktop/Assets/clipper.ico`, the `ApplicationIcon` of the Desktop and the Host, so the Start menu, the shortcuts
+  and the windows show it), the 256 px PNG for S11.3's Linux menu entry (`tools/icon/crossvoice-clipper.png`, in the Linux build) and the
+  web client's `favicon.svg`.
+- **Clipper's license (D175).** `LICENSE` (the Apache License 2.0, unmodified) and `NOTICE` (Clipper's attribution, which Apache-2.0 §4d
+  makes every redistribution reproduce) at the repository's root, beside the program in the Windows candidate and in the Linux build. The
+  original repository's address joins the NOTICE when S11.4 creates it.
+- **The licenses (112 A).** One source, `Engine/Infrastructure/Licenses/third-party.json`: the components Clipper includes (each with its
+  notice and the full license text Clipper ships: MIT, Apache-2.0 from `LICENSE`, the font's OFL) and those the first start downloads (each
+  with its notice and its upstream address, since it is downloaded with its own license files). Upstream licenses were read from PyPI, Hugging
+  Face and GitHub by `tools/licenses/check_upstream.py` (2026-12-09). `Licenses.Read()` gives `LicensesDto` (`GET /api/licenses`,
+  `HostClient.LicensesAsync`) with Clipper's version, license, NOTICE and full text, both lists and `Notices`, the whole
+  THIRD-PARTY-NOTICES.txt, which `--generate-web` writes into the Desktop's folder and a test keeps equal. Ajustes' row becomes «Licencias»
+  in both clients: the Desktop's `LicensesWindow` (it no longer opens the text file in the system's editor) and the browser's
+  `LicensesDialog`, with Clipper first among «Incluido en Clipper», «Se descarga al primer inicio», «Ver texto» inside the window and
+  «Copiar todo».
+- **A card below the GPU floor (D174, 114 A).** `GpuRequirement.Evaluate` now refuses only what the engine cannot run: no NVIDIA card
+  (`NotFound`), a compute capability below 7.0 or not reported (`Unsupported`, new: the transcription asks CTranslate2 for float16, which
+  needs 7.0, S1 report §2.6; so Pascal is refused, inferred from the libraries' documentation, not run), a driver too old (`DriverTooOld`). Under compute capability 8.6 or 8 GB the card is `BelowFloor` and `IsUsable`: the
+  download, loading the language model, the extraction and the card choice work as with a compatible card. The refusal's help names the
+  GeForce GTX 16 or RTX 20 series onward and recommends an RTX 3070. Both clients show the card's
+  state in amber («por debajo del mínimo») and, while nothing more urgent shows, the permanent amber banner «Tu tarjeta gráfica está por
+  debajo del mínimo», which leaves the first start's information in view. The engine's check after the download stays the real test.
+- **The laughter ResNet is gone.** The prototype's laughter checkpoint, unused since S5 (D96), leaves `audio.sounds` and the inference
+  script; the package is AST's three files (346,432,008 bytes). Its fingerprint changes, so a PC that installed it downloads AST again
+  (only my two PCs, before the first release).
+- **A used launch address (113 B).** A `/launch` with a used, expired or foreign code, or `/` without the cookie, that the user navigated to
+  (`Sec-Fetch-Mode: navigate` or an HTML `Accept`) gets `LaunchPage`: Clipper's look, why the address no longer works and how to open a new
+  tab on Windows and on Linux, in the browser's first language, with the same 403 or 401, no cookie, no script and a CSP that allows only its
+  inline style. Its texts are the catalogs' `Launch.*` keys, read from the web client's generated catalogs embedded in the Host. Calls and
+  launchers still get a bare refusal.
+- **The launchers' language.** `Engine.Client.SavedLanguage` reads the saved language from the application database, read-only, before
+  any Host; the Desktop's start (its loading screen and the 122 A notice) and `Desktop.exe --web` use it, and Windows' language only on a
+  first start or an unreadable database.
+- **The Desktop's export loop.** The Desktop's Exportación skips a character the Host refused as gone, as the browser does (review of L3.6):
+  a removed character remembered as the last one no longer makes it ask for the preview every 120 ms.
+- **Tests.** C#: the GPU rule (Turing below the floor, Pascal, Maxwell and a missing capability unsupported, an old driver first) and a
+  download with a card below the floor; the launch page (Spanish and English, still refused, no cookie, calls and launchers bare); the saved
+  language (none, saved, a broken database); THIRD-PARTY-NOTICES.txt equal to the data, every included component with its text, every
+  downloaded one with its address. Playwright, in Spanish and English: the licenses dialog (both lists, «Ver texto» for Clipper and for
+  FFmpeg, «Copiar todo») and a card below the floor (the `below-floor` scenario: the amber banner and state).
+
+## 27. The Windows installer (slice S11.2)
+
+What slice S11.2 builds (D174, D178–D181), from the [S11.2 audit](../../crossvoice-clipper/reports/S11.2-AUDIT-20261209.md) and the
+[S11.2 mockups](../../design/s11.2-installer-20261209/README.md). Version 0.21.2, done (D183).
+
+- **The build.** `tools/release/Build-Release.ps1` builds the solution and the web client, runs the suite, and publishes the Host and the
+  Desktop **self-contained** for win-x64 into one folder (`artifacts/release/<version>/app`). That folder has one .NET runtime, the web
+  client in `web\`, the inference script, LICENSE, NOTICE and THIRD-PARTY-NOTICES.txt, and no `.pdb`. The script then compiles
+  `tools/release/clipper.iss` with Inno Setup 6.7 (`ISCC.exe`, per user or per machine) into
+  `CrossVoiceClipper-<version>-windows-x64-setup.exe` and writes its SHA-256 beside it (`.sha256`, as sha256sum writes it). The setup is
+  unsigned. `Build-Candidate.ps1` still makes the framework-dependent candidates.
+- **The install.**
+  - Per user (`PrivilegesRequired=lowest`, no UAC) into `{userpf}\CrossVoice Clipper`, which is
+    `%LOCALAPPDATA%\Programs\CrossVoice Clipper`. The folder page is hidden.
+  - A fixed `AppId` (`InstalledCopy.AppId`) ties every version to one install and one per-user uninstall entry.
+  - Windows 10 1809 or later, x64.
+  - The installer downloads nothing; the first start is the app's own.
+  - `[InstallDelete]` empties `web\`, `inference\`, `es\` and `Fonts\` first, so a new version never mixes with an older one's files.
+    It does so only in a folder that already holds Clipper's exe, so `/DIR` pointed at a shared folder empties nothing.
+- **The pages (D178, D181).**
+  - Inno's dark style on Clipper's surface color (`WizardStyle=modern dark includetitlebar`, `WizardBackColor=#141416`).
+  - The side image and the corner image come from `tools/release/build_wizard_images.py`, at 100–200 %, from the icon of 111 A.
+  - **Welcome:** on an update, it says «actualizar a <version>».
+  - **License:** Apache-2.0 as an information page, skipped on an update.
+  - **«¿Cómo quieres usar Clipper?»:** a page of Clipper's own.
+    - En su ventana: «CrossVoice Clipper» in the Start menu.
+    - En el navegador: «CrossVoice Clipper en el navegador», `Desktop.exe --web`.
+    - Las dos: both entries.
+    - «Poner los accesos también en el escritorio» repeats them on the desktop.
+    - An update starts from the previous choice (`RegisterPreviousData`).
+    - Silent installs take `/MODE=app|web|both` and `/NODESKTOP`.
+  - **Progress:** on an update it says that Clipper was closed and that the data and the library are not changed.
+  - **Finish:** «Abrir CrossVoice Clipper», or «… en el navegador» when only the browser was chosen.
+  - Inno's visible Spanish texts are rewritten in «tú» (welcome, license, preparing, installing, finish, exit and uninstall
+    progress). Its rarer error messages keep Inno's «usted». Clipper's own texts are the script's `[CustomMessages]` in Spanish and
+    English.
+- **The language (D179).**
+  - A first install uses Windows' language: Spanish or English, English when Windows' is neither.
+  - An update uses the installed copy's language (`UsePreviousLanguage`), read from `Inno Setup: Language` in the per-user uninstall
+    key.
+  - The Engine keeps that value equal to the saved language (`InstalledCopy.SyncLanguage`, Windows only) at each start, at the first start
+    and when the language changes.
+  - Only a Host that runs from the folder the key names (`Inno Setup: App Path`) writes it, so candidates and the tests never touch an
+    installed copy's key.
+  - The uninstaller's own language is the one of the last install or update. Clipper's uninstall window reads the key's value and shows
+    its texts in that language; Inno's progress window keeps the uninstaller's.
+- **Closing a running Clipper.**
+  - Before files are replaced (`PrepareToInstall`) and before an uninstall, the script lists, through WMI, the
+    `CrossVoiceClipper.Desktop.exe` and `CrossVoiceClipper.Host.exe` processes whose path is inside the install folder. A copy elsewhere,
+    such as a candidate, is never touched.
+  - An interactive setup asks first. It then asks each Desktop to close (`taskkill /PID`: the window closes and its Host stops) and
+    waits up to 20 s.
+  - A Desktop still open after that is never ended by an interactive setup, since a clip draft asks before closing. The setup stops with
+    «Cierra CrossVoice Clipper y vuelve a intentarlo». A silent setup, with nobody to answer, ends it.
+  - The Hosts left, which have no window (the browser version's), are ended at once with `taskkill /F /T`. The Host's job object takes
+    the inference process and llama-server with it, and the Engine resumes interrupted work at the next start (§15).
+  - Restart Manager (`CloseApplications`) is off.
+- **Uninstall (D178 120 B).**
+  - Windows' «Desinstalar» runs `unins000.exe /SILENT /CLIPPERUI`; the script rewrites `UninstallString` at the end of the install. It
+    shows one window of Clipper's own: the question, that the library is not deleted, and an unticked «Borrar también los datos de
+    Clipper». With /SILENT, Inno's own confirmation does not show.
+  - It removes the program folder (and what Python wrote in `inference\`) and the shortcuts. **The library is never touched.**
+  - With the box ticked, or `/REMOVEDATA` on a silent uninstall, it removes only what Clipper creates in its data folder: `models\`,
+    `work\`, `diagnostics\`, `clipper.db*`, `desktop.json`, `host.lock`, `host.json` and `library-move.json`. The folder itself goes only
+    when empty, so a library placed inside it survives.
+  - Nothing is removed from a drive root or from a folder without `clipper.db`.
+  - The data folder is the app's own: `CROSSVOICE_CLIPPER_DATA` when it holds a full path, else `%LOCALAPPDATA%\CrossVoiceClipper`.
+  - Running `unins000.exe` directly, without /SILENT, shows Clipper's window and then Inno's own confirmation.
+  - Windows 11's Settings asks once before running the uninstaller.
+- **The desktop app takes over from a browser version without tabs (D182).**
+  - On its start, when the data folder's note names a running web Host, the Desktop sends `POST /control/handover` with the
+    launcher secret of the note (`ClipperInstance.HandOverAsync`), behind its loading screen.
+  - The Host agrees (202) only with no tab on the event stream, no call in flight and no launch address waiting for its browser.
+    It records `host.handed_over` and stops in order. The Desktop waits up to 30 s for its process to end, then starts its own
+    Host, which resumes the work: the engine's download from `models_wanted`, an extraction as after any stop.
+  - A web Host started by a launcher (`--open`) prints and opens one launch address, so nothing is left «waiting for a browser»
+    once its tab has closed. Until 0.21.2 a second, unused one held off both the hand-over and the idle stop for 60 s.
+  - Otherwise (409, no answer, still running) the Desktop shows 122 A as before. A browser cannot send it, as with every
+    `/control` request.
+- **Tests.**
+  - C#: the hand-over refused with a tab open and with a launch address waiting, never from a browser, and accepted by a web Host
+    without tabs, which stops, frees its note and records why.
+  - C#: the installed copy's language value is written only from the folder the key names, only for Spanish or English, once.
+  - `tools/release/Test-Installer.ps1`, silent, with test builds (`Build-Release.ps1 -TestBuild`: «CrossVoice Clipper Test», its own
+    AppId, never a real install), a temporary install folder, data folder and library, and a Host from another folder running
+    throughout. It covers:
+    1. installing the older version;
+    2. its Host starting with no .NET reachable;
+    3. updating while that Host runs;
+    4. uninstalling with and without the data;
+    5. a folder without `clipper.db` left alone;
+    6. the browser-only choice;
+    7. the desktop shortcuts, made and removed within seconds.
+
+    Not covered: a Desktop window closing during an update, and Clipper's uninstall window, which needs a person.
+
+## 28. The Linux package (slice S11.3)
+
+What slice S11.3 builds (D143, D184–D187), from the [S11.3 audit](../../crossvoice-clipper/reports/S11.3-AUDIT-20261209.md). Version 0.22.0, done (D188).
+Nothing changes for the Windows clients; the Host gains one read-only command line flag.
+
+- **The build.** `tools/release/Build-Release.ps1` makes both releases by default (`-SkipWindows`, `-SkipLinux`; `-AppDir` is Windows
+  only). For Linux it publishes the Host **self-contained** for linux-x64 into `artifacts/release/<version>/linux/crossvoice-clipper-<version>-linux-x64/host`,
+  with the web client in `host/web` and the inference script, and no `.pdb`. Beside it go `install.sh`, `uninstall.sh` and `README.txt`
+  (from `tools/release/linux`, with Linux line ends), `VERSION`, LICENSE, NOTICE, THIRD-PARTY-NOTICES.txt and the 256 px icon of 111 A.
+  `tools/release/build_linux_tar.py` writes `crossvoice-clipper-<version>-linux-x64.tar.gz`, since Windows' `tar.exe` records no
+  execute bits: 0755 for folders, ELF programs (not shared libraries) and shell scripts, 0644 for the rest, owner root without user names,
+  every entry and the gzip header at the last commit's time. Its SHA-256 goes beside it (`.sha256`, as sha256sum writes it). The
+  unpacked folder runs where it is. `Build-Candidate.ps1` keeps the bench build with the tests.
+- **Prerequisites.** Ubuntu 24.04 or 26.04 (Kubuntu included), x86-64; the NVIDIA driver 570.124.06+ (§17); `libvulkan1` and `libgomp1`
+  (llama-server's Vulkan build needs OpenMP, found by the 24.04 check: Kubuntu 26.04 had it, ubuntu-base 24.04 does not); `libicu`, which the Host
+  needs (`InvariantGlobalization` is off) and every Ubuntu desktop has. `install.sh` checks them and only warns, since it installs nothing
+  with sudo and the app's first start already refuses a PC without a usable GPU.
+- **`sh install.sh [--yes] [--desktop | --no-desktop] [<folder>]`**, as the user (root is refused):
+  - The program goes to `~/.local/opt/crossvoice-clipper` (D184), or to `crossvoice-clipper` inside a folder given, apart from the
+    data folder `~/.local/share/CrossVoiceClipper` (§17). Always a folder of its own, so an update or an uninstall never meets anything else.
+    The given folder is resolved to its real path, so a symbolic link in it changes nothing below.
+  - A `crossvoice-clipper` folder that exists must be empty or an installed Clipper holding only its own entries. `install.sh` writes
+    `INSTALLED` into its copy: the version, then the copy's top-level entries; 0.22.0's first build wrote the version alone, and the
+    package's fixed entries stand in for that list. A copy holding anything else is neither updated nor uninstalled; the script says so and
+    changes nothing. An unpacked package, which has no `INSTALLED`, is never taken for an installed copy.
+  - The copy goes to `<folder>.new-<pid>`, then the old folder is renamed aside, the new one renamed in and the old one removed, so a
+    failed copy leaves the installed version as it was. Ctrl+C, a hang-up or a TERM removes the half-made copy and brings back a version
+    already moved aside; a later install removes the `.new-*` and `.old-*` folders of one that was cut off. Only a folder that is an
+    installed Clipper holding only its own entries is ever removed.
+  - On an update, a Clipper running from the install folder is closed first. That is every process of the user whose `/proc/<pid>/exe`
+    is inside the install folder, whatever data folder it uses, as the Windows setup lists them by path (§27). After asking, each gets
+    SIGTERM. The Host stops in order (§18) and its children die with it (§17); the Engine resumes the work at the next start (§15). A
+    process still running after 20 s stops the script. A copy elsewhere, such as a bench build, is never touched.
+  - It writes `~/.local/share/applications/crossvoice-clipper.desktop`: `Name=CrossVoice Clipper`, `Comment` and `Comment[es]`, `Exec` the
+    installed Host quoted as the Desktop Entry spec asks, with `--web --open` (§18), `Icon=crossvoice-clipper`, `Terminal=false`,
+    `StartupNotify=false`, `Categories=AudioVideo;Audio;` and `X-CrossVoice-Clipper=true`, which marks the files the scripts may remove. The icon goes to
+    `~/.local/share/icons/hicolor/256x256/apps/`. The menu is refreshed with `update-desktop-database` and, on KDE, `kbuildsycoca6`.
+  - It asks «¿Poner también un acceso en el escritorio? [S/n]» (D186), yes by default on a first install and, on an update, yes when one
+    exists. The shortcut is the same entry in XDG's desktop folder, executable, marked trusted for GNOME's desktop with `gio`.
+  - It never touches the data folder or the library.
+- **`sh uninstall.sh [--yes] [--remove-data | --keep-data]`**, copied into the install folder; from an unpacked package it refuses
+  and names the installed one, and a copy holding anything else is refused as above. It first asks «¿Borrar también los datos de Clipper
+  …? [s/N]», no by default, before anything is closed or removed, so Ctrl+C there changes nothing. With yes, a Clipper from another folder
+  (a bench build) that holds the data folder, from its `host.json`, stops the script with nothing changed. It then closes a running Clipper
+  as `install.sh` does. It removes the menu entry and the desktop shortcut (only files with Clipper's mark), the icon and the program. With yes, it removes only what Clipper creates in the data folder, as the Windows
+  uninstaller does (§27), and the folder only when left empty. Nothing is removed in a folder without `clipper.db`, nor in `/` or `$HOME`.
+  The library is never touched.
+- **Their language (D185).** The root and x86-64 checks speak the system's language, before any program of the package runs. Then Clipper's saved language, read by the package's own Host with `--saved-language --data <folder>`
+  (`SavedLanguage.Read`, read-only; it prints `es`, `en` or an empty line and starts nothing, since the shell has no `sqlite3`). Otherwise the
+  system's: Spanish for `LC_ALL`, `LC_MESSAGES` or `LANG` starting with `es`, English otherwise. The texts are one table per script in both
+  languages; the menu entry's comment follows the desktop's language.
+- **The data folder** the scripts use is the Host's: `$CROSSVOICE_CLIPPER_DATA` (a relative one from the current folder), else
+  `$XDG_DATA_HOME` (when absolute) or `~/.local/share`, plus `CrossVoiceClipper`.
+- **Exec quoting.** Inside the quotes `"`, `` ` ``, `$` and `\` take a backslash, and the value's own escaping doubles every backslash
+  again (four for a literal backslash); `%` is doubled.
+- **Tests.**
+  - C#: `--saved-language` prints nothing before a first start and the saved language after it, creating nothing and writing no note.
+  - `tools/release/Test-LinuxPackage.sh`, on the Linux PC with `HOME` pointed inside a work folder under `~/clipper-bench`, so the real menu,
+    desktop, data and library are never touched. Its 55 checks cover:
+    1. the archive's modes, owner and contents, and the unpacked Host running;
+    2. a first install with the system's language: menu entry valid by `desktop-file-validate`, icon, shortcut, no data folder created;
+    3. an update from a newer package, data and library byte for byte unchanged, nothing left beside the install folder;
+    4. the saved language over `LANG`;
+    5. an update while the installed Host runs, which is closed and frees its note;
+    6. a folder that is not Clipper refused, and the package's own `uninstall.sh` refused;
+    7. uninstall keeping the data;
+    8. uninstall removing it, with a library inside the data folder surviving;
+    9. a data folder without `clipper.db` left alone;
+    10. a folder with spaces given on the command line, its other files kept by an update and an uninstall;
+    11. a file that is not Clipper's in the install folder, refused by both;
+    12. a copy with the version alone in `INSTALLED` updated;
+    13. a folder reached through a symbolic link, its running Host still closed;
+    14. `--remove-data` refused while a Clipper from another folder holds the data;
+    15. the questions in a pseudo-terminal (`script`): «n» to the shortcut, «n» to closing Clipper, then the data question and Enter.
+  - `tools/release/Test-Ubuntu2404.sh` (D187): Canonical's ubuntu-base 24.04 root file system, checked against its SHA256SUMS, with
+    `libicu74`, `libvulkan1`, `libgomp1` and curl added inside it, run with `bwrap` as an unprivileged user. It installs the package, starts the Host,
+    opens its launch address and reads the page and `/api/status`, and runs the engine's Python imports, llama-server, FFmpeg, Deno and yt-dlp
+    from a models folder mounted read-only, with the GPU passed through when present. This is a container check: glibc 2.39 and 24.04's libraries,
+    the host's kernel and driver, no 24.04 desktop.
+  - `tools/release/check_link_trash.py`: a live check with an installed package and a data folder whose `models/` is hard-linked. It
+    adds a link to a project and waits for yt-dlp, with the pinned Deno Clipper always gives it, and FFmpeg to make the FLAC copy (the
+    language waits for the audio models when that data folder has not provisioned them). It then deletes the project without «permanent»
+    and reads its freedesktop.org Trash entry.
+
+## 29. Public repository, CI and signing (slice S11.4)
+
+What slice S11.4 builds (D189–D195), from the [S11.4 audit](../../crossvoice-clipper/reports/S11.4-AUDIT-20261209.md). Version 0.23.0.
+Nothing changes for the user apart from the version notice now reading the real repository.
+
+- **The repository.** `CrossVoice/CrossVoiceClipper` on GitHub (D190). `UpdateCheck.RepositoryLatest` is
+  `https://api.github.com/repos/CrossVoice/CrossVoiceClipper/releases/latest`; GitHub's «latest» is the newest published release, never a
+  draft or a pre-release, and until the first one it answers 404, recorded as information (§16). `CROSSVOICE_CLIPPER_RELEASES_URL` still
+  overrides it, and the web fixture and the tests never read it (they pass their own source or none). NOTICE names the author and the
+  repository's address (D175).
+- **Signing (D189).** `tools/release/Sign-Files.ps1 -Mode real|test -Files …` signs in **one** `signtool` call (the Windows SDK's x64
+  one, its SHA-256 printed): `real` picks the Certum certificate of the SimplySign virtual card by its SHA-1 thumbprint from the current
+  user's store, with SHA-256 digests and Certum's RFC 3161 timestamp (`http://time.certum.pl`); `test` uses a throwaway PFX made by
+  `New-TestCertificate.ps1` (OpenSSL, 60 days, never imported, in `.local/publish/test-cert`), with no timestamp. A file that is already
+  signed is refused, and each file is checked afterwards (signer thumbprint; `Valid` and timestamped in real mode).
+  `Build-Release.ps1 -Sign real -Thumbprint <sha1>` (or `-Sign test`) signs every PE file of `app\` that carries no signature (Clipper's
+  own and the unsigned third-party ones such as `e_sqlite3.dll`; Microsoft's runtime files are already signed and left as they are),
+  refuses to go on if any is left, then passes Inno Setup a `clipper` sign tool (`/DSigned=1`, `SignTool=clipper`,
+  `SignedUninstaller=yes`) that calls `Sign-Files.ps1` for the uninstaller and the setup. `Test-Installer.ps1` checks that a signed
+  setup installs an uninstaller and programs signed by the setup's own signer.
+- **CI** (`.github/workflows/ci.yml`), on every push to `main`, every pull request and by hand, read-only permissions, actions pinned to
+  commit hashes: on `windows-latest` the whole solution in Release (warnings are errors), the suite with `--evidence`, the web build and
+  Playwright with Chromium against the Release test program (Firefox on Windows Server has no audio device, so a played clip never
+  ends; Firefox runs on my PC); the checks resolve their temporary folder to its real path, since the runner names it in the short
+  8.3 form; on `ubuntu-latest` the test project (Engine and Host; the WPF Desktop is
+  Windows only), the suite, the web build and Playwright with Chromium. The results are kept 14 days as workflow artifacts. Nothing needs a
+  GPU, a model or a model host.
+- **Release drafts** (`.github/workflows/release.yml`, D191, D192), on a tag `v<major>.<minor>.<patch>[-suffix]`: the tag's numbers must
+  equal `Directory.Build.props`'s version; `Build-Release.ps1 -SkipWindows` builds and tests the Linux package; `gh release create`
+  makes a **draft** (a pre-release for a suffix such as `-rc.1`) with the tar.gz and its `.sha256`, with the job's own token
+  (`contents: write` on that job only). The Windows setup is built and signed on the author's PC and added to the same draft; publishing
+  is a manual click.
+- **Checks of the repository's content.** `tools/publish/scan_history.py <repo> --private <patterns.json>` reads every blob reachable
+  from every ref, every commit's identity and message and every ref name. Generic rules (user folders, Linux homes, emails, private IPv4
+  addresses, tokens, keys, paths that must never be in history) and private patterns from a file outside Git (names,
+  user names, whose values are never printed) apply to every version; rules marked `"scope": "tree"`
+  apply to the last tree and to commit messages. Known invented examples are allowed by exact value. `tools/publish/check_workflows.py`
+  parses the workflows and checks their triggers, permissions, pinned actions, expression contexts and the repository paths they name,
+  since `actionlint` and `act` are not available here.
+
+## 30. Report on GitHub (slice S11.4b)
+
+What slice S11.4b builds (D197–D199), from the [S11.4b audit](../../crossvoice-clipper/reports/S11.4b-AUDIT-20261209.md) and screen 121 B
+and sheet 122 of its [mockups](../../design/s11.4b-github-20261209/README.md). Version 0.24.0. Clipper sends no report: the sending code,
+its routes, settings and texts are gone, and S10's preview and replacer (§16) remain.
+
+- **The text** (`Engine.Client.ReportIssue`, and `issues/text.ts` `issueText` in the web client, which writes the same):
+  English, for whoever reads the issue. A heading, one line, then one fenced code block with Clipper's version and the interface
+  language, the OS, the graphics card with its memory and driver, the count of errors and warnings of the last 7 days, and one block
+  per event: its UTC time, level and code, its English title on one line, its data on one line, and its detail (continued lines
+  indented) or «‹a tool's text, left out›». The fence is longer than any run of backticks in the text, so nothing in it renders as
+  Markdown or mentions a user. Control characters, direction marks and half characters are left out. The replaced words are asked in
+  English («‹file 3›»). The newest events that fit in 60,000 characters go (GitHub refuses a body over 65,536), and the count line says
+  «the newest N go».
+- **Desktop** (`ReportWindow`, `ReportViewModel`, 121 B). The diagnostics window's «Informar en GitHub» opens it, modal and one at a
+  time. It gathers the preview when it opens, shows the text read-only and selectable, the size, «Nunca se incluyen…» and «Las
+  incidencias de GitHub son públicas»; «Copiar» puts it on the clipboard («Copiado» for two seconds); «Copiar y abrir GitHub» also opens
+  `https://github.com/crossvoice/CrossVoiceClipper/issues/new?template=bug_report.yml` in the default browser and closes. When the
+  clipboard fails, the text is selected, «No se pudo copiar» shows and GitHub is not opened; a preview that could not be gathered offers
+  «Reintentar».
+- **Web** (`issues/ReportDialog.tsx`). The same as a dialog over «Incidencias», with `navigator.clipboard.writeText` and a new browser tab
+  (`noopener`).
+- **The issue form** (`.github/ISSUE_TEMPLATE/bug_report.yml`): what happened, the steps, the diagnostics to paste and where Clipper runs;
+  blank issues stay allowed for suggestions.
+- **Network.** Besides model and tool downloads, Clipper's only contact is the anonymous release check (§16). The address of the new
+  issue carries no data.
+- **Tests.** C#: the exact text for one preview, no card and no events, the 60,000-character cut keeping the newest, a fence longer than
+  the text's backticks, titles and data on one line, control characters left out; the Host keeps only the preview route. Playwright, in
+  Spanish and English: the text with the replaced words and the tool's text left out, «Copiar» (the clipboard's text checked with
+  Chromium), «Copiar y abrir GitHub» opening the issue address and closing, a refused clipboard selecting the text without opening
+  GitHub. ui-render: 101 A with the new button and 121 B in both languages, checked for the names it must not hold.

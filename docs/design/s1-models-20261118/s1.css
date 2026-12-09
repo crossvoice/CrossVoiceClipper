@@ -1,0 +1,63 @@
+/* Slice S1 additions on top of clipper.css and the approved s0.css (2026-11-18).
+   Components the SD and S0 mockups did not need: the version in the caption, disabled
+   navigation entries one by one, a navigation entry with download progress, the import
+   tile, grouped table rows, inline messages under a row, and the sheet pages. Once the
+   I choose, the approved ones move into clipper.css and VISUAL-SYSTEM.md. */
+
+/* Caption: the version next to the name, as the built S0 candidate (D59) */
+.titlebar .capver { margin-left: 8px; color: var(--secondary); font-size: 12px; }
+
+/* Navigation: entries not built yet are grey one by one (as the S0 candidate) */
+.nav a { position: relative; }
+.nav a.disabled { color: #6E6D75; }
+.nav a .prog { margin-left: auto; font-size: 12px; color: var(--accent); font-weight: 600; }
+.nav a .mini { position: absolute; left: 11px; right: 11px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.nav a .mini > i { display: block; height: 100%; background: var(--accent); }
+
+/* Buttons and states */
+.btn.disabled { opacity: .45; }
+.link { color: var(--accent); font-size: 12px; white-space: nowrap; }
+.bar.warn > i { background: var(--warning); }
+.bar.err > i { background: var(--error); }
+.bar.thick { height: 8px; border-radius: 4px; }
+
+/* Active model strip: the hero panel in its failure state */
+.panel.hero.err { background: linear-gradient(90deg, #2A1416 0%, #1C1213 55%, #141416 100%); border-color: #6b3434; }
+
+/* Model tiles and the import tile */
+.mtile { width: 44px; height: 44px; border-radius: 10px; background: var(--selected-soft); border: 1px solid #2b5a8a; display: flex; align-items: center; justify-content: center; flex: none; }
+.tile-dashed { border: 1px dashed #55545B; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; justify-content: center; }
+
+/* Grouped table rows */
+tr.group td { font-size: 12px; letter-spacing: .06em; font-weight: 600; color: var(--muted); padding: 14px 10px 6px; border-bottom: 1px solid var(--border); }
+td.num { white-space: nowrap; }
+tr.flat td { border-bottom: 0; padding-bottom: 4px; }
+tr.under td { padding-top: 0; }
+
+/* Inline messages: a problem shown right where it happens (23 B) */
+.inline { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; }
+.inline.err { background: #1C1213; border-color: #6b3434; }
+.inline.warn { background: #1C1810; border-color: #6b5730; }
+.inline.info { background: var(--selected-soft); border-color: #2b5a8a; }
+.inline .t { font-weight: 600; }
+.inline .s { color: var(--secondary); margin-top: 2px; }
+
+/* Radio dot inside a setting row (21 C) */
+.rdot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--secondary); position: relative; display: inline-block; }
+.rdot.on { border-color: var(--accent); }
+.rdot.on::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--accent); }
+
+/* Sheet pages: several states or cases side by side, as S0's screen 18 */
+body.sheet { background: #0E0E10; }
+.board { padding: 34px 56px; width: 1600px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; }
+.board .eyebrow { color: var(--accent); }
+.board h1 { font-size: 30px; margin: 6px 0 4px; }
+.board .lead { font-size: 14px; color: var(--secondary); max-width: 1300px; line-height: 1.5; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; margin-top: 20px; flex: 1; min-height: 0; }
+.case { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.case .ccap { font-size: 12px; font-weight: 600; letter-spacing: .05em; color: var(--text); text-transform: uppercase; }
+.case .ccap span { color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.case .stage { background: var(--window); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; }
+.states { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; }
+.state-cap { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; font-size: 13px; color: var(--secondary); }
+.state-cap b { color: var(--text); font-weight: 600; font-size: 14px; }

@@ -1,0 +1,483 @@
+# First-version roadmap
+
+Settled on 2026-11-18 (D54). The Linux and web milestone (L0–L3) was added before S11 on 2026-12-08 (D140).
+
+End-to-end plan from an empty repository to the finished first version. Every slice:
+
+- leaves a cumulative, runnable local candidate (D7);
+- preserves everything finished before it;
+- is tried by hand and closed before the next slice starts.
+
+Decisions are cited as D1, D2, ... (see [DECISIONS](DECISIONS.md)). Slices run in the
+order below.
+
+**Visual design gate (D52, D53):** every slice with interface work first draws PNG
+mockups of its screens, keeps one per screen, then implements them.
+
+- Mockups are HTML rendered to PNG, with two or three alternatives per screen.
+- They live under `docs/design/<topic>-<date>/` with their HTML sources and a README.
+- The README records the alternatives and the one kept.
+
+## Order
+
+| Slice | Name | Depends on |
+| --- | --- | --- |
+| SD | Visual direction | — |
+| S0 | Foundation | SD |
+| S1 | Model hosting and provisioning | S0 |
+| S2 | Categories, templates and settings | S0 |
+| S3 | Sources and acquisition | S2 |
+| S4 | Preparation and voices | S1, S3 |
+| S5 | Speech and special-sound extraction | S4 |
+| S6 | Special sounds — joined to S5 (D96) | — |
+| S7 | Editing in the Library (D106) | S5 |
+| S8 | Exports | S7 |
+| S9 | Robustness, retention and performance | S8 |
+| S10 | Error reports and version notice | S0 |
+| L0 | Linux bench (D140, D142) | S10 |
+| L1 | Portable Engine and Host | S10; its Linux checks need L0 |
+| L2 | Web client foundation (D141) | L1 |
+| L3 | Web parity (L3.1–L3.7) | L2 |
+| S11 | Installer and first-version acceptance, on Windows and Linux (S11.1–S11.6, D172) | S5, S9, S10, L3 |
+
+## SD · Visual direction
+
+Fixes the visual direction before any interface is built (D52, D53).
+
+- Take CrossVoice Overlay's visual language from its **latest published version**:
+  installer 0.15.01, CrossVoice commit `f1c07205`, at the time of D53. Use the source
+  at that commit and the installed application, not Overlay's older mockups.
+- Derive Clipper's visual system: colors with the blue accent (D39), typography,
+  components and states.
+- Draw PNG mockups of the main screens, with two or three alternatives each:
+  - the project overview;
+  - sources;
+  - voices;
+  - extraction;
+  - review;
+  - library and export;
+  - global management (models, categories and templates, export profiles).
+
+**Deliverable:** the visual system and the mockups under `docs/design/`.
+
+**Acceptance:** I choose an alternative per screen.
+
+**Progress (2026-11-18):** done (D55, D56). See the
+[visual system](../design/visual-system/VISUAL-SYSTEM.md) and the
+[mockups](../design/sd-visual-direction-20261118/README.md).
+
+## S0 · Foundation
+
+Builds the skeleton that every later slice extends.
+
+- .NET 10 solution with three main projects (D50), plus tests:
+  - `CrossVoiceClipper.Engine`: GUI-independent, with domain, use cases, pipeline and
+    infrastructure as internal layers;
+  - `CrossVoiceClipper.Host`: the long-lived Engine process with the local API and
+    progress events;
+  - `CrossVoiceClipper.Desktop`: the WPF client of the Host's API.
+- Application storage and per-project storage with versioned migrations; library root
+  with one subfolder per project (D16).
+- Spanish and English resource catalogs with stable keys (D10).
+- The visual system chosen in SD, implemented as Clipper's own styles, without code
+  dependencies on Overlay (D39, D51).
+- Typed errors and a local diagnostics panel.
+
+**Candidate:** the application starts, lets the user choose the library root and the
+language, and creates, opens, renames and deletes empty projects.
+
+**Acceptance:** build and tests pass; I check the look and the project basics.
+
+**Progress (2026-11-18):** screens and behavior chosen (D58,
+[mockups](../design/s0-foundation-20261118/README.md)); corrections and the loading screen
+after my check (D59); done (D60). See [PROJECT_STATE](PROJECT_STATE.md).
+
+## S1 · Model hosting and provisioning
+
+- Measure both model-hosting options on the same fixtures and criteria, and record the
+  result as a decision (D42). The fixtures are a small audio set from real projects
+  that I provide, never committed.
+- Guided first-start download that shows size and GPU memory and verifies each file
+  (D38).
+- Global model library and active model (D11), with the recommended LLM list starting
+  with Qwen 3.5 (D44).
+
+**Candidate:** the needed models are installed and verified, and the active LLM loads.
+
+**Acceptance:** the measurement report settles the hosting choice, and I also
+check the download assistant.
+
+**Progress (2026-11-18):**
+- measurement done; I chose option B (D63) from the
+  [report](reports/S1-MODEL-HOSTING-20261118.md);
+- screens chosen and redrawn (D65–D67) from the
+  [mockups](../design/s1-models-20261118/README.md);
+- **done (D68)** with the candidate `artifacts/candidates/s1`; two display defects found
+  in my check are corrected in `artifacts/candidates/s1-fix`.
+
+See [PROJECT_STATE](PROJECT_STATE.md).
+
+## S2 · Categories, templates and settings
+
+- Global category catalog and versioned templates (D12, D21).
+- Built-in templates «Game communication» and «Squire Boy» (D28), with definitions
+  drafted from the prototype's suggestions and then reviewed (D43).
+- Project creation from a template, per-project category switches (D36), and the
+  template update flow with an impact preview (D21).
+- Global settings (D70):
+  - audio settings, with a per-project override (D14);
+  - the voice threshold default (D15), tuned per voice in S4;
+  - the duration limit (D19), global only.
+
+**Candidate:** projects are created from either template, and categories are managed
+globally.
+
+**Acceptance:** I settle the category definitions and try the management flow.
+
+**Progress (2026-11-18):** screens chosen (D69) from the
+[mockups](../design/s2-categories-20261118/README.md); behavior and the
+[definitions](reports/s2-category-definitions/REVIEW.md) settled (D70); sound categories added
+to the built-in templates (D71). After the first check: editable built-in templates (D72), the
+prototype's arrangement with its suggestions (D73) and no groups (D74). Done (D75).
+
+## S3 · Sources and acquisition
+
+- Local video or audio files, folders, and individual YouTube or Twitch links
+  downloaded locally (D25).
+- Content-based identities (no absolute paths in identities).
+- Preview and an optional range for a single file.
+- Automatic language detection per source with manual correction (D18).
+
+**Candidate:** sources of each type are added to a project and are ready for preparation.
+
+**Acceptance:** I add a file, a folder and a link.
+
+**Progress (2026-11-18):** started. Audio copy in the project (D76), a yt-dlp that updates itself
+(D77) and watched folders (D78); screens 41 B, 42 A with C and 43 A chosen from the
+[mockups](../design/s3-sources-20261118/README.md), with their behavior settled (D80). Candidate
+`artifacts/candidates/s3` (0.4.0) built and reviewed. In my check: the doubtful-language
+rule (D81), a project that changes template (D82) and templates without versions (D83), in
+`artifacts/candidates/s3-fix`. Done (D84).
+
+## S4 · Preparation and voices
+
+- Transcription, speaker embeddings and sample selection, using the hosting chosen in S1.
+- Voices per project (D13), each with its own threshold (D15).
+- Confirmation flow: a single question for a single-voice source, or sample
+  confirmation per character for multi-voice sources. Only human-confirmed samples
+  become references.
+
+**Candidate:** voices are confirmed on a single-voice source and on a multi-voice source.
+
+**Progress (2026-11-19):** started from the finished S3 (D84, `9bbc12e`). A single-voice source is
+answered with one question inside the Voices tab (D85), and confirmed voices serve the whole project
+(D86). From the [S4 mockups](../design/s4-voices-20261119/README.md) I chose 51 A, 52 A, 53 A and
+54 B and settled the twelve points of behavior (D87); the fixture measurement in `research/s4-voices/`
+led to a new strictness scale (D88). Candidate `artifacts/candidates/s4` (0.5.0) built, tested, run live
+and reviewed. My checks led to exact listening (D89), a character checked in its own page
+(D90), the automatic strictness (D91), «Es X, con ruido» and the answers next to the phrase (D92), the
+learning meter (D93), the suggestions first and samples that end whole (D94), through candidates s4.1
+to s4.6. Done with `artifacts/candidates/s4.6` (0.5.6) (D95).
+
+**Acceptance:** I confirm voices on real sources.
+
+## S5 · Speech and special-sound extraction
+
+- One queue per project, with pause, resume and cancel; only the open project is
+  processed (D40). The user starts it with «Extraer»; sources prepared later join it by
+  themselves (D98).
+- Detection of laughter, screams, crying and whimpering, and sighs and effort sounds (D35) as a
+  preparation step, attributed to voices and mapped to the active template's categories such as Laugh,
+  Battlecry or Whinging (D96); the model is chosen by a fixture measurement first, on public data
+  and a short check of my own on real detections (D100).
+- Classification with the local LLM against the project's active categories.
+- Controls (voice, category, boundaries, background) and automatic publication of safe
+  clips only (D24).
+- Noise reduction (D14) on the GPU for clips with background noise and phrases marked «con
+  ruido» (D92); a cleaned clip publishes when its voice is still recognized (D99).
+- 48 kHz mono WAV masters within the duration limit (D19, D20).
+- Catalog data including the classifying model (D22).
+- Non-blocking translation into the interface language (D32).
+- The «Biblioteca» tab, read-only: the project's published and pending clips, to listen to (D97).
+
+**Candidate:** a real source produces published and pending clips, speech and special sounds.
+
+**Progress (2026-11-19):** started from the finished S4 (D95, `6543b2a`) with D97–D100; the fixture
+measurement in `research/s5-extraction/` led to D101–D104, and I chose 61 A and 62 A (D105) and
+editing in the Library in S7 (D106). Candidate `artifacts/candidates/s5` (0.6.0) built, tested, run live
+on my Tarkov videos and reviewed; my first notes made `s5.1` (0.6.1), with
+the prototype's model console inside the active file's row. Done with `artifacts/candidates/s5.1` (0.6.1)
+(D107).
+
+**Acceptance:** I listen to the results of a real extraction, special-sound clips included.
+
+## S6 · Special sounds
+
+Joined to S5 (D96): detection, attribution to voices and mapping to the template's categories are built
+with the speech extraction, so clips, review and publication serve both.
+
+## S7 · Editing in the Library
+
+- The prototype's clip-by-clip editor inside the Library, screen 62 A (D37, D106); pending clips are a
+  filter, with no separate «Revisión» tab:
+  - listening with context;
+  - approve and reject;
+  - trim, split and join;
+  - re-categorize;
+  - undo with backups.
+- Library search, on top of S5's read-only list (D97).
+- Clips marked with their model after a model change, and explicit per-project
+  reclassification (D22).
+- Opened on 2026-11-19 with D108–D113: rejected clips in a «Rechazados» filter (D108), extracting a whole
+  Library again with the choice to keep what was reviewed (D109), corrections that do not teach the Clipper
+  yet (D110), screen 71 A (D111), the sixteen behavior points with the prototype's context (D112) and a
+  draggable divider between the table and the editor (D113).
+
+**Progress (2026-11-20):** started from the finished S5 (D107, `6fd0b20`) with D108–D113. Candidate
+`artifacts/candidates/s7` (0.7.0) built, tested, measured on a copy of my project and reviewed;
+my first notes made `s7.1` (0.7.1), with whole sentences and categories that span
+sentences (D114). Done with `artifacts/candidates/s7.1` (0.7.1) (D115).
+
+**Candidate:** the full review loop works on real clips.
+
+**Acceptance:** I review a real project's pending clips.
+
+## S8 · Exports
+
+- Export profiles (D17) and the four built-in ones (D29), with the encoding of D45.
+- Fixed file naming (D26).
+- JSON and CSV catalog with the fields of D48 (D30).
+- Minimal `.cvo` (D23, D27, D46):
+  - one character, on one page;
+  - slots with variants;
+  - Opus audio.
+
+  Confirm against CrossVoice Overlay's import rules which fields are required. If
+  Overlay needs a change to accept it, that change is a separate task in
+  the CrossVoice repository (D51).
+- Opened on 2026-11-20 after the [contract check](reports/S8-CVO-CONTRACT-20261120.md) of Overlay's import, with
+  D116–D119: one page in the Classic style (D116), one global export folder (D117), exporting again synchronizes
+  the folder (D118) and names with their words joined (D119).
+- From the [S8 mockups](../design/s8-exports-20261120/README.md): 81 B and 82 B (D120), and the sixteen behavior points
+  with every active category as a Voiceline, empty ones too, and long clips in the `.cvo` (D121).
+
+**Progress (2026-11-20):** built from the finished S7 (D115, `e2f3fa7`) with D116–D121. Candidate
+`artifacts/candidates/s8` (0.8.0), tested, exported live on a copy of my project with every profile, its `.cvo`
+accepted by the installed Overlay's own import code, and reviewed (13 findings fixed). I exported
+my «Thomas Sowell» project to Overlay (held for review there for 12 clips over 10 s) and closed S8 (D122).
+
+**Candidate:** a project exports to every profile.
+
+**Acceptance:** I import a generated `.cvo` into Overlay and completes it there.
+
+## S9 · Robustness, retention and performance
+
+- Retention and cleanup of caches, tasks and temporary files.
+- Recovery paths for the failures found in the prototype audit:
+  - a persistent save failure;
+  - disconnected sources;
+  - resuming with a resident model.
+- No repeated full hashing of large files.
+- Diagnostics without technical text in the main interface.
+
+**Progress (2026-12-07):** built from the finished `s8.3` (D126, `524e84d`) with D127–D131. Candidate
+`artifacts/candidates/s9` (0.9.0): retention sweeps, the library move journal, no full hashing again, the classifier's sentence
+format, audio tracks chosen when adding and «Ver diagnóstico» in error messages; 250 tests and a review of the changes (14 findings
+fixed). I checked the track step with generated test videos and the error messages sheet, and
+closed S9 (D132).
+
+**Candidate:** failure drills pass and disk use stays bounded.
+
+**Acceptance:** automated drills plus my check of the error messages.
+
+## S10 · Error reports and version notice
+
+- Consented error reports without audio, transcripts or voice profiles (D33); since S11.4b the user posts them on GitHub (D197).
+- The new-version notice that reads the published version file (D41).
+
+**Progress (2026-12-07):** opened from the finished S9 (D132, `11806cf`) with the [audit](reports/S10-AUDIT-20261207.md) and
+D133–D138: Clipper on GitHub and the website, not Steam; reports without an account, started as in Overlay, with Clipper's areas
+and the last 7 days; the version from the latest GitHub release; one real test report; screens 101 A, 102 B and 103 A.
+Candidate `artifacts/candidates/s10` (0.10.0). My test report from `s10` arrived on 2026-12-08 (D137). **Done on 2026-12-08 (D139).**
+S11.4b replaced the sending with «Informar en GitHub» (D197).
+
+**Candidate:** a consented test report arrives marked as Clipper, and the notice
+appears for a test version.
+
+**Acceptance:** I see the test report arrive and the notice in the app.
+
+## L0 · Linux bench
+
+The Linux and web milestone (D140) starts here, before S11. Linux is tested on my second PC, with an RTX 3080 and
+Kubuntu (D142); everything that can be tested on Windows is tested on the RTX 5090 PC.
+
+- I install Kubuntu (Ubuntu LTS, D143) with the NVIDIA driver; I prepare the steps and how builds and
+  evidence move between the two PCs.
+- The engine's parts measured on Linux outside the .NET Host:
+  - the Python inference process with a Linux wheel lock and its CUDA libraries;
+  - llama-server's Linux Vulkan build;
+  - FFmpeg, Deno and yt-dlp for Linux.
+- The RTX 3080 against the GPU floor (D62).
+
+**Candidate:** a measurement report.
+
+**Acceptance:** the report, and the bench ready for L1.
+
+**Progress (2026-12-08):** the [setup steps](reports/L0-KUBUNTU-SETUP-20261208.md): Kubuntu 26.04.1 LTS, Ubuntu's NVIDIA driver with
+Secure Boot on, Vulkan, and SSH with a key from the Windows PC (or a USB stick) to move builds and evidence. I installed
+Kubuntu 26.04.1 on the PC, which has an RTX 3080 Ti, and ran L1's Linux evidence there over SSH; the
+[bench report](reports/L0-LINUX-BENCH-20261208.md). **Done on 2026-12-08 (D146).**
+
+## L1 · Portable Engine and Host
+
+- The Engine and the Host target `net10.0`; the Desktop keeps `net10.0-windows` (D140).
+- Platform adapters for the twelve Windows ties of the [audit](reports/LINUX-WEB-GUI-AUDIT-20261207.md) §3:
+  - the two latent Linux bugs fixed;
+  - the report redactor and the OS version for Linux.
+- The model catalog per OS: the Linux wheel lock and tools.
+- The loopback HTTP transport with its protections, beside the named pipe.
+- The test suite on Windows and Linux.
+
+The parts that need no Linux PC do not wait for L0.
+
+**Progress (2026-12-08):** opened from the finished S10 (D139, `caf9272`) with the [audit](reports/L1-AUDIT-20261208.md), with no
+open questions. Built: the Engine, the Host and the tests on `net10.0`, the adapters with the two latent bugs fixed, the redactor's
+Linux paths and the OS in reports, the catalog per OS (Windows' fingerprints unchanged), the loopback transport, the suite on both
+OSes (Technical Architecture §17). Candidates `artifacts/candidates/l1` (0.11.0, Windows) and `l1-linux.tar.gz`. I checked
+`l1` on Windows with my data (2026-12-08). On the Kubuntu PC, candidate `l1.1` (two test fixes) passed the suite (269
+passed, 16 skipped for Windows), the engine's download and check, and S5's live chain. **Done with `l1.1` on 2026-12-08
+(D146).**
+
+**Candidate:** the Windows desktop candidate, with its behavior unchanged, and the Linux Host running the test suite and
+S5's live chain on the Kubuntu PC.
+
+**Acceptance:** my regression check on Windows, and the Linux evidence.
+
+## L2 · Web client foundation
+
+- `src/CrossVoiceClipper.Web` in React and TypeScript (D141), served by the Host from the same origin.
+- The launcher, and the Host stopping only when its work is done and no tab has been open for a while (D144).
+- Types generated from the Host's contracts, and catalogs generated from the `.resx` catalogs.
+- First start, Models and Projects.
+- Playwright renders on Windows and Linux.
+- Mockups (D52, D53) only for what the web client adds:
+  - the folder browser served by the Host;
+  - «already open in the other client»;
+  - reconnecting.
+- The web client opens only on the same PC (D145).
+
+**Candidate:** Clipper's first screens in a browser, on Windows and Linux.
+
+**Acceptance:** I open it in a browser on Windows and on the Kubuntu PC.
+
+**Progress (2026-12-08):** opened from the finished L1 (D146, `a110a2a`) with the [audit](reports/L2-AUDIT-20261208.md) and the
+[mockups](../design/l2-web-20261208/README.md): 121 A, 122 A and 123 A (D147), the eleven behavior points (D148). Built (Technical
+Architecture §18): the web client with first start, Models and Projects, the Host serving it with the one-time launch address, one
+Clipper per data folder, its own stop and the folder browser, the Windows shortcut and the Linux launcher, generated types and catalogs,
+the Playwright checks on both OSes, a review of the changes with its findings fixed. Candidate `artifacts/candidates/l2` (0.12.0) and
+`l2-linux.tar.gz`. I opened it in Firefox on the Kubuntu PC (the first start and the model download) and on Windows with my
+data (the launcher, Projects, Models and both 122 A notices). **Done on 2026-12-08 (D149).**
+
+## L3 · Web parity
+
+The web client reaches every finished screen, in the original order. Each slice is closed separately:
+
+| Slice | Content | From |
+| --- | --- | --- |
+| L3.1 | Categories, templates and settings | S2 |
+| L3.2 | Sources: the folder browser, upload for files, links, audio tracks | S3, S9 |
+| L3.3 | Preparation and voices, with Web Audio playing the Host's PCM | S4 |
+| L3.4 | Extraction | S5 |
+| L3.5 | The Library and its editing, with the waveform | S7 |
+| L3.6 | Exports | S8 |
+| L3.7 | Incidencias, reports and the version notice | S9, S10 |
+
+**Candidate:** the web client covers every finished screen.
+
+**Progress (2026-12-08):** L3.1 opened from the finished L2 (D149, `730539c`) with the [audit](reports/L3.1-AUDIT-20261208.md) and the
+[mockups](../design/l3.1-web-20261208/README.md): 131 A (D150), Ajustes with General, Procesado and Biblioteca (D151), the eight behavior
+points (D152). Built (Technical Architecture §19): Categorías, a project's page with «Resumen» and «Ajustes del proyecto», Ajustes;
+candidate `artifacts/candidates/l3.1` (0.13.0) and `l3.1-linux.tar.gz`. In my check: one click opens a project, without Projects' side
+panel, in both clients (D153), and the browser version closes 30 s after its last tab (D154); **Done on 2026-12-08 (D155).**
+
+**Progress (2026-12-08):** L3.2 opened from the finished L3.1 (D155, `e4902ee`) with the [audit](reports/L3.2-AUDIT-20261208.md) and the
+[mockups](../design/l3.2-web-20261208/README.md): 141 A, the tab that opens a project takes the work (D156); 142 A, Clipper's folder window and
+an upload for dropped files (D157); the eight behavior points (D158). Built (Technical Architecture §20): Fuentes, «Añadir fuente» with the
+track step, the preview with the audio played in the browser; candidate `artifacts/candidates/l3.2` (0.14.0) and `l3.2-linux.tar.gz`, checked
+on Windows and on the Kubuntu PC. **Done on 2026-12-08 (D159).**
+
+**Progress (2026-12-08):** L3.3 opened from the finished L3.2 (D159, `9b4db21`) with the [audit](reports/L3.3-AUDIT-20261208.md); no mockups,
+since the desktop settles every screen, and I settled the behavior points (D160). Built (Technical Architecture §21): Voces (51 A
+with 52 A and 56 A) with the samples played in the browser; candidate `artifacts/candidates/l3.3` (0.15.0) and `l3.3-linux.tar.gz`, checked
+on Windows and on the Kubuntu PC. **Done on 2026-12-08 (D161).**
+
+**Progress (2026-12-09):** L3.4 opened from the finished L3.3 (D161, `0a4ef83`) with the [audit](reports/L3.4-AUDIT-20261209.md); no mockups,
+since the desktop settles the screen, and I settled the behavior points (D162). Built (Technical Architecture §22): Extracción (61 A
+with the 61 sheet), the hero's pill and buttons, «En espera» in a tab whose project waits, and an Engine fix; candidate
+`artifacts/candidates/l3.4` (0.16.0) and `l3.4-linux.tar.gz`, checked on Windows and on the Kubuntu PC. **Done on
+2026-12-09 (D163).**
+
+**Progress (2026-12-09):** L3.5 opened from the finished L3.4 (D163, `0cd308f`) with the [audit](reports/L3.5-AUDIT-20261209.md); no mockups,
+since the desktop settles the screen, and I settled the behavior points (D164). Built (Technical Architecture §23): Biblioteca (71 A
+with the sheets 72–74) with its editor and waveform, the hero's «Ver en la Biblioteca» and the Library's «⋯» actions; candidate
+`artifacts/candidates/l3.5` (0.17.0) and `l3.5-linux.tar.gz`, checked on Windows and on the Kubuntu PC. **Done on 2026-12-09
+(D165).**
+
+**Progress (2026-12-09):** L3.6 opened from the finished L3.5 (D165, `fee6e38`) with the [audit](reports/L3.6-AUDIT-20261209.md); no mockups,
+since the desktop settles the screens, and I settled the behavior points (D166); Overlay's limit is now 10 minutes (D167). Built
+(Technical Architecture §24): Exportación (81 B with sheet 83), the profiles page (82 B) and the export folder in Ajustes; candidate
+`artifacts/candidates/l3.6.2` (0.18.2, after my first check, with the 10 s close of D168) and `l3.6.2-linux.tar.gz`, checked on Windows and on the Kubuntu PC. **Done on 2026-12-09 (D169).**
+
+**Progress (2026-12-09):** L3.7 opened from the finished L3.6 (D169, `4ee3ade`) with the [audit](reports/L3.7-AUDIT-20261209.md); no mockups:
+I chose «Incidencias» as a page with the report form as a dialog and settled the behavior points (D170). Built (Technical
+Architecture §25): «Incidencias» with its count, the diagnostics page, the report form, Ajustes' «Ayuda» and the version notice read by the
+Host; candidate `artifacts/candidates/l3.7` (0.19.0) and `l3.7-linux.tar.gz`, checked on Windows and on the Kubuntu PC. **Done
+on 2026-12-09 (D171)**; L3 ends, and both clients are kept (D171).
+
+**Acceptance:**
+
+- each slice is tried in a browser on Windows and checked on the Kubuntu PC;
+- at the end, I decide whether both clients are kept, or the web client also replaces WPF on Windows inside a
+  native window (D140).
+
+## S11 · Installer and first-version acceptance
+
+- Installer build, with clean install and update that preserve the library (D7, D34):
+  - on Windows, the desktop app with an optional shortcut to the web client;
+  - on Linux, a tar.gz with a script that adds the launcher to the menu (D143).
+- Clipper's section on the CrossVoice website, the public GitHub repository with its code and
+  releases, whose latest release the version notice reads, and a link from Overlay (D34, D133, D136). The releases carry
+  the Windows installer and the Linux tar.gz, and its GitHub Actions run the test suite on Windows and Linux.
+- AMD and Intel are documented as untested unless such hardware is available (D31).
+- First-version acceptance (D49), with two real projects from source to a `.cvo`
+  imported into Overlay and listened to by me, without blockers:
+  - one with a local audio or video source, such as Mandalorian, whose sources need to
+    be provided again;
+  - one with a link source, such as Escape from Tarkov;
+  - on the Kubuntu PC, one project from source to a `.cvo` imported into Overlay on Windows (D140).
+
+**Candidate:** the installed first version, on Windows and Linux.
+
+**Acceptance:** the projects above, tried by hand.
+
+**Split (D172),** from the [S11 audit](reports/S11-AUDIT-20261209.md) §8. Each slice is closed separately; the steps marked ⚠ are
+external, and each is taken as a step of its own:
+
+| Slice | Content |
+| --- | --- |
+| S11.1 | Release readiness: the application icon, the third-party notices and Clipper's Apache-2.0 license with its NOTICE (D175), the licenses in both clients, removing the unused laughter ResNet, a page for a used launch address, the Windows launcher's language, the Desktop's export loop on a removed character, a card below the GPU floor warned (D174) |
+| S11.2 | Windows installer: Inno Setup, per user, self-contained (D174), with its screens' mockups first |
+| S11.3 | Linux package: the release tar.gz with `install.sh`, `uninstall.sh` and the menu entry (D143) |
+| S11.4 | ⚠ Public repository and CI: the history rewritten (D173), GitHub Actions on Windows and Linux, `RepositoryLatest` |
+| S11.4b | ⚠ Report on GitHub: Clipper sends no report; «Informar en GitHub» copies the diagnostics and opens a new issue (D197–D199); the public repository starts again from one commit (D198) |
+| S11.5 | ⚠ Website section and Overlay's link: a separate task in the CrossVoice repository (D51) |
+| S11.6 | ⚠ First-version acceptance from the installed release (D49, D140), then 1.0.0 |
+
+**Progress (2026-12-09):** S11 opened from the finished L3.7 (D171, `79f0126`) with the [audit](reports/S11-AUDIT-20261209.md); I
+settled the split (D172), the history rewritten (D173), Inno Setup per user and self-contained with a warning below the GPU floor (D174)
+and Apache-2.0 with a NOTICE (D175). S11.1 opened with its [mockups](../design/s11.1-release-20261209/README.md): 111 A, 112 A, 113 B, 114 A
+(D176). Built (Technical Architecture §26): the icon, the licenses in both clients, a card below the floor warned, the laughter ResNet
+removed, the launch page, the launchers' language, the Desktop's export loop; candidate `artifacts/candidates/s11.1` (0.20.0) and
+`s11.1-linux.tar.gz`, checked on the Kubuntu PC . **Done on 2026-12-09 (D177).** S11.2 opened with its [audit](reports/S11.2-AUDIT-20261209.md) and [mockups](../design/s11.2-installer-20261209/README.md): 115 B, 116 A, 117 B, 118 B, 119 A, 120 B (D178, D181), the installer in Clipper's saved language (D179). Built (Technical Architecture §27): the self-contained setup `CrossVoiceClipper-0.21.0-windows-x64-setup.exe` by `tools/release/Build-Release.ps1`, checked by `Test-Installer.ps1`. After my first install the desktop app takes over from a browser version without tabs (D182), then a single launch address, setup 0.21.2. **Done on 2026-12-09 (D183).** S11.3 opened with its [audit](reports/S11.3-AUDIT-20261209.md) and text samples instead of mockups: the program in `~/.local/opt/crossvoice-clipper` (D184), the scripts in Clipper's saved language (D185), a desktop shortcut asked (D186), the Ubuntu 24.04 check in `bwrap` (D187). Built (Technical Architecture §28): `crossvoice-clipper-0.22.0-linux-x64.tar.gz` with `install.sh`, `uninstall.sh` and the menu entry, by `Build-Release.ps1`, checked on the Kubuntu PC by `Test-LinuxPackage.sh`, `Test-Ubuntu2404.sh` and `check_link_trash.py`. **Done on 2026-12-09 (D188).** S11.4 opened with its [audit](reports/S11.4-AUDIT-20261209.md): releases signed locally with my Certum certificate (D189), the repository `CrossVoice/CrossVoiceClipper` (D190), release drafts by Actions with the Linux package and the signed Windows setup added from this PC (D191), `1.0.0-rc.N` then 1.0.0 (D192), the public repository authored as Mateo with `docs/` and `research/` added in their current form in one commit and local scripts never published (D193), the working folder adopting the public history at the push (D194), for every later push too (D195). Built (Technical Architecture §29): `RepositoryLatest`, `Sign-Files.ps1` and `Build-Release.ps1 -Sign`, `.github/workflows` (CI and release drafts), `tools/publish/scan_history.py` and `check_workflows.py`, and the rewritten copy in `%USERPROFILE%\CrossVoiceClipper-public` with its scan. Published on 2026-12-09 as `crossvoice/CrossVoiceClipper`, with CI on Windows and Linux on every push. **Done on 2026-12-09 (D196).** S11.4b opened with its [audit](reports/S11.4b-AUDIT-20261209.md) (D197, D198) and [mockups](../design/s11.4b-github-20261209/README.md):
+121 B (D199). Built (Technical Architecture §30): the sending and every trace of the report server removed, «Informar en GitHub» in
+both clients, the issue form; version 0.24.0. **Done on 2026-12-10 (D200).**

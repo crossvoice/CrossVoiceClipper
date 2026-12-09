@@ -104,12 +104,10 @@ static partial class SourceTests
             }
         });
 
-        t.AddWindows("localization: every report type, area and replacement word is named in both catalogs (S10)", () =>
+        t.AddWindows("localization: every replacement word is named in both catalogs (S10)", () =>
         {
-            // «Report.Type.», «Report.Area.» and «Report.Token.» keys are built at run time from the Engine's lists.
-            var expected = new[] { ReportCatalog.Technical, ReportCatalog.Suggestion }.Select(k => "Report.Type." + k)
-                .Concat(ReportCatalog.TechnicalAreas.Concat(ReportCatalog.SuggestionAreas).Select(a => "Report.Area." + a))
-                .Concat(ReportCatalog.TokenKinds.Select(k => "Report.Token." + k)).ToList();
+            // «Report.Token.» keys are built at run time from the Engine's list.
+            var expected = ReportCatalog.TokenKinds.Select(k => "Report.Token." + k).ToList();
             foreach (var file in new[] { "Strings.resx", "Strings.es.resx" })
             {
                 var catalog = Catalog(file);

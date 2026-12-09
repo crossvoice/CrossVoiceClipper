@@ -1,0 +1,54 @@
+/* Slice S3 additions on top of clipper.css and the approved s0.css, s1.css and s2.css
+   (2026-11-18). Components the earlier mockups did not need: source list entries with their
+   state, the watched-folder mark, the add tiles and drop zone, the checked-link card, the
+   compact player with a range, and child rows in a table. Once I choose, the
+   approved ones move into clipper.css and VISUAL-SYSTEM.md. */
+
+/* Source list entries */
+.src { display: flex; gap: 12px; align-items: flex-start; padding: 11px 12px; border: 1px solid transparent; border-radius: 8px; }
+.src.on { background: var(--selected); border-color: var(--accent); }
+.src .box { width: 34px; height: 34px; border-radius: 8px; background: var(--raised); display: flex; align-items: center; justify-content: center; flex: none; }
+.src.on .box { background: #10273f; }
+.src .t { font-weight: 600; font-size: 15px; line-height: 1.3; }
+.src .s { font-size: 12px; color: var(--secondary); margin-top: 2px; }
+.src .st { font-size: 12px; margin-top: 6px; display: flex; align-items: center; gap: 7px; color: var(--secondary); }
+.src .bar { height: 4px; margin-top: 6px; }
+
+/* Small state dot */
+.dotc { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex: none; }
+.dotc.ok { background: var(--active); }
+.dotc.warn { background: var(--warning); }
+.dotc.err { background: var(--error); }
+.dotc.idle { background: var(--muted); }
+
+/* Watched folder mark (D78) */
+.watch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--active); border: 1px solid #2f5e45; background: #0f1d16; border-radius: 12px; padding: 2px 10px; white-space: nowrap; }
+.watch.off { color: var(--warning); border-color: #6b5730; background: #1C1810; }
+
+/* Add tiles (42 A) and drop zone (42 B, 42 C) */
+.addtile { border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.addtile.on { border-color: var(--accent); background: var(--selected-soft); }
+.addtile .t { font-weight: 600; font-size: 15px; }
+.addtile .s { font-size: 12px; color: var(--secondary); line-height: 1.45; }
+.drop { border: 1.5px dashed #3a4a5e; border-radius: 10px; background: #0d131b; display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.drop.hot { border-color: var(--accent); background: var(--selected-soft); }
+
+/* Checked link card */
+.linkcard { display: flex; gap: 14px; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--raised); align-items: flex-start; }
+.thumb { width: 150px; height: 84px; border-radius: 6px; background: linear-gradient(135deg, #2c3540, #13171c); display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+.thumb .dur { position: absolute; right: 6px; bottom: 5px; font-size: 11px; background: rgba(0, 0, 0, .78); padding: 1px 5px; border-radius: 3px; }
+
+/* Player with a range (43) */
+.playbtn { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; }
+.scrub { position: relative; height: 8px; border-radius: 4px; background: #2a2a30; flex: 1; }
+.scrub .rng { position: absolute; top: 0; bottom: 0; background: rgba(88, 166, 255, .45); border-radius: 4px; }
+.scrub .pos { position: absolute; top: -6px; width: 4px; height: 20px; border-radius: 2px; background: var(--text); }
+.scrub .mk { position: absolute; top: -8px; width: 3px; height: 24px; background: var(--accent); border-radius: 2px; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Child rows (folder episodes) in a table, 41 B */
+tr.child td:first-child { padding-left: 46px; }
+tr.child td { color: var(--secondary); }
+tr.sel td { background: var(--selected-soft); }
+.cell-select { display: inline-flex; align-items: center; gap: 8px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+.cell-select::after { content: "▾"; color: var(--secondary); font-size: 10px; }

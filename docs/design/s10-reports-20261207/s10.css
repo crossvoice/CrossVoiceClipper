@@ -1,0 +1,51 @@
+/* Slice S10 additions on top of clipper.css and the approved s0.css to s9.css (2026-12-07).
+   Components the earlier mockups did not need: the sidebar item's count, a segmented choice, a text area with its
+   counter, the report preview with replaced names, the caption's version notice and a two-step bar. Once I
+   chooses, the approved ones move into clipper.css and VISUAL-SYSTEM.md. */
+
+/* The sidebar item at the bottom with its count (101) */
+.nav a .ncount { margin-left: auto; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 9px; background: #3A1C1D; border: 1px solid #8a4040; color: var(--error); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Segmented choice: technical problem or suggestion (102) */
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.seg span { padding: 8px 16px; font-size: 13px; color: var(--secondary); display: inline-flex; align-items: center; gap: 7px; }
+.seg span + span { border-left: 1px solid var(--border); }
+.seg span.on { background: var(--selected); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* A text area with its counter (102) */
+.textarea { border: 1px solid var(--secondary); border-radius: 7px; background: var(--surface); padding: 10px 12px; line-height: 1.5; color: var(--text); font-size: 14px; }
+.textarea.focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(145, 197, 255, .16); }
+.counter { text-align: right; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* What will be sent (102, 104) */
+.sendsum { border: 1px solid var(--border); border-radius: 8px; background: var(--raised); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.never { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--secondary); line-height: 1.45; }
+.pv { display: grid; grid-template-columns: 40px 18px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
+.pv.on { background: var(--selected-soft); box-shadow: inset 0 0 0 1px #2b5a8a; }
+.pv .m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.red { color: var(--accent); background: #12233a; border-radius: 4px; padding: 0 4px; }
+.cut { color: var(--warning); }
+.code .red { padding: 0 3px; }
+
+/* A boxed line of text (102; used again by 121 in S11.4b) */
+.consent { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--secondary); line-height: 1.45; }
+.consent a, .linkish { color: var(--accent); text-decoration: none; white-space: nowrap; }
+
+/* The version notice in the caption (103 A) and in the footer (103 C) */
+.capnotice { display: inline-flex; align-items: center; gap: 8px; margin-left: 14px; color: var(--accent); font-size: 11px; }
+.capnotice .mini { padding: 1px 10px; border: 1px solid var(--accent); border-radius: 5px; color: var(--text); font-size: 11px; }
+.footnotice { position: absolute; right: 18px; display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
+.footnotice .mini { padding: 1px 10px; border: 1px solid var(--accent); border-radius: 5px; color: var(--text); }
+
+/* Two steps (102 C) */
+.stepsbar { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+.stepsbar .st { display: inline-flex; align-items: center; gap: 8px; }
+.stepsbar .n { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.stepsbar .st.done .n { background: var(--selected); border-color: var(--accent); color: var(--accent); }
+.stepsbar .st.on { color: var(--text); font-weight: 600; }
+.stepsbar .st.on .n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.stepsbar .ln { flex: 0 0 48px; height: 1px; background: var(--border); }
+
+/* Shared notes (104, removed in S11.4b) */
+.notice-text { font-size: 12px; color: var(--secondary); line-height: 1.5; white-space: pre-wrap; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(10, 10, 8, .35); border-top-color: var(--on-accent); display: inline-block; }

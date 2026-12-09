@@ -1,0 +1,40 @@
+/* Slice S9 additions on top of clipper.css, the approved s0.css to s5.css, S7's s7.css and S8's s8.css (2026-12-07).
+   Components the earlier mockups did not need: an audio track row with its listen button, a track card, the
+   per-file track table and the measured memory note. Once I choose, the approved ones move into
+   clipper.css and VISUAL-SYSTEM.md. */
+
+/* An audio track to choose (91 A, 92) */
+.trk { display: flex; gap: 12px; align-items: center; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+.trk.on { border-color: var(--accent); background: var(--selected-soft); }
+.trk .rd { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--secondary); flex: none; }
+.trk.on .rd { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); background: var(--accent); }
+.trk .n { font-weight: 600; font-size: 15px; }
+.trk .d { font-size: 12px; color: var(--secondary); margin-top: 2px; }
+.trk .num { width: 26px; color: var(--muted); font-size: 12px; flex: none; }
+.listen { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 6px; border: 1px solid var(--border); border-radius: 18px; font-size: 12px; color: var(--text); background: var(--surface); flex: none; }
+.listen .pb2 { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+
+/* A track as a card (91 B) */
+.tcards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.tcard { min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--raised); }
+.tcard.on { border-color: var(--accent); background: var(--selected-soft); }
+.tcard .lang { font-size: 19px; font-weight: 600; }
+.tcard .d { font-size: 12px; color: var(--secondary); line-height: 1.45; }
+.tcard .mini { height: 34px; overflow: hidden; display: flex; align-items: center; gap: 2px; }
+.tcard .mini i { display: block; width: 3px; border-radius: 2px; background: #3d5d80; }
+.tcard.on .mini i { background: var(--accent); }
+
+/* One file per row with its track (91 C) */
+.ttable td, .ttable th { vertical-align: middle; }
+.ttable .fsel { min-height: 32px; padding: 4px 10px; width: 230px; }
+.allrow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+
+/* Small notes */
+.measured { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary); }
+.measured b { color: var(--text); font-weight: 600; }
+.diaglink { color: var(--accent); font-size: 12px; white-space: nowrap; }
+.sep { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.sep::before, .sep::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.msgbox { background: #F0F0F0; color: #111; border: 1px solid #888; border-radius: 6px; padding: 14px 16px; font-family: "Segoe UI", sans-serif; font-size: 13px; display: flex; gap: 12px; }
+.msgbox .x { width: 26px; height: 26px; border-radius: 50%; background: #C42B1C; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+.msgbox .ok { margin-left: auto; align-self: flex-end; padding: 3px 18px; border: 1px solid #0067C0; border-radius: 4px; background: #fff; }

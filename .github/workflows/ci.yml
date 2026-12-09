@@ -1,5 +1,5 @@
 # Builds and tests CrossVoice Clipper on every push to main and every pull request, on Windows and Linux.
-# Nothing here needs a GPU, a model, the model hosts or the error report service: the suite and the web checks use the
+# Nothing here needs a GPU, a model or the model hosts: the suite and the web checks use the
 # tests' fakes, and the live checks stay manual.
 name: CI
 

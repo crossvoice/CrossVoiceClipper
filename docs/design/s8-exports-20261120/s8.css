@@ -1,0 +1,69 @@
+/* Slice S8 additions on top of clipper.css, the approved s0.css to s5.css and S7's s7.css (2026-11-20).
+   Components the earlier mockups did not need: the export summary box, the preview of the Overlay page a
+   .cvo creates, the synchronization summary, the export folder tree, the export profile list and the
+   format grid. Once I choose, the approved ones move into clipper.css and VISUAL-SYSTEM.md. */
+
+/* What an export will generate */
+.gen { background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.gen .k { font-size: 12px; color: var(--secondary); }
+.gen .v { font-size: 17px; font-weight: 600; }
+.gen .s { font-size: 12px; color: var(--secondary); line-height: 1.45; }
+.out { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--secondary); }
+.out div { display: flex; gap: 7px; align-items: flex-start; line-height: 1.4; }
+.out b { color: var(--text); font-weight: 600; }
+.dest { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); font-size: 13px; overflow: hidden; }
+.dest .p { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Preview of the Overlay page in a .cvo (Overlay's Classic look) */
+.ovpage { background: #16191D; border: 1px solid #8793A1; border-radius: 4px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ovpage .ph { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #D3DBE5; }
+.ovpage .ph b { color: #F4F6FA; font-size: 14px; }
+.vgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.vgrid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vline { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid rgba(135, 147, 161, .35); border-radius: 2px; font-size: 12.5px; color: #F4F6FA; background: rgba(255, 255, 255, .02); }
+.vline .n { color: #B6F55C; font-variant-numeric: tabular-nums; margin-left: auto; font-size: 11.5px; }
+.vline .key { width: 18px; height: 18px; border: 1px dashed rgba(211, 219, 229, .4); border-radius: 3px; flex: none; }
+.vline.out { color: #6E6D75; border-style: dashed; }
+
+/* Synchronization summary */
+.sync { display: flex; flex-direction: column; gap: 4px; }
+.sync .r { display: grid; grid-template-columns: 26px 46px 1fr; gap: 8px; align-items: center; font-size: 13px; padding: 5px 8px; border-radius: 6px; background: var(--raised); }
+.sync .sg { font-weight: 700; text-align: center; }
+.sync .nm { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.sync .add .sg { color: var(--active); }
+.sync .chg .sg { color: var(--accent); }
+.sync .del .sg { color: var(--warning); }
+.sync .same .sg { color: var(--muted); }
+
+/* Folder tree */
+.ftree { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; line-height: 1.7; color: var(--secondary); background: #0D0F12; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; white-space: pre; }
+.ftree b { color: var(--text); font-weight: 400; }
+.ftree i { color: var(--accent); font-style: normal; }
+
+/* Export profile list and editor */
+.prof { padding: 11px 13px; border: 1px solid transparent; border-radius: 7px; display: flex; flex-direction: column; gap: 3px; }
+.prof.on { background: var(--selected); border-color: var(--accent); }
+.prof .t { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.prof .t .pill { margin-left: auto; }
+.prof .d { font-size: 12px; color: var(--secondary); }
+.fmtgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.fmt { border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; background: var(--surface); }
+.fmt.on { border-color: var(--accent); background: var(--selected-soft); }
+.fmt .t { font-weight: 600; font-size: 13px; }
+.fmt .d { font-size: 11.5px; color: var(--secondary); margin-top: 2px; }
+.ptable td, .ptable th { padding: 9px 10px; }
+.ftd { color: var(--secondary); font-size: 12px; }
+
+/* A profile chosen as a card in a row (81 B and C) */
+.pcards { display: grid; gap: 8px; }
+.pcard { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; background: var(--surface); }
+.pcard.on { border-color: var(--accent); background: var(--selected-soft); }
+.pcard .dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--secondary); flex: none; margin-top: 2px; position: relative; }
+.pcard.on .dot { border-color: var(--accent); }
+.pcard.on .dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); }
+.pcard .t { font-weight: 600; font-size: 14px; }
+.pcard .d { font-size: 12px; color: var(--secondary); margin-top: 2px; }
+
+/* History of exports */
+.hist { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; font-size: 12.5px; padding: 7px 2px; border-top: 1px solid #222226; }
+.hist .w { color: var(--secondary); font-variant-numeric: tabular-nums; }

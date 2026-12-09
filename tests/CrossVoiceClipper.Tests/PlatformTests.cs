@@ -100,7 +100,6 @@ static class PlatformTests
             Assert.Equal("Ubuntu 24.04.3 LTS", LinuxSystem.PrettyName(release), "PRETTY_NAME");
             Assert.Equal("Kubuntu 26.04", LinuxSystem.PrettyName("NAME=Kubuntu\nVERSION=26.04\n"), "NAME and VERSION without PRETTY_NAME");
             Assert.Equal(null, LinuxSystem.PrettyName("# nothing\n"), "nothing known");
-            Assert.Equal(OperatingSystem.IsWindows() ? "windowsVersion" : "linuxVersion", ReportWire.SystemKey, "the report's key for the OS, Windows' unchanged");
         });
 
         t.Add("platform: driver versions compare part by part, with each OS's floor (L1)", () =>

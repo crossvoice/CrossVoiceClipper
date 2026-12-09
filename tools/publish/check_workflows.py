@@ -6,7 +6,7 @@ It parses every .github/workflows/*.yml and checks:
   - every `uses:` is pinned to a full 40-character commit hash with its version in a comment;
   - `${{ }}` expressions use only known contexts (github, runner, steps, env, secrets, matrix, needs, inputs);
   - every repository path the steps name (a .slnx, .csproj, .ps1, package-lock.json, working directories) exists;
-  - no step needs a secret other than the job's own token, and none reads the error report service or a model host.
+  - no step needs a secret other than the job's own token, and none reads CrossVoice's website or a model host.
 
 Usage: python tools/publish/check_workflows.py [repo]   (exit code 1 on any problem)
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 KNOWN_CONTEXTS = {"github", "runner", "steps", "env", "secrets", "matrix", "needs", "inputs", "job", "strategy", "vars"}
-FORBIDDEN_TEXT = ["over9th.com", "huggingface.co", "CROSSVOICE_CLIPPER_REPORTS_ADDRESS"]
+FORBIDDEN_TEXT = ["over9th.com", "huggingface.co"]
 
 
 def main() -> int:

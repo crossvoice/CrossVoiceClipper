@@ -1,0 +1,82 @@
+/* Slice S11.2 additions (2026-12-09): an Inno Setup 6.7 wizard drawn as it looks, in its light (windows11) and dark styles,
+   on a sheet with the alternative's notes. Only the side image, the corner image and the background color are Clipper's; the
+   controls are Inno's native ones in each style. */
+
+.stage { display: grid; grid-template-columns: 820px 1fr; gap: 40px; margin-top: 18px; flex: 1; min-height: 0; }
+.desk { border-radius: 12px; background: linear-gradient(135deg, #1d3550, #2a1f3d); display: flex; align-items: center; justify-content: center;
+        border: 1px solid var(--border); position: relative; overflow: hidden; }
+.desk.two { gap: 14px; }
+.desk.two .wiz { zoom: .53; }
+.notes { display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--secondary); line-height: 1.55; }
+.notes h2 { color: var(--text); font-size: 22px; margin: 0; }
+.notes .code { font-family: Consolas, monospace; font-size: 12.5px; color: #cfcfd6; background: #1C1B22; border: 1px solid var(--border);
+               border-radius: 8px; padding: 10px 12px; white-space: pre; line-height: 1.5; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin: 3px 0; }
+.notes .tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px;
+              border: 1px solid var(--accent); color: var(--accent); margin-right: 6px; }
+
+/* The wizard window: Inno 6.6+ at WizardSizePercent 120, Segoe UI 9 pt, drawn at 1.25x for legibility. */
+.wiz { width: 720px; height: 560px; display: grid; grid-template-rows: 38px 1fr 64px; font-family: "Segoe UI", sans-serif; font-size: 15px;
+       border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+.wiz .tb { display: flex; align-items: center; gap: 10px; padding: 0 0 0 12px; font-size: 13px; }
+.tb .x { margin-left: auto; display: flex; }
+.tb .x span { width: 46px; text-align: center; }
+.wiz .body { position: relative; overflow: hidden; }
+.wiz .foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 18px; border-top: 1px solid var(--bevel); }
+.wiz .foot .left { margin-right: auto; font-size: 12px; }
+.wiz .b { min-width: 104px; height: 34px; padding: 0 14px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+          border: 1px solid var(--btnb); background: var(--btn); color: var(--fg); box-sizing: border-box; }
+.wiz .b.def { border: 2px solid var(--defb); }
+.wiz .b.dis { color: var(--dis); }
+
+/* Welcome and finish: the side image and the big title. */
+.wiz .split { display: grid; grid-template-columns: 252px 1fr; height: 100%; }
+.wiz .split .txt { padding: 26px 26px 0 26px; }
+.wiz .split h3 { font-size: 23px; font-weight: 600; margin: 0 0 18px; line-height: 1.25; }
+.wiz .split p { margin: 0 0 12px; line-height: 1.45; }
+.side { height: 100%; background: radial-gradient(120% 70% at 30% 85%, #12304f 0%, #0A0A08 60%); position: relative; display: flex;
+        flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #F4F1EB; }
+.side .w { font-family: "Noto Sans", sans-serif; text-align: center; }
+.side .w .n { font-size: 22px; font-weight: 700; }
+.side .w .n em { font-style: normal; color: #58A6FF; }
+.side .w .s { font-size: 12px; color: #B6B4BD; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
+.side .sw { position: absolute; bottom: 26px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; align-items: center; height: 40px; }
+.side .sw i { display: block; width: 4px; border-radius: 2px; background: #58A6FF; opacity: .55; }
+
+/* Inner pages: the top panel with the title and the corner image. */
+.wiz .top { display: grid; grid-template-columns: 1fr 72px; align-items: center; padding: 14px 18px 14px 34px; border-bottom: 1px solid var(--bevel); background: var(--panel); }
+.wiz .top .t { font-weight: 600; }
+.wiz .top .st { margin: 4px 0 0 18px; color: var(--fg2); }
+.wiz .page { padding: 18px 34px; line-height: 1.45; }
+.wiz .page p { margin: 0 0 12px; }
+.wiz .memo { border: 1px solid var(--edge); background: var(--field); border-radius: 4px; padding: 10px 12px; height: 230px; overflow: hidden;
+             font-family: Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; color: var(--fg); }
+.chk { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; }
+.chk .box { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--edge2); flex: none; margin-top: 2px; display: flex;
+            align-items: center; justify-content: center; font-size: 13px; color: var(--onacc); background: var(--field); }
+.chk .box.on { background: var(--acc); border-color: var(--acc); }
+.chk .box.r { border-radius: 50%; }
+.chk .box.r.on { background: var(--field); border: 5px solid var(--acc); box-sizing: border-box; }
+.chk .d { font-size: 13px; color: var(--fg2); margin-top: 2px; }
+.grp { margin: 14px 0 4px; font-weight: 600; }
+.bar { height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; margin: 8px 0 14px; }
+.bar i { display: block; height: 100%; width: 62%; background: var(--acc); border-radius: 5px; }
+.mono { font-family: Consolas, monospace; font-size: 12.5px; color: var(--fg2); }
+.dlg { width: 560px; font-family: "Segoe UI", sans-serif; font-size: 15px; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+.dlg .tb { height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 13px; }
+.dlg .in { padding: 22px 24px; display: grid; grid-template-columns: 40px 1fr; gap: 14px; line-height: 1.45; }
+.dlg .ft { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 18px; }
+
+/* Inno 6.7 «modern windows11» (light) and «modern dark» with WizardBackColor=#141416. */
+.light { --bg: #F9F9F9; --panel: #FFFFFF; --fg: #1B1B1B; --fg2: #5D5D5D; --bevel: #E5E5E5; --btn: #FDFDFD; --btnb: #D0D0D0; --defb: #005FB8;
+         --dis: #A0A0A0; --edge: #C8C8C8; --edge2: #8A8A8A; --field: #FFFFFF; --acc: #005FB8; --onacc: #fff; --track: #E0E0E0; --tbbg: #F3F3F3; }
+.dark { --bg: #141416; --panel: #141416; --fg: #F4F1EB; --fg2: #B6B4BD; --bevel: #3C3B40; --btn: #2B2B2E; --btnb: #45444A; --defb: #58A6FF;
+        --dis: #6A6970; --edge: #3C3B40; --edge2: #8F8E96; --field: #1C1C1F; --acc: #58A6FF; --onacc: #0A0A08; --track: #2B2B2E; --tbbg: #0A0A08; }
+.wiz.light, .wiz.dark, .dlg.light, .dlg.dark { background: var(--bg); color: var(--fg); }
+.wiz .tb, .dlg .tb { background: var(--tbbg); color: var(--fg); }
+.dlg .ft { background: var(--panel); border-top: 1px solid var(--bevel); }
+.dlg .b { min-width: 96px; height: 32px; padding: 0 14px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+          border: 1px solid var(--btnb); background: var(--btn); color: var(--fg); box-sizing: border-box; }
+.dlg .b.def { border: 2px solid var(--defb); }
+.ask { width: 34px; height: 34px; border-radius: 50%; background: #3694FF; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 20px; }

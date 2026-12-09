@@ -1,0 +1,2184 @@
+# Current decisions
+
+My decisions in the order they were made (D1, D2, ...). Each states the date, what
+was decided and why. A later decision that supersedes an earlier one says so explicitly.
+
+## D1 · 2026-11-18 · New project from the prototype
+
+I create CrossVoice Clipper as a new project in
+`%USERPROFILE%\CrossVoiceClipper`, starting from the prototype
+`%USERPROFILE%\CVSoundboard`, with its own Git repository.
+
+Reason: renaming the prototype folder in place would force every episode to be
+prepared again, because its preparation fingerprint includes absolute model paths.
+The prototype stays as a read-only reference. Basis:
+[prototype assessment](../origin/PROTOTYPE-ASSESSMENT-20261118.md).
+
+## D2 · 2026-11-18 · Working structure like CrossVoice
+
+I set up a working structure similar to CrossVoice's:
+
+- persistent state documents;
+- product and architecture specifications;
+- a documentation authority index.
+
+It is kept proportionate for a project that is just starting: short living
+specifications, brief decisions and a separate chronology.
+
+## D3 · 2026-11-18 · Scope of the first version
+
+The first version covers multi-voice sources: several characters in the same source,
+as in series. It also covers special non-speech categories, such as laughter, screams
+and crying, as well as speech phrases. D35 lists the special sounds.
+
+## D4 · 2026-11-18 · Positioning
+
+CrossVoice Overlay is the problem and CrossVoice Clipper is a solution: not the only
+one, because the Overlay community is free to produce audio however it likes.
+Clipper fills that gap and can also serve other third-party applications.
+
+## D5 · 2026-11-18 · Technology and architecture close to CrossVoice Overlay
+
+Technology and architecture stay as close as possible to CrossVoice Overlay:
+
+- C# on .NET 10;
+- a WPF desktop client;
+- a GUI-independent Engine that owns the reusable semantics, with the desktop as a client;
+- the same engineering practices.
+
+Open technical question, to be settled by measurement in the first technical slice:
+how to host the audio models that the prototype ran in Python (Whisper, ECAPA, AST,
+laughter detection). The options are ONNX inside .NET or a separate inference process
+behind an Engine contract, as llama-server already is. D42 sets how it is settled: both
+options are measured in slice S1.
+
+## D6 · 2026-11-18 · Start from scratch
+
+The first version migrates nothing from the prototype: no projects, preparations,
+reviews or published clips. The prototype keeps working with its own projects.
+
+## D7 · 2026-11-18 · Incremental distribution
+
+Start small, the way CrossVoice Overlay was built: each slice leaves a cumulative,
+runnable local candidate. Installer builds come later, once the candidates mature.
+
+## D8 · 2026-11-18 · Two export paths
+
+Clipper exports both:
+
+- a CrossVoice Overlay Profile (`.cvo`) ready to import;
+- a folder of WAV files with a catalog, usable by third-party applications.
+
+Extended by D17: exports go through global profiles in any audio format.
+
+## D9 · 2026-11-18 · Documentation language
+
+Repository documentation, code and commit messages are in English, as in CrossVoice.
+The initial
+commit, written in Spanish before this decision, stays as it is.
+
+## D10 · 2026-11-18 · Interface languages
+
+The first version's interface is in Spanish and English. All user-facing text goes
+through resource catalogs with stable keys from the start, so more languages can be
+added later with CrossVoice Overlay's incremental translation workflow.
+
+## D11 · 2026-11-18 · Global models
+
+Models belong to the application, not to each project:
+
+- one model library;
+- one active model selection and one set of load settings for every project;
+- no per-project override.
+
+The prototype kept them per project. D22 defines what happens to pending clips when
+the active model changes.
+
+## D12 · 2026-11-18 · Global categories with templates
+
+Categories are managed globally, with several template profiles: named sets of
+categories. When a project is created, it uses the template selected at that moment.
+The prototype kept categories per project.
+
+Open, to settle in the categories slice: whether a later change to a global category
+or template reaches projects that already exist. Resolved by D21.
+
+## D13 · 2026-11-18 · Characters and voices stay per project
+
+Each project defines its own characters and confirms their voices, as in the
+prototype. There is no global voice library.
+
+## D14 · 2026-11-18 · Global audio settings with per-project override
+
+Audio settings, such as background noise reduction, have an application-wide default
+that a project may override when its audio needs it.
+
+## D15 · 2026-11-18 · Voice recognition threshold per voice
+
+Each voice (character) of a project has its own recognition threshold: minimum
+similarity and margin against other voices. It starts from an application-wide default,
+so a hard voice can be tuned without touching the others. In the prototype I
+lowered Mando's minimum to 0.50.
+
+## D16 · 2026-11-18 · Global library folder
+
+Clips are stored under one library root folder chosen in the application settings,
+with one subfolder per project. The prototype let each project choose its output folder.
+
+## D17 · 2026-11-18 · Global export profiles in any audio format
+
+Exports are configured through global export profiles that can be chosen when
+exporting any project. A profile can produce any audio format (WAV, FLAC, Opus or
+others), and there is also the `.cvo` Profile for CrossVoice Overlay.
+
+This extends D8: the third-party export is no longer limited to WAV. D26 fixes the
+file naming, so it is not part of a profile.
+
+## D18 · 2026-11-18 · Automatic language per source
+
+The transcription language is detected automatically for each source, as in the
+prototype, and the user can correct it by hand when detection is wrong.
+
+## D19 · 2026-11-18 · Clip duration limit as a global setting
+
+The maximum clip duration is an application-wide setting with a default of 10 s.
+Extraction and review respect it. The prototype had a fixed under-10 s rule.
+
+## D20 · 2026-11-18 · Lossless masters in WAV and Opus for Overlay
+
+Each clip's master in the library is a WAV file, 48 kHz mono, as in the prototype:
+immediate reading and editing, and compatible with everything.
+
+- The `.cvo` export uses the audio format Overlay loads by default, Opus.
+- When a library exported as WAV is dragged into Overlay, Overlay converts it itself,
+  as it does today.
+
+## D21 · 2026-11-18 · Versioned category templates with explicit update
+
+Category templates are versioned. A project keeps the template version it was created
+with. When the template changes, the project shows that a new version exists, and the
+user decides whether to update after seeing what the update affects.
+
+This resolves the question left open in D12.
+
+## D22 · 2026-11-18 · Model changes keep and mark pending clips
+
+When the active global model changes (D11), pending clips classified with the previous
+model are kept and marked with the model that classified them. Reclassifying them is an
+explicit action, per project.
+
+## D23 · 2026-11-18 · Overlay Profile mapping
+
+In a `.cvo` export, each category becomes an Overlay command and its clips become that
+command's variants. How variants are played (alternating or not) is Overlay's
+responsibility, not Clipper's.
+
+## D24 · 2026-11-18 · Automatic publication of safe clips only
+
+Clips that pass every control (voice, category, boundaries, background) are published
+to the library automatically. Doubtful clips wait for my review. This is the
+prototype's policy.
+
+## D25 · 2026-11-18 · Source types in the first version
+
+The first version accepts, as the prototype did:
+
+- local video or audio files;
+- folders;
+- individual YouTube or Twitch links, downloaded locally. Playlists, live streams and
+  DRM content are excluded.
+
+## D26 · 2026-11-18 · Fixed export file naming
+
+Exported audio files use the prototype's fixed naming pattern: character, category,
+number and the clip's text, with the extension of the chosen format. For example,
+`Mando_follow21_now_come_with_me.wav`.
+
+Export profiles therefore set the target and the audio format, but not the file
+naming. This narrows D17.
+
+## D27 · 2026-11-18 · One character per `.cvo`, on one page
+
+When exporting a `.cvo`, the user chooses which character to export, and all of that
+character's commands go on a single page. Arranging pages is left to the user, inside
+Overlay.
+
+## D28 · 2026-11-18 · Built-in category templates
+
+The application ships two category templates.
+
+1. **Game communication:** the prototype's categories, as used in its Collinfurze
+   project: yes, no, help, insult, intimidate, sorry, laugh, thanks, friendl, retreat,
+   hold, hello, follow, battle and respect. The prototype's rules explicitly keep
+   «friendl» as a category name, and it is kept here too unless I decide
+   otherwise.
+2. **Squire Boy:** the commands of CrossVoice Overlay's Squire Boy Profile, read from
+   my export `Test - Squire Boy.cvo` (format version 8):
+   - Personal: Yes, No, Sorry, Thanks, Hello, Laugh, Welcome, Help, Confused;
+   - Tactical: Follow Me, Attack, No ammo, Defend, Reviving, Revived, Enemy, Retreat,
+     Someone died;
+   - Emote: Taunt, Mock, Cheers, Agreement, Bye, Sit, Whinging, Friendly;
+   - Independent slot: Battlecry.
+
+The Profile only carries command names. Each category's definition still has to be
+written.
+
+## D29 · 2026-11-18 · Built-in export profiles
+
+The application ships four export profiles:
+
+- CrossVoice Overlay (`.cvo`, Opus audio);
+- WAV 48 kHz;
+- FLAC;
+- Opus / OGG.
+
+The three audio-folder profiles include the catalog.
+
+## D30 · 2026-11-18 · Catalog in JSON and CSV
+
+An audio-folder export writes its catalog twice: as JSON, complete and versioned, for
+programs, and as CSV for spreadsheets.
+
+## D31 · 2026-11-18 · NVIDIA, AMD and Intel GPUs
+
+Clipper targets NVIDIA, AMD and Intel GPUs.
+
+- Only NVIDIA can be tested on my PC, but AMD and Intel are not abandoned
+  because of that.
+- Acceleration on each vendor depends on what the local model runtime supports in each
+  scenario.
+- The design stays vendor-neutral; qualification evidence states the vendor it was
+  measured on.
+
+## D32 · 2026-11-18 · Clip text translation
+
+The first version translates each clip's text with the local model into the interface
+language, Spanish or English. Translation helps to search and understand clips from
+other languages. A failed translation never stops an extraction.
+
+## D33 · 2026-11-18 · Error reports with consent
+
+Clipper's error reports go out only with the user's consent, as Overlay's do in its beta, and never include audio, transcripts or
+voice profiles. This was the one exception to Clipper's local-only processing until D197, since which Clipper sends no report: the user
+posts the copied diagnostics on GitHub.
+
+## D34 · 2026-11-18 · Independent application linked from Overlay
+
+Clipper is an independent application, with its own installer and its own section on
+the CrossVoice website. Overlay can link to it. Each application evolves at its own pace.
+
+## D35 · 2026-11-18 · Special sounds in the first version
+
+The first version detects four groups of non-speech vocal sounds:
+
+- laughter;
+- screams;
+- crying and whimpering;
+- sighs and effort sounds (grunts, panting).
+
+This makes D3's «laughter, screams, crying, and more» concrete.
+
+## D36 · 2026-11-18 · Per-project category switches
+
+After creation, a project can turn the categories of its template on and off. Creating
+or editing categories only happens in the global category management (D12).
+
+## D37 · 2026-11-18 · Review screen as in the prototype
+
+The first version's review screen works like the prototype's: a full clip-by-clip
+editor, driven with the mouse. This replaces the assessment's proposal of
+keyboard-first, batch review.
+
+## D38 · 2026-11-18 · Guided model download with recommended models
+
+On first start, a guided assistant shows which models are needed, their size and the
+GPU memory they use, and downloads them verified.
+
+- It offers a list of recommended models that I have tried. One example is the
+  Qwen 3.5 model already installed, light and suited to this task.
+- The list can change when a better model appears, for example a future Qwen 4, so it
+  is maintained data, not a fixed rule.
+
+## D39 · 2026-11-18 · Overlay's visual language with a blue accent
+
+Clipper uses CrossVoice Overlay's visual language (colors, typography, components and
+copy style), so the two applications read as one family. The one difference is the
+accent: Overlay's characteristic pink becomes **blue**, which evokes editing.
+
+I set no preference about color themes, so they follow Overlay's visual
+language unless decided otherwise. D53 sets the reference: the latest published
+version of Overlay.
+
+## D40 · 2026-11-18 · One extraction queue per project
+
+Each project has its own extraction queue, and only the open project is processed, as
+in the prototype.
+
+## D41 · 2026-11-18 · New-version notice like Overlay
+
+Once per start, Clipper checks the CrossVoice website for a newer version and, if there
+is one, shows a notice with a Download action. It never installs anything by itself.
+This follows CrossVoice Overlay's behavior.
+
+## D42 · 2026-11-18 · Model hosting decided by measurement
+
+I have no preference between the two model-hosting options (D5). The first
+technical slice measures both against the same criteria, and the result decides:
+
+- ONNX Runtime with DirectML, whisper.cpp and llama.cpp, all from .NET;
+- a separate Python inference process with the prototype's models.
+
+The criteria are accuracy against the prototype, GPU memory, latency, installation
+cost and vendor neutrality (D31).
+
+## D43 · 2026-11-18 · Category definitions drafted from the prototype's suggestions
+
+I draft and review the definitions of the built-in templates' categories
+(D28). They start from the prototype's 50 category suggestions
+(`assets/category-suggestions.v1.json` in the prototype), where one fits. Each
+suggestion carries a definition, examples, exclusions and aliases, in Spanish.
+Categories without a suggestion, such as Sit or Whinging, are written from scratch.
+
+## D44 · 2026-11-18 · The recommended list covers the LLM only
+
+The recommended model list (D38) covers the language model used for classification and
+translation, starting with Qwen 3.5. The audio models (speech recognition, speaker
+embeddings and sound events) are fixed by each Clipper version.
+
+## D45 · 2026-11-18 · Encoding of the built-in export profiles
+
+- **Opus** (the `.cvo` profile and the Opus / OGG profile) uses the same parameters as
+  CrossVoice Overlay's own conversion.
+- **WAV and FLAC** are lossless, 48 kHz mono, the same as the master (D20).
+
+## D46 · 2026-11-18 · Minimal `.cvo` content
+
+A `.cvo` generated by Clipper contains only the character's page and its slots with
+their variants (D23, D27). Shortcuts, appearance and the other data an Overlay export
+normally carries are not generated; the user completes them in Overlay after importing.
+
+The export contract must confirm that Overlay accepts such a Profile, and which fields,
+if any, it requires.
+
+## D47 · 2026-11-18 · Error reports marked as Clipper
+
+Clipper's error reports (D33) name the application as Clipper. Until they existed, diagnostics stayed local. Superseded by D197.
+
+## D48 · 2026-11-18 · Catalog fields
+
+The catalog of an audio-folder export (D30) carries, per clip:
+
+- file;
+- character;
+- category;
+- text;
+- translation;
+- source;
+- start and end in the source;
+- duration;
+- approval (person or system);
+- model that classified it;
+- date;
+- SHA-256 fingerprint.
+
+## D49 · 2026-11-18 · First-version acceptance
+
+The first version is accepted when two real projects work end to end:
+
+- one with a local audio or video source, such as Mandalorian;
+- one with a link source, such as Escape from Tarkov.
+
+End to end means from the source to a `.cvo` imported into Overlay and listened to by
+me, without blockers. Mandalorian's previous source files no longer exist, so
+that project needs its sources again.
+
+## D50 · 2026-11-18 · A simpler layered structure
+
+The solution has three main projects, plus tests:
+
+- **`CrossVoiceClipper.Engine`:** domain, use cases, pipeline and infrastructure
+  (storage, media, models, exports, reports) as internal layers in folders and
+  namespaces. It stays GUI-independent (D5).
+- **`CrossVoiceClipper.Host`:** the long-lived Engine process with the local API and
+  progress events.
+- **`CrossVoiceClipper.Desktop`:** the WPF client, which talks only to the Host's API.
+
+I preferred this to the finer split CrossVoice Overlay uses (separate Core,
+Persistence, Audio, Localization and Reporting projects).
+
+## D51 · 2026-11-18 · Overlay's conventions, not its code
+
+Clipper takes CrossVoice Overlay's conventions and styles without depending on its
+code. Each application evolves at its own pace (D34).
+
+A change Overlay needs for Clipper, such as accepting a minimal `.cvo` (D46) or
+Clipper-marked reports (D47), is a separate task made in the CrossVoice
+repository under that repository's own rules.
+
+## D52 · 2026-11-18 · Visual design proposals before building
+
+Visual design is drawn as PNG mockups, in two stages:
+
+- **an initial visual design phase before S0**, covering the main screens, to fix the
+  visual direction;
+- **inside each slice with interface work**, before implementing it, the slice's
+  screens are drawn and settled.
+
+## D53 · 2026-11-18 · Mockups as HTML rendered to PNG
+
+I produce the mockups as HTML rendered to PNG:
+
+- exact colors, typography and components of CrossVoice Overlay's visual language,
+  with the blue accent (D39);
+- editable and versioned in the repository, with their HTML sources;
+- two or three alternatives per screen.
+
+The visual reference is the **latest published version of Overlay**, not Overlay's
+older mockups, which may be out of date. At the time of this decision, that version
+is installer 0.15.01 (CrossVoice commit `f1c07205`, 2026-11-17). Its look is taken from
+the source at the published commit and from the installed application.
+
+## D54 · 2026-11-18 · Roadmap and specifications settled
+
+I settle:
+
+- the [roadmap](ROADMAP.md), with slice SD and slices S0–S11;
+- the [Product Design](../source/product/product-design.md) 0.12;
+- the [Technical Architecture](../source/technical/technical-architecture.md) 0.12.
+
+Work starts with slice SD (visual direction). Later changes
+to these documents follow the usual rules: a decision first when the meaning changes.
+
+## D55 · 2026-11-18 · Screens chosen in the SD mockups
+
+I choose one alternative per screen in the
+[SD mockups](../design/sd-visual-direction-20261118/README.md):
+
+| Screen | Choice |
+| --- | --- |
+| 01 Projects | B · list with a side panel that shows the selected project's next step |
+| 02 Project overview and navigation | A · tabs under the project banner, in work order |
+| 03 Sources | A · source list with per-source detail (episodes, language, range) |
+| 04 Voices | A · characters and sample confirmation; no separate single-voice shortcut |
+| 05 Extraction | B · totals on top and the stages of each episode |
+| 06 Review | A · pending list and editor, as in the prototype (D37) |
+| 07 Library and export | A · library table with an export panel always visible |
+| 08 Categories and templates | A · templates first, with the template's categories and the category editor |
+
+These choices, with the [visual system](../design/visual-system/VISUAL-SYSTEM.md), are the
+reference for the screens built in later slices. Each slice still draws its own
+detailed mockups before it builds them (D52). Screens 09 (models page and first-start
+download) and 10 (export profiles) are still to be settled.
+
+## D56 · 2026-11-18 · Slice SD done
+
+I settle SD screens 09 (models page and first-start download, which coexist)
+and 10 (export profiles), and close slice SD. The
+[visual system](../design/visual-system/VISUAL-SYSTEM.md) and the screens chosen in D55
+are now the visual reference for slices S0–S11. Each slice with interface work still
+draws its own detailed mockups before building them (D52).
+
+## D57 · 2026-11-18 · Windows only
+
+After weighing Linux support, I keep Clipper a Windows-only application.
+Linux and macOS are out of scope for the first version and are not prepared for:
+
+- the desktop stays WPF (D5, D50), with Overlay's WPF conventions copied as they are
+  (D39, D51);
+- Windows-only technologies are allowed where they fit, such as DirectML among the
+  model-hosting options measured in S1 (D42);
+- no cross-platform abstraction is built for a platform that is not targeted;
+- the installer, the version notice and acceptance are Windows only (S10, S11).
+
+Reasons: CrossVoice Overlay, the main consumer of Clipper's exports, runs only on
+Windows, and only Windows can be tested on my hardware. Consequence I accept:
+supporting Linux later would mean rebuilding the desktop client, while
+the Engine and the Host would mostly carry over.
+
+**Superseded by D140 (2026-12-08):** Linux enters through a web client, before S11.
+
+## D58 · 2026-11-18 · Screens and behavior chosen in the S0 mockups
+
+I choose one alternative per screen in the
+[S0 mockups](../design/s0-foundation-20261118/README.md):
+
+| Screen | Choice |
+| --- | --- |
+| 11 First start: language and library | A · language and library folder on one panel |
+| 12 Projects with no projects | B · the 01 B layout with an inline name field and a library panel |
+| 13 Create and rename | A · a dialog, reused for rename (F2) |
+| 14 Delete | A · a confirmation window, with «Cancelar» as the default button |
+| 15 Settings | B · grouped rows; the library folder change uses dialog C |
+| 16 Errors and diagnostics | A · a banner on the page, with diagnostics in a separate window |
+| 17 Empty project, opened | B · every tab in work order, with the ones not built yet disabled |
+
+I also settle the behavior drawn with the mockups:
+
+- **Unique names:** two projects cannot share a name, because each project's subfolder
+  carries its name.
+- **Rename:** the subfolder takes the new name. If Windows blocks it (for example an
+  open file), nothing changes and a typed error says why.
+- **Delete:** the project's subfolder goes to the Windows Recycle Bin. When the folder
+  is too large for the Recycle Bin, Clipper warns before acting, since Windows would
+  delete it permanently.
+- **Library folder change:** two options, either move the projects to the new folder
+  (copy, verify, then remove from the old one) or use the new folder as it is and leave
+  the current projects where they are. «Importar biblioteca» in 01 B is covered by the
+  second option.
+- **Diagnostics:** local events are kept for 7 days.
+
+## D59 · 2026-11-18 · Corrections from the first S0 check, and the loading screen
+
+After trying the S0 candidate, I change:
+
+- **Version in the caption:** the version shows in the window caption next to the name,
+  as in Overlay, and not in Settings. Settings' Help group keeps a «Licencias de
+  terceros» row.
+- **One way to create the first project:** with no projects, the page offers only the
+  empty state's name field. The header's «Crear proyecto» button appears with the first
+  project.
+- **Flags in the language selectors:** each language shows its flag next to its native
+  name, with the same flag images as Overlay.
+- **Loading screen (screen 18 B):**
+  - Overlay's cold-start splash, with its «shuffling layers» animation and the same
+    behavior. The live layer is in Clipper's blue (from a light tint of the accent through
+    `#58A6FF` to `#3694FF`) and draws the bars of Clipper's own logo, over a background with
+    a faint blue glow.
+  - The 30 phrases drafted in the
+    [S0 mockups](../design/s0-foundation-20261118/README.md#18-loading-screen) are taken
+    as drafted: Overlay's phrases that are not about Overlay, plus Clipper's own.
+  - No minimum time: as in Overlay, it closes as soon as the main window is ready, even
+    though a normal start shows it for only about 0.2 s.
+
+## D60 · 2026-11-18 · Slice S0 done
+
+I try the S0 candidate (`artifacts/candidates/s0`, version 0.1.0) with the D59
+corrections and the loading screen, and close slice S0. Its code, tests, tools and
+documents are the base that S1 and later slices extend.
+
+## D61 · 2026-11-18 · GPU processing only
+
+By design, Clipper processes audio and runs its models on the GPU only. There is no CPU
+processing path.
+
+- A PC without a compatible GPU gets a clear message that Clipper needs one, instead of
+  a slow fallback.
+- Vendor neutrality stays (D31): NVIDIA, AMD and Intel GPUs are all valid.
+- S1's measurement drops its CPU configurations.
+- In the S1 mockups, the «no acceleration, works on the processor» problem becomes the
+  «a compatible GPU is needed» message.
+
+Reason: the S1 measurement showed the whole chain about 25–30 times slower on a 16-core
+CPU than on the RTX 5090. A large project would take many hours. Part of that figure is
+estimated, because the LLM was not run on the CPU.
+
+## D62 · 2026-11-18 · Minimum GPUs
+
+Clipper's minimum GPUs are:
+
+- **NVIDIA:** GeForce RTX 3070 or newer;
+- **AMD:** Radeon RX 7000 series or newer.
+
+Intel GPUs are out of scope: Intel is not worth it. This replaces
+the Intel part of D31; NVIDIA and AMD stay.
+
+- The floor is about the GPU generation. A card at or above it has at least 8 GB.
+- **The LLM fits that memory:** the recommended model is Qwen 3.5 4B (D44), which I
+  have tried and find light and well suited to the task. In S1 it used 2.8–3.6 GiB, so
+  option A fits an 8 GB card with the LLM loaded during the audio stages (about 5.8 GiB).
+  Heavier models stay optional and are flagged when they do not fit.
+- Cards below the floor get the same «a compatible GPU is needed» message as a PC without
+  a GPU (D61). Whether a card below the floor is refused outright or only warned is
+  decided with the installer (S11).
+- No card at the floor can be tested on my PC, which has an RTX 5090 and the
+  Ryzen's integrated AMD GPU. Qualifying the floor needs access to an RTX 3070 and an
+  RX 7000 card.
+
+Reason: the S1 measurement and the hardware floor of option B (report §2.6). This sets
+the GPUs Clipper is designed and qualified for. The NVIDIA floor was first set at the RTX
+3080 and lowered the same day to the RTX 3070 (8 GB), since Qwen 3.5 4B fits.
+
+## D63 · 2026-11-18 · Model hosting: option B
+
+I chose option B of D42 for quality, after reading the
+[S1 measurement report](reports/S1-MODEL-HOSTING-20261118.md), which favored option A.
+
+Clipper hosts its models in a separate, long-lived Python inference process with the
+prototype's models and calls, behind an Engine contract:
+
+- **transcription:** faster-whisper (CTranslate2) with large-v3-turbo, float16 on CUDA, batched
+  with its own Silero VAD;
+- **voices:** SpeechBrain ECAPA on PyTorch;
+- **special sounds:** AST and the laughter ResNet on PyTorch;
+- **LLM:** llama.cpp's llama-server as its own long-lived process, with Qwen 3.5 4B as the
+  recommended model (D44);
+- **processes:** the Host starts and supervises both processes, so there is still no
+  process per action. The protocol is JSON messages, which cost 0.2–1.2 ms per request
+  in S1.
+
+Reasons:
+- the best transcription on the S1 fixtures: no hallucinations, and the engine I
+  already validated in the prototype;
+- about 4–5 times faster than option A on NVIDIA;
+- the same voices, special sounds and LLM as option A.
+
+Accepted costs:
+- a Python environment with PyTorch for CUDA: about 3.5 GB to download and up to 8.3 GB
+  on disk, which the provisioning can try to trim;
+- NVIDIA through CUDA, which needs a driver of the 570/572 series or later;
+- on AMD, transcription needs a CTranslate2 built for ROCm and covers only part of the
+  RX 7000 cards and no RX 9000 (report §2.6). How AMD fits D62 is still open.
+
+The ONNX exports and whisper.cpp from option A are not used. The report keeps their
+evidence.
+
+## D64 · 2026-11-18 · NVIDIA only in the first version
+
+With option B (D63), transcription on AMD would need a CTranslate2 that Clipper builds for
+ROCm, covering only part of the RX 7000 cards and no RX 9000, with no Radeon card available
+to test it. I decide:
+
+- the first version supports NVIDIA only: GeForce RTX 3070 or newer (D62);
+- AMD support is left for a later version, once CTranslate2 with ROCm on Windows matures and
+  covers recent Radeon cards. It is not prepared for in the first version beyond keeping
+  vendor-specific code in the inference process;
+- this replaces the AMD part of D62 and, for the first version, of D31. D62's NVIDIA floor
+  and D61's GPU-only processing stay;
+- a PC without a supported NVIDIA card gets the «a compatible GPU is needed» message.
+
+## D65 · 2026-11-18 · Screens chosen in the S1 mockups
+
+I choose one alternative per screen in the
+[S1 mockups](../design/s1-models-20261118/README.md):
+
+| Screen | Choice |
+| --- | --- |
+| 21 Models page | A · cards: the active model strip with «Liberar memoria», the recommended LLM cards, «Importar modelo…», the verified audio models and the model folder |
+| 22 First-start model step | B · «Continuar» works at once; the download goes on in the background with its progress in the navigation, and projects can be created meanwhile |
+| 23 Problems | A · S0's rule (16 A): a banner for what affects the whole download or Clipper, and the row state for one model |
+
+The chosen screens are redrawn before they are built: the provisioning of option B's
+Python environment, the final sizes, and the NVIDIA-only message of D64.
+
+## D66 · 2026-11-18 · Behavior of the S1 screens
+
+I settle the open questions of the S1 screens (D65):
+
+- **Import:** «Importar modelo…» is in S1, as drawn in 21 A, to use an LLM file already on
+  the PC. An imported model is marked as not tried by CrossVoice.
+- **LLM loading:** the LLM loads when an extraction starts or with «Cargar ahora», and stays
+  loaded until «Liberar memoria» or until Clipper closes.
+- **Model folder:** fixed under the application data in the first version.
+- **Removing an LLM:** a downloaded LLM that is not active can be removed to recover space.
+- **Recommended list:** it starts with Qwen 3.5 4B only. Other models join once I have
+  tried them (D38).
+
+## D67 · 2026-11-18 · S1 screens redrawn, and the GPU check
+
+I settle the redrawn S1 screens (21 A, 22 B with B2, 23 A). They show:
+
+- option B's «Motor de los modelos» (3,7 GB);
+- the real sizes: 8,4 GB to download and about 13 GB on disk;
+- Qwen 3.5 4B at about 3,3 GB of GPU memory;
+- an imported model with «Usar» and «Quitar».
+
+I also choose the technical rule for the minimum GPU (D62): an NVIDIA card of the
+Ampere generation or later (compute capability 8.6 or more) with at least 8 GB, and a driver
+recent enough for the inference engine. The rule admits the RTX 3050 8 GB, 3060, 3060 Ti and
+4060 as well, which are slower than the RTX 3070 but have enough memory. It does not depend
+on a list of model names.
+
+## D68 · 2026-11-18 · Slice S1 done
+
+I try the S1 candidate (`artifacts/candidates/s1`, version 0.2.0) and close
+slice S1:
+- the first-start model download;
+- the Models page;
+- loading and releasing the LLM;
+- importing GGUF files.
+
+Its model store, provisioning, inference process and llama-server runtime are the base that
+S2 and later slices extend.
+
+My check also showed two display defects, corrected after closing the slice, with no
+effect on data or models (see the [experiment log](EXPERIMENT_LOG.md)):
+- errors in the Diagnostics window from the busy bar's animation;
+- the used space counting hard-linked imported models.
+
+## D69 · 2026-11-18 · Screens chosen in the S2 mockups
+
+I choose one alternative per screen in the
+[S2 mockups](../design/s2-categories-20261118/README.md):
+
+| Screen | Choice |
+| --- | --- |
+| 31 Categories and templates | A · three columns: templates, the template's categories as grouped chips with draft marks, and the category editor; publishing from the bar under the template |
+| 32 Create a project | B · one card per template in the create dialog, with its version, count and first categories; the empty Projects page keeps one way to create the first project, with a template list (32 C) |
+| 33 Project categories and audio | B · a last «Ajustes del proyecto» tab with the template and its version, the category switches and the audio override |
+| 34 Template update | B · a page comparing the two versions, with the effect on the project per row; the user ticks which new categories to switch on |
+| 35 Global settings | B · a «Procesado» group with a five-step voice strictness scale («Personalizar» shows the two values) and a 2–30 s duration slider |
+
+The state sheets of 31 and 33 apply to the chosen alternatives.
+
+## D70 · 2026-11-18 · Behavior of the S2 screens and the definitions settled
+
+I settle the behavior of the S2 screens (D69) as drawn in points 1–11 of the
+[S2 mockups](../design/s2-categories-20261118/README.md#proposed-behavior);
+point 12 is answered by D71:
+
+- **Built-in templates are read-only** and are updated by Clipper versions; changing one means
+  duplicating it, and a copy no longer receives those updates.
+- **A category belongs to one template;** duplicating makes an independent copy.
+- **Draft and publish:** edits go to a draft that saves itself, and «Publicar versión N» creates
+  the next version. No project changes until the user updates it (D21).
+- **Each project keeps its own copy** of its template version with its switches, so editing or
+  deleting a template never breaks a project. Projects from earlier candidates choose a template
+  once. At least one category stays on.
+- **Names are not translated** (export names and `.cvo` commands). Built-in definitions,
+  examples and exclusions exist in Spanish and English; a user's own text shows as written.
+  Which text classifies is measured and decided in S5.
+- **Updates and clips:** a removed category's clips stay, marked as retired; a renamed category
+  exports under its new name, which also gives a new Overlay command on the next `.cvo` export;
+  a redefined category's pending clips are marked for explicit reclassification, extending D22
+  from model changes to definition changes.
+- **Exclusions describe what does not belong** without naming other categories.
+- **Settings:** noise reduction on by default with a per-project override (D14); a voice
+  strictness default of minimum similarity 0.65 and margin 0.10, tuned per voice in S4 (D15);
+  a maximum clip duration of 10 s, from 2 to 30 s, global only (D19). The roadmap's S2 wording
+  that listed the duration limit among project overrides is corrected.
+
+I also settle every open point of the
+[definitions draft](reports/s2-category-definitions/REVIEW.md) (D43): friendl and Friendly mean
+friendship and reassurance; Welcome is the reply to thanks; Someone died covers any death;
+Revived covers both being back up and having revived someone; Sit is sitting down or resting;
+Taunt dares and Mock ridicules; laugh and Laugh take only wordless laughter; Whinging also takes
+wordless sobbing.
+
+## D71 · 2026-11-18 · Built-in categories for every special sound group
+
+The built-in templates get categories for the special sounds that had none, so no detection of
+S6 is left without a category (this changes D28):
+
+- **Game communication:** `cry` (crying and whimpering), `scream` (screams of pain, fear or
+  shock) and `effort` (sighs and effort sounds), after its 15 categories: 18 in total.
+- **Squire Boy:** `Scream` and `Effort` in the Emote group; laughter, war screams and crying
+  already have Laugh, Battlecry and Whinging: 29 in total.
+
+Squire Boy therefore has two commands more than Overlay's Squire Boy Profile.
+
+## D72 · 2026-11-18 · Built-in templates are editable
+
+After trying the S2 candidate, I make the built-in templates editable. This
+replaces the first point of D70, which kept them read-only:
+
+- **Editing:** the categories of «Game communication» and «Squire Boy» are edited like a user
+  template's, in a draft that saves itself and is published as a new version. They still cannot
+  be renamed or deleted, because Clipper recognizes them by them, and they can still be
+  duplicated.
+- **Improvements from Clipper:** when a later Clipper version brings a new version of a built-in
+  template, it is published on its own if the user never edited that template. If the user did,
+  Clipper keeps the user's version and asks: «Usar la de Clipper» publishes Clipper's version as
+  the next one, and «Mantener la mía» keeps the user's until a further Clipper version.
+- As with any version, no project changes until the user updates it (D21).
+
+## D73 · 2026-11-18 · Category page in the prototype's arrangement, with its suggestions
+
+After trying the S2 candidate, I adopt the prototype's Categories arrangement and
+tools. This refines screen 31 A (D69):
+
+- **Arrangement:** templates stay on the left. On the right, the selected template's categories
+  sit across the whole width as chips, with «Buscar categoría…», the count and «+ Añadir
+  categoría»; the selected category's editor sits below them, with its fields on the left and
+  its examples and exclusions on the right. When the window is short, the chips and the editor
+  scroll together instead of squeezing the editor.
+- **Chip «x»:** every chip carries an «x» that removes the category from the draft, as the
+  «Quitar de la plantilla» button does.
+- **Suggestions:** a new category opened without a definition shows the prototype's 50 category
+  suggestions on the editor's right: a search, a group filter and a list with «Usar». «Usar»
+  fills the category's name, type, sounds and texts in Spanish and English; «Deshacer» puts back
+  what it had. Suggestions the template already has (by name or alias) are not listed. The
+  suggestions are Engine data, translated from the prototype's catalog.
+
+## D74 · 2026-11-18 · Categories have no groups in the interface
+
+Looking at the new arrangement, I drop «Grupo» to save space: every template's
+categories form one list, in template order. The Categories page shows no group titles and the
+editor and «Añadir categoría» no group field; a project's switches and the version comparison
+show no groups either. This replaces the grouped chips of 31 A and 33 B (D69) and the group of
+the category definition (D70). The Engine keeps the optional group a stored category may carry,
+so nothing stored is lost, but the Desktop no longer shows or sets it.
+
+## D75 · 2026-11-18 · Slice S2 done
+
+I try the rebuilt S2 candidate (`artifacts/candidates/s2`, version 0.3.0) and close
+slice S2:
+- global category templates with versions, self-saving drafts and publishing;
+- the built-in «Game communication» and «Squire Boy», editable, with Clipper's later versions
+  (D72);
+- the Categories page in the prototype's arrangement, with suggestions, a chip «x» and no
+  groups (D73, D74);
+- creating projects with a template, the «Ajustes del proyecto» tab and the template update;
+- the processing settings.
+
+Its templates, project copies and settings are the base that S5 classification and the later
+slices read.
+
+## D76 · 2026-11-18 · Sources keep a lossless audio copy in the project
+
+At the start of slice S3, I chose that every source keeps its own audio inside
+the project's folder instead of working on the original file. Clipper extracts only the audio,
+lossless, as 48 kHz mono FLAC (about 120–140 MB for a 40-minute episode). The original can then
+be moved, deleted or disconnected without stopping anything, which fixes the prototype's
+disconnected source that blocked every other source. Link sources also keep only the audio; the
+downloaded video is deleted once its audio is copied.
+
+## D77 · 2026-11-18 · yt-dlp updates itself, verified
+
+YouTube changes often and a fixed yt-dlp stops working within weeks; since November 2025
+yt-dlp also needs Deno for YouTube. I choose that Clipper uses the official
+`yt-dlp.exe` and updates it from its official releases, verifying the signed checksums they
+publish, at most once a day or when a link fails. It is the only piece that updates outside a
+Clipper version. FFmpeg and Deno stay pinned and verified like the models (S1).
+
+## D78 · 2026-11-18 · Folder sources are watched
+
+I choose that a folder source follows its folder: while Clipper is open, new files that
+appear in the folder are added to the source without asking. Clipper does not run in the
+background to watch folders when it is closed. The details are drawn with the S3 mockups.
+
+## D79 · 2026-11-18 · S2 corrections after a review
+
+A review of the D72–D74 changes, run after S2 was done (D75), found 11 issues, all
+fixed. The behavior that changes:
+
+- **«Deshacer»** after «Usar» puts back the category's name, type, sounds and texts, and offers
+  the suggestions again. It shows only while the category is new in the draft; publishing,
+  discarding or taking Clipper's version ends it.
+- **«Usar la de Clipper»** asks for confirmation when it would discard unpublished changes,
+  like «Descartar cambios». «Descartar cambios» says that a waiting Clipper version may be
+  published in its place.
+- **A waiting Clipper version** is published on its own once the user's edits are gone (the
+  draft discarded, at once or before the next start), as if they had never been made (D72).
+- **A group alone is not a change** (D74): it marks no category as changed and needs no
+  publishing.
+
+## D80 · 2026-11-18 · Screens chosen in the S3 mockups, and their behavior
+
+I choose one alternative per screen in the
+[S3 mockups](../design/s3-sources-20261118/README.md):
+
+| Screen | Choice |
+| --- | --- |
+| 41 Sources tab | B · one table, folders unfolding into their episodes, the language changed in the row; a file's preview and range open in a side panel |
+| 42 Add a source | A · a dialog with Archivos, Carpeta and Enlace, the link checked before it is added; with C for a project that has no sources yet |
+| 43 Preview, range and language | A · the waveform with blue edges to drag and the range's times in two fields |
+
+The sheet of states of 41 applies to the chosen alternative. I also settle the ten
+points of behavior drawn in that README: one source per file, folders with their subfolders,
+links checked and refused with a reason; the audio copy (D76); identity by audio content;
+the stages up to «Lista para preparar»; language detected from five pieces, «poco seguro» when
+they disagree, never replacing a hand choice; a range for a single file or link; watched folders
+that add finished files and delete nothing on their own (D78); a removed source's copy to the
+Recycle Bin; FFmpeg, Deno and yt-dlp downloaded with the engine (D77); missing space as a page
+banner.
+
+## D81 · 2026-11-19 · A doubtful language means the clear pieces disagree
+
+Trying the S3 candidate on a project of 25 episodes, I saw «poco seguro» on 6 whose clear
+pieces all said English. Long music and action stretches left only one or two pieces at 0.7 or
+more, and the built rule wanted three in agreement. That was stricter than D80, which marks a
+language as «poco seguro» when the pieces disagree. I chose:
+
+- a file's language is doubtful only when no piece is clear, or when the clear pieces disagree
+  (the most given language has under 75 % of them); one clear piece with nothing against it is
+  enough;
+- the mark is worked out from each file's stored counts, so files detected before this change
+  follow it without being listened to again.
+
+Alternative considered: listening to five more pieces when fewer than three are clear.
+
+## D82 · 2026-11-19 · A project can change its category template
+
+In the S3 check, I missed changing the category template of a project already created.
+I chose:
+
+- **Categories after a change:** the project takes the new template with all its categories on,
+  as when a project is created; the switches it had start over.
+- **Screen:** a «Cambiar plantilla» button in the Template card of «Ajustes del proyecto» opens a
+  dialog with the template cards of «Crear proyecto» (32 B), without the project's own, and says
+  what the change does before it is made. It reuses settled screens, so no mockup was made
+  (I waived D52 for this change).
+- **Scope:** built inside S3, as a correction from my check.
+
+## D83 · 2026-11-19 · Category templates without versions
+
+In the S3 check, I find that versions add unneeded complexity: editing a category on the
+Categories page meant reviewing every project. I decide:
+
+- **Edits apply at once:** templates have no versions, drafts or «Publicar versión N». Every edit
+  is saved as it is typed and reaches every project that uses the template. A category added to a
+  template starts on in its projects; a removed category is removed from them. Removing one asks
+  first, because it cannot be undone.
+- **No update page:** the template update with its comparison (screen 34 B, D69) goes.
+- **None left on:** when a project is left with none of its template's categories on, all of them
+  are turned on.
+- **Deleted template:** a project whose template was deleted shows, in «Ajustes del proyecto», the
+  banner a project from before S2 shows, to choose another template; it keeps its sources and
+  settings.
+
+This replaces D21 (versioned templates with an explicit update) and resolves D12's question in the
+other direction. It supersedes these parts of earlier decisions:
+
+- D70: «Draft and publish», and «Each project keeps its own copy of its template version».
+  «Updates and clips» stays, applied when a category is edited: a removed category's clips stay,
+  marked as retired; a renamed one exports under its new name; a redefined one's pending clips are
+  marked for explicit reclassification.
+- D72: built-in templates are still edited and not renamed or deleted, and a later Clipper still
+  improves an unedited one on its own or asks; there is no draft, and «Usar la de Clipper» replaces
+  the user's categories in the projects too.
+
+A category being written can be incomplete (no definition yet): classification (S5) leaves it out
+until it is complete. Existing templates keep their latest content, a draft's when there was one.
+
+## D84 · 2026-11-19 · Slice S3 done
+
+Slice S3, «Sources and acquisition», is done; I tried the candidate
+`artifacts/candidates/s3-fix` (0.4.0) with the changes of my check (D81–D83). It covers:
+
+- file, folder and link sources with a 48 kHz mono FLAC copy in the project (D76), a yt-dlp that
+  updates itself, verified, with FFmpeg and Deno pinned (D77), and watched folders (D78);
+- screens 41 B, 42 A with C and 43 A with their behavior (D80);
+- the doubtful-language rule (D81);
+- a project that changes template (D82), and category templates without versions (D83).
+
+## D85 · 2026-11-19 · A single-voice source is answered with one question in Voces
+
+At the start of slice S4, I settled a conflict between D55 («04 A, no separate
+single-voice shortcut») and the roadmap and Product Design («for a single-voice source one question
+is enough»): the question exists, inside the Voices tab of screen 04 A, not on a separate screen.
+
+- When Clipper hears a single voice in a source, the user listens to a few samples and answers
+  «¿Todo el audio de esta fuente es de X?».
+- «Sí» attributes the whole source to that character by human confirmation. As in the prototype,
+  none of its samples becomes a reference.
+- «No» goes on to confirming samples per character.
+
+D55's choice of 04 A stands; only its «no separate single-voice shortcut» is superseded by this
+question inside 04 A.
+
+## D86 · 2026-11-19 · Confirmed voices serve the whole project
+
+At the start of slice S4, I chose that a project's confirmed references recognize
+any source of that project (D13): a new source, such as a new episode in a watched folder (D78), is
+ready for extraction without asking again. A source asks for confirmation only when it carries a lot
+of speech that the confirmed voices do not recognize. Alternative considered: confirming every
+source before its extraction.
+
+## D87 · 2026-11-19 · Screens chosen in the S4 mockups, and their behavior
+
+I choose one alternative per screen in the
+[S4 mockups](../design/s4-voices-20261119/README.md):
+
+| Screen | Choice |
+| --- | --- |
+| 51 Voices tab | A · characters on the left and «Muestras por asignar», each sample with «¿Quién habla?» and one chip per character, «No es de la lista» and «Varias voces o no se entiende» |
+| 52 Single-voice question | A · a card in the Voices tab, with the source under «Por confirmar» |
+| 53 Preparation in Fuentes | A · the stage and percentage per row, and a column with the characters heard and the speech nobody recognizes |
+| 54 Graphics card | B · the card's name in the Models page's active strip becomes a list when more than one card is compatible |
+
+The character detail with its strictness and live count, and the sheet of states, apply to the
+chosen alternative. I also settle the twelve points of behavior drawn in that README,
+with their numbers (the single-voice share, the minimum of 3 references, the quarter of unrecognized
+speech and the 24 samples) subject to the fixture measurement; a change to any of them is recorded
+as a decision before it is fixed.
+
+## D88 · 2026-11-19 · A voice strictness scale that recognizes
+
+The fixture measurement of S4 ([report](../../.local/evidence/s4-20261119/measure/report.md), scripts in
+`research/s4-voices/`) found that the default of D70, a minimum similarity of 0.65 with a margin of
+0.10, recognizes only 3.5 % of a character's phrases: the voice fingerprints of short phrases resemble
+each other little even for one person (median 0.44). I chose a new five-step scale:
+
+| Step | Minimum similarity | Margin |
+| --- | --- | --- |
+| Muy permisiva | 0.25 | 0.05 |
+| Permisiva | 0.30 | 0.08 |
+| Normal (default) | 0.35 | 0.10 |
+| Estricta | 0.40 | 0.13 |
+| Muy estricta | 0.45 | 0.16 |
+
+«Personalizar» allows a minimum similarity from 0.10 to 0.70; the margin keeps 0.00 to 0.40. Values
+already saved move to the equivalent step of the new scale; nothing recognized voices before S4, so no
+result changes. On the fixtures, with five references, Normal recognizes 71 % of a character's phrases,
+with no phrase given to another character and 0.3 % of unknown voices accepted.
+
+This supersedes D70's voice strictness default (0.65 and 0.10). The rest of D70 stands.
+
+## D89 · 2026-11-19 · What is heard is decoded exactly by the Host
+
+During my check of candidate s4, the samples of «Muestras por asignar» did not match their
+text, and some played only effects or music. Measured on my project
+([evidence](../../.local/evidence/s4-20261119/playback-seek/README.md)): the stored times and texts
+are right, but WPF's `MediaPlayer`, through Windows' FLAC decoder, lands 11 to more than 20 seconds away
+from the requested time in a long copy while reporting that time. The S3 preview seeks the same way.
+The prototype never had this problem because it played a short WAV written for each clip.
+
+I choose to correct both places: the Host decodes the exact piece with FFmpeg and the Desktop
+plays it from memory, so the sample and the preview sound at the times they show. No audio file is
+written (D87 point 12 stands), and `MediaPlayer` no longer plays project audio.
+
+## D90 · 2026-11-19 · Checking a character happens in its own page; no per-file notice
+
+Checking candidate s4.1 on Mandalorian, I confirmed three samples of Mando and saw every one of
+the 25 files appear under «Por confirmar» with «voz que no reconoce nadie» (D86): in a series where only
+one character is wanted, he never holds more than a third of an episode's speech.
+
+I first drew a «Por confirmar» entry per recognized character in the left panel, with its
+options (its doubtful phrases first, then a few already attributed to it, answered with
+the usual chips, closed with «Está bien así»; [mockups 55 A, B and C](../design/s4-check-20261119/README.md)).
+Then, looking at the character's own page in the running app, I preferred it, because its
+suggestions renew as samples are confirmed, and dropped the left-panel entry. The decision:
+
+- the left panel gets no entry per character and no entry per file: the notice «voz que no reconoce
+  nadie» goes away. «Muestras por asignar» and the single-voice questions stay under «Por confirmar»;
+- the check lives in each character's page, among its suggestions, which learn from every answer:
+  first its doubtful phrases, most alike first, then a few phrases already attributed to it from
+  different files, marked as such;
+- «Es <personaje>» makes a suggestion a reference; «No» marks it «No es de la lista», which is stored and
+  teaches Clipper not to confuse that voice with the character; another suggestion takes its place;
+- a phrase marked «No es de la lista» is not suggested again to the characters that existed when it was
+  marked, but a character added later is suggested it again if it resembles that character: a new
+  character starts its confirmations from zero, leaving out only the phrases confirmed for other
+  characters. A review of the changes refined this for «No» said on a suggestion: the answer remembers
+  whose suggestion it was, so only that character is not suggested it again, and a character that
+  already existed (one still short of references, say) can still be offered a phrase of its own voice
+  that someone rejected from another character's list. Removing a character keeps the «No es de la
+  lista» said on its suggestions. The last «No» of a character's page can be undone («Deshacer»).
+
+This supersedes D86's notice for files with more than a quarter of unrecognized speech, D87's reading of
+it in the 51 sheet (case 4), and the earlier rule that «No» on a suggestion stores nothing. The rest of
+D86 stands: confirmed voices serve the whole project.
+
+## D91 · 2026-11-19 · A strictness that adjusts itself, shown as a meter
+
+Checking candidate s4.2, I wanted a meter of how well a character is recognized that rises
+as samples are confirmed, with a strictness that adjusts itself. After a fixture measurement
+([mockups and numbers](../design/s4-meter-20261119/README.md)) I chose screen 56 A and added:
+
+- **Automatic strictness.** Each character's minimum similarity is set by Clipper from the answers:
+  the value, between 0.20 and 0.65, that best separates its references, each held out from the others,
+  from the voices marked «No es de la lista» (the most references passing minus the most rejected
+  voices passing; on a tie, the higher value), and Settings' minimum while there is no rejection; the
+  margin is Settings'. «Fijarla a mano» keeps the five steps and «Personalizar»; «Volver a automática»
+  undoes it. The first rule, just above the most similar rejected voice, kept precision at
+  0.99–1.00 on the fixtures, but on my own answers on Mandalorian (28 references of Mando, 11
+  rejections, some as alike as 0.53 while his held-out references have a median of 0.45) it would have
+  raised the minimum to 0.55 and cut Mando from 1,200 recognized phrases to 456. I
+  chose this balanced rule instead (0.36 there; about Normal on the fixtures)
+  (`research/s4-voices/my_answers.py`). A review of the change then bounded it: the search stays
+  within D88's scale (0.25 «Muy permisiva» to 0.45 «Muy estricta»), and when no value separates the
+  references from the rejections at all it keeps Settings' minimum; measured again, the fixtures and
+  my answers give the same results within those bounds.
+- **The meter (56 A).** The character's strictness block becomes «Seguridad al reconocer a X»: of the
+  project's phrases that look like the character (recognized or doubtful), the share already decided;
+  the rest would go to review; 100 % when nothing like it is left undecided. Three zones: Aprendiendo,
+  Casi listo, Seguro. The left panel shows it in the character's state. It follows the real recall on
+  the fixtures (correlation 0.79–0.86).
+- **Always in sight.** The meter stays at the foot of the character's page, outside the list that
+  scrolls, so it is not lost after each answer.
+- **Fewer suggestions.** Since they renew with every answer, the page shows 3 doubtful phrases and 1
+  already attributed instead of 6 and 3.
+- **My notes from s4.2:** «Por confirmar» goes above «Personajes» in the left panel; a
+  suggestion gets a third answer, «No está claro», for a phrase that may be the character under heavy
+  noise: stored as «Varias voces o no se entiende» (neither a reference nor «No es de la lista»), with
+  «Deshacer» like «No».
+
+This supersedes D88 and D15 in one respect: a character follows the automatic strictness instead of
+Settings' step unless it is fixed by hand. Settings' values remain the starting point and the margin.
+
+## D92 · 2026-11-19 · Answers next to the phrase, and «Es X, con ruido»
+
+Checking candidate s4.3 on Mandalorian, I make two changes to a character's suggestions:
+
+- **Answers next to the phrase.** The tag and the answers sat at the far right of each row while its
+  play button is at the far left, so the mouse crossed the panel for every phrase. They go under the
+  phrase, next to the play button, as «Muestras por asignar» does with «¿Quién habla?».
+- **«Es X, con ruido».** Some phrases are the character under heavy background noise; «No está claro»
+  does not say that, and I do not want it read as «unsure whether it is X». The new answer
+  makes the phrase the character's (it counts for X and leaves the suggestions) without making it a
+  reference, so the noise does not bend X's voice, and marks it noisy for extraction: S5 decides whether
+  such clips go out with noise reduction or to review. «No está claro» stays for a phrase that cannot be
+  told; it never taught recognition anything, it only left the phrase out.
+
+## D93 · 2026-11-19 · The meter shows learning
+
+Checking candidate s4.4, I felt that the more samples were confirmed, the lower the meter went.
+Replaying my 36 answers on Mandalorian in their order (`research/s4-voices/replay_stability.py`,
+`.local/evidence/s4-20261119/measure/my-replay-s4.4.txt`): D91's meter rose from 74 % to 83 % by 8
+references and then slipped to 80 % at 20, because each new varied reference widens the character's
+voice and brings more phrases close to the limit (doubtful 239 → 306), while recognition itself stayed
+put (about 1,240 phrases, minimum about 0.37). What kept rising was stability: the share of the phrases
+recognized now that the last 5 answers did not change, from 79 % to 97 %.
+
+I choose:
+
+- **The bar is «Aprendizaje».** Of the phrases recognized as the character now, the share that the last
+  5 answers of the project left as they were (recognized before and now); until there are 5 answers
+  since the character was recognized it reads «Aprendiendo». Zones, provisional: under 80 % «Aprendiendo»,
+  under 95 % «Casi listo», then «Aprendido».
+- **Its percentage on the bar**, as a label at the needle (my note from s4.4).
+- **The decided share stays in the text:** «De lo que se parece a X, Clipper ya decide el 80 %; 306
+  dudosas irían a revisión».
+- The left panel shows «Se reconoce · 97 % aprendido».
+
+This supersedes D91's meter definition (the share decided); the rest of D91 stands.
+
+## D94 · 2026-11-19 · Suggestions first, the meter's number, and samples that end whole
+
+Checking candidate s4.4, I make three more changes, built with D93:
+
+- **Suggestions above the references.** Every confirmation added a reference above the suggestions, which
+  slid out of sight. Between scrolling after each answer and reordering, I chose to put
+  the suggestions first and to fold the references to one line («12 referencias · Ver») until opened,
+  so nothing moves while answering.
+- **The meter's number on the bar**, as a label at the needle («82 %»).
+- **Samples that end whole.** Samples ended too early and too dry («Good job ki…» for «kid»): the
+  transcription's word ends fall a little before the sound ends. Measured on 80 of my phrases
+  (`research/s4-voices/phrase_tails.py`): speech goes on after the stored end by a median of 0.04 s, 0.10 s
+  at p75 and 0.26 s at p90; a tail of 0.25 s covers 90 %. A sample plays from 0.10 s before its start to
+  0.25 s after its end, never into the neighbouring phrase or past the file, with a short fade in and out;
+  the stored times do not change, and S5 refines the clips' own edges.
+
+## D95 · 2026-11-19 · Slice S4 done
+
+Slice S4, «Preparation and voices», is done: I trained Mando on Mandalorian in candidate
+`artifacts/candidates/s4.5` (0.5.5) and removed only «Buscar más muestras», which candidate
+`artifacts/candidates/s4.6` (0.5.6) does with no other change. It covers:
+
+- preparation of every ready source of the open project, one file at a time (D87 screens 53 A);
+- the Voices tab (51 A) with «Por confirmar» first, «Muestras por asignar» and the single-voice question
+  inside it (D85, 52 A); voices that serve the whole project (D86); the graphics card in Models (54 B);
+- exact listening decoded by the Host, in the samples and in the S3 preview (D89), with samples that
+  end whole (D94);
+- checking a character in its own page, with no per-file notice (D90); the suggestions first, answered
+  next to the phrase with «Es X», «Es X, con ruido», «No está claro» and «No», with «Deshacer» (D90–D92,
+  D94);
+- the strictness scale (D88) and the automatic strictness (D91), with the learning meter at the foot of
+  the page (D93, D94).
+
+## D96 · 2026-11-19 · Special sounds join slice S5
+
+Before slice S5 opens, I considered detecting the special sounds of D35 (laughter, screams, crying
+and whimpering, sighs and effort sounds) by the categories of the active template, inside the work of
+S4. Detecting them in the closed S4 would give only a list, since clips, review and publication come
+with S5's extraction, and would reopen a closed slice. I chose to join them to S5:
+
+- S5 becomes «Speech and special-sound extraction». Preparation gains a sound-detection step next to
+  transcription and voices; the extraction queue produces speech clips and special-sound clips together,
+  attributed to characters and mapped to the active template's categories (Laugh, Battlecry, Whinging and
+  the like), so classification, review and publication are built once for both.
+- The sound-detection model is chosen by a fixture measurement before it is built, as the voice models
+  were; attributing a non-speech sound to a character is measured too.
+- Slice S6 is absorbed into S5; the installer slice (S11) depends on S5 instead.
+
+This changes the roadmap's order of D3/D35's special sounds, not what they are.
+
+## D97 · 2026-11-19 · S5's results are heard in a read-only Library
+
+At the start of slice S5, since review and the library come in S7, I chose where the
+clips of an extraction are heard: the project's «Biblioteca» tab is enabled in S5, read-only. It lists
+the project's published and pending clips with their character, category, text and translation, and
+plays them. S7 completes it with the review editor (SD 06 A), the library's search and the export panel
+(SD 07 A). Alternatives considered: a list of each source's clips inside the Extraction tab, or a button that opens
+the clips folder in Windows Explorer.
+
+## D98 · 2026-11-19 · The user starts a project's extraction, then it goes on by itself
+
+At the start of slice S5 I decided: «Extraer» in the Extraction tab starts the project's queue with its
+prepared sources, once the user is satisfied with the voices. After that, a source that becomes
+prepared, such as a new episode in a watched folder (D78), joins the queue by itself. Only the open
+project is processed (D40). Alternatives considered: extraction starting as soon as a source is prepared and some
+character is recognized, or choosing every source to extract by hand.
+
+## D99 · 2026-11-19 · Noise reduction is built in S5
+
+At the start of slice S5, I chose to give the «Reducción de ruido» setting (D14, on by
+default since S2, with no effect yet) its effect in S5, which also settles how D92's «con ruido»
+phrases go out:
+
+- clips with background noise and clips of phrases marked «con ruido» are cleaned when noise reduction
+  is on for the project;
+- a cleaned clip is published when its voice is still recognized after cleaning and the other controls
+  pass; otherwise it goes to review;
+- the prototype's DeepFilterNet is the reference; the model and how it is applied are chosen by the
+  fixture measurement. It runs on the GPU like every model (D61): the prototype's Windows executable
+  runs on the processor, so it is not taken as it is.
+
+Alternatives considered: deferring noise reduction and sending such clips to review uncleaned.
+
+## D100 · 2026-11-19 · Special-sound fixtures: public data and a short check by me
+
+At the start of slice S5, since the fixtures hold only five laughs: the sound-detection model
+(D96) is chosen on public labeled sets of vocalizations, mixed into the real fixture excerpts at known
+times. Each set is downloaded only after I check its name, license and size, and only into
+the ignored `.local/` folder. Then I listen to about 40 detections from my own sources
+(Mandalorian, Tarkov, Squire Boy) and mark each one yes or no, as a check on real material. Neither the
+audio nor the labels go into Git. Alternatives considered: only public data, or only my labels
+(100–150 clips).
+
+During the measurement I judged Mandalorian a poor source of special sounds and picked two
+videos of Escape From Tarkov boss voice lines («Big Pipe» and «Birdeye»), each taken alone, not as their
+playlist (D25), for the check; they may later become a test project. VocalSound's official download link
+was disabled by Dropbox when it was fetched, so the public data is ASVP-ESD and the NonverbalTTS shards.
+
+## D101 · 2026-11-19 · Classification in English, with «none» and a verification pass
+
+The S5 measurement ([report](reports/S5-MEASUREMENT-20261119.md) §2) settles which text classifies (D70):
+with the recommended Qwen 3.5 4B, each category's English texts classify better than its Spanish ones in
+every variant. So I classify in English, with the translation coming after:
+
+- the LLM gets each category's English definition, examples and exclusions, or the user's own text when the
+  category has no English; the interface keeps showing and editing the texts in its own language;
+- the answer «none» is explicit, and a verification pass checks every categorized line alone against its
+  category's definition (the prototype's second pass); a line the first pass categorizes and the
+  verification rejects goes to review, so it is not lost;
+- thinking stays off (it overflowed the context and took minutes per batch);
+- the clip's text is translated into the interface language afterwards, as its own step that never stops
+  an extraction (D32).
+
+An English version of a category the user wrote only in Spanish, translated once by the local LLM, may
+classify better than the user's text; it is measured before it is built.
+
+## D102 · 2026-11-19 · A special sound publishes by itself only with a certain character
+
+The S5 measurement (report §3, §4) shows that a special sound is found reliably where transcription heard no
+words (16 of 16 in my check), that laughter and screams get the right group but sighs and
+whimpers are confused, and that a voice fingerprint cannot tell whose a wordless sound is (33 % with four
+characters, chance 25 %). I chose the report's recommendation:
+
+- a special sound publishes by itself only when its source was answered as one voice (D85) and its group is
+  laughter or screams, the other controls passing (D24);
+- every other special sound goes to review with the character and category its context suggests: the
+  answered source's character, or the character of the recognized phrases right around it; a sound with
+  neither asks who;
+- a fingerprint alone never attributes a special sound.
+
+Alternatives considered: every special sound to review, or publishing also by the surrounding phrases (not measurable
+with the data at hand).
+
+## D103 · 2026-11-19 · Noise reduction with MossFormer2_SE_48K
+
+D99 left the noise-reduction model to the fixture measurement. Published figures did not separate the two
+candidates, so I measured both ([report](reports/S5-MEASUREMENT-20261119.md) §5):
+
+- **MossFormer2_SE_48K** (Alibaba ClearerVoice-Studio, Apache-2.0, 48 kHz, PyTorch on the GPU) removed more
+  noise than DeepFilterNet3 at every level (SI-SDR +8 to +12 dB against +4 to +8), kept the voice closer to
+  the clean line, did not worsen transcription, and kept my «con ruido» phrases as close to Mando
+  as before;
+- in my blind listening of 23 phrases it was chosen 17 times, DeepFilterNet3 6 and the original
+  never.
+
+S5 therefore uses MossFormer2_SE_48K for D99's noise reduction. It joins the model catalog as a fixed audio
+model of this version (a 222 MB checkpoint, D44); its model code (Apache-2.0) runs in the inference
+process, which gains two small packages (`einops`, `rotary-embedding-torch`). DeepFilterNet3 is not used,
+which also avoids adding CUDA 13 libraries next to PyTorch's CUDA 12.
+
+## D104 · 2026-11-19 · A category without English is translated for classification
+
+Following D101, the S5 measurement ([report](reports/S5-MEASUREMENT-20261119.md) §6) translated the
+built-in categories' Spanish texts into English with the local LLM: classified with them, 77 of 166 clips
+came out right, against 71 with the Spanish texts and 85 with the hand-written English. I chose
+to translate: a category the user wrote without English (definition, examples, exclusions) is translated
+into English by the local LLM for classification only, and the translation is kept until its text
+changes. The user keeps seeing and editing the category in the language it was written in; the
+translation is never shown or exported.
+
+## D105 · 2026-11-19 · Screens chosen in the S5 mockups, and their behavior
+
+I choose one alternative per screen in the [S5 mockups](../design/s5-extraction-20261119/README.md):
+
+| Screen | Choice |
+| --- | --- |
+| 61 Extraction tab | A · four totals and one row per source with its stages Preparar, Clasificar, Limpiar ruido and Publicar (SD 05 B refined), with the shared «before Extraer» panel and sheet of states |
+| 62 Library, read-only | A · filters, a table of clips and the chosen clip's detail with «Cómo se decidió» (SD 07 A without its export panel) |
+
+I chose 62 A above all because it is where the prototype's direct editing belongs (D106). The
+twelve points of behavior drawn in that README stand as written.
+
+## D106 · 2026-11-19 · Clips are edited in the Library; no separate Review tab
+
+Choosing 62 A, I wanted to recover the prototype's direct editing in the Library: listening with
+context, trimming by dragging the edges, splitting into fragments with their own character and category,
+joining with the next clip, deleting and undoing, as in my screenshot of the prototype's «Biblioteca».
+I chose:
+
+- the editor comes in S7, as planned, but inside the Library (screen 62 A), not on a screen of its own;
+  S5's Library stays read-only (D97);
+- there is no separate «Revisión» tab: pending clips are a filter of the Library and are reviewed in the
+  same editor, as in the prototype.
+
+D37 stands (a clip-by-clip editor like the prototype's); this places it in the Library and supersedes the
+separate review screen of SD 06 A (D55) and the roadmap's «Review» wording. The prototype's lessons still
+apply: a save failure must never trap the user in the editor, and the category filter must not become a
+row of buttons for every category.
+
+## D107 · 2026-11-19 · Slice S5 done
+
+Slice S5, «Speech and special-sound extraction», is done; I ran candidate
+`artifacts/candidates/s5.1` (0.6.1) on my Mandalorian project. `s5.1` is `s5`
+(0.6.0) with the corrections of my first check (whole file names, files queued for preparation, the totals'
+texts and the prototype's model console inside the active row). It covers:
+
+- preparation version 2: words with their times per phrase and the sound model run over each file (D96,
+  D100);
+- the Extraction tab (61 A, D105): «Extraer» starts the project's queue, which then takes later files by
+  itself (D98), with its four stages, Pause, Resume and Cancel, «Reintentar», «Volver a extraer» and the
+  «Modelo local» box;
+- classification with English category texts, «none» and a check (D101), categories without English
+  translated once (D104), special sounds published by themselves only with a certain character (D102),
+  noise reduction with MossFormer2_SE_48K (D99, D103), automatic publication of safe clips only (D24),
+  masters and translation;
+- the read-only Library (62 A, D97), with editing in S7 and no «Revisión» tab (D106).
+
+Notes I made on `s5.1` outside S5's scope are kept for later slices (NEXT_STEPS): the list should
+follow the active row, and «pocos clips» in my project. My review of the pending clips, false positives
+included, is still to come, and is the first real check of a special sound's attribution in sources with
+several voices (D102).
+
+## D108 · 2026-11-19 · A rejected clip goes to a «Rechazados» filter
+
+At the start of slice S7 I decided: a clip the user rejects in the Library keeps its audio and moves to a
+«Rechazados» filter, from which it can be recovered, like the prototype's «Clips descartados». A rejected
+clip is never exported, and extracting its file again does not bring it back. Alternatives considered: deleting it with
+its audio, with undo only while the Library stays open.
+
+## D109 · 2026-11-19 · Extracting a whole Library again offers both choices
+
+At the start of slice S7, for my wish to delete a project's Library and extract it again, for
+example with another model: the confirmation offers both choices every time, keeping the clips the user
+reviewed (approved, edited or rejected) or deleting everything, each with its counts. Alternatives considered: always
+keeping what was reviewed, or always deleting everything.
+
+## D110 · 2026-11-19 · Corrections in the Library do not teach the Clipper in S7
+
+At the start of slice S7, I chose: approving or correcting a clip changes only that clip; voices keep learning
+in Voces (S4). My review is replayed by scripts, as in S4, to decide which classification, check or
+publication rules change («pocos clips», D102). Learning from the review stays a later item. Alternatives considered:
+approved clips and character corrections becoming voice samples, or category corrections given to the local
+model as examples.
+
+## D111 · 2026-11-19 · Screen 71 A: the Library's detail becomes the editor
+
+From the [S7 mockups](../design/s7-library-editing-20261119/README.md) I choose 71 A: S5's Library (62 A)
+keeps its table on the left and its right panel, widened, holds the clip editor (waveform with its edges, «Clip /
+Con contexto», listening and editing buttons, character and category, «Cómo se decidió» in one line, and the
+actions). Alternatives considered: 71 B (the editor below the table, full width) and 71 C (a list of clip cards with a large
+editor, like the prototype). The shared sheets 72–74 apply as drawn in the style of A.
+
+## D112 · 2026-11-19 · The editor's behavior, with the prototype's context
+
+I settle the sixteen points of behavior drawn in the
+[S7 mockups](../design/s7-library-editing-20261119/README.md). Point 2 was first aligned with the prototype, so
+seconds before and after a clip can be recovered as there: «Con contexto»
+opens 5 s on each side, «‹» and «›» add 5 s more up to 30 s per side, and the edges can be dragged anywhere in
+that context within the duration limit (D19). Among the sixteen points: saving cuts again from the project's audio
+copy and cleans a cleaned clip again; clips the user reviewed (approved, edited or rejected) survive any extraction
+or reclassification, including «Volver a extraer» of one file; undo keeps every saved change's previous version in
+the project, also across a restart, with retention left to S9; a failed save never traps the user; and
+reclassifying publishes the clips that now pass every control.
+
+## D113 · 2026-11-19 · A divider between the Library's table and the editor
+
+Looking at screen 71 A, I add a line between the clips table and the editor that can be dragged left
+and right to make one panel wider and the other narrower. The Library gets that divider; each panel keeps a minimum
+width so neither disappears, and the position chosen is kept for the next time the Library opens.
+
+## D114 · 2026-11-20 · A category can span several sentences
+
+In my check of `s7`, I made a «Thomas Sowell» project with one category, «quote», from a video of 50 quotes.
+24 of its 43 quotes are said in several sentences with short pauses («When you want to help people, you tell them the
+truth. When you want to help yourself, you tell them what they want to hear.»), while extraction makes one unit per
+sentence (§12, built for game lines), so each sentence became a clip of its own. I chose an option per
+category, «Puede ocupar varias oraciones»: for such a category, consecutive sentences of the same character with
+pauses under 1 s form one unit, within the duration limit (D19), and the language model chooses the part that does the
+category. Categories without it keep one sentence per unit, as now. Alternatives considered: always joining consecutive sentences
+for every category, or leaving the joining to the editor's «Unir con el siguiente».
+
+## D115 · 2026-11-20 · Slice S7 done
+
+Slice S7, «Editing in the Library», is done; I checked candidate `artifacts/candidates/s7` (0.7.0)
+and then `artifacts/candidates/s7.1` (0.7.1) with my projects, and the quotes of my «Thomas Sowell» project
+extracted again with `s7.1` all came out well. `s7.1` is `s7` with
+the corrections of my first check: each word goes to the language model with its number and the part it gives is
+widened to whole sentences, and a category can span several sentences (D114). It covers:
+
+- the editor in the Library (71 A, D111) with the sixteen behavior points and the prototype's context (D112):
+  listening with context, approve, reject and recover (D108), trim, split and join, a character and category per
+  fragment, and undo across restarts with the previous masters kept in the project;
+- the draggable divider between the table and the editor (D113);
+- search, explicit reclassification of the pending clips (D22), and extracting the whole Library again with the
+  choice to keep what was reviewed (D109);
+- project schema 7, and categories that can span several sentences (D114).
+
+My review is not used to teach the Clipper in S7 (D110). Replaying my answers by scripts to decide whether
+classification, the check or publication change, the «pocos clips» note, and the attribution of special sounds in
+multi-voice sources (D102) stay open items in NEXT_STEPS.
+
+## D116 · 2026-11-20 · The `.cvo` keeps one page, in the Classic style
+
+At the start of slice S8, after the [contract check](reports/S8-CVO-CONTRACT-20261120.md) found that
+CrossVoice Overlay accepts any number of Voicelines on a page but its Tactical style refuses a page with more than
+12, and that my own Squire Boy Profile uses pages of 9, I kept D27. A Clipper `.cvo` holds one
+character on a single page, its categories as Voicelines (Overlay's term for a command) with their clips as
+variants, and nothing else. Its appearance selects the Classic style only, so Overlay never opens it in a style
+the page cannot use. Alternatives considered: pages of 9 in template order, like Squire Boy, or pages of 12, the Tactical
+maximum.
+
+## D117 · 2026-11-20 · Exports go to one global export folder
+
+At the start of S8 I decided: an export profile sets the kind of target and the audio format (D26), not a location.
+Exports go to one export folder set in the settings, by default `Documentos\CrossVoice Clipper\Exportaciones`, with
+a subfolder per project and profile (`<Project>\<Profile>`). The Export panel shows it and lets the user change
+it. Alternatives considered: choosing a folder (or a `.cvo` file) at every export, or exporting inside the project's folder in
+the library.
+
+## D118 · 2026-11-20 · Exporting again synchronizes the folder
+
+At the start of S8 I decided: exporting a project again with the same audio-folder profile leaves the folder equal to
+the Library. Each clip keeps its file name and number across exports, new clips are added, and the files of clips
+that are no longer published are removed, only among the files Clipper itself wrote there, which its catalog
+lists. Alternatives considered: only adding, as the prototype did, or a new folder with the date for every export.
+
+## D119 · 2026-11-20 · File names join the words of a name
+
+At the start of S8 I decided, for D26's `Character_categoryN_text.ext` with names that have spaces or accents: the
+character's and the category's words are joined and accents are dropped, so `Señor Ñu` and `Follow Me` give
+`SenorNu_FollowMe3_follow_me.wav`. The `_` then separates only the character, the category with its number and
+the text. Alternatives considered: a hyphen between words (`Senor-Nu_Follow-Me3_…`) or underscores, as in the prototype
+(`Senor_Nu_Follow_Me3_…`), where the parts can no longer be told apart. This settles the NEXT_STEPS item on
+category names with spaces.
+
+## D120 · 2026-11-20 · Screens chosen in the S8 mockups
+
+From the [S8 mockups](../design/s8-exports-20261120/README.md) I choose 81 B and 82 B: a project exports
+from a tab of its own, «Exportación», after «Biblioteca», with the profiles as cards, the character, the
+destination and a preview of the Overlay page the `.cvo` creates; and the global export profiles page is a table
+of every profile whose «Editar» opens the profile in a dialog with «Guardar». Alternatives considered: 81 A (an Export tab in
+the Library's panel, closest to SD 07 A), 81 C (a dialog from the Library) and 82 A (list and detail, as SD 10).
+The shared sheets 83 and 84 apply as drawn in the style of A.
+
+## D121 · 2026-11-20 · The S8 behavior, with empty Voicelines and long clips in the `.cvo`
+
+I settle the sixteen points of behavior drawn in the [S8 mockups](../design/s8-exports-20261120/README.md)
+with two changes. Point 3: every active category of the project becomes a Voiceline in the `.cvo`, also one with
+no published clip of that character, which stays empty to be filled in Overlay («Voicelines vacías»); drawn
+first: leaving such categories out. Point 4: clips longer than 10 s are not left out of the `.cvo`; Overlay
+itself flags them when needed, so Overlay's import shows them for trimming (contract
+check); drawn first: leaving them out and listing them. The other fourteen points stand as written: only
+published clips, Overlay's Opus, variants named after their files, stable numbers, synchronizing with the Recycle
+Bin, a catalog CSV with «;» in Spanish, profiles of the user's own in six formats, and exports in the background.
+
+## D122 · 2026-11-20 · Slice S8 done
+
+Slice S8, «Exports», is done; I checked candidate `artifacts/candidates/s8` (0.8.0) with my data.
+I exported my «Thomas Sowell» project as a `.cvo`
+and imported it into Overlay: the package was accepted and staged, and Overlay held it for review because 12 of its 40
+quotes last more than 10 s, Overlay's gameplay limit, which D121 point 4 let into the `.cvo`. Overlay's «Review
+imported Profile» did not show the staged Profile, which I take to a separate CrossVoice Overlay task (D51). The
+`.cvo` was not completed inside Overlay in this check. Covered: the export profiles and the export folder (D117), the
+Exportación tab (81 B) and the profiles page (82 B) (D120), audio folders synchronized with their catalog (D118), the
+`.cvo` of D116 and D121, names with joined words (D119), project schema 8 and application schema 7. What the `.cvo` does with clips over 10 s stays open in NEXT_STEPS.
+
+## D123 · 2026-12-06 · Corrections after S8 in candidate s8.1
+
+After S8 I imported a language model split into two files and wondered whether it would extract better. I chose
+to fix the import before measuring models. My check of `s8.1`
+then showed that a model llama-server cannot load had emptied my Mandalorian Library («Volver a extraer toda la
+Biblioteca» deleting everything, in `s8`) and failed every file of the queue; I chose to fix both now,
+in s8.1. So `s8.1` imports every part of a split model, loads the model before a whole Library is deleted,
+and pauses the queue once with the reason when the model does not load. Alternatives considered: measuring the models first, or
+leaving the two failures for a later slice.
+
+## D124 · 2026-12-06 · llama.cpp b13030 for Qwen4, in candidate s8.2
+
+The pinned llama.cpp b12503 cannot read Qwen4's tokenizer. After finishing my check of `s8.1`,
+I chose to update at once and downloaded `llama-b13030-bin-win-vulkan-x64.zip` (36.9 MB,
+the official release of 2026-12-06, the first builds with Qwen4 came on 2026-12-03). Only the `engine.llama` package
+changes, so installed PCs download llama-server again and run the engine check again (about 30 s, during which
+preparation and extraction wait); the recommended model stays Qwen 3.5 4B, and Qwen4 stays an imported model the
+CrossVoice team has not tried (D38, D66). Alternatives considered: waiting until `s8.1` was checked.
+
+## D125 · 2026-12-06 · Retry every failed source at once, in candidate s8.3
+
+Before extracting Mandalorian with Qwen4, I chose to measure the models first. The measurement showed Qwen4
+classifies at least as well as Qwen3.6 ([report](reports/S8.2-MODEL-CLASSIFICATION-20261206.md)). Then I found no way
+to relaunch the extraction: my 25 files had failed in `s8`, and a finished extraction offers only each row's
+«Reintentar», while «Volver a extraer toda la Biblioteca» is disabled with an empty Library. I chose a button that retries
+them all, in s8.3. The project banner of a finished extraction with failed files shows «Reintentar las N
+fuentes». It puts every failed file back in the queue, leaves the extracted ones alone, and tries the language model
+again as «Reanudar» does. It follows the banner's existing buttons, so no mockup alternatives were made. Alternatives considered:
+leaving only the per-row action.
+
+## D126 · 2026-12-07 · Candidate s8.3 done
+
+I closed candidate `artifacts/candidates/s8.3` (0.8.3) after extracting my Mandalorian project with it; the
+clips were good. `s8.3` is cumulative over `s8.1` and `s8.2`, so it closes the
+corrections after S8: models split into several files and models that do not load (D123), llama.cpp b13030 (D124), and
+retrying every failed source at once (D125). My judgment is about the 315 clips Qwen4-35B-A3B made of Mandalorian (106
+published, 209 to review). Qwen4 stays an imported model the CrossVoice
+team has not tried, and the recommended model stays Qwen 3.5 4B (D124). The candidate had already been committed as
+`8b0a006`. The 4B's regression with the current prompt stays open in NEXT_STEPS.
+
+## D127 · 2026-12-07 · The Library's undo history is kept 7 days
+
+At the start of slice S9 I decided, for D112 point 10: an edit stays in the history, with the masters it replaced, for 7
+days. After that it can no longer be undone, and its row and its `clips\history\<edit>\` folder are removed. Alternatives
+considered: 30 days, or keeping it while the project exists with a «Vaciar historial» button in the settings.
+
+## D128 · 2026-12-07 · Acquisition stays with the open project
+
+At the start of S9 I decided (NEXT_STEPS, D40): sources go on downloading and copying only while their project is open,
+as now. Nothing competes for the disk or the graphics card with the project being worked on. Alternatives considered: downloading
+and copying in the background for every project, with detection, preparation and extraction kept to the open one.
+
+## D129 · 2026-12-07 · A file with several audio tracks asks which one when it is added
+
+At the start of S9 I decided: when a file brings several audio tracks, for example English and Spanish, the dialog that
+adds it lists them and the user chooses one. Until S9 the first track was always copied (§10). Alternatives considered: taking the
+main track with a choice of language for the whole source in its row, or keeping the first track.
+
+## D130 · 2026-12-07 · The classifier's prompt may change in S9 if no model gets worse
+
+At the start of S9 I decided, for the recommended Qwen 3.5 4B classifying worse than in S5 (s8.2 measurement): if the
+measurement finds the cause, the classifier may change within S9 when the 4B improves and Qwen4-35B-A3B and
+Qwen3.6-35B-A3B do not get worse on the same data. Alternatives considered: measuring only and asking before any change.
+
+## D131 · 2026-12-07 · Screen 91 A: the audio track is a step inside «Añadir fuente»
+
+From the [S9 mockups](../design/s9-robustness-20261207/README.md) I choose 91 A: when files or a folder bring
+several audio tracks, the «Añadir fuente» dialog stays open with «Pista de audio», one row per track with its language,
+channels, title, «pista principal» and «Escuchar»; dropping or pasting such files opens the same dialog at that step. I
+settle as written the eleven points of behavior drawn there (a folder chosen by language, later files following it, the
+main track when a file lacks the language, the choice kept on the source, links keeping the main audio) and the nine
+notices and messages of sheet 93. Alternatives considered: 91 B (a dialog of its own with a card per track) and 91 C (one row per file
+with «Para todos»).
+
+## D132 · 2026-12-07 · Slice S9 done
+
+Slice S9, «Robustness, retention and performance», is done, with candidate `artifacts/candidates/s9` (0.9.0). I
+checked the audio track step with two generated test videos (one with an English and a Spanish track, one with English
+only), and it worked as intended. In the [sheet of the 116 error messages](reports/S9-ERROR-MESSAGES-20261207.md),
+no message was changed. Covered: the retention
+sweeps with the undo history kept 7 days (D127), acquisition with the open project (D128), the library move journal and its
+recovery, no full hashing again of unchanged originals or verified downloads, the classifier's sentence format (D130), the
+audio track chosen when adding (D129, D131), «Ver diagnóstico» instead of technical text in error messages, and project
+schema 9. Commit `11806cf`. The quiet voices' second pass stays open in NEXT_STEPS.
+
+## D133 · 2026-12-07 · Clipper is published on GitHub and on the website, not on Steam
+
+At the start of slice S10 I decided: Clipper will not be on Steam. Its source code goes to a public GitHub
+repository, open to everyone, and its installer is offered both on the CrossVoice website and as GitHub releases. This
+widens D34 (its own installer and its own section on the website stay). The repository, its license and what must stay
+out of a public repository are S11 work (NEXT_STEPS). Alternatives considered: only the downloads on GitHub with private code, or code
+and downloads only on GitHub.
+
+## D134 · 2026-12-07 · Error reports need no account
+
+At the start of S10 I decided ([audit](reports/S10-AUDIT-20261207.md) §3): Clipper links nothing (no Steam, no tester account) to report
+an error, and an optional contact email is how an answer arrives. Since D197 a report is a GitHub issue, answered there. Alternatives
+considered: linking with Steam as Overlay does, or reading Overlay's own link on the same PC (against D51).
+
+## D135 · 2026-12-07 · Reports are written as in Overlay, with Clipper's areas and the last 7 days
+
+At the start of S10 I decided:
+
+- **Where:** as in CrossVoice Overlay: an item at the bottom of the sidebar opens the diagnostics window, whose
+  «Enviar informe» opens the report form. The S10 mockups draw it.
+- **What it carries** besides what the user writes: the version of Clipper, of Windows and the graphics card, and the errors
+  and warnings of the diagnostics of the last 7 days, with the names (projects, files, characters) and the paths replaced and
+  the tools' error texts left out. Never audio, transcripts or voice profiles (D33). The whole report is shown before it is sent.
+- **Areas:** Clipper's own. A technical problem: Sources, Voices, Extraction, Library, Exports, Models and graphics card,
+  Settings, Performance and startup, Other. A suggestion: Interface, Feature request, Accessibility, Other feedback.
+
+Alternatives considered: only the events the user picks, or only the text and the versions; only «problem or suggestion» without areas.
+
+## D136 · 2026-12-07 · The version notice reads the latest GitHub release
+
+At the start of S10 I decided, after D133: once per start Clipper reads, anonymously, the latest release published in its GitHub
+repository; when it is newer, the notice offers «Descargar», which opens that release's page. It never downloads or installs
+anything. This replaces D41's source (the CrossVoice website); the notice itself stays as D41 describes it. Alternatives considered: a
+`latest.json` on the website, as Overlay does.
+
+## D137 · 2026-12-07 · S10's final check sends one real report
+
+At the start of S10: the final check sends one real test report and I see it arrive. Superseded by D197.
+
+## D138 · 2026-12-07 · Screens 101 A, 102 B and 103 A, with their behavior
+
+From the [S10 mockups](../design/s10-reports-20261207/README.md) I choose 101 A (the bottom sidebar item becomes
+«Incidencias» with the number of new errors and opens the diagnostics window, whose footer gains «Enviar informe»), 102 B (the
+report form on the left and «Lo que se enviará» always on the right, with the replaced names marked) and 103 A (the version notice
+next to the version in the caption, with «Descargar»). I settle as written the twelve points of behavior drawn there and the nine
+cases of sheet 104. Alternatives considered: 101 B («Informes» with the button on top), 102 A (one column with a summary) and C (two steps),
+103 B (a banner) and C (the footer). The form and its sending are superseded by D197 and D199.
+
+## D139 · 2026-12-08 · Slice S10 done
+
+Slice S10, «Error reports and version notice», is done, with candidate `artifacts/candidates/s10` (0.10.0). I tried the
+candidate with my data and the test release file, and sent one test report from `s10` and saw it arrive (D137). The client then
+learned to cut texts between whole characters and the candidate was rebuilt; that rebuild sent no second report. Covered: «Incidencias» with its count and «Enviar informe» (101 A),
+the report form with what will be sent (102 B), the replacement of names and paths and the removal of tools' texts (D33, D135),
+reports without an account (D134), the list of sent reports, and the version notice from the latest GitHub release (103 A, D136),
+which reads a real address only once S11 creates the repository. Commit `caf9272`.
+
+## D140 · 2026-12-08 · A Linux and web version before S11, keeping the Windows desktop app
+
+After S10 I decided to make a version of Clipper that runs on Linux in a web format, keeping the current Windows desktop
+app, and cross-platform when the web installation is chosen ([plan](reports/LINUX-WEB-PLAN-20261208.md), from the
+[audit](reports/LINUX-WEB-GUI-AUDIT-20261207.md)). I chose to do it **before S11**, so the installer and the first
+release are built once for both. This supersedes D57 (Windows only):
+
+- one Engine and one Host for every installation, with small platform adapters where Windows and Linux differ;
+- the WPF desktop stays the Windows app (D5, D50), on its named pipe;
+- a web client served by the Host, on 127.0.0.1, is the installation for Linux and an option on Windows;
+- exports keep Windows' file-name rules, because Overlay runs on Windows;
+- macOS stays out of scope.
+
+Whether both clients are kept for good, or the web client also replaces WPF on Windows inside a native window, is decided
+at the end of the web parity slices. Alternatives considered: the Linux and web milestone after S11.
+
+## D141 · 2026-12-08 · The web client in React and TypeScript
+
+At the start of the Linux and web milestone I decided: the web client is written in React with TypeScript, Vite and
+Playwright, as CrossVoice Overlay's own web tools (D51). Its types are generated from the Host's contracts, and its text
+catalogs from the `.resx` catalogs with the same keys. Alternatives considered: Blazor.
+
+## D142 · 2026-12-08 · Linux is tested on my second PC
+
+At the start of the Linux and web milestone: Clipper on Linux is tested on my other PC, with an NVIDIA RTX
+3080 and Kubuntu, once I have installed it. Everything that can be tested on Windows, including the web client, is tested
+on this PC with the RTX 5090. Alternatives considered: WSL2 on this PC, or Linux on a second disk of this PC.
+
+## D143 · 2026-12-08 · Ubuntu LTS, as a tar.gz
+
+At the start of the Linux and web milestone I decided: the Linux version targets Ubuntu LTS (24.04 and 26.04, Kubuntu
+included), as a tar.gz with a script that adds the launcher to the menu. Other distributions may work and are not tested.
+Alternatives considered: Fedora as well, or an AppImage.
+
+## D144 · 2026-12-08 · Work goes on when the browser leaves
+
+At the start of the Linux and web milestone, considering what happens when a phone's browser is minimized:
+the work runs in the Host on the PC, not in the browser. Minimizing the browser, locking the phone or closing the tab stops
+nothing; a page that comes back reconnects and shows the current state. The Host stops by itself only when its work is
+done and no tab has been open for a while. Alternatives considered: pausing the work when the last tab closes, as the desktop app does.
+
+## D145 · 2026-12-08 · Other devices later
+
+At the start of the Linux and web milestone I decided: in this milestone the web client opens only on the same PC
+(127.0.0.1). Using Clipper from a phone or another PC, with its own encryption and pairing, is decided later. Alternatives considered:
+a phone view to follow the progress in this milestone, or the whole of Clipper from other devices.
+
+## D146 · 2026-12-08 · Slices L0 and L1 done
+
+Slice L1, «Portable Engine and Host», is done with candidate `artifacts/candidates/l1.1` (0.11.0), and slice L0,
+«Linux bench», with its [report](reports/L0-LINUX-BENCH-20261208.md). I checked `l1` on Windows with my data;
+`l1.1` is the same product with two test fixes found on Linux. On my Kubuntu PC, set up from the
+[setup steps](reports/L0-KUBUNTU-SETUP-20261208.md), I ran over SSH `l1.1`'s suite (269 passed, none failed, 16 for
+Windows only), the Linux engine's download, install and GPU check, and S5's chain on my Tarkov videos (215 clips); the
+Linux clips are not listened to yet. Covered: the Engine, the Host and the tests on `net10.0` with their platform adapters (Technical
+Architecture §17), Windows' name rules on every OS, the model catalog per OS, the loopback transport beside the named pipe, the
+suite on both OSes, and the bench: Kubuntu 26.04.1 with an RTX 3080 Ti, reached over SSH with a key made for it. Left for
+later: Ubuntu 24.04, the Trash in the desktop's file manager and a link download on Linux (NEXT_STEPS). Commit `a110a2a`.
+
+## D147 · 2026-12-08 · Screens 121 A, 122 A and 123 A for the web client
+
+From the [L2 mockups](../design/l2-web-20261208/README.md), after the [L2 audit](reports/L2-AUDIT-20261208.md): the folder browser
+served by the Host is a window with places (121 A); reconnecting is a banner on top, and a closed Clipper replaces the page (123 A).
+For a second client on the same data folder on Windows, I decided not to allow a second instance and to say so: it is
+refused with a notice that says where Clipper is open, with a button to go there and «Cerrar» (122 A). Alternatives considered: switching from
+one client to the other in the notice (122 B), or going to the open one without a notice (122 C).
+
+## D148 · 2026-12-08 · The web client's behavior in L2
+
+I settle the eleven behavior points of the L2 mockups as written: the launcher (a shortcut on Windows, a script on Linux
+until S11); one Clipper per data folder, and a second launch of the browser version opens another tab; a launch address that
+works once, for 60 s; several live tabs; closing the tab stops nothing and Clipper closes by itself after 5 minutes without tabs and
+without work (D144's «a while»); reconnecting by itself, and «se ha cerrado» after 10 s without an answer; the folder browser's
+places and checks; opening a folder in the system's file manager; in L2 the web client has Projects and Models only, and every other
+section comes with its L3 slice; the first start's language from the browser; errors as in the desktop, the diagnostics window
+with Incidencias in L3.7.
+
+## D149 · 2026-12-08 · Slice L2 done
+
+Slice L2, «Web client foundation», is done, with candidate `artifacts/candidates/l2` (0.12.0) and `l2-linux.tar.gz`
+(Technical Architecture §18). On Windows, with my data, I opened the desktop app, the browser version from `Desktop.exe --web`
+with my projects, Projects and Models in the browser, and both 122 A notices, which showed. On my
+Kubuntu PC `clipper-web.sh` opened Firefox on the first start and the real model download began from the browser. Tests:
+the suite on Windows (294 passed) and on Linux (282 passed), none failed, and the 19 Playwright checks on both. Covered: the web
+client with first start, Models and Projects, the Host serving it with the one-time launch address, one Clipper per data folder
+with the 122 A notices, the web Host's own stop, the folder browser, the events on a WebSocket, the long calls, the Windows shortcut
+and the Linux launcher, generated types and catalogs. No hands-on check: Projects and the folder browser on Linux, the
+end of the Linux download, the 123 A screens. Left for later in NEXT_STEPS: a used launch address's page, the Windows launcher's
+language, a library change with projects from the web client (L3.1). Commit `730539c`.
+
+## D150 · 2026-12-08 · Screen 131 A: a project in the browser shows the tabs it has
+
+From the [L3.1 mockups](../design/l3.1-web-20261208/README.md), after the [L3.1 audit](reports/L3.1-AUDIT-20261208.md): the browser
+opens a project («Abrir proyecto», a double click or Enter in Projects) on a project page with the desktop's hero, and its tab bar shows
+only the tabs the browser has: in L3.1 «Resumen» (folder, dates and space, without the buttons of steps that are not there yet) and
+«Ajustes del proyecto». Each later L3 slice adds its tab in the desktop's order. Alternatives considered: every tab with the later ones disabled
+(131 B), or «Ajustes del proyecto» as a dialog from Projects until L3.2 (131 C).
+
+## D151 · 2026-12-08 · Ajustes in the browser: General, Procesado and Biblioteca in L3.1
+
+At the start of L3.1 I decided: the browser's Ajustes shows the desktop's General (language), Procesado (35 B) and Biblioteca (the path
+with «Cambiar carpeta», the space with «Abrir en el Explorador») groups. The export folder comes with Exportación (L3.6), Incidencias
+with L3.7 and the third-party licenses with S11, when the notices are written. Alternatives considered: the export folder and a licenses page served
+by the Host now.
+
+## D152 · 2026-12-08 · The web client's behavior in L3.1
+
+I settle the eight behavior points of the L3.1 mockups as written: Categorías and Ajustes join the sidebar; Categorías works as
+31 A, and a pending edit is also saved when the tab closes or reloads; an edit shows in every tab, and between two tabs editing the same
+category the last saved text stays; opening a project as in the desktop; **opening a project in the browser does not open it in the
+Engine in L3.1** (no acquisition, no extraction going on, never stopping another project's work; decided again in L3.2 and L3.4); «Ajustes
+del proyecto» as 33 B with «Cambiar plantilla»; Ajustes as D151; the library changes from Ajustes, and Projects' library panel keeps only
+«Abrir en el Explorador», as the desktop's.
+
+## D153 · 2026-12-08 · One click opens a project, without Projects' side panel
+
+In my check of `l3.1`, I find a double click to open each project awkward, and Projects' side panel redundant, since the
+project's page already has those options; the desktop app changes the same way. In Projects, in the browser and in
+the desktop app, one click on a row opens its project; the side detail (01 B's right panel with «Abrir proyecto», «Renombrar»,
+«Eliminar» and the project's facts) goes, since the project's page has rename, open folder and delete. Enter on a focused row opens it,
+F2 and Delete still act on the focused row. A project that cannot be read does not open: its row offers its folder and delete, and its
+tooltip says why. The tip «Doble clic en un proyecto para abrirlo» is no longer shown. This changes 01 B (D58) and D152's point on
+opening a project; the empty Projects page keeps its library panel.
+
+## D154 · 2026-12-08 · The browser version closes 30 s after its last tab
+
+In the same check, I find 5 minutes too long before the browser version closes by itself. Given the drawback that a
+connection cut longer than the wait (the PC suspending, the browser freezing a tab) finds Clipper closed, I chose 30 seconds rather
+than 10 s, 1 minute or keeping 5 minutes. The other conditions stay (D144, D148 point 5): no tab, no call in flight, no launch address
+waiting and no work running. This changes the time of D148 point 5.
+
+## D155 · 2026-12-08 · Slice L3.1 done
+
+Slice L3.1, «Categories, templates and settings» in the web client, is done, with the rebuilt candidate
+`artifacts/candidates/l3.1` (0.13.0) and `l3.1-linux.tar.gz` (Technical Architecture §19). I checked it on
+Windows with my data: Categorías in the browser, one click opening a project without Projects' side panel (D153) and the browser
+version's 30 s (D154). Tests: the suite on Windows (294 passed) and on the Kubuntu PC (282 passed), none failed, and the 31
+Playwright checks on both. Covered: Categorías (31 A), a project's page with «Resumen» and «Ajustes del proyecto» (131 A, 33 B), Ajustes
+(D151), the behavior of D152 with D153 and D154, in both clients where D153 applies. No hands-on check on the Kubuntu PC. Left in
+NEXT_STEPS: two tabs editing different text fields of one category, a refused name sent while the tab closes, and what «open a project»
+means in the browser (L3.2, L3.4). Commit `e4902ee`.
+
+## D156 · 2026-12-08 · Screen 141 A: the tab that opens a project takes the work
+
+From the [L3.2 mockups](../design/l3.2-web-20261208/README.md), after the [L3.2 audit](reports/L3.2-AUDIT-20261208.md): in the browser,
+opening a project works on it, as in the desktop (the Engine opens it, so its sources are acquired, watched and prepared, D128). If another
+tab showed another project, that project waits, and its tab says so with «Trabajar aquí», which takes the work back. Closing a tab stops
+nothing (D144); a tab that goes back to Projects lets its project stop only when no other tab shows it. This replaces D152's point that the
+browser never opens a project in the Engine. The desktop app does not change. Alternatives considered: asking before pausing a working project (141 B),
+or the working project keeping the work while another opens only to look (141 C).
+
+## D157 · 2026-12-08 · Screen 142 A: Clipper's folder window for files and folders, and a drop uploads
+
+From the same mockups: «Archivos» and «Carpeta» in «Añadir fuente» open Clipper's folder window (121 A), which gives real paths, so files
+are added as in the desktop (several at a time with Ctrl or Shift, only video and audio listed). Files dropped from the file manager onto the
+page, which the browser gives without a path, are uploaded: Clipper keeps each until its audio copy is made (D76), then deletes it; such a
+row has no original's folder to open. A dropped folder shows how to add it with «Carpeta». Alternatives considered: no upload at all (142 B), or the
+browser's own file window uploading «Archivos» (142 C).
+
+## D158 · 2026-12-08 · The web client's behavior in L3.2
+
+I settle the eight behavior points of the L3.2 mockups as written: Fuentes between Resumen and Ajustes del proyecto as 41 B with
+S4's columns, a project with a template opening on it, and Resumen with the «Añadir fuentes» step; «Añadir fuente» as 42 A and 42 C with 91
+A's track step; the preview as 43 A with the audio playing in the browser; opening as D156; Ctrl+V with a link; the row's menu (Reintentar,
+Abrir carpeta, Quitar to the Recycle Bin or the Trash); several tabs on one project moving together; the 41 sheet's page conditions. As built, the
+Resumen step is the desktop summary's own «Ver las fuentes» (the desktop has no «Añadir fuentes» step there).
+
+## D159 · 2026-12-08 · Slice L3.2 done
+
+Slice L3.2, «Sources» in the web client, is done, with candidate `artifacts/candidates/l3.2` (0.14.0) and `l3.2-linux.tar.gz`
+(Technical Architecture §20). Tests: the suite on Windows (299 passed) and on the Kubuntu PC (287
+passed), none failed, and the 39 Playwright checks on both. Covered: Fuentes (41 B with 53 A's columns, 42 C), «Añadir fuente» (42 A with
+91 A), the preview (43 A) with the audio played in the browser, the tab that opens a project taking the work (D156), files and folders
+through Clipper's folder window and dropped files uploaded (D157), the behavior of D158. No hands-on check
+on the Kubuntu PC. Left in NEXT_STEPS: a reload taking the work back, a deleted copy of an uploaded source, a Linux rename during
+an upload. Commit `9b4db21`.
+
+## D160 · 2026-12-08 · The web client's Voces in L3.3, without mockups
+
+After the [L3.3 audit](reports/L3.3-AUDIT-20261208.md): the desktop settles every screen of S4 (51 A, 52 A, 56 A with D85–D94) and
+the browser leaves no screen open between alternatives, so no mockups are drawn. I settle
+the seven behavior points of the audit as written: Voces between Fuentes and Ajustes del proyecto with the
+character count as its badge (in the warning color when the voices need the user), the hero's «Voces por confirmar» and Resumen's «Ver
+las voces»; the tab as the desktop's; the samples played in the browser one at a time with D94's margins and fade; «Añadir personaje» and
+«Renombrar» in a dialog, «Quitar personaje» with its confirmation; several tabs on one project moving together, keeping what is being
+typed; a tab whose project waits for another tab (D156) still answering, only the preparation waiting; the 51 sheet's conditions (the
+audio models missing, the audio engine restarted). The Engine, the Host and the desktop app do not change.
+
+## D161 · 2026-12-08 · Slice L3.3 done
+
+Slice L3.3, «Preparation and voices» in the web client, is done, with candidate `artifacts/candidates/l3.3` (0.15.0) and
+`l3.3-linux.tar.gz` (Technical Architecture §21). I checked Voces on Windows with my data and listened to samples; they
+sound as in the desktop version. I first expected «Otras 10» in «Muestras por asignar» to bring
+candidates like the selected character (Mando); I found that Mando's own page already proposes phrases like him and kept the
+behavior as it is, so nothing changes. Tests: the suite on Windows (299 passed) and on the Kubuntu PC
+(287 passed), none failed, and the 47 Playwright checks on both. Covered: Voces (51 A with 52 A and 56 A) with the behavior of D160. No
+hands-on check on the Kubuntu PC. Commit `0a4ef83`.
+
+## D162 · 2026-12-09 · The web client's Extracción in L3.4, without mockups
+
+After the [L3.4 audit](reports/L3.4-AUDIT-20261209.md): the desktop settles S5's Extraction screen (61 A with the 61 sheet, D105, D107,
+s5.1's «Modelo local» box, S7's following list, s8.1's model banners, s8.3's retry of every failed file) and the browser leaves no screen
+open between alternatives, so no mockups are drawn. I settle the six behavior points of the
+audit as written: Extracción between Voces and Ajustes del proyecto without a badge, the hero's extraction pill
+and Pausar, Reanudar, «Reintentar las N fuentes» and Cancelar in Renombrar's place while it runs, and the footer's «Extrayendo»; the tab
+as 61 A with every S5 behavior; «Ver en la Biblioteca» not shown until L3.5 brings the Library; a tab whose project waits for another tab
+(D156) showing its queue as it was left, with the pill «● En espera · 3 de 9» instead of «Extrayendo», no «Extrayendo» in the footer, and
+its buttons keeping the choice for when the project works again; several tabs on one project moving together, the box included; nothing
+more for other projects' queues (no list of waiting queues on Projects). With this the Engine is fixed where only the browser
+could reach it: pausing or cancelling a project's extraction stops the running file only when it is that project's.
+
+## D163 · 2026-12-09 · Slice L3.4 done
+
+Slice L3.4, «Extraction» in the web client, is done, with candidate `artifacts/candidates/l3.4` (0.16.0) and `l3.4-linux.tar.gz`
+(Technical Architecture §22). I extracted one video («Ratcha») in the browser version on Windows and on the Kubuntu PC: Windows gave 5
+published and 13 to review, Linux 12 and 37, in about the same time. My comparison found the same preparation, phrases and
+special sounds on both, and different language models (my imported Qwen4-35B-A3B-UD-IQ2_M on Windows, the recommended Qwen 3.5 4B on
+Linux) and slightly different answers in Voces, so not an OS difference. Knowing that, I closed it as it is, to look closer in the Library slice.
+Tests: the suite on Windows (300 passed) and on the Kubuntu PC (288 passed),
+none failed, and the 51 Playwright checks on both. Covered: Extracción (61 A with the 61 sheet) with the behavior of D162 and the Engine's
+fix. Commit `0cd308f`.
+
+## D164 · 2026-12-09 · The web client's Biblioteca in L3.5, without mockups
+
+After the [L3.5 audit](reports/L3.5-AUDIT-20261209.md): the desktop settles S7's Library (71 A with the sheets 72–74, D111–D114, s8.1's
+model load before a whole-Library re-extraction) and the browser leaves no screen open between alternatives, so no mockups are drawn.
+I settle the six behavior points of the audit as written:
+Biblioteca between Extracción and Ajustes del proyecto with every non-rejected clip as its badge, the hero's «Ver en la Biblioteca» after
+a finished extraction with clips (L3.4's withheld button, D162 point 3), and «Reclasificar los pendientes…» and «Volver a extraer toda la
+Biblioteca…» in the «⋯» menu while the Library shows; the tab as 71 A with every S5 and S7 behavior and the draggable divider (D113),
+whose place each browser remembers; the waveform drawn as the desktop's, a right click on a cut mark removing it; a draft asking before it
+is lost inside Clipper with the desktop's question, while closing or reloading the browser tab gets the browser's own leave warning;
+several tabs on one project moving together, each keeping its own draft, and a tab whose project waits for another tab (D156) editing
+clips, its reclassification or whole-Library re-extraction running when the project works again; nothing in S7's rules changes. The
+Engine and the Host do not change.
+
+## D165 · 2026-12-09 · Slice L3.5 done
+
+Slice L3.5, «The Library» in the web client, is done, with candidate `artifacts/candidates/l3.5` (0.17.0) and `l3.5-linux.tar.gz`
+(Technical Architecture §23). Tests:
+the suite on Windows (300 passed) and on the Kubuntu PC (288 passed), none failed, and the 55 Playwright checks on both. Covered: Biblioteca
+(71 A with the sheets 72–74) with the behavior of D164 and the browser's check of a clip another tab changed. Commit `fee6e38`.
+
+## D166 · 2026-12-09 · The web client's Exportación in L3.6, without mockups
+
+After the [L3.6 audit](reports/L3.6-AUDIT-20261209.md): the desktop settles S8's screens (81 B with sheet 83, 82 B with its dialog, the
+export folder in Ajustes of sheet 83 case 7, D120–D122) and where the global profiles live (a side navigation item), and opening the
+exported folder works as Ajustes' «Abrir en el Explorador» already does in the browser, so no mockups are drawn. I settle
+the six behavior points of the audit as written: Exportación between Biblioteca
+and Ajustes del proyecto without a badge, «Exportación» in the side navigation between Modelos and Ajustes, and the export folder in
+Ajustes' Biblioteca group; the tab as 81 B with every S8 behavior; the profiles page and dialog as 82 B; the export folder chosen in
+Clipper's folder window (121 A), «Abrir la carpeta» opening the PC's file manager through the Host, and no download of the `.cvo` through
+the browser; several tabs showing the same running export, a tab whose project waits for another tab (D156) exporting as usual, and leaving
+the tab or the browser not stopping an export; nothing in S8's rules changes except D167.
+
+## D167 · 2026-12-09 · A `.cvo` warns only of clips over Overlay's 10 minutes
+
+At the start of L3.6, about the open NEXT_STEPS item on clips over 10 s in a `.cvo` (D121 point 4), I noted that
+CrossVoice Overlay no longer has a 10 s limit: the limit is now 10 minutes. Overlay's source agrees (read-only, commit `aba88143f`
+there: `GameplayAudioLimits.MaximumFrames` is 10 minutes at 48 kHz, C6-APO01, superseding its earlier 10 s). So a `.cvo` keeps every
+published clip as D121 point 4 says, and its «Quedan fuera» counts only clips longer than Overlay's current limit, 10 minutes, which no
+Clipper clip reaches (D19 caps clips at 30 s); the text says 10 min. This settles the NEXT_STEPS item: no listing or leaving out is
+needed. It changes the Engine's limit and the text in both clients.
+
+## D168 · 2026-12-09 · The browser version closes 10 s after its last tab
+
+During my check of L3.6 I lowered the wait after the last web tab closes. A web Host now stops by itself 10 seconds after the last tab closed with no work running, instead of D154's 30 seconds;
+the rest of D144 and D154 stands (work still keeps it running; a tab that reloads or reconnects within the time keeps it).
+
+## D169 · 2026-12-09 · Slice L3.6 done
+
+Slice L3.6, «Exports» in the web client, is done, with candidate `artifacts/candidates/l3.6.2` (0.18.2) and `l3.6.2-linux.tar.gz`
+(Technical Architecture §24). In my first check of `l3.6` an export seemed to do nothing (it
+was done at once) and Explorer opened behind the browser; `l3.6.1` brought the window to the front and kept «Abrir la carpeta» for written
+destinations, and `l3.6.2` added the 10 s close of D168.
+Tests: the suite on Windows (300 passed) and on the Kubuntu PC (288 passed), none failed; Playwright 59 on the Kubuntu PC and 58 of 59 on
+Windows, the one failure the inherited L2 models check, which passed on rerun. Covered: Exportación (81 B with sheet 83), the profiles page
+(82 B), the export folder in Ajustes, with D166–D168. Commit `4ee3ade`.
+
+## D170 · 2026-12-09 · The web client's Incidencias in L3.7: a page, with the report form as a dialog
+
+After the [L3.7 audit](reports/L3.7-AUDIT-20261209.md): in the Desktop the diagnostics and the report form are windows of their own,
+which the browser does not have. For where they show, I choose A: «Incidencias» opens a page of the shell (`#/issues`),
+selected in the sidebar, with the diagnostics window's content (16 A with S10's «Enviar informe»), and «Enviar informe» opens the
+report form (102 B) as a large modal dialog over it, with the privacy notice and the sent reports as small dialogs over the form. Alternatives
+considered: both as dialogs (B), or mockups first. I settle the other behavior points of the audit as written:
+«Incidencias» at the bottom of the sidebar with the count of new errors (101 A), the moment they were last seen kept per browser;
+Ajustes gains «Ayuda» with «Diagnóstico», «● N errores hoy» and «Ver diagnóstico» (the licenses wait for S11, D151); the diagnostics
+and the form with every S9 and S10 behavior, «Abrir carpeta de registros» through the Host, the OS row named «Linux» on Linux; the
+version notice read by the Host once per start (the Desktop process reads it for the WPF app; the browser version has none) and shown
+next to the version at the bottom of the sidebar, «Descargar» opening the release page in a new browser tab; the footer tips become
+the Desktop's whole list, with a Linux form of the Recycle Bin tip; nothing in S9's or S10's rules changes.
+
+## D171 · 2026-12-09 · Slice L3.7 done, and both clients are kept
+
+Slice L3.7, «Incidencias, reports and the version notice» in the web client, is done, with candidate `artifacts/candidates/l3.7`
+(0.19.0) and `l3.7-linux.tar.gz` (Technical Architecture §25). Tests: the suite on Windows (301 passed) and on the Kubuntu PC (289 passed), none failed, and the 63 Playwright checks on both.
+Covered: «Incidencias» as a page with its count, the report form as a dialog, Ajustes' «Ayuda» and the version notice read by the Host,
+with D170. With L3.7 the milestone L3 «Web parity» ends. At its end I decided which clients stay (D140): the WPF desktop app stays the Windows app, and the web client stays the Linux app and an option on Windows; the web client does
+not replace WPF inside a native window.
+
+## D172 · 2026-12-09 · S11 is split into six slices
+
+After the [S11 audit](reports/S11-AUDIT-20261209.md), I adopt its split (§8): S11.1 «Release readiness» (the
+application icon, the third-party notices, Ajustes' licenses row in both clients, removing the unused laughter ResNet, the used launch
+address page, the Windows launcher's language, the Desktop's export loop on a removed character), S11.2 «Windows installer», S11.3
+«Linux package», S11.4 «Public repository and CI», S11.5 «Website section and Overlay's link» (a separate task in the CrossVoice
+repository, D51) and S11.6 «First-version acceptance». Each has its own candidate and closing check (D7). Alternatives considered: a different split.
+
+## D173 · 2026-12-09 · The public repository keeps the history, rewritten
+
+At the start of S11 I decided (audit §3.3): the public repository keeps the commits, rewritten before the first push so that every
+author is my GitHub no-reply address and the local paths and names that must stay out (audit §3.2) are replaced in every
+version of every file; the scan of the rewritten history, not only of the last tree, is the evidence I check before the
+push. Alternatives considered: a fresh history with one initial commit, or publishing the code only.
+
+## D174 · 2026-12-09 · The Windows installer is Inno Setup, per user and self-contained; below the GPU floor Clipper warns
+
+At the start of S11 I decided (audit §2.1): the Windows installer is made with Inno Setup, installs per user (no UAC) and carries .NET
+(self-contained), so nothing else is installed first. A graphics card below the floor of D62 (RTX 3070) is warned and the user may go
+on, instead of getting the «a compatible GPU is needed» page; this settles what D62 left to S11. Alternatives considered: refusing below the floor,
+or another installer tool or a per-machine install.
+
+## D175 · 2026-12-09 · Clipper's code is licensed under Apache-2.0, with a NOTICE file
+
+At the start of S11 (audit §3.4), after a comparison of MIT, Apache-2.0 and GPL-3.0 and of what each asks of someone who
+redistributes Clipper commercially, I chose Apache-2.0 with a NOTICE. The public repository carries the Apache License 2.0 as `LICENSE` and a
+`NOTICE` file with Clipper's attribution (its name, «Copyright 2026 CrossVoice», the original author and the original repository's
+address once it exists), which any redistribution must reproduce (Apache-2.0 §4d). The license grants no right to the CrossVoice name
+(§6). Ajustes' licenses show the NOTICE beside the third-party notices. I then considered adding a clause requiring a visible
+attribution to CrossVoice Clipper, its repository and its author in any redistributed derivative; since an added condition makes the
+license a modified Apache (not OSI-approved, incompatible with other licenses) and GPL-3.0 §7(b) is the standard way to require it,
+I kept Apache-2.0 unmodified with that attribution in the NOTICE. Alternatives considered: MIT, GPL-3.0 (with or without a §7(b) attribution term),
+or a modified Apache-2.0.
+
+## D176 · 2026-12-09 · Screens 111 A, 112 A, 113 B and 114 A
+
+From the [S11.1 mockups](../design/s11.1-release-20261209/README.md): the application icon is the sidebar's brand mark on a dark tile
+(111 A), for the Desktop's exe and windows, the Start menu and the shortcuts, the installer, the Linux menu entry and the browser tab;
+the licenses are a list (Clipper's Apache-2.0 license with its NOTICE, «Incluido en Clipper» and «Se descarga al primer inicio», each
+with its version, license and «Ver texto», and «Copiar todo») in a dialog in the browser and in a window in the Desktop, which until now
+opened the text file in the system's editor (112 A); a used or expired launch address gets a page with Clipper's look that says why and
+how to open a new tab on Windows and on Linux, still refused (113 B); a graphics card below the floor gets a permanent amber warning and
+works as a compatible one (114 A, D174). Alternatives considered: the blue wave (111 B) or the clip (111 C), the text in a new tab (112 B), plain text
+(113 A), blocked until «Probar de todos modos» (114 B).
+
+## D177 · 2026-12-09 · Slice S11.1 done
+
+Slice S11.1, «Release readiness», is done, with candidate `artifacts/candidates/s11.1` (0.20.0) and `s11.1-linux.tar.gz`
+(Technical Architecture §26). Tests: the suite on Windows
+(303 passed) and on the Kubuntu PC (290 passed), none failed; Playwright 67 on the Kubuntu PC and 66 of 67 on Windows, the one failure an
+inherited L3.2 check's own race, which passed on rerun. Covered: the application icon (111 A), Clipper's Apache-2.0 license and NOTICE with
+the licenses in both clients (112 A), a card below the floor warned and Pascal refused (114 A, D174), the launch page (113 B), the
+launchers' saved language, the Desktop's export loop fixed and the laughter ResNet removed (D176).
+
+## D178 · 2026-12-09 · Installer screens 115 B, 116 A, 117 A, 118 B, 119 A and 120 B
+
+From the [S11.2 mockups](../design/s11.2-installer-20261209/README.md), drawn after the [S11.2 audit](reports/S11.2-AUDIT-20261209.md), I kept:
+
+- the wizard is always dark, Inno's dark style on Clipper's surface color `#141416` with its own title bar (115 B);
+- the Apache-2.0 license is an informational page with no acceptance (116 A);
+- the shortcuts are two optional tasks: the desktop shortcut, ticked by default, and «CrossVoice Clipper en el navegador», not ticked by
+  default (117 A);
+- on an update, the progress page says that Clipper was closed and that the data and the library are not touched (118 B);
+- the finish page has one ticked checkbox, «Abrir CrossVoice Clipper» (119 A);
+- the uninstaller's confirmation is Clipper's own window with an unticked «Borrar también los datos de Clipper» (120 B).
+
+Both clients are always installed; the options choose shortcuts only. Alternatives considered: light (115 A) or following Windows (115 C), Inno's
+license page with «Acepto» (116 B), the three-way «¿Cómo quieres usar Clipper?» (117 B), Inno's plain progress (118 A), a second finish
+checkbox for the browser (119 B), or a separate Yes/No question after the confirmation (120 A).
+
+## D179 · 2026-12-09 · The installer speaks Clipper's saved language
+
+With the S11.2 mockups I decided: the installer and the uninstaller use the language saved in Clipper, when there is one, and Windows'
+language otherwise. Inno chooses its language before any script runs, so Clipper keeps the installed copy's language value (`Inno Setup:
+Language` in its per-user uninstall key) equal to the saved language. An update then opens in that language through Inno's
+`UsePreviousLanguage`. A first install, with no Clipper installed, uses Windows' language. Alternatives considered: Windows' language always.
+
+## D180 · 2026-12-09 · My real install is a clean first start
+
+With the S11.2 mockups I decided: my one real install of the S11.2 setup uses the installed Clipper's own data folder
+(`%LOCALAPPDATA%\CrossVoiceClipper`) and shows the real first start, which downloads the engine again. My candidate data in
+`.local/my-check-s1` is not copied or touched. Alternatives considered: copying the candidate data into the installed data folder. I also installed Inno Setup 6.7.3 with winget in user scope (done 2026-12-09).
+
+## D181 · 2026-12-09 · The options page asks how to use Clipper (117 B)
+
+Changed right after D178, while the installer was being built, to 117 B. This supersedes
+D178's 117 A. The options page asks «¿Cómo quieres usar Clipper?»:
+
+- «En su ventana» puts «CrossVoice Clipper», the desktop app, in the Start menu;
+- «En el navegador» puts «CrossVoice Clipper en el navegador» there instead;
+- «Las dos» puts both.
+
+«Poner los accesos también en el escritorio», ticked by default, repeats them on the desktop. Both clients are always installed. An
+update starts from the previous choice. With «En el navegador» alone, the finish page's checkbox opens the browser version. Alternative
+dropped: the two checkboxes of 117 A.
+
+## D182 · 2026-12-09 · With no browser tab open, the desktop app takes over
+
+During my check of the 0.21.0 setup, I opened the browser version, closed its tab, and 10 s later the desktop app did not open.
+The browser version was still downloading the engine of the first start. D144 keeps a web
+Host running while it has work, so the desktop app showed «abierto en el navegador» (122 A). I chose that the desktop app takes
+over.
+
+Opening the desktop app while the browser version runs with **no tab open** (no call in flight, no launch address waiting for its
+browser) now stops the browser version's Host and opens the desktop app on the same data folder. The work goes on there: the engine's
+download resumes, and an extraction resumes as after any stop (S9). With a tab open, the desktop app still says that Clipper is open in
+the browser (122 A).
+
+This narrows D144: work still goes on when the browser leaves, until the desktop app is opened. The web Host's own stop 10 s after its
+last tab with no work (D168) is unchanged. Alternatives considered: keeping D144 as it was.
+
+## D183 · 2026-12-09 · Slice S11.2 done
+
+Slice S11.2, «Windows installer», is done, with the setup `CrossVoiceClipper-0.21.2-windows-x64-setup.exe` (SHA-256 `16e2d0dd1744fd8a1ea3d2c84b7eed64f0d04da31470b699f78b4d09cc0e5961`).
+What I checked:
+
+- I installed 0.21.0, then 0.21.1 and 0.21.2 over it;
+- I saw the wizard;
+- after closing the browser tabs, the desktop app took over (two `host.handed_over` in my diagnostics, the desktop's Host started half a
+  second later).
+
+Tests: suite 307 passed, 0 failed, 7 skipped; Playwright 67 of 67; the silent installer checks 54 of 54.
+
+## D184 · 2026-12-09 · The Linux program goes to `~/.local/opt/crossvoice-clipper`
+
+At the start of S11.3 I decided ([audit](reports/S11.3-AUDIT-20261209.md) §5.1): `install.sh` puts the program in
+`~/.local/opt/crossvoice-clipper` (or a folder given to it), apart from the data folder `~/.local/share/CrossVoiceClipper`, so no two
+folders side by side differ only in case and a hyphen. Alternatives considered: `~/.local/share/crossvoice-clipper`.
+
+## D185 · 2026-12-09 · The Linux scripts speak Clipper's saved language
+
+At the start of S11.3 I decided (audit §5.2): `install.sh` and `uninstall.sh` use the language saved in Clipper when there is one, read
+by the package's Host from the data folder, and the system's language otherwise (Spanish for `es*`, English for the rest), as the Windows
+installer does (D179). Alternatives considered: always the system's language.
+
+## D186 · 2026-12-09 · `install.sh` also asks about a desktop shortcut
+
+At the start of S11.3 I decided (audit §5.3): besides the menu entry, `install.sh` asks «¿Poner también un acceso en el escritorio? [S/n]»,
+yes by default, as the Windows installer offers its desktop shortcuts (D181). Alternatives considered: the menu entry only.
+
+## D187 · 2026-12-09 · The Ubuntu 24.04 check runs in `bwrap`
+
+At the start of S11.3 I decided (audit §5.4): the Ubuntu 24.04 start check runs Canonical's `ubuntu-base-24.04` root file system with
+`bwrap` on the Kubuntu PC, as the normal user, with nothing installed on the system. It is stated as a container check (glibc 2.39, no
+GPU, no 24.04 desktop). Alternatives considered: podman installed with `sudo`.
+
+## D188 · 2026-12-09 · Slice S11.3 done
+
+Slice S11.3, «Linux package», is done, with `crossvoice-clipper-0.22.0-linux-x64.tar.gz` (SHA-256
+`38cf026c3febfeb6ab2c6b067b2a84150635e575db5b874e8ee1e06097df505f`), installed and updated on the Kubuntu PC; I looked at
+the menu entry with its icon, the desktop shortcut and the three test projects in Dolphin's Trash. Tests: suite 308 passed on Windows and 294 on Kubuntu, none failed;
+Playwright 67 of 67 on both; `Test-LinuxPackage.sh` 55 of 55; `Test-Ubuntu2404.sh` 8 of 8; the link and Trash check passed with my installed
+copy.
+
+## D189 · 2026-12-09 · Releases are signed with my Certum certificate, locally
+
+At the start of S11.4 ([audit](reports/S11.4-AUDIT-20261209.md) §5, S11 audit §9 item 6) I decided, since I already
+have a Certum signature: Clipper signs as Overlay does (C6-SIGN01): the Certum cloud certificate in the SimplySign virtual card,
+selected by its thumbprint from the current user's store, one `signtool` call for all files (one SimplySign prompt), SHA-256 digests and
+Certum's RFC 3161 timestamp. Signed: Clipper's own PE files and any unsigned third-party PE file in the Windows program, then the setup
+and its uninstaller. Microsoft's files are left as they are. Built and checked first with a throwaway self-signed certificate. Alternatives considered:
+unsigned for the first version, or a signing service.
+
+## D190 · 2026-12-09 · The repository is `CrossVoice/CrossVoiceClipper`
+
+At the start of S11.4 I decided (S11 audit §9 item 7): the public repository is `CrossVoiceClipper` in the GitHub organization
+`CrossVoice`, so `UpdateCheck.RepositoryLatest` is `https://api.github.com/repos/CrossVoice/CrossVoiceClipper/releases/latest`. Only Clipper's rewritten copy is ever pushed there; Overlay's
+repository is never touched (D51). Alternatives considered: my personal account.
+
+## D191 · 2026-12-09 · Release drafts are made by Actions with the Linux package, the signed Windows setup is added from this PC
+
+At the start of S11.4 (S11 audit §9 item 8) I first chose drafts built by GitHub Actions on a tag, then, since SimplySign needs my
+interactive login and cannot sign in GitHub, a mixed approach. A tag `v*` makes a draft release with the Linux tar.gz and its SHA-256, built by
+Actions; the Windows setup is built and signed on this PC by `Build-Release.ps1` and uploaded to that draft as a manual
+step. Publishing stays a manual click. Alternatives considered: everything built here, or unsigned drafts from Actions.
+
+## D192 · 2026-12-09 · The first version is 1.0.0, after `1.0.0-rc.N` pre-releases
+
+At the start of S11.4 I decided (S11 audit §9 item 9): pre-releases `1.0.0-rc.1`, `rc.2`… (GitHub pre-releases, which the version notice
+does not read), then 1.0.0. Alternatives considered: another scheme.
+
+## D193 · 2026-12-09 · The public repository is authored as Mateo
+
+At the start of S11.4 (S11 audit §9 items 10 and 12, audit §2) I decided how the public repository is published.
+In the public repository:
+
+- every commit's author and committer is «Mateo <crossvoice@over9th.com>»; I use that address instead of a
+  GitHub no-reply address, knowing it is public in every commit and links to my profile only if
+  verified in my GitHub account (this replaces D173's no-reply address);
+- `docs/`, `research/` and local scripts are removed from every rewritten commit; the code keeps
+  its history;
+- the current documents and research enter
+  in one commit on top; local scripts and notes are never
+  published;
+- the real-app captures that show local paths have them covered; the prototype's captures do not travel (they exist only in removed
+  history);
+- the remaining local paths, the Kubuntu PC's user and address are replaced as the audit's §2.2 lists.
+
+This working repository keeps the original record until the push. Alternatives considered: publishing the code
+only, or rewriting every version.
+
+## D194 · 2026-12-09 · After the first push, the working folder adopts the public history
+
+At the start of S11.4 I decided (audit §2.4): at the push, this folder's `main` becomes the public history,
+the old history stays in a local branch `private/history-before-public` that is never pushed, and this repository's Git identity becomes
+`Mateo <crossvoice@over9th.com>` (D193). Alternatives considered: keeping both lines and rewriting before every push.
+
+## D195 · 2026-12-09 · D189–D194 hold for every later push
+
+The rules of D189–D194 (the signed
+Windows setup, only Clipper in `CrossVoice/CrossVoiceClipper`, the author `Mateo <crossvoice@over9th.com>` as the only
+author, the files that are never published, and the scan with zero findings before a push) apply to every push, not only
+the first.
+
+## D196 · 2026-12-09 · Slice S11.4 done
+
+Slice S11.4, «Public repository and CI», is done: `crossvoice/CrossVoiceClipper` is public with its rewritten history (commit `6f71648`),
+CI passes on Windows and Linux, and releases are signed with my Certum certificate (checked `Valid` and timestamped on a test setup).
+Tests: suite 308 passed, 0 failed, 7 skipped; Playwright 67 of 67 with Firefox; `Test-Installer.ps1` 56 of 56 on the signed setups.
+SmartScreen on a downloaded setup and the first release stay for S11.6.
+
+## D197 · 2026-12-09 · Reports go through GitHub, and Clipper sends none
+
+With the code public, Clipper stops sending error reports. In a slice of its own before S11.6, S11.4b
+([audit](reports/S11.4b-AUDIT-20261209.md)), «Enviar informe» becomes «Informar en GitHub»: Clipper copies the diagnostics, with names
+and paths replaced as before, to the clipboard and opens a new issue in `crossvoice/CrossVoiceClipper`, with no data in the address.
+GitHub only, with a plain «Copiar» for anyone who wants to paste the text elsewhere; no email address in the window. Nothing about the
+former report server stays in Clipper's code, documents, tests, mockups or tools. This supersedes the sending part of D33, D47, D134,
+D135 and D138; the diagnostics, the replacer and the version notice stay. Alternatives considered: keeping the sending with limits,
+or also offering an email address.
+
+## D198 · 2026-12-09 · The public repository starts again from one commit
+
+The public history still held the sending code and its documents, so the GitHub repository is deleted and published again with one
+commit holding S11.4b's clean tree, which leaves nothing of the old server on GitHub, its Actions logs included. The 37 commits
+published until then and the earlier private history stay only on this PC and are never pushed. D193–D195 hold for the new
+repository. Alternatives considered: rewriting the 37 commits, or cleaning only the current tree.
+
+## D199 · 2026-12-09 · «Informar en GitHub» shows the text as copied
+
+From the S11.4b [mockups](../design/s11.4b-github-20261209/README.md) I went with 121 B: the window shows the exact text that goes to
+the clipboard, in English, with «Copiar» and «Copiar y abrir GitHub», and sheet 122 as drawn. The browser version does the same in a
+dialog over «Incidencias». Alternatives considered: 121 A, the former form's preview; 121 C, copying at once without a window.
+
+## D200 · 2026-12-10 · Slice S11.4b done
+
+Slice S11.4b, «Report on GitHub», is done, with candidate `artifacts/candidates/s11.4b` (0.24.0) and `s11.4b-linux.tar.gz` (Technical
+Architecture §30). I tried «Informar en GitHub» in the candidate with my data: the copied text holds none of my names or paths, and
+«Copiar» and «Copiar y abrir GitHub» work. Tests: suite 305 passed, 0 failed, 7 skipped; Playwright 67 of 67 with Firefox. Publishing
+the repository again from one commit (D198) is the next step.

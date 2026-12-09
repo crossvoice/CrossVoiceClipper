@@ -77,7 +77,6 @@ public static class Icons
     /// <summary>Noise reduction: a voice's bars with a spark of cleaning.</summary>
     public static readonly Geometry Denoise = G("M3,12 h2 M7,9 v6 M11,6 v12 M15,10 v4 M18.5,3 l0.9,2.1 l2.1,0.9 l-2.1,0.9 l-0.9,2.1 l-0.9,-2.1 l-2.1,-0.9 l2.1,-0.9 z");
     /// <summary>S10: sending a report (a paper plane).</summary>
-    public static readonly Geometry Send = G("M21,3 L10,14 M21,3 l-7,18 l-4,-7 l-7,-4 z");
     /// <summary>S10: what a report never carries (a shield with a check).</summary>
     public static readonly Geometry Shield = G("M12,3 l8,3 v6 c0,5 -3.5,8 -8,9 c-4.5,-1 -8,-4 -8,-9 V6 z M9,12 l2,2 l4,-4");
     /// <summary>S10: a technical problem (a wrench).</summary>

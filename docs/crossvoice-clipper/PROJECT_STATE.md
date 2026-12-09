@@ -1,0 +1,1780 @@
+# Project state
+
+## Slice S11.4b · Report on GitHub · 2026-12-10 · done (D200)
+
+Built on S11.4 (D196, commit `1cbc49b`, version 0.23.0), with the [audit](reports/S11.4b-AUDIT-20261209.md). With the code public,
+Clipper stops sending error reports: «Enviar informe» becomes «Informar en GitHub», which copies the diagnostics with names and paths
+replaced and opens a new issue; nothing of the former report server stays in the code, tests, tools or documents (D197); the public
+repository starts again from one commit (D198). From the [mockups](../design/s11.4b-github-20261209/README.md) I kept 121 B and sheet
+122 (D199).
+
+**Built:** version 0.24.0, design in Technical Architecture §30:
+
+- **Removed:** the sending (its wire, address, settings and environment override), `POST /api/reports/send` and `GET /api/reports/sent`,
+  the drafts, the list of sent reports, the report error codes and `report.sent`, the Desktop's report form, privacy notice and sent
+  reports windows, the web client's report form, their texts in both catalogs, and their tests and fixture services. The two contract
+  documents of S10 and its form mockups (102, 104) are deleted, and the other documents no longer describe the server. A value of the
+  old sent list already stored on my PC is left alone, unread.
+- **«Informar en GitHub» (121 B):** the diagnostics window's and «Incidencias»' button opens a window (a dialog in the browser) with the
+  exact English text that is copied: the PC facts and the errors and warnings of the last 7 days in one fenced code block, with the
+  newest events that fit in 60,000 characters. «Copiar» and «Copiar y abrir GitHub», which opens
+  `crossvoice/CrossVoiceClipper`'s new issue form; a refused clipboard selects the text and does not open GitHub.
+- **The issue form:** `.github/ISSUE_TEMPLATE/bug_report.yml`, with blank issues kept for suggestions.
+- **Network:** besides model and tool downloads, only the anonymous release check.
+
+**Tests:** suite 312 (305 passed, 7 skipped for the other OS, none failed; the sending's tests replaced by the exact copied text, the
+60,000-character cut and the fence, and the Host keeping only the preview route). Playwright with Firefox 67 of 67 (the new check of
+121 B in Spanish and English: the replaced words, the tool's text left out, «Copiar», «Copiar y abrir GitHub», a refused clipboard);
+Chromium is not installed on this PC, so the clipboard's exact text is checked only by CI. Candidate `artifacts/candidates/s11.4b`
+(0.24.0) and `s11.4b-linux.tar.gz`. Fixed before closing: the C# and web texts differed for an empty card name and in the trailing
+characters they trim, and the line before each event was not counted in the 60,000.
+
+**My check (2026-12-10):** «Informar en GitHub» in the candidate with my data: the copied text holds none of my names or paths, and
+«Copiar» and «Copiar y abrir GitHub» work. **Done (D200).** Publishing the repository again from one commit (D198) comes next, each
+step with its own approval.
+
+## Slice S11.4 · Public repository and CI · 2026-12-09 · done (D196)
+
+Built on S11.3 (D188, commit `65efdfb`, version 0.22.0), with the [audit](reports/S11.4-AUDIT-20261209.md): a scan of every
+version of every file found my Gmail address as the author of all 31 commits, my Windows user name in 16 files' paths, the
+Kubuntu PC's user and LAN address, and, as pixels, local paths in 12 real-app captures; never a token or a forbidden path.
+Decisions: releases signed with my Certum certificate, locally (D189); `CrossVoice/CrossVoiceClipper` (D190); release drafts by Actions
+with the Linux package, the signed Windows setup added from this PC (D191); `1.0.0-rc.N`, then 1.0.0 (D192); the public repository authored as
+`Mateo <crossvoice@over9th.com>`, `docs/` and `research/` added in their current form in one commit, local scripts
+never published (D193); this folder adopts the public history at the push (D194); all of it for every later push (D195).
+
+**Built:** version 0.23.0. Design in Technical Architecture §29 (version 0.54).
+
+- `UpdateCheck.RepositoryLatest` reads `CrossVoice/CrossVoiceClipper`'s latest release; NOTICE names the author and the address.
+- `tools/release/Sign-Files.ps1` (one signtool call, real by thumbprint with Certum's timestamp, or test with a throwaway PFX from
+  `New-TestCertificate.ps1`); `Build-Release.ps1 -Sign real|test` signs the program's unsigned PE files, the uninstaller and the setup;
+  `-OutputRoot` relative now works (Inno Setup read it from `clipper.iss`'s folder).
+- `.github/workflows/ci.yml` (Windows and Linux: build, suite, web build, Playwright) and `release.yml` (a draft with the Linux package
+  on a `v*` tag); `tools/publish/check_workflows.py` checks them locally.
+- `tools/publish/scan_history.py`, the scan of every version (`--ref` for what will be pushed); its private patterns live in
+  `.local/publish/private-patterns.json`.
+- The README for the public; code comments tidied (67 lines, comments only).
+- Outside Git, in `.local/publish`: local scripts rewrite the history (fast-export without data, cleaned blobs, excluded paths dropped,
+  the public author with the original dates, fast-import, then the old objects pruned) and build the public copy,
+  `%USERPROFILE%\CrossVoiceClipper-public`.
+
+**Tests:** suite 308 passed, 0 failed, 7 skipped (315 total) in Release; Playwright 67 of 67 with Firefox and the Release test
+program on an idle PC (two earlier runs on a loaded PC gave 58 and 61 of 67, timing failures that changed from run to run). Signed test
+builds, with the test certificate and with the real one, and `Test-Installer.ps1`: 56 of 56 each. `check_workflows.py`: 0 problems.
+
+**Real signing** with the Certum certificate, with SimplySign logged in: `Build-Release.ps1 -TestBuild -Sign real` signed the program's
+12 unsigned PE files, the uninstaller and the setup (`CrossVoiceClipperTest-0.23.0-windows-x64-setup.exe`, SHA-256
+`aec49d9ee3719937bcc8970fe601d0b686f71e70de6c71761b9442837f8874cf`), all `Valid` with Certum's 2026 timestamp; `Test-Installer.ps1` 56 of
+56 on it. SmartScreen on a downloaded copy is not checked.
+
+**Published on 2026-12-09:** the repository `crossvoice/CrossVoiceClipper` (GitHub ignores case in owner names, so `RepositoryLatest`
+reaches it), created empty with SHA-1 objects. Its `main` holds the 31 earlier commits with their original dates, the S11.4 commit and
+one commit that adds `docs/` and `research/`; every author and committer is `Mateo <crossvoice@over9th.com>`, verified on the account.
+Before each push a scan of every version of every file, path, message and identity found nothing personal. This folder works on that
+`main`; the earlier local history stays in a local branch that is never pushed, and a `pre-push` hook lets only `main` and `v*` tags go
+out, after the scan.
+
+**CI on GitHub:** the first runs passed on Linux; on Windows the web checks failed for two reasons of the runner: its temporary folder has
+a short 8.3 name (`C:\Users\RUNNER~1\…`) that the checks compared with the long one the Host shows (which also kept the report from
+recognizing the library folder), and Firefox on Windows Server, with no audio device, never ends a played clip. Fixed in `6806578`: the
+checks use the real path of their temporary folder, and the Windows web checks run with Chromium (Firefox still runs on my PC; the
+four affected files passed 19 of 19 here). CI on `f85d98e`: both jobs passed (Windows: build, suite, web checks with Chromium; Linux: the same with the test project).
+
+**Review:** a review of the changes found 11 issues (EXPERIMENT_LOG): the scan made blocking, the release tag passed through `env`, the
+public copy's files listed explicitly, paths and annotated tags scanned, the thumbprint checked up front, the npm cache out of the job
+that can write, and the `pre-push` hook for this folder. Three small limits left.
+
+**Not done:** tags and releases (S11.6), the website and Overlay's link (S11.5), SmartScreen on a downloaded setup.
+
+## Slice S11.3 · Linux package · 2026-12-09 · done (D188)
+
+Built on S11.2 (D183, commit `e542890`, setup 0.21.2), with the [audit](reports/S11.3-AUDIT-20261209.md). No screens: the scripts' and the menu entry's text samples are in audit §4, in Spanish and English. Decisions: the program in
+`~/.local/opt/crossvoice-clipper` (D184), the scripts in Clipper's saved language (D185), a desktop shortcut asked, yes by default (D186), the
+Ubuntu 24.04 check in `bwrap` (D187).
+
+**Built:** `artifacts/release/0.22.0/crossvoice-clipper-0.22.0-linux-x64.tar.gz` (51.7 MB, 372 files, SHA-256
+`38cf026c3febfeb6ab2c6b067b2a84150635e575db5b874e8ee1e06097df505f`) and the Windows setup 0.22.0 beside it (unchanged apart from the version).
+Version 0.22.0. Design in Technical Architecture §28 (version 0.53).
+
+- **Release build:** `tools/release/Build-Release.ps1` makes both releases (`-SkipWindows`, `-SkipLinux`). The Linux one: the Host
+  self-contained for linux-x64 with the web client, `install.sh`, `uninstall.sh`, `README.txt` (`tools/release/linux`), `VERSION`, the licenses
+  and the icon. `tools/release/build_linux_tar.py` writes the archive with its execute bits (Windows' `tar.exe` has none) and the build its
+  `.sha256`.
+- **`install.sh`:** per user, never root; the prerequisites warned, never installed (NVIDIA driver, `libvulkan1`, `libgomp1`, `libicu`); the program
+  always in a `crossvoice-clipper` folder of its own; an update closes a Clipper running from it (every process under the folder) and swaps the
+  copy in with one rename; the menu entry, the icon and the asked desktop shortcut; data and library untouched.
+- **`uninstall.sh`:** asks about the data first (no by default), refuses with a Clipper from another folder on that data, removes only
+  Clipper's own entries, its menu entry, icon and shortcut; the library never.
+- **Host:** `--saved-language` prints the saved language for the scripts, read-only, and starts nothing.
+
+**Tests:**
+- Windows: suite 308 passed, 0 failed, 7 skipped (315 total); Playwright 67 of 67 with Firefox and the Release test program.
+- Kubuntu, bench build `s11.3-linux`: suite 294 passed, 0 failed, 21 skipped; Playwright 67 of 67 with Chromium.
+- Kubuntu, `tools/release/Test-LinuxPackage.sh` with HOME inside `~/clipper-bench`: **55 of 55** (`.local/evidence/s11.3-20261209/package-test-4.txt`).
+- Ubuntu 24.04, `tools/release/Test-Ubuntu2404.sh` (ubuntu-base 24.04.5 in `bwrap`): **8 of 8** after its first failure, which found that
+  llama-server needs `libgomp1`, now warned by `install.sh` and listed in the README. The GPU is seen there through the passed-through driver.
+- Live, `tools/release/check_link_trash.py` with my installed copy and a data folder with hard-linked models: a YouTube link
+  downloaded by yt-dlp with the pinned Deno, copied to 48 kHz mono FLAC, and the project deleted into `~/.local/share/Trash` with its `.trashinfo`.
+
+**My install:** I installed 0.22.0 in Konsole, then updated it with the final package, over my browser version's data.
+My diagnostics show the engine verified on the GPU with no download. Backup first: `~/clipper-bench/backup-before-s11.3` on the Kubuntu PC.
+My Trash holds the three test projects «S11.3 enlace», «S11.3 enlace.2» and «S11.3 enlace.3».
+
+**Review:** a review of the changes found 8 issues, all fixed (EXPERIMENT_LOG): a user-given install folder could be emptied by an update
+or an uninstall, a running Host missed through a symbolic link, `--remove-data` under a Host from another folder, Exec's backslash, cleanup on
+Ctrl+C, the root check first, docs, tests.
+
+**Checked by hand:** the menu entry with its icon, the desktop shortcut and the Trash entries in Dolphin; slice done (D188). **Not covered:** a real Ubuntu 24.04
+desktop (GNOME's menu and desktop icons); whether YouTube demanded a JavaScript challenge; the copy was not listened to.
+
+## Slice S11.2 · Windows installer · 2026-12-09 · done (D183)
+
+Built on S11.1 (D177, commit `f955130`, candidate `artifacts/candidates/s11.1`, 0.20.0), with the
+[audit](reports/S11.2-AUDIT-20261209.md). Mockups: [S11.2 mockups](../design/s11.2-installer-20261209/README.md). I drew two or three alternatives per screen and kept 115 B,
+116 A, 118 B, 119 A and 120 B (D178), then 117 B instead of 117 A (D181). I also chose the installer in Clipper's saved language (D179)
+and a clean first start for my real install (D180). I installed Inno Setup 6.7.3 with winget in user scope.
+
+**Built:** `artifacts/release/0.21.0/CrossVoiceClipper-0.21.0-windows-x64-setup.exe` (57 MB, SHA-256 `692ed7fde2bd0ac984bcfbf1c0b201d1a4f1281445d48267791f8408b43e106f`), unsigned. Version 0.21.0.
+Design in Technical Architecture §27 (version 0.52).
+
+- **Release build:** `tools/release/Build-Release.ps1` publishes the Desktop and the Host self-contained for win-x64 (175 MB, 433 files)
+  and compiles `tools/release/clipper.iss` with Inno Setup 6.7.3.
+- **Wizard images:** `tools/release/build_wizard_images.py` writes the wizard images into `tools/release/assets`.
+- **The setup:**
+  - per user into `%LOCALAPPDATA%\Programs\CrossVoice Clipper`, no UAC;
+  - dark wizard;
+  - the license to read;
+  - «¿Cómo quieres usar Clipper?», which chooses the shortcuts;
+  - an update closes a Clipper that runs from the install folder and never touches the data or the library;
+  - the uninstall window has an unticked «Borrar también los datos de Clipper», which removes only Clipper's own entries, and only in a
+    folder with `clipper.db`.
+- **Engine:** `InstalledCopy.SyncLanguage` keeps the installed copy's `Inno Setup: Language` equal to the saved language. Only the
+  installed folder's Host writes it.
+
+**Tests:**
+- Suite: 304 passed, 0 failed, 7 skipped (Linux only), 311 total, in the release build.
+- Playwright against the release's web client: 67 of 67 passed with Firefox, in Spanish and English. The first run had 4 failures because the checks defaulted to a stale Debug test
+  program without S11.1's scenarios. It passed with the Release program.
+- `tools/release/Test-Installer.ps1`, silent, with test builds, temporary folders and a candidate Host from another folder running
+  throughout: **54 checks passed** (`.local/evidence/s11.2-20261209/installer-test.txt`, setup logs beside it). The checks:
+  - install 0.20.0, a self-contained build of the S11.1 tree;
+  - the installed Host starting with no .NET reachable;
+  - update to 0.21.0 while a browser version's Host runs: it is closed, the data and library are unchanged, the choices are kept, and the
+    update speaks the saved language;
+  - the foreign Host survives;
+  - uninstall keeping the data;
+  - a folder without `clipper.db` left alone;
+  - the browser-only choice;
+  - uninstall removing the data (a folder placed inside the data folder stays);
+  - the desktop shortcuts.
+
+**Not covered by a check:** a Desktop window closing during an update, because it needs a real window open. Also not
+covered: Clipper's uninstall window and the wizard's real look, which can only be judged by eye (my install). A clean PC without .NET,
+because Windows Sandbox is off. SmartScreen on a downloaded, unsigned file.
+
+**Review:** a review of the changes found 10 issues, all fixed:
+- an interactive setup no longer force-ends a Desktop that asks about a clip draft;
+- the data removal refuses drive roots and folders without `clipper.db`;
+- Clipper's uninstall window speaks the saved language;
+- the rest of Inno's visible Spanish texts are in «tú»;
+- `[InstallDelete]` acts only in a folder that holds Clipper;
+- a browser Host is ended at once instead of after 20 s;
+- the language check forces an English first install;
+- dead task texts were removed;
+- the test's parent registry key is cleaned.
+
+Stated, not fixable: Windows 11's Settings asks once before Clipper's window, and `unins000.exe` run by hand shows Inno's confirmation
+after Clipper's.
+
+**My data:** untouched. The real install uses `%LOCALAPPDATA%\CrossVoiceClipper` (D180). `.local/my-check-s1` is not used; backed up anyway in `.local/backup-before-s11.2-20261209` (SQLite online backup, integrity ok).
+
+**First hands-on try (2026-12-09, setup 0.21.0):** I installed it, opened the browser version and closed its tab. 10 s later
+the desktop app did not open. Cause: the browser version was downloading the first start's engine,
+and D144 keeps a web Host running with work. I chose that the desktop app takes over (D182).
+
+**Candidate 0.21.1:** `artifacts/release/0.21.1/CrossVoiceClipper-0.21.1-windows-x64-setup.exe` (57 MB, SHA-256
+`e2e5534470b7eb95fdefc7fb5ddda99d028a8cac5293de4ac2f1616d5b8fcc8b`). The Desktop asks a web Host without tabs to hand over
+(`/control/handover`). The Host stops in order, and the Desktop opens and resumes the work (Technical Architecture §27).
+- Suite: 306 passed, 0 failed, 7 skipped, 313 total; 2 new checks.
+- Installer checks: 54 passed again with the 0.21.1 test build.
+- Playwright: 66 of 67 against the 0.21.1 web client. The failure was the inherited L3.2 sources check's own race (the folder window's list not yet filled), as in S11.1; its spec then passed 32 of 32 (`--repeat-each=4`).
+- The hand-over between the real installed apps is not covered by an automated check, because it opens the desktop window.
+
+**Second hands-on try (0.21.1):** the same happened. My diagnostics showed no hand-over, and the web Host stopped by itself
+71 s after it started. Cause, found in the Host's launcher path and older than S11.2: with `--open` the Host made two launch
+addresses, one printed and one opened. The printed one stayed «waiting for a browser» for 60 s, which refused the hand-over and
+delayed the idle stop (70 s instead of D168's 10 s, also on Linux).
+
+**Candidate 0.21.2:** `artifacts/release/0.21.2/CrossVoiceClipper-0.21.2-windows-x64-setup.exe` (57 MB, SHA-256 `16e2d0dd1744fd8a1ea3d2c84b7eed64f0d04da31470b699f78b4d09cc0e5961`).
+The Host prints and opens a single launch address. A new check failed against the old code and passes now.
+- Suite: 307 passed, 0 failed, 7 skipped, 314 total.
+- Playwright: 67 of 67.
+- Installer checks: 54 of 54.
+
+**Done (D183):** with 0.21.2 it works; my diagnostics show two hand-overs to the desktop app.
+
+## Slice S11.1 · Release readiness · 2026-12-09 · done (D177)
+
+S11 «Installer and first-version acceptance» started on L3.7 (D171), commit `79f0126`, candidate `artifacts/candidates/l3.7`
+(0.19.0) and `l3.7-linux.tar.gz`, with the [opening audit](reports/S11-AUDIT-20261209.md). I split it into six slices
+(D172), chose to publish the history rewritten (D173), the Windows installer as Inno Setup per user and self-contained with a card below the
+GPU floor warned (D174), and Apache-2.0 with a NOTICE (D175). For S11.1 I drew [mockups](../design/s11.1-release-20261209/README.md): the
+application icon (111 A–C), the licenses in the browser (112 A–B), a used launch address (113 A–B) and a card below the floor (114 A–B);
+I kept 111 A, 112 A, 113 B and 114 A (D176).
+
+**Built:** candidate `artifacts/candidates/s11.1` (0.20.0) for Windows and `s11.1-linux.tar.gz`, cumulative over L3.7; design in Technical
+Architecture §26 (version 0.51).
+
+- **Icon (111 A):** the brand mark on a dark tile (`tools/icon/clipper.svg`, `build_icon.py`): the Desktop's and the Host's `.ico`, the
+  Linux PNG for S11.3, the web favicon.
+- **License (D175):** `LICENSE` (Apache-2.0) and `NOTICE` at the root and beside the program; the original repository's address joins the
+  NOTICE in S11.4.
+- **Licenses (112 A):** `third-party.json` as the one source (`GET /api/licenses`), the Desktop's `LicensesWindow`, the browser's
+  `LicensesDialog`, THIRD-PARTY-NOTICES.txt generated from it; upstream licenses read by `tools/licenses/check_upstream.py`.
+- **GPU (D174, 114 A):** a card the engine can run but below the floor (compute capability 7.0 to 8.6, or under 8 GB) is `BelowFloor`:
+  warned in amber in both clients and usable everywhere; under 7.0 (Pascal and older, since the transcription needs float16) or without a
+  reported capability it is `Unsupported`, refused as before; the refusal's help names the GTX 16 or RTX 20 series onward.
+- **ResNet removed:** `audio.sounds` is AST alone; its fingerprint changes, so my PCs download AST again (346 MB) on first use.
+- **Launch page (113 B):** a used, expired or foreign launch address, or the start without the cookie, shows why and how to open a new tab,
+  still refused.
+- **Launchers' language:** read from the saved settings before any Host (`SavedLanguage`).
+- **Desktop's export loop:** a refused character is skipped, as in the browser.
+- **Text:** `tools/localization/s111_strings.py` (21 new keys, 4 changed).
+
+**Tests:** suite 310 (5 new or extended); Windows 303 passed, 7 skipped, none failed. Playwright 67 checks (4 new): 66 passed and one
+inherited L3.2 check timed out on a race of its own (`fill` before the folder window's initial path), passing 8/8 when its spec ran again.
+Screens in `.local/evidence/s11.1-20261209/web-windows/screens`.
+
+**Review:** a review of the changes found 10 issues (EXPERIMENT_LOG 2026-12-09); the substantive ones fixed, among them Pascal cards no longer
+marked usable.
+
+**My data:** backed up in `.local/backup-before-s11.1-20261209` (SQLite online backup of `.local/my-check-s1/clipper.db`, integrity ok).
+
+**Linux, on the Kubuntu PC (2026-12-09, live-executed over SSH):** `s11.1-linux.tar.gz` unpacked in `~/clipper-bench/s11.1-linux`
+with LICENSE, NOTICE, THIRD-PARTY-NOTICES.txt and the icon: **290 passed, 20 skipped (Windows only), none failed; Playwright with Chromium 67
+passed**. Log in `.local/evidence/s11.1-20261209/kubuntu.txt`.
+
+**Done (2026-12-09, D177).**
+
+## Slice L3.7 · Incidencias, reports and the version notice in the web client · 2026-12-09 · done (D171)
+
+Built on L3.6 (D169), commit `4ee3ade`, candidate `artifacts/candidates/l3.6.2`, with the [audit](reports/L3.7-AUDIT-20261209.md).
+No mockups: I chose where the diagnostics and the report form show (A: «Incidencias» as a page, the form as a dialog) and kept
+the other behavior points as written (D170). The last slice of L3: with it every finished screen is in the browser.
+
+**Built:** candidate `artifacts/candidates/l3.7` (0.19.0) for Windows and `l3.7-linux.tar.gz`, cumulative over L3.6.2; design in Technical
+Architecture §25 (version 0.50). The Engine's rules and the Desktop's views are unchanged.
+
+- **The web client:** «Incidencias» at the bottom of the sidebar with the count of errors since this browser last showed it (kept in
+  `localStorage`, shared by its tabs); the page `#/issues` (`issues/Issues.tsx`) with the diagnostics window's filters, events, details,
+  «Abrir carpeta de registros», «Copiar detalles» and «Enviar informe»; the report form (`issues/ReportDialog.tsx`, 102 B) as a dialog with
+  the privacy notice and the sent reports; Ajustes' «Ayuda» with «Diagnóstico» and today's errors; the version notice next to the version
+  with «Descargar» in a new tab; every footer tip, with a Linux form of the Recycle Bin tip.
+- **Host:** `GET /api/update` (`UpdateNotice`): the latest release read once per start for the browser version, with `UpdateCheck`'s rules,
+  and its outcome recorded as information; `ClipperHostOptions.UpdateSource`. The WPF app keeps its own check.
+- **Text:** `Report.Linux` and `Tip.3.Linux` (`tools/localization/l37_strings.py`); nothing else is new.
+- **Fixture:** no scenario sends a report or reads a release, except the `reports` scenario, with seeded errors, a warning and a release
+  file 1.0.0.
+
+**Tests:** suite 308 (one new: the Host's notice); Windows 301 passed, 7 skipped (Linux only), none failed, in the candidate's Release run.
+Playwright 63 checks (4 new for L3.7), all passed with Firefox against the candidate, in Spanish and English. Screens in
+`.local/evidence/l3.7-20261209/web-windows/screens`. First failure during development: the English check expected «Retry» where the
+catalog says «Try again».
+
+**Review:** a review of the changes found 7 issues: two tabs both on Incidencias marked the seen moment for each other without end (another
+tab's mark is no longer marked again); a count requested before the page showed could show its badge on it (dropped, and hidden on the page);
+«Incidencias» clicked while the form was open asked to discard and then kept the form (showing the page already shown now does nothing);
+the cross-tab check passed even without the feature (now a positive control first, and a check that two tabs settle on one moment); the
+fixture answer helper read chunks alone (now buffered); the form's event list could overflow 900 px (lower); an unused option. Not changed:
+the form's first focus on «Problema técnico», as the Desktop has no other. Not covered by a check: «Abrir carpeta de registros» opening a
+real window (it needs a real window open).
+
+**Linux, on the Kubuntu PC (2026-12-09, live-executed over SSH):** `l3.7-linux.tar.gz` unpacked in `~/clipper-bench/l3.7-linux`:
+**289 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 63 passed**. Logs in `.local/evidence/l3.7-20261209/web-linux`.
+
+**My data:** backed up before my check in `.local/backup-before-l3.7-20261209` (SQLite online backup, integrity ok).
+
+**Done (2026-12-09, D171).** At the end of L3, I keep
+both clients, the WPF app included (D171, D140).
+
+## Slice L3.6 · Exports in the web client · 2026-12-09 · done (D169), committed `4ee3ade`
+
+Built on L3.5 (D165), commit `fee6e38`, candidate `artifacts/candidates/l3.5`, with the [audit](reports/L3.6-AUDIT-20261209.md).
+No mockups: the desktop settles S8's screens (81 B with sheet 83, 82 B with its dialog, the export folder in Ajustes) and where the profiles
+live; the six behavior points stand as written (D166). On clips over 10 s in a `.cvo`, I noted that Overlay's
+limit is now 10 minutes, which Overlay's source confirms (D167).
+
+**Built:** candidate `artifacts/candidates/l3.6` (0.18.0) for Windows and `l3.6-linux.tar.gz`, cumulative over L3.5; design in Technical
+Architecture §24 (version 0.49). The Host and the Desktop's views are unchanged.
+
+- **The web client:** «Exportación» between Biblioteca and Ajustes del proyecto (`exports/Export.tsx`, `text.ts`): the profiles as cards,
+  the character, the destination with «Cambiar» through Clipper's folder window, a `.cvo`'s Overlay page or a folder's changes, «Quedan
+  fuera», the running export with its progress and «Cancelar», the result with «Abrir la carpeta» (the PC's file manager through the Host)
+  and «Copiar ruta», a failure with «Reintentar» and «Cambiar», «Exportaciones anteriores». «Exportación» in the side navigation between
+  Modelos and Ajustes (`exports/ExportProfiles.tsx`): the profiles table and its dialog (new, edit, duplicate, delete). Ajustes' Biblioteca
+  group gains the export folder. Several tabs show the same export; another project's export blocks «Exportar» until it ends.
+- **Engine (D167):** `OverlayMaxClipMs` is 10 minutes; `Export.Out.Long` names 10 min in both catalogs (`tools/localization/l36_strings.py`).
+- **Fixture:** an `exports` scenario (L3.5's fakes with S8's fake encoder, which can be held after its first file; «Mandalorian» extracted
+  with Mando and Cara Dune, exported once to «WAV 48 kHz», then one clip rejected; the profile «MP3 para Discord»; the export folder inside
+  the fixture's data; «Escape from Tarkov» without characters).
+
+**Tests:** suite 307, unchanged in number; Windows 300 passed, 7 skipped (Linux only), none failed, in the candidate's Release run (S8's
+long-clip test now expects no clip over Overlay's limit, D167). Playwright 59 checks (4 new for L3.6; the project, sources, voices,
+extraction and library checks now expect seven tabs), all passed with Firefox in development before the review and against the candidate
+after it, in Spanish and English. Screens in `.local/evidence/l3.6-20261209/web-windows/screens`. First failures during development: the
+`.cvo`'s file name expected without the space of «Cara Dune», the folder profile expected to drop the character chosen for the `.cvo` (the
+Desktop keeps it), and the left column overflowing its panel.
+
+**Review:** a review of the changes found 8 issues: a removed character that the project remembered made the preview ask again every 120 ms
+(also in the Desktop; the browser now skips characters the Host refused); a tab of another project did not learn when an export started or
+ended (it now reads again on every `exports.changed`); the character list's Escape; the checks did not see progress and raced the encoder's
+hold (the fixture now holds after the first file and answers); the dialog's quality and rate after a change of format (now the Desktop's);
+«Exportar» right after a change used the previous preview (now waits for the matching one); a missing test id. Not changed: Ajustes'
+«Abrir en el Explorador» for the export folder stays enabled when the folder does not exist yet (the browser cannot tell without asking; a
+click opens nothing), and the extra read on `voices.changed`. Not covered by a check: the other project's tab during an export.
+
+**My first check of `l3.6` (2026-12-09, Windows):** «Abrir la carpeta» did nothing and «Exportar 106 archivos» seemed to do
+nothing. My diagnostics showed the export done at once (106 WAV files) and three opens of destinations not written yet (`files.not_found`);
+I then saw that Explorer did open, behind the browser. Candidate **`artifacts/candidates/l3.6.1` (0.18.1)** and `l3.6.1-linux.tar.gz`:
+«Abrir la carpeta» waits until something was exported there (or the last result shows), and on Windows the Host brings the new Explorer
+window to the front (`WindowsForeground`: it notes Explorer's folder windows before starting it, waits up to 5 s for a new one, and joins
+the foreground window's input for a moment), for every «Abrir…» of the web client. Suite 300/0 and Playwright 59/59 against `l3.6.1`;
+the window brought forward is not checked by a test (it needs a real window open); the slice closed with `l3.6.2` (D169).
+
+**Candidate `artifacts/candidates/l3.6.2` (0.18.2)** and `l3.6.2-linux.tar.gz`, cumulative over `l3.6.1`: the browser version closes 10 s
+after its last tab with no work running, instead of 30 s (D168, decided during my check). Windows suite 300/0; Playwright 58/59
+against `l3.6.2`, the one failure the inherited L2 models check (a model's «Liberar» not shown), which passed 3 of 3 times on rerun against
+both `l3.6.2` and `l3.6.1` (intermittent, as in L3.5; the fixture Host has no idle stop). Kubuntu PC with `l3.6.2-linux.tar.gz`: **288
+passed, 19 skipped, none failed; Playwright with Chromium 59 passed** (logs in `.local/evidence/l3.6-20261209/web-linux-l3.6.2`).
+
+**Linux, on the Kubuntu PC (2026-12-09, live-executed over SSH):** `l3.6.1-linux.tar.gz` unpacked in
+`~/clipper-bench/l3.6.1-linux`: **288 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 59 passed**. Logs in
+`.local/evidence/l3.6-20261209/web-linux`.
+
+**My data:** backed up before my check in `.local/backup-before-l3.6-20261209` (SQLite online backup, integrity ok).
+
+**Done (2026-12-09, D169)** after `l3.6.1` and `l3.6.2`.
+
+## Slice L3.5 · The Library in the web client · 2026-12-09 · done (D165), committed `fee6e38`
+
+Built on L3.4 (D163), commit `0cd308f`, candidate `artifacts/candidates/l3.4`, with the [audit](reports/L3.5-AUDIT-20261209.md).
+No mockups: the desktop settles S7's Library (71 A with the sheets 72–74) and the browser leaves no screen open between alternatives; the six behavior points stand as written (D164).
+
+**Built:** candidate `artifacts/candidates/l3.5` (0.17.0) for Windows and `l3.5-linux.tar.gz`, cumulative over L3.4; design in Technical
+Architecture §23. The Engine, the Host and the Desktop are unchanged.
+
+- **The web client:** «Biblioteca» between Extracción and Ajustes del proyecto with every non-rejected clip as its badge (`library/model.ts`,
+  `editor.ts`, `text.ts`, `ClipWave.tsx`, `Library.tsx`, `ReextractLibraryDialog.tsx`): the state filter, search, character, category and
+  kind lists, the D22 notice with «Reclasificar», the table, the note with «Deshacer»; the editor with the waveform drawn as the desktop's,
+  «Con contexto» and «‹ ›», trimming by dragging an edge, cut marks with a fragment row each (a right click removes a mark), «Unir con el
+  siguiente» with its reason when disabled, approve, skip, reject, recover, undo, a failed action that keeps the draft; the divider (D113),
+  its place kept by each browser; Up and Down in the list. The hero's «Ver en la Biblioteca» after a finished extraction (held back in
+  L3.4); the «⋯» menu's «Reclasificar los pendientes…» and «Volver a extraer toda la Biblioteca…» while the Library shows, with D109's dialog.
+  A draft survives switching project tabs, asks before another clip or another page replaces it, and closing or reloading the browser tab
+  gets the browser's own warning. A draft whose clip another tab changed says `clip.changed` before saving (the Engine only refuses a change
+  during the save itself).
+- **Texts:** none new; every text already existed for the desktop (no `tools/localization/l35_strings.py`).
+- **Fixture:** a `library` scenario (the tests' fake preparer, classifier and clip audio; «Mandalorian» extracted before the Host starts with
+  five published clips, one of them approved by the user, two pending, one rejected, and a category redefined so one pending clip is due;
+  «Escape from Tarkov» without clips).
+
+**Tests:** suite 307, unchanged in number; Windows 300 passed, 7 skipped (Linux only), none failed, in the candidate's Release run before and
+after the review's fixes. Playwright 55 checks (4 new for L3.5; the project, sources, voices and extraction checks now expect six tabs and the
+extraction check sees «Ver en la Biblioteca»), all passed with Firefox against the candidate before and after the review's fixes, in Spanish
+and English. Screens in `.local/evidence/l3.5-20261209/web-windows/screens`. First failures during development: the search icon drawn twice
+(a wrapper with the icon's own class), two texts expected differently from the catalogs, and a draft saved over another tab's change without
+a word, since the Engine has no version check (the browser now compares the clip the draft started from).
+
+**Review:** a review of the changes found 11 issues, all fixed: the leave guard also stopped automatic navigation (a deleted project kept its
+page); a reset did not read the waveform again; a dropped draft whose clip left the list stayed in the editor; a clip chosen while read ahead
+kept no waveform; the playhead redrew every row (rows memoized); no keyboard in the list; the play failure's text; a second question left
+the first one unanswered (`confirm.tsx`); two refresh events (library and settings); the fixture's seed and one check depending on the
+template's order; Escape on the focused waveform.
+
+**Linux, on the Kubuntu PC (2026-12-09, live-executed over SSH):** `l3.5-linux.tar.gz` unpacked in `~/clipper-bench/l3.5-linux`:
+**288 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 55 passed**. Logs and screens in
+`.local/evidence/l3.5-20261209/web-linux`.
+
+**My data:** backed up before my check in `.local/backup-before-l3.5-20261209` (SQLite online backup, integrity ok).
+
+**Done (2026-12-09, D165).**
+
+## Slice L3.4 · Extraction in the web client · 2026-12-09 · done (D163), committed `0cd308f`
+
+Built on L3.3 (D161), commit `0a4ef83`, candidate `artifacts/candidates/l3.3`, with the [audit](reports/L3.4-AUDIT-20261209.md).
+No mockups: the desktop settles S5's Extraction screen (61 A with the 61 sheet) and the browser leaves none open; the six
+behavior points stand as written (D162).
+
+**Built:** candidate `artifacts/candidates/l3.4` (0.16.0) for Windows and `l3.4-linux.tar.gz`, cumulative over L3.3; design in Technical
+Architecture §22. The Desktop is unchanged.
+
+- **The web client:** «Extracción» between Voces and Ajustes del proyecto (`extraction/Extraction.tsx`, `model.ts`, `text.ts`): before
+  «Extraer» the four lines, the blocked banner, the estimate and «Antes de empezar»; once started the four totals, one row per file with its
+  four stages, «Reintentar», «Volver a extraer» and the «Modelo local» box (opening by itself on the running file, following its newest
+  response), the list following the running file; the hero's pill and Pausar, Reanudar, «Reintentar las N fuentes» and Cancelar (asked, with
+  «Seguir extrayendo») in Renombrar's place while it runs; the footer's «Extrayendo». A tab whose project waits for another tab shows «● En
+  espera · N de M» and no «Extrayendo». «Ver en la Biblioteca» waits for L3.5 (D162 point 3).
+- **Engine:** pausing or cancelling a project's extraction stops the running file only when it is that project's (`StopExtractionJob`); only a
+  waiting browser tab could reach the old behavior, which stopped the working project's file.
+- **Texts:** one new key, `Web.Extraction.Pill.Waiting`, in both catalogs through `tools/localization/l34_strings.py`.
+- **Fixture:** an `extraction` scenario (the tests' fake preparer, classifier and clip audio; three episodes answered as Mando's, the
+  classifier held at a gate the checks open, a third episode failing until «mend»; a second project for a second tab).
+
+**Tests:** suite 307 (one new C# test for the Engine fix); Windows 300 passed, 7 skipped (Linux only), none failed, in Debug and in the
+candidate's Release run. Playwright 51 checks (4 new for L3.4; the project, sources and voices checks now expect five tabs), all passed with
+Firefox against the candidate before and after the review's fixes, in Spanish and English. Screens in
+`.local/evidence/l3.4-20261209/web-windows/screens`. First failure during development: the Engine helper first shared the name of the public
+`CancelExtraction(Guid)`, so pausing called itself without end and the fixture Host died of a stack overflow; renamed `StopExtractionJob`.
+
+**Review:** a review of the changes found no high-severity defect; the Engine fix checked against every caller. Addressed: the list no longer stops
+following when a box closing or opening changes its height (and `overflow-anchor: none`); the «Extraer» error no longer vanishes when the read
+after it fails; Cancelar applies its answer inside the action, as the desktop does; the last Playwright block now sees each click take effect
+(«mend» lets the failed file through, «hold» holds a re-extraction); the fixture's gate releases on another thread; the paddings, a theme
+token, `aria-expanded` on «Ver el modelo», a warning banner as `status`; a build artifact of my own (`tsconfig.tsbuildinfo`)
+removed. Not changed: the C# test pauses a stopped project (the fix does not depend on run state; noted in the test).
+
+**Linux, on the Kubuntu PC (2026-12-09, live-executed over SSH):** `l3.4-linux.tar.gz` unpacked in `~/clipper-bench/l3.4-linux`:
+**288 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 51 passed**. Logs and screens in
+`.local/evidence/l3.4-20261209/web-linux`.
+
+**My data:** backed up before my check in `.local/backup-before-l3.4-20261209` (SQLite online backup, integrity ok).
+
+**My check (2026-12-09):** I extracted the same video (project «Ratcha», one file of 34 min) on Windows and on the
+Kubuntu PC with the same categories: Windows 5 published and 13 to review, Linux 12 and 37, in about the same time. A read-only comparison
+of both projects (`.local/evidence/l3.4-20261209/ratcha-windows.txt`, `ratcha-linux.txt`, script `compare-clips.py`) shows the same audio
+copy, the same preparation identity, the same 219 phrases and the same 8 special sounds on both; one character, «ratcha», with my own answers
+on each PC (26 references on Windows, 23 and 7 «Varias voces» on Linux). The difference is the language model: Windows classified with my
+imported Qwen4-35B-A3B-UD-IQ2_M (10 speech clips), Linux with the recommended Qwen 3.5 4B (41 speech clips, 28 of them held because the
+check did not confirm their category), as S9 already saw the 4B is less selective (NEXT_STEPS). Not an OS difference: the same model on
+both PCs would be needed to compare them. Having seen this, I closed the slice as it is and will look at the clips more closely in the Library's
+slice (L3.5) (D163).
+
+## Slice L3.3 · Preparation and voices in the web client · 2026-12-08 · done (D161), committed `0a4ef83`
+
+Built on L3.2 (D159), commit `9b4db21`, candidate `artifacts/candidates/l3.2`, with the [audit](reports/L3.3-AUDIT-20261208.md).
+No mockups: the desktop settles every screen of S4 (51 A, 52 A, 56 A) and the browser leaves none open; the seven
+behavior points stand as written (D160).
+
+**Built:** candidate `artifacts/candidates/l3.3` (0.15.0) for Windows and `l3.3-linux.tar.gz`, cumulative over L3.2; design in Technical
+Architecture §21. The Engine, the Host and the Desktop are unchanged.
+
+- **The web client:** «Voces» between Fuentes and Ajustes del proyecto (`voices/Voices.tsx`, `model.ts`, `text.ts`, `VoiceNameDialog.tsx`):
+  «Por confirmar» and the characters, «Muestras por asignar» with its chips and «+ Otro personaje», a character's page with the suggestions,
+  «Deshacer», the folded references, the answered sources, the meter and strictness at the foot and the count, the single-voice question;
+  the tab's badge, the hero's «Voces por confirmar» and Resumen's «Ver las voces»; the samples played in the browser with D94's margins and a
+  30 ms fade added to `audio.ts` (the preview and the track «Escuchar» unchanged).
+- **Texts:** no new key: every text already existed for the desktop; the generated contracts and catalogs did not change (so no
+  `tools/localization/l33_strings.py`).
+- **Fixture:** a `voices` scenario (the tests' fake preparer and media; two mixed episodes and a one-voice interview prepared before the
+  Host starts, Mando recognized with his meter, Cara Dune with one reference).
+- Also: the Linux launcher's comment now says Clipper closes 30 s after the last tab (D154).
+
+**Tests:** suite 306, unchanged in number (the voices screens are web code); Windows 299 passed, 7 skipped (Linux only), none failed, in
+Debug and in the candidate's Release run. Playwright 47 checks (8 new for L3.3; the L3.1 project and L3.2 sources checks now expect four
+tabs), all passed with Firefox on the development build and against the candidate, in Spanish and English. Screens in
+`.local/evidence/l3.3-20261208/web-windows/screens`.
+
+**Review** of the changes: no high-severity defect. Addressed: Escape kept from the browser in the question's field and in a busy
+dialog; Enter no longer answers the question (a `<datalist>` choice could land after it); a failed strictness save shows the stored values
+again; a slider moved just before leaving a character is still saved; playing a phrase clears its row's earlier error; the fade-out also at
+the end of a file shorter than the phrase's window; the fixture's comment. Tests added for «Es X, con ruido», «No está claro», a slider's
+save and stronger English assertions; «Otras 10» always checked. Not covered by Playwright: the pool's other empty states, the restarted
+banner, «Deshacer» back to another character's «No es de la lista», the suggested name of the question (all S4 rules covered by the C#
+suite since S4).
+
+**Linux, on the Kubuntu PC (2026-12-08, live-executed over SSH):** `l3.3-linux.tar.gz` unpacked in `~/clipper-bench/l3.3-linux`:
+**287 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 47 passed**. Logs and screens in
+`.local/evidence/l3.3-20261208/web-linux`.
+
+**My data:** backed up before my check in `.local/backup-before-l3.3-20261208` (SQLite online backup, integrity ok).
+
+**My check (2026-12-08, D161):**
+Voces on Windows with my data, samples listened to; they sound as in the desktop version. «Otras 10» in «Muestras por asignar» is not about one character; Mando's own page
+already proposes phrases like him, and I kept it as it is. Not checked by hand on the Kubuntu PC.
+
+## Slice L3.2 · Sources in the web client · 2026-12-08 · done (D159), committed `9b4db21`
+
+Built on L3.1 (D155), commit `e4902ee`, candidate `artifacts/candidates/l3.1`, with the [audit](reports/L3.2-AUDIT-20261208.md)
+and the [mockups](../design/l3.2-web-20261208/README.md): 141 A, the tab that opens a project takes the work (D156); 142 A, Clipper's folder
+window for files and folders and an upload for dropped files (D157); and the eight behavior points as written (D158).
+
+**Built:** candidate `artifacts/candidates/l3.2` (0.14.0) for Windows and `l3.2-linux.tar.gz`, cumulative over L3.1; design in Technical
+Architecture §20. The Desktop is unchanged.
+
+- **Engine and Host:** which project each web tab shows (`ClipperEngine.Web.cs`), `projects.open_changed`, `GET /api/projects/open`, the
+  `X-Clipper-Tab` header on `/open`, `/view` and `/close`, the tab on the event socket (forgotten when its last socket ends); the upload
+  `POST /api/projects/{id}/uploads` into `<project>\uploads\<id>\<name>`, its sweeps and `SourceDto.Uploaded`; `MediaExtensions` in the
+  contracts. No change to S3's or S9's rules.
+- **The web client:** «Fuentes» (41 B with 53 A's columns, 42 C), «Añadir fuente» (42 A with 91 A), the preview (43 A) with the waveform on a
+  canvas and a Web Audio player of the Host's samples (`audio.ts`), dropped files uploaded with their bar, Ctrl+V with a link, the
+  banner of a project another tab took with «Trabajar aquí», Resumen's «Ver las fuentes», the folder window's multiple choice.
+- **Texts:** 17 new keys in both catalogs (`tools/localization/l32_strings.py`); every other text already existed for the desktop.
+- **Fixture:** a `sources` scenario (the tests' media, language and link fakes; a season folder, files, a link, a file without audio, a file
+  with two tracks; three projects).
+
+**Tests:** suite 306; Windows (the candidate's Release run) 299 passed, 7 skipped (Linux only), none failed. Playwright 39 checks (8 new
+for L3.2; the L3.1 project check updated for D156 and D158), all passed on Windows with Firefox against the rebuilt candidate, in Spanish
+and English. One run against the first candidate failed once in an inherited L2 check (the fake language model not loaded within 5 s);
+it passed 3 of 3 alone and in the next two full runs (intermittent, recorded). Screens in `.local/evidence/l3.2-20261208/web-windows-3`.
+
+**Review** of the changes: 9 defects confirmed by reading and 7 plausible risks. Addressed: uploads going on when the tab changes
+(and not dropping the files already uploaded), the player letting played pieces go and keeping the end as the position, a tab's open,
+view and close sent in order, the first open asked again until it worked, a waiting tab refreshing on every change of the open project, a
+second track step waiting for the first, Enter in the multiple choice, the model picker's icon, a misplaced doc comment, a tab forgotten
+only when its last socket ends, an upload added after a rename, a tab reopening the open project no longer running the open's sweeps
+under its workers, the latest open-project answer only, Windows' device names refused; the cancellation test made exact and new cases
+added. Kept as limits (NEXT_STEPS): a reload takes the work back, a deleted copy of an uploaded source, a Linux rename during an upload.
+
+**Linux, on the Kubuntu PC (2026-12-08, live-executed over SSH):** `l3.2-linux.tar.gz` unpacked in `~/clipper-bench/l3.2-linux`:
+**287 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 39 passed** (the first run's 2 failures were Chromium's
+clipboard permission in the Ctrl+V check; the check now grants it, and the candidate was rebuilt with it). Screens in
+`.local/evidence/l3.2-20261208/web-linux/screens`.
+
+**My data:** backed up before my check in `.local/backup-before-l3.2-20261208`.
+
+**Done (2026-12-08, D159).** Not checked by hand on the Kubuntu PC. Not
+checked at all: a real link download on Linux, real audio played in the browser (the checks use the fakes' samples), a large real upload.
+
+## Slice L3.1 · Categories, templates and settings in the web client · 2026-12-08 · done (D155), committed `e4902ee`
+
+Built on L2 (D149), commit `730539c`, candidate `artifacts/candidates/l2`, with the [audit](reports/L3.1-AUDIT-20261208.md)
+and the [mockups](../design/l3.1-web-20261208/README.md): 131 A (D150), Ajustes with General, Procesado and Biblioteca only (D151), and the
+eight behavior points as written (D152), among them that the browser does not open a project in the Engine in L3.1.
+
+**Built:** candidate `artifacts/candidates/l3.1` (0.13.0) for Windows and `l3.1-linux.tar.gz`, cumulative over L2; design in Technical
+Architecture §19. The Engine, the Host and the Desktop are unchanged; no new endpoint.
+
+- **The web client:** Categorías (31 A, the desktop's view models ported one to one in `categories/model.ts`, with the pending edit sent on
+  `pagehide` and a tab with nothing pending taking another tab's saved text), a project's page with «Resumen» and «Ajustes del proyecto»
+  (33 B with «Cambiar plantilla» and the deleted-template banner), opened from Projects with «Abrir proyecto», a double click or Enter,
+  and Ajustes (15 B with 35 B). Projects' library panel keeps only «Abrir en el Explorador» (D152). No new catalog key: every text
+  already existed for the desktop.
+- **Generated contracts:** the generator also writes `double`/`bool` constants and `VoiceStrictnessSteps`.
+- **Fixture:** a `templates` scenario (Squire Boy edited while a later Clipper brings version 2, a user template, a project whose template
+  was deleted).
+
+**Tests:** suite 301; Windows (the candidate's Release run) 294 passed, 7 skipped (Linux only), none failed. Playwright 31 checks (12 new
+for L3.1 plus L2's, one L2 check moved to Ajustes), all passed on Windows with Firefox against the candidate, in Spanish and English;
+screens in `.local/evidence/l3.1-20261208/web-windows/screens`.
+
+**Review** of the changes: 2 important findings (a save when the tab only hides went outside the save chain, so an older text
+could win, a refused name or an edit after «Usar» was lost; Ajustes could save the defaults over the stored values before they loaded),
+8 minor and some nits. Addressed: the hidden tab saves through the chain and only closing uses keepalive, Procesado takes no change until
+loaded, a late template read no longer rolls back a save, project switches show only the latest answer, a failed suggestions load no
+longer blocks the page, a failed first project load offers «Reintentar», non-Host failures show in the dialogs, chips are plain buttons and
+«Copia de otra plantilla» is reachable by keyboard, and a check that the project page sends no `/open` or `/close`. Kept as limits
+(NEXT_STEPS): two tabs editing different text fields of one category, a refused name sent while the tab closes.
+
+**Linux, on the Kubuntu PC (2026-12-08, live-executed over SSH):** `l3.1-linux.tar.gz` unpacked in `~/clipper-bench/l3.1-linux`:
+**282 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 31 passed** (Playwright's Chromium downloaded again after the
+L2 incident). Screens in `.local/evidence/l3.1-20261208/web-linux/screens`.
+
+**My check, first part (2026-12-08):** on Windows with my data I first saw `l2`'s web Host still open (a launch found it and
+opened another tab of it, as D148 point 2 says); once it closed, `l3.1` opened and showed the categories correctly. I then chose one click
+to open a project and no side panel, in both clients (D153), and a shorter wait than 5 minutes before the browser version closes: 30 s
+(D154). Built into the same candidate: Projects without its side detail in the web client and the Desktop (the Desktop checked by
+`tools/ui-render`, its click not driven by a test), the Host's 30 s, the idle-stop event in seconds in both catalogs. The rebuilt `l3.1`: suite 294/0 on Windows and 282/0 on the Kubuntu PC, Playwright 31/31 on both (the first Linux build kept in `~/clipper-bench/l3.1-linux-first`).
+
+**Done** on the rebuilt candidate (D155). My application database was backed up in `.local/backup-before-l3.1-20261208` (SQLite's online backup of
+`clipper.db`, integrity checked, 4 templates) while `l2`'s web Host was open on my data folder (19:11 UTC).
+
+## Slice L2 · Web client foundation · 2026-12-08 · done (D149), committed `730539c`
+
+Built on L1 and L0 (D146), commit `a110a2a`, candidate `artifacts/candidates/l1.1`, with the
+[audit](reports/L2-AUDIT-20261208.md) and the [mockups](../design/l2-web-20261208/README.md): 121 A, 122 A (no second
+instance, with a notice saying so) and 123 A (D147), and the eleven behavior points as written (D148).
+
+**Built:** candidate `artifacts/candidates/l2` (0.12.0) for Windows, with the web client in `web\` and the shortcut «CrossVoice Clipper en
+el navegador», and `l2-linux.tar.gz` with the Host, the web client, the tests, `clipper-web.sh` and the Playwright checks
+(`run-web-checks.sh`); design in Technical Architecture §18:
+
+- **The web client** (`src/CrossVoiceClipper.Web`, React 19 and TypeScript with Vite, the versions of CrossVoice Overlay's web tools): the shell,
+  the first start (11 A, 22 B), Models (21 A with 23 A) and Projects (01 B, 12 B, 13 A with 32 B, 14 A, 15 C, 16 A), the folder browser
+  (121 A), reconnecting and a closed Clipper (123 A). Every other section and opening a project come with L3 (D148 point 9). The Models
+  page and the first start's download were ported from the Desktop's ViewModels.
+- **Generated types and catalogs:** `CrossVoiceClipper.Tests --generate-web` writes the contracts by reflection and the catalogs from the
+  `.resx` files; maintained tests catch a stale file, a missing key and literal text in the web code. 63 new keys in both catalogs (1,829 each)
+  (`tools/localization/l2_strings.py`, `l2_models_strings.py`).
+- **The Host:** serves the web client with a content security policy; the launch address carries a one-time code (60 s); one Clipper per
+  data folder (`host.lock` and `host.json`, the typed `host.data_in_use`); `/control/*` for launchers; the web Host's own stop after 5
+  minutes without tabs, launches or work (D144); the folder browser's endpoints; the events on a WebSocket for the web client; long calls
+  for a library change and a model import; `HostProgram` with `--open` (exit code 4 where the desktop is open).
+- **The Desktop:** `--web` is the Windows launcher (the loading screen while the web Host starts); the 122 A notices both ways.
+
+**Tests:** 301 in the suite. Windows (the candidate's Release run): 294 passed, 7 skipped (Linux only), none failed; 22 new web tests
+plus the L1 loopback test changed from a key to a one-time code (stronger: single use, expiry, the key refused). Playwright on
+Windows (Firefox, headless): 19 checks passed (first start, Projects, Models, the folder browser, lifetime with seven tabs, reconnecting
+and closed), in Spanish and English, with their screens in `.local/evidence/l2-20261208/web-windows/screens`.
+
+**Review** of the changes: 3 important findings (six tabs blocked every tab's calls; the web Host left its note and launchers
+trusted whatever answered on its port; Firefox gives up on requests longer than 300 s), 8 minor and some nits, all addressed: events on a
+WebSocket, the Host disposed at its end and launchers checking the process, a 204 and the launch address's form, long calls, a waiting
+launch keeping the Host, the 122 A notice only for the browser version, the note's write retried, the reconnection's polling restarted
+and given a time limit, a first start finished in another tab, the folder browser's drive parents and late listings, Linux texts
+(`Common.LibraryFolder.Linux`, `Error.<code>.Linux.Help`), tests of the command line, the WebSocket, the long calls, a waiting launch and
+seven tabs. Kept as a limit: the key check does not see keys chosen with a condition (both catalogs have every key, checked once).
+
+**Linux, on the Kubuntu PC (2026-12-08, live-executed over SSH):** the first `l2` build failed 2 suite tests and 2 web
+checks, all real (a case-only folder name allowed, a folder without permission listed as empty, tabs waiting for SIGTERM's shutdown
+timeout), fixed. The rebuilt `l2`: **282 passed, 19 skipped (Windows only), none failed; Playwright with Chromium 19 passed**. The web
+client renders as on Windows (Noto Sans, the XDG folders and the PC's mounts in the folder browser).
+
+**Incident on the Kubuntu PC (2026-12-08):** after those runs, a one-line SSH check of the launcher ran `rm -rf "" .*` in my home
+folder: an `&` put the `cd` and the variable of the temporary folder in a background subshell, and the cleanup ran with the variable
+empty. It deleted the hidden files and folders of `/home/user` that it could (at least `~/.ssh/authorized_keys`, so SSH with the key
+stopped working; `.config`, `.local`, `.cache` and the shell's files are likely gone; what was being written at that moment stayed).
+Folders without a leading dot (`~/clipper-bench`, `~/snap`, Documents, Videos) were not matched. I stopped every action on that PC.
+Lesson recorded: no `rm` with an unguarded variable over SSH.
+
+**My check:** my application data was backed up in `.local/backup-before-l2-20261208` (`clipper.db`, identical by SHA-256).
+Done on 2026-12-08 after the checks below (D149).
+
+- **The Kubuntu PC restored (2026-12-08):** I gave back the SSH key and restored the shell's files from `/etc/skel`; `~/.config` and
+  most of `~/.local/share` were gone, and KDE recreated its defaults at my next login, and the desktop was fine. `~/clipper-bench`
+  and `~/snap` were intact.
+- **My check on the Kubuntu PC, first part (2026-12-08):** `clipper-web.sh` opened Firefox on the first start, and the real Linux
+  model download started from the browser.
+- **My check on Windows (2026-12-08):** with my data folder (`.local/my-check-s1`), `l2`'s desktop app opened as `l1`; the
+  browser version launched while it was open showed the 122 A notice and opened no tab, as chosen (I first expected it to go to the
+  browser; D147 explains why it does not); with the desktop app closed, `Desktop.exe --web` opened a tab with my projects;
+  then Projects, Models and the desktop app opened beside the browser version, and the browser version's notice
+  showed. Checked by hand: the Windows launcher, the web client with my data and both 122 A notices.
+
+## Slices L1 and L0 · Portable Engine and Host, Linux bench · 2026-12-08 · done (D146), committed `a110a2a`
+
+The first slice of the Linux and web milestone (D140), started on S10 (D139), commit `caf9272`, candidate
+`artifacts/candidates/s10` (0.10.0). A read-only [audit](reports/L1-AUDIT-20261208.md) took the Windows ties from a `net10.0` analyzer
+build (17 warnings in 5 places) and from the source (the P/Invokes, names, paths and drivers the analyzer does not see). Besides the
+earlier audit's twelve ties it found the registry's Windows version in reports, Linux's three-part driver versions (every Linux card
+would have been «driver too old»), the report redactor's blindness to Linux paths, and that S9's volume check would throw on Linux.
+No open questions: every choice follows D140–D145 or is technical (§7 of the audit).
+
+**Built:** candidate `artifacts/candidates/l1` (0.11.0) for Windows, behavior unchanged, and `artifacts/candidates/l1-linux` with
+`l1-linux.tar.gz` for the Kubuntu PC; design in Technical Architecture §17:
+
+- **Targets:** the Engine, the Host and the tests on `net10.0`; the Desktop and `tools/ui-render` on `net10.0-windows`. Built with
+  warnings as errors and no platform warning; the Windows-only code is marked and reached only on Windows.
+- **Adapters, chosen by the OS at start:** children die with the Host (job object; `setpriv --pdeathsig KILL` from one long-lived
+  thread), the freedesktop.org Trash in place of the Recycle Bin, hard links and link counts through libc, volumes as mount points,
+  free space and the «drive» in messages, `nvidia-smi` and the driver floor per OS (570.124.06 on Linux) with versions compared part by
+  part, GPU memory from nvidia-smi's compute processes, program names and tar.gz/tar.xz archives with execute bits, the null device
+  for pip, the engine's CUDA libraries on `LD_LIBRARY_PATH`, XDG's documents folder for exports, and the OS in reports
+  (`linuxVersion` beside Windows' unchanged `windowsVersion`).
+- **Two latent Linux bugs fixed:** file names follow Windows' rules on every OS (a character «Mando: S1» is refused on Linux too, so
+  exports copy to Overlay on Windows); the volume of a library move is the mount point, so a move across mounts is copied.
+- **The report redactor** replaces Linux paths, the home and the XDG folders, and the Linux user and computer.
+- **The model catalog per OS:** the Windows packages keep S10's fingerprints (no Windows installation reinstalls anything); Linux has
+  its own interpreter, 60 wheels (4.10 GB, torch cu128 with its `nvidia-*` wheels, resolved by `tools/models/pip_linux.py`),
+  llama-server's Ubuntu Vulkan build, FFmpeg's 9.0.2 branch from BtbN, Deno and `yt-dlp_linux`. The llama.cpp, FFmpeg and Deno
+  archives were downloaded once and match their pins; nothing was installed or run.
+- **The loopback transport** beside the named pipe (`--web`, always on Linux): 127.0.0.1 on a random port, a per-start key given once
+  through the launch address and then kept in an HttpOnly, SameSite=Strict cookie, Host and Origin checks, no CORS.
+- **Tests:** the suite builds and runs on both OSes; its Hosts use the named pipe on Windows, as before, and the loopback transport
+  elsewhere. Six tests of what only Windows does are marked and skipped on Linux: its Recycle Bin and volume identities, and
+  four that rely on Windows refusing to rename or move a file another program holds open (Linux allows it); the move's undo has
+  a Linux form (a folder without write permission cannot move).
+
+**Tests:** 285: 279 run on Windows and 269 on Linux. On Windows (the candidate's Release run) 279 passed and 6 skipped (Linux only): the 263
+inherited, unchanged in what they check on Windows; the OS-independent half of the M4 test; 15 new on any OS (name rules, mount
+points, the documents folder and `os-release`, driver versions, nvidia-smi's processes, the Trash's layout, the Linux archives, the
+CUDA library path, the parent-death wrapper, yt-dlp's Linux line, the catalog per OS with S10's fingerprints, Linux paths in reports,
+the loopback transport's protections, a loopback Host end to end, one transport per Host); and 6 for Linux only (the system calls,
+the Trash with real mounts, a child killed with its parent, the Linux forms of the blocked rename, permanent delete and library move).
+One S9 test failed once in a full run (a permanent delete finished in the background, checked at once; 15 of 15 alone): it now waits
+up to 10 s for that background delete. `tools/ui-render` renders every slice's screens (217 shots, S2–S10) with no problem, and the
+Windows candidate has the same files as `s10`.
+
+**Review** of the changes: 2 important findings, 6 minor and 4 nits, all addressed except where noted:
+`tools/ui-render` no longer compiled (it is not in the solution; fixed, and its version-notice release now follows the build's
+version); an inherited test marked a file hidden with Windows' attribute, which Linux does not have (a dot-file there); a missing or
+non-executable program started through setpriv would not fail as on Windows (now checked first); llama-server's key on the command
+line, readable by every Linux user (now `LLAMA_API_KEY`, and llama-server's folder on the library path; `--live-provision` checks a
+request without the key is refused); llama.cpp's folder found at any depth; `Sec-Fetch-Site` refuses a page on another port of
+127.0.0.1; the redactor's Linux rules ran on Windows reports too (now Linux only, so Windows reads as at S10) and missed «~/…» and
+«file:///…»; a btrfs subvolume shares a mount point (the device is compared too); tests of the system calls themselves on Linux
+(volumes, links, real paths, the Trash with real mounts, a child killed with its parent, a program that cannot start) and Linux forms
+of the blocked rename and permanent delete; the M4 test's half that does not depend on Windows runs on every OS; the Trash's link
+rule only for the shared `.Trash`; its relative path from the real path; the Desktop's build no longer copies the Host's RID folders.
+Kept as limits: the launch address stays valid for the Host's life (a one-time token is L2's launcher's choice); the permission tests
+need a normal user (not root); SharpCompress's own archive errors are not typed (every archive is verified by SHA-256 first).
+
+**Linux, on the Kubuntu PC (2026-12-08, live-executed over SSH):** Kubuntu 26.04.1 LTS, glibc 2.43, an RTX 3080 Ti
+(12 GB, NVIDIA 620.73.04), set up by me from the [setup steps](reports/L0-KUBUNTU-SETUP-20261208.md).
+
+- **The suite:** the first run of `l1` gave 256 passed, 23 failed, 6 skipped; every test of the system itself passed (volumes, links,
+  real paths, free space, `setpriv`'s parent-death signal, the Trash with the system's mounts, the loopback Host). The failures were
+  the tests': the fake engine installer did not make Linux's `python/bin` (13 model tests), and the ten checks of the Desktop's
+  source looked for a repository the Linux build does not carry; those now run on Windows only, where the Desktop is built.
+  Candidate `l1.1` (0.11.0, the same product as `l1`, its Windows files differing only by the commit stamped in the version):
+  279 passed and 6 skipped on Windows, **269 passed and 16 skipped on Linux, none failed**.
+- **The engine (`--live-provision`):** from an empty data folder, 9.33 GB downloaded, verified and installed in 202 s, 13.3 GB kept;
+  the engine check passed on the GPU (torch 2.8.0+cu128 with its CUDA libraries from the wheels); Qwen 3.5 4B loaded on Vulkan in
+  4.8 s with 2.87 GB of GPU memory, read from nvidia-smi's compute processes; llama-server refused a request without its key.
+- **S5's chain (`--live-extraction`)** on my two Tarkov videos: prepared in 23 s and extracted in 252 s into 215 clips, 72
+  published and 143 pending, no file failed, no master missing (`s8.2` on the RTX 5090 gave 211, 84 and 127 in 178 s).
+- **Not verified:** Ubuntu 24.04 (glibc 2.39), the Trash as the desktop's file manager shows it, and a link download with Deno and
+  yt-dlp on Linux (installed and verified, not run).
+
+**My check:** my application data was backed up in `.local/backup-before-l1-20261208` (`clipper.db`, `desktop.json`); L1 changes
+no database. I was to run `l1` on 2026-12-08 with my data on Windows as I run `s10` (title 0.11.0, no new download on the Models
+page, an extraction and the Library as in `s10`, my Windows version in «Enviar informe»).
+
+- **My check of `l1` on Windows (2026-12-08):** everything worked. Checked by hand: the Windows desktop app's behavior is
+  unchanged in my use. My diagnostics show the 0.11.0 Host started three times and the version notice up to date, with no error;
+  my application database was not changed. Closing L1 waits for the Linux evidence on the Kubuntu PC (ROADMAP L1's candidate).
+- **Commit (2026-12-08):** L1 with the D140–D145 documents and the Linux and web audit and plan, as
+  `3cee882` (87 files, staged by path). Then the [Kubuntu setup steps](reports/L0-KUBUNTU-SETUP-20261208.md) for L0;
+  I installed Kubuntu with them and set up the SSH key.
+- **Closed:** **L1 is done with `l1.1` (0.11.0), and L0 with its [bench report](reports/L0-LINUX-BENCH-20261208.md) (D146)**.
+
+## Slice S10 · Error reports and version notice · 2026-12-08 · done (D139), committed `caf9272`
+
+I started slice S10 after closing S9. Baseline: S9 (D132), commit `11806cf`, candidate
+`artifacts/candidates/s9` (0.9.0). A read-only [audit](reports/S10-AUDIT-20261207.md) read Clipper's diagnostics and Overlay's
+reports and version notice. Decisions at the start: Clipper is published on GitHub (code and releases) and on the website, not on
+Steam (D133); reports need no account (D134); they are written as in Overlay, with the errors and warnings of the last 7 days (D135);
+the version notice reads the latest GitHub release (D136); the final check sends one real report (D137). From the
+[S10 mockups](../design/s10-reports-20261207/README.md) I kept 101 A, 102 B and 103 A (D138).
+
+**Built:** candidate `artifacts/candidates/s10`, version 0.10.0, no schema change, design in Technical Architecture §16:
+
+- **«Incidencias»** at the bottom of the sidebar, with the errors since the diagnostics window was last opened; the diagnostics window's
+  «Enviar informe» and its report form (102 B). Since S11.4b (D197) Clipper sends no report: the form and its sending are gone, and
+  «Informar en GitHub» copies the diagnostics instead.
+- **Privacy (D33):** names (projects, sources, files, links, characters, templates, categories, profiles), the known folders, the
+  Windows user and computer, and any other path are replaced; the detail of extraction, clip, voice and link events, of a few tool
+  failures, and any detail that names a tool or quotes the inference process's reply is left out. No audio, transcripts, voice data or
+  tool logs are read.
+- **Version notice (103 A):** four seconds after the first page, one anonymous read of the latest GitHub release (or of
+  `CROSSVOICE_CLIPPER_RELEASES_URL`); a newer version shows next to the caption's version with «Descargar», which opens the release's
+  page. The repository did not exist yet, so the candidate read only a test address.
+
+**Tests:** 263 of 263 (250 inherited, 13 new: replacement, tool texts and transcripts, paths with spaces, the report and its checks,
+whole-character cuts, the Host's routes, the update check, the catalogs). `tools/ui-render --s10` rendered the screens in Spanish and
+English and checked them for the transcript and the names they must not hold. Fixed before closing: a path with spaces inside a detail
+was only partly replaced (quoted paths are now taken whole, unquoted ones end at a file's extension or, for a folder, at the line's
+end); tool texts recognized only by code (now also by what they quote, and `source.disk_full`); errors seen in the open diagnostics
+window counted again; «Current» not recorded.
+
+**My check:** my application data was backed up in `.local/backup-before-s10-20261207` (`clipper.db`, `desktop.json`); S10
+changes no project database. A test release file is in `.local/test-media/s10-update/latest.json` (version 0.11.0).
+
+- **My check of `s10` (2026-12-07):** I tried the candidate with my data and the test release file; it looked right.
+- **Test report (D137), 2026-12-08:** I sent one from `s10` with my data and saw it arrive. Checked by hand. The candidate was rebuilt
+  afterwards with whole-character cuts, not sent again.
+- **Done (2026-12-08, D139):** S10 closed with candidate `s10` (0.10.0).
+
+## Slice S9 · Robustness, retention and performance · 2026-12-07 · done (D132), committed `11806cf`
+
+I opened slice S9 after reading the list of what was left (S9–S11). Baseline: `s8.3` (D126), commit
+`524e84d`, candidate `artifacts/candidates/s8.3` (0.8.3). A read-only [audit](reports/S9-AUDIT-20261207.md) listed what grows
+without bound, what a closed Clipper leaves behind, what was hashed again, the recovery paths of the prototype audit and the
+technical text that reached the interface. Decisions at the start: the undo history is kept 7 days (D127), acquisition stays with the open
+project (D128), a file with several audio tracks asks which one when it is added (D129), and the classifier may change if no model
+gets worse (D130). From the [S9 mockups](../design/s9-robustness-20261207/README.md) I kept 91 A, with the eleven
+behavior points and the nine notices of sheet 93 (D131).
+
+**Built:** candidate `artifacts/candidates/s9`, version 0.9.0, project schema 9, design in Technical Architecture §15:
+
+- **Retention:** edits past 7 days and what nothing names (masters, history folders, audio copies, aside folders) go at a project's
+  open; databases mostly free are compacted; 20 exports kept; cut-short deletes and case-only renames put right; model-store
+  leftovers removed at start; a day's diagnostics capped and tool logs rotated; yt-dlp without a cache.
+- **Recovery:** a journal puts right a library move interrupted by a closed Clipper (undone before the switch, finished after it,
+  told once on Projects); volumes compared by identity; the Recycle Bin without Windows' prompt, refusing a delete that would be
+  permanent; what the model answered for a file not stored yet and its «Modelo local» box kept across a restart; the open project
+  opened again after a Host restart from any page.
+- **Hashing:** an unchanged original is not hashed again on a retry or after a restart; a verified download is not verified again.
+- **Classification (D130):** lines go as their text, sentences numbered only when there are several
+  ([measurement](reports/S9-CLASSIFIER-FORMAT-20261207.md)): on S5's fixtures the 4B publishes 71 right instead of 57 (32 wrong, as
+  before), Qwen4 71 instead of 63, Qwen3.6 57 instead of 55 with 8 wrong instead of 13; on a copy of «Thomas Sowell» 12 quotes span
+  several sentences instead of 8. The reason an answer was asked again is logged.
+- **Audio tracks (D129, D131):** the «Añadir fuente» step with each track and «Escuchar», also for drops and pastes; a folder by
+  language, a file without it on its main track with a note in its row; the track used in the preview.
+- **Messages (sheet 93):** «Ver diagnóstico» after errors that point there, «Reintentar» repeating a failed rejection or undo, a
+  banner for failures outside any action, a plain start-failure message, measured GPU memory, no literal «{name}», a save that cannot
+  write its audio as a storage error.
+
+**Review** of the changes: 14 findings, all addressed: a library sweep that took any folder containing «.deleting-»
+for Clipper's (now only its exact generated suffix), a move between paths of one volume with different roots (now copied), the
+classifier's memory coming back after a whole Library was extracted again (now read, installed and stored under the Engine's lock
+in the allowed order, with the classifier's version in its key), the move's recovery running in the constructor and able to stop the
+start (now never throwing, deletes in the background, journal kept while a folder is unreachable or a step fails, notice only when
+something was done), aside folders recycled while rows still named their copies (now returned; a failed removal puts them back),
+sweeps that could still fail the open, the restored count when the box is trimmed, placeholders removed from user values, a failed
+track probe blocking an add, banners for unobserved tasks (now recorded only), unregistered imported folders removed without a cut-short
+copy (now kept and recorded), and the main-track note without its reason. Kept as a limit: `VACUUM` at a project's open holds the
+Engine's lock while it runs (only when a quarter of the file is free pages).
+
+**Not done in S9:** the quiet voices' second transcription pass. It changes the preparation, so every file of every project would be
+prepared again; it needs its own measurement and my call (NEXT_STEPS).
+
+**My check:** my project databases were backed up in `.local/backup-before-s9-20261207`; a read-only check found nothing in my
+projects that the new sweeps would remove.
+
+- **Audio track step, checked by hand (2026-12-07):** with two generated test videos (`.local/test-media/s9-tracks-20261207`: one with an
+  English and a Spanish track, one with only English, Windows voices) I checked the step in `s9` and found it correct.
+- **Error messages:** I went through the [sheet of the 116 messages](reports/S9-ERROR-MESSAGES-20261207.md);
+  no message was changed.
+- **Closed:** **S9 is done (D132)** with `artifacts/candidates/s9` (0.9.0), committed as `11806cf`.
+
+## Candidate s8.3 · Retry every failed source · 2026-12-06 · done (D126), committed `8b0a006`
+
+On top of `s8.2`, the project banner of a finished extraction with failed files shows «Reintentar las N fuentes»
+(D125). It puts every failed file back in the queue, leaves the extracted ones alone, and tries the language model again
+when the queue is running. With failed files and a reason other than the model that blocks «Extraer», it is refused with
+that reason. My Mandalorian had 25 failed files from `s8` and no button to relaunch them. API
+`/extraction/retry-failed`; candidate `artifacts/candidates/s8.3`, version 0.8.3.
+- **Automated:** 228 of 228 tests, two of them new. The inherited `--s5` render now checks the button in every state and
+  its call to the Host, and it and `--s8.1` show no problems.
+- **Review:** a review of the changes found five low issues, all fixed.
+- **My use (2026-12-06):** I pressed the button on Mandalorian. My events show all 25 files retried and extracted
+  with Qwen4 in 10 minutes, into 315 clips: 106 published and 209 to review. Before, I had 821 with Qwen3.6.
+- **Qwen3.6 against Qwen4 on my Mandalorian** (live-executed on isolated copies, not listened to;
+  [report](reports/S8.3-MANDALORIAN-MODELS-20261206.md)): with the same code, template, phrases and voice:
+  - Qwen3.6 gives 402 clips, 69 published and 333 to review;
+  - Qwen4 gives 315, 106 published and 209 to review.
+
+  Qwen4's fewer clips are review clips that Qwen3.6's own check had rejected. The 821 clips cannot be reproduced: they
+  probably also held clips from older rules and from sound categories my template no longer has (the 2026-11-20 backup
+  holds 287 of them).
+- **Closed (2026-12-07):** **`s8.3` is done (D126)**, and with it `s8.1` and `s8.2`, which it contains; Qwen4's Mandalorian
+  clips are good.
+
+## Candidate s8.2 · llama.cpp b13030 for Qwen4 · 2026-12-06 · done with s8.3 (D126), committed `8b0a006`
+
+On top of `s8.1`, I chose to update the pinned llama.cpp so my Qwen4-35B-A3B loads (D124): b13030 replaces
+b12503 in the catalog, and only llama-server (about 39 MB) is downloaded again, followed by the engine check (about
+30 s); candidate `artifacts/candidates/s8.2`, version 0.8.2, 226 tests, a review of the changes with no high or medium
+finding. Live on the RTX 5090: the engine check and Qwen 3.5 4B as before; S5's live extraction passes;
+my Qwen4 loads on Vulkan (14.7 GB of GPU memory) and extracted a copy of «Thomas Sowell» into 41 clips, 38 published,
+in 100 s ([log](EXPERIMENT_LOG.md)). When I open `s8.2`, Clipper downloads llama-server into my store first.
+
+**Which model classifies best** (I chose to measure before extracting Mandalorian; fixture-tested, not listened
+to; [report](reports/S8.2-MODEL-CLASSIFICATION-20261206.md)). Clipper's own classifier ran on S5's 180 labeled clips and
+280 excerpt lines.
+- **Qwen4-35B-A3B-UD-IQ2_M:** 63 of 166 published right and 14 wrong. Qwen3.6-35B-A3B Q4_K_M: 55 and 13. Qwen4 needed
+  13.7 GiB against 19.8 GiB, in about the same time; its lead is suggestive, not conclusive (15 clips only it got right,
+  7 only Qwen3.6).
+- **Qwen3.8-27B Q6_K:** 62 right and 19 wrong, 2.6 times slower.
+- **The recommended Qwen 3.5 4B:** 57 right and 32 wrong, with 27 answers asked again, all word spans past the line's
+  end. It is clearly worse than S5's 85 right with the earlier prompt; cause not measured.
+
+## Candidate s8.1 · Split models and models that do not load · 2026-12-06 · done with s8.3 (D126), committed `8b0a006`
+
+A correction after S8. Baseline: S8 (D122), commit `e394df0`, candidate
+`artifacts/candidates/s8` (0.8.0). My imported Qwen4-35B-A3B-UD-IQ2_M comes in two files and S1's import had taken only
+the one I chose, so it could not load.
+
+**Built:** candidate `artifacts/candidates/s8.1`, version 0.8.1. Choosing any part of a split model
+(`name-00001-of-0000N.gguf`) imports every part; a missing part is refused with its name; a model in one file keeps its
+identity; an imported model lacking a part says «Faltan archivos», cannot be used and can be removed while not active
+(Technical Architecture §8). 222 tests pass; the live check loaded a split Qwen 3.5 4B with the real llama-server;
+off-screen renders of the Models page in both languages; a review's three findings fixed and three low
+limits recorded ([log](EXPERIMENT_LOG.md)).
+
+**Qwen4 does not load in Clipper yet:** with every part imported, llama-server b12503 refuses its tokenizer
+(`unknown pre-tokenizer type: 'qwen4'`). Updating the pinned llama.cpp is my call (NEXT_STEPS).
+
+**My data:** my entry from `s8` (`imported-01099c649b59`, only the first part, active) shows «Faltan archivos»
+in `s8.1`. To remove it: choose another model with «Usar», then «Quitar». Nothing was changed in my data folder.
+
+**My check (2026-12-06):** in `s8.1` I removed the old entry, imported the model again (whole, «Qwen4-35B-A3B-UD-IQ2_M»),
+activated it and extracted Mandalorian: llama-server refused the `qwen4` tokenizer 76 times in 90 s and all 25 files
+ended failed (`models.llm_load_failed`), as expected. Read-only, my events show that earlier, in `s8` at 14:33, I had run
+«Volver a extraer toda la Biblioteca» deleting everything (821 clips removed, none kept), whose extraction failed too
+(only the first part then) and was cancelled. My Mandalorian Library is empty; its phrases (7,311), preparations and
+voice are intact, so extracting with a model that loads makes the clips again; reviews made before the deletion are gone
+(the 2026-11-20 backup holds 707 clips and 1 edit).
+
+**Second change, after that check:** «Volver a extraer toda la Biblioteca» loads the active model before
+deleting anything and refuses with the reason when it cannot; the queue pauses once when the model does not load,
+without failing the files, and the Extraction tab says why in red with «Ir a Modelos» (Technical Architecture §12, §13).
+226 tests pass; live on an isolated copy of «Thomas Sowell» with my Qwen4 the request deleted nothing and the queue
+paused after one load, and Qwen 3.5 4B then went on; renders in both languages; a review's six findings
+fixed ([log](EXPERIMENT_LOG.md)).
+
+## Slice S8 · Exports · 2026-11-20 · done (D122)
+
+I started slice S8. Baseline: S7 (D115), commit `e2f3fa7`, candidate
+`artifacts/candidates/s7.1` (0.7.1). Before anything was designed, Overlay's `.cvo` import was read from its
+source and from my Squire Boy export ([contract check](reports/S8-CVO-CONTRACT-20261120.md); read-only,
+nothing in Overlay was run): a new producer writes manifest 7 with Profile 8 and its audio as Ogg Opus; pages,
+Voicelines and variants have no limit except the Tactical style's 12 Voicelines per page; a clip longer than 10 s
+leaves the imported Profile in review; Overlay's Opus is 96 kbps VBR, complexity 10, 20 ms frames. At the
+start, I chose: one page in the Classic style (D116), one global export folder with a subfolder per
+project and profile (D117), exporting again synchronizes the folder (D118), and file names with the words of a
+name joined and without accents (D119).
+
+From the [S8 mockups](../design/s8-exports-20261120/README.md) I kept 81 B and 82 B (D120) and the
+sixteen behavior points with two changes: every active category becomes a Voiceline, empty ones too, and clips over
+10 s go into the `.cvo` for Overlay to ask for a trim (D121).
+
+**Built** (design in Technical Architecture §14): candidate `artifacts/candidates/s8`, version 0.8.0, built by
+`tools/candidate/Build-Candidate.ps1` with 219 tests passing in Release.
+
+- Engine: export profiles (application schema 7) with the four built-in ones, the export folder, the plan (published
+  clips only, stable numbers per folder that follow S7's edits and are never reused), audio folders synchronized with
+  temporary files, the catalog in JSON and CSV and the Recycle Bin, and the `.cvo` writer (7z with LZMA2 through
+  SharpCompress 0.50.5, manifest 7, Profile 8, Classic, Ogg Opus with Overlay's parameters through FFmpeg). Project
+  schema 8 (`export_files`, `export_numbers`, `exports`); an S7 reader refuses a project S8 has written.
+- Host: `/api/exports/...` and `/api/projects/{id}/export...`; new `export.*` error codes.
+- Desktop: «Exportación» in the side navigation (82 B, the profiles table and its dialog), the project's «Exportación»
+  tab (81 B) and the export folder in Ajustes; 154 new keys in both catalogs (`tools/localization/s8_strings.py`).
+- Tests: 21 new (names, profiles, folder, a WAV folder with its catalog, synchronizing again with stable numbers and
+  files changed outside Clipper, one character's export, a `.cvo` read back with the library Overlay uses, a long clip,
+  cancelling a folder and a `.cvo`, an S7 project migrating, the Host's routes, and the review's cases: a reassigned clip
+  and a removed character, a file in use, an export stopped halfway, an unexpected failure, colliding and non-Latin
+  names, a renamed clip, the CSV in both languages, the export folder and reserved names); three inherited migration
+  tests drop S8's tables in their simulated old schemas, as they did for S7's.
+- A review of the changes found 13 issues, all fixed ([log](EXPERIMENT_LOG.md)); the live export and the Overlay check
+  were repeated after the fixes.
+- Live on a copy of my Mandalorian project: every profile exports its 72 published clips in 0.4–1.9 s and a
+  second export writes nothing; the installed Overlay's own import code accepts the `.cvo` (one page, 31 Voicelines,
+  10 empty, 72 Opus variants) and my Squire Boy export as a control
+  ([log](EXPERIMENT_LOG.md), `research/s8-exports/OverlayImportCheck`).
+- Off-screen renders of 81 B, 82 B and sheet 83 in Spanish and English with no missing key or binding error
+  (`tools/ui-render --s8`, `.local/evidence/s8-20261120/desktop`).
+- My databases were backed up in `.local/backup-before-s8-20261120` before the candidate migrates them to
+  schema 8.
+
+**My check, first start (2026-11-20):** launched with a relative `CROSSVOICE_CLIPPER_DATA` (as I wrote the
+command), the Host, which starts in the candidate's folder, used a new empty data folder there: first start and models
+downloading from zero. My data and projects were not touched. The Desktop and the Host now make the data folder
+absolute; `s8` was rebuilt with that change (without the test run, which had passed whole on the same code) and the stray
+folder deleted.
+
+**My check, `.cvo` into Overlay (2026-11-20):** I exported «Thomas Sowell» as `Thomas.cvo` and imported it into
+Overlay. The installed Overlay's import code accepts the package (checked again from my file); Overlay staged it and held
+it for review with 12 blocking items, all «the selected audio lasts more than 10 seconds» (my quotes reach 14 s; my
+clip limit in Clipper is 30 s), as D121 point 4 allowed. Overlay's «Review imported Profile» did not show the staged
+Profile, so it could not be completed there; I take that up separately in CrossVoice Overlay. Done
+(D122) and committed with D116–D122.
+
+## Slice S7 · Editing in the Library · 2026-11-20 · done (D115)
+
+I started slice S7 (S6 joined S5, D96). Baseline: S5 (D107), commit `6fd0b20`,
+candidate `artifacts/candidates/s5.1` (0.6.1). At the start, I chose: a rejected clip goes to a
+«Rechazados» filter and can be recovered (D108); extracting a whole Library again offers, every time, keeping
+what the user reviewed or deleting everything (D109); corrections in the Library do not teach the Clipper in
+S7, and my review is replayed by scripts to decide rule changes (D110). From the
+[S7 mockups](../design/s7-library-editing-20261119/README.md) I kept 71 A (D111) and the sixteen behavior
+points with the prototype's context (D112), and added a draggable divider between the table and the editor
+(D113).
+
+**Built** (design in Technical Architecture §13): candidate `artifacts/candidates/s7`, version 0.7.0, by
+`tools/candidate/Build-Candidate.ps1 -Name s7` from HEAD `6fd0b20` plus uncommitted work.
+- **Editor (71 A):** the Library's right panel edits the chosen clip: waveform with the original edges, «Con
+  contexto» (5 s each side, «‹ ›» up to 30 s), edges dragged into the context, «Dividir aquí» with draggable cut
+  marks and one character and category per fragment, «Unir con el siguiente» (disabled with its reason),
+  «Deshacer (n)», «Aprobar y siguiente», «Saltar», «Rechazar», «Guardar cambios» and «Recuperar». A failed save
+  stays at the action with «Reintentar» and «Descartar los cambios»; leaving the project or the Clipper with a
+  draft asks; a filter or the search never drops a draft. The table drops the source and duration columns.
+- **Library:** «Rechazados» (D108) and a search over the text and translation; a notice and the project menu's
+  «Reclasificar los pendientes…» (D22, D70, D83) and «Volver a extraer toda la Biblioteca…» with D109's dialog; a
+  note with «Deshacer» after each decision; the divider (D113), kept in `desktop.json`.
+- **Engine:** project schema 7 (`reviewed`, `category_hash`, `Rejected`, `clip_edits`); one call per decision,
+  audio cut again from the project's copy (and cleaned again when the clip was cleaned); history with masters,
+  undo across restarts; an extraction keeps published and rejected clips; reclassification in the extraction
+  worker; one clip read by its id.
+- **Other S7 items:** the Projects card counts voices; the Extraction list follows the running file until I
+  scroll it.
+
+Qualification:
+- **Automated:** 194 of 194 tests (180 inherited, 14 new); 26 off-screen renders of 71 A, 72, 73 and 74 in Spanish
+  and English with no binding error or missing text (`tools/ui-render --s7`).
+- **Live (automated, no hands-on check):** `--live-editing` on an isolated copy of my Mandalorian project
+  (707 clips, copied while my `s5.1` ran, never opened): choosing a clip about 2 ms, the Library 33 ms, context
+  38 ms, approving 80 ms, trimming 127 ms, trimming a cleaned clip 3.3 s the first time and 0.2 s after; the copy
+  came back as it was after every undo (EXPERIMENT_LOG).
+- **Review:** 13 findings, all fixed, with tests for the confirmed Engine ones and render checks for
+  the Desktop ones.
+- **Backup:** my application and project databases (four projects) were copied with SQLite's online backup
+  to `.local/backup-before-s7-20261120` before I open `s7`, which migrates them to schema 7.
+- **s7.1 (my check of `s7`):** candidate `artifacts/candidates/s7.1` (0.7.1). In my new «Thomas Sowell» project the
+  clips stopped before the end of their sentence (21 of 45) and quotes of several sentences were split: each word now
+  goes to the model with its number and the part it gives is widened to whole sentences, and a category can span
+  several sentences (D114). Measured live with my model on a copy: 3 of 37 clips cut instead of 21 of 45, and 8 whole
+  quotes of several sentences with the option (EXPERIMENT_LOG). 199 of 199 tests.
+- **Closed:** **S7 is done (D115)** with `artifacts/candidates/s7.1` (0.7.1), after my checks of `s7` and `s7.1`,
+  where everything came out well. Replaying my review answers by scripts to decide
+  rule changes (D110), «pocos clips» and the attribution of special sounds in multi-voice sources (D102) stay open
+  (NEXT_STEPS).
+
+## Slice S5 · Speech and special-sound extraction · 2026-11-19 · done (D107), committed `6fd0b20`
+
+I started slice S5. Baseline: S4 (D95), commit `6543b2a`, candidate
+`artifacts/candidates/s4.6` (0.5.6). Special sounds joined S5 before it opened (D96). At the
+start, I chose: a read-only Library to hear the results (D97), an extraction the user starts
+with «Extraer» that then takes later sources by itself (D98), noise reduction built in S5 on the GPU
+(D99), and special-sound fixtures from public data plus a short check of real detections (D100).
+
+The [S5 measurement](reports/S5-MEASUREMENT-20261119.md) (fixture-tested, plus my blind check of
+45 windows of two Tarkov voice-line videos) led to classifying with English category texts, an explicit
+«none» and a verification pass (D101), and to publishing a special sound by itself only with a certain
+character (D102). For noise reduction (D99), MossFormer2_SE_48K beat DeepFilterNet3 on every objective
+measure and in my blind listening (17 of 23), and is the model S5 uses (D103). A category without English is translated by the local LLM for classification (D104). From the
+[S5 mockups](../design/s5-extraction-20261119/README.md) I kept 61 A and 62 A and the twelve behavior
+points (D105); clips will be edited in the Library in S7, with no separate «Revisión» tab (D106).
+
+**S5 is done (D107)** with `artifacts/candidates/s5.1`, version 0.6.1 (design in Technical Architecture
+§12), built by `tools/candidate/Build-Candidate.ps1 -Name s5.1` from HEAD `6543b2a` plus uncommitted work. It
+replaces `s5` (0.6.0), which I started checking with my Mandalorian project: I paused it for
+the corrections that make `s5.1` (whole file names, files waiting for preparation marked as queued, the
+totals' texts, and the prototype's model console inside the active file's row). Committed as `6fd0b20`
+with D96–D107. Together they add:
+- **Preparation, version 2:** words with their times kept per phrase, and the sound model (AST) run over each
+  file in 2 s windows («Detectando sonidos»); every file is prepared again once, labels survive.
+- **Extraction (61 A):** «Extraer» starts a queue that takes the open project's prepared files one at a time,
+  later ones by themselves («nuevo»), with Pause, Resume and Cancel in the banner and four stages per file
+  (Preparar, Clasificar, Limpiar ruido, Publicar). The local LLM classifies with English category texts, an
+  explicit «none» and a check of each categorized part; special sounds come from the stored windows; noisy
+  clips are cleaned by MossFormer2_SE_48K and their voice checked again; each clip is published or left
+  pending with its reasons, its 48 kHz mono master written and its text translated into the interface
+  language. «Reintentar» and «Volver a extraer» per file.
+- **«Modelo local» box (my check of `s5`):** the row of the file being extracted shows the model's activity
+  and each finished response (the fragment, its category or none, the model's literal reason and, for checks,
+  whether it fits); a click closes it and the next files keep it closed until it is opened again.
+- **Library (62 A), read-only:** filters by state, character, category and kind, the clips table and the
+  chosen clip's detail with «Cómo se decidió», playing the masters. The «Revisión» tab is gone (D106); the
+  Projects page counts clips and pending clips.
+- **Models:** MossFormer2_SE_48K as `audio.denoise` in the catalog (its code vendored under Apache-2.0, in
+  the notices), with `einops` and `rotary-embedding-torch` in the pinned inference packages.
+
+Qualification:
+- **Automated:** 180 of 180 tests (S5 adds the rules, the queue, storage, noise, translation, the API, the
+  «Modelo local» box and the real classifier against a fake llama-server); Desktop screens rendered off-screen
+  in both languages, the box and the queued files included.
+- **Live (automated, no hands-on check):** `--live-extraction` on my two Tarkov voice-line videos
+  with a store provisioned for this catalog: with `s5.1`'s code both files extracted in 214 s into 180 clips, 71
+  published and 109 pending (157 speech, 23 special sounds pending by their group), every master present, every
+  speech clip translated and 60 responses in each file's box (evidence in `.local/evidence/s5-20261119/`,
+  ignored; details in EXPERIMENT_LOG).
+- **Review:** 23 findings; all fixed (Engine and Desktop), with tests for the confirmed ones.
+- **My check:** I checked `s5` (the Extraction tab, then paused) and ran `s5.1` on my Mandalorian project with
+  my imported Qwen3.6-35B-A3B Q4_K_M, and closed S5 (D107). My
+  review of the pending clips, false positives included, is still to come.
+
+Known limits: attribution of a special sound in multi-voice sources is unmeasured (its first check is mine); classification recovers about half of what I approved in the prototype (measured, Qwen 3.5 4B);
+what the model answered for a paused file, and the «Modelo local» box, are kept only while the Clipper runs;
+about one response in five is asked again because the model's answer did not fit what was asked (seen in the
+box during the live run). I found few clips in my project (a read-only count of 11 of 25 files: 363
+clips, 29 published; causes in NEXT_STEPS), and the Extraction list does not follow the active row.
+
+## Slice S4 · Preparation and voices · 2026-11-19 · done, committed `6543b2a`
+
+I started slice S4. Baseline: S3 (D84), commit `9bbc12e`, candidate
+`artifacts/candidates/s3-fix`. At the start, I chose:
+- a single-voice source is answered with one question inside the Voices tab, attributing the whole
+  source without references (D85; supersedes only D55's «no separate single-voice shortcut»);
+- confirmed voices serve every source of the project; a source asks only when much of its speech is
+  not recognized (D86);
+- from the [S4 mockups](../design/s4-voices-20261119/README.md): 51 A (characters and samples to
+  assign, with the shared character detail and sheet of states), 52 A (the single-voice card in
+  Voces), 53 A (preparation per row) and 54 B (the graphics card on the Models page), with the twelve
+  behavior points (D87);
+- after the fixture measurement, a voice strictness scale that recognizes: Normal 0.35/0.10 instead of
+  D70's 0.65/0.10, which recognized 3.5 % of a character's phrases (D88).
+
+**S4 is done (D95)** with `artifacts/candidates/s4.6`, version 0.5.6, built by
+`tools/candidate/Build-Candidate.ps1 -Name s4.6` from HEAD `9bbc12e` plus uncommitted work: s4.5 (0.5.5)
+with «Buscar más muestras» removed. It replaces `s4.5` (D93, D94), `s4.4` (D92),
+`s4.3` (D91), `s4.2` (D90), `s4.1` (D89) and `s4` (0.5.0). It adds:
+- **Preparation (53 A):** every ready file of the open project is transcribed with word times, split
+  into phrases, given a voice fingerprint per phrase, grouped and its varied samples chosen, one file at
+  a time; the Sources tab shows «En cola para preparar», «Transcribiendo NN %», «Analizando las voces»,
+  «✓ Preparado» or «No se pudo preparar», «N de M preparados» on folders and a «Voces que se oyen»
+  column. Moving the library never prepares a file again; a new range or language does.
+- **Voces (51 A):** characters with their references and strictness; «Muestras por asignar» with a
+  chip per character, «+ Otro personaje», «No es de la lista» and «Varias voces o no se entiende»;
+  files with speech nobody recognizes; a character's references, suggestions, five-step strictness with
+  «Personalizar» and a count of what it recognizes; the sheet's states, including the audio engine
+  reopened.
+- **One voice (52 A):** «¿Todo el audio de esta fuente es de…?» on files where one voice holds at least
+  85 % of the speech; «Sí» attributes the file without references.
+- **Recognition (D86):** from 3 references, by the centroid of a character's references, across every
+  file of the project, a new one too, worked out from the stored fingerprints.
+- **Graphics card (54 B):** a list in the Models page's strip when more than one compatible card exists.
+- **Exact listening (D89):** the samples and the S3 preview play pieces the Host decodes with FFmpeg,
+  from memory, instead of WPF's `MediaPlayer`.
+- **Checking a character (D90):** no left-panel entry per file with speech nobody recognizes; the
+  character's page suggests doubtful phrases first, then a few already attributed to it («Ya es de X»),
+  learning from every answer; «No» stores «No es de la lista» for that character's suggestions, with
+  «Deshacer».
+- **Automatic strictness and its meter (D91):** each character's minimum follows its answers (Youden
+  between held-out references and rejections, within D88's scale); «Seguridad al reconocer a X» stays at
+  the foot of its page with «Fijarla a mano»; 3 doubtful and 1 attributed suggestions; «No está claro»;
+  «Por confirmar» above «Personajes».
+- **Answers next to the phrase and «Es X, con ruido» (D92):** a suggestion's tag and answers sit under
+  its text, next to the play button; a noisy phrase of the character counts for it without becoming a
+  reference.
+- **Learning meter, suggestions first, whole samples (D93, D94):** the bar is how little the last 5
+  answers still change what the character holds, with its number at the needle, and the decided share
+  in the text; the suggestions come before the references, which fold to one line; a sample plays 0.10 s
+  before and 0.25 s after, with fades.
+- The design is in the [Technical Architecture §11](../source/technical/technical-architecture.md).
+
+Evidence, by state:
+
+- **Measured (fixtures, real models):** `research/s4-voices/`, report in
+  `.local/evidence/s4-20261119/measure/report.md`: 0.20 s of transcription and 0.10 s of fingerprints
+  per minute of audio, 3.7 GiB with both audio models loaded; the single-voice rule at 0.80 and 0.85; the
+  centroid matcher and the D88 scale.
+- **Built:** solution with no warnings; the candidate is published (`.local/evidence/s4-20261119/candidate.log`).
+- **Fixture-tested:** 153 maintained tests pass: the 132 inherited from S3, with three adaptations
+  that follow D88 and the new schema, and 21 for S4 (rules, preparation, voices, the inference
+  supervisor against the test program acting as an inference process that dies mid-request, the API,
+  the graphics card). Results: `.local/evidence/s4-20261119/debug/results.json`.
+- **Live-executed:** the real chain with the S1 store's engine and models
+  (`.local/evidence/s4-20261119/live-voices.json`): three synthetic files from the measurement and two
+  real excerpts copied, detected and prepared in 23 s; the single-voice question on exactly the two
+  single-voice files; with three references of Mando confirmed from the truth, recognition gave him 51
+  of his 57 phrases and none of anyone else's (precision 1.00, recall 0.90).
+- **Off-screen renders:** `tools/ui-render --s4` drove the real view models against a real Host with a
+  scripted preparer, in Spanish and English, with no missing text or binding error, and checked what
+  the Engine stored after a chip, a taken name, a strictness step, «Sí, todo es de…» and a card choice.
+  [Screenshots](../design/s4-voices-20261119/README.md#the-built-candidate); the full set is in
+  `.local/evidence/s4-20261119/screens`.
+- **Review:** a review of the S4 Engine found 18 issues, 7 of them medium.
+  Fixed: shutdown and choosing a card waited for a running transcription; files that waited for the
+  models were not prepared once the models were installed; a full disk counted as a failure and some
+  failures retried every 2 s forever; recognition ignored some source changes (new or re-copied files,
+  renames); llama-server could take a «3070 Ti» for a «3070»; huge voice groups could exhaust memory;
+  a job of the previous project could start after a switch; reserved names such as CON; confirming the
+  same language restarted a transcription; «+ Otro personaje» with a taken name refused it while the
+  single-voice answer reused it (now both reuse); references kept fingerprints of an older voice model.
+  Not changed: the project's audio copy is still copied inside the Engine's lock (as S3 does, so a
+  rename never meets it half read); the pool shows 24 samples at a time across all files, each file
+  giving its own varied order (point 3 read as «per source» order, not 24 per file on one page).
+- **My check of s4 (0.5.0), first finding:** on Mandalorian (25 prepared files: the film and three
+  seasons) the samples did not match their text, and some played only effects or music. Measured
+  (`.local/evidence/s4-20261119/playback-seek/`): the stored times and texts are right (16 samples cut
+  with FFmpeg and transcribed again: 98 % of the words; 80 random ones: 93 %, the misses all under 1 s),
+  but WPF's `MediaPlayer` lands 11 to more than 20 s away from the requested time in the film's FLAC copy
+  while reporting that time; the S3 preview seeks the same way. I chose to correct both (D89).
+  The 24 answers given while hearing the wrong audio were cleared through the Host;
+  the character Mando was kept.
+- **The correction (s4.1):** `/sources/items/{id}/audio` decodes exact pieces; the Desktop's `PcmPlayer`
+  plays them through Windows' wave output. 155 tests pass in Debug and Release (two new: exact pieces
+  and their joins with the Engine's call; a removal waits for a piece being decoded). Live, the Engine's
+  own decode of the same 16 samples transcribes to 98 % of the stored words and two consecutive pieces
+  equal one decode sample for sample (35–41 ms per piece in the film; `playback-fix/pieces.log`).
+  `tools/ui-render --player` drove the player with silent pieces: the pieces requested, the position,
+  Stop, the end of a file, an empty stretch, a failure, quick toggles and a sample from start to end (17
+  checks). A review of the changes found no high-severity defect; fixed: editing the range while the
+  preview plays, an empty stretch left «playing», a removal, rename, delete or library move during a
+  decode, a piece written just after Stop, the position at the very end, and the device opened on the UI
+  thread. The `--s4` renders still pass. Evidence: `.local/evidence/s4-20261119/playback-fix/`.
+- **My check of s4.1, second finding (D90):** with three references of Mando, all 25 files appeared
+  under «Por confirmar» with «voz que no reconoce nadie». I chose to check each character in its
+  own page instead (mockups 55 A–C drawn and set aside, `docs/design/s4-check-20261119/`). Mando's 26
+  answers were cleared, with the app closed and the project database backed up
+  in `.local/backup-before-mando-clear-20261119/`.
+- **The D90 change (s4.2):** 155 tests pass in Debug and Release (the notice's test became a test of the
+  suggestions: doubtful first, attributed from different files, «No» stored for that character, offered
+  again to a character added later or that already existed, kept when its character is removed); the
+  `--s4` renders check that Mando's page has «Ya es de Mando», that «No» stores «No es de la lista» and
+  that «Deshacer» removes it. A review of the changes found no high defect; fixed: «No» rejected a phrase
+  for every character (now only for the one whose suggestion it was), no undo, the Sources column lost
+  its unrecognized minutes, a rejected suggestion kept sounding, errors on a vanished row, and the S4
+  strings tool would have brought the removed keys back. Evidence: `.local/evidence/s4-20261119/d90/`.
+- **My check of s4.2 (D91):** I wanted «Por confirmar» on top, «No está claro», and a
+  meter with a strictness that adjusts itself; mockups 56 A–C (`docs/design/s4-meter-20261119/`), A
+  chosen, with the meter always in sight and fewer suggestions. The fixture simulation
+  (`research/s4-voices/auto_strictness.py`) favoured a minimum just above the most alike rejection, but
+  my own 39 answers on Mandalorian (backed up in `.local/backup-my-answers-s4.2-20261119/`,
+  then cleared; `research/s4-voices/my_answers.py`) showed it would cut Mando
+  from 1,200 recognized phrases to 456; I chose the balanced (Youden) rule, 0.36 there.
+- **The D91 change (s4.3):** 156 tests pass in Debug and Release (a new one on the automatic minimum:
+  Settings' value without rejections, one alike rejection does not push it over the references, no
+  separation keeps Settings', D88's bounds, another fingerprint length ignored; the meter; «No está
+  claro»); the `--s4` renders check the pinned meter, «Fijarla a mano» with no step pre-chosen and
+  «Volver a automática». A review of the changes found one high defect (a tie with no separation sent the
+  minimum to 0.65 and stopped recognizing the character), fixed with the bounds above, and smaller ones,
+  fixed: the links after «Fijarla a mano», a step that could not be fixed, a slider save after «Volver a
+  automática», the meter saying nothing when everything is confirmed, the S4 strings tool not parsing,
+  a narrower count column. Evidence: `.local/evidence/s4-20261119/d91/`.
+- **My check of s4.3 (D92):** the play button and the answers were too far apart, and a noisy
+  phrase of Mando had no answer but «No está claro». Every answer and the
+  character Mando were then cleared (backup `.local/backup-my-answers-s4.3-20261119/`); the 25 prepared
+  files stay.
+- **The D92 change (s4.4):** 157 tests pass in Debug and Release (a new one: the noisy phrase counts for
+  the character, is not a reference, leaves the suggestions, needs an existing character, and
+  «Deshacer» removes it); the `--s4` renders check «Es Mando, con ruido», its «Deshacer» and the new row
+  layout. A short review found nothing significant; fixed: «Deshacer» now puts back a «No
+  es de la lista» said for another character instead of erasing it. Not changed: removing a character
+  also removes its «con ruido» answers without naming them in the dialog, and only the last answer can
+  be undone. Evidence: `.local/evidence/s4-20261119/d92/`.
+- **My check of s4.4 (D93, D94):** the suggestions slid away as references were added; the meter
+  went down the more Mando was confirmed (replayed: 74 % → 83 % by 8 references, then 80 % at 20, while
+  stability rose from 79 % to 97 %; `research/s4-voices/replay_stability.py`); samples ended too early
+  («Good job ki…»; measured, `research/s4-voices/phrase_tails.py`). I chose the learning bar,
+  the suggestions first with folded references, the number at the needle and the listening margins.
+- **The D93/D94 change (s4.5):** 158 tests pass in Debug and Release (a new one: the play window within
+  its neighbours, «aprendiendo» until 5 answers after recognition, 100 % when the answers change nothing,
+  a share after new references); the player check plays the window; the `--s4` renders check the folded
+  references and show the meter's label. A short review found nothing critical; fixed: the
+  bar now counts only what recognition decides by itself (whole answered sources and references never
+  change and inflated it), `Previous` is built only when a character is recognized, the zone labels no
+  longer overlap (only the two ends are named), the number keeps room near 0 %, a tiny last piece no
+  longer shortens the fade-out, the doubtful count is plural, and an earlier overlapping phrase bounds
+  the play window. Evidence: `.local/evidence/s4-20261119/d93/`.
+- **My check of s4.5:** I trained Mando again from zero (49 answers: 26 references, 11 «con
+  ruido», 10 rejections, 2 unclear). Replayed with the Engine's rules (`research/s4-voices/replay_learning.py`,
+  `.local/evidence/s4-20261119/measure/my-replay-s4.5.txt`): «aprendiendo» until the 13th answer,
+  then 81 % → 94 % by the 19th and 95–98 % after; 1,301 phrases recognized by themselves (37 min),
+  about 400 doubtful (decided 77 %); the automatic minimum ended at 0.34, four rejections being 0.41–0.47
+  alike; 24 % of the recognized phrases are under 1 s. I removed «Buscar más muestras»
+  and closed S4 (D95).
+- **s4.6:** the button, its command and its text are gone; 158 tests pass in Debug and Release and the
+  `--s4` renders pass. Evidence: `.local/evidence/s4-20261119/s4.6/`.
+- **Checked by hand:** the decisions D85–D95 and the screens; S4 done with s4.6 (D95). No automated check
+  heard anything.
+
+Limits:
+- the running app was not driven, so tooltips, menus and keyboard use were not seen, and playback of
+  samples was opened in the renders, not heard;
+- S4 migrates every project it writes to schema 5, and the S3 candidate refuses those projects as
+  newer. Copies of my databases before S4 (`.local/my-check-s1`'s application database and
+  the two projects at schema 4) are in `.local/backup-before-s4-20261119`. My saved strictness
+  (0.65/0.10) moves to Normal (0.35/0.10) on the first start (D88);
+- the fixture characters come from different shows; telling voices apart within one show is checked
+  only by hand on real sources;
+- a voice much quieter than the others can be lost by transcription before any voice step;
+- the graphics card choice is tested by parsing only (one NVIDIA card here); no 8 GB card was measured;
+- the Projects page's voice count is not shown yet (no voice count in `ProjectDto`).
+
+## Slice S3 · Sources and acquisition · 2026-11-19 · done
+
+I started slice S3. Baseline: the S2 candidate (D75) with its corrections
+(D79), commit `5abe06b`, candidate `artifacts/candidates/s2-fix`.
+At the start, I chose:
+- a lossless audio copy of every source in the project, as 48 kHz mono FLAC (D76);
+- a yt-dlp that updates itself from its official releases, verified, with FFmpeg and Deno
+  pinned (D77);
+- folder sources that are watched while Clipper is open (D78).
+
+From the [S3 mockups](../design/s3-sources-20261118/README.md) I kept 41 B, 42 A with C
+and 43 A, and the ten behavior points (D80).
+
+**The S3 candidate exists:** `artifacts/candidates/s3`, version 0.4.0, built by
+`tools/candidate/Build-Candidate.ps1 -Name s3` from HEAD `5abe06b` plus uncommitted work. It adds:
+- **«Fuentes» (41 B):** the tab where a project with a template now opens. One table of sources:
+  folders unfold into their episodes; type, length, the language (changed in the row) and the
+  state of each file; «⋯» with «Vista previa y tramo», «Reintentar», «Abrir la carpeta original»
+  and «Quitar fuente». Page conditions: the tools still downloading, a full disk, a file not
+  added because its audio is already there, and failed actions.
+- **Adding (42 A, 42 C):** the dialog with Archivos, Carpeta and Enlace, the link checked before it
+  is added (title, length, audio size, or the reason it is refused); an empty project shows the
+  three ways in the middle; files and folders can be dropped on the tab and Ctrl+V pastes a link.
+- **Preview (43 A):** the copy's waveform with blue edges to drag, the range's times in two fields,
+  playback, and the language check with «Es …» for a doubtful detection.
+- **Acquisition (Technical Architecture §10):** each file's audio copied once as 48 kHz mono FLAC
+  into the project, identified by its decoded audio; links downloaded as audio only; the language
+  detected from up to five pieces; folders watched while the project is open; only the open
+  project acquired; a removed source's copies to the Recycle Bin.
+- **Tools (D77):** FFmpeg 9.0.2 (gyan's GPLv3 build), Deno 2.9.8 and yt-dlp 2026.10.26 in the model
+  catalog, downloaded first (172 MB) and shown as «Herramientas» on the Models page; yt-dlp updates
+  itself only from releases whose checksums carry a valid signature by its pinned key.
+
+Evidence, by state:
+
+- **Built:** solution with no warnings; the candidate is published.
+- **Fixture-tested:** 126 maintained tests pass in Debug and Release: the 89 inherited from S2 and
+  37 for S3 (listed in the experiment log). Results: `.local/evidence/s3-20261118/debug/results.json`
+  and `.local/evidence/s3-20261118/candidate.log`.
+- **Live-executed:** the real chain with a model store hard-linked from S1's live store
+  (`.local/evidence/s3-20261118/live-sources.json`): the tools downloaded and installed in 6 s, the
+  signed update verified, a real YouTube link checked, downloaded and detected, a playlist refused,
+  the Russian Tarkov excerpt detected as Russian (4 of 4), a folder detected as English and a file
+  copied into it added on its own. The language rule was measured first on the five S1 excerpts.
+- **Off-screen renders:** no real window was opened. `tools/ui-render
+  --s3` drove the real view models against a real Host with the real tools and models:
+  41 B (copying and ready), 42 C, 42 A (a checked link and a refused playlist), 43 A with a stored
+  range, and the tools on the Models page, in Spanish and English, with no missing text; WPF opened
+  the FLAC copy for playback. [Screenshots](../design/s3-sources-20261118/README.md#the-built-candidate).
+- **Review:** a review of the S3 code found 21 issues: 2 high, 6 medium and 13
+  low. All are fixed, with 12 new tests where they can be reproduced. The most serious:
+  - a cancelled or timed-out language detection made the next file read the previous file's
+    reply: requests now carry an id the inference process echoes, and any failure stops the
+    process (tested with the test program acting as the inference process);
+  - a full library drive reported by Windows, or a failure that could not be stored, retried the
+    same file at once forever with no banner: a full disk in any form is the page condition, and a
+    failed file waits 30 s before it is picked again;
+  - an exception inside the worker could leave it stopped until the Host restarted;
+  - a duplicate inside a watched folder was added, hashed and announced again on every scan;
+  - the worker wrote whole rows from an old snapshot, losing a hand language chosen during a copy;
+  - removing a source from an open preview could leave its audio copy orphaned.
+
+  The report is in .local/evidence/s3-20261118/review.md.
+- **Checked by hand:** the screen choices and the behavior (D76–D80), the changes of my
+  check (D81–D83) and the candidate `artifacts/candidates/s3-fix`, done (D84).
+
+**My check:**
+- adding folders of a 25-episode project, I saw «poco seguro» on 6 episodes whose clear
+  pieces all said English. The rule now marks a language doubtful only when no piece is clear or
+  the clear pieces disagree, worked out from the stored counts, so those 6 lose the mark without
+  being listened to again (D81). Two new tests; 127 tests pass in Debug and Release
+  (`.local/evidence/s3-20261118/my-fix/`);
+- I made the category template of a project already created changeable (D82) and then
+  dropped template versions (D83). Built:
+  - templates without versions or drafts: every edit on the Categories page is stored at once and
+    reaches the projects that use the template; a removal asks first; «Publicar versión N», the
+    draft marks and the update page (34 B) are gone;
+  - a project follows its template: an added category starts on, a removed one goes, a project
+    left with none on gets all on (stored), and a template that projects use keeps one category;
+  - «Cambiar plantilla» in «Ajustes del proyecto» (dialog with the template cards, all on after
+    it), and the choose banner for a project whose template was deleted;
+  - migrations: application schema 5 (one content per template, the user's edits of built-in
+    templates kept as «edited») and project schema 4 (a link to the template; the old copy kept,
+    unread, in legacy columns);
+- a review of the change found 3 medium and 11 low issues
+  (`.local/evidence/s3-20261118/my-fix/review-templates.md`). Fixed: an in-use template could be
+  emptied; switches that left none on were not always stored as all on; S2 copies of deleted
+  templates would have been dropped; Duplicar on an empty template copied another; a renamed then
+  deleted template was named by its old name; switches of removed categories stayed; «Deshacer» of
+  a suggestion outlived later edits; the removal confirmation could count projects from an old
+  list; a project with a deleted template opened on Sources; category removals left no record. Not
+  fixed: a start may scan the library when a later Clipper removes categories from an unedited
+  built-in template (rare); the double «x» guard is no longer exercised by the off-screen renders,
+  which cannot open the confirmation window;
+- 132 maintained tests pass in Debug and Release (`my-fix/debug-review.log`,
+  `release-review.log`): the S2 tests that relied on versions, drafts or the update are replaced by
+  their live equivalents, with new ones for both migrations, changing a template, the deleted
+  template, the all-on rule and the review fixes. The off-screen renders of 31 A, 32 B, 33 B, the
+  change dialog, the deleted-template banner and the removal confirmation show no problems
+  (`my-fix/render-templates/`);
+- my databases were copied before the migration to `.local/backup-before-s3-templates-20261119`;
+  none of my projects uses a deleted template. Candidate `artifacts/candidates/s3-fix`
+  (0.4.0) carries D81–D83.
+
+Limits:
+- the running app was not driven, so tooltips, menus, drag and drop, Ctrl+V and the dialogs'
+  darkened window were not seen, and playback was opened, not heard;
+- S3 migrates every project it writes to version 3, and the S2 candidate refuses those projects
+  as newer. Copies of my project databases at version 2 are in
+  `.local/backup-before-s3-20261119`. The application database copied there is the default data
+  folder's, not the one my candidate uses (`.local/my-check-s1`); S3 does not change
+  that database's schema;
+- my own data has no models yet: on the S3 candidate, the Models page's download brings
+  the tools first, so files start copying within seconds, and their language once the audio
+  models are in (about 8.5 GB);
+- files with several audio tracks are copied from the first one;
+- the test «models: a new Python means installing the packages again» is intermittent, also on the
+  S2 baseline (1 failure in 15 runs).
+
+## Slice S2 · Categories, templates and settings · 2026-11-18 · done
+
+I started slice S2. Baseline: the S1 candidate (D68), commit `9609dba`. I chose the screens (D69): 31 A, 32 B with 32 C, 33 B, 34 B and 35 B from the
+[S2 mockups](../design/s2-categories-20261118/README.md). I also settled the
+behavior and the category definitions (D70), and added built-in categories
+for every special sound group (D71). After trying the first candidate, I made the
+built-in templates editable (D72), brought back the prototype's Categories arrangement with its
+suggestions and a chip «x» (D73), and dropped category groups from the interface (D74). I tried the rebuilt candidate and closed slice S2 (D75), committed as
+`fd44bbdb155ce5b01f54b4c972c02818a9932ea8`.
+
+**Corrections after closing (D79):** a review of D72–D74 found 11 issues, all
+corrected, built as `artifacts/candidates/s2-fix` (0.3.0) and
+committed after `fd44bbd`:
+- «Deshacer» after «Usar» lost the category's texts, and a late autosave could land after it;
+- its record survived publishing and showed on copies;
+- «Usar la de Clipper» discarded a draft without confirmation;
+- built-in version and state writes were separate; a waiting version stayed after the edits went;
+- a double chip «x» showed an error; a group alone counted as a change;
+- the examples were built twice, the wheel stopped over the editor's fields, and some comments
+  were stale.
+
+Tests went from 84 to 89 (built-in update re-evaluation, one-transaction writes, groups, a
+content hash per built-in version, «Usar la de Clipper» through the Host). `tools/ui-render` now
+also drives «Usar», «Deshacer», a late edit and a double «x» and checks what the Engine stored:
+no problems. A second check of the corrections against the review: all 11 fixed, and
+six smaller issues found in the fixes (an accept could reach another template shown meanwhile,
+a frozen editor on an unexpected error, the wheel under an open dropdown, a transaction test
+that proved nothing, a double click reaching the next chip, the discard text when a Clipper
+version waits), all corrected too.
+
+**The S2 candidate exists:** `artifacts/candidates/s2`, version 0.3.0, rebuilt with D72–D74
+by `tools/candidate/Build-Candidate.ps1 -Name s2` from HEAD `9609dba` plus uncommitted work. It
+adds:
+- **Categories (31 A, D73):**
+  - the built-in «Game communication» (18) and «Squire Boy» (29), edited like any template but
+    not renamed or deleted (D72). A later Clipper's version applies on its own unless the user
+    edited the template; then «Usar la de Clipper» or «Mantener la mía» decides;
+  - user templates, created empty or as a copy, renamed and deleted;
+  - the categories as one list of chips across the whole width, without groups (D74), with a
+    search and an «x» on each chip;
+  - a draft that saves itself, marked on the chips, published as a new version or discarded;
+  - below the chips, the category editor: name, type and sounds and what it looks for on the
+    left; examples and what it does not include on the right. A new category shows the
+    prototype's 50 suggestions there instead, with a search, a group filter, «Usar» and
+    «Deshacer». A removed category can be put back before publishing.
+- **Projects (32 B, 32 C):** a project is created with a template, chosen on cards in the
+  dialog or in a list on the empty Projects page; the last template used is proposed next.
+- **Ajustes del proyecto (33 B):**
+  - the template and its version;
+  - the category switches, with at least one on;
+  - the noise reduction override.
+
+  A project from S0 or S1 chooses its template once there.
+- **Template update (34 B):** a page that compares the project's version with the latest one,
+  with the effect of each change and which new categories to switch on.
+- **Settings (35 B):** noise reduction, the voice strictness scale with «Personalizar», and the
+  clip duration from 2 to 30 s.
+- **Definitions:** the 47 categories in Spanish and English,
+  [settled](reports/s2-category-definitions/REVIEW.md) and embedded through
+  `tools/categories/build_builtin.py`.
+
+The design is in the [Technical Architecture §9](../source/technical/technical-architecture.md).
+
+Evidence, by state:
+
+- **Built:** solution with no warnings; the candidate is published.
+- **Fixture-tested:** 84 maintained tests pass in Debug and Release: the 62 inherited from S1 and
+  22 for S2. The S2 tests cover:
+  - the built-in templates and their sync;
+  - built-ins edited but not renamed or deleted, a later Clipper's version applied on its own or
+    waiting for «Usar la de Clipper» / «Mantener la mía», and an S2 database before D72 (D72);
+  - the 50 suggestions and «Usar» (D73);
+  - copies and names;
+  - drafts (marks, restore, discard, a draft back to its version dropped);
+  - publishing rules and category rules;
+  - project copies and switches, the last category, choosing a template once;
+  - S1 application and project databases upgraded with their data;
+  - the update preview and apply;
+  - a deleted template, the audio override and the processing settings;
+  - the API end to end.
+
+  Results: `.local/evidence/s2-20261118/debug/results.json`, the candidate log and, after
+  D72–D74, `.local/evidence/s2-20261118/candidate-d73.log`.
+- **Off-screen renders:** no real window was opened. The new
+  `tools/ui-render` drove the real view models against a real Host with isolated data, in
+  Spanish and English, with no missing text. It also completed a template update through the
+  page's command: the project went to version 2 with its switches kept. After D72–D74 it also
+  renders a new category with its suggestions, a search, the waiting Clipper version and two
+  screens in a 1600 × 1300 window.
+  [Screenshots](../design/s2-categories-20261118/README.md#the-built-candidate); the full set is
+  in `.local/evidence/s2-20261118/screens`.
+- **Review:** a review of the S2 code found 13 issues. All are
+  fixed, with new or stronger tests where they can be reproduced. The most serious:
+  - in the Categories page, a late autosave of the previous template brought that template
+    back on screen;
+  - «Descartar cambios» left the discarded text in the editor.
+- **Checked by hand:** the screen choices, the behavior and the definitions (D69–D71); the first
+  candidate, apart from the changes D72–D74; the rebuilt candidate, done
+  (D75).
+
+Limits:
+- the running app was not driven, so tooltips, popups and the dialogs' darkened window were not
+  seen;
+- the editor's autosave timing was reviewed but has no automated UI test;
+- S2 migrates the application database (to version 4) and every project it opens (to version 2),
+  and the S1 candidate refuses both as newer. Copies of the S1 databases I used are in
+  `.local/backup-before-s2-20261118`;
+- which text classifies (D70) is decided in S5.
+
+## Slice S1 · Model hosting and provisioning · 2026-11-18 · done
+
+I tried the candidate and closed slice S1 (D68). S1 is recorded in the seventh
+commit, `9609dba48fdcf1933288fdc05e79946b5f81f1aa`, with D67–D68, the code, the
+tests, the tools, the redrawn mockups and the document updates.
+
+I started S1 and chose:
+- fixtures copied, read-only, from the prototype's real projects;
+- the S1 mockups prepared while the measurement runs.
+
+During S1 I also decided:
+- Clipper processes on the GPU only (D61);
+- the minimum GPUs are an NVIDIA GeForce RTX 3070 or newer, and Intel GPUs are out of scope
+  (D62; its AMD floor was later deferred by D64);
+- **model hosting is option B (D63):** the Python inference process with the prototype's
+  models, chosen for transcription quality. The
+  [measurement report](reports/S1-MODEL-HOSTING-20261118.md) had proposed option A, and a
+  review corrected its first draft;
+- **NVIDIA only in the first version (D64):** AMD would need a CTranslate2 built for ROCm,
+  covering only part of the RX 7000 cards, so it waits for a later version;
+- **S1 screens (D65):** 21 A (cards), 22 B (continue while it downloads) and 23 A (banner
+  and row state), from the 12 PNGs in
+  [docs/design/s1-models-20261118](../design/s1-models-20261118/README.md). They are redrawn
+  before they are built.
+
+I then settled the screens' behavior (D66): import in S1, the LLM's loading and
+release, a fixed model folder, removal of an inactive LLM, and a recommended list that starts
+with Qwen 3.5 4B. I kept the redrawn screens and chose the technical GPU rule
+(D67).
+
+**The S1 candidate exists:** `artifacts/candidates/s1`, version 0.2.0, built by
+`tools/candidate/Build-Candidate.ps1 -Name s1` from HEAD `c55ed40` plus uncommitted work.
+- **First start:** it adds step 2, the model download (22 B). The download goes on in the
+  background, with its progress in the navigation and on the Projects page (22 B2).
+- **Models page (21 A):**
+  - the active LLM with «Cargar ahora» and «Liberar memoria»;
+  - the recommended Qwen 3.5 4B;
+  - import of a GGUF file, and removal or «Descargar y usar»;
+  - the engine and the audio models, and the model folder.
+- **Problems (23 A):** banners for no compatible GPU, missing space and a lost connection; a
+  row state for one failed model; the active strip for a failed load.
+- The design is in the
+  [Technical Architecture §8](../source/technical/technical-architecture.md).
+
+My check showed two display defects, corrected after closing the slice:
+- 26 «unexpected» errors in the Diagnostics window: the busy bar's animation looked up its
+  moving part by name while a hidden bar had no parts yet;
+- «Ocupan ≈» counted imported models that are hard links to my own files: about
+  54 GB shown where Clipper takes 12 GB.
+
+The corrected candidate is `artifacts/candidates/s1-fix`, built beside `s1` because I
+had `s1` open.
+
+This point is recorded in the sixth commit,
+`c55ed402638287f61ece614272dfe10d6ac1d21c`: the measurement tooling, the report, D61–D66,
+the S1 mockups and the document updates. No product code changed in it.
+
+Evidence, by state:
+
+- **Built:** solution with no warnings; the candidate is published.
+- **Fixture-tested:** 62 maintained tests pass in Debug and Release: 44 inherited from S0,
+  17 for models and one theme check added after my check. Before that check, the
+  61 then maintained passed six times in a row in Debug. They cover:
+  - the pinned catalog;
+  - the GPU rule and nvidia-smi parsing;
+  - resumable, verified downloads (a cut, a silent connection, a wrong file, HTTP errors);
+  - background provisioning (order, retention, a resume across restarts, a pause held across
+    restarts, no GPU or no space, Retry, a new Python reinstalling the packages);
+  - LLM import, activation, removal and download again, with a hard-linked import left out
+    of the used space;
+  - load, release and cancelling a load;
+  - the API.
+- **Live-executed:** the real chain, from an empty folder twice, the second time
+  in a path with «Raúl ñ» and spaces:
+  - 8.35 GB downloaded and verified;
+  - pip's offline hashed install;
+  - the engine check on the RTX 5090 with all four audio models;
+  - Qwen loaded through llama-server Vulkan (7.8–9.1 s, 2.9 GB of GPU memory);
+  - 13.0 GB on disk at the end.
+
+  Evidence is in `.local/evidence/s1-20261118/live-provision*`.
+- **Off-screen renders:** the screens were rendered with fake Host reports, in Spanish and
+  English, with no binding errors. The running app was not driven.
+- **Review:** a review of the Engine and Host code found 28
+  issues: 3 high, 7 medium and the rest smaller. All but one are fixed, the API key on
+  llama-server's command line, which stays and is documented. Regressions are covered by new
+  tests.
+- **Implemented and live-executed (measurement):** research tooling in
+  `research/s1-model-hosting/`, outside the product solution:
+  - fixture builder;
+  - pinned, verified model download;
+  - option B process;
+  - ONNX export with checks;
+  - the S1Bench .NET measurement tool;
+  - the comparison script.
+
+  It ran 15 configurations on the RTX 5090 and the AMD integrated GPU. Evidence is in
+  `.local/evidence/s1-20261118/`.
+- **Off-screen check of the correction:** in a never-shown window, the old busy bar reproduces
+  the error I saw when it is hidden at load, and the corrected one gives no error and still
+  moves. Evidence is in `.local/evidence/s1-20261118/build-candidate-fix.log` and the
+  experiment log.
+- **Checked by hand:** the decisions D61–D67, the redrawn screens and the S1 candidate (D68).
+  The two corrections after closing the slice have no hands-on check.
+
+Limits:
+- sizes show in Windows' binary units, as in S0, so the screen says 7.8 GB to download where
+  the mockups said 8.4 GB;
+- the real process code (installer, llama-server launcher, inference process, job object) is
+  covered live, not by fixtures;
+- NVIDIA only (D64); no card at the floor (RTX 3070) was tested;
+- the third-party notices for what the first start downloads come with the installer (S11).
+
+## Slice S0 · Foundation · 2026-11-18 · done
+
+I tried the candidate and closed slice S0 (D60). S0 is recorded in the fifth
+commit, with D57–D60, the S0 mockups, the code, the tests, the tools and the
+document updates.
+
+The S0 candidate exists: `artifacts/candidates/s0` (version 0.1.0, built from HEAD
+`4b0d2d9` plus uncommitted work). It starts, asks for the language and the library folder,
+and creates, opens, renames and deletes empty projects. It also:
+- changes the library folder by moving the projects or by switching to a folder as it is;
+- shows typed errors where they happen;
+- keeps 7 days of local diagnostics.
+
+The design is in the [Technical Architecture](../source/technical/technical-architecture.md) §7.
+
+The screens follow D58:
+- the [S0 mockups](../design/s0-foundation-20261118/README.md): 11 A, 12 B, 13 A, 14 A,
+  15 B with C, 16 A and 17 B;
+- SD's 01 B and 02 A;
+- [screenshots of the built candidate](../design/s0-foundation-20261118/README.md#the-built-candidate).
+
+Evidence, by state:
+
+- **Built:** solution `CrossVoiceClipper.slnx` (Engine, Host, Desktop, Tests), .NET 10,
+  no warnings. `tools/candidate/Build-Candidate.ps1` builds, tests and publishes the
+  candidate.
+- **Fixture-tested:** 43 maintained tests pass, in Debug and in Release. They work in
+  temporary folders, with a fake Recycle Bin and a real Host on a unique named pipe. They
+  cover:
+  - names;
+  - migrations and newer-version refusal;
+  - create, open, rename (including case-only, blocked and storage-failure rollback);
+  - delete (Recycle Bin, too large, blocked permanent);
+  - unreadable, duplicated and newer projects;
+  - library switch, move within and across volumes, conflicts, rollbacks and nesting;
+  - diagnostics retention;
+  - the API, its typed errors and its event stream;
+  - the Host start error;
+  - the catalogs, the XAML literals, the theme keys and the layering.
+
+  Last results: `.local/evidence/s0-20261118/results.json`.
+- **Live-executed:**
+  - The candidate was driven through UI Automation with isolated data
+    (`tools/ui-check`), with every S0 screen captured and checked against the mockups.
+  - One real delete sent a 16 KB test folder to the Windows Recycle Bin, and it was
+    found there.
+  - A smoke test confirmed that the published Host starts next to the Desktop and stops
+    with it.
+- **Review:** a review of the code found 12 issues. All
+  were fixed, with new tests where they can be reproduced. The most serious: a rename whose
+  name could not be stored could leave the folder renamed.
+- **Checked by hand:** the look and the project basics; S0 done (D60).
+
+My first check (2026-11-18) led to three corrections, now in the republished
+candidate:
+- the version moves to the window caption, as in Overlay;
+- with no projects, a single way to create the first one;
+- flags in the language selectors.
+
+They were built, tested (43 of 43) and captured by me with isolated data.
+
+I also added Overlay's loading screen to Clipper. I chose screen 18 B
+in Clipper's blue, with the 30 drafted phrases (D59). It is built and in the republished
+candidate, and 44 of 44 tests pass.
+
+Measured by me on the published candidate, with isolated data:
+- the loading screen appears 0.6–0.8 s after launch;
+- it stays about 0.2 s before fading, because the Host and the first page are ready that
+  fast;
+- the main window ends up in the foreground.
+
+At that length, the shuffle and the phrases are barely visible. I chose to keep
+Overlay's behavior, with no minimum time (D59).
+
+Limits:
+- The Host being killed in the middle of a library move is not recovered; that belongs to S9.
+- The real `SHFileOperation` delete was executed once by hand, not by a maintained test.
+- If Windows ever shows its own «delete permanently?» prompt, it comes from the windowless
+  Host.
+- Subst drives, junctions and mounted folders are compared by path text. That fails
+  safely.
+
+The settled components are documented in the
+[visual system](../design/visual-system/VISUAL-SYSTEM.md) §7. In the S0 mockups, I kept 11 A, 12 B, 13 A, 14 A, 15 B (with C), 16 A and 17 B, and the
+behavior as written (D58).
+
+## Platform · 2026-11-18
+
+Clipper is Windows only (D57). D57 and the 0.13 specifications were held back by my choice and are recorded in the fifth commit, with S0.
+
+*Later (2026-12-08):* D140 superseded D57; slice L1 made the Engine and the Host cross-platform (see its section above).
+
+## Slice SD · visual direction · 2026-11-18 · done
+
+I closed SD (D56). I drew alternatives for screens 01–08 and kept (D55):
+01 B, 02 A, 03 A, 04 A, 05 B, 06 A, 07 A and 08 A. I then settled screens 09
+and 10.
+
+SD's two outputs live under [docs/design](../design/README.md). They are recorded in
+the fourth commit.
+
+- **Visual system:** [VISUAL-SYSTEM](../design/visual-system/VISUAL-SYSTEM.md), with
+  [clipper.css](../design/visual-system/clipper.css) as the executable reference. It is
+  derived from Overlay 0.15.01 (commit `f1c07205`): Brand, Typography, Controls and
+  Reporting resources plus the Noto Sans fonts. Overlay's pink accent becomes the blue
+  of its own reporting palette.
+- **Mockups:** [19 PNGs for 10 screens](../design/sd-visual-direction-20261118/README.md),
+  with A/B alternatives for screens 01–08 and two complementary screens for 09 (models
+  page and first-start download). Screen 10 (export profiles) is a single design.
+
+Evidence and its limits:
+
+- Rendered with headless Edge and checked visually by me. Layout overflow,
+  icon sizes and inconsistent numbers between screens were fixed after the first
+  render.
+- The data shown is illustrative.
+- Next: slice S0 (Foundation).
+
+## Initial structure and first decisions · 2026-11-18
+
+New project created from the prototype `%USERPROFILE%\CVSoundboard`. There is
+only working structure and documentation; there is **no code, test or build yet**.
+
+The structure includes:
+
+- state documents;
+- product design and technical architecture, settled (D54) and now at
+  0.13 after D57 (Windows only);
+- an end-to-end [roadmap](ROADMAP.md): a visual direction phase (SD) and
+  twelve slices (S0–S11) up to the installer and first-version acceptance;
+- the prototype assessment with screenshots.
+
+I have taken every product decision for the first version (D1–D54 in
+[DECISIONS](DECISIONS.md)):
+
+- multi-voice scope with special non-speech categories;
+- technology and architecture close to CrossVoice Overlay;
+- start from scratch;
+- incremental local candidates before installers;
+- English documentation;
+- a Spanish and English interface;
+- global models;
+- global categories with versioned templates, chosen at project creation and updated
+  only on explicit request;
+- characters and voices per project, each voice with its own threshold;
+- global audio settings with a per-project override;
+- a global library folder with one subfolder per project;
+- global export profiles in any audio format, plus `.cvo` for Overlay with Opus audio;
+- automatic language detection per source;
+- a global clip duration limit, 10 s by default;
+- 48 kHz mono WAV masters;
+- pending clips kept and marked with their model when the global model changes;
+- in `.cvo` exports, categories as commands and clips as variants;
+- automatic publication of safe clips only, with doubtful clips sent to review;
+- files, folders and individual YouTube or Twitch links as sources;
+- the prototype's fixed export file naming;
+- one character per `.cvo` export, on a single page;
+- two built-in category templates: «Game communication» and «Squire Boy»;
+- four built-in export profiles: `.cvo`, WAV 48 kHz, FLAC and Opus / OGG;
+- the catalog in JSON and CSV;
+- NVIDIA, AMD and Intel GPUs, with only NVIDIA testable for now;
+- clip text translated into the interface language;
+- error reports posted by the user on GitHub from copied diagnostics, without audio or transcripts (D197);
+- an independent application linked from Overlay;
+- four special sound groups: laughter, screams, crying and whimpering, sighs and effort
+  sounds;
+- per-project on/off switches for template categories;
+- a review screen like the prototype's;
+- a guided model download with a maintained list of recommended models;
+- Overlay's visual language with a blue accent;
+- one extraction queue per project;
+- a new-version notice like Overlay's;
+- model hosting decided by measuring both options in slice S1;
+- category definitions drafted from the prototype's suggestions;
+- a recommended list for the LLM only;
+- Overlay's Opus parameters, with lossless 48 kHz mono WAV and FLAC;
+- a minimal `.cvo` with only the page and its slots;
+- error reports marked as Clipper (posted on GitHub since S11.4b, D197);
+- the catalog fields;
+- first-version acceptance with two real projects: one local source and one link;
+- three main projects (Engine, Host, Desktop), with layers inside the Engine;
+- Overlay's conventions without code dependencies;
+- PNG mockups before building any screen, made as HTML rendered to PNG, with Overlay's
+  latest published version as the visual reference.
+
+- **Git:** local repository on `main`, no remote. Three commits, all on
+  2026-11-18:
+  - the initial commit holds the structure in Spanish;
+  - the second holds decisions D1–D10 and the English rewrite that follows D9;
+  - the third holds decisions D11–D54, the roadmap and the 0.12
+    specifications.
+
+The roadmap, the product design and the architecture are settled (D54). The
+remaining technical items are assigned to slices in [NEXT_STEPS](NEXT_STEPS.md).

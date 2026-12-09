@@ -1,0 +1,24 @@
+/* D90 · a character's «Por confirmar»: additions to s4.css for screen 55. */
+.now { font-size: 12px; }
+.now.doubt { color: var(--warn, #E7BF70); }
+.now.ok { color: var(--ok, #69DA9B); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg span { padding: 6px 14px; font-size: 13px; color: var(--secondary); border-right: 1px solid var(--border); }
+.seg span:last-child { border-right: none; }
+.seg span.on { background: var(--selected); color: var(--text); font-weight: 600; }
+.seg b { font-weight: 700; margin-left: 4px; color: var(--accent); }
+.count-inline { display: flex; align-items: baseline; gap: 6px; }
+.card1 { border: 1px solid var(--border); border-radius: 12px; background: var(--raised); padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; }
+.card1 .pb.big { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; background: #10273f; flex: none; }
+.card1 .q.big { font-size: 20px; font-weight: 600; }
+.card1 .m { font-size: 13px; color: var(--secondary); margin-top: 4px; }
+.mini.big { height: 64px; border-radius: 8px; background: #0D1621; overflow: hidden; }
+.mini.big svg { width: 100%; }
+.progress8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.progress8 i { height: 5px; border-radius: 3px; background: var(--border); }
+.progress8 i.done { background: var(--ok, #69DA9B); }
+.progress8 i.cur { background: var(--accent); }
+.key { display: inline-block; min-width: 18px; padding: 0 5px; margin: 0 2px; border: 1px solid var(--border); border-radius: 4px; text-align: center; color: var(--text); font-size: 11px; }
+.smp.narrow { grid-template-columns: 34px 1fr; }
+.smp.narrow .mini { display: none; }
+.smp.narrow .acts { grid-column: 1 / 3; }

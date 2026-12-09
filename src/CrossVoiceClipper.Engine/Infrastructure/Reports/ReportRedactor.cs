@@ -331,8 +331,8 @@ internal sealed partial class ReportRedactor
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
-            // What Overlay's service refuses: control characters other than tab and line ends, direction marks and a half of
-            // a character (a lone surrogate, which the JSON writer would turn into «�»).
+            // Left out: control characters other than tab and line ends, direction marks (which can make a text read in another
+            // order) and a half of a character (a lone surrogate).
             if (c is '\t' or '\n' or '\r') builder.Append(c);
             else if (char.IsHighSurrogate(c))
             {
@@ -344,10 +344,10 @@ internal sealed partial class ReportRedactor
         return builder.ToString();
     }
 
-    /// <summary>A text as Overlay's service takes it: without the characters it refuses.</summary>
+    /// <summary>A text without control characters (other than tab and line ends), direction marks or half characters.</summary>
     public static string Sanitize(string text) => Clean(text);
 
-    /// <summary>A text cut to at most <paramref name="max"/> UTF-16 units, the service's unit, with «…» at the end when cut.
+    /// <summary>A text cut to at most <paramref name="max"/> UTF-16 units, with «…» at the end when cut.
     /// The cut falls between whole characters (text elements), never inside an emoji or an accented letter.</summary>
     public static string Cut(string text, int max)
     {

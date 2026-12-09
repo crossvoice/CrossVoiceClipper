@@ -1,0 +1,58 @@
+/* Slice S11.1 additions on top of clipper.css and the approved s0.css to s10.css (2026-12-09).
+   The application icon sheets, a browser frame for the web client's pages, the licenses list and the launch page.
+   Once I choose, the approved ones move into clipper.css and VISUAL-SYSTEM.md. */
+
+/* Icon sheets (111) */
+.iconrow { display: flex; gap: 26px; align-items: flex-end; }
+.iconcell { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.tilebg { display: flex; gap: 26px; align-items: flex-end; padding: 18px 22px; border-radius: 10px; }
+.tilebg.dark { background: #202020; border: 1px solid #333; }
+.tilebg.light { background: #F3F3F3; border: 1px solid #ddd; }
+.tilebg.light .iconcell { color: #555; }
+.ctx { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.taskbar { height: 52px; background: #1C1C1C; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.taskbar .slot { width: 44px; height: 44px; border-radius: 6px; display: flex; align-items: center; justify-content: center; position: relative; }
+.taskbar .slot.on { background: #2D2D2D; }
+.taskbar .slot.on::after { content: ""; position: absolute; bottom: 2px; width: 16px; height: 3px; border-radius: 2px; background: #60CDFF; }
+.taskbar .gen { width: 24px; height: 24px; border-radius: 5px; background: #3a3a3a; }
+.startmenu { background: #242424; padding: 14px 18px; display: grid; grid-template-columns: repeat(3, 110px); gap: 14px 10px; }
+.startmenu .sapp { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 11px; color: #ddd; text-align: center; }
+.startmenu .gen { width: 32px; height: 32px; border-radius: 7px; background: #3a3a3a; }
+.desktopbg { background: linear-gradient(135deg, #1d3550, #2a1f3d); padding: 18px 22px; display: flex; gap: 30px; }
+.desktopbg .sc { width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #fff; text-align: center; text-shadow: 0 1px 2px #000; }
+.desktopbg .sc .wrap { position: relative; }
+.desktopbg .sc .arrow { position: absolute; left: -2px; bottom: -2px; width: 14px; height: 14px; background: #fff; border-radius: 2px; color: #000; font-size: 10px; line-height: 14px; text-align: center; }
+.kde { background: #2A2E32; padding: 10px; width: 330px; }
+.kde .item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 4px; color: #eee; font-size: 13px; }
+.kde .item.on { background: #3DAEE9; color: #fff; }
+.kde .item .s { font-size: 11px; color: #bbb; }
+.kde .item.on .s { color: #eef; }
+.kde .gen { width: 22px; height: 22px; border-radius: 4px; background: #555; }
+.tabstrip { background: #1F1E25; padding: 8px 10px 0; display: flex; gap: 4px; }
+.tabstrip .tab { background: #2B2A33; color: #ddd; font-size: 12px; padding: 8px 12px; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px; width: 210px; }
+.tabstrip .tab.on { background: #42414D; color: #fff; }
+.tabstrip .gen { width: 16px; height: 16px; border-radius: 3px; background: #666; }
+
+/* A browser frame for the web client's pages (112, 113) */
+.browser { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--window); }
+.browser .chrome { background: #1F1E25; }
+.browser .bar { display: flex; align-items: center; gap: 10px; padding: 7px 12px 9px; background: #2B2A33; }
+.browser .url { flex: 1; background: #1C1B22; border-radius: 6px; padding: 6px 12px; font-size: 13px; color: #cfcfd6; font-family: Consolas, monospace; }
+.browser .nav3 { color: #aaa; font-size: 14px; letter-spacing: 8px; }
+.browser .page { flex: 1; position: relative; overflow: hidden; }
+.webapp { display: flex; height: 100%; }
+.webapp .sidebar { height: 100%; }
+
+/* The licenses (112) */
+.lic { display: grid; grid-template-columns: 1.4fr 110px 150px 90px; gap: 10px; padding: 8px 12px; font-size: 13px; align-items: center; }
+.lic + .lic { border-top: 1px solid var(--border); }
+.lic .n { font-weight: 600; }
+.lic.head { color: var(--muted); font-size: 11px; letter-spacing: .05em; font-weight: 600; text-transform: uppercase; }
+.lictext { font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.55; color: #e6e3dd; white-space: pre-wrap; }
+.plain { background: #fff; color: #111; height: 100%; padding: 26px 40px; font-family: Consolas, monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow: hidden; }
+
+/* The launch page (113) */
+.launchcard { width: 640px; margin: 120px auto 0; padding: 30px 34px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.steps { display: grid; grid-template-columns: 26px 1fr; gap: 10px 10px; font-size: 14px; color: var(--secondary); line-height: 1.5; }
+.steps .k { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.bare { background: #fff; color: #111; height: 100%; padding: 40px; font-family: "Times New Roman", serif; }

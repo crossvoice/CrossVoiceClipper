@@ -48,13 +48,10 @@ namespace CrossVoiceClipper.Tests;
 /// held: «hold-export» on the input holds the next export's encoding after its first file and answers «held-export», «release-export» lets it go. «Escape from Tarkov» has no
 /// character, so it has nothing to export.</item>
 /// <item><c>reports</c> (L3.7): the first start done, «Mandalorian» and «Escape from Tarkov», and the diagnostics of an afternoon: two errors
-/// that name the project and the library (one with a tool's text, which a report leaves out), a warning and an information event. The
-/// latest release is a file of the fixture's own, 1.0.0, so the version notice shows. «refuse-report» on the input makes the fake
-/// reporting service answer the next reports with its limit (429) and answers «refusing-report», «accept-report» takes it back, and
-/// «reports-count» answers «reports N» with the reports it accepted.</item>
+/// that name the project and the library (one with a tool's text, which the copied diagnostics leave out), a warning and an information
+/// event. The latest release is a file of the fixture's own, 1.0.0, so the version notice shows.</item>
 /// </list>
-/// Every scenario sends reports only to <see cref="Reports"/>, a fake service inside the process: no check can reach CrossVoice
-/// Overlay's real service (D33, D137). Only <c>reports</c> has a latest release to read; the others read none.</summary>
+/// Clipper sends no report (D197). Only <c>reports</c> has a latest release to read; the others read none.</summary>
 static class WebFixture
 {
     public static async Task<int> RunAsync(string scenario, string data, string webRoot, string language)
@@ -140,7 +137,6 @@ static class WebFixture
                 Voices = voices,
                 Extraction = extraction,
                 Exports = exportsOptions,
-                Reports = new ReportsOptions { Endpoint = new Uri("https://reports.fixture.invalid/"), Handler = Reports },
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
@@ -190,41 +186,10 @@ static class WebFixture
                     Console.Out.Flush();
                 }
                 if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
-                // L3.7: the fake reporting service's limit, and how many reports it accepted.
-                if (line.Trim() == "refuse-report") { Reports.Refuse = true; Console.Out.WriteLine("refusing-report"); Console.Out.Flush(); }
-                if (line.Trim() == "accept-report") { Reports.Refuse = false; Console.Out.WriteLine("accepting-report"); Console.Out.Flush(); }
-                if (line.Trim() == "reports-count") { Console.Out.WriteLine("reports " + Reports.Accepted); Console.Out.Flush(); }
             }
         }), app.WaitForShutdownAsync());
         await app.StopAsync();
         return 0;
-    }
-
-    /// <summary>L3.7: the reporting service every scenario sends to, inside the process (never Overlay's real one): it answers with the
-    /// service's receipt, or with its limit while <see cref="Refuse"/> is set.</summary>
-    internal static readonly FakeReportService Reports = new();
-
-    internal sealed class FakeReportService : HttpMessageHandler
-    {
-        public volatile bool Refuse;
-        int _accepted;
-        public int Accepted => Volatile.Read(ref _accepted);
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            if (request.Content is not null) await request.Content.ReadAsByteArrayAsync(cancellationToken);
-            if (Refuse) return Json(HttpStatusCode.TooManyRequests, new { schema = "problem/1", code = "rate_limited", retryable = true });
-            var number = Interlocked.Increment(ref _accepted);
-            var reportId = $"7f3a2c91-0000-4000-8000-{number:D12}";
-            return Json(HttpStatusCode.Created, new
-            {
-                schema = "receipt/1", receiptId = Guid.NewGuid(), reportId, reference = "REF-7F3A2C9" + number.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                clientDraftId = Guid.NewGuid(), receivedUtc = DateTimeOffset.UtcNow, metadataSha256 = new string('A', 64), product = "CrossVoice Clipper",
-            });
-        }
-
-        static HttpResponseMessage Json(HttpStatusCode status, object value) =>
-            new(status) { Content = new StringContent(JsonSerializer.Serialize(value), System.Text.Encoding.UTF8, "application/json") };
     }
 
     /// <summary>L3.7: the «reports» scenario's diagnostics, recorded before the Host starts.</summary>

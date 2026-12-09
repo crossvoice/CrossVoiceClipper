@@ -116,20 +116,12 @@ public static class Display
         return Loc.Has("Error." + code + ".Help") ? Loc.Format("Error." + code + ".Help", args) : Loc.Text("Error." + ErrorCodes.Unexpected + ".Help");
     }
 
-    /// <summary>S10: an event's title in <paramref name="language"/>, as a report gives it to its reader.</summary>
+    /// <summary>S10: an event's title in <paramref name="language"/>, as the copied diagnostics give it to their reader.</summary>
     public static string EventTitleIn(string code, IReadOnlyDictionary<string, string>? args, string language)
     {
         if (Loc.HasIn("Event." + code, language)) return Loc.FormatIn("Event." + code, language, args);
         if (Loc.HasIn("Error." + code + ".Title", language)) return Loc.FormatIn("Error." + code + ".Title", language, args);
         return code;
-    }
-
-    /// <summary>S10: an error's help in <paramref name="language"/>; an event without help gives an empty text.</summary>
-    public static string EventHelpIn(string code, IReadOnlyDictionary<string, string>? args, string language)
-    {
-        if (args?.GetValueOrDefault("reason") is { Length: > 0 } reason && Loc.HasIn("Error." + code + "." + reason + ".Help", language))
-            return Loc.FormatIn("Error." + code + "." + reason + ".Help", language, args);
-        return Loc.HasIn("Error." + code + ".Help", language) ? Loc.FormatIn("Error." + code + ".Help", language, args) : "";
     }
 
     /// <summary>The text of a diagnostics event: its error title, or its event message.</summary>

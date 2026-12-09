@@ -15,7 +15,6 @@ CATALOGS = ROOT / "src" / "CrossVoiceClipper.Desktop" / "Localization"
 
 # key: (English, Spanish)
 TEXT = {
-    "Report.Linux": ("Linux", "Linux"),
     "Tip.3.Linux": ("Deleted projects go to the Trash.", "Los proyectos eliminados van a la Papelera."),
 }
 

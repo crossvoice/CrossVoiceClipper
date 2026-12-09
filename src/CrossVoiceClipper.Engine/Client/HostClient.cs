@@ -261,12 +261,9 @@ public sealed class HostClient : IDisposable
     public Task<int> DiagnosticErrorsAsync(DateTimeOffset since, CancellationToken ct = default) =>
         Get<int>("api/diagnostics/errors?since=" + Uri.EscapeDataString(since.UtcDateTime.ToString("o", System.Globalization.CultureInfo.InvariantCulture)), ct);
 
-    // S10: error reports (D134, D138).
+    // Error reports (D138, D197): gathered here, copied by the client; Clipper sends none.
     public Task<ReportPreviewDto> PreviewReportAsync(ReportPreviewRequest request, CancellationToken ct = default) =>
         Send<ReportPreviewDto>(HttpMethod.Post, "api/reports/preview", request, ct);
-    public Task<ReportSentDto> SendReportAsync(ReportSendRequest request, CancellationToken ct = default) =>
-        Send<ReportSentDto>(HttpMethod.Post, "api/reports/send", request, ct);
-    public Task<IReadOnlyList<ReportSentDto>> SentReportsAsync(CancellationToken ct = default) => Get<IReadOnlyList<ReportSentDto>>("api/reports/sent", ct);
 
     /// <summary>The Host's event stream (server-sent events). Ends when the Host stops or the
     /// token is cancelled.</summary>

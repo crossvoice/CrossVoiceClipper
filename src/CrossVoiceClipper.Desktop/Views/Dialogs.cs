@@ -123,7 +123,7 @@ public sealed class Dialogs
     const string MediaPattern = "*.mp4;*.mkv;*.avi;*.mov;*.webm;*.m4v;*.wmv;*.flv;*.ts;*.mts;*.m2ts;*.mpg;*.mpeg;*.3gp;*.ogv;"
         + "*.mp3;*.wav;*.flac;*.m4a;*.aac;*.ogg;*.oga;*.opus;*.wma;*.aif;*.aiff;*.mka;*.ac3;*.eac3";
 
-    /// <summary>S10 (102 B): the report form, one at a time, over the window that opened it (the diagnostics window).</summary>
+    /// <summary>S11.4b (121 B): «Informar en GitHub», one at a time, over the window that opened it (the diagnostics window).</summary>
     public void ShowReport(ShellViewModel shell, Window? owner = null)
     {
         if (_report is { IsLoaded: true })

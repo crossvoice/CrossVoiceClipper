@@ -47,7 +47,7 @@ public static class HostProgram
             {
                 PipeName = pipe,
                 Loopback = web,
-                Engine = new EngineOptions { DataDirectory = data, Reports = ReportsOptions() },
+                Engine = new EngineOptions { DataDirectory = data },
                 WebRoot = Argument(args, "--web-root") ?? Path.Combine(AppContext.BaseDirectory, "web"),
                 IdleStop = web && !args.Contains("--stay") ? idleOverride ?? IdleStop() : null,
             });
@@ -156,13 +156,6 @@ public static class HostProgram
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
-
-    /// <summary>S10: reports go to CrossVoice Overlay's reporting service; «CROSSVOICE_CLIPPER_REPORTS_ADDRESS» names another one (an http or
-    /// https address) for fixtures and my checks.</summary>
-    static ReportsOptions ReportsOptions() =>
-        Uri.TryCreate(Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_REPORTS_ADDRESS"), UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"
-            ? new ReportsOptions { Endpoint = uri }
-            : new ReportsOptions();
 
     static string? Argument(string[] args, string name)
     {

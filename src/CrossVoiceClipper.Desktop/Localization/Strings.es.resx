@@ -1677,72 +1677,20 @@ Tus clips.</value></data>
   <data name="Nav.Issues.TooltipNew.Other" xml:space="preserve"><value>Ver incidencias y diagnóstico · {count} errores nuevos</value></data>
   <data name="Update.Available" xml:space="preserve"><value>Hay una nueva versión disponible: {version}</value></data>
   <data name="Update.Download" xml:space="preserve"><value>Descargar</value></data>
-  <data name="Report.Open" xml:space="preserve"><value>Enviar informe</value></data>
-  <data name="Report.Caption" xml:space="preserve"><value>Enviar un informe · CrossVoice Clipper</value></data>
-  <data name="Report.Title" xml:space="preserve"><value>Enviar un informe</value></data>
-  <data name="Report.Intro" xml:space="preserve"><value>Cuéntanos qué ha fallado o comparte una idea.</value></data>
-  <data name="Report.Type" xml:space="preserve"><value>Tipo</value></data>
-  <data name="Report.Type.technical" xml:space="preserve"><value>Problema técnico</value></data>
-  <data name="Report.Type.suggestion" xml:space="preserve"><value>Sugerencia</value></data>
-  <data name="Report.Area" xml:space="preserve"><value>Área</value></data>
-  <data name="Report.AreaHint" xml:space="preserve"><value>Elige un área para tu informe.</value></data>
-  <data name="Report.Area.sources" xml:space="preserve"><value>Fuentes</value></data>
-  <data name="Report.Area.voices" xml:space="preserve"><value>Voces</value></data>
-  <data name="Report.Area.extraction" xml:space="preserve"><value>Extracción</value></data>
-  <data name="Report.Area.library" xml:space="preserve"><value>Biblioteca</value></data>
-  <data name="Report.Area.exports" xml:space="preserve"><value>Exportación</value></data>
-  <data name="Report.Area.models-gpu" xml:space="preserve"><value>Modelos y tarjeta gráfica</value></data>
-  <data name="Report.Area.settings" xml:space="preserve"><value>Ajustes</value></data>
-  <data name="Report.Area.performance-startup" xml:space="preserve"><value>Rendimiento e inicio</value></data>
-  <data name="Report.Area.other-technical" xml:space="preserve"><value>Otro problema técnico</value></data>
-  <data name="Report.Area.interface-usability" xml:space="preserve"><value>Interfaz</value></data>
-  <data name="Report.Area.feature-request" xml:space="preserve"><value>Propuesta de función</value></data>
-  <data name="Report.Area.accessibility" xml:space="preserve"><value>Accesibilidad</value></data>
-  <data name="Report.Area.other-feedback" xml:space="preserve"><value>Otros comentarios</value></data>
-  <data name="Report.What" xml:space="preserve"><value>¿Qué ha pasado?</value></data>
-  <data name="Report.Counter" xml:space="preserve"><value>{count} / {max}</value></data>
-  <data name="Report.Contact" xml:space="preserve"><value>Correo de contacto (opcional)</value></data>
-  <data name="Report.ContactPlaceholder" xml:space="preserve"><value>tu@correo.com</value></data>
-  <data name="Report.ContactInvalid" xml:space="preserve"><value>Escribe un correo válido o déjalo vacío.</value></data>
-  <data name="Report.ContactHint" xml:space="preserve"><value>Solo lo usaremos si necesitamos preguntarte algo sobre este informe. Sin cuenta, es la única forma de responderte.</value></data>
-  <data name="Report.WhatGoes" xml:space="preserve"><value>Lo que se enviará</value></data>
-  <data name="Report.Size" xml:space="preserve"><value>≈ {size}</value></data>
-  <data name="Report.Clipper" xml:space="preserve"><value>Clipper</value></data>
-  <data name="Report.Windows" xml:space="preserve"><value>Windows</value></data>
-  <data name="Report.Gpu" xml:space="preserve"><value>Gráfica</value></data>
-  <data name="Report.NoGpu" xml:space="preserve"><value>No se encontró una tarjeta NVIDIA</value></data>
-  <data name="Report.Driver" xml:space="preserve"><value>controlador {version}</value></data>
+  <data name="Report.Open" xml:space="preserve"><value>Informar en GitHub</value></data>
+  <data name="Report.Caption" xml:space="preserve"><value>Informar en GitHub · CrossVoice Clipper</value></data>
+  <data name="Report.Title" xml:space="preserve"><value>Informar en GitHub</value></data>
+  <data name="Report.Intro" xml:space="preserve"><value>Este es el texto que se copiará, tal cual. Pégalo en la incidencia y escribe arriba qué ha pasado.</value></data>
+  <data name="Report.WhatGoes" xml:space="preserve"><value>Lo que se copiará · en inglés, para quien lo lea</value></data>
+  <data name="Report.Summary" xml:space="preserve"><value>{count} errores y avisos · ≈ {size}</value></data>
   <data name="Report.Events.Title.Loading" xml:space="preserve"><value>Reuniendo los errores y avisos…</value></data>
-  <data name="Report.Events.Title" xml:space="preserve"><value>Errores y avisos de los últimos 7 días ({count})</value></data>
-  <data name="Report.Events.Newest" xml:space="preserve"><value>Van los {count} más recientes de {total}.</value></data>
-  <data name="Report.Events.None" xml:space="preserve"><value>Sin errores ni avisos en los últimos 7 días.</value></data>
-  <data name="Report.Field.Time" xml:space="preserve"><value>Hora</value></data>
-  <data name="Report.Field.Data" xml:space="preserve"><value>Datos</value></data>
-  <data name="Report.Field.Detail" xml:space="preserve"><value>Detalle</value></data>
-  <data name="Report.DetailRemoved" xml:space="preserve"><value>texto de una herramienta, quitado</value></data>
-  <data name="Report.Never" xml:space="preserve"><value>Nunca se envía audio, transcripciones, textos de clips ni perfiles de voz. Los nombres de tus proyectos, archivos y personajes y las rutas de tu equipo se sustituyen.</value></data>
-  <data name="Report.Consent" xml:space="preserve"><value>Al enviarlo, este informe se comparte con CrossVoice, sin cuenta.</value></data>
-  <data name="Report.NoticeLink" xml:space="preserve"><value>Aviso de privacidad</value></data>
-  <data name="Report.TextKept" xml:space="preserve"><value>Tu texto sigue en el formulario.</value></data>
-  <data name="Report.Sent.Title" xml:space="preserve"><value>Informe enviado · {reference}</value></data>
-  <data name="Report.Sent.TitleNoReference" xml:space="preserve"><value>Informe enviado</value></data>
-  <data name="Report.Sent.Text" xml:space="preserve"><value>Gracias. Si dejaste tu correo, te escribiremos ahí si necesitamos algo. Guarda la referencia si quieres mencionarlo.</value></data>
-  <data name="Report.SentLink" xml:space="preserve"><value>Informes enviados ({count})</value></data>
-  <data name="Report.Send" xml:space="preserve"><value>Enviar informe</value></data>
-  <data name="Report.Sending" xml:space="preserve"><value>Enviando…</value></data>
+  <data name="Report.Never" xml:space="preserve"><value>Nunca se incluyen audio, transcripciones, textos de clips ni perfiles de voz. Los nombres de tus proyectos, archivos y personajes y las rutas de tu equipo se sustituyen. Clipper no envía nada: lo publicas tú.</value></data>
+  <data name="Report.Public" xml:space="preserve"><value>Las incidencias de GitHub son públicas. Revisa el texto antes de publicarlo.</value></data>
+  <data name="Report.Copy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="Report.Copied" xml:space="preserve"><value>Copiado</value></data>
+  <data name="Report.CopyOpen" xml:space="preserve"><value>Copiar y abrir GitHub</value></data>
+  <data name="Report.CopyFailed" xml:space="preserve"><value>No se pudo copiar. Selecciona el texto y cópialo a mano. GitHub no se ha abierto.</value></data>
   <data name="Report.Retry" xml:space="preserve"><value>Reintentar</value></data>
-  <data name="Report.Discard.Caption" xml:space="preserve"><value>Enviar un informe</value></data>
-  <data name="Report.Discard.Question" xml:space="preserve"><value>¿Descartar el informe?</value></data>
-  <data name="Report.Discard.Consequence" xml:space="preserve"><value>Lo que has escrito no se ha enviado y se perderá.</value></data>
-  <data name="Report.Discard.Action" xml:space="preserve"><value>Descartar</value></data>
-  <data name="Report.Discard.Keep" xml:space="preserve"><value>Seguir escribiendo</value></data>
-  <data name="Report.Notice.Caption" xml:space="preserve"><value>Aviso de privacidad · CrossVoice Clipper</value></data>
-  <data name="Report.Notice.Title" xml:space="preserve"><value>Aviso sobre los informes de CrossVoice Clipper</value></data>
-  <data name="Report.Notice.Text" xml:space="preserve"><value>Un informe solo se envía cuando pulsas «Enviar informe», después de ver todo lo que contiene. Nunca lleva audio, transcripciones, textos de clips ni perfiles de voz, y los nombres de tus proyectos, archivos y personajes y las rutas de tu equipo se sustituyen.</value></data>
-  <data name="Report.SentList.Caption" xml:space="preserve"><value>Informes enviados · CrossVoice Clipper</value></data>
-  <data name="Report.SentList.Title" xml:space="preserve"><value>Informes enviados desde este equipo</value></data>
-  <data name="Report.SentList.Empty" xml:space="preserve"><value>Todavía no has enviado ningún informe desde este equipo.</value></data>
-  <data name="Report.SentList.Note" xml:space="preserve"><value>Solo en este equipo: la fecha, el tipo, el área, el principio del texto y la referencia de los últimos 20.</value></data>
   <data name="Report.Token.project" xml:space="preserve"><value>proyecto</value></data>
   <data name="Report.Token.source" xml:space="preserve"><value>fuente</value></data>
   <data name="Report.Token.file" xml:space="preserve"><value>archivo</value></data>
@@ -1759,23 +1707,8 @@ Tus clips.</value></data>
   <data name="Report.Token.user" xml:space="preserve"><value>usuario</value></data>
   <data name="Report.Token.computer" xml:space="preserve"><value>equipo</value></data>
   <data name="Report.Token.removed" xml:space="preserve"><value>texto de una herramienta, quitado</value></data>
-  <data name="Error.report.invalid.Title" xml:space="preserve"><value>No se puede enviar este informe.</value></data>
-  <data name="Error.report.invalid.Help" xml:space="preserve"><value>Revisa el texto, el área y el correo, y vuelve a intentarlo.</value></data>
-  <data name="Error.report.draft_expired.Title" xml:space="preserve"><value>El informe tuvo que reunirse de nuevo.</value></data>
-  <data name="Error.report.draft_expired.Help" xml:space="preserve"><value>Clipper ha vuelto a reunir los errores y avisos. Revisa lo que se enviará y pulsa «Reintentar».</value></data>
-  <data name="Error.report.unreachable.Title" xml:space="preserve"><value>No se pudo enviar el informe.</value></data>
-  <data name="Error.report.unreachable.Help" xml:space="preserve"><value>No hay conexión con el servidor de CrossVoice. Vuelve a intentarlo cuando tengas conexión.</value></data>
-  <data name="Error.report.refused.Title" xml:space="preserve"><value>El servidor de CrossVoice no aceptó el informe.</value></data>
-  <data name="Error.report.refused.Help" xml:space="preserve"><value>Puedes volver a intentarlo más tarde.</value></data>
-  <data name="Error.report.limit.Title" xml:space="preserve"><value>Se ha alcanzado el límite de informes por ahora.</value></data>
-  <data name="Error.report.limit.Help" xml:space="preserve"><value>Vuelve a intentarlo más tarde.</value></data>
-  <data name="Error.report.failed.Title" xml:space="preserve"><value>El servidor de CrossVoice no pudo recibir el informe.</value></data>
-  <data name="Error.report.failed.Help" xml:space="preserve"><value>Vuelve a intentarlo más tarde.</value></data>
-  <data name="Event.report.sent" xml:space="preserve"><value>Informe enviado a CrossVoice: {reference}</value></data>
   <data name="Event.update.available" xml:space="preserve"><value>Hay una nueva versión de Clipper: {version}</value></data>
   <data name="Event.update.check_failed" xml:space="preserve"><value>No se pudo comprobar si hay una versión nueva</value></data>
-  <data name="Report.Events.Title.Failed" xml:space="preserve"><value>No se pudieron reunir los errores y avisos. Pulsa «Reintentar».</value></data>
-  <data name="Report.ErrorStatus" xml:space="preserve"><value>Respuesta: {status}</value></data>
   <data name="Event.update.current" xml:space="preserve"><value>Clipper está al día (última versión publicada: {version})</value></data>
   <data name="Error.host.data_in_use.Title" xml:space="preserve"><value>CrossVoice Clipper ya está abierto</value></data>
   <data name="Error.host.data_in_use.Help" xml:space="preserve"><value>Solo puede haber uno abierto a la vez con tu biblioteca. Usa el que está abierto, o ciérralo antes.</value></data>
@@ -1858,7 +1791,6 @@ Tus clips.</value></data>
   <data name="Web.Files.ManyHint" xml:space="preserve"><value>Ctrl o Mayús para elegir varios; solo se ven vídeos y audios</value></data>
   <data name="Web.Files.NothingMedia" xml:space="preserve"><value>Aquí no hay carpetas, vídeos ni audios.</value></data>
   <data name="Web.Extraction.Pill.Waiting" xml:space="preserve"><value>● En espera · {done} de {total}</value></data>
-  <data name="Report.Linux" xml:space="preserve"><value>Linux</value></data>
   <data name="Tip.3.Linux" xml:space="preserve"><value>Los proyectos eliminados van a la Papelera.</value></data>
   <data name="Models.Gpu.BelowFloor" xml:space="preserve"><value>por debajo del mínimo</value></data>
   <data name="Models.Gpu.BelowFloorBanner.Title" xml:space="preserve"><value>Tu tarjeta gráfica está por debajo del mínimo</value></data>

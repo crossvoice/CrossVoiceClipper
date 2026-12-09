@@ -353,12 +353,6 @@ export const ErrorCodes = {
   ExportFileInUse: "export.file_in_use",
   ExportIncomplete: "export.incomplete",
   ExportToolsMissing: "export.tools_missing",
-  ReportInvalid: "report.invalid",
-  ReportDraftExpired: "report.draft_expired",
-  ReportUnreachable: "report.unreachable",
-  ReportRefused: "report.refused",
-  ReportLimit: "report.limit",
-  ReportFailed: "report.failed",
   FilesNotFound: "files.not_found",
   FilesAccessDenied: "files.access_denied",
   FilesNameInvalid: "files.name_invalid",
@@ -451,7 +445,6 @@ export const EventCodes = {
   ProjectRestored: "project.restored",
   DiagnosticsDayFull: "diagnostics.day_full",
   LibraryMoveRecovered: "library.move_recovered",
-  ReportSent: "report.sent",
   UpdateAvailable: "update.available",
   UpdateCheckFailed: "update.check_failed",
   UpdateCurrent: "update.current",
@@ -1120,18 +1113,10 @@ export interface ReclassifyProgressDto {
 }
 
 export const ReportCatalog = {
-  CatalogVersion: "clipper-areas/1",
-  Technical: "technical",
-  Suggestion: "suggestion",
-  MaxText: 6000,
-  NoticeVersion: "clipper-reports-1",
   MaxEvents: 300,
-  SentKept: 20,
+  IssueAddress: "https://github.com/crossvoice/CrossVoiceClipper/issues/new?template=bug_report.yml",
+  MaxIssueText: 60000,
 } as const;
-
-export const ReportCatalogTechnicalAreas = ["sources","voices","extraction","library","exports","models-gpu","settings","performance-startup","other-technical"] as const;
-
-export const ReportCatalogSuggestionAreas = ["interface-usability","feature-request","accessibility","other-feedback"] as const;
 
 export const ReportCatalogTokenKinds = ["project","source","file","folder","character","template","category","profile","link","name","value","library","export","user","computer","removed"] as const;
 
@@ -1144,13 +1129,7 @@ export interface ReportEventDto {
   detailRemoved: boolean;
 }
 
-export interface ReportEventTextDto {
-  title: string;
-  help: string;
-}
-
 export interface ReportPreviewDto {
-  draftId: string;
   system: ReportSystemDto;
   events: ReportEventDto[];
   errors: number;
@@ -1160,23 +1139,6 @@ export interface ReportPreviewDto {
 export interface ReportPreviewRequest {
   language: string;
   words: Record<string, string>;
-}
-
-export interface ReportSendRequest {
-  draftId: string;
-  type: string;
-  area: string;
-  text: string;
-  contact: string | null;
-  texts: ReportEventTextDto[];
-}
-
-export interface ReportSentDto {
-  sentUtc: string;
-  type: string;
-  area: string;
-  excerpt: string;
-  reference: string | null;
 }
 
 export interface ReportSystemDto {

@@ -1,47 +1,27 @@
 namespace CrossVoiceClipper.Engine.Contracts;
 
-/// <summary>S10 (D134, D135): the types and areas a report is classified with. The ids travel to Overlay's reporting
-/// service in Clipper's classification catalog; the Desktop names them from its catalogs («Report.Area.&lt;id&gt;»).</summary>
+/// <summary>Error reports (S10, D138; S11.4b, D197): what the diagnostics a GitHub issue carries hold, and where the issue opens.</summary>
 public static class ReportCatalog
 {
-    public const string CatalogVersion = "clipper-areas/1";
-    public const string Technical = "technical";
-    public const string Suggestion = "suggestion";
-
-    public static readonly IReadOnlyList<string> TechnicalAreas =
-        ["sources", "voices", "extraction", "library", "exports", "models-gpu", "settings", "performance-startup", "other-technical"];
-
-    public static readonly IReadOnlyList<string> SuggestionAreas =
-        ["interface-usability", "feature-request", "accessibility", "other-feedback"];
-
-    public static IReadOnlyList<string> AreasOf(string type) => type switch
-    {
-        Technical => TechnicalAreas,
-        Suggestion => SuggestionAreas,
-        _ => [],
-    };
-
-    /// <summary>The longest text a report takes, as Overlay's service does.</summary>
-    public const int MaxText = 6000;
-
-    /// <summary>The consent notice a report is shown under (sheet 104 case 7); sent with each report.</summary>
-    public const string NoticeVersion = "clipper-reports-1";
-
     /// <summary>At most this many errors and warnings of the last 7 days go in a report, the newest ones (D138 point 3).</summary>
     public const int MaxEvents = 300;
 
-    /// <summary>The reports sent from this PC that are remembered, newest first (point 7).</summary>
-    public const int SentKept = 20;
+    /// <summary>The new issue «Informar en GitHub» opens: the bug report form, with no data in the address (D197).</summary>
+    public const string IssueAddress = "https://github.com/crossvoice/CrossVoiceClipper/issues/new?template=bug_report.yml";
 
-    /// <summary>The kinds of the words that replace names and paths (point 4). The Desktop gives each its word in the
-    /// interface language, so a report reads «‹archivo 3›» in Spanish and «‹file 3›» in English.</summary>
+    /// <summary>The most characters the copied text takes: GitHub refuses an issue body over 65,536, and the user writes the rest.</summary>
+    public const int MaxIssueText = 60_000;
+
+    /// <summary>The kinds of the words that replace names and paths (point 4). The client gives each its word, so the text reads
+    /// «‹file 3›».</summary>
     public static readonly IReadOnlyList<string> TokenKinds =
         ["project", "source", "file", "folder", "character", "template", "category", "profile", "link", "name", "value",
          "library", "export", "user", "computer", "removed"];
 }
 
-/// <summary>Asks the Engine to gather what a report would carry: <see cref="Words"/> holds, for every
-/// <see cref="ReportCatalog.TokenKinds"/> kind, the word in <see cref="Language"/> that names a replaced value.</summary>
+/// <summary>Asks the Engine to gather what a report carries: <see cref="Words"/> holds, for every
+/// <see cref="ReportCatalog.TokenKinds"/> kind, the word that names a replaced value; <see cref="Language"/> is the interface
+/// language the report names.</summary>
 public sealed record ReportPreviewRequest(string Language, IReadOnlyDictionary<string, string> Words);
 
 /// <summary>The PC facts a report carries (point 3).</summary>
@@ -52,17 +32,6 @@ public sealed record ReportSystemDto(string ClipperVersion, string Language, str
 public sealed record ReportEventDto(DateTimeOffset Time, string Level, string Code, IReadOnlyDictionary<string, string> Args, string? Detail,
     bool DetailRemoved);
 
-/// <summary>What a report will carry besides what the user writes, frozen as draft <see cref="DraftId"/>: sending that draft
-/// sends exactly these events (point 5). <see cref="Errors"/> and <see cref="Warnings"/> count the last 7 days; at most
-/// <see cref="ReportCatalog.MaxEvents"/> of them are in <see cref="Events"/>.</summary>
-public sealed record ReportPreviewDto(Guid DraftId, ReportSystemDto System, IReadOnlyList<ReportEventDto> Events, int Errors, int Warnings);
-
-/// <summary>An event's text in English, for the person who reads the report: its title and help with the replaced values.</summary>
-public sealed record ReportEventTextDto(string Title, string Help);
-
-/// <summary>Sends draft <see cref="DraftId"/> with what the user wrote. <see cref="Texts"/> holds one entry per draft event,
-/// in order.</summary>
-public sealed record ReportSendRequest(Guid DraftId, string Type, string Area, string Text, string? Contact, IReadOnlyList<ReportEventTextDto> Texts);
-
-/// <summary>A report sent from this PC (sheet 104 cases 2 and 3): only here, with the beginning of its text.</summary>
-public sealed record ReportSentDto(DateTimeOffset SentUtc, string Type, string Area, string Excerpt, string? Reference);
+/// <summary>What a report carries. <see cref="Errors"/> and <see cref="Warnings"/> count the last 7 days; at most
+/// <see cref="ReportCatalog.MaxEvents"/> of them are in <see cref="Events"/>, newest first.</summary>
+public sealed record ReportPreviewDto(ReportSystemDto System, IReadOnlyList<ReportEventDto> Events, int Errors, int Warnings);

@@ -1,0 +1,14 @@
+/* Slice L3.2 additions on top of clipper.css, the approved slice sheets, l2.css and l31.css (2026-12-08):
+   only what screens 141 and 142 need (the working banner, the multiple file choice, the drop zone and the upload rows). */
+.work-banner { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border: 1px solid #2b5a8a; border-radius: 8px; background: var(--selected-soft); margin-bottom: 14px; }
+.work-banner .t { font-weight: 600; font-size: 14px; }
+.work-banner .s { color: var(--secondary); font-size: 13px; margin-top: 2px; }
+.fb .r.files { grid-template-columns: 22px 22px 1fr 110px 90px; }
+.ck { width: 16px; height: 16px; border: 1.5px solid var(--secondary); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; }
+.ck.on { background: var(--accent); border-color: var(--accent); }
+.dropzone { position: absolute; inset: 160px 24px 24px 24px; border: 2px dashed #6b5730; border-radius: 12px; background: rgba(28,24,16,.92);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.dropzone .t { font-size: 22px; font-weight: 600; }
+.dropzone .s { color: var(--secondary); font-size: 14px; max-width: 620px; line-height: 1.5; }
+.uprow { display: grid; grid-template-columns: 22px 1fr 220px 70px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #1d1d21; font-size: 13px; }
+.caption-l32 { position: absolute; font-size: 12px; color: var(--muted); border-left: 2px solid var(--border); padding-left: 10px; line-height: 1.5; }

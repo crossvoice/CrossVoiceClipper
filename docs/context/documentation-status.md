@@ -1,0 +1,279 @@
+# Documentation status
+
+Authority index: which document governs each topic and in which version. Update it when
+a version or a responsibility changes.
+
+| Topic | Document | Version | Status |
+| --- | --- | --- | --- |
+| Product | [Product Design](../source/product/product-design.md) | 0.30 | Settled (D54), updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D116–D121, D133–D136, D138, D140, D143–D145, D197 and D199 |
+| Architecture | [Technical Architecture](../source/technical/technical-architecture.md) | 0.56 | Settled (D54), updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D114, D116–D121, the S0 foundation design, the S1 models design (§8), the S2 categories design (§9), the S3 sources design (§10), the S4 preparation and voices design (§11) the S5 extraction design (§12, as built and reviewed), the S7 editing design (§13, as built) the S8 exports design (§14, as built) s8.1's split-model import and model failures (§8, §12, §13), s8.3's retry of every failed file (§12) the S9 robustness design (§15, as built, D127–D131) and the S10 reports and version notice design (§16, as built, D133–D138), Windows and Linux in §1 (D140, D141), the L1 portable Engine and Host design (§17, as built and checked on Linux), the L2 web client (§18, as built and finished, D147–D149), the L3.1 web parity for S2 (§19, as built and finished, D150–D155), the L3.2 web parity for sources (§20, as built and finished, D156–D159), the L3.3 web parity for voices (§21, as built and finished, D160–D161), the L3.4 web parity for extraction (§22, as built and finished, D162–D163), the L3.5 web parity for the Library (§23, as built and finished, D164–D165), the L3.6 web parity for exports (§24, as built and finished, D166–D169), the L3.7 web parity for Incidencias, reports and the version notice (§25, as built and finished, D170–D171), the S11.1 release readiness (§26, as built and finished, D172–D177), and the S11.2 Windows installer (§27, as built and finished, D178–D183), and the S11.3 Linux package (§28, as built and finished, D184–D188), and the S11.4 public repository, CI and signing (§29, as built, D189–D195), and S11.4b «Informar en GitHub» (§30, D197–D199) |
+| Slice plan | [ROADMAP](../crossvoice-clipper/ROADMAP.md) | SD, S0–S10, L0–L3, S11 | Settled (D54); the Linux and web milestone L0–L3 added before S11 (D140) |
+| Current state | [PROJECT_STATE](../crossvoice-clipper/PROJECT_STATE.md) | — | Current |
+| Decisions | [DECISIONS](../crossvoice-clipper/DECISIONS.md) | D1–D200 | Current |
+| Next steps | [NEXT_STEPS](../crossvoice-clipper/NEXT_STEPS.md) | — | Current |
+| Chronology | [EXPERIMENT_LOG](../crossvoice-clipper/EXPERIMENT_LOG.md) | — | Current |
+| Origin | [Prototype assessment](../origin/PROTOTYPE-ASSESSMENT-20261118.md) | 2026-11-18 | Historical reference |
+| Visual system | [VISUAL-SYSTEM](../design/visual-system/VISUAL-SYSTEM.md) | SD + S0 components | Settled (D56, D58) |
+| Mockups | [SD visual direction](../design/sd-visual-direction-20261118/README.md) | 2026-11-18 | Kept (D55, D56) |
+| Mockups | [S0 foundation](../design/s0-foundation-20261118/README.md) | 2026-11-18 | Chosen (D58, D59) |
+| Mockups | [S1 models](../design/s1-models-20261118/README.md) | 2026-11-18 | Chosen (D65), redrawn and kept (D67) |
+| Measurement | [S1 model hosting](../crossvoice-clipper/reports/S1-MODEL-HOSTING-20261118.md) | 2026-11-18 | Decided: option B (D63) |
+| Mockups | [S2 categories](../design/s2-categories-20261118/README.md) | 2026-11-18 | Chosen (D69); 34 B removed by D83 |
+| Definitions | [S2 built-in templates](../crossvoice-clipper/reports/s2-category-definitions/REVIEW.md) | 2026-11-18 | Settled (D43, D70, D71) |
+| Mockups | [S3 sources](../design/s3-sources-20261118/README.md) | 2026-11-18 | Chosen (D80) |
+| Mockups | [S4 voices](../design/s4-voices-20261119/README.md) | 2026-11-19 | Chosen (D87) |
+| Mockups | [S5 extraction](../design/s5-extraction-20261119/README.md) | 2026-11-19 | Chosen (D105) |
+| Mockups | [S7 editing in the Library](../design/s7-library-editing-20261119/README.md) | 2026-11-19 | 71 A chosen (D111), behavior settled (D112) |
+| Mockups | [S8 exports](../design/s8-exports-20261120/README.md) | 2026-11-20 | 81 B and 82 B chosen (D120), behavior settled with two changes (D121) |
+| Mockups | [S9 robustness](../design/s9-robustness-20261207/README.md) | 2026-12-07 | 91 A chosen, behavior and notices settled (D131) |
+| Audit | [L1 portable Engine and Host](../crossvoice-clipper/reports/L1-AUDIT-20261208.md) | 2026-12-08 | Source reading and a `net10.0` analyzer build; applied in L1 |
+| Audit | [L2 web client foundation](../crossvoice-clipper/reports/L2-AUDIT-20261208.md) | 2026-12-08 | Opening audit; applied in L2 |
+| Mockups | [L2 web client](../design/l2-web-20261208/README.md) | 2026-12-08 | 121 A, 122 A and 123 A chosen (D147), behavior settled (D148) |
+| Audit | [L3.1 categories, templates and settings in the web client](../crossvoice-clipper/reports/L3.1-AUDIT-20261208.md) | 2026-12-08 | Opening audit; applied in L3.1 |
+| Mockups | [L3.1 web client](../design/l3.1-web-20261208/README.md) | 2026-12-08 | 131 A chosen (D150), Ajustes' rows (D151), behavior settled (D152) |
+| Audit | [L3.2 sources in the web client](../crossvoice-clipper/reports/L3.2-AUDIT-20261208.md) | 2026-12-08 | Opening audit; applied in L3.2 |
+| Mockups | [L3.2 web client](../design/l3.2-web-20261208/README.md) | 2026-12-08 | 141 A and 142 A chosen (D156, D157), behavior settled (D158) |
+| Audit | [L3.3 voices in the web client](../crossvoice-clipper/reports/L3.3-AUDIT-20261208.md) | 2026-12-08 | Opening audit; no mockups, behavior settled (D160); applied in L3.3 |
+| Audit | [S11.3 Linux package](../crossvoice-clipper/reports/S11.3-AUDIT-20261209.md) | 2026-12-09 | Opening audit; text samples instead of mockups; choices D184–D187; applied in S11.3 |
+| Audit | [L3.4 extraction in the web client](../crossvoice-clipper/reports/L3.4-AUDIT-20261209.md) | 2026-12-09 | Opening audit; no mockups, behavior settled (D162); applied in L3.4 |
+| Audit | [L3.5 the Library in the web client](../crossvoice-clipper/reports/L3.5-AUDIT-20261209.md) | 2026-12-09 | Opening audit; no mockups, behavior settled (D164); applied in L3.5 |
+| Audit | [S11.4b report on GitHub](../crossvoice-clipper/reports/S11.4b-AUDIT-20261209.md) | 2026-12-09 | Opening audit; Clipper sends no report and nothing of the report server stays (D197), the public repository from one commit (D198); applied in S11.4b |
+| Mockups | [S11.4b report on GitHub](../design/s11.4b-github-20261209/README.md) | 2026-12-09 | 121 B and sheet 122 chosen (D199) |
+| Audit | [L3.6 exports in the web client](../crossvoice-clipper/reports/L3.6-AUDIT-20261209.md) | 2026-12-09 | Opening audit; no mockups, behavior settled (D166), Overlay's 10-minute limit (D167); applied in L3.6 |
+| Audit | [L3.7 Incidencias, reports and the version notice in the web client](../crossvoice-clipper/reports/L3.7-AUDIT-20261209.md) | 2026-12-09 | Opening audit; no mockups, a page with the form as a dialog and the behavior settled (D170); applied in L3.7 |
+| Audit | [S9 robustness, retention and performance](../crossvoice-clipper/reports/S9-AUDIT-20261207.md) | 2026-12-07 | Source reading; applied in S9 |
+| Mockups | [S10 reports and version notice](../design/s10-reports-20261207/README.md) | 2026-12-07 | 101 A, 102 B and 103 A chosen, behavior settled (D138) |
+| Audit | [S10 error reports and version notice](../crossvoice-clipper/reports/S10-AUDIT-20261207.md) | 2026-12-07 | Source reading of Clipper and Overlay (read-only) |
+| Measurement | [S9 classifier line format](../crossvoice-clipper/reports/S9-CLASSIFIER-FORMAT-20261207.md) | 2026-12-07 | Applied: sentences (D130) |
+| Contract | [S8 Overlay `.cvo` import](../crossvoice-clipper/reports/S8-CVO-CONTRACT-20261120.md) | 2026-11-20 | Source reading, checked with the installed Overlay's import code |
+| Measurement | [S4 voices on the fixtures](../../.local/evidence/s4-20261119/measure/report.md) (local evidence; scripts in `research/s4-voices/`) | 2026-11-19 | Applied: D88, single-voice grouping at 0.80, centroid matcher |
+
+## 2026-11-19 · S3 done
+
+I closed slice S3 (D84) with the changes of my check (D81–D83), which Product
+Design 0.19 and Technical Architecture 0.24 (§9, §10) describe.
+
+## 2026-11-19 · S3 check: live templates
+
+In my check of S3: the doubtful-language rule (D81), changing a project's template (D82)
+and templates without versions (D83). Product Design 0.19 and Technical Architecture 0.24 (§9)
+describe the templates as they are now.
+
+## 2026-11-18 · S2 done
+
+I closed slice S2 (D75) after the changes D72–D74, which Product Design 0.18 and
+Technical Architecture 0.21 (§9) describe.
+
+## 2026-11-18 · S2 candidate built
+
+Product Design 0.18 and Technical Architecture 0.21 (§9) describe slice S2. The S2 candidate is
+built and not yet tried by hand.
+
+## 2026-11-18 · S2 started
+
+I started slice S2. Its mockups and the draft definitions of the built-in templates
+are drawn; nothing is built yet.
+
+## 2026-11-18 · S1 done (D68)
+
+I closed slice S1. Two display defects from my check are corrected and
+logged. S1 is recorded in commit `9609dba`.
+
+## 2026-11-18 · S1 candidate built
+
+Technical Architecture 0.20 adds the S1 models design (§8). The S1 candidate is built and
+not yet tried by hand.
+
+## 2026-11-18 · NVIDIA only and S1 screens (D64, D65)
+
+The first version supports NVIDIA only (D64); Product Design 0.17 and Technical
+Architecture 0.19 record it. I chose S1 screens 21 A, 22 B and 23 A (D65).
+
+## 2026-11-18 · Model hosting decided (D63)
+
+I chose option B, the Python inference process with the prototype's models (D63).
+Technical Architecture 0.18 records it.
+
+## 2026-11-18 · Minimum GPUs (D62)
+
+Product Design 0.16 and Technical Architecture 0.17 record the minimum GPUs: NVIDIA GeForce
+RTX 3070 or newer and AMD Radeon RX 7000 or newer (D62). Intel is out of scope.
+
+## 2026-11-18 · GPU only (D61)
+
+Product Design 0.15 and Technical Architecture 0.16 record that Clipper processes on the GPU
+only (D61). The S1 measurement report and mockups are still to review.
+
+## 2026-11-18 · S0 done
+
+I tried the S0 candidate with the D59 corrections and the loading screen, and
+closed slice S0 (D60).
+
+## 2026-11-18 · S0 foundation built
+
+Slice S0's candidate is built and not yet tried by hand. The Technical Architecture
+moves to 0.15 with the foundation design (§7). The visual system gains the S0 components
+chosen in D58.
+
+## 2026-11-18 · S0 screens chosen
+
+I chose the S0 screens and their behavior (D58): unique
+project names, rename that renames the subfolder, delete to the Recycle Bin, two options
+for a library folder change, and 7-day diagnostics. The Product Design and the
+Technical Architecture move to 0.14.
+
+## 2026-11-18 · Windows only
+
+After weighing Linux support, I keep Clipper Windows only (D57). The Product
+Design and the Technical Architecture move to 0.13 to state the platform explicitly;
+the roadmap does not change.
+
+## 2026-11-18 · Slice SD done
+
+I kept screens 09 and 10 and closed SD (D56).
+
+## 2026-11-18 · SD screens chosen
+
+I chose screens 01–08 (D55). The chosen screens and the visual system are the
+reference for later slices, which still start with detailed mockups before building.
+
+## 2026-11-18 · Slice SD ready
+
+The visual system and the SD mockups are in `docs/design/`. They become binding once
+I choose an alternative per screen and close SD.
+
+## 2026-11-18 · Settled plan
+
+I settle the roadmap, the Product Design 0.12 and the Technical
+Architecture 0.12 (D54). Content that came from the prototype assessment is now part of
+the settled design.
+
+## 2026-11-18 · Structure, Overlay code and visual design
+
+Decisions D50–D53 set:
+
+- three main projects, with layers inside the Engine;
+- Overlay's conventions without code dependencies, with any Overlay change done as a
+  separate task in its repository;
+- PNG mockups in an initial visual phase and in each slice with interface work;
+- HTML-rendered mockups based on Overlay's latest published version.
+
+The roadmap gains slice SD and a visual design gate.
+The Product Design and the Technical Architecture move to 0.12.
+
+## 2026-11-18 · Remaining decisions and end-to-end roadmap
+
+Decisions D42–D49 close every product decision for the first version:
+
+- model hosting measured in S1;
+- category definitions drafted from the prototype's suggestions;
+- a recommended list for the LLM only;
+- export encoding;
+- a minimal `.cvo`;
+- Clipper-marked error reports;
+- the catalog fields;
+- first-version acceptance.
+
+A new [ROADMAP](../crossvoice-clipper/ROADMAP.md) plans twelve slices, S0–S11. The
+Product Design and the Technical Architecture move to 0.11.
+
+## 2026-11-18 · Visual identity, queues and version notice
+
+Decisions D39–D41 set:
+
+- Overlay's visual language with a blue accent, and color themes that follow Overlay's;
+- one extraction queue per project;
+- a new-version notice like Overlay's.
+
+The Product Design and the Technical Architecture move to 0.10.
+
+## 2026-11-18 · Special sounds, category switches, review and models
+
+Decisions D35–D38 set:
+
+- the four special sound groups;
+- per-project category switches;
+- a review screen like the prototype's, which replaces the assessment's keyboard and
+  batch proposal;
+- a guided model download with a maintained list of recommended models.
+
+The Product Design and the Technical Architecture move to 0.9.
+
+## 2026-11-18 · Hardware, translation, error reports and distribution
+
+Decisions D31–D34 set:
+
+- vendor-neutral GPU support (NVIDIA, AMD, Intel), with only NVIDIA testable;
+- clip text translation into the interface language;
+- consented error reports, without audio or transcripts (since S11.4b, D197, the user posts them on GitHub);
+- an independent application linked from Overlay.
+
+The Product Design and the Technical Architecture move to 0.8.
+
+## 2026-11-18 · Built-in templates and export profiles
+
+Decisions D27–D30 set:
+
+- one character per `.cvo` export, on a single page;
+- the built-in category templates «Game communication» (the prototype's categories)
+  and «Squire Boy» (the commands of Overlay's Squire Boy Profile);
+- four built-in export profiles;
+- the catalog in JSON and CSV.
+
+The Product Design and the Technical Architecture move to 0.7.
+
+## 2026-11-18 · Overlay mapping, publication, sources and naming
+
+Decisions D23–D26 set:
+
+- the `.cvo` mapping: categories as commands, clips as variants, with playback left
+  to Overlay;
+- automatic publication of safe clips only;
+- files, folders and individual YouTube or Twitch links as sources;
+- the prototype's fixed export file naming, which narrows D17.
+
+The Product Design and the Technical Architecture move to 0.6.
+
+## 2026-11-18 · Duration, masters, template versions and model changes
+
+Decisions D19–D22 set:
+
+- a global clip duration limit, 10 s by default;
+- 48 kHz mono WAV masters, with Opus audio in `.cvo` exports;
+- versioned category templates updated only on explicit request;
+- pending clips kept and marked when the global model changes.
+
+They resolve the open questions of D12 and D11. The Product Design and the Technical
+Architecture move to 0.5.
+
+## 2026-11-18 · Thresholds, library, exports and language
+
+Decisions D15–D18 add:
+
+- a recognition threshold per voice, starting from a global default;
+- a global library folder with one subfolder per project;
+- global export profiles in any audio format plus `.cvo`, which extends D8;
+- automatic language detection per source.
+
+Clips now keep a lossless master from which exports are produced. The master format
+and the duration limit stay open. The Product Design and the Technical Architecture
+move to 0.4.
+
+## 2026-11-18 · Global and per-project scopes
+
+Decisions D11–D14 make the models, the category catalog and templates, and the audio
+defaults application-wide. Characters and voices stay per project, and a project may
+override the audio defaults. The Product Design and the Technical Architecture move
+to 0.3.
+
+## 2026-11-18 · Founding decisions and English rewrite
+
+I made decisions D1–D10. Following D9, the documentation is rewritten in
+English. The Product Design and the Technical Architecture move to 0.2 with the
+decided scope, stack, exports and languages. The model-hosting question stays open.
+
+## 2026-11-18 · Creation
+
+Initial documentation structure, in Spanish, recorded in the initial commit. The
+Product Design and Technical Architecture 0.1 drafts carried the prototype assessment
+as proposals.

@@ -1,27 +1,8 @@
-// L3.7: «Incidencias», the report form and the version notice in the browser (101 A, 102 B, 103 A with sheet 104, 16 A; D135–D139,
-// D170) against the «reports» scenario: two errors that name «Mandalorian» and the library (one with a tool's text), a warning and an
-// information event; a fake reporting service inside the fixture (never Overlay's real one), which «refuse-report» turns to its limit;
-// and a latest release 1.0.0 in a file of the fixture's own.
+// L3.7 and S11.4b: «Incidencias», «Informar en GitHub» and the version notice in the browser (101 A, 103 A, 16 A, 121 B with sheet 122;
+// D136, D170, D197, D199) against the «reports» scenario: two errors that name «Mandalorian» and the library (one with a tool's text), a
+// warning and an information event, and a latest release 1.0.0 in a file of the fixture's own. Clipper sends no report.
 import { expect, test, type Page } from '@playwright/test';
-import { shot, startClipper, type Clipper } from './clipper';
-
-const send = (clipper: Clipper, line: string) => clipper.process.stdin!.write(line + '\n');
-
-/** Sends a command to the fixture and waits for its answer on the output. */
-async function ask(clipper: Clipper, line: string, answer: string): Promise<string> {
-  // The output kept across chunks: an answer may arrive in two pieces (review of L3.7).
-  let buffer = '';
-  const heard = new Promise<string>(resolve => {
-    const listen = (chunk: Buffer) => {
-      buffer += chunk.toString('utf8');
-      const found = buffer.split(/\r?\n/).slice(0, -1).find(l => l.startsWith(answer));
-      if (found) { clipper.process.stdout!.off('data', listen); resolve(found); }
-    };
-    clipper.process.stdout!.on('data', listen);
-  });
-  send(clipper, line);
-  return heard;
-}
+import { shot, startClipper } from './clipper';
 
 /** «Descargar» opens a page in a new tab: the checks record its address instead of leaving the PC. */
 async function recordOpen(page: Page) {
@@ -112,106 +93,60 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
-  test(`reports (${language}): what goes with its replaced names, the checks, the limit keeps the text, a sent report, the sent list, discarding`, async ({ page }) => {
+  test(`report on GitHub (${language}): the text as copied with its replaced names, «Copiar», «Copiar y abrir GitHub», a failed copy`, async ({ page, browserName }) => {
     const clipper = await startClipper('reports', language);
     try {
+      await recordOpen(page);
       await page.goto(clipper.launch);
       await page.getByTestId('NavIssues').click();
-      await page.getByTestId('DiagnosticsSendReport').click();
+      await expect(page.getByTestId('DiagnosticsReportGitHub')).toHaveText(es ? 'Informar en GitHub' : 'Report on GitHub');
+      await page.getByTestId('DiagnosticsReportGitHub').click();
       const dialog = page.getByTestId('ReportDialog');
       await expect(dialog).toBeVisible();
+      const area = dialog.getByTestId('ReportText');
+      await expect(area).toContainText('### Diagnostics');
+      const text = (await area.textContent()) ?? '';
+      // 121 B: English, in one fenced block, the errors and warnings only, names and paths replaced, the tool's text left out.
+      expect(text).toContain('```text\n');
+      expect(text).toMatch(/Events {3}3 in the last 7 days \(2 errors, 1 warning\)/);
+      expect(text).toContain('link.download_failed');
+      expect(text).toContain('storage.failed');
+      expect(text).toContain('retention.failed');
+      expect(text).not.toContain('language.changed');
+      expect(text).toContain("Detail: ‹a tool's text, left out›");
+      expect(text).toMatch(/‹project \d+›/);
+      for (const leak of ['Mandalorian', 'fixture01', 'warm', clipper.library]) expect(text).not.toContain(leak);
+      await expect(dialog.getByTestId('ReportSummary')).toContainText(es ? '3 errores y avisos' : '3 errors and warnings');
+      await expect(dialog.getByTestId('ReportPublic')).toHaveText(es ? 'Las incidencias de GitHub son públicas. Revisa el texto antes de publicarlo.' : /GitHub issues are public/);
+      await shot(page, `121B-report-github-${language}`);
 
-      // 102 B: on the right everything else the report carries, gathered as a draft with the names and paths replaced (D135, D33).
-      await expect(dialog.getByTestId('ReportClipper')).toHaveText(new RegExp(`^\\d+\\.\\d+\\.\\d+ · ${es ? 'Español' : 'English'}$`));
-      await expect(dialog.getByTestId('ReportSystem')).not.toHaveText('');
-      const codes = await dialog.getByTestId('ReportEventRow').evaluateAll(rows => rows.map(r => r.getAttribute('data-code')));
-      expect(codes).toEqual(expect.arrayContaining(['link.download_failed', 'storage.failed', 'retention.failed']));
-      expect(codes).not.toContain('settings.language_changed');
-      await expect(dialog.getByTestId('ReportEventsTitle')).toContainText(`(${codes.length})`);
-      await dialog.locator('[data-testid="ReportEventRow"][data-code="storage.failed"]').click();
-      const details = dialog.getByTestId('ReportEventDetails');
-      await expect(details).toContainText(es ? '‹proyecto 1›' : '‹project 1›');
-      await expect(details).toContainText(es ? '‹biblioteca›' : '‹library›');
-      await expect(details.getByTestId('ReportToken').first()).toBeVisible();
-      await expect(details).not.toContainText('Mandalorian');
-      await dialog.locator('[data-testid="ReportEventRow"][data-code="link.download_failed"]').click();
-      await expect(details).toContainText(es ? 'texto de una herramienta, quitado' : 'tool');
-      await expect(details).not.toContainText('bring you');
-      await expect(dialog.getByTestId('ReportSize')).toHaveText(/^≈ \d/);
+      // «Copiar»: the exact text on the clipboard, «Copiado» for a moment, the dialog stays.
+      if (browserName === 'chromium') await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      await dialog.getByTestId('ReportCopy').click();
+      await expect(dialog.getByTestId('ReportCopy')).toHaveText(es ? 'Copiado' : 'Copied');
+      if (browserName === 'chromium') expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n')).toBe(text);
+      await expect(dialog.getByTestId('ReportCopy')).toHaveText(es ? 'Copiar' : 'Copy', { timeout: 5000 });
+      expect(await page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual([]);
 
-      // What the user writes: a text and an area are needed, and an email only if it reads as one.
-      const sendButton = dialog.getByTestId('ReportSend');
-      await expect(sendButton).toBeDisabled();
-      await dialog.getByTestId('ReportText').fill(es ? 'Se queda parado al descargar un enlace.' : 'It stops when downloading a link.');
-      await expect(sendButton).toBeDisabled();
-      await dialog.getByTestId('ReportArea').selectOption('sources');
-      await expect(sendButton).toBeEnabled();
-      await dialog.getByTestId('ReportContact').fill('not-an-email');
-      await expect(dialog.getByTestId('ReportContactInvalid')).toBeVisible();
-      await expect(sendButton).toBeDisabled();
-      await dialog.getByTestId('ReportContact').fill('tester@example.com');
-      await expect(sendButton).toBeEnabled();
-      // A suggestion has its own areas; going back to a technical problem asks for the area again.
-      await dialog.getByTestId('ReportSuggestion').click();
-      await expect(dialog.getByTestId('ReportArea').locator('option:not([hidden])')).toHaveCount(4);
-      await dialog.getByTestId('ReportTechnical').click();
-      await expect(sendButton).toBeDisabled();
-      await dialog.getByTestId('ReportArea').selectOption('sources');
-      await shot(page, `102B-report-${language}`);
+      // «Copiar y abrir GitHub»: the new issue's form, with no data in the address, and the dialog closes.
+      await dialog.getByTestId('ReportCopyOpen').click();
+      await expect(dialog).toHaveCount(0);
+      expect(await page.evaluate(() => (window as unknown as { opened: string[] }).opened))
+        .toEqual(['https://github.com/crossvoice/CrossVoiceClipper/issues/new?template=bug_report.yml']);
 
-      // Sheet 104 case 7: the privacy notice over the form; Escape closes only the notice.
-      await dialog.getByTestId('ReportNotice').click();
-      await expect(page.getByTestId('ReportNoticeText')).toContainText('over9th.com');
-      await page.keyboard.press('Escape');
-      await expect(page.getByTestId('ReportNoticeDialog')).toHaveCount(0);
-      await expect(dialog).toBeVisible();
-
-      // Sheet 104 case 5: the service's limit; the text stays and «Reintentar» sends it.
-      await ask(clipper, 'refuse-report', 'refusing-report');
-      await sendButton.click();
-      await expect(dialog.getByTestId('ReportError')).toHaveClass(/warn/);
-      await expect(dialog.getByTestId('ReportError')).toContainText(es ? 'Tu texto sigue en el formulario.' : 'form');
-      await expect(dialog.getByTestId('ReportText')).toHaveValue(es ? 'Se queda parado al descargar un enlace.' : 'It stops when downloading a link.');
-      await expect(sendButton).toHaveText(es ? 'Reintentar' : 'Try again');
-      await ask(clipper, 'accept-report', 'accepting-report');
-      await sendButton.click();
-      await expect(dialog.getByTestId('ReportSentTitle')).toHaveText(es ? 'Informe enviado · REF-7F3A2C91' : /REF-7F3A2C91/);
-      await expect(dialog.getByTestId('ReportSend')).toHaveCount(0);
-      await expect(dialog.getByTestId('ReportClose')).toHaveText(es ? 'Cerrar' : 'Close');
-      expect(await ask(clipper, 'reports-count', 'reports ')).toBe('reports 1');
-      await shot(page, `102B-report-sent-${language}`);
-
-      // Sheet 104 case 3: the reports sent from this PC.
-      await expect(dialog.getByTestId('ReportSentList')).toContainText('(1)');
-      await dialog.getByTestId('ReportSentList').click();
-      await expect(page.getByTestId('SentReportRow')).toHaveCount(1);
-      await expect(page.getByTestId('SentReportRow')).toContainText('REF-7F3A2C91');
-      await expect(page.getByTestId('SentReportRow')).toContainText(es ? 'Problema técnico · Fuentes' : 'Sources');
-      await page.keyboard.press('Escape');
-      await expect(page.getByTestId('SentReportsDialog')).toHaveCount(0);
-      // A sent report closes without asking.
+      // Sheet 122 case 4: the clipboard refuses; the text is selected to copy by hand and GitHub does not open.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) } });
+      });
+      await page.getByTestId('DiagnosticsReportGitHub').click();
+      await expect(dialog.getByTestId('ReportText')).toContainText('### Diagnostics');
+      await dialog.getByTestId('ReportCopyOpen').click();
+      await expect(dialog.getByTestId('ReportCopyFailed')).toHaveText(es ? 'No se pudo copiar. Selecciona el texto y cópialo a mano. GitHub no se ha abierto.' : /could not be copied/);
+      expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toContain('### Diagnostics');
+      expect(await page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toHaveLength(1);
+      await shot(page, `122-copy-failed-${language}`);
       await dialog.getByTestId('ReportClose').click();
       await expect(dialog).toHaveCount(0);
-
-      // Point 8: something written asks before it is lost, from Escape, «Cancelar» and another page of Clipper.
-      await page.getByTestId('DiagnosticsSendReport').click();
-      await expect(dialog.getByTestId('ReportEventRow').first()).toBeVisible();
-      await dialog.getByTestId('ReportText').fill('borrador');
-      await dialog.getByTestId('ReportText').press('Escape');
-      await expect(page.getByTestId('ConfirmDialog')).toContainText(es ? '¿Descartar el informe?' : 'Discard the report?');
-      await page.getByTestId('ConfirmCancel').click();
-      await expect(dialog.getByTestId('ReportText')).toHaveValue('borrador');
-      // «Incidencias» again is the page already shown: nothing asks and the form stays (review of L3.7).
-      await page.getByTestId('NavIssues').click();
-      await expect(page.getByTestId('ConfirmDialog')).toHaveCount(0);
-      await expect(dialog.getByTestId('ReportText')).toHaveValue('borrador');
-      await page.getByTestId('NavProjects').click();
-      await expect(page.getByTestId('ConfirmDialog')).toBeVisible();
-      await page.getByTestId('ConfirmAction').click();
-      await expect(page.getByTestId('ProjectsPage')).toBeVisible();
-      await expect(dialog).toHaveCount(0);
-      // Nothing was sent by closing.
-      expect(await ask(clipper, 'reports-count', 'reports ')).toBe('reports 1');
     } finally {
       await clipper.stop();
     }

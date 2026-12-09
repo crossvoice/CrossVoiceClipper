@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in CrossVoice Clipper does not work as it should.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. In Clipper, «Report on GitHub» (Issues → Report on GitHub) copies the diagnostics of the last 7 days
+        with the names of your projects, files and characters and the paths of your PC replaced. Check the text before you post it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Paste what «Report on GitHub» copied. It is already a code block.
+  - type: dropdown
+    id: client
+    attributes:
+      label: Where
+      options:
+        - Windows app
+        - Browser version on Windows
+        - Browser version on Linux

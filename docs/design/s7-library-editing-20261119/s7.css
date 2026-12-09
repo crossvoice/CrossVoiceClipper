@@ -1,0 +1,65 @@
+/* Slice S7 additions on top of clipper.css, the approved s0.css to s4.css and S5's s5.css (2026-11-19).
+   Components the earlier mockups did not need: the clip editor's waveform with its edges, context, cut
+   marks and ruler; the editor's fields and actions; the Library's search; the clip list of alternative C;
+   fragment rows; choice cards in a dialog. Once I choose, the approved ones move into clipper.css
+   and VISUAL-SYSTEM.md. */
+
+/* Waveform editor */
+.wedit { background: #0D1621; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px 4px; }
+.wedit svg { display: block; width: 100%; }
+.ruler { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 4px 2px 2px; font-variant-numeric: tabular-nums; }
+.ruler b { color: var(--secondary); font-weight: 400; }
+
+/* Editor rows */
+.edbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.edbar .time { margin-left: auto; font-size: 12px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+.btn.sm { min-height: 32px; padding: 5px 10px; font-size: 13px; gap: 6px; }
+.btn.dis { color: #5E5D64; border-color: #2a2a2f; }
+.edfields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.edfields .field { min-height: 36px; padding: 6px 10px; }
+.field.warnb { border-color: var(--warning); }
+.field.errb { border-color: var(--error); }
+.decided { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
+.decided span { display: inline-flex; align-items: center; gap: 5px; }
+.edacts { display: flex; align-items: center; gap: 8px; }
+.edacts .right { margin-left: auto; display: flex; gap: 8px; }
+.btn.danger.sm, .btn.danger { background: transparent; }
+
+/* Library search and states */
+.search { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.search.on { border-color: var(--secondary); color: var(--text); }
+.state-rej { color: var(--muted); }
+.rev { font-size: 11px; color: var(--accent); margin-left: 4px; }
+tr.rej td { color: var(--muted); }
+
+/* Clip list (71 C) */
+.lclip { padding: 9px 12px; border: 1px solid transparent; border-radius: 7px; border-bottom-color: #1d1d21; }
+.lclip.on { background: var(--selected); border-color: var(--accent); }
+.lclip .q { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lclip .m { font-size: 12px; color: var(--secondary); margin-top: 3px; display: flex; gap: 8px; align-items: center; }
+.lclip .tr { font-size: 12px; color: var(--accent); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Fragments of a split clip */
+.frag { display: grid; grid-template-columns: 26px 1fr 190px 190px; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--raised); }
+.frag .n { width: 22px; height: 22px; border-radius: 50%; background: var(--selected); border: 1px solid var(--accent); font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+.frag .field { min-height: 32px; padding: 4px 9px; font-size: 13px; }
+
+/* Choice cards in a dialog */
+.choice { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+.choice.on { border-color: var(--accent); background: var(--selected-soft); }
+.choice .rd { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--secondary); flex: none; margin-top: 2px; }
+.choice.on .rd { border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--surface); background: var(--accent); }
+.choice.danger.on { border-color: #8a4040; background: #1C1213; }
+.choice.danger.on .rd { border-color: var(--error); background: var(--error); }
+.inline-err { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #6b3434; background: #1C1213; border-radius: 7px; font-size: 13px; }
+
+/* Play button outside panels (sheets) */
+.stage .pb { border-radius: 50%; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; background: var(--surface); flex: none; }
+
+/* Ruler with positioned ticks, and the context arrows beside the waveform (the prototype's « < » and « > ») */
+.ruler.abs { position: relative; height: 18px; display: block; }
+.ruler.abs span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ruler.abs span:first-child { transform: none; }
+.wrow { display: flex; gap: 6px; align-items: stretch; }
+.wrow .wedit { flex: 1; min-width: 0; }
+.ctxb { width: 24px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 18px; }

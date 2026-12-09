@@ -1,7 +1,7 @@
-// L3.7 (D170): «Incidencias», the Desktop's diagnostics window (16 A with S10's «Enviar informe», 101 A) as a page of the shell: the
-// filters with their counts, the last 7 days' events newest first, the selected event's technical details, «Abrir carpeta de
-// registros» (the PC's file manager through the Host), «Copiar detalles» and «Enviar informe», which opens the report form (102 B) as a
-// dialog over the page. Nothing here leaves the PC. While the page shows, the errors it lists count as seen (the shell marks them).
+// L3.7 (D170): «Incidencias», the Desktop's diagnostics window (16 A, 101 A) as a page of the shell: the filters with their counts, the
+// last 7 days' events newest first, the selected event's technical details, «Abrir carpeta de registros» (the PC's file manager through
+// the Host), «Copiar detalles» and «Informar en GitHub» (S11.4b), which opens the text it copies (121 B) as a dialog over the page.
+// Nothing here leaves the PC. While the page shows, the errors it lists count as seen (the shell marks them).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { useShell } from '../App';
@@ -124,7 +124,7 @@ export function Issues() {
         <div className="row">
           <Button kind="compact" icon="folder" onClick={() => void openFolder()} testId="DiagnosticsOpenFolder">{t('Diagnostics.OpenFolder')}</Button>
           <Button kind="compact" icon="copy" onClick={() => void copy()} disabled={!details} testId="DiagnosticsCopy">{t(copied ? 'Diagnostics.Copied' : 'Diagnostics.Copy')}</Button>
-          <Button kind="compact primary" icon="send" onClick={() => setReporting(true)} testId="DiagnosticsSendReport">{t('Report.Open')}</Button>
+          <Button kind="compact primary" icon="external" onClick={() => setReporting(true)} testId="DiagnosticsReportGitHub">{t('Report.Open')}</Button>
         </div>
       </div>
       {reporting && <ReportDialog onClose={() => setReporting(false)} />}

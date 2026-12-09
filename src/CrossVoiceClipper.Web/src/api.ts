@@ -14,7 +14,7 @@ import type { PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
 import type { ClipChangeDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
-import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, ReportSendRequest, ReportSentDto, UpdateNoticeDto } from './generated/contracts';
+import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
 
 export class ApiError extends Error {
@@ -298,15 +298,13 @@ export const api = {
   startExport: (id: string, request: ExportRequest) => post<ExportRunDto>(`projects/${id}/export/start`, request),
   cancelExport: (id: string) => post<ExportRunDto | null>(`projects/${id}/export/cancel`),
 
-  // L3.7: S9 and S10's diagnostics and reports (Technical Architecture §15, §16), and the version notice the Host reads (D170).
+  // L3.7: S9's diagnostics and what «Informar en GitHub» copies (Technical Architecture §15, §16, §30), and the version notice the Host reads (D170).
   diagnostics: () => get<DiagnosticEventDto[]>('diagnostics'),
   diagnosticsFolder: () => get<string>('diagnostics/folder'),
   /** S11.1 (D176 112 A): Clipper's license and the third-party components. */
   licenses: () => get<LicensesDto>('licenses'),
   diagnosticErrors: (since: string) => get<number>(`diagnostics/errors?since=${encodeURIComponent(since)}`),
   previewReport: (request: ReportPreviewRequest) => post<ReportPreviewDto>('reports/preview', request),
-  sendReport: (request: ReportSendRequest) => post<ReportSentDto>('reports/send', request),
-  sentReports: () => get<ReportSentDto[]>('reports/sent'),
   update: () => get<UpdateNoticeDto>('update'),
 };
 

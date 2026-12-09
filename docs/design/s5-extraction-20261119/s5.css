@@ -1,0 +1,46 @@
+/* Slice S5 additions on top of clipper.css and the approved s0.css to s4.css (2026-11-19).
+   Components the earlier mockups did not need: totals tiles, the stage track of a source in the
+   extraction queue, the compact queue and its feed of clips, library rows and cards with their
+   category chip, and a clip's detail. Once I choose, the approved ones move into
+   clipper.css and VISUAL-SYSTEM.md. */
+
+/* Totals (SD 05 B) */
+.tile .v { font-size: 26px; font-weight: 700; line-height: 1.2; }
+
+/* Stage track of one source */
+.eprow { display: grid; grid-template-columns: 150px 1fr 230px; gap: 16px; align-items: center; padding: 10px 14px; }
+.stg { display: flex; gap: 6px; }
+.stg .st { flex: 1; text-align: center; font-size: 12px; color: #5E5D64; }
+.stg .st .ln { height: 4px; border-radius: 2px; background: #3C3B40; margin-bottom: 7px; overflow: hidden; }
+.stg .st .ln i { display: block; height: 100%; background: var(--accent); }
+.stg .st.done { color: var(--active); }
+.stg .st.done .ln { background: var(--active); }
+.stg .st.cur { color: var(--accent); }
+.stg .st.cur .ln { background: #22364d; }
+
+/* Compact queue (61 B) */
+.qrow { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 7px; }
+.qrow.cur { background: var(--selected-soft); }
+
+/* A clip in a feed */
+.clip { display: grid; grid-template-columns: 34px 1fr 190px 120px; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+.clip .pb, .ccard .pb, td .pb, .panel .pb { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; background: var(--surface); flex: none; }
+.clip .q, .ccard .q { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip .tr { font-size: 12px; color: var(--secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip .meta { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.clip .meta b { font-weight: 600; }
+.cat, .catchip { display: inline-flex; align-self: flex-start; font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid #2b5a8a; color: var(--accent); background: var(--selected-soft); font-family: Consolas, "Cascadia Mono", monospace; }
+.catchip.big { font-size: 13px; padding: 2px 10px; }
+
+/* Library by character and category (62 B) */
+.csec { padding: 10px 0 12px; border-top: 1px solid #1d1d21; }
+.csec:first-of-type { border-top: 0; }
+.cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ccard { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); min-width: 0; }
+.ccard.warn { border-color: #6b5730; }
+
+/* A clip's detail */
+.detwave .mini { height: 54px; border-radius: 6px; background: #0D1621; overflow: hidden; }
+.detwave svg { width: 100%; }
+.eprow.sm { grid-template-columns: 64px 1fr 120px; gap: 10px; padding: 9px 10px; }
+.eprow.sm .stg .st { font-size: 11px; }

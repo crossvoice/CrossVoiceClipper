@@ -42,8 +42,8 @@ static class Program
         var s81 = args.Contains("--s8.1");
         // S9: «--s9» renders the audio track step (91 A), sheet 92's track notes and sheet 93's notices.
         var s9 = args.Contains("--s9");
-        // S10: «--s10» renders «Incidencias» and «Enviar informe» (101 A), the report form and its states (102 B, sheet 104) and the
-        // version notice (103 A), with a reporting service on localhost.
+        // S10 and S11.4b: «--s10» renders «Incidencias» and «Informar en GitHub» (101 A), the text it copies (121 B) and the
+        // version notice (103 A).
         var s10 = args.Contains("--s10");
         // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
         var player = args.Contains("--player");
