@@ -1858,4 +1858,6 @@ Tus clips.</value></data>
   <data name="Web.Files.ManyHint" xml:space="preserve"><value>Ctrl o Mayús para elegir varios; solo se ven vídeos y audios</value></data>
   <data name="Web.Files.NothingMedia" xml:space="preserve"><value>Aquí no hay carpetas, vídeos ni audios.</value></data>
   <data name="Web.Extraction.Pill.Waiting" xml:space="preserve"><value>● En espera · {done} de {total}</value></data>
+  <data name="Report.Linux" xml:space="preserve"><value>Linux</value></data>
+  <data name="Tip.3.Linux" xml:space="preserve"><value>Los proyectos eliminados van a la Papelera.</value></data>
 </root>

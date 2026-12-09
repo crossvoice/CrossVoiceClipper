@@ -1,8 +1,8 @@
 // L3.1: global settings, as the Desktop's SettingsView and SettingsViewModel (screen 15 B with S2's «Procesado» group, 35 B), with
 // the groups D151 chose for the browser: General (language), Procesado (noise reduction, the five-step voice strictness scale with
 // «Personalizar», the clip duration) and Biblioteca (the folder with «Cambiar…», the space with «Abrir en el Explorador»). L3.6 adds the
-// export folder to Biblioteca (S8, D117, sheet 83 case 7, D166), chosen in Clipper's folder window. Incidencias come with L3.7 and the
-// licenses with S11.
+// export folder to Biblioteca (S8, D117, sheet 83 case 7, D166), chosen in Clipper's folder window. L3.7 (D170) adds S10's «Ayuda» group
+// with «Diagnóstico», today's errors and «Ver diagnóstico», which shows «Incidencias»; the licenses come with S11 (D151).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -16,6 +16,7 @@ import { errorHelp, errorTitle, plural, setLanguage, t, tf, useLanguage, type La
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { ChangeLibraryDialog } from './ChangeLibraryDialog';
+import { todayStart } from '../issues/text';
 import { Languages } from './FirstStart';
 
 type Step = (typeof VoiceStrictnessSteps)[number];
@@ -51,6 +52,7 @@ export function Settings() {
   const [exportFolder, setExportFolder] = useState<ExportFolderDto | null>(null);
   const [pickingExport, setPickingExport] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [errorsToday, setErrorsToday] = useState(0);
   const current = useRef(processing);
   const changes = useRef(0);
   const timer = useRef<number | null>(null);
@@ -70,6 +72,12 @@ export function Settings() {
   }, [shell]);
 
   useEffect(() => { void refresh(); }, [refresh, generation]);
+  // S10: «● N errores hoy» next to «Diagnóstico», read again when something is recorded.
+  const refreshErrors = useCallback(async () => {
+    try { setErrorsToday(await api.diagnosticErrors(todayStart())); } catch { /* the line waits for the next event */ }
+  }, []);
+  useEffect(() => { void refreshErrors(); }, [refreshErrors, generation]);
+  useHostEvents([HostEventKinds.DiagnosticsAdded], () => { void refreshErrors(); });
   useHostEvents([HostEventKinds.SettingsChanged, HostEventKinds.LibraryChanged, HostEventKinds.ProjectsChanged, HostEventKinds.ExportsChanged], () => { void refresh(); });
   useEffect(() => () => { if (timer.current !== null) { window.clearTimeout(timer.current); void api.setProcessing(current.current).catch(() => {}); } }, []);
 
@@ -238,6 +246,17 @@ export function Settings() {
               <Button icon="external" onClick={() => void revealExport()} disabled={!exportFolder} testId="OpenExportFolder">{t(shell.platform === 'linux' ? 'Common.OpenInFileManager' : 'Common.OpenInExplorer')}</Button>
               <Button icon="folder" onClick={() => setPickingExport(true)} disabled={!exportFolder} testId="ChangeExportFolder">{t('Settings.Exports.Change')}</Button>
             </div>
+          </div>
+        </div>
+
+        <div className="group-title settings">{t('Settings.Group.Help')}</div>
+        <div className="panel settings-panel">
+          <div className="setting-row">
+            <Icon name="report" size={20} color="var(--accent)" />
+            <div><div className="strong">{t('Settings.Diagnostics.Title')}</div>
+              <div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Diagnostics.Text')}
+                {errorsToday > 0 && <span style={{ color: 'var(--warning)' }} data-testid="SettingsErrorsToday"> {plural('Settings.Diagnostics.Errors', errorsToday)}</span>}</div></div>
+            <Button icon="arrow" onClick={shell.showIssues} testId="OpenDiagnostics">{t('Settings.Diagnostics.Open')}</Button>
           </div>
         </div>
       </div>

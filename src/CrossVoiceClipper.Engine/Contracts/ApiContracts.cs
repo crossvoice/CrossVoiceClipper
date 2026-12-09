@@ -15,6 +15,10 @@ public static class ApiInfo
 
 public sealed record StatusDto(string Version, int ApiVersion, int ProcessId);
 
+/// <summary>L3.7 (D170, D136): the latest release when it is newer than this Clipper, read once per start by the browser version's
+/// Host; both null when there is none, nothing to read, or the read failed. <see cref="Page"/> is an https release page, or null.</summary>
+public sealed record UpdateNoticeDto(string? Version, string? Page);
+
 /// <summary>How the Host process ends when it cannot start its API.</summary>
 public static class HostExitCodes
 {

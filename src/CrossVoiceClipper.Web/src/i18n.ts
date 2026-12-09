@@ -84,6 +84,15 @@ export function libraryFolder(folder: string): string {
   return tf(platform === 'linux' ? 'Common.LibraryFolder.Linux' : 'Common.LibraryFolder', { folder });
 }
 
+/** L3.7: whether a key exists in one language's catalog, and its text there (a report's events go in English, D138 point 3). */
+export function hasIn(key: string, lang: Language): boolean {
+  return key in catalogs[lang];
+}
+
+export function tfIn(key: string, lang: Language, args?: Args): string {
+  return fill(catalogs[lang][key] ?? catalogs.en[key] ?? `[${key}]`, args);
+}
+
 /** A typed error's title, as the Desktop's Display.ErrorTitle. */
 export function errorTitle(code: string, args?: Record<string, string>): string {
   const key = `Error.${code}.Title`;

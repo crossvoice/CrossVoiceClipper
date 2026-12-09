@@ -53,6 +53,7 @@ ExportTests.Register(runner);
 LlmClassifierTests.Register(runner);
 RobustnessTests.Register(runner);
 ReportTests.Register(runner);
+UpdateNoticeTests.Register(runner);
 // L1: the Engine and the Host on Windows and Linux.
 PlatformTests.Register(runner);
 // L2: what the Host adds for the web client.

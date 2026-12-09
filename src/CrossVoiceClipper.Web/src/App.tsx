@@ -1,12 +1,14 @@
 // The web client's shell (L2, D141): the Desktop's main window without its caption (the browser has one), with the pages the browser
 // has (D148 point 9): the first start, Projects and Models (L2), and Categories, Ajustes and a project's page with «Resumen» and
 // «Ajustes del proyecto» (L3.1, D150-D152). Every other section comes with its L3 slice and is not shown. L3.6 adds «Exportación», the
-// global export profiles (82 B, D166), between Modelos and Ajustes as in the Desktop.
+// global export profiles (82 B, D166), between Modelos and Ajustes as in the Desktop. L3.7 (D170) adds «Incidencias» at the bottom of the
+// sidebar with its count of new errors (101 A), a page with the diagnostics and the report form, and the version notice (103 A) next to
+// the version, read by the Host; with it every accepted screen is in the browser, and the footer shows every tip.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
 import { Banner, Button } from './components';
 import { ErrorCodes, HostEventKinds, type PlacesDto, type StatusDto } from './generated/contracts';
-import { errorHelp, errorTitle, plural, setLanguage, setPlatform, t, tf, useLanguage, browserLanguage } from './i18n';
+import { errorHelp, errorTitle, number, plural, setLanguage, setPlatform, t, tf, useLanguage, browserLanguage } from './i18n';
 import { Icon, Logo } from './icons';
 import { retryLive, startLive, useConnection, useHostEvents } from './live';
 import { useModelsSummary } from './models/summary';
@@ -18,8 +20,10 @@ import { Settings } from './pages/Settings';
 import { Categories } from './categories/Categories';
 import { ProjectPage } from './project/Project';
 import { ExportProfiles } from './exports/ExportProfiles';
+import { Issues } from './issues/Issues';
+import { IssuesSeenKey, issuesSeen, markIssuesSeen } from './issues/text';
 
-export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects' | 'models' | 'categories' | 'exports' | 'settings' | 'project';
+export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects' | 'models' | 'categories' | 'exports' | 'settings' | 'issues' | 'project';
 
 export type Shell = {
   page: Page;
@@ -32,6 +36,8 @@ export type Shell = {
   showSettings: () => void;
   /** L3.6 (D166): the global export profiles (82 B). */
   showExports: () => void;
+  /** L3.7 (D170): «Incidencias», the diagnostics (16 A, 101 A). */
+  showIssues: () => void;
   /** L3.1 (D150): a project's page; since L3.2 the tab that opens it takes the work (D156). */
   showProject: (id: string) => void;
   /** The open project's name, for the footer. */
@@ -60,9 +66,12 @@ export function useShell(): Shell {
   return shell;
 }
 
-// The tips that speak of what the web client has (the others name what comes with later L3 slices). L3.1 adds moving the library
-// in Ajustes; «double click to open» no longer applies, since one click opens a project (D153).
-const TipKeys = ['Tip.2', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8'];
+// L3.7 (D170): every screen is in the browser, so the footer shows the Desktop's tips: «double click to open» no longer applies, since
+// one click opens a project (D153), and the Recycle Bin tip has a Linux form.
+const TipKeys = ['Tip.2', 'Tip.3', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8', 'Tip.9', 'Tip.10', 'Tip.11', 'Tip.12', 'Tip.13', 'Tip.14', 'Tip.15', 'Tip.16'];
+
+/** How long after the first page a tab asks for the version notice, as the Desktop's UpdateDelay (D138 point 11). */
+const UpdateDelay = 4000;
 
 type Route = { page: Page; project: string | null };
 
@@ -72,12 +81,13 @@ function routeFromHash(): Route {
   if (hash === '#/categories') return { page: 'categories', project: null };
   if (hash === '#/exports') return { page: 'exports', project: null };
   if (hash === '#/settings') return { page: 'settings', project: null };
+  if (hash === '#/issues') return { page: 'issues', project: null };
   const project = /^#\/project\/([0-9a-fA-F-]{36})$/.exec(hash);
   if (project) return { page: 'project', project: project[1]!.toLowerCase() };
   return { page: 'projects', project: null };
 }
 
-const HashOf: Partial<Record<Page, string>> = { projects: '#/', models: '#/models', categories: '#/categories', exports: '#/exports', settings: '#/settings' };
+const HashOf: Partial<Record<Page, string>> = { projects: '#/', models: '#/models', categories: '#/categories', exports: '#/exports', settings: '#/settings', issues: '#/issues' };
 
 export function App() {
   useLanguage();
@@ -94,6 +104,8 @@ export function App() {
   const [projectsStatus, setProjectsStatus] = useState({ count: 0, unavailable: false });
   const [tip, setTip] = useState(0);
   const [firstStart, setFirstStart] = useState<FirstStartChoice>({ language: browserLanguage(), path: '', edited: false });
+  const [issues, setIssues] = useState(0);
+  const [update, setUpdate] = useState<{ version: string; page: string | null } | null>(null);
   const firstStartLanguage = useRef(firstStart.language);
   firstStartLanguage.current = firstStart.language;
 
@@ -115,7 +127,11 @@ export function App() {
   }, []);
 
   const leaveGuard = useRef<(() => Promise<boolean>) | null>(null);
+  const where = useRef({ page, projectId });
+  where.current = { page, projectId };
   const go = useCallback((next: Page, project: string | null = null, force = false) => {
+    // The page already shown stays as it is, without asking (review of L3.7).
+    if (!force && where.current.page === next && where.current.projectId === project) return;
     const show = () => {
       setPage(next);
       setProjectId(project);
@@ -170,6 +186,49 @@ export function App() {
     }).catch(() => {});
   });
 
+  // L3.7 (D170, D138 point 1): the errors recorded since this browser last showed «Incidencias». While the page shows, and when it is
+  // left, what it lists counts as seen; another tab of this browser follows through the storage event.
+  const pageRef = useRef(page);
+  const refreshIssues = useCallback(async (fromOtherTab = false) => {
+    // Another tab's mark is not marked again here: two tabs showing the page would write to each other without end (review of L3.7).
+    const onIssues = () => pageRef.current === 'issues';
+    if (onIssues()) { if (!fromOtherTab) markIssuesSeen(); setIssues(0); return; }
+    try {
+      const count = await api.diagnosticErrors(issuesSeen());
+      // A count asked before the page showed is not shown on it (review of L3.7).
+      if (!onIssues()) setIssues(count);
+    } catch { /* the count waits for the next event */ }
+  }, []);
+  useEffect(() => {
+    const previous = pageRef.current;
+    pageRef.current = page;
+    if (page === 'issues' || previous === 'issues') { markIssuesSeen(); setIssues(0); }
+  }, [page]);
+  useEffect(() => { if (connection.state === 'online') void refreshIssues(); }, [connection.state, connection.generation, refreshIssues]);
+  const issuesTimer = useRef<number | null>(null);
+  useHostEvents([HostEventKinds.DiagnosticsAdded], () => {
+    if (issuesTimer.current !== null) window.clearTimeout(issuesTimer.current);
+    issuesTimer.current = window.setTimeout(() => { issuesTimer.current = null; void refreshIssues(); }, 400);
+  });
+  useEffect(() => {
+    const storage = (e: StorageEvent) => { if (e.key === IssuesSeenKey) void refreshIssues(true); };
+    window.addEventListener('storage', storage);
+    return () => window.removeEventListener('storage', storage);
+  }, [refreshIssues]);
+
+  // L3.7 (D170, D136): the version notice, asked once a few seconds after the first page; the Host reads the release once per start.
+  const asked = useRef(false);
+  const shown = connection.state === 'online' && page !== 'loading';
+  useEffect(() => {
+    if (asked.current || !shown) return;
+    const timer = window.setTimeout(() => {
+      asked.current = true;
+      // A tab that lost its Host before the answer asks again once it is back.
+      api.update().then(notice => { if (notice.version) setUpdate({ version: notice.version, page: notice.page }); }).catch(() => { asked.current = false; });
+    }, UpdateDelay);
+    return () => window.clearTimeout(timer);
+  }, [shown]);
+
   const showError = useCallback((error: unknown) => {
     if (error instanceof ApiError) {
       if (error.code !== ErrorCodes.HostUnreachable) setBanner(error);
@@ -184,6 +243,7 @@ export function App() {
     showCategories: () => go('categories'),
     showSettings: () => go('settings'),
     showExports: () => go('exports'),
+    showIssues: () => go('issues'),
     showProject: (id: string) => go('project', id),
     setProjectName,
     setProjectExtracting,
@@ -202,7 +262,7 @@ export function App() {
   const navEnabled = !firstStarting && page !== 'loading';
   const statusText = !firstStarting && models.footerStatus ? models.footerStatus
     : firstStarting ? t('Footer.Status.FirstStart')
-    : page === 'models' || page === 'categories' || page === 'exports' || page === 'settings' ? t('Footer.Status.Global')
+    : page === 'models' || page === 'categories' || page === 'exports' || page === 'settings' || page === 'issues' ? t('Footer.Status.Global')
     : page === 'project' ? tf(projectExtracting ? 'Footer.Status.Extracting' : 'Footer.Status.Project', { name: projectName })
     : projectsStatus.unavailable ? t('Footer.Status.Unavailable')
     : page === 'projects' ? plural('Footer.Status.Projects', projectsStatus.count)
@@ -223,6 +283,7 @@ export function App() {
       {page === 'categories' && <Categories />}
       {page === 'exports' && <ExportProfiles />}
       {page === 'settings' && <Settings />}
+      {page === 'issues' && <Issues />}
       {page === 'project' && projectId && <ProjectPage key={projectId} projectId={projectId} />}
     </div>
   );
@@ -256,8 +317,24 @@ export function App() {
               </button>
             </nav>
             <div className="bottom">
+              {/* S10 (101 A): «Incidencias» with the errors recorded since the diagnostics last showed. */}
+              <nav className="nav bottom-nav" aria-label={t('Nav.Issues')}>
+                <button type="button" className={page === 'issues' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('issues')}
+                  title={issues === 0 ? t('Nav.Issues.Tooltip') : plural('Nav.Issues.TooltipNew', issues)} data-testid="NavIssues">
+                  <Icon name="alert" /><span>{t('Nav.Issues')}</span>
+                  {navEnabled && issues > 0 && page !== 'issues' ? <span className="nav-count" data-testid="NavIssuesCount">{issues > 99 ? '99+' : number(issues)}</span> : <span />}
+                </button>
+              </nav>
               <div className="tagline">{t('Brand.Tagline')}</div>
               {status && <div className="version" data-testid="Version">{status.version}</div>}
+              {/* S10 (103 A, D136): a newer release, next to the version; «Descargar» opens its page in a new tab. */}
+              {update && (
+                <div className="update-notice" data-testid="UpdateNotice">
+                  <span className="t" data-testid="UpdateNoticeText">{tf('Update.Available', { version: update.version })}</span>
+                  <button type="button" className="btn" disabled={!update.page} onClick={() => { if (update.page) window.open(update.page, '_blank', 'noopener,noreferrer'); }}
+                    data-testid="UpdateDownload">{t('Update.Download')}</button>
+                </div>
+              )}
             </div>
           </aside>
           <main className="content">
@@ -276,7 +353,7 @@ export function App() {
           </main>
         </div>
         <footer className="footer">
-          <b>{t('Footer.Tip')}</b><span className="tip-icon"><Icon name="bulb" size={13} /></span><span>{t(TipKeys[tip]!)}</span>
+          <b>{t('Footer.Tip')}</b><span className="tip-icon"><Icon name="bulb" size={13} /></span><span>{t(TipKeys[tip] === 'Tip.3' && shell.platform === 'linux' ? 'Tip.3.Linux' : TipKeys[tip]!)}</span>
           <span className="right" data-testid="FooterStatus">{statusText}</span>
         </footer>
       </div>

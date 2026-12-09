@@ -1858,4 +1858,6 @@ Your clips.</value></data>
   <data name="Web.Files.ManyHint" xml:space="preserve"><value>Ctrl or Shift to choose several; only video and audio are listed</value></data>
   <data name="Web.Files.NothingMedia" xml:space="preserve"><value>There are no folders, videos or audio files here.</value></data>
   <data name="Web.Extraction.Pill.Waiting" xml:space="preserve"><value>● Waiting · {done} of {total}</value></data>
+  <data name="Report.Linux" xml:space="preserve"><value>Linux</value></data>
+  <data name="Tip.3.Linux" xml:space="preserve"><value>Deleted projects go to the Trash.</value></data>
 </root>

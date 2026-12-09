@@ -1345,6 +1345,11 @@ export interface TrackProbeRequest {
   paths: string[];
 }
 
+export interface UpdateNoticeDto {
+  version: string | null;
+  page: string | null;
+}
+
 export interface UploadDto {
   path: string;
   name: string;

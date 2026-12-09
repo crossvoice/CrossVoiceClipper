@@ -47,7 +47,14 @@ namespace CrossVoiceClipper.Tests;
 /// of the user's own, «MP3 para Discord». The export folder is the fixture's own «Exportaciones», never the user's. The encoder can be
 /// held: «hold-export» on the input holds the next export's encoding after its first file and answers «held-export», «release-export» lets it go. «Escape from Tarkov» has no
 /// character, so it has nothing to export.</item>
-/// </list></summary>
+/// <item><c>reports</c> (L3.7): the first start done, «Mandalorian» and «Escape from Tarkov», and the diagnostics of an afternoon: two errors
+/// that name the project and the library (one with a tool's text, which a report leaves out), a warning and an information event. The
+/// latest release is a file of the fixture's own, 1.0.0, so the version notice shows. «refuse-report» on the input makes the fake
+/// reporting service answer the next reports with its limit (429) and answers «refusing-report», «accept-report» takes it back, and
+/// «reports-count» answers «reports N» with the reports it accepted.</item>
+/// </list>
+/// Every scenario sends reports only to <see cref="Reports"/>, a fake service inside the process: no check can reach CrossVoice
+/// Overlay's real service (D33, D137). Only <c>reports</c> has a latest release to read; the others read none.</summary>
 static class WebFixture
 {
     public static async Task<int> RunAsync(string scenario, string data, string webRoot, string language)
@@ -114,10 +121,14 @@ static class WebFixture
             links.Refuse["https://www.youtube.com/playlist?list=PL0000"] = ErrorCodes.LinkPlaylist;
             sources = new SourcesOptions { Media = new AcquisitionTests.FakeMedia(), Language = language_, Links = links, WatchSettle = TimeSpan.FromMilliseconds(300) };
         }
+        var release = Path.Combine(data, "latest-release.json");
+        if (scenario == "reports")
+            File.WriteAllText(release, JsonSerializer.Serialize(new { tag_name = "v1.0.0", html_url = "https://releases.invalid/crossvoice-clipper/v1.0.0", draft = false, prerelease = false }));
         await using var app = HostApp.Build(new ClipperHostOptions
         {
             Loopback = true,
             WebRoot = webRoot,
+            UpdateSource = scenario == "reports" ? () => new Uri(release) : () => null,
             Engine = new EngineOptions
             {
                 DataDirectory = Path.Combine(data, "app"),
@@ -128,13 +139,14 @@ static class WebFixture
                 Voices = voices,
                 Extraction = extraction,
                 Exports = exportsOptions,
+                Reports = new ReportsOptions { Endpoint = new Uri("https://reports.fixture.invalid/"), Handler = Reports },
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
         if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
-            if (scenario == "projects")
+            if (scenario is "projects" or "reports")
             {
                 engine.CreateProject("Mandalorian", "game-communication");
                 engine.CreateProject("Escape from Tarkov", "squire-boy");
@@ -147,6 +159,7 @@ static class WebFixture
         if (scenario == "extraction") SeedExtraction(engine, data, language, library);
         if (scenario == "library") SeedLibrary(engine, data, language, library);
         if (scenario == "exports") SeedExports(engine, data, language, library);
+        if (scenario == "reports") SeedReports(engine, data, library);
         if (scenario is "empty" or "projects" or "ready") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
@@ -176,10 +189,53 @@ static class WebFixture
                     Console.Out.Flush();
                 }
                 if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
+                // L3.7: the fake reporting service's limit, and how many reports it accepted.
+                if (line.Trim() == "refuse-report") { Reports.Refuse = true; Console.Out.WriteLine("refusing-report"); Console.Out.Flush(); }
+                if (line.Trim() == "accept-report") { Reports.Refuse = false; Console.Out.WriteLine("accepting-report"); Console.Out.Flush(); }
+                if (line.Trim() == "reports-count") { Console.Out.WriteLine("reports " + Reports.Accepted); Console.Out.Flush(); }
             }
         }), app.WaitForShutdownAsync());
         await app.StopAsync();
         return 0;
+    }
+
+    /// <summary>L3.7: the reporting service every scenario sends to, inside the process (never Overlay's real one): it answers with the
+    /// service's receipt, or with its limit while <see cref="Refuse"/> is set.</summary>
+    internal static readonly FakeReportService Reports = new();
+
+    internal sealed class FakeReportService : HttpMessageHandler
+    {
+        public volatile bool Refuse;
+        int _accepted;
+        public int Accepted => Volatile.Read(ref _accepted);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.Content is not null) await request.Content.ReadAsByteArrayAsync(cancellationToken);
+            if (Refuse) return Json(HttpStatusCode.TooManyRequests, new { schema = "problem/1", code = "rate_limited", retryable = true });
+            var number = Interlocked.Increment(ref _accepted);
+            var reportId = $"7f3a2c91-0000-4000-8000-{number:D12}";
+            return Json(HttpStatusCode.Created, new
+            {
+                schema = "receipt/1", receiptId = Guid.NewGuid(), reportId, reference = "REF-7F3A2C9" + number.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                clientDraftId = Guid.NewGuid(), receivedUtc = DateTimeOffset.UtcNow, metadataSha256 = new string('A', 64), product = "CrossVoice Clipper",
+            });
+        }
+
+        static HttpResponseMessage Json(HttpStatusCode status, object value) =>
+            new(status) { Content = new StringContent(JsonSerializer.Serialize(value), System.Text.Encoding.UTF8, "application/json") };
+    }
+
+    /// <summary>L3.7: the «reports» scenario's diagnostics, recorded before the Host starts.</summary>
+    static void SeedReports(ClipperEngine engine, string data, string library)
+    {
+        var project = Path.Combine(library, "Mandalorian");
+        engine.Log(DiagnosticLevels.Error, ErrorCodes.StorageFailed, new Dictionary<string, string> { ["project"] = "Mandalorian" },
+            "SQLite Error 5: 'database is locked'. " + Path.Combine(project, "project.db"));
+        engine.Log(DiagnosticLevels.Error, ErrorCodes.LinkDownloadFailed, new Dictionary<string, string> { ["project"] = "Mandalorian", ["url"] = "https://www.youtube.com/watch?v=fixture01" },
+            "ERROR: [youtube] fixture01: I can bring you in warm, or I can bring you cold");
+        engine.Log(DiagnosticLevels.Warning, EventCodes.RetentionFailed, new Dictionary<string, string> { ["path"] = Path.Combine(data, "app", "cache") });
+        engine.Log(DiagnosticLevels.Info, EventCodes.LanguageChanged, new Dictionary<string, string> { ["language"] = "es" });
     }
 
     /// <summary>L3.2: the «sources» scenario's files (the fake media's «AUDIO id ms [tracks]») and projects.</summary>

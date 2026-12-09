@@ -554,3 +554,39 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .export-formats .radio { padding: 10px 12px; }
 .export-dialog-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
 .export-mono { border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 13px; }
+
+/* L3.7 (D170): Incidencias (16 A, 101 A), the report form (102 B) and the version notice (103 A) */
+.nav.bottom-nav { margin-bottom: 4px; }
+.nav .nav-count { min-width: 20px; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--err-background); border: 1px solid var(--err-border);
+  color: var(--error); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.update-notice { margin: 6px 0 0 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.update-notice .t { color: var(--accent); font-size: 11px; line-height: 1.35; }
+.update-notice .btn { min-height: 22px; padding: 1px 10px; font-size: 11px; border-color: var(--accent); }
+.issues { min-height: 0; }
+.issues-list { flex: 1; min-height: 160px; overflow: auto; padding: 4px; display: flex; flex-direction: column; }
+.issues-list:focus-visible, .report-events:focus-visible { outline-offset: -2px; }
+.issue-row { display: grid; grid-template-columns: 52px 26px minmax(0, 1fr) auto; align-items: center; gap: 0 4px; padding: 6px 10px; margin: 1px 0;
+  border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.issue-row.report { grid-template-columns: 56px 24px minmax(0, 1fr) auto; padding: 5px 8px; }
+.issue-row:hover { background: var(--raised); }
+.issue-row.on { background: var(--selected); border-color: var(--accent); }
+.issue-row.report.on { background: var(--selected-soft); }
+.issue-row .mono { margin-left: 12px; white-space: nowrap; }
+.code-block { margin: 0; background: var(--code); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 12px; line-height: 18px; color: var(--secondary); overflow: auto; }
+.issues-details { height: 128px; white-space: pre; }
+.report-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; min-height: 560px; }
+.report-form { border: 0; padding: 0; margin: 0; min-width: 0; }
+.report-form:disabled { opacity: .7; }
+.report-type-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
+.report-type-row select.field { min-height: 36px; }
+.report-text { height: 150px; resize: vertical; display: block; width: 100%; line-height: 1.45; font-family: inherit; }
+.report-goes { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 14px 16px; }
+.report-facts { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 0; margin-top: 10px; }
+.report-events { flex: 1; min-height: 120px; max-height: 260px; overflow: auto; display: flex; flex-direction: column; }
+.report-details { margin-top: 8px; max-height: 120px; white-space: pre-wrap; word-break: break-word; }
+.report-consent { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.token { color: var(--accent); }
+.sent-reports { margin-top: 12px; padding: 4px 10px; }
+.sent-report { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--border); }
+.sent-report:last-child { border-bottom: 0; }

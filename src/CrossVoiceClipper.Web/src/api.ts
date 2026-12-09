@@ -14,6 +14,7 @@ import type { PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
 import type { ClipChangeDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
+import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, ReportSendRequest, ReportSentDto, UpdateNoticeDto } from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -295,6 +296,15 @@ export const api = {
   previewExport: (id: string, request: ExportRequest) => post<ExportPreviewDto>(`projects/${id}/export/preview`, request),
   startExport: (id: string, request: ExportRequest) => post<ExportRunDto>(`projects/${id}/export/start`, request),
   cancelExport: (id: string) => post<ExportRunDto | null>(`projects/${id}/export/cancel`),
+
+  // L3.7: S9 and S10's diagnostics and reports (Technical Architecture §15, §16), and the version notice the Host reads (D170).
+  diagnostics: () => get<DiagnosticEventDto[]>('diagnostics'),
+  diagnosticsFolder: () => get<string>('diagnostics/folder'),
+  diagnosticErrors: (since: string) => get<number>(`diagnostics/errors?since=${encodeURIComponent(since)}`),
+  previewReport: (request: ReportPreviewRequest) => post<ReportPreviewDto>('reports/preview', request),
+  sendReport: (request: ReportSendRequest) => post<ReportSentDto>('reports/send', request),
+  sentReports: () => get<ReportSentDto[]>('reports/sent'),
+  update: () => get<UpdateNoticeDto>('update'),
 };
 
 export type { SourceTrackChoice };

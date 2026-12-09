@@ -22,6 +22,9 @@ public sealed class ClipperHostOptions
     /// <summary>L2 (D144, D148 point 5): a loopback Host stops by itself once no tab has had the event stream open and no work has
     /// run for this long; null never stops.</summary>
     public TimeSpan? IdleStop { get; init; }
+    /// <summary>L3.7 (D170): where the version notice reads the latest release; null reads <see cref="UpdateCheck.Source"/> (the
+    /// repository from S11, or <c>CROSSVOICE_CLIPPER_RELEASES_URL</c>). A function that returns null reads nothing.</summary>
+    public Func<Uri?>? UpdateSource { get; init; }
 }
 
 /// <summary>The Host's local API, over a current-user named pipe (the Windows desktop) or, since L1, over loopback HTTP with
@@ -86,6 +89,7 @@ public static class HostApp
         builder.Services.AddSingleton(_ => instance);
         var activity = new HostActivity();
         builder.Services.AddSingleton(activity);
+        builder.Services.AddSingleton(new UpdateNotice(engine, options.UpdateSource ?? (() => UpdateCheck.Source())));
 
         var app = builder.Build();
         app.Services.GetRequiredService<InstanceLock>();
@@ -233,6 +237,8 @@ public static class HostApp
     {
         var api = app.MapGroup("/api");
         api.MapGet("/status", () => new StatusDto(Version, ApiInfo.Version, Environment.ProcessId));
+        // L3.7 (D170): the version notice of the browser version, read once per start.
+        api.MapGet("/update", (UpdateNotice notice) => notice.GetAsync());
 
         api.MapGet("/settings", () => engine.GetSettings());
         api.MapPut("/settings/language", (LanguageRequest request) => engine.SetLanguage(request.Language));
