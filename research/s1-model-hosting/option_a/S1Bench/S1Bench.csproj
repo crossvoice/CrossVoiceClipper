@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- S1 measurement tool (research only, not part of CrossVoiceClipper.slnx):
+       option A in-process (Whisper.net, ONNX Runtime DirectML, LLamaSharp), the driver of
+       option B's Python process, llama-server runs and per-process GPU memory sampling. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Version>0.0.1</Version>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.Cuda" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
+    <PackageReference Include="LLamaSharp" Version="0.30.0" />
+    <PackageReference Include="LLamaSharp.Backend.Cuda12" Version="0.30.0" />
+    <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.30.0" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.15" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- S8 research only, not part of the solution or the candidate: checks a Clipper .cvo with the installed
+       CrossVoice Overlay's own import code, loaded by reflection (no reference to Overlay's repository, D51). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <UseWPF>false</UseWPF>
+  </PropertyGroup>
+</Project>

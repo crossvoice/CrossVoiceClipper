@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "note": "Pinned model sources for the S1 hosting measurement. Option B uses the prototype's exact revisions; option A uses whisper.cpp weights of the same model, ONNX exports made from the option B weights, and the same LLM file for both.",
+  "entries": [
+    {
+      "id": "asr-ct2",
+      "option": "B",
+      "role": "transcription",
+      "kind": "hf",
+      "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+      "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+      "files": ["config.json", "model.bin", "preprocessor_config.json", "tokenizer.json", "vocabulary.json"]
+    },
+    {
+      "id": "speaker-ecapa",
+      "option": "B",
+      "role": "voices",
+      "kind": "hf",
+      "repo": "speechbrain/spkrec-ecapa-voxceleb",
+      "revision": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+      "files": ["hyperparams.yaml", "embedding_model.ckpt", "mean_var_norm_emb.ckpt", "classifier.ckpt", "label_encoder.txt"]
+    },
+    {
+      "id": "events-ast",
+      "option": "B",
+      "role": "special sounds",
+      "kind": "hf",
+      "repo": "MIT/ast-finetuned-audioset-10-10-0.4593",
+      "revision": "f826b80d28226b62986cc218e5cec390b1096902",
+      "files": ["config.json", "model.safetensors", "preprocessor_config.json"]
+    },
+    {
+      "id": "laughter-resnet",
+      "option": "B",
+      "role": "special sounds",
+      "kind": "url",
+      "url": "https://raw.githubusercontent.com/jrgillick/laughter-detection/5d5e0327916959d832d95ffbef5f484efc93d799/checkpoints/in_use/resnet_with_augmentation/best.pth.tar",
+      "file": "best.pth.tar",
+      "sha256": "bfe450e41926a4e9de2abf007c9a13fa8420439eaa1383e986563c565f5ef206"
+    },
+    {
+      "id": "asr-ggml",
+      "option": "A",
+      "role": "transcription",
+      "kind": "hf",
+      "repo": "ggerganov/whisper.cpp",
+      "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+      "files": ["ggml-large-v3-turbo.bin", "ggml-large-v3-turbo-q5_0.bin"]
+    },
+    {
+      "id": "vad-silero-ggml",
+      "option": "A",
+      "role": "transcription",
+      "kind": "hf",
+      "repo": "ggml-org/whisper-vad",
+      "revision": "9ffd54a1e1ee413ddf265af9913beaf518d1639b",
+      "files": ["ggml-silero-v5.1.2.bin", "ggml-silero-v6.2.0.bin"]
+    },
+    {
+      "id": "llm-qwen35-4b",
+      "option": "both",
+      "role": "classification and translation",
+      "kind": "hf",
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "files": ["Qwen3.5-4B-Q4_K_S.gguf"],
+      "local_copies": ["%USERPROFILE%\\.lmstudio\\models\\unsloth\\Qwen3.5-4B-GGUF\\Qwen3.5-4B-Q4_K_S.gguf"]
+    },
+    {
+      "id": "llama-cpp-cuda",
+      "option": "both",
+      "role": "LLM runtime",
+      "kind": "github-release",
+      "repo": "ggml-org/llama.cpp",
+      "tag": "b12503",
+      "assets": ["llama-b12503-bin-win-cuda-12.4-x64.zip", "cudart-llama-bin-win-cuda-12.4-x64.zip"]
+    },
+    {
+      "id": "llama-cpp-cuda13",
+      "option": "both",
+      "role": "LLM runtime built with CUDA 13.5, with native code for recent GPUs (the 12.4 build JIT-compiles on an RTX 50)",
+      "kind": "github-release",
+      "repo": "ggml-org/llama.cpp",
+      "tag": "b12503",
+      "assets": ["llama-b12503-bin-win-cuda-13.5-x64.zip", "cudart-llama-bin-win-cuda-13.5-x64.zip"]
+    },
+    {
+      "id": "cuda13-runtime",
+      "option": "A",
+      "role": "CUDA 13 runtime that Whisper.net 1.9.1's CUDA build links against (cublas64_13)",
+      "kind": "github-release",
+      "repo": "ggml-org/llama.cpp",
+      "tag": "b12503",
+      "assets": ["cudart-llama-bin-win-cuda-13.5-x64.zip"]
+    },
+    {
+      "id": "llama-cpp-vulkan",
+      "option": "both",
+      "role": "LLM runtime",
+      "kind": "github-release",
+      "repo": "ggml-org/llama.cpp",
+      "tag": "b12503",
+      "assets": ["llama-b12503-bin-win-vulkan-x64.zip"]
+    }
+  ]
+}
