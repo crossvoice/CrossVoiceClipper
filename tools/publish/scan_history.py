@@ -105,27 +105,29 @@ def main() -> int:
     ap.add_argument("--private", type=Path, required=True)
     ap.add_argument("--report", type=Path)
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--ref", action="append", help="scan only these refs (repeatable), e.g. refs/heads/main; default every ref")
     args = ap.parse_args()
 
     rules = [(name, pat, False) for name, pat in GENERIC] + load_private(args.private)
     repo = args.repo
+    selection = args.ref or ["--all"]
 
     # Every blob reachable from every ref, with every path it had.
     blob_paths: dict[str, set[str]] = defaultdict(set)
     all_paths: set[str] = set()
-    for line in git(repo, "rev-list", "--objects", "--all").decode("utf-8", "replace").splitlines():
+    for line in git(repo, "rev-list", "--objects", *selection).decode("utf-8", "replace").splitlines():
         sha, _, path = line.partition(" ")
         if path:
             all_paths.add(path)
             blob_paths[sha].add(path)
     # rev-list names each blob once; every path any commit ever touched comes from the log.
-    all_paths.update(p for p in git(repo, "-c", "core.quotepath=false", "log", "--all", "--format=", "--name-only").decode("utf-8", "replace").splitlines() if p)
+    all_paths.update(p for p in git(repo, "-c", "core.quotepath=false", "log", *selection, "--format=", "--name-only").decode("utf-8", "replace").splitlines() if p)
     shas = list(blob_paths)
     kinds = git(repo, "cat-file", "--batch-check=%(objectname) %(objecttype)", input_bytes="\n".join(shas).encode()).decode().split("\n")
     blobs = [l.split()[0] for l in kinds if l.endswith(" blob")]
 
     hits: dict[tuple[str, str], dict] = {}
-    head_blobs = {line.split()[2] for line in git(repo, "ls-tree", "-r", "HEAD").decode("utf-8", "replace").splitlines()
+    head_blobs = {line.split()[2] for line in git(repo, "ls-tree", "-r", (args.ref or ["HEAD"])[0]).decode("utf-8", "replace").splitlines()
                   if line.split()[1] == "blob"}
 
     def record(rule: str, where: str, value: str, secret: bool) -> None:
@@ -156,7 +158,7 @@ def main() -> int:
     proc.wait()
 
     # Commit metadata.
-    commits = git(repo, "rev-list", "--all").decode().split()
+    commits = git(repo, "rev-list", *selection).decode().split()
     idents = set()
     for sha in commits:
         raw = git(repo, "cat-file", "commit", sha)
@@ -172,7 +174,7 @@ def main() -> int:
             record(rule, f"commit identity «{ident if not secret else '…'}»", value, secret)
 
     # Ref names.
-    refs = git(repo, "for-each-ref", "--format=%(refname)").decode().split()
+    refs = args.ref or git(repo, "for-each-ref", "--format=%(refname)").decode().split()
     for ref in refs:
         for rule, value, secret in scan_bytes(ref.encode(), rules):
             record(rule, f"ref {ref}", value, secret)
