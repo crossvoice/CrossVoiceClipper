@@ -12,9 +12,9 @@ namespace CrossVoiceClipper.Engine.Client;
 /// failure is silent for the user and recorded as information.</summary>
 public static partial class UpdateCheck
 {
-    /// <summary>The repository's latest release on GitHub's API. Set when the repository is created (S11, D133); until then
-    /// only <see cref="OverrideVariable"/> is read, so S10's candidate shows the notice only for a test version.</summary>
-    public static readonly Uri? RepositoryLatest = null;
+    /// <summary>The repository's latest release on GitHub's API (S11.4, D190). GitHub answers only with the latest published
+    /// release, never a draft or a pre-release; before the first one it answers 404, recorded as information.</summary>
+    public static readonly Uri? RepositoryLatest = new("https://api.github.com/repos/CrossVoice/CrossVoiceClipper/releases/latest");
 
     /// <summary>A test source of the latest release: an http or https address, or a JSON file with GitHub's fields.</summary>
     public const string OverrideVariable = "CROSSVOICE_CLIPPER_RELEASES_URL";

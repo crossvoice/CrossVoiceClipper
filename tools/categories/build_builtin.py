@@ -1,7 +1,7 @@
-"""Build the Engine's built-in category templates from the accepted definitions.
+"""Build the Engine's built-in category templates from my accepted definitions.
 
 Source: docs/crossvoice-clipper/reports/s2-category-definitions/builtin-templates.draft.json
-(accepted, D43, D70, D71). Output, embedded in the Engine:
+(accepted by me, D43, D70, D71). Output, embedded in the Engine:
 src/CrossVoiceClipper.Engine/Infrastructure/Categories/builtin-templates.json
 
 Each template carries an explicit version. A Clipper release that changes a built-in

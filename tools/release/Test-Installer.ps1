@@ -161,6 +161,14 @@ try {
     Check ($hostRun.Process.WaitForExit(5000)) 'the running Host from the install folder was closed'
     if ($foreign) { Check (-not $foreign.Process.HasExited) 'the Host from another folder still runs' }
     Check ((Get-Item -LiteralPath $desktopExe).VersionInfo.ProductVersion -like "$NewVersion*") "the Desktop is $NewVersion"
+    # S11.4 (D189): a signed setup installs a signed uninstaller and signed programs, all by the setup's own signer.
+    $setupSigner = (Get-AuthenticodeSignature -LiteralPath $NewSetup).SignerCertificate
+    if ($setupSigner) {
+        foreach ($f in @('unins000.exe', 'CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'CrossVoiceClipper.Engine.dll', 'e_sqlite3.dll')) {
+            $signer = (Get-AuthenticodeSignature -LiteralPath (Join-Path $install $f)).SignerCertificate
+            Check ($signer -and $signer.Thumbprint -eq $setupSigner.Thumbprint) "signed by the setup's signer: $f"
+        }
+    }
     Check ((Shortcut (Join-Path $programs "$name.lnk")) -ne $null -and (Web-Link $programs) -ne $null) 'the previous choice (both ways) is kept'
     Check ((Test-Path -LiteralPath (Join-Path $programs "$name en el navegador.lnk")) -and -not (Test-Path -LiteralPath (Join-Path $programs "$name in the browser.lnk"))) "the update spoke Clipper's saved language, Spanish (the first install's was $languageBefore)"
     Check (-not (Test-Path -LiteralPath (Join-Path $desktop "$name.lnk"))) 'still no desktop shortcut'

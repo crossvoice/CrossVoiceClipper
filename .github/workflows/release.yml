@@ -1,0 +1,58 @@
+# On a version tag (v1.0.0, v1.0.0-rc.1) this makes a DRAFT release with the Linux package and its SHA-256, built from the tagged
+# source after the suite passes. The Windows setup is built and signed on the author's PC (the signing certificate lives in a
+# cloud smart card that needs an interactive sign-in) and added to the same draft. Publishing the release is always a manual click.
+name: Release draft
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  linux-package:
+    name: Linux package
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Version from the tag
+        id: version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The tag comes through the environment, never pasted into the script, and is checked before any use.
+          $tag = $env:TAG
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)(-[0-9A-Za-z.]+)?$') { throw "not a version tag: $tag" }
+          $props = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ($props -ne $Matches[1]) { throw "the tag $tag does not match Directory.Build.props ($props)" }
+          "version=$($tag.Substring(1))" >> $env:GITHUB_OUTPUT
+          "prerelease=$([bool]$Matches[2])".ToLowerInvariant() >> $env:GITHUB_OUTPUT
+      - name: Build, test and package (Linux)
+        shell: pwsh
+        run: tools/release/Build-Release.ps1 -Version '${{ steps.version.outputs.version }}' -SkipWindows
+      - name: Draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          $dir = "artifacts/release/$v"
+          $files = @("$dir/crossvoice-clipper-$v-linux-x64.tar.gz", "$dir/crossvoice-clipper-$v-linux-x64.tar.gz.sha256")
+          $flags = @('--draft', '--verify-tag', '--title', "CrossVoice Clipper $v", '--notes', "CrossVoice Clipper $v. The Windows setup is added before publishing.")
+          if ('${{ steps.version.outputs.prerelease }}' -eq 'true') { $flags += '--prerelease' }
+          gh release create $env:TAG @flags @files

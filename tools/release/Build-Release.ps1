@@ -15,6 +15,10 @@
   The suite runs first unless -SkipTests. -TestBuild compiles the setup under the tests' own name and AppId («CrossVoice Clipper
   Test», see clipper.iss), so Test-Installer.ps1 never meets a real install. -AppDir compiles an already published folder (for
   example an older version's) instead of publishing this tree, and leaves Linux out. -SkipWindows and -SkipLinux leave one out.
+  -Sign real|test (S11.4, D189) signs the Windows program before the setup is compiled: every PE file of app\ that carries no
+  signature (Clipper's own and unsigned third-party ones; Microsoft's are already signed) in one Sign-Files.ps1 call, then the setup
+  and its uninstaller through Inno Setup's SignTool. real needs -Thumbprint (the Certum certificate in SimplySign, logged in);
+  test uses the throwaway PFX of New-TestCertificate.ps1 (-Pfx, default .local\publish\test-cert\test.pfx).
   Needs Inno Setup 6 (ISCC.exe), per user or per machine, for Windows, and Python 3 for the Linux archive.
   Compatible with Windows PowerShell 5.1.
 
@@ -28,7 +32,10 @@ param(
     [string]$AppDir,
     [string]$OutputRoot,
     [switch]$SkipWindows,
-    [switch]$SkipLinux
+    [switch]$SkipLinux,
+    [ValidateSet('', 'real', 'test')][string]$Sign = '',
+    [string]$Thumbprint,
+    [string]$Pfx
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -37,9 +44,12 @@ if (-not $Version) {
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "not a version: $Version" }
 if (-not $OutputRoot) { $OutputRoot = Join-Path $root 'artifacts\release' }
+# Absolute, since Inno Setup reads OutputDir relative to clipper.iss.
+if (-not [System.IO.Path]::IsPathRooted($OutputRoot)) { $OutputRoot = [System.IO.Path]::GetFullPath((Join-Path (Get-Location).Path $OutputRoot)) }
 $out = Join-Path $OutputRoot $Version
 
 if ($AppDir) { $SkipLinux = $true }
+if ($Sign -eq 'real' -and $Thumbprint -notmatch '^[0-9A-Fa-f]{40}$') { throw '-Sign real needs the certificate''s SHA-1 thumbprint (-Thumbprint, 40 hex digits)' }
 $iscc = @(
     (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
     (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
@@ -122,11 +132,33 @@ try {
 
     $defines = @("/DAppVersion=$Version", "/DSourceDir=$AppDir", "/DOutputDir=$out")
     if ($TestBuild) { $defines += '/DTestBuild=1' }
+    if ($Sign) {
+        # D189: the program's unsigned PE files in one call, then Inno Setup signs the uninstaller and the setup with the same identity.
+        if ($Sign -eq 'test' -and -not $Pfx) { $Pfx = Join-Path $root '.local\publish\test-cert\test.pfx' }
+        $unsigned = @(Get-ChildItem -LiteralPath $AppDir -Recurse -File -Include '*.exe', '*.dll' |
+            Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -eq 'NotSigned' } | ForEach-Object { $_.FullName })
+        "unsigned PE files in the program: $($unsigned.Count)"
+        if ($unsigned.Count) {
+            & (Join-Path $PSScriptRoot 'Sign-Files.ps1') -Mode $Sign -Files $unsigned -Thumbprint $Thumbprint -Pfx $Pfx
+        }
+        $left = @(Get-ChildItem -LiteralPath $AppDir -Recurse -File -Include '*.exe', '*.dll' |
+            Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -eq 'NotSigned' })
+        if ($left.Count) { throw "still unsigned in the program: $($left.Count) files" }
+        $signScript = (Join-Path $PSScriptRoot 'Sign-Files.ps1')
+        $signArgs = if ($Sign -eq 'real') { "-Thumbprint $Thumbprint" } else { "-Pfx `$q$((Resolve-Path -LiteralPath $Pfx).Path)`$q" }
+        $defines += '/DSigned=1'
+        $defines += "/Sclipper=powershell.exe -NoProfile -ExecutionPolicy Bypass -File `$q$signScript`$q -Mode $Sign $signArgs -Files `$f"
+    }
     & $iscc /Q @defines (Join-Path $PSScriptRoot 'clipper.iss')
     if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
     $name = if ($TestBuild) { "CrossVoiceClipperTest-$Version-windows-x64-setup.exe" } else { "CrossVoiceClipper-$Version-windows-x64-setup.exe" }
     $setup = Join-Path $out $name
     $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($Sign) {
+        $signature = Get-AuthenticodeSignature -LiteralPath $setup
+        if (-not $signature.SignerCertificate) { throw "the setup is not signed ($($signature.Status))" }
+        "setup signed by: $($signature.SignerCertificate.Subject) ($($signature.Status))"
+    }
     [System.IO.File]::WriteAllText("$setup.sha256", "$hash  $name`n", (New-Object System.Text.UTF8Encoding($false)))
     "program: $AppDir ($([math]::Round(((Get-ChildItem -LiteralPath $AppDir -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)) MB, $((Get-ChildItem -LiteralPath $AppDir -Recurse -File).Count) files)"
     "setup: $setup ($([math]::Round((Get-Item -LiteralPath $setup).Length / 1MB, 1)) MB)"

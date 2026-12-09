@@ -57,6 +57,11 @@ UninstallDisplayName={#AppName}
 InfoBeforeFile=..\..\LICENSE
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputName}
+#ifdef Signed
+; S11.4 (D189): Build-Release.ps1 -Sign passes the «clipper» sign tool (Sign-Files.ps1); the uninstaller is signed too.
+SignTool=clipper
+SignedUninstaller=yes
+#endif
 Compression=lzma2/max
 SolidCompression=yes
 ; Clipper is closed by the script below (PrepareToInstall), which knows its windowless Host.

@@ -8,7 +8,7 @@ namespace CrossVoiceClipper.Engine.Infrastructure.Categories;
 internal sealed record BuiltInTemplate(string Id, string Name, int Version, IReadOnlyList<CategoryDto> Categories);
 
 /// <summary>The built-in templates embedded in the Engine, built by
-/// <c>tools/categories/build_builtin.py</c> from the accepted definitions.</summary>
+/// <c>tools/categories/build_builtin.py</c> from my accepted definitions.</summary>
 internal static class BuiltInTemplates
 {
     public const string GameCommunication = "game-communication";
