@@ -1,7 +1,7 @@
 // Starts a real Clipper Host for one check: CrossVoiceClipper.Tests --web-fixture <scenario> <data> <web root> <language>, on its
 // own temporary data folder, and reads the launch line it prints (Technical Architecture §18).
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,9 @@ export const webRoot = process.env.CLIPPER_WEB_ROOT ?? path.resolve(here, '..', 
 export const evidence = process.env.CLIPPER_EVIDENCE ?? path.join(repo, '.local', 'evidence', 'l2-web');
 
 export async function startClipper(scenario: Scenario, language: 'es' | 'en' = 'es'): Promise<Clipper> {
-  const data = mkdtempSync(path.join(tmpdir(), 'clipper-web-'));
+  // The real path: a temporary folder can be named in its short 8.3 form (C:\Users\RUNNER~1\… on GitHub's Windows runners), while
+  // the Host shows and redacts the long one.
+  const data = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'clipper-web-')));
   const child = spawn(testsExe, ['--web-fixture', scenario, data, webRoot, language], { stdio: ['pipe', 'pipe', 'inherit'] });
   const line = await new Promise<string>((resolve, reject) => {
     let buffer = '';
