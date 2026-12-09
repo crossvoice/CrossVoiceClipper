@@ -29,6 +29,15 @@ public static class HostProgram
         var data = Path.GetFullPath(Argument(args, "--data") ?? DefaultDataDirectory());
         var parent = int.TryParse(Argument(args, "--parent-pid"), out var pid) ? pid : (int?)null;
 
+        if (args.Contains("--saved-language"))
+        {
+            // S11.3 (D185): the Linux package's install.sh and uninstall.sh speak Clipper's saved language; the shell has no sqlite3, so
+            // the package's own Host reads it, read-only, and prints «es», «en» or an empty line. It starts nothing.
+            output.WriteLine(SavedLanguage.Read(data) ?? "");
+            output.Flush();
+            return 0;
+        }
+
         if (open && web && await OpenRunningAsync(data, output, error) is { } handled) return handled;
 
         WebApplication app;

@@ -2,7 +2,8 @@
 
 The headless Linux side of an L1 candidate, built on Windows by `tools/candidate/Build-Candidate.ps1` for Ubuntu LTS on
 x86-64 (D143), for my Kubuntu PC with the RTX 3080 Ti (D142). Since L2 the Host serves the web client, opened in the
-browser by `clipper-web.sh` (the menu entry comes with S11's package).
+browser by `clipper-web.sh`. This is the bench build with the tests; the release for users, with `install.sh` and the menu entry, is
+`crossvoice-clipper-<version>-linux-x64.tar.gz` from `tools/release/Build-Release.ps1` (S11.3).
 
 | Folder or file | What it is |
 | --- | --- |

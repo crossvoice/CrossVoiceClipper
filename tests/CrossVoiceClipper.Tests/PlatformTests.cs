@@ -443,6 +443,25 @@ static class PlatformTests
             Assert.Equal(null, SavedLanguage.Read(broken), "a broken database");
         });
 
+        t.Add("host: «--saved-language» prints the saved language for the Linux scripts and starts nothing (S11.3, D185)", async () =>
+        {
+            using var temp = new TempDir();
+            var data = temp.Sub("data");
+            async Task<string> Ask(string folder)
+            {
+                var output = new StringWriter();
+                Assert.Equal(0, await HostProgram.RunAsync(["--saved-language", "--data", folder], output, TextWriter.Null), "exit code");
+                return output.ToString().Trim();
+            }
+            Assert.Equal("", await Ask(data), "none before a first start");
+            Assert.True(!Directory.Exists(data) || Directory.GetFileSystemEntries(data).Length == 0, "nothing created, no lock taken");
+            var engine = new ClipperEngine(new EngineOptions { DataDirectory = data });
+            engine.SetLanguage("en");
+            await engine.ShutdownAsync();
+            Assert.Equal("en", await Ask(data), "the saved language");
+            Assert.True(!File.Exists(Path.Combine(data, "host.json")), "no Host note written");
+        });
+
         t.Add("host: a loopback Host serves the API and its event stream to the typed client (L1)", async () =>
         {
             using var temp = new TempDir();
