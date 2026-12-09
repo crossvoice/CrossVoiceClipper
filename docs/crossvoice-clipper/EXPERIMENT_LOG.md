@@ -10,6 +10,15 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-10 · The public history rewritten (D201)
+
+- **What:** the 38 published commits rebuilt one by one: the sending code, its tests and renders and the documents left out before
+  S11.4b; addresses, formats and the privacy notice's server details replaced; three messages corrected; dates, author and messages
+  otherwise kept.
+- **Result:** 38 commits, the last one's tree identical to the commit published alone; the history scan of every version of every file
+  and message: 0 findings.
+- **Limits:** the commits before S11.4b do not build as they are (they name code that is left out).
+
 ## 2026-12-10 · Slice S11.4b built: «Informar en GitHub»
 
 - **What:** slice S11.4b from its [audit](reports/S11.4b-AUDIT-20261209.md), with D197–D199 (Technical Architecture §30): the sending

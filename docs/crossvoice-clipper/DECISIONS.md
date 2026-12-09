@@ -2182,3 +2182,12 @@ Slice S11.4b, «Report on GitHub», is done, with candidate `artifacts/candidate
 Architecture §30). I tried «Informar en GitHub» in the candidate with my data: the copied text holds none of my names or paths, and
 «Copiar» and «Copiar y abrir GitHub» work. Tests: suite 305 passed, 0 failed, 7 skipped; Playwright 67 of 67 with Firefox. Publishing
 the repository again from one commit (D198) is the next step.
+
+## D201 · 2026-12-10 · The public history is published again, rewritten
+
+After publishing the repository again from one commit (D198), I chose to publish the whole history instead, rewritten: every commit
+keeps its date, author and message, and nothing of the former report server stays in any version of any file or in any message. In the
+rewritten commits before S11.4b, the sending code, its tests and its renders are left out (so those commits do not build as they
+are), the documents are left out (they enter with S11.4b, as the documents entered in one commit at S11.4, D193), and addresses,
+formats and the privacy notice's server details are replaced. The last commit's tree is the one published from one commit. This
+supersedes D198's single commit.

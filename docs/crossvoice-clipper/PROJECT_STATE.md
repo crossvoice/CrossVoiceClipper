@@ -30,8 +30,11 @@ Chromium is not installed on this PC, so the clipboard's exact text is checked o
 characters they trim, and the line before each event was not counted in the 60,000.
 
 **My check (2026-12-10):** «Informar en GitHub» in the candidate with my data: the copied text holds none of my names or paths, and
-«Copiar» and «Copiar y abrir GitHub» work. **Done (D200).** Publishing the repository again from one commit (D198) comes next, each
-step with its own approval.
+«Copiar» and «Copiar y abrir GitHub» work. **Done (D200).**
+
+**Publication (2026-12-10):** I deleted the GitHub repository and created it again; it was first published from one commit (D198),
+then with the whole history rewritten: 38 commits with their dates, the documents entering with S11.4b, and the scan of every version
+of every file and message with zero findings (D201). The history as published before stays only on this PC.
 
 ## Slice S11.4 · Public repository and CI · 2026-12-09 · done (D196)
 

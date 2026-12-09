@@ -469,7 +469,7 @@ external, and each is taken as a step of its own:
 | S11.2 | Windows installer: Inno Setup, per user, self-contained (D174), with its screens' mockups first |
 | S11.3 | Linux package: the release tar.gz with `install.sh`, `uninstall.sh` and the menu entry (D143) |
 | S11.4 | ⚠ Public repository and CI: the history rewritten (D173), GitHub Actions on Windows and Linux, `RepositoryLatest` |
-| S11.4b | ⚠ Report on GitHub: Clipper sends no report; «Informar en GitHub» copies the diagnostics and opens a new issue (D197–D199); the public repository starts again from one commit (D198) |
+| S11.4b | ⚠ Report on GitHub: Clipper sends no report; «Informar en GitHub» copies the diagnostics and opens a new issue (D197–D199); the public repository published again with its history rewritten (D198, D201) |
 | S11.5 | ⚠ Website section and Overlay's link: a separate task in the CrossVoice repository (D51) |
 | S11.6 | ⚠ First-version acceptance from the installed release (D49, D140), then 1.0.0 |
 
