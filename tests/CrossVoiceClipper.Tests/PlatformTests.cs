@@ -572,6 +572,37 @@ static class PlatformTests
             Assert.True(info.Contains("Path=" + FreedesktopTrash.TrashPath(project, null) + "\n", StringComparison.Ordinal), "its original path: " + info);
         });
 
+        t.AddWindows("installer: the saved language reaches the installed copy's key, only from its own folder (S11.2, D179)", () =>
+        {
+            if (!OperatingSystem.IsWindows()) return;
+            // A key of its own under the test's name, never the real uninstall key.
+            var keyPath = @"Software\CrossVoiceClipperTests\" + Guid.NewGuid().ToString("N") + "_is1";
+            var installed = Path.Combine(Path.GetTempPath(), "clipper-installed-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Assert.True(!InstalledCopy.SyncLanguage("es", installed, keyPath), "no installed copy: nothing written");
+                using (var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(keyPath))
+                {
+                    key.SetValue("Inno Setup: App Path", installed);
+                    key.SetValue("Inno Setup: Language", "en");
+                }
+                Assert.True(!InstalledCopy.SyncLanguage("es", Path.Combine(Path.GetTempPath(), "candidate"), keyPath), "another folder never writes");
+                Assert.True(!InstalledCopy.SyncLanguage("fr", installed, keyPath), "an unsupported language never writes");
+                Assert.True(!InstalledCopy.SyncLanguage(null, installed, keyPath), "no saved language never writes");
+                Assert.True(InstalledCopy.SyncLanguage("es", installed + Path.DirectorySeparatorChar, keyPath), "the installed folder writes, with or without its last separator");
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(keyPath)!)
+                    Assert.Equal("es", key.GetValue("Inno Setup: Language") as string, "the installer's language");
+                Assert.True(!InstalledCopy.SyncLanguage("es", installed.ToUpperInvariant(), keyPath), "unchanged: written once");
+                Assert.Equal(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{6821DCAD-1E58-4B86-A0DE-D49FF912B425}_is1", InstalledCopy.UninstallKey, "the installer's AppId (tools/release/clipper.iss)");
+            }
+            finally
+            {
+                Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(keyPath, throwOnMissingSubKey: false);
+                using (var parent = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\CrossVoiceClipperTests"))
+                    if (parent is { SubKeyCount: 0, ValueCount: 0 }) Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(@"Software\CrossVoiceClipperTests", throwOnMissingSubKey: false);
+            }
+        });
+
         t.Add("host: a Host takes exactly one transport (L1)", () =>
         {
             using var temp = new TempDir();

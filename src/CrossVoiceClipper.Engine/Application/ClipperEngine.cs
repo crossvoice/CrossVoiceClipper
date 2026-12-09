@@ -59,6 +59,7 @@ public sealed partial class ClipperEngine
         _diagnostics = new DiagnosticsStore(options.DataDirectory, _time);
         _app = new AppStore(options.DataDirectory);
         _app.Initialize();
+        SyncInstallerLanguage(_app.Get(AppStore.KeyLanguage));
         _builtIns = options.BuiltInTemplates ?? Infrastructure.Categories.BuiltInTemplates.All;
         SyncBuiltInTemplates();
         MigrateVoiceScale();
@@ -112,6 +113,12 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>S11.2 (D179): the installed copy's installer speaks the saved language at the next update (Windows only).</summary>
+    static void SyncInstallerLanguage(string? language)
+    {
+        if (OperatingSystem.IsWindows()) Infrastructure.Platform.InstalledCopy.SyncLanguage(language);
+    }
+
     public SettingsDto SetLanguage(string language)
     {
         lock (_sync)
@@ -119,6 +126,7 @@ public sealed partial class ClipperEngine
             if (!Languages.IsSupported(language))
                 throw new ClipperException(ErrorCodes.LanguageUnsupported, language, ClipperException.Arg("language", language ?? ""));
             _app.Set((AppStore.KeyLanguage, language));
+            SyncInstallerLanguage(language);
             Log(DiagnosticLevels.Info, EventCodes.LanguageChanged, ClipperException.Arg("language", language));
             Raise(HostEventKinds.SettingsChanged);
             return GetSettings();
@@ -137,6 +145,7 @@ public sealed partial class ClipperEngine
             if (!Folders.CanWrite(root, create: true))
                 throw new ClipperException(ErrorCodes.LibraryNotWritable, root, ClipperException.Arg("path", root));
             _app.Set((AppStore.KeyLanguage, request.Language), (AppStore.KeyLibraryRoot, root), (AppStore.KeyFirstStartCompleted, "true"));
+            SyncInstallerLanguage(request.Language);
             Log(DiagnosticLevels.Info, EventCodes.FirstStartCompleted, ClipperException.Arg("path", root));
             Raise(HostEventKinds.SettingsChanged);
             Raise(HostEventKinds.LibraryChanged);

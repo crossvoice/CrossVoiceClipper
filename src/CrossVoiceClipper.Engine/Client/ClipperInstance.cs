@@ -83,6 +83,27 @@ public static class ClipperInstance
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or UriFormatException) { return false; }
     }
 
+    /// <summary>S11.2 (D182): asks the web Host of the note to hand the data folder over to the desktop app, and waits until its process
+    /// has ended. False when it keeps it (a tab is open), does not answer, or is still running after <paramref name="limit"/>.</summary>
+    public static async Task<bool> HandOverAsync(InstanceNoteDto note, TimeSpan limit, CancellationToken ct = default)
+    {
+        if (note.Address is null || note.Launcher is null) return false;
+        try
+        {
+            using var http = Control(note);
+            using var response = await http.PostAsync("control/handover", null, ct).ConfigureAwait(false);
+            if (response.StatusCode != System.Net.HttpStatusCode.Accepted) return false;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or UriFormatException) { return false; }
+        var until = DateTime.UtcNow + limit;
+        while (ProcessAlive(note))
+        {
+            if (DateTime.UtcNow > until) return false;
+            await Task.Delay(200, ct).ConfigureAwait(false);
+        }
+        return true;
+    }
+
     /// <summary>A one-time launch address from the web Host of the note.</summary>
     public static async Task<Uri> RequestLaunchAsync(InstanceNoteDto note, CancellationToken ct = default)
     {

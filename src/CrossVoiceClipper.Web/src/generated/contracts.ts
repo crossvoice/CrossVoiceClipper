@@ -457,6 +457,7 @@ export const EventCodes = {
   UpdateCurrent: "update.current",
   FolderCreated: "files.folder_created",
   HostIdleStopped: "host.idle_stopped",
+  HostHandedOver: "host.handed_over",
 } as const;
 
 export interface ExportCharacterDto {

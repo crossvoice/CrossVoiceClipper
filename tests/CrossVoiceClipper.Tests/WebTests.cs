@@ -156,6 +156,108 @@ static class WebTests
             Assert.True(events.Any(l => l.Contains(EventCodes.HostIdleStopped, StringComparison.Ordinal)), "and records why");
         });
 
+        t.Add("web: with no tab open, the web Host hands its data folder over to the desktop app; with a tab, it keeps it (S11.2, D182)", async () =>
+        {
+            using var temp = new TempDir();
+            var data = temp.Sub("data");
+            await using var app = HostApp.Build(new ClipperHostOptions { Loopback = true, Engine = new EngineOptions { DataDirectory = data } });
+            await app.StartAsync();
+            var endpoint = LoopbackGate.Endpoint(app)!;
+            var hub = (EventHub)app.Services.GetService(typeof(EventHub))!;
+            var gate = (LoopbackGate)app.Services.GetService(typeof(LoopbackGate))!;
+            var note = (await ClipperInstance.FindAsync(data))!;
+            using var launcher = new HttpClient(new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false, UseProxy = false }) { BaseAddress = endpoint.Address };
+            async Task<HttpStatusCode> HandOver(string? secret, params (string, string)[] extra)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, "control/handover");
+                if (secret is not null) request.Headers.Add(ClipperInstance.LauncherHeader, secret);
+                foreach (var (name, value) in extra) request.Headers.Add(name, value);
+                using var response = await launcher.SendAsync(request);
+                return response.StatusCode;
+            }
+            Assert.Equal(HttpStatusCode.Forbidden, await HandOver(null), "no secret");
+            Assert.Equal(HttpStatusCode.Forbidden, await HandOver(endpoint.Launcher, ("Origin", endpoint.Address.GetLeftPart(UriPartial.Authority))), "never a browser");
+            using var client = new HostClient(endpoint.Address, endpoint.Key);
+            using (var tab = new CancellationTokenSource())
+            {
+                var following = Task.Run(async () =>
+                {
+                    try { await foreach (var _ in client.EventsAsync(tab.Token)) { } }
+                    catch (OperationCanceledException) { }
+                    catch (HostApiException) { }
+                });
+                for (var i = 0; i < 100 && hub.Count == 0; i++) await Task.Delay(50);
+                Assert.Equal(1, hub.Count, "a tab follows the stream");
+                Assert.True(!await ClipperInstance.HandOverAsync(note, TimeSpan.FromSeconds(5)), "a tab open keeps Clipper in the browser (122 A)");
+                Assert.True(!app.Lifetime.ApplicationStopping.IsCancellationRequested, "and it goes on");
+                tab.Cancel();
+                await following;
+            }
+            for (var i = 0; i < 100 && hub.Count > 0; i++) await Task.Delay(50);
+            gate.NewLaunch(endpoint.Address);
+            Assert.Equal(HttpStatusCode.Conflict, await HandOver(endpoint.Launcher), "a launch address not yet used (a browser starting) keeps it too");
+            Assert.True(!app.Lifetime.ApplicationStopping.IsCancellationRequested, "still running");
+        });
+
+        t.Add("web: a web Host without a tab stops when the desktop app asks for its data folder, and records why (S11.2, D182)", async () =>
+        {
+            using var temp = new TempDir();
+            var data = temp.Sub("data");
+            var output = new LineWriter();
+            // No idle stop of its own within the check: only the hand-over can end it.
+            var running = HostProgram.RunAsync(["--web", "--data", data, "--web-root", temp.Sub("no-web")], output, TextWriter.Null, TimeSpan.FromMinutes(10));
+            var line = await output.FirstLineAsync(TimeSpan.FromSeconds(20));
+            var note = ClipperInstance.ReadNote(data)!;
+            // The browser took its launch address and its tab closed since: only then is nothing waiting for a tab.
+            using (var json = System.Text.Json.JsonDocument.Parse(line))
+            using (var browser = new HttpClient(new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false, UseProxy = false }))
+                Assert.Equal(HttpStatusCode.SeeOther, (await browser.GetAsync(json.RootElement.GetProperty("launch").GetString())).StatusCode, "the launch address opens");
+            using (var launcher = new HttpClient(new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false, UseProxy = false }) { BaseAddress = new Uri(note.Address!) })
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, "control/handover");
+                request.Headers.Add(ClipperInstance.LauncherHeader, note.Launcher);
+                using var response = await launcher.SendAsync(request);
+                Assert.Equal(HttpStatusCode.Accepted, response.StatusCode, "no tab: it agrees");
+            }
+            Assert.True(await Task.WhenAny(running, Task.Delay(TimeSpan.FromSeconds(30))) == running, "and stops");
+            Assert.Equal(0, await running, "normally");
+            Assert.True(!File.Exists(ClipperInstance.NotePath(data)), "its note goes with it, so the desktop's Host can take the folder");
+            var events = Directory.GetFiles(Path.Combine(data, "diagnostics"), "*.jsonl").SelectMany(File.ReadAllLines);
+            Assert.True(events.Any(l => l.Contains(EventCodes.HostHandedOver, StringComparison.Ordinal)), "it records the hand-over");
+        });
+
+        t.Add("web: the launcher's Host gives one launch address, so once its tab has closed nothing waits and the desktop can take over (S11.2, D182)", async () =>
+        {
+            using var temp = new TempDir();
+            var data = temp.Sub("data");
+            var output = new LineWriter();
+            var previous = Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_NO_BROWSER");
+            // No browser opens in the check: the launch address it would have opened is the printed one, which the check opens instead.
+            Environment.SetEnvironmentVariable("CROSSVOICE_CLIPPER_NO_BROWSER", "1");
+            Task<int> running;
+            try
+            {
+                running = HostProgram.RunAsync(["--web", "--open", "--data", data, "--web-root", temp.Sub("no-web")], output, TextWriter.Null, TimeSpan.FromMinutes(10));
+                var line = await output.FirstLineAsync(TimeSpan.FromSeconds(20));
+                using var json = System.Text.Json.JsonDocument.Parse(line);
+                using var browser = new HttpClient(new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false, UseProxy = false });
+                Assert.Equal(HttpStatusCode.SeeOther, (await browser.GetAsync(json.RootElement.GetProperty("launch").GetString())).StatusCode, "the launch address opens");
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("CROSSVOICE_CLIPPER_NO_BROWSER", previous);
+            }
+            var note = ClipperInstance.ReadNote(data)!;
+            using (var launcher = new HttpClient(new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false, UseProxy = false }) { BaseAddress = new Uri(note.Address!) })
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, "control/handover");
+                request.Headers.Add(ClipperInstance.LauncherHeader, note.Launcher);
+                using var response = await launcher.SendAsync(request);
+                Assert.Equal(HttpStatusCode.Accepted, response.StatusCode, "no second launch address left waiting: it hands over at once");
+            }
+            Assert.True(await Task.WhenAny(running, Task.Delay(TimeSpan.FromSeconds(30))) == running, "and stops");
+        });
+
         t.Add("web: the Host's command line: a web Host prints its launch line, stops by itself, and frees its folder and note (L2)", async () =>
         {
             using var temp = new TempDir();

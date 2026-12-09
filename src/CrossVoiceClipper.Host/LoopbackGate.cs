@@ -44,6 +44,10 @@ public sealed class LoopbackGate(TimeProvider time)
     /// <summary>The per-start launcher secret, kept in the data folder's note for launchers.</summary>
     public string Launcher { get; } = Secret();
 
+    /// <summary>S11.2 (D182): asked by the desktop app on its start through <c>/control/handover</c>; true when the Host has no tab
+    /// open and agrees to stop so the desktop app can take the data folder and its work. Set by the Host once it has started.</summary>
+    public Func<bool>? HandOver { get; set; }
+
     static string Secret() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
     /// <summary>A new one-time launch address on <paramref name="address"/>.</summary>
@@ -150,6 +154,12 @@ public sealed class LoopbackGate(TimeProvider time)
         if (request.Path.Equals("/control/status", StringComparison.Ordinal) && HttpMethods.IsGet(request.Method))
         {
             context.Response.StatusCode = StatusCodes.Status204NoContent;
+            return;
+        }
+        if (request.Path.Equals("/control/handover", StringComparison.Ordinal) && HttpMethods.IsPost(request.Method))
+        {
+            // 202: it stops now; 409: a tab is open (or about to open), so the browser keeps Clipper (122 A).
+            context.Response.StatusCode = HandOver?.Invoke() == true ? StatusCodes.Status202Accepted : StatusCodes.Status409Conflict;
             return;
         }
         if (request.Path.Equals("/control/launch", StringComparison.Ordinal) && HttpMethods.IsPost(request.Method))

@@ -185,6 +185,16 @@ public static class HostApp
                 engine.Log(DiagnosticLevels.Warning, ErrorCodes.Unexpected, null, "host.json: " + ex.Message);
             }
             if (endpoint is not null && gate is not null && options.IdleStop is { } idle) _ = WatchIdleAsync(app, engine, hub, activity, gate, idle);
+            // S11.2 (D182): with no tab open, the desktop app takes over: this Host stops (its work stops in order, as on any stop) and
+            // the desktop's own Host resumes it. A tab open, a call in flight or a launch address not yet used keeps it in the browser.
+            if (endpoint is not null && gate is not null)
+                gate.HandOver = () =>
+                {
+                    if (hub.Count > 0 || activity.InFlight > 0 || gate.LaunchPending || app.Lifetime.ApplicationStopping.IsCancellationRequested) return false;
+                    engine.Log(DiagnosticLevels.Info, EventCodes.HostHandedOver, ClipperException.Arg("working", engine.IsWorking ? "true" : "false"));
+                    _ = Task.Run(app.Lifetime.StopApplication);
+                    return true;
+                };
         });
         engine.Log(DiagnosticLevels.Info, EventCodes.HostStarted, ClipperException.Arg("version", Version));
         return app;

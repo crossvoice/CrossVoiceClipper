@@ -92,9 +92,12 @@ public static class HostProgram
         await app.StartAsync();
         var endpoint = LoopbackGate.Endpoint(app)!;
         var gate = app.Services.GetRequiredService<LoopbackGate>();
-        output.WriteLine(JsonSerializer.Serialize(new { web = endpoint.Address.ToString(), launch = gate.NewLaunch(endpoint.Address).ToString() }));
+        // S11.2 (my check of 0.21.1): one launch address, printed and, with --open, opened. A second one nobody used kept the Host
+        // «waiting for a browser» for 60 s, so it refused the desktop's hand-over (D182) and its own idle stop for that long.
+        var launch = gate.NewLaunch(endpoint.Address);
+        output.WriteLine(JsonSerializer.Serialize(new { web = endpoint.Address.ToString(), launch = launch.ToString() }));
         output.Flush();
-        if (open && !ClipperInstance.OpenBrowser(gate.NewLaunch(endpoint.Address)))
+        if (open && !ClipperInstance.OpenBrowser(launch))
             error.WriteLine("No browser could be opened; use the launch address above within 60 seconds.");
         await app.WaitForShutdownAsync();
         return 0;

@@ -1881,4 +1881,5 @@ Your clips.</value></data>
   <data name="Launch.Used.Linux" xml:space="preserve"><value>Linux:</value></data>
   <data name="Launch.Used.LinuxText" xml:space="preserve"><value>CrossVoice Clipper in the applications menu.</value></data>
   <data name="Launch.Used.Local" xml:space="preserve"><value>Clipper only answers this computer (127.0.0.1).</value></data>
+  <data name="Event.host.handed_over" xml:space="preserve"><value>Clipper's browser version closed so the desktop app could open, with no browser tab open</value></data>
 </root>

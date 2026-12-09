@@ -311,10 +311,12 @@ public static class EventCodes
     public const string FolderCreated = "files.folder_created";
     /// <summary>L2 (D144): the web Host stopped by itself, with no tab open and no work running for the idle time.</summary>
     public const string HostIdleStopped = "host.idle_stopped";
+    /// <summary>S11.2 (D182): the web Host stopped so the desktop app could open, with no tab open; its work resumes there.</summary>
+    public const string HostHandedOver = "host.handed_over";
 
     public static readonly IReadOnlyList<string> All =
     [
-        FolderCreated, HostIdleStopped, ReportSent, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
+        FolderCreated, HostIdleStopped, HostHandedOver, ReportSent, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
         LibraryMoved, LibraryOldCopyLeft, LibraryMoveIncomplete, ProjectCreated, ProjectRenamed,
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,

@@ -1881,4 +1881,5 @@ Tus clips.</value></data>
   <data name="Launch.Used.Linux" xml:space="preserve"><value>Linux:</value></data>
   <data name="Launch.Used.LinuxText" xml:space="preserve"><value>CrossVoice Clipper en el menú de aplicaciones.</value></data>
   <data name="Launch.Used.Local" xml:space="preserve"><value>Clipper solo responde a este equipo (127.0.0.1).</value></data>
+  <data name="Event.host.handed_over" xml:space="preserve"><value>La versión del navegador se cerró para que se abriera la app de escritorio, sin ninguna pestaña abierta</value></data>
 </root>

@@ -24,6 +24,10 @@ public partial class App : Application
         Environment.GetEnvironmentVariable("CROSSVOICE_CLIPPER_DATA") is { Length: > 0 } chosen ? chosen
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossVoiceClipper"));
 
+    /// <summary>How long the browser version may take to stop when it hands the data folder over (its work stops in order, at most
+    /// the Host's 20 s).</summary>
+    static readonly TimeSpan HandOverLimit = TimeSpan.FromSeconds(30);
+
     /// <summary>The name of the mutex that keeps one Desktop per data folder.</summary>
     static string SingleName => @"Local\CrossVoiceClipper.Desktop."
         + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(DataDirectory.ToUpperInvariant())))[..16];
@@ -51,8 +55,15 @@ public partial class App : Application
         // L2 (D147, 122 A): one Clipper per data folder; the browser version may have it open.
         if (await ClipperInstance.FindAsync(DataDirectory) is { Client: InstanceClients.Web } openInBrowser)
         {
-            WebLauncher.TellOpenInBrowser(this, openInBrowser);
-            return;
+            // S11.2 (D182): with no tab open, the browser version hands over and its work goes on here; with a tab open it stays there.
+            var waiting = StartupSplash.TryStart(Loc.Instance.Language);
+            var handedOver = await ClipperInstance.HandOverAsync(openInBrowser, HandOverLimit);
+            waiting?.Close(fade: false);
+            if (!handedOver)
+            {
+                WebLauncher.TellOpenInBrowser(this, openInBrowser);
+                return;
+            }
         }
         _host = new HostConnection(DataDirectory);
         PcmPlayer.FailureRecorder = ex => _host?.Record(DiagnosticLevels.Warning, PlaybackFailedCode, ex.ToString());

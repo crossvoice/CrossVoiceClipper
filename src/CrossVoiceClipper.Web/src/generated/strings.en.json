@@ -583,6 +583,7 @@
   "Event.extraction.started": "Extraction started",
   "Event.extraction.translation_failed": "The clips of {name} couldn't be translated; their original text stays",
   "Event.files.folder_created": "Folder created",
+  "Event.host.handed_over": "Clipper's browser version closed so the desktop app could open, with no browser tab open",
   "Event.host.idle_stopped": "Clipper closed by itself after {seconds} seconds with no browser tab open and no work running",
   "Event.host.restarted": "The engine stopped unexpectedly and was restarted",
   "Event.host.started": "Clipper's engine started",
