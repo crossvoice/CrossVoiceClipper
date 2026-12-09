@@ -4,7 +4,8 @@
 // Publicar, «Reintentar» and «Volver a extraer», and the «Modelo local» box (the prototype's model console) on the file being
 // extracted. The list follows the running file until the user scrolls it, and the box follows the newest response unless the user
 // scrolled up (S7, my note on s5.1). Pausar, Reanudar, «Reintentar las N fuentes» and Cancelar live in the project's hero
-// (ExtractionHeroButtons), shared by every tab. «Ver en la Biblioteca» comes with the Library in L3.5 (D162 point 3).
+// (ExtractionHeroButtons), shared by every tab. «Ver en la Biblioteca», held back in L3.4 (D162 point 3), came there
+// with the Library in L3.5 (D164).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useShell } from '../App';
@@ -325,7 +326,7 @@ export function ExtractionTab({ projectId, projectName, templateName, extraction
 
 /** The hero's extraction buttons (61 A, 61 sheet cases 2, 3 and 7), shown on every tab in «Renombrar»'s place while it runs: Pausar,
  * Reanudar, «Reintentar las N fuentes» (s8.3) and Cancelar, which asks first with «Seguir extrayendo» as the default. */
-export function ExtractionHeroButtons({ projectId, extraction }: { projectId: string; extraction: ProjectExtraction }) {
+export function ExtractionHeroButtons({ projectId, extraction, onShowLibrary }: { projectId: string; extraction: ProjectExtraction; onShowLibrary: () => void }) {
   const shell = useShell();
   const [busy, setBusy] = useState(false);
   const [confirm, ask] = useConfirm();
@@ -351,6 +352,8 @@ export function ExtractionHeroButtons({ projectId, extraction }: { projectId: st
       {state.showRetryFailed && (
         <Button icon="refresh" onClick={() => void change(api.retryFailedExtraction)} disabled={busy} testId="RetryFailedExtraction">{plural('Extraction.RetryFailed', state.failed)}</Button>
       )}
+      {/* L3.5 (D164): a finished extraction with clips leads to the Library. */}
+      {state.finished && state.done > 0 && <Button kind="primary" icon="arrow" onClick={onShowLibrary} testId="ExtractionShowLibrary">{t('Extraction.ShowLibrary')}</Button>}
       {state.showCancel && <Button kind="danger" icon="close" onClick={() => void cancel()} disabled={busy} testId="CancelExtraction">{t('Extraction.Cancel')}</Button>}
       {confirm}
     </>

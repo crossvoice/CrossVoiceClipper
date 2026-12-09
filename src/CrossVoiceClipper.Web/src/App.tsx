@@ -22,6 +22,9 @@ export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects'
 export type Shell = {
   page: Page;
   showProjects: () => void;
+  /** L3.5: Projects without asking about a clip's draft, for the automatic paths (the project is gone, it was deleted), as the Desktop's
+   * ShowProjects outside LeaveThenAsync. */
+  showProjectsNow: () => void;
   showModels: () => void;
   showCategories: () => void;
   showSettings: () => void;
@@ -31,6 +34,8 @@ export type Shell = {
   setProjectName: (name: string) => void;
   /** L3.4: the project shown is being extracted here, so the footer says «Extrayendo «X»» (S5). */
   setProjectExtracting: (extracting: boolean) => void;
+  /** L3.5 (D164): the project's page asks before a clip's draft is lost when another page is shown (D112 point 11); true lets it go. */
+  setLeaveGuard: (guard: (() => Promise<boolean>) | null) => void;
   showFirstStart: () => void;
   showFirstStartModels: () => void;
   /** A failed action outside a dialog: a dismissible banner, or nothing when the live connection already says the Host is gone. */
@@ -104,12 +109,19 @@ export function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const go = useCallback((next: Page, project: string | null = null) => {
-    setPage(next);
-    setProjectId(project);
-    if (next !== 'project') { setProjectName(''); setProjectExtracting(false); }
-    const hash = next === 'project' && project ? '#/project/' + project : HashOf[next];
-    if (hash) history.replaceState(null, '', hash);
+  const leaveGuard = useRef<(() => Promise<boolean>) | null>(null);
+  const go = useCallback((next: Page, project: string | null = null, force = false) => {
+    const show = () => {
+      setPage(next);
+      setProjectId(project);
+      if (next !== 'project') { setProjectName(''); setProjectExtracting(false); }
+      const hash = next === 'project' && project ? '#/project/' + project : HashOf[next];
+      if (hash) history.replaceState(null, '', hash);
+    };
+    // L3.5: a clip's draft asks first (the Desktop's LeaveThenAsync).
+    const guard = force ? null : leaveGuard.current;
+    if (guard) void guard().then(leave => { if (leave) show(); });
+    else show();
   }, []);
 
   // The first data, and again after a reconnection (generation), as the Desktop does when its Host becomes available.
@@ -162,14 +174,16 @@ export function App() {
   const shell = useMemo<Shell>(() => ({
     page,
     showProjects: () => go('projects'),
+    showProjectsNow: () => go('projects', null, true),
     showModels: () => go('models'),
     showCategories: () => go('categories'),
     showSettings: () => go('settings'),
     showProject: (id: string) => go('project', id),
     setProjectName,
     setProjectExtracting,
-    showFirstStart: () => go('first-start'),
-    showFirstStartModels: () => go('first-start-models'),
+    setLeaveGuard: (guard: (() => Promise<boolean>) | null) => { leaveGuard.current = guard; },
+    showFirstStart: () => go('first-start', null, true),
+    showFirstStartModels: () => go('first-start-models', null, true),
     showError,
     setProjectsStatus,
     platform: places?.separator === '/' ? 'linux' : 'windows',

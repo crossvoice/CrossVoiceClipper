@@ -471,3 +471,50 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .model-console { background: var(--window); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0 2px; }
 .model-console-text { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0;
   min-height: 90px; max-height: 300px; overflow: auto; color: var(--text); }
+
+/* L3.5: Biblioteca (71 A with the sheets 72–74, D164): the table and its filters on the left, the divider (D113), the clip editor on the right. */
+.library { display: grid; gap: 0; flex: 1; min-height: 0; }
+.library-table { display: flex; flex-direction: column; padding: 12px 14px; min-height: 0; }
+.library-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.library-filters select.field { text-overflow: ellipsis; }
+.library-filters .field { min-height: 36px; padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+.library-filters .search .field { padding-left: 34px; }
+.inline-info { display: flex; gap: 10px; align-items: center; padding: 9px 12px; margin-bottom: 10px; border: 1px solid var(--accent-border); background: var(--selected-soft);
+  border-radius: 8px; font-size: 13px; }
+.clip-grid, .clip-row { display: grid; grid-template-columns: 46px minmax(160px, 1fr) 110px 120px 170px; align-items: center; }
+.clip-head { padding: 0 8px 6px 12px; font-size: 13px; color: var(--secondary); white-space: nowrap; border-bottom: 1px solid var(--row-line); }
+.clip-list { flex: 1; min-height: 0; overflow: auto; }
+.clip-row { min-height: 40px; padding: 8px 8px 8px 9px; border-left: 3px solid transparent; border-bottom: 1px solid var(--row-line); cursor: pointer; font-size: 14px; }
+.clip-row:hover { background: var(--row-hover); }
+.clip-row.sel { background: var(--selected); border-left-color: var(--accent); }
+.clip-cell { min-width: 0; padding-right: 8px; overflow: hidden; }
+.clip-title { overflow-wrap: anywhere; }
+.clip-under { font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
+.catchip { display: inline-block; max-width: 100%; border: 1px solid var(--accent-border); background: var(--selected-soft); border-radius: 10px; padding: 1px 8px 2px;
+  font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.accent-text { color: var(--accent); }
+.library-notice { display: inline-flex; align-self: flex-start; gap: 10px; align-items: center; margin-top: 10px; padding: 8px 12px; background: var(--raised);
+  border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.library-divider { position: relative; cursor: ew-resize; touch-action: none; }
+.library-divider i { position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; border-radius: 1px; background: var(--border); }
+.library-divider:hover i, .library-divider:active i { background: var(--accent); }
+.library-detail { display: flex; flex-direction: column; padding: 16px 18px; min-height: 0; }
+.clip-editor { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.clip-editor-scroll { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
+.clip-editor-title { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.clip-editor-foot { margin-top: 12px; flex: none; }
+.clip-wave-row { margin-top: 12px; gap: 6px; align-items: stretch; }
+.clip-wave { background: #0D1621; border-radius: 6px; }
+.clip-wave:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.btn.side { width: 26px; min-height: 0; padding: 0; justify-content: center; }
+.clip-actions { flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.clip-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.field.choice { min-height: 36px; padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+.field.choice.unset { color: var(--warning); }
+.field.choice option { color: var(--text); }
+.panel.fragment-row { display: grid; grid-template-columns: auto 90px 1fr 1fr; gap: 10px; align-items: center; padding: 8px 10px; margin-bottom: 6px; border-radius: 7px; }
+.fragment-number { width: 22px; height: 22px; border-radius: 50%; background: var(--selected); border: 1px solid var(--accent); font-size: 11px; display: inline-flex;
+  align-items: center; justify-content: center; }
+.decisions { display: flex; flex-wrap: wrap; }
+.decision { display: inline-flex; gap: 5px; align-items: center; margin: 2px 14px 2px 0; font-size: 12px; white-space: nowrap; }
+.menu-item:disabled { color: var(--disabled); cursor: default; background: transparent; }

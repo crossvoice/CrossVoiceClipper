@@ -21,8 +21,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ProjectPage')).toBeVisible();
       await expect(page.getByTestId('ProjectTitle')).toHaveText('Mandalorian');
       await expect(page.getByTestId('NavProjects')).toHaveClass(/on/);
-      // L3.3 (D160): «Voces» joins between Fuentes and Ajustes del proyecto, and L3.4 (D162) «Extracción» after it.
-      await expect(page.locator('[role="tab"]')).toHaveCount(5);
+      // L3.3 (D160): «Voces» joins between Fuentes and Ajustes del proyecto, L3.4 (D162) «Extracción» after it, and L3.5 (D164) «Biblioteca».
+      await expect(page.locator('[role="tab"]')).toHaveCount(6);
       await expect(page.getByTestId('ProjectTabSources')).toHaveAttribute('aria-selected', 'true');
       await page.getByTestId('ProjectTabSummary').click();
       await expect(page.getByTestId('ProjectSummary')).toBeVisible();

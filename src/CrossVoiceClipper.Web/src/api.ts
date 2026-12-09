@@ -12,6 +12,7 @@ import type {
 } from './generated/contracts';
 import type { PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
+import type { ClipChangeDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -270,6 +271,17 @@ export const api = {
   retryFailedExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/retry-failed`),
   reextract: (id: string, itemId: string) => post<ExtractionDto>(`projects/${id}/sources/items/${itemId}/reextract`),
   extractionConsole: (id: string, itemId: string) => get<ExtractionConsoleDto>(`projects/${id}/extraction/items/${itemId}/console`),
+
+  // L3.5: S7's Library and its editing (Technical Architecture §13).
+  clips: (id: string) => get<ClipLibraryDto>(`projects/${id}/clips`),
+  clipAudio: (id: string, clipId: string, start: number, length: number, signal?: AbortSignal) =>
+    bytesOf('GET', `projects/${id}/clips/${esc(clipId)}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
+  saveClip: (id: string, clipId: string, request: ClipSaveRequest) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/save`, request),
+  rejectClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/reject`),
+  recoverClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/recover`),
+  undoClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/undo`),
+  reclassify: (id: string) => post<ClipLibraryDto>(`projects/${id}/clips/reclassify`),
+  reextractLibrary: (id: string, keepReviewed: boolean) => post<ClipLibraryDto>(`projects/${id}/clips/reextract`, { keepReviewed }),
 };
 
 export type { SourceTrackChoice };

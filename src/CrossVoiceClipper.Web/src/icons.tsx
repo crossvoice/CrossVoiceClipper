@@ -62,6 +62,10 @@ const paths = {
   mic: 'M9,5 a3,3 0 0 1 6,0 v6 a3,3 0 0 1 -6,0 z M5,11 a7,7 0 0 0 14,0 M12,18 v3',
   stop: 'M6.5,6.5 h11 v11 h-11 z',
   undo: 'M9,14 L4,9 l5,-5 M4,9 h11 a5,5 0 0 1 0,10 h-3',
+  // L3.5: S7's editor, the Desktop's path data.
+  scissors: 'M9,7 a3,3 0 1 1 -6,0 a3,3 0 1 1 6,0 M9,17 a3,3 0 1 1 -6,0 a3,3 0 1 1 6,0 M8.5,8.5 L20,19 M8.5,15.5 L20,5',
+  join: 'M4,7 h6 v10 h-6 M20,7 h-6 v10 h6 M10,12 h4',
+  skip: 'M6,5 l9,7 l-9,7 z M18,5 v14',
 } as const;
 
 export type IconName = keyof typeof paths;

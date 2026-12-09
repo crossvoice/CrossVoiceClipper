@@ -46,6 +46,8 @@ export function useConfirm(): [ReactNode, (request: ConfirmRequest) => Promise<b
   const [request, setRequest] = useState<ConfirmRequest | null>(null);
   const resolve = useRef<((done: boolean) => void) | null>(null);
   const ask = useCallback((next: ConfirmRequest) => new Promise<boolean>(r => {
+    // L3.5 (review): a question asked while another is open answers the first with «no», so its caller never waits for ever.
+    resolve.current?.(false);
     resolve.current = r;
     setRequest(next);
   }), []);

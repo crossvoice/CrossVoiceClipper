@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from './icons';
 
-export type MenuItem = { label: string; icon: IconName; onClick: () => void; danger?: boolean; hint?: string; testId?: string } | 'separator';
+export type MenuItem = { label: string; icon: IconName; onClick: () => void; danger?: boolean; hint?: string; testId?: string; disabled?: boolean } | 'separator';
 
 export function MoreMenu({ title, items, testId }: { title: string; items: MenuItem[]; testId?: string }) {
   const [open, setOpen] = useState(false);
@@ -25,7 +25,7 @@ export function MoreMenu({ title, items, testId }: { title: string; items: MenuI
       {open && (
         <div className="menu" role="menu">
           {items.map((item, i) => item === 'separator' ? <div key={i} className="menu-sep" /> : (
-            <button key={i} type="button" role="menuitem" className={'menu-item' + (item.danger ? ' danger' : '')} data-testid={item.testId}
+            <button key={i} type="button" role="menuitem" className={'menu-item' + (item.danger ? ' danger' : '')} data-testid={item.testId} disabled={item.disabled}
               onClick={() => { setOpen(false); item.onClick(); }}>
               <Icon name={item.icon} size={15} color={item.danger ? 'var(--error)' : undefined} /><span className="grow">{item.label}</span>
               {item.hint && <span className="muted small">{item.hint}</span>}

@@ -28,7 +28,7 @@ for (const language of ['es', 'en'] as const) {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D162 point 1: Extracción between Voces and Ajustes del proyecto, without a badge.
-      await expect(page.locator('[role="tab"]')).toHaveCount(5);
+      await expect(page.locator('[role="tab"]')).toHaveCount(6);
       await expect(page.locator('[role="tab"]').nth(3)).toHaveAttribute('data-testid', 'ProjectTabExtraction');
       await expect(page.getByTestId('ExtractionPill')).toHaveCount(0);
       await page.getByTestId('ProjectTabExtraction').click();
@@ -101,6 +101,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('PauseExtraction')).toHaveCount(0);
       await expect(page.getByTestId('CancelExtraction')).toHaveCount(0);
       await expect(page.getByTestId('RetryFailedExtraction')).toHaveText(es ? 'Reintentar la fuente' : 'Retry the source');
+      // L3.5 (D164): a finished extraction with clips shows «Ver en la Biblioteca» in the hero.
+      await expect(page.getByTestId('ExtractionShowLibrary')).toHaveText(es ? 'Ver en la Biblioteca' : 'View in the Library');
       const failed = row(page, 'Failed');
       await expect(failed.getByTestId('ExtractionRowName')).toHaveText('S01E03.mkv');
       await expect(failed.getByTestId('ExtractionRowState')).toHaveText(es ? 'No se pudo extraer' : "Couldn't be extracted");

@@ -1,0 +1,325 @@
+// L3.5: «Biblioteca» in the browser (71 A with the sheets 72–74, D106, D108–D114, D164) against the «library» scenario: «Mandalorian»
+// extracted with the tests' keyword classifier (two episodes answered as Mando's): five published clips (one approved by the user), two
+// pending because the check did not confirm their category, one rejected by the user; the category «thanks» redefined after the
+// extraction, so its pending clip is due (D22); «Cara Dune» without clips; «Escape from Tarkov» without clips.
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { shot, startClipper } from './clipper';
+
+async function openLibrary(page: Page, project = 'Mandalorian') {
+  await page.getByTestId('ProjectRow').filter({ hasText: project }).click();
+  await expect(page.getByTestId('ProjectPage')).toBeVisible();
+  await page.getByTestId('ProjectTabLibrary').click();
+  await expect(page.getByTestId('ProjectTabLibrary')).toHaveAttribute('aria-selected', 'true');
+}
+
+/** A clip's row, found once by its line and then by its id. */
+async function clipRow(page: Page, text: string): Promise<Locator> {
+  const id = await page.getByTestId('ClipRow').filter({ hasText: text }).first().getAttribute('data-clip');
+  expect(id).not.toBeNull();
+  return page.locator(`[data-testid="ClipRow"][data-clip="${id}"]`);
+}
+
+async function choose(page: Page, text: string) {
+  const row = await clipRow(page, text);
+  await row.locator('.clip-title').click();
+  await expect(row).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('ClipDetailTitle')).toContainText(text);
+  return row;
+}
+
+/** Where a time of the editor's waveform is on the screen. */
+async function waveX(page: Page, attribute: 'start' | 'end' | 'position' | number): Promise<{ x: number; y: number }> {
+  const wave = page.getByTestId('EditorWaveform');
+  const box = (await wave.boundingBox())!;
+  const duration = Number(await wave.getAttribute('data-duration'));
+  const ms = typeof attribute === 'number' ? attribute : Number(await wave.getAttribute(`data-${attribute}`));
+  return { x: box.x + (box.width * ms) / duration, y: box.y + 50 };
+}
+
+for (const language of ['es', 'en'] as const) {
+  const es = language === 'es';
+
+  test(`library (${language}): filters, search, the editor with context, trim, split, join, approve, reject and recover, undo, reclassify`, async ({ page }) => {
+    const clipper = await startClipper('library', language);
+    try {
+      await page.goto(clipper.launch);
+      await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
+      // D164 point 1: Biblioteca between Extracción and Ajustes del proyecto, with every clip that is not rejected as its badge.
+      await expect(page.locator('[role="tab"]')).toHaveCount(6);
+      await expect(page.locator('[role="tab"]').nth(4)).toHaveAttribute('data-testid', 'ProjectTabLibrary');
+      await expect(page.getByTestId('LibraryBadge')).toHaveText('7');
+      await page.getByTestId('ProjectTabLibrary').click();
+
+      // 71 A: the counts, the table, the first clip in the editor, the D22 notice.
+      await expect(page.getByTestId('LibraryAll')).toHaveText(es ? 'Todos 7' : 'All 7');
+      await expect(page.getByTestId('LibraryPublished')).toHaveText(es ? 'Publicados 5' : 'Published 5');
+      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Pendientes 2' : 'Pending 2');
+      await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 1' : 'Rejected 1');
+      await expect(page.getByTestId('ClipRow')).toHaveCount(7);
+      await expect(page.getByTestId('ClipRow').first()).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('ClipEditor')).toBeVisible();
+      await expect(page.getByTestId('LibraryDue')).toContainText(es ? 'se clasificaron con un texto anterior de «thanks»' : 'were classified with an older text of “thanks”');
+      await expect(page.getByTestId('ClipReviewed')).toHaveCount(1);
+      await shot(page, `71A-library-${language}`);
+
+      // The pending filter, the search and «Buscar en todos» (73, case 8).
+      await page.getByTestId('LibraryPending').click();
+      await expect(page.getByTestId('ClipRow')).toHaveCount(2);
+      await expect(page.getByTestId('ClipDetailReason')).toHaveText(es ? 'La categoría no está clara' : "The category isn't clear");
+      await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Aprobar y siguiente' : 'Approve and next');
+      await page.getByTestId('LibrarySearch').fill('light');
+      await expect(page.getByTestId('ClipRow')).toHaveCount(0);
+      await page.getByTestId('LibrarySearchAll').click();
+      await expect(page.getByTestId('LibraryAll')).toHaveAttribute('aria-checked', 'true');
+      await expect(page.getByTestId('ClipRow')).toHaveCount(1);
+      await expect(page.getByTestId('ClipDetailTitle')).toContainText('Follow the light');
+      await page.getByTestId('LibrarySearch').fill('');
+      await expect(page.getByTestId('ClipRow')).toHaveCount(7);
+
+      // A clip in the editor: its meta, «Cómo se decidió», playing from the table.
+      const first = await choose(page, 'Follow me now');
+      await expect(page.getByTestId('ClipDetailMeta')).toContainText('S01E01.mkv');
+      await expect(page.getByTestId('ClipDetailHow')).toContainText(es ? 'Voz de Mando reconocida' : "Mando's voice recognized");
+      await expect(page.getByTestId('EditorWaveform')).not.toHaveAttribute('data-peaks', '0');
+      await first.getByTestId('ClipPlay').click();
+      await expect(first.getByTestId('ClipPlay')).toHaveClass(/on/);
+      await expect(page.getByTestId('ClipDetailPlay')).toHaveClass(/on/);
+      await first.getByTestId('ClipPlay').click();
+      await expect(first.getByTestId('ClipPlay')).not.toHaveClass(/on/);
+
+      // «Con contexto» (D112 point 2): 5 s each side, «‹ ›» add 5 s more.
+      const clipLength = Number(await page.getByTestId('EditorWaveform').getAttribute('data-duration'));
+      await page.getByTestId('EditorContextView').click();
+      await expect(page.getByTestId('EditorMoreBefore')).toBeVisible();
+      await expect.poll(async () => Number(await page.getByTestId('EditorWaveform').getAttribute('data-duration'))).toBeGreaterThan(clipLength + 5000);
+      const context = Number(await page.getByTestId('EditorWaveform').getAttribute('data-duration'));
+      await page.getByTestId('EditorMoreAfter').click();
+      await expect.poll(async () => Number(await page.getByTestId('EditorWaveform').getAttribute('data-duration'))).toBe(context + 5000);
+      await shot(page, `72-context-${language}`);
+      await page.getByTestId('EditorClipView').click();
+      await expect(page.getByTestId('EditorMoreBefore')).toHaveCount(0);
+
+      // Trimming by dragging an edge (72, case 1): a draft; «Deshacer» drops it.
+      await expect(page.getByTestId('EditorMain')).toBeDisabled();
+      const start = await waveX(page, 'start');
+      const end = await waveX(page, 'end');
+      await page.mouse.move(start.x + 1, start.y);
+      await page.mouse.down();
+      await page.mouse.move(start.x + (end.x - start.x) * 0.25, start.y, { steps: 5 });
+      await page.mouse.up();
+      await expect.poll(async () => Number(await page.getByTestId('EditorWaveform').getAttribute('data-start'))).toBeGreaterThan(100);
+      await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Guardar cambios' : 'Save changes');
+      await expect(page.getByTestId('EditorMain')).toBeEnabled();
+      await page.getByTestId('EditorUndo').click();
+      await expect(page.getByTestId('EditorWaveform')).toHaveAttribute('data-start', '0');
+      await expect(page.getByTestId('EditorMain')).toBeDisabled();
+
+      // Splitting (72, case 2): a cut at the playhead makes two fragments, each with its character and category; a right click removes it.
+      const middle = await waveX(page, clipLength / 2);
+      await page.mouse.click(middle.x, middle.y);
+      await page.getByTestId('EditorSplit').click();
+      await expect(page.getByTestId('EditorFragment')).toHaveCount(2);
+      await shot(page, `72-split-${language}`);
+      const cut = Number((await page.getByTestId('EditorWaveform').getAttribute('data-cuts'))!.split(',')[0]);
+      const mark = await waveX(page, cut);
+      await page.mouse.click(mark.x, mark.y, { button: 'right' });
+      await expect(page.getByTestId('EditorFragment')).toHaveCount(0);
+      await expect(page.getByTestId('EditorCharacter')).toBeVisible();
+
+      // A draft asks before another clip is chosen (D112 point 11): keeping it stays; discarding moves on.
+      await page.mouse.click(middle.x, middle.y);
+      await page.getByTestId('EditorSplit').click();
+      const other = await clipRow(page, 'Follow the light');
+      await other.locator('.clip-title').click();
+      await expect(page.getByTestId('ConfirmDialog')).toBeVisible();
+      await page.getByTestId('ConfirmCancel').click();
+      await expect(page.getByTestId('ClipDetailTitle')).toContainText('Follow me now');
+      await expect(page.getByTestId('EditorFragment')).toHaveCount(2);
+      await other.locator('.clip-title').click();
+      await page.getByTestId('ConfirmAction').click();
+      await expect(page.getByTestId('ClipDetailTitle')).toContainText('Follow the light');
+
+      // Joining with the next clip (72, case 3), saved, then undone from the note (73, case 3); the last clip of a file cannot join.
+      await expect(page.getByTestId('EditorJoin')).toBeDisabled();
+      await expect(page.getByTestId('EditorJoinHelp')).toHaveAttribute('title', es ? /clip siguiente empieza/ : /next clip starts/);
+      await choose(page, 'Follow me now');
+      await expect(page.getByTestId('EditorJoin')).toBeEnabled();
+      await page.getByTestId('EditorJoin').click();
+      await expect(page.getByTestId('EditorJoined')).toContainText('Thanks for the help friend');
+      await page.getByTestId('EditorMain').click();
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clips unidos.' : 'Clips joined.');
+      await expect(page.getByTestId('ClipRow')).toHaveCount(6);
+      await expect(page.getByTestId('ClipDetailTitle')).toContainText('Follow me now');
+      await expect(page.getByTestId('ClipDetailTitle')).toContainText('Thanks for the help friend');
+      await page.getByTestId('LibraryNoticeUndo').click();
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Cambio deshecho.' : 'Change undone.');
+      await expect(page.getByTestId('ClipRow')).toHaveCount(7);
+      // A join dropped with «Deshacer» shows the clip's waveform again (review of L3.5).
+      await choose(page, 'Follow me now');
+      await page.getByTestId('EditorJoin').click();
+      await expect(page.getByTestId('EditorJoined')).toBeVisible();
+      await page.getByTestId('EditorUndo').click();
+      await expect(page.getByTestId('EditorJoined')).toHaveCount(0);
+      await expect(page.getByTestId('EditorWaveform')).not.toHaveAttribute('data-peaks', '0');
+      // The list answers Up and Down, as the Desktop's.
+      const chosen = await page.locator('[data-testid="ClipRow"][aria-selected="true"]').getAttribute('data-clip');
+      await page.getByTestId('LibraryClips').focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.locator('[data-testid="ClipRow"][aria-selected="true"]')).not.toHaveAttribute('data-clip', chosen!);
+      await page.keyboard.press('ArrowUp');
+      await expect(page.locator('[data-testid="ClipRow"][aria-selected="true"]')).toHaveAttribute('data-clip', chosen!);
+
+      // Approving a pending clip moves on (D112 point 7); the counts follow.
+      await page.getByTestId('LibraryPending').click();
+      await expect(page.getByTestId('ClipDetailTitle')).toContainText('Maybe follow the river');
+      await page.getByTestId('EditorMain').click();
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip aprobado.' : 'Clip approved.');
+      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Pendientes 1' : 'Pending 1');
+      await expect(page.getByTestId('LibraryPublished')).toHaveText(es ? 'Publicados 6' : 'Published 6');
+      await expect(page.getByTestId('ClipDetailTitle')).toContainText('Maybe thanks for that');
+
+      // Rejecting (D108) and recovering from «Rechazados».
+      await page.getByTestId('EditorReject').click();
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip rechazado.' : 'Clip rejected.');
+      await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 2' : 'Rejected 2');
+      await page.getByTestId('LibraryRejected').click();
+      await expect(page.getByTestId('ClipRow')).toHaveCount(2);
+      await choose(page, 'Maybe thanks for that');
+      await expect(page.getByTestId('ClipDetailReason')).toHaveText(es ? 'Rechazado por ti' : 'Rejected by you');
+      await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Recuperar' : 'Recover');
+      await expect(page.getByTestId('EditorReject')).toHaveCount(0);
+      await page.getByTestId('EditorMain').click();
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip recuperado: vuelve a estar pendiente.' : 'Clip recovered: it is pending again.');
+      await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 1' : 'Rejected 1');
+      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Pendientes 1' : 'Pending 1');
+
+      // Reclassifying the due clip (D22): asked, then done by the extraction worker; the notice goes.
+      await page.getByTestId('LibraryAll').click();
+      await page.getByTestId('LibraryReclassify').click();
+      await expect(page.getByTestId('ConfirmDialog')).toBeVisible();
+      await expect(page.getByTestId('ConfirmText')).toBeVisible();
+      await page.getByTestId('ConfirmAction').click();
+      await expect(page.getByTestId('LibraryDue')).toHaveCount(0, { timeout: 20_000 });
+
+      // The «⋯» menu has the Library's actions while it shows (D164 point 1); the whole-Library dialog with both choices (D109).
+      await page.getByTestId('ProjectMenu').click();
+      await expect(page.getByTestId('LibraryMenuReclassify')).toBeDisabled();
+      await page.getByTestId('LibraryMenuReextract').click();
+      await expect(page.getByTestId('ReextractDialog')).toBeVisible();
+      await expect(page.getByTestId('ReextractKeepText')).toContainText(es ? 'Se quedan 3 clips' : '3 clips stay');
+      await shot(page, `74-reextract-${language}`);
+      await page.getByTestId('ReextractCancel').click();
+      await expect(page.getByTestId('ReextractDialog')).toHaveCount(0);
+      await page.getByTestId('ProjectTabSettings').click();
+      await page.getByTestId('ProjectMenu').click();
+      await expect(page.getByTestId('LibraryMenuReextract')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+
+      // The divider (D113): dragged left, the editor is wider; the browser keeps its place.
+      await page.getByTestId('ProjectTabLibrary').click();
+      const divider = page.getByTestId('LibraryDivider');
+      const before = Number(await divider.getAttribute('data-width'));
+      const at = (await divider.boundingBox())!;
+      await page.mouse.move(at.x + 8, at.y + 200);
+      await page.mouse.down();
+      await page.mouse.move(at.x - 92, at.y + 200, { steps: 5 });
+      await page.mouse.up();
+      await expect.poll(async () => Number(await divider.getAttribute('data-width'))).toBe(before + 100);
+      await page.reload();
+      await page.getByTestId('ProjectTabLibrary').click();
+      await expect(page.getByTestId('LibraryDivider')).toHaveAttribute('data-width', String(before + 100));
+      await expect(page.getByTestId('Reconnecting')).toHaveCount(0);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
+  test(`library (${language}): two tabs on one project, a changed clip, the whole Library again, the empty Library, leaving with a draft`, async ({ page, context }) => {
+    const clipper = await startClipper('library', language);
+    try {
+      await page.goto(clipper.launch);
+      await openLibrary(page);
+      const address = page.url();
+      const other = await context.newPage();
+      await other.goto(address);
+      await other.getByTestId('ProjectTabLibrary').click();
+      await expect(other.getByTestId('ClipRow')).toHaveCount(7);
+
+      // A decision in one tab shows in the other (D164 point 5).
+      await choose(page, 'Thanks again');
+      await page.getByTestId('EditorReject').click();
+      await expect(other.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 2' : 'Rejected 2');
+      await expect(other.getByTestId('ClipRow')).toHaveCount(6);
+
+      // A draft in the second tab whose clip the first tab changes: its save says the clip changed and keeps the draft (D112 point 11).
+      const light = await choose(other, 'Follow the light');
+      await other.getByTestId('EditorCharacter').selectOption({ label: 'Cara Dune' });
+      await expect(other.getByTestId('EditorMain')).toBeEnabled();
+      await choose(page, 'Follow the light');
+      // Another category than the clip's, whatever the template's order.
+      const category = page.getByTestId('EditorCategory');
+      const current = await category.inputValue();
+      const another = await category.locator('option').evaluateAll((options, value) => (options as HTMLOptionElement[]).map(o => o.value).find(v => v !== '' && v !== value), current);
+      await category.selectOption(another!);
+      await expect(page.getByTestId('EditorMain')).toBeEnabled();
+      await page.getByTestId('EditorMain').click();
+      await expect(page.getByTestId('LibraryNotice')).toBeVisible();
+      await expect(light.locator('.catchip')).not.toHaveText('follow');
+      await other.getByTestId('EditorMain').click();
+      await expect(other.getByTestId('EditorSaveError')).toContainText(es ? 'El clip cambió mientras tanto' : 'The clip changed meanwhile');
+      await expect(other.getByTestId('EditorSaveError')).toContainText(es ? 'Tus cambios siguen aquí.' : 'Your changes are still here.');
+      await shot(other, `73-changed-${language}`);
+      // «Descartar los cambios» shows the clip as the other tab left it.
+      await other.getByTestId('EditorDiscard').click();
+      await expect(other.getByTestId('EditorSaveError')).toHaveCount(0);
+      await expect(other.getByTestId('EditorCharacter')).toHaveValue(await page.getByTestId('EditorCharacter').inputValue());
+      await expect(other.getByTestId('EditorCategory')).toHaveValue(await page.getByTestId('EditorCategory').inputValue());
+      // Closing a tab with a draft gets the browser's own leave warning (D164 point 4).
+      await other.getByTestId('EditorCharacter').selectOption({ label: 'Cara Dune' });
+      const warning = other.waitForEvent('dialog');
+      await other.close({ runBeforeUnload: true });
+      const dialog = await warning;
+      expect(dialog.type()).toBe('beforeunload');
+      await dialog.accept();
+
+      // Leaving the project with a draft asks with Clipper's question; keeping it stays, discarding leaves (D164 point 4).
+      await choose(page, 'Follow me now');
+      await page.getByTestId('EditorJoin').click();
+      await page.getByTestId('NavModels').click();
+      await expect(page.getByTestId('ConfirmDialog')).toBeVisible();
+      await page.getByTestId('ConfirmCancel').click();
+      await expect(page.getByTestId('ClipEditor')).toBeVisible();
+      // Another tab of the project keeps the draft.
+      await page.getByTestId('ProjectTabSources').click();
+      await page.getByTestId('ProjectTabLibrary').click();
+      await expect(page.getByTestId('EditorJoined')).toBeVisible();
+      await page.getByTestId('BackToProjects').click();
+      await page.getByTestId('ConfirmAction').click();
+      await expect(page.getByTestId('ProjectRow').first()).toBeVisible();
+
+      // The empty Library leads to Extracción.
+      await openLibrary(page, 'Escape from Tarkov');
+      await expect(page.getByTestId('LibraryEmpty')).toBeVisible();
+      await expect(page.getByTestId('LibraryBadge')).toHaveCount(0);
+      await page.getByTestId('LibraryShowExtraction').click();
+      await expect(page.getByTestId('ProjectTabExtraction')).toHaveAttribute('aria-selected', 'true');
+      await page.getByTestId('BackToProjects').click();
+
+      // «Volver a extraer toda la Biblioteca», keeping what was reviewed (D109): Extracción shows, and the Library is made again.
+      await openLibrary(page);
+      await page.getByTestId('ProjectMenu').click();
+      await page.getByTestId('LibraryMenuReextract').click();
+      await expect(page.getByTestId('ReextractKeep')).toHaveAttribute('aria-pressed', 'true');
+      await page.getByTestId('ReextractAction').click();
+      await expect(page.getByTestId('ReextractDialog')).toHaveCount(0);
+      await expect(page.getByTestId('ProjectTabExtraction')).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('ExtractionShowLibrary')).toBeVisible({ timeout: 20_000 });
+      await page.getByTestId('ExtractionShowLibrary').click();
+      await expect(page.getByTestId('ProjectTabLibrary')).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 2' : 'Rejected 2');
+      await expect(page.getByTestId('Reconnecting')).toHaveCount(0);
+    } finally {
+      await clipper.stop();
+    }
+  });
+}

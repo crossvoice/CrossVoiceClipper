@@ -5,15 +5,19 @@
 // «Voces» (51 A, D160) between Fuentes and Ajustes del proyecto, whose data also gives the tab its badge and the hero «Voces por confirmar».
 // L3.4 adds «Extracción» (61 A, D162) between Voces and Ajustes del proyecto, whose data gives the hero its extraction pill and buttons
 // (in «Renombrar»'s place while it runs) and the footer its «Extrayendo»; a tab whose project waits shows «En espera».
+// L3.5 adds «Biblioteca» (71 A, D164) between Extracción and Ajustes del proyecto, with every non-rejected clip as its badge, «Ver en la
+// Biblioteca» in the hero after a finished extraction, and the Library's actions in the «⋯» menu while it shows; a clip's draft asks
+// before it is lost when the page leaves, and the browser's own warning covers closing or reloading the tab.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { Button, Cover, Pill, type PillKind } from '../components';
 import { bytes, dateAndTime, day } from '../display';
 import { ErrorCodes, HostEventKinds, type OpenProjectDto, type ProjectDto } from '../generated/contracts';
-import { errorTitle, libraryFolder, plural, t, tf, useLanguage } from '../i18n';
+import { errorTitle, libraryFolder, number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
+import { useConfirm } from '../confirm';
 import { MoreMenu } from '../menu';
 import { DeleteProjectDialog } from '../pages/DeleteProjectDialog';
 import { ProjectNameDialog } from '../pages/ProjectNameDialog';
@@ -22,9 +26,12 @@ import { ExtractionHeroButtons, ExtractionTab } from '../extraction/Extraction';
 import { derive, useProjectExtraction } from '../extraction/model';
 import { needsAttention, useProjectVoices } from '../voices/model';
 import { VoicesTab } from '../voices/Voices';
+import { LibraryTab } from '../library/Library';
+import { useProjectLibrary } from '../library/model';
+import { ReextractLibraryDialog } from '../library/ReextractLibraryDialog';
 import { ProjectSettings } from './ProjectSettings';
 
-type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'settings';
+type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'library' | 'settings';
 
 function state(p: ProjectDto): [string, PillKind] {
   if (p.problemCode !== null) return [t('Projects.State.Problem'), 'err'];
@@ -37,7 +44,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   const { generation } = useConnection();
   const [project, setProject] = useState<ProjectDto | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
-  const [dialog, setDialog] = useState<'rename' | 'delete' | null>(null);
+  const [dialog, setDialog] = useState<'rename' | 'delete' | 'reextract' | null>(null);
   const [failed, setFailed] = useState(false);
   const [working, setWorking] = useState<OpenProjectDto | null>(null);
   const [opened, setOpened] = useState(false);
@@ -51,8 +58,24 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   const extraction = useProjectExtraction(projectId, tab === 'extraction', waiting);
   const extractionState = derive(extraction.data, waiting);
   useEffect(() => { shell.setProjectExtracting(extractionState.extracting); }, [shell, extractionState.extracting]);
+  // The Library gives the tab its badge whatever tab shows, and keeps a clip's draft while another tab shows (S5, S7).
+  const library = useProjectLibrary(projectId, tab === 'library', shell.showError);
+  const [confirm, ask] = useConfirm();
+  library.ask = ask;
+  // D112 point 11: leaving the project with a draft asks first; closing or reloading the tab gets the browser's own warning (D164).
+  const hasDraft = library.hasDraft;
+  useEffect(() => {
+    shell.setLeaveGuard(() => library.askDiscard());
+    return () => shell.setLeaveGuard(null);
+  }, [shell, library]);
+  useEffect(() => {
+    if (!hasDraft) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasDraft]);
 
-  const gone = useCallback(() => shell.showProjects(), [shell]);
+  const gone = useCallback(() => shell.showProjectsNow(), [shell]);
   const refresh = useCallback(async () => {
     try {
       const next = await api.project(projectId);
@@ -144,12 +167,16 @@ export function ProjectPage({ projectId }: { projectId: string }) {
             </div>
           </div>
           <div className="row">
-            <ExtractionHeroButtons projectId={project.id} extraction={extraction} />
+            <ExtractionHeroButtons projectId={project.id} extraction={extraction} onShowLibrary={() => setTab('library')} />
             {/* «Renombrar» gives its place to the extraction's buttons (61 A); the «⋯» menu keeps it. */}
             {project.problemCode === null && !extractionState.active && <Button icon="pencil" onClick={() => setDialog('rename')} testId="RenameProject">{t('Detail.Rename')}</Button>}
             <MoreMenu title={t('Project.More')} testId="ProjectMenu" items={[
               ...(project.problemCode === null ? [{ label: t('Detail.Rename'), icon: 'pencil' as const, hint: 'F2', onClick: () => setDialog('rename') }] : []),
               { label: shell.platform === 'linux' ? t('Common.OpenInFileManager') : t('Project.Menu.OpenFolder'), icon: 'external', onClick: () => void reveal(), testId: 'ProjectMenuOpenFolder' },
+              // S7 (D22, D109): the Library's own actions, while it shows.
+              ...(tab === 'library' ? ['separator' as const,
+                { label: t('Clips.Menu.Reclassify'), icon: 'refresh' as const, onClick: () => void library.reclassify(), disabled: !library.canReclassify, testId: 'LibraryMenuReclassify' },
+                { label: t('Clips.Menu.Reextract'), icon: 'refresh' as const, onClick: () => setDialog('reextract'), disabled: !library.canReextract, testId: 'LibraryMenuReextract' }] : []),
               'separator',
               { label: t('Project.Menu.Delete'), icon: 'trash', danger: true, onClick: () => setDialog('delete'), testId: 'ProjectMenuDelete' },
             ]} />
@@ -168,6 +195,9 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         </button>
         <button type="button" role="tab" aria-selected={tab === 'extraction'} className={'tab' + (tab === 'extraction' ? ' on' : '')} onClick={() => setTab('extraction')} data-testid="ProjectTabExtraction">
           {t('Project.Tab.Extraction')}
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'library'} className={'tab' + (tab === 'library' ? ' on' : '')} onClick={() => setTab('library')} data-testid="ProjectTabLibrary">
+          {t('Project.Tab.Library')}{library.total > 0 && <span className="count" data-testid="LibraryBadge">{number(library.total)}</span>}
         </button>
         <button type="button" role="tab" aria-selected={tab === 'settings'} className={'tab' + (tab === 'settings' ? ' on' : '')} onClick={() => setTab('settings')} data-testid="ProjectTabSettings">
           {t('Project.Tab.Settings')}
@@ -190,6 +220,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
           <ExtractionTab projectId={project.id} projectName={project.name} templateName={template?.name ?? null} extraction={extraction}
             onShowSources={() => setTab('sources')} onShowVoices={() => setTab('voices')} />
         )}
+        {tab === 'library' && <LibraryTab model={library} onShowExtraction={() => setTab('extraction')} />}
         {tab === 'settings' && <ProjectSettings projectId={project.id} projectName={project.name} onProjectChanged={() => void refresh()} onGone={gone} />}
         {tab === 'summary' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 18, flex: 1, minHeight: 0 }} data-testid="ProjectSummary">
@@ -231,7 +262,12 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         )}
       </div>
       {dialog === 'rename' && <ProjectNameDialog project={project} onClose={() => setDialog(null)} onDone={renamed => { setDialog(null); setProject(renamed); shell.setProjectName(renamed.name); }} />}
-      {dialog === 'delete' && <DeleteProjectDialog project={project} onClose={() => setDialog(null)} onDone={() => { setDialog(null); shell.showProjects(); }} />}
+      {dialog === 'delete' && <DeleteProjectDialog project={project} onClose={() => setDialog(null)} onDone={() => { setDialog(null); shell.showProjectsNow(); }} />}
+      {dialog === 'reextract' && library.data && (
+        <ReextractLibraryDialog projectId={project.id} projectName={project.name} library={library.data} onClose={() => setDialog(null)}
+          onDone={result => { setDialog(null); library.reextracted(result); setTab('extraction'); void extraction.refresh(); }} />
+      )}
+      {confirm}
     </div>
   );
 }

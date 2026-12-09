@@ -37,6 +37,10 @@ namespace CrossVoiceClipper.Tests;
 /// first episode stays «Clasificando» until the checks send «release» on the input («hold» holds it again), and the third episode
 /// fails its classification until they send «mend». «Escape from Tarkov» has one prepared file answered as «PMC», for a second tab to take the
 /// work (D156).</item>
+/// <item><c>library</c> (L3.5): the same fakes, «Mandalorian» extracted before the Host starts (two episodes answered as Mando's): published
+/// clips, two pending because the check did not confirm their category, one rejected by the user and one approved by the user; the
+/// category «thanks» is redefined after the extraction, so its pending clip is due for reclassification (D22). «Cara Dune» exists without
+/// clips, so the editor offers two characters. «Escape from Tarkov» has no clips (the empty Library).</item>
 /// </list></summary>
 static class WebFixture
 {
@@ -82,7 +86,12 @@ static class WebFixture
             Classifier.Gate = Gate();
             extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
         }
-        if (scenario is "sources" or "voices" or "extraction")
+        if (scenario == "library")
+        {
+            voices = new VoicesOptions { Preparer = LibraryPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+            extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+        }
+        if (scenario is "sources" or "voices" or "extraction" or "library")
         {
             var language_ = new AcquisitionTests.FakeLanguage();
             // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
@@ -107,7 +116,7 @@ static class WebFixture
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction"))
+        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
             if (scenario == "projects")
@@ -121,6 +130,7 @@ static class WebFixture
         if (scenario == "sources") SeedSources(engine, data, language, library);
         if (scenario == "voices") SeedVoices(engine, data, language, library);
         if (scenario == "extraction") SeedExtraction(engine, data, language, library);
+        if (scenario == "library") SeedLibrary(engine, data, language, library);
         if (scenario is "empty" or "projects" or "ready") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
@@ -290,6 +300,73 @@ static class WebFixture
         }
         Prepare(mando, 3, "Mando");
         Prepare(tarkov, 1, "PMC");
+    }
+
+    /// <summary>L3.5: Mando's lines in the «library» scenario's two episodes. The first two are 0,6 s apart, so «Unir con el siguiente» joins
+    /// them; «maybe» is not confirmed by the check, so those clips wait.</summary>
+    static VoiceTests.FakePreparer LibraryPreparer()
+    {
+        var preparer = new VoiceTests.FakePreparer();
+        preparer.Scripts["lib1"] =
+        [
+            new(5.0, 6.6, "Follow me now", "mando"),
+            new(7.2, 9.0, "Thanks for the help friend", "mando"),
+            new(14, 16, "Maybe follow the river", "mando"),
+            new(21, 23, "Maybe thanks for that", "mando"),
+            new(28, 30, "Follow my lead", "mando"),
+            new(35, 37, "Thanks a lot", "mando"),
+            new(42, 44, "The weather is nice today", "mando"),
+        ];
+        preparer.Scripts["lib2"] =
+        [
+            new(5, 7, "Follow the light", "mando"),
+            new(19, 21, "Thanks again", "mando"),
+        ];
+        return preparer;
+    }
+
+    /// <summary>L3.5: the «library» scenario, extracted and partly reviewed before the Host starts.</summary>
+    static void SeedLibrary(ClipperEngine engine, string data, string language, string library)
+    {
+        engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        var media = Path.Combine(data, "media");
+        var season = Path.Combine(media, "Temporada 1");
+        Directory.CreateDirectory(season);
+        File.WriteAllText(Path.Combine(season, "S01E01.mkv"), AcquisitionTests.FakeMedia.Content("lib1", 600_000));
+        File.WriteAllText(Path.Combine(season, "S01E02.mkv"), AcquisitionTests.FakeMedia.Content("lib2", 600_000));
+        var mando = engine.CreateProject("Mandalorian", BuiltInTemplates.GameCommunication).Id;
+        engine.CreateProject("Escape from Tarkov", BuiltInTemplates.GameCommunication);
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.Folder, [season], null));
+        engine.OpenProject(mando);
+        void Until(Func<bool> done, string what)
+        {
+            var until = DateTime.UtcNow.AddSeconds(30);
+            while (!done())
+            {
+                if (DateTime.UtcNow > until) throw new TimeoutException("the library scenario: " + what);
+                Thread.Sleep(50);
+            }
+        }
+        Until(() => engine.GetSources(mando).Sources.SelectMany(s => s.Items).Count(i => i.Preparation == PreparationState.Prepared) == 2, "not prepared");
+        var voice = engine.AddVoice(mando, new VoiceCreateRequest("Mando")).Id;
+        engine.AddVoice(mando, new VoiceCreateRequest("Cara Dune"));
+        foreach (var item in engine.GetSources(mando).Sources.SelectMany(s => s.Items))
+            engine.AnswerSource(mando, item.Id, new SourceAnswerRequest(voice, null));
+        engine.StartExtraction(mando);
+        Until(() => engine.GetExtraction(mando).Items is { Count: 2 } items && items.All(i => i.Stage == ExtractionStage.Done), "not extracted");
+        var clips = engine.GetClips(mando).Clips;
+        ClipDto Clip(string text) => clips.Single(c => c.Text.Contains(text, StringComparison.Ordinal));
+        engine.RejectClip(mando, Clip("Follow my lead").Id);
+        var approved = Clip("Thanks a lot");
+        engine.SaveClipAsync(mando, approved.Id, new ClipSaveRequest(approved.StartMs, approved.EndMs, null,
+            [new ClipFragmentRequest(approved.VoiceId, approved.CategoryId)], null), CancellationToken.None).GetAwaiter().GetResult();
+        // The category's English text changes after the extraction: its pending clip is due (D22, D70).
+        engine.UpdateCategory(BuiltInTemplates.GameCommunication, "thanks", new CategoryUpdateRequest(Definition: "Thanks someone for help or a gift.", Language: "en"));
+        var seeded = engine.GetClips(mando);
+        if (seeded.Due == 0 || seeded.Rejected != 1 || seeded.Pending != 2 || seeded.Published != 5 || seeded.Total != 7
+            || seeded.Clips.Count(c => c.Reviewed && c.State == ClipState.Published) != 1) throw new InvalidOperationException(
+            $"the library scenario: {seeded.Published} published, {seeded.Pending} pending, {seeded.Rejected} rejected, {seeded.Due} due");
+        engine.CloseProject(mando);
     }
 
     static readonly Dictionary<string, byte[]> Files = [];
