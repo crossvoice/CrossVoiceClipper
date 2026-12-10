@@ -500,7 +500,8 @@ step with each release; publishing the wiki is a step of its own, like a push.
 **Acceptance:** I read the published wiki.
 
 **Progress (2026-12-10):** opened with its [audit](reports/W1-AUDIT-20261210.md): English and Spanish, real screens, the source in
-`docs/wiki/`, the 13 pages (D206). The 26 pages are written with their screenshots; the publication remains.
+`docs/wiki/`, the 13 pages (D206). The 26 pages are published with their screenshots and a short animation per section, the guide's order puts categories
+before the first project, and the README links to it. **Done on 2026-12-10 (D207).**
 
 ### N1 · Categories before Projects
 

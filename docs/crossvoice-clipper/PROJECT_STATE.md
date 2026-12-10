@@ -1,6 +1,6 @@
 # Project state
 
-## Slice W1 · GitHub wiki · 2026-12-10 · published, waiting for my reading
+## Slice W1 · GitHub wiki · 2026-12-10 · done (D207)
 
 Opened after 1.0.0 with the [audit](reports/W1-AUDIT-20261210.md) and the choices of D206. The user's guide is in `docs/wiki/`: 13
 pages, each in English and Spanish (26 pages and the sidebar), from the Product Design, the Technical Architecture, the installer and
@@ -14,7 +14,7 @@ demonstration: the home pages and every section page now open with a short GIF o
 per step in the page's language (7 GIFs per language, 150–300 KB each).
 
 **Published:** the wiki repository (`CrossVoiceClipper.wiki.git`), committed as me and scanned clean before each push.
-**Not yet:** my reading of the published wiki.
+**Done (D207).** I read the published wiki; the README links to it.
 
 ## Slice S11.5 · Website section and Overlay's link · 2026-12-10 · done (D205)
 

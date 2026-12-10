@@ -2252,3 +2252,10 @@ each in English and Spanish, with «Categories and templates» before the first 
 `docs/wiki/` with the code and copied to the wiki repository at each publication, which is a push of its own. Alternatives
 considered: English only, no screenshots, pages kept only in the wiki.
 
+## D207 · 2026-12-10 · W1 is done: the user's guide is in the wiki
+
+I read the published wiki (`https://github.com/crossvoice/CrossVoiceClipper/wiki`) and closed W1: 13 pages in English and Spanish,
+categories before the first project, real screenshots and a short animation at the top of every section page, the README linking to
+it. A release that changes what a page describes updates that page in `docs/wiki/` and publishes the wiki again. Alternatives
+considered: keeping W1 open for a native review of the Spanish pages.
+
