@@ -1,5 +1,20 @@
 # Project state
 
+## Slice S11.5 · Website section and Overlay's link · 2026-12-10 · built, waiting for my review
+
+Opened from 1.0.0 (`e9abf38`) with the [audit](reports/S11.5-AUDIT-20261210.md), the choices of D204 and the
+[mockups](../design/s11.5-website-20261210/README.md) (125 B, 126 A). Made in the CrossVoice Overlay repository (D51), as its task
+C6-CLIPPERWEB01, touching only its website folder, the task's merge script and its record:
+
+- **Built:** Clipper's page `/clipper/` with the 1.0.0 downloads from `clipper.json`, the Home strip, «Clipper» in the header and
+  «CrossVoice Clipper» in the footer, Clipper's styles, its icon and a Library capture rendered off-screen by `tools/ui-render --s7`
+  from 1.0.0; 32 new keys in the website's 30 languages (English and Spanish written by me, 28 AI-translated, marked ai-reviewed).
+- **Checked:** the website builds all 30 languages (559 keys, none missing or unused); the page and the strip seen in Spanish, Arabic
+  and German at 1600 and 1280 px, and at 375 px without horizontal overflow; the page's three GitHub links answer.
+- **Not yet:** my review of the page, the Overlay commit, the website release on the server. The capture keeps the demo project's
+  character names from a TV series, as Clipper users name their own projects.
+- **Overlay's link** inside the application goes into Overlay's next installer, as an Overlay task (D204).
+
 ## Slice S11.6 · First-version acceptance · 2026-12-10 · done (D203)
 
 Built on S11.4b (D200, version 0.24.0), with the [audit](reports/S11.6-AUDIT-20261210.md) and its choices (D202): the GPU

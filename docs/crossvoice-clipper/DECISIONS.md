@@ -2222,3 +2222,20 @@ I accepted the first version on `1.0.0-rc.1`, installed from its GitHub release 
 
 1.0.0 is tagged on the commit that closes S11.6, from the same code as rc.1. Alternatives considered: a second release candidate with
 the age-restricted message first.
+
+## D204 · 2026-12-10 · S11.5's choices: Clipper's page on the CrossVoice website
+
+At the start of S11.5 ([audit](reports/S11.5-AUDIT-20261210.md)) I decided:
+
+- Clipper gets a page of its own on the CrossVoice website (`/clipper/`), with a strip on Overlay's Home and a link in the header and
+  the footer; from the [mockups](../design/s11.5-website-20261210/README.md) I kept 125 B (Clipper's blue inside the site's header and
+  footer) and 126 A (the strip under the compatibility logos);
+- the page links straight to the current release's Windows setup and Linux package, with version, size and SHA-256 from a
+  `clipper.json` in the website, plus «all versions on GitHub»; each Clipper release updates it and needs a website release;
+- the page is in the website's 30 languages, AI-translated, and says Clipper's interface is Spanish and English;
+- the page does not present Clipper as only for Overlay: its exports serve any use;
+- the link inside Overlay waits for Overlay's next installer, as an Overlay task of its own with its own mockups.
+
+The work is done in the CrossVoice Overlay repository under its rules (D51). Alternatives considered: a band on Overlay's Download page
+only, links to `releases/latest` only, Spanish and English only, the link inside Overlay in this slice.
+

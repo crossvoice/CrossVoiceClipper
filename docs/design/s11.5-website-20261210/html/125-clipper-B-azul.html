@@ -1,0 +1,100 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>125 B · La página en el azul de Clipper</title>
+<link rel="stylesheet" href="site/site.css"><style>
+.mock-tag{position:fixed;left:16px;bottom:14px;z-index:99;font:700 12px Manrope,sans-serif;letter-spacing:.06em;color:#0A0A08;background:#F4F1EB;border-radius:6px;padding:5px 9px;opacity:.85}
+.nav-clipper{color:#58A6FF!important}
+.foot-new{color:#58A6FF!important}
+.blue{--pink:#58A6FF;--pink-d:#2F7DD6}
+.blue .btn-pink{background:linear-gradient(180deg,#86C0FF,#58A6FF);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 10px 36px -8px rgba(88,166,255,.7)}
+.blue .pill{border-color:rgba(88,166,255,.45)}
+.blue .tile{background:linear-gradient(180deg,rgba(88,166,255,.09),rgba(20,20,22,.9) 45%);border-color:rgba(88,166,255,.22)}
+.blue .big{color:rgba(88,166,255,.07)}
+.blue.page-head{background:radial-gradient(ellipse 70% 80% at 50% 0,rgba(88,166,255,.22),transparent 70%),linear-gradient(180deg,#0D1018,#0A0A08)}
+.blue .ticks li:before{background:#58A6FF}
+.site-header .btn-pink{background:linear-gradient(180deg,#FF6AA6,#F94E94)!important;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 10px 36px -8px rgba(249,78,148,.8)!important}
+.app-title{display:flex;align-items:center;gap:18px}
+.app-title img{width:64px;height:64px}
+.shot-frame{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.shot-frame img{display:block;width:100%}
+.dlbox{display:grid;gap:14px}
+.osrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.osrow b{display:block;font-size:16px}
+.osrow small{color:var(--muted);font-size:13px}
+.osrow .btn{padding:11px 18px;font-size:14px;white-space:nowrap}
+.btn-ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.allv{color:var(--pink);font-weight:700;font-size:14px}
+.blue .allv{color:#58A6FF}
+.mini{font:12px Consolas,monospace;color:#7D7B84;word-break:break-all;margin-top:4px}
+.req{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.req div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.req span{display:block;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.req b{display:block;margin-top:6px;font-size:16px}
+.privacy{display:flex;gap:18px;align-items:flex-start;margin-top:28px;padding:22px 24px;border-radius:16px;border:1px solid rgba(105,218,155,.3);background:rgba(105,218,155,.06)}
+.privacy svg{width:28px;height:28px;stroke:#69DA9B;fill:none;stroke-width:2;flex:none;margin-top:2px}
+.privacy p{color:#D4D1D9;font-size:15.5px}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;counter-reset:s}
+.steps4>div{position:relative;padding:24px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.steps4>div:before{counter-increment:s;content:counter(s);position:absolute;top:18px;right:20px;font-size:40px;font-weight:800;color:rgba(88,166,255,.18)}
+.steps4 .ic{width:42px;height:42px;border-radius:11px;background:#58A6FF;display:grid;place-items:center}
+.steps4 .ic svg{width:22px;height:22px;stroke:#0A0A08;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.steps4 h3{font-size:18px;margin:14px 0 6px}
+.steps4 p{color:var(--muted);font-size:14.5px}
+.oscards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px auto 0;max-width:900px;text-align:start}
+.oscard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px}
+.oscard h3{font-size:20px}
+.oscard p{color:var(--muted);font-size:14.5px;margin:6px 0 18px}
+.badge-blue{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#58A6FF;border:1px solid rgba(88,166,255,.45);border-radius:999px;padding:7px 14px;background:rgba(10,10,8,.5)}
+.badge-blue i{width:8px;height:8px;border-radius:50%;background:#58A6FF;box-shadow:0 0 12px #58A6FF}
+.hero-c{padding:150px 0 70px;text-align:center;background:radial-gradient(ellipse 60% 70% at 50% 0,rgba(88,166,255,.2),transparent 70%),linear-gradient(180deg,#0D1018,#0A0A08)}
+.hero-c h1{font-size:64px;margin:14px 0}
+.hero-c p.lead{color:var(--muted);font-size:18px;max-width:760px;margin:0 auto}
+.cbtn{background:linear-gradient(180deg,#86C0FF,#58A6FF);color:#0A0A08;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 10px 36px -8px rgba(88,166,255,.7)}
+/* Home pieces */
+.home-cut{height:260px;position:relative;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(249,78,148,.45),transparent 70%),linear-gradient(180deg,#15101A,#2A1222 70%,#0A0A08)}
+.home-cut .r2{height:60%}
+.home-cut .cap{position:absolute;left:50%;top:120px;transform:translateX(-50%);color:var(--muted);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.logos-fake{display:flex;gap:34px;align-items:center}
+.logos-fake span{width:120px;height:26px;border-radius:6px;background:rgba(244,241,235,.12)}
+.cband{border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(88,166,255,.10),rgba(12,11,13,1) 55%);padding:22px 0}
+.cband .wrap{display:flex;align-items:center;gap:22px}
+.cband img{width:48px;height:48px}
+.cband p{flex:1;color:#D4D1D9;font-size:16px}
+.cband p b{color:var(--text)}
+.ctile{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.1fr;gap:30px;align-items:center;border-radius:16px;padding:26px;background:linear-gradient(90deg,rgba(88,166,255,.12),rgba(20,20,22,.9) 55%);border:1px solid rgba(88,166,255,.3)}
+.ctile h3{font-size:24px;margin:14px 0 8px}
+.ctile p{color:var(--muted);font-size:15px}
+.ctile .ic{background:#58A6FF}
+.csec{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:center;margin-top:44px}
+</style></head>
+<body class="page-sub"><header class="site-header"><div class="wrap nav">
+<a class="brand" href="#"><img src="site/img/crossvoice-logo-compact-dark.png" alt="CrossVoice" height="30"></a>
+<nav class="nav-links"><a href="#">Funciones</a><a href="#">Guía</a><a href="#">Comunidad</a><a href="#">Novedades</a><a href="#">FAQ</a><a href="#">Sobre mí</a><a href="#" aria-current="page" class="nav-clipper">Clipper</a></nav><span class="sp"></span>
+<details class="lang"><summary>Español ▾</summary></details>
+<a class="btn btn-pink btn-sm nav-dl" href="#"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span class="btn-label">Descargar beta</span></a>
+</div></header>
+<div class="page-head blue"><div class="wrap blue">
+<span class="pill"><i></i>Gratis · Código abierto</span>
+<div class="app-title"><img src="site/img/clipper.svg" alt=""><h1>CrossVoice Clipper</h1></div>
+<p>Convierte vídeos y audios en una biblioteca de clips de voz cortos por personaje y categoría, y expórtalos como Perfil de CrossVoice Overlay.</p></div></div>
+<section style="padding-top:50px" class="blue"><div class="wrap dl-grid">
+<div class="shot-frame"><img src="../../s7-library-editing-20261119/png/71-biblioteca-editor-A-panel.png" alt=""></div>
+<div class="card"><div class="spec"><div><span>Versión</span><b>1.0.0</b></div><div><span>Publicada</span><b>10 dic 2026</b></div></div>
+<div style="margin-top:20px"><div class="dlbox">
+<div class="osrow"><div><b>Windows 10 y 11 · x64</b><small>Instalador firmado, solo para tu usuario · 57,1 MB</small><div class="mini">SHA-256 820799c9af4c0a61…</div></div><a class="btn btn-pink" href="#"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Descargar</a></div>
+<div class="osrow"><div><b>Linux · x64</b><small>Ubuntu LTS · .tar.gz con install.sh · 51,7 MB</small><div class="mini">SHA-256 9b8cf0602c5ef6f9…</div></div><a class="btn btn-pink" href="#"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Descargar</a></div>
+<a class="allv" href="#">Todas las versiones y notas en GitHub →</a></div></div></div></div>
+<div class="wrap" style="margin-top:20px"><div class="tiles three">
+<div class="tile"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div><h3>Desde tus vídeos</h3><p>Archivos, carpetas o un enlace de YouTube o Twitch.</p></div>
+<div class="tile"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h2M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div><h3>Clips por personaje</h3><p>Frases por categoría y sonidos como risas, gritos o suspiros, con revisión clip a clip.</p></div>
+<div class="tile"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></div><h3>Listo para Overlay</h3><p>Exporta un Perfil .cvo, o audio WAV, FLAC u Opus con su catálogo.</p></div></div><div class="req">
+<div><span>Gráfica</span><b>NVIDIA RTX 3070 o superior</b></div>
+<div><span>Espacio</span><b>~15 GB para los modelos</b></div>
+<div><span>Idiomas de la app</span><b>Español e inglés</b></div>
+<div><span>Licencia</span><b>Apache 2.0 · gratis</b></div></div><div class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p><b>Todo pasa en tu PC.</b> El audio, las transcripciones, las voces y los clips no salen
+de él. Clipper solo descarga sus modelos la primera vez y mira en GitHub si hay una versión nueva.</p></div></div></section>
+<footer class="site-footer"><div class="wrap"><div class="fcols">
+<div class="fbrand"><img src="site/img/crossvoice-logo-dark.png" alt="CrossVoice Overlay" height="44"><p>Tu voz, tus frases, en cualquier juego.</p></div>
+<nav><h5>Producto</h5><a href="#">Descargar</a><a href="#" class="foot-new">CrossVoice Clipper</a><a href="#">Novedades</a><a href="#">Guía</a><a href="#">API de control</a></nav>
+<nav><h5>Soporte</h5><a href="#">FAQ</a><a href="#">Informar de un problema</a><a href="#">Contacto</a></nav>
+<nav><h5>Letra pequeña</h5><a href="#">Términos de uso</a><a href="#">Normas</a><a href="#">Privacidad</a><a href="#">Aviso legal</a></nav>
+<nav><h5>Empresa</h5><a href="#">Sobre mí</a><a href="#">Contacto</a></nav>
+</div><div class="fine"><span>© 2026 CrossVoice</span><span>Las marcas pertenecen a sus dueños.</span></div></div></footer><div class="mock-tag">125 B · La página en el azul de Clipper</div></body></html>
