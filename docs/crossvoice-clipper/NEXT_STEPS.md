@@ -5,7 +5,7 @@ Future work only.
 ## 1. Open items
 
 All product decisions for the first version are taken and the plan is settled
-(D1–D54); S9's choices are D127–D131 and its completion D132; S10's choices are D133–D138 and its completion D139; the Linux and web milestone before S11 is D140–D145; L3.2's choices are D156–D158; L3.3's is D160 and its completion D161; L3.4's is D162 and its completion D163; L3.5's is D164 and its completion D165; L3.6's are D166–D168 and its completion D169; L3.7's is D170 and its completion, with both clients kept, D171; S11's opening choices are D172–D175, S11.1's screens D176 and its completion D177; S11.2's choices D178–D182 and its completion D183; S11.3's choices D184–D187 and its completion D188; S11.4's choices D189–D195 and its completion D196; S11.4b's choices D197–D199 and its completion D200; S11.6's opening choices D202 and its completion, with 1.0.0, D203. What remains is assigned to a slice of the [roadmap](ROADMAP.md):
+(D1–D54); S9's choices are D127–D131 and its completion D132; S10's choices are D133–D138 and its completion D139; the Linux and web milestone before S11 is D140–D145; L3.2's choices are D156–D158; L3.3's is D160 and its completion D161; L3.4's is D162 and its completion D163; L3.5's is D164 and its completion D165; L3.6's are D166–D168 and its completion D169; L3.7's is D170 and its completion, with both clients kept, D171; S11's opening choices are D172–D175, S11.1's screens D176 and its completion D177; S11.2's choices D178–D182 and its completion D183; S11.3's choices D184–D187 and its completion D188; S11.4's choices D189–D195 and its completion D196; S11.4b's choices D197–D199 and its completion D200; S11.6's opening choices D202 and its completion, with 1.0.0, D203. S11.5's choices D204 and its completion D205. What remains is assigned to a slice of the [roadmap](ROADMAP.md):
 
 | Item | Slice |
 | --- | --- |
@@ -18,7 +18,7 @@ All product decisions for the first version are taken and the plan is settled
 | Overlay's «Review imported Profile» did not show my staged `Thomas.cvo` (12 blocking «over 10 s» items, a limit Overlay has since raised to 10 minutes, D167; phase Pending, candidate `Profiles\imports\6b882796cd17454e837a71fe4d5f20f2`); its code lists such candidates for repair. I take it to a separate CrossVoice Overlay task (D51) | Overlay |
 | Overlay's Desktop import appears to refuse a manifest 8 `.cvo`, the one Overlay writes for a Profile with a description: `Profile7Import.cs:52` routes only versions 2–7 to the modern reader ([S8 contract check](reports/S8-CVO-CONTRACT-20261120.md) §1.3, inferred from source, not reproduced). Clipper never writes a description; checking and fixing it is a separate task in the CrossVoice repository, if I want it (D51) | Overlay |
 | Overlay stops taking reports marked as Clipper: since S11.4b Clipper sends none (D197); a separate task in the CrossVoice repository (D51) | S11.5b |
-| Website section (D34, D204): built in the CrossVoice repository as C6-CLIPPERWEB01; my review, the Overlay commit and the website release remain. Each later Clipper release updates the website's `clipper.json` and needs a website release | S11.5 |
+| Each Clipper release updates the CrossVoice website's `clipper.json` (version, files, bytes, SHA-256) and needs a website release in the CrossVoice repository (D204) | each release |
 | The link to Clipper inside Overlay's application, with its own mockups, in Overlay's next installer (D204); a separate task in the CrossVoice repository (D51) | Overlay |
 | Clipper's README still says the only thing Clipper sends is an error report; since D197 it sends none | after S11.5 |
 | The GitHub wiki of `crossvoice/CrossVoiceClipper`, turned on but empty: a user's guide ([roadmap](ROADMAP.md) W1) | W1, after the first version |
@@ -54,5 +54,5 @@ All product decisions for the first version are taken and the plan is settled
 2. Slice S11, «Installer and first-version acceptance», on Windows and Linux, split into S11.1–S11.6 (D172,
    [audit](reports/S11-AUDIT-20261209.md)): S11.1 «Release readiness» is done (D177); S11.2 «Windows installer» is done (D183); S11.3 «Linux package» is done (D188); S11.4 «Public repository and CI» is done (D196); S11.4b «Report on GitHub» is done (D200), and the public repository
    was published again with its history rewritten (D201); S11.6 is done and the first version is accepted
-   (D203); next S11.5 and S11.5b when I open them in the CrossVoice repository.
+   (D203); S11.5 is done (D205); next S11.5b when I open it in the CrossVoice repository.
 3. Replaying my S7 review by scripts (D110, «pocos clips»).

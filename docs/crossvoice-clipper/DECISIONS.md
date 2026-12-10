@@ -2239,3 +2239,9 @@ At the start of S11.5 ([audit](reports/S11.5-AUDIT-20261210.md)) I decided:
 The work is done in the CrossVoice Overlay repository under its rules (D51). Alternatives considered: a band on Overlay's Download page
 only, links to `releases/latest` only, Spanish and English only, the link inside Overlay in this slice.
 
+## D205 · 2026-12-10 · S11.5 is done: Clipper's page is on the CrossVoice website
+
+I checked Clipper's page at `https://over9th.com/crossvoice/clipper/`, published by the website release website23 (C6-CLIPPERWEB01
+in the CrossVoice repository, D204), and closed S11.5. The link inside Overlay's application stays an Overlay task for its next
+installer, and S11.5b stays open. Alternatives considered: keeping S11.5 open until Overlay's in-app link ships.
+
