@@ -1,0 +1,44 @@
+CrossVoice Clipper convierte audio o vídeo en una biblioteca de clips de voz cortos, ordenados por personaje y categoría. Le das archivos, una carpeta o un enlace de YouTube o Twitch, le dices quién habla, y transcribe el audio, distingue las voces, clasifica cada frase y corta los clips. Es gratuito y de código abierto (Apache-2.0), y funciona en Windows y Linux.
+
+![La página Proyectos, con cinco proyectos en la biblioteca](images/01-proyectos-es.png)
+
+## Qué hace
+
+- Encuentra **frases habladas** y **sonidos especiales**: risas, gritos, llantos y gimoteos, suspiros y esfuerzos.
+- Publica por sí solo los clips de los que está seguro; los dudosos te esperan en la Biblioteca, donde puedes escucharlos, recortarlos, dividirlos, unirlos y corregirlos.
+- Exporta un Perfil de [CrossVoice Overlay](https://over9th.com/crossvoice/) (`.cvo`), o archivos de audio (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) con un catálogo JSON y CSV para cualquier otro uso.
+- Lo guarda todo en tu equipo. El audio, las transcripciones, los perfiles de voz y los clips nunca salen de él.
+
+## Qué necesita
+
+- Windows 10 u 11 (x64), o Ubuntu 24.04 o 26.04 (x64).
+- Una tarjeta gráfica NVIDIA. Se recomienda una RTX 3070 o superior; las tarjetas más antiguas de la serie GeForce GTX 16 o RTX 20 en adelante funcionan con un aviso.
+- Unos 15 GB libres para el motor y los modelos, que Clipper descarga en su primer inicio.
+
+Descárgalo desde la [última versión publicada](https://github.com/crossvoice/CrossVoiceClipper/releases/latest).
+
+## Cómo funciona
+
+1. **Crea un proyecto** y añade tus fuentes: archivos, una carpeta o un enlace. Clipper las prepara en segundo plano.
+2. **Di quién habla** en la pestaña «Voces»: una sola pregunta si en la fuente habla una voz, o unas cuantas muestras por personaje si hay varias.
+3. **Extrae**: pulsa «Extraer» y Clipper corta los clips de cada personaje y categoría.
+4. **Revisa** los clips dudosos en la pestaña «Biblioteca»: apruébalos, recházalos, recórtalos o corrígelos.
+5. **Exporta** como Perfil de Overlay o como archivos de audio con su catálogo.
+
+## Páginas
+
+1. [Inicio](Inicio)
+2. [Instalar](Instalar)
+3. [Primer inicio](Primer-inicio)
+4. [Tu primer proyecto](Tu-primer-proyecto)
+5. [Voces](Voces)
+6. [Extracción](Extraccion)
+7. [La Biblioteca](La-Biblioteca)
+8. [Exportar](Exportar)
+9. [Categorías y plantillas](Categorias-y-plantillas)
+10. [Ajustes](Ajustes)
+11. [Usarlo en el navegador](Usarlo-en-el-navegador)
+12. [Problemas e informes](Problemas-e-informes)
+13. [Preguntas frecuentes](Preguntas-frecuentes)
+
+*[English](Home)*

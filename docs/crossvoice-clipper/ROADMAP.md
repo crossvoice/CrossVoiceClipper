@@ -498,3 +498,6 @@ step with each release; publishing the wiki is a step of its own, like a push.
 **Candidate:** the wiki pages, written and checked locally.
 
 **Acceptance:** I read the published wiki.
+
+**Progress (2026-12-10):** opened with its [audit](reports/W1-AUDIT-20261210.md): English and Spanish, real screens, the source in
+`docs/wiki/`, the 13 pages (D206). The 26 pages are written with their screenshots; the publication remains.

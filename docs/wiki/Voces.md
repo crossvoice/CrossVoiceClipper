@@ -1,0 +1,75 @@
+En la pestaña **Voces** le dices a Clipper quién habla en tus fuentes. Clipper nunca decide una voz por su cuenta: solo lo que confirmas sirve para reconocer a un personaje, y una frase que nadie reconoce no da ningún clip.
+
+El panel izquierdo muestra lo que te espera en **POR CONFIRMAR** y tus **PERSONAJES** con su estado.
+
+## Una fuente con una sola voz
+
+![La pregunta de una sola voz para una fuente](images/52A-una-voz-es.png)
+
+Cuando todo el audio de una fuente parece una sola voz (un paquete de voces, una recopilación de un personaje), Clipper te hace una sola pregunta en vez de pedirte que confirmes muestras:
+
+1. Escucha las muestras que te enseña.
+2. En **¿Todo el audio de esta fuente es de…?**, escribe el nombre del personaje (o elige uno que ya exista).
+3. Pulsa **Sí, todo es de…**. Toda la fuente pasa a ser de ese personaje, sin necesidad de referencias.
+
+Si oyes más de una voz, pulsa **No, hay más voces** y asigna muestras. Puedes cambiar la respuesta cuando quieras con **Cambiar la respuesta**.
+
+La respuesta vale solo para esa fuente. Para reconocer al mismo personaje en otras fuentes, dale también referencias (mira más abajo).
+
+## Varias voces: muestras por personaje
+
+![Muestras por asignar, con una respuesta por frase](images/51A-muestras-es.png)
+
+**Muestras por asignar** muestra frases variadas de las fuentes preparadas. Con cada una:
+
+1. Pulsa reproducir y escucha.
+2. En **¿Quién habla?**, elige el personaje, o bien:
+   - **+ Otro personaje** para crear uno nuevo con esa frase;
+   - **No es de la lista** para una voz que no te interesa;
+   - **Varias voces o no se entiende** cuando no lo tienes claro.
+3. Haz clic otra vez en la misma respuesta para quitarla.
+
+Cada frase que confirmas se convierte en una **referencia** de ese personaje. Un personaje se reconoce a partir de **3 referencias**; con 5 variadas o más, mejor. Mientras le falten, sus frases no se reconocen ni se extraen como suyas. **Otras 10** trae más muestras cuando las hay.
+
+Las voces confirmadas se reconocen en todas las fuentes del proyecto, también en las que añadas después. Las voces no se comparten entre proyectos.
+
+## Añadir un personaje
+
+Pulsa **Añadir personaje** y escribe el **Nombre del personaje**. El nombre se usa en los nombres de los archivos exportados (por ejemplo `Mando_hello1_…`), así que no se puede repetir en el proyecto ni llevar caracteres que un nombre de archivo no admite.
+
+Para renombrar o quitar un personaje, usa el botón **...** de su página. **Quitar personaje…** deja de usar sus referencias y devuelve esas muestras a **Muestras por asignar**; no se borra ningún audio.
+
+## Sugerencias para confirmar o rechazar
+
+![La página de un personaje con sus sugerencias y el medidor de aprendizaje](images/51-personaje-es.png)
+
+En cuanto un personaje se reconoce, su página te va sugiriendo frases que pueden ser suyas, primero las dudosas. Responde a cada una:
+
+- **Es *nombre***: es suya y pasa a ser una referencia.
+- **Es *nombre*, con ruido**: es suya, pero se oye con mucho ruido o música (mira más abajo).
+- **No está claro**: no lo distingues.
+- **No**: no es suya; pasa a contar como **No es de la lista**.
+
+Cada respuesta tiene **Deshacer**. Clipper aprende de cada respuesta, así que unos minutos aquí son más clips que luego se publican solos.
+
+## La exigencia y el medidor
+
+La exigencia decide cuánto tiene que parecerse una frase a un personaje para contar como suya. Más estricta: menos frases de otra persona, pero se escapan más suyas.
+
+- Por defecto, la exigencia es **automática**: se ajusta sola con tus respuestas.
+- **Fijarla a mano** la fija a tu gusto; **Volver a automática** la devuelve a automática. El punto de partida de cada voz nueva está en [Ajustes](Ajustes).
+- El recuadro **Con esta exigencia, en todo el proyecto** indica cuántas frases serían del personaje y cuántas dudosas irían a revisión.
+
+Al pie de la página, **Aprendizaje de la voz de *nombre*** muestra una barra de **Aprendiendo** a **Aprendido**: lo poco que cambian ya tus últimas respuestas lo que se reconoce. Cuando apenas se mueve, la voz está lista. El medidor empieza cuando se reconoce al personaje, y su porcentaje también se ve en el panel izquierdo.
+
+## Marcar frases con ruido
+
+Usa **Es *nombre*, con ruido** para una frase que claramente es del personaje pero lleva detrás música fuerte, efectos u otro ruido. Sigue siendo suya, pero no enseña su voz, así que nunca empeora el reconocimiento. Con la reducción de ruido activada, estas frases se limpian al extraer (consulta [Extracción](Extraccion)).
+
+## Qué puede fallar
+
+- **Un personaje dice «Faltan muestras»**: confírmale más frases en **Muestras por asignar** hasta que tenga 3 referencias.
+- **Se reconoce a la persona equivocada**: responde **No** a sus sugerencias o fija a mano una exigencia más estricta.
+- **Se reconocen muy pocas frases**: confirma referencias más variadas (distintos tonos, frases fuertes y suaves).
+
+*[English](Voices)*

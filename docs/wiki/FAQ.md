@@ -1,0 +1,52 @@
+Short answers to the questions that come up most often.
+
+## Which graphics cards work?
+
+NVIDIA cards only, in this version. Clipper does all its work on the graphics card and never falls back to the processor.
+
+- **Recommended:** a GeForce RTX 3070 or better.
+- **Works with a warning:** older cards from the GeForce GTX 16 or RTX 20 series onward, and cards with less than 8 GB of memory. Clipper shows «below the minimum»; it may be slower or run out of GPU memory. See [First start](First-start).
+- **Does not work:** older NVIDIA cards (GeForce GTX 10 series and earlier).
+
+Keep the NVIDIA driver up to date.
+
+## Does it work with AMD or Intel graphics, or on a Mac?
+
+- **AMD:** not yet; support is planned for a later version.
+- **Intel graphics:** not supported.
+- **macOS:** not supported. Clipper runs on Windows 10 and 11 and on Ubuntu 24.04 and 26.04.
+
+## Does anything leave my PC?
+
+No audio, transcripts, voice profiles or clips ever leave it. Clipper sends no error reports. Its only network contacts are:
+
+- the download of the engine, the models and the tools at the [first start](First-start), from their public hosts;
+- an anonymous check for a newer release on GitHub, once per start;
+- the YouTube or Twitch links you add yourself, which it downloads to your PC.
+
+When you want to report a problem, «Report on GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a GitHub issue yourself. See [Troubleshooting and reporting](Troubleshooting-and-reporting).
+
+## Which languages does the interface have?
+
+Spanish and English. The first start takes your system's language (or your browser's) and you can change it at any time in [Settings](Settings). Each clip's text is translated into that same language.
+
+## Do I need CrossVoice Overlay?
+
+No. Clipper exports [CrossVoice Overlay](https://over9th.com/crossvoice/) Profiles (`.cvo`) if you use Overlay, but it also exports plain audio files (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) with a JSON and CSV catalog that any other application can use. See [Exporting](Exporting).
+
+## Can I use it offline?
+
+Yes, once the first start has downloaded and checked the engine and the models. After that, files and folders on your PC are processed without a connection. You only need the internet to add YouTube or Twitch links, to download a different language model, and for the release check.
+
+## Where are my clips?
+
+- **In the library:** the folder you chose at the first start (you can change it in [Settings](Settings)). Each project has its own subfolder with its sources, the WAV master clips and their catalog. Inside Clipper, you see them in the project's «Library» tab.
+- **Exported files:** in the export folder set in [Settings](Settings), with a folder per project and another per export profile. Until you change it, it is `CrossVoice Clipper\Exports` inside your Documents folder.
+
+Uninstalling Clipper never deletes the library.
+
+## What is the license?
+
+Clipper is free and open source under the Apache License 2.0: you can use, copy and modify it. Its source code is on [GitHub](https://github.com/crossvoice/CrossVoiceClipper). The CrossVoice name and logo are not covered by the license. The licenses of the components it includes or downloads are in «Settings» › «Licenses».
+
+*[Español](Preguntas-frecuentes)*

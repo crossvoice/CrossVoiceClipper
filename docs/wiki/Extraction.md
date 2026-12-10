@@ -1,0 +1,65 @@
+Extraction turns your prepared sources into clips. Clipper looks in each source for the phrases and sounds that fit your categories, cuts them, checks them, and either publishes them or leaves them for you to review in [the Library](The-Library).
+
+## Before you start
+
+Open the **Extraction** tab. Before the first run it shows what will be used: the prepared sources, the recognized characters, the active categories and whether noise reduction is on, plus an estimate of the time on your graphics card.
+
+**Extract** is available when:
+
+- at least one source is prepared;
+- at least one character is recognized (see [Voices](Voices));
+- the audio models and the language model are installed (see the **Models** page).
+
+Tip: the better Clipper knows each voice, the more clips publish by themselves. The learning meter in **Voices** tells you when a voice is ready. You can keep confirming voices during the extraction: it counts for the sources not extracted yet.
+
+## The queue
+
+![The Extraction tab while a project is being extracted](images/61A-extrayendo-en.png)
+
+Each project has its own queue. Press **Extract** and Clipper processes the prepared sources one at a time, only while the project is open. If you open another project, the work stops; it continues when you open this one again.
+
+Each source goes through four stages: **Prepare**, **Classify**, **Clean noise** and **Publish**. The tiles at the top count **SOURCES EXTRACTED**, **CLIPS PUBLISHED**, **CLIPS TO REVIEW** and **TIME LEFT**. On the source being classified, **Show the model** opens a box with the local model's answers as it writes them, in English; **Hide the model** closes it.
+
+## Pause and cancel
+
+The buttons in the project banner control the queue:
+
+- **Pause** stops at once. **Resume** continues from where it stopped, also after closing Clipper.
+- **Cancel** asks first. The sources already finished keep their clips; the one in progress goes back to not extracted, and new sources no longer join by themselves until you press **Extract** again.
+
+## Sources that join later
+
+Once you have pressed **Extract**, sources you add later, or that finish their preparation later, join the queue by themselves and are marked **new**. A watched folder works the same way.
+
+Changes you make afterwards in Voices or in the categories don't extract a source again by themselves. To apply them to a source, use **Extract again** on its row: it replaces that source's pending clips and keeps the published ones. A source that fails shows **Retry**.
+
+## Noise reduction
+
+When noise reduction is on, clips with music or noise behind them, and phrases you marked as noisy in Voices, are cleaned. After cleaning, the voice is checked again against its character. Special sounds (laughter, screams…) are never cleaned.
+
+When it is off, those clips stay pending. Noise reduction is on by default; each project can change it in **Project settings**, and the default is in [Settings](Settings).
+
+## Translation
+
+![A finished extraction](images/61A-terminada-en.png)
+
+After a source is extracted, each clip's text is translated with the local model into the interface language (when the source is in another language). This happens afterwards and never stops the extraction. A translation that fails leaves the original text.
+
+## Safe clips and doubtful clips
+
+- **Safe clips publish by themselves**: the voice is recognized, the category was confirmed, the edges are clean, the transcription is confident, the clip fits the duration limit, and it has no background noise or was cleaned.
+- **Doubtful clips stay pending** in the Library, with the reason (for example, doubtful voice, the category isn't clear or too long), for you to approve, fix or reject.
+- **Special sounds** publish by themselves only when the source was answered as a single voice and the sound is laughter or a scream. Other sounds wait, with the character who speaks right before or after proposed.
+
+When the queue finishes, **View in the Library** takes you to the clips. Only published clips are exported.
+
+Extraction never changes what you already approved, edited or rejected, and a rejected clip never comes back.
+
+## What can go wrong
+
+- **"Some models are missing to extract"**: install them on the **Models** page.
+- **"The language model doesn't fit in the graphics card's memory"**: close other applications, such as a game, or choose a smaller model on the **Models** page.
+- **"Clipper needs a compatible graphics card to extract"**: this version needs an NVIDIA graphics card. See [Installing](Installing).
+- **A character's phrases give no clips**: the character is not recognized yet; give them at least 3 references in [Voices](Voices).
+
+*[Español](Extraccion)*

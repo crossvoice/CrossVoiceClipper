@@ -1,0 +1,31 @@
+**English**
+
+- [Home](Home)
+- [Installing](Installing)
+- [First start](First-start)
+- [Your first project](Your-first-project)
+- [Voices](Voices)
+- [Extraction](Extraction)
+- [The Library](The-Library)
+- [Exporting](Exporting)
+- [Categories and templates](Categories-and-templates)
+- [Settings](Settings)
+- [Using it in the browser](Using-it-in-the-browser)
+- [Troubleshooting and reporting](Troubleshooting-and-reporting)
+- [FAQ](FAQ)
+
+**Español**
+
+- [Inicio](Inicio)
+- [Instalar](Instalar)
+- [Primer inicio](Primer-inicio)
+- [Tu primer proyecto](Tu-primer-proyecto)
+- [Voces](Voces)
+- [Extracción](Extraccion)
+- [La Biblioteca](La-Biblioteca)
+- [Exportar](Exportar)
+- [Categorías y plantillas](Categorias-y-plantillas)
+- [Ajustes](Ajustes)
+- [Usarlo en el navegador](Usarlo-en-el-navegador)
+- [Problemas e informes](Problemas-e-informes)
+- [Preguntas frecuentes](Preguntas-frecuentes)

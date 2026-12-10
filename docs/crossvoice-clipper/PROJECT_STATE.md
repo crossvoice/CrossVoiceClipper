@@ -1,5 +1,17 @@
 # Project state
 
+## Slice W1 · GitHub wiki · 2026-12-10 · written, not yet published
+
+Opened after 1.0.0 with the [audit](reports/W1-AUDIT-20261210.md) and the choices of D206. The user's guide is in `docs/wiki/`: 13
+pages, each in English and Spanish (26 pages and the sidebar), from the Product Design, the Technical Architecture, the installer and
+Linux package texts and the interface catalogs, with 21 real screens per language rendered off-screen by `tools/ui-render` (its demo
+project, a neutral temporary folder so no path of my PC shows, reduced to 1280 px). Checked: every link and image resolves, no
+private names, the semantic check finds nothing. The «Report on GitHub» window is left out of the screenshots because it shows the PC
+it runs on.
+
+**Not yet:** the wiki's first page created from GitHub's web (its repository exists only after that), the copy into the wiki
+repository, its scan and its push, and my reading of the published wiki.
+
 ## Slice S11.5 · Website section and Overlay's link · 2026-12-10 · done (D205)
 
 Opened from 1.0.0 (`e9abf38`) with the [audit](reports/S11.5-AUDIT-20261210.md), the choices of D204 and the

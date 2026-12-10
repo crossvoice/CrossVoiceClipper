@@ -20,8 +20,7 @@ All product decisions for the first version are taken and the plan is settled
 | Overlay stops taking reports marked as Clipper: since S11.4b Clipper sends none (D197); a separate task in the CrossVoice repository (D51) | S11.5b |
 | Each Clipper release updates the CrossVoice website's `clipper.json` (version, files, bytes, SHA-256) and needs a website release in the CrossVoice repository (D204) | each release |
 | The link to Clipper inside Overlay's application, with its own mockups, in Overlay's next installer (D204); a separate task in the CrossVoice repository (D51) | Overlay |
-| Clipper's README still says the only thing Clipper sends is an error report; since D197 it sends none | after S11.5 |
-| The GitHub wiki of `crossvoice/CrossVoiceClipper`, turned on but empty: a user's guide ([roadmap](ROADMAP.md) W1) | W1, after the first version |
+| The GitHub wiki (W1, D206): the 26 pages are written in `docs/wiki/`; the wiki's first page from GitHub's web, the copy into the wiki repository, its scan and push, and my reading remain | W1 |
 | The public GitHub repository (D133): published on 2026-12-09 as `crossvoice/CrossVoiceClipper` (S11.4, D189–D195); CI runs on Windows and Linux; published again at S11.4b with its history rewritten (D198, D201), with the issue form for «Informar en GitHub» | S11.4b |
 | Attributing a special sound by its context in sources with several voices is not measured; S5 was closed without checking it (every special sound of my project waits, D102), and S7 was closed without a report on it (D115); my reviewed clips in the Library are its first check on real material | after S7 |
 | Classification recovers about half the clips I approved in the prototype (measured with Qwen 3.5 4B); a larger recommended model could be measured if my check finds too many misses | after S5 |

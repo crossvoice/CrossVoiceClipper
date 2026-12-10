@@ -9,8 +9,10 @@ them.
 Clips are exported as a [CrossVoice Overlay](https://over9th.com/crossvoice/) Profile (`.cvo`), or as audio files in any format with a
 JSON and CSV catalog for other applications.
 
-**Everything runs on your PC.** Audio, transcripts, voice profiles and clips never leave it. The only thing Clipper ever sends is an
-error report you write and confirm yourself, without audio or transcripts, and an anonymous check for a newer release on GitHub.
+**Everything runs on your PC.** Audio, transcripts, voice profiles and clips never leave it. Clipper sends no error reports: besides
+downloading its models and tools at the first start, its only network contact is an anonymous check for a newer release on GitHub.
+«Informar en GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a
+GitHub issue yourself.
 
 ## Download
 

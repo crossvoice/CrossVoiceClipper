@@ -1,0 +1,82 @@
+Clipper tiene dos tipos de ajustes: los **Ajustes** globales, comunes a todos tus proyectos, y los **Ajustes del proyecto** de cada uno. La página **Modelos**, también global, elige el modelo de lenguaje.
+
+## Ajustes globales
+
+Abre **Ajustes** en el menú lateral.
+
+![La página de Ajustes globales](images/35B-ajustes-es.png)
+
+### Idioma
+
+El idioma de la interfaz, español o inglés, que es también el idioma al que se traducen los clips. El cambio se aplica al momento. Los clips extraídos antes del cambio reciben su nueva traducción la próxima vez que la cola de extracción no tenga otra cosa que hacer.
+
+### Reducción de ruido de fondo
+
+Limpia la música y los ruidos detrás de la voz antes de cortar un clip. Viene **Activada**. Cada proyecto puede seguirla o cambiarla (más abajo). Si está desactivada, los clips con ruido de fondo esperan como pendientes en la Biblioteca.
+
+### Exigencia al reconocer una voz
+
+El punto de partida de cada voz nueva que crees: **Muy permisiva**, **Permisiva**, **Normal**, **Estricta** o **Muy estricta**. Cuanto más estricta, menos clips de otra persona se cuelan, pero se escapan más frases del propio personaje. Cuanto más permisiva, más frases del personaje encuentra, pero manda más clips a revisión.
+
+Pulsa **Personalizar** para fijar tú el **Parecido mínimo** y la **Ventaja sobre otras voces**. Después, cada voz ajusta su propia exigencia con tus respuestas en [Voces](Voces).
+
+### Duración máxima de un clip
+
+Ningún clip la supera, ni al extraer ni al recortar en la Biblioteca. De 2 a 30 s; 10 s por defecto. Se aplica a las extracciones nuevas.
+
+### Carpeta de la biblioteca
+
+La carpeta que guarda una subcarpeta por proyecto. Para cambiarla:
+
+1. Pulsa **Cambiar…** y elige o escribe la carpeta nueva.
+2. Elige qué hacer con tus proyectos:
+   - **Moverlos a la nueva carpeta**: se copian, se comprueban y solo entonces se quitan de la carpeta actual.
+   - **Dejarlos donde están y usar la nueva carpeta tal cual**: verás los proyectos que ya tenga la carpeta nueva; los actuales se quedan donde estaban y puedes volver a ella cuando quieras.
+3. Confirma con **Mover y cambiar** o **Usar esta carpeta**.
+
+Si en la carpeta nueva ya existe un proyecto con el mismo nombre, Clipper te avisa; renómbralo o elige otra carpeta. Si falla una mudanza, todo vuelve a su sitio.
+
+### Espacio
+
+Cuántos proyectos tienes, el espacio que ocupan y el espacio libre del disco. **Abrir en el Explorador** abre la carpeta de la biblioteca (en Linux, **Abrir en el gestor de archivos**).
+
+### Carpeta de exportación
+
+Adonde van todas las exportaciones, con una carpeta por proyecto y otra por perfil dentro. Pulsa **Cambiar…** para elegir otra. Cambiarla no mueve lo ya exportado. Consulta [Exportar](Exportar).
+
+### Ayuda
+
+**Ver diagnóstico** abre la ventana de diagnóstico (consulta [Problemas e informes](Problemas-e-informes)), y **Ver licencias** muestra la licencia de Clipper y la de cada componente de otros autores que incluye o descarga.
+
+## La página Modelos
+
+Abre **Modelos** en el menú lateral. Los modelos valen para todos los proyectos.
+
+- **Modelo de lenguaje activo**: el modelo que clasifica y traduce las frases, con tu tarjeta gráfica y la memoria de GPU que usa. **Cargar ahora** lo carga por adelantado (si no, se carga al empezar una extracción) y **Liberar memoria** lo descarga, por ejemplo antes de jugar.
+- **Modelo de lenguaje**: se usa uno a la vez. Los recomendados los ha probado el equipo de CrossVoice; pulsa **Descargar y usar** o **Usar** para cambiar. **Quitar** borra la copia de un modelo para liberar espacio.
+- **¿Ya tienes otro modelo?**: **Importar modelo…** usa un modelo de lenguaje `.gguf` que ya esté en tu equipo. CrossVoice no lo ha probado, así que los resultados pueden variar.
+- **Incluido con esta versión de Clipper**: el motor de los modelos, los modelos de audio (transcripción, reconocimiento de voces, sonidos especiales, reducción de ruido) y las herramientas que copian el audio y descargan enlaces. Llegan y se actualizan con cada versión de Clipper; no hace falta elegirlos.
+
+Después de cambiar el modelo de lenguaje, puedes reclasificar los pendientes con el nuevo desde [La Biblioteca](La-Biblioteca).
+
+## Ajustes del proyecto
+
+Abre un proyecto y elige la pestaña **Ajustes del proyecto**.
+
+![Los ajustes propios de un proyecto](images/33B-ajustes-del-proyecto-es.png)
+
+### Plantilla
+
+Las categorías del proyecto salen de una plantilla y siguen sus cambios. **Cambiar plantilla** muestra las demás plantillas y lo que hace el cambio; después, todas las categorías de la plantilla nueva quedan activas. Las plantillas y las categorías se crean y editan en **Categorías**, en el menú lateral (consulta [Categorías y plantillas](Categorias-y-plantillas)).
+
+### Interruptores de categoría
+
+Activa o desactiva cada categoría de la plantilla para este proyecto. Pasa el ratón por una categoría para ver qué busca. **Activar todas** las vuelve a activar todas. Al menos una queda activa, y una categoría que se añada después a la plantilla empieza activa.
+
+Los clips de una categoría desactivada no se exportan.
+
+### Audio
+
+**Reducción de ruido de fondo** solo para este proyecto: **Como en Ajustes**, **Activada en este proyecto** o **Desactivada en este proyecto**.
+
+*[English](Settings)*
