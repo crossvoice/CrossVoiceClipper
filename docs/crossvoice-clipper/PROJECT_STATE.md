@@ -1,5 +1,11 @@
 # Project state
 
+## 1.0.1 · 2026-12-10 · published
+
+N1, the cuBLAS fix and the Visual C++ runtime (D210), tag `v1.0.1` on `45b50a3`. The signed setup and the Linux package are on the
+release page, each equal to its `.sha256` after download ([log](EXPERIMENT_LOG.md)). Not yet confirmed on the PC where the cuBLAS
+failure appeared; the website's `clipper.json` (D204) and the wiki's publication (D207) still follow this release.
+
 ## Fix · cuBLAS on PCs without the CUDA Toolkit · 2026-12-10
 
 1.0.0 fails the first extraction on a Windows PC without the CUDA Toolkit («cublas64_12.dll is not found»): language detection

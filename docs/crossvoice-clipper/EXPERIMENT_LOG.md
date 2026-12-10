@@ -10,6 +10,18 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-10 · 1.0.1 published
+
+- **What:** `v1.0.1` (tag on `45b50a3`): N1, the cuBLAS fix and the Visual C++ runtime (D210). The release draft workflow built the
+  Linux package; the Windows setup was built here with `Build-Release.ps1 -Sign real`, after the suite (307 passed, 0 failed).
+- **Signing:** the program's 12 unsigned PE files, the uninstaller and the setup with my Certum certificate; the nine runtime DLLs keep
+  Microsoft's signatures.
+- **Result:** published as the latest release. After download, the setup (60,264,744 bytes, SHA-256
+  `db73046104b571b095b27f3ded2058e3103f029cccce25eeaa13b760abb3af1f`, the one built here) and the Linux package (54,252,749 bytes) both
+  equal their `.sha256` files; the setup's signature valid with Certum's 2026 timestamp.
+- **Limits:** not installed from the release page on either system; the fix on the PC where the failure appeared is not confirmed yet;
+  N1's Linux candidate not run on the Kubuntu PC.
+
 ## 2026-12-10 · «cublas64_12.dll is not found» on a PC without the CUDA Toolkit
 
 - **What:** a user of 1.0.0 on Windows got `source.language_failed: RuntimeError: Library cublas64_12.dll is not found or cannot be
