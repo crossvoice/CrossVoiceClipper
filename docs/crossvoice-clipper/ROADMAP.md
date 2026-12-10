@@ -518,3 +518,35 @@ with mockups of the changed screens (D52) and both catalogs updated.
 I chose a third first-start step, «Qué buscar», ending on Categories, Categories' welcome strip while there is no project, the empty
 Projects page's link, and Projects at every later start (D208). Built in both clients with both catalogs. **Done on 2026-12-10 (D209).**
 
+
+### N2 · Phrase composer
+
+A new section where Clipper builds new lines for a character only from words and runs of words that character really said, and
+splices those pieces into a composed clip (my idea of 2026-12-08, in NEXT_STEPS). It goes beyond trimming, splitting and joining
+(Product Design §7), so the slice starts with an audit that settles its scope and phases: the audio montage of a typed line first,
+proposals from the local model limited to the character's words next, video only with a change of D76. The audit also measures
+whether the word times are precise enough to cut single words, and decides how composed clips are marked, kept apart from real lines
+and exported. Mockups of its screens follow (D52), with both catalogs.
+
+The audit's choices (D212): the main function is an automatic pass after extraction, off by default (global with a per-project
+override), that composes up to 3 lines for every character and active category from runs of words cut between pauses, and writes them
+into the Library as pending composed clips; the composer tab asks the local model with only the character and a request, and its lines reach the Library pending without a category, chosen when I publish them (157 C); screens 155 A and 156 A with B.
+
+**Candidate:** both clients (Desktop and web) with both catalogs: the setting and its project override; the inventory per character
+(every word, cuttable runs marked); the pass in Extracción (155 A) with the GBNF-limited proposals, the montage and composed clips stored
+apart from `clips` (project schema 10); the Library's «Compuestas» filter, «Cobertura» view and composed detail with its pieces (156 A,
+B); the Compositor tab (157 C) with «Escribir yo la frase» as a secondary path, and publishing a composed clip without a category asking for one; exports marked (`composed` and its pieces in the catalog,
+`_compuesta` in the name, the `.cvo` variant named after the file); the first-use notice; maintained tests for the inventory, the cut rule,
+the grammar, the montage and the export marks, inherited tests replayed.
+
+**Acceptance:** on a copy of one of my projects, extraction with the pass on writes pending composed lines for its characters and
+categories; they sound acceptable to me when I listen to them; I approve some in the Library and they go into an audio folder and a
+`.cvo` marked as composed, and the `.cvo` imports in Overlay; a request in the Compositor gives proposals I can send to the Library.
+**After N2:** measuring a forced aligner, so words heard only in continuous speech can be used.
+
+### N3 · Video from a composition
+
+Reels from a composed line, made of the real pieces of the original video (D212): each piece read on demand from its source's original
+file or, for a link, only the needed sections downloaded, without a video copy (D76 unchanged); the source's format and Instagram's 9:16
+(1080 × 1920); optional burned-in subtitles and CrossVoice Clipper logo; a visible «compuesta» mark on by default that can be turned off,
+always in the file's metadata. Mockups of its screens first (D52). Candidate and acceptance set when it opens.

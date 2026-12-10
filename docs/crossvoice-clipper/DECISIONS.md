@@ -2292,3 +2292,26 @@ worked only where the Microsoft Visual C++ Redistributable was already installed
 SHA-256 (`tools/release/Copy-VcRuntime.ps1`), and the Host copies them next to the engine's `python.exe` and `llama-server.exe` when
 they are missing or older, so an engine installed by 1.0.0 gets them too. Alternatives considered: running Microsoft's installer (the
 setup is per user, without UAC), and leaving it to the Redistributable a PC already has.
+
+## D211 · 2026-12-10 · The S7 review replay leaves the roadmap; N2 designs the phrase composer
+
+Replaying my S7 review by scripts to decide rule changes (D110, «pocos clips») is cancelled for now and leaves the next actions; the
+observations behind it stay in NEXT_STEPS. The next slice is N2, «Phrase composer», which starts with an audit of its scope and
+phases and then mockups of its screens (ROADMAP). Alternatives considered: keeping the replay before N2, and S11.5b first.
+
+## D212 · 2026-12-11 · The phrase composer composes during extraction; video goes to N3
+
+From the [N2 audit](reports/N2-AUDIT-20261210.md) and its [mockups](../design/n2-phrase-composer-20261210/README.md). The composer's
+main function is an automatic pass: after a project's files are extracted, the local model proposes lines for every character and
+every active category, up to 3 each, made only of runs of words the character said in published clips (a GBNF grammar), and Clipper
+montages them and writes them into the Library as **pending** composed clips, always marked «Compuesta», in the Library, the catalog
+(`composed`, its pieces) and the file name (`_compuesta`). The pass is a global setting, off by default, with a per-project override, as
+noise reduction (D14). The composer tab asks the model on request with only the character and what I want said, no category (157 C, after 157 A put a category beside the request, which could contradict it); its lines go to the Library pending and without a category, which I choose when I publish them; typing a line is secondary. A piece is any run of words, a single
+word included, whose edges fall on a real pause in its source (the measurement found faster-whisper's word times 100–200 ms off); the
+inventory lists every word and marks which can be cut; a forced aligner is measured afterwards as its own step. Composed clips are stored
+apart from `clips`. Screens: 155 A (the pass as a last row in Extracción), 156 A and B (the «Compuestas» filter and a «Cobertura» view in
+the Library), 157 C (proposals as cards, no category). A video made from a composition is slice N3: read on demand from each source's original file or,
+for a link, only the needed sections downloaded (D76 unchanged); the source's format and Instagram's 9:16; optional subtitles and
+CrossVoice Clipper logo; a visible «compuesta» mark on by default that can be turned off, and always in the metadata. Alternatives
+considered: typing a line as the main function (151–153), composed clips in a list of their own (153 B), composed clips published on
+their own when clean, a video copy kept per source, and video inside N2.

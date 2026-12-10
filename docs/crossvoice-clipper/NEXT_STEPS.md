@@ -5,7 +5,7 @@ Future work only.
 ## 1. Open items
 
 All product decisions for the first version are taken and the plan is settled
-(D1–D54); S9's choices are D127–D131 and its completion D132; S10's choices are D133–D138 and its completion D139; the Linux and web milestone before S11 is D140–D145; L3.2's choices are D156–D158; L3.3's is D160 and its completion D161; L3.4's is D162 and its completion D163; L3.5's is D164 and its completion D165; L3.6's are D166–D168 and its completion D169; L3.7's is D170 and its completion, with both clients kept, D171; S11's opening choices are D172–D175, S11.1's screens D176 and its completion D177; S11.2's choices D178–D182 and its completion D183; S11.3's choices D184–D187 and its completion D188; S11.4's choices D189–D195 and its completion D196; S11.4b's choices D197–D199 and its completion D200; S11.6's opening choices D202 and its completion, with 1.0.0, D203. S11.5's choices D204 and its completion D205. W1's choices D206 and its completion D207. N1's choices D208 and its completion D209. What remains is assigned to a slice of the [roadmap](ROADMAP.md):
+(D1–D54); S9's choices are D127–D131 and its completion D132; S10's choices are D133–D138 and its completion D139; the Linux and web milestone before S11 is D140–D145; L3.2's choices are D156–D158; L3.3's is D160 and its completion D161; L3.4's is D162 and its completion D163; L3.5's is D164 and its completion D165; L3.6's are D166–D168 and its completion D169; L3.7's is D170 and its completion, with both clients kept, D171; S11's opening choices are D172–D175, S11.1's screens D176 and its completion D177; S11.2's choices D178–D182 and its completion D183; S11.3's choices D184–D187 and its completion D188; S11.4's choices D189–D195 and its completion D196; S11.4b's choices D197–D199 and its completion D200; S11.6's opening choices D202 and its completion, with 1.0.0, D203. S11.5's choices D204 and its completion D205. W1's choices D206 and its completion D207. N1's choices D208 and its completion D209. N2's opening D211 and its choices D212. What remains is assigned to a slice of the [roadmap](ROADMAP.md):
 
 | Item | Slice |
 | --- | --- |
@@ -55,4 +55,5 @@ All product decisions for the first version are taken and the plan is settled
    [audit](reports/S11-AUDIT-20261209.md)): S11.1 «Release readiness» is done (D177); S11.2 «Windows installer» is done (D183); S11.3 «Linux package» is done (D188); S11.4 «Public repository and CI» is done (D196); S11.4b «Report on GitHub» is done (D200), and the public repository
    was published again with its history rewritten (D201); S11.6 is done and the first version is accepted
    (D203); S11.5 is done (D205); next S11.5b when I open it in the CrossVoice repository.
-3. Replaying my S7 review by scripts (D110, «pocos clips»).
+3. N2 «Phrase composer» (D211, D212, ROADMAP): audit and mockups done, choices recorded; next, building its candidate when I open it.
+4. N3 «Video from a composition» (D212, ROADMAP), after N2.

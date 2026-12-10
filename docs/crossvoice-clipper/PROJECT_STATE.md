@@ -21,6 +21,17 @@ Linux depends on nothing beyond `install.sh`'s prerequisites. **Fixture-tested**
 every operation runs with it. Not tried: a Windows PC without the Redistributable, and a whole extraction with the candidate
 `vcruntime`.
 
+## Slice N2 · Phrase composer · opened 2026-12-10 (D211, D212)
+
+Opened from 1.0.1 (`7acf473`) with the [audit](reports/N2-AUDIT-20261210.md) and the
+[mockups](../design/n2-phrase-composer-20261210/README.md). Nothing is built yet.
+
+- **Measured** on the S1 fixtures (`research/n2-phrase-composer/word_times.py`, no project data): faster-whisper's word edges are
+  100–200 ms off at known boundaries (ends early, starts late inside speech), so single words cannot be cut at its times; pieces whose
+  edges fall on a real pause can.
+- **Chosen (D212):** an automatic pass after extraction writes pending composed lines for every character and active category into the
+  Library, always marked; the composer tab asks the local model; screens 155 A, 156 A and B, 157 C (no category in the request; it is chosen on publishing). Video from a composition is N3.
+
 ## Slice N1 · Categories before Projects · 2026-12-10 · done (D209)
 
 Opened from 1.0.0 with W1 done (`8dc5e79`), with the [audit](reports/N1-AUDIT-20261210.md), the
