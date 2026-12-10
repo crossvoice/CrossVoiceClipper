@@ -32,6 +32,10 @@ release it can read.
 
 **Done (D203).** 1.0.0 is tagged on the commit that closes S11.6, from the same code as rc.1.
 
+**1.0.0 (2026-12-10):** tagged `v1.0.0` on `b8015aa`; the release draft carried the Linux package, and I signed the Windows setup here
+from the same commit (59,856,368 bytes, SHA-256 `820799c9…62a9906`, timestamped). I published it as the latest release: both
+downloaded assets match their `.sha256` files, and the update check now reads 1.0.0. Both of my PCs keep rc.1, the same code.
+
 ## Slice S11.4b · Report on GitHub · 2026-12-10 · done (D200)
 
 Built on S11.4 (D196, commit `1cbc49b`, version 0.23.0), with the [audit](reports/S11.4b-AUDIT-20261209.md). With the code public,

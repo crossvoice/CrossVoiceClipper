@@ -21,6 +21,8 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
   7.15 s); I listened to the three in Overlay. The setup's notice for an open Clipper closed it; the Kubuntu update kept data and library.
 - **Finding:** an age-restricted link is refused as «not available» (yt-dlp: «Sign in to confirm your age»), without naming the reason.
 - **Limits:** a silent update with the Desktop open, a clean PC and a 24.04 desktop not tried; listening is my own judgement.
+- **1.0.0:** tag on `b8015aa`, release draft run 2; published as the latest release. Linux package 54,249,997 bytes and setup
+  59,856,368 bytes, both equal to their `.sha256` files after download; the setup's signature valid.
 
 ## 2026-12-10 · Two races the CI runners found in the web client
 
