@@ -2303,7 +2303,7 @@ phases and then mockups of its screens (ROADMAP). Alternatives considered: keepi
 
 From the [N2 audit](reports/N2-AUDIT-20261210.md) and its [mockups](../design/n2-phrase-composer-20261210/README.md). The composer's
 main function is an automatic pass: after a project's files are extracted, the local model proposes lines for every character and
-every active category, up to 3 each, made only of runs of words the character said in published clips (a GBNF grammar), and Clipper
+every active category, up to 3 each, made only of runs of words the character said anywhere in the project's sources, in any phrase whose voice is recognized as the character with the certainty a clip needs to publish on its own, whether or not the phrase fits a category (a GBNF grammar; phrases with a doubtful voice are left out), and Clipper
 montages them and writes them into the Library as **pending** composed clips, always marked «Compuesta», in the Library, the catalog
 (`composed`, its pieces) and the file name (`_compuesta`). The pass is a global setting, off by default, with a per-project override, as
 noise reduction (D14). The composer tab asks the model on request with only the character and what I want said, no category (157 C, after 157 A put a category beside the request, which could contradict it); its lines go to the Library pending and without a category, which I choose when I publish them; typing a line is secondary. A piece is any run of words, a single

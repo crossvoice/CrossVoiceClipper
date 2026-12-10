@@ -533,7 +533,7 @@ override), that composes up to 3 lines for every character and active category f
 into the Library as pending composed clips; the composer tab asks the local model with only the character and a request, and its lines reach the Library pending without a category, chosen when I publish them (157 C); screens 155 A and 156 A with B.
 
 **Candidate:** both clients (Desktop and web) with both catalogs: the setting and its project override; the inventory per character
-(every word, cuttable runs marked); the pass in Extracción (155 A) with the GBNF-limited proposals, the montage and composed clips stored
+(every word of every phrase recognized as the character with a sure voice, in a category or not; cuttable runs marked); the pass in Extracción (155 A) with the GBNF-limited proposals, the montage and composed clips stored
 apart from `clips` (project schema 10); the Library's «Compuestas» filter, «Cobertura» view and composed detail with its pieces (156 A,
 B); the Compositor tab (157 C) with «Escribir yo la frase» as a secondary path, and publishing a composed clip without a category asking for one; exports marked (`composed` and its pieces in the catalog,
 `_compuesta` in the name, the `.cvo` variant named after the file); the first-use notice; maintained tests for the inventory, the cut rule,
