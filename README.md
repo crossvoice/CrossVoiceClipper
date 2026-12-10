@@ -14,6 +14,10 @@ downloading its models and tools at the first start, its only network contact is
 «Informar en GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a
 GitHub issue yourself.
 
+**How to use it:** the [user's guide in the wiki](https://github.com/crossvoice/CrossVoiceClipper/wiki), in English and Spanish
+([español](https://github.com/crossvoice/CrossVoiceClipper/wiki/Inicio)), walks through installing, voices, extraction, the
+Library and exporting, with short animations of each step.
+
 ## Download
 
 The installers are on the [releases page](https://github.com/CrossVoice/CrossVoiceClipper/releases):
@@ -68,6 +72,7 @@ the Linux package. Data goes to `%LOCALAPPDATA%\CrossVoiceClipper` (Windows) or 
 
 | Start with | Content |
 | --- | --- |
+| [Wiki](https://github.com/crossvoice/CrossVoiceClipper/wiki) | The user's guide, in English and Spanish |
 | [Product Design](docs/source/product/product-design.md) | What Clipper is for |
 | [Technical Architecture](docs/source/technical/technical-architecture.md) | Components, contracts and principles |
 | [Decisions](docs/crossvoice-clipper/DECISIONS.md) | Every decision I took, with its reasons |

@@ -1,5 +1,7 @@
 In the **Voices** tab you tell Clipper who speaks in your sources. Clipper never decides a voice by itself: only what you confirm is used to recognize a character, and a phrase nobody recognizes gives no clip.
 
+![Animation: confirming voices](images/demo-voces-en.gif)
+
 The left panel lists what is waiting for you under **TO CONFIRM** and your **CHARACTERS** with their state.
 
 ## A source with a single voice

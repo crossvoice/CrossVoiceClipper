@@ -1,5 +1,7 @@
 La extracción convierte tus fuentes preparadas en clips. Clipper busca en cada fuente las frases y los sonidos que encajan en tus categorías, los recorta, los comprueba y los publica o los deja para que los revises en [la Biblioteca](La-Biblioteca).
 
+![Animación: una extracción de principio a fin](images/demo-extraccion-es.gif)
+
 ## Antes de empezar
 
 Abre la pestaña **Extracción**. Antes de la primera vez muestra lo que se va a usar: las fuentes preparadas, los personajes reconocidos, las categorías activas y si la reducción de ruido está activada, además de una estimación del tiempo en tu tarjeta gráfica.

@@ -1,6 +1,6 @@
 CrossVoice Clipper turns audio or video into a library of short voice clips, sorted by character and category. Give it files, a folder, or a YouTube or Twitch link, tell it who speaks, and it transcribes the audio, tells the voices apart, classifies every line and cuts the clips. It is free and open source (Apache-2.0), and it runs on Windows and Linux.
 
-![The Projects page, with five projects in the library](images/01-proyectos-en.png)
+![From extraction to review in seven steps: extract, watch the progress, open the Library, listen, trim and approve a clip](images/demo-extraer-revisar-en.gif)
 
 ## What it does
 

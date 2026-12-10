@@ -1,5 +1,7 @@
 Las categorías dicen qué busca Clipper en tus fuentes: un tipo de frase («sígueme», «gracias») o un tipo de sonido (una risa, un grito). Las categorías viven en **plantillas**, que gestionas una sola vez en la página **Categorías** y usas en cualquier proyecto.
 
+![Animación: plantillas y categorías](images/demo-categorias-es.gif)
+
 ## Plantillas
 
 ![La página Categorías y plantillas](images/31A-categorias-es.png)

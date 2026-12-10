@@ -1,5 +1,7 @@
 En la pestaña **Voces** le dices a Clipper quién habla en tus fuentes. Clipper nunca decide una voz por su cuenta: solo lo que confirmas sirve para reconocer a un personaje, y una frase que nadie reconoce no da ningún clip.
 
+![Animación: confirmar voces](images/demo-voces-es.gif)
+
 El panel izquierdo muestra lo que te espera en **POR CONFIRMAR** y tus **PERSONAJES** con su estado.
 
 ## Una fuente con una sola voz

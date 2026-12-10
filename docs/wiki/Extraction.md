@@ -1,5 +1,7 @@
 Extraction turns your prepared sources into clips. Clipper looks in each source for the phrases and sounds that fit your categories, cuts them, checks them, and either publishes them or leaves them for you to review in [the Library](The-Library).
 
+![Animation: an extraction from start to end](images/demo-extraccion-en.gif)
+
 ## Before you start
 
 Open the **Extraction** tab. Before the first run it shows what will be used: the prepared sources, the recognized characters, the active categories and whether noise reduction is on, plus an estimate of the time on your graphics card.

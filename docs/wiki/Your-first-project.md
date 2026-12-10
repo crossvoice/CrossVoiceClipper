@@ -1,5 +1,7 @@
 A project is one library of clips: its sources, its characters and the categories it looks for. This page takes you from an empty project to sources that are ready for the [Voices](Voices) step. Check the categories first ([Categories and templates](Categories-and-templates)): the project starts from one of their templates.
 
+![Animation: creating a project and adding sources](images/demo-proyecto-en.gif)
+
 ## Create a project
 
 ![The Create project window with the category templates](images/32B-crear-proyecto-en.png)

@@ -1,6 +1,6 @@
 # Project state
 
-## Slice W1 · GitHub wiki · 2026-12-10 · written, not yet published
+## Slice W1 · GitHub wiki · 2026-12-10 · published, waiting for my reading
 
 Opened after 1.0.0 with the [audit](reports/W1-AUDIT-20261210.md) and the choices of D206. The user's guide is in `docs/wiki/`: 13
 pages, each in English and Spanish (26 pages and the sidebar), from the Product Design, the Technical Architecture, the installer and
@@ -9,8 +9,12 @@ project, a neutral temporary folder so no path of my PC shows, reduced to 1280 p
 private names, the semantic check finds nothing. The «Report on GitHub» window is left out of the screenshots because it shows the PC
 it runs on.
 
-**Not yet:** the wiki's first page created from GitHub's web (its repository exists only after that), the copy into the wiki
-repository, its scan and its push, and my reading of the published wiki.
+After reading it I moved «Categories and templates» before the first project (the app follows in N1) and added a visual
+demonstration: the home pages and every section page now open with a short GIF of the same real screens in sequence, one caption
+per step in the page's language (7 GIFs per language, 150–300 KB each).
+
+**Published:** the wiki repository (`CrossVoiceClipper.wiki.git`), committed as me and scanned clean before each push.
+**Not yet:** my reading of the published wiki.
 
 ## Slice S11.5 · Website section and Overlay's link · 2026-12-10 · done (D205)
 

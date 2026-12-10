@@ -1,5 +1,7 @@
 The Library is where every clip of a project lives. Clips that passed every check are published on their own; doubtful ones wait there as pending until you look at them. You review, fix and approve them in the same tab: there is no separate review screen. Open a project and select the **Library** tab.
 
+![Animation: reviewing clips in the Library](images/demo-biblioteca-en.gif)
+
 ## Pending, published and rejected
 
 Each clip has one state:

@@ -1,5 +1,7 @@
 La Biblioteca es donde viven todos los clips de un proyecto. Los clips que pasan todas las comprobaciones se publican solos; los dudosos esperan ahí como pendientes hasta que los mires. Los revisas, corriges y apruebas en la misma pestaña: no hay una pantalla de revisión aparte. Abre un proyecto y elige la pestaña **Biblioteca**.
 
+![Animación: revisar clips en la Biblioteca](images/demo-biblioteca-es.gif)
+
 ## Pendientes, publicados y rechazados
 
 Cada clip tiene un estado:

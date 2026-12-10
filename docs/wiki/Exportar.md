@@ -1,5 +1,7 @@
 Exportar convierte los clips publicados de un proyecto en algo que puedes usar: un Profile de CrossVoice Overlay (`.cvo`) listo para importar, o una carpeta de archivos de audio con un catálogo para cualquier otra aplicación. Se exporta desde la pestaña **Exportación** del proyecto, con un perfil de exportación que indica el destino y el formato de audio.
 
+![Animación: exportar un .cvo y una carpeta de audio](images/demo-exportar-es.gif)
+
 ## Perfiles de exportación
 
 Los perfiles de exportación son comunes a todos los proyectos. Los ves todos en **Exportación**, en el menú lateral.

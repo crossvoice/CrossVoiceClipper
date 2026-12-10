@@ -1,5 +1,7 @@
 Categories say what Clipper looks for in your sources: a kind of line ("follow me", "thanks") or a kind of sound (laughter, a scream). Categories live in **templates**, which you manage once on the **Categories** page and use in any project.
 
+![Animation: templates and categories](images/demo-categorias-en.gif)
+
 ## Templates
 
 ![The Categories and templates page](images/31A-categorias-en.png)
