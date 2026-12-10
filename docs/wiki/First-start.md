@@ -21,6 +21,8 @@ The language model can be changed later in «Models». Select «Continue».
 
 ## Step 3: what to look for
 
+![Step 3 of the first start with the two built-in templates](images/132B-que-buscar-en.png)
+
 Each project starts from a template of categories: the lines and sounds Clipper looks for in your sources. The step shows the two built-in templates, **Game communication** (short game calls, laughter, screams and effort) and **Squire Boy** (the commands of CrossVoice Overlay's Squire Boy Profile), with their first categories. Choose one to start with and select «Continue»: Clipper opens **Categories** with that template selected, so you can check or adjust it (see [Categories and templates](Categories-and-templates)).
 
 While you have no project, Categories shows «Start here.» with **Create the first project**, which opens **Projects** with that template chosen (see [Your first project](Your-first-project)). After that, Clipper opens on Projects every time.

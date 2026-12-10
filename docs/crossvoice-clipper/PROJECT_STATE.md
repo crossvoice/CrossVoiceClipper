@@ -17,11 +17,11 @@ leads to the categories first, in the Desktop and in the web client:
   and the menu order; `tools/ui-render --n1` drives the Desktop's real view models through the same path off screen, in Spanish
   and English, with no problems.
 - **Guide:** «First start» and «Your first project» in `docs/wiki/`, both languages, describe the third step, the strip and the link.
-  The guide's screenshots and animations still show Proyectos first in the menu.
+  After closing N1 I rendered the guide's 20 screenshots and 7 animations per language again with the new menu, off screen with
+  `tools/ui-render` in a neutral folder, and added step 3's screen to the first-start pages.
 
 **Done (D209).** I followed the new order from a first start with the candidate `n1` on Windows, with a throwaway data folder. Not
-checked: the candidate on Linux. The guide's screenshots and animations with the new menu order, the release and the wiki's
-publication come with the next release.
+checked: the candidate on Linux. The release and the wiki's publication come with the next release.
 
 ## Slice W1 · GitHub wiki · 2026-12-10 · done (D207)
 

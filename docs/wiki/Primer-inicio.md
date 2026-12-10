@@ -21,6 +21,8 @@ El modelo de lenguaje se puede cambiar más tarde en «Modelos». Pulsa «Contin
 
 ## Paso 3: qué buscar
 
+![El paso 3 del primer inicio con las dos plantillas de serie](images/132B-que-buscar-es.png)
+
 Cada proyecto parte de una plantilla de categorías: qué frases y sonidos busca Clipper en tus fuentes. El paso muestra las dos plantillas de serie, **Game communication** (llamadas cortas de juego, risas, gritos y esfuerzo) y **Squire Boy** (los comandos del Profile Squire Boy de CrossVoice Overlay), con sus primeras categorías. Elige con cuál empezar y pulsa «Continuar»: Clipper abre **Categorías** con esa plantilla seleccionada, para que la revises o la ajustes (consulta [Categorías y plantillas](Categorias-y-plantillas)).
 
 Mientras no tengas ningún proyecto, Categorías muestra «Empieza por aquí.» con **Crear el primer proyecto**, que abre **Proyectos** con esa plantilla elegida (consulta [Tu primer proyecto](Tu-primer-proyecto)). Después, Clipper se abre siempre en Proyectos.
