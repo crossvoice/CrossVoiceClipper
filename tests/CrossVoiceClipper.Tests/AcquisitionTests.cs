@@ -357,7 +357,9 @@ static partial class AcquisitionTests
                 command.CommandText = "SELECT audio_file FROM source_items;";
                 Assert.Equal("sources/" + sha + ".flac", command.ExecuteScalar() as string, "stored relative to the project");
             }
-            Assert.True(Directory.GetFileSystemEntries(w.Temp.Sub(Path.Combine("data", "work", "sources"))).Length == 0, "nothing left in the work folder");
+            // The file is marked ready before the job's last step removes its work folder, so the check waits for that step.
+            var workSources = w.Temp.Sub(Path.Combine("data", "work", "sources"));
+            Assert.True(SpinWait.SpinUntil(() => Directory.GetFileSystemEntries(workSources).Length == 0, TimeSpan.FromSeconds(5)), "nothing left in the work folder");
             File.Delete(original);
             Assert.Equal(SourceItemState.Ready, Only(w.Sources()).State, "the original can go: the copy is enough (D76)");
         });

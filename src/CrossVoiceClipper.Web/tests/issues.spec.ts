@@ -1,6 +1,6 @@
 // L3.7 and S11.4b: «Incidencias», «Informar en GitHub» and the version notice in the browser (101 A, 103 A, 16 A, 121 B with sheet 122;
 // D136, D170, D197, D199) against the «reports» scenario: two errors that name «Mandalorian» and the library (one with a tool's text), a
-// warning and an information event, and a latest release 1.0.0 in a file of the fixture's own. Clipper sends no report.
+// warning and an information event, and a latest release 9.0.0 in a file of the fixture's own. Clipper sends no report.
 import { expect, test, type Page } from '@playwright/test';
 import { shot, startClipper } from './clipper';
 
@@ -28,9 +28,9 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('NavIssues')).toHaveAttribute('title', es ? 'Ver incidencias y diagnóstico · 2 errores nuevos' : /2 new errors/);
 
       // 103 A (D136, D170): four seconds after the first page, the Host's read of the latest release shows next to the version.
-      await expect(page.getByTestId('UpdateNoticeText')).toHaveText(es ? 'Hay una nueva versión disponible: 1.0.0' : /1\.0\.0/, { timeout: 15_000 });
+      await expect(page.getByTestId('UpdateNoticeText')).toHaveText(es ? 'Hay una nueva versión disponible: 9.0.0' : /9\.0\.0/, { timeout: 15_000 });
       await page.getByTestId('UpdateDownload').click();
-      expect(await page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual(['https://releases.invalid/crossvoice-clipper/v1.0.0']);
+      expect(await page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual(['https://releases.invalid/crossvoice-clipper/v9.0.0']);
       await shot(page, `103A-update-notice-${language}`);
       // A second tab of this browser counts the same errors (a positive control for the shared moment below).
       const other = await page.context().newPage();

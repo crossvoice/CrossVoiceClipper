@@ -7,6 +7,12 @@
 #ifndef AppVersion
   #error AppVersion is required (/DAppVersion=x.y.z)
 #endif
+; The file's version resource takes numbers only, so a pre-release (1.0.0-rc.1) gives 1.0.0 there (S11.6).
+#if Pos("-", AppVersion) > 0
+  #define NumericVersion Copy(AppVersion, 1, Pos("-", AppVersion) - 1)
+#else
+  #define NumericVersion AppVersion
+#endif
 #ifndef SourceDir
   #error SourceDir is required (/DSourceDir=<published app folder>)
 #endif
@@ -34,7 +40,7 @@ AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=CrossVoice
 AppCopyright=Copyright 2026 CrossVoice
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#NumericVersion}
 VersionInfoProductName={#AppName}
 DefaultDirName={userpf}\{#AppName}
 DisableDirPage=yes

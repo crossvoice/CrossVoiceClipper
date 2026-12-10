@@ -49,7 +49,7 @@ namespace CrossVoiceClipper.Tests;
 /// character, so it has nothing to export.</item>
 /// <item><c>reports</c> (L3.7): the first start done, «Mandalorian» and «Escape from Tarkov», and the diagnostics of an afternoon: two errors
 /// that name the project and the library (one with a tool's text, which the copied diagnostics leave out), a warning and an information
-/// event. The latest release is a file of the fixture's own, 1.0.0, so the version notice shows.</item>
+/// event. The latest release is a file of the fixture's own, 9.0.0 (newer than any real version), so the version notice shows.</item>
 /// </list>
 /// Clipper sends no report (D197). Only <c>reports</c> has a latest release to read; the others read none.</summary>
 static class WebFixture
@@ -121,7 +121,7 @@ static class WebFixture
         }
         var release = Path.Combine(data, "latest-release.json");
         if (scenario == "reports")
-            File.WriteAllText(release, JsonSerializer.Serialize(new { tag_name = "v1.0.0", html_url = "https://releases.invalid/crossvoice-clipper/v1.0.0", draft = false, prerelease = false }));
+            File.WriteAllText(release, JsonSerializer.Serialize(new { tag_name = "v9.0.0", html_url = "https://releases.invalid/crossvoice-clipper/v9.0.0", draft = false, prerelease = false }));
         await using var app = HostApp.Build(new ClipperHostOptions
         {
             Loopback = true,

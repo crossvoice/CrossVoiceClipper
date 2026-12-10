@@ -2191,3 +2191,19 @@ rewritten commits before S11.4b, the sending code, its tests and its renders are
 are), the documents are left out (they enter with S11.4b, as the documents entered in one commit at S11.4, D193), and addresses,
 formats and the privacy notice's server details are replaced. The last commit's tree is the one published from one commit. This
 supersedes D198's single commit.
+
+## D202 · 2026-12-10 · S11.6's opening choices
+
+At the start of S11.6 ([audit](reports/S11.6-AUDIT-20261210.md)) I decided:
+
+- the GPU and model measurements assigned to S11 (an 8 GB card, two compatible cards, the RTX 3070 floor of D62) cannot run on my
+  RTX 5090 and RTX 3080 Ti; they stay as known limits after the first version, and 1.0.0 ships without them;
+- the tools' download links (FFmpeg, Deno, yt-dlp, D77) stay as they are for 1.0.0; hosting the pinned builds in Clipper's releases
+  comes after the first version;
+- the setup is not checked on a clean PC without .NET: it is self-contained (D174), Windows Sandbox is off here, and the check is
+  recorded as not run;
+- the Linux package's container check on Ubuntu 24.04 (D187) and the install on the Kubuntu PC stand for 1.0.0, without a 24.04 desktop.
+
+`Directory.Build.props` carries `1.0.0` for every release candidate and for 1.0.0 itself, because the release workflow compares the
+tag's numbers with it; the pre-release suffix comes from the tag. Alternatives considered: measuring on borrowed hardware before
+1.0.0, hosting the tools first, turning on Windows Sandbox.
