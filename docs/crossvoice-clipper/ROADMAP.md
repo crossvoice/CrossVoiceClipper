@@ -501,3 +501,15 @@ step with each release; publishing the wiki is a step of its own, like a push.
 
 **Progress (2026-12-10):** opened with its [audit](reports/W1-AUDIT-20261210.md): English and Spanish, real screens, the source in
 `docs/wiki/`, the 13 pages (D206). The 26 pages are written with their screenshots; the publication remains.
+
+### N1 · Categories before Projects
+
+A project starts from a category template, so the categories come first: the side menu (Desktop and web client) puts
+«Categorías» before «Proyectos», and the first start leads to the categories before the first project. The guide's order already
+does (W1). The audit settles where the app opens after the first start, the first-start steps and the empty Projects page's hint,
+with mockups of the changed screens (D52) and both catalogs updated.
+
+**Candidate:** a release candidate with the new order on Windows and Linux.
+
+**Acceptance:** I follow the new order from a first start.
+

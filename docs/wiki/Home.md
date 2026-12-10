@@ -19,23 +19,24 @@ Download it from the [latest release](https://github.com/crossvoice/CrossVoiceCl
 
 ## How it works
 
-1. **Create a project** and add your sources: files, a folder or a link. Clipper prepares them in the background.
-2. **Say who speaks** in the «Voices» tab: one question for a single-voice source, or a few samples per character when there are several.
-3. **Extract**: press «Extract» and Clipper cuts the clips for every character and category.
-4. **Review** the doubtful clips in the «Library» tab: approve, reject, trim or fix them.
-5. **Export** them as an Overlay Profile or as audio files with their catalog.
+1. **Check the categories** on the «Categories» page: they say what Clipper looks for, and every project starts from one of their templates. See [Categories and templates](Categories-and-templates).
+2. **Create a project** and add your sources: files, a folder or a link. Clipper prepares them in the background.
+3. **Say who speaks** in the «Voices» tab: one question for a single-voice source, or a few samples per character when there are several.
+4. **Extract**: press «Extract» and Clipper cuts the clips for every character and category.
+5. **Review** the doubtful clips in the «Library» tab: approve, reject, trim or fix them.
+6. **Export** them as an Overlay Profile or as audio files with their catalog.
 
 ## Pages
 
 1. [Home](Home)
 2. [Installing](Installing)
 3. [First start](First-start)
-4. [Your first project](Your-first-project)
-5. [Voices](Voices)
-6. [Extraction](Extraction)
-7. [The Library](The-Library)
-8. [Exporting](Exporting)
-9. [Categories and templates](Categories-and-templates)
+4. [Categories and templates](Categories-and-templates)
+5. [Your first project](Your-first-project)
+6. [Voices](Voices)
+7. [Extraction](Extraction)
+8. [The Library](The-Library)
+9. [Exporting](Exporting)
 10. [Settings](Settings)
 11. [Using it in the browser](Using-it-in-the-browser)
 12. [Troubleshooting and reporting](Troubleshooting-and-reporting)

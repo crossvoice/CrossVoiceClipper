@@ -68,4 +68,6 @@ A category's name is never translated, because it is the name the clips carry ou
 
 Choose names you want to see in your soundboard. See [Exporting](Exporting).
 
+When the templates say what you want, [create your first project](Your-first-project).
+
 *[Español](Categorias-y-plantillas)*

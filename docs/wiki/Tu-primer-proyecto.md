@@ -1,4 +1,4 @@
-Un proyecto es una biblioteca de clips: sus fuentes, sus personajes y las categorías que busca. Esta página te lleva desde un proyecto vacío hasta unas fuentes listas para el paso de [Voces](Voces).
+Un proyecto es una biblioteca de clips: sus fuentes, sus personajes y las categorías que busca. Esta página te lleva desde un proyecto vacío hasta unas fuentes listas para el paso de [Voces](Voces). Revisa antes las categorías ([Categorías y plantillas](Categorias-y-plantillas)): el proyecto parte de una de sus plantillas.
 
 ## Crea un proyecto
 

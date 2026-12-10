@@ -2248,7 +2248,7 @@ installer, and S11.5b stays open. Alternatives considered: keeping S11.5 open un
 ## D206 · 2026-12-10 · W1's choices: the wiki as a user's guide in English and Spanish
 
 At the start of W1 ([audit](reports/W1-AUDIT-20261210.md)) I decided: the 13 pages of the audit (§2) with a sidebar in that order,
-each in English and Spanish; real screens rendered off-screen with `tools/ui-render` in the page's language; the pages kept in
+each in English and Spanish, with «Categories and templates» before the first project since a project starts from a template; real screens rendered off-screen with `tools/ui-render` in the page's language; the pages kept in
 `docs/wiki/` with the code and copied to the wiki repository at each publication, which is a push of its own. Alternatives
 considered: English only, no screenshots, pages kept only in the wiki.
 

@@ -19,23 +19,24 @@ Descárgalo desde la [última versión publicada](https://github.com/crossvoice/
 
 ## Cómo funciona
 
-1. **Crea un proyecto** y añade tus fuentes: archivos, una carpeta o un enlace. Clipper las prepara en segundo plano.
-2. **Di quién habla** en la pestaña «Voces»: una sola pregunta si en la fuente habla una voz, o unas cuantas muestras por personaje si hay varias.
-3. **Extrae**: pulsa «Extraer» y Clipper corta los clips de cada personaje y categoría.
-4. **Revisa** los clips dudosos en la pestaña «Biblioteca»: apruébalos, recházalos, recórtalos o corrígelos.
-5. **Exporta** como Perfil de Overlay o como archivos de audio con su catálogo.
+1. **Revisa las categorías** en la página «Categorías»: dicen qué busca Clipper, y cada proyecto parte de una de sus plantillas. Consulta [Categorías y plantillas](Categorias-y-plantillas).
+2. **Crea un proyecto** y añade tus fuentes: archivos, una carpeta o un enlace. Clipper las prepara en segundo plano.
+3. **Di quién habla** en la pestaña «Voces»: una sola pregunta si en la fuente habla una voz, o unas cuantas muestras por personaje si hay varias.
+4. **Extrae**: pulsa «Extraer» y Clipper corta los clips de cada personaje y categoría.
+5. **Revisa** los clips dudosos en la pestaña «Biblioteca»: apruébalos, recházalos, recórtalos o corrígelos.
+6. **Exporta** como Perfil de Overlay o como archivos de audio con su catálogo.
 
 ## Páginas
 
 1. [Inicio](Inicio)
 2. [Instalar](Instalar)
 3. [Primer inicio](Primer-inicio)
-4. [Tu primer proyecto](Tu-primer-proyecto)
-5. [Voces](Voces)
-6. [Extracción](Extraccion)
-7. [La Biblioteca](La-Biblioteca)
-8. [Exportar](Exportar)
-9. [Categorías y plantillas](Categorias-y-plantillas)
+4. [Categorías y plantillas](Categorias-y-plantillas)
+5. [Tu primer proyecto](Tu-primer-proyecto)
+6. [Voces](Voces)
+7. [Extracción](Extraccion)
+8. [La Biblioteca](La-Biblioteca)
+9. [Exportar](Exportar)
 10. [Ajustes](Ajustes)
 11. [Usarlo en el navegador](Usarlo-en-el-navegador)
 12. [Problemas e informes](Problemas-e-informes)

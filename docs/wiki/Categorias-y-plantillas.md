@@ -68,4 +68,6 @@ El nombre de una categoría nunca se traduce, porque es el nombre que llevan los
 
 Elige nombres que quieras ver en tu soundboard. Consulta [Exportar](Exportar).
 
+Cuando las plantillas digan lo que quieres, [crea tu primer proyecto](Tu-primer-proyecto).
+
 *[English](Categories-and-templates)*
