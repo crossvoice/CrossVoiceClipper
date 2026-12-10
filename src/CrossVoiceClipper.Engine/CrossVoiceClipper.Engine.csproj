@@ -23,6 +23,7 @@
     <!-- S11.1 (D175, D176): Clipper's license, its NOTICE, the third-party list and the full texts Clipper ships. -->
     <EmbeddedResource Include="Infrastructure\Licenses\third-party.json" LogicalName="CrossVoiceClipper.Engine.licenses.third-party.json" />
     <EmbeddedResource Include="Infrastructure\Licenses\MIT.txt" LogicalName="CrossVoiceClipper.Engine.licenses.MIT.txt" />
+    <EmbeddedResource Include="Infrastructure\Licenses\Microsoft-VC-Redist.txt" LogicalName="CrossVoiceClipper.Engine.licenses.Microsoft-VC-Redist.txt" />
     <EmbeddedResource Include="..\..\LICENSE" LogicalName="CrossVoiceClipper.Engine.licenses.Apache-2.0.txt" />
     <EmbeddedResource Include="..\..\NOTICE" LogicalName="CrossVoiceClipper.Engine.licenses.NOTICE.txt" />
     <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Fonts\NotoSans-OFL.txt" LogicalName="CrossVoiceClipper.Engine.licenses.OFL-1.1.txt" />

@@ -10,6 +10,33 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-10 · «cublas64_12.dll is not found» on a PC without the CUDA Toolkit
+
+- **What:** a user of 1.0.0 on Windows got `source.language_failed: RuntimeError: Library cublas64_12.dll is not found or cannot be
+  loaded` on the first extraction; the engine check had passed.
+- **Cause:** faster-whisper's CTranslate2 finds cuBLAS through the DLL search path. The CUDA libraries are inside the torch wheel and
+  are loaded when torch is imported; the engine check imports torch first, but language detection, the first step of an
+  extraction, opened Whisper in a fresh inference process without it. My PC has the CUDA Toolkit 12.8 on PATH, which hid it.
+- **Reproduced:** with the installed engine's Python and the CUDA folders and `CUDA_PATH*` removed from the environment, the
+  inference script at HEAD `b08d2fd` answers `detect_language` with that exact error; with torch imported before Whisper it answers
+  `en`.
+- **Fix:** the script imports torch before opening Whisper, in both places that open it; on Windows the engine's process no longer
+  sees the PATH folders that hold a cuBLAS DLL nor `CUDA_PATH*`, so it uses only its own libraries and runs the same on my PC as on
+  any other. A maintained test checks that environment.
+- **Result:** the .NET suite, 306 passed and 0 failed (7 for the other OS).
+- **Limits:** a whole extraction through the Host with the fix, and a PC that never had the Toolkit, not tried.
+
+## 2026-12-10 · DLL audit of the engine, Windows and Linux (D210)
+
+- **What:** the import tables of the Windows engine's 415 binaries and the program's 16, and `ldd` over the Linux program and engine
+  on the Kubuntu PC; then each inference operation first in a fresh process, llama.cpp and the tools, with a minimal environment.
+- **Result:** everything runs with nothing from my PC's own installs, except that the Windows engine needs the Visual C++ runtime
+  (`msvcp140`, `vcomp140`), which Windows lacks. The program now ships Visual Studio's 14.50 app-local files, pinned by SHA-256, and
+  the Host places them next to `python.exe` and `llama-server.exe`; with them placed, the engine loads them from its own folder and
+  the six operations and a llama.cpp prompt answer. The .NET suite: 307 passed and 0 failed (7 for the other OS).
+- **Evidence:** the [report](reports/DLL-AUDIT-20261210.md) and `tools/dll-audit/dll_audit.py`.
+- **Limits:** a Windows PC without the Redistributable not tried; a DLL loaded at run time shows only in the runs.
+
 ## 2026-12-10 · First-version acceptance on 1.0.0-rc.1 (D203)
 
 - **What:** `1.0.0-rc.1` (tag on `3e8af41`) installed from its public release page on Windows and on the Kubuntu PC, and three new

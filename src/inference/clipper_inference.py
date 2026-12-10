@@ -59,8 +59,21 @@ def test_audio(seconds=2.0):
 
 
 # ------------------------------------------------------------------ models
+def whisper_class():
+    """faster-whisper's WhisperModel, with torch imported first. On Windows CTranslate2 finds cuBLAS
+    (cublas64_12.dll) only through the DLL search path; the CUDA libraries are inside the torch wheel,
+    and importing torch loads them into the process. Without it, a PC without the CUDA Toolkit on PATH
+    fails with «Library cublas64_12.dll is not found» when a fresh process starts with Whisper."""
+    torch_module()
+    from faster_whisper import WhisperModel
+
+    return WhisperModel
+
+
 def load_transcription():
-    from faster_whisper import BatchedInferencePipeline, WhisperModel
+    from faster_whisper import BatchedInferencePipeline
+
+    WhisperModel = whisper_class()
 
     model = WhisperModel(str(MODELS / "audio" / "transcription"), device=DEVICE, compute_type="float16",
                          local_files_only=True)
@@ -227,9 +240,7 @@ def use_model(name):
             del _loaded[other]
         release()
         if name == "transcription":
-            from faster_whisper import WhisperModel
-
-            _loaded[name] = WhisperModel(str(MODELS / "audio" / "transcription"), device=DEVICE, compute_type="float16",
+            _loaded[name] = whisper_class()(str(MODELS / "audio" / "transcription"), device=DEVICE, compute_type="float16",
                                          local_files_only=True)
         elif name == "voices":
             _loaded[name] = load_voices()

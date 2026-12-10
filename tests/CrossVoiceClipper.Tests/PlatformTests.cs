@@ -234,6 +234,57 @@ static class PlatformTests
             Assert.Equal(OperatingSystem.IsWindows() ? "NUL" : "/dev/null", start.Environment["PIP_CONFIG_FILE"], "the OS's null device for pip's settings");
         });
 
+        t.Add("platform: on Windows the engine never sees a CUDA Toolkit on the PC, only its torch wheel's libraries", () =>
+        {
+            using var temp = new TempDir();
+            var toolkit = temp.Sub("CUDA/v12.8/bin");
+            var other = temp.Sub("tools");
+            Directory.CreateDirectory(toolkit);
+            Directory.CreateDirectory(other);
+            File.WriteAllText(Path.Combine(toolkit, "cublas64_12.dll"), "");
+            var start = new ProcessStartInfo("python.exe");
+            start.Environment.Clear();
+            start.Environment["Path"] = string.Join(Path.PathSeparator, other, toolkit, "", Path.Combine(temp.Path, "missing"));
+            start.Environment["CUDA_PATH"] = toolkit;
+            start.Environment["CUDA_PATH_V12_8"] = toolkit;
+            start.Environment["CUDA_VISIBLE_DEVICES"] = "GPU-1";
+            ChildEnvironment.AddCudaLibraries(start, Path.Combine(temp.Path, "python", "python.exe"));
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.Equal(string.Join(Path.PathSeparator, other, "", Path.Combine(temp.Path, "missing")), start.Environment["Path"],
+                    "the folder with cuBLAS is gone, the rest kept in order");
+                Assert.Equal("CUDA_VISIBLE_DEVICES,Path", string.Join(",", start.Environment.Keys.Order(StringComparer.Ordinal)), "no CUDA_PATH*; the chosen card stays");
+            }
+            else
+                Assert.Equal(toolkit, start.Environment["CUDA_PATH"], "Linux keeps its environment");
+        });
+
+        t.AddWindows("platform: the Visual C++ runtime goes next to the engine's programs when missing or older", () =>
+        {
+            using var temp = new TempDir();
+            var source = temp.Sub("vcruntime");
+            var python = temp.Sub("python");
+            Directory.CreateDirectory(source);
+            Directory.CreateDirectory(python);
+            File.WriteAllText(Path.Combine(source, "msvcp140.dll"), "ours");
+            File.WriteAllText(Path.Combine(source, "vcruntime140.dll"), "ours too");
+            File.WriteAllText(Path.Combine(python, "vcruntime140.dll"), "python's older one");
+            File.WriteAllText(Path.Combine(source, "readme.txt"), "not a dll");
+            var exe = Path.Combine(python, "python.exe");
+            VcRuntime.PlaceNextTo(exe, Path.Combine(temp.Path, "nowhere"));
+            Assert.True(!File.Exists(Path.Combine(python, "msvcp140.dll")), "no program copy (a development build): nothing placed");
+            VcRuntime.PlaceNextTo(exe, source);
+            Assert.Equal("ours", File.ReadAllText(Path.Combine(python, "msvcp140.dll")), "a missing DLL is copied");
+            Assert.Equal("ours too", File.ReadAllText(Path.Combine(python, "vcruntime140.dll")), "a different one without a version is replaced");
+            Assert.True(!File.Exists(Path.Combine(python, "readme.txt")), "only DLLs");
+            Assert.True(!Directory.EnumerateFiles(python, "*.new").Any(), "no temporary file left");
+            var placed = File.GetLastWriteTimeUtc(Path.Combine(python, "msvcp140.dll"));
+            VcRuntime.PlaceNextTo(exe, source);
+            Assert.Equal(placed, File.GetLastWriteTimeUtc(Path.Combine(python, "msvcp140.dll")), "the same file is left alone");
+            var kernel = Path.Combine(Environment.SystemDirectory, "kernel32.dll");
+            Assert.True(!VcRuntime.Older(kernel, kernel), "the same version is not older");
+        });
+
         t.Add("platform: on Linux a child starts through setpriv with the parent-death signal (L1)", () =>
         {
             var start = new ProcessStartInfo("/home/ana/.local/share/CrossVoiceClipper/models/engine/llama/llama-server")

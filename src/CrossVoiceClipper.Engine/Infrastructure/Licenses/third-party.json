@@ -15,6 +15,13 @@
    "notice": "Copyright (c) .NET Foundation and Contributors."
   },
   {
+   "name": "Microsoft Visual C++ runtime (Windows)",
+   "version": "14.50",
+   "license": "Microsoft-VC-Redist",
+   "text": "Microsoft-VC-Redist",
+   "notice": "Copyright (c) Microsoft Corporation. The redistributable files of Microsoft Visual Studio (msvcp140, concrt140, vcruntime140 and vcomp140), shipped unmodified so that the engine runs on a PC without Microsoft's installer, as Visual Studio's license allows."
+  },
+  {
    "name": "Microsoft.Data.Sqlite",
    "version": "10.0.15",
    "license": "MIT",

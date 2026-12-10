@@ -1,5 +1,18 @@
 # Project state
 
+## Fix · cuBLAS on PCs without the CUDA Toolkit · 2026-12-10
+
+1.0.0 fails the first extraction on a Windows PC without the CUDA Toolkit («cublas64_12.dll is not found»): language detection
+opened Whisper before torch had loaded its CUDA libraries. Fixed in the inference script, and the engine's process on Windows no
+longer sees a Toolkit on the PC, so my own runs match everyone else's ([log](EXPERIMENT_LOG.md)). **Fixture-tested** and reproduced
+with the real engine outside the Host; it reaches users with the next release.
+
+A [DLL audit](reports/DLL-AUDIT-20261210.md) on both systems found one more dependency on something a PC may lack: the Windows engine
+needs the Visual C++ runtime, which Windows does not include. The program now carries it and places it next to the engine (D210).
+Linux depends on nothing beyond `install.sh`'s prerequisites. **Fixture-tested**; the placed runtime is the one the engine loads, and
+every operation runs with it. Not tried: a Windows PC without the Redistributable, and a whole extraction with the candidate
+`vcruntime`.
+
 ## Slice N1 · Categories before Projects · 2026-12-10 · done (D209)
 
 Opened from 1.0.0 with W1 done (`8dc5e79`), with the [audit](reports/N1-AUDIT-20261210.md), the

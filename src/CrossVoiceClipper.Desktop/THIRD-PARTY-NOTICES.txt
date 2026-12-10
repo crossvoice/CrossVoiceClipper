@@ -19,6 +19,9 @@ Noto Sans · OFL-1.1
 .NET, ASP.NET Core and WPF 10.0 · MIT
   Copyright (c) .NET Foundation and Contributors.
 
+Microsoft Visual C++ runtime (Windows) 14.50 · Microsoft-VC-Redist
+  Copyright (c) Microsoft Corporation. The redistributable files of Microsoft Visual Studio (msvcp140, concrt140, vcruntime140 and vcomp140), shipped unmodified so that the engine runs on a PC without Microsoft's installer, as Visual Studio's license allows.
+
 Microsoft.Data.Sqlite 10.0.15 · MIT
   Copyright (c) .NET Foundation and Contributors.
 
@@ -235,6 +238,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Microsoft-VC-Redist (Microsoft Visual C++ runtime (Windows))
+============================================================
+
+Microsoft Visual C++ runtime files
+
+concrt140.dll, msvcp140.dll, msvcp140_1.dll, msvcp140_2.dll, msvcp140_atomic_wait.dll, msvcp140_codecvt_ids.dll,
+vcruntime140.dll, vcruntime140_1.dll and vcomp140.dll are Copyright (c) Microsoft Corporation. All rights reserved.
+
+They are «Distributable Code» of Microsoft Visual Studio, listed in its redistribution list (redist.txt), and are shipped
+unmodified, as Microsoft signed them, in their app-local form. Their use is governed by the Microsoft Visual Studio license
+terms, https://visualstudio.microsoft.com/license-terms/, which allow them to be distributed as part of an application. They
+may not be modified, reverse engineered or used apart from CrossVoice Clipper.
 
 Apache-2.0 (SQLitePCLRaw, MossFormer2_SE_48K network code (ClearerVoice-Studio))
 ================================================================================

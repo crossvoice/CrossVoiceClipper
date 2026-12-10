@@ -57,6 +57,7 @@ try {
     # L2: the web client beside the Host, which serves it from «web», and the shortcut «CrossVoice Clipper en el navegador»: the
     # desktop's program with --web opens it in the default browser (D148 point 1).
     Copy-Item -LiteralPath $webDist -Destination (Join-Path $out 'web') -Recurse
+    & (Join-Path $root 'tools\release\Copy-VcRuntime.ps1') -Destination (Join-Path $out 'vcruntime')
     $shell = New-Object -ComObject WScript.Shell
     $link = $shell.CreateShortcut((Join-Path $out 'CrossVoice Clipper en el navegador.lnk'))
     $link.TargetPath = Join-Path $out 'CrossVoiceClipper.Desktop.exe'
@@ -65,7 +66,7 @@ try {
     $link.IconLocation = (Join-Path $out 'CrossVoiceClipper.Desktop.exe') + ',0'
     $link.Description = 'CrossVoice Clipper'
     $link.Save()
-    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\mossformer2_se_wrapper.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'web\fonts\NotoSans-Regular.ttf', 'CrossVoice Clipper en el navegador.lnk')) {
+    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\mossformer2_se_wrapper.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'web\fonts\NotoSans-Regular.ttf', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll', 'CrossVoice Clipper en el navegador.lnk')) {
         if (-not (Test-Path -LiteralPath (Join-Path $out $required))) { throw "missing from the candidate: $required" }
     }
     $desktop = Get-Item -LiteralPath (Join-Path $out 'CrossVoiceClipper.Desktop.exe')

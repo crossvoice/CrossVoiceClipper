@@ -2283,3 +2283,12 @@ I followed the new order from a first start with the candidate `n1` on Windows, 
 with the chosen template and its welcome strip, the first project with that template, and the menu with Categorías first. N1 is
 done. The Linux candidate is not checked; the guide's screenshots and animations, the release and the wiki's publication come with
 the next release. Alternatives considered: keeping N1 open until the release.
+
+## D210 · 2026-12-10 · The Windows engine carries the Visual C++ runtime
+
+torch, CTranslate2, ONNX Runtime and llama.cpp import `msvcp140.dll` and `vcomp140.dll`, which Windows does not include; the engine
+worked only where the Microsoft Visual C++ Redistributable was already installed, as on most gaming PCs
+([audit](reports/DLL-AUDIT-20261210.md)). The program now ships Visual Studio's app-local runtime files, 14.50, pinned by their
+SHA-256 (`tools/release/Copy-VcRuntime.ps1`), and the Host copies them next to the engine's `python.exe` and `llama-server.exe` when
+they are missing or older, so an engine installed by 1.0.0 gets them too. Alternatives considered: running Microsoft's installer (the
+setup is per user, without UAC), and leaving it to the Redistributable a PC already has.

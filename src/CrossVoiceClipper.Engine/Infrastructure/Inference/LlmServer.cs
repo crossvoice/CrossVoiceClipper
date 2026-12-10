@@ -37,6 +37,7 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
     /// keeps its own choice.</summary>
     static async Task<string?> DeviceAsync(string serverExe, ChosenCard card, CancellationToken cancellation)
     {
+        VcRuntime.PlaceNextTo(serverExe);
         var start = new ProcessStartInfo(serverExe)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -89,6 +90,7 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
 
     public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation)
     {
+        VcRuntime.PlaceNextTo(serverExe);
         var port = FreePort();
         var key = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
         var start = new ProcessStartInfo(serverExe)

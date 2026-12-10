@@ -122,11 +122,12 @@ try {
             if ($LASTEXITCODE -ne 0) { throw "publish failed for $project ($LASTEXITCODE)" }
         }
         Copy-Item -LiteralPath (Join-Path $webProject 'dist') -Destination (Join-Path $AppDir 'web') -Recurse
+        & (Join-Path $PSScriptRoot 'Copy-VcRuntime.ps1') -Destination (Join-Path $AppDir 'vcruntime')
         Get-ChildItem -LiteralPath $AppDir -Recurse -Filter '*.pdb' | Remove-Item -Force
         Get-ChildItem -LiteralPath (Join-Path $AppDir 'inference') -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
     }
     $AppDir = (Resolve-Path -LiteralPath $AppDir).Path
-    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\LICENSE', 'web\index.html')) {
+    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll')) {
         if (-not (Test-Path -LiteralPath (Join-Path $AppDir $required))) { throw "missing from the program: $required" }
     }
 

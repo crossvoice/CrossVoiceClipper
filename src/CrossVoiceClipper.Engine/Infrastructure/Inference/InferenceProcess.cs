@@ -33,6 +33,7 @@ internal sealed class InferenceProcess : IAsyncDisposable
         string? gpu = null)
     {
         cancellation.ThrowIfCancellationRequested();
+        VcRuntime.PlaceNextTo(pythonExe);
         var start = new ProcessStartInfo(pythonExe)
         {
             UseShellExecute = false, CreateNoWindow = true,

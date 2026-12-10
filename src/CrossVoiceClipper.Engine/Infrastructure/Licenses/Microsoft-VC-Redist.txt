@@ -1,0 +1,9 @@
+Microsoft Visual C++ runtime files
+
+concrt140.dll, msvcp140.dll, msvcp140_1.dll, msvcp140_2.dll, msvcp140_atomic_wait.dll, msvcp140_codecvt_ids.dll,
+vcruntime140.dll, vcruntime140_1.dll and vcomp140.dll are Copyright (c) Microsoft Corporation. All rights reserved.
+
+They are «Distributable Code» of Microsoft Visual Studio, listed in its redistribution list (redist.txt), and are shipped
+unmodified, as Microsoft signed them, in their app-local form. Their use is governed by the Microsoft Visual Studio license
+terms, https://visualstudio.microsoft.com/license-terms/, which allow them to be distributed as part of an application. They
+may not be modified, reverse engineered or used apart from CrossVoice Clipper.
