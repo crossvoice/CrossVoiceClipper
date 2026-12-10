@@ -17,6 +17,7 @@ All product decisions for the first version are taken and the plan is settled
 | Using Clipper from a phone or another PC, with its own encryption and pairing (D145) | after L3 |
 | Overlay's «Review imported Profile» did not show my staged `Thomas.cvo` (12 blocking «over 10 s» items, a limit Overlay has since raised to 10 minutes, D167; phase Pending, candidate `Profiles\imports\6b882796cd17454e837a71fe4d5f20f2`); its code lists such candidates for repair. I take it to a separate CrossVoice Overlay task (D51) | Overlay |
 | Overlay's Desktop import appears to refuse a manifest 8 `.cvo`, the one Overlay writes for a Profile with a description: `Profile7Import.cs:52` routes only versions 2–7 to the modern reader ([S8 contract check](reports/S8-CVO-CONTRACT-20261120.md) §1.3, inferred from source, not reproduced). Clipper never writes a description; checking and fixing it is a separate task in the CrossVoice repository, if I want it (D51) | Overlay |
+| Overlay stops taking reports marked as Clipper: since S11.4b Clipper sends none (D197); a separate task in the CrossVoice repository (D51) | S11.5b |
 | Website section and link from Overlay (D34), with the download links to `CrossVoice/CrossVoiceClipper`'s releases; `UpdateCheck.RepositoryLatest` is set (S11.4, D190) | S11.5 |
 | The public GitHub repository (D133): published on 2026-12-09 as `crossvoice/CrossVoiceClipper` (S11.4, D189–D195); CI runs on Windows and Linux; published again at S11.4b with its history rewritten (D198, D201), with the issue form for «Informar en GitHub» | S11.4b |
 | Attributing a special sound by its context in sources with several voices is not measured; S5 was closed without checking it (every special sound of my project waits, D102), and S7 was closed without a report on it (D115); my reviewed clips in the Library are its first check on real material | after S7 |
@@ -48,6 +49,6 @@ All product decisions for the first version are taken and the plan is settled
      (D171).
 2. Slice S11, «Installer and first-version acceptance», on Windows and Linux, split into S11.1–S11.6 (D172,
    [audit](reports/S11-AUDIT-20261209.md)): S11.1 «Release readiness» is done (D177); S11.2 «Windows installer» is done (D183); S11.3 «Linux package» is done (D188); S11.4 «Public repository and CI» is done (D196); S11.4b «Report on GitHub» is done (D200), and the public repository
-   was published again with its history rewritten (D201); next S11.6, and S11.5 when I
-   open it in the CrossVoice repository.
+   was published again with its history rewritten (D201); next S11.6, and S11.5 and S11.5b when I
+   open them in the CrossVoice repository.
 3. Replaying my S7 review by scripts (D110, «pocos clips»).

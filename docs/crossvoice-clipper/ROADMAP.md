@@ -471,6 +471,7 @@ external, and each is taken as a step of its own:
 | S11.4 | ⚠ Public repository and CI: the history rewritten (D173), GitHub Actions on Windows and Linux, `RepositoryLatest` |
 | S11.4b | ⚠ Report on GitHub: Clipper sends no report; «Informar en GitHub» copies the diagnostics and opens a new issue (D197–D199); the public repository published again with its history rewritten (D198, D201) |
 | S11.5 | ⚠ Website section and Overlay's link: a separate task in the CrossVoice repository (D51) |
+| S11.5b | ⚠ Overlay stops taking reports marked as Clipper, since Clipper sends none (D197): a separate task in the CrossVoice repository (D51) |
 | S11.6 | ⚠ First-version acceptance from the installed release (D49, D140), then 1.0.0 |
 
 **Progress (2026-12-09):** S11 opened from the finished L3.7 (D171, `79f0126`) with the [audit](reports/S11-AUDIT-20261209.md); I
