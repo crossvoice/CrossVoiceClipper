@@ -5,7 +5,7 @@ Future work only.
 ## 1. Open items
 
 All product decisions for the first version are taken and the plan is settled
-(D1–D54); S9's choices are D127–D131 and its completion D132; S10's choices are D133–D138 and its completion D139; the Linux and web milestone before S11 is D140–D145; L3.2's choices are D156–D158; L3.3's is D160 and its completion D161; L3.4's is D162 and its completion D163; L3.5's is D164 and its completion D165; L3.6's are D166–D168 and its completion D169; L3.7's is D170 and its completion, with both clients kept, D171; S11's opening choices are D172–D175, S11.1's screens D176 and its completion D177; S11.2's choices D178–D182 and its completion D183; S11.3's choices D184–D187 and its completion D188; S11.4's choices D189–D195 and its completion D196; S11.4b's choices D197–D199 and its completion D200; S11.6's opening choices D202. What remains is assigned to a slice of the [roadmap](ROADMAP.md):
+(D1–D54); S9's choices are D127–D131 and its completion D132; S10's choices are D133–D138 and its completion D139; the Linux and web milestone before S11 is D140–D145; L3.2's choices are D156–D158; L3.3's is D160 and its completion D161; L3.4's is D162 and its completion D163; L3.5's is D164 and its completion D165; L3.6's are D166–D168 and its completion D169; L3.7's is D170 and its completion, with both clients kept, D171; S11's opening choices are D172–D175, S11.1's screens D176 and its completion D177; S11.2's choices D178–D182 and its completion D183; S11.3's choices D184–D187 and its completion D188; S11.4's choices D189–D195 and its completion D196; S11.4b's choices D197–D199 and its completion D200; S11.6's opening choices D202 and its completion, with 1.0.0, D203. What remains is assigned to a slice of the [roadmap](ROADMAP.md):
 
 | Item | Slice |
 | --- | --- |
@@ -39,7 +39,8 @@ All product decisions for the first version are taken and the plan is settled
 | A category edit sent while the tab closes (keepalive, D152) is not checked: a refused name typed in the last 600 ms before closing the tab is lost without a notice | L3 or S11 |
 | Two browser tabs editing one clip (L3.5): a draft whose clip another tab changed says so before saving only once that change has reached it (a read at most every 600 ms after `clips.changed`); a save sent inside that window still goes over it, since the Engine has no version check | L3 or S11, if it matters in use |
 | «Volver a extraer toda la Biblioteca» in the browser (L3.5) waits for the language model to load inside one ordinary call; a load longer than Firefox's 300 s would end that call while the Host goes on (the Host's long-call answer of L2 is not used for it) | L3 or S11, if it matters in use |
-| The Windows installer's checks not run: a Desktop window closing during an update (an interactive update stops if it does not close; a silent one ends it), on a clean PC without .NET (Windows Sandbox is off; left out, D202), and SmartScreen on a downloaded setup, now signed with my Certum certificate (D189), checked locally (`Valid`, timestamped) but not as a download | S11.6 |
+| The Windows installer's checks not run: a silent update while the Desktop is open (it ends the Desktop; the interactive update's notice and closing were checked at S11.6), and a clean PC without .NET (Windows Sandbox is off; left out, D202) | after the first version |
+| An age-restricted YouTube link gets the general «not available» message («private, asks to sign in or deleted»); it should name the age restriction, still without using an account or cookies (`LinkTool.Refusal` maps yt-dlp's «sign in» to `link.unavailable`; S11.6, D203) | after the first version |
 
 ## 2. Next actions
 
@@ -49,6 +50,6 @@ All product decisions for the first version are taken and the plan is settled
      (D171).
 2. Slice S11, «Installer and first-version acceptance», on Windows and Linux, split into S11.1–S11.6 (D172,
    [audit](reports/S11-AUDIT-20261209.md)): S11.1 «Release readiness» is done (D177); S11.2 «Windows installer» is done (D183); S11.3 «Linux package» is done (D188); S11.4 «Public repository and CI» is done (D196); S11.4b «Report on GitHub» is done (D200), and the public repository
-   was published again with its history rewritten (D201); next S11.6, and S11.5 and S11.5b when I
-   open them in the CrossVoice repository.
+   was published again with its history rewritten (D201); S11.6 is done and the first version is accepted
+   (D203); next S11.5 and S11.5b when I open them in the CrossVoice repository.
 3. Replaying my S7 review by scripts (D110, «pocos clips»).

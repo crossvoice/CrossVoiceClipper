@@ -2207,3 +2207,18 @@ At the start of S11.6 ([audit](reports/S11.6-AUDIT-20261210.md)) I decided:
 `Directory.Build.props` carries `1.0.0` for every release candidate and for 1.0.0 itself, because the release workflow compares the
 tag's numbers with it; the pre-release suffix comes from the tag. Alternatives considered: measuring on borrowed hardware before
 1.0.0, hosting the tools first, turning on Windows Sandbox.
+
+## D203 · 2026-12-10 · The first version is accepted on 1.0.0-rc.1
+
+I accepted the first version on `1.0.0-rc.1`, installed from its GitHub release page:
+
+- on Windows, over my earlier install: SmartScreen showed my name as the publisher; installing again with Clipper open showed the setup's notice
+  and closed it; my five projects and my library were left as they were;
+- A1: a new project from four local folders of Mandalorian, 25 files, 170 clips exported; A2: a new project from a YouTube link,
+  39 clips exported; A3: a new project from a link on the Kubuntu PC, updated over SSH from 0.22.0 with the release's own `install.sh`,
+  9 clips exported; I imported each `.cvo` into Overlay and listened to it, and Overlay's own import code accepts all three;
+- the first link I tried is age-restricted: yt-dlp asks to sign in, and Clipper refuses it as it should, but its message («private,
+  asks to sign in or deleted») does not name the reason. A message of its own comes after 1.0.0, without a new release candidate.
+
+1.0.0 is tagged on the commit that closes S11.6, from the same code as rc.1. Alternatives considered: a second release candidate with
+the age-restricted message first.

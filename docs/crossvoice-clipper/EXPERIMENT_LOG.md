@@ -10,6 +10,18 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-10 · First-version acceptance on 1.0.0-rc.1 (D203)
+
+- **What:** `1.0.0-rc.1` (tag on `3e8af41`) installed from its public release page on Windows and on the Kubuntu PC, and three new
+  projects taken from source to a `.cvo` imported into Overlay.
+- **Release:** release draft run 1, 8 min 29 s; Linux package 54,250,121 bytes and the signed setup 59,843,072 bytes, both equal to
+  their `.sha256` files after download; the setup's signature valid with Certum's timestamp.
+- **Results:** A1 (four local folders, 25 files) 170 clips exported; A2 (a YouTube link) 144 clips, 39 exported; A3 (a link on the
+  Kubuntu PC) 9 clips exported. Overlay 1.0.0's import code accepts each `.cvo` (manifest 7, every audio entry decoded, longest
+  7.15 s); I listened to the three in Overlay. The setup's notice for an open Clipper closed it; the Kubuntu update kept data and library.
+- **Finding:** an age-restricted link is refused as «not available» (yt-dlp: «Sign in to confirm your age»), without naming the reason.
+- **Limits:** a silent update with the Desktop open, a clean PC and a 24.04 desktop not tried; listening is my own judgement.
+
 ## 2026-12-10 · Two races the CI runners found in the web client
 
 - **What:** the CI's «Web checks (Chromium)» failed one check at a time on the GitHub runners (`sources` on Windows and Linux,

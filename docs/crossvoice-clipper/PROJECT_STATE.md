@@ -1,5 +1,37 @@
 # Project state
 
+## Slice S11.6 · First-version acceptance · 2026-12-10 · done (D203)
+
+Built on S11.4b (D200, version 0.24.0), with the [audit](reports/S11.6-AUDIT-20261210.md) and its choices (D202): the GPU
+measurements and the tools' hosting after the first version, no clean-PC or 24.04-desktop check.
+
+**Release path:** `Directory.Build.props` carries `1.0.0`; the tag gives the pre-release suffix. The setup's version resource takes
+numbers only, so `clipper.iss` gives it `1.0.0` for `1.0.0-rc.1`. Two test fixes before the tag: an acquisition check that raced the
+job's last step on the Linux runner, and the version notice's fake release, now 9.0.0. The tag `v1.0.0-rc.1` on `3e8af41` made the
+release draft with the Linux package (Actions, 8 min 29 s); I built and signed the Windows setup here with my Certum certificate
+(`Build-Release.ps1 -Sign real`: 12 PE files, the uninstaller and the setup, timestamped) and published rc.1 as a pre-release. The
+downloaded assets match their `.sha256` files, and the downloaded setup is the one I signed.
+
+**Acceptance, from the installed release:**
+
+- **Windows:** installed from the release page over my earlier install; SmartScreen showed my name as the publisher. Installing again
+  with Clipper open showed «CrossVoice Clipper is open. It will be closed to continue…» and closed it. My five projects and the
+  library were untouched.
+- **Overlay first:** a `.cvo` exported from my Mandalorian project imports in Overlay and sounds right.
+- **A1, local source:** a new project from four folders of Mandalorian, 25 files, 170 clips exported; imported and listened to in Overlay.
+- **A2, link:** a new project from a YouTube link, 144 clips (39 published), 39 exported; imported and listened to in Overlay. The first
+  link I tried is age-restricted and gets the general «not available» message; a message of its own comes after 1.0.0 (D203).
+- **A3, Kubuntu PC:** updated from 0.22.0 with the release's `install.sh`; a new project from a link, 9 clips exported, the `.cvo` copied
+  to Windows, imported and listened to in Overlay.
+- Overlay 1.0.0's own import code (`research/s8-exports/OverlayImportCheck`) accepts the four `.cvo` files; the longest clip is 7.15 s.
+- No warning or error in the diagnostics of either PC during the acceptance.
+
+**Not checked:** a silent update while the Desktop is open, a clean PC without .NET, a 24.04 desktop, and the GPU limits of D202.
+The version notice cannot find a release while only pre-releases exist (`update.check_failed` 404, expected); 1.0.0 is the first
+release it can read.
+
+**Done (D203).** 1.0.0 is tagged on the commit that closes S11.6, from the same code as rc.1.
+
 ## Slice S11.4b · Report on GitHub · 2026-12-10 · done (D200)
 
 Built on S11.4 (D196, commit `1cbc49b`, version 0.23.0), with the [audit](reports/S11.4b-AUDIT-20261209.md). With the code public,
