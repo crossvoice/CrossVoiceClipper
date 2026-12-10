@@ -3,8 +3,10 @@
 ## 1.0.1 · 2026-12-10 · published
 
 N1, the cuBLAS fix and the Visual C++ runtime (D210), tag `v1.0.1` on `45b50a3`. The signed setup and the Linux package are on the
-release page, each equal to its `.sha256` after download ([log](EXPERIMENT_LOG.md)). Not yet confirmed on the PC where the cuBLAS
-failure appeared; the website's `clipper.json` (D204) and the wiki's publication (D207) still follow this release.
+release page, each equal to its `.sha256` after download ([log](EXPERIMENT_LOG.md)). The CrossVoice website offers it since
+website24 (D204), and the wiki is published with N1's pages and screenshots (D207). On the Kubuntu PC, a candidate of the same
+commit passed the suite and the web client's checks, N1's first start among them, and the published package installed over the
+earlier one and started. Not yet confirmed on the PC where the cuBLAS failure appeared.
 
 ## Fix · cuBLAS on PCs without the CUDA Toolkit · 2026-12-10
 

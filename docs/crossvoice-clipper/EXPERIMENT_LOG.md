@@ -19,8 +19,13 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 - **Result:** published as the latest release. After download, the setup (60,264,744 bytes, SHA-256
   `db73046104b571b095b27f3ded2058e3103f029cccce25eeaa13b760abb3af1f`, the one built here) and the Linux package (54,252,749 bytes) both
   equal their `.sha256` files; the setup's signature valid with Certum's 2026 timestamp.
-- **Limits:** not installed from the release page on either system; the fix on the PC where the failure appeared is not confirmed yet;
-  N1's Linux candidate not run on the Kubuntu PC.
+- **Limits:** the fix on the PC where the failure appeared is not confirmed yet; the Windows setup not installed from the release page.
+- **Website and wiki:** the CrossVoice website release website24 (a commit of the CrossVoice repository) serves `/clipper/` with the
+  1.0.1 files, checked from outside; the wiki has N1's pages and screenshots.
+- **Linux, on the Kubuntu PC:** a candidate built from `764f4fc` passed the suite (292 passed, 0 failed, 22 for the other OS) and the
+  web client's Playwright checks with Chromium (67 passed), N1's first start through the templates, Categories and Projects among
+  them. The published package, equal to its `.sha256`, installed over 1.0.0-rc.1 with `install.sh --yes` (version 1.0.1) and its Host
+  started with a throwaway data folder.
 
 ## 2026-12-10 · «cublas64_12.dll is not found» on a PC without the CUDA Toolkit
 
