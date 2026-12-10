@@ -7,6 +7,7 @@ import type { ProjectCategoriesDto, ProjectTemplateDto, TemplateSummaryDto } fro
 import { errorHelp, errorTitle, plural, t, tf } from '../i18n';
 import { Icon } from '../icons';
 import { asApiError } from '../categories/dialogs';
+import { templateCardMeta } from '../categories/display';
 
 type Card = { template: TemplateSummaryDto; names: string[] };
 
@@ -68,7 +69,7 @@ export function ChangeTemplateDialog({ projectId, projectName, current, onDone, 
                 <span className="grow">
                   <span className="spread"><span className="strong" style={{ fontSize: 15 }}>{c.template.name}</span>
                     <Pill kind={c.template.builtIn ? '' : 'info'}>{t(c.template.builtIn ? 'Templates.Tag.BuiltIn' : 'Templates.Tag.Mine')}</Pill></span>
-                  <span className="small secondary" style={{ display: 'block', margin: '2px 0 6px' }}>{plural('Templates.CategoryCount', c.template.categoryCount)}</span>
+                  <span className="small secondary" style={{ display: 'block', margin: '2px 0 6px' }}>{templateCardMeta(c.template)}</span>
                   <span className="chips">{preview(c.names).map(n => <span key={n} className="mini-chip">{n}</span>)}</span>
                 </span>
               </button>

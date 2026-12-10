@@ -1,4 +1,4 @@
-// Screen 11 A: the first start, step 1 of 2 (language and library folder), as the Desktop's FirstStartView. The language starts
+// Screen 11 A: the first start, step 1 of 3 (language and library folder), as the Desktop's FirstStartView. The language starts
 // from the browser's (D148 point 10) and applies at once; the library folder starts at Documents\CrossVoice Clipper\<Biblioteca>,
 // follows the language until the user edits it, and is checked as it changes. «Cambiar…» opens the folder browser (121 A).
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -101,7 +101,7 @@ export function FirstStart() {
       <div className="panel" style={{ width: 1000, padding: '30px 34px' }}>
         <div className="spread">
           <div className="eyebrow accent">{t('FirstStart.Eyebrow')}</div>
-          <div className="progress-steps"><i className="on" /><i /></div>
+          <div className="progress-steps"><i className="on" /><i /><i /></div>
         </div>
         <h1 className="welcome-title">{t('FirstStart.Title')}</h1>
         <p className="subtitle">{t('FirstStart.Subtitle')}</p>

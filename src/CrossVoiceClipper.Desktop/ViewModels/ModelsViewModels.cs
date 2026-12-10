@@ -905,15 +905,15 @@ public sealed class ModelsState : ObservableObject
     }
 }
 
-/// <summary>First start, step 2 (screen 22 B): the download starts when the step appears, and
-/// «Continuar» works at once while it goes on in the background (D65).</summary>
+/// <summary>First start, step 2 of 3 (screen 22 B): the download starts when the step appears, and
+/// «Continuar» works at once while it goes on in the background (D65); step 3 is the templates (N1).</summary>
 public sealed class FirstStartModelsViewModel : ObservableObject
 {
     public FirstStartModelsViewModel(ShellViewModel shell, FirstStartViewModel step1) : base(followLanguage: true)
     {
         Models = shell.Models;
         BackCommand = new RelayCommand(() => shell.ShowFirstStart(step1));
-        ContinueCommand = new RelayCommand(shell.ShowProjects);
+        ContinueCommand = new RelayCommand(() => shell.ShowFirstStartTemplates(step1));
         _ = Models.StartIfNeededAsync(retryProblems: true);
     }
 

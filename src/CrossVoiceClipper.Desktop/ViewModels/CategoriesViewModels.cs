@@ -111,7 +111,14 @@ public sealed class CategoriesPageViewModel : ObservableObject
         AddCategoryCommand = new RelayCommand(async () => await AddCategoryAsync(), () => CanEdit);
         SelectChipCommand = new RelayCommand(p => { if (p is CategoryChipItem chip) SelectedChip = chip; });
         ClearCategoryQueryCommand = new RelayCommand(() => CategoryQuery = "");
+        CreateFirstProjectCommand = new RelayCommand(() => _shell.ShowProjects(Selected?.Id));
     }
+
+    /// <summary>«Crear el primer proyecto» of the welcome strip (131 A, N1): Projects with the selected template chosen.</summary>
+    public ICommand CreateFirstProjectCommand { get; }
+
+    /// <summary>The welcome strip shows while no project exists: every project uses one template, so none is counted.</summary>
+    public bool ShowWelcome => Templates.Count > 0 && Templates.All(t => t.Dto.ProjectCount == 0);
 
     public ShellViewModel Shell => _shell;
     public ObservableCollection<TemplateListItem> Templates { get; } = [];

@@ -1,5 +1,28 @@
 # Project state
 
+## Slice N1 · Categories before Projects · 2026-12-10 · done (D209)
+
+Opened from 1.0.0 with W1 done (`8dc5e79`), with the [audit](reports/N1-AUDIT-20261210.md), the
+[mockups](../design/n1-categories-first-20261210/README.md) and the choices of D208. A project starts from a template, so the app now
+leads to the categories first, in the Desktop and in the web client:
+
+- **Built:** the side menu reads Categorías, Proyectos, Modelos, Exportación, Ajustes; the first start has a third step, «Qué buscar»
+  (132 B), with the templates as the create dialog's cards and the suggested one chosen, and «Continuar» opens Categories with the
+  chosen template; while there is no project, Categories shows «Empieza por aquí.» with «Crear el primer proyecto» (131 A), which
+  opens Projects with that template chosen; the empty Projects page says a project starts from a template of Categorías and links
+  to them (133 A). Every later start still opens Projects. The template cards show what each built-in template is for, also in the
+  create dialog and in «Cambiar plantilla». 14 new or changed keys in both catalogs; the web client's catalogs generated again.
+- **Fixture-tested:** the .NET suite, 305 passed and 0 failed (7 for the other OS); the web client's Playwright checks, 67 passed, with
+  the first start following step 3 to Categories, the strip to Projects with the template chosen and the empty page's link back,
+  and the menu order; `tools/ui-render --n1` drives the Desktop's real view models through the same path off screen, in Spanish
+  and English, with no problems.
+- **Guide:** «First start» and «Your first project» in `docs/wiki/`, both languages, describe the third step, the strip and the link.
+  The guide's screenshots and animations still show Proyectos first in the menu.
+
+**Done (D209).** I followed the new order from a first start with the candidate `n1` on Windows, with a throwaway data folder. Not
+checked: the candidate on Linux. The guide's screenshots and animations with the new menu order, the release and the wiki's
+publication come with the next release.
+
 ## Slice W1 · GitHub wiki · 2026-12-10 · done (D207)
 
 Opened after 1.0.0 with the [audit](reports/W1-AUDIT-20261210.md) and the choices of D206. The user's guide is in `docs/wiki/`: 13

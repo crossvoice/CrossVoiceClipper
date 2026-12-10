@@ -18,6 +18,7 @@
     <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:FirstStartViewModel}"><views:FirstStartView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:FirstStartModelsViewModel}"><views:FirstStartModelsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:FirstStartTemplatesViewModel}"><views:FirstStartTemplatesView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ModelsPageViewModel}"><views:ModelsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CategoriesPageViewModel}"><views:CategoriesView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ExportProfilesPageViewModel}"><views:ExportProfilesView/></DataTemplate>
@@ -81,11 +82,12 @@
               <TextBlock Text="{l:Loc Brand.Tagline}" Style="{StaticResource Clipper.SmallSecondary}" Margin="6,12,0,0" LineHeight="16"/>
             </StackPanel>
             <StackPanel>
-              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowProjectsCommand}" ui:Nav.Selected="{Binding IsProjectsSection}" AutomationProperties.AutomationId="NavProjects">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Grid}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Projects}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
-              </Button>
+              <!-- N1 (D208): a project starts from a template, so Categories comes before Projects. -->
               <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowCategoriesCommand}" ui:Nav.Selected="{Binding IsCategoriesSection}" AutomationProperties.AutomationId="NavCategories">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Tag}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Categories}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+              </Button>
+              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowProjectsCommand}" ui:Nav.Selected="{Binding IsProjectsSection}" AutomationProperties.AutomationId="NavProjects">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Grid}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Projects}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
               <!-- While the models download: its percentage, a thin bar and a tooltip (22 B2). -->
               <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowModelsCommand}" ui:Nav.Selected="{Binding IsModelsSection}" HorizontalContentAlignment="Stretch"

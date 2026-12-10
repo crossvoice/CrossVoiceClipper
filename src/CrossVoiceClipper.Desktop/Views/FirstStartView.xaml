@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui">
-  <!-- Screen 11 A: first start, step 1 of 2. Step 2 is the model download (22 B, FirstStartModelsView). -->
+  <!-- Screen 11 A: first start, step 1 of 3. Step 2 is the model download (22 B, FirstStartModelsView), step 3 the templates (132 B, N1). -->
   <Grid>
     <Border Style="{StaticResource Clipper.Panel}" Width="1000" Padding="34,30" VerticalAlignment="Center" HorizontalAlignment="Center">
       <StackPanel>
@@ -11,6 +11,7 @@
           <TextBlock Text="{l:Loc FirstStart.Eyebrow}" Style="{StaticResource Clipper.EyebrowAccent}"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
             <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Accent}" Margin="0,0,6,0"/>
+            <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Raised}" Margin="0,0,6,0"/>
             <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Raised}"/>
           </StackPanel>
         </Grid>

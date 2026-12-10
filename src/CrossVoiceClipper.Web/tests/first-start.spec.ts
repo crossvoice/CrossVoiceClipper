@@ -1,5 +1,6 @@
 // L2: the first start in the browser (11 A, then 22 B), with the language from the browser (D148 point 10) and the library folder
-// chosen through the folder browser (121 A).
+// chosen through the folder browser (121 A). N1 (D208): step 3 shows the templates (132 B) and ends on Categories with the chosen one
+// and its welcome strip (131 A), which leads to the first project with that template (133 A).
 import { expect, test } from '@playwright/test';
 import { shot, startClipper } from './clipper';
 
@@ -7,7 +8,7 @@ for (const language of ['es', 'en'] as const) {
   test.describe(`first start (${language})`, () => {
     test.use({ locale: language === 'es' ? 'es-ES' : 'en-US' });
 
-    test(`first start (${language}): the browser's language, the default folder, the folder browser, then the models and Projects`, async ({ page }) => {
+    test(`first start (${language}): the browser's language, the default folder, the folder browser, then the models, the templates, Categories and Projects`, async ({ page }) => {
       const clipper = await startClipper('first-start', language);
       try {
         await page.goto(clipper.launch);
@@ -54,9 +55,35 @@ for (const language of ['es', 'en'] as const) {
         await expect(page.getByTestId('FirstStartModels')).toBeVisible();
         await shot(page, `22B-first-start-models-${language}`);
         await page.getByTestId('FirstStartModelsContinue').click();
+        await expect(page.getByTestId('FirstStartTemplates')).toBeVisible();
+        await expect(page.getByTestId('NavCategories')).toBeDisabled();
+        await expect(page.getByTestId('TemplateCard_game-communication')).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByTestId('TemplateCard_squire-boy')).toContainText(language === 'es' ? 'Profile Squire Boy' : 'Squire Boy Profile');
+        await page.getByTestId('TemplateCard_squire-boy').click();
+        await shot(page, `132B-first-start-templates-${language}`);
+        // «Atrás» returns to the models and «Continuar» there to the templates.
+        await page.getByTestId('FirstStartTemplatesBack').click();
+        await expect(page.getByTestId('FirstStartModels')).toBeVisible();
+        await page.getByTestId('FirstStartModelsContinue').click();
+        await page.getByTestId('TemplateCard_squire-boy').click();
+        await page.getByTestId('FirstStartTemplatesContinue').click();
+
+        await expect(page.getByTestId('CategoriesPage')).toBeVisible();
+        await expect(page.getByTestId('NavCategories')).toHaveClass(/on/);
+        await expect(page.getByTestId('TemplateList').locator('[aria-selected="true"]')).toContainText('Squire Boy');
+        await expect(page.getByTestId('TemplatesWelcome')).toBeVisible();
+        await shot(page, `131A-categories-welcome-${language}`);
+        await page.getByTestId('CreateFirstProjectFromTemplate').click();
         await expect(page.getByTestId('ProjectsEmpty')).toBeVisible();
+        await expect(page.getByTestId('NewProjectTemplate')).toHaveValue('squire-boy');
         await expect(page.getByTestId('LibraryPath')).toHaveText(/Biblioteca de pruebas$/);
         await expect(page.getByTestId('NavModels')).toBeEnabled();
+        await shot(page, `133A-projects-empty-${language}`);
+        // The empty page's link opens Categories with the template chosen there.
+        await page.getByTestId('NewProjectTemplate').selectOption('game-communication');
+        await page.getByTestId('EmptyShowTemplates').click();
+        await expect(page.getByTestId('CategoriesPage')).toBeVisible();
+        await expect(page.getByTestId('TemplateList').locator('[aria-selected="true"]')).toContainText('Game communication');
       } finally {
         await clipper.stop();
       }

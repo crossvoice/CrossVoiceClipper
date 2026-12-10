@@ -47,6 +47,8 @@ static class Program
         var s10 = args.Contains("--s10");
         // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
         var player = args.Contains("--player");
+        // N1: «--n1» renders the first start's step 3, Categories with its welcome strip and the empty Projects page (Categories first).
+        var n1 = args.Contains("--n1");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/CrossVoiceClipper.Desktop;component/Theme/{name}.xaml") });
@@ -65,6 +67,7 @@ static class Program
                 else if (s81) code = await new Renderer(output).RunSplitModelsAsync();
                 else if (s9) code = await new Renderer(output).RunRobustnessAsync();
                 else if (s10) code = await new Renderer(output).RunReportsAsync();
+                else if (n1) code = await new Renderer(output).RunOrderAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

@@ -1,7 +1,7 @@
 // L3.1: how categories read in the interface, as the Desktop's CategoryDisplay: the text in the interface language (or the
 // user's own), the kind suffix of the chips and the names of the special sounds.
-import { CategoryKinds, CategoryTexts, SoundGroups, type CategoryDto, type CategoryTextDto } from '../generated/contracts';
-import { language, t } from '../i18n';
+import { CategoryKinds, CategoryTexts, SoundGroups, type CategoryDto, type CategoryTextDto, type TemplateSummaryDto } from '../generated/contracts';
+import { language, plural, t } from '../i18n';
 
 /** Lower case without accents, for searching names and labels. */
 export function fold(text: string): string {
@@ -35,3 +35,13 @@ export function categoryTooltip(category: CategoryDto): string {
 }
 
 export const AllSoundGroups = [SoundGroups.Laughter, SoundGroups.Screams, SoundGroups.CryingWhimpering, SoundGroups.SighsEffort] as const;
+
+/** A template card's line (32 B, 132 B): «18 categorías», and what a built-in template is for (N1), as the Desktop's TemplateCardItem. */
+export function templateCardMeta(template: TemplateSummaryDto): string {
+  const count = plural('Templates.CategoryCount', template.categoryCount);
+  const about = !template.builtIn ? null
+    : template.id === 'game-communication' ? t('Templates.About.GameCommunication')
+    : template.id === 'squire-boy' ? t('Templates.About.SquireBoy')
+    : null;
+  return about === null ? count : count + ' · ' + about;
+}

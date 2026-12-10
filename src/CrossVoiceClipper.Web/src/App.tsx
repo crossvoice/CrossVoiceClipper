@@ -14,6 +14,7 @@ import { retryLive, startLive, useConnection, useHostEvents } from './live';
 import { useModelsSummary } from './models/summary';
 import { FirstStart, type FirstStartChoice } from './pages/FirstStart';
 import { FirstStartModels } from './pages/FirstStartModels';
+import { FirstStartTemplates } from './pages/FirstStartTemplates';
 import { ModelsPage } from './pages/Models';
 import { Projects } from './pages/Projects';
 import { Settings } from './pages/Settings';
@@ -23,7 +24,7 @@ import { ExportProfiles } from './exports/ExportProfiles';
 import { Issues } from './issues/Issues';
 import { IssuesSeenKey, issuesSeen, markIssuesSeen } from './issues/text';
 
-export type Page = 'loading' | 'first-start' | 'first-start-models' | 'projects' | 'models' | 'categories' | 'exports' | 'settings' | 'issues' | 'project';
+export type Page = 'loading' | 'first-start' | 'first-start-models' | 'first-start-templates' | 'projects' | 'models' | 'categories' | 'exports' | 'settings' | 'issues' | 'project';
 
 export type Shell = {
   page: Page;
@@ -48,6 +49,13 @@ export type Shell = {
   setLeaveGuard: (guard: (() => Promise<boolean>) | null) => void;
   showFirstStart: () => void;
   showFirstStartModels: () => void;
+  /** N1 (D208): the first start's step 3, the templates (132 B). */
+  showFirstStartTemplates: () => void;
+  /** N1: Categories with a template selected (the end of the first start, 133 A), or Projects with it chosen for the first project
+   * (131 A). The page shown reads it with templateHandoff; any other way to a page clears it. */
+  showCategoriesWith: (template: string | null) => void;
+  showProjectsWith: (template: string | null) => void;
+  templateHandoff: () => string | null;
   /** A failed action outside a dialog: a dismissible banner, or nothing when the live connection already says the Host is gone. */
   showError: (error: unknown) => void;
   /** Projects tells the footer how many projects there are, or that the library is unavailable. */
@@ -129,10 +137,13 @@ export function App() {
   const leaveGuard = useRef<(() => Promise<boolean>) | null>(null);
   const where = useRef({ page, projectId });
   where.current = { page, projectId };
-  const go = useCallback((next: Page, project: string | null = null, force = false) => {
+  const handoff = useRef<string | null>(null);
+  const templateHandoff = useCallback(() => handoff.current, []);
+  const go = useCallback((next: Page, project: string | null = null, force = false, template: string | null = null) => {
     // The page already shown stays as it is, without asking (review of L3.7).
     if (!force && where.current.page === next && where.current.projectId === project) return;
     const show = () => {
+      handoff.current = template;
       setPage(next);
       setProjectId(project);
       if (next !== 'project') { setProjectName(''); setProjectExtracting(false); }
@@ -160,7 +171,7 @@ export function App() {
         // Before the first start is done there is no saved language: the one chosen on 11 A stays (review of L2).
         setLanguage(settings.language ?? firstStartLanguage.current);
         setPage(current => {
-          if (!settings.firstStartCompleted) return current === 'first-start-models' ? current : 'first-start';
+          if (!settings.firstStartCompleted) return current === 'first-start-models' || current === 'first-start-templates' ? current : 'first-start';
           if (current === 'loading' || current === 'first-start') {
             const route = routeFromHash();
             setProjectId(route.project);
@@ -250,15 +261,19 @@ export function App() {
     setLeaveGuard: (guard: (() => Promise<boolean>) | null) => { leaveGuard.current = guard; },
     showFirstStart: () => go('first-start', null, true),
     showFirstStartModels: () => go('first-start-models', null, true),
+    showFirstStartTemplates: () => go('first-start-templates', null, true),
+    showCategoriesWith: (template: string | null) => go('categories', null, false, template),
+    showProjectsWith: (template: string | null) => go('projects', null, false, template),
+    templateHandoff,
     showError,
     setProjectsStatus,
     platform: places?.separator === '/' ? 'linux' : 'windows',
     places,
     firstStart,
     setFirstStart,
-  }), [page, go, showError, places, firstStart]);
+  }), [page, go, templateHandoff, showError, places, firstStart]);
 
-  const firstStarting = page === 'first-start' || page === 'first-start-models';
+  const firstStarting = page === 'first-start' || page === 'first-start-models' || page === 'first-start-templates';
   const navEnabled = !firstStarting && page !== 'loading';
   const statusText = !firstStarting && models.footerStatus ? models.footerStatus
     : firstStarting ? t('Footer.Status.FirstStart')
@@ -278,6 +293,7 @@ export function App() {
     <div className={'page' + (connection.state === 'reconnecting' ? ' inert' : '')} aria-busy={connection.state === 'reconnecting'} inert={connection.state === 'reconnecting'}>
       {page === 'first-start' && <FirstStart />}
       {page === 'first-start-models' && <FirstStartModels />}
+      {page === 'first-start-templates' && <FirstStartTemplates />}
       {page === 'projects' && <Projects />}
       {page === 'models' && <ModelsPage />}
       {page === 'categories' && <Categories />}
@@ -298,11 +314,12 @@ export function App() {
               <div className="word"><div className="name">Cross<em>Voice</em></div><div className="sub">Clipper</div></div>
             </div>
             <nav className="nav" aria-label={t('App.Title')}>
-              <button type="button" className={page === 'projects' || page === 'project' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('projects')} data-testid="NavProjects">
-                <Icon name="grid" /><span>{t('Nav.Projects')}</span><span />
-              </button>
+              {/* N1 (D208): a project starts from a template, so Categories comes before Projects. */}
               <button type="button" className={page === 'categories' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('categories')} data-testid="NavCategories">
                 <Icon name="tag" /><span>{t('Nav.Categories')}</span><span />
+              </button>
+              <button type="button" className={page === 'projects' || page === 'project' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('projects')} data-testid="NavProjects">
+                <Icon name="grid" /><span>{t('Nav.Projects')}</span><span />
               </button>
               <button type="button" className={page === 'models' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('models')} title={navEnabled && models.downloading ? models.navTooltip ?? undefined : undefined} data-testid="NavModels">
                 <Icon name="chip" /><span>{t('Nav.Models')}</span>

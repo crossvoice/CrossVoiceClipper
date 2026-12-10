@@ -137,7 +137,7 @@ public sealed class ShellViewModel : ObservableObject
     public bool IsExportsSection => Page is ExportProfilesPageViewModel;
     public bool IsSettingsSection => Page is SettingsViewModel;
     public bool IsModelsSection => Page is ModelsPageViewModel;
-    bool IsFirstStart => Page is FirstStartViewModel or FirstStartModelsViewModel;
+    bool IsFirstStart => Page is FirstStartViewModel or FirstStartModelsViewModel or FirstStartTemplatesViewModel;
 
     /// <summary>The «Modelos» entry shows the download's percentage and bar (22 B2), but not
     /// during the first start, whose navigation is grey.</summary>
@@ -179,7 +179,7 @@ public sealed class ShellViewModel : ObservableObject
 
     public string StatusText => !IsFirstStart && Models.FooterStatus is { } download ? download : Page switch
     {
-        FirstStartViewModel or FirstStartModelsViewModel => Loc.Text("Footer.Status.FirstStart"),
+        FirstStartViewModel or FirstStartModelsViewModel or FirstStartTemplatesViewModel => Loc.Text("Footer.Status.FirstStart"),
         SettingsViewModel or ModelsPageViewModel or CategoriesPageViewModel => Loc.Text("Footer.Status.Global"),
         ProjectViewModel { IsExtracting: true } extracting => Loc.Format("Footer.Status.Extracting", ("name", extracting.Item.Name)),
         ProjectViewModel project => Loc.Format("Footer.Status.Project", ("name", project.Item.Name)),
@@ -325,6 +325,13 @@ public sealed class ShellViewModel : ObservableObject
         Page = new FirstStartModelsViewModel(this, step1);
     }
 
+    /// <summary>First start, step 3: what to look for, the templates (132 B, N1).</summary>
+    public void ShowFirstStartTemplates(FirstStartViewModel step1)
+    {
+        NavigationEnabled = false;
+        Page = new FirstStartTemplatesViewModel(this, step1);
+    }
+
     /// <summary>A clip's draft in the open project's Library would be lost (D112 point 11).</summary>
     public bool HasDraft => Page is ProjectViewModel { Library.HasDraft: true };
 
@@ -342,6 +349,13 @@ public sealed class ShellViewModel : ObservableObject
 
     public void ShowProjects() => _ = ShowProjectsPageAsync();
 
+    /// <summary>Projects with <paramref name="template"/> chosen for the first project (131 A, N1).</summary>
+    public void ShowProjects(string? template)
+    {
+        Projects.PreferTemplate(template);
+        ShowProjects();
+    }
+
     Task ShowProjectsPageAsync()
     {
         NavigationEnabled = true;
@@ -356,11 +370,14 @@ public sealed class ShellViewModel : ObservableObject
         _ = ModelsPage.ShowAsync();
     }
 
-    public void ShowCategories()
+    public void ShowCategories() => ShowCategories(null);
+
+    /// <summary>Categories with <paramref name="template"/> selected (the end of the first start, 133 A).</summary>
+    public void ShowCategories(string? template)
     {
         NavigationEnabled = true;
         Page = Categories;
-        _ = Categories.RefreshAsync();
+        _ = Categories.RefreshAsync(template);
     }
 
 

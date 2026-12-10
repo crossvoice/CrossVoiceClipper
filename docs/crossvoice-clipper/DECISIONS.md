@@ -2259,3 +2259,27 @@ categories before the first project, real screenshots and a short animation at t
 it. A release that changes what a page describes updates that page in `docs/wiki/` and publishes the wiki again. Alternatives
 considered: keeping W1 open for a native review of the Spanish pages.
 
+
+## D208 · 2026-12-10 · N1's choices: Categories before Projects
+
+At the start of N1 ([audit](reports/N1-AUDIT-20261210.md)) I decided, for both clients:
+
+- the side menu reads Categorías, Proyectos, Modelos, Exportación, Ajustes;
+- every start after the first one still opens Projects, where the daily work is;
+- the first start gets a third step, «Qué buscar» (132 B of the [mockups](../design/n1-categories-first-20261210/README.md)): the
+  templates as cards, the suggested one chosen; «Continuar» opens Categories with the chosen template selected. Steps 1 and 2 read
+  «paso N de 3»;
+- Categories shows a welcome strip while there is no project (131 A), with «Crear el primer proyecto», which opens Projects with the
+  selected template chosen;
+- the empty Projects page says a project starts from a template of Categorías and links to them (133 A).
+
+Alternatives considered: opening on Categories at every start, or only while there is no project; two first-start steps ending on
+Categories (132 A); a permanent «Crear proyecto con esta plantilla» button (131 B) or nothing new on Categories (131 C); the template's
+link beside its list (133 B) or the empty page as it was (133 C).
+
+## D209 · 2026-12-10 · N1 is done: Categories before Projects
+
+I followed the new order from a first start with the candidate `n1` on Windows, with a throwaway data folder: the third step, Categories
+with the chosen template and its welcome strip, the first project with that template, and the menu with Categorías first. N1 is
+done. The Linux candidate is not checked; the guide's screenshots and animations, the release and the wiki's publication come with
+the next release. Alternatives considered: keeping N1 open until the release.

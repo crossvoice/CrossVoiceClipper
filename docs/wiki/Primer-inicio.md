@@ -1,4 +1,4 @@
-La primera vez que abres Clipper, una guía corta de dos pasos lo prepara: primero el idioma y la carpeta de la biblioteca, después la descarga del motor y los modelos. Solo lo haces una vez.
+La primera vez que abres Clipper, una guía corta de tres pasos lo prepara: primero el idioma y la carpeta de la biblioteca, después la descarga del motor y los modelos, y por último qué buscar, las plantillas de categorías. Solo lo haces una vez.
 
 ## Paso 1: idioma y carpeta de la biblioteca
 
@@ -17,7 +17,13 @@ Clipper trabaja sin conexión: el motor y los modelos se descargan una vez, se c
 - **Si se corta la conexión.** La descarga se detiene y continúa sola donde se quedó cuando vuelve la conexión, también después de cerrar Clipper.
 - **Cada archivo se comprueba** al descargarse; uno incorrecto se borra y se descarga otra vez. Cuando todo está instalado, Clipper comprueba el motor en tu tarjeta gráfica.
 
-El modelo de lenguaje se puede cambiar más tarde en «Modelos».
+El modelo de lenguaje se puede cambiar más tarde en «Modelos». Pulsa «Continuar».
+
+## Paso 3: qué buscar
+
+Cada proyecto parte de una plantilla de categorías: qué frases y sonidos busca Clipper en tus fuentes. El paso muestra las dos plantillas de serie, **Game communication** (llamadas cortas de juego, risas, gritos y esfuerzo) y **Squire Boy** (los comandos del Profile Squire Boy de CrossVoice Overlay), con sus primeras categorías. Elige con cuál empezar y pulsa «Continuar»: Clipper abre **Categorías** con esa plantilla seleccionada, para que la revises o la ajustes (consulta [Categorías y plantillas](Categorias-y-plantillas)).
+
+Mientras no tengas ningún proyecto, Categorías muestra «Empieza por aquí.» con **Crear el primer proyecto**, que abre **Proyectos** con esa plantilla elegida (consulta [Tu primer proyecto](Tu-primer-proyecto)). Después, Clipper se abre siempre en Proyectos.
 
 ## Tarjeta gráfica
 

@@ -44,6 +44,8 @@ export function Projects() {
   const [newTemplate, setNewTemplate] = useState<string | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
   const creating = useRef(false);
+  // N1 (131 A): «Crear el primer proyecto» in Categories opens this page with its template chosen, once.
+  const preferred = useRef(shell.templateHandoff());
 
   const refresh = useCallback(async (select?: string) => {
     try {
@@ -57,7 +59,9 @@ export function Projects() {
         const [list, suggested] = await Promise.all([api.templates(), api.suggestedTemplate()]);
         const usable = list.filter(x => x.categoryCount > 0);
         setTemplates(usable);
-        setNewTemplate(current => usable.some(x => x.id === current) ? current : (usable.find(x => x.id === suggested) ?? usable[0])?.id ?? null);
+        const wanted = preferred.current;
+        if (wanted !== null && usable.some(x => x.id === wanted)) { preferred.current = null; setNewTemplate(wanted); }
+        else setNewTemplate(current => usable.some(x => x.id === current) ? current : (usable.find(x => x.id === suggested) ?? usable[0])?.id ?? null);
       }
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === ErrorCodes.LibraryRootUnavailable) {
@@ -202,6 +206,10 @@ export function Projects() {
                 </div>
                 <div style={{ marginTop: 8 }}><ErrorText message={inlineError} testId="NewProjectError" /></div>
                 <div className="small muted" style={{ marginTop: 10 }}>{t('Projects.EmptyHint')}</div>
+                {/* 133 A (N1, D208): the project starts from a template of Categories. */}
+                <div style={{ marginTop: 10, marginLeft: -4 }}>
+                  <Button kind="link" icon="tag" onClick={() => shell.showCategoriesWith(newTemplate)} testId="EmptyShowTemplates">{t('Projects.EmptyShowTemplates')}</Button>
+                </div>
                 {downloadNote && <div style={{ marginTop: 20 }}>{downloadNote}</div>}
               </div>
             </div>

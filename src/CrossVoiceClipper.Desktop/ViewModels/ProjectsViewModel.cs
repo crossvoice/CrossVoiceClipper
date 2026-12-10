@@ -82,6 +82,14 @@ public sealed class ProjectsViewModel : ObservableObject
         set => Set(ref _newTemplate, value);
     }
 
+    string? _preferredTemplate;
+
+    /// <summary>The template the first project's list chooses at its next load (131 A, N1).</summary>
+    public void PreferTemplate(string? id) => _preferredTemplate = id;
+
+    /// <summary>«Ver las plantillas en Categorías» (133 A, N1): Categories with the chosen template.</summary>
+    public ICommand ShowTemplatesCommand => new RelayCommand(() => _shell.ShowCategories(NewTemplate?.Dto.Id));
+
     public ICommand CreateCommand { get; }
     public ICommand CreateInlineCommand { get; }
     public ICommand OpenCommand { get; }
@@ -193,7 +201,8 @@ public sealed class ProjectsViewModel : ObservableObject
         {
             var templates = await _shell.Client.TemplatesAsync();
             var suggested = await _shell.Client.SuggestedTemplateAsync();
-            var keep = NewTemplate?.Dto.Id ?? suggested;
+            var keep = _preferredTemplate ?? NewTemplate?.Dto.Id ?? suggested;
+            _preferredTemplate = null;
             TemplateChoices.Clear();
             foreach (var t in templates.Where(t => t.CategoryCount > 0)) TemplateChoices.Add(new TemplateChoice(t));
             NewTemplate = TemplateChoices.FirstOrDefault(c => c.Dto.Id == keep) ?? TemplateChoices.FirstOrDefault();

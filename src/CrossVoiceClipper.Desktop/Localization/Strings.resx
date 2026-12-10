@@ -102,8 +102,9 @@ Your clips.</value></data>
   <data name="Projects.State.Problem" xml:space="preserve"><value>Can't be read</value></data>
   <data name="Projects.NoMatches" xml:space="preserve"><value>No project matches «{text}».</value></data>
   <data name="Projects.EmptyTitle" xml:space="preserve"><value>No projects yet</value></data>
-  <data name="Projects.EmptyText" xml:space="preserve"><value>Write a name and choose what to look for. You can add sources afterwards.</value></data>
+  <data name="Projects.EmptyText" xml:space="preserve"><value>Each project starts from a template of Categories. Write a name and choose the template; you can add sources afterwards.</value></data>
   <data name="Projects.EmptyHint" xml:space="preserve"><value>Enter to create · the name and the active categories can be changed later</value></data>
+  <data name="Projects.EmptyShowTemplates" xml:space="preserve"><value>See the templates in Categories</value></data>
   <data name="Projects.NamePlaceholder" xml:space="preserve"><value>Project name</value></data>
   <data name="Projects.Library.Title" xml:space="preserve"><value>Your library</value></data>
   <data name="Projects.Library.Projects" xml:space="preserve"><value>Projects</value></data>
@@ -156,7 +157,7 @@ Your clips.</value></data>
   <data name="Settings.Licenses.Title" xml:space="preserve"><value>Licenses</value></data>
   <data name="Settings.Licenses.Text" xml:space="preserve"><value>CrossVoice Clipper's license and those of the components of other authors it includes or downloads.</value></data>
   <data name="Settings.Licenses.Open" xml:space="preserve"><value>View licenses</value></data>
-  <data name="FirstStart.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 1 OF 2</value></data>
+  <data name="FirstStart.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 1 OF 3</value></data>
   <data name="FirstStart.Title" xml:space="preserve"><value>Welcome to CrossVoice Clipper</value></data>
   <data name="FirstStart.Subtitle" xml:space="preserve"><value>Before you start, choose the language and where your projects are saved. You can change both later in Settings.</value></data>
   <data name="FirstStart.Language.Hint" xml:space="preserve"><value>Taken from Windows. The change applies at once.</value></data>
@@ -169,7 +170,7 @@ Your clips.</value></data>
   <data name="FirstStart.PickFolder" xml:space="preserve"><value>Choose the library folder</value></data>
   <!-- First start, step 2 (screen 22 B): the model download. -->
   <data name="FirstStart.Back" xml:space="preserve"><value>Back</value></data>
-  <data name="FirstStart.Models.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 2 OF 2</value></data>
+  <data name="FirstStart.Models.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 2 OF 3</value></data>
   <data name="FirstStart.Models.Title" xml:space="preserve"><value>Download the models</value></data>
   <data name="FirstStart.Models.Subtitle" xml:space="preserve"><value>Clipper works offline: the engine and the models are downloaded once, checked and kept on your PC.</value></data>
   <data name="FirstStart.Models.Column.Download" xml:space="preserve"><value>Download</value></data>
@@ -180,6 +181,11 @@ Your clips.</value></data>
   <data name="FirstStart.Models.LaterHint" xml:space="preserve"><value>You can change the language model later in Models.</value></data>
   <data name="FirstStart.Models.OfflineHint" xml:space="preserve"><value>You can continue: the download will resume in the background when the connection is back.</value></data>
   <data name="FirstStart.Models.NoGpuHint" xml:space="preserve"><value>You can continue and create projects; extracting clips needs a compatible graphics card.</value></data>
+  <data name="FirstStart.Templates.Eyebrow" xml:space="preserve"><value>FIRST START · STEP 3 OF 3</value></data>
+  <data name="FirstStart.Templates.Title" xml:space="preserve"><value>What to look for</value></data>
+  <data name="FirstStart.Templates.Subtitle" xml:space="preserve"><value>Each project starts from a template of categories: the lines and sounds Clipper looks for in your sources. Choose one to start with; you can adjust it, make your own and change each project's.</value></data>
+  <data name="FirstStart.Templates.Info" xml:space="preserve"><value>«Continue» opens {categories} with this template. The model download goes on meanwhile.</value></data>
+  <data name="FirstStart.Templates.NextStep" xml:space="preserve"><value>Next: Categories, then your first project</value></data>
   <data name="NameDialog.Create.Eyebrow" xml:space="preserve"><value>NEW PROJECT</value></data>
   <data name="NameDialog.Create.Title" xml:space="preserve"><value>Create project</value></data>
   <data name="NameDialog.Create.Action" xml:space="preserve"><value>Create project</value></data>
@@ -473,6 +479,11 @@ Your clips.</value></data>
   <data name="Templates.List.Note" xml:space="preserve"><value>Built-in templates come with Clipper: you can edit them, not rename or delete them.</value></data>
   <data name="Templates.Tag.BuiltIn" xml:space="preserve"><value>Built-in</value></data>
   <data name="Templates.Tag.Mine" xml:space="preserve"><value>Yours</value></data>
+  <data name="Templates.About.GameCommunication" xml:space="preserve"><value>short game calls, laughter, screams and effort</value></data>
+  <data name="Templates.About.SquireBoy" xml:space="preserve"><value>the commands of CrossVoice Overlay's Squire Boy Profile</value></data>
+  <data name="Templates.Welcome.Title" xml:space="preserve"><value>Start here.</value></data>
+  <data name="Templates.Welcome.Text" xml:space="preserve"><value>Each project starts from a template: check or adjust the one you will use, then create your first project with it.</value></data>
+  <data name="Templates.Welcome.Create" xml:space="preserve"><value>Create the first project</value></data>
   <data name="Templates.CategoryCount.One" xml:space="preserve"><value>{count} category</value></data>
   <data name="Templates.CategoryCount.Other" xml:space="preserve"><value>{count} categories</value></data>
   <data name="Templates.Meta" xml:space="preserve"><value>{categories} · {projects}</value></data>

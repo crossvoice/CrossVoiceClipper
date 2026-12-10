@@ -14,6 +14,8 @@ A project is one library of clips: its sources, its characters and the categorie
    - Any template of your own, marked **Yours**.
 4. Press **Create project** (or Enter).
 
+While you have no project, the **Projects** page itself has the name and the template, with **See the templates in Categories** to go back to them; **Create the first project** in Categories opens it with that template already chosen.
+
 The project gets its own folder inside your library folder, with the same name, so two projects can't share a name. You can change the template and turn single categories off later in **Project settings** (see [Categories and templates](Categories-and-templates)).
 
 ## Add sources

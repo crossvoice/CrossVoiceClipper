@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -649,6 +650,57 @@ public sealed class FirstStartViewModel : ObservableObject
         {
             _busy = false;
             CommandManager.InvalidateRequerySuggested();
+        }
+    }
+}
+
+/// <summary>First start, step 3 of 3 (screen 132 B, N1): what to look for. A project starts from a template, so the first start
+/// shows the templates and ends on Categories with the chosen one selected; the first project comes after.</summary>
+public sealed class FirstStartTemplatesViewModel : ObservableObject
+{
+    readonly ShellViewModel _shell;
+
+    public FirstStartTemplatesViewModel(ShellViewModel shell, FirstStartViewModel step1) : base(followLanguage: true)
+    {
+        _shell = shell;
+        BackCommand = new RelayCommand(() => shell.ShowFirstStartModels(step1));
+        ContinueCommand = new RelayCommand(() => shell.ShowCategories(Cards.FirstOrDefault(c => c.IsChosen)?.Id));
+        _ = LoadAsync();
+    }
+
+    public ObservableCollection<TemplateCardItem> Cards { get; } = [];
+    public ICommand BackCommand { get; }
+    public ICommand ContinueCommand { get; }
+    public string InfoBefore => InfoParts[0];
+    public string InfoAfter => InfoParts.Length > 1 ? InfoParts[1] : "";
+    string[] InfoParts => Loc.Text("FirstStart.Templates.Info").Split("{categories}");
+
+    protected override void OnLanguageChanged()
+    {
+        Raise(nameof(InfoBefore));
+        Raise(nameof(InfoAfter));
+        _ = LoadAsync();
+    }
+
+    async Task LoadAsync()
+    {
+        try
+        {
+            var suggested = await _shell.Client.SuggestedTemplateAsync();
+            var keep = Cards.FirstOrDefault(c => c.IsChosen)?.Id ?? suggested;
+            var cards = new List<TemplateCardItem>();
+            foreach (var template in (await _shell.Client.TemplatesAsync()).Where(t => t.CategoryCount > 0))
+            {
+                var detail = await _shell.Client.TemplateAsync(template.Id);
+                cards.Add(new TemplateCardItem(template, detail.Categories.Select(c => c.Name).ToList()));
+            }
+            if ((cards.FirstOrDefault(c => c.Id == keep) ?? cards.FirstOrDefault()) is { } chosen) chosen.IsChosen = true;
+            Cards.Clear();
+            foreach (var card in cards) Cards.Add(card);
+        }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
         }
     }
 }

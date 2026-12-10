@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
 import { Button, Cover, Dialog, DialogHead, ErrorText, Pill } from '../components';
 import { ErrorCodes, ProjectNaming, type ProjectDto, type TemplateSummaryDto } from '../generated/contracts';
-import { errorHelp, errorTitle, libraryFolder, plural, t } from '../i18n';
+import { errorHelp, errorTitle, libraryFolder, t } from '../i18n';
 import { Icon } from '../icons';
+import { templateCardMeta } from '../categories/display';
 
 const NameCodes = new Set<string>([ErrorCodes.ProjectNameEmpty, ErrorCodes.ProjectNameTooLong, ErrorCodes.ProjectNameInvalid, ErrorCodes.ProjectNameTaken, ErrorCodes.ProjectFolderExists]);
 const Reserved = new Set(['CON', 'PRN', 'AUX', 'NUL', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap(n => ['COM' + n, 'LPT' + n])]);
@@ -97,7 +98,7 @@ export function ProjectNameDialog({ project, onDone, onClose }: { project: Proje
                 <span className="grow">
                   <span className="spread"><span className="strong" style={{ fontSize: 15 }}>{card.template.name}</span>
                     <Pill kind={card.template.builtIn ? '' : 'info'}>{t(card.template.builtIn ? 'Templates.Tag.BuiltIn' : 'Templates.Tag.Mine')}</Pill></span>
-                  <span className="small secondary" style={{ display: 'block', margin: '2px 0 6px' }}>{plural('Templates.CategoryCount', card.template.categoryCount)}</span>
+                  <span className="small secondary" style={{ display: 'block', margin: '2px 0 6px' }}>{templateCardMeta(card.template)}</span>
                   <span className="chips">{preview(card.names).map(n => <span key={n} className="mini-chip">{n}</span>)}</span>
                 </span>
               </button>

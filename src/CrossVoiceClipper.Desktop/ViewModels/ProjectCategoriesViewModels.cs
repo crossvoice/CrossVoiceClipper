@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Ui;
 using CrossVoiceClipper.Engine.Client;
 using CrossVoiceClipper.Engine.Contracts;
 
@@ -46,6 +47,30 @@ public sealed class AudioOption(bool? value, string label)
 
 /// <summary>A template a project without one, or whose template was deleted, can choose (33,
 /// sheet case 1; D83).</summary>
+/// <summary>A template card of the create dialog (32 B), of «Cambiar plantilla» (D82) and of the first start's step 3 (132 B).</summary>
+public sealed class TemplateCardItem(TemplateSummaryDto dto, IReadOnlyList<string> names) : ObservableObject
+{
+    bool _chosen;
+    public TemplateSummaryDto Dto { get; } = dto;
+    public string Id => Dto.Id;
+    public string Name => Dto.Name;
+    public string TagText => Loc.Text(Dto.BuiltIn ? "Templates.Tag.BuiltIn" : "Templates.Tag.Mine");
+    public PillKind TagKind => Dto.BuiltIn ? PillKind.Neutral : PillKind.Info;
+    /// <summary>«18 categorías», and what a built-in template is for (N1).</summary>
+    public string Meta => About(Dto) is { } about ? Loc.Plural("Templates.CategoryCount", Dto.CategoryCount) + " · " + about
+        : Loc.Plural("Templates.CategoryCount", Dto.CategoryCount);
+    /// <summary>The first categories, to recognize the template, then «+N».</summary>
+    public IReadOnlyList<string> Preview { get; } = names.Count <= 8 ? names : [.. names.Take(7), "+" + (names.Count - 7)];
+    public bool IsChosen { get => _chosen; set => Set(ref _chosen, value); }
+
+    static string? About(TemplateSummaryDto t) => !t.BuiltIn ? null : t.Id switch
+    {
+        "game-communication" => Loc.Text("Templates.About.GameCommunication"),
+        "squire-boy" => Loc.Text("Templates.About.SquireBoy"),
+        _ => null,
+    };
+}
+
 public sealed class TemplateChoice(TemplateSummaryDto dto)
 {
     public TemplateSummaryDto Dto { get; } = dto;

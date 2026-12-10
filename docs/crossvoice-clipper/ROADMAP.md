@@ -514,3 +514,7 @@ with mockups of the changed screens (D52) and both catalogs updated.
 
 **Acceptance:** I follow the new order from a first start.
 
+**Progress (2026-12-10):** opened with its [audit](reports/N1-AUDIT-20261210.md) and [mockups](../design/n1-categories-first-20261210/README.md);
+I chose a third first-start step, «Qué buscar», ending on Categories, Categories' welcome strip while there is no project, the empty
+Projects page's link, and Projects at every later start (D208). Built in both clients with both catalogs. **Done on 2026-12-10 (D209).**
+

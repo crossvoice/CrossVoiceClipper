@@ -163,8 +163,11 @@ for (const language of ['es', 'en'] as const) {
     const clipper = await startClipper('exports', language);
     try {
       await page.goto(clipper.launch);
-      // D166 point 1: «Exportación» in the side navigation between Modelos and Ajustes.
+      // D166 point 1: «Exportación» in the side navigation between Modelos and Ajustes; N1 (D208): Categorías before Proyectos.
       const nav = page.locator('nav.nav button');
+      await expect(nav.nth(0)).toHaveAttribute('data-testid', 'NavCategories');
+      await expect(nav.nth(1)).toHaveAttribute('data-testid', 'NavProjects');
+      await expect(nav.nth(2)).toHaveAttribute('data-testid', 'NavModels');
       await expect(nav.nth(3)).toHaveAttribute('data-testid', 'NavExports');
       await expect(nav.nth(4)).toHaveAttribute('data-testid', 'NavSettings');
       await page.getByTestId('NavExports').click();

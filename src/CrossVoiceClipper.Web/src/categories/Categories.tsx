@@ -32,7 +32,8 @@ export function Categories() {
   useObservable(model);
   const [dialog, setDialog] = useState<Dialog>(null);
 
-  useEffect(() => { void model.refresh(); }, [model, generation]);
+  // N1: the end of the first start and the empty Projects page's link open Categories with a template selected.
+  useEffect(() => { void model.refresh(shell.templateHandoff()); }, [model, generation, shell]);
   useEffect(() => () => model.dispose(), [model]);
   // D152 point 2: a pending edit goes when the tab closes, reloads or hides.
   useEffect(() => {
@@ -59,6 +60,15 @@ export function Categories() {
         </div>
         <div style={{ marginTop: 20 }}><Button kind="primary" icon="plus" onClick={() => setDialog({ kind: 'new', copyFrom: null })} testId="NewTemplate">{t('Templates.New')}</Button></div>
       </div>
+      {/* 131 A (N1, D208): while there is no project (every project uses one template, so none is counted), a strip says to start here
+          and leads to the first project with the selected template; it goes away with the first project. */}
+      {model.templates.length > 0 && model.templates.every(x => x.projectCount === 0) && (
+        <div className="panel raised row templates-welcome" data-testid="TemplatesWelcome">
+          <Icon name="info" size={20} color="var(--accent)" />
+          <div className="grow"><b>{t('Templates.Welcome.Title')}</b> <span className="secondary">{t('Templates.Welcome.Text')}</span></div>
+          <Button kind="primary" icon="arrow" onClick={() => shell.showProjectsWith(model.selectedId)} testId="CreateFirstProjectFromTemplate">{t('Templates.Welcome.Create')}</Button>
+        </div>
+      )}
       <div className="cat-grid">
         <div className="panel cat-templates">
           <div className="subhead" style={{ margin: '0 0 10px 4px' }}>{t('Templates.List')}</div>

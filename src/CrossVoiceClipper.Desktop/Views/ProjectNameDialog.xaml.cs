@@ -9,21 +9,6 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.Views;
 
-/// <summary>A template card of the create dialog (32 B) and of «Cambiar plantilla» (D82).</summary>
-public sealed class TemplateCardItem(TemplateSummaryDto dto, IReadOnlyList<string> names) : ViewModels.ObservableObject
-{
-    bool _chosen;
-    public TemplateSummaryDto Dto { get; } = dto;
-    public string Id => Dto.Id;
-    public string Name => Dto.Name;
-    public string TagText => Loc.Text(Dto.BuiltIn ? "Templates.Tag.BuiltIn" : "Templates.Tag.Mine");
-    public PillKind TagKind => Dto.BuiltIn ? PillKind.Neutral : PillKind.Info;
-    public string Meta => Loc.Plural("Templates.CategoryCount", Dto.CategoryCount);
-    /// <summary>The first categories, to recognize the template, then «+N».</summary>
-    public IReadOnlyList<string> Preview { get; } = names.Count <= 8 ? names : [.. names.Take(7), "+" + (names.Count - 7)];
-    public bool IsChosen { get => _chosen; set => Set(ref _chosen, value); }
-}
-
 public partial class ProjectNameDialog : Window
 {
     static readonly HashSet<string> NameCodes =

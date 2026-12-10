@@ -44,7 +44,7 @@
     </DataTemplate>
   </UserControl.Resources>
   <Grid>
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Grid>
       <StackPanel>
         <TextBlock Text="{l:Loc Templates.Eyebrow}" Style="{StaticResource Clipper.Eyebrow}"/>
@@ -56,7 +56,21 @@
       </Button>
     </Grid>
 
-    <Grid Grid.Row="1" Margin="0,22,0,0">
+    <!-- 131 A (N1, D208): while there is no project, a strip says to start here and leads to the first project with the
+         selected template; it goes away with the first project. -->
+    <Border Grid.Row="1" Style="{StaticResource Clipper.PanelRaised}" BorderBrush="{DynamicResource Clipper.AccentBorder}" Margin="0,16,0,0" Padding="18,12"
+            Visibility="{Binding ShowWelcome, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="TemplatesWelcome">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Accent}" Size="20" VerticalAlignment="Center" Margin="0,0,14,0"/>
+        <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center"><Run Text="{l:Loc Templates.Welcome.Title}" FontWeight="SemiBold"/><Run Text=" "/><Run Text="{l:Loc Templates.Welcome.Text}" Foreground="{DynamicResource Clipper.Secondary}"/></TextBlock>
+        <Button Grid.Column="2" Style="{StaticResource Clipper.Primary}" Command="{Binding CreateFirstProjectCommand}" Margin="14,0,0,0" AutomationProperties.AutomationId="CreateFirstProjectFromTemplate">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Templates.Welcome.Create}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/></StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" Margin="0,18,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
 
       <!-- Templates -->

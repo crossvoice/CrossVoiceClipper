@@ -1,4 +1,4 @@
-// Screen 22 B: the first start, step 2 of 2, as the Desktop's FirstStartModelsView. The download starts when the step appears and
+// Screen 22 B: the first start, step 2 of 3, as the Desktop's FirstStartModelsView; step 3 is the templates (N1). The download starts when the step appears and
 // goes on in the background; «Continuar» works at once (D65) and «Atrás» goes back to step 1. Problems follow 23 A: a banner for
 // the whole download, the row's state for one model.
 import { useEffect } from 'react';
@@ -24,7 +24,7 @@ export function FirstStartModels() {
       <div className="panel md-fs" data-testid="FirstStartModels">
         <div className="spread">
           <div className="eyebrow accent">{t('FirstStart.Models.Eyebrow')}</div>
-          <div className="progress-steps"><i className="on" /><i className="on" /></div>
+          <div className="progress-steps"><i className="on" /><i className="on" /><i /></div>
         </div>
         <h1 className="welcome-title">{t('FirstStart.Models.Title')}</h1>
         <p className="subtitle">{t('FirstStart.Models.Subtitle')}</p>
@@ -71,7 +71,7 @@ export function FirstStartModels() {
           <span className="small muted">{view.firstStartHint}</span>
           <div className="row">
             <Button onClick={shell.showFirstStart} testId="FirstStartBack">{t('FirstStart.Back')}</Button>
-            <Button kind="primary" icon="arrow" onClick={shell.showProjects} autoFocus testId="FirstStartModelsContinue">{t('FirstStart.Continue')}</Button>
+            <Button kind="primary" icon="arrow" onClick={shell.showFirstStartTemplates} autoFocus testId="FirstStartModelsContinue">{t('FirstStart.Continue')}</Button>
           </div>
         </div>
       </div>

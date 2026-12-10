@@ -4,7 +4,7 @@
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
              xmlns:views="clr-namespace:CrossVoiceClipper.Desktop.Views">
-  <!-- Screen 22 B: first start, step 2 of 2. The download starts when the step appears and goes
+  <!-- Screen 22 B: first start, step 2 of 3. The download starts when the step appears and goes
        on in the background; «Continuar» works at once (D65). Problems follow 23 A: a banner for
        the whole download, the row's state for one model. -->
   <!-- Centered like step 1 while it fits; it scrolls in a small window or with a banner. -->
@@ -16,7 +16,8 @@
             <TextBlock Text="{l:Loc FirstStart.Models.Eyebrow}" Style="{StaticResource Clipper.EyebrowAccent}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
               <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Accent}" Margin="0,0,6,0"/>
-              <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Accent}"/>
+              <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Accent}" Margin="0,0,6,0"/>
+              <Border Width="46" Height="4" CornerRadius="2" Background="{DynamicResource Clipper.Raised}"/>
             </StackPanel>
           </Grid>
           <TextBlock Text="{l:Loc FirstStart.Models.Title}" FontSize="{DynamicResource Clipper.WelcomeTitleSize}" FontWeight="Bold" Margin="0,8,0,6"/>

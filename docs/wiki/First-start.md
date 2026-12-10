@@ -1,4 +1,4 @@
-The first time you open Clipper, a short guide in two steps sets it up: first the language and the library folder, then the download of the engine and the models. You only do this once.
+The first time you open Clipper, a short guide in three steps sets it up: first the language and the library folder, then the download of the engine and the models, and last what to look for, the category templates. You only do this once.
 
 ## Step 1: language and library folder
 
@@ -17,7 +17,13 @@ Clipper works offline: the engine and the models are downloaded once, checked an
 - **Connection lost.** The download pauses and resumes on its own where it stopped when the connection comes back, also after closing Clipper.
 - **Every file is checked** after downloading; a wrong file is deleted and downloaded again. Once everything is installed, Clipper runs a check of the engine on your graphics card.
 
-The language model can be changed later in «Models».
+The language model can be changed later in «Models». Select «Continue».
+
+## Step 3: what to look for
+
+Each project starts from a template of categories: the lines and sounds Clipper looks for in your sources. The step shows the two built-in templates, **Game communication** (short game calls, laughter, screams and effort) and **Squire Boy** (the commands of CrossVoice Overlay's Squire Boy Profile), with their first categories. Choose one to start with and select «Continue»: Clipper opens **Categories** with that template selected, so you can check or adjust it (see [Categories and templates](Categories-and-templates)).
+
+While you have no project, Categories shows «Start here.» with **Create the first project**, which opens **Projects** with that template chosen (see [Your first project](Your-first-project)). After that, Clipper opens on Projects every time.
 
 ## Graphics card
 

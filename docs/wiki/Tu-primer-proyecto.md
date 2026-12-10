@@ -14,6 +14,8 @@ Un proyecto es una biblioteca de clips: sus fuentes, sus personajes y las catego
    - Cualquier plantilla tuya, marcada como **Tuya**.
 4. Pulsa **Crear proyecto** (o Intro).
 
+Mientras no tengas ningún proyecto, la propia página **Proyectos** tiene el nombre y la plantilla, con **Ver las plantillas en Categorías** para volver a ellas; **Crear el primer proyecto** en Categorías la abre con esa plantilla ya elegida.
+
 El proyecto tiene su propia carpeta dentro de la carpeta de tu biblioteca, con el mismo nombre, así que dos proyectos no pueden llamarse igual. Puedes cambiar la plantilla y desactivar categorías sueltas más tarde en **Ajustes del proyecto** (consulta [Categorías y plantillas](Categorias-y-plantillas)).
 
 ## Añade fuentes
