@@ -378,8 +378,13 @@ function SampleRow({ ctx, phrase, voices }: { ctx: Context; phrase: PhraseDto; v
   const [newName, setNewName] = useState('');
   const [nameFailure, setNameFailure] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Every refresh confirms the answer: what was shown at once gives way to what the Host has.
-  useEffect(() => { setLocal(null); }, [phrase]);
+  // This sample's answers, sent one after another in the order of the clicks.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  // The answers of this sample still on their way. While there are any, a refresh started by something else (an earlier answer,
+  // another sample) does not replace what was shown at once: it could carry an older answer, and the next click would act on it.
+  const pending = useRef(0);
+  // Every refresh with nothing of this sample on its way confirms the answer: what was shown gives way to what the Host has.
+  useEffect(() => { if (pending.current === 0) setLocal(null); }, [phrase]);
   useEffect(() => { if (ctx.played?.id === phrase.id) setError(null); }, [ctx.played, phrase.id]);
 
   const labelKind = local ? local.kind : phrase.label;
@@ -399,10 +404,14 @@ function SampleRow({ ctx, phrase, voices }: { ctx: Context; phrase: PhraseDto; v
     const voice = kind === 'Voice' ? chip.voiceId : null;
     // The answer shows at once; the refresh that follows confirms it.
     setLocal({ kind, voiceId: voice });
-    const failure = await ctx.label(phrase.id, kind, voice, null);
-    if (failure === null) return;
-    setLocal(null);
-    setError(voiceError(failure));
+    pending.current += 1;
+    const sent = queue.current.then(() => ctx.label(phrase.id, kind, voice, null));
+    queue.current = sent.catch(() => undefined);
+    let failure: unknown = null;
+    try { failure = await sent; } finally { pending.current -= 1; }
+    // The last answer on its way was read back with the refresh after it: what the Host has shows again.
+    if (pending.current === 0) setLocal(null);
+    if (failure !== null) setError(voiceError(failure));
   };
   const confirmName = async () => {
     const name = newName.trim();

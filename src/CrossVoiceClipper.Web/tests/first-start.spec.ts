@@ -27,10 +27,12 @@ for (const language of ['es', 'en'] as const) {
         await page.getByTestId('FirstStartPick').click();
         const browser = page.getByTestId('FolderBrowser');
         await expect(browser.getByTestId('FolderPlaces')).toBeVisible();
+        await expect(browser.getByTestId('FolderPath')).not.toHaveValue('');
         await browser.getByTestId('FolderPath').fill(clipper.data);
         await browser.getByTestId('FolderPath').press('Enter');
         await expect(browser.getByTestId('FolderParts')).toContainText(clipper.data.split(/[\\/]/).pop()!);
         // 124: a path that does not exist, created from the message; a name Windows refuses.
+        await expect(browser.getByTestId('FolderPath')).not.toHaveValue('');
         await browser.getByTestId('FolderPath').fill(clipper.data + (process.platform === 'win32' ? '\\' : '/') + 'Nueva');
         await browser.getByTestId('FolderPath').press('Enter');
         await expect(browser.getByTestId('FolderProblem')).toBeVisible();

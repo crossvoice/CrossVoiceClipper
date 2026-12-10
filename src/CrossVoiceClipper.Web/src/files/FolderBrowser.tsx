@@ -80,6 +80,7 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
   const navigated = useRef(false);
   // Set once the user types in the path field: the first listing, still on its way, never replaces what they typed.
   const typed = useRef(false);
+  const pathField = useRef<HTMLInputElement>(null);
   // Only the latest listing asked for is shown (review of L2: a slow folder could replace a newer one).
   const listingTicket = useRef(0);
   const shown = useRef<string | null>(null);
@@ -123,7 +124,8 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
           if (cancelled || navigated.current) return;
           shown.current = list.path;
           setListing(list);
-          if ((mode === 'folder' || multiple) && !typed.current) setPath(folder === start ? list.path : start);
+          // Nor while the field has the focus: the user is about to type there (the caret would jump past what they type).
+          if ((mode === 'folder' || multiple) && !typed.current && document.activeElement !== pathField.current) setPath(folder === start ? list.path : start);
           return;
         } catch {
           const parent: string | null = parentOf(folder);
@@ -327,7 +329,7 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
         <div className="fb-foot">
           <div className="row">
             <span className="small secondary" style={{ width: 64 }}>{t(mode === 'file' && !many ? 'Web.Files.File' : 'Web.Files.Path')}</span>
-            <input className="field grow" value={path}
+            <input className="field grow" value={path} ref={pathField}
               onChange={e => { typed.current = true; setPath(e.target.value); setSelected(null); }} readOnly={mode === 'file' && !many}
               onKeyDown={e => { if (e.key === 'Enter' && path.trim()) void open(path.trim()); }} aria-label={t(mode === 'file' ? 'Web.Files.File' : 'Web.Files.Path')} data-testid="FolderPath" />
           </div>

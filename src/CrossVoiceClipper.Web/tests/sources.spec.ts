@@ -97,6 +97,7 @@ for (const language of ['es', 'en'] as const) {
       await page.getByTestId('AddSource').click();
       await page.getByTestId('AddFiles').click();
       const picker = page.getByTestId('SourceFilePicker');
+      await expect(picker.getByTestId('FolderPath')).not.toHaveValue('');
       await picker.getByTestId('FolderPath').fill(media);
       await picker.getByTestId('FolderPath').press('Enter');
       await expect(picker.getByTestId('FolderEntry').filter({ hasText: 'Entrevista.mp4' })).toBeVisible();
@@ -112,6 +113,7 @@ for (const language of ['es', 'en'] as const) {
       // A file with an English and a Spanish track stays in the dialog at «Pista de audio» (91 A).
       await page.getByTestId('AddSource').click();
       await page.getByTestId('AddFiles').click();
+      await expect(picker.getByTestId('FolderPath')).not.toHaveValue('');
       await picker.getByTestId('FolderPath').fill(media);
       await picker.getByTestId('FolderPath').press('Enter');
       await picker.getByTestId('FolderEntry').filter({ hasText: 'Película dual.mkv' }).dblclick();
@@ -149,6 +151,7 @@ for (const language of ['es', 'en'] as const) {
       await page.getByTestId('AddSource').click();
       await dialog.getByTestId('AddFolder').click();
       const folders = page.getByTestId('SourceFolderPicker');
+      await expect(folders.getByTestId('FolderPath')).not.toHaveValue('');
       await folders.getByTestId('FolderPath').fill(media + sep + 'Temporada 1');
       await folders.getByTestId('FolderPath').press('Enter');
       await folders.getByTestId('FolderChoose').click();

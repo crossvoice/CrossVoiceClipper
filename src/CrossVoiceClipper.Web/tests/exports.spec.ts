@@ -20,6 +20,7 @@ async function openExport(page: Page, project = 'Mandalorian') {
 async function pickFolder(page: Page, folder: string) {
   const browser = page.getByTestId('ExportFolderBrowser');
   await expect(browser).toBeVisible();
+  await expect(browser.getByTestId('FolderPath')).not.toHaveValue('');
   await browser.getByTestId('FolderPath').fill(folder);
   await browser.getByTestId('FolderPath').press('Enter');
   await expect(browser.getByTestId('FolderPath')).toHaveValue(folder);

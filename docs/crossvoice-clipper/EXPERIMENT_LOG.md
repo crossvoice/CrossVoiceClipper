@@ -10,6 +10,21 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-10 · Two races the CI runners found in the web client
+
+- **What:** the CI's «Web checks (Chromium)» failed one check at a time on the GitHub runners (`sources` on Windows and Linux,
+  `voices` on Windows) while all 67 passed on my PC with Chromium and Firefox. The runners' failure screens showed the cause.
+- **Folder window:** the path field read the starting folder followed by the typed path (`…\DocumentsC:\…\media`): the first listing,
+  slow on the runners, arrived between the field's text being selected and the typing, and the caret jumped to the end. The first
+  listing no longer changes the field while it has the focus; the checks wait for the first listing before typing a path.
+- **A sample's chips:** a refresh started by an earlier answer (another chip of the same sample) could arrive between two quick clicks
+  («No es de la lista», then clearing it) and show an older answer, so the second click set it again instead of clearing it; it also
+  happened once on my PC with Firefox. While a sample has answers on their way, other refreshes no longer replace what it shows, and
+  its answers go to the Host one after another, in the order of the clicks.
+- **Result:** `voices` five times with Firefox, 40 of 40; the affected checks three times with Chromium, 81 of 81; the whole web
+  suite with Firefox and with Chromium.
+- **Limits:** the runners' timing is not reproduced on my PC; the CI run on the fix is the check.
+
 ## 2026-12-10 · The public history rewritten (D201)
 
 - **What:** the 38 published commits rebuilt one by one: the sending code, its tests and renders and the documents left out before

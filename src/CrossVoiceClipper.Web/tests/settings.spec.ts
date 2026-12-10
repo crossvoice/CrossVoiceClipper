@@ -69,6 +69,7 @@ for (const language of ['es', 'en'] as const) {
       const change = page.getByTestId('ChangeLibraryDialog');
       await change.getByTestId('ChangeLibraryPick').click();
       const browser = page.getByTestId('FolderBrowser');
+      await expect(browser.getByTestId('FolderPath')).not.toHaveValue('');
       await browser.getByTestId('FolderPath').fill(clipper.data);
       await browser.getByTestId('FolderPath').press('Enter');
       await browser.getByTestId('NewFolder').click();
