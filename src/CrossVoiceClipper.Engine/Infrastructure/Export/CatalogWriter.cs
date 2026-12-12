@@ -26,7 +26,14 @@ internal sealed record CatalogEntry(
     string Approval,
     string Model,
     DateTimeOffset Date,
-    string Sha256);
+    string Sha256,
+    // N2: a composed line (D212) and the pieces it is made of; null for a real clip.
+    bool Composed = false,
+    IReadOnlyList<CatalogPiece>? Pieces = null);
+
+/// <summary>A piece of a composed clip in the catalog: its source (the file, or a link source's link), its start and end in seconds and
+/// its words.</summary>
+internal sealed record CatalogPiece(string Source, double Start, double End, string Text);
 
 /// <summary>The catalog of an audio-folder export (D30): <c>catalog.json</c>, complete and versioned, for programs, and
 /// <c>catalog.csv</c> for spreadsheets. The CSV is UTF-8 with a byte order mark; with the interface in Spanish it uses
@@ -63,7 +70,8 @@ internal static class CatalogWriter
     }
 
     static readonly string[] Columns =
-        ["file", "character", "category", "number", "kind", "text", "translation", "source", "start", "end", "duration", "approval", "model", "date", "sha256"];
+        ["file", "character", "category", "number", "kind", "text", "translation", "source", "start", "end", "duration", "approval", "model", "date", "sha256",
+         "composed", "pieces"];
 
     public static byte[] Csv(IReadOnlyList<CatalogEntry> entries, string interfaceLanguage)
     {
@@ -79,6 +87,8 @@ internal static class CatalogWriter
                 e.File, e.Character, e.Category, e.Number.ToString(CultureInfo.InvariantCulture), e.Kind, e.Text, e.Translation ?? "", e.Source,
                 Seconds(e.Start, culture), Seconds(e.End, culture), Seconds(e.Duration, culture), e.Approval, e.Model,
                 e.Date.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), e.Sha256,
+                e.Composed ? "yes" : "no",
+                string.Join(" | ", (e.Pieces ?? []).Select(p => $"{p.Source} {Seconds(p.Start, culture)}-{Seconds(p.End, culture)} {p.Text}")),
             ];
             text.Append(string.Join(separator, values.Select(v => Quote(v, separator)))).Append("\r\n");
         }

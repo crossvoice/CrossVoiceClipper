@@ -20,6 +20,11 @@
       <StackPanel Margin="22">
         <TextBlock x:Name="Question" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
         <TextBlock x:Name="Model" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,8,0,14" TextWrapping="Wrap"/>
+        <!-- D226: «De quién», every character (as before) or one, as «Volver a componer» chooses (D217); the texts follow it. -->
+        <StackPanel x:Name="WhoPanel" Margin="0,0,0,14">
+          <TextBlock Text="{l:Loc Clips.Reextract.Who}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,6"/>
+          <ComboBox x:Name="Who" MinHeight="40" SelectionChanged="WhoChanged" AutomationProperties.AutomationId="ReextractWho"/>
+        </StackPanel>
         <RadioButton x:Name="KeepOption" Style="{StaticResource Clipper.RadioCard}" GroupName="Reextract" IsChecked="True" Margin="0,0,0,10" AutomationProperties.AutomationId="ReextractKeep">
           <StackPanel>
             <TextBlock Text="{l:Loc Clips.Reextract.Keep}" FontWeight="SemiBold" FontSize="14"/>

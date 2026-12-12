@@ -99,6 +99,27 @@ static class HostApiTests
             Assert.True((await response.Content.ReadAsStringAsync()).Contains(ErrorCodes.InvalidRequest), "typed request.invalid body");
         });
 
+        t.Add("host: «Volver a extraer toda la Biblioteca» takes a character, which keeps what was reviewed (D226)", async () =>
+        {
+            await using var s = await Server.StartAsync();
+            await s.Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.English, s.Library));
+            var project = await s.Client.CreateProjectAsync("Futurama");
+            await s.Client.OpenProjectAsync(project.Id);
+            // Both answers come before the language model loads, so they show the voice reached the Engine.
+            await Assert.FailsAsync(ErrorCodes.VoiceNotFound, () => s.Client.ReextractLibraryAsync(project.Id, keepReviewed: true, voiceId: Guid.NewGuid()));
+            await Assert.FailsAsync(ErrorCodes.InvalidRequest, () => s.Client.ReextractLibraryAsync(project.Id, keepReviewed: false, voiceId: Guid.NewGuid()));
+        });
+
+        t.Add("host: the Compositor's live progress is read over the named pipe, not running without a request (D229)", async () =>
+        {
+            await using var s = await Server.StartAsync();
+            await s.Client.CompleteFirstStartAsync(new FirstStartRequest(Languages.English, s.Library));
+            var project = await s.Client.CreateProjectAsync("Futurama");
+            await s.Client.OpenProjectAsync(project.Id);
+            var progress = await s.Client.ComposerProgressAsync(project.Id);
+            Assert.True(progress is { Running: false, Round: 0, RoundLog: null } && progress.ProjectId == project.Id, "no request runs");
+        });
+
         t.Add("host: the event stream reports project changes", async () =>
         {
             await using var s = await Server.StartAsync();

@@ -228,9 +228,33 @@ public sealed class SourceFileRow : ObservableObject
         _preparationPercent = dto.PreparationPercent;
         _language = dto.Language.Code is { } code ? owner.Choice(code) : null;
         ConfirmCommand = new RelayCommand(async () => await ConfirmAsync());
+        SelectCommand = new RelayCommand(() => Parent.Toggle(this, (Keyboard.Modifiers & ModifierKeys.Shift) != 0));
     }
 
     public SourceRow Parent { get; }
+
+    // ------------------------------------------------------------------ D235 (170 C)
+
+    bool _selected;
+
+    /// <summary>Checked in the folder's selection; set through <see cref="SourceRow.Toggle"/> and the folder's select-all.</summary>
+    public bool IsSelected
+    {
+        get => _selected;
+        internal set => Set(ref _selected, value);
+    }
+
+    /// <summary>A click on its check box; Shift+click selects the range from the last one clicked.</summary>
+    public ICommand SelectCommand { get; }
+    public string SelectName => Loc.Format("Sources.Select.Item", ("name", Name));
+    /// <summary>Its original is no longer at its place in the folder (and it is not excluded).</summary>
+    public bool IsGone => _dto.Gone && !_dto.Excluded;
+    public bool IsExcluded => _dto.Excluded;
+    /// <summary>The state column shows its acquisition or preparation unless it left the folder or is excluded.</summary>
+    public bool ShowFileState => !IsGone && !IsExcluded;
+    /// <summary>The folder's filter shows it.</summary>
+    public bool IsShown => Parent.Shows(this);
+    internal void RaiseShown() => Raise(nameof(IsShown));
     public SourceItemDto Dto => _dto;
     public Guid Id => _dto.Id;
     public string Name => _dto.Name;
@@ -335,11 +359,12 @@ public sealed class SourceRow : ObservableObject
     bool _expanded;
     LanguageChoice? _language;
 
-    public SourceRow(SourcesViewModel owner, SourceDto dto, bool expanded, bool toolsReady)
+    public SourceRow(SourcesViewModel owner, SourceDto dto, bool expanded, bool toolsReady, SourceItemFilter filter = SourceItemFilter.All)
     {
         _owner = owner;
         _dto = dto;
         _expanded = expanded;
+        _filter = filter;
         foreach (var item in dto.Items) Files.Add(new SourceFileRow(owner, this, item, toolsReady));
         _language = dto.Language is { } code ? owner.Choice(code) : null;
         ToggleCommand = new RelayCommand(() => IsExpanded = !IsExpanded);
@@ -347,6 +372,12 @@ public sealed class SourceRow : ObservableObject
         RemoveCommand = new RelayCommand(async () => await owner.RemoveAsync(this));
         RetryCommand = new RelayCommand(async () => await owner.RetryAsync(this), () => HasFailures);
         OpenOriginCommand = new RelayCommand(() => owner.OpenOrigin(this), () => _dto.Kind != SourceKind.Link);
+        FilterCommand = new RelayCommand(p => { if (Enum.TryParse<SourceItemFilter>(p as string, out var f)) Filter = f; });
+        SelectAllCommand = new RelayCommand(SelectAll);
+        KeepCommand = new RelayCommand(async () => await owner.KeepAsync(this), () => CanKeep);
+        ExcludeCommand = new RelayCommand(async () => await owner.ExcludeAsync(this, true));
+        IncludeCommand = new RelayCommand(async () => await owner.ExcludeAsync(this, false));
+        RemoveItemsCommand = new RelayCommand(async () => await owner.RemoveItemsAsync(this));
     }
 
     public SourceDto Dto => _dto;
@@ -399,6 +430,7 @@ public sealed class SourceRow : ObservableObject
         {
             if (!Set(ref _expanded, value)) return;
             _owner.RememberExpanded(Id, value);
+            foreach (var name in new[] { nameof(ShowTools), nameof(NothingShown), nameof(HasSelection) }) Raise(name);
         }
     }
 
@@ -423,7 +455,11 @@ public sealed class SourceRow : ObservableObject
         _dto = dto;
         for (var i = 0; i < dto.Items.Count; i++) Files[i].Update(dto.Items[i], toolsReady);
         _language = dto.Language is { } code ? _owner.Choice(code) : null;
+        // D235: a file the filter no longer shows (kept, excluded, back in the folder) leaves the selection.
+        var dropped = false;
+        foreach (var file in Files.Where(f => f.IsSelected && !Shows(f))) { file.IsSelected = false; dropped = true; }
         Raise(string.Empty);
+        if (dropped) SelectionChanged();
     }
 
     public ICommand ToggleCommand { get; }
@@ -431,7 +467,138 @@ public sealed class SourceRow : ObservableObject
     public ICommand RemoveCommand { get; }
     public ICommand RetryCommand { get; }
     public ICommand OpenOriginCommand { get; }
+
+    // ------------------------------------------------------------------ D235 (170 C): the filter, the selection and its bar
+
+    SourceItemFilter _filter;
+    SourceFileRow? _anchor;
+    SourceItemsImpactDto? _impact;
+    int _selectionVersion;
+
+    public SourceItemFilter Filter
+    {
+        get => _filter;
+        set
+        {
+            if (_filter == value) return;
+            _filter = value;
+            _owner.RememberFilter(Id, value);
+            foreach (var file in Files) file.IsSelected = false;
+            _anchor = null;
+            foreach (var file in Files) file.RaiseShown();
+            Raise(string.Empty);
+            SelectionChanged();
+        }
+    }
+
+    public bool Shows(SourceFileRow file) => _filter switch
+    {
+        SourceItemFilter.InFolder => !file.Dto.Gone && !file.Dto.Excluded,
+        SourceItemFilter.Gone => file.Dto.Gone && !file.Dto.Excluded,
+        SourceItemFilter.Excluded => file.Dto.Excluded,
+        _ => true,
+    };
+
+    public ICommand FilterCommand { get; }
+    public bool FilterAll => _filter == SourceItemFilter.All;
+    public bool FilterInFolder => _filter == SourceItemFilter.InFolder;
+    public bool FilterGone => _filter == SourceItemFilter.Gone;
+    public bool FilterExcluded => _filter == SourceItemFilter.Excluded;
+    public string FilterAllText => Loc.Format("Sources.Filter.All", ("count", N(_dto.Items.Count)));
+    public string FilterInFolderText => Loc.Format("Sources.Filter.InFolder", ("count", N(_dto.Items.Count(i => !i.Gone && !i.Excluded))));
+    public string FilterGoneText => Loc.Format("Sources.Filter.Gone", ("count", N(_dto.Items.Count(i => i.Gone && !i.Excluded))));
+    public string FilterExcludedText => Loc.Format("Sources.Filter.Excluded", ("count", N(_dto.Items.Count(i => i.Excluded))));
+    /// <summary>The folder's toolbar (filter and select-all) shows while it is unfolded.</summary>
+    public bool ShowTools => IsFolder && IsExpanded;
+    public bool NothingShown => ShowTools && !Files.Any(Shows);
+    /// <summary>«● N ya no están en la carpeta» on the folder's row.</summary>
+    public bool HasGoneNotice => IsFolder && _dto.GoneNotice > 0;
+    public string GoneNoticeText => _dto.GoneNotice > 0 ? Loc.Plural("Sources.Gone.Notice", _dto.GoneNotice) : "";
+
+    static string N(int n) => n.ToString("N0", Loc.Instance.Culture);
+
+    List<SourceFileRow> Selected => Files.Where(f => f.IsSelected).ToList();
+    public IReadOnlyList<SourceFileRow> SelectedFiles => Selected;
+    public int SelectedCount => Files.Count(f => f.IsSelected);
+    public bool HasSelection => IsFolder && IsExpanded && SelectedCount > 0;
+    public string SelectedText => Loc.Plural("Sources.Bulk.Selected", SelectedCount);
+    /// <summary>« · 11.840 frases · 612 clips · 14 compuestas», once the Host counted them.</summary>
+    public string CountsText => _impact is { } i && i.Items == SelectedCount
+        ? " · " + Loc.Format("Sources.Bulk.Counts", ("phrases", N(i.Phrases)), ("clips", N(i.Clips)), ("composed", N(i.Composed))) : "";
+    public bool CanKeep => Files.Any(f => f.IsSelected && f.Dto.Gone && !f.Dto.GoneKept && !f.Dto.Excluded);
+    /// <summary>Every selected file is excluded: the bar offers «Incluir de nuevo» instead of «Excluir del proyecto…».</summary>
+    public bool AllExcluded => SelectedCount > 0 && Files.Where(f => f.IsSelected).All(f => f.Dto.Excluded);
+    public bool ShowExclude => !AllExcluded;
+    /// <summary>The select-all box: checked when every file shown is selected, empty when none is, mixed otherwise.</summary>
+    public bool? AllSelected
+    {
+        get
+        {
+            var shown = Files.Where(Shows).ToList();
+            var selected = shown.Count(f => f.IsSelected);
+            return selected == 0 ? false : selected == shown.Count ? true : null;
+        }
+    }
+
+    public ICommand SelectAllCommand { get; }
+    public ICommand KeepCommand { get; }
+    public ICommand ExcludeCommand { get; }
+    public ICommand IncludeCommand { get; }
+    public ICommand RemoveItemsCommand { get; }
+
+    void SelectAll()
+    {
+        var shown = Files.Where(Shows).ToList();
+        var select = shown.Any(f => !f.IsSelected);
+        foreach (var file in shown) file.IsSelected = select;
+        _anchor = null;
+        SelectionChanged();
+    }
+
+    /// <summary>A file's check box was clicked; with Shift, every file shown between it and the one clicked before takes its value.</summary>
+    public void Toggle(SourceFileRow file, bool range)
+    {
+        var value = !file.IsSelected;
+        var shown = Files.Where(Shows).ToList();
+        var from = _anchor is null ? -1 : shown.IndexOf(_anchor);
+        var to = shown.IndexOf(file);
+        if (range && from >= 0 && to >= 0)
+            for (var i = Math.Min(from, to); i <= Math.Max(from, to); i++) shown[i].IsSelected = value;
+        else file.IsSelected = value;
+        _anchor = file;
+        SelectionChanged();
+    }
+
+    /// <summary>The selection changed: its texts, and its counts asked again of the Host.</summary>
+    internal void SelectionChanged()
+    {
+        _selectionVersion++;
+        _impact = null;
+        foreach (var name in new[] { nameof(SelectedCount), nameof(HasSelection), nameof(SelectedText), nameof(CountsText), nameof(CanKeep),
+                     nameof(AllExcluded), nameof(ShowExclude), nameof(AllSelected) })
+            Raise(name);
+        if (SelectedCount > 0) _owner.RequestImpact(this, _selectionVersion);
+        // The bar's buttons depend on the selection.
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    internal void SetImpact(int version, SourceItemsImpactDto impact)
+    {
+        if (version != _selectionVersion) return;
+        _impact = impact;
+        Raise(nameof(CountsText));
+    }
+
+    internal void ClearSelection()
+    {
+        foreach (var file in Files) file.IsSelected = false;
+        _anchor = null;
+        SelectionChanged();
+    }
 }
+
+/// <summary>D235 (170 C): what a folder's episode list shows.</summary>
+public enum SourceItemFilter { All, InFolder, Gone, Excluded }
 
 /// <summary>The «Fuentes» tab (screen 41 B, D80): the project's sources in one table, the add dialog
 /// (42 A), the empty project (42 C), the preview panel (43 A) and the page conditions of the 41 sheet.</summary>
@@ -440,6 +607,8 @@ public sealed class SourcesViewModel : ObservableObject
     readonly ShellViewModel _shell;
     readonly ProjectViewModel _project;
     readonly HashSet<Guid> _expanded = [];
+    readonly Dictionary<Guid, SourceItemFilter> _filters = [];
+    bool _goneTip;
     readonly Dictionary<Guid, SourceFileRow> _files = [];
     ProjectSourcesDto? _data;
     bool _refreshing;
@@ -531,8 +700,14 @@ public sealed class SourcesViewModel : ObservableObject
     void RaisePage()
     {
         foreach (var name in new[] { nameof(Loaded), nameof(IsEmpty), nameof(HasSources), nameof(HeaderTitle), nameof(HeaderMeta), nameof(ToolsMissing),
-                     nameof(HasBlocking), nameof(BlockingTitle), nameof(BlockingText), nameof(ModelsMissing) })
+                     nameof(HasBlocking), nameof(BlockingTitle), nameof(BlockingText), nameof(ModelsMissing), nameof(HasGoneNotice) })
             Raise(name);
+        // D235: the footer's tip follows the folder's notice.
+        if (HasGoneNotice != _goneTip)
+        {
+            _goneTip = HasGoneNotice;
+            _shell.RefreshTip();
+        }
     }
 
     void BuildLanguages() =>
@@ -545,6 +720,11 @@ public sealed class SourcesViewModel : ObservableObject
         if (expanded) _expanded.Add(id);
         else _expanded.Remove(id);
     }
+
+    public void RememberFilter(Guid id, SourceItemFilter filter) => _filters[id] = filter;
+
+    /// <summary>D235: some folder's files left it and nobody chose what to do with them (the tab's tip says how).</summary>
+    public bool HasGoneNotice => _data?.Sources.Any(s => s.GoneNotice > 0) == true;
 
     /// <summary>Refreshes from the Host; calls that arrive while one runs are folded into one more.</summary>
     public async Task RefreshAsync()
@@ -599,7 +779,7 @@ public sealed class SourcesViewModel : ObservableObject
             _files.Clear();
             foreach (var source in _data.Sources)
             {
-                var row = new SourceRow(this, source, _expanded.Contains(source.Id), _data.ToolsReady);
+                var row = new SourceRow(this, source, _expanded.Contains(source.Id), _data.ToolsReady, _filters.GetValueOrDefault(source.Id));
                 foreach (var file in row.Files) _files[file.Id] = file;
                 Rows.Add(row);
             }
@@ -743,6 +923,69 @@ public sealed class SourcesViewModel : ObservableObject
         {
             Error = Display.ErrorTitle(ex.Code, ex.Error.Args);
         }
+    }
+
+    // ------------------------------------------------------------------ D235 (170 C): several files of a folder
+
+    /// <summary>The selection's counts, asked a moment after it stops changing; an answer for an older selection is dropped.</summary>
+    public async void RequestImpact(SourceRow row, int version)
+    {
+        await Task.Delay(150);
+        var ids = row.SelectedFiles.Select(f => f.Id).ToList();
+        if (ids.Count == 0) return;
+        try { row.SetImpact(version, await _shell.Client.ItemsImpactAsync(ProjectId, row.Id, new SourceItemsRequest(ids))); }
+        catch (HostApiException) { }
+    }
+
+    /// <summary>«Mantener y no avisar más».</summary>
+    public async Task KeepAsync(SourceRow row)
+    {
+        try
+        {
+            _data = await _shell.Client.KeepGoneItemsAsync(ProjectId, row.Id, new SourceItemsRequest(row.SelectedFiles.Select(f => f.Id).ToList()));
+            Rebuild();
+            RaisePage();
+        }
+        catch (HostApiException ex) { ShowError(ex); }
+    }
+
+    /// <summary>«Excluir del proyecto…» asks first; «Incluir de nuevo» does not.</summary>
+    public async Task ExcludeAsync(SourceRow row, bool exclude)
+    {
+        var ids = row.SelectedFiles.Select(f => f.Id).ToList();
+        if (ids.Count == 0) return;
+        if (!exclude)
+        {
+            try
+            {
+                _data = await _shell.Client.SetItemsExcludedAsync(ProjectId, row.Id, new SourceItemsExcludeRequest(ids, false));
+                Rebuild();
+                RaisePage();
+            }
+            catch (HostApiException ex) { ShowError(ex); }
+            return;
+        }
+        var done = await _shell.Dialogs.ConfirmAsync(_shell, Loc.Text("Sources.Exclude.Caption"), Loc.Plural("Sources.Exclude.Question", ids.Count),
+            Loc.Text("Sources.Exclude.Text"), Loc.Text("Sources.Exclude.Action"), danger: false, async () =>
+            {
+                _data = await _shell.Client.SetItemsExcludedAsync(ProjectId, row.Id, new SourceItemsExcludeRequest(ids, true));
+            });
+        if (!done) return;
+        Rebuild();
+        RaisePage();
+    }
+
+    /// <summary>«Quitar del proyecto…»: the shared dialog, «Mantenerlos en el proyecto» chosen by default.</summary>
+    public async Task RemoveItemsAsync(SourceRow row)
+    {
+        var files = row.SelectedFiles.Select(f => f.Dto).ToList();
+        if (files.Count == 0) return;
+        var result = await _shell.Dialogs.RemoveSourceItemsAsync(_shell, ProjectId, row.Dto, files);
+        if (result is null) return;
+        _data = result;
+        Rebuild();
+        RaisePage();
+        _project.OnSourcesChanged();
     }
 
     public void OpenOrigin(SourceRow row) =>

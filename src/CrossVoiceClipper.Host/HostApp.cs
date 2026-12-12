@@ -314,6 +314,15 @@ public static class HostApp
         });
         api.MapDelete("/projects/{id:guid}/sources/{sourceId:guid}", (Guid id, Guid sourceId) => engine.RemoveSource(id, sourceId));
         api.MapPost("/projects/{id:guid}/sources/{sourceId:guid}/retry", (Guid id, Guid sourceId) => engine.RetrySource(id, sourceId));
+        // D235 (170 C): several files of a folder at once.
+        api.MapPost("/projects/{id:guid}/sources/{sourceId:guid}/items/keep", (Guid id, Guid sourceId, SourceItemsRequest request) =>
+            engine.KeepGoneItems(id, sourceId, request));
+        api.MapPost("/projects/{id:guid}/sources/{sourceId:guid}/items/exclude", (Guid id, Guid sourceId, SourceItemsExcludeRequest request) =>
+            engine.SetItemsExcluded(id, sourceId, request));
+        api.MapPost("/projects/{id:guid}/sources/{sourceId:guid}/items/impact", (Guid id, Guid sourceId, SourceItemsRequest request) =>
+            engine.GetItemsImpact(id, sourceId, request));
+        api.MapPost("/projects/{id:guid}/sources/{sourceId:guid}/items/remove", (Guid id, Guid sourceId, SourceItemsRequest request) =>
+            engine.RemoveItems(id, sourceId, request));
         api.MapPut("/projects/{id:guid}/sources/{sourceId:guid}/language", (Guid id, Guid sourceId, SourceLanguageRequest request) =>
             engine.SetSourceLanguage(id, sourceId, request));
         api.MapPut("/projects/{id:guid}/sources/{sourceId:guid}/range", (Guid id, Guid sourceId, SourceRangeRequest request) =>
@@ -331,6 +340,20 @@ public static class HostApp
             Results.Bytes(await engine.TrackAudioAsync(request, cancellation), "application/octet-stream"));
 
         // S4: preparation and voices.
+        // N2 (163 A): «Vídeo del momento»: a phrase's moment cut from its original, that MP4 for the web client's player (with ranges,
+        // which a browser's video element asks for), and the original opened with the system's own program.
+        api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/moment", (Guid id, Guid itemId, long start, long end, CancellationToken cancellation) =>
+            engine.GetMomentVideoAsync(id, itemId, start, end, cancellation));
+        api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/moment/video", async (Guid id, Guid itemId, long start, long end, CancellationToken cancellation) =>
+            Results.File(await engine.GetMomentVideoFileAsync(id, itemId, start, end, cancellation), "video/mp4", enableRangeProcessing: true));
+        // N2 (164 A): the phrases of the moment's window with their answers, «Otras frases de este momento».
+        api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/moment/phrases", (Guid id, Guid itemId, long start, long end) =>
+            engine.GetMomentPhrases(id, itemId, start, end));
+        api.MapPost("/projects/{id:guid}/sources/items/{itemId:guid}/open-original", (Guid id, Guid itemId) =>
+        {
+            engine.OpenOriginal(id, itemId);
+            return Results.NoContent();
+        });
         api.MapGet("/projects/{id:guid}/voices", (Guid id, int? pool, Guid? item) => engine.GetVoices(id, pool ?? 24, item));
         api.MapPost("/projects/{id:guid}/voices", (Guid id, VoiceCreateRequest request) => engine.AddVoice(id, request));
         api.MapGet("/projects/{id:guid}/voices/{voiceId:guid}", (Guid id, Guid voiceId) => engine.GetVoice(id, voiceId));
@@ -382,6 +405,26 @@ public static class HostApp
         api.MapPost("/projects/{id:guid}/clips/{clipId}/undo", (Guid id, string clipId) => engine.UndoClip(id, clipId));
         api.MapPost("/projects/{id:guid}/clips/reclassify", (Guid id) => engine.RequestReclassify(id));
         api.MapPost("/projects/{id:guid}/clips/reextract", (Guid id, LibraryReextractRequest request) => engine.ReextractLibrary(id, request));
+
+        // N2: the phrase composer (D212).
+        api.MapGet("/projects/{id:guid}/composer", (Guid id) => engine.GetComposer(id));
+        api.MapGet("/projects/{id:guid}/composer/voices/{voiceId:guid}/inventory", (Guid id, Guid voiceId) => engine.GetInventory(id, voiceId));
+        api.MapPost("/projects/{id:guid}/composer/propose", (Guid id, ComposerProposeRequest request, CancellationToken cancellation) =>
+            engine.ProposeAsync(id, request, cancellation));
+        api.MapGet("/projects/{id:guid}/composer/progress", (Guid id) => engine.GetComposerProgress(id));
+        api.MapPost("/projects/{id:guid}/composer/cover", (Guid id, ComposerLineRequest request) => engine.CoverLine(id, request));
+        // The montage of a line: 48 kHz mono 16-bit samples, at most 30 s.
+        api.MapPost("/projects/{id:guid}/composer/audio", async (Guid id, ComposerMontageRequest request, CancellationToken cancellation) =>
+            Results.Bytes(await engine.PreviewMontageAsync(id, request, cancellation), "application/octet-stream"));
+        api.MapPost("/projects/{id:guid}/composer/save", (Guid id, ComposerMontageRequest request, CancellationToken cancellation) =>
+            engine.SaveComposedAsync(id, request, cancellation));
+        api.MapPost("/projects/{id:guid}/clips/{clipId}/pieces", (Guid id, string clipId, ComposedPiecesRequest request, CancellationToken cancellation) =>
+            engine.SetComposedPiecesAsync(id, clipId, request, cancellation));
+        // D225: «?voice=» recomposes one character's lines only.
+        api.MapPost("/projects/{id:guid}/composition/recompose", (Guid id, Guid? voice) => engine.Recompose(id, voice));
+        api.MapGet("/projects/{id:guid}/composition/console", (Guid id) => engine.GetComposerConsole(id));
+        api.MapPut("/projects/{id:guid}/composition", (Guid id, ProjectCompositionRequest request) => engine.SetProjectComposition(id, request.Composition));
+        api.MapPost("/settings/composer-notice", () => engine.DismissComposerNotice());
 
         // S8: exports (D116–D121).
         api.MapGet("/exports/profiles", () => engine.ListExportProfiles());

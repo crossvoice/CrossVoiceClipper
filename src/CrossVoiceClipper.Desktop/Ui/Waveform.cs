@@ -8,7 +8,8 @@ namespace CrossVoiceClipper.Desktop.Ui;
 /// <summary>The waveform of screen 43 A: the copy's loudness as bars, a range with blue edges to
 /// drag, the playhead, and a click to move the playhead. Times are milliseconds. S7 (71 A, 72) adds the
 /// clip editor's marks: the original edges as dashed lines, cut marks to drag (a right click removes one), a
-/// shortest and longest range, and a ruler in seconds from <see cref="Origin"/>.</summary>
+/// shortest and longest range, and a ruler in seconds from <see cref="Origin"/>. N2 (156 A) adds a composed line's joins: dashed
+/// lines between its pieces, the pieces' bars in alternating blue and teal, and each piece's words under it.</summary>
 public sealed class Waveform : FrameworkElement
 {
     const double HandleGrab = 9;
@@ -40,6 +41,13 @@ public sealed class Waveform : FrameworkElement
     public static readonly DependencyProperty OriginProperty = DependencyProperty.Register(nameof(Origin), typeof(long), typeof(Waveform),
         new FrameworkPropertyMetadata(-1L, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty JoinsProperty = DependencyProperty.Register(nameof(Joins), typeof(IReadOnlyList<long>), typeof(Waveform),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty LabelsProperty = DependencyProperty.Register(nameof(Labels), typeof(IReadOnlyList<string>), typeof(Waveform),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty RangeCommittedCommandProperty = DependencyProperty.Register(nameof(RangeCommittedCommand), typeof(ICommand), typeof(Waveform),
+        new FrameworkPropertyMetadata(null));
+
     public IReadOnlyList<float>? Peaks { get => (IReadOnlyList<float>?)GetValue(PeaksProperty); set => SetValue(PeaksProperty, value); }
     public long Duration { get => (long)GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
     public long RangeStart { get => (long)GetValue(RangeStartProperty); set => SetValue(RangeStartProperty, value); }
@@ -56,6 +64,13 @@ public sealed class Waveform : FrameworkElement
     public long MaxRange { get => (long)GetValue(MaxRangeProperty); set => SetValue(MaxRangeProperty, value); }
     /// <summary>Where the ruler's 0,0 is (the clip's original start); -1 draws no ruler.</summary>
     public long Origin { get => (long)GetValue(OriginProperty); set => SetValue(OriginProperty, value); }
+    /// <summary>N2: where a composed line's pieces meet; with them the bars alternate blue and teal.</summary>
+    public IReadOnlyList<long>? Joins { get => (IReadOnlyList<long>?)GetValue(JoinsProperty); set => SetValue(JoinsProperty, value); }
+    /// <summary>N2: each piece's words, under it.</summary>
+    public IReadOnlyList<string>? Labels { get => (IReadOnlyList<string>?)GetValue(LabelsProperty); set => SetValue(LabelsProperty, value); }
+    /// <summary>N2 (162 C): run when a drag of an edge ends (the mouse is released or taken away), so a composed piece is montaged once
+    /// per drag, not on every move. Unset, nothing changes.</summary>
+    public ICommand? RangeCommittedCommand { get => (ICommand?)GetValue(RangeCommittedCommandProperty); set => SetValue(RangeCommittedCommandProperty, value); }
 
     enum Drag { None, Start, End, Cut }
     Drag _drag;
@@ -71,7 +86,8 @@ public sealed class Waveform : FrameworkElement
     Brush Res(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
 
     bool Ruler => Origin >= 0;
-    double BarsHeight => Math.Max(10, ActualHeight - (Ruler ? RulerHeight : 0));
+    bool HasLabels => Labels is { Count: > 0 };
+    double BarsHeight => Math.Max(10, ActualHeight - (Ruler || HasLabels ? RulerHeight : 0));
     double X(long ms) => Duration <= 0 ? 0 : ActualWidth * Math.Clamp(ms / (double)Duration, 0, 1);
     long Ms(double x) => Duration <= 0 ? 0 : (long)Math.Round(Math.Clamp(x / Math.Max(1, ActualWidth), 0, 1) * Duration);
 
@@ -80,6 +96,8 @@ public sealed class Waveform : FrameworkElement
         var width = ActualWidth;
         var height = BarsHeight;
         var accent = Res("Clipper.Accent", Brushes.DodgerBlue);
+        var teal = Res("Clipper.Teal", Brushes.Turquoise);
+        var joins = Joins ?? [];
         var dim = new SolidColorBrush(Color.FromRgb(0x3C, 0x4B, 0x5E));
         dim.Freeze();
         dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x0D, 0x16, 0x21)), new Pen(Res("Clipper.Border", Brushes.Gray), 1), new Rect(0, 0, width, ActualHeight), 6, 6);
@@ -99,7 +117,8 @@ public sealed class Waveform : FrameworkElement
                 var h = Math.Max(1.5, (height * 0.42) * top);
                 var x = i * step;
                 var inside = x + step / 2 >= a && x + step / 2 <= b;
-                dc.DrawRoundedRectangle(inside ? accent : dim, null, new Rect(x + step * 0.2, mid - h, Math.Max(1.2, step * 0.55), 2 * h), 1, 1);
+                var piece = joins.Count(j => X(j) < x + step / 2);
+                dc.DrawRoundedRectangle(!inside ? dim : piece % 2 == 1 ? teal : accent, null, new Rect(x + step * 0.2, mid - h, Math.Max(1.2, step * 0.55), 2 * h), 1, 1);
             }
         }
         var secondary = Res("Clipper.Secondary", Brushes.Gray);
@@ -133,7 +152,15 @@ public sealed class Waveform : FrameworkElement
                 dc.DrawEllipse(warning, null, new Point(x, 9), 7, 7);
             }
         }
-        if (Duration > 0)
+        if (joins.Count > 0)
+        {
+            var dashed = new Pen(secondary, 1) { DashStyle = new DashStyle([3, 4], 0) };
+            dashed.Freeze();
+            foreach (var join in joins) dc.DrawLine(dashed, new Point(X(join), 4), new Point(X(join), height - 4));
+        }
+        if (HasLabels && Duration > 0) DrawLabels(dc, width, height, secondary, joins);
+        // A negative position hides the playhead (a composed piece's edges while it is not playing).
+        if (Duration > 0 && Position >= 0)
         {
             var p = X(Position);
             dc.DrawLine(new Pen(Res("Clipper.Text", Brushes.White), 2), new Point(p, 0), new Point(p, height));
@@ -155,6 +182,27 @@ public sealed class Waveform : FrameworkElement
             var text = rel == 0 ? "0" : (rel / 1000.0).ToString("+0.0;-0.0", culture);
             var formatted = new FormattedText(text, culture, FlowDirection.LeftToRight, typeface, 11, brush, dpi);
             var left = Math.Clamp(x - formatted.Width / 2, 2, Math.Max(2, width - formatted.Width - 2));
+            dc.DrawText(formatted, new Point(left, top + 2));
+        }
+    }
+
+    /// <summary>Each piece's words centred under it, cut to its width.</summary>
+    void DrawLabels(DrawingContext dc, double width, double top, Brush brush, IReadOnlyList<long> joins)
+    {
+        var culture = Localization.Loc.Instance.Culture;
+        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        var typeface = new Typeface("Noto Sans");
+        var bounds = new List<double> { 0 };
+        bounds.AddRange(joins.Select(X));
+        bounds.Add(width);
+        for (var i = 0; i < Labels!.Count && i + 1 < bounds.Count; i++)
+        {
+            var room = Math.Max(0, bounds[i + 1] - bounds[i] - 6);
+            var formatted = new FormattedText(Labels[i], culture, FlowDirection.LeftToRight, typeface, 11, brush, dpi)
+            {
+                MaxTextWidth = Math.Max(1, room), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis,
+            };
+            var left = bounds[i] + (bounds[i + 1] - bounds[i] - Math.Min(formatted.Width, room)) / 2;
             dc.DrawText(formatted, new Point(left, top + 2));
         }
     }
@@ -233,14 +281,24 @@ public sealed class Waveform : FrameworkElement
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
+        var ended = _drag;
         _drag = Drag.None;
         ReleaseMouseCapture();
+        Commit(ended);
     }
 
     /// <summary>Alt+Tab or a dialog takes the mouse away: the drag ends there.</summary>
     protected override void OnLostMouseCapture(MouseEventArgs e)
     {
         base.OnLostMouseCapture(e);
+        var ended = _drag;
         _drag = Drag.None;
+        Commit(ended);
+    }
+
+    void Commit(Drag ended)
+    {
+        if (ended is not (Drag.Start or Drag.End) || RangeCommittedCommand is not { } command || !command.CanExecute(null)) return;
+        command.Execute(null);
     }
 }

@@ -76,7 +76,10 @@ export function useShell(): Shell {
 
 // L3.7 (D170): every screen is in the browser, so the footer shows the Desktop's tips: «double click to open» no longer applies, since
 // one click opens a project (D153), and the Recycle Bin tip has a Linux form.
-const TipKeys = ['Tip.2', 'Tip.3', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8', 'Tip.9', 'Tip.10', 'Tip.11', 'Tip.12', 'Tip.13', 'Tip.14', 'Tip.15', 'Tip.16'];
+// N2 (D212) adds the phrase composer's general tips to the same rotation; «Tip.Composer.Editor» and «Tip.Composer.NoCategory» belong to one
+// screen each and are not shown elsewhere. D235 adds the Sources tab's filter and selection (170 C).
+const TipKeys = ['Tip.2', 'Tip.3', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8', 'Tip.9', 'Tip.10', 'Tip.11', 'Tip.12', 'Tip.13', 'Tip.14', 'Tip.15', 'Tip.16',
+  'Tip.Composer.Extraction', 'Tip.Composer.Library', 'Tip.Composer.Coverage', 'Tip.Composer.Tab', 'Tip.Composer.Inventory', 'Tip.Sources.Gone'];
 
 /** How long after the first page a tab asks for the version notice, as the Desktop's UpdateDelay (D138 point 11). */
 const UpdateDelay = 4000;

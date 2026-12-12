@@ -103,6 +103,7 @@ sealed partial class Renderer
             Loc.Instance.SetLanguage(Languages.Spanish);
             await Client.SetLanguageAsync(Languages.Spanish);
             await CheckActionsAsync(mandalorian, squire);
+            await CheckMomentAnswersAsync(fakes, originals);
 
             // Sheet case 2: no audio models. The preparer is not ready, so the files wait.
             fakes.Ready = false;
@@ -217,7 +218,7 @@ sealed partial class Renderer
         {
             if (cara.References.Count != 2) _problems.Add($"51: Cara Dune shows {cara.References.Count} references");
             if (cara.ReferencesOpen || !cara.HasReferences) _problems.Add("51: the references are not folded to one line (D94)");
-            if (cara.Suggestions.Count == 0) _problems.Add("51: Cara Dune has no suggestions");
+            if (!cara.Deck.HasCard) _problems.Add("51: Cara Dune has no suggestion card (D224)");
         }
         Shot($"51-personaje-{language}");
         await TallShotAsync($"51-personaje-alta-{language}");
@@ -240,41 +241,35 @@ sealed partial class Renderer
         await Settle(1200);
         Shot($"51-personaje-reconocido-{language}");
 
-        // D90: a recognized character's suggestions mix doubtful phrases and phrases already attributed to
-        // it; «No» marks one «No es de la lista» and another takes its place.
-        if (voices.Panel is CharacterPanel mando && language == "es")
+        // D224 with D90 and D92: on a suggestion card, «No» stores «No es de la lista» and keeps the card; «Confirmar y siguiente» moves on
+        // and «Deshacer» brings it back without its answer; «Es Mando, con ruido» keeps the phrase his without a new reference.
+        if (voices.Panel is CharacterPanel mando && language == "es" && mando.Deck.Card is { } card)
         {
-            if (!mando.Suggestions.Any(s => s.Dto.Attributed)) _problems.Add("51: Mando's suggestions have none already attributed to him (D90)");
-            if (mando.Suggestions.FirstOrDefault() is { } first)
-            {
-                first.NoCommand.Execute(null);
-                await Settle(1200);
-                var label = (await Client.VoicesAsync(mandalorian, 500, first.Dto.ItemId)).Pool.FirstOrDefault(p => p.Id == first.Id)?.Label;
-                if (!mando.HasRejected) _problems.Add("51: «No» offered no «Deshacer» (review 2)");
-                var detail = await Client.VoiceAsync(mandalorian, mando.VoiceId);
-                if (detail.Suggestions.Any(s => s.Id == first.Id)) _problems.Add("51: «No» left the suggestion in place (D90)");
-                if (label is not PhraseLabelKind.Other) _problems.Add($"51: «No» stored {label?.ToString() ?? "nothing"} instead of «No es de la lista» (D90)");
-                Shot("51-personaje-deshacer-es");
-                mando.UndoRejectCommand.Execute(null);
-                await Settle(1200);
-                if (mando.HasRejected || (await Client.VoicesAsync(mandalorian, 500, first.Dto.ItemId)).Pool.FirstOrDefault(p => p.Id == first.Id)?.Label is not null)
-                    _problems.Add("51: «Deshacer» did not remove the answer (review 2)");
-            }
-            // D92: «Es Mando, con ruido» keeps the phrase his without a new reference, and «Deshacer» undoes it.
-            if (mando.Suggestions.FirstOrDefault() is { } noisy)
+            var id = card.Id;
+            var item = mando.Deck.Current!.ItemId;
+            card.Answers[3].Command.Execute(null);
+            await Settle(1200);
+            var label = (await Client.VoicesAsync(mandalorian, 500, item)).Pool.FirstOrDefault(p => p.Id == id)?.Label
+                ?? (await Client.MomentPhrasesAsync(mandalorian, item, mando.Deck.Current.StartMs, mando.Deck.Current.EndMs)).Phrases.FirstOrDefault(p => p.Id == id)?.Label;
+            if (label is not PhraseLabelKind.Other) _problems.Add($"51: «No» stored {label?.ToString() ?? "nothing"} instead of «No es de la lista» (D90)");
+            if (mando.Deck.Current?.Id != id) _problems.Add("51: an answer changed the card (D224)");
+            mando.Deck.ConfirmCommand.Execute(null);
+            await Settle(1500);
+            if (!mando.Deck.HasLast || mando.Deck.Current?.Id == id) _problems.Add("51: «Confirmar y siguiente» did not move on (D224)");
+            Shot("51-personaje-deshacer-es");
+            mando.Deck.UndoCommand.Execute(null);
+            await Settle(1500);
+            if (mando.Deck.Current?.Id != id || mando.Deck.Card?.IsAnswered == true) _problems.Add("51: «Deshacer» did not bring the card back without its answer (D224)");
+            if (mando.Deck.Card is { } again)
             {
                 var references = (await Client.VoiceAsync(mandalorian, mando.VoiceId)).References.Count;
-                noisy.NoisyCommand.Execute(null);
+                again.Answers[1].Command.Execute(null);
                 await Settle(1200);
-                var detail = await Client.VoiceAsync(mandalorian, mando.VoiceId);
-                var stored = (await Client.VoicesAsync(mandalorian, 500, noisy.Dto.ItemId)).Pool.FirstOrDefault(p => p.Id == noisy.Id)?.Label;
-                if (detail.References.Count != references || detail.Suggestions.Any(s => s.Id == noisy.Id) || !mando.HasRejected
-                    || stored is not (null or PhraseLabelKind.Noisy))
-                    _problems.Add($"51: «Es Mando, con ruido» did not keep the phrase his without a reference (D92): {stored}");
+                if ((await Client.VoiceAsync(mandalorian, mando.VoiceId)).References.Count != references || mando.Deck.Card?.IsAnswered != true)
+                    _problems.Add("51: «Es Mando, con ruido» did not keep the phrase his without a reference (D92)");
                 Shot("51-personaje-con-ruido-es");
-                mando.UndoRejectCommand.Execute(null);
+                again.Answers[1].Command.Execute(null);
                 await Settle(1200);
-                if (mando.HasRejected) _problems.Add("51: «Deshacer» after «con ruido» did not work (D92)");
             }
         }
 
@@ -316,24 +311,27 @@ sealed partial class Renderer
         var project = await VoicesTabAsync(mandalorian);
         var voices = project.Voices;
         var pool = (PoolPanel)voices.Panel!;
-        var row = pool.Rows.FirstOrDefault(r => r.Dto.Label is null && VoiceFakes.Speaker(r.Dto.Text) == "Kuiil");
-        if (row is null) _problems.Add("check: no Kuiil sample to assign");
+        var row = pool.Deck.Card;
+        if (row is null) _problems.Add("check: no sample card to assign (D224)");
         else
         {
             var kuiil = voices.Data!.Voices.First(v => v.Name == "Kuiil").Id;
-            row.ChipCommand.Execute(row.Chips.First(c => c.VoiceId == kuiil));
+            row.Answers.First(a => a.VoiceId == kuiil).Command.Execute(null);
             await Settle(1200);
             var stored = (await Client.VoicesAsync(mandalorian, 200)).Pool.FirstOrDefault(p => p.Id == row.Id);
-            if (stored is not { Label: PhraseLabelKind.Voice } || stored.VoiceId != kuiil) _problems.Add($"check: the Kuiil chip stored {stored?.Label} {stored?.VoiceId}");
-            if (!row.Chips.First(c => c.VoiceId == kuiil).IsAssigned) _problems.Add("check: the Kuiil chip is not highlighted after the refresh");
+            if (stored is not { Label: PhraseLabelKind.Voice } || stored.VoiceId != kuiil) _problems.Add($"check: the Kuiil answer stored {stored?.Label} {stored?.VoiceId}");
+            if (!row.Answers.First(a => a.VoiceId == kuiil).IsOn) _problems.Add("check: the Kuiil answer is not highlighted after the refresh");
+            if (pool.Deck.Card?.Id != row.Id) _problems.Add("check: the answer changed the card (D224)");
+            await Client.SetPhraseLabelAsync(mandalorian, row.Id, new PhraseLabelRequest(null, null, null));
+            await Settle(800);
         }
         // «+ Otro personaje» with a character's name means that character (review 16); a taken name is
         // refused only when a character is added or renamed (sheet case 8, the name dialog).
-        var naming = pool.Rows.FirstOrDefault(r => r.Dto.Label is null);
+        var naming = pool.Deck.Card;
         if (naming is not null)
         {
             var count = voices.Data!.Voices.Count;
-            naming.ChipCommand.Execute(naming.Chips.First(c => c.IsAdd));
+            naming.Answers.First(a => a.IsAdd).Command.Execute(null);
             naming.NewName = "mando";
             naming.ConfirmNameCommand.Execute(null);
             await Settle(1200);
@@ -381,6 +379,48 @@ sealed partial class Renderer
             if (after.Answered.Count != 1 || after.Voices.FirstOrDefault()?.State != VoiceState.AnsweredOnly) _problems.Add("check: the answer was not stored");
             if (project.Voices.Panel is not CharacterPanel { Answered.Count: 1 }) _problems.Add("check: the answered character is not shown");
             Shot("51-respondida-es");
+        }
+    }
+
+    /// <summary>n2.14: in a project of one file where two voices speak every 3.5 s, so a card's moment holds other phrases, two of them
+    /// answered one right after the other both show answered at once, stay answered through the refreshes that follow (a load of the
+    /// phrases already on its way must not take an answer back), and are stored.</summary>
+    async Task CheckMomentAnswersAsync(VoiceFakes fakes, string originals)
+    {
+        var project = (await Client.CreateProjectAsync("Momentos", "game-communication")).Id;
+        var file = fakes.File(originals, "Momentos.mkv", "moments", VoiceFakes.Script(40, 3.5, ("Mando", 1), ("Cara Dune", 1)));
+        await PrepareAsync(project, file, "Momentos", items => items.All(i => i.Preparation == PreparationState.Prepared));
+        var view = await VoicesTabAsync(project);
+        if (view.Voices.Panel is not PoolPanel pool) { _problems.Add("check n2.14: no samples to assign in «Momentos»"); return; }
+        await Settle(1000);
+        var neighbours = pool.Deck.Rows.OfType<MomentPhraseRow>().Where(r => r.Dto.Label is null).Take(2).ToList();
+        // «Saltar» until a card whose moment holds two other phrases nobody answered.
+        for (var skips = 0; neighbours.Count < 2 && skips < 60 && pool.Deck.HasCard; skips++)
+        {
+            pool.Deck.SkipCommand.Execute(null);
+            await Settle(700);
+            neighbours = pool.Deck.Rows.OfType<MomentPhraseRow>().Where(r => r.Dto.Label is null).Take(2).ToList();
+        }
+        if (neighbours.Count < 2) _problems.Add($"check: the card's moment has {neighbours.Count} other phrases to answer, 2 needed (n2.14)");
+        else
+        {
+            foreach (var each in neighbours) each.ChipCommand.Execute(each.Chips.First(c => c.Kind == SpeakerChipKind.Mixed));
+            if (!neighbours.All(n => n.Chips.First(c => c.Kind == SpeakerChipKind.Mixed).IsAssigned)) _problems.Add("check: an answer to another phrase of the moment did not show at once (n2.14)");
+            for (var i = 0; i < 100; i++)
+            {
+                await Settle(20);
+                var shown = pool.Deck.Rows.OfType<MomentPhraseRow>().Where(r => neighbours.Any(n => n.Id == r.Id)).ToList();
+                if (shown.Count != 2 || !shown.All(r => r.Chips.First(c => c.Kind == SpeakerChipKind.Mixed).IsAssigned))
+                {
+                    _problems.Add($"check: an answer to another phrase of the moment went away during the refreshes, after {(i + 1) * 20} ms (n2.14)");
+                    break;
+                }
+            }
+            var card = pool.Deck.Current!;
+            var stored = (await Client.MomentPhrasesAsync(project, card.ItemId, card.StartMs, card.EndMs)).Phrases;
+            if (!neighbours.All(n => stored.FirstOrDefault(p => p.Id == n.Id)?.Label == PhraseLabelKind.Mixed)) _problems.Add("check: the two answers were not both stored (n2.14)");
+            foreach (var each in neighbours) await Client.SetPhraseLabelAsync(project, each.Id, new PhraseLabelRequest(null, null, null));
+            await Settle(800);
         }
     }
 
@@ -621,6 +661,9 @@ sealed class VoiceFakes
                 return Task.FromResult(long.Parse(System.IO.File.ReadAllText((string)args[0]!).Split(' ')[2]));
             case "DecodeTrackAsync":
                 return Task.FromResult(new byte[(long)args[3]! * 48 * 2]);
+            // N2 (163 A): the renders have no video to cut; the card says the source has none.
+            case "CutVideoAsync":
+                return Task.FromResult(false);
             default: throw new NotSupportedException(method.Name);
         }
     }

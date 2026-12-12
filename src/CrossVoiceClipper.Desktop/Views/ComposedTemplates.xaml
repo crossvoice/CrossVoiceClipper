@@ -1,0 +1,188 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+                    xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+                    xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels">
+  <!-- N2 (156 A, 158 A): what the Library's composed detail and the Compositor's editor share: the violet «Compuesta» mark, a small
+       round ▶ and a piece's row with its takes. -->
+
+  <!-- A round play button that binds PlayIcon, IsPlaying and PlayTooltip (as the Library's). -->
+  <Style x:Key="ComposedPlay" TargetType="Button">
+    <Setter Property="Width" Value="32"/>
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="ToolTip" Value="{Binding PlayTooltip}"/>
+    <Setter Property="AutomationProperties.Name" Value="{Binding PlayTooltip}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Grid Background="Transparent">
+        <Ellipse x:Name="Ring" Fill="{DynamicResource Clipper.Surface}" Stroke="{DynamicResource Clipper.Border}" StrokeThickness="1"/>
+        <Path x:Name="Mark" Data="{Binding PlayIcon}" Fill="{DynamicResource Clipper.Text}" Width="11" Height="11" Stretch="Uniform" Margin="2,0,0,0"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Clipper.Focus}"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Clipper.Disabled}"/></Trigger>
+        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+          <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter TargetName="Mark" Property="Margin" Value="0"/>
+        </DataTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- The violet «Compuesta» mark (n2 build.py .comp). -->
+  <Style x:Key="ComposedChip" TargetType="Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource Clipper.VioletBorder}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="8,1,8,2"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <DataTemplate x:Key="ComposedMark">
+    <Border Style="{StaticResource ComposedChip}">
+      <StackPanel Orientation="Horizontal">
+        <ui:Icon Data="{x:Static ui:Icons.Puzzle}" Foreground="{DynamicResource Clipper.Violet}" Size="12" Margin="0,0,5,0"/>
+        <TextBlock Text="{l:Loc Clips.Composed.Mark}" Foreground="{DynamicResource Clipper.Violet}" FontSize="12" TextWrapping="NoWrap"/>
+      </StackPanel>
+    </Border>
+  </DataTemplate>
+
+  <!-- A take arrow: a bare chevron. -->
+  <Style x:Key="TakeArrow" TargetType="Button" BasedOn="{StaticResource Clipper.IconButton}">
+    <Setter Property="Width" Value="24"/>
+    <Setter Property="Height" Value="24"/>
+    <Setter Property="MinHeight" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+
+  <!-- «Recambios»: a compact toggle, blue while open. -->
+  <Style x:Key="ReplacementsToggle" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+      <Border x:Name="Frame" Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="6" Padding="9,4">
+        <ContentPresenter VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Secondary}"/></Trigger>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+          <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+        </Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <!-- A piece of a composed line (156 A, 158 A): number, words, where they come from, ‹ toma k de n › and ▶. -->
+  <DataTemplate x:Key="PieceRowTemplate">
+    <StackPanel Margin="0,0,0,6">
+    <Border Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Padding="12,7"
+            AutomationProperties.Name="{Binding Title}">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid Width="24" Height="24" Margin="0,0,12,0" VerticalAlignment="Center">
+          <Ellipse x:Name="Badge" Fill="{DynamicResource Clipper.Accent}"/>
+          <TextBlock Text="{Binding Number}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Clipper.OnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Strong}" FontSize="14" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+          <TextBlock Text="{Binding Source}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,1,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+          <Button Style="{StaticResource TakeArrow}" Command="{Binding PreviousTakeCommand}" ToolTip="{l:Loc Clips.Composed.PreviousTake}" AutomationProperties.Name="{l:Loc Clips.Composed.PreviousTake}"
+                  Visibility="{Binding HasTakes, Converter={x:Static ui:Converters.TrueToVisible}}">
+            <ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Size="12"/>
+          </Button>
+          <StackPanel VerticalAlignment="Center" Margin="4,0">
+            <TextBlock Text="{Binding TakeText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding CleanText}" Style="{StaticResource Clipper.SmallMuted}" FontSize="11" HorizontalAlignment="Center"
+                       Visibility="{Binding HasClean, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          </StackPanel>
+          <Button Style="{StaticResource TakeArrow}" Command="{Binding NextTakeCommand}" ToolTip="{l:Loc Clips.Composed.NextTake}" AutomationProperties.Name="{l:Loc Clips.Composed.NextTake}"
+                  Visibility="{Binding HasTakes, Converter={x:Static ui:Converters.TrueToVisible}}">
+            <ui:Icon Data="{x:Static ui:Icons.ChevronRight}" Size="12"/>
+          </Button>
+        </StackPanel>
+        <!-- «Recambios» (158 A, «like Lego»): only in the Compositor's editor. -->
+        <ToggleButton Grid.Column="3" Style="{StaticResource ReplacementsToggle}" IsChecked="{Binding ShowReplacements}" Margin="0,0,10,0" VerticalAlignment="Center"
+                      Visibility="{Binding CanReplace, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="PieceReplacements">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Puzzle}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Composer.Editor.Replacements}" FontSize="12"/></StackPanel>
+        </ToggleButton>
+        <!-- D219: the piece's edges by hand. -->
+        <ToggleButton Grid.Column="4" Style="{StaticResource ReplacementsToggle}" IsChecked="{Binding ShowEdges}" Margin="0,0,10,0" VerticalAlignment="Center" AutomationProperties.AutomationId="PieceEdges">
+          <TextBlock Text="{l:Loc Clips.Composed.Edges}" FontSize="12"/>
+        </ToggleButton>
+        <Button Grid.Column="5" Style="{StaticResource ComposedPlay}" Command="{Binding PlayCommand}"/>
+      </Grid>
+    </Border>
+    <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1,0,1,1" CornerRadius="0,0,7,7" Padding="14,8" Margin="18,0,0,0"
+            Visibility="{Binding ShowEdges, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="PieceEdgesPanel">
+      <!-- 162 C: the piece's edges dragged on its file's waveform, in the style of the Library's clip editor. -->
+      <StackPanel>
+        <TextBlock Text="{l:Loc Clips.Composed.EdgesHelp}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <Grid Margin="0,0,0,8">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Clipper.SegmentFrame}" Height="34">
+            <StackPanel Orientation="Horizontal">
+              <!-- No group name: the two radios group by their panel, one pair per row. -->
+              <RadioButton Style="{StaticResource Clipper.Segment}" IsChecked="{Binding IsClipView}" Content="{l:Loc Clips.Edit.ClipView}" AutomationProperties.AutomationId="PieceEdgesClipView"/>
+              <RadioButton Style="{StaticResource Clipper.Segment}" IsChecked="{Binding IsContextView}" Content="{l:Loc Clips.Edit.ContextView}" BorderThickness="0" AutomationProperties.AutomationId="PieceEdgesContextView"/>
+            </StackPanel>
+          </Border>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="{Binding EdgeStartText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" AutomationProperties.AutomationId="PieceEdgeStart"/>
+            <TextBlock Text=" · " Style="{StaticResource Clipper.SecondaryText}" FontSize="12"/>
+            <TextBlock Text="{Binding EdgeEndText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" AutomationProperties.AutomationId="PieceEdgeEnd"/>
+          </StackPanel>
+        </Grid>
+        <ui:Waveform Height="96" Peaks="{Binding Peaks}" Duration="{Binding ViewDuration, Mode=OneWay}" ShowRange="True"
+                     RangeStart="{Binding RangeStart, Mode=TwoWay}" RangeEnd="{Binding RangeEnd, Mode=TwoWay}" Position="{Binding PlayPosition, Mode=TwoWay}"
+                     OriginalStart="{Binding OriginalStart, Mode=OneWay}" OriginalEnd="{Binding OriginalEnd, Mode=OneWay}"
+                     MinRange="{x:Static vm:PieceRow.MinPieceMs}" RangeCommittedCommand="{Binding CommitEdgesCommand}" AutomationProperties.AutomationId="PieceEdgesWaveform"/>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="10,5" Command="{Binding PlayCommand}" Margin="0,0,8,0" AutomationProperties.AutomationId="PieceEdgesListen">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{Binding PlayIcon}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Clips.Edit.Listen}" FontSize="13"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Clipper.Compact}" Command="{Binding ResetEdgesCommand}" Margin="0,0,8,0" AutomationProperties.AutomationId="PieceEdgesReset">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Undo}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Clips.Composed.ResetEdges}"/></StackPanel>
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1,0,1,1" CornerRadius="0,0,7,7" Padding="14,8" Margin="18,0,0,0"
+            Visibility="{Binding ShowReplacements, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="PieceTakes">
+      <StackPanel>
+        <TextBlock Text="{l:Loc Composer.Editor.ReplacementsHelp}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"/>
+        <TextBlock Text="{l:Loc Composer.Editor.NoReplacements}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12"
+                   Visibility="{Binding HasNoReplacements, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        <ItemsControl ItemsSource="{Binding Takes}" Focusable="False" Visibility="{Binding HasTakes, Converter={x:Static ui:Converters.TrueToVisible}}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,1,0,0" Padding="0,5">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Source}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding CleanText}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
+                  <Button Grid.Column="2" Style="{StaticResource ComposedPlay}" Width="28" Height="28" Command="{Binding PlayCommand}" Margin="0,0,10,0"/>
+                  <Button Grid.Column="3" Style="{StaticResource Clipper.Compact}" Command="{Binding UseCommand}" Content="{l:Loc Composer.Editor.Use}"
+                          Visibility="{Binding NotInUse, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                  <TextBlock Grid.Column="3" Text="{l:Loc Composer.Editor.InUse}" Foreground="{DynamicResource Clipper.Active}" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center"
+                             Visibility="{Binding IsInUse, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsTeal}" Value="True"><Setter TargetName="Badge" Property="Fill" Value="{DynamicResource Clipper.Teal}"/></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+</ResourceDictionary>

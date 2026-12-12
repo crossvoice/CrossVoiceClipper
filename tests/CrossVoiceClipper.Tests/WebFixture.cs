@@ -47,6 +47,11 @@ namespace CrossVoiceClipper.Tests;
 /// of the user's own, «MP3 para Discord». The export folder is the fixture's own «Exportaciones», never the user's. The encoder can be
 /// held: «hold-export» on the input holds the next export's encoding after its first file and answers «held-export», «release-export» lets it go. «Escape from Tarkov» has no
 /// character, so it has nothing to export.</item>
+/// <item><c>composer</c> (N2): the same fakes with the tests' fake language model for lines (ComposerTests.FakeComposer): «Mandalorian»
+/// with one episode answered as Mando's, whose audio has a pause around every word (but «Talking all at once», said in fluent speech), and
+/// only «follow», «thanks» and «insult» active; automatic composition is on for the project (off in Ajustes), so the pass composed lines
+/// pending, and a line typed in the Compositor waits without a category. The model then answers the Compositor's requests with a fixed
+/// list. «Escape from Tarkov» has no clips.</item>
 /// <item><c>reports</c> (L3.7): the first start done, «Mandalorian» and «Escape from Tarkov», and the diagnostics of an afternoon: two errors
 /// that name the project and the library (one with a tool's text, which the copied diagnostics leave out), a warning and an information
 /// event. The latest release is a file of the fixture's own, 9.0.0 (newer than any real version), so the version notice shows.</item>
@@ -105,19 +110,29 @@ static class WebFixture
             Encoder.GateAfterFiles = 1;
             exportsOptions = new ExportOptions { DefaultFolder = Path.Combine(data, "Exportaciones"), Encoder = Encoder };
         }
+        if (scenario == "composer")
+        {
+            voices = new VoicesOptions { Preparer = ComposerPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+            extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200), Composer = Composer, ComposePerCategory = 3 };
+        }
         if (scenario == "library")
         {
             voices = new VoicesOptions { Preparer = LibraryPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
             extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
         }
-        if (scenario is "sources" or "voices" or "extraction" or "library" or "exports")
+        if (scenario is "sources" or "voices" or "extraction" or "library" or "exports" or "composer")
         {
             var language_ = new AcquisitionTests.FakeLanguage();
             // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
             language_.Piece = i => language_.Calls == 2 && i >= 3 ? new LanguagePiece("es", 0.95) : new LanguagePiece("en", 0.97);
             var links = new AcquisitionTests.FakeLinks();
             links.Refuse["https://www.youtube.com/playlist?list=PL0000"] = ErrorCodes.LinkPlaylist;
-            sources = new SourcesOptions { Media = new AcquisitionTests.FakeMedia(), Language = language_, Links = links, WatchSettle = TimeSpan.FromMilliseconds(300) };
+            // N2 (163 A, 164 A): «Vídeo del momento» plays a real (synthetic) video in the voices checks.
+            var media = new AcquisitionTests.FakeMedia
+            {
+                VideoFixture = scenario == "voices" ? Path.Combine(AppContext.BaseDirectory, "Fixtures", "moment-video.webm") : null,
+            };
+            sources = new SourcesOptions { Media = media, Language = language_, Links = links, WatchSettle = TimeSpan.FromMilliseconds(300) };
         }
         var release = Path.Combine(data, "latest-release.json");
         if (scenario == "reports")
@@ -140,7 +155,7 @@ static class WebFixture
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports"))
+        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports" or "composer"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
             if (scenario is "projects" or "reports")
@@ -156,6 +171,7 @@ static class WebFixture
         if (scenario == "extraction") SeedExtraction(engine, data, language, library);
         if (scenario == "library") SeedLibrary(engine, data, language, library);
         if (scenario == "exports") SeedExports(engine, data, language, library);
+        if (scenario == "composer") SeedComposer(engine, data, language, library);
         if (scenario == "reports") SeedReports(engine, data, library);
         if (scenario is "empty" or "projects" or "ready" or "below-floor") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
@@ -186,6 +202,24 @@ static class WebFixture
                     Console.Out.Flush();
                 }
                 if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
+                // D229: the «composer» scenario's next Compositor request reviews one line good and the rest low, and its second round
+                // waits, so its live console can be seen; «release-compose» lets it end.
+                // D232: «hold-compose <stage>» holds it at that grounded stage, its low lines' review naming the turn as the part that fails.
+                if (line.Trim() == "hold-compose" || line.StartsWith("hold-compose ", StringComparison.Ordinal))
+                {
+                    HoldCompose(line.Trim() is { Length: > 13 } stage ? stage[13..].Trim() : null);
+                    Console.Out.WriteLine("held-compose");
+                    Console.Out.Flush();
+                }
+                if (line.Trim() == "release-compose")
+                {
+                    var held = ComposeGate;
+                    ComposeGate = null;
+                    Composer.Scores = null;
+                    Composer.Reasons = null;
+                    Composer.BeforeRequestRound = null;
+                    held?.TrySetResult();
+                }
             }
         }), app.WaitForShutdownAsync());
         await app.StopAsync();
@@ -412,6 +446,116 @@ static class WebFixture
         if (seeded.Due == 0 || seeded.Rejected != 1 || seeded.Pending != 2 || seeded.Published != 5 || seeded.Total != 7
             || seeded.Clips.Count(c => c.Reviewed && c.State == ClipState.Published) != 1) throw new InvalidOperationException(
             $"the library scenario: {seeded.Published} published, {seeded.Pending} pending, {seeded.Rejected} rejected, {seeded.Due} due");
+        engine.CloseProject(mando);
+    }
+
+    /// <summary>N2: the «composer» scenario's language model for lines.</summary>
+    static readonly ComposerTests.FakeComposer Composer = new();
+    static TaskCompletionSource? ComposeGate;
+
+    static void HoldCompose(string? stage = null)
+    {
+        var gate = ComposeGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var rounds = 0;
+        Composer.Scores = line => line.StartsWith("Follow me now", StringComparison.Ordinal) ? 8 : 4;
+        if (stage is not null) Composer.Reasons = line => line.StartsWith("Follow me now", StringComparison.Ordinal) ? "none - fake" : "turn - fake";
+        Composer.BeforeRequestRound = ask =>
+        {
+            if (Interlocked.Increment(ref rounds) < 2) return Task.CompletedTask;
+            // D232: the grounded composer says which stage it is in before it asks the model.
+            if (stage is not null) ask.Stage?.Invoke(stage);
+            return gate.Task;
+        };
+    }
+
+    /// <summary>N2: Mando's lines in the «composer» scenario's episode: «follow», «thanks» and «friend» said more than once (so their pieces
+    /// have takes), «maybe» left pending by the check, and one line said in fluent speech.</summary>
+    static readonly List<VoiceTests.Line> ComposerLines =
+    [
+        new(5, 7, "Follow me now", "mando"),
+        new(10, 12, "Thanks for the help friend", "mando"),
+        new(15, 17, "Stay down womp rat", "mando"),
+        new(20, 22, "I can pay handsomely", "mando"),
+        new(25, 27, "Follow the light", "mando"),
+        new(30, 32, "Thanks again friend", "mando"),
+        new(35, 37, "Maybe follow the river", "mando"),
+        new(40, 42, "Talking all at once", "mando"),
+    ];
+    const string FluentLine = "Talking all at once";
+
+    static VoiceTests.FakePreparer ComposerPreparer()
+    {
+        var preparer = new VoiceTests.FakePreparer();
+        preparer.Scripts["cmp1"] = ComposerLines;
+        return preparer;
+    }
+
+    /// <summary>N2: the episode's audio as loud only inside each word, with a pause at every edge (ComposerTests' rule), but the fluent line,
+    /// whose words touch: every word and run can be cut except inside that line.</summary>
+    static void QuietBetweenWords(string folder, long durationMs)
+    {
+        var peaks = new byte[durationMs / 10];
+        foreach (var line in ComposerLines)
+        {
+            var words = line.Text.Split(' ');
+            var step = (line.End - line.Start) / words.Length;
+            for (var i = 0; i < words.Length; i++)
+            {
+                var start = (long)((line.Start + i * step) * 1000);
+                var end = (long)((line.Start + (i + 1) * step - 0.01) * 1000);
+                var (from, to) = line.Text == FluentLine ? (start - 60, end + 60) : (start + 110, end - 110);
+                for (var f = from / 10; f < to / 10 && f < peaks.Length; f++) peaks[f] = 200;
+            }
+        }
+        foreach (var file in Directory.GetFiles(folder, "*.peaks", SearchOption.AllDirectories)) File.WriteAllBytes(file, peaks);
+    }
+
+    /// <summary>N2: the «composer» scenario, extracted and composed before the Host starts.</summary>
+    static void SeedComposer(ClipperEngine engine, string data, string language, string library)
+    {
+        engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        var season = Path.Combine(data, "media", "Temporada 1");
+        Directory.CreateDirectory(season);
+        File.WriteAllText(Path.Combine(season, "S01E01.mkv"), AcquisitionTests.FakeMedia.Content("cmp1", 600_000));
+        var mando = engine.CreateProject("Mandalorian", BuiltInTemplates.GameCommunication).Id;
+        engine.CreateProject("Escape from Tarkov", BuiltInTemplates.GameCommunication);
+        engine.AddSources(mando, new SourceAddRequest(SourceKind.Folder, [season], null));
+        engine.OpenProject(mando);
+        void Until(Func<bool> done, string what)
+        {
+            var until = DateTime.UtcNow.AddSeconds(30);
+            while (!done())
+            {
+                if (DateTime.UtcNow > until) throw new TimeoutException("the composer scenario: " + what);
+                Thread.Sleep(50);
+            }
+        }
+        Until(() => engine.GetSources(mando).Sources.SelectMany(s => s.Items).Count(i => i.Preparation == PreparationState.Prepared) == 1, "not prepared");
+        QuietBetweenWords(Path.Combine(library, "Mandalorian"), 600_000);
+        string[] active = ["follow", "thanks", "insult"];
+        foreach (var category in engine.GetProjectCategories(mando).Categories.Where(c => !active.Contains(c.Category.Id)))
+            engine.SetCategoryEnabled(mando, category.Category.Id, false);
+        engine.SetProjectComposition(mando, true);
+        var voice = engine.AddVoice(mando, new VoiceCreateRequest("Mando")).Id;
+        engine.AddVoice(mando, new VoiceCreateRequest("Cara Dune"));
+        foreach (var item in engine.GetSources(mando).Sources.SelectMany(s => s.Items))
+            engine.AnswerSource(mando, item.Id, new SourceAnswerRequest(voice, null));
+        engine.StartExtraction(mando);
+        Until(() => engine.GetExtraction(mando).Items is { Count: 1 } items && items.All(i => i.Stage == ExtractionStage.Done), "not extracted");
+        Until(() => engine.GetExtraction(mando).Composition is { Stage: CompositionStage.Done }, "not composed");
+        // A line written in the Compositor, sent to the Library without a category (159 B).
+        var typed = engine.CoverLine(mando, new ComposerLineRequest(voice, "thanks friend follow"));
+        engine.SaveComposedAsync(mando, new ComposerMontageRequest(voice, typed.Pieces.Select(p => new ComposedPieceRef(p.ItemId, p.StartMs, p.EndMs)).ToList(),
+            ComposedOrigin.Typed, null), CancellationToken.None).GetAwaiter().GetResult();
+        var seeded = engine.GetClips(mando);
+        var composed = seeded.Clips.Where(c => c.Composed).ToList();
+        if (typed.Missing.Count > 0 || typed.Pieces.Count != 3 || composed.Count(c => c.CategoryId is null) != 1 || composed.Count(c => c.CategoryId is not null) == 0
+            || seeded.Clips.Count(c => !c.Composed && c.State == ClipState.Published) == 0 || engine.GetComposer(mando).Characters.Count != 1)
+            throw new InvalidOperationException($"the composer scenario: {typed.Pieces.Count} pieces, {composed.Count} composed, {seeded.Published} published");
+        // The Compositor's requests get a fixed list of lines of two runs each: three, three more, and one with a word Mando never said,
+        // after the model's idea for the next line, which «Ver el modelo» shows and is never montaged.
+        Composer.Lines = _ => ["idea: Mando thanks a friend and asks him to follow", "follow me now thanks for the help friend", "stay down womp rat friend", "i can pay handsomely thanks",
+            "thanks again friend follow the light", "follow the light stay down", "talking all at once thanks", "cookies please"];
         engine.CloseProject(mando);
     }
 

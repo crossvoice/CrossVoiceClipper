@@ -167,6 +167,16 @@ public sealed class HostClient : IDisposable
         Send<ProjectSourcesDto>(HttpMethod.Delete, $"api/projects/{id:D}/sources/{sourceId:D}", null, ct);
     public Task<ProjectSourcesDto> RetrySourceAsync(Guid id, Guid sourceId, CancellationToken ct = default) =>
         Send<ProjectSourcesDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/{sourceId:D}/retry", null, ct);
+    /// <summary>D235 (170 C): «Mantener y no avisar más», «Excluir del proyecto» or «Incluir de nuevo», the selection's counts and
+    /// «Quitarlos del proyecto», for several files of a folder.</summary>
+    public Task<ProjectSourcesDto> KeepGoneItemsAsync(Guid id, Guid sourceId, SourceItemsRequest request, CancellationToken ct = default) =>
+        Send<ProjectSourcesDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/{sourceId:D}/items/keep", request, ct);
+    public Task<ProjectSourcesDto> SetItemsExcludedAsync(Guid id, Guid sourceId, SourceItemsExcludeRequest request, CancellationToken ct = default) =>
+        Send<ProjectSourcesDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/{sourceId:D}/items/exclude", request, ct);
+    public Task<SourceItemsImpactDto> ItemsImpactAsync(Guid id, Guid sourceId, SourceItemsRequest request, CancellationToken ct = default) =>
+        Send<SourceItemsImpactDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/{sourceId:D}/items/impact", request, ct);
+    public Task<ProjectSourcesDto> RemoveItemsAsync(Guid id, Guid sourceId, SourceItemsRequest request, CancellationToken ct = default) =>
+        Send<ProjectSourcesDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/{sourceId:D}/items/remove", request, ct);
     public Task<ProjectSourcesDto> SetSourceLanguageAsync(Guid id, Guid sourceId, SourceLanguageRequest request, CancellationToken ct = default) =>
         Send<ProjectSourcesDto>(HttpMethod.Put, $"api/projects/{id:D}/sources/{sourceId:D}/language", request, ct);
     public Task<ProjectSourcesDto> SetSourceRangeAsync(Guid id, Guid sourceId, SourceRangeRequest request, CancellationToken ct = default) =>
@@ -210,6 +220,15 @@ public sealed class HostClient : IDisposable
         Send<object>(HttpMethod.Put, $"api/projects/{id:D}/sources/items/{itemId:D}/answer", request, ct);
     public Task DeclineSingleVoiceAsync(Guid id, Guid itemId, CancellationToken ct = default) =>
         Send<object>(HttpMethod.Post, $"api/projects/{id:D}/sources/items/{itemId:D}/decline-single", null, ct);
+    /// <summary>N2 (163 A): «Vídeo del momento», the phrase's moment cut from its original (the MP4 is on this PC).</summary>
+    public Task<MomentVideoDto> MomentVideoAsync(Guid id, Guid itemId, long phraseStartMs, long phraseEndMs, CancellationToken ct = default) =>
+        Get<MomentVideoDto>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/moment?start={phraseStartMs}&end={phraseEndMs}"), ct);
+    /// <summary>N2 (164 A): «Otras frases de este momento».</summary>
+    public Task<MomentPhrasesDto> MomentPhrasesAsync(Guid id, Guid itemId, long phraseStartMs, long phraseEndMs, CancellationToken ct = default) =>
+        Get<MomentPhrasesDto>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/moment/phrases?start={phraseStartMs}&end={phraseEndMs}"), ct);
+    /// <summary>«Abrir en mi reproductor»: the original opened with the system's own program.</summary>
+    public Task OpenOriginalAsync(Guid id, Guid itemId, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Post, $"api/projects/{id:D}/sources/items/{itemId:D}/open-original", null, ct);
     public Task<ModelsDto> ChooseGpuAsync(string uuid, CancellationToken ct = default) =>
         Send<ModelsDto>(HttpMethod.Post, "api/models/gpu", new GpuChoiceRequest(uuid), ct);
 
@@ -249,8 +268,37 @@ public sealed class HostClient : IDisposable
         Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/undo", null, ct);
     public Task<ClipLibraryDto> ReclassifyAsync(Guid id, CancellationToken ct = default) =>
         Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reclassify", null, ct);
-    public Task<ClipLibraryDto> ReextractLibraryAsync(Guid id, bool keepReviewed, CancellationToken ct = default) =>
-        Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reextract", new LibraryReextractRequest(keepReviewed), ct);
+    public Task<ClipLibraryDto> ReextractLibraryAsync(Guid id, bool keepReviewed, Guid? voiceId = null, CancellationToken ct = default) =>
+        Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reextract", new LibraryReextractRequest(keepReviewed, voiceId), ct);
+
+    // N2: the phrase composer (D212).
+    public Task<ComposerDto> ComposerAsync(Guid id, CancellationToken ct = default) => Get<ComposerDto>($"api/projects/{id:D}/composer", ct);
+    public Task<InventoryDto> InventoryAsync(Guid id, Guid voiceId, CancellationToken ct = default) =>
+        Get<InventoryDto>($"api/projects/{id:D}/composer/voices/{voiceId:D}/inventory", ct);
+    public Task<ComposerProposalsDto> ProposeAsync(Guid id, ComposerProposeRequest request, CancellationToken ct = default) =>
+        Send<ComposerProposalsDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/propose", request, ct, _stream);
+    /// <summary>D229: the project's running Compositor request, for its live console.</summary>
+    public Task<ComposerProgressDto> ComposerProgressAsync(Guid id, CancellationToken ct = default) =>
+        Get<ComposerProgressDto>($"api/projects/{id:D}/composer/progress", ct);
+    public Task<ComposedLineDto> CoverLineAsync(Guid id, ComposerLineRequest request, CancellationToken ct = default) =>
+        Send<ComposedLineDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/cover", request, ct);
+    /// <summary>A line's montage: 48 kHz mono 16-bit samples, at most 30 s.</summary>
+    public Task<byte[]> ComposedAudioAsync(Guid id, ComposerMontageRequest request, CancellationToken ct = default) =>
+        Send<byte[]>(HttpMethod.Post, $"api/projects/{id:D}/composer/audio", request, ct);
+    public Task<ClipChangeDto> SaveComposedAsync(Guid id, ComposerMontageRequest request, CancellationToken ct = default) =>
+        Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/save", request, ct);
+    public Task<ClipChangeDto> SetComposedPiecesAsync(Guid id, string clipId, ComposedPiecesRequest request, CancellationToken ct = default) =>
+        Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/pieces", request, ct);
+    public Task<ProjectCategoriesDto> SetProjectCompositionAsync(Guid id, bool? composition, CancellationToken ct = default) =>
+        Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/composition", new ProjectCompositionRequest(composition), ct);
+    /// <summary>«Ver el modelo» on «Frases compuestas» (D219): the composer's latest requests.</summary>
+    public Task<ComposerConsoleDto> ComposerConsoleAsync(Guid id, CancellationToken ct = default) =>
+        Get<ComposerConsoleDto>($"api/projects/{id:D}/composition/console", ct);
+    /// <summary>«Volver a componer» (D217): the pass's pending lines are composed again.</summary>
+    public Task<ExtractionDto> RecomposeAsync(Guid id, Guid? voiceId = null, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/composition/recompose" + (voiceId is { } v ? $"?voice={v:D}" : ""), null, ct);
+    public Task<ProcessingSettingsDto> DismissComposerNoticeAsync(CancellationToken ct = default) =>
+        Send<ProcessingSettingsDto>(HttpMethod.Post, "api/settings/composer-notice", null, ct);
 
     public Task<IReadOnlyList<DiagnosticEventDto>> DiagnosticsAsync(CancellationToken ct = default) => Get<IReadOnlyList<DiagnosticEventDto>>("api/diagnostics", ct);
     public Task ReportAsync(IReadOnlyList<DiagnosticEventDto> events, CancellationToken ct = default) => Send<object>(HttpMethod.Post, "api/diagnostics", new DiagnosticReportRequest(events), ct);

@@ -19,7 +19,12 @@
       </Border>
       <StackPanel Margin="22">
         <TextBlock x:Name="Question" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock x:Name="Consequence" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,8,0,0"/>
+        <TextBlock x:Name="Consequence" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <!-- An optional choice the action depends on (N2: «Volver a componer» for every character or one); the text above follows it. -->
+        <StackPanel x:Name="ChoicePanel" Margin="0,14,0,0" Visibility="Collapsed">
+          <TextBlock x:Name="ChoiceLabel" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,6"/>
+          <ComboBox x:Name="Choice" MinHeight="40" SelectionChanged="ChoiceChanged" AutomationProperties.AutomationId="ConfirmChoice"/>
+        </StackPanel>
         <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="ConfirmError"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
           <Button x:Name="CancelButton" Content="{l:Loc Common.Cancel}" IsCancel="True" IsDefault="True" Click="Cancel" Margin="0,0,10,0" AutomationProperties.AutomationId="ConfirmCancel"/>

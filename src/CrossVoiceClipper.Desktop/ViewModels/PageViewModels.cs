@@ -40,7 +40,7 @@ public static class AppVersion
         typeof(AppVersion).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
 }
 
-public enum ProjectTab { Summary, Sources, Voices, Extraction, Library, Export, Settings }
+public enum ProjectTab { Summary, Sources, Voices, Extraction, Library, Composer, Export, Settings }
 
 /// <summary>An open project (screen 17 B): banner, tabs in work order and a summary, the
 /// «Fuentes» tab of S3 (screen 41 B), the «Voces» tab of S4 (screen 51 A), the «Extracción» and
@@ -60,6 +60,7 @@ public sealed class ProjectViewModel : ObservableObject
         Voices = new VoicesViewModel(shell, this);
         Extraction = new ExtractionViewModel(shell, this);
         Library = new LibraryViewModel(shell, this);
+        Composer = new ComposerViewModel(shell, this);
         Export = new ExportViewModel(shell, this);
         BackCommand = shell.ShowProjectsCommand;
         // The preview holds an audio copy open: it closes before the project folder is renamed or
@@ -90,6 +91,7 @@ public sealed class ProjectViewModel : ObservableObject
         _ = Voices.RefreshAsync();
         _ = Extraction.RefreshAsync();
         _ = Library.RefreshAsync();
+        _ = Composer.RefreshAsync();
     }
 
     /// <summary>The page or the project's folder goes away: previews and playback stop, so nothing of the
@@ -99,6 +101,7 @@ public sealed class ProjectViewModel : ObservableObject
         Sources.Leave();
         Voices.Leave();
         Library.Leave();
+        Composer.Leave();
     }
 
     protected override void OnLanguageChanged() => Item = new ProjectItem(Item.Dto);
@@ -108,6 +111,8 @@ public sealed class ProjectViewModel : ObservableObject
     public VoicesViewModel Voices { get; }
     public ExtractionViewModel Extraction { get; }
     public LibraryViewModel Library { get; }
+    /// <summary>N2: the «Compositor» tab (157 C, 158 A).</summary>
+    public ComposerViewModel Composer { get; }
     /// <summary>S8: the «Exportación» tab (81 B).</summary>
     public ExportViewModel Export { get; }
     public ICommand ShowSourcesCommand { get; }
@@ -143,6 +148,12 @@ public sealed class ProjectViewModel : ObservableObject
         set { if (value) SetTab(ProjectTab.Library); }
     }
 
+    public bool IsComposerTab
+    {
+        get => _tab == ProjectTab.Composer;
+        set { if (value) SetTab(ProjectTab.Composer); }
+    }
+
     public bool IsExportTab
     {
         get => _tab == ProjectTab.Export;
@@ -164,6 +175,7 @@ public sealed class ProjectViewModel : ObservableObject
         Raise(nameof(IsVoicesTab));
         Raise(nameof(IsExtractionTab));
         Raise(nameof(IsLibraryTab));
+        Raise(nameof(IsComposerTab));
         Raise(nameof(IsExportTab));
         Raise(nameof(IsSettingsTab));
         if (tab == ProjectTab.Settings) _ = Settings.RefreshAsync();
@@ -177,6 +189,9 @@ public sealed class ProjectViewModel : ObservableObject
         // Leaving the Library stops a clip that plays.
         if (tab == ProjectTab.Library) _ = Library.RefreshAsync();
         else Library.Leave();
+        if (tab == ProjectTab.Composer) _ = Composer.RefreshAsync();
+        else Composer.Leave();
+        _shell.RefreshTip();
     }
 
     /// <summary>The tabs' counts (51 A): the sources, and the characters in the warning color when the
@@ -186,6 +201,14 @@ public sealed class ProjectViewModel : ObservableObject
     public bool VoicesAttention => Voices.NeedsAttention;
     /// <summary>The Library's count: every clip, published or pending (62 A).</summary>
     public string LibraryBadge => Library.Total > 0 ? Library.Total.ToString("N0", Loc.Instance.Culture) : "";
+    /// <summary>N2: the characters with words to compose from.</summary>
+    public string ComposerBadge => Composer.CharacterCount > 0 ? Composer.CharacterCount.ToString("N0", Loc.Instance.Culture) : "";
+
+    /// <summary>Called by <see cref="ComposerViewModel"/> after each refresh.</summary>
+    public void OnComposerChanged() => Raise(nameof(ComposerBadge));
+
+    /// <summary>The project's open tab, for the footer's tips.</summary>
+    public ProjectTab Tab => _tab;
 
     /// <summary>Called by <see cref="VoicesViewModel"/> after each refresh.</summary>
     public void OnVoicesChanged()
@@ -269,6 +292,7 @@ public sealed class ProjectViewModel : ObservableObject
             await Voices.RefreshAsync();
             await Extraction.RefreshAsync();
             if (IsLibraryTab) await Library.RefreshAsync();
+            await Composer.RefreshAsync();
             if (IsExportTab) await Export.RefreshAsync();
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable)
@@ -351,6 +375,68 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string NoiseReductionState => Loc.Text(NoiseReduction ? "Settings.Noise.On" : "Settings.Noise.Off");
 
+    /// <summary>N2 (161 A, D212): automatic composition after extraction, off by default. Turning it on the first time shows
+    /// «Antes de componer frases» (160, D213); it stays on however the notice is closed.</summary>
+    public bool Composition
+    {
+        get => _processing.Composition;
+        set
+        {
+            var first = value && !_processing.Composition && !_processing.ComposerNoticeSeen && !_applying;
+            ChangeProcessing(_processing with { Composition = value });
+            if (first) System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => _ = ShowComposerNoticeAsync());
+        }
+    }
+
+    public string CompositionState => Loc.Text(Composition ? "Settings.Composition.On" : "Settings.Composition.Off");
+
+    string? _perCategoryText;
+    string? _perCategoryError;
+
+    /// <summary>D219: how many composed lines at most per character and category; a whole number, at least 3, no maximum. A value
+    /// out of range stays in the box with «settings.out_of_range» and is not saved.</summary>
+    public string PerCategoryText
+    {
+        get => _perCategoryText ?? _processing.CompositionPerCategory.ToString(Loc.Instance.Culture);
+        set
+        {
+            _perCategoryText = value ?? "";
+            Raise();
+            if (int.TryParse(_perCategoryText.Trim(), System.Globalization.NumberStyles.Integer, Loc.Instance.Culture, out var n) && n >= ProcessingLimits.CompositionPerCategoryLow)
+            {
+                PerCategoryError = null;
+                ChangeProcessing(_processing with { CompositionPerCategory = n });
+            }
+            else PerCategoryError = Display.ErrorTitle(ErrorCodes.SettingsOutOfRange) + ". " + Display.ErrorHelp(ErrorCodes.SettingsOutOfRange, null);
+        }
+    }
+
+    public string? PerCategoryError
+    {
+        get => _perCategoryError;
+        private set { Set(ref _perCategoryError, value); Raise(nameof(HasPerCategoryError)); }
+    }
+
+    public bool HasPerCategoryError => _perCategoryError is not null;
+
+    async Task ShowComposerNoticeAsync()
+    {
+        if (_processing.ComposerNoticeSeen) return;
+        _processing = _processing with { ComposerNoticeSeen = true };
+        _shell.Dialogs.ShowComposerNotice(_shell);
+        try
+        {
+            var dismissed = await _shell.Client.DismissComposerNoticeAsync();
+            // The Host's answer, unless a change is still on its way (its own save follows); the notice stays seen either way.
+            if (!_saveProcessing.IsEnabled)
+            {
+                _processing = dismissed with { ComposerNoticeSeen = true };
+                RaiseProcessing();
+            }
+        }
+        catch (HostApiException ex) { _shell.ShowError(ex); }
+    }
+
     /// <summary>Minimum similarity as a whole percentage, within D88's range (10–70).</summary>
     public double SimilarityPercent
     {
@@ -411,7 +497,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     void RaiseProcessing()
     {
-        foreach (var name in new[] { nameof(NoiseReduction), nameof(NoiseReductionState), nameof(SimilarityPercent), nameof(MarginPercent),
+        foreach (var name in new[] { nameof(NoiseReduction), nameof(NoiseReductionState), nameof(Composition), nameof(CompositionState), nameof(PerCategoryText), nameof(SimilarityPercent), nameof(MarginPercent),
                      nameof(ClipSeconds), nameof(ClipSecondsText), nameof(SimilarityText), nameof(MarginText), nameof(StrictnessSummary) })
             Raise(name);
         foreach (var step in Steps) step.Refresh();
@@ -426,7 +512,9 @@ public sealed class SettingsViewModel : ObservableObject
             // A slider moved during the round trip keeps its value; its own save follows.
             if (changes == _processingChanges)
             {
-                _processing = saved;
+                // A save that left before the notice was dismissed never makes it unseen again.
+                _processing = saved with { ComposerNoticeSeen = saved.ComposerNoticeSeen || _processing.ComposerNoticeSeen };
+                if (_perCategoryError is null) _perCategoryText = null;
                 RaiseProcessing();
             }
         }
@@ -505,7 +593,8 @@ public sealed class SettingsViewModel : ObservableObject
             if (!_saveProcessing.IsEnabled && changes == _processingChanges)
             {
                 _applying = true;
-                _processing = processing;
+                _processing = processing with { ComposerNoticeSeen = processing.ComposerNoticeSeen || _processing.ComposerNoticeSeen };
+                if (_perCategoryError is null) _perCategoryText = null;
                 RaiseProcessing();
                 _applying = false;
             }

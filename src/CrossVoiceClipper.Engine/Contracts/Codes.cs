@@ -111,6 +111,14 @@ public static class ErrorCodes
     public const string PhraseNotFound = "voice.phrase_not_found";
     public const string ItemNotPrepared = "voice.item_not_prepared";
     public const string PreparationFailed = "voice.prepare_failed";
+    /// <summary>N2 (163 A): «Vídeo del momento» — the original has no picture (an audio file).</summary>
+    public const string VoiceVideoNone = "voice.video_none";
+    /// <summary>N2 (163 A): a link source keeps only its audio, so it has no video to show.</summary>
+    public const string VoiceVideoLink = "voice.video_link";
+    /// <summary>N2 (163 A): the original file is not where it was (moved, a drive not connected, or an upload not kept).</summary>
+    public const string VoiceVideoMissing = "voice.video_missing";
+    /// <summary>N2 (163 A): FFmpeg could not cut the moment.</summary>
+    public const string VoiceVideoFailed = "voice.video_failed";
     public const string ExtractionFailed = "extraction.failed";
     public const string ExtractionNotReady = "extraction.not_ready";
     public const string ClipNotFound = "clip.not_found";
@@ -123,6 +131,14 @@ public static class ErrorCodes
     public const string ClipDiskFull = "clip.disk_full";
     /// <summary>S7: nothing to undo, or a later change of one of its clips must be undone first.</summary>
     public const string ClipUndoUnavailable = "clip.undo_unavailable";
+    // N2: the phrase composer (D212).
+    /// <summary>The language model or the montage failed; "llm" or "audio" in "reason".</summary>
+    public const string ComposerFailed = "composer.failed";
+    /// <summary>A line the composer cannot montage; "missing" (a word no cuttable run says, the words in "words"), "pieces" (a piece that is
+    /// not one of the character's cuttable runs), "empty" or "long" in "reason".</summary>
+    public const string ComposerLineInvalid = "composer.line_invalid";
+    /// <summary>The composer cannot ask the model now: "noModels" or "noInventory" in "reason".</summary>
+    public const string ComposerNotReady = "composer.not_ready";
     // S8: exports (D116–D121).
     public const string ExportProfileNotFound = "export.profile_not_found";
     public const string ExportProfileNameEmpty = "export.profile_name_empty";
@@ -182,7 +198,8 @@ public static class ErrorCodes
         SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
-        PreparationFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipDiskFull, ClipUndoUnavailable,
+        PreparationFailed, VoiceVideoNone, VoiceVideoLink, VoiceVideoMissing, VoiceVideoFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipDiskFull, ClipUndoUnavailable,
+        ComposerFailed, ComposerLineInvalid, ComposerNotReady,
         ExportProfileNotFound, ExportProfileNameEmpty, ExportProfileNameTooLong, ExportProfileNameTaken, ExportProfileReadOnly,
         ExportProfileInvalid, ExportFolderUnavailable, ExportBlocked, ExportNameTaken, ExportDiskFull, ExportFailed,
         ExportProfileNameInvalid, ExportFolderInLibrary, ExportFileInUse, ExportIncomplete, ExportToolsMissing,
@@ -240,6 +257,12 @@ public static class EventCodes
     public const string SourceLanguageChosen = "source.language_chosen";
     public const string SourceOriginLost = "source.origin_lost";
     public const string SourceOriginBack = "source.origin_back";
+    // D235 (170 C): a folder's files that left it, kept, excluded, included again or removed.
+    public const string SourceItemsGone = "source.items_gone";
+    public const string SourceItemsKept = "source.items_kept";
+    public const string SourceItemsExcluded = "source.items_excluded";
+    public const string SourceItemsIncluded = "source.items_included";
+    public const string SourceItemsRemoved = "source.items_removed";
     public const string LinkToolUpdated = "link.tool_updated";
     public const string LinkToolUpdateFailed = "link.tool_update_failed";
     public const string PreparationDone = "voice.prepared";
@@ -248,6 +271,8 @@ public static class EventCodes
     public const string VoiceRenamed = "voice.renamed";
     public const string VoiceRemoved = "voice.removed";
     public const string VoiceStrictnessChanged = "voice.strictness_changed";
+    /// <summary>N2 (163 A): a moment of a phrase cut from its original for «Vídeo del momento».</summary>
+    public const string VoiceMomentCut = "voice.moment_cut";
     public const string SourceAnswered = "voice.source_answered";
     public const string GpuChosen = "models.gpu_chosen";
     public const string ExtractionStarted = "extraction.started";
@@ -263,7 +288,17 @@ public static class EventCodes
     public const string ClipRejected = "clip.rejected";
     public const string ClipRecovered = "clip.recovered";
     public const string ClipUndone = "clip.undone";
+    /// <summary>N2: the automatic pass composed lines for a character and category; "voice", "category" and "count".</summary>
+    public const string CompositionDone = "composer.pass_done";
+    /// <summary>N2: the automatic pass could not compose for a character and category (warning); "voice" and "category".</summary>
+    public const string CompositionFailed = "composer.pass_failed";
+    /// <summary>N2: a line from the Compositor went to the Library; "id".</summary>
+    public const string ComposedSaved = "composer.saved";
+    /// <summary>D217: «Volver a componer» removed the pass's pending lines to compose them again; "project" and "count".</summary>
+    public const string CompositionRestarted = "composer.restarted";
     public const string LibraryReextracted = "clip.library_reextracted";
+    /// <summary>D226: one character's part of the Library is extracted again.</summary>
+    public const string LibraryReextractedVoice = "clip.library_reextracted_voice";
     public const string ReclassifyRequested = "clip.reclassify_requested";
     public const string ReclassifyDone = "clip.reclassify_done";
     public const string ExportDone = "export.done";
@@ -308,11 +343,13 @@ public static class EventCodes
         ProcessingSettingsChanged, TemplateCreated, TemplateRenamed, TemplateDeleted, TemplateCategoryRemoved,
         BuiltInTemplateUpdated, ProjectTemplateChosen, ProjectTemplateChanged, BuiltInTemplateUpdateAvailable,
         BuiltInTemplateUpdateAccepted, BuiltInTemplateUpdateKept, SourceAdded, SourceRemoved, SourceItemReady, SourceItemWatched,
-        SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, LinkToolUpdated,
-        LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged,
+        SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, SourceItemsGone, SourceItemsKept, SourceItemsExcluded,
+        SourceItemsIncluded, SourceItemsRemoved, LinkToolUpdated,
+        LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged, VoiceMomentCut,
         SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ExtractionDone,
         ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
-        LibraryReextracted, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
+        CompositionDone, CompositionFailed, ComposedSaved, CompositionRestarted,
+        LibraryReextracted, LibraryReextractedVoice, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
         ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched,
     ];
 }

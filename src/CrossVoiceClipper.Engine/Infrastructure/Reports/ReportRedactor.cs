@@ -144,6 +144,7 @@ internal sealed partial class ReportRedactor
     public static bool ToolDetail(string code) =>
         code.StartsWith("extraction.", StringComparison.Ordinal) || code.StartsWith("clip.", StringComparison.Ordinal)
         || code.StartsWith("voice.", StringComparison.Ordinal) || code.StartsWith("link.", StringComparison.Ordinal)
+        || code.StartsWith("composer.", StringComparison.Ordinal)
         || code is "source.audio_failed" or "source.language_failed" or "source.no_audio" or "source.copy_failed" or "source.disk_full"
             or "export.failed" or "models.llm_load_failed";
 

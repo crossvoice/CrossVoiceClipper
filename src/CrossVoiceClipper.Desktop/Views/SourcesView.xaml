@@ -181,6 +181,7 @@
                     <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,7">
                       <Grid MinHeight="34">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding Tooltip}">
                           <Button Style="{StaticResource Clipper.CaptionButton}" Width="22" Height="22" Margin="-4,0,4,0" Command="{Binding ToggleCommand}" Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.TrueToVisible}}">
                             <Grid>
@@ -197,6 +198,10 @@
                           <Border Style="{StaticResource Watch}" BorderBrush="{DynamicResource Clipper.WarnBorder}" Visibility="{Binding Unavailable, Converter={x:Static ui:Converters.TrueToVisible}}" ToolTip="{l:Loc Sources.Unavailable.Tooltip}">
                             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Eye}" Size="12" Foreground="{DynamicResource Clipper.Warning}" Margin="0,0,5,0"/><TextBlock Text="{l:Loc Sources.Unavailable}" FontSize="12" Foreground="{DynamicResource Clipper.Warning}"/></StackPanel>
                           </Border>
+                        </StackPanel>
+                        <!-- D235 (170 C): its files that left the folder and nobody chose what to do with, under its name. -->
+                        <TextBlock Text="{Binding GoneNoticeText}" FontSize="12" Foreground="{DynamicResource Clipper.Warning}" Margin="49,3,0,0"
+                                   Visibility="{Binding HasGoneNotice, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceGoneNotice"/>
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding DurationText}" Style="{StaticResource Cell}"/>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -243,6 +248,27 @@
                         <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding DetailCommand}"/>
                       </Border.InputBindings>
                     </Border>
+                    <!-- D235 (170 C): the folder's filter and its select-all. -->
+                    <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,7"
+                            Visibility="{Binding ShowTools, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemsTools">
+                      <StackPanel Orientation="Horizontal" Margin="26,0,0,0">
+                        <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding AllSelected, Mode=OneWay}" Command="{Binding SelectAllCommand}" IsThreeState="False"
+                                  VerticalAlignment="Center" ToolTip="{l:Loc Sources.Select.All}" AutomationProperties.Name="{l:Loc Sources.Select.All}" AutomationProperties.AutomationId="SourceSelectAll"/>
+                        <Border Style="{StaticResource Clipper.SegmentFrame}" Margin="4,0,0,0" AutomationProperties.Name="{l:Loc Sources.Filter.Label}">
+                          <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="{Binding Id}" IsChecked="{Binding FilterAll, Mode=OneWay}" Command="{Binding FilterCommand}" CommandParameter="All"
+                                         Content="{Binding FilterAllText}" AutomationProperties.AutomationId="SourceFilterAll"/>
+                            <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="{Binding Id}" IsChecked="{Binding FilterInFolder, Mode=OneWay}" Command="{Binding FilterCommand}" CommandParameter="InFolder"
+                                         Content="{Binding FilterInFolderText}" AutomationProperties.AutomationId="SourceFilterInFolder"/>
+                            <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="{Binding Id}" IsChecked="{Binding FilterGone, Mode=OneWay}" Command="{Binding FilterCommand}" CommandParameter="Gone"
+                                         Content="{Binding FilterGoneText}" AutomationProperties.AutomationId="SourceFilterGone"/>
+                            <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="{Binding Id}" IsChecked="{Binding FilterExcluded, Mode=OneWay}" Command="{Binding FilterCommand}" CommandParameter="Excluded"
+                                         Content="{Binding FilterExcludedText}" BorderThickness="0" AutomationProperties.AutomationId="SourceFilterExcluded"/>
+                          </StackPanel>
+                        </Border>
+                        <TextBlock Text="{l:Loc Sources.Select.Hint}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                      </StackPanel>
+                    </Border>
                     <!-- A folder's episodes. -->
                     <ItemsControl ItemsSource="{Binding Files}">
                       <ItemsControl.Style>
@@ -261,10 +287,14 @@
                       </ItemsControl.Style>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,5">
+                          <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,5"
+                                  Visibility="{Binding IsShown, Converter={x:Static ui:Converters.TrueToVisible}}">
                             <Grid MinHeight="30">
                               <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
-                              <StackPanel Orientation="Horizontal" Margin="54,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Dto.RelativePath}">
+                              <StackPanel Orientation="Horizontal" Margin="26,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Dto.RelativePath}">
+                                <!-- D235 (170 C): the episode's place in the selection; Shift+click takes a range. -->
+                                <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" VerticalAlignment="Center" Margin="0,0,2,0"
+                                          AutomationProperties.Name="{Binding SelectName}" AutomationProperties.AutomationId="SourceItemSelect"/>
                                 <TextBlock Text="{Binding Name}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}" MaxWidth="360"/>
                                 <Border BorderBrush="{DynamicResource Clipper.AccentBorder}" BorderThickness="1" CornerRadius="10" Padding="7,0" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsNew, Converter={x:Static ui:Converters.TrueToVisible}}">
                                   <TextBlock Text="{l:Loc Sources.New}" FontSize="11" Foreground="{DynamicResource Clipper.Accent}"/>
@@ -280,13 +310,40 @@
                                   <ui:Icon Data="{x:Static ui:Icons.Check}" Size="14" Foreground="{DynamicResource Clipper.Active}"/>
                                 </Button>
                               </StackPanel>
-                              <ContentPresenter Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource FileState}" VerticalAlignment="Center"/>
+                              <ContentPresenter Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource FileState}" VerticalAlignment="Center"
+                                                Visibility="{Binding ShowFileState, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                              <ui:Pill Grid.Column="3" Text="{l:Loc Sources.Item.Gone}" Kind="Warn" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                       Visibility="{Binding IsGone, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemGone"/>
+                              <ui:Pill Grid.Column="3" Text="{l:Loc Sources.Item.Excluded}" Kind="Neutral" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                       Visibility="{Binding IsExcluded, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemExcluded"/>
                               <ContentPresenter Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource HeardEpisode}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             </Grid>
                           </Border>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock Text="{l:Loc Sources.Filter.Empty}" Style="{StaticResource Clipper.SmallMuted}" Margin="64,10,0,10"
+                               Visibility="{Binding NothingShown, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                    <!-- D235 (170 C): what the selection holds, and the three actions. -->
+                    <StackPanel Margin="12,10,12,12" Visibility="{Binding HasSelection, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceBulkBar">
+                      <TextBlock Text="{l:Loc Sources.Bulk.Help}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                      <Border Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="8" Padding="14,10">
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" AutomationProperties.AutomationId="SourceBulkText">
+                            <Run Text="{Binding SelectedText, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding CountsText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Secondary}"/>
+                          </TextBlock>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                            <Button Command="{Binding KeepCommand}" Content="{l:Loc Sources.Bulk.Keep}" Margin="0,0,8,0" AutomationProperties.AutomationId="SourceBulkKeep"/>
+                            <Button Command="{Binding ExcludeCommand}" Content="{l:Loc Sources.Bulk.Exclude}" Margin="0,0,8,0"
+                                    Visibility="{Binding ShowExclude, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceBulkExclude"/>
+                            <Button Command="{Binding IncludeCommand}" Content="{l:Loc Sources.Bulk.Include}" Margin="0,0,8,0"
+                                    Visibility="{Binding AllExcluded, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceBulkInclude"/>
+                            <Button Style="{StaticResource Clipper.Danger}" Command="{Binding RemoveItemsCommand}" Content="{l:Loc Sources.Bulk.Remove}" AutomationProperties.AutomationId="SourceBulkRemove"/>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </StackPanel>
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

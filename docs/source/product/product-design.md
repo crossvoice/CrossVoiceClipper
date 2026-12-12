@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.30"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199"
+version: "0.31"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213"
 date: "2026-11-18"
 ---
 
@@ -132,6 +132,13 @@ project:
   days, with the names and paths replaced and the tools' texts left out. «Copiar y abrir GitHub» puts
   it on the clipboard and opens a new issue in Clipper's repository, where the user pastes it and
   writes what happened. Issues are public, and Clipper itself sends nothing.
+- **Phrase composer (slice N2 after the first version, D212, D213):** after a project's files are extracted, Clipper can compose new lines for each character and
+  active category, up to 100 each while new ones come, made only of runs of words the character said between real pauses, and leave them pending in the
+  Library; it is a setting, off by default, that each project can change. The «Compositor» tab asks the local model for lines on any
+  request, or takes a typed line, and sends them to the Library pending and without a category. Composed lines are always marked
+  («Compuesta» in the Library, `composed` in the catalog, `_compuesta` in the file name); they are new sentences made of real audio, so
+  a notice, shown once when the setting is turned on, says what they are and not to present them as real. Video from a composition is
+  slice N3.
 - **Visual identity (D39, D52, D53):** CrossVoice Overlay's visual language (colors,
   typography, components and copy style), with a blue accent instead of Overlay's pink.
   - Color themes follow Overlay's.
@@ -263,7 +270,7 @@ Per project:
 
 - Processing audio in external services.
 - Accounts, cloud sync or community features of its own.
-- General audio editing beyond trimming, splitting and joining clips.
+- General audio editing beyond trimming, splitting and joining clips, and the phrase composer's montage (N2).
 
 ## 8. First-version acceptance (D49)
 

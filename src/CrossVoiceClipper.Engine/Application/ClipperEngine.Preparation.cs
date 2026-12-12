@@ -18,6 +18,9 @@ public sealed class VoicesOptions
     /// <summary>S5: the special-sound step. By default the inference process's when the preparer is the real one;
     /// with a fake preparer and none given, no windows are stored (tests).</summary>
     internal ISoundDetector? SoundDetector { get; init; }
+    /// <summary>D234: the phrases' style worked out in the background. By default when the preparer is the real one; tests
+    /// with a fake preparer turn it on when they need it.</summary>
+    internal bool? StyleBackfill { get; init; }
 }
 
 /// <summary>Slice S4, preparation (D87 points 1, 2, 11): every ready file of the open project is
@@ -60,6 +63,7 @@ public sealed partial class ClipperEngine
         _soundDetector = voices.SoundDetector ?? (voices.Preparer is null ? new InferenceSoundDetector(_inference) : null);
         _prepareFolder = voices.WorkFolder ?? Path.Combine(options.DataDirectory, "work", "prepare");
         _prepareRetry = voices.RetryDelay;
+        _styleEnabled = voices.StyleBackfill ?? voices.Preparer is null;
         try { if (Directory.Exists(_prepareFolder)) Directory.Delete(_prepareFolder, recursive: true); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         Directory.CreateDirectory(_prepareFolder);
@@ -303,6 +307,8 @@ public sealed partial class ClipperEngine
             InvalidateRecognition();
             // S5 (D98): a file prepared after «Extraer» joins the queue by itself.
             KickExtraction();
+            // D234: and its phrases get their style.
+            KickStyle();
             SafeLog(DiagnosticLevels.Info, EventCodes.PreparationDone, new Dictionary<string, string>
             {
                 ["name"] = item.Name, ["phrases"] = records.Count.ToString(CultureInfo.InvariantCulture),
@@ -500,6 +506,7 @@ public sealed partial class ClipperEngine
 
     async Task StopPreparationAsync()
     {
+        CancelStyle(wait: true);
         CancelPreparationOf(null);
         await _inference.StopAsync().ConfigureAwait(false);
     }

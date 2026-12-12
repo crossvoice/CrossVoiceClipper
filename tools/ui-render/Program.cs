@@ -47,8 +47,12 @@ static class Program
         var s10 = args.Contains("--s10");
         // «--player» drives the exact player with silent pieces (my S4 check); it renders nothing.
         var player = args.Contains("--player");
+        // n2.14: «--moment-frame cut.mp4 out.png» checks that a prepared moment shows its first picture before «Reproducir».
+        var frame = Array.IndexOf(args, "--moment-frame") is var frameAt and >= 0 && frameAt + 2 < args.Length ? (args[frameAt + 1], args[frameAt + 2]) : ((string, string)?)null;
         // N1: «--n1» renders the first start's step 3, Categories with its welcome strip and the empty Projects page (Categories first).
         var n1 = args.Contains("--n1");
+        // D235: «--d235» renders 170 C (a folder's episodes gone from it: the filter, the selection, its bar) and the shared dialog.
+        var d235 = args.Contains("--d235");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/CrossVoiceClipper.Desktop;component/Theme/{name}.xaml") });
@@ -59,7 +63,8 @@ static class Program
         {
             try
             {
-                if (player) code = await PlayerCheck.RunAsync();
+                if (frame is { } cut) code = await MomentFrameCheck.RunAsync(cut.Item1, cut.Item2);
+                else if (player) code = await PlayerCheck.RunAsync();
                 else if (s4) code = await new Renderer(output).RunVoicesAsync();
                 else if (s5) code = await new Renderer(output).RunExtractionAsync();
                 else if (s7) code = await new Renderer(output).RunEditingAsync();
@@ -68,6 +73,7 @@ static class Program
                 else if (s9) code = await new Renderer(output).RunRobustnessAsync();
                 else if (s10) code = await new Renderer(output).RunReportsAsync();
                 else if (n1) code = await new Renderer(output).RunOrderAsync();
+                else if (d235) code = await new Renderer(output).RunSourcesGoneAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

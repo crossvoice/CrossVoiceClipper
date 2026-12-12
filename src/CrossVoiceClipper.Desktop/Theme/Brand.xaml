@@ -35,6 +35,12 @@
   <SolidColorBrush x:Key="Clipper.RowHover" Color="#18181B"/>
   <!-- Slice S5 (s5.css .stg): the track under the running stage of a file in the extraction queue. -->
   <SolidColorBrush x:Key="Clipper.StageTrack" Color="#22364D"/>
+  <!-- Slice N2 (n2 build.py): composed lines are violet; a line's pieces alternate blue and teal. -->
+  <SolidColorBrush x:Key="Clipper.Violet" Color="#B9A8FF"/>
+  <SolidColorBrush x:Key="Clipper.VioletBorder" Color="#5B4FA0"/>
+  <SolidColorBrush x:Key="Clipper.VioletBackground" Color="#16132A"/>
+  <SolidColorBrush x:Key="Clipper.VioletTile" Color="#1D1838"/>
+  <SolidColorBrush x:Key="Clipper.Teal" Color="#4FD1C5"/>
 
   <LinearGradientBrush x:Key="Clipper.HeroBrush" StartPoint="0,0" EndPoint="1,0">
     <GradientStop Color="#0E2238" Offset="0"/><GradientStop Color="#0F1824" Offset="0.55"/><GradientStop Color="#101318" Offset="1"/>

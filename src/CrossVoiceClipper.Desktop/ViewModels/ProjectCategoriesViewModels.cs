@@ -87,6 +87,7 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     readonly ProjectViewModel _project;
     ProjectCategoriesDto? _data;
     AudioOption? _audio;
+    AudioOption? _composition;
     TemplateChoice? _choice;
     string? _switchError;
     bool _loading;
@@ -104,6 +105,8 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     public ObservableCollection<CategorySwitchItem> Switches { get; } = [];
     public ObservableCollection<TemplateChoice> TemplateChoices { get; } = [];
     public ObservableCollection<AudioOption> AudioOptions { get; } = [];
+    /// <summary>N2 (161 B): automatic composition follows Ajustes or is fixed for the project, like noise reduction.</summary>
+    public ObservableCollection<AudioOption> CompositionOptions { get; } = [];
     public ICommand EnableAllCommand { get; }
     public ICommand ChangeTemplateCommand { get; }
     public ICommand ChooseTemplateCommand { get; }
@@ -144,6 +147,16 @@ public sealed class ProjectSettingsViewModel : ObservableObject
         }
     }
 
+    public AudioOption? Composition
+    {
+        get => _composition;
+        set
+        {
+            if (!Set(ref _composition, value) || value is null || _loading) return;
+            _ = SetCompositionAsync(value.Value);
+        }
+    }
+
     protected override void OnLanguageChanged()
     {
         if (_data is not null) Show(_data);
@@ -173,6 +186,12 @@ public sealed class ProjectSettingsViewModel : ObservableObject
         AudioOptions.Add(new AudioOption(true, Loc.Text("Project.Audio.ForceOn")));
         AudioOptions.Add(new AudioOption(false, Loc.Text("Project.Audio.ForceOff")));
         Audio = AudioOptions.First(o => o.Value == data.NoiseReductionOverride);
+        CompositionOptions.Clear();
+        var composition = Loc.Text(data.CompositionDefault ? "Project.Composition.On" : "Project.Composition.Off");
+        CompositionOptions.Add(new AudioOption(null, Loc.Format("Project.Composition.Global", ("state", composition))));
+        CompositionOptions.Add(new AudioOption(true, Loc.Text("Project.Composition.ForceOn")));
+        CompositionOptions.Add(new AudioOption(false, Loc.Text("Project.Composition.ForceOff")));
+        Composition = CompositionOptions.First(o => o.Value == data.CompositionOverride);
         _loading = false;
         Raise(string.Empty);
         CommandManager.InvalidateRequerySuggested();
@@ -220,6 +239,17 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     async Task SetAudioAsync(bool? value)
     {
         try { Show(await _shell.Client.SetProjectAudioAsync(_project.Item.Id, value)); }
+        catch (HostApiException ex) { _shell.ShowError(ex); }
+    }
+
+    async Task SetCompositionAsync(bool? value)
+    {
+        try
+        {
+            Show(await _shell.Client.SetProjectCompositionAsync(_project.Item.Id, value));
+            // The Extracción tab shows the pass, or not, at once.
+            _project.Extraction.RefreshSoon();
+        }
         catch (HostApiException ex) { _shell.ShowError(ex); }
     }
 

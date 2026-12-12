@@ -88,6 +88,31 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>N2: the project's automatic composition; null follows Ajustes (D212, as noise reduction, D14).</summary>
+    public ProjectCategoriesDto SetProjectComposition(Guid id, bool? composition)
+    {
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), id));
+            ProjectStore.WriteSetting(project.Folder, CompositionKey, composition is bool on ? (on ? "true" : "false") : null);
+            Raise(HostEventKinds.ProjectsChanged);
+            RaiseExtraction(id);
+        }
+        KickExtraction();
+        lock (_sync) return Categories(Reread(Readable(Find(RequireRoot(), id))));
+    }
+
+    /// <summary>N2: the composer's first-use notice was seen (audit §4); it is shown once.</summary>
+    public ProcessingSettingsDto DismissComposerNotice()
+    {
+        lock (_sync)
+        {
+            _app.Set((AppStore.KeyComposerNotice, "true"));
+            Raise(HostEventKinds.SettingsChanged);
+            return ReadProcessing();
+        }
+    }
+
     // ------------------------------------------------------------------ processing settings
 
     public ProcessingSettingsDto GetProcessingSettings()
@@ -106,17 +131,22 @@ public sealed partial class ClipperEngine
             Range(value.VoiceMinSimilarity is >= ProcessingLimits.MinSimilarityLow - 1e-9 and <= ProcessingLimits.MinSimilarityHigh + 1e-9, "voice minimum similarity");
             Range(value.VoiceMargin is >= ProcessingLimits.MarginLow - 1e-9 and <= ProcessingLimits.MarginHigh + 1e-9, "voice margin");
             Range(value.ClipMaxSeconds is >= ProcessingLimits.ClipSecondsLow and <= ProcessingLimits.ClipSecondsHigh, "clip duration");
+            Range(value.CompositionPerCategory >= ProcessingLimits.CompositionPerCategoryLow, "composed lines per category");
             var invariant = CultureInfo.InvariantCulture;
             _app.Set(
                 (AppStore.KeyNoiseReduction, value.NoiseReduction ? "true" : "false"),
                 (AppStore.KeyVoiceMinSimilarity, Math.Round(value.VoiceMinSimilarity, 2).ToString("0.00", invariant)),
                 (AppStore.KeyVoiceMargin, Math.Round(value.VoiceMargin, 2).ToString("0.00", invariant)),
-                (AppStore.KeyClipMaxSeconds, value.ClipMaxSeconds.ToString(invariant)));
+                (AppStore.KeyClipMaxSeconds, value.ClipMaxSeconds.ToString(invariant)),
+                (AppStore.KeyComposition, value.Composition ? "true" : "false"),
+                (AppStore.KeyCompositionPerCategory, value.CompositionPerCategory.ToString(invariant)));
             Log(DiagnosticLevels.Info, EventCodes.ProcessingSettingsChanged);
             Raise(HostEventKinds.SettingsChanged);
             // A character that follows Settings is recognized with the new values (D15).
             InvalidateRecognition();
             RaiseOpenVoices();
+            // N2: composition turned on starts the pass of the open project's running queue.
+            KickExtraction();
             return ReadProcessing();
         }
     }
@@ -147,7 +177,11 @@ public sealed partial class ClipperEngine
             _app.Get(AppStore.KeyNoiseReduction) is { } noise ? noise == "true" : defaults.NoiseReduction,
             double.TryParse(_app.Get(AppStore.KeyVoiceMinSimilarity), NumberStyles.Float, invariant, out var similarity) ? similarity : defaults.VoiceMinSimilarity,
             double.TryParse(_app.Get(AppStore.KeyVoiceMargin), NumberStyles.Float, invariant, out var margin) ? margin : defaults.VoiceMargin,
-            int.TryParse(_app.Get(AppStore.KeyClipMaxSeconds), NumberStyles.Integer, invariant, out var seconds) ? seconds : defaults.ClipMaxSeconds);
+            int.TryParse(_app.Get(AppStore.KeyClipMaxSeconds), NumberStyles.Integer, invariant, out var seconds) ? seconds : defaults.ClipMaxSeconds,
+            _app.Get(AppStore.KeyComposition) is { } composition ? composition == "true" : ProcessingLimits.DefaultComposition,
+            _app.Get(AppStore.KeyComposerNotice) == "true",
+            int.TryParse(_app.Get(AppStore.KeyCompositionPerCategory), NumberStyles.Integer, invariant, out var perCategory)
+                ? Math.Max(ProcessingLimits.CompositionPerCategoryLow, perCategory) : ProcessingLimits.DefaultCompositionPerCategory);
     }
 
     /// <summary>The template proposed for the next project: the last one used, while it still
@@ -195,7 +229,8 @@ public sealed partial class ClipperEngine
             items.AddRange(template.Categories.Select(c => new ProjectCategoryDto(c, on.Contains(c.Id))));
         }
         return new ProjectCategoriesDto(project.Id, TemplateInfo(link, template), items,
-            ProjectStore.ReadNoiseReduction(project.Folder), ReadProcessing().NoiseReduction);
+            ProjectStore.ReadNoiseReduction(project.Folder), ReadProcessing().NoiseReduction,
+            CompositionOverride(project.Folder), ReadProcessing().Composition);
     }
 
     /// <summary>Every template, by id, for a list of projects.</summary>

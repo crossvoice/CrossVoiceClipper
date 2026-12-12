@@ -18,6 +18,10 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyActiveLlm = "active_llm";
     // Processing defaults (S2: D14, D15, D19) and the template proposed for the next project.
     public const string KeyNoiseReduction = "noise_reduction";
+    /// <summary>N2: automatic composition after extraction (D212), off by default; and the composer's first-use notice, once seen.</summary>
+    public const string KeyComposition = "composition";
+    public const string KeyComposerNotice = "composer_notice_seen";
+    public const string KeyCompositionPerCategory = "composition_per_category";
     public const string KeyVoiceMinSimilarity = "voice_min_similarity";
     public const string KeyVoiceMargin = "voice_margin";
     public const string KeyClipMaxSeconds = "clip_max_seconds";

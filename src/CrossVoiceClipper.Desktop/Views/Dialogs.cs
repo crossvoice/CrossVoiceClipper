@@ -86,10 +86,25 @@ public sealed class Dialogs
         string? cancel = null) =>
         Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, consequence, action, danger, run, cancel)) == true);
 
+    /// <summary>A confirmation with a choice its action depends on; the action gets the chosen option's index.</summary>
+    public Task<bool> ConfirmChoiceAsync(ShellViewModel shell, string caption, string question, string action, bool danger, string choiceLabel,
+        IReadOnlyList<string> choices, Func<int, string> consequenceFor, Func<int, Task> run) =>
+        Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, action, danger, choiceLabel, choices, consequenceFor, run)) == true);
+
+    /// <summary>N2 (160, D213): «Antes de componer frases», when automatic composition is turned on for the first time.</summary>
+    public void ShowComposerNotice(ShellViewModel shell) => Modal(shell, new ComposerNoticeDialog());
+
     /// <summary>«Volver a extraer toda la Biblioteca» (D109): the Library after the reset, or null when cancelled.</summary>
     public Task<ClipLibraryDto?> ReextractLibraryAsync(ShellViewModel shell, Guid project, string projectName, ClipLibraryDto library)
     {
         var dialog = new ReextractLibraryDialog(shell, project, projectName, library);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
+    /// <summary>D235 «Quitar del proyecto…»: the sources after keeping or removing the files, or null when nothing changed.</summary>
+    public Task<ProjectSourcesDto?> RemoveSourceItemsAsync(ShellViewModel shell, Guid project, SourceDto source, IReadOnlyList<SourceItemDto> files)
+    {
+        var dialog = new RemoveSourceItemsDialog(shell, project, source, files);
         return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
     }
 

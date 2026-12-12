@@ -215,32 +215,68 @@
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Blocked}" Focusable="False" Margin="0,0,0,14"
                       Visibility="{Binding IsBlocked, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-      <Grid Grid.Row="1" Margin="0,0,0,14">
-        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <Border Style="{StaticResource Clipper.PanelTight}" Padding="16,14">
+      <!-- N2 (155 A): with automatic composition, «Compuestas» is a fifth tile; the time tile stays, and says the total time once the
+           queue is done. -->
+      <!-- D228 (166 A): «Clips publicados» is wider, with each character's published clips in a column on its right. -->
+      <Grid Grid.Row="1" Margin="0,0,-14,14">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition/><ColumnDefinition Width="{Binding PublishedTileWidth}"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="{Binding ComposedTileWidth}"/>
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Clipper.PanelTight}" Padding="16,14" Margin="0,0,14,0">
           <StackPanel>
             <TextBlock Text="{l:Loc Extraction.Tile.Sources}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
             <TextBlock Text="{Binding SourcesValue}" Style="{StaticResource TileValue}" AutomationProperties.AutomationId="ExtractionSources"/>
           </StackPanel>
         </Border>
-        <Border Grid.Column="2" Style="{StaticResource Clipper.PanelTight}" Padding="16,14">
-          <StackPanel>
-            <TextBlock Text="{l:Loc Extraction.Tile.Published}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
-            <TextBlock Text="{Binding PublishedValue}" Style="{StaticResource TileValue}" Foreground="{DynamicResource Clipper.Active}" AutomationProperties.AutomationId="ExtractionPublished"/>
-            <TextBlock Text="{l:Loc Extraction.Tile.PublishedNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
-          </StackPanel>
+        <Border Grid.Column="1" Style="{StaticResource Clipper.PanelTight}" Padding="16,14" Margin="0,0,14,0">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="{l:Loc Extraction.Tile.Published}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
+              <TextBlock Text="{Binding PublishedValue}" Style="{StaticResource TileValue}" Foreground="{DynamicResource Clipper.Active}" AutomationProperties.AutomationId="ExtractionPublished"/>
+              <TextBlock Text="{l:Loc Extraction.Tile.PublishedNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Border Grid.Column="1" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1,0,0,0" Padding="16,0,0,0" Margin="16,0,0,0" MinWidth="150"
+                    Visibility="{Binding HasPublishedByVoice, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ExtractionPublishedByVoice">
+              <StackPanel>
+                <ItemsControl ItemsSource="{Binding PublishedByVoice}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="160" ToolTip="{Binding Name}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Count}" Foreground="{DynamicResource Clipper.Active}" FontWeight="SemiBold" FontSize="13" Margin="16,0,0,0"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding PublishedMoreText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"
+                           Visibility="{Binding HasPublishedMore, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              </StackPanel>
+            </Border>
+          </Grid>
         </Border>
-        <Border Grid.Column="4" Style="{StaticResource Clipper.PanelTight}" Padding="16,14">
+        <Border Grid.Column="2" Style="{StaticResource Clipper.PanelTight}" Padding="16,14" Margin="0,0,14,0">
           <StackPanel>
             <TextBlock Text="{l:Loc Extraction.Tile.Pending}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
             <TextBlock Text="{Binding PendingValue}" Style="{StaticResource TileValue}" Foreground="{DynamicResource Clipper.Warning}" AutomationProperties.AutomationId="ExtractionPending"/>
-            <TextBlock Text="{l:Loc Extraction.Tile.PendingNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
+            <TextBlock Text="{Binding PendingNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
           </StackPanel>
         </Border>
-        <Border Grid.Column="6" Style="{StaticResource Clipper.PanelTight}" Padding="16,14">
+        <Border Grid.Column="3" Style="{StaticResource Clipper.PanelTight}" Padding="16,14" Margin="0,0,14,0">
           <StackPanel>
-            <TextBlock Text="{l:Loc Extraction.Tile.Left}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
-            <TextBlock Text="{Binding TimeLeftValue}" Style="{StaticResource TileValue}" AutomationProperties.AutomationId="ExtractionTimeLeft"/>
+            <TextBlock Text="{Binding TimeLabel}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" AutomationProperties.AutomationId="ExtractionTimeLabel"/>
+            <TextBlock Text="{Binding TimeValue}" Style="{StaticResource TileValue}" AutomationProperties.AutomationId="ExtractionTimeLeft"/>
+            <TextBlock Text="{l:Loc Extraction.Tile.TotalNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"
+                       Visibility="{Binding QueueDone, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Style="{StaticResource Clipper.PanelTight}" Padding="16,14" Margin="0,0,14,0" BorderBrush="{DynamicResource Clipper.VioletBorder}"
+                Visibility="{Binding HasComposition, Converter={x:Static ui:Converters.TrueToVisible}}">
+          <StackPanel>
+            <TextBlock Text="{Binding ComposedLabel}" Foreground="{DynamicResource Clipper.Violet}" FontSize="13"/>
+            <TextBlock Text="{Binding ComposedValue}" Style="{StaticResource TileValue}" Foreground="{DynamicResource Clipper.Violet}" AutomationProperties.AutomationId="ExtractionComposed"/>
+            <TextBlock Text="{l:Loc Extraction.Tile.ComposedNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
           </StackPanel>
         </Border>
       </Grid>
@@ -304,6 +340,123 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <!-- N2 (155 A): the automatic composition after the files, and each character's lines. -->
+          <StackPanel Visibility="{Binding HasComposition, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ExtractionComposition">
+            <Border Style="{StaticResource Clipper.PanelRaised}" Background="{DynamicResource Clipper.VioletBackground}" BorderBrush="{DynamicResource Clipper.VioletBorder}" Padding="14,10" Margin="0,0,0,8">
+              <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="3*" MinWidth="220"/><ColumnDefinition Width="5*"/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <ui:Icon Data="{x:Static ui:Icons.Puzzle}" Foreground="{DynamicResource Clipper.Violet}" Size="15" Margin="0,0,8,0"/>
+                  <TextBlock Text="{l:Loc Extraction.Composition.Row}" Style="{StaticResource Clipper.Strong}" Foreground="{DynamicResource Clipper.Violet}" FontSize="15" TextWrapping="NoWrap"/>
+                </StackPanel>
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding CompositionStages}" ItemTemplate="{StaticResource Stage}" Focusable="False" Margin="12,0" VerticalAlignment="Center">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding CompositionText}" Foreground="{Binding CompositionBrush}" FontSize="13" TextAlignment="Right" HorizontalAlignment="Right"
+                             TextWrapping="Wrap" AutomationProperties.AutomationId="ExtractionCompositionState"/>
+                  <!-- D217: the pass's pending lines replaced by new ones. -->
+                  <Button Style="{StaticResource Clipper.Link}" FontSize="13" Content="{l:Loc Extraction.Composition.Recompose}" Command="{Binding RecomposeCommand}" HorizontalAlignment="Right" Margin="0,2,0,0"
+                          Visibility="{Binding ShowRecompose, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ExtractionRecompose"/>
+                  <!-- D219: what the local model was asked for the composed lines. -->
+                  <Button Style="{StaticResource Clipper.Link}" FontSize="13" Content="{Binding ComposerConsoleToggleText}" Command="{Binding ToggleComposerConsoleCommand}" HorizontalAlignment="Right" Margin="0,2,0,0"
+                          AutomationProperties.AutomationId="ExtractionComposerConsoleToggle"/>
+                </StackPanel>
+              </Grid>
+              <!-- The «Modelo local» box of the composed lines (D219), newest request first. -->
+              <Border Grid.Row="1" Background="{DynamicResource Clipper.Background}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="8"
+                      Padding="12,10" Margin="0,10,0,2" Visibility="{Binding ComposerConsoleOpen, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ComposerConsole">
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{l:Loc Composer.Console.Title}" Style="{StaticResource Clipper.Strong}" FontSize="13"/>
+                    <TextBlock Grid.Column="1" Text="{l:Loc ModelConsole.Note}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                  </Grid>
+                  <TextBlock Text="{l:Loc Composer.Console.Empty}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" Margin="0,8,0,0"
+                             Visibility="{Binding ComposerConsoleEmpty, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                  <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,8,0,0">
+                    <StackPanel>
+                      <ItemsControl ItemsSource="{Binding ComposerConsole}" Focusable="False" AutomationProperties.AutomationId="ComposerConsoleEntries">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Margin="0,0,0,10">
+                              <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Header}" FontFamily="Consolas" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Time}" Style="{StaticResource Clipper.SmallMuted}" FontSize="11" Margin="12,0,0,0"/>
+                              </Grid>
+                              <ItemsControl ItemsSource="{Binding Lines}" Focusable="False" Margin="12,2,0,0">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate>
+                                    <Grid Margin="0,1">
+                                      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                      <!-- The model's idea for the next line is not a line: italic and secondary. -->
+                                      <TextBlock Text="{Binding Text}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap">
+                                        <TextBlock.Style>
+                                          <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Style.Triggers>
+                                              <DataTrigger Binding="{Binding IsIdea}" Value="True">
+                                                <Setter Property="FontStyle" Value="Italic"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/>
+                                              </DataTrigger>
+                                            </Style.Triggers>
+                                          </Style>
+                                        </TextBlock.Style>
+                                      </TextBlock>
+                                      <TextBlock Grid.Column="1" Text="{Binding OutcomeText}" Foreground="{Binding OutcomeBrush}" FontSize="12" Margin="16,0,0,0"/>
+                                      <!-- D220: the model's review of a Compositor line, «7/10 · reason», under the line. -->
+                                      <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding ScoreText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextWrapping="Wrap" Margin="0,1,0,0"
+                                                 Visibility="{Binding HasScore, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ComposerConsoleScore"/>
+                                    </Grid>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="{l:Loc Composer.Console.Trimmed}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12"
+                                 Visibility="{Binding ComposerConsoleTrimmed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                    </StackPanel>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource Clipper.PanelTight}" Padding="16,12" Margin="0,0,0,8" Visibility="{Binding HasCompositionCharacters, Converter={x:Static ui:Converters.TrueToVisible}}">
+              <StackPanel>
+                <Grid Margin="0,0,0,6">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <TextBlock Text="{l:Loc Extraction.Composition.Box}" Style="{StaticResource Clipper.Strong}" FontSize="15"/>
+                  <TextBlock Grid.Column="1" Text="{Binding CompositionNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="16,0,0,0"/>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding CompositionCharacters}" Focusable="False" AutomationProperties.AutomationId="ExtractionCompositionCharacters">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,1,0,0" Padding="0,8">
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="300"/><ColumnDefinition/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" FontSize="14" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                          <TextBlock Grid.Column="1" Text="{Binding InventoryText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center"/>
+                          <!-- No goal (D219): the bar moves while the pass composes, is full once done and empty otherwise. -->
+                          <ProgressBar Grid.Column="2" Style="{StaticResource Clipper.Bar}" Height="6" Maximum="1" Value="{Binding BarValue, Mode=OneWay}" VerticalAlignment="Center" Margin="12,0"
+                                       Visibility="{Binding IsComposing, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+                          <ContentControl Grid.Column="2" Style="{StaticResource Clipper.BusyBar}" VerticalAlignment="Center" Margin="12,0"
+                                          Visibility="{Binding IsComposing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ExtractionCompositionBusy"/>
+                          <TextBlock Grid.Column="3" Text="{Binding LinesText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{l:Loc Extraction.Composition.Footnote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="4,0,0,8" TextWrapping="Wrap"/>
+          </StackPanel>
           <!-- Translation (D32) has no stage of its own. -->
           <TextBlock Text="{l:Loc Extraction.Translation}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="4,0,0,0"/>
         </StackPanel>

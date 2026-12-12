@@ -31,6 +31,10 @@ public sealed class ModelsOptions
     internal Func<long?>? FreeSpace { get; init; }
     /// <summary>How long a download may receive no data before it counts as a lost connection.</summary>
     internal TimeSpan ReadTimeout { get; init; } = TimeSpan.FromSeconds(60);
+    /// <summary>D232: a fixed context for the language model in tokens (tests, live checks); 0 chooses the largest the card allows.</summary>
+    internal int LlmContextSize { get; init; }
+    /// <summary>D232: a process's GPU memory (tests); by default Windows' counters or nvidia-smi.</summary>
+    internal Func<int, long?>? GpuMemoryOf { get; init; }
 }
 
 public sealed partial class ClipperEngine
@@ -58,6 +62,13 @@ public sealed partial class ClipperEngine
     TimeSpan _retryDelay;
     Func<long?>? _freeSpace;
     string _logsFolder = null!;
+    /// <summary>A context fixed by a test or a check (D232); 0 chooses it from the card.</summary>
+    int _llmContextOverride;
+    /// <summary>The loaded server's context (D232), 0 when none is loaded.</summary>
+    int _llmContext;
+    Func<int, long?> _gpuMemoryOf = ProcessGpuMemory.Read;
+    /// <summary>D232: the context that fitted a model on a card at its last load, «context|card name|card bytes».</summary>
+    const string ContextPrefix = "llm_context:";
 
     GpuDto? _gpu;
     Task? _provisioning;
@@ -103,6 +114,8 @@ public sealed partial class ClipperEngine
         _llmLauncher = models.LlmLauncher ?? new LlamaServerLauncher(ChosenCardForLlm);
         _retryDelay = models.RetryDelay;
         _freeSpace = models.FreeSpace;
+        _llmContextOverride = models.LlmContextSize;
+        _gpuMemoryOf = models.GpuMemoryOf ?? ProcessGpuMemory.Read;
         _logsFolder = Path.Combine(_diagnostics.FolderPath, "models");
         // Resume off the constructor: a GPU check that fails or hangs must never stop the Host
         // from starting (projects work without models). S9: the store's leftovers go first, off the
@@ -382,6 +395,7 @@ public sealed partial class ClipperEngine
                     KickAcquisition();
                     // S4: files that waited for the models are prepared (review 3).
                     KickPreparation();
+                    KickStyle();
                     // S5: and prepared files waiting for the audio work are extracted (review 12).
                     KickExtraction();
                 }
@@ -449,6 +463,7 @@ public sealed partial class ClipperEngine
             KickAcquisition();
             // S4: files that waited for the models are prepared (review 3).
             KickPreparation();
+            KickStyle();
             // S5: and prepared files waiting for the audio work are extracted (review 12).
             KickExtraction();
         }
@@ -824,14 +839,47 @@ public sealed partial class ClipperEngine
             var model = ActiveLlmPath(id);
             if (!PackageReady(_catalog.Package(ModelCatalog.LlamaPackage)) || model is null)
                 throw new ClipperException(ErrorCodes.ModelsNotReady, id, ClipperException.Arg("id", id));
-            var context = _catalog.Llms.FirstOrDefault(l => l.Id == id)?.ContextSize ?? 4096;
+            var modelContext = _catalog.Llms.FirstOrDefault(l => l.Id == id)?.ContextSize ?? 4096;
+            // D232: the largest context the card allows, from 32,768 down to the model's own; a test or a check may fix one.
+            GpuDto? card;
+            lock (_modelsSync) card = _gpu;
+            if (card?.MemoryBytes is null && _llmContextOverride <= 0)
+                try { card = _gpuProbe.Probe(); }
+                // A card it cannot read only means the larger context is not checked against it.
+                catch (Exception ex) when (ex is not OperationCanceledException) { }
+            var remembered = LlmContext.Remembered(_app.Get(ContextPrefix + id), card?.Name, card?.MemoryBytes);
+            var contexts = _llmContextOverride > 0 ? [_llmContextOverride] : LlmContext.Candidates(modelContext, remembered);
+            var tried = new List<string>();
+            var context = contexts[0];
             // Not tied to the request: «Liberar memoria» and shutdown cancel a load in progress.
             using var loading = new CancellationTokenSource();
             lock (_modelsSync) { _llmState = LlmRuntimeState.Loading; _llmId = id; _llmError = null; _llmErrorReason = null; _llmMemory = null; _llmLoading = loading; }
             RaiseModelsChanged();
             try
             {
-                _llm = await _llmLauncher.StartAsync(_store.LlamaServerExe, model, context, Path.Combine(_logsFolder, "llama-server.log"), loading.Token).ConfigureAwait(false);
+                for (var i = 0; ; i++)
+                {
+                    context = contexts[i];
+                    var last = i == contexts.Count - 1;
+                    try
+                    {
+                        _llm = await _llmLauncher.StartAsync(_store.LlamaServerExe, model, context, Path.Combine(_logsFolder, "llama-server.log"), loading.Token)
+                            .ConfigureAwait(false);
+                    }
+                    catch (ClipperException error) when (!last && error.Args.GetValueOrDefault("reason") == "memory")
+                    {
+                        tried.Add($"{context}:memory");
+                        continue;
+                    }
+                    // A larger context that leaves the card too little for the inference process steps down too.
+                    if (!last && !LlmContext.Fits(card?.MemoryBytes, _gpuMemoryOf(_llm.ProcessId)))
+                    {
+                        tried.Add($"{context}:reserve");
+                        await StopLlmAsync().ConfigureAwait(false);
+                        continue;
+                    }
+                    break;
+                }
             }
             catch (OperationCanceledException)
             {
@@ -851,13 +899,20 @@ public sealed partial class ClipperEngine
             {
                 lock (_modelsSync) _llmLoading = null;
             }
-            var memory = ProcessGpuMemory.Read(_llm.ProcessId);
+            var memory = _gpuMemoryOf(_llm.ProcessId);
             _llmFailure = null;
             if (memory is long used && used > 0 && _app.ListImportedLlms().Any(l => l.Id == id))
                 try { _app.Set((MeasuredPrefix + id, used.ToString(System.Globalization.CultureInfo.InvariantCulture))); }
                 catch (ClipperException) { }
-            lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; }
-            Log(DiagnosticLevels.Info, EventCodes.ModelsLlmLoaded, ClipperException.Arg("id", id));
+            if (_llmContextOverride <= 0)
+                try { _app.Set((ContextPrefix + id, LlmContext.Store(context, card?.Name, card?.MemoryBytes))); }
+                catch (ClipperException) { }
+            lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; _llmContext = context; }
+            // D232: the context chosen and the larger ones that did not fit go to the diagnostics.
+            Log(DiagnosticLevels.Info, EventCodes.ModelsLlmLoaded, new Dictionary<string, string>
+            {
+                ["id"] = id, ["context"] = context.ToString(System.Globalization.CultureInfo.InvariantCulture), ["tried"] = string.Join(',', tried),
+            });
             RaiseModelsChanged();
             return GetModels();
         }
@@ -899,6 +954,9 @@ public sealed partial class ClipperEngine
 
     /// <summary>L1: the loaded llama-server, for the live check that it refuses a request without its key.</summary>
     internal ILlmServer? LoadedLlm => _llm;
+
+    /// <summary>D232: the context the loaded server was started with (0 before the first load).</summary>
+    internal int LlmContextTokens => _llmContext;
 
     async Task StopLlmAsync()
     {

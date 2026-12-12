@@ -1,6 +1,7 @@
 // L3.1: the «Ajustes del proyecto» tab (screen 33 B, D69), as the Desktop's ProjectSettingsView and ProjectSettingsViewModel: the
 // template, which the project follows as it is now and can change (D82, D83), the category switches with «Activar todas» (D36)
-// and the noise reduction override (D14). A project without a template, or whose template was deleted, chooses one in a banner.
+// and the noise reduction override (D14). A project without a template, or whose template was deleted, chooses one in a banner. N2 (161 B,
+// D212) adds «Composición» after «Audio»: the project follows Ajustes' automatic composition or fixes it on or off, as noise reduction.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -83,6 +84,7 @@ export function ProjectSettings({ projectId, projectName, onProjectChanged, onGo
   if (data === null) return null;
   const template = data.template;
   const audioValue = data.noiseReductionOverride === null ? 'global' : data.noiseReductionOverride ? 'on' : 'off';
+  const compositionValue = data.compositionOverride === null ? 'global' : data.compositionOverride ? 'on' : 'off';
   return (
     <div className="stack" style={{ gap: 0, maxWidth: 1180 }} data-testid="ProjectSettings">
       {noTemplate && (
@@ -149,6 +151,21 @@ export function ProjectSettings({ projectId, projectName, onProjectChanged, onGo
             <option value="global">{tf('Project.Audio.Global', { state: t(data.noiseReductionDefault ? 'Project.Audio.On' : 'Project.Audio.Off') })}</option>
             <option value="on">{t('Project.Audio.ForceOn')}</option>
             <option value="off">{t('Project.Audio.ForceOff')}</option>
+          </select>
+        </div>
+      </div>
+      <div className="group-title" style={{ marginTop: 14 }}>{t('Project.Composition.Group')}</div>
+      <div className="panel" style={{ padding: '12px 16px' }}>
+        <div className="spread">
+          <div className="row" style={{ gap: 14 }}>
+            <Icon name="grid" size={20} color="var(--accent)" />
+            <div><div className="strong">{t('Project.Composition.Title')}</div><div className="small secondary" style={{ marginTop: 2 }}>{t('Project.Composition.Text')}</div></div>
+          </div>
+          <select className="field" style={{ width: 320 }} value={compositionValue} disabled={busy} aria-label={t('Project.Composition.Title')} data-testid="ProjectComposition"
+            onChange={e => void run(() => api.setProjectComposition(projectId, e.target.value === 'global' ? null : e.target.value === 'on'))}>
+            <option value="global">{tf('Project.Composition.Global', { state: t(data.compositionDefault ? 'Project.Composition.On' : 'Project.Composition.Off') })}</option>
+            <option value="on">{t('Project.Composition.ForceOn')}</option>
+            <option value="off">{t('Project.Composition.ForceOff')}</option>
           </select>
         </div>
       </div>

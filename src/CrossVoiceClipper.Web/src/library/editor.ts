@@ -177,7 +177,11 @@ export class ClipDraft {
     return '';
   }
 
-  get canMain() { return !this.saving && (this.isRejected || (this.hint.length === 0 && (this.isPending || this.dirty))); }
+  get canMain() {
+    // N2: a composed line is approved with its category; its length was the montage's, so the clip limit's hint does not apply.
+    if (this.clip.composed) return !this.saving && (this.isRejected || (this.isPending && this.fragments[0]?.categoryId != null));
+    return !this.saving && (this.isRejected || (this.hint.length === 0 && (this.isPending || this.dirty)));
+  }
 
   get mainText() {
     if (this.isRejected) return t('Clips.Edit.Recover');

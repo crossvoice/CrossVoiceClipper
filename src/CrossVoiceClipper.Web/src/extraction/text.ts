@@ -1,6 +1,6 @@
 // L3.4: the Desktop's ExtractionText and ModelConsoleText (S5, screen 61 A) and the texts of ExtractionRow and StageCell for the web
 // client: the names list, the time left and the estimate, the «Modelo local» box as text, a file's four stages and its right text.
-import { ErrorCodes, type ExtractionConsoleDto, type ExtractionItemDto, type ModelActivity } from '../generated/contracts';
+import { ErrorCodes, type CompositionDto, type ExtractionConsoleDto, type ExtractionItemDto, type ModelActivity } from '../generated/contracts';
 import { percent } from '../display';
 import { plural, t, tf } from '../i18n';
 import { total } from '../sources/text';
@@ -16,6 +16,11 @@ export function names(list: string[], max = 4): string {
 /** The time left as a tile shows it: «18 min», «1 h 5 min», «Menos de 1 min» or «—». */
 export function timeLeft(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || seconds <= 0) return '—';
+  return seconds < 60 ? t('Extraction.Tile.LessThanMinute') : total(seconds * 1000);
+}
+
+/** «Tiempo total»: what the queue spent working, without pauses, as the time left is written. */
+export function timeWorked(seconds: number): string {
   return seconds < 60 ? t('Extraction.Tile.LessThanMinute') : total(seconds * 1000);
 }
 
@@ -122,3 +127,42 @@ export function rightText(item: ExtractionItemDto): string {
 
 /** The error code of a failed file, for its tooltip. */
 export const failedCode = (item: ExtractionItemDto) => item.error ?? ErrorCodes.ExtractionFailed;
+
+// ------------------------------------------------------------------ N2: the automatic composition (155 A, D212)
+
+const CompositionKeys = ['Extraction.Composition.Stage.Inventory', 'Extraction.Composition.Stage.Propose', 'Extraction.Composition.Stage.Montage',
+  'Extraction.Composition.Stage.Library'];
+
+/** The four stages of «Frases compuestas»: Inventario, Proponer, Montar, A la Biblioteca, as the pass moves through them. */
+export function compositionStages(c: CompositionDto): Stage[] {
+  const [done, current] = c.stage === 'Inventory' ? [0, 0]
+    : c.stage === 'Proposing' ? [1, 1]
+    : c.stage === 'Montaging' ? [2, 2]
+    : c.stage === 'Storing' ? [3, 3]
+    : c.stage === 'Done' ? [4, -1]
+    : [0, -1];
+  return CompositionKeys.map((key, i) => {
+    const state: StageState = i < done ? 'done' : i === current ? 'current' : 'pending';
+    return { key, state, percent: state === 'done' ? 100 : state === 'current' ? c.percent ?? 50 : 0 };
+  });
+}
+
+/** What the right of the row says: «Después de los archivos» (also while the inventory is read, as the Desktop), «Montando · Mando», «Terminada»,
+ * or «En pausa» while the queue is paused with lines still to compose. */
+export function compositionText(c: CompositionDto): string {
+  const voice = c.voiceName ?? '';
+  switch (c.stage) {
+    case 'Proposing': return tf('Extraction.Composition.Proposing', { voice });
+    case 'Montaging': return tf('Extraction.Composition.Montaging', { voice });
+    case 'Storing': return tf('Extraction.Composition.Storing', { voice });
+    case 'Done': return t('Extraction.Composition.Done');
+    case 'Paused': return t('Extraction.Composition.Paused');
+    default: return t('Extraction.Composition.Waiting');
+  }
+}
+
+/** The pass is working now: the hero says «Componiendo frases». */
+export const composing = (c: CompositionDto | null | undefined) => c?.stage === 'Proposing' || c?.stage === 'Montaging' || c?.stage === 'Storing';
+
+/** The pass is at work, inventory included: the characters' bars move with no target to measure against. */
+export const compositionWorking = (c: CompositionDto) => c.stage === 'Inventory' || composing(c);

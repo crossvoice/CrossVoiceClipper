@@ -70,12 +70,15 @@ export function reason(code: string): string {
     case ClipReasons.TooLong: return t('Clips.Reason.TooLong');
     case ClipReasons.SoundWho: return t('Clips.Reason.SoundWho');
     case ClipReasons.SoundGroup: return t('Clips.Reason.SoundGroup');
+    case ClipReasons.Composed: return t('Clips.Reason.Composed');
     default: return t('Clips.Reason.Other');
   }
 }
 
 export function mainReason(clip: ClipDto): string {
   if (clip.state !== 'Pending') return '';
+  // N2 (156 A, 159 B): a composed line is listened to before publishing it, and one sent from the Compositor needs its category.
+  if (clip.composed) return t(clip.categoryId === null ? 'Clips.Reason.ComposedNoCategory' : 'Clips.Reason.Composed');
   return clip.reasons.length > 0 ? reason(clip.reasons[0]!) : t('Clips.Reason.Other');
 }
 

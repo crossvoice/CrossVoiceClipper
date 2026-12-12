@@ -349,14 +349,15 @@ static class ModelTests
             fixture.Launcher.Fail = true;
             var error = Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => fixture.Engine.ReextractLibrary(project, new LibraryReextractRequest(KeepReviewed: false)));
             Assert.Equal("memory", error.Args["reason"], "the launcher's reason");
-            Assert.Equal(1, fixture.Launcher.Starts, "one start");
+            // D232: out of memory, each smaller context is tried down to the model's own, which fails too.
+            Assert.True(fixture.Launcher.Contexts.SequenceEqual([32768, 16384, 8192, 4096]), "every context once: " + string.Join(",", fixture.Launcher.Contexts));
             Assert.Equal("memory", fixture.Engine.LlmFailureReason, "remembered for the Extraction tab");
             Assert.Equal("memory", fixture.Engine.GetModels().Runtime.ErrorReason, "the Models page has the reason");
             // Activating a model clears it; a load that works clears it too.
             fixture.Engine.ActivateLlm(recommended);
             Assert.True(fixture.Engine.LlmFailureReason is null, "cleared by activating a model");
             Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => fixture.Engine.ReextractLibrary(project, new LibraryReextractRequest(KeepReviewed: false)));
-            Assert.Equal(2, fixture.Launcher.Starts, "the Library request tries again");
+            Assert.Equal(8, fixture.Launcher.Starts, "the Library request tries again");
             fixture.Launcher.Fail = false;
             await fixture.Engine.LoadLlmAsync();
             Assert.True(fixture.Engine.LlmFailureReason is null && fixture.Engine.GetModels().Runtime.ErrorReason is null, "cleared by a load that works");
@@ -462,6 +463,36 @@ static class ModelTests
             Assert.Equal(LlmRuntimeState.Failed, fixture.Engine.GetModels().Runtime.State, "the failure is shown");
         });
 
+        t.Add("models: the language model's context is the largest the card allows, from 32,768 down to the model's own, remembered (D232)", async () =>
+        {
+            using var fixture = new Fixture();
+            fixture.Engine.StartModels();
+            await fixture.WaitAsync(m => !m.Provisioning.Running);
+            // Larger than 8,192 runs out of memory: each smaller context is tried, and the one that loads is remembered.
+            fixture.Launcher.FailAbove = 8192;
+            await fixture.Engine.LoadLlmAsync();
+            Assert.True(fixture.Launcher.Contexts.SequenceEqual([32768, 16384, 8192]), "stepped down: " + string.Join(",", fixture.Launcher.Contexts));
+            Assert.Equal(8192, fixture.Engine.LlmContextTokens, "loaded at 8,192");
+            var loaded = fixture.Engine.ReadDiagnostics().Last(e => e.Code == EventCodes.ModelsLlmLoaded);
+            Assert.True(loaded.Args["context"] == "8192" && loaded.Args["tried"] == "32768:memory,16384:memory", "recorded in the diagnostics: " + loaded.Args["tried"]);
+            await fixture.Engine.ReleaseLlmAsync();
+            fixture.Launcher.Contexts.Clear();
+            await fixture.Engine.LoadLlmAsync();
+            Assert.True(fixture.Launcher.Contexts.SequenceEqual([8192]), "the next load starts at the remembered one: " + string.Join(",", fixture.Launcher.Contexts));
+            await fixture.Engine.ReleaseLlmAsync();
+
+            // A context that loads but leaves the card (34 GB here) less than the inference process needs steps down too, to the model's own.
+            using var small = new Fixture();
+            small.Engine.StartModels();
+            await small.WaitAsync(m => !m.Provisioning.Running);
+            small.GpuMemory = _ => 31_000_000_000;
+            await small.Engine.LoadLlmAsync();
+            Assert.True(small.Launcher.Contexts.SequenceEqual([32768, 16384, 8192, 4096]) && small.Launcher.Disposed == 3,
+                "each larger one stopped: " + string.Join(",", small.Launcher.Contexts));
+            Assert.Equal(4096, small.Engine.LlmContextTokens, "the model's own context, so the Compositor's short prompt");
+            Assert.Equal(LlmRuntimeState.Loaded, small.Engine.GetModels().Runtime.State, "loaded");
+        });
+
         t.Add("models: the API serves the models and refuses a download without a GPU", async () =>
         {
             using var temp = new TempDir();
@@ -504,6 +535,8 @@ static class ModelTests
         public readonly FakeHttp Http = new();
         public readonly FakeInstaller Installer = new();
         public readonly FakeLauncher Launcher = new();
+        /// <summary>D232: the loaded server's GPU memory; unknown (accepted) by default.</summary>
+        public Func<int, long?> GpuMemory = _ => null;
         readonly ModelCatalog _catalog;
         readonly GpuStatus _gpu;
         readonly long? _free;
@@ -563,6 +596,7 @@ static class ModelTests
                     ReadTimeout = TimeSpan.FromMilliseconds(300),
                     Installer = Installer,
                     LlmLauncher = Launcher,
+                    GpuMemoryOf = pid => GpuMemory(pid),
                     FreeSpace = _free is null ? null : () => _free,
                 },
             });
@@ -653,11 +687,15 @@ static class ModelTests
         public TimeSpan Delay = TimeSpan.Zero;
 
         public int Starts;
+        /// <summary>D232: the context of every start, and the largest one that loads (larger ones run out of memory).</summary>
+        public readonly List<int> Contexts = [];
+        public int FailAbove = int.MaxValue;
 
         public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation)
         {
             Interlocked.Increment(ref Starts);
-            if (Fail) throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "out of memory", ClipperException.Arg("reason", "memory"));
+            lock (Contexts) Contexts.Add(contextSize);
+            if (Fail || contextSize > FailAbove) throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "out of memory", ClipperException.Arg("reason", "memory"));
             LastModel = modelPath;
             try { await Task.Delay(Delay, cancellation); }
             catch (OperationCanceledException) { Cancelled = true; throw; }

@@ -140,12 +140,20 @@ public sealed record ProjectCategoriesDto(
     ProjectTemplateDto? Template,
     IReadOnlyList<ProjectCategoryDto> Categories,
     bool? NoiseReductionOverride,
-    bool NoiseReductionDefault);
+    bool NoiseReductionDefault,
+    // N2: automatic composition's override and Ajustes' value (D212).
+    bool? CompositionOverride = null,
+    bool CompositionDefault = false);
 
 // ---------------------------------------------------------------- global settings
 
 /// <summary>Processing defaults shared by every project (D14, D15, D19, D70, D88).</summary>
-public sealed record ProcessingSettingsDto(bool NoiseReduction, double VoiceMinSimilarity, double VoiceMargin, int ClipMaxSeconds);
+public sealed record ProcessingSettingsDto(bool NoiseReduction, double VoiceMinSimilarity, double VoiceMargin, int ClipMaxSeconds,
+    // N2: automatic composition after extraction, off by default (D212); and whether the composer's first-use notice was seen (read only).
+    bool Composition = false,
+    bool ComposerNoticeSeen = false,
+    // D219: the most lines the automatic pass composes per character and category; at least 3, no maximum.
+    int CompositionPerCategory = ProcessingLimits.DefaultCompositionPerCategory);
 
 public static class ProcessingLimits
 {
@@ -159,6 +167,9 @@ public static class ProcessingLimits
     public const double MarginHigh = 0.40;
     public const int ClipSecondsLow = 2;
     public const int ClipSecondsHigh = 30;
+    public const bool DefaultComposition = false;
+    public const int DefaultCompositionPerCategory = 100;
+    public const int CompositionPerCategoryLow = 3;
 
     public static ProcessingSettingsDto Defaults => new(DefaultNoiseReduction, DefaultMinSimilarity, DefaultMargin, DefaultClipMaxSeconds);
 }

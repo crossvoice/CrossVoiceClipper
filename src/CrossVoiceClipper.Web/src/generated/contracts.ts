@@ -118,6 +118,7 @@ export interface ClipCategoryChoiceDto {
 export interface ClipChangeDto {
   library: ClipLibraryDto;
   produced: string[];
+  partial: boolean;
 }
 
 export interface ClipDto {
@@ -145,6 +146,9 @@ export interface ClipDto {
   reviewed: boolean;
   due: boolean;
   undoSteps: number;
+  composed: boolean;
+  pieces: ComposedPieceDto[] | null;
+  origin: ComposedOrigin | null;
 }
 
 export interface ClipFragmentRequest {
@@ -171,6 +175,8 @@ export interface ClipLibraryDto {
   dueModels: string[] | null;
   dueCategories: string[] | null;
   maxClipMs: number;
+  composed: number;
+  revision: number;
 }
 
 export interface ClipOptionDto {
@@ -189,6 +195,7 @@ export const ClipReasons = {
   TooLong: "tooLong",
   SoundWho: "soundWho",
   SoundGroup: "soundGroup",
+  Composed: "composed",
 } as const;
 
 export interface ClipSaveRequest {
@@ -200,6 +207,200 @@ export interface ClipSaveRequest {
 }
 
 export type ClipState = "Published" | "Pending" | "Rejected";
+
+export const ComposeOutcomes = {
+  Used: "used",
+  OnePiece: "onePiece",
+  Missing: "missing",
+  TooManyPieces: "tooManyPieces",
+  RepeatedPiece: "repeatedPiece",
+  Idea: "idea",
+  LowScore: "lowScore",
+  SingleWords: "singleWords",
+  Proposed: "proposed",
+  TooLong: "tooLong",
+  NearRepeat: "nearRepeat",
+  NotFit: "notFit",
+  NotNeeded: "notNeeded",
+} as const;
+
+export interface ComposedLineDto {
+  text: string;
+  key: string;
+  pieces: ComposedPieceDto[];
+  missing: string[];
+  score: number | null;
+  review: string | null;
+  lowScore: boolean;
+  swaps: ComposedSwapDto[] | null;
+}
+
+export type ComposedOrigin = "Pass" | "Request" | "Typed";
+
+export interface ComposedPieceDto {
+  itemId: string;
+  itemName: string;
+  sourceName: string;
+  startMs: number;
+  endMs: number;
+  text: string;
+  context: string;
+  sourceRemoved: boolean;
+  take: number;
+  takes: ComposedTakeDto[];
+  key: string;
+}
+
+export interface ComposedPieceRef {
+  itemId: string;
+  startMs: number;
+  endMs: number;
+  key: string | null;
+}
+
+export interface ComposedPiecesRequest {
+  pieces: ComposedPieceRef[];
+}
+
+export interface ComposedSwapDto {
+  missing: string;
+  text: string;
+  key: string;
+  itemId: string;
+  startMs: number;
+  endMs: number;
+  replaces: string;
+  line: string;
+}
+
+export interface ComposedTakeDto {
+  itemId: string;
+  itemName: string;
+  startMs: number;
+  endMs: number;
+  context: string;
+  clean: number;
+}
+
+export interface ComposerCharacterDto {
+  voiceId: string;
+  name: string;
+  words: number;
+  runs: number;
+  version: string;
+}
+
+export interface ComposerConsoleDto {
+  projectId: string;
+  trimmed: boolean;
+  entries: ComposerLogEntryDto[];
+}
+
+export interface ComposerDto {
+  projectId: string;
+  characters: ComposerCharacterDto[];
+  model: string | null;
+  blocked: string | null;
+  noticeSeen: boolean;
+}
+
+export interface ComposerLineRequest {
+  voiceId: string;
+  text: string;
+}
+
+export interface ComposerLogEntryDto {
+  sequence: number;
+  utc: string;
+  voiceName: string;
+  categoryName: string | null;
+  request: string | null;
+  model: string;
+  lines: ComposerLogLineDto[];
+}
+
+export interface ComposerLogLineDto {
+  line: string;
+  outcome: string;
+  score: number | null;
+  review: string | null;
+  part: string | null;
+}
+
+export interface ComposerMontageRequest {
+  voiceId: string;
+  pieces: ComposedPieceRef[];
+  origin: ComposedOrigin;
+  model: string | null;
+}
+
+export interface ComposerProgressDto {
+  projectId: string;
+  running: boolean;
+  voiceId: string | null;
+  voiceName: string | null;
+  request: string | null;
+  model: string | null;
+  stage: string | null;
+  round: number;
+  rounds: number;
+  startedUtc: string | null;
+  wanted: number;
+  good: number;
+  reviewMin: number;
+  roundLog: ComposerRoundDto[] | null;
+}
+
+export interface ComposerProposalsDto {
+  voiceId: string;
+  model: string;
+  proposals: ComposedLineDto[];
+}
+
+export interface ComposerProposeRequest {
+  voiceId: string;
+  request: string;
+  exclude: string[] | null;
+}
+
+export interface ComposerRoundDto {
+  round: number;
+  asked: number;
+  lines: ComposerLogLineDto[];
+}
+
+export const ComposerStages = {
+  Writing: "writing",
+  Preparing: "preparing",
+  Ideas: "ideas",
+  Lines: "lines",
+  Reviewing: "reviewing",
+} as const;
+
+export interface CompositionCharacterDto {
+  voiceId: string;
+  name: string;
+  words: number;
+  runs: number;
+  composed: number;
+  target: number;
+  pendingPass: number;
+}
+
+export interface CompositionDto {
+  enabled: boolean;
+  stage: CompositionStage;
+  percent: number | null;
+  voiceName: string | null;
+  composed: number;
+  target: number;
+  model: string | null;
+  characters: CompositionCharacterDto[];
+  pendingPass: number;
+  perCategory: number;
+}
+
+export type CompositionStage = "Waiting" | "Inventory" | "Proposing" | "Montaging" | "Storing" | "Done" | "Paused";
 
 export interface DeleteCheckDto {
   id: string;
@@ -329,6 +530,10 @@ export const ErrorCodes = {
   PhraseNotFound: "voice.phrase_not_found",
   ItemNotPrepared: "voice.item_not_prepared",
   PreparationFailed: "voice.prepare_failed",
+  VoiceVideoNone: "voice.video_none",
+  VoiceVideoLink: "voice.video_link",
+  VoiceVideoMissing: "voice.video_missing",
+  VoiceVideoFailed: "voice.video_failed",
   ExtractionFailed: "extraction.failed",
   ExtractionNotReady: "extraction.not_ready",
   ClipNotFound: "clip.not_found",
@@ -337,6 +542,9 @@ export const ErrorCodes = {
   ClipChanged: "clip.changed",
   ClipDiskFull: "clip.disk_full",
   ClipUndoUnavailable: "clip.undo_unavailable",
+  ComposerFailed: "composer.failed",
+  ComposerLineInvalid: "composer.line_invalid",
+  ComposerNotReady: "composer.not_ready",
   ExportProfileNotFound: "export.profile_not_found",
   ExportProfileNameEmpty: "export.profile_name_empty",
   ExportProfileNameTooLong: "export.profile_name_too_long",
@@ -407,6 +615,11 @@ export const EventCodes = {
   SourceLanguageChosen: "source.language_chosen",
   SourceOriginLost: "source.origin_lost",
   SourceOriginBack: "source.origin_back",
+  SourceItemsGone: "source.items_gone",
+  SourceItemsKept: "source.items_kept",
+  SourceItemsExcluded: "source.items_excluded",
+  SourceItemsIncluded: "source.items_included",
+  SourceItemsRemoved: "source.items_removed",
   LinkToolUpdated: "link.tool_updated",
   LinkToolUpdateFailed: "link.tool_update_failed",
   PreparationDone: "voice.prepared",
@@ -415,6 +628,7 @@ export const EventCodes = {
   VoiceRenamed: "voice.renamed",
   VoiceRemoved: "voice.removed",
   VoiceStrictnessChanged: "voice.strictness_changed",
+  VoiceMomentCut: "voice.moment_cut",
   SourceAnswered: "voice.source_answered",
   GpuChosen: "models.gpu_chosen",
   ExtractionStarted: "extraction.started",
@@ -430,7 +644,12 @@ export const EventCodes = {
   ClipRejected: "clip.rejected",
   ClipRecovered: "clip.recovered",
   ClipUndone: "clip.undone",
+  CompositionDone: "composer.pass_done",
+  CompositionFailed: "composer.pass_failed",
+  ComposedSaved: "composer.saved",
+  CompositionRestarted: "composer.restarted",
   LibraryReextracted: "clip.library_reextracted",
+  LibraryReextractedVoice: "clip.library_reextracted_voice",
   ReclassifyRequested: "clip.reclassify_requested",
   ReclassifyDone: "clip.reclassify_done",
   ExportDone: "export.done",
@@ -605,6 +824,8 @@ export interface ExtractionDto {
   activeCategories: number;
   noiseReduction: boolean;
   items: ExtractionItemDto[];
+  composition: CompositionDto | null;
+  secondsWorked: number;
 }
 
 export interface ExtractionItemDto {
@@ -631,6 +852,7 @@ export interface ExtractionVoiceDto {
   references: number;
   learning: number | null;
   recognized: boolean;
+  published: number;
 }
 
 export interface FirstStartRequest {
@@ -703,6 +925,7 @@ export const HostEventKinds = {
   ExtractionChanged: "extraction.changed",
   ExtractionProgress: "extraction.progress",
   ExtractionConsole: "extraction.console",
+  ComposerProgress: "composer.progress",
   ClipsChanged: "clips.changed",
   ExportsChanged: "exports.changed",
   ExportProgress: "exports.progress",
@@ -726,6 +949,30 @@ export interface InstanceNoteDto {
   startedUtc: string;
   address: string | null;
   launcher: string | null;
+}
+
+export interface InventoryDto {
+  voiceId: string;
+  name: string;
+  words: InventoryWordDto[];
+  runs: number;
+  whole: number;
+  phrases: InventoryRunDto[] | null;
+  version: string;
+}
+
+export interface InventoryRunDto {
+  text: string;
+  key: string;
+  itemId: string;
+  startMs: number;
+  endMs: number;
+}
+
+export interface InventoryWordDto {
+  text: string;
+  count: number;
+  cuttable: boolean;
 }
 
 export interface ItemVoicesDto {
@@ -801,6 +1048,7 @@ export const LibraryRecoveryDtoValues = {
 
 export interface LibraryReextractRequest {
   keepReviewed: boolean;
+  voiceId: string | null;
 }
 
 export interface LicenseItemDto {
@@ -929,6 +1177,24 @@ export interface ModelsDto {
   chosenGpu: string | null;
 }
 
+export interface MomentPhrasesDto {
+  itemId: string;
+  windowStartMs: number;
+  windowEndMs: number;
+  phrases: PhraseDto[];
+}
+
+export interface MomentVideoDto {
+  itemId: string;
+  itemName: string;
+  windowStartMs: number;
+  windowEndMs: number;
+  phraseStartMs: number;
+  phraseEndMs: number;
+  videoPath: string;
+  originalPath: string;
+}
+
 export interface OpenProjectDto {
   projectId: string | null;
   name: string | null;
@@ -1002,6 +1268,9 @@ export const ProcessingLimits = {
   MarginHigh: 0.4,
   ClipSecondsLow: 2,
   ClipSecondsHigh: 30,
+  DefaultComposition: false,
+  DefaultCompositionPerCategory: 100,
+  CompositionPerCategoryLow: 3,
 } as const;
 
 export interface ProcessingSettingsDto {
@@ -1009,6 +1278,9 @@ export interface ProcessingSettingsDto {
   voiceMinSimilarity: number;
   voiceMargin: number;
   clipMaxSeconds: number;
+  composition: boolean;
+  composerNoticeSeen: boolean;
+  compositionPerCategory: number;
 }
 
 export interface ProjectAudioRequest {
@@ -1021,11 +1293,17 @@ export interface ProjectCategoriesDto {
   categories: ProjectCategoryDto[];
   noiseReductionOverride: boolean | null;
   noiseReductionDefault: boolean;
+  compositionOverride: boolean | null;
+  compositionDefault: boolean;
 }
 
 export interface ProjectCategoryDto {
   category: CategoryDto;
   enabled: boolean;
+}
+
+export interface ProjectCompositionRequest {
+  composition: boolean | null;
 }
 
 export interface ProjectCreateRequest {
@@ -1203,6 +1481,7 @@ export interface SourceDto {
   originUnavailable: boolean;
   audioBytes: number;
   uploaded: boolean;
+  goneNotice: number;
 }
 
 export interface SourceItemDto {
@@ -1223,9 +1502,29 @@ export interface SourceItemDto {
   preparationErrorCode: string | null;
   voices: ItemVoicesDto | null;
   track: AudioTrackUsedDto | null;
+  gone: boolean;
+  goneKept: boolean;
+  excluded: boolean;
 }
 
 export type SourceItemState = "Waiting" | "Downloading" | "Copying" | "DetectingLanguage" | "WaitingForModels" | "Ready" | "Failed" | "Duplicate";
+
+export interface SourceItemsExcludeRequest {
+  itemIds: string[];
+  excluded: boolean;
+}
+
+export interface SourceItemsImpactDto {
+  items: number;
+  phrases: number;
+  clips: number;
+  published: number;
+  composed: number;
+}
+
+export interface SourceItemsRequest {
+  itemIds: string[];
+}
 
 export type SourceKind = "File" | "Folder" | "Link";
 

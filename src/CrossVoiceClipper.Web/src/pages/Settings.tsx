@@ -2,7 +2,8 @@
 // the groups D151 chose for the browser: General (language), Procesado (noise reduction, the five-step voice strictness scale with
 // «Personalizar», the clip duration) and Biblioteca (the folder with «Cambiar…», the space with «Abrir en el Explorador»). L3.6 adds the
 // export folder to Biblioteca (S8, D117, sheet 83 case 7, D166), chosen in Clipper's folder window. L3.7 (D170) adds S10's «Ayuda» group
-// with «Diagnóstico», today's errors and «Ver diagnóstico», which shows «Incidencias»; the licenses come with S11 (D151).
+// with «Diagnóstico», today's errors and «Ver diagnóstico», which shows «Incidencias»; the licenses come with S11 (D151). N2 (161 A, D212)
+// adds «Composición automática» after noise reduction; turning it on the first time shows «Antes de componer frases» once (160, D213).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -19,6 +20,7 @@ import { ChangeLibraryDialog } from './ChangeLibraryDialog';
 import { LicensesDialog } from '../licenses/LicensesDialog';
 import { todayStart } from '../issues/text';
 import { Languages } from './FirstStart';
+import { ComposerNoticeDialog } from '../composer/NoticeDialog';
 
 type Step = (typeof VoiceStrictnessSteps)[number];
 
@@ -30,6 +32,7 @@ const StepKeys: Record<string, string> = {
 const defaults: ProcessingSettingsDto = {
   noiseReduction: ProcessingLimits.DefaultNoiseReduction, voiceMinSimilarity: ProcessingLimits.DefaultMinSimilarity,
   voiceMargin: ProcessingLimits.DefaultMargin, clipMaxSeconds: ProcessingLimits.DefaultClipMaxSeconds,
+  composition: ProcessingLimits.DefaultComposition, composerNoticeSeen: false, compositionPerCategory: ProcessingLimits.DefaultCompositionPerCategory,
 };
 
 /** The step whose two values match, or null for custom values (VoiceStrictness.Match). */
@@ -37,8 +40,12 @@ function match(p: ProcessingSettingsDto): Step | null {
   return VoiceStrictnessSteps.find(s => Math.abs(s.minSimilarity - p.voiceMinSimilarity) < 0.0005 && Math.abs(s.margin - p.voiceMargin) < 0.0005) ?? null;
 }
 
+/** An answer that started before the notice was dismissed never shows it as unseen again (N2, D213). */
+const keepSeen = (value: ProcessingSettingsDto, shown: ProcessingSettingsDto): ProcessingSettingsDto =>
+  shown.composerNoticeSeen && !value.composerNoticeSeen ? { ...value, composerNoticeSeen: true } : value;
+
 const same = (a: ProcessingSettingsDto, b: ProcessingSettingsDto) =>
-  a.noiseReduction === b.noiseReduction && a.voiceMinSimilarity === b.voiceMinSimilarity && a.voiceMargin === b.voiceMargin && a.clipMaxSeconds === b.clipMaxSeconds;
+  a.noiseReduction === b.noiseReduction && a.composition === b.composition && a.compositionPerCategory === b.compositionPerCategory && a.voiceMinSimilarity === b.voiceMinSimilarity && a.voiceMargin === b.voiceMargin && a.clipMaxSeconds === b.clipMaxSeconds;
 
 export function Settings() {
   const language = useLanguage();
@@ -56,6 +63,9 @@ export function Settings() {
   const [pickingExport, setPickingExport] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [errorsToday, setErrorsToday] = useState(0);
+  const [notice, setNotice] = useState(false);
+  // D219: «Frases por categoría» as typed; a whole number of at least 3 is saved, anything else is refused at the field.
+  const [perCategoryText, setPerCategoryText] = useState<string | null>(null);
   const current = useRef(processing);
   const changes = useRef(0);
   const timer = useRef<number | null>(null);
@@ -67,7 +77,7 @@ export function Settings() {
       const seen = changes.current;
       const value = await api.processing();
       // A slider moved during the round trip keeps its value; its own save follows.
-      if (timer.current === null && seen === changes.current) { current.current = value; setProcessingState(value); }
+      if (timer.current === null && seen === changes.current) { const next = keepSeen(value, current.current); current.current = next; setProcessingState(next); }
       setLoaded(true);
     } catch (failure) {
       shell.showError(failure);
@@ -89,7 +99,7 @@ export function Settings() {
     const seen = changes.current;
     try {
       const saved = await api.setProcessing(current.current);
-      if (seen === changes.current) { current.current = saved; setProcessingState(saved); }
+      if (seen === changes.current) { const next = keepSeen(saved, current.current); current.current = next; setProcessingState(next); }
     } catch (failure) {
       shell.showError(failure);
     }
@@ -104,6 +114,32 @@ export function Settings() {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void save(), 400);
   };
+
+  /** N2 (D213): turning automatic composition on shows the notice once; the switch stays on whether it is read or just closed. */
+  const changeComposition = (on: boolean) => {
+    change({ ...current.current, composition: on });
+    if (on && !current.current.composerNoticeSeen) setNotice(true);
+  };
+
+  // Closed, the notice counts as seen at once, before the Host answers: turning composition off and on again quickly never shows it twice.
+  const closeNotice = async () => {
+    setNotice(false);
+    current.current = { ...current.current, composerNoticeSeen: true };
+    setProcessingState(value => ({ ...value, composerNoticeSeen: true }));
+    try {
+      await api.dismissComposerNotice();
+    } catch (failure) {
+      shell.showError(failure);
+    }
+  };
+
+  const changePerCategory = (text: string) => {
+    setPerCategoryText(text);
+    const value = Number(text);
+    if (/^\d+$/.test(text.trim()) && Number.isInteger(value) && value >= ProcessingLimits.CompositionPerCategoryLow) change({ ...current.current, compositionPerCategory: value });
+  };
+  const perCategoryShown = perCategoryText ?? String(processing.compositionPerCategory);
+  const perCategoryRefused = perCategoryText !== null && !(/^\d+$/.test(perCategoryText.trim()) && Number(perCategoryText) >= ProcessingLimits.CompositionPerCategoryLow);
 
   const chooseLanguage = async (code: Language) => {
     try {
@@ -179,6 +215,28 @@ export function Settings() {
               <span className="track" aria-hidden="true" />
               <span>{t(processing.noiseReduction ? 'Settings.Noise.On' : 'Settings.Noise.Off')}</span>
             </label>
+          </div>
+          <div className="divider" style={{ margin: 0 }} />
+          <div className="setting-row">
+            <Icon name="grid" size={20} color="var(--accent)" />
+            <div><div className="strong">{t('Settings.Composition.Title')}</div><div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Composition.Text')}</div></div>
+            <label className="toggle-row">
+              <input type="checkbox" checked={processing.composition} onChange={e => changeComposition(e.target.checked)} data-testid="SettingsComposition" />
+              <span className="track" aria-hidden="true" />
+              <span>{t(processing.composition ? 'Settings.Composition.On' : 'Settings.Composition.Off')}</span>
+            </label>
+          </div>
+          <div className="divider" style={{ margin: 0 }} />
+          {/* N2: «Frases por categoría» only counts with automatic composition on; off, it is dimmed and says so. */}
+          <div className={'setting-row' + (processing.composition ? '' : ' off')} data-testid="SettingsPerCategoryRow">
+            <Icon name="tag" size={20} color={processing.composition ? 'var(--accent)' : 'var(--disabled)'} />
+            <div><div className="strong">{t('Settings.CompositionPerCategory.Title')}</div>
+              <div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.CompositionPerCategory.Text')}</div>
+              {!processing.composition && <div className="small setting-note" style={{ marginTop: 3 }} data-testid="SettingsPerCategoryOff">{t('Settings.CompositionPerCategory.Off')}</div>}
+              <ErrorText message={perCategoryRefused ? errorTitle(ErrorCodes.SettingsOutOfRange) + '. ' + errorHelp(ErrorCodes.SettingsOutOfRange) : null} testId="SettingsPerCategoryError" /></div>
+            <input type="number" className="field" style={{ width: 120 }} min={ProcessingLimits.CompositionPerCategoryLow} step={1} value={perCategoryShown}
+              onChange={e => changePerCategory(e.target.value)} onBlur={() => { if (!perCategoryRefused) setPerCategoryText(null); }}
+              aria-label={t('Settings.CompositionPerCategory.Title')} aria-invalid={perCategoryRefused} disabled={!processing.composition} data-testid="SettingsPerCategory" />
           </div>
           <div className="divider" style={{ margin: 0 }} />
           <div className="setting-row wide" style={{ alignItems: 'flex-start' }}>
@@ -275,6 +333,7 @@ export function Settings() {
           onChoose={path => void changeExportFolder(path)} onClose={() => setPickingExport(false)} testId="ExportFolderBrowser" />
       )}
       {licenses && <LicensesDialog onClose={closeLicenses} />}
+      {notice && <ComposerNoticeDialog onClose={() => void closeNotice()} />}
       {changingLibrary && <ChangeLibraryDialog onClose={() => setChangingLibrary(false)} onDone={() => { setChangingLibrary(false); void refresh(); }} />}
     </div>
   );

@@ -90,6 +90,8 @@
       <Setter Property="Margin" Value="0,0,0,10"/>
     </Style>
 
+    <Style x:Key="PhraseRowBorder" TargetType="Border" BasedOn="{StaticResource Row}"/>
+
     <!-- The play button, the phrase in quotes and where it is. -->
     <DataTemplate x:Key="PhraseHead">
       <Grid>
@@ -161,6 +163,191 @@
       </Grid>
     </DataTemplate>
 
+    <!-- ============================================================== «Otras frases de este momento» (164 A) -->
+    <DataTemplate DataType="{x:Type vm:MomentPhraseRow}">
+      <Border Style="{StaticResource Row}" Padding="10,9" Margin="0,0,0,8" AutomationProperties.AutomationId="MomentPhrase">
+        <StackPanel>
+          <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PhraseHead}"/>
+          <Grid Margin="46,8,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <TextBlock Text="{l:Loc Voices.Who}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Top" Margin="0,5,8,0" TextWrapping="NoWrap"/>
+            <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" ItemTemplate="{StaticResource ChipTemplate}" Focusable="False">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </Grid>
+          <ui:ErrorTextBlock Message="{Binding NameError}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,2,0,0" Visibility="{Binding HasNameError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,2,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <!-- ============================================================== one card at a time (165 B2, D224) -->
+    <Style x:Key="DeckAnswer" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsOn}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+          <Setter Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+          <Setter Property="FontWeight" Value="SemiBold"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- The card's own row in «Este momento»: larger, highlighted, with its answers numbered and «Confirmar y siguiente». -->
+    <DataTemplate DataType="{x:Type vm:DeckCardItem}">
+      <Border Style="{StaticResource Row}" Background="{DynamicResource Clipper.SelectedSoft}" BorderBrush="{DynamicResource Clipper.Accent}" Padding="12,12" Margin="0,0,0,8"
+              AutomationProperties.AutomationId="DeckCard">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Button Style="{StaticResource Play}" Command="{Binding PlayCommand}" ToolTip="{Binding PlayTooltip}" AutomationProperties.Name="{Binding PlayTooltip}"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Quote}" Style="{StaticResource Clipper.Strong}" FontSize="19" TextWrapping="Wrap" AutomationProperties.AutomationId="DeckCardText"/>
+              <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Margin="10,2,0,0" HorizontalAlignment="Right">
+              <ui:Pill Text="{Binding SimilarityText}" Kind="{Binding SimilarityKind}" HorizontalAlignment="Right" Visibility="{Binding HasSimilarity, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <TextBlock Text="{Binding Tag}" Foreground="{DynamicResource Clipper.Accent}" FontSize="13" Margin="0,4,0,0" HorizontalAlignment="Right"/>
+            </StackPanel>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Answers}" Margin="46,12,0,0" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid>
+                  <Button Style="{StaticResource DeckAnswer}" Command="{Binding Command}" AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Text}">
+                    <Button.Visibility>
+                      <MultiBinding Converter="{x:Static ui:Converters.DeckAnswerVisible}">
+                        <Binding Path="IsAdd"/>
+                        <Binding Path="DataContext.IsNaming" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                      </MultiBinding>
+                    </Button.Visibility>
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding Number}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Text}"/>
+                    </StackPanel>
+                  </Button>
+                  <TextBox Width="220" MinHeight="34" Padding="10,0" Margin="0,0,8,8" FontSize="14" MaxLength="40"
+                           DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                           Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" ui:Hint.Text="{l:Loc Voices.Chip.NameHint}" ui:Hint.Invalid="{Binding HasNameError}"
+                           ui:FocusWhen.Active="{Binding IsNaming}" AutomationProperties.Name="{l:Loc Voices.Chip.NameHint}" AutomationProperties.AutomationId="NewCharacterName">
+                    <TextBox.Visibility>
+                      <MultiBinding Converter="{x:Static ui:Converters.DeckNameVisible}">
+                        <Binding Path="DataContext.IsAdd" RelativeSource="{RelativeSource AncestorType=ContentPresenter}"/>
+                        <Binding Path="IsNaming"/>
+                      </MultiBinding>
+                    </TextBox.Visibility>
+                    <TextBox.InputBindings>
+                      <KeyBinding Key="Enter" Command="{Binding ConfirmNameCommand}"/>
+                      <KeyBinding Key="Escape" Command="{Binding CancelNameCommand}"/>
+                    </TextBox.InputBindings>
+                  </TextBox>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ui:ErrorTextBlock Message="{Binding NameError}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,0,0,0" Visibility="{Binding HasNameError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,0,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          <WrapPanel Margin="46,6,0,0">
+            <Button Style="{StaticResource Clipper.Primary}" Command="{Binding ConfirmCommand}" Margin="0,0,12,0" AutomationProperties.AutomationId="DeckConfirm">
+              <StackPanel Orientation="Horizontal">
+                <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
+                <TextBlock Text="{l:Loc Voices.Deck.Confirm}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+              </StackPanel>
+            </Button>
+            <TextBlock Text="{Binding HintText}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- The deck: progress, «Saltar», «Anterior»; the moment's video on the left and «Este momento» on the right. -->
+    <DataTemplate DataType="{x:Type vm:DeckPanel}">
+      <Grid AutomationProperties.AutomationId="Deck">
+        <StackPanel>
+          <Grid Margin="0,14,0,0">
+            <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" AutomationProperties.AutomationId="DeckProgress"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button Style="{StaticResource Clipper.Compact}" Command="{Binding SkipCommand}" Content="{l:Loc Voices.Deck.Skip}" Margin="0,0,8,0" AutomationProperties.AutomationId="DeckSkip"/>
+              <Button Style="{StaticResource Clipper.Compact}" Command="{Binding PreviousCommand}" AutomationProperties.AutomationId="DeckPrevious">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Voices.Deck.Previous}"/></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+          <ProgressBar Style="{StaticResource Clipper.Bar}" Height="4" Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Margin="0,10,0,0"/>
+          <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Margin="0,16,0,0" TextWrapping="Wrap"
+                     Visibility="{Binding IsEmpty, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="DeckEmpty"/>
+          <Grid Margin="0,16,0,0" Visibility="{Binding HasCard, Converter={x:Static ui:Converters.TrueToVisible}}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="11*" MaxWidth="600"/><ColumnDefinition Width="24"/><ColumnDefinition Width="10*" MinWidth="300"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <Border CornerRadius="8" Background="{DynamicResource Clipper.Window}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" ClipToBounds="True">
+                <Grid Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={x:Static ui:Converters.SixteenByNine}}">
+                  <Rectangle Fill="{Binding VideoBrush}" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="MomentVideo"/>
+                  <Border VerticalAlignment="Bottom" Padding="12,18,12,10" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" IsHitTestVisible="False">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#B0000000" Offset="1"/></LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource Clipper.Text}" FontSize="14" TextWrapping="Wrap"/>
+                  </Border>
+                  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="22,0" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.FalseToVisible}}">
+                    <ui:Icon Data="{x:Static ui:Icons.Film}" Foreground="{DynamicResource Clipper.Muted}" Size="28" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{l:Loc Voices.Moment.Loading}" Style="{StaticResource Clipper.SmallSecondary}" FontSize="13" TextAlignment="Center" Margin="0,10,0,0"
+                               Visibility="{Binding IsLoading, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                    <StackPanel Visibility="{Binding HasFailure, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="MomentFailure">
+                      <TextBlock Text="{Binding FailureTitle}" Style="{StaticResource Clipper.Strong}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                      <TextBlock Text="{Binding FailureHelp}" Style="{StaticResource Clipper.SmallSecondary}" FontSize="13" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"
+                                 Visibility="{Binding HasFailureHelp, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Grid Height="6" Margin="0,10,0,0" Visibility="{Binding HasMoment, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="MomentBar">
+                <Border CornerRadius="3" Background="{DynamicResource Clipper.Raised}"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding PhraseBefore}"/><ColumnDefinition Width="{Binding PhraseSpan}"/><ColumnDefinition Width="{Binding PhraseAfter}"/></Grid.ColumnDefinitions>
+                  <Border Grid.Column="1" Background="{DynamicResource Clipper.AccentBorder}"/>
+                </Grid>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding Played}"/><ColumnDefinition Width="{Binding Unplayed}"/></Grid.ColumnDefinitions>
+                  <Border CornerRadius="3" Background="{DynamicResource Clipper.Accent}"/>
+                </Grid>
+              </Grid>
+              <WrapPanel Margin="0,12,0,0">
+                <Button Style="{StaticResource Clipper.Primary}" Command="{Binding PlayPauseCommand}" Margin="0,0,10,8" AutomationProperties.AutomationId="MomentPlayPause">
+                  <StackPanel Orientation="Horizontal">
+                    <ui:Icon Data="{Binding PlayPauseIcon}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding PlayPauseText}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+                  </StackPanel>
+                </Button>
+                <Button Command="{Binding RepeatCommand}" Margin="0,0,10,8" AutomationProperties.AutomationId="MomentRepeat">
+                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Undo}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{Binding RepeatText}"/></StackPanel>
+                </Button>
+                <Button Command="{Binding OpenCommand}" Margin="0,0,0,8" ToolTip="{Binding OpenHint}" AutomationProperties.AutomationId="MomentOpen">
+                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Voices.Moment.Open}"/></StackPanel>
+                </Button>
+              </WrapPanel>
+              <TextBlock Text="{Binding WhereText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="MomentWhere"/>
+              <ui:ErrorTextBlock Message="{Binding OpenError}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,6,0,0" Visibility="{Binding HasOpenError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <WrapPanel Margin="0,10,0,0" Visibility="{Binding HasLast, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="DeckDone">
+                <TextBlock Text="{Binding LastText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="460"/>
+                <TextBlock Text=" · " Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource Clipper.Link}" FontSize="13" Command="{Binding UndoCommand}" Content="{l:Loc Voices.Deck.Undo}" AutomationProperties.AutomationId="DeckUndo"/>
+              </WrapPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="2" AutomationProperties.AutomationId="MomentPhrases">
+              <Grid Margin="0,0,0,10">
+                <TextBlock Text="{Binding MomentTitle}" Style="{StaticResource Clipper.Subhead}"/>
+                <TextBlock Text="{Binding MomentCountText}" Style="{StaticResource Clipper.SmallSecondary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Rows}" Focusable="False"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+        <Border Background="#66000000" Visibility="{Binding IsLocked, Converter={x:Static ui:Converters.TrueToVisible}}" CornerRadius="8"/>
+      </Grid>
+    </DataTemplate>
+
     <!-- ============================================================== «Muestras por asignar» -->
     <DataTemplate DataType="{x:Type vm:PoolPanel}">
       <StackPanel>
@@ -171,10 +358,7 @@
             <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,4,0,0"/>
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-            <ui:Pill Text="{Binding AssignedText}" Kind="Info" Margin="0,0,10,0" Visibility="{Binding HasRows, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-            <Button Command="{Binding MoreCommand}" Visibility="{Binding ShowMore, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="VoicesMore">
-              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Refresh}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Voices.Pool.More}"/></StackPanel>
-            </Button>
+            <ui:Pill Text="{Binding AssignedText}" Kind="Info" Visibility="{Binding HasRows, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           </StackPanel>
         </Grid>
         <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,10,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
@@ -198,26 +382,8 @@
           </StackPanel>
         </Border>
 
-        <ItemsControl ItemsSource="{Binding Rows}" Margin="0,16,0,0" Focusable="False" AutomationProperties.AutomationId="VoicesSamples">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Border Style="{StaticResource Row}">
-                <StackPanel>
-                  <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PhraseHead}"/>
-                  <Grid Margin="46,9,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                    <TextBlock Text="{l:Loc Voices.Who}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Top" Margin="0,5,8,0" TextWrapping="NoWrap"/>
-                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}" ItemTemplate="{StaticResource ChipTemplate}" Focusable="False">
-                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                  </Grid>
-                  <ui:ErrorTextBlock Message="{Binding NameError}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,2,0,0" Visibility="{Binding HasNameError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-                  <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,2,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-                </StackPanel>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!-- D224: one sample at a time. -->
+        <ContentControl Content="{Binding Deck}" Focusable="False" Visibility="{Binding HasRows, Converter={x:Static ui:Converters.TrueToVisible}}"/>
       </StackPanel>
     </DataTemplate>
 
@@ -253,38 +419,8 @@
         <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,10,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
 
         <StackPanel Margin="0,16,0,0">
-          <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding HasRejected, Converter={x:Static ui:Converters.TrueToVisible}}">
-            <TextBlock Text="{Binding RejectedText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="720"/>
-            <Button Style="{StaticResource Clipper.Link}" FontSize="13" Margin="10,0,0,0" Command="{Binding UndoRejectCommand}" Content="{l:Loc Voices.Suggestion.Undo}" AutomationProperties.AutomationId="UndoReject"/>
-          </StackPanel>
-          <ItemsControl ItemsSource="{Binding Suggestions}" Focusable="False" AutomationProperties.AutomationId="VoiceSuggestions">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Border Style="{StaticResource Row}">
-                  <StackPanel>
-                    <!-- D92: the answers under the phrase, next to its play button, as «¿Quién habla?» in the pool. -->
-                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PhraseHead}"/>
-                    <WrapPanel Margin="46,9,0,0">
-                      <ui:Pill Text="{Binding SimilarityText}" Kind="{Binding SimilarityKind}" Margin="0,0,12,6" VerticalAlignment="Center"/>
-                      <Button Style="{StaticResource Clipper.Compact}" BorderBrush="{DynamicResource Clipper.Accent}" Command="{Binding YesCommand}" Margin="0,0,8,6" AutomationProperties.AutomationId="ConfirmSuggestion">
-                        <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Check}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding YesText}"/></StackPanel>
-                      </Button>
-                      <Button Style="{StaticResource Clipper.Compact}" Command="{Binding NoisyCommand}" Margin="0,0,8,6" AutomationProperties.AutomationId="NoisySuggestion">
-                        <TextBlock Text="{Binding NoisyText}"/>
-                      </Button>
-                      <Button Style="{StaticResource Clipper.Compact}" Command="{Binding UnclearCommand}" Margin="0,0,8,6" AutomationProperties.AutomationId="UnclearSuggestion">
-                        <TextBlock Text="{l:Loc Voices.Suggestion.Unclear}"/>
-                      </Button>
-                      <Button Style="{StaticResource Clipper.Compact}" Command="{Binding NoCommand}" Margin="0,0,0,6" AutomationProperties.AutomationId="HideSuggestion">
-                        <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Size="12" Margin="0,0,7,0"/><TextBlock Text="{l:Loc Voices.Suggestion.No}"/></StackPanel>
-                      </Button>
-                    </WrapPanel>
-                    <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,6,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-                  </StackPanel>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <!-- D224: the suggestions one at a time, with the moment's video and every phrase of those seconds. -->
+          <ContentControl Content="{Binding Deck}" Focusable="False" Margin="0,0,0,10"/>
           <!-- D94: the references after the suggestions, folded to one line until opened, so nothing moves while answering. -->
           <StackPanel Orientation="Horizontal" Margin="0,10,0,6" Visibility="{Binding HasReferences, Converter={x:Static ui:Converters.TrueToVisible}}">
             <TextBlock Text="{Binding ReferencesLine}" Style="{StaticResource Clipper.Strong}" FontSize="14" VerticalAlignment="Center"/>
@@ -294,7 +430,7 @@
           <ItemsControl ItemsSource="{Binding References}" Focusable="False" AutomationProperties.AutomationId="VoiceReferences" Visibility="{Binding ReferencesOpen, Converter={x:Static ui:Converters.TrueToVisible}}">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border Style="{StaticResource Row}">
+                <Border Style="{StaticResource PhraseRowBorder}">
                   <StackPanel>
                     <Grid>
                       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -351,7 +487,7 @@
         <ItemsControl ItemsSource="{Binding Samples}" Focusable="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Style="{StaticResource Row}" Background="{DynamicResource Clipper.Surface}">
+              <Border Style="{StaticResource PhraseRowBorder}" Background="{DynamicResource Clipper.Surface}">
                 <StackPanel>
                   <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PhraseHead}"/>
                   <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,6,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
@@ -547,5 +683,6 @@
                         Visibility="{Binding HasMeter, Converter={x:Static ui:Converters.TrueToVisible}}"/>
       </Grid>
     </Border>
+
   </Grid>
 </UserControl>

@@ -10,6 +10,441 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+
+
+
+## 2026-12-12 · N2 done with `n2.24`
+
+`n2.24` holds everything since `n2.22`: D233 (169 A), the suggestion answerable as any character, the moment's window on whole phrases,
+D234 and D235. Both suites ran on the tree the candidate was built from: .NET 360 passed, 0 failed, 7 skipped (the other OS); Playwright
+81 of 81. The first build stopped on a D235 test that assumed a run's best take came from one of two files saying the same lines; the
+test now leaves the other file out first, and the rebuilt candidate passes. N2 is done (D236).
+
+## 2026-12-12 · Fuentes: episodes that left a watched folder (D235, 170 C)
+
+- **What:** 170 C built in both clients on the working tree of 2aa25ce: the gone mark from a folder scan, «Mantener y no avisar
+  más», «Excluir del proyecto» / «Incluir de nuevo», «Quitar del proyecto» with the shared dialog, and the selection's counts.
+- **Fixture tests (.NET):** seven new checks: a moved file marked gone and unmarked when back (copy kept, nothing copied again); an
+  unreachable folder and an empty listing mark nothing; keep, and a file gone again told again; an excluded file never copied, nor
+  copied again when it comes back or reappears under another name, and copied once included again; an excluded prepared and extracted
+  file out of recognition, extraction and the composer's inventory with its phrases and clips kept, and back when included; removal
+  takes the file's rows in every table, its clips (published too), the composed lines with its pieces and their masters, its copy to
+  the Recycle Bin, and leaves the other file's reference, phrases and clips; the actions through the Host. Full suite: 360 passed,
+  0 failed, 7 skipped (Linux only).
+- **Fixture tests (web, Playwright):** a check per language on the «library» scenario (two extracted episodes, the second moved out of
+  the folder): the notice, the filter's counts, Shift+click, the bar's counts, keep, exclude and include, the dialog keeping by
+  default, then removing. Full Playwright suite: 81 passed.
+- **Off-screen Desktop renders:** `tools/ui-render --d235`, Spanish and English, no binding error or missing key.
+- **Limits:** fixtures only; not run on my «Rick and Mory» project, and not tried by hand.
+- **Evidence:** `.local/evidence/d235-sources-gone/` (`desktop/`, `web/screens/`).
+
+## 2026-12-12 · Voces: the classifier between characters in the product (D234)
+
+- **What:** D234 built into the Engine (style per phrase in C#, schema 11, the background worker, the classifier in recognition) and
+  run on a real copy of «Rick and Mory» (database copied again at each run, the 115 FLACs copied, only read), CPU only, Release build:
+  `CrossVoiceClipper.Tests --live-voice-style`. First an Engine without the worker (recognition as before), then one that works out the
+  styles and recognizes with the classifier. Before building it, `research/voices-one-actor/minimum.py` chose the style values and
+  the minimum on the Python features, held out by episode.
+- **Style values (Python, held out):** with the product rule, the full 39 values decide 97.7 % of the 130 character answers, the same
+  without speaking rate (36), 95.4 % with pitch, spectrum and MFCC means (23), 93.1 % with pitch and spectrum (10), 91.5 % with pitch
+  alone; always one wrong character. I kept the 36.
+- **Minimum (Python, answers cut to N per class, five draws):** wrong characters with the rule, mean (max): N=3 3.6 (7), N=5 2.6 (4),
+  N=8 0.8 (2), N=10 1.2 (2), N=15 1.4 (2), N=30 1.2 (2). Decided: 57 %, 86 %, 78 %, 94 %, 95 %, 95 %. So 8.
+- **The port:** on the 45,442 phrases, the C# values against features.py correlate at 0.998 or more each (median pitch 0.9998; the
+  centroid differs by 2.7 Hz at the median: FFmpeg's resampling against scipy's). Median pitch Morty 21.05, Rick 12.16 semitones over
+  100 Hz; AUC between their references 0.999.
+- **Held out by file in the product (24 files, 199 answers):** recognition now decides 84 of 130 character answers (64.6 %), none
+  wrong, and takes 1 of 69 rejections as a character; with the rule, 127 (97.7 %), 1 wrong character, 2 rejections taken as a
+  character. Thresholds 0.50–0.82; the classifier was active in all 24 folds.
+- **The whole project (45,241 phrases nobody answered):**
+
+  | | Rick recognized | Rick doubtful | Rick decided | Morty recognized | Morty doubtful | Morty decided | Undecided |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Before | 9,353 | 7,355 | 56 % | 3,785 | 5,527 | 41 % | 32,103 |
+  | After | 11,138 | 5,513 | 67 % | 6,465 | 2,904 | 69 % | 27,638 |
+
+  4,465 doubtful phrases became a character (Morty 2,680, Rick 1,785); 69 of them went to the character that was not the likeliest;
+  no phrase recognition already decided changed. Threshold on all answers 0.78.
+- **Cost:** the styles of the whole project in 232 s on one thread below normal priority (5.1 ms a phrase, FFmpeg reads included).
+  Recognition from cold 1.66–1.71 s before and 1.37–1.66 s after, training included (32 ms here). On a synthetic project of Futurama's
+  size (61,589 phrases, 240 answers in 20 files, 41,060 doubtful): training 64 ms (362 ms the first time, with the JIT), matching
+  854 ms without the classifier and 873 ms with it.
+- **Limits:** one series, one run; the answers are samples Clipper offered, clearer than the average phrase; seasons 7–9 (another cast)
+  have no answers. Clips already extracted keep the doubt they were extracted with until extracted again.
+- **Evidence:** `.local/evidence/rickmorty-voices-20261212/product/` (`live-voice-style.json`, `live-voice-style-synthetic.json`,
+  `minimum.json`, `compare-styles.json`).
+
+## 2026-12-12 · Voces: telling apart two characters of one actor (measured)
+
+- **Why:** in my project «Rick and Mory» (candidate n2.22) Voces says Morty 67 references, Rick 62, automatic strictness 27 % with a
+  10 % lead, «Clipper already decides 41 %». One actor voices both in the first six seasons, and the fingerprint model is trained to
+  ignore pitch and style, so the two centroids are close (cosine 0.569) and the lead rule rarely passes, though to the ear they differ a lot.
+- **What:** on a copy of the project (its database by the SQLite backup API, the 115 prepared FLACs hard-linked, nothing written to
+  them), CPU only: the Engine's recognition replayed in Python as `VoiceRules.cs` writes it; per phrase, style features from the
+  prepared audio (YIN pitch: median, p10, p90, range; periodicity; spectral centroid, tilt and high-band share; 13 MFCC means and
+  spreads; words and syllables per second from the word times); and a per-project logistic regression over Rick, Morty and «No es de
+  la lista». Truth: my labels with a fingerprint (62 + 1 noisy Rick, 67 Morty, 69 «No es de la lista») from 24 episodes of seasons 1, 3,
+  4 and 6, held out by episode (leave-one-episode-out). Each «sure» threshold comes from an inner leave-one-episode-out on the
+  training episodes only: the lowest whose inner error among decided phrases is at most 2 %. Scripts: `research/voices-one-actor/`.
+- **Replay check:** automatic minimum Morty 0.27, Rick 0.30; Morty 3,785 recognized and 5,527 doubtful, so 40.6 % decided (the page's
+  41 %); Rick 56.0 %. The page's «4,647 doubtful» is not reproduced.
+- **Pitch is the difference:** Rick against Morty on the references, AUC 0.999 for the median F0 (Morty about 338 Hz, Rick about 201 Hz),
+  0.877 for periodicity (Rick rougher), 0.88 for the spectral centroid (Rick brighter); speaking rate tells nothing (0.52).
+- **Held out by episode** (130 Rick or Morty labels, 69 rejections):
+
+  | Method | Decided | Correct | Wrong character | Rejection taken as a character |
+  | --- | ---: | ---: | ---: | ---: |
+  | Engine now (centroid, minimum, lead) | 64.6 % | 84 | 0 | 1 of 69 |
+  | Logistic on the Engine's scores + style | 77.7 % | 101 | 0 | 2 |
+  | Logistic on the fingerprint | 87.7 % | 113 | 1 | 2 |
+  | Logistic on the fingerprint + style | 96.2 % | 124 | 1 | 2 |
+
+  Without thresholds the Engine's likeliest character is right for 98.5 % of the references: the fingerprint ranks them; the lead
+  rule is what holds them back.
+- **On the whole project** (45,241 unlabelled phrases; 12,882 doubtful for either character now), trained on all labels: fingerprint +
+  style (threshold 0.73) makes 4,988 doubtful phrases sure for a character (Morty 2,873, Rick 2,115) and 3,597 sure «not either»;
+  Rick 9,353 → 11,169 and Morty 3,785 → 6,668 phrases; 524 recognized now fall back to undecided, 76 to «not either», and 311 become
+  sure though neither recognized nor doubtful now; it disagrees with the Engine on one character. The Engine's scores + style: 5,283
+  flips, 2,617 fall back, 10 disagreements. The fingerprint alone: 2,589 flips, none disagreeing.
+- **Cost:** style features 8.6 ms and audio decoding 2.6 ms of CPU per phrase (45,442 phrases in 75 s on 7 processes); the classifier
+  and its threshold search train in under a second; classifying is negligible.
+- **Limits:** the references are samples Clipper offered and I confirmed, clearer than the average phrase. Seasons 7–9 (another cast)
+  and the extras have no labels, yet 1,759 of the 4,988 flips are there. 69 rejections is a thin «not either» class. One series, one run.
+- **Unlistened:** 16 phrases (12 flips, 6 per character, 4 of them from seasons 7–9; 4 disagreements, three of them «recognized → not
+  either»), with their list.
+- **Evidence:** `.local/evidence/rickmorty-voices-20261212/` (`report.txt`, `results.json`, `candidates.json`, `wav/list.tsv`).
+
+
+Listening (the same day). Files 01–12, doubtful phrases the new method makes sure, six for each character: all twelve are the character the
+method chose, including the four from seasons 7–9, which have no labels. File 13, the one phrase moved from Rick to Morty, holds both
+voices, one after the other: a mixed phrase, not a wrong label for one of them. Files 14–16, which the new method sends to «none of the
+two»: 14 sounds like Rick under loud background noise, 15 is Morty, 16 is Morty under loud background noise. So the method decides well
+between the two characters, but its «none» class takes noisy and some clean phrases of theirs, as expected from only 69 rejections. The
+3,597 doubtful phrases it sends to «none» cannot be trusted as they are. What I would keep: its Rick/Morty choice, with a phrase it
+calls «none» left doubtful as today, not rejected.
+
+## 2026-12-12 · N2: the Compositor's inventory as 169 A (D233)
+
+- **What:** the inventory panel of both clients shows only what the montage can cut: «Frases» (runs with ▶ and +, three orders),
+  «Palabras» (cuttable words, a click inserts), the search over the tab shown and the switch for the words said only in fluent speech.
+  A missing word's row offers up to three runs that say it, with ▶ and «Usar». `InventoryDto` gains `Whole`, `Phrases` and `Version`,
+  `ComposerCharacterDto` its `Version`, and `ComposedLineDto` its `Swaps`.
+- **Checks:** two C# tests (the «Usar» rule on a synthetic inventory: the longest stretch first, at most three, case, capitals and
+  stops; and on the composer fixture: one row per run shortest first, five whole phrases, a stable version, ▶ of a row, and «talking»,
+  said only in fluent speech, offered inside «Talking all at once» and montaged in two pieces after «Usar»). A new web composer test in
+  Spanish and English covers the tabs, the orders, the search, ▶ and +, a word inserted at the caret, the switch and «Usar»; the inventory
+  check of the existing Compositor test follows the new panel. The Desktop builds; its inventory panel was rendered off-screen with
+  illustrative data (not the real view model).
+- **Limits:** synthetic fixtures only; not yet measured on the Futurama copy (the payload of Bender's 2,707 runs is estimated at a few
+  hundred kilobytes, read once per inventory change). A run offered for a missing word must say the word exactly as compared: «thanks»
+  is not offered for «thank».
+
+## 2026-12-12 · Voces: the moment's video and its list agree
+
+On `n2.22`, a Morty suggestion at 0:43.1 showed «Este momento · 0:40–0:47», but the list began with a phrase from 0:38.3 and ended with one
+at 0:47.0: the video started on «…cluster» and stopped on «I…». The window was 3 s each side of the phrase, and the list took every phrase
+that overlapped it. Now each edge that falls inside a phrase moves out to that phrase's edge, with 150 ms of quiet that stops at the next
+phrase and at most 6 s further. The video, the header and the list use the same window. A new test covers this case with phrases at those
+times, and the list test checks that every listed phrase is whole and that the video's window equals the list's (5 of 5 moment tests pass).
+
+## 2026-12-12 · Voces: a suggestion can be another character's
+
+On `n2.22`, in a new project, a suggestion for Rick was Morty's line, and its card only offered «Es Rick», «Es Rick, con ruido», «No está
+claro» and «No». The moment's other rows already offered every character. The suggestion card now adds the project's other characters and
+«+ Otro personaje» after its four quick answers (keys 1–4 unchanged), the same label as on the other rows, in both clients. The web voices
+spec checks it (8 of 8 pass); the Desktop builds, and its deck has no automated test of its own.
+
+## 2026-12-12 · N2: the cut rule under music, alternatives measured (experiment, not in the product)
+
+- **Why:** in Futurama many whole lines in a sure voice («Thanks, sucker.», a published clip) are not runs. Bender has 4,473
+  inventory phrases and only 882 of them are a whole run.
+- **What:** alternatives behind an internal switch (`CutRule`, passed only by `--live-cut-rule`; the product keeps the default):
+  - `dip N`: a frame is also quiet N dB under the voice of the words beside the boundary;
+  - `cleaned`: the same rule on peaks of the phrases' stretches cleaned with MossFormer2 (`research/n2-cut-rule/denoise_stretches.py`);
+  - `edges G`: where a phrase's first or last edge has no pause, the clip's own edges (−100 ms, +250 ms, or `tail400` +400 ms) when the
+    neighbouring phrase is at least G ms away;
+  - `sentence`: after a phrase's last word that ends a sentence (. ? !), a 120 ms pause ends a piece instead of 200 ms.
+- **Data:** the Futurama copy of the grounding experiment (`.local/futurama-exp/`), Bender (4,473 phrases) and Zoiberg (1,152).
+- **Why the current rule fails** (phrases with no whole run, by their edges, on the copy's peaks): Bender 3,591. The largest groups are an
+  end pause found but under 200 ms (1,032), quiet frames at the end but under 120 ms (797) and more than 10 words (360). An edge
+  with no quiet frame at all is rarer (≈ 560). Where no pause is found, the floor is a median −14 dB under the phrase's level.
+  On the cleaned peaks the end-pause groups stay (1,121 and 742): most losses are a reply or a new phrase that follows quickly,
+  not the music.
+- **Result** (takes the current rule does not have; failures measured on the cleaned peaks: first or last 30 ms over the phrase's
+  level −18 dB, voice under 80 ms or 30 % of the words' span, an inner edge with no 120 ms pause between the words):
+
+  | Variant | Bender keys | Bender whole phrases | Zoiberg keys | Zoiberg whole phrases | New takes: start / end in voice | Inner edge without a pause |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | current | 2,707 | 882 | 416 | 214 | — | — |
+  | dip 12 | 6,767 | 1,344 | 883 | 344 | 590 / 489 | 3,085 |
+  | dip 15 | 4,506 | 1,146 | 606 | 292 | 115 / 67 | 1,179 |
+  | edges 200 | 5,414 | 2,584 | 1,092 | 741 | 242 / 418 | 1 |
+  | edges 600 tail400 | 3,673 | 1,470 | 646 | 384 | 115 / 178 | 1 |
+  | **sentence** | 4,234 | 1,710 | 712 | 417 | 0 / 0 | 0 |
+  | sentence + edges 600 tail400 | 4,922 | 2,182 | 876 | 553 | 153 / 115 | 1 |
+  | cleaned | 3,924 | 1,303 | 604 | 311 | 0 / 0 * | 0 * |
+  | **cleaned + sentence** | 5,636 | 2,209 | 940 | 553 | 0 / 0 * | 0 * |
+
+  \* measured on the signal the rule cut on, so not an independent check. No variant brings back a voiceless piece. «Thanks, sucker.»
+  becomes a run with `sentence` (163.65–164.62 s; its clip is 163.53–164.64 s) and with every `edges` variant. Building an inventory
+  takes 0.1–0.3 s with any rule; the cleaned peaks cost MossFormer2 on 22,963 s of stretches, 270 s on the RTX 5090.
+- **Reading:**
+  - A local dip finds dips inside fluent speech under music (thousands of inner edges with no real pause): rejected.
+  - A phrase's own edges recover the most whole lines, but 8–17 % of the new takes start or end in voice: Whisper's end is often
+    more than 250 ms early.
+  - `sentence` doubles the whole lines at no cost and with no measured failure.
+  - Cleaned peaks add about a third more on top, at the cost of denoising every phrase once.
+- **Limits:** the failure measure is my proxy on peaks; nothing has been listened to yet. 360 of Bender's lines are longer than 10 words
+  (`MaxRunWords`) and stay out with every rule.
+- **Evidence:** `.local/evidence/n2-cutrule-20261212/`: `report.txt`/`.json`, `failures-*.txt` (samples with their reasons),
+  `wav/` (19 pieces with `list.tsv`: text, time, file, rule and kind; 11, 10 and 15 are borderline), `cleaned/` (the cleaned peaks).
+
+## 2026-12-12 · N2: a «grounded» Compositor for jokes, before and after (experiment, not in the product)
+
+- **Why:** the Compositor's jokes scored 0–2. The model saw ~6,000 characters of runs, shortest first, so Bender's long,
+  complete lines were almost never in view and the lines were built from two-word scraps.
+- **What:** a grounded variant behind an internal switch, set only by `--live-compose-request`
+  (`CLIPPER_LIVE_GROUNDED=1`, `CLIPPER_LIVE_CONTEXT`):
+  - **The model sees:** long complete lines first (characteristic and varied, up to 48,000 characters), a glue list
+    marked «rhythm, not meaning», ★ punchlines and three worked examples. A first call per character picks the punchlines and
+    writes the examples from its own lines.
+  - **How a request runs:** a call writes six ideas, each toward a punchline. The runs holding each idea's words are retrieved
+    from the whole inventory, and only then are the lines written with the usual grammar.
+  - **The model's review:** it names the part that fails (situation, escalation, turn, sense), and the next round sees its verdicts.
+- **Data and setup:**
+  - A copy of my Futurama project: databases backed up, sources hard-linked, clips copied. Bender after D230 has 5,343 words and
+    2,707 cuttable runs, 948 of them complete lines.
+  - Qwen4-35B-A3B (IQ2_M) and Qwen3.8-27B (Q6_K) on the RTX 5090.
+  - The same three requests, two runs each: «a joke about anything at all. It must be funny and elaborated», «a joke about Fry»,
+    «a joke about money».
+  - Three lines wanted, so at most three rounds per request.
+  - Baseline: the product's prompt and its 4,096-token context. Grounded: 32,768 tokens.
+- **Context:** both models load even 131,072 tokens. Qwen4 uses 15.6 GB at 8k and 18.8 GB at 131k; Qwen3.8 23.5 GB and
+  29.2 GB. The grounded prompt needs about 20k tokens.
+- **Result:**
+
+  | Variant · model | Lines reviewed | Mean score | ≥ 6 | Best | Pieces per line (mean) | s per request |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | baseline · Qwen4 | 81 | 0.9 | 0 | 4 | 8.1 | 41 |
+  | grounded · Qwen4 | 92 | 2.1 | 2 | 7 | 3.5 | 42 |
+  | baseline · Qwen3.8 | 75 | 0.3 | 0 | 5 | 3.7 | 37 |
+  | grounded · Qwen3.8 | 98 | 2.0 | 3 | 8 | 2.3 | 65 |
+
+  The best grounded lines:
+  - «In my mind, we're friends, I'll have to kill you later for some other reason.» (8)
+  - «You're my best friend, I'll always treasure it and immediately hock it.» (7)
+  - «Bender, I've grown far beyond the petty concerns of your world, how much is that in dollars?» (6)
+  - «Fry's in trouble, and he needs help, I happen to be brilliant, fearless, and short on cash.» (6)
+
+  Baseline lines strung up to twelve scraps («And finally, And remember, and finished…»). Grounded lines are two or three whole
+  lines.
+- **Grounded weaknesses:**
+  - The same punchline returns across requests («I'll have to kill you later…», «brilliant, fearless, and short on cash»).
+  - Qwen4 often opens with «Bender,».
+  - Qwen3.8 kept only 6 of its 24 punchline picks as complete lines of the list.
+  - The first call per character takes 8–12 s; each round makes two calls (ideas 3–10 s, lines 6–14 s) plus the review.
+- **The reference bar:** the 14 hand-made jokes contain doubtful-voice pieces. Under D230 (sure voice: published, or pending
+  without the «voice» reason) every one loses at least one piece.
+  - The engine cannot montage any of them: besides the doubtful voice, many sure whole lines («Thanks, sucker.») are not cuttable
+    runs, because Futurama's background leaves no quiet pause at their edges.
+  - Scored as text by each model's review: baseline Qwen4 5.0, grounded Qwen4 4.9, baseline Qwen3.8 4.6, grounded Qwen3.8 3.3 (its
+    stricter rubric).
+  - The best grounded proposals reach or pass that text bar; the average line does not.
+- **Reading:**
+  - Showing whole lines, ideas toward a punchline and retrieval raise the scores and halve the pieces.
+  - Part of the gap is the material: the cut rule loses complete lines under background audio, and the hand inventory had many
+    more of them.
+- **Limits:** the review is the model's own; nothing has been listened to. The variant is not in the product.
+- **Evidence:** `.local/evidence/n2-grounding-20261212/`:
+  - `<variant>-<model>/` (console, `live-compose-request.json` with every score, `wav/`);
+  - `context-probe/`;
+  - `material/` (what the grounded prompt shows, reference coverage);
+  - `references-handcut/handcut.json` (where each reference piece is, sure voice or not).
+
+## 2026-12-12 · The Library's speed on my Futurama copy (D231)
+
+- **What:** `CrossVoiceClipper.Tests --live-perf` on a copy of Futurama (7,290 clips, 448 composed, 158 files, 2 characters; the
+  databases backed up, the sources hard-linked, clips and composed copied): a loopback Host times each main read, each decision and the
+  reads the clients make after it (the Desktop's three, the web's two); the language model and the audio work are the tests' fakes, so
+  nothing used the graphics card. Before and after on the same Debug build of the tests; after also on a Release build.
+- **Before → after** (median, ms; Release after in brackets):
+
+  | Call | Before | After | Answer |
+  | --- | ---: | ---: | --- |
+  | Library (`/clips`) | 12,264 | 111 (99) | 5.4 MB, unchanged |
+  | Approve («Aprobar y siguiente») | 13,620 | 62 (62) | 5.4 MB → 3.4 KB |
+  | Reject / recover / undo | 13,300 | 50–68 (47–69) | 5.4 MB → 3.4 KB |
+  | Approve a composed line | 12,300 | 75 (69) | 5.4 MB → 5 KB |
+  | Desktop's reads after a decision (Library, extraction, Compositor) | 12,600 | 270–920 (230–700) | |
+  | Extraction tab (`/extraction`) | 290 | 127 (117) | 47 KB |
+  | A trivial call while another tab reads the Library in a loop | 12,141 | 50 (43) | |
+
+  The Library read lost 12 s because it read every clip again, and checked a character's inventory, for each composed line. Projects,
+  sources, voices, the Compositor and an inventory stayed between 5 and 90 ms.
+- **Web** (headless Firefox, the same copy, Debug): «Aprobar y siguiente» shows the next clip 0.52 s after the click; no Library read
+  follows (0 of 3 approvals), and the answer is 3.4 KB.
+- **Left:** the first read after Clipper starts builds the voice recognition with the Engine held: 5.8 s on Release (20 s on Debug; every
+  phrase against every reference, twice for the meter), again after any change to the voices, so opening Futurama took 23 s in the
+  browser. An approval that changes which phrases make a character's inventory still builds it again (0.5 s). The Library's answer is
+  5.4 MB; the Desktop's table was not timed (no window was opened).
+- **Evidence:** `.local/futurama-perf/evidence/{before,after,after-release}/live-perf.json`, `web-after/web-perf.json`.
+
+## 2026-12-11 · N2: a piece erased by cleaning the whole line (D222)
+
+- **Seen:** in my real project «Austin Powers Qwen4», the master of «You're not joking, you look so... Fat.» (3 pieces, cleaned) is
+  silent from 2.1 s to its end. The last piece, «Fat» from «Fat Bastard left a floater!», plays fine in «Bordes».
+- **Measured:** the three pieces cut again from their copies with FFmpeg and cleaned with the vendored MossFormer2, as the montage does
+  (read only). The level of each 100 ms window was compared:
+  - cleaned as one line, the «Fat» window went from 1567 to 5;
+  - cleaned alone, «Fat» went from 1536 to 1513.
+  The model took the shouted last word, in another voice and scene, for noise.
+- **Change:** each piece is cleaned on its own, then brought to the line's loudness (D222).
+- **Limits:** not listened to after the change.
+
+## 2026-12-11 · The moment's video in Voces, cut with the real FFmpeg (D221)
+
+- **What:** `CrossVoiceClipper.Tests --live-moment` with the FFmpeg 9.0.2 of the model store, on a synthetic 1280×720, 40 s video and a
+  WAV: the window of a phrase (3 s before and after) cut from the original into an MP4.
+- **Result:** H.264 and AAC, 640×360, 8.52 s for an 8.5 s window, 345 KB, made in 251 ms; asking for the same moment again took 1 ms
+  (cached); the WAV gives «no video» (`voice.video_none`).
+- **Limits:** not played in the Desktop app yet, nor on one of my MKV/HEVC films; links never have video (only their audio is downloaded),
+  and a file uploaded through the browser is deleted once copied, so it has no original to show.
+- **Evidence:** `.local/evidence/n2-moment-20261211/live-moment.json`.
+
+## 2026-12-11 · N2: four models compose and review jokes (D220)
+
+- **What:** `--live-compose-request` on my check copy (a copy of its application database, `data-exp`, with three more models imported
+  by hard link), the same three joke requests, two rounds each, with every model: Qwen4-35B-A3B (IQ2_M), Qwen3.8-27B (Q6_K),
+  GLM-4.7-Flash (Q6_K) and gemma-4-12B (QAT Q4_0). New in this run: the model reviews every usable line, 0 to 10 with a reason, and only
+  lines of at least 6 are proposed.
+- **Result:** the reviews were strict and agreed with my listening: of about 250 lines, almost all scored 0–2 («fragments strung together;
+  "that's a joke" is meta-commentary, not a joke»). Qwen3.8-27B kept three («Normally this is droid work, sorry, I don't speak binary.» 9,
+  «Seal yourself in your pod, sorry, I don't speak binary.» 8), GLM two at 6, gemma one at 8, Qwen4 none. Its ideas were sound jokes; the
+  lines lost them, since Mando's fragments rarely hold the words a setup and a punchline need. Qwen3.8 wrote the clearest reviews. Time per
+  request: 4–20 s (Qwen3.8 about 17 s; a model's first request includes its load).
+- **Reading:** the model is not the main limit; the material is. A request with nothing good now says so instead of proposing nonsense.
+  A project with longer sources and more varied lines is the next test.
+- **Evidence:** `.local/evidence/n2-20261211/models/` (one folder per model: console with scores and reasons, proposals, WAVs).
+
+## 2026-12-11 · N2: jokes from the Compositor with a planned line (D220)
+
+- **What:** `CrossVoiceClipper.Tests --live-compose-request` on my check copy (`.local/owner-check-n2`, Mando: 1,588 words, 972 cuttable
+  runs) with Qwen4-35B-A3B (IQ2_M) on the RTX 5090: «a joke about anything», «a joke about the kid» and «a joke about droids», two rounds
+  each, as «Proponer» asks; every proposal's montage written as a WAV.
+- **First run** (the idea line, up to 12 pieces): the ideas made sense («Mando says "may the force be with you", which is a joke because
+  he clearly doesn't know what the Force is»), but the lines rambled on to twelve fragments, often with a filler piece («and I'll help you
+  with your problem if you want»), and many looped («special kid trust me trust me trust me…»), so they were left out; the same request
+  gave the same answer twice.
+- **Changes:** the idea names the fragments that will carry it and the line ends once the idea is said; a line that starts repeating itself
+  ends where the repeat starts; a new seed for each request.
+- **Last run:** 3 proposals for every request in 3–10 s; shorter lines that keep to their idea, such as «Mandalorians pride ourselves on
+  our secrecy, word travels fast, so do we run?», «Droids are legendary, but sorry, I don't speak binary.», «There's something I can help
+  you with, normally this is droid work.», «Time's up, kid, playtime's over.»; others still read oddly («The child, is an enemy, to be,
+  special, kid.»). Mando's runs are mostly orders and dry lines, which limits what a joke can be.
+- **Limits:** not listened to; whether one is funny is my call.
+- **Evidence:** `.local/evidence/n2-20261211/jokes-1` to `jokes-3` (console, proposals, WAVs).
+
+## 2026-12-11 · N2: clipped endings on my check copy (D219)
+
+- **Seen:** listening on the check copy (Qwen4, `n2.7`), the last word of a piece was often cut at its end: «some» in «recommend you get
+  some», «oppositely», «and».
+- **Measured** (`CrossVoiceClipper.Tests --live-piece-edges`, read only, on the check copy's 42 lines, 258 distinct pieces): with a
+  piece keeping 100 ms of its pause before and 150 ms after, from the pause's edges narrowed to twice its floor, pieces followed by a real
+  pause grew by 90–120 ms at their end («someone he knew.» 840 → 993 ms), but «and» (+20 ms) and «recommend you get some» (+26 ms) barely
+  moved: the next word follows within 120–200 ms («get some training», «and so»), so the gap leaves no room. Requiring a pause of at
+  least 200 ms after a piece's last word takes those out: Mando's cuttable runs went from 1,619 to 972, and 98 of the 258 pieces used in
+  the 42 lines are no longer runs, «and», «recommend you get some» and «They're oppositely» among them.
+- **Limits:** not listened to after the change; the lines are composed again with the new runs.
+- **Listened (`n2.8`, same copy, 125 lines composed again with Qwen4):** the piece edges hold in general; none of the lines I listened
+  to so far needed a nudge with «Bordes».
+
+## 2026-12-11 · N2: a forced aligner against the known joins (D216)
+
+- **What:** `research/n2-phrase-composer/aligner.py`, the material and method of the N2 word-time measurement (the S1 fixture clips
+  joined per character, touching and 300 ms apart, each join a word boundary known to the sample, transcribed with Clipper's settings);
+  each Whisper segment's words aligned again to its audio (with 0.3 s of context) by two CTC aligners of the engine's torchaudio 2.8:
+  MMS_FA (multilingual on romanized text, its «star» token at both ends) and WAV2VEC2_ASR_BASE_960H (English, the model WhisperX uses).
+  Weights downloaded once into torch's cache (1.2 GB and 360 MB). About 1.3 s of alignment for the six long files on the RTX 5090.
+- **Result** (median and share within 50 ms, joins where Whisper heard exactly the two words):
+
+  | Join | Edge | Whisper | MMS_FA | wav2vec2 English |
+  | --- | --- | --- | --- | --- |
+  | touching (42) | end of the word before | −135 ms, 2 % | −109 ms, 21 % | −92 ms, 19 % |
+  | touching (42) | start of the word after | +85 ms, 24 % | +339 ms, 10 % | +319 ms, 12 % |
+  | 300 ms apart (38) | end of the word before | −175 ms, 3 % | −107 ms, 24 % | −144 ms, 18 % |
+  | 300 ms apart (38) | start of the word after | −70 ms, 18 % | +200 ms, 24 % | +221 ms, 26 % |
+
+  Both aligners end words a little closer to the truth than Whisper, but start a word that follows a pause 200–350 ms late: they fire
+  on a later part of the word and leave its beginning to the blank token («Get» aligned at 3.10–3.20 s for a word starting at 2.80 s).
+  Neither puts most edges within 50 ms.
+- **Reading:** in this form a forced aligner does not hold (D216's condition), so it is not built into the candidate; the cut stays on
+  pauses found in the audio with the stricter checks. Not tried: a larger aligner, a phone-level model, or the aligner's word order
+  combined with the audio's onsets.
+- **Evidence:** `.local/evidence/n2-20261211/aligner-star/aligner.json` (MMS_FA), `.local/evidence/n2-20261211/aligner-en/aligner.json`.
+
+## 2026-12-11 · N2: pieces with a text and no voice (my check of `n2`)
+
+- **Seen:** in the Library of the `n2` candidate many composed lines had a piece with its words and nothing in it, as «You're» in
+  «You're safe now.» (S03E06, 34:54: a flat waveform, take 1 of 7 at 45 % clean).
+- **Cause:** the pause before a word and the pause after it are looked for in two windows that meet at the middle of the word as
+  faster-whisper times it. When Whisper places the word in a silence before or after the real voice, both windows fall in that one
+  silence, so the word gets two pauses touching each other and a piece of about 120 ms of silence. The rule never checked that there
+  was voice between the two pauses.
+- **Fix:** a run is cuttable only with at least 80 ms of frames above the quiet level between its pauses, and 30 % of its words' span as
+  Whisper times it; the cleanliness score is measured over that voiced stretch. A maintained test reproduces the case.
+- **Seen next:** «Yes, to it.»'s «it» came from «There it is» and said something else: inside fluent speech a consonant's closure
+  (60–100 ms) passed for a pause, and nothing compared the piece's voice with its words' length.
+- **Fix:** a pause needs 120 ms; a piece's voice may not run past 1.6 times its words' span as Whisper times it plus 150 ms; a phrase's
+  first and last edges are looked for 150 ms further. Maintained tests reproduce both cases. On the copy of my Mandalorian project,
+  Mando's cuttable runs went from 6,366 to 1,626 (the same 1,594 words).
+- **Limit:** a word Whisper places badly can still be cut wrongly when the audio happens to fit these limits; only the forced aligner
+  measured after N2 settles where each word is.
+- **Also seen:** «I'll go 11, 11?» and «Fight for the King has something to Do 11, 11?»: a number Whisper heard («-11?») was a piece,
+  the same piece came twice in a line, and lines of six loose pieces made no sense; and a «the» that said «where the». Now a «word»
+  without a letter is never in a run, a proposed line has two to four different runs, the model is asked for six lines (three kept)
+  with a prompt for one complete sentence of few, long fragments, at temperature 0.6.
+- **The pass again on the copy** (Qwen 3.5 4B, before the six-line request): 41 of 42 lines in 31 s from 1,619 runs, more coherent
+  («No, I won't be showing my face.», «Fair enough, we'll bring it in alive.», «Hit me in the Beskar, you're dead.») but with the same
+  few fragments again and again («Go ahead», «you're», «Now») and some still odd («Thank you, for the help rescue.»): with real pauses
+  required, the runs are mostly whole short phrases with one take, and the 4B uses few of them. Evidence:
+  `.local/evidence/n2-20261211/strict-rules/live-compose-project.json`. Candidate `n2.3`.
+
+## 2026-12-11 · N2: the automatic pass on a copy of my Mandalorian project
+
+- **What:** `CrossVoiceClipper.Tests --live-compose-project` on a copy of my Mandalorian project (`.local/live-n2`: the project folder
+  copied, its database and the application database taken with SQLite's backup), with the real store (FFmpeg, MossFormer2, Qwen 3.5 4B
+  on the RTX 5090): composition turned on for the project, the queue started, the pass left to finish; then three composed lines approved
+  with their category and exported to a WAV folder and a `.cvo`. Code: the working tree after the review fixes, before the punctuation
+  change below.
+- **Result:** Mando's inventory has 1,594 words and 6,366 cuttable runs (the grammar keeps 4,000); the pass composed 42 of 42 lines (14
+  speech categories, 3 each) in 64 s, every one montaged from 2 to 6 pieces of 0.5–2.9 s in all and cleaned as a whole; takes per piece
+  from 1 to 94, cleanliness 10–93. Lines such as «Thank you for the rescue.», «I appreciate the help.» (thanks), «Take one more and you
+  die.» (intimidate), «Pull out now.» (retreat); some read oddly («Forgiven for my transgressions, again,»). The WAV export named the three
+  `…_compuesta.wav` with `composed` and their pieces in the catalog, and the `.cvo` was written.
+- **Change after it:** pieces carried their sources' punctuation inside the line («Wait here? until I get back», «-Pilot»): a stutter's
+  hyphen now goes and a full stop, question or exclamation mark inside the line reads as a comma.
+- **A mistake of the run:** the copied application database kept my real export folder, so the two exports went to
+  `%USERPROFILE%\Documents\CrossVoice Clipper\Exports\Mandalorian`: three `…_compuesta.wav` added to «WAV 48 kHz», its catalog written again with them,
+  and `Mando.cvo` replaced (the earlier one in the Recycle Bin). I left it as it is: they are test files. The live mode now sets an export
+  folder inside the copy before anything runs.
+- **Evidence:** `.local/evidence/n2-20261211/live-compose-project.json`; the masters stay in the copy for listening.
+- **Limits:** my listening has not judged the lines; the `.cvo` was not imported in Overlay.
+
+## 2026-12-11 · N2: the composer's grammar with the real llama-server
+
+- **What:** `CrossVoiceClipper.Tests --live-compose` asks a running llama-server (b13030, the recommended Qwen 3.5 4B Q4_K_S on the
+  RTX 5090, context 8192) with the composer's own prompt and GBNF grammar (`LlmPhraseComposer`, `Composition.Grammar`) for three lines
+  in each of two categories (thanks, insult) and two requests, over 41 fixed runs of Mando's lines; every line is split back into runs.
+  No project was read.
+- **Result:** llama-server takes the grammar (1,669 bytes); all 12 lines of each run are made of the runs and split back with nothing
+  missing, 0.2–0.5 s per request. With one run allowed per line, the model mostly returned single runs it was given («that's very kind»
+  for thanks); the grammar now asks for two to six runs and the prompt for lines the character never said as a whole, and the second
+  run gave joined lines («you little womp rat | i can pay handsomely», «weapons are part of my religion | are you out of your mind»), some of them
+  nonsense («thanks | the little one» for thanks).
+- **Evidence:** `.local/evidence/n2-20261211/live-compose.json` (the second run).
+- **Limits:** a fixed list of runs, not an inventory from a project; whether the lines are good is my judgment when I listen, not
+  measured here.
+
 ## 2026-12-10 · 1.0.1 published
 
 - **What:** `v1.0.1` (tag on `45b50a3`): N1, the cuBLAS fix and the Visual C++ runtime (D210). The release draft workflow built the

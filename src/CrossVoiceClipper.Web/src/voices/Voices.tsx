@@ -11,10 +11,10 @@ import { Button, Pill, type PillKind } from '../components';
 import { useConfirm } from '../confirm';
 import { initials, percent as percentText } from '../display';
 import {
-  ErrorCodes, ProcessingLimits, VoiceStrictnessSteps, type AnsweredItemDto, type PhraseDto, type PhraseLabelKind, type ProjectVoicesDto,
-  type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto,
+  ErrorCodes, ProcessingLimits, VoiceStrictnessSteps, type AnsweredItemDto, type MomentVideoDto, type PhraseDto, type PhraseLabelKind,
+  type MomentPhrasesDto, type ProjectVoicesDto, type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto,
 } from '../generated/contracts';
-import { plural, t, tf, useLanguage } from '../i18n';
+import { errorHelp, errorTitle, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { MoreMenu } from '../menu';
 import { useModelsSummary } from '../models/summary';
@@ -38,8 +38,12 @@ type Context = {
   version: number;
   playing: string | null;
   playFailed: string | null;
+  /** ▶ on a row: its audio, or ■ (in a card's moment, the video from that phrase instead). */
   toggle: (phrase: PhraseDto) => void;
-  label: (phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newName: string | null) => Promise<unknown>;
+  /** Stops the audio (the moment's video carries its own sound). */
+  stopAudio: () => void;
+  /** <saved> is called once the Host has stored the answer, before the tab reads it again. */
+  label: (phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newName: string | null, saved?: () => void) => Promise<unknown>;
   refresh: () => Promise<void>;
 };
 
@@ -72,20 +76,16 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
 
   // ------------------------------------------------------------------ playback (D89, D94)
   const player = useRef<PcmPlayer | null>(null);
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [audioPlaying, setPlaying] = useState<string | null>(null);
   const [playFailed, setPlayFailed] = useState<string | null>(null);
   const [played, setPlayed] = useState<{ id: string; at: number } | null>(null);
   const playingRef = useRef<string | null>(null);
-  const stop = useCallback(() => {
+  const stopAudio = useCallback(() => {
     player.current?.stop();
     playingRef.current = null;
     setPlaying(null);
   }, []);
-  const toggle = useCallback((phrase: PhraseDto) => {
-    setPlayFailed(null);
-    setPlayed({ id: phrase.id, at: Date.now() });
-    if (playingRef.current === phrase.id) { stop(); return; }
-    stop();
+  const playAudio = useCallback((phrase: PhraseDto) => {
     if (phrase.audioPath === null) { setPlayFailed(phrase.id); return; }
     const p = player.current ??= new PcmPlayer();
     p.onEnded = () => { playingRef.current = null; setPlaying(null); };
@@ -94,23 +94,32 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
     setPlaying(phrase.id);
     p.play((start, length, signal) => api.sourceAudio(projectId, phrase.itemId, start, length, signal),
       phrase.playStartMs ?? phrase.startMs, phrase.playEndMs ?? phrase.endMs, true);
-  }, [projectId, stop]);
+  }, [projectId]);
+  const toggle = useCallback((phrase: PhraseDto) => {
+    setPlayFailed(null);
+    setPlayed({ id: phrase.id, at: Date.now() });
+    if (playingRef.current === phrase.id) { stopAudio(); return; }
+    stopAudio();
+    playAudio(phrase);
+  }, [stopAudio, playAudio]);
+  const playing = audioPlaying;
   // Leaving the tab or the page stops what plays and lets the copy go.
   useEffect(() => () => { player.current?.dispose(); player.current = null; }, []);
 
   /** A label for a phrase (D87 point 4); null when it worked. «+ Otro personaje» gives a name. */
-  const label = useCallback(async (phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newName: string | null) => {
+  const label = useCallback(async (phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newName: string | null, saved?: () => void) => {
     // A suggestion that leaves the list stops sounding.
-    if (playingRef.current === phraseId) stop();
+    if (playingRef.current === phraseId) stopAudio();
     try {
       await api.setPhraseLabel(projectId, phraseId, kind, voiceId, newName);
+      saved?.();
     } catch (failure) {
       if (!isNameError(failure)) await refresh();
       return failure;
     }
     await refresh();
     return null;
-  }, [projectId, refresh, stop]);
+  }, [projectId, refresh, stopAudio]);
 
   // ------------------------------------------------------------------ selection
   useEffect(() => {
@@ -133,7 +142,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   };
   // Another panel stops what plays.
   const panelKey = current ? current.kind + ':' + current.id : '';
-  useEffect(() => { stop(); }, [panelKey, stop]);
+  useEffect(() => { stopAudio(); }, [panelKey, stopAudio]);
 
   // A link's question says what kind of link it is, as Fuentes does.
   const linkSources = data?.questions.filter(q => q.sourceKind === 'Link').map(q => q.sourceId).join('|') ?? '';
@@ -151,7 +160,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
 
   if (!data || !current) return <div className="center-fill"><span className="spinner" /></div>;
 
-  const ctx: Context = { projectId, played, data, version, playing, playFailed, toggle, label, refresh };
+  const ctx: Context = { projectId, played, data, version, playing, playFailed, toggle, stopAudio, label, refresh };
   const min = data.minReferences;
 
   // ------------------------------------------------------------------ actions
@@ -274,7 +283,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
             )}
           </div>
         )}
-        {current.kind === 'pool' && <PoolPanel ctx={ctx} onMore={() => void more()} onShowSources={onShowSources} />}
+        {current.kind === 'pool' && <PoolPanel ctx={ctx} onMore={more} onShowSources={onShowSources} />}
         {current.kind === 'character' && (
           <CharacterPanel key={current.id} ctx={ctx} voiceId={current.id}
             onRename={voice => setDialog({ rename: voice })} onRemove={voice => void remove(voice)} />
@@ -294,6 +303,419 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
           }} />
       )}
       {confirmDialog}
+    </div>
+  );
+}
+
+// ==================================================================== one card at a time (165 B2, D224)
+
+/** The moment the card shows: its cut once the Host has it, or why there is no video. */
+type Moment = {
+  phrase: PhraseDto;
+  info: MomentVideoDto | null;
+  loading: boolean;
+  failure: unknown;
+  /** The browser could not play the cut (a browser without H.264). */
+  playerFailed: boolean;
+  /** Where the video is, from the window's start. */
+  positionMs: number;
+};
+
+/** «8:03.7»: a phrase's time to the tenth of a second (164 A). */
+function tenths(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 100));
+  const tenth = total % 10;
+  const seconds = Math.floor(total / 10) % 60;
+  const minutes = Math.floor(total / 600) % 60;
+  const hours = Math.floor(total / 36000);
+  const ss = String(seconds).padStart(2, '0');
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${ss}.${tenth}` : `${minutes}:${ss}.${tenth}`;
+}
+
+/** One answer of the card: its text, the label it stores, and whether it is the card's answer now. */
+type CardAnswer = { text: string; kind: PhraseLabelKind | 'add'; voiceId: string | null; on: boolean; testId: string };
+
+/** The answers a card offers, numbered 1–n: a sample's «¿Quién habla?» (the characters, «+ Otro personaje», «No es de la lista», «Varias
+ * voces»), or a suggestion's «Es X», «Es X, con ruido», «No está claro» and «No» (D90–D92). */
+function cardAnswers(kind: 'pool' | 'suggestions', voice: VoiceDto | null, voices: VoiceDto[], label: PhraseLabelKind | null, labelVoice: string | null): CardAnswer[] {
+  if (kind === 'suggestions' && voice) {
+    return [
+      { text: tf('Voices.Suggestion.Yes', { name: voice.name }), kind: 'Voice', voiceId: voice.id, on: label === 'Voice' && labelVoice === voice.id, testId: 'CardAnswerYes' },
+      { text: tf('Voices.Suggestion.Noisy', { name: voice.name }), kind: 'Noisy', voiceId: voice.id, on: label === 'Noisy' && labelVoice === voice.id, testId: 'CardAnswerNoisy' },
+      { text: t('Voices.Suggestion.Unclear'), kind: 'Mixed', voiceId: null, on: label === 'Mixed', testId: 'CardAnswerUnclear' },
+      { text: t('Voices.Suggestion.No'), kind: 'Other', voiceId: voice.id, on: label === 'Other', testId: 'CardAnswerNo' },
+      // Not the suggested character but another one: the same answer as on the moment's other rows.
+      ...voices.filter(v => v.id !== voice.id).map(v => ({ text: v.name, kind: 'Voice' as const, voiceId: v.id, on: (label === 'Voice' || label === 'Noisy') && labelVoice === v.id, testId: 'CardAnswerCharacter' })),
+      { text: t('Voices.Chip.Other'), kind: 'add', voiceId: null, on: false, testId: 'CardAnswerAdd' },
+    ];
+  }
+  return [
+    ...voices.map(v => ({ text: v.name, kind: 'Voice' as const, voiceId: v.id, on: (label === 'Voice' || label === 'Noisy') && labelVoice === v.id, testId: 'CardAnswerCharacter' })),
+    { text: t('Voices.Chip.Other'), kind: 'add', voiceId: null, on: false, testId: 'CardAnswerAdd' },
+    { text: t('Voices.Chip.NotListed'), kind: 'Other', voiceId: null, on: label === 'Other', testId: 'CardAnswerNotListed' },
+    { text: t('Voices.Chip.Mixed'), kind: 'Mixed', voiceId: null, on: label === 'Mixed', testId: 'CardAnswerMixed' },
+  ];
+}
+
+/** «Muestras por asignar» or a character's suggestions, one card at a time (165 B2, D224). On the left the card's moment in its video;
+ * on the right «Este momento», one list of every phrase of those seconds in time order, the card's phrase highlighted with its answers
+ * numbered 1–n (keys 1–n). Answers on any row are saved at once and never change the card: «Confirmar y siguiente» (Enter) waits for
+ * the Engine's list after the answers and shows its first card not confirmed or skipped in this visit; «Saltar» (→) and «Anterior» (←)
+ * move without answering; «Deshacer» takes back the last confirmed card. */
+function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
+  ctx: Context; kind: 'pool' | 'suggestions'; cards: PhraseDto[]; voice: VoiceDto | null;
+  reload: () => Promise<void>; more: (() => Promise<void>) | null; canMore: boolean;
+}) {
+  const { projectId, data } = ctx;
+  const [current, setCurrent] = useState<PhraseDto | null>(null);
+  const done = useRef(new Set<string>());
+  const history = useRef<PhraseDto[]>([]);
+  const [last, setLast] = useState<{ phrase: PhraseDto; answer: string } | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [advance, setAdvance] = useState(0);
+  const triedMore = useRef(false);
+  const cardsRef = useRef(cards);
+  cardsRef.current = cards;
+  const [error, setError] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [nameFailure, setNameFailure] = useState<string | null>(null);
+  // An answer of the card shown at once, until the Host's list has it.
+  const [local, setLocal] = useState<{ id: string; kind: PhraseLabelKind | null; voiceId: string | null } | null>(null);
+
+  // The first card, and a new one when cards come after none were left.
+  useEffect(() => {
+    if (current !== null || locked) return;
+    const first = cards.find(c => !done.current.has(c.id));
+    if (first) setCurrent(first);
+  }, [cards, current, locked]);
+  // After «Confirmar y siguiente» and «Saltar»: the first card of the list as it is now that is not done; the samples bring 10 more
+  // when none is left.
+  useEffect(() => {
+    if (advance === 0) return;
+    const next = cardsRef.current.find(c => !done.current.has(c.id));
+    if (!next && canMore && more && !triedMore.current) {
+      triedMore.current = true;
+      void more().then(() => setAdvance(a => a + 1));
+      return;
+    }
+    triedMore.current = false;
+    setCurrent(next ?? null);
+    setLocked(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [advance]);
+
+  // ---------------------------------------------------------------- the moment: its video and its phrases
+  const [moment, setMoment] = useState<Moment | null>(null);
+  const [phrases, setPhrases] = useState<MomentPhrasesDto | null>(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const showRun = useRef(0);
+  // n2.14: every load of the moment's phrases has a number, and an answer shown at once stays until a load started after the Host
+  // saved it brings it back: a load already on its way never takes an answer back (I had to click several times).
+  const loads = useRef(0);
+  const [phrasesLoad, setPhrasesLoad] = useState(0);
+  const cardPending = useRef(0);
+  const cardSavedAt = useRef(-1);
+  const cardId = current?.id ?? null;
+  // Each card's moment is cut (or found) and shown at its start, paused: «Reproducir» plays it.
+  useEffect(() => {
+    videoRef.current?.pause();
+    setNaming(false);
+    setError(null);
+    setOpenError(null);
+    setLocal(null);
+    if (!current) return;
+    const run = ++showRun.current;
+    setMoment({ phrase: current, info: null, loading: true, failure: null, playerFailed: false, positionMs: 0 });
+    setPhrases(null);
+    api.momentVideo(projectId, current.itemId, current.startMs, current.endMs).then(info => {
+      if (run === showRun.current) setMoment({ phrase: current, info, loading: false, failure: null, playerFailed: false, positionMs: 0 });
+    }, failure => {
+      if (run === showRun.current) setMoment({ phrase: current, info: null, loading: false, failure, playerFailed: false, positionMs: 0 });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardId, projectId]);
+  // The phrases of these seconds with their answers, read again with every refresh of the tab.
+  useEffect(() => {
+    if (!current) return;
+    let cancelled = false;
+    const load = ++loads.current;
+    api.momentPhrases(projectId, current.itemId, current.startMs, current.endMs).then(next => {
+      if (cancelled) return;
+      setPhrases(next);
+      setPhrasesLoad(load);
+    }, () => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardId, projectId, ctx.version]);
+  useEffect(() => { if (cardPending.current === 0 && phrasesLoad > cardSavedAt.current) setLocal(null); }, [phrasesLoad]);
+  // Leaving the panel stops the video.
+  useEffect(() => () => { showRun.current++; videoRef.current?.pause(); }, []);
+
+  const info = moment?.info ?? null;
+  const showVideo = info !== null && !moment!.playerFailed;
+  const src = info ? api.momentVideoUrl(projectId, info.itemId, info.phraseStartMs, info.phraseEndMs) : null;
+  const windowMs = info ? Math.max(1, info.windowEndMs - info.windowStartMs) : 1;
+  const pct = (ms: number) => `${Math.min(100, Math.max(0, (100 * ms) / windowMs))}%`;
+  const playFrom = (ms: number) => {
+    const element = videoRef.current;
+    if (!element) return;
+    element.currentTime = Math.min(windowMs, Math.max(0, ms)) / 1000;
+    void element.play().catch(() => {});
+  };
+  /** A phrase of the moment: the video from its start (the window's start when it began before), or its audio without a video. */
+  const seek = (phrase: PhraseDto) => {
+    if (showVideo && info) playFrom(phrase.startMs - info.windowStartMs);
+    else ctx.toggle(phrase);
+  };
+  const playPause = () => {
+    const element = videoRef.current;
+    if (!showVideo || !element) { if (current) ctx.toggle(current); return; }
+    if (!element.paused) { element.pause(); return; }
+    playFrom(element.ended || element.currentTime * 1000 >= windowMs - 50 ? 0 : element.currentTime * 1000);
+  };
+  const failure = moment?.failure ?? null;
+  const code = failure instanceof ApiError ? failure.code : ErrorCodes.Unexpected;
+  const args = failure instanceof ApiError ? failure.args : {};
+  const canOpen = info !== null || code === ErrorCodes.VoiceVideoNone && failure !== null;
+  const open = async () => {
+    if (!current) return;
+    setOpenError(null);
+    try { await api.openOriginal(projectId, current.itemId); } catch (problem) { setOpenError(voiceError(problem)); }
+  };
+
+  // ---------------------------------------------------------------- the card's answers
+  const listed = current ? phrases?.phrases.find(p => p.id === current.id) ?? null : null;
+  const shownCard = current ? { ...current, ...(cards.find(c => c.id === current.id) ?? {}) } : null;
+  const label = local && local.id === cardId ? local.kind : listed ? listed.label : current?.label ?? null;
+  const labelVoice = local && local.id === cardId ? local.voiceId : listed ? listed.voiceId : current?.voiceId ?? null;
+  const answers = cardAnswers(kind, voice, data.voices, label, labelVoice);
+  const answered = label !== null;
+  const answerText = answers.find(a => a.on)?.text ?? '';
+  const choose = async (answer: CardAnswer) => {
+    if (!current || locked) return;
+    if (answer.kind === 'add') { setNewName(''); setNameFailure(null); setNaming(true); return; }
+    setError(null);
+    const kindToSave: PhraseLabelKind | null = answer.on ? null : answer.kind;
+    const voiceToSave = kindToSave === null || kindToSave === 'Mixed' ? null : answer.voiceId;
+    setLocal({ id: current.id, kind: kindToSave, voiceId: voiceToSave });
+    cardPending.current += 1;
+    let problem: unknown = null;
+    try { problem = await ctx.label(current.id, kindToSave, voiceToSave, null, () => { cardSavedAt.current = loads.current; }); }
+    finally { cardPending.current -= 1; }
+    if (problem !== null) { setLocal(null); setError(voiceError(problem)); }
+  };
+  const confirmName = async () => {
+    if (!current) return;
+    const name = newName.trim();
+    if (name.length === 0) { setNaming(false); return; }
+    const problem = await ctx.label(current.id, 'Voice', null, name);
+    if (problem === null) setNaming(false);
+    else setNameFailure(nameError(problem));
+  };
+
+  // ---------------------------------------------------------------- moving on
+  const confirm = async () => {
+    if (!current || !answered || locked) return;
+    setLocked(true);
+    videoRef.current?.pause();
+    done.current.add(current.id);
+    history.current = [...history.current.slice(-19), current];
+    setLast({ phrase: current, answer: answerText });
+    // The Engine's list after the answers: each one teaches recognition, so the suggestions come back worked out again.
+    try { await reload(); } catch { /* the list as it is */ }
+    setAdvance(a => a + 1);
+  };
+  const skip = () => {
+    if (!current || locked) return;
+    videoRef.current?.pause();
+    done.current.add(current.id);
+    history.current = [...history.current.slice(-19), current];
+    setAdvance(a => a + 1);
+  };
+  const previous = () => {
+    if (locked || history.current.length === 0) return;
+    const back = history.current[history.current.length - 1]!;
+    history.current = history.current.slice(0, -1);
+    done.current.delete(back.id);
+    setCurrent(back);
+  };
+  const undo = async () => {
+    if (!last || locked) return;
+    const problem = await ctx.label(last.phrase.id, null, null, null);
+    if (problem !== null) { setError(voiceError(problem)); return; }
+    if (current) history.current = [...history.current.slice(-19), current];
+    done.current.delete(last.phrase.id);
+    setCurrent(last.phrase);
+    setLast(null);
+  };
+
+  // Keys 1–n answer the card, Enter confirms, → skips, ← goes back; never while a text field or a dialog has the keyboard.
+  const keys = useRef({ answers, choose, confirm, skip, previous });
+  keys.current = { answers, choose, confirm, skip, previous };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      if (document.querySelector('[role="dialog"]') || event.ctrlKey || event.metaKey || event.altKey) return;
+      const k = keys.current;
+      if (/^[1-9]$/.test(event.key)) {
+        const answer = k.answers[Number(event.key) - 1];
+        if (answer) { event.preventDefault(); void k.choose(answer); }
+      } else if (event.key === 'Enter') { event.preventDefault(); void k.confirm(); }
+      else if (event.key === 'ArrowRight') { event.preventDefault(); k.skip(); }
+      else if (event.key === 'ArrowLeft') { event.preventDefault(); k.previous(); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
+
+  // ---------------------------------------------------------------- what it shows
+  const remaining = cards.filter(c => !done.current.has(c.id) && c.id !== cardId).length;
+  const position = done.current.size + 1;
+  const total = done.current.size + (current ? 1 : 0) + remaining;
+  const progress = kind === 'suggestions' && voice
+    ? tf('Voices.Deck.Progress.Voice', { name: voice.name, position, total })
+    : tf('Voices.Deck.Progress.Pool', { position, total });
+  const inner: Context = { ...ctx, toggle: seek };
+  const list = phrases && current && phrases.itemId === current.itemId ? phrases.phrases : [];
+  const rows = current && !list.some(p => p.id === current.id) ? [current, ...list] : list;
+  const similarity = kind === 'suggestions' && voice && shownCard
+    ? (shownCard.attributed ? tf('Voices.Suggestion.Attributed', { name: voice.name })
+      : t(shownCard.similarity !== null && shownCard.similarity >= voice.strictness.minSimilarity ? 'Voices.Suggestion.VerySimilar' : 'Voices.Suggestion.Similar'))
+    : null;
+
+  return (
+    <div className={'deck' + (locked ? ' locked' : '')} data-testid="Deck" aria-busy={locked}>
+      <div className="spread" style={{ alignItems: 'center', marginTop: 14 }}>
+        <span className="secondary" style={{ fontSize: 13 }} data-testid="DeckProgress">{current ? progress : ''}</span>
+        <div className="row" style={{ gap: 8 }}>
+          <Button kind="compact" onClick={skip} disabled={!current || locked} testId="DeckSkip">{t('Voices.Deck.Skip')}</Button>
+          <Button kind="compact" icon="back" onClick={previous} disabled={locked || history.current.length === 0} testId="DeckPrevious">{t('Voices.Deck.Previous')}</Button>
+        </div>
+      </div>
+      <div className="bar deck-bar"><i style={{ width: `${total > 0 ? (100 * Math.min(position, total)) / total : 0}%` }} /></div>
+      {!current && (
+        <div className="small muted" style={{ fontSize: 13, marginTop: 16 }} data-testid="DeckEmpty">
+          {kind === 'suggestions' && voice ? tf('Voices.Deck.EmptySuggestions', { name: voice.name }) : t('Voices.Deck.EmptyPool')}
+        </div>
+      )}
+      {current && (
+        <div className="deck-body">
+          <div className="deck-left">
+            <div className="moment-frame">
+              {src && (
+                <video ref={videoRef} src={src} preload="auto" playsInline data-testid="MomentVideo" style={{ display: showVideo ? 'block' : 'none' }}
+                  onPlay={() => { ctx.stopAudio(); setVideoPlaying(true); }} onPause={() => setVideoPlaying(false)} onEnded={() => setVideoPlaying(false)}
+                  onTimeUpdate={e => { const ms = e.currentTarget.currentTime * 1000; setMoment(m => m ? { ...m, positionMs: ms } : m); }}
+                  onError={() => { setVideoPlaying(false); setMoment(m => m ? { ...m, playerFailed: true } : m); }} />
+              )}
+              {showVideo && <div className="moment-subtitle">{tf('Voices.Quote', { text: current.text.trim() })}</div>}
+              {!showVideo && (
+                <div className="moment-note">
+                  <Icon name="film" size={28} color="var(--muted)" />
+                  {moment?.loading && <div className="small secondary">{t('Voices.Moment.Loading')}</div>}
+                  {moment?.playerFailed && <div className="strong" data-testid="MomentPlayerFailed">{t('Voices.Moment.PlayerFailed')}</div>}
+                  {failure !== null && (
+                    <div data-testid="MomentFailure">
+                      <div className="strong">{errorTitle(code, args)}</div>
+                      <div className="small secondary" style={{ marginTop: 4 }}>{errorHelp(code, args)}</div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+            {info && (
+              <div className="moment-bar" style={{ marginTop: 10 }} data-testid="MomentBar">
+                <i className="moment-phrase" data-testid="MomentPhraseMark"
+                  style={{ left: pct(info.phraseStartMs - info.windowStartMs), width: pct(info.phraseEndMs - info.phraseStartMs) }} />
+                <i className="moment-played" style={{ width: pct(moment!.positionMs) }} />
+              </div>
+            )}
+            <div className="row" style={{ gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+              <Button kind="primary" icon={videoPlaying ? 'pause' : 'play'} onClick={playPause} testId="MomentPlayPause">
+                {t(videoPlaying ? 'Voices.Moment.Pause' : 'Voices.Moment.Play')}
+              </Button>
+              <Button icon="undo" onClick={() => seek(current)} testId="MomentRepeat">
+                {t(kind === 'suggestions' ? 'Voices.Deck.RepeatSuggestion' : 'Voices.Deck.RepeatSample')}
+              </Button>
+              <Button icon="external" disabled={!canOpen} title={tf('Voices.Moment.OpenHint', { time: clock(current.startMs) })} testId="MomentOpen"
+                onClick={() => void open()}>{t('Voices.Moment.Open')}</Button>
+            </div>
+            <div className="secondary ellipsis" style={{ fontSize: 13, marginTop: 10 }} data-testid="MomentWhere">
+              {tf('Voices.Moment.Where', { item: current.itemName, time: clock(current.startMs) })}
+            </div>
+            {openError && <div className="error-text" role="alert" style={{ marginTop: 6 }}>{openError}</div>}
+            {last && (
+              <div className="secondary" style={{ fontSize: 13, marginTop: 10 }} data-testid="DeckDone">
+                {tf('Voices.Deck.Done', { quote: tf('Voices.Quote', { text: last.phrase.text.trim() }), answer: last.answer })}
+                {' · '}<Button kind="link" onClick={() => void undo()} testId="DeckUndo">{t('Voices.Deck.Undo')}</Button>
+              </div>
+            )}
+          </div>
+
+          <div className="deck-right" data-testid="MomentPhrases" data-window-start={phrases?.windowStartMs}>
+            <div className="spread" style={{ marginBottom: 10 }}>
+              <span className="strong">{phrases ? tf('Voices.Deck.Moment', { start: clock(phrases.windowStartMs), end: clock(phrases.windowEndMs) }) : t('Voices.Deck.MomentLoading')}</span>
+              {phrases && <span className="small secondary" data-testid="MomentPhrasesCount">{plural('Voices.Deck.MomentCount', phrases.phrases.length)}</span>}
+            </div>
+            {rows.map(phrase => phrase.id === current.id
+              ? (
+                <div key={'card:' + phrase.id} className="phrase-row deck-card" data-testid="DeckCard" data-phrase={phrase.id}>
+                  <div className="phrase-head">
+                    <button type="button" className="phrase-play" onClick={() => seek(current)} title={t(kind === 'suggestions' ? 'Voices.Deck.RepeatSuggestion' : 'Voices.Deck.RepeatSample')}
+                      aria-label={t(kind === 'suggestions' ? 'Voices.Deck.RepeatSuggestion' : 'Voices.Deck.RepeatSample')} data-testid="PhrasePlay">
+                      <Icon name="play" size={12} />
+                    </button>
+                    <div className="grow">
+                      <div className="spread" style={{ alignItems: 'flex-start', gap: 10 }}>
+                        <div className="strong deck-card-text" data-testid="DeckCardText">{tf('Voices.Quote', { text: phrase.text.trim() })}</div>
+                        <div className="row" style={{ gap: 8, flex: 'none' }}>
+                          {similarity && <Pill kind={shownCard?.attributed ? 'ok' : 'info'}>{similarity}</Pill>}
+                          <span className="small" style={{ color: 'var(--accent)' }}>
+                            {tf(kind === 'suggestions' ? 'Voices.Deck.Suggestion' : 'Voices.Deck.Sample', { time: tenths(phrase.startMs) })}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>
+                        {tf('Voices.Meta', { item: current.itemName, time: clock(current.startMs), length: seconds(current.endMs - current.startMs) })}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="deck-answers">
+                    {answers.map((answer, i) => answer.kind === 'add' && naming
+                      ? (
+                        <input key="add" className={'field voice-name-field' + (nameFailure ? ' invalid' : '')} value={newName} maxLength={40} autoFocus
+                          placeholder={t('Voices.Chip.NameHint')} aria-label={t('Voices.Chip.NameHint')} data-testid="NewCharacterName"
+                          onChange={e => { setNewName(e.target.value); setNameFailure(null); }}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') { e.preventDefault(); void confirmName(); }
+                            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setNaming(false); }
+                          }} />
+                      )
+                      : (
+                        <button type="button" key={answer.testId + (answer.voiceId ?? '')} className={'deck-answer' + (answer.on ? ' on' : '')}
+                          aria-pressed={answer.on} disabled={locked} onClick={() => void choose(answer)} title={answer.on ? t('Voices.Chip.Clear') : undefined}
+                          data-testid={answer.testId}>
+                          <span className="deck-key">{i + 1}</span>{answer.text}
+                        </button>
+                      ))}
+                  </div>
+                  {nameFailure && <div className="error-text" role="alert" data-testid="NewCharacterError">{nameFailure}</div>}
+                  {error && <div className="error-text" role="alert" data-testid="DeckError">{error}</div>}
+                  <div className="row deck-confirm" style={{ gap: 12, flexWrap: 'wrap' }}>
+                    <Button kind="primary" icon="check" onClick={() => void confirm()} disabled={!answered || locked} testId="DeckConfirm">{t('Voices.Deck.Confirm')}</Button>
+                    <span className="small muted">{answered ? tf('Voices.Deck.Keys', { n: answers.length }) : t('Voices.Deck.NeedAnswer')}</span>
+                  </div>
+                </div>
+              )
+              : <SampleRow key={'p:' + phrase.id} ctx={inner} phrase={phrase} voices={data.voices} inMoment load={phrasesLoad} loadsStarted={() => loads.current} />)}
+          </div>
+        </div>
+      )}
+      {locked && <div className="deck-lock"><span className="spinner" /></div>}
     </div>
   );
 }
@@ -324,7 +746,7 @@ function PlayError({ ctx, phrase }: { ctx: Context; phrase: PhraseDto }) {
 
 // ==================================================================== «Muestras por asignar» (51 A)
 
-function PoolPanel({ ctx, onMore, onShowSources }: { ctx: Context; onMore: () => void; onShowSources: () => void }) {
+function PoolPanel({ ctx, onMore, onShowSources }: { ctx: Context; onMore: () => Promise<void>; onShowSources: () => void }) {
   const { data } = ctx;
   const rows = data.pool;
   const has = rows.length > 0;
@@ -342,7 +764,6 @@ function PoolPanel({ ctx, onMore, onShowSources }: { ctx: Context; onMore: () =>
         </div>
         <div className="row">
           {has && <Pill kind="info" testId="PoolAssigned">{tf('Voices.Pool.Assigned', { assigned: data.poolAssigned, total: rows.length })}</Pill>}
-          {data.poolMore > 0 && <Button icon="refresh" onClick={onMore} testId="VoicesMore">{t('Voices.Pool.More')}</Button>}
         </div>
       </div>
       {(noSources || preparing || waiting || done) && (
@@ -361,9 +782,8 @@ function PoolPanel({ ctx, onMore, onShowSources }: { ctx: Context; onMore: () =>
           {noSources && <div style={{ marginTop: 12 }}><Button kind="compact" icon="arrow" onClick={onShowSources} testId="VoicesShowSources">{t('Project.Sources.Show')}</Button></div>}
         </div>
       )}
-      <div style={{ marginTop: 16 }} data-testid="VoicesSamples">
-        {rows.map(phrase => <SampleRow key={phrase.id} ctx={ctx} phrase={phrase} voices={data.voices} />)}
-      </div>
+      {/* D224: one sample at a time; the samples nobody answered are its cards, ten more when they run out. */}
+      {has && <Deck ctx={ctx} kind="pool" cards={rows.filter(p => p.label === null)} voice={null} reload={ctx.refresh} more={onMore} canMore={data.poolMore > 0} />}
     </div>
   );
 }
@@ -372,7 +792,11 @@ type Chip = { kind: 'character' | 'add' | 'notListed' | 'mixed'; voiceId: string
 
 /** A sample with its «¿Quién habla?» chips. «+ Otro personaje» opens a name field in its place that creates the character with this
  * sample; a click on the assigned chip clears the answer. */
-function SampleRow({ ctx, phrase, voices }: { ctx: Context; phrase: PhraseDto; voices: VoiceDto[] }) {
+function SampleRow({ ctx, phrase, voices, inMoment = false, load = Number.MAX_SAFE_INTEGER, loadsStarted = () => 0 }: {
+  ctx: Context; phrase: PhraseDto; voices: VoiceDto[]; inMoment?: boolean;
+  /** n2.14: the load of the moment's phrases this row's data comes from, and the number of the last one started. */
+  load?: number; loadsStarted?: () => number;
+}) {
   const [local, setLocal] = useState<{ kind: PhraseLabelKind | null; voiceId: string | null } | null>(null);
   const [naming, setNaming] = useState(false);
   const [newName, setNewName] = useState('');
@@ -383,8 +807,11 @@ function SampleRow({ ctx, phrase, voices }: { ctx: Context; phrase: PhraseDto; v
   // The answers of this sample still on their way. While there are any, a refresh started by something else (an earlier answer,
   // another sample) does not replace what was shown at once: it could carry an older answer, and the next click would act on it.
   const pending = useRef(0);
-  // Every refresh with nothing of this sample on its way confirms the answer: what was shown gives way to what the Host has.
-  useEffect(() => { if (pending.current === 0) setLocal(null); }, [phrase]);
+  // The last load started when the Host had saved the latest answer of this sample (n2.14).
+  const savedAt = useRef(-1);
+  // A load started after the latest answer was saved, with nothing of this sample on its way, confirms it: what was shown gives way
+  // to what the Host has. A load already on its way when the answer was saved never takes it back.
+  useEffect(() => { if (pending.current === 0 && load > savedAt.current) setLocal(null); }, [phrase, load]);
   useEffect(() => { if (ctx.played?.id === phrase.id) setError(null); }, [ctx.played, phrase.id]);
 
   const labelKind = local ? local.kind : phrase.label;
@@ -405,25 +832,25 @@ function SampleRow({ ctx, phrase, voices }: { ctx: Context; phrase: PhraseDto; v
     // The answer shows at once; the refresh that follows confirms it.
     setLocal({ kind, voiceId: voice });
     pending.current += 1;
-    const sent = queue.current.then(() => ctx.label(phrase.id, kind, voice, null));
+    const sent = queue.current.then(() => ctx.label(phrase.id, kind, voice, null, () => { savedAt.current = loadsStarted(); }));
     queue.current = sent.catch(() => undefined);
     let failure: unknown = null;
     try { failure = await sent; } finally { pending.current -= 1; }
-    // The last answer on its way was read back with the refresh after it: what the Host has shows again.
-    if (pending.current === 0) setLocal(null);
-    if (failure !== null) setError(voiceError(failure));
+    if (failure !== null) { if (pending.current === 0) setLocal(null); setError(voiceError(failure)); }
   };
   const confirmName = async () => {
     const name = newName.trim();
     if (name.length === 0) { cancelName(); return; }
-    const failure = await ctx.label(phrase.id, 'Voice', null, name);
+    const failure = await ctx.label(phrase.id, 'Voice', null, name, () => { savedAt.current = loadsStarted(); });
     if (failure === null) cancelName();
     else setNameFailure(nameError(failure));
   };
 
   return (
-    <div className="phrase-row" data-testid="SampleRow" data-phrase={phrase.id}>
-      <PhraseHead ctx={ctx} phrase={phrase} />
+    <div className={'phrase-row' + (inMoment ? ' moment-phrase-row' : '')}
+      data-testid={inMoment ? 'MomentPhrase' : 'SampleRow'} data-phrase={inMoment ? undefined : phrase.id} data-moment-phrase={inMoment ? phrase.id : undefined}
+      data-start={inMoment ? phrase.startMs : undefined}>
+      <PhraseHead ctx={ctx} phrase={phrase} meta={inMoment ? tenths(phrase.startMs) : undefined} />
       <div className="phrase-indent" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', marginTop: 9 }}>
         <span className="secondary nowrap" style={{ fontSize: 13, margin: '5px 8px 0 0' }}>{t('Voices.Who')}</span>
         <div className="chips">
@@ -471,7 +898,6 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
   const [error, setError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [referencesOpen, setReferencesOpen] = useState(false);
-  const [rejected, setRejected] = useState<{ phrase: PhraseDto; kind: PhraseLabelKind } | null>(null);
   const voice = data.voices.find(v => v.id === voiceId) ?? detail?.voice ?? null;
   const min = data.minReferences;
   useEffect(() => {
@@ -579,32 +1005,16 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
     if (message === null) delete next[id]; else next[id] = message;
     return next;
   });
-  const yes = async (phrase: PhraseDto) => {
-    rowError(phrase.id, null);
-    const failure = await ctx.label(phrase.id, 'Voice', voiceId, null);
-    if (failure !== null) rowError(phrase.id, voiceError(failure));
-  };
-  /** «No» (D90), «Es X, con ruido» (D92) and «No está claro» (D91): the phrase leaves the list, and «Deshacer» puts it back. */
-  const leave = async (phrase: PhraseDto, kind: PhraseLabelKind) => {
-    rowError(phrase.id, null);
-    setError(null);
-    const failure = await ctx.label(phrase.id, kind, kind === 'Mixed' ? null : voiceId, null);
-    if (failure !== null) setError(voiceError(failure));
-    else setRejected({ phrase, kind });
-  };
-  const undo = async () => {
-    if (!rejected) return;
-    setError(null);
-    // Back to what the phrase had before the answer: nothing, or a «No es de la lista» said for another character (D90).
-    const phrase = rejected.phrase;
-    const failure = phrase.label === 'Other' ? await ctx.label(phrase.id, 'Other', phrase.voiceId, null) : await ctx.label(phrase.id, null, null, null);
-    if (failure !== null) setError(voiceError(failure));
-    else setRejected(null);
-  };
   const removeReference = async (phrase: PhraseDto) => {
     rowError(phrase.id, null);
     const failure = await ctx.label(phrase.id, null, null, null);
     if (failure !== null) rowError(phrase.id, voiceError(failure));
+  };
+  /** The tab and this character's suggestions read again, for «Confirmar y siguiente» (D224). */
+  const reloadDetail = async () => {
+    await refresh();
+    const next = await api.voice(projectId, voiceId);
+    setDetail(next);
   };
   const changeAnswer = async (item: AnsweredItemDto) => {
     rowError(item.itemId, null);
@@ -641,37 +1051,8 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
         {error && <div className="error-text" role="alert" style={{ marginTop: 10 }} data-testid="VoiceError">{error}</div>}
 
         <div style={{ marginTop: 16 }}>
-          {rejected && (
-            <div className="row" style={{ margin: '8px 0', gap: 10 }} data-testid="Rejected">
-              <span className="secondary ellipsis" style={{ fontSize: 13, maxWidth: 720 }}>
-                {tf(rejected.kind === 'Mixed' ? 'Voices.Suggestion.UnclearDone' : rejected.kind === 'Noisy' ? 'Voices.Suggestion.NoisyDone' : 'Voices.Suggestion.Rejected',
-                  { text: rejected.phrase.text, name })}
-              </span>
-              <Button kind="link" onClick={() => void undo()} testId="UndoReject">{t('Voices.Suggestion.Undo')}</Button>
-            </div>
-          )}
-          <div data-testid="VoiceSuggestions">
-            {suggestions.map(phrase => (
-              <div key={phrase.id} className="phrase-row" data-testid="SuggestionRow" data-phrase={phrase.id}>
-                {/* D92: the answers under the phrase, next to its play button, as «¿Quién habla?» in the pool. */}
-                <PhraseHead ctx={ctx} phrase={phrase} />
-                <div className="phrase-indent row" style={{ flexWrap: 'wrap', gap: 8, marginTop: 9 }}>
-                  <span style={{ marginRight: 4 }}>
-                    <Pill kind={phrase.attributed ? 'ok' : 'info'}>
-                      {phrase.attributed ? tf('Voices.Suggestion.Attributed', { name })
-                        : t(phrase.similarity !== null && phrase.similarity >= voice.strictness.minSimilarity ? 'Voices.Suggestion.VerySimilar' : 'Voices.Suggestion.Similar')}
-                    </Pill>
-                  </span>
-                  <Button kind="compact" icon="check" onClick={() => void yes(phrase)} testId="ConfirmSuggestion">{tf('Voices.Suggestion.Yes', { name })}</Button>
-                  <Button kind="compact" onClick={() => void leave(phrase, 'Noisy')} testId="NoisySuggestion">{tf('Voices.Suggestion.Noisy', { name })}</Button>
-                  <Button kind="compact" onClick={() => void leave(phrase, 'Mixed')} testId="UnclearSuggestion">{t('Voices.Suggestion.Unclear')}</Button>
-                  <Button kind="compact" icon="close" onClick={() => void leave(phrase, 'Other')} testId="HideSuggestion">{t('Voices.Suggestion.No')}</Button>
-                </div>
-                {rowErrors[phrase.id] && <div className="error-text phrase-indent" role="alert">{rowErrors[phrase.id]}</div>}
-                <PlayError ctx={ctx} phrase={phrase} />
-              </div>
-            ))}
-          </div>
+          {/* D224: the suggestions one at a time, with the moment's video and every phrase of those seconds. */}
+          <Deck ctx={ctx} kind="suggestions" cards={suggestions} voice={voice} reload={reloadDetail} more={null} canMore={false} />
           {/* D94: the references after the suggestions, folded to one line until opened, so nothing moves while answering. */}
           {references.length > 0 && (
             <div className="row" style={{ margin: '10px 0 6px', gap: 4 }}>

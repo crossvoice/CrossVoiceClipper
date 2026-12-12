@@ -1022,7 +1022,6 @@ Tus clips.</value></data>
   <data name="Voices.Done.Text" xml:space="preserve"><value>Cada muestra tiene respuesta o ya se reconoce. «Otras 10» trae más cuando las hay.</value></data>
   <data name="Voices.Pool.Subtitle" xml:space="preserve"><value>Frases variadas de las fuentes preparadas. Escucha cada una y di quién habla: solo lo que confirmas se usa como referencia.</value></data>
   <data name="Voices.Pool.Assigned" xml:space="preserve"><value>{assigned} de {total} asignadas</value></data>
-  <data name="Voices.Pool.More" xml:space="preserve"><value>Otras 10</value></data>
   <data name="Voices.Who" xml:space="preserve"><value>¿Quién habla?</value></data>
   <data name="Voices.Chip.Other" xml:space="preserve"><value>+ Otro personaje</value></data>
   <data name="Voices.Chip.NotListed" xml:space="preserve"><value>No es de la lista</value></data>
@@ -1051,34 +1050,30 @@ Tus clips.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Muy parecida</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Parecida</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Ya es de {name}</value></data>
-  <data name="Voices.Suggestion.Rejected" xml:space="preserve"><value>«{text}» ya cuenta como «No es de la lista».</value></data>
-  <data name="Voices.Suggestion.Undo" xml:space="preserve"><value>Deshacer</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Aprendizaje de la voz de {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Cuánto se ha asentado el reconocimiento de {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Exigencia automática · parecido mínimo {similarity} % · ventaja {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Exigencia fijada a mano · parecido mínimo {similarity} % · ventaja {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Fijarla a mano</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Volver a automática</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>La barra es lo poco que cambian ya tus últimas respuestas lo reconocido; la exigencia se ajusta sola con ellas.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>La barra es lo poco que cambian ya tus últimas respuestas lo reconocido; la exigencia está fijada a mano.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>La barra mide lo poco que cambian ya tus últimas respuestas, no si las referencias son correctas; la exigencia se ajusta sola a ellas.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>La barra mide lo poco que cambian ya tus últimas respuestas, no si las referencias son correctas; la exigencia la fijas tú.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Le falta {count} referencia: el medidor empieza cuando se reconoce su voz.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Le faltan {count} referencias: el medidor empieza cuando se reconoce su voz.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Aprendiendo</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Casi listo</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Se reconoce · {percent} % aprendido</value></data>
+  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Se reconoce · respuestas {percent} % estables</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Se reconoce · aprendiendo</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
   <data name="Voices.Meter.Decided" xml:space="preserve"><value>De lo que se parece a {name}, Clipper ya decide el {percent} %; {doubtful}.</value></data>
   <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>De lo que se parece a {name}, Clipper ya decide el {percent} %.</value></data>
   <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>La barra mide lo poco que cambian ya tus últimas respuestas: empieza tras unas cuantas respuestas más.</value></data>
-  <data name="Voices.Meter.Learned" xml:space="preserve"><value>Aprendido</value></data>
+  <data name="Voices.Meter.Learned" xml:space="preserve"><value>Estable</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} referencia</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} referencias</value></data>
   <data name="Voices.References.Show" xml:space="preserve"><value>Ver</value></data>
   <data name="Voices.References.Hide" xml:space="preserve"><value>Ocultar</value></data>
   <data name="Voices.Suggestion.Unclear" xml:space="preserve"><value>No está claro</value></data>
-  <data name="Voices.Suggestion.UnclearDone" xml:space="preserve"><value>«{text}» queda como «No está claro».</value></data>
   <data name="Voices.Suggestion.Noisy" xml:space="preserve"><value>Es {name}, con ruido</value></data>
-  <data name="Voices.Suggestion.NoisyDone" xml:space="preserve"><value>«{text}» cuenta como de {name}, con ruido, y no es referencia.</value></data>
   <data name="Voices.Suggestion.Yes" xml:space="preserve"><value>Es {name}</value></data>
   <data name="Voices.Suggestion.No" xml:space="preserve"><value>No</value></data>
   <data name="Voices.Answered.Title" xml:space="preserve"><value>Todo el audio de «{name}» es suyo</value></data>
@@ -1825,4 +1820,316 @@ Tus clips.</value></data>
   <data name="Launch.Used.LinuxText" xml:space="preserve"><value>CrossVoice Clipper en el menú de aplicaciones.</value></data>
   <data name="Launch.Used.Local" xml:space="preserve"><value>Clipper solo responde a este equipo (127.0.0.1).</value></data>
   <data name="Event.host.handed_over" xml:space="preserve"><value>La versión del navegador se cerró para que se abriera la app de escritorio, sin ninguna pestaña abierta</value></data>
+  <data name="Error.composer.failed.Title" xml:space="preserve"><value>No se pudo componer la frase</value></data>
+  <data name="Error.composer.failed.Help" xml:space="preserve"><value>Falló el modelo local o el montaje del audio. Vuelve a intentarlo; los detalles están en el diagnóstico.</value></data>
+  <data name="Error.composer.line_invalid.Title" xml:space="preserve"><value>Esta frase no se puede montar</value></data>
+  <data name="Error.composer.line_invalid.Help" xml:space="preserve"><value>Cada palabra tiene que estar en tramos que el personaje dijo entre pausas, dentro del límite de duración de los clips.</value></data>
+  <data name="Error.composer.not_ready.Title" xml:space="preserve"><value>El compositor aún no puede pedir frases al modelo local</value></data>
+  <data name="Error.composer.not_ready.Help" xml:space="preserve"><value>Necesita el modelo local listo en Modelos y un personaje con palabras dichas entre pausas.</value></data>
+  <data name="Event.composer.pass_done" xml:space="preserve"><value>{count} frases compuestas para {voice} en {category}</value></data>
+  <data name="Event.composer.pass_failed" xml:space="preserve"><value>No se pudieron componer frases para {voice} en {category}; se intentará cuando haya palabras nuevas</value></data>
+  <data name="Event.composer.saved" xml:space="preserve"><value>Una frase compuesta pasó a la Biblioteca</value></data>
+  <data name="Settings.Composition.Title" xml:space="preserve"><value>Composición automática</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan pendientes a la Biblioteca. Cada proyecto puede cambiarlo.</value></data>
+  <data name="Settings.Composition.On" xml:space="preserve"><value>Activada</value></data>
+  <data name="Settings.Composition.Off" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="Project.Composition.Group" xml:space="preserve"><value>Composición</value></data>
+  <data name="Project.Composition.Title" xml:space="preserve"><value>Composición automática</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan pendientes a la Biblioteca.</value></data>
+  <data name="Project.Composition.Global" xml:space="preserve"><value>Como en Ajustes ({state})</value></data>
+  <data name="Project.Composition.On" xml:space="preserve"><value>activada</value></data>
+  <data name="Project.Composition.Off" xml:space="preserve"><value>desactivada</value></data>
+  <data name="Project.Composition.ForceOn" xml:space="preserve"><value>Activada en este proyecto</value></data>
+  <data name="Project.Composition.ForceOff" xml:space="preserve"><value>Desactivada en este proyecto</value></data>
+  <data name="Composer.Notice.Title" xml:space="preserve"><value>Antes de componer frases</value></data>
+  <data name="Composer.Notice.Said" xml:space="preserve"><value>Las frases compuestas no son cosas que la persona dijo: Clipper las monta con trozos de lo que sí dijo.</value></data>
+  <data name="Composer.Notice.Real" xml:space="preserve"><value>No las presentes como reales ni las publiques como si lo fueran.</value></data>
+  <data name="Composer.Notice.Law" xml:space="preserve"><value>Compartirlas puede ir contra la ley donde la persona tiene derechos sobre su voz.</value></data>
+  <data name="Composer.Notice.Marks" xml:space="preserve"><value>Clipper las marca como compuestas en la Biblioteca, en el catálogo y en el nombre del archivo, para que las distingas.</value></data>
+  <data name="Composer.Notice.Ok" xml:space="preserve"><value>Entendido</value></data>
+  <data name="Extraction.Tile.Composed" xml:space="preserve"><value>Compuestas</value></data>
+  <data name="Extraction.Tile.ComposedNote" xml:space="preserve"><value>Llegan pendientes</value></data>
+  <data name="Extraction.Tile.PendingRealNote" xml:space="preserve"><value>Clips reales en la Biblioteca</value></data>
+  <data name="Extraction.Composition.Row" xml:space="preserve"><value>Frases compuestas</value></data>
+  <data name="Extraction.Composition.Stage.Inventory" xml:space="preserve"><value>Inventario</value></data>
+  <data name="Extraction.Composition.Stage.Propose" xml:space="preserve"><value>Proponer</value></data>
+  <data name="Extraction.Composition.Stage.Montage" xml:space="preserve"><value>Montar</value></data>
+  <data name="Extraction.Composition.Stage.Library" xml:space="preserve"><value>A la Biblioteca</value></data>
+  <data name="Extraction.Composition.Waiting" xml:space="preserve"><value>Después de los archivos</value></data>
+  <data name="Extraction.Composition.Off" xml:space="preserve"><value>Desactivada · se activa en Ajustes o en los ajustes del proyecto</value></data>
+  <data name="Extraction.Composition.Done" xml:space="preserve"><value>Terminada</value></data>
+  <data name="Extraction.Composition.Proposing" xml:space="preserve"><value>Proponiendo · {voice}</value></data>
+  <data name="Extraction.Composition.Montaging" xml:space="preserve"><value>Montando · {voice}</value></data>
+  <data name="Extraction.Composition.Storing" xml:space="preserve"><value>A la Biblioteca · {voice}</value></data>
+  <data name="Extraction.Composition.Box" xml:space="preserve"><value>Composición por personaje</value></data>
+  <data name="Extraction.Composition.BoxNote" xml:space="preserve"><value>hasta {count} por categoría activa, mientras haya nuevas · {model} · solo palabras dichas con voz segura</value></data>
+  <data name="Extraction.Composition.Inventory" xml:space="preserve"><value>{words} palabras · {runs} tramos cortables</value></data>
+  <data name="Extraction.Composition.Footnote" xml:space="preserve"><value>Las frases compuestas se hacen al final, con el inventario de todo el proyecto, y llegan a la Biblioteca como pendientes.</value></data>
+  <data name="Extraction.Composition.Badge" xml:space="preserve"><value>Componiendo frases</value></data>
+  <data name="Clips.Filter.Composed" xml:space="preserve"><value>Compuestas {count}</value></data>
+  <data name="Clips.Composed.Mark" xml:space="preserve"><value>Compuesta</value></data>
+  <data name="Clips.Reason.Composed" xml:space="preserve"><value>Compuesta: escúchala antes de publicarla</value></data>
+  <data name="Clips.Reason.ComposedNoCategory" xml:space="preserve"><value>Compuesta: elige su categoría al publicarla</value></data>
+  <data name="Clips.Composed.Pieces.One" xml:space="preserve"><value>Frase compuesta · {count} pieza</value></data>
+  <data name="Clips.Composed.Pieces.Other" xml:space="preserve"><value>Frase compuesta · {count} piezas</value></data>
+  <data name="Clips.Composed.ByModel" xml:space="preserve"><value>propuesta por {model}</value></data>
+  <data name="Clips.Composed.Requested" xml:space="preserve"><value>pedida en el Compositor</value></data>
+  <data name="Clips.Composed.Typed" xml:space="preserve"><value>escrita en el Compositor</value></data>
+  <data name="Clips.Composed.NoCategory" xml:space="preserve"><value>sin categoría</value></data>
+  <data name="Clips.Composed.PieceSource" xml:space="preserve"><value>{item} · {time} · de «{context}»</value></data>
+  <data name="Clips.Composed.SourceRemoved" xml:space="preserve"><value>fuente eliminada</value></data>
+  <data name="Clips.Composed.Take" xml:space="preserve"><value>toma {take} de {takes}</value></data>
+  <data name="Clips.Composed.OneTake" xml:space="preserve"><value>una sola toma</value></data>
+  <data name="Clips.Composed.PreviousTake" xml:space="preserve"><value>Toma anterior</value></data>
+  <data name="Clips.Composed.NextTake" xml:space="preserve"><value>Toma siguiente</value></data>
+  <data name="Clips.Composed.PlayPiece" xml:space="preserve"><value>Escuchar esta pieza</value></data>
+  <data name="Clips.Composed.Never" xml:space="preserve"><value>{voice} nunca dijo esta frase entera. Al exportarla lleva «composed» en el catálogo y _compuesta en el nombre.</value></data>
+  <data name="Clips.Composed.Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Clips.Composed.ChooseCategory" xml:space="preserve"><value>Elige una categoría</value></data>
+  <data name="Clips.Composed.CategoryHint" xml:space="preserve"><value>Llegó del Compositor sin categoría: elígela para aprobarla</value></data>
+  <data name="Clips.Composed.Adjust" xml:space="preserve"><value>Ajustar en el Compositor</value></data>
+  <data name="Clips.View.Clips" xml:space="preserve"><value>Clips</value></data>
+  <data name="Clips.View.Coverage" xml:space="preserve"><value>Cobertura</value></data>
+  <data name="Clips.Coverage.Legend" xml:space="preserve"><value>Clips reales · +compuestas pendientes</value></data>
+  <data name="Clips.Coverage.Character" xml:space="preserve"><value>Personaje</value></data>
+  <data name="Clips.Coverage.Note" xml:space="preserve"><value>Cada celda: cuántos clips reales tiene el personaje en esa categoría y cuántas frases compuestas esperan. Pulsa una para verlas.</value></data>
+  <data name="Clips.Coverage.Cell" xml:space="preserve"><value>{voice} · {category}</value></data>
+  <data name="Clips.Coverage.Counts" xml:space="preserve"><value>{real} reales · {composed} compuestas</value></data>
+  <data name="Clips.Coverage.Empty" xml:space="preserve"><value>Aún no hay personajes con clips.</value></data>
+  <data name="Clips.Coverage.Approve" xml:space="preserve"><value>Aprobar</value></data>
+  <data name="Clips.Coverage.Reject" xml:space="preserve"><value>Rechazar</value></data>
+  <data name="Project.Tab.Composer" xml:space="preserve"><value>Compositor</value></data>
+  <data name="Composer.Ask.Title" xml:space="preserve"><value>Pedir frases al modelo local</value></data>
+  <data name="Composer.Ask.Text" xml:space="preserve"><value>Propone frases hechas solo de tramos que el personaje dijo. Todo pasa en tu equipo.</value></data>
+  <data name="Composer.SavedAsComposed" xml:space="preserve"><value>Se guardan como compuestas</value></data>
+  <data name="Composer.Character" xml:space="preserve"><value>Personaje</value></data>
+  <data name="Composer.Request" xml:space="preserve"><value>Qué quieres que diga</value></data>
+  <data name="Composer.RequestPlaceholder" xml:space="preserve"><value>Un chiste sobre el crío que no para de tocar botones</value></data>
+  <data name="Composer.Propose" xml:space="preserve"><value>Proponer</value></data>
+  <data name="Composer.Proposals" xml:space="preserve"><value>Propuestas</value></data>
+  <data name="Composer.OtherThree" xml:space="preserve"><value>Más</value></data>
+  <data name="Composer.Proposing" xml:space="preserve"><value>Pidiendo frases al modelo local…</value></data>
+  <data name="Composer.NoProposals" xml:space="preserve"><value>El modelo no encontró frases hechas con los tramos de este personaje. Prueba otra petición.</value></data>
+  <data name="Composer.Pieces.One" xml:space="preserve"><value>{count} pieza · cortada entre pausas</value></data>
+  <data name="Composer.Pieces.Other" xml:space="preserve"><value>{count} piezas · todas cortadas entre pausas</value></data>
+  <data name="Composer.Play" xml:space="preserve"><value>Escuchar</value></data>
+  <data name="Composer.Adjust" xml:space="preserve"><value>Ajustar</value></data>
+  <data name="Composer.ToLibrary" xml:space="preserve"><value>A la Biblioteca</value></data>
+  <data name="Composer.Footnote" xml:space="preserve"><value>«A la Biblioteca» la guarda pendiente y sin categoría: la eliges al publicarla.</value></data>
+  <data name="Composer.WriteMyself" xml:space="preserve"><value>Escribir yo la frase</value></data>
+  <data name="Composer.Saved" xml:space="preserve"><value>Enviada a la Biblioteca, pendiente</value></data>
+  <data name="Composer.NoCharacters" xml:space="preserve"><value>Aún no hay personajes con palabras dichas con voz segura. Extrae primero los archivos del proyecto.</value></data>
+  <data name="Composer.NoModel" xml:space="preserve"><value>El modelo local no está listo: descarga o elige uno en Modelos para pedir frases.</value></data>
+  <data name="Composer.Inventory.Title" xml:space="preserve"><value>Inventario de {voice}</value></data>
+  <data name="Composer.Inventory.Summary" xml:space="preserve"><value>{words} palabras · {runs} tramos cortables</value></data>
+  <data name="Composer.Inventory.Search" xml:space="preserve"><value>Buscar una palabra o una frase</value></data>
+  <data name="Composer.Inventory.LegendCut" xml:space="preserve"><value>se corta entre pausas</value></data>
+  <data name="Composer.Inventory.LegendFluent" xml:space="preserve"><value>solo la dijo en habla seguida: aún no se usa sola</value></data>
+  <data name="Composer.Inventory.Word" xml:space="preserve"><value>palabra</value></data>
+  <data name="Composer.Inventory.Count" xml:space="preserve"><value>{word} · dicha {count} veces</value></data>
+  <data name="Composer.Editor.Title" xml:space="preserve"><value>Ajustar la frase</value></data>
+  <data name="Composer.Editor.WriteTitle" xml:space="preserve"><value>Escribir la frase</value></data>
+  <data name="Composer.Editor.FromModel" xml:space="preserve"><value>Propuesta de {model}, cambiada a mano. «Montar» la vuelve a cortar en tramos que {voice} dijo entre pausas.</value></data>
+  <data name="Composer.Editor.FromTyped" xml:space="preserve"><value>Escribe una frase. «Montar» la corta en tramos que {voice} dijo entre pausas.</value></data>
+  <data name="Composer.Editor.Line" xml:space="preserve"><value>Frase</value></data>
+  <data name="Composer.Editor.Montage" xml:space="preserve"><value>Montar</value></data>
+  <data name="Composer.Editor.Summary" xml:space="preserve"><value>{pieces} piezas</value></data>
+  <data name="Composer.Editor.Missing.One" xml:space="preserve"><value>falta {count} palabra</value></data>
+  <data name="Composer.Editor.Missing.Other" xml:space="preserve"><value>faltan {count} palabras</value></data>
+  <data name="Composer.Editor.Pieces" xml:space="preserve"><value>Piezas</value></data>
+  <data name="Composer.Editor.PiecesHelp" xml:space="preserve"><value>Las flechas cambian de toma; ▶ escucha la pieza sola</value></data>
+  <data name="Composer.Editor.MissingWord" xml:space="preserve"><value>«{word}»: {voice} no la dijo entre pausas</value></data>
+  <data name="Composer.Editor.MissingHelp" xml:space="preserve"><value>Cámbiala por otra palabra o búscala en el inventario. Mientras esté, la frase no se puede guardar.</value></data>
+  <data name="Composer.Editor.Back" xml:space="preserve"><value>Volver a las propuestas</value></data>
+  <data name="Composer.Editor.SavedPending" xml:space="preserve"><value>Se guarda pendiente y sin categoría</value></data>
+  <data name="Composer.Editor.Empty" xml:space="preserve"><value>Escribe una frase y pulsa «Montar».</value></data>
+  <data name="Tip.Composer.Extraction" xml:space="preserve"><value>La composición se activa en Ajustes (o en los ajustes del proyecto), como la reducción de ruido.</value></data>
+  <data name="Tip.Composer.Library" xml:space="preserve"><value>Las compuestas llegan pendientes; se aprueban o rechazan como cualquier clip.</value></data>
+  <data name="Tip.Composer.Coverage" xml:space="preserve"><value>La vista «Cobertura» muestra qué categorías tiene cada personaje, reales y compuestas.</value></data>
+  <data name="Tip.Composer.Tab" xml:space="preserve"><value>Pides solo lo que quieres que diga; la categoría se elige en la Biblioteca, al publicar.</value></data>
+  <data name="Tip.Composer.Editor" xml:space="preserve"><value>«Ajustar» abre el editor en lugar de las propuestas, con la frase escrita; «Escribir yo la frase» lo abre vacío.</value></data>
+  <data name="Tip.Composer.NoCategory" xml:space="preserve"><value>Una compuesta sin categoría muestra «Categoría» sobre los botones; «Aprobar y siguiente» espera a que elijas una.</value></data>
+  <data name="Composer.Editor.Replacements" xml:space="preserve"><value>Recambios</value></data>
+  <data name="Composer.Editor.ReplacementsHelp" xml:space="preserve"><value>Otras tomas de las mismas palabras, la más limpia primero; «Usar» la encaja en su sitio.</value></data>
+  <data name="Composer.Editor.Use" xml:space="preserve"><value>Usar</value></data>
+  <data name="Composer.Editor.InUse" xml:space="preserve"><value>En uso</value></data>
+  <data name="Composer.Editor.NoReplacements" xml:space="preserve"><value>Solo hay una toma de estas palabras.</value></data>
+  <data name="Clips.Composed.Clean" xml:space="preserve"><value>Limpieza {clean} %</value></data>
+  <data name="Web.Clips.View" xml:space="preserve"><value>Vista de la Biblioteca</value></data>
+  <data name="Event.composer.restarted" xml:space="preserve"><value>Se quitaron {count} frases compuestas pendientes para componerlas de nuevo</value></data>
+  <data name="Extraction.Composition.Recompose" xml:space="preserve"><value>Volver a componer</value></data>
+  <data name="Composer.Recompose.Title" xml:space="preserve"><value>¿Volver a componer?</value></data>
+  <data name="Composer.Recompose.Text.One" xml:space="preserve"><value>Se quita la frase compuesta pendiente de la composición automática y se componen otras. Las aprobadas, las rechazadas y las que enviaste desde el Compositor se quedan. Los clips reales no se tocan.</value></data>
+  <data name="Composer.Recompose.Text.Other" xml:space="preserve"><value>Se quitan las {count} frases compuestas pendientes de la composición automática y se componen otras. Las aprobadas, las rechazadas y las que enviaste desde el Compositor se quedan. Los clips reales no se tocan.</value></data>
+  <data name="Composer.Recompose.Confirm" xml:space="preserve"><value>Volver a componer</value></data>
+  <data name="Settings.CompositionPerCategory.Title" xml:space="preserve"><value>Frases por categoría</value></data>
+  <data name="Settings.CompositionPerCategory.Text" xml:space="preserve"><value>Cuántas frases compuestas como mucho para cada personaje y categoría, mientras el modelo encuentre nuevas. Mínimo 3.</value></data>
+  <data name="Extraction.Composition.ShowModel" xml:space="preserve"><value>Ver el modelo</value></data>
+  <data name="Composer.Console.Title" xml:space="preserve"><value>Modelo local · frases compuestas</value></data>
+  <data name="Composer.Console.Empty" xml:space="preserve"><value>Todavía no se le ha pedido nada al modelo en esta sesión.</value></data>
+  <data name="Composer.Console.Trimmed" xml:space="preserve"><value>Las peticiones más antiguas ya no se muestran.</value></data>
+  <data name="Composer.Console.ForCategory" xml:space="preserve"><value>{voice} · {category} · {model}</value></data>
+  <data name="Composer.Console.ForRequest" xml:space="preserve"><value>{voice} · «{request}» · {model}</value></data>
+  <data name="Composer.Outcome.used" xml:space="preserve"><value>Usada</value></data>
+  <data name="Composer.Outcome.onePiece" xml:space="preserve"><value>Una sola pieza: es una frase que ya dijo</value></data>
+  <data name="Composer.Outcome.missing" xml:space="preserve"><value>Una palabra que no dijo entre pausas</value></data>
+  <data name="Composer.Outcome.tooManyPieces" xml:space="preserve"><value>Demasiadas piezas</value></data>
+  <data name="Composer.Outcome.repeatedPiece" xml:space="preserve"><value>La misma pieza dos veces</value></data>
+  <data name="Composer.Outcome.singleWords" xml:space="preserve"><value>Demasiadas palabras sueltas</value></data>
+  <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Ya propuesta, rechazada o quitada</value></data>
+  <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Demasiado larga</value></data>
+  <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Casi igual que otra</value></data>
+  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>No encaja en su categoría</value></data>
+  <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>No hizo falta: ya había frases suficientes</value></data>
+  <data name="Clips.Composed.Edges" xml:space="preserve"><value>Bordes</value></data>
+  <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Arrastra los bordes azules; al soltar, la frase se vuelve a montar. «Con contexto» deja alargar la pieza hasta 0,5 s a cada lado.</value></data>
+  <data name="Clips.Composed.EdgeStart" xml:space="preserve"><value>Inicio {ms}</value></data>
+  <data name="Clips.Composed.EdgeEnd" xml:space="preserve"><value>Final {ms}</value></data>
+  <data name="Composer.Outcome.idea" xml:space="preserve"><value>Idea del modelo para la frase siguiente</value></data>
+  <data name="Settings.CompositionPerCategory.Off" xml:space="preserve"><value>Solo con la composición automática activada.</value></data>
+  <data name="Extraction.Composition.Paused" xml:space="preserve"><value>En pausa · Reanudar sigue componiendo</value></data>
+  <data name="Extraction.Composition.Count.One" xml:space="preserve"><value>{count} frase</value></data>
+  <data name="Extraction.Composition.Count.Other" xml:space="preserve"><value>{count} frases</value></data>
+  <data name="Clips.Composed.ResetEdges" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="Composer.Outcome.lowScore" xml:space="preserve"><value>Revisión del modelo: sin sentido o no es lo pedido</value></data>
+  <data name="Composer.Console.Score" xml:space="preserve"><value>{score}/10 · {review}</value></data>
+  <data name="Extraction.Tile.Total" xml:space="preserve"><value>TIEMPO TOTAL</value></data>
+  <data name="Extraction.Tile.TotalNote" xml:space="preserve"><value>Trabajando, sin pausas</value></data>
+  <data name="Error.voice.video_none.Title" xml:space="preserve"><value>«{name}» no tiene vídeo</value></data>
+  <data name="Error.voice.video_none.Help" xml:space="preserve"><value>Es solo audio, así que suena su audio.</value></data>
+  <data name="Error.voice.video_link.Title" xml:space="preserve"><value>De un enlace solo se guarda el audio</value></data>
+  <data name="Error.voice.video_link.Help" xml:space="preserve"><value>Clipper descarga solo el sonido de un enlace, así que no hay vídeo que mostrar; suena su audio.</value></data>
+  <data name="Error.voice.video_missing.Title" xml:space="preserve"><value>No se encuentra el original de «{name}»</value></data>
+  <data name="Error.voice.video_missing.Help" xml:space="preserve"><value>Se movió, su unidad no está conectada o se subió desde el navegador, que solo guarda su audio. Suena su audio.</value></data>
+  <data name="Error.voice.video_failed.Title" xml:space="preserve"><value>No se pudo preparar el vídeo de este momento</value></data>
+  <data name="Error.voice.video_failed.Help" xml:space="preserve"><value>FFmpeg no pudo cortarlo del original; los detalles están en el diagnóstico. Suena su audio.</value></data>
+  <data name="Event.voice.moment_cut" xml:space="preserve"><value>Vídeo de un momento de {name} preparado ({seconds} s)</value></data>
+  <data name="Voices.Moment.Loading" xml:space="preserve"><value>Preparando el momento…</value></data>
+  <data name="Voices.Moment.Pause" xml:space="preserve"><value>Pausa</value></data>
+  <data name="Voices.Moment.Play" xml:space="preserve"><value>Reproducir</value></data>
+  <data name="Voices.Moment.Open" xml:space="preserve"><value>Abrir en mi reproductor</value></data>
+  <data name="Voices.Moment.OpenHint" xml:space="preserve"><value>Abre el archivo original con el reproductor de tu sistema, desde el principio: busca {time}.</value></data>
+  <data name="Voices.Moment.Where" xml:space="preserve"><value>{item} · {time}</value></data>
+  <data name="Voices.Moment.PlayerFailed" xml:space="preserve"><value>Este reproductor no puede mostrar el vídeo; suena su audio.</value></data>
+  <data name="Extraction.Tile.LeftWorked" xml:space="preserve"><value>TIEMPO RESTANTE · LLEVAS {time}</value></data>
+  <data name="Composer.LowScoreNote" xml:space="preserve"><value>Ninguna llegó al mínimo de la revisión; las mejores, con su nota:</value></data>
+  <data name="Composer.Proposal.Score" xml:space="preserve"><value>{score}/10 · {review}</value></data>
+  <data name="Voices.Moment.Phrases.Play" xml:space="preserve"><value>Verla en el vídeo</value></data>
+  <data name="Voices.Deck.Progress.Pool" xml:space="preserve"><value>Muestras por asignar · {position} de {total}</value></data>
+  <data name="Voices.Deck.Progress.Voice" xml:space="preserve"><value>Sugerencias de {name} · {position} de {total}</value></data>
+  <data name="Voices.Deck.Skip" xml:space="preserve"><value>Saltar</value></data>
+  <data name="Voices.Deck.Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Voices.Deck.Confirm" xml:space="preserve"><value>Confirmar y siguiente</value></data>
+  <data name="Voices.Deck.RepeatSuggestion" xml:space="preserve"><value>Repetir la sugerencia</value></data>
+  <data name="Voices.Deck.RepeatSample" xml:space="preserve"><value>Repetir la muestra</value></data>
+  <data name="Voices.Deck.Done" xml:space="preserve"><value>Hecho: {quote} → {answer}</value></data>
+  <data name="Voices.Deck.Undo" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="Voices.Deck.Moment" xml:space="preserve"><value>Este momento · {start}–{end}</value></data>
+  <data name="Voices.Deck.MomentLoading" xml:space="preserve"><value>Este momento</value></data>
+  <data name="Voices.Deck.MomentCount.One" xml:space="preserve"><value>{count} frase, en orden</value></data>
+  <data name="Voices.Deck.MomentCount.Other" xml:space="preserve"><value>{count} frases, en orden</value></data>
+  <data name="Voices.Deck.Suggestion" xml:space="preserve"><value>la sugerencia · {time}</value></data>
+  <data name="Voices.Deck.Sample" xml:space="preserve"><value>la muestra · {time}</value></data>
+  <data name="Voices.Deck.Keys" xml:space="preserve"><value>Teclas 1–{n} para contestar · Intro confirma y pasa a la siguiente</value></data>
+  <data name="Voices.Deck.NeedAnswer" xml:space="preserve"><value>Contéstala para confirmar, o sáltala.</value></data>
+  <data name="Voices.Deck.EmptyPool" xml:space="preserve"><value>No quedan muestras por contestar.</value></data>
+  <data name="Voices.Deck.EmptySuggestions" xml:space="preserve"><value>Por ahora no quedan sugerencias para {name}. Las nuevas respuestas y fuentes traen más.</value></data>
+  <data name="Extraction.Composition.RecomposeWho" xml:space="preserve"><value>De quién</value></data>
+  <data name="Extraction.Composition.RecomposeAll" xml:space="preserve"><value>Todos los personajes ({count} pendientes)</value></data>
+  <data name="Extraction.Composition.RecomposeOne" xml:space="preserve"><value>{name} ({count} pendientes)</value></data>
+  <data name="Clips.Reextract.Who" xml:space="preserve"><value>De quién</value></data>
+  <data name="Clips.Reextract.WhoAll" xml:space="preserve"><value>Todos los personajes</value></data>
+  <data name="Clips.Reextract.WhoOne" xml:space="preserve"><value>{name} ({count} clips)</value></data>
+  <data name="Clips.Reextract.ModelVoice" xml:space="preserve"><value>Se extraen otra vez las frases de {name} en todas las fuentes con el modelo activo, {model}. Los demás personajes no se tocan.</value></data>
+  <data name="Clips.Reextract.KeepVoiceText" xml:space="preserve"><value>Se quedan {kept} clips de {name}: {approved} aprobados o editados y {rejected} rechazados. Se rehacen sus {auto} automáticos ({published} publicados solos y {pending} pendientes), con las frases que ahora se reconocen como suyas.</value></data>
+  <data name="Clips.Reextract.KeepVoiceNone" xml:space="preserve"><value>Todavía no has revisado ningún clip de {name}: se rehacen sus {total} clips, con las frases que ahora se reconocen como suyas.</value></data>
+  <data name="Clips.Reextract.WipeVoice" xml:space="preserve"><value>Borrar todo es solo para todos los personajes.</value></data>
+  <data name="Event.clip.library_reextracted_voice" xml:space="preserve"><value>Se vuelven a extraer los clips de un personaje en toda la Biblioteca</value></data>
+  <data name="Library.Coverage.Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Composer.Live.Title" xml:space="preserve"><value>Modelo local · en directo</value></data>
+  <data name="Composer.Live.Note" xml:space="preserve"><value>las razones del modelo, en inglés</value></data>
+  <data name="Composer.Live.Writing" xml:space="preserve"><value>Escribiendo la ronda {round}</value></data>
+  <data name="Composer.Live.Reviewing" xml:space="preserve"><value>Revisando la ronda {round}</value></data>
+  <data name="Composer.Live.Counts" xml:space="preserve"><value>Ronda {round} de {rounds} · {time} · {good} de {wanted} buenas</value></data>
+  <data name="Composer.Live.Round" xml:space="preserve"><value>Ronda {round} · pidiendo {count} frases…</value></data>
+  <data name="Composer.Live.Idea" xml:space="preserve"><value>idea: {text}</value></data>
+  <data name="Composer.Live.Line" xml:space="preserve"><value>«{line}» → {outcome}</value></data>
+  <data name="Composer.Live.Out" xml:space="preserve"><value>fuera: {reason}</value></data>
+  <data name="Composer.Live.InReview" xml:space="preserve"><value>en revisión…</value></data>
+  <data name="Composer.Live.Score" xml:space="preserve"><value>revisión {score}/10 · «{review}»</value></data>
+  <data name="Composer.Live.ScoreOnly" xml:space="preserve"><value>revisión {score}/10</value></data>
+  <data name="Composer.Live.Preparing" xml:space="preserve"><value>Preparando el material de {voice}…</value></data>
+  <data name="Composer.Live.Ideas" xml:space="preserve"><value>Escribiendo las ideas · ronda {round}</value></data>
+  <data name="Composer.Live.Lines" xml:space="preserve"><value>Montando las frases · ronda {round}</value></data>
+  <data name="Composer.Live.ScorePart" xml:space="preserve"><value>revisión {score}/10 · {part} · «{review}»</value></data>
+  <data name="Composer.Live.Part.situation" xml:space="preserve"><value>falla la situación</value></data>
+  <data name="Composer.Live.Part.escalation" xml:space="preserve"><value>falla la escalada</value></data>
+  <data name="Composer.Live.Part.turn" xml:space="preserve"><value>falla el giro</value></data>
+  <data name="Composer.Live.Part.sense" xml:space="preserve"><value>no tiene sentido</value></data>
+  <data name="Composer.Inventory.Usable" xml:space="preserve"><value>Solo lo que se puede montar: {whole} frases enteras, {runs} tramos</value></data>
+  <data name="Composer.Inventory.PhrasesTab" xml:space="preserve"><value>Frases {count}</value></data>
+  <data name="Composer.Inventory.WordsTab" xml:space="preserve"><value>Palabras {count}</value></data>
+  <data name="Composer.Inventory.SearchPhrases" xml:space="preserve"><value>Buscar en las frases</value></data>
+  <data name="Composer.Inventory.SearchWords" xml:space="preserve"><value>Buscar en las palabras</value></data>
+  <data name="Composer.Inventory.Sort" xml:space="preserve"><value>Ordenar:</value></data>
+  <data name="Composer.Inventory.Sort.Shortest" xml:space="preserve"><value>más cortas primero</value></data>
+  <data name="Composer.Inventory.Sort.Longest" xml:space="preserve"><value>más largas</value></data>
+  <data name="Composer.Inventory.Sort.Alphabetical" xml:space="preserve"><value>A–Z</value></data>
+  <data name="Composer.Inventory.Insert" xml:space="preserve"><value>Añadir a la frase</value></data>
+  <data name="Composer.Inventory.ShowFluent.One" xml:space="preserve"><value>Mostrar también la {count} palabra que solo dijo en habla seguida</value></data>
+  <data name="Composer.Inventory.ShowFluent.Other" xml:space="preserve"><value>Mostrar también las {count} palabras que solo dijo en habla seguida</value></data>
+  <data name="Composer.Inventory.NoMatch" xml:space="preserve"><value>Nada coincide con la búsqueda.</value></data>
+  <data name="Composer.Editor.SwapsHelp" xml:space="preserve"><value>Sí la dijo dentro de estos tramos. «Usar» cambia «{words}» por el tramo entero:</value></data>
+  <data name="Tip.Composer.Inventory" xml:space="preserve"><value>El inventario enseña solo lo que se puede montar: frases o palabras, con ▶ y + para añadirlas a la frase.</value></data>
+  <data name="Sources.Gone.Notice.One" xml:space="preserve"><value>● {count} ya no está en la carpeta</value></data>
+  <data name="Sources.Gone.Notice.Other" xml:space="preserve"><value>● {count} ya no están en la carpeta</value></data>
+  <data name="Sources.Filter.Label" xml:space="preserve"><value>Mostrar los episodios</value></data>
+  <data name="Sources.Filter.All" xml:space="preserve"><value>Todos {count}</value></data>
+  <data name="Sources.Filter.InFolder" xml:space="preserve"><value>En la carpeta {count}</value></data>
+  <data name="Sources.Filter.Gone" xml:space="preserve"><value>Ya no están {count}</value></data>
+  <data name="Sources.Filter.Excluded" xml:space="preserve"><value>Excluidos {count}</value></data>
+  <data name="Sources.Filter.Empty" xml:space="preserve"><value>Ningún episodio aquí.</value></data>
+  <data name="Sources.Select.All" xml:space="preserve"><value>Seleccionar todos los episodios mostrados</value></data>
+  <data name="Sources.Select.Item" xml:space="preserve"><value>Seleccionar {name}</value></data>
+  <data name="Sources.Select.Hint" xml:space="preserve"><value>Mayús+clic selecciona un intervalo</value></data>
+  <data name="Sources.Item.Gone" xml:space="preserve"><value>Ya no está en la carpeta</value></data>
+  <data name="Sources.Item.Excluded" xml:space="preserve"><value>Excluido</value></data>
+  <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} seleccionado</value></data>
+  <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} seleccionados</value></data>
+  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} frases · {clips} clips · {composed} compuestas</value></data>
+  <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Mantener y no avisar más</value></data>
+  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Excluir del proyecto…</value></data>
+  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Incluir de nuevo</value></data>
+  <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Quitar del proyecto…</value></data>
+  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Excluir: deja de usarlos y no los vuelve a copiar si vuelven a la carpeta; sus frases y clips se guardan. Quitar: los borra del proyecto.</value></data>
+  <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Excluir del proyecto</value></data>
+  <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>¿Excluir {count} episodio del proyecto?</value></data>
+  <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>¿Excluir {count} episodios del proyecto?</value></data>
+  <data name="Sources.Exclude.Text" xml:space="preserve"><value>Clipper deja de usarlos: no se preparan ni se extraen, sus voces no cuentan y no se vuelven a copiar si vuelven a la carpeta. Sus frases y clips se guardan, y puedes incluirlos de nuevo.</value></data>
+  <data name="Sources.Exclude.Action" xml:space="preserve"><value>Excluir</value></data>
+  <data name="Sources.RemoveItems.Caption" xml:space="preserve"><value>Quitar del proyecto</value></data>
+  <data name="Sources.RemoveItems.GoneTitle.One" xml:space="preserve"><value>{count} episodio ya no está en la carpeta</value></data>
+  <data name="Sources.RemoveItems.GoneTitle.Other" xml:space="preserve"><value>{count} episodios ya no están en la carpeta</value></data>
+  <data name="Sources.RemoveItems.Title.One" xml:space="preserve"><value>¿Quitar {count} episodio del proyecto?</value></data>
+  <data name="Sources.RemoveItems.Title.Other" xml:space="preserve"><value>¿Quitar {count} episodios del proyecto?</value></data>
+  <data name="Sources.RemoveItems.Range" xml:space="preserve"><value>{first}–{last}</value></data>
+  <data name="Sources.RemoveItems.GoneText.One" xml:space="preserve"><value>{names} salió de «{source}». Clipper aún guarda su audio. Tiene {phrases} frases, {clips} clips ({published} publicados) y {composed} frases compuestas con piezas suyas.</value></data>
+  <data name="Sources.RemoveItems.GoneText.Other" xml:space="preserve"><value>{names} salieron de «{source}». Clipper aún guarda su audio. Tienen {phrases} frases, {clips} clips ({published} publicados) y {composed} frases compuestas con piezas suyas.</value></data>
+  <data name="Sources.RemoveItems.Text.One" xml:space="preserve"><value>{names}, de «{source}». Tiene {phrases} frases, {clips} clips ({published} publicados) y {composed} frases compuestas con piezas suyas.</value></data>
+  <data name="Sources.RemoveItems.Text.Other" xml:space="preserve"><value>{names}, de «{source}». Tienen {phrases} frases, {clips} clips ({published} publicados) y {composed} frases compuestas con piezas suyas.</value></data>
+  <data name="Sources.RemoveItems.Counting" xml:space="preserve"><value>Contando lo que tienen…</value></data>
+  <data name="Sources.RemoveItems.Keep.One" xml:space="preserve"><value>Mantenerlo en el proyecto</value></data>
+  <data name="Sources.RemoveItems.Keep.Other" xml:space="preserve"><value>Mantenerlos en el proyecto</value></data>
+  <data name="Sources.RemoveItems.KeepGoneText" xml:space="preserve"><value>Siguen como hasta ahora. Se marcan como fuera de la carpeta y no te lo vuelvo a preguntar.</value></data>
+  <data name="Sources.RemoveItems.KeepText" xml:space="preserve"><value>Siguen como hasta ahora.</value></data>
+  <data name="Sources.RemoveItems.Remove.One" xml:space="preserve"><value>Quitarlo del proyecto</value></data>
+  <data name="Sources.RemoveItems.Remove.Other" xml:space="preserve"><value>Quitarlos del proyecto</value></data>
+  <data name="Sources.RemoveItems.RemoveText" xml:space="preserve"><value>Se borran su copia de audio, sus frases y sus clips, también los publicados, y las compuestas que usan sus piezas. Tus referencias de voz de otros episodios no cambian. No se puede deshacer.</value></data>
+  <data name="Sources.RemoveItems.Apply" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="Event.source.items_gone" xml:space="preserve"><value>{count} archivos ya no están en la carpeta vigilada «{source}»</value></data>
+  <data name="Event.source.items_kept" xml:space="preserve"><value>{count} archivos de «{name}» que ya no están en la carpeta se mantienen sin aviso</value></data>
+  <data name="Event.source.items_excluded" xml:space="preserve"><value>{count} archivos de «{name}» excluidos del proyecto</value></data>
+  <data name="Event.source.items_included" xml:space="preserve"><value>{count} archivos de «{name}» incluidos de nuevo</value></data>
+  <data name="Event.source.items_removed" xml:space="preserve"><value>{count} archivos de «{name}» quitados del proyecto, con {composed} frases compuestas</value></data>
+  <data name="Tip.Sources.Gone" xml:space="preserve"><value>Un filtro «Ya no están» y la selección múltiple: mantener, excluir o quitar varios a la vez.</value></data>
 </root>

@@ -542,7 +542,17 @@ the grammar, the montage and the export marks, inherited tests replayed.
 **Acceptance:** on a copy of one of my projects, extraction with the pass on writes pending composed lines for its characters and
 categories; they sound acceptable to me when I listen to them; I approve some in the Library and they go into an audio folder and a
 `.cvo` marked as composed, and the `.cvo` imports in Overlay; a request in the Compositor gives proposals I can send to the Library.
-**After N2:** measuring a forced aligner, so words heard only in continuous speech can be used.
+**Progress (2026-12-11):** the details the chosen screens left out are 158 A, 159 B, 160 (shown when the setting is turned on) and 161
+A with B (D213); takes go cleanest first and the editor swaps them («Recambios», D214); a composed line lasts up to Overlay's 10 minutes and
+a request's lines can be long (D215); the first candidates' wrong pieces brought the forced aligner into N2, measured first (D216).
+**Within N2 since D216:** a forced aligner was measured (MMS_FA and wav2vec2 English): it starts words after a pause 200–350 ms late,
+so it does not hold and the cut stays on the audio's pauses; another aligner or a hybrid with the audio's onsets would be its own step.
+**Progress (2026-12-12):** from my use of the candidates on my real projects, N2 grew past the composer: the Compositor's proposals with
+their review and live console, the grounded request (D220–D222, D229, D232), Voces one sample at a time with the moment's video (D221,
+D223, D224), per-character recompose and re-extraction (D225, D226), the time left from this PC's pace (D227), the published clips per
+character and «Cobertura» (D228), one sure voice (D230), the Library at Futurama's scale (D231), the inventory of what can be montaged
+(D233), two characters of one actor told apart (D234), and files that leave a watched folder (D235). **Done on 2026-12-12 with
+`n2.24` (D236).**
 
 ### N3 · Video from a composition
 

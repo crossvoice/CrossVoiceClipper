@@ -63,8 +63,10 @@ public static class ClipReasons
     public const string SoundWho = "soundWho";
     /// <summary>A special sound of a group that does not publish by itself (D102: only laughter and screams).</summary>
     public const string SoundGroup = "soundGroup";
+    /// <summary>N2: a composed line, which waits until it is listened to (D212).</summary>
+    public const string Composed = "composed";
 
-    public static readonly IReadOnlyList<string> All = [Voice, Category, Uncategorized, Edges, Transcription, Background, TooLong, SoundWho, SoundGroup];
+    public static readonly IReadOnlyList<string> All = [Voice, Category, Uncategorized, Edges, Transcription, Background, TooLong, SoundWho, SoundGroup, Composed];
 }
 
 /// <summary>One file of the extraction queue (61 A).</summary>
@@ -140,9 +142,15 @@ public sealed record ExtractionDto(
     IReadOnlyList<ExtractionVoiceDto> Voices,
     int ActiveCategories,
     bool NoiseReduction,
-    IReadOnlyList<ExtractionItemDto> Items);
+    IReadOnlyList<ExtractionItemDto> Items,
+    // N2: the automatic composition after the files (155 A); null when the project has no characters.
+    CompositionDto? Composition = null,
+    // D220: seconds the queue spent working since «Extraer» (files and composed lines; pauses and time with Clipper closed do not count).
+    double SecondsWorked = 0);
 
-public sealed record ExtractionVoiceDto(Guid Id, string Name, int References, double? Learning, bool Recognized);
+public sealed record ExtractionVoiceDto(Guid Id, string Name, int References, double? Learning, bool Recognized,
+    // D228: the character's published clips, for the «Clips publicados» tile (166 A).
+    int Published = 0);
 
 /// <summary>A clip as the Library (62 A) shows it.</summary>
 public sealed record ClipDto(
@@ -173,7 +181,12 @@ public sealed record ClipDto(
     // S7: pending and classified with another model or an older text of its category (D22, D70, D83).
     bool Due = false,
     // S7: how many saved changes «Deshacer» can take back (D112 point 10).
-    int UndoSteps = 0);
+    int UndoSteps = 0,
+    // N2: a composed line (D212), kept apart from real clips and always marked; it has no file of its own (ItemId is empty, its
+    // edges are 0 and its duration), and its pieces say where each part comes from.
+    bool Composed = false,
+    IReadOnlyList<ComposedPieceDto>? Pieces = null,
+    ComposedOrigin? Origin = null);
 
 /// <summary>The Library: <see cref="Total"/> counts published and pending clips; rejected ones are counted apart
 /// (D108). <see cref="Due"/> pending clips can be reclassified (D22); <see cref="Reclassifying"/> while it runs.</summary>
@@ -191,7 +204,11 @@ public sealed record ClipLibraryDto(Guid ProjectId, int Total, int Published, in
     IReadOnlyList<string>? DueModels = null,
     IReadOnlyList<string>? DueCategories = null,
     // The clip duration limit (D19), so the editor keeps every fragment within it.
-    long MaxClipMs = 10_000);
+    long MaxClipMs = 10_000,
+    // N2: composed clips that are not rejected (156 A's «Compuestas»); the counts above include them.
+    int Composed = 0,
+    // D231: the count of «clips.changed» this read already includes; an event with this revision or an older one needs no new read.
+    long Revision = 0);
 
 public sealed record ClipOptionDto(string Id, string Name, int Count);
 
@@ -208,8 +225,11 @@ public sealed record ClipFragmentRequest(Guid? VoiceId, string? CategoryId);
 /// cut marks inside them, one fragment per piece, and the next clip to join, if any. Saving approves it.</summary>
 public sealed record ClipSaveRequest(long StartMs, long EndMs, IReadOnlyList<long>? Cuts, IReadOnlyList<ClipFragmentRequest> Fragments, string? JoinNext);
 
-/// <summary>What a save, rejection, recovery or undo left: the Library as it is now and the clips it produced.</summary>
-public sealed record ClipChangeDto(ClipLibraryDto Library, IReadOnlyList<string> Produced);
+/// <summary>What a save, rejection, recovery or undo left: the Library as it is now and the clips it produced. D231: when the decision
+/// kept the same clips (<see cref="Partial"/>), <see cref="ClipLibraryDto.Clips"/> holds only those clips, as they are now, and every other
+/// field is the whole Library's; the client puts them in place of its own. Otherwise it is the whole Library.</summary>
+public sealed record ClipChangeDto(ClipLibraryDto Library, IReadOnlyList<string> Produced, bool Partial = false);
 
-/// <summary>«Volver a extraer toda la Biblioteca» (D109): keep the clips the user reviewed, or delete everything.</summary>
-public sealed record LibraryReextractRequest(bool KeepReviewed);
+/// <summary>«Volver a extraer toda la Biblioteca» (D109): keep the clips the user reviewed, or delete everything. D226:
+/// with a character, only that character's part of the Library, keeping what was reviewed.</summary>
+public sealed record LibraryReextractRequest(bool KeepReviewed, Guid? VoiceId = null);

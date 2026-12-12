@@ -34,12 +34,19 @@ static class ExtractionTests
         /// <summary>Calls that pass before <see cref="Gate"/> holds the rest.</summary>
         public int GateAfter { get; set; }
         public readonly List<IReadOnlyList<ClassifyCategory>> Categories = [];
+        /// <summary>D226: the words of every unit classified, in order.</summary>
+        public readonly List<string> Units = [];
         /// <summary>s8.1: the language model «does not load» for this reason, as the real classifier's first request
         /// throws when llama-server cannot start.</summary>
         public string? LoadFailure { get; set; }
         /// <summary>s8.3: a file with a line saying «explode» fails its classification every time while this is on.</summary>
         public bool Explode { get; set; } = true;
         public int Prepared;
+        /// <summary>N2 (D219): the composed lines the category check refuses.</summary>
+        public Func<string, bool>? CheckRefuses { get; set; }
+
+        public Task<IReadOnlyList<bool>> CheckLinesAsync(IReadOnlyList<string> lines, ClassifyCategory category, CancellationToken cancellation) =>
+            Task.FromResult<IReadOnlyList<bool>>(lines.Select(l => CheckRefuses?.Invoke(l) != true).ToList());
 
         ClipperException LoadError(string reason) => new(ErrorCodes.ModelsLlmLoadFailed, "fake", ClipperException.Arg("reason", reason));
 
@@ -59,6 +66,7 @@ static class ExtractionTests
             lock (Categories) Categories.Add(categories);
             if (Gate is { } gate && call > GateAfter) await gate.Task.WaitAsync(cancellation);
             Interlocked.Add(ref UnitsClassified, units.Count);
+            lock (Units) Units.AddRange(units.Select(u => string.Join(" ", u.Words)));
             progress(0.5);
             var result = new List<ClassifyMatch>();
             foreach (var unit in units)
@@ -196,9 +204,10 @@ static class ExtractionTests
         public readonly FakeClipAudio Audio = new();
         public readonly World W;
 
-        public Setup(ISoundDetector? sounds = null, int chunk = ExtractionRules.ClassifyChunk)
+        public Setup(ISoundDetector? sounds = null, int chunk = ExtractionRules.ClassifyChunk, IPhraseComposer? composer = null, int perCategory = 3)
         {
-            W = new World(extraction: new ExtractionOptions { Classifier = Classifier, Audio = Audio, RetryDelay = TimeSpan.FromMilliseconds(50), ClassifyChunk = chunk },
+            W = new World(extraction: new ExtractionOptions { Classifier = Classifier, Audio = Audio, RetryDelay = TimeSpan.FromMilliseconds(50), ClassifyChunk = chunk,
+                Composer = composer, ComposePerCategory = perCategory },
                 sounds: sounds);
         }
 

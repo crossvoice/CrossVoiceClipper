@@ -50,7 +50,13 @@ public sealed record SourceItemDto(
     // S4: the characters heard in it once prepared (53 A).
     ItemVoicesDto? Voices = null,
     // S9 (D129): the audio track it was copied from, when the file brought several.
-    AudioTrackUsedDto? Track = null);
+    AudioTrackUsedDto? Track = null,
+    // D235 (170 C): a folder's file whose original is no longer at its place in the folder (seen when the folder was listed),
+    // and whether I chose to keep it without a notice («Mantener y no avisar más»).
+    bool Gone = false,
+    bool GoneKept = false,
+    // D235: excluded from the project: not prepared, extracted or recognized again, not copied again; its phrases and clips stay.
+    bool Excluded = false);
 
 /// <summary>S9 (D129, D131): an audio track of a file as ffprobe reads it. <see cref="Index"/> counts the file's audio tracks
 /// from 0; <see cref="Language"/> is the file's tag (ISO 639-2, such as «eng» or «spa»), null when it names none;
@@ -103,7 +109,19 @@ public sealed record SourceDto(
     bool OriginUnavailable,
     long AudioBytes,
     // L3.2 (D157): a file dropped in the browser and uploaded into the project; it has no original folder to open.
-    bool Uploaded = false);
+    bool Uploaded = false,
+    // D235 (170 C): «● N ya no están en la carpeta»: its files gone from the folder, neither kept nor excluded.
+    int GoneNotice = 0);
+
+/// <summary>D235 (170 C): some files of a folder source, for «Mantener y no avisar más», «Quitar del proyecto» and their counts.</summary>
+public sealed record SourceItemsRequest(IReadOnlyList<Guid> ItemIds);
+
+/// <summary>D235: «Excluir del proyecto» (<see cref="Excluded"/> true) or «Incluir de nuevo» (false) for some files of a folder source.</summary>
+public sealed record SourceItemsExcludeRequest(IReadOnlyList<Guid> ItemIds, bool Excluded);
+
+/// <summary>D235: what some files of a folder source hold, for the selection bar and «Quitar del proyecto»: their phrases, their clips
+/// (<see cref="Published"/> of them published) and the composed lines that use a piece of theirs, counted in one query.</summary>
+public sealed record SourceItemsImpactDto(int Items, int Phrases, int Clips, int Published, int Composed);
 
 public sealed record ProjectSourcesDto(
     Guid ProjectId,

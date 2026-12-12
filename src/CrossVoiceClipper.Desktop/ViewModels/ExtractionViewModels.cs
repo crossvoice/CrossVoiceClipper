@@ -339,6 +339,66 @@ public sealed class ExtractionVoiceRow(ExtractionVoiceDto dto) : ObservableObjec
     public void Relocalize() => Raise(string.Empty);
 }
 
+/// <summary>A character's row in «Composición por personaje» (N2, 155 A): its inventory and its composed lines, with no target. Its bar
+/// moves while the pass composes, is full once it is done and empty otherwise.</summary>
+public sealed class CompositionCharacterRow(CompositionCharacterDto dto, CompositionStage stage) : ObservableObject
+{
+    public CompositionCharacterDto Dto { get; private set; } = dto;
+    public CompositionStage Stage { get; private set; } = stage;
+    public Guid Id => Dto.VoiceId;
+    public string Name => Dto.Name;
+    public string InventoryText => Loc.Format("Extraction.Composition.Inventory", ("words", Dto.Words.ToString("N0", Loc.Instance.Culture)),
+        ("runs", Dto.Runs.ToString("N0", Loc.Instance.Culture)));
+    public string LinesText => Loc.Plural("Extraction.Composition.Count", Dto.Composed);
+    public bool IsComposing => Stage is CompositionStage.Inventory or CompositionStage.Proposing or CompositionStage.Montaging or CompositionStage.Storing;
+    /// <summary>The still bar: full when the pass is done, empty while it waits, is paused or is off.</summary>
+    public double BarValue => Stage == CompositionStage.Done ? 1 : 0;
+
+    public void Update(CompositionCharacterDto dto, CompositionStage stage)
+    {
+        if (dto == Dto && stage == Stage) return;
+        Dto = dto;
+        Stage = stage;
+        Raise(string.Empty);
+    }
+
+    public void Relocalize() => Raise(string.Empty);
+}
+
+/// <summary>A character's published clips in the «Clips publicados» tile (166 A).</summary>
+public sealed record PublishedByVoice(string Name, string Count);
+
+/// <summary>A line the model wrote for the composer and what happened to it (D219): used in green, «no encaja» in amber, the rest muted.
+/// The model's idea for the next line is not a line: its text is italic and secondary, its reason neutral. A reviewed Compositor line
+/// (D220) shows the model's score and its reason (the model's own words, data like the line).</summary>
+public sealed record ComposerConsoleLine(string Text, string Outcome, int? Score = null, string? Review = null)
+{
+    public bool IsIdea => Outcome == ComposeOutcomes.Idea;
+    public bool HasScore => Score is not null;
+    public string ScoreText => Score is { } score ? Loc.Format("Composer.Console.Score", ("score", score), ("review", Review ?? "")) : "";
+    public string OutcomeText => Loc.Text("Composer.Outcome." + Outcome);
+    public Brush OutcomeBrush => VoiceText.BrushOf(Outcome switch
+    {
+        ComposeOutcomes.Used => "Clipper.Active",
+        ComposeOutcomes.NotFit or ComposeOutcomes.LowScore => "Clipper.Warning",
+        ComposeOutcomes.Idea => "Clipper.Secondary",
+        _ => "Clipper.Muted",
+    });
+}
+
+/// <summary>One request to the model in the «Frases compuestas» box (D219): for the pass its character and category, for the
+/// Compositor its request.</summary>
+public sealed class ComposerConsoleEntry(ComposerLogEntryDto dto) : ObservableObject
+{
+    public int Sequence => dto.Sequence;
+    public string Header => dto.CategoryName is { } category
+        ? Loc.Format("Composer.Console.ForCategory", ("voice", dto.VoiceName), ("category", category), ("model", dto.Model))
+        : Loc.Format("Composer.Console.ForRequest", ("voice", dto.VoiceName), ("request", dto.Request ?? ""), ("model", dto.Model));
+    public string Time => dto.Utc.ToLocalTime().ToString("T", Loc.Instance.Culture);
+    public IReadOnlyList<ComposerConsoleLine> Lines { get; } = dto.Lines.Select(l => new ComposerConsoleLine(l.Line, l.Outcome, l.Score, l.Review)).ToList();
+    public void Relocalize() => Raise(string.Empty);
+}
+
 /// <summary>The project's Extraction tab (S5, screen 61 A, D105): before «Extraer», what will be extracted
 /// and whether it can start; once started, four totals and one row per file with its stages. It also feeds
 /// the project banner: its pill («Extrayendo 4 de 9», «En pausa · 3 de 9») and its buttons (Pausar,
@@ -367,6 +427,7 @@ public sealed class ExtractionViewModel : ObservableObject
     {
         _shell = shell;
         _project = project;
+        ComposerConsoleSource = () => shell.Client.ComposerConsoleAsync(project.Item.Id);
         StartCommand = new RelayCommand(async () => await StartAsync(), () => !_busy && CanStart);
         PauseCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.PauseExtractionAsync(id)), () => !_busy);
         ResumeCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.ResumeExtractionAsync(id)), () => !_busy);
@@ -375,6 +436,8 @@ public sealed class ExtractionViewModel : ObservableObject
         ShowSourcesCommand = new RelayCommand(() => project.IsSourcesTab = true);
         ShowVoicesCommand = new RelayCommand(() => project.IsVoicesTab = true);
         ShowLibraryCommand = new RelayCommand(() => project.IsLibraryTab = true);
+        ToggleComposerConsoleCommand = new RelayCommand(() => { ComposerConsoleOpen = !ComposerConsoleOpen; if (ComposerConsoleOpen) _ = LoadComposerConsoleAsync(); });
+        RecomposeCommand = new RelayCommand(async () => await RecomposeAsync(), () => !_busy && ShowRecompose);
         ShowModelsCommand = shell.ShowModelsCommand;
         BlockedCommand = new RelayCommand(() =>
         {
@@ -393,6 +456,10 @@ public sealed class ExtractionViewModel : ObservableObject
     public ExtractionDto? Data => _data;
     public ObservableCollection<ExtractionRow> Rows { get; } = [];
     public ObservableCollection<ExtractionVoiceRow> Voices { get; } = [];
+    /// <summary>N2 (155 A): the automatic composition's row after the files: Inventario, Proponer, Montar, A la Biblioteca.</summary>
+    public IReadOnlyList<StageCell> CompositionStages { get; } = [new StageCell("Extraction.Composition.Stage.Inventory"),
+        new StageCell("Extraction.Composition.Stage.Propose"), new StageCell("Extraction.Composition.Stage.Montage"), new StageCell("Extraction.Composition.Stage.Library")];
+    public ObservableCollection<CompositionCharacterRow> CompositionCharacters { get; } = [];
 
     public ICommand StartCommand { get; }
     public ICommand PauseCommand { get; }
@@ -402,6 +469,8 @@ public sealed class ExtractionViewModel : ObservableObject
     public ICommand ShowSourcesCommand { get; }
     public ICommand ShowVoicesCommand { get; }
     public ICommand ShowLibraryCommand { get; }
+    public ICommand RecomposeCommand { get; }
+    public ICommand ToggleComposerConsoleCommand { get; }
     public ICommand ShowModelsCommand { get; }
     public ICommand BlockedCommand { get; }
 
@@ -425,10 +494,10 @@ public sealed class ExtractionViewModel : ObservableObject
 
     // ------------------------------------------------------------------ project banner
 
-    public bool ShowPause => IsRunning && !IsFinished;
+    public bool ShowPause => IsRunning && (!IsFinished || IsComposing);
     public bool ShowResume => IsPaused;
-    public bool ShowCancel => IsPaused || IsRunning && !IsFinished;
-    public bool ShowLibrary => IsFinished && DoneCount > 0;
+    public bool ShowCancel => IsPaused || IsRunning && (!IsFinished || IsComposing);
+    public bool ShowLibrary => IsFinished && DoneCount > 0 && !IsComposing;
     /// <summary>s8.3: a finished extraction with failed files offers to try them all again, not only row by row.</summary>
     public bool ShowRetryFailed => IsFinished && FailedCount > 0;
     public string RetryFailedText => Loc.Plural("Extraction.RetryFailed", FailedCount);
@@ -441,6 +510,8 @@ public sealed class ExtractionViewModel : ObservableObject
         get
         {
             if (_data is not { } data || !IsActive) return "";
+            // N2 (155 A): the pass after the files.
+            if (IsComposing) return Loc.Text("Extraction.Composition.Badge");
             if (IsFinished)
                 return DoneCount == 0 ? Loc.Plural("Extraction.Pill.AllFailed", FailedCount)
                     : FailedCount > 0 ? Loc.Plural("Extraction.Pill.FinishedFailed", FailedCount)
@@ -452,7 +523,7 @@ public sealed class ExtractionViewModel : ObservableObject
 
     /// <summary>Green when every file was extracted; amber when some failed or it is paused; red when every
     /// file failed.</summary>
-    public PillKind PillKind => IsFinished ? (DoneCount == 0 ? PillKind.Err : FailedCount > 0 ? PillKind.Warn : PillKind.Ok)
+    public PillKind PillKind => IsComposing ? PillKind.Info : IsFinished ? (DoneCount == 0 ? PillKind.Err : FailedCount > 0 ? PillKind.Warn : PillKind.Ok)
         : IsPaused ? PillKind.Warn : PillKind.Info;
 
     // ------------------------------------------------------------------ before «Extraer» (61, shared)
@@ -572,8 +643,172 @@ public sealed class ExtractionViewModel : ObservableObject
 
     public string SourcesValue => Loc.Format("Extraction.Tile.SourcesValue", ("done", _data?.Extracted ?? 0), ("total", _data?.Items.Count ?? 0));
     public string PublishedValue => (_data?.Published ?? 0).ToString("N0", Loc.Instance.Culture);
+
+    // D228 (166 A): the published clips of each character, in a column inside the «Clips publicados» tile; the first four, then «+N».
+    const int PublishedShown = 4;
+    IReadOnlyList<ExtractionVoiceDto> PublishedVoices => _data?.Voices.Where(v => v.Published > 0).ToList() ?? [];
+    public IReadOnlyList<PublishedByVoice> PublishedByVoice => PublishedVoices.Take(PublishedShown)
+        .Select(v => new PublishedByVoice(v.Name, v.Published.ToString("N0", Loc.Instance.Culture))).ToList();
+    public bool HasPublishedByVoice => PublishedVoices.Count > 0;
+    public string PublishedMoreText => "+" + Math.Max(0, PublishedVoices.Count - PublishedShown).ToString("N0", Loc.Instance.Culture);
+    public bool HasPublishedMore => PublishedVoices.Count > PublishedShown;
+    /// <summary>The tile with its column is wider than the others (166 A: 1.6 times); «Compuestas» takes no room while composition is off.</summary>
+    public System.Windows.GridLength PublishedTileWidth => new(HasPublishedByVoice ? 1.6 : 1, System.Windows.GridUnitType.Star);
+    public System.Windows.GridLength ComposedTileWidth => new(HasComposition ? 1 : 0, System.Windows.GridUnitType.Star);
     public string PendingValue => (_data?.Pending ?? 0).ToString("N0", Loc.Instance.Culture);
     public string TimeLeftValue => ExtractionText.TimeLeft(_data?.SecondsLeft);
+
+    /// <summary>The queue has nothing left: every file extracted or failed, and composition off or done. The time tile then says how long
+    /// the queue worked, without its pauses, in place of the time left.</summary>
+    public bool QueueDone => HasItems && _data!.Items.All(i => i.Stage is ExtractionStage.Done or ExtractionStage.Failed)
+        && Composition is null or { Stage: CompositionStage.Done };
+    /// <summary>The tiles' labels are capitals, as the others' catalog texts.</summary>
+    /// <summary>While the queue works, the time worked so far joins the label once it reaches a minute.</summary>
+    public string TimeLabel => (QueueDone ? Loc.Text("Extraction.Tile.Total")
+        : _data?.SecondsWorked is >= 60 and var worked ? Loc.Format("Extraction.Tile.LeftWorked", ("time", ExtractionText.TimeLeft(worked)))
+        : Loc.Text("Extraction.Tile.Left")).ToUpper(Loc.Instance.Culture);
+    public string TimeValue => QueueDone ? ExtractionText.TimeLeft(_data?.SecondsWorked) : TimeLeftValue;
+
+    // ------------------------------------------------------------------ automatic composition (N2, 155 A)
+
+    CompositionDto? Composition => _data?.Composition is { Enabled: true } composition ? composition : null;
+
+    /// <summary>The project composes lines: the fourth tile, the row after the files and the box per character show. Off, the
+    /// tab looks as before N2.</summary>
+    public bool HasComposition => Composition is not null;
+    public bool IsComposing => Composition?.Stage is CompositionStage.Proposing or CompositionStage.Montaging or CompositionStage.Storing;
+    /// <summary>The tiles' labels are capitals, as the others' catalog texts.</summary>
+    public string ComposedLabel => Loc.Text("Extraction.Tile.Composed").ToUpper(Loc.Instance.Culture);
+    /// <summary>The composed lines alone: the pass has no goal to show (D219).</summary>
+    public string ComposedValue => (Composition?.Composed ?? 0).ToString("N0", Loc.Instance.Culture);
+    public string PendingNote => Loc.Text(HasComposition ? "Extraction.Tile.PendingRealNote" : "Extraction.Tile.PendingNote");
+
+    /// <summary>A file of the queue is still waiting or being extracted: the composed lines wait in the queue too.</summary>
+    bool FilesPending => _data is { Items: { Count: > 0 } items } && items.Any(i => i.Stage is not (ExtractionStage.Done or ExtractionStage.Failed));
+
+    public string CompositionText => Composition is not { } c ? ""
+        // A running pass keeps saying what it does; otherwise it waits behind the files, as a queued file row says.
+        : FilesPending && c.Stage is CompositionStage.Waiting or CompositionStage.Done or CompositionStage.Paused ? Loc.Text("Extraction.Row.Queued")
+        : c.Stage switch
+    {
+        CompositionStage.Proposing => Loc.Format("Extraction.Composition.Proposing", ("voice", c.VoiceName ?? "")),
+        CompositionStage.Montaging => Loc.Format("Extraction.Composition.Montaging", ("voice", c.VoiceName ?? "")),
+        CompositionStage.Storing => Loc.Format("Extraction.Composition.Storing", ("voice", c.VoiceName ?? "")),
+        CompositionStage.Done => Loc.Text("Extraction.Composition.Done"),
+        CompositionStage.Paused => Loc.Text("Extraction.Composition.Paused"),
+        _ => Loc.Text("Extraction.Composition.Waiting"),
+    };
+
+    public Brush CompositionBrush => VoiceText.BrushOf(Composition?.Stage == CompositionStage.Done ? "Clipper.Active" : "Clipper.Secondary");
+    public string CompositionNote => Loc.Format("Extraction.Composition.BoxNote", ("count", Composition?.PerCategory ?? ProcessingLimits.DefaultCompositionPerCategory),
+        ("model", Composition?.Model ?? ""));
+    public bool HasCompositionCharacters => CompositionCharacters.Count > 0;
+
+    // ------------------------------------------------------------------ the composer's «Modelo local» box (D219)
+
+    bool _composerConsoleOpen;
+    bool _consoleTrimmed;
+    bool _consoleLoaded;
+    bool _consoleLoading;
+    bool _consoleAgain;
+
+    /// <summary>«Ver el modelo» on the «Frases compuestas» row: what the model was asked and what came of each line, newest first.</summary>
+    public bool ComposerConsoleOpen
+    {
+        get => _composerConsoleOpen;
+        private set { if (Set(ref _composerConsoleOpen, value)) Raise(nameof(ComposerConsoleToggleText)); }
+    }
+
+    public string ComposerConsoleToggleText => Loc.Text(_composerConsoleOpen ? "ModelConsole.Hide" : "Extraction.Composition.ShowModel");
+    public ObservableCollection<ComposerConsoleEntry> ComposerConsole { get; } = [];
+    public bool ComposerConsoleEmpty => _consoleLoaded && ComposerConsole.Count == 0;
+    public bool ComposerConsoleTrimmed => _consoleTrimmed;
+
+    /// <summary>Reads the box again; calls while one runs are folded into one more.</summary>
+    public async Task LoadComposerConsoleAsync()
+    {
+        if (_consoleLoading)
+        {
+            _consoleAgain = true;
+            return;
+        }
+        _consoleLoading = true;
+        try
+        {
+            do
+            {
+                _consoleAgain = false;
+                ShowComposerConsole(await ComposerConsoleSource());
+            } while (_consoleAgain);
+        }
+        catch (HostApiException ex)
+        {
+            Error = VoiceText.Error(ex);
+        }
+        finally
+        {
+            _consoleLoading = false;
+        }
+    }
+
+    /// <summary>Where the box's requests come from; the off-screen renders give illustrative ones.</summary>
+    public Func<Task<ComposerConsoleDto>> ComposerConsoleSource { get; set; } = null!;
+
+    public void ShowComposerConsole(ComposerConsoleDto console)
+    {
+        var entries = console.Entries.OrderByDescending(e => e.Sequence).ToList();
+        ListSync.Sync(ComposerConsole, entries, e => e.Sequence, e => e.Sequence, e => new ComposerConsoleEntry(e), (_, _) => { });
+        _consoleTrimmed = console.Trimmed;
+        _consoleLoaded = true;
+        Raise(nameof(ComposerConsoleEmpty));
+        Raise(nameof(ComposerConsoleTrimmed));
+    }
+
+    /// <summary>D217: «Volver a componer» while the pass is not running, once it has lines of its own pending or is done.</summary>
+    public bool ShowRecompose => !FilesPending && Composition is { Stage: CompositionStage.Waiting or CompositionStage.Done } c && (c.PendingPass > 0 || c.Stage == CompositionStage.Done);
+
+    /// <summary>Asks first, for every character or one («De quién»); the dialog runs the call and shows its failure in place.</summary>
+    async Task RecomposeAsync()
+    {
+        if (_busy || Composition is not { } composition) return;
+        ExtractionDto? after = null;
+        // The first choice is every character (null), then each character with its own pending pass lines.
+        var voices = new List<Guid?> { null };
+        var counts = new List<int> { composition.PendingPass };
+        var choices = new List<string> { Loc.Format("Extraction.Composition.RecomposeAll", ("count", composition.PendingPass.ToString("N0", Loc.Instance.Culture))) };
+        foreach (var character in composition.Characters)
+        {
+            voices.Add(character.VoiceId);
+            counts.Add(character.PendingPass);
+            choices.Add(Loc.Format("Extraction.Composition.RecomposeOne", ("name", character.Name), ("count", character.PendingPass.ToString("N0", Loc.Instance.Culture))));
+        }
+        var done = await _shell.Dialogs.ConfirmChoiceAsync(_shell, Loc.Text("Composer.Recompose.Title"), Loc.Text("Composer.Recompose.Title"),
+            Loc.Text("Composer.Recompose.Confirm"), danger: true, Loc.Text("Extraction.Composition.RecomposeWho"), choices,
+            i => Loc.Plural("Composer.Recompose.Text", counts[i]), async i =>
+            {
+                after = await _shell.Client.RecomposeAsync(ProjectId, voices[i]);
+                _commandStamp++;
+            });
+        if (done && after is not null) Apply(after);
+    }
+
+    void ApplyComposition()
+    {
+        var (done, current) = Composition?.Stage switch
+        {
+            CompositionStage.Inventory => (0, 0),
+            CompositionStage.Proposing => (1, 1),
+            CompositionStage.Montaging => (2, 2),
+            CompositionStage.Storing => (3, 3),
+            CompositionStage.Done => (4, -1),
+            _ => (0, -1),
+        };
+        var percent = Composition?.Percent ?? 0;
+        for (var i = 0; i < CompositionStages.Count; i++)
+            CompositionStages[i].Set(i < done ? StageState.Done : i == current ? StageState.Current : StageState.Pending, i == current ? percent : 0);
+        var stage = Composition?.Stage ?? CompositionStage.Waiting;
+        ListSync.Sync(CompositionCharacters, Composition?.Characters ?? [], r => r.Id, c => c.VoiceId, c => new CompositionCharacterRow(c, stage), (r, c) => r.Update(c, stage));
+    }
 
     // ------------------------------------------------------------------ refresh
 
@@ -662,19 +897,28 @@ public sealed class ExtractionViewModel : ObservableObject
     /// <summary>Shows the Host's data: rows and voices are updated in place.</summary>
     public void Apply(ExtractionDto data)
     {
+        var had = HasComposition;
         _data = data;
         ListSync.Sync(Rows, data.Items, r => r.Id, i => i.ItemId, i => new ExtractionRow(this, i), (r, i) => r.Update(i));
         var recognized = data.Voices.Where(v => v.Recognized).ToList();
         ListSync.Sync(Voices, recognized, r => r.Id, v => v.Id, v => new ExtractionVoiceRow(v), (r, v) => r.Update(v));
+        ApplyComposition();
         Raise(string.Empty);
         CommandManager.InvalidateRequerySuggested();
         _project.OnExtractionChanged();
+        // «extraction.changed» while the composer's box is open reads it again.
+        if (_composerConsoleOpen) _ = LoadComposerConsoleAsync();
+        // The tab's tip is about composition only while it is on.
+        if (had != HasComposition) _shell.RefreshTip();
     }
 
     protected override void OnLanguageChanged()
     {
         foreach (var row in Rows) row.Relocalize();
         foreach (var voice in Voices) voice.Relocalize();
+        foreach (var stage in CompositionStages) stage.Relocalize();
+        foreach (var row in CompositionCharacters) row.Relocalize();
+        foreach (var entry in ComposerConsole) entry.Relocalize();
         base.OnLanguageChanged();
     }
 

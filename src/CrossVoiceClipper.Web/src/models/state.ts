@@ -66,6 +66,14 @@ function apply(dto: ModelsDto) {
   publish({ dto, done: provisioning.doneBytes, total: provisioning.totalBytes, samples: flowing ? snapshot.samples : [], selectedGpu: chosenGpu(dto) });
 }
 
+/** A command's own answer. A read asked while the command ran is newer by count but may say what was true before the command ended (a
+ * load read as «Cargando», its «cargado» event missed while the live link reconnected); so when that read has taken the command's
+ * place, the models are read once more, now that the command is over. */
+function settle(mine: number, result: ModelsDto) {
+  if (mine === version) apply(result);
+  else void refreshModels();
+}
+
 /** Asks the Host for the models; false when it did not answer. */
 export async function refreshModels(refreshGpu = false): Promise<boolean> {
   const mine = ++version;
@@ -126,7 +134,7 @@ async function run(action: () => Promise<ModelsDto>, report: Report) {
   try {
     const mine = ++version;
     const result = await action();
-    if (mine === version) apply(result);
+    settle(mine, result);
   } catch (error) {
     if (error instanceof ApiError && (error.code === ErrorCodes.ModelsGpuUnavailable || error.code === ErrorCodes.ModelsLlmLoadFailed)) {
       // The page shows these itself: the graphics card banner, or the strip's failed state.
@@ -186,7 +194,7 @@ export async function loadLlm(report: Report) {
   try {
     const mine = ++version;
     const result = await api.loadLlm();
-    if (mine === version) apply(result);
+    settle(mine, result);
   } catch (error) {
     if (!(error instanceof ApiError && error.code === ErrorCodes.ModelsLlmLoadFailed)) report(error);
     await refreshModels();
@@ -204,7 +212,7 @@ export async function chooseGpu(uuid: string) {
   try {
     const mine = ++version;
     const result = await api.chooseGpu(uuid);
-    if (mine === version) apply(result);
+    settle(mine, result);
   } catch (error) {
     publish({ gpuError: actionError(error) });
     await refreshModels(true);
@@ -220,7 +228,7 @@ export async function importLlm(path: string, report: Report) {
   try {
     const mine = ++version;
     const result = await api.importLlm(path);
-    if (mine === version) apply(result);
+    settle(mine, result);
   } catch (error) {
     if (error instanceof ApiError && (error.code === ErrorCodes.ModelsImportInvalid || error.code === ErrorCodes.ModelsImportPartMissing))
       publish({ importError: actionError(error) });

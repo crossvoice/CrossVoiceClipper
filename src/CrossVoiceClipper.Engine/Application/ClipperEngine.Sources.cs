@@ -125,9 +125,14 @@ public sealed partial class ClipperEngine
         }
     }
 
-    /// <summary>Files dropped as duplicates inside a folder are kept as hidden rows (so watching does
-    /// not add them again) and never shown.</summary>
+    /// <summary>The files the project uses: files dropped as duplicates inside a folder are kept as hidden rows (so watching does
+    /// not add them again) and never shown; D235: excluded files are shown (<see cref="Shown"/>) but never acquired, prepared,
+    /// extracted, recognized or offered again.</summary>
     static IEnumerable<SourceItemRecord> Visible(ProjectSources data, Guid sourceId) =>
+        data.ItemsOf(sourceId).Where(i => i.State != SourceItemState.Duplicate && !i.Excluded);
+
+    /// <summary>The files the Sources tab lists: every one but the hidden duplicates, excluded ones included (D235).</summary>
+    static IEnumerable<SourceItemRecord> Shown(ProjectSources data, Guid sourceId) =>
         data.ItemsOf(sourceId).Where(i => i.State != SourceItemState.Duplicate);
 
     ProjectSourcesDto SourcesDto(Guid projectId, string folder, ProjectSources data)
@@ -141,7 +146,7 @@ public sealed partial class ClipperEngine
         }
         var recognition = RecognitionFor(projectId, folder, data);
         var modelsReady = _preparer.Ready;
-        var sources = data.Sources.Select(s => SourceDto(folder, s, Visible(data, s.Id).ToList(), progress, recognition, modelsReady)).ToList();
+        var sources = data.Sources.Select(s => SourceDto(folder, s, Shown(data, s.Id).ToList(), progress, recognition, modelsReady)).ToList();
         var durations = sources.SelectMany(s => s.Items).Where(i => i.DurationMs is not null).Select(i => i.DurationMs!.Value).ToList();
         return new ProjectSourcesDto(projectId, sources, sources.Sum(s => s.AudioBytes), durations.Count == 0 ? null : durations.Sum(),
             _media.Ready && _links.Ready, _language.Ready, blocking?.Code, blocking?.Args ?? new Dictionary<string, string>());
@@ -157,7 +162,8 @@ public sealed partial class ClipperEngine
         return new SourceDto(source.Id, source.Kind, source.Name, source.Origin, source.AddedUtc, itemDtos,
             range, language, source.ManualLanguage is not null,
             source.ManualLanguage is null && known.Count > 1, source.Kind == SourceKind.Folder && !_watch.IsAvailable(source.Id),
-            items.Sum(i => i.AudioBytes ?? 0), source.Kind == SourceKind.File && UploadPath(folder, source.Origin) is not null);
+            items.Sum(i => i.AudioBytes ?? 0), source.Kind == SourceKind.File && UploadPath(folder, source.Origin) is not null,
+            GoneNotice: items.Count(i => i.Gone && !i.GoneKept && !i.Excluded));
     }
 
     static SourceItemDto ItemDto(string folder, SourceRecord source, SourceItemRecord item, IReadOnlyDictionary<Guid, int> progress)
@@ -171,12 +177,15 @@ public sealed partial class ClipperEngine
         int? percent = item.State is SourceItemState.Downloading or SourceItemState.Copying && progress.TryGetValue(item.Id, out var p) ? p : null;
         return new SourceItemDto(item.Id, item.Name, item.RelativePath, item.DurationMs, item.State, percent, item.ErrorCode,
             item.ErrorArgs ?? new Dictionary<string, string>(), language, item.AudioBytes ?? 0,
-            item.AudioFile is null ? null : AudioPath(folder, item.AudioFile), item.AddedByWatch, Track: TrackUsed(item));
+            item.AudioFile is null ? null : AudioPath(folder, item.AudioFile), item.AddedByWatch, Track: TrackUsed(item),
+            Gone: item.Gone, GoneKept: item.GoneKept, Excluded: item.Excluded);
     }
 
     /// <summary>S4: a file's preparation and the voices heard in it (53 A).</summary>
     SourceItemDto WithPreparation(SourceItemDto dto, SourceRecord source, SourceItemRecord item, Recognition recognition, bool modelsReady)
     {
+        // D235: an excluded file is not prepared; its row says it is excluded.
+        if (item.Excluded) return dto;
         var (state, percent, error) = PreparationOf(source, item, recognition.Preparation(item.Id), modelsReady);
         return dto with
         {
@@ -721,10 +730,13 @@ public sealed partial class ClipperEngine
             CancelJobOf(null, null);
             CancelPreparationOf(null);
             CancelExtraction();
+            CancelStyle(wait: false);
         }
         RefreshWatch();
         KickAcquisition();
         KickPreparation();
+        // D234: the open project's phrases without a style get one in the background.
+        KickStyle();
         // S5 (D40, D98): the open project's queue goes on by itself when it was started.
         KickExtraction();
     }
@@ -839,6 +851,8 @@ public sealed partial class ClipperEngine
         IReadOnlyList<string> files;
         try { files = MediaFiles.Enumerate(origin); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+        // D235: only a folder that was listed says which files left it.
+        MarkGone(projectId, sourceId, origin, files);
         var unsettled = false;
         var candidates = new List<string>();
         HashSet<string> known;
@@ -1362,6 +1376,8 @@ public sealed partial class ClipperEngine
             {
                 ProjectStore.UpdateItem(folder, twin with { Name = item.Name, RelativePath = item.RelativePath });
                 ProjectStore.DeleteItem(folder, item.Id);
+                // D235: at its new place it is in the folder again.
+                if (twin.Gone) ProjectStore.SetGone(folder, [], [twin.Id], _time.GetUtcNow());
             }
             else
             {

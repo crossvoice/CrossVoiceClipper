@@ -273,6 +273,37 @@ internal static partial class ProjectStore
                ALTER TABLE source_items ADD COLUMN audio_track TEXT NULL;
                ALTER TABLE source_items ADD COLUMN original_mtime INTEGER NULL;
                """),
+        // N2: composed clips (D212), kept apart from clips: their character and category, the line and its key, how they were made,
+        // their rendered master and their pieces (file, edges, words) as JSON. A piece's file can go; the clip keeps its master.
+        new(10, """
+               CREATE TABLE composed_clips (
+                   id TEXT PRIMARY KEY,
+                   voice_id TEXT NULL REFERENCES voices(id) ON DELETE SET NULL,
+                   category_id TEXT NULL,
+                   text TEXT NOT NULL,
+                   line_key TEXT NOT NULL,
+                   translation TEXT NULL,
+                   translation_language TEXT NULL,
+                   state TEXT NOT NULL,
+                   origin TEXT NOT NULL,
+                   model TEXT NOT NULL,
+                   cleaned INTEGER NOT NULL DEFAULT 0,
+                   master_file TEXT NOT NULL,
+                   sha256 TEXT NOT NULL,
+                   duration_ms INTEGER NOT NULL,
+                   pieces TEXT NOT NULL,
+                   reviewed INTEGER NOT NULL DEFAULT 0,
+                   created_utc TEXT NOT NULL
+               );
+               CREATE INDEX composed_clips_voice ON composed_clips(voice_id);
+               """),
+        // D234: how each phrase sounds beyond its fingerprint (pitch, roughness, brightness, timbre), worked out in the
+        // background from the audio copy; a label keeps its own, like its fingerprint. The partial index finds what is left.
+        new(11, """
+               ALTER TABLE phrases ADD COLUMN style BLOB NULL;
+               ALTER TABLE phrase_labels ADD COLUMN style BLOB NULL;
+               CREATE INDEX phrases_style_missing ON phrases(item_id) WHERE style IS NULL AND embedding IS NOT NULL;
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

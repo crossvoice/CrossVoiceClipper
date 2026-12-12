@@ -14,13 +14,14 @@ async function openVoices(page: Page) {
 for (const language of ['es', 'en'] as const) {
   const es = language === 'es';
 
-  test(`voices (${language}): the tab, its badge and pill, a sample answered and cleared, a new character from a sample, playing`, async ({ page }) => {
+  test(`voices (${language}): the tab, its badge and pill, one sample at a time: answers that never move on, Confirmar y siguiente, Saltar, Anterior, Deshacer, the moment's phrases`, async ({ page }) => {
     const clipper = await startClipper('voices', language);
     try {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D160: Voces between Fuentes and Ajustes del proyecto, its badge in the warning color and the hero's «Voces por confirmar».
-      await expect(page.locator('[role="tab"]')).toHaveCount(7);
+      // N2 (D212): «Compositor» joins between Biblioteca and Exportación.
+      await expect(page.locator('[role="tab"]')).toHaveCount(8);
       await expect(page.locator('[role="tab"]').nth(2)).toHaveAttribute('data-testid', 'ProjectTabVoices');
       await expect(page.getByTestId('VoicesBadge')).toHaveText('2');
       await expect(page.getByTestId('VoicesBadge')).toHaveClass(/warn/);
@@ -41,57 +42,143 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('VoiceEntry').filter({ hasText: 'Cara Dune' }).getByTestId('VoiceEntryState')).toHaveText(es ? '● Faltan muestras' : '● Needs more samples');
       await shot(page, `51A-voices-${language}`);
 
-      // A chip answers at once and a second click clears it.
-      const sample = page.getByTestId('SampleRow').filter({ has: page.locator('[data-testid="SpeakerChip"][aria-pressed="false"]') })
-        .filter({ hasNot: page.locator('[aria-pressed="true"]') }).first();
-      const row = page.locator(`[data-phrase="${await sample.getAttribute('data-phrase')}"]`);
-      const cara = row.getByTestId('SpeakerChip').filter({ hasText: 'Cara Dune' });
-      await cara.click();
-      await expect(cara).toHaveAttribute('aria-pressed', 'true');
-      await cara.click();
-      await expect(cara).toHaveAttribute('aria-pressed', 'false');
-      await row.getByTestId('ChipNotListed').click();
-      await expect(row.getByTestId('ChipNotListed')).toHaveAttribute('aria-pressed', 'true');
-      await expect(row.getByTestId('ChipNotListed')).toHaveClass(/negative/);
-      await row.getByTestId('ChipNotListed').click();
-      await expect(row.getByTestId('ChipNotListed')).toHaveAttribute('aria-pressed', 'false');
+      // D224 (165 B2): one sample at a time. Its moment's video on the left, prepared and paused; on the right «Este momento», every
+      // phrase of those seconds in time order with the sample's own row highlighted and its answers numbered.
+      const deck = page.getByTestId('Deck');
+      const card = page.getByTestId('DeckCard');
+      const video = page.getByTestId('MomentVideo');
+      const confirm = page.getByTestId('DeckConfirm');
+      await expect(card).toBeVisible();
+      await expect(page.getByTestId('DeckProgress')).toHaveText(new RegExp((es ? '^Muestras por asignar · 1 de ' : '^Samples to assign · 1 of ') + '\\d+$'));
+      await expect(video).toHaveAttribute('src', /^\/api\/projects\/[0-9a-f-]+\/sources\/items\/[0-9a-f-]+\/moment\/video\?start=\d+&end=\d+$/);
+      expect(await video.evaluate(v => (v as HTMLVideoElement).paused)).toBe(true);
+      await expect(page.getByTestId('MomentPhrasesCount')).toContainText(es ? 'frases, en orden' : 'phrases, in order');
+      await expect(page.getByTestId('MomentPhrase').first()).toBeVisible();
+      await expect(confirm).toBeDisabled();
+      await shot(page, `165B2-sample-${language}`);
+      const firstId = await card.getAttribute('data-phrase');
 
-      // «+ Otro personaje»: a name a file cannot hold says why at the field, Escape cancels, a new name creates the character with
-      // this sample (an existing character's name would use that character, §11).
-      await row.getByTestId('ChipOther').click();
-      await row.getByTestId('NewCharacterName').fill('CON');
-      await row.getByTestId('NewCharacterName').press('Enter');
-      await expect(row.getByTestId('NewCharacterError')).toBeVisible();
-      await row.getByTestId('NewCharacterName').press('Escape');
-      await expect(row.getByTestId('NewCharacterName')).toHaveCount(0);
+      // Answering never changes the card: key 2 is the second character, a second press clears it; key 4 is «No es de la lista».
+      const answers = card.locator('.deck-answer');
+      await page.keyboard.press('2');
+      await expect(answers.nth(1)).toHaveAttribute('aria-pressed', 'true');
+      await expect(confirm).toBeEnabled();
+      await page.waitForTimeout(600);
+      await expect(card).toHaveAttribute('data-phrase', firstId!);
+      await page.keyboard.press('2');
+      await expect(answers.nth(1)).toHaveAttribute('aria-pressed', 'false');
+      await expect(confirm).toBeDisabled();
+      await page.keyboard.press('4');
+      await expect(card.getByTestId('CardAnswerNotListed')).toHaveAttribute('aria-pressed', 'true');
+      await expect(card).toHaveAttribute('data-phrase', firstId!);
+
+      // Another phrase of the moment: ▶ moves the video to its start and plays it; its answer is saved and does not move on either.
+      const section = page.getByTestId('MomentPhrases');
+      const neighbourId = await page.getByTestId('MomentPhrase').filter({ hasNot: page.locator('[aria-pressed="true"]') }).first().getAttribute('data-moment-phrase');
+      const neighbour = section.locator(`[data-moment-phrase="${neighbourId}"]`);
+      const offset = Math.max(0, (Number(await neighbour.getAttribute('data-start')) - Number(await section.getAttribute('data-window-start'))) / 1000);
+      await neighbour.getByTestId('PhrasePlay').click();
+      await expect.poll(() => video.evaluate(v => !(v as HTMLVideoElement).paused)).toBe(true);
+      const at = await video.evaluate(v => (v as HTMLVideoElement).currentTime);
+      expect(at).toBeGreaterThanOrEqual(offset - 0.05);
+      expect(at).toBeLessThan(offset + 2);
+      await page.getByTestId('MomentPlayPause').click();
+      await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).paused)).toBe(true);
+      await neighbour.getByTestId('ChipMixed').click();
+      await expect(neighbour.getByTestId('ChipMixed')).toHaveAttribute('aria-pressed', 'true');
+      await page.waitForTimeout(800);
+      await expect(neighbour.getByTestId('ChipMixed')).toHaveAttribute('aria-pressed', 'true');
+      await expect(card).toHaveAttribute('data-phrase', firstId!);
+      await neighbour.getByTestId('ChipMixed').click();
+      await expect(neighbour.getByTestId('ChipMixed')).toHaveAttribute('aria-pressed', 'false');
+
+      // n2.14: two other phrases answered one right after the other both show answered at once and stay answered through the refreshes
+      // that follow (a load of the phrases already on its way never takes an answer back), and are stored.
+      const open = page.getByTestId('MomentPhrase').filter({ hasNot: page.locator('[aria-pressed="true"]') });
+      expect(await open.count()).toBeGreaterThanOrEqual(2);
+      const pair = [await open.nth(0).getAttribute('data-moment-phrase'), await open.nth(1).getAttribute('data-moment-phrase')]
+        .map(phraseId => section.locator(`[data-moment-phrase="${phraseId}"]`).getByTestId('ChipMixed'));
+      await pair[0]!.click();
+      await pair[1]!.click();
+      for (let i = 0; i < 40; i++) {
+        expect(await pair[0]!.getAttribute('aria-pressed'), `the first answer after ${i * 50} ms`).toBe('true');
+        expect(await pair[1]!.getAttribute('aria-pressed'), `the second answer after ${i * 50} ms`).toBe('true');
+        await page.waitForTimeout(50);
+      }
+      const momentProject = (await video.getAttribute('src'))!.split('/')[3];
+      const cardPhrase = (await (await page.request.get(new URL(`/api/projects/${momentProject}/voices?pool=24`, page.url()).href)).json()) as { pool: { id: string; itemId: string; startMs: number; endMs: number }[] };
+      const shown = cardPhrase.pool.find(p => p.id === firstId)!;
+      const stored = (await (await page.request.get(new URL(`/api/projects/${momentProject}/sources/items/${shown.itemId}/moment/phrases?start=${shown.startMs}&end=${shown.endMs}`, page.url()).href)).json()) as { phrases: { id: string; label: string | null }[] };
+      for (const chip of pair) {
+        const phraseId = await chip.locator('xpath=ancestor::*[@data-moment-phrase][1]').getAttribute('data-moment-phrase');
+        expect(stored.phrases.find(p => p.id === phraseId)?.label).toBe('Mixed');
+        await chip.click();
+        await expect(chip).toHaveAttribute('aria-pressed', 'false');
+      }
+
+      // Enter confirms: the next card is the first of the Engine's list after the answer, with its own moment, paused.
+      const firstSrc = await video.getAttribute('src');
+      const firstText = await page.getByTestId('DeckCardText').innerText();
+      await page.keyboard.press('Enter');
+      await expect(card).not.toHaveAttribute('data-phrase', firstId!);
+      const secondId = await card.getAttribute('data-phrase');
+      const project = firstSrc!.split('/')[3];
+      const pool = (await (await page.request.get(new URL(`/api/projects/${project}/voices?pool=24`, page.url()).href)).json()) as { pool: { id: string; label: string | null }[] };
+      expect(secondId).toBe(pool.pool.find(p => p.label === null && p.id !== firstId)!.id);
+      await expect(page.getByTestId('DeckProgress')).toContainText(es ? ' · 2 de ' : ' · 2 of ');
+      await expect(video).not.toHaveAttribute('src', firstSrc!);
+      expect(await video.evaluate(v => (v as HTMLVideoElement).paused)).toBe(true);
+      await expect(page.getByTestId('DeckDone')).toContainText((es ? 'Hecho: ' : 'Done: ') + firstText + ' → ' + (es ? 'No es de la lista' : 'Not on the list'));
+      await expect(confirm).toBeDisabled();
+
+      // «Saltar» (→) moves on without answering; «Anterior» (←) comes back.
+      await page.keyboard.press('ArrowRight');
+      await expect(card).not.toHaveAttribute('data-phrase', secondId!);
+      const thirdId = await card.getAttribute('data-phrase');
+      await page.getByTestId('DeckSkip').click();
+      await expect(card).not.toHaveAttribute('data-phrase', thirdId!);
+      await page.getByTestId('DeckPrevious').click();
+      await expect(card).toHaveAttribute('data-phrase', thirdId!);
+      await page.keyboard.press('ArrowLeft');
+      await expect(card).toHaveAttribute('data-phrase', secondId!);
+
+      // «Deshacer» takes the confirmed card back, without its answer.
+      await page.getByTestId('DeckUndo').click();
+      await expect(card).toHaveAttribute('data-phrase', firstId!);
+      await expect(card.getByTestId('CardAnswerNotListed')).toHaveAttribute('aria-pressed', 'false');
+      await expect(confirm).toBeDisabled();
+
+      // «+ Otro personaje»: a name a file cannot hold says why at the field, Escape cancels, a new name creates the character with this
+      // sample (an existing character's name would use that character, §11). A key typed in the name answers nothing.
+      await card.getByTestId('CardAnswerAdd').click();
+      await card.getByTestId('NewCharacterName').fill('CON');
+      await card.getByTestId('NewCharacterName').press('Enter');
+      await expect(card.getByTestId('NewCharacterError')).toBeVisible();
+      await card.getByTestId('NewCharacterName').press('Escape');
+      await expect(card.getByTestId('NewCharacterName')).toHaveCount(0);
       await expect(page.getByTestId('Reconnecting')).toHaveCount(0);
-      await row.getByTestId('ChipOther').click();
-      await row.getByTestId('NewCharacterName').fill('Greef Karga');
-      await row.getByTestId('NewCharacterName').press('Enter');
+      await card.getByTestId('CardAnswerAdd').click();
+      await card.getByTestId('NewCharacterName').press('4');
+      await expect(card.getByTestId('CardAnswerNotListed')).toHaveAttribute('aria-pressed', 'false');
+      await card.getByTestId('NewCharacterName').fill('Greef Karga');
+      await card.getByTestId('NewCharacterName').press('Enter');
       await expect(page.getByTestId('VoiceEntry')).toHaveCount(3);
       await expect(page.getByTestId('VoicesBadge')).toHaveText('3');
-      await expect(row.getByTestId('SpeakerChip').filter({ hasText: 'Greef Karga' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(card.getByTestId('CardAnswerCharacter').filter({ hasText: 'Greef Karga' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(card).toHaveAttribute('data-phrase', firstId!);
 
-      // A sample plays in the browser (D89, D94) and stops by itself at its end; a second click stops it at once.
-      const play = row.getByTestId('PhrasePlay');
-      await play.click();
-      await expect(play).toHaveAttribute('aria-label', es ? 'Parar' : 'Stop');
-      await expect(play).toHaveAttribute('aria-label', es ? 'Escuchar' : 'Listen', { timeout: 10_000 });
-      await play.click();
-      await expect(play).toHaveAttribute('aria-label', es ? 'Parar' : 'Stop');
-      await play.click();
-      await expect(play).toHaveAttribute('aria-label', es ? 'Escuchar' : 'Listen');
-      await expect(page.getByTestId('PhrasePlayError')).toHaveCount(0);
-      // «Otras 10» brings more samples.
-      const before = await page.getByTestId('SampleRow').count();
-      await page.getByTestId('VoicesMore').click();
-      await expect.poll(() => page.getByTestId('SampleRow').count()).toBeGreaterThan(before);
+      // «Reproducir» plays the moment's video, «Pausa» stops it.
+      await page.getByTestId('MomentPlayPause').click();
+      await expect.poll(() => video.evaluate(v => !(v as HTMLVideoElement).paused)).toBe(true);
+      await page.getByTestId('MomentPlayPause').click();
+      await expect.poll(() => video.evaluate(v => (v as HTMLVideoElement).paused)).toBe(true);
+      await expect(deck).toBeVisible();
     } finally {
       await clipper.stop();
     }
   });
 
-  test(`voices (${language}): a character's page with its suggestions, references, meter and strictness; rename and remove`, async ({ page }) => {
+  test(`voices (${language}): a character's suggestions one at a time, references, meter and strictness; rename and remove`, async ({ page }) => {
     const clipper = await startClipper('voices', language);
     try {
       await page.goto(clipper.launch);
@@ -104,40 +191,42 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('VoiceLearningLabel')).toContainText('%');
       await expect(page.getByTestId('VoiceCount')).toBeVisible();
       await expect(page.getByTestId('VoiceValues')).toContainText(es ? 'automática' : 'Automatic');
-      // D94: the suggestions first, the references folded to one line.
-      await expect(page.getByTestId('SuggestionRow').first()).toBeVisible();
+      // D224: the suggestions one at a time, the references folded to one line.
+      const card = page.getByTestId('DeckCard');
+      await expect(card).toBeVisible();
+      await expect(page.getByTestId('DeckProgress')).toHaveText(new RegExp((es ? '^Sugerencias de Mando · 1 de ' : '^Suggestions for Mando · 1 of ') + '\\d+$'));
       await expect(page.getByTestId('ReferencesLine')).toHaveText(es ? '5 referencias' : '5 references');
       await expect(page.getByTestId('ReferenceRow')).toHaveCount(0);
+      // The suggested character's four quick answers, then the project's other characters and «+ Otro personaje».
+      await expect(card.locator('.deck-answer')).toHaveCount(6);
+      await expect(card.getByTestId('CardAnswerYes')).toContainText(es ? 'Es Mando' : "It's Mando");
+      await expect(card.getByTestId('CardAnswerCharacter')).toHaveCount(1);
+      await expect(card.getByTestId('CardAnswerCharacter').filter({ hasText: 'Mando' })).toHaveCount(0);
+      await expect(card.getByTestId('CardAnswerAdd')).toBeVisible();
+      // The phrase may be another character's: answering it so keeps the card, and a second click takes the answer back.
+      await card.getByTestId('CardAnswerCharacter').click();
+      await expect(card.getByTestId('CardAnswerCharacter')).toHaveAttribute('aria-pressed', 'true');
+      await expect(card.getByTestId('CardAnswerYes')).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.getByTestId('DeckConfirm')).toBeEnabled();
+      await card.getByTestId('CardAnswerCharacter').click();
+      await expect(card.getByTestId('CardAnswerCharacter')).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.getByTestId('ReferencesLine')).toHaveText(es ? '5 referencias' : '5 references');
       await shot(page, `51-character-${language}`);
-
-      // «No» (D90) leaves the list with «Deshacer»; «Deshacer» puts it back.
-      const first = `[data-phrase="${await page.getByTestId('SuggestionRow').first().getAttribute('data-phrase')}"]`;
-      await page.locator(first).getByTestId('HideSuggestion').click();
-      await expect(page.getByTestId('Rejected')).toBeVisible();
-      await expect(page.getByTestId('VoiceSuggestions').locator(first)).toHaveCount(0);
-      await page.getByTestId('UndoReject').click();
-      await expect(page.getByTestId('Rejected')).toHaveCount(0);
-      await expect(page.getByTestId('VoiceSuggestions').locator(first)).toHaveCount(1);
-      // «Es X» makes it a reference.
-      await page.locator(first).getByTestId('ConfirmSuggestion').click();
+      // Key 1 is «Es Mando»: a reference at once, on the same card; «Confirmar y siguiente» moves on and «Deshacer» takes it back.
+      const id = await card.getAttribute('data-phrase');
+      await page.keyboard.press('1');
+      await expect(card.getByTestId('CardAnswerYes')).toHaveAttribute('aria-pressed', 'true');
       await expect(page.getByTestId('ReferencesLine')).toHaveText(es ? '6 referencias' : '6 references');
+      await expect(card).toHaveAttribute('data-phrase', id!);
       await page.getByTestId('ToggleReferences').click();
       await expect(page.getByTestId('ReferenceRow')).toHaveCount(6);
-      await page.getByTestId('VoiceReferences').locator(first).getByTestId('RemoveReference').click();
-      await expect(page.getByTestId('ReferenceRow')).toHaveCount(5);
-      // «Es X, con ruido» (D92) and «No está claro» (D91) leave the list with their own note and «Deshacer».
-      const noisy = `[data-phrase="${await page.getByTestId('SuggestionRow').first().getAttribute('data-phrase')}"]`;
-      await page.locator(noisy).getByTestId('NoisySuggestion').click();
-      await expect(page.getByTestId('Rejected')).toContainText(es ? 'con ruido' : 'noisy');
-      await expect(page.getByTestId('VoiceSuggestions').locator(noisy)).toHaveCount(0);
-      await page.getByTestId('UndoReject').click();
-      await expect(page.getByTestId('VoiceSuggestions').locator(noisy)).toHaveCount(1);
-      await page.locator(noisy).getByTestId('UnclearSuggestion').click();
-      await expect(page.getByTestId('Rejected')).toContainText(es ? 'No está claro' : 'Unclear');
-      await page.getByTestId('UndoReject').click();
-      await expect(page.getByTestId('Rejected')).toHaveCount(0);
-      await expect(page.getByTestId('VoiceSuggestions').locator(noisy)).toHaveCount(1);
-
+      await page.getByTestId('ToggleReferences').click();
+      await page.getByTestId('DeckConfirm').click();
+      await expect(page.getByTestId('DeckDone')).toBeVisible();
+      await expect(page.locator(`[data-testid="DeckCard"][data-phrase="${id}"]`)).toHaveCount(0);
+      await page.getByTestId('DeckUndo').click();
+      await expect(card).toHaveAttribute('data-phrase', id!);
+      await expect(page.getByTestId('ReferencesLine')).toHaveText(es ? '5 referencias' : '5 references');
       // «Fijarla a mano» shows the five steps; a step fixes the values; «Volver a automática» undoes it (D91).
       await page.getByTestId('VoiceFix').click();
       await expect(page.getByTestId('VoiceManual')).toBeVisible();
@@ -218,18 +307,20 @@ for (const language of ['es', 'en'] as const) {
       const second = await context.newPage();
       await second.goto(clipper.web);
       await openVoices(second);
-      const sample = page.getByTestId('SampleRow').filter({ hasNot: page.locator('[aria-pressed="true"]') }).first();
-      const one = `[data-phrase="${await sample.getAttribute('data-phrase')}"]`;
-      await page.locator(one).getByTestId('ChipMixed').click();
-      await expect(second.locator(one).getByTestId('ChipMixed')).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 });
-      // What is being typed in one tab stays when the other answers.
-      const other = second.getByTestId('SampleRow').filter({ hasNot: second.locator('[aria-pressed="true"]') }).nth(1);
-      const otherRow = second.locator(`[data-phrase="${await other.getAttribute('data-phrase')}"]`);
-      await otherRow.getByTestId('ChipOther').click();
-      await otherRow.getByTestId('NewCharacterName').fill('Kuiil');
-      await page.locator(one).getByTestId('ChipMixed').click();
-      await expect(second.locator(one).getByTestId('ChipMixed')).toHaveAttribute('aria-pressed', 'false', { timeout: 10_000 });
-      await expect(otherRow.getByTestId('NewCharacterName')).toHaveValue('Kuiil');
+      // Both tabs, opened on the same list, show the same first card (the first tab's deck kept the card it had before the interview's
+      // samples joined, so it opens again); an answer in one shows in the other, which keeps its card and what is being typed in it.
+      await page.goto(clipper.web);
+      await openVoices(page);
+      const id = await page.getByTestId('DeckCard').getAttribute('data-phrase');
+      const twin = second.locator(`[data-testid="DeckCard"][data-phrase="${id}"]`);
+      await expect(twin).toBeVisible();
+      await page.getByTestId('DeckCard').getByTestId('CardAnswerMixed').click();
+      await expect(twin.getByTestId('CardAnswerMixed')).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 });
+      await twin.getByTestId('CardAnswerAdd').click();
+      await twin.getByTestId('NewCharacterName').fill('Kuiil');
+      await page.getByTestId('DeckCard').getByTestId('CardAnswerMixed').click();
+      await expect(twin.getByTestId('CardAnswerMixed')).toHaveAttribute('aria-pressed', 'false', { timeout: 10_000 });
+      await expect(twin.getByTestId('NewCharacterName')).toHaveValue('Kuiil');
       await second.close();
     } finally {
       await clipper.stop();

@@ -363,6 +363,12 @@ table.sources-table td { padding: 7px 10px; border-bottom: 1px solid var(--row-l
 table.sources-table tr.source-row:hover td { background: var(--row-hover); }
 table.sources-table tr.source-row.sel td { background: var(--selected); }
 table.sources-table tr.child td { color: var(--text); font-size: 13px; }
+/* D235 (170 C): an unfolded folder's filter, its episodes' check boxes and the selection's bar. */
+table.sources-table tr.child.tools td { padding: 8px 10px; }
+table.sources-table tr.child.picked td { background: var(--selected-soft); }
+table.sources-table tr.child.bulk td { border-bottom: 0; }
+table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; flex: none; cursor: pointer; }
+.bulk-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
 .caption-btn { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--secondary); border-radius: 5px; cursor: pointer; flex: none; }
 .caption-btn:hover { background: var(--raised); color: var(--text); }
 .watch { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--active); border: 1px solid #2f5e45; background: #0f1d16; border-radius: 12px; padding: 1px 8px; white-space: nowrap; }
@@ -399,6 +405,31 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
    character's meter at the foot outside what scrolls. */
 .tab .count.warn { color: var(--warning); background: var(--warn-background); }
 .voices { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; flex: 1; min-height: 0; }
+/* N2 (165 B2, D224): one sample or suggestion at a time, its moment's video on the left and every phrase of those seconds on the right. */
+.moment-frame { position: relative; aspect-ratio: 16 / 9; background: var(--window); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.moment-frame video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.moment-subtitle { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 12px 10px; font-size: 14px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .7)); }
+.moment-note { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; text-align: center; }
+.moment-bar { position: relative; height: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.moment-bar > i { position: absolute; top: 0; bottom: 0; left: 0; display: block; }
+.moment-phrase { background: var(--accent-border); }
+.moment-played { background: var(--accent); border-radius: 3px; }
+.moment-phrase-row { margin-right: 0; padding: 9px 10px; }
+.deck { position: relative; }
+.deck.locked .deck-body { opacity: .55; pointer-events: none; }
+.deck-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.deck-bar { margin-top: 10px; height: 4px; }
+.deck-body { display: grid; grid-template-columns: minmax(260px, 600px) minmax(320px, 1fr); gap: 24px; margin-top: 16px; align-items: start; }
+.deck-card { background: var(--selected-soft); border-color: var(--accent); margin-right: 0; }
+.deck-card-text { font-size: 19px; line-height: 1.3; }
+.deck-answers { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 46px; }
+.deck-answer { display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+.deck-answer:hover { border-color: var(--secondary); }
+.deck-answer.on { background: var(--selected); border-color: var(--accent); font-weight: 600; }
+.deck-key { color: var(--muted); font-size: 12px; min-width: 10px; }
+.deck-card .deck-confirm { margin: 12px 0 0 46px; }
 .voices-list { display: flex; flex-direction: column; padding: 0; min-height: 0; }
 .voices-list-scroll { overflow: auto; min-height: 0; padding: 0 8px 10px; }
 .voices-eyebrow { font-size: var(--small); letter-spacing: .06em; font-weight: 600; color: var(--muted); margin: 14px 0 8px 12px; }
@@ -454,6 +485,11 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .extraction-blocked { padding: 12px 14px; align-items: center; }
 .extraction-queue { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .extraction-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+/* 166 A: «Clips publicados» with each character's published clips in a column on its right, past a thin line. */
+.panel.extraction-tile.with-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+.tile-side { border-left: 1px solid var(--border); padding-left: 16px; min-width: 120px; max-width: 200px; font-size: 13px; }
+.tile-side-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; line-height: 1.6; }
+.tile-side-count { color: var(--active); font-weight: 600; text-align: right; }
 .panel.extraction-tile { padding: 14px 16px; }
 .tile-value { font-size: 26px; font-weight: 700; margin-top: 4px; white-space: nowrap; }
 .extraction-rows { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
@@ -586,3 +622,128 @@ table.sources-table tr.child td { color: var(--text); font-size: 13px; }
 .license-row { display: grid; grid-template-columns: minmax(0, 1.4fr) 90px 130px auto; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
 .license-row:last-child { border-bottom: 0; }
 .licenses-text { margin: 0; padding: 12px 14px; max-height: 560px; overflow: auto; white-space: pre-wrap; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; line-height: 1.55; }
+
+/* N2: the phrase composer (155 A, 156 A/B, 157 C, 158 A, 159 B, 160, D212): violet marks what is composed; pieces are blue and teal by turns. */
+:root { --violet: #A99BFF; --violet-border: #4B3F8F; --violet-background: #17142B; --teal: #3FD0B8; }
+.violet-text { color: var(--violet); }
+.composed-mark { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--violet-border); background: var(--violet-background); color: var(--violet);
+  border-radius: 10px; padding: 1px 8px 2px; font-size: 12px; white-space: nowrap; }
+.composed-mark.big { font-size: 13px; padding: 2px 10px 3px; }
+.panel.extraction-tile.violet { border-color: var(--violet-border); }
+.panel.extraction-row.composition-row { border-color: var(--violet-border); background: var(--violet-background); }
+.panel.composition-box { padding: 12px 16px; margin-bottom: 4px; }
+.composition-character { display: grid; grid-template-columns: 180px 260px minmax(0, 1fr) 140px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--row-line); }
+.composition-character:first-of-type { margin-top: 8px; }
+.stage-line.composition-bar { height: 6px; border-radius: 3px; }
+.piece-row.panel { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 34px; gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 6px; border-radius: 8px; }
+.piece-number { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; display: inline-flex;
+  align-items: center; justify-content: center; }
+.piece-number.alt { background: var(--teal); }
+.piece-number.missing { background: var(--error); }
+.piece-text { overflow-wrap: anywhere; }
+.piece-takes { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.take-arrow { border: 0; background: transparent; color: var(--secondary); cursor: pointer; padding: 2px 4px; display: inline-flex; border-radius: 4px; }
+.take-arrow:hover:not(:disabled) { color: var(--text); background: var(--raised); }
+.take-arrow:disabled { color: var(--disabled); cursor: default; }
+.panel.missing-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 6px; border-radius: 8px;
+  border: 1px dashed var(--err-border); background: var(--err-background); }
+.composed-wave { background: #0D1621; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px 6px; }
+.composed-wave-bars { position: relative; height: 70px; display: flex; align-items: center; gap: 1px; }
+.composed-wave-bars > i { flex: 1; min-width: 1px; border-radius: 1px; }
+.composed-playhead { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); pointer-events: none; }
+.composed-join { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--secondary); }
+.composed-wave-words { position: relative; height: 18px; margin-top: 4px; font-size: 12px; color: var(--secondary); }
+.composed-wave-words > span { position: absolute; top: 0; text-align: center; padding: 0 2px; }
+.composed-category { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; margin-bottom: 10px; }
+.coverage-scroll { overflow-y: auto; overflow-x: hidden; min-height: 0; flex: 1; }
+.coverage-grid { display: grid; align-items: center; gap: 4px; }
+.coverage-head { padding: 0 6px 8px; font-size: 13px; color: var(--secondary); border-bottom: 1px solid var(--row-line); }
+.coverage-head > span { text-align: right; padding-right: 10px; }
+.coverage-head > span:first-child { text-align: left; }
+.coverage-row { padding: 4px 6px; border-bottom: 1px solid var(--row-line); }
+.coverage-cell { border: 1px solid transparent; background: transparent; color: var(--text); font-weight: 600; padding: 7px 10px; border-radius: 4px; cursor: pointer; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coverage-cell:hover:not(:disabled) { background: var(--raised); }
+.coverage-cell:disabled { cursor: default; }
+.coverage-cell.on { border-color: var(--accent); background: var(--selected); }
+.coverage-clip { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid transparent; border-bottom-color: var(--row-line); border-radius: 8px; cursor: pointer; }
+.coverage-clip.on { border-color: var(--accent); background: var(--selected); }
+.composer { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 18px; flex: 1; min-height: 0; }
+.panel.composer-left { display: flex; flex-direction: column; padding: 18px 22px; min-height: 0; }
+.composer-ask { display: grid; grid-template-columns: 240px minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-top: 14px; }
+.composer-proposals { flex: 1; min-height: 0; overflow: auto; }
+/* D229 (168 A): the live console while a request runs, the Extraction tab's «Modelo local» box with each row in its outcome's colour. */
+.composer-live { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.composer-live-stage { color: var(--accent); }
+.composer-live-console { margin: 4px 0 0; }
+.composer-live-text { max-height: 420px; font-size: 12.5px; line-height: 1.55; }
+.composer-live-row { white-space: pre-wrap; }
+.composer-live-row.secondary { color: var(--secondary); }
+.composer-live-row.muted { color: var(--muted); }
+.composer-live-row.warn { color: var(--warning); }
+.composer-live-cursor { color: var(--accent); animation: composer-blink 1s steps(1) infinite; }
+@keyframes composer-blink { 50% { opacity: 0; } }
+.panel.proposal { padding: 12px 16px; margin-bottom: 10px; }
+.proposal-line { font-size: 18px; }
+.composed-line { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; }
+.piece-u { border-bottom: 3px solid var(--accent); padding: 0 3px 1px; }
+.piece-u.alt { border-bottom-color: var(--teal); }
+.piece-u.missing { border-bottom: 2px dashed var(--error); color: var(--error); }
+.composer-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex: none; }
+.composer-editor { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.composer-editor-scroll { flex: 1; min-height: 0; overflow: auto; }
+.composer-preview { margin-top: 10px; font-size: 16px; }
+.panel.composer-inventory { display: flex; flex-direction: column; padding: 18px 20px; min-height: 0; }
+.word-chips { display: flex; flex-wrap: wrap; gap: 6px; overflow: auto; min-height: 0; align-content: flex-start; }
+.word-chip { display: inline-block; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 3px 9px; font-size: 14px; }
+.word-chip.dim { color: var(--muted); border-style: dashed; background: transparent; }
+.word-chip.legend { font-size: 12px; padding: 1px 6px; }
+.notice-ico { width: 46px; height: 46px; border-radius: 10px; border: 1px solid var(--violet-border); background: var(--violet-background); display: inline-flex; align-items: center; justify-content: center; }
+.notice-line { gap: 12px; align-items: flex-start; padding: 8px 0; line-height: 1.5; }
+.notice-marks { gap: 12px; align-items: flex-start; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--violet-border); background: var(--violet-background); border-radius: 8px; line-height: 1.5; }
+.piece-row.panel:has(.piece-tools) { grid-template-columns: 26px minmax(0, 1fr) auto 34px auto; }
+.replacements-toggle.on { border-color: var(--accent); }
+.replacements { margin: -2px 0 8px 38px; padding: 8px 12px; border-left: 2px solid var(--border); }
+.replacement-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 34px 70px; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 6px; }
+.replacement-row.on { background: var(--selected-soft); }
+.composer-inventory .search .field { padding-left: 36px; }
+/* D233 (169 A): the inventory's «Frases» rows with ▶ and +, its orders, the clickable words and the switch at its foot; «Usar» on a
+   missing word. */
+.inventory-sort { margin-top: 10px; }
+.inventory-sort-option { border: 0; background: transparent; color: var(--secondary); padding: 0; font: inherit; cursor: pointer; }
+.inventory-sort-option:hover { color: var(--text); }
+.inventory-sort-option.on { color: var(--text); font-weight: 600; }
+.inventory-runs { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; flex: 1; margin-top: 10px; }
+.inventory-run { display: grid; grid-template-columns: minmax(0, 1fr) 34px 34px; gap: 6px; align-items: center; padding: 6px 8px 6px 12px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface); flex: none; content-visibility: auto; contain-intrinsic-size: auto 48px; }
+.phrase-play.add { color: var(--accent); }
+.composer-inventory .word-chips { flex: 1; }
+button.word-chip { color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+button.word-chip:hover:not(:disabled) { border-color: var(--accent); }
+button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: default; }
+.inventory-foot { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; flex: none; }
+.missing-swaps { display: flex; flex-wrap: wrap; gap: 8px; }
+.missing-swap { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 6px; padding: 3px 4px 3px 10px; background: var(--surface); }
+.phrase-play.small-play { width: 24px; height: 24px; }
+.panel.missing-row:has(.missing-swaps) { align-items: start; }
+.piece-tools { display: inline-flex; gap: 6px; }
+.composer-console { white-space: normal; font-family: inherit; font-size: 12.5px; }
+.composer-console-entry { margin-bottom: 10px; }
+.composer-console-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 2px 0 2px 12px; }
+
+/* N2: a setting that does not count now (Frases por categoría with automatic composition off) is dimmed, its input disabled. */
+.setting-row.off .strong, .setting-row.off .secondary { color: var(--disabled); }
+.setting-row.off .setting-note { color: var(--secondary); }
+.field:disabled { opacity: .5; cursor: default; }
+
+/* N2: the characters' composed lines have no target: the bar moves while the pass composes, is full when done, empty otherwise. */
+.composition-bar > i { width: 0; }
+.composition-bar.full > i { width: 100%; }
+.composition-bar.working { position: relative; }
+.composition-bar.working > i { position: absolute; top: 0; left: 0; width: 35%; animation: composition-slide 1.4s ease-in-out infinite; }
+@keyframes composition-slide { from { left: -35%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .composition-bar.working > i { animation: none; left: 0; width: 100%; opacity: .5; } }
+
+/* N2: an «idea» line in the composer console is the model's thought about the next line, not a line. */
+.composer-console-line.idea > span:first-child { font-style: italic; color: var(--secondary); }
+.composer-console-score { display: block; font-style: normal; }

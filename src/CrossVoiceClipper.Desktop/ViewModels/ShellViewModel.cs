@@ -63,7 +63,7 @@ public sealed class ShellViewModel : ObservableObject
         Categories = new CategoriesPageViewModel(this);
         ExportProfiles = new ExportProfilesPageViewModel(this);
         _tips = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
-        _tips.Tick += (_, _) => { _tip = (_tip + 1) % TipKeys.Length; Raise(nameof(TipText)); };
+        _tips.Tick += (_, _) => { _tip++; Raise(nameof(TipText)); };
         _tips.Start();
         _diagnosticsRefresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _diagnosticsRefresh.Tick += async (_, _) => { _diagnosticsRefresh.Stop(); await Settings.RefreshDiagnosticsAsync(); DiagnosticsChanged?.Invoke(); await RefreshIssuesAsync(); };
@@ -129,6 +129,7 @@ public sealed class ShellViewModel : ObservableObject
             Raise(nameof(IsCategoriesSection));
             Raise(nameof(IsExportsSection));
             Raise(nameof(StatusText));
+            Raise(nameof(TipText));
         }
     }
 
@@ -175,7 +176,35 @@ public sealed class ShellViewModel : ObservableObject
         set => Set(ref _dimmed, value);
     }
 
-    public string TipText => Loc.Text(TipKeys[_tip]);
+    public string TipText
+    {
+        get
+        {
+            var tips = Tips();
+            return Loc.Text(tips[_tip % tips.Count]);
+        }
+    }
+
+    /// <summary>N2: the composer's pages have their own tips (the footer of 155 A to 159 B); the others go through the general ones.</summary>
+    IReadOnlyList<string> Tips() => Page switch
+    {
+        ProjectViewModel { Tab: ProjectTab.Extraction, Extraction.HasComposition: true } => ["Tip.Composer.Extraction"],
+        ProjectViewModel { Tab: ProjectTab.Library, Library.IsCoverage: true } => ["Tip.Composer.Coverage"],
+        ProjectViewModel { Tab: ProjectTab.Library, Library.Detail.NeedsCategory: true } => ["Tip.Composer.NoCategory"],
+        ProjectViewModel { Tab: ProjectTab.Library, Library.Detail.IsComposed: true } => ["Tip.Composer.Library", "Tip.Composer.Coverage"],
+        ProjectViewModel { Tab: ProjectTab.Composer, Composer.IsEditing: true } => ["Tip.Composer.Editor", "Tip.Composer.Inventory"],
+        ProjectViewModel { Tab: ProjectTab.Composer } => ["Tip.Composer.Tab", "Tip.Composer.Editor", "Tip.Composer.Inventory"],
+        // D235 (170 C): a folder's files left it.
+        ProjectViewModel { Tab: ProjectTab.Sources, Sources.HasGoneNotice: true } => ["Tip.Sources.Gone"],
+        _ => TipKeys,
+    };
+
+    /// <summary>The page or what it shows changed: its first tip shows at once.</summary>
+    public void RefreshTip()
+    {
+        _tip = 0;
+        Raise(nameof(TipText));
+    }
 
     public string StatusText => !IsFirstStart && Models.FooterStatus is { } download ? download : Page switch
     {
@@ -538,6 +567,8 @@ public sealed class ShellViewModel : ObservableObject
                 if (Page is ProjectViewModel { IsVoicesTab: true } voices) voices.Voices.RefreshSoon();
                 // S5: and whether «Extraer» is possible (61 sheet, cases 9 and «faltan modelos»).
                 if (Page is ProjectViewModel extractable) extractable.Extraction.RefreshSoon();
+                // N2: and whether the Compositor can ask the local model.
+                if (Page is ProjectViewModel composing) composing.Composer.RefreshSoon();
                 break;
             case HostEventKinds.SourcesChanged:
                 if (Page is ProjectViewModel changed && item.Data.GetValueOrDefault("project") == changed.Item.Id.ToString("D"))
@@ -575,14 +606,20 @@ public sealed class ShellViewModel : ObservableObject
                     && Guid.TryParse(item.Data.GetValueOrDefault("item"), out var consoleItem))
                     consoled.Extraction.OnConsole(consoleItem);
                 break;
+            case HostEventKinds.ComposerProgress:
+                // D229: the Compositor's running request moved; its live console reads it again.
+                if (Page is ProjectViewModel asking && item.Data.GetValueOrDefault("project") == asking.Item.Id.ToString("D")) _ = asking.Composer.OnProgressAsync();
+                break;
             case HostEventKinds.ClipsChanged:
                 // The Library's table and badge, and the extraction's totals.
                 if (Page is ProjectViewModel clipped && item.Data.GetValueOrDefault("project") == clipped.Item.Id.ToString("D"))
                 {
-                    clipped.Library.RefreshSoon();
+                    clipped.Library.OnClipsChanged(long.TryParse(item.Data.GetValueOrDefault("revision"), out var revision) ? revision : null);
                     clipped.Extraction.RefreshSoon();
                     // S8: what an export would write follows the Library.
                     if (clipped.IsExportTab) clipped.Export.RefreshSoon();
+                    // N2: the composer's characters and inventories follow the clips.
+                    clipped.Composer.RefreshSoon();
                 }
                 break;
             case HostEventKinds.PreparationProgress:

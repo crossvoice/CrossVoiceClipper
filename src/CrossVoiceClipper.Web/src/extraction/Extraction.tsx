@@ -5,19 +5,23 @@
 // extracted. The list follows the running file until the user scrolls it, and the box follows the newest response unless the user
 // scrolled up (S7, my note on s5.1). Pausar, Reanudar, «Reintentar las N fuentes» and Cancelar live in the project's hero
 // (ExtractionHeroButtons), shared by every tab. «Ver en la Biblioteca», held back in L3.4 (D162 point 3), came there
-// with the Library in L3.5 (D164).
+// with the Library in L3.5 (D164). N2 (155 A, D212): with automatic composition on, a «Compuestas» tile, the «Frases compuestas» row after
+// the files with its four stages, and «Composición por personaje»; with it off the tab is as before.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useShell } from '../App';
 import { Button, ErrorText, Pill } from '../components';
 import { useConfirm } from '../confirm';
 import { initials } from '../display';
-import type { ExtractionDto, ExtractionItemDto } from '../generated/contracts';
+import { HostEventKinds, type ComposerConsoleDto, type CompositionDto, type ExtractionDto, type ExtractionItemDto } from '../generated/contracts';
+import { useHostEvents } from '../live';
 import { errorHelp, number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon, type IconName } from '../icons';
 import { voiceError } from '../voices/text';
 import { cancelConsequence, derive, type ProjectExtraction } from './model';
-import { activity, consoleText, estimate, failedCode, isActiveRow, names, rightText, stages, stageText, timeLeft } from './text';
+import {
+  activity, compositionStages, compositionText, compositionWorking, consoleText, estimate, failedCode, isActiveRow, names, rightText, stages, stageText, timeLeft, timeWorked,
+} from './text';
 
 /** From 80 % a character reads «Lista», under it «Aún aprendiendo» (D93). */
 const ReadyLearning = 0.8;
@@ -246,6 +250,128 @@ function Row({ projectId, item, extraction }: { projectId: string; item: Extract
   );
 }
 
+/** «Frases compuestas» after the files (155 A): the pass's four stages and what it does now; «Volver a componer» (D217) once it waits or is
+ * done, asked first. */
+function CompositionRow({ projectId, composition, extraction }: { projectId: string; composition: CompositionDto; extraction: ProjectExtraction }) {
+  const [confirm, ask] = useConfirm();
+  const [modelOpen, setModelOpen] = useState(false);
+  // While a file is still to extract (a long re-extraction), the row waits in line as the files do, and «Volver a componer» waits too.
+  const filesDone = (extraction.data?.items ?? []).every(i => i.stage === 'Done' || i.stage === 'Failed');
+  const canRecompose = filesDone && composition.enabled && (composition.stage === 'Done' || (composition.stage === 'Waiting' && composition.pendingPass > 0));
+  // «De quién»: every character (the default) or one, each with its own pending lines; the text counts what the choice removes.
+  const All = '';
+  const pendingOf = (voice: string) => (voice === All ? composition.pendingPass : composition.characters.find(c => c.voiceId === voice)?.pendingPass ?? 0);
+  const recompose = () => void ask({
+    caption: t('Extraction.Composition.Row'), question: t('Composer.Recompose.Title'),
+    consequence: plural('Composer.Recompose.Text', composition.pendingPass), action: t('Composer.Recompose.Confirm'), danger: true,
+    choice: {
+      label: t('Extraction.Composition.RecomposeWho'),
+      options: [
+        { value: All, label: tf('Extraction.Composition.RecomposeAll', { count: number(composition.pendingPass) }) },
+        ...composition.characters.map(c => ({ value: c.voiceId, label: tf('Extraction.Composition.RecomposeOne', { name: c.name, count: number(c.pendingPass) }) })),
+      ],
+      consequence: voice => plural('Composer.Recompose.Text', pendingOf(voice)),
+    },
+    run: async voice => { extraction.applyCommand(await api.recompose(projectId, voice || undefined)); },
+  });
+  return (
+    <div className="panel raised extraction-row composition-row" data-testid="CompositionRow" data-stage={composition.stage}>
+      <div className="extraction-row-grid">
+        <div className="row" style={{ gap: 8, minWidth: 0 }}>
+          <Icon name="grid" size={15} color="var(--violet)" />
+          <span className="strong ellipsis violet-text">{t('Extraction.Composition.Row')}</span>
+        </div>
+        <div className="extraction-stages">
+          {compositionStages(composition).map(stage => (
+            <div key={stage.key} className={'stage ' + stage.state} data-state={stage.state} data-testid="CompositionStage">
+              <div className="stage-line"><i style={{ width: `${stage.percent}%` }} /></div>
+              <div className="stage-text ellipsis">{stageText(stage)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="extraction-right">
+          <span className="secondary" style={{ fontSize: 13 }} data-testid="CompositionState">{filesDone ? compositionText(composition) : t('Extraction.Row.Queued')}</span>
+          {canRecompose && <Button kind="link" onClick={recompose} testId="Recompose">{t('Extraction.Composition.Recompose')}</Button>}
+          <Button kind="link" onClick={() => setModelOpen(o => !o)} expanded={modelOpen} testId="ShowComposerModel">{t('Extraction.Composition.ShowModel')}</Button>
+        </div>
+      </div>
+      {modelOpen && <ComposerConsoleBox projectId={projectId} />}
+      {confirm}
+    </div>
+  );
+}
+
+/** D219: «Modelo local · frases compuestas»: each request of this session, newest first, with every line the model gave and what became of
+ * it; read again while it shows whenever the extraction changes. */
+function ComposerConsoleBox({ projectId }: { projectId: string }) {
+  const [data, setData] = useState<ComposerConsoleDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const read = useCallback(() => {
+    api.composerConsole(projectId).then(next => { setData(next); setError(null); }, failure => setError(voiceError(failure)));
+  }, [projectId]);
+  useEffect(() => { read(); }, [read]);
+  useHostEvents([HostEventKinds.ExtractionChanged], event => { if (event.data.project === projectId) read(); });
+  const entries = [...(data?.entries ?? [])].sort((a, b) => b.sequence - a.sequence);
+  const color = (outcome: string) => (outcome === 'used' ? 'var(--active)' : outcome === 'notFit' || outcome === 'lowScore' ? 'var(--warning)' : outcome === 'idea' ? 'var(--secondary)' : 'var(--muted)');
+  return (
+    <div className="model-console" data-testid="ComposerConsole">
+      <div className="spread"><span className="strong small">{t('Composer.Console.Title')}</span></div>
+      <ErrorText message={error} testId="ComposerConsoleError" />
+      <div className="model-console-text composer-console" tabIndex={0}>
+        {data && entries.length === 0 && <div className="muted" data-testid="ComposerConsoleEmpty">{t('Composer.Console.Empty')}</div>}
+        {entries.map(entry => (
+          <div key={entry.sequence} className="composer-console-entry" data-testid="ComposerConsoleEntry">
+            <div className="strong">{entry.request !== null
+              ? tf('Composer.Console.ForRequest', { voice: entry.voiceName, request: entry.request, model: entry.model })
+              : tf('Composer.Console.ForCategory', { voice: entry.voiceName, category: entry.categoryName ?? '', model: entry.model })}</div>
+            {entry.lines.map((line, i) => (
+              <div key={i} className={'composer-console-line' + (line.outcome === 'idea' ? ' idea' : '')} data-testid="ComposerConsoleLine" data-outcome={line.outcome}>
+                {/* An «idea» is the model's free thought about the next line, not a line: it reads as an aside. */}
+                <span>
+                  {line.line}
+                  {/* The model's review of a Compositor line: its score and its reason, as data. */}
+                  {line.score !== null && line.score !== undefined && (
+                    <span className="small secondary composer-console-score" data-testid="ComposerConsoleScore">
+                      {tf('Composer.Console.Score', { score: number(line.score), review: line.review ?? '' }).replace(/\s*·\s*$/, '')}
+                    </span>
+                  )}
+                </span>
+                <span style={{ color: color(line.outcome) }}>{t('Composer.Outcome.' + line.outcome)}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+        {data?.trimmed && <div className="muted" data-testid="ComposerConsoleTrimmed">{t('Composer.Console.Trimmed')}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** «Composición por personaje» (155 A): each character's words and cuttable runs, and how many lines it has composed, with no target: the
+ * bar moves while the pass composes and is full once it is done. */
+function CompositionBox({ composition }: { composition: CompositionDto }) {
+  const bar = compositionWorking(composition) ? 'working' : composition.stage === 'Done' ? 'full' : 'empty';
+  return (
+    <>
+      <div className="panel composition-box" data-testid="CompositionBox">
+        <div className="spread">
+          <span className="strong">{t('Extraction.Composition.Box')}</span>
+          <span className="small secondary">{tf('Extraction.Composition.BoxNote', { count: number(composition.perCategory), model: composition.model ?? '' })}</span>
+        </div>
+        {composition.characters.map(c => (
+          <div key={c.voiceId} className="composition-character" data-testid="CompositionCharacter" data-voice={c.voiceId}>
+            <span className="strong ellipsis">{c.name}</span>
+            <span className="small secondary">{tf('Extraction.Composition.Inventory', { words: number(c.words), runs: number(c.runs) })}</span>
+            <div className={'stage-line composition-bar ' + bar} data-state={bar} data-testid="CompositionBar"><i /></div>
+            <span className="small secondary" style={{ textAlign: 'right' }} data-testid="CompositionLines">{plural('Extraction.Composition.Count', c.composed)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="small secondary" style={{ margin: '8px 4px 0' }}>{t('Extraction.Composition.Footnote')}</div>
+    </>
+  );
+}
+
 /** Running or paused (61 A). */
 function Queue({ projectId, extraction, nav }: { projectId: string; extraction: ProjectExtraction; nav: Navigation }) {
   const data = extraction.data!;
@@ -284,27 +410,58 @@ function Queue({ projectId, extraction, nav }: { projectId: string; extraction: 
     following.current = row !== null && inView(row);
   };
 
-  const tiles: { label: string; value: string; note?: string; color?: string; testId: string }[] = [
+  // N2 (155 A): with composition on, «Compuestas» joins the tiles and «Pendientes» counts the real clips. The time tile always shows:
+  // the time left while the queue has work, and once every file is done (and the composition too) the time it spent working.
+  const composition = data.composition?.enabled ? data.composition : null;
+  const ended = data.items.length > 0 && data.items.every(i => i.stage === 'Done' || i.stage === 'Failed')
+    && (composition === null || composition.stage === 'Done');
+  // 166 A (D228): «Clips publicados» lists each character's published clips on its right, the four with most and «+N» for the rest.
+  const publishers = [...data.voices].filter(v => v.published > 0).sort((a, b) => b.published - a.published);
+  const byCharacter = publishers.slice(0, 4);
+  const morePublishers = publishers.length - byCharacter.length;
+  const tiles: { label: string; value: string; note?: string; color?: string; testId: string; violet?: boolean; side?: boolean }[] = [
     { label: t('Extraction.Tile.Sources'), value: tf('Extraction.Tile.SourcesValue', { done: data.extracted, total: data.items.length }), testId: 'ExtractionSources' },
-    { label: t('Extraction.Tile.Published'), value: number(data.published), note: t('Extraction.Tile.PublishedNote'), color: 'var(--active)', testId: 'ExtractionPublished' },
-    { label: t('Extraction.Tile.Pending'), value: number(data.pending), note: t('Extraction.Tile.PendingNote'), color: 'var(--warning)', testId: 'ExtractionPending' },
-    { label: t('Extraction.Tile.Left'), value: timeLeft(data.secondsLeft), testId: 'ExtractionTimeLeft' },
+    { label: t('Extraction.Tile.Published'), value: number(data.published), note: t('Extraction.Tile.PublishedNote'), color: 'var(--active)', testId: 'ExtractionPublished',
+      side: publishers.length > 0 },
+    { label: t('Extraction.Tile.Pending'), value: number(data.pending), note: t(composition ? 'Extraction.Tile.PendingRealNote' : 'Extraction.Tile.PendingNote'), color: 'var(--warning)', testId: 'ExtractionPending' },
+    ...(composition
+      ? [{ label: t('Extraction.Tile.Composed'), value: number(composition.composed), note: t('Extraction.Tile.ComposedNote'), color: 'var(--violet)', testId: 'ExtractionComposed', violet: true }]
+      : []),
+    ended
+      ? { label: t('Extraction.Tile.Total'), value: timeWorked(data.secondsWorked), note: t('Extraction.Tile.TotalNote'), testId: 'ExtractionTotalTime' }
+      // While it works, the label also says the time worked so far, from the first minute.
+      : { label: data.secondsWorked >= 60 ? tf('Extraction.Tile.LeftWorked', { time: timeWorked(data.secondsWorked) }) : t('Extraction.Tile.Left'),
+        value: timeLeft(data.secondsLeft), testId: 'ExtractionTimeLeft' },
   ];
   return (
     <div className="extraction-queue" data-testid="ExtractionQueue">
       {data.blocked !== null && <div style={{ marginBottom: 14 }}><BlockedBanner data={data} nav={nav} /></div>}
-      <div className="extraction-tiles">
+      <div className="extraction-tiles" style={{ gridTemplateColumns: tiles.map(tile => (tile.side ? '1.6fr' : '1fr')).join(' ') }}>
         {tiles.map(tile => (
-          <div key={tile.testId} className="panel extraction-tile">
-            <div className="small secondary">{tile.label}</div>
-            <div className="tile-value" style={tile.color ? { color: tile.color } : undefined} data-testid={tile.testId}>{tile.value}</div>
-            {tile.note && <div className="small secondary" style={{ marginTop: 2 }}>{tile.note}</div>}
+          <div key={tile.testId} className={'panel extraction-tile' + (tile.violet ? ' violet' : '') + (tile.side ? ' with-side' : '')}>
+            <div style={{ minWidth: 0 }}>
+              <div className={'small ' + (tile.violet ? 'violet-text' : 'secondary')}>{tile.label}</div>
+              <div className="tile-value" style={tile.color ? { color: tile.color } : undefined} data-testid={tile.testId}>{tile.value}</div>
+              {tile.note && <div className="small secondary" style={{ marginTop: 2 }}>{tile.note}</div>}
+            </div>
+            {tile.side && (
+              <div className="tile-side" data-testid="ExtractionPublishedByCharacter">
+                {byCharacter.map(v => (
+                  <div key={v.id} className="tile-side-row" data-testid="PublishedCharacter" data-voice={v.id}>
+                    <span className="secondary ellipsis">{v.name}</span><span className="tile-side-count" data-testid="PublishedCharacterCount">{number(v.published)}</span>
+                  </div>
+                ))}
+                {morePublishers > 0 && <div className="small muted" data-testid="PublishedCharacterMore">+{number(morePublishers)}</div>}
+              </div>
+            )}
           </div>
         ))}
       </div>
       <div className="extraction-rows" ref={list} onScroll={scrolled} data-testid="ExtractionRows">
         {data.items.length === 0 && <div className="small muted" style={{ marginLeft: 4 }}>{t('Extraction.Empty')}</div>}
         {data.items.map(item => <Row key={item.itemId} projectId={projectId} item={item} extraction={extraction} />)}
+        {composition && <CompositionRow projectId={projectId} composition={composition} extraction={extraction} />}
+        {composition && composition.characters.length > 0 && <CompositionBox composition={composition} />}
         {/* Translation (D32) has no stage of its own. */}
         <div className="small secondary" style={{ marginLeft: 4 }}>{t('Extraction.Translation')}</div>
       </div>
@@ -353,7 +510,7 @@ export function ExtractionHeroButtons({ projectId, extraction, onShowLibrary }: 
         <Button icon="refresh" onClick={() => void change(api.retryFailedExtraction)} disabled={busy} testId="RetryFailedExtraction">{plural('Extraction.RetryFailed', state.failed)}</Button>
       )}
       {/* L3.5 (D164): a finished extraction with clips leads to the Library. */}
-      {state.finished && state.done > 0 && <Button kind="primary" icon="arrow" onClick={onShowLibrary} testId="ExtractionShowLibrary">{t('Extraction.ShowLibrary')}</Button>}
+      {state.showLibrary && <Button kind="primary" icon="arrow" onClick={onShowLibrary} testId="ExtractionShowLibrary">{t('Extraction.ShowLibrary')}</Button>}
       {state.showCancel && <Button kind="danger" icon="close" onClick={() => void cancel()} disabled={busy} testId="CancelExtraction">{t('Extraction.Cancel')}</Button>}
       {confirm}
     </>

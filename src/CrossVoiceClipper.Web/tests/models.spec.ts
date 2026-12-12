@@ -34,7 +34,9 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('LoadLlm')).toBeVisible({ timeout: 20_000 });
       await shot(page, `21A-models-ready-${language}`);
       await page.getByTestId('LoadLlm').click();
-      await expect(page.getByTestId('ReleaseLlm')).toBeVisible();
+      // A load is the Host's own work: the first one of a while reads the card's memory counters cold, measured at 4.5 s in a full run,
+      // so it gets the time a load can take, as «Cargar» itself above.
+      await expect(page.getByTestId('ReleaseLlm')).toBeVisible({ timeout: 20_000 });
       await shot(page, `21A-models-loaded-${language}`);
       await page.getByTestId('ReleaseLlm').click();
       await expect(page.getByTestId('LoadLlm')).toBeVisible();
@@ -45,6 +47,42 @@ for (const language of ['es', 'en'] as const) {
       await shot(page, `124-import-model-${language}`);
       await page.keyboard.press('Escape');
       await expect(browser).toBeHidden();
+    } finally {
+      await clipper.stop();
+    }
+  });
+
+  test(`models (${language}): «Cargar» ends loaded even when reads made while it loaded still said «Cargando»`, async ({ page }) => {
+    // The live link can miss the «cargado» event (it was reconnecting): the last read then says «Cargando», and the load's own answer, older
+    // by count than that read, must not be lost. Here the Host's load answer is held 1.5 s and every read asked meanwhile says «Cargando».
+    const clipper = await startClipper('ready', language);
+    try {
+      await page.goto(clipper.launch + '');
+      await page.getByTestId('NavModels').click();
+      await expect(page.getByTestId('LoadLlm')).toBeVisible({ timeout: 20_000 });
+      let holding = false;
+      let staleReads = 0;
+      await page.route(url => url.pathname === '/api/models', async route => {
+        const response = await route.fetch();
+        if (!holding) { await route.fulfill({ response }); return; }
+        const body = await response.json() as { runtime: { state: string } };
+        body.runtime.state = 'Loading';
+        staleReads++;
+        await route.fulfill({ response, json: body });
+      });
+      await page.route('**/api/models/llm/load', async route => {
+        const response = await route.fetch();
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        holding = false;
+        await route.fulfill({ response });
+      });
+      holding = true;
+      await page.getByTestId('LoadLlm').click();
+      await expect(page.getByTestId('ReleaseLlm')).toBeVisible();
+      expect(staleReads).toBeGreaterThan(0);
+      await page.unrouteAll({ behavior: 'wait' });
+      await page.getByTestId('ReleaseLlm').click();
+      await expect(page.getByTestId('LoadLlm')).toBeVisible();
     } finally {
       await clipper.stop();
     }

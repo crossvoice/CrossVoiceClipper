@@ -145,7 +145,7 @@ public sealed partial class ClipperEngine
                             if (source.Kind == SourceKind.Link) names.Add((source.Origin, "link"));
                         }
                         foreach (var item in sources.Items) names.Add((item.Name, "file"));
-                        foreach (var voice in ProjectStore.ReadVoices(project.Folder, withVectors: false).Voices) names.Add((voice.Name, "character"));
+                        foreach (var voice in ProjectStore.ReadVoiceList(project.Folder)) names.Add((voice.Name, "character"));
                     }
                     catch (ClipperException) { }
                 }

@@ -2,10 +2,14 @@
 // one: on the left the state filter, the search and the character, category and kind lists, the reclassification notice (D22), the table and
 // the note after a decision with «Deshacer»; on the right the chosen clip's editor with its waveform, «Clip / Con contexto», listening,
 // splitting, joining, undo, the character and category of each fragment, «Cómo se decidió» and the decision. A divider between both drags
-// left and right (D113); each browser keeps its place. The work is in model.ts and editor.ts.
+// left and right (D113); each browser keeps its place. The work is in model.ts and editor.ts. N2 (156 A, 156 B, 159 B, D212): the
+// «Compuestas» filter and mark, the composed detail with its pieces and takes (and «Categoría» when it came without one), and the «Cobertura»
+// view.
 import { memo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button, ErrorText, Pill, type PillKind } from '../components';
 import type { ClipDto } from '../generated/contracts';
+import { ComposedMark, ComposedWave, PieceRow } from '../composer/parts';
+import { composedMeta, piecesChip } from '../composer/text';
 import { locale, t, tf, number, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { ClipWave } from './ClipWave';
@@ -65,10 +69,12 @@ const ClipRowView = memo(function ClipRowView({ clip, model, selected, playing, 
       <div className="clip-cell">
         <div className="strong clip-title">{title(clip)}</div>
         {text && <div className={'small clip-under' + (underMuted(clip) ? ' muted' : ' secondary')}>{text}</div>}
+        {clip.composed && <div style={{ marginTop: 3 }}><ComposedMark testId="ClipComposedMark" /></div>}
       </div>
       <div className="clip-cell">{who ? <span>{who}</span> : <span className="muted">—</span>}</div>
       <div className="clip-cell">
-        {chip ? <span className="catchip" title={category(clip) ?? undefined}>{clip.categoryName}</span> : <span className="small muted">{plainCategory(clip)}</span>}
+        {chip ? <span className="catchip" title={category(clip) ?? undefined}>{clip.categoryName}</span>
+          : clip.composed && clip.categoryId === null ? <span className="muted">—</span> : <span className="small muted">{plainCategory(clip)}</span>}
       </div>
       <div className="clip-cell">
         <div className="row" style={{ gap: 5 }}>
@@ -81,6 +87,18 @@ const ClipRowView = memo(function ClipRowView({ clip, model, selected, playing, 
   );
 });
 
+/** «Clips | Cobertura» (156 B). */
+function ViewSwitch({ model }: { model: LibraryModel }) {
+  return (
+    <div className="segment" role="radiogroup" aria-label={t('Web.Clips.View')}>
+      <button type="button" role="radio" aria-checked={model.view === 'clips'} className={model.view === 'clips' ? 'on' : ''} onClick={() => model.setView('clips')}
+        data-testid="LibraryViewClips">{t('Clips.View.Clips')}</button>
+      <button type="button" role="radio" aria-checked={model.view === 'coverage'} className={model.view === 'coverage' ? 'on' : ''} onClick={() => model.setView('coverage')}
+        data-testid="LibraryViewCoverage">{t('Clips.View.Coverage')}</button>
+    </div>
+  );
+}
+
 function Filters({ model }: { model: LibraryModel }) {
   const data = model.data!;
   const states: [StateFilter, string, string][] = [
@@ -88,15 +106,19 @@ function Filters({ model }: { model: LibraryModel }) {
     ['published', tf('Clips.Filter.Published', { count: number(data.published) }), 'LibraryPublished'],
     ['pending', tf('Clips.Filter.Pending', { count: number(data.pending) }), 'LibraryPending'],
     ['rejected', tf('Clips.Filter.Rejected', { count: number(data.rejected) }), 'LibraryRejected'],
+    ['composed', tf('Clips.Filter.Composed', { count: number(data.composed) }), 'LibraryComposed'],
   ];
   const optionName = (id: string | null, name: string) => (id === NoCategory ? t('Clips.Filter.NoCategory') : id === RetiredCategory ? t('Clips.RetiredCategory') : name);
   return (
     <>
-      <div className="segment" role="radiogroup" style={{ marginBottom: 10, alignSelf: 'flex-start' }}>
-        {states.map(([value, label, testId]) => (
-          <button key={value} type="button" role="radio" aria-checked={model.state === value} className={model.state === value ? 'on' : ''}
-            onClick={() => model.setState(value)} data-testid={testId}>{label}</button>
-        ))}
+      <div className="row" style={{ gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+        <ViewSwitch model={model} />
+        <div className="segment" role="radiogroup">
+          {states.map(([value, label, testId]) => (
+            <button key={value} type="button" role="radio" aria-checked={model.state === value} className={model.state === value ? 'on' : ''}
+              onClick={() => model.setState(value)} data-testid={testId}>{label}</button>
+          ))}
+        </div>
       </div>
       <div className="library-filters">
         <div className="search">
@@ -193,6 +215,200 @@ function Choice({ value, options, hint, label, onChange, testId }: {
 }
 
 const DecisionIcon = { ok: ['check', 'var(--active)'], doubt: ['alert', 'var(--warning)'], fact: ['info', 'var(--secondary)'] } as const;
+
+/** A failed action at the editor, with «Reintentar» and «Descartar los cambios» (D112 point 11). */
+function SaveError({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
+  if (!draft.saveError) return null;
+  return (
+    <div className="banner err" role="alert" style={{ padding: '10px 12px', marginBottom: 10 }} data-testid="EditorSaveError">
+      <Icon name="alert" size={16} color="var(--error)" />
+      <div className="grow">
+        <div style={{ fontSize: 13 }}>{draft.saveError}</div>
+        <div className="small secondary" style={{ marginTop: 3 }}>{t('Clips.Edit.KeptHere')}</div>
+        <div className="row" style={{ marginTop: 8 }}>
+          <Button kind="compact" onClick={() => void (draft.retry ?? (() => model.save()))()} disabled={draft.saving} testId="EditorRetry">{draft.retryText}</Button>
+          <Button kind="compact" onClick={() => model.discard()} testId="EditorDiscard">{t('Clips.Edit.Discard')}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A composed clip (156 A, 159 B): no edges or undo; its pieces with their takes, ▶ of each, and «Categoría» when it came without one. */
+function ComposedEditor({ model, draft, onAdjust }: { model: LibraryModel; draft: ClipDraft; onAdjust: (clip: ClipDto) => void }) {
+  const clip = draft.clip;
+  const pieces = clip.pieces ?? [];
+  const playing = model.editorPlaying;
+  const pill: PillKind = clip.state === 'Published' ? 'ok' : clip.state === 'Rejected' ? '' : 'warn';
+  // 159 B: a line without a category, or whose category is no longer one of the project's speech categories, chooses one here.
+  const choosing = !draft.isRejected && (clip.categoryId === null || !draft.categoryChoices.some(c => c.id === clip.categoryId));
+  const categories = draft.categoryChoices.map(c => ({ id: c.id, name: c.name }));
+  const chosen = draft.fragments[0]?.categoryId ?? null;
+  // While the line plays, the waveform's playhead follows it, read 25 times a second here rather than redrawing the whole page.
+  const [played, setPlayed] = useState(-1);
+  useEffect(() => {
+    if (!playing) { setPlayed(-1); return; }
+    const read = () => setPlayed(model.playedMs);
+    read();
+    const timer = window.setInterval(read, 40);
+    return () => window.clearInterval(timer);
+  }, [playing, model]);
+  return (
+    <div className="clip-editor" data-testid="ClipEditor" data-clip={clip.id} data-composed="true">
+      <div className="clip-editor-scroll">
+        <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
+          <PlayButton playing={playing} onClick={() => model.playEditor()} testId="ClipDetailPlay" top />
+          <div className="grow">
+            <div className="clip-editor-title" data-testid="ClipDetailTitle">{title(clip)}</div>
+            {under(clip) && <div className="small secondary" style={{ marginTop: 2, fontSize: 13 }}>{under(clip)}</div>}
+          </div>
+        </div>
+        <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+          <span className="composed-mark big" data-testid="ComposedPieces"><Icon name="grid" size={12} />{piecesChip(pieces.length)}</span>
+          <Pill kind={pill} testId="ClipDetailState">{stateText(clip)}</Pill>
+          <span className="small muted" data-testid="ClipDetailMeta">{composedMeta(clip)}</span>
+        </div>
+        <div className="secondary" style={{ fontSize: 13, marginTop: 6 }} data-testid="ClipDetailReason">{editorReason(clip)}</div>
+        <div style={{ marginTop: 12 }}><ComposedWave peaks={draft.peaks} pieces={pieces} testId="ComposedWave" positionMs={played} durationMs={clip.durationMs} /></div>
+        <div style={{ marginTop: draft.error ? 8 : 0 }}><ErrorText message={draft.error} testId="EditorError" /></div>
+        <div style={{ marginTop: 12 }} data-testid="ComposedPieceRows">
+          {pieces.map((piece, i) => (
+            <PieceRow key={i} index={i} piece={piece} take={piece.take} playing={model.isPlaying(`piece:${clip.id}:${i}`)} busy={draft.saving || !draft.isPending}
+              onTake={take => void model.setTake(i, take)} onPlay={() => model.playPiece(clip, i)}
+              edges={draft.isPending ? {
+                projectId: model.projectId, value: model.pieceEdges(clip, i), onCommit: next => model.setPieceEdges(i, next), playedMs: () => model.playedMs,
+                panel: model.edgePanel(clip, i), onPanel: state => model.setEdgePanel(clip, i, state),
+              } : undefined} />
+          ))}
+        </div>
+        <div className="row small secondary" style={{ gap: 8, marginTop: 10, alignItems: 'flex-start' }} data-testid="ComposedNever">
+          <Icon name="info" size={14} /><span>{tf('Clips.Composed.Never', { voice: clip.voiceName ?? '' })}</span>
+        </div>
+      </div>
+
+      <div className="clip-editor-foot">
+        <SaveError model={model} draft={draft} />
+        {draft.saving && <div className="small secondary" style={{ marginBottom: 8 }} data-testid="EditorSaving">{draft.savingText}</div>}
+        {choosing && (
+          <div className="composed-category">
+            <div>
+              <div className="label">{t('Clips.Composed.Category')}</div>
+              <Choice value={chosen} options={categories} hint={t('Clips.Composed.ChooseCategory')} label={t('Clips.Composed.Category')}
+                onChange={id => draft.setFragment(0, { categoryId: id })} testId="ComposedCategory" />
+            </div>
+            {chosen === null && <span className="warn-text row" style={{ gap: 6, fontSize: 13 }} data-testid="ComposedCategoryHint"><Icon name="info" size={14} />{t('Clips.Composed.CategoryHint')}</span>}
+          </div>
+        )}
+        <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <Button kind="primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
+          {draft.isPending && <Button icon="skip" onClick={() => model.skip()} disabled={draft.saving} testId="EditorSkip">{t('Clips.Edit.Skip')}</Button>}
+          {!draft.isRejected && <Button kind="danger" icon="close" onClick={() => void model.reject()} disabled={draft.saving} testId="EditorReject">{t('Clips.Edit.Reject')}</Button>}
+          <span className="grow" />
+          {clip.voiceId !== null && <Button icon="grid" onClick={() => onAdjust(clip)} disabled={draft.saving} testId="EditorAdjust">{t('Clips.Composed.Adjust')}</Button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The coverage table (156 B, turned by 167 A, D228): one row per active category, one column per character with clips, «R +C» in each cell
+ * on a light heat by how many; it grows downwards only, never sideways. */
+function Coverage({ model }: { model: LibraryModel }) {
+  const categories = model.coverageColumns;
+  const rows = model.coverage;
+  const template = `minmax(120px, 1.3fr) repeat(${rows.length}, minmax(0, 1fr))`;
+  const most = Math.max(1, ...rows.flatMap(r => r.cells.map(c => c.real + c.composed)));
+  return (
+    <div className="panel library-table" data-testid="LibraryCoverage">
+      <div className="spread" style={{ marginBottom: 10 }}>
+        <ViewSwitch model={model} />
+        <span className="small secondary">{t('Clips.Coverage.Legend')}</span>
+      </div>
+      {rows.length === 0 ? <div className="small muted">{t('Clips.Coverage.Empty')}</div> : (
+        <div className="coverage-scroll">
+          <div className="coverage-grid coverage-head" style={{ gridTemplateColumns: template }}>
+            <span>{t('Library.Coverage.Category')}</span>
+            {rows.map(r => <span key={r.voiceId} className="ellipsis" data-testid="CoverageCharacter" data-voice={r.voiceId}>{r.name}</span>)}
+          </div>
+          {categories.map((category, k) => (
+            <div key={category.id} className="coverage-grid coverage-row" style={{ gridTemplateColumns: template }} data-testid="CoverageRow" data-category={category.id}>
+              <span><span className="catchip">{category.name}</span></span>
+              {rows.map(row => {
+                const cell = row.cells[k]!;
+                const selected = model.cell?.voiceId === row.voiceId && model.cell.categoryId === cell.categoryId;
+                const count = cell.real + cell.composed;
+                const empty = count === 0;
+                // A light heat by how many clips the cell has, the most in the table at its strongest.
+                const heat = empty || selected ? undefined : { background: `rgba(88, 166, 255, ${(0.06 + 0.24 * count / most).toFixed(3)})` };
+                return (
+                  <button key={row.voiceId} type="button" className={'coverage-cell' + (selected ? ' on' : '')} disabled={empty} style={heat}
+                    onClick={() => model.chooseCell({ voiceId: row.voiceId, categoryId: cell.categoryId })} data-testid="CoverageCell" data-category={cell.categoryId}
+                    data-voice={row.voiceId} data-real={cell.real} data-composed={cell.composed} aria-pressed={selected}>
+                    {empty ? <span className="muted">—</span> : <>{number(cell.real)}{cell.composed > 0 && <span className="violet-text"> +{number(cell.composed)}</span>}</>}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="small secondary" style={{ marginTop: 12 }}>{t('Clips.Coverage.Note')}</div>
+      {model.notice && (
+        <div className="library-notice" role="status" data-testid="LibraryNotice">
+          <Icon name="check" size={15} color="var(--active)" /><span>{model.notice.text}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The chosen cell's clips (156 B): published real ones and composed lines, each playable; a pending composed line is approved or rejected here. */
+function CoveragePanel({ model }: { model: LibraryModel }) {
+  const cell = model.cell;
+  if (!cell) return <div className="small muted">{t('Clips.Coverage.Note')}</div>;
+  const clips = model.cellClips;
+  const voice = model.coverage.find(r => r.voiceId === cell.voiceId)?.name ?? '';
+  const category = model.coverageColumns.find(c => c.id === cell.categoryId)?.name ?? '';
+  const selected = model.coverageSelected;
+  const peaks = selected?.composed ? model.peaksFor(selected.id) : null;
+  return (
+    <div className="clip-editor" data-testid="CoveragePanel">
+      <div className="clip-editor-scroll">
+        <div className="spread">
+          <span className="clip-editor-title" data-testid="CoverageCellTitle">{tf('Clips.Coverage.Cell', { voice, category })}</span>
+          <span className="small secondary" data-testid="CoverageCellCounts">
+            {tf('Clips.Coverage.Counts', { real: number(clips.filter(c => c.state === 'Published').length), composed: number(clips.filter(c => c.state === 'Pending').length) })}
+          </span>
+        </div>
+        <div style={{ marginTop: 12 }}>
+          {clips.map(clip => (
+            <div key={clip.id} className={'coverage-clip' + (clip.id === model.coverageClip ? ' on' : '')} onClick={() => model.chooseCoverageClip(clip.id)}
+              role="button" tabIndex={0} aria-pressed={clip.id === model.coverageClip}
+              onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); model.chooseCoverageClip(clip.id); } }}
+              data-testid="CoverageClip" data-clip={clip.id} data-state={clip.state}>
+              <PlayButton playing={model.isPlaying(clip.id)} onClick={() => model.playCoverage(clip.id)} testId="CoverageClipPlay" top />
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="strong clip-title">{title(clip)}</div>
+                <div className="row" style={{ gap: 8, marginTop: 3 }}>
+                  {clip.composed && <ComposedMark />}
+                  <span className="small" style={{ color: stateColor(clip) }}>{stateText(clip)}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {selected?.composed && <div style={{ marginTop: 12 }}><ComposedWave peaks={peaks} pieces={selected.pieces ?? []} testId="CoverageWave" /></div>}
+        <div style={{ marginTop: 8 }}><ErrorText message={model.coverageError} testId="CoverageError" /></div>
+      </div>
+      {selected?.composed && selected.state === 'Pending' && (
+        <div className="clip-editor-foot row" style={{ gap: 10 }}>
+          <Button kind="primary" icon="check" onClick={() => void model.decideCoverage(true)} disabled={model.coverageBusy} testId="CoverageApprove">{t('Clips.Coverage.Approve')}</Button>
+          <Button kind="danger" icon="close" onClick={() => void model.decideCoverage(false)} disabled={model.coverageBusy} testId="CoverageReject">{t('Clips.Coverage.Reject')}</Button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
   const clip = draft.clip;
@@ -304,19 +520,7 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
       </div>
 
       <div className="clip-editor-foot">
-        {draft.saveError && (
-          <div className="banner err" role="alert" style={{ padding: '10px 12px', marginBottom: 10 }} data-testid="EditorSaveError">
-            <Icon name="alert" size={16} color="var(--error)" />
-            <div className="grow">
-              <div style={{ fontSize: 13 }}>{draft.saveError}</div>
-              <div className="small secondary" style={{ marginTop: 3 }}>{t('Clips.Edit.KeptHere')}</div>
-              <div className="row" style={{ marginTop: 8 }}>
-                <Button kind="compact" onClick={() => void (draft.retry ?? (() => model.save()))()} disabled={draft.saving} testId="EditorRetry">{draft.retryText}</Button>
-                <Button kind="compact" onClick={() => model.discard()} testId="EditorDiscard">{t('Clips.Edit.Discard')}</Button>
-              </div>
-            </div>
-          </div>
-        )}
+        <SaveError model={model} draft={draft} />
         {draft.saving && <div className="small secondary" style={{ marginBottom: 8 }} data-testid="EditorSaving">{draft.savingText}</div>}
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
           <Button kind="primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
@@ -329,11 +533,13 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
   );
 }
 
-export function LibraryTab({ model, onShowExtraction }: { model: LibraryModel; onShowExtraction: () => void }) {
+export function LibraryTab({ model, onShowExtraction, onAdjust }: { model: LibraryModel; onShowExtraction: () => void; onAdjust: (clip: ClipDto) => void }) {
   useLanguage();
   const [editorWidth, setEditorWidth] = useState(readWidth);
   const split = useRef<HTMLDivElement>(null);
-  const dragging = useRef<{ x: number; width: number } | null>(null);
+  // The drag's start, and the width its last move gave: the pointer can let go before React draws that move, so what is kept is read here,
+  // not from the width this render saw.
+  const dragging = useRef<{ x: number; width: number; now: number } | null>(null);
 
   // The width kept fits the page shown now: the table keeps its minimum.
   useEffect(() => {
@@ -365,28 +571,34 @@ export function LibraryTab({ model, onShowExtraction }: { model: LibraryModel; o
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    dragging.current = { x: e.clientX, width: editorWidth };
+    dragging.current = { x: e.clientX, width: editorWidth, now: editorWidth };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
     const start = dragging.current;
     if (!start || !split.current) return;
     const room = split.current.clientWidth - TableMin - DividerWidth;
-    setEditorWidth(Math.round(Math.min(Math.max(start.width - (e.clientX - start.x), EditorMin), Math.max(EditorMin, room))));
+    start.now = Math.round(Math.min(Math.max(start.width - (e.clientX - start.x), EditorMin), Math.max(EditorMin, room)));
+    setEditorWidth(start.now);
   };
   const up = () => {
-    if (!dragging.current) return;
+    const ended = dragging.current;
+    if (!ended) return;
     dragging.current = null;
-    writeWidth(editorWidth);
+    writeWidth(ended.now);
   };
 
   return (
     <div ref={split} className="library" style={{ gridTemplateColumns: `minmax(${TableMin}px, 1fr) ${DividerWidth}px ${editorWidth}px` }} data-testid="Library">
-      <Table model={model} />
+      {model.view === 'coverage' ? <Coverage model={model} /> : <Table model={model} />}
       <div className="library-divider" title={t('Clips.Divider')} aria-label={t('Clips.Divider')} role="separator" aria-orientation="vertical"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="LibraryDivider" data-width={editorWidth}><i /></div>
       <div className="panel library-detail" data-testid="LibraryDetail">
-        {model.draft ? <Editor key={model.draft.id} model={model} draft={model.draft} /> : <div className="small muted">{t('Clips.Detail.Choose')}</div>}
+        {model.view === 'coverage' ? <CoveragePanel model={model} />
+          : model.draft ? (model.draft.clip.composed
+            ? <ComposedEditor key={model.draft.id} model={model} draft={model.draft} onAdjust={onAdjust} />
+            : <Editor key={model.draft.id} model={model} draft={model.draft} />)
+          : <div className="small muted">{t('Clips.Detail.Choose')}</div>}
       </div>
     </div>
   );

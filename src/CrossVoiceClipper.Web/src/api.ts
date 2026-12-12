@@ -8,14 +8,18 @@ import type {
 } from './generated/contracts';
 import { ErrorCodes } from './generated/contracts';
 import type {
-  LinkCheckDto, OpenProjectDto, ProjectSourcesDto, SourceAddRequest, SourcesAddedDto, SourceTrackChoice, TrackProbeDto, UploadDto, WaveformDto,
+  LinkCheckDto, OpenProjectDto, ProjectSourcesDto, SourceAddRequest, SourceItemsImpactDto, SourcesAddedDto, SourceTrackChoice, TrackProbeDto, UploadDto,
+  WaveformDto,
 } from './generated/contracts';
-import type { PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
+import type { MomentPhrasesDto, MomentVideoDto, PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
 import type { ClipChangeDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
+import type {
+  ComposedLineDto, ComposedPieceRef, ComposerConsoleDto, ComposerDto, ComposerMontageRequest, ComposerProgressDto, ComposerProposalsDto, InventoryDto,
+} from './generated/contracts';
 
 export class ApiError extends Error {
   constructor(public readonly code: string, public readonly args: Record<string, string>, public readonly detail: string | null, public readonly status: number) {
@@ -239,6 +243,12 @@ export const api = {
   addSources: (id: string, request: SourceAddRequest) => post<SourcesAddedDto>(`projects/${id}/sources`, request),
   removeSource: (id: string, sourceId: string) => del<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}`),
   retrySource: (id: string, sourceId: string) => post<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/retry`),
+  // D235 (170 C): several files of a folder at once.
+  keepGoneItems: (id: string, sourceId: string, itemIds: string[]) => post<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/items/keep`, { itemIds }),
+  setItemsExcluded: (id: string, sourceId: string, itemIds: string[], excluded: boolean) =>
+    post<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/items/exclude`, { itemIds, excluded }),
+  itemsImpact: (id: string, sourceId: string, itemIds: string[]) => post<SourceItemsImpactDto>(`projects/${id}/sources/${sourceId}/items/impact`, { itemIds }),
+  removeItems: (id: string, sourceId: string, itemIds: string[]) => post<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/items/remove`, { itemIds }),
   setSourceLanguage: (id: string, sourceId: string, language: string, item: string | null) =>
     put<ProjectSourcesDto>(`projects/${id}/sources/${sourceId}/language`, { language, item }),
   setSourceRange: (id: string, sourceId: string, startMs: number | null, endMs: number | null) =>
@@ -264,6 +274,14 @@ export const api = {
   answerSource: (id: string, itemId: string, voiceId: string | null, newVoiceName: string | null) =>
     put<void>(`projects/${id}/sources/items/${itemId}/answer`, { voiceId, newVoiceName }),
   declineSingleVoice: (id: string, itemId: string) => post<void>(`projects/${id}/sources/items/${itemId}/decline-single`),
+  // N2 (163 A): «Vídeo del momento»: the phrase's moment cut from its original, the address of its MP4, and the original opened.
+  momentVideo: (id: string, itemId: string, start: number, end: number) =>
+    get<MomentVideoDto>(`projects/${id}/sources/items/${itemId}/moment?start=${Math.round(start)}&end=${Math.round(end)}`),
+  momentVideoUrl: (id: string, itemId: string, start: number, end: number) =>
+    `/api/projects/${id}/sources/items/${itemId}/moment/video?start=${Math.round(start)}&end=${Math.round(end)}`,
+  momentPhrases: (id: string, itemId: string, start: number, end: number) =>
+    get<MomentPhrasesDto>(`projects/${id}/sources/items/${itemId}/moment/phrases?start=${Math.round(start)}&end=${Math.round(end)}`),
+  openOriginal: (id: string, itemId: string) => post<void>(`projects/${id}/sources/items/${itemId}/open-original`),
 
   // L3.4: S5's extraction queue (Technical Architecture §12).
   extraction: (id: string) => get<ExtractionDto>(`projects/${id}/extraction`),
@@ -284,7 +302,9 @@ export const api = {
   recoverClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/recover`),
   undoClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/undo`),
   reclassify: (id: string) => post<ClipLibraryDto>(`projects/${id}/clips/reclassify`),
-  reextractLibrary: (id: string, keepReviewed: boolean) => post<ClipLibraryDto>(`projects/${id}/clips/reextract`, { keepReviewed }),
+  // D226: with a character, only that character's part of the Library (keeping what was reviewed).
+  reextractLibrary: (id: string, keepReviewed: boolean, voiceId: string | null = null) =>
+    post<ClipLibraryDto>(`projects/${id}/clips/reextract`, { keepReviewed, voiceId }),
 
   // L3.6: S8's exports (Technical Architecture §14): the global profiles and export folder, a project's export.
   exportProfiles: () => get<ExportProfileDto[]>('exports/profiles'),
@@ -306,6 +326,26 @@ export const api = {
   diagnosticErrors: (since: string) => get<number>(`diagnostics/errors?since=${encodeURIComponent(since)}`),
   previewReport: (request: ReportPreviewRequest) => post<ReportPreviewDto>('reports/preview', request),
   update: () => get<UpdateNoticeDto>('update'),
+
+  // N2: the phrase composer (D212): the Compositor, a composed clip's takes, the project's override and the first-use notice.
+  composer: (id: string) => get<ComposerDto>(`projects/${id}/composer`),
+  inventory: (id: string, voiceId: string) => get<InventoryDto>(`projects/${id}/composer/voices/${voiceId}/inventory`),
+  propose: (id: string, voiceId: string, request: string, exclude: string[] | null) =>
+    post<ComposerProposalsDto>(`projects/${id}/composer/propose`, { voiceId, request, exclude }),
+  coverLine: (id: string, voiceId: string, text: string) => post<ComposedLineDto>(`projects/${id}/composer/cover`, { voiceId, text }),
+  composedAudio: (id: string, request: ComposerMontageRequest, signal?: AbortSignal) => bytesOf('POST', `projects/${id}/composer/audio`, request, signal),
+  saveComposed: (id: string, request: ComposerMontageRequest) => post<ClipChangeDto>(`projects/${id}/composer/save`, request),
+  setComposedPieces: (id: string, clipId: string, pieces: ComposedPieceRef[]) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/pieces`, { pieces }),
+  /** D219: what the local model was asked for composed lines in this session, and what became of each line. */
+  composerConsole: (id: string) => get<ComposerConsoleDto>(`projects/${id}/composition/console`),
+  /** D229: the running Compositor request, for its live console. */
+  composerProgress: (id: string) => get<ComposerProgressDto>(`projects/${id}/composer/progress`),
+  /** D217: the automatic pass's pending lines go and the pass composes again. */
+  /** D217: every character's pass composed again, or only <voiceId>'s. */
+  recompose: (id: string, voiceId?: string) =>
+    post<ExtractionDto>(`projects/${id}/composition/recompose` + (voiceId ? `?voice=${encodeURIComponent(voiceId)}` : '')),
+  setProjectComposition: (id: string, composition: boolean | null) => put<ProjectCategoriesDto>(`projects/${id}/composition`, { composition }),
+  dismissComposerNotice: () => post<ProcessingSettingsDto>('settings/composer-notice'),
 };
 
 export type { SourceTrackChoice };

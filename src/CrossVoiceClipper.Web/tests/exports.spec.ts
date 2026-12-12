@@ -54,8 +54,10 @@ for (const language of ['es', 'en'] as const) {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D166 point 1: Exportación between Biblioteca and Ajustes del proyecto, without a badge.
-      await expect(page.locator('[role="tab"]')).toHaveCount(7);
-      await expect(page.locator('[role="tab"]').nth(5)).toHaveAttribute('data-testid', 'ProjectTabExport');
+      // N2 (D212): «Compositor» joins between Biblioteca and Exportación.
+      await expect(page.locator('[role="tab"]')).toHaveCount(8);
+      await expect(page.locator('[role="tab"]').nth(5)).toHaveAttribute('data-testid', 'ProjectTabComposer');
+      await expect(page.locator('[role="tab"]').nth(6)).toHaveAttribute('data-testid', 'ProjectTabExport');
       await expect(page.getByTestId('ProjectTabExport')).toHaveText(es ? 'Exportación' : 'Export');
       await page.getByTestId('ProjectTabExport').click();
 

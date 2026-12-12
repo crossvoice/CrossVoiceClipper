@@ -1,0 +1,45 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.RemoveSourceItemsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Width="640" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
+        AutomationProperties.AutomationId="RemoveItemsDialog">
+  <!-- D235 (170, the shared dialog): some files of a folder, with what they hold; «Mantenerlos en el proyecto» is chosen by
+       default, «Quitarlos del proyecto» deletes them with their phrases, clips and the composed lines that use their pieces. -->
+  <Border Style="{StaticResource Clipper.SecondaryCard}">
+    <StackPanel>
+      <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Height="34" Padding="14,0,6,0" MouseLeftButtonDown="Drag" Background="Transparent">
+        <Grid>
+          <TextBlock Text="{l:Loc Sources.RemoveItems.Caption}" Style="{StaticResource Clipper.Small}" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource Clipper.CaptionButton}" HorizontalAlignment="Right" Click="Cancel" ToolTip="{l:Loc Common.Close}"><ui:Icon Data="{x:Static ui:Icons.Close}" Size="14"/></Button>
+        </Grid>
+      </Border>
+      <StackPanel Margin="22">
+        <TextBlock x:Name="Question" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="RemoveItemsTitle"/>
+        <TextBlock x:Name="Summary" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,8,0,14" TextWrapping="Wrap" AutomationProperties.AutomationId="RemoveItemsText"/>
+        <RadioButton x:Name="KeepOption" Style="{StaticResource Clipper.RadioCard}" GroupName="RemoveItems" IsChecked="True" Margin="0,0,0,10" AutomationProperties.AutomationId="RemoveItemsKeep">
+          <StackPanel>
+            <TextBlock x:Name="KeepTitle" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock x:Name="KeepText" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="RemoveOption" Style="{StaticResource Clipper.RadioCard}" GroupName="RemoveItems" AutomationProperties.AutomationId="RemoveItemsRemove">
+          <StackPanel>
+            <TextBlock x:Name="RemoveTitle" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="{l:Loc Sources.RemoveItems.RemoveText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </RadioButton>
+        <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,10,0,0" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.AutomationId="RemoveItemsError"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+          <Button x:Name="CancelButton" Content="{l:Loc Common.Cancel}" IsCancel="True" Click="Cancel" Margin="0,0,10,0" AutomationProperties.AutomationId="RemoveItemsCancel"/>
+          <Button x:Name="Action" Style="{StaticResource Clipper.Primary}" IsDefault="True" Click="ActionClick" AutomationProperties.AutomationId="RemoveItemsApply">
+            <TextBlock Text="{l:Loc Sources.RemoveItems.Apply}" FontWeight="SemiBold" Foreground="{DynamicResource Clipper.OnAccent}"/>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

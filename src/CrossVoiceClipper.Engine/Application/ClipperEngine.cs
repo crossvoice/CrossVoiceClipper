@@ -71,6 +71,7 @@ public sealed partial class ClipperEngine
         InitializeSources(options);
         InitializeVoices(options);
         InitializeExtraction(options);
+        InitializeComposer(options);
         InitializeExports(options);
         InitializeReports(options);
     }

@@ -2,27 +2,75 @@
 // unfolding into their episodes, the language in the row with ✓ for a doubtful one, the state as a pill, a bar or a line, «Voces
 // que se oyen», the row's menu, the 41 sheet's page conditions, the empty project (42 C) and the preview panel (43 A). The browser
 // adds (D157): files dropped from the file manager are uploaded, each with its bar, then added like chosen files; a dropped folder
-// says how to add it; Ctrl+V with a link opens «Añadir fuente» on it.
+// says how to add it; Ctrl+V with a link opens «Añadir fuente» on it. D235 (170 C): an unfolded folder has a filter («Todos · En la
+// carpeta · Ya no están · Excluidos»), a check box per episode (Shift+click takes a range) and, with a selection, a bar with its counts
+// and «Mantener y no avisar más», «Excluir del proyecto…» (or «Incluir de nuevo») and «Quitar del proyecto…».
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, upload } from '../api';
 import { useShell } from '../App';
 import { Bar, Button, Pill } from '../components';
 import { useConfirm } from '../confirm';
 import { bytes } from '../display';
-import { ErrorCodes, HostEventKinds, type PreparationState, type ProjectSourcesDto, type SourceDto, type SourceItemDto, type SourcesAddedDto } from '../generated/contracts';
-import { errorHelp, errorTitle, plural, t, tf, useLanguage } from '../i18n';
+import {
+  ErrorCodes, HostEventKinds, type PreparationState, type ProjectSourcesDto, type SourceDto, type SourceItemDto, type SourceItemsImpactDto, type SourcesAddedDto,
+} from '../generated/contracts';
+import { errorHelp, errorTitle, number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { MoreMenu } from '../menu';
 import { AddSourceDialog, MediaExtensions, skippedNotice, type PendingTracks } from './AddSourceDialog';
 import { SourceDetail } from './Detail';
 import { LanguageSelect } from './LanguageSelect';
+import { RemoveItemsDialog } from './RemoveItemsDialog';
 import {
   clock, heard, inPreparation, isAudio, itemError, itemState, kind as kindText, languageName, linkKind, progressText, total,
   trackUsed, unrecognized,
 } from './text';
 
 type Live = { progress?: number; stage?: PreparationState; stagePercent?: number };
+/** D235: what an unfolded folder lists. */
+type Filter = 'all' | 'inFolder' | 'gone' | 'excluded';
+
+function shows(filter: Filter, item: SourceItemDto): boolean {
+  if (filter === 'inFolder') return !item.gone && !item.excluded;
+  if (filter === 'gone') return item.gone && !item.excluded;
+  if (filter === 'excluded') return item.excluded;
+  return true;
+}
+
+/** D235: the selection's bar: its counts, asked of the Host a moment after it stops changing, and the three actions. */
+function BulkBar({ projectId, source, files, onKeep, onExclude, onInclude, onRemove }: {
+  projectId: string; source: SourceDto; files: SourceItemDto[]; onKeep: () => void; onExclude: () => void; onInclude: () => void; onRemove: () => void;
+}) {
+  const [impact, setImpact] = useState<{ key: string; value: SourceItemsImpactDto } | null>(null);
+  const key = files.map(f => f.id).join(',');
+  useEffect(() => {
+    let live = true;
+    const timer = window.setTimeout(() => {
+      api.itemsImpact(projectId, source.id, key.split(',')).then(value => { if (live) setImpact({ key, value }); }, () => undefined);
+    }, 150);
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [projectId, source.id, key]);
+  const counts = impact && impact.key === key
+    ? ' · ' + tf('Sources.Bulk.Counts', { phrases: number(impact.value.phrases), clips: number(impact.value.clips), composed: number(impact.value.composed) }) : '';
+  const canKeep = files.some(f => f.gone && !f.goneKept && !f.excluded);
+  const allExcluded = files.every(f => f.excluded);
+  return (
+    <div className="stack" style={{ gap: 8, padding: '4px 0 6px' }} data-testid="SourceBulkBar">
+      <div className="small secondary">{t('Sources.Bulk.Help')}</div>
+      <div className="bulk-bar">
+        <span className="grow" data-testid="SourceBulkText"><b>{plural('Sources.Bulk.Selected', files.length)}</b><span className="secondary">{counts}</span></span>
+        <span className="row" style={{ gap: 8 }}>
+          <Button onClick={onKeep} disabled={!canKeep} testId="SourceBulkKeep">{t('Sources.Bulk.Keep')}</Button>
+          {allExcluded
+            ? <Button onClick={onInclude} testId="SourceBulkInclude">{t('Sources.Bulk.Include')}</Button>
+            : <Button onClick={onExclude} testId="SourceBulkExclude">{t('Sources.Bulk.Exclude')}</Button>}
+          <Button kind="danger" onClick={onRemove} testId="SourceBulkRemove">{t('Sources.Bulk.Remove')}</Button>
+        </span>
+      </div>
+    </div>
+  );
+}
 type Upload = { id: string; name: string; size: number; sent: number; error: string | null };
 
 function failure(error: unknown): string {
@@ -91,6 +139,11 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [dragging, setDragging] = useState(false);
   const [confirmDialog, ask] = useConfirm();
+  // D235: each folder's filter, its selected files and the last one clicked (for Shift+click), and the open «Quitar del proyecto…».
+  const [filters, setFilters] = useState<Record<string, Filter>>({});
+  const [selected, setSelected] = useState<Record<string, string[]>>({});
+  const anchors = useRef<Record<string, string>>({});
+  const [removing, setRemoving] = useState<{ source: SourceDto; files: SourceItemDto[] } | null>(null);
   const known = useRef<Set<string> | null>(null);
   // Uploads go on when the tab or the page changes (review of L3.2); only what they show stops with the component.
   const uploadAbort = useRef(new AbortController());
@@ -202,6 +255,54 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
 
   const openOrigin = async (source: SourceDto) => {
     try { await api.reveal(source.origin); } catch (failed) { shell.showError(failed); }
+  };
+
+  // ------------------------------------------------------------------ D235 (170 C): several files of a folder
+
+  const filterOf = (source: SourceDto): Filter => filters[source.id] ?? 'all';
+  /** The selected files the folder's filter shows, in its order. */
+  const selectedOf = (source: SourceDto): SourceItemDto[] => {
+    const ids = new Set(selected[source.id] ?? []);
+    return source.items.filter(i => ids.has(i.id) && shows(filterOf(source), i));
+  };
+  const setFilter = (source: SourceDto, filter: Filter) => {
+    setFilters(current => ({ ...current, [source.id]: filter }));
+    setSelected(current => ({ ...current, [source.id]: [] }));
+    delete anchors.current[source.id];
+  };
+  const toggleItem = (source: SourceDto, item: SourceItemDto, range: boolean) => {
+    const shown = source.items.filter(i => shows(filterOf(source), i));
+    const current = new Set(selectedOf(source).map(i => i.id));
+    const value = !current.has(item.id);
+    const from = shown.findIndex(i => i.id === anchors.current[source.id]);
+    const to = shown.findIndex(i => i.id === item.id);
+    if (range && from >= 0 && to >= 0) {
+      for (let i = Math.min(from, to); i <= Math.max(from, to); i++) { if (value) current.add(shown[i]!.id); else current.delete(shown[i]!.id); }
+    } else if (value) current.add(item.id); else current.delete(item.id);
+    anchors.current[source.id] = item.id;
+    setSelected(all => ({ ...all, [source.id]: [...current] }));
+  };
+  const toggleAll = (source: SourceDto) => {
+    const shown = source.items.filter(i => shows(filterOf(source), i));
+    const all = shown.length > 0 && shown.every(i => (selected[source.id] ?? []).includes(i.id));
+    setSelected(current => ({ ...current, [source.id]: all ? [] : shown.map(i => i.id) }));
+    delete anchors.current[source.id];
+  };
+  const keepItems = async (source: SourceDto) => {
+    try { accept(await api.keepGoneItems(projectId, source.id, selectedOf(source).map(i => i.id))); }
+    catch (failed) { setError(failure(failed)); }
+  };
+  const includeItems = async (source: SourceDto) => {
+    try { accept(await api.setItemsExcluded(projectId, source.id, selectedOf(source).map(i => i.id), false)); }
+    catch (failed) { setError(failure(failed)); }
+  };
+  const excludeItems = async (source: SourceDto) => {
+    const ids = selectedOf(source).map(i => i.id);
+    await ask({
+      caption: t('Sources.Exclude.Caption'), question: plural('Sources.Exclude.Question', ids.length), consequence: t('Sources.Exclude.Text'),
+      action: t('Sources.Exclude.Action'), danger: false,
+      run: async () => accept(await api.setItemsExcluded(projectId, source.id, ids, true)),
+    });
   };
 
   // ------------------------------------------------------------------ dropped files (D157) and a pasted link
@@ -359,6 +460,7 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
             {folder && !source.originUnavailable && <span className="watch" title={t('Sources.Watched.Tooltip')} data-testid="SourceWatched"><Icon name="eye" size={12} color="var(--active)" />{t('Sources.Watched')}</span>}
             {folder && source.originUnavailable && <span className="watch off" title={t('Sources.Unavailable.Tooltip')} data-testid="SourceUnavailable"><Icon name="eye" size={12} color="var(--warning)" />{t('Sources.Unavailable')}</span>}
           </span>
+          {folder && source.goneNotice > 0 && <div className="warn-text" style={{ paddingLeft: 52, marginTop: 3 }} data-testid="SourceGoneNotice">{plural('Sources.Gone.Notice', source.goneNotice)}</div>}
         </td>
         <td className="tnum">{total(duration)}</td>
         <td>
@@ -391,13 +493,46 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
         </td>
       </tr>,
     );
-    if (open) for (const item of source.items) {
+    const filter = filterOf(source);
+    const shown = open ? source.items.filter(i => shows(filter, i)) : [];
+    const chosen = open ? selectedOf(source) : [];
+    const chosenIds = new Set(chosen.map(i => i.id));
+    if (open) {
+      const count = (f: Filter) => number(source.items.filter(i => shows(f, i)).length);
+      const segments: [Filter, string, string][] = [
+        ['all', tf('Sources.Filter.All', { count: count('all') }), 'SourceFilterAll'],
+        ['inFolder', tf('Sources.Filter.InFolder', { count: count('inFolder') }), 'SourceFilterInFolder'],
+        ['gone', tf('Sources.Filter.Gone', { count: count('gone') }), 'SourceFilterGone'],
+        ['excluded', tf('Sources.Filter.Excluded', { count: count('excluded') }), 'SourceFilterExcluded'],
+      ];
+      const all = shown.length > 0 && shown.every(i => chosenIds.has(i.id));
+      rows.push(
+        <tr key={source.id + '#tools'} className="child tools" data-testid="SourceItemsTools">
+          <td colSpan={6}>
+            <span className="row" style={{ gap: 12, paddingLeft: 26 }}>
+              <input type="checkbox" className="pick" checked={all} ref={e => { if (e) e.indeterminate = !all && chosen.length > 0; }} onChange={() => toggleAll(source)}
+                title={t('Sources.Select.All')} aria-label={t('Sources.Select.All')} data-testid="SourceSelectAll" />
+              <span className="segment" role="group" aria-label={t('Sources.Filter.Label')}>
+                {segments.map(([value, text, testId]) => (
+                  <button key={value} type="button" className={filter === value ? 'on' : ''} aria-pressed={filter === value} onClick={() => setFilter(source, value)} data-testid={testId}>{text}</button>
+                ))}
+              </span>
+              <span className="small muted">{t('Sources.Select.Hint')}</span>
+            </span>
+          </td>
+        </tr>,
+      );
+      if (shown.length === 0) rows.push(<tr key={source.id + '#empty'} className="child"><td colSpan={6}><span className="small muted" style={{ paddingLeft: 52 }}>{t('Sources.Filter.Empty')}</span></td></tr>);
+    }
+    for (const item of shown) {
       const fileDoubtful = item.language.doubtful;
       const fileHasLanguage = item.audioPath !== null || item.language.code !== null;
       rows.push(
-        <tr key={item.id} className="child" data-testid="SourceFileRow" data-name={item.name}>
+        <tr key={item.id} className={'child' + (chosenIds.has(item.id) ? ' picked' : '')} data-testid="SourceFileRow" data-name={item.name}>
           <td>
-            <span className="row" style={{ gap: 8, paddingLeft: 52 }}>
+            <span className="row" style={{ gap: 8, paddingLeft: 26 }}>
+              <input type="checkbox" className="pick" checked={chosenIds.has(item.id)} onChange={() => undefined}
+                onClick={e => toggleItem(source, item, e.shiftKey)} aria-label={tf('Sources.Select.Item', { name: item.name })} data-testid="SourceItemSelect" />
               <span className="ellipsis">{item.name}</span>
               {item.addedByWatch && item.state !== 'Ready' && <span className="tag new">{t('Sources.New')}</span>}
             </span>
@@ -416,12 +551,22 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
               )}
             </span>
           </td>
-          <td><StateCell item={item} live={live[item.id]} toolsReady={toolsReady} /></td>
+          <td>{item.excluded ? <Pill testId="SourceItemExcluded">{t('Sources.Item.Excluded')}</Pill>
+            : item.gone ? <Pill kind="warn" testId="SourceItemGone">{t('Sources.Item.Gone')}</Pill>
+              : <StateCell item={item} live={live[item.id]} toolsReady={toolsReady} />}</td>
           <td style={{ maxWidth: 260 }}><Voices items={[item]} /></td>
           <td />
         </tr>,
       );
     }
+    if (chosen.length > 0) rows.push(
+      <tr key={source.id + '#bulk'} className="child bulk">
+        <td colSpan={6}>
+          <BulkBar projectId={projectId} source={source} files={chosen} onKeep={() => void keepItems(source)} onExclude={() => void excludeItems(source)}
+            onInclude={() => void includeItems(source)} onRemove={() => setRemoving({ source, files: chosen })} />
+        </td>
+      </tr>,
+    );
   }
 
   return (
@@ -480,6 +625,10 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
       )}
       {dialog}
       {confirmDialog}
+      {removing && (
+        <RemoveItemsDialog projectId={projectId} source={removing.source} files={removing.files} onClose={() => setRemoving(null)}
+          onDone={result => { setRemoving(null); if (result) { accept(result); onCountChanged(); } }} />
+      )}
     </div>
   );
 }

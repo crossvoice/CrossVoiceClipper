@@ -82,6 +82,11 @@ public static class Icons
     /// <summary>S10: a technical problem (a wrench).</summary>
     public static readonly Geometry Wrench = G("M14.5,5.5 a4,4 0 0 0 5,5 L12,18 a2.1,2.1 0 0 1 -3,-3 l7.5,-7.5 M14.5,5.5 L17,3 l4,4 l-2.5,2.5");
 
+    // Slice N2 (docs/design/n2-phrase-composer-20261210/build.py): composed lines, «A la Biblioteca» and «Otras tres».
+    public static readonly Geometry Puzzle = G("M10,4 a2,2 0 1 1 4,0 v2 h4 v4 h-2 a2,2 0 1 0 0,4 h2 v4 h-4 v-2 a2,2 0 1 0 -4,0 v2 H6 v-4 h2 a2,2 0 1 0 0,-4 H6 V6 h4 z");
+    public static readonly Geometry Save = G("M5,4 h11 l3,3 v13 H5 z M8,4 v5 h7 V4 M8,20 v-6 h8 v6");
+    public static readonly Geometry Shuffle = G("M4,7 h3 l10,10 h3 M4,17 h3 l3,-3 M14,10 l3,-3 h3 M18,5 l2,2 l-2,2 M18,15 l2,2 l-2,2");
+
     static Geometry G(string data)
     {
         var geometry = Geometry.Parse(data);

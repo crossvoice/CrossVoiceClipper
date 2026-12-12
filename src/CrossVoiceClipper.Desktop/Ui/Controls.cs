@@ -117,6 +117,19 @@ public static class Converters
     public static readonly IValueConverter NotNullToVisible = new Lambda(v => v is null ? Visibility.Collapsed : Visibility.Visible);
     public static readonly IValueConverter NullToVisible = new Lambda(v => v is null ? Visibility.Visible : Visibility.Collapsed);
     public static readonly IValueConverter Not = new Lambda(v => v is not true);
+    /// <summary>N2 (163 A): a width's 16:9 height, for the video frame of «Vídeo del momento».</summary>
+    public static readonly IValueConverter SixteenByNine = new Lambda(v => v is double width && width > 0 ? width * 9 / 16 : 180.0);
+
+    /// <summary>D224: a card's answer button, hidden while «+ Otro personaje» is a name field (values: IsAdd, IsNaming).</summary>
+    public static readonly IMultiValueConverter DeckAnswerVisible = new MultiLambda(v => v is [true, true] ? Visibility.Collapsed : Visibility.Visible);
+    /// <summary>D224: the name field in place of «+ Otro personaje» while naming (values: IsAdd, IsNaming).</summary>
+    public static readonly IMultiValueConverter DeckNameVisible = new MultiLambda(v => v is [true, true] ? Visibility.Visible : Visibility.Collapsed);
+
+    sealed class MultiLambda(Func<object?[], object> convert) : IMultiValueConverter
+    {
+        public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture) => convert(values);
+        public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) => [];
+    }
 
     sealed class Lambda(Func<object?, object> convert) : IValueConverter
     {

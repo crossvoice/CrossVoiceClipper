@@ -155,6 +155,8 @@ public static class HostEventKinds
     public const string ExtractionProgress = "extraction.progress";
     /// <summary>A file's «Modelo local» box changed: a response finished or the model's activity moved.</summary>
     public const string ExtractionConsole = "extraction.console";
+    /// <summary>D229: a running Compositor request moved (a round started, was written or reviewed) or ended; data: project.</summary>
+    public const string ComposerProgress = "composer.progress";
     /// <summary>A project's clips changed: a file's clips were stored or translated (S5); data: project.</summary>
     public const string ClipsChanged = "clips.changed";
     /// <summary>Export profiles, the export folder, or a project's export changed (S8); data: project, when it is one.</summary>

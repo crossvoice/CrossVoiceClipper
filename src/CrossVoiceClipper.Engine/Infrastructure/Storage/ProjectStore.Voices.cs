@@ -29,7 +29,8 @@ internal sealed record PhraseRecord(
     float[]? Vector,
     bool Unstable,
     int? Group,
-    int? SampleRank)
+    int? SampleRank,
+    float[]? Style = null)
 {
     public long DurationMs => EndMs - StartMs;
 }
@@ -48,7 +49,8 @@ internal sealed record LabelRecord(
     long EndMs,
     string Text,
     float[]? Vector,
-    DateTimeOffset LabeledUtc);
+    DateTimeOffset LabeledUtc,
+    float[]? Style = null);
 
 /// <summary>«Todo el audio de esta fuente es de X» (D85).</summary>
 internal sealed record AnswerRecord(Guid ItemId, Guid VoiceId, DateTimeOffset AnsweredUtc);
@@ -77,6 +79,7 @@ internal sealed record ProjectVoicesData(
 internal static partial class ProjectStore
 {
     const int VoicesVersion = 5;
+    const int StyleVersion = 11;
 
     /// <summary>The project's preparations and voices; a project from before S4 has none. Read without
     /// migrating. A value this Clipper cannot read is a typed <see cref="ErrorCodes.ProjectUnreadable"/>.</summary>
@@ -92,29 +95,45 @@ internal static partial class ProjectStore
     static ProjectVoicesData ReadVoicesCore(string projectFolder, bool withVectors) => SqliteStore.Guard("voices read", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
-        if (SqliteStore.CurrentVersion(connection) < VoicesVersion) return ProjectVoicesData.Empty;
+        var version = SqliteStore.CurrentVersion(connection);
+        if (version < VoicesVersion) return ProjectVoicesData.Empty;
+        // D234: the style travels with the fingerprints; a project from before it has none yet.
+        var style = withVectors && version >= StyleVersion ? "style" : "NULL";
         var preparations = Query(connection, """
             SELECT item_id, identity, state, error_code, error_args, language, speech_ms, largest_share, prepared_utc FROM preparations;
             """, r => new PreparationRecord(Guid.Parse(r.GetString(0)), r.GetString(1), Enum.Parse<PreparationState>(r.GetString(2)),
             NullableString(r, 3), ReadArgs(NullableString(r, 4)), NullableString(r, 5), r.GetInt64(6), r.GetDouble(7), Utc(r.GetString(8))));
         var phrases = Query(connection, $"""
-            SELECT id, item_id, start_ms, end_ms, text, quality, {(withVectors ? "embedding" : "NULL")}, unstable, voice_group, sample_rank
+            SELECT id, item_id, start_ms, end_ms, text, quality, {(withVectors ? "embedding" : "NULL")}, unstable, voice_group, sample_rank, {style}
             FROM phrases ORDER BY item_id, start_ms;
             """, r => new PhraseRecord(r.GetString(0), Guid.Parse(r.GetString(1)), r.GetInt64(2), r.GetInt64(3), r.GetString(4), r.GetDouble(5),
             r.IsDBNull(6) ? null : VoiceMath.FromBytes((byte[])r.GetValue(6)), r.GetInt64(7) != 0,
-            r.IsDBNull(8) ? null : r.GetInt32(8), r.IsDBNull(9) ? null : r.GetInt32(9)));
+            r.IsDBNull(8) ? null : r.GetInt32(8), r.IsDBNull(9) ? null : r.GetInt32(9), r.IsDBNull(10) ? null : VoiceMath.FromBytes((byte[])r.GetValue(10))));
         var voices = Query(connection, "SELECT id, name, position, created_utc, min_similarity, margin FROM voices ORDER BY position;",
             r => new VoiceRecord(Guid.Parse(r.GetString(0)), r.GetString(1), r.GetInt32(2), Utc(r.GetString(3)),
                 r.IsDBNull(4) ? null : r.GetDouble(4), r.IsDBNull(5) ? null : r.GetDouble(5)));
-        var labels = Query(connection, """
-            SELECT phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc FROM phrase_labels ORDER BY labeled_utc;
+        var labels = Query(connection, $"""
+            SELECT phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc, {(version >= StyleVersion ? "style" : "NULL")}
+            FROM phrase_labels ORDER BY labeled_utc;
             """, r => new LabelRecord(r.GetString(0), Guid.Parse(r.GetString(1)), Enum.Parse<PhraseLabelKind>(r.GetString(2)),
             r.IsDBNull(3) ? null : Guid.Parse(r.GetString(3)), r.GetInt64(4), r.GetInt64(5), r.GetString(6),
-            r.IsDBNull(7) ? null : VoiceMath.FromBytes((byte[])r.GetValue(7)), Utc(r.GetString(8))));
+            r.IsDBNull(7) ? null : VoiceMath.FromBytes((byte[])r.GetValue(7)), Utc(r.GetString(8)),
+            r.IsDBNull(9) ? null : VoiceMath.FromBytes((byte[])r.GetValue(9))));
         var answers = Query(connection, "SELECT item_id, voice_id, answered_utc FROM source_answers;",
             r => new AnswerRecord(Guid.Parse(r.GetString(0)), Guid.Parse(r.GetString(1)), Utc(r.GetString(2))));
         var flags = Query(connection, "SELECT item_id, flag FROM item_flags;", r => (Guid.Parse(r.GetString(0)), r.GetString(1)));
         return new ProjectVoicesData(preparations, phrases, voices, labels, answers, flags);
+    });
+
+    /// <summary>D231: the characters alone, in their order, without phrases or labels (the Library, a decision, an export: reading every
+    /// phrase took 145 ms of Futurama's Library read).</summary>
+    public static IReadOnlyList<VoiceRecord> ReadVoiceList(string projectFolder) => SqliteStore.Guard("voices read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < VoicesVersion) return (IReadOnlyList<VoiceRecord>)[];
+        return Query(connection, "SELECT id, name, position, created_utc, min_similarity, margin FROM voices ORDER BY position;",
+            r => new VoiceRecord(Guid.Parse(r.GetString(0)), r.GetString(1), r.GetInt32(2), Utc(r.GetString(3)),
+                r.IsDBNull(4) ? null : r.GetDouble(4), r.IsDBNull(5) ? null : r.GetDouble(5)));
     });
 
     /// <summary>The preparations alone, without phrases (the worker's scan and «Reintentar»).</summary>
@@ -140,14 +159,17 @@ internal static partial class ProjectStore
             Run(connection, transaction, "DELETE FROM phrases WHERE item_id = $id;", ("$id", item));
             foreach (var phrase in phrases)
                 Run(connection, transaction, """
-                    INSERT INTO phrases (id, item_id, start_ms, end_ms, text, quality, embedding, unstable, voice_group, sample_rank)
-                    VALUES ($id, $item, $start, $end, $text, $quality, $vector, $unstable, $group, $rank)
+                    INSERT INTO phrases (id, item_id, start_ms, end_ms, text, quality, embedding, unstable, voice_group, sample_rank, style)
+                    VALUES ($id, $item, $start, $end, $text, $quality, $vector, $unstable, $group, $rank, $style)
                     ON CONFLICT(id) DO NOTHING;
                     """, ("$id", phrase.Id), ("$item", item), ("$start", phrase.StartMs), ("$end", phrase.EndMs), ("$text", phrase.Text),
                     ("$quality", phrase.Quality), ("$vector", phrase.Vector is null ? null : VoiceMath.ToBytes(phrase.Vector)),
-                    ("$unstable", phrase.Unstable ? 1 : 0), ("$group", phrase.Group), ("$rank", phrase.SampleRank));
+                    ("$unstable", phrase.Unstable ? 1 : 0), ("$group", phrase.Group), ("$rank", phrase.SampleRank),
+                    ("$style", phrase.Style is null ? null : VoiceMath.ToBytes(phrase.Style)));
+            // D234: a label whose phrase came back keeps its style (same audio, same span), or takes the phrase's when it has one.
             Run(connection, transaction, """
-                UPDATE phrase_labels SET embedding = (SELECT p.embedding FROM phrases p WHERE p.id = phrase_labels.phrase_id)
+                UPDATE phrase_labels SET embedding = (SELECT p.embedding FROM phrases p WHERE p.id = phrase_labels.phrase_id),
+                    style = COALESCE((SELECT p.style FROM phrases p WHERE p.id = phrase_labels.phrase_id), style)
                 WHERE item_id = $item AND EXISTS (SELECT 1 FROM phrases p WHERE p.id = phrase_labels.phrase_id AND p.embedding IS NOT NULL);
                 """, ("$item", item));
             // S5: the phrases' words and the file's special-sound windows.
@@ -210,6 +232,9 @@ internal static partial class ProjectStore
                 reasons = CASE WHEN reasons = '' THEN 'voice' WHEN ',' || reasons || ',' LIKE '%,voice,%' THEN reasons ELSE reasons || ',voice' END
             WHERE voice_id = $id;
             """, ("$id", Id(voiceId)));
+        // N2: its composed clips wait again; the foreign key leaves them without character.
+        if (SqliteStore.CurrentVersion(connection) >= ComposedVersion)
+            Run(connection, transaction, "UPDATE composed_clips SET state = 'Pending', reviewed = 0 WHERE voice_id = $id AND state = 'Published';", ("$id", Id(voiceId)));
         Run(connection, transaction, "DELETE FROM voices WHERE id = $id;", ("$id", Id(voiceId)));
     });
 
@@ -225,11 +250,62 @@ internal static partial class ProjectStore
             Run(connection, transaction, "DELETE FROM phrase_labels WHERE phrase_id = $id;", ("$id", phraseId));
             if (label is null) return;
             Run(connection, transaction, """
-                INSERT INTO phrase_labels (phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc)
-                VALUES ($phrase, $item, $kind, $voice, $start, $end, $text, $vector, $utc);
+                INSERT INTO phrase_labels (phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc, style)
+                VALUES ($phrase, $item, $kind, $voice, $start, $end, $text, $vector, $utc, $style);
                 """, ("$phrase", label.PhraseId), ("$item", Id(label.ItemId)), ("$kind", label.Kind.ToString()),
                 ("$voice", label.VoiceId is { } v ? Id(v) : null), ("$start", label.StartMs), ("$end", label.EndMs), ("$text", label.Text),
-                ("$vector", label.Vector is null ? null : VoiceMath.ToBytes(label.Vector)), ("$utc", Text(label.LabeledUtc)));
+                ("$vector", label.Vector is null ? null : VoiceMath.ToBytes(label.Vector)), ("$utc", Text(label.LabeledUtc)),
+                ("$style", label.Style is null ? null : VoiceMath.ToBytes(label.Style)));
+        });
+
+    /// <summary>D234: the spans whose style is still missing, by file: phrases with a fingerprint, and labels (but «Varias
+    /// voces») whose own phrase is gone. Read without migrating; before the style column, every phrase with a fingerprint.</summary>
+    public static IReadOnlyDictionary<Guid, List<(string Id, long StartMs, long EndMs)>> ReadMissingStyles(string projectFolder) => SqliteStore.Guard("styles read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        var version = SqliteStore.CurrentVersion(connection);
+        var result = new Dictionary<Guid, List<(string, long, long)>>();
+        if (version < VoicesVersion) return (IReadOnlyDictionary<Guid, List<(string, long, long)>>)result;
+        var rows = Query(connection, version >= StyleVersion
+            ? """
+              SELECT item_id, id, start_ms, end_ms FROM phrases WHERE style IS NULL AND embedding IS NOT NULL
+              UNION ALL
+              SELECT item_id, phrase_id, start_ms, end_ms FROM phrase_labels l
+              WHERE style IS NULL AND embedding IS NOT NULL AND kind <> 'Mixed' AND NOT EXISTS (SELECT 1 FROM phrases p WHERE p.id = l.phrase_id);
+              """
+            : "SELECT item_id, id, start_ms, end_ms FROM phrases WHERE embedding IS NOT NULL;",
+            r => (Item: Guid.Parse(r.GetString(0)), Id: r.GetString(1), Start: r.GetInt64(2), End: r.GetInt64(3)));
+        foreach (var row in rows)
+        {
+            if (!result.TryGetValue(row.Item, out var list)) result[row.Item] = list = [];
+            list.Add((row.Id, row.Start, row.End));
+        }
+        foreach (var list in result.Values) list.Sort((a, b) => a.Item2.CompareTo(b.Item2));
+        return result;
+    });
+
+    /// <summary>D234: stores worked-out styles, on the phrase and on its label, in one transaction.</summary>
+    public static void SaveStyles(string projectFolder, IReadOnlyList<(string Id, float[] Style)> styles) =>
+        Write(projectFolder, "styles write", (connection, transaction) =>
+        {
+            using var phrase = connection.CreateCommand();
+            phrase.Transaction = transaction;
+            phrase.CommandText = "UPDATE phrases SET style = $style WHERE id = $id;";
+            var phraseId = phrase.Parameters.Add("$id", SqliteType.Text);
+            var phraseStyle = phrase.Parameters.Add("$style", SqliteType.Blob);
+            using var label = connection.CreateCommand();
+            label.Transaction = transaction;
+            label.CommandText = "UPDATE phrase_labels SET style = $style WHERE phrase_id = $id;";
+            var labelId = label.Parameters.Add("$id", SqliteType.Text);
+            var labelStyle = label.Parameters.Add("$style", SqliteType.Blob);
+            foreach (var (id, style) in styles)
+            {
+                var bytes = VoiceMath.ToBytes(style);
+                phraseId.Value = labelId.Value = id;
+                phraseStyle.Value = labelStyle.Value = bytes;
+                phrase.ExecuteNonQuery();
+                label.ExecuteNonQuery();
+            }
         });
 
     /// <summary>«Todo el audio de esta fuente es de X» (D85); null removes the answer. With

@@ -7,20 +7,24 @@ import { Button, Dialog, DialogHead, ErrorText } from './components';
 import { errorHelp, errorTitle, t } from './i18n';
 
 export type ConfirmRequest = {
-  caption: string; question: string; consequence: string; action: string; danger: boolean; run: () => Promise<void>;
+  caption: string; question: string; consequence: string; action: string; danger: boolean; run: (choice: string | null) => Promise<void>;
   /** The cancel button's text, «Cancelar» by default (L3.4: «Seguir extrayendo», 61 sheet case 3). */
   keep?: string;
+  /** A choice the action takes (D217: «De quién» of «Volver a componer»): the first option by default; the consequence follows it. */
+  choice?: { label: string; options: { value: string; label: string }[]; consequence: (value: string) => string };
 };
 
 function ConfirmDialog({ request, onDone }: { request: ConfirmRequest; onDone: (done: boolean) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [choice, setChoice] = useState<string | null>(request.choice?.options[0]?.value ?? null);
+  const consequence = request.choice && choice !== null ? request.choice.consequence(choice) : request.consequence;
   const act = async () => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      await request.run();
+      await request.run(choice);
       onDone(true);
     } catch (failure) {
       const code = failure instanceof ApiError ? failure.code : 'unexpected';
@@ -32,7 +36,15 @@ function ConfirmDialog({ request, onDone }: { request: ConfirmRequest; onDone: (
   return (
     <Dialog onClose={() => onDone(false)} busy={busy} width={600} label={request.caption} testId="ConfirmDialog">
       <DialogHead eyebrow={request.caption} title={request.question} onClose={() => onDone(false)} busy={busy} />
-      {request.consequence && <p className="secondary" style={{ marginTop: 10, lineHeight: 1.5 }} data-testid="ConfirmText">{request.consequence}</p>}
+      {request.choice && (
+        <div style={{ marginTop: 12 }}>
+          <label className="label" htmlFor="confirm-choice">{request.choice.label}</label>
+          <select id="confirm-choice" className="field" value={choice ?? ''} onChange={e => setChoice(e.target.value)} disabled={busy} data-testid="ConfirmChoice">
+            {request.choice.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
+      )}
+      {consequence && <p className="secondary" style={{ marginTop: 10, lineHeight: 1.5 }} data-testid="ConfirmText">{consequence}</p>}
       <div style={{ marginTop: 10 }}><ErrorText message={error} testId="ConfirmError" /></div>
       <div className="dialog-actions">
         <Button onClick={() => onDone(false)} disabled={busy} autoFocus testId="ConfirmCancel">{request.keep ?? t('Common.Cancel')}</Button>

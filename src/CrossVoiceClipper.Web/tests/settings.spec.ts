@@ -50,7 +50,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('Strictness_strict')).toHaveAttribute('aria-checked', 'false');
       await page.getByTestId('SettingsClipSeconds').fill('20');
       await expect(page.getByTestId('SettingsClipSecondsText')).toHaveText('20 s');
-      await page.locator('.toggle-row').click();
+      await page.locator('.toggle-row').filter({ has: page.getByTestId('SettingsNoiseReduction') }).click();
       await expect(page.getByTestId('SettingsNoiseReduction')).not.toBeChecked();
       await shot(page, `35B-processing-${language}`);
       await page.waitForTimeout(800);

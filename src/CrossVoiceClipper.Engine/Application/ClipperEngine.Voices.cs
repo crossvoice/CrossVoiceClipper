@@ -145,7 +145,7 @@ public sealed partial class ClipperEngine
         var sourceOf = sources.Sources.ToDictionary(s => s.Id);
         var current = new HashSet<Guid>();
         foreach (var item in sources.Items)
-            if (item.State == SourceItemState.Ready && sourceOf.TryGetValue(item.SourceId, out var source)
+            if (item.State == SourceItemState.Ready && !item.Excluded && sourceOf.TryGetValue(item.SourceId, out var source)
                 && preparations.TryGetValue(item.Id, out var preparation) && preparation.State == PreparationState.Prepared && IsCurrent(source, item, preparation))
                 current.Add(item.Id);
         var voices = data.Voices.ToDictionary(v => v.Id);
@@ -159,6 +159,8 @@ public sealed partial class ClipperEngine
             : (AutoStrictness.Minimum(referencesOf[v.Id], others, defaults.VoiceMinSimilarity), defaults.VoiceMargin, true));
         var models = data.Voices.ToDictionary(v => v.Id, v => new VoiceModel(v.Id, referencesOf[v.Id], strictness[v.Id].Item1, strictness[v.Id].Item2));
         var usable = models.Values.Where(m => m.References.Count >= VoiceRules.MinReferences).ToList();
+        // D234: between characters, the project's classifier decides some of the phrases recognition leaves doubtful.
+        var classifier = ClassifierFor(data, usable);
         var labels = data.Labels.ToDictionary(l => l.PhraseId);
         var answers = data.Answers.ToDictionary(a => a.ItemId);
         var phraseVoice = new Dictionary<string, Guid?>();
@@ -176,6 +178,8 @@ public sealed partial class ClipperEngine
             else if (phrase.Vector is not null)
             {
                 var match = VoiceMatcher.Match(phrase.Vector, usable, others);
+                if (classifier is not null && match.BestId is { } likeliest)
+                    match = VoiceClassifier.Combine(match, models.GetValueOrDefault(likeliest), phrase.Vector, phrase.Style, classifier);
                 matches[phrase.Id] = match;
                 voice = match.VoiceId;
             }
@@ -200,6 +204,44 @@ public sealed partial class ClipperEngine
         };
         foreach (var item in Questions(recognition)) recognition.Asking.Add(item);
         return recognition;
+    }
+
+    readonly object _classifierSync = new();
+    readonly List<(string Key, VoiceClassifier? Value)> _classifiers = [];
+
+    /// <summary>D234: the classifier trained on the project's answered phrases (references and «con ruido» for their
+    /// character, «No es de la lista» for none) that have a fingerprint and a style; null below its minimum. The last few
+    /// are kept by what they were trained on, so recognition rebuilt for another reason (a file prepared, the meter's
+    /// recognition before the last answers, a strictness tried) does not train again.</summary>
+    VoiceClassifier? ClassifierFor(ProjectVoicesData data, IReadOnlyList<VoiceModel> usable)
+    {
+        var samples = data.Labels
+            .Where(l => l.Vector is not null && l.Style is not null && l.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy or PhraseLabelKind.Other
+                && (l.Kind == PhraseLabelKind.Other || l.VoiceId is not null))
+            .Select(l => new ClassifierSample(l.Vector!, l.Style!, l.Kind == PhraseLabelKind.Other ? null : l.VoiceId, l.ItemId))
+            .ToList();
+        if (usable.Count < 2 || samples.Count(s => s.Voice is null) < VoiceClassifier.MinAnswers) return null;
+        var characters = usable.Select(m => m.Id).Order().ToList();
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (var id in characters) hash.AppendData(id.ToByteArray());
+        foreach (var s in samples.OrderBy(s => s.Group).ThenBy(s => s.Voice).ThenBy(s => s.Vector[0]))
+        {
+            hash.AppendData(s.Group.ToByteArray());
+            hash.AppendData((s.Voice ?? Guid.Empty).ToByteArray());
+            hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(s.Vector.AsSpan()));
+            hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(s.Style.AsSpan()));
+        }
+        var key = Convert.ToHexString(hash.GetHashAndReset());
+        lock (_classifierSync)
+            foreach (var (k, value) in _classifiers)
+                if (k == key) return value;
+        var trained = VoiceClassifier.Train(samples, characters);
+        lock (_classifierSync)
+        {
+            _classifiers.Add((key, trained));
+            if (_classifiers.Count > 4) _classifiers.RemoveAt(0);
+        }
+        return trained;
     }
 
     /// <summary>Files that ask the single-voice question (D85): one voice holds nearly all their speech,
@@ -275,6 +317,20 @@ public sealed partial class ClipperEngine
     internal IReadOnlyDictionary<string, Guid?> PhraseVoices(Guid projectId)
     {
         lock (_sync) return RecognitionFor(projectId, ProjectFolder(projectId)).PhraseVoice;
+    }
+
+    /// <summary>D234: what automatic recognition said about each phrase nobody labeled or answered (the live check
+    /// compares two runs).</summary>
+    internal IReadOnlyDictionary<string, VoiceMatch> PhraseMatches(Guid projectId)
+    {
+        lock (_sync) return RecognitionFor(projectId, ProjectFolder(projectId)).Matches;
+    }
+
+    /// <summary>D234: recognition and the trained classifiers are forgotten, so the next read builds them again (timings).</summary>
+    internal void ForgetRecognition()
+    {
+        InvalidateRecognition();
+        lock (_classifierSync) _classifiers.Clear();
     }
 
     /// <summary>What a strictness would recognize for one character, before it is chosen (D87 point 8).</summary>
@@ -577,7 +633,8 @@ public sealed partial class ClipperEngine
                 }
             }
             var label = phrase is not null
-                ? new LabelRecord(phrase.Id, phrase.ItemId, request.Kind.Value, voiceId, phrase.StartMs, phrase.EndMs, phrase.Text, phrase.Vector, _time.GetUtcNow())
+                ? new LabelRecord(phrase.Id, phrase.ItemId, request.Kind.Value, voiceId, phrase.StartMs, phrase.EndMs, phrase.Text, phrase.Vector, _time.GetUtcNow(),
+                    phrase.Style)
                 : existing! with { Kind = request.Kind.Value, VoiceId = voiceId, LabeledUtc = _time.GetUtcNow() };
             ProjectStore.SetLabel(folder, phraseId, label, created);
             if (created is not null) Log(DiagnosticLevels.Info, EventCodes.VoiceAdded, ClipperException.Arg("name", created.Name));

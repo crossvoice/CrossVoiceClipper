@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Input;
 using CrossVoiceClipper.Desktop.Localization;
 using CrossVoiceClipper.Engine.Client;
@@ -10,6 +11,7 @@ namespace CrossVoiceClipper.Desktop.Views;
 public partial class ConfirmDialog : Window
 {
     readonly Func<Task> _action;
+    Func<int, string>? _consequenceFor;
     bool _busy;
 
     public ConfirmDialog(string caption, string question, string consequence, string action, bool danger, Func<Task> run, string? cancel = null)
@@ -26,6 +28,26 @@ public partial class ConfirmDialog : Window
         ActionText.Foreground = (System.Windows.Media.Brush)FindResource(danger ? "Clipper.Error" : "Clipper.OnAccent");
         Loaded += (_, _) => CancelButton.Focus();
         Closing += (_, e) => e.Cancel = _busy && DialogResult != true;
+    }
+
+    /// <summary>A choice under the question, the first option chosen; <paramref name="consequenceFor"/> gives the text for each.</summary>
+    public ConfirmDialog(string caption, string question, string action, bool danger, string choiceLabel, IReadOnlyList<string> choices,
+        Func<int, string> consequenceFor, Func<int, Task> run) : this(caption, question, consequenceFor(0), action, danger, () => Task.CompletedTask)
+    {
+        _consequenceFor = consequenceFor;
+        _action = () => run(Math.Max(0, Choice.SelectedIndex));
+        ChoiceLabel.Text = choiceLabel;
+        Choice.ItemsSource = choices;
+        Choice.SelectedIndex = 0;
+        AutomationProperties.SetName(Choice, choiceLabel);
+        ChoicePanel.Visibility = Visibility.Visible;
+    }
+
+    void ChoiceChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_consequenceFor is null || Choice.SelectedIndex < 0) return;
+        Consequence.Text = _consequenceFor(Choice.SelectedIndex);
+        Consequence.Visibility = Consequence.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     async void ActionClick(object sender, RoutedEventArgs e)

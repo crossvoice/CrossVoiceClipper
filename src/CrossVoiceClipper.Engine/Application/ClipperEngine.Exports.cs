@@ -295,7 +295,7 @@ public sealed partial class ClipperEngine
         var destination = Path.Combine(exportRoot, project.FolderName, ExportNames.FolderName(profile?.Name ?? "Export"));
         var folderKey = FolderKey(destination);
 
-        var voices = ProjectStore.ReadVoices(folder, withVectors: false).Voices.OrderBy(v => v.Position).ToList();
+        var voices = ProjectStore.ReadVoiceList(folder).OrderBy(v => v.Position).ToList();
         var link = project.Record.Template;
         var template = link is null ? null : _app.GetTemplate(link.TemplateId);
         HashSet<string> enabled = template is null || link is null ? [] : ProjectSwitches.Enabled(template.Categories, link.Switches);
@@ -303,7 +303,11 @@ public sealed partial class ClipperEngine
         var categoryById = categories.ToDictionary(c => c.Id);
         var voiceTokens = Tokens(voices.Select(v => (v.Id, v.Name)).ToList(), "Character");
         var categoryTokens = Tokens((template?.Categories ?? []).Select(c => (c.Id, c.Name)).ToList(), "Category");
-        var clips = ProjectStore.ReadClips(folder);
+        // N2: composed clips go out like real ones (D118's numbers), marked in the name and the catalog (D212).
+        var composed = ProjectStore.ReadComposed(folder).ToDictionary(c => c.Id);
+        var clips = ProjectStore.ReadClips(folder).Concat(composed.Values.Select(c => new ClipRecord(c.Id, Guid.Empty, ClipKind.Speech, 0, c.DurationMs, c.Text,
+            c.Translation, c.TranslationLanguage, c.VoiceId, false, c.CategoryId, null, c.State, [], c.Model, c.Cleaned, c.MasterFile, c.Sha256, [], c.CreatedUtc,
+            c.Reviewed))).ToList();
         var data = ProjectStore.ReadSources(folder);
         var items = data.Items.ToDictionary(i => i.Id);
         var sources = data.Sources.ToDictionary(s => s.Id);
@@ -329,7 +333,7 @@ public sealed partial class ClipperEngine
             ? (sources.GetValueOrDefault(item.SourceId)?.Position ?? 0, item.Position)
             : (int.MaxValue, int.MaxValue);
         var exported = published.Where(c => c.CategoryId is { } k && categoryById.ContainsKey(k))
-            .OrderBy(Order).ThenBy(c => c.StartMs).ToList();
+            .OrderBy(Order).ThenBy(c => c.StartMs).ThenBy(c => c.CreatedUtc).ThenBy(c => c.Id, StringComparer.Ordinal).ToList();
         var exportedIds = exported.Select(c => c.Id).ToHashSet();
 
         var (recorded, lastNumbers) = ProjectStore.ReadExportState(folder, folderKey);
@@ -369,7 +373,9 @@ public sealed partial class ClipperEngine
             var previous = assigned.GetValueOrDefault(clip.Id);
             var series = Series(clip);
             var number = previous?.Number ?? (numbers[series] = numbers.GetValueOrDefault(series) + 1);
-            var file = ExportNames.FromTokens(voiceTokens[who.Id], categoryTokens[category.Id], number, clip.Kind == ClipKind.Speech ? clip.Text : null) + extension;
+            var isComposed = composed.TryGetValue(clip.Id, out var composedClip);
+            var file = ExportNames.FromTokens(voiceTokens[who.Id], categoryTokens[category.Id], number, clip.Kind == ClipKind.Speech ? clip.Text : null)
+                + (isComposed ? ExportNames.ComposedSuffix : "") + extension;
             var master = Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar));
             var action = PlannedAction.Add;
             if (previous is not null)
@@ -385,7 +391,8 @@ public sealed partial class ClipperEngine
             var entry = new CatalogEntry(clip.Id, file, who.Name, category.Name, number, clip.Kind == ClipKind.Speech ? "speech" : "sound",
                 clip.Kind == ClipKind.Speech ? clip.Text : "", translation, translation is null ? null : language, origin,
                 clip.StartMs / 1000.0, clip.EndMs / 1000.0, clip.DurationMs / 1000.0, clip.Reviewed ? "person" : "system", clip.Model, clip.CreatedUtc,
-                action == PlannedAction.Same ? previous!.FileSha256 : "");
+                action == PlannedAction.Same ? previous!.FileSha256 : "", isComposed,
+                isComposed ? composedClip!.Pieces.Select(p => new CatalogPiece(p.Origin, p.StartMs / 1000.0, p.EndMs / 1000.0, p.Text)).ToList() : null);
             planned.Add(new PlannedFile(clip, master, who, category, number, file, previous, action, entry));
         }
 

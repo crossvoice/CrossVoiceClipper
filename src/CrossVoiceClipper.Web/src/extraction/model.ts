@@ -20,6 +20,9 @@ export type ProjectExtraction = {
   refresh: () => Promise<void>;
   /** Replaces the data with a command's answer and drops reads that started before it. */
   applyCommand: (next: ExtractionDto) => void;
+  /** A command that answered with something else started a new run («Volver a extraer toda la Biblioteca»): what shows (the previous
+   * run, maybe finished, with «Ver en la Biblioteca») goes, reads that started before it are dropped, and the extraction is read again. */
+  restarted: () => void;
   /** The «Modelo local» boxes: which are open, and what each read last. */
   consoles: Map<string, ExtractionConsoleDto>;
   open: Set<string>;
@@ -38,6 +41,8 @@ export type Derived = {
   showPause: boolean;
   showResume: boolean;
   showCancel: boolean;
+  /** «Ver en la Biblioteca»: finished with clips, and the automatic composition not working (N2). */
+  showLibrary: boolean;
   showRetryFailed: boolean;
   pill: [string, PillKind] | null;
   /** The footer says «Extrayendo «X»»: running, not finished, and this tab's project is the one that works. */
@@ -55,6 +60,9 @@ export function derive(data: ExtractionDto | null, waiting: boolean): Derived {
   const done = items.filter(i => i.stage === 'Done').length;
   const failed = items.filter(i => i.stage === 'Failed').length;
   const ended = done + failed;
+  // N2 (D212): while the pass proposes, montages or stores, the queue still works: «Pausar» and «Cancelar» stay, as the Desktop's.
+  const stage = data?.composition?.stage;
+  const composing = stage === 'Proposing' || stage === 'Montaging' || stage === 'Storing';
   let pill: [string, PillKind] | null = null;
   if (data && active) {
     // Green when every file was extracted; amber when some failed or it is paused; red when every file failed.
@@ -67,9 +75,10 @@ export function derive(data: ExtractionDto | null, waiting: boolean): Derived {
   }
   return {
     stopped, running, paused, active, finished, done, failed,
-    showPause: running && !finished,
+    showPause: running && (!finished || composing),
     showResume: paused,
-    showCancel: paused || (running && !finished),
+    showCancel: paused || (running && (!finished || composing)),
+    showLibrary: finished && done > 0 && !composing,
     showRetryFailed: finished && failed > 0,
     pill,
     extracting: running && !finished && !waiting,
@@ -224,5 +233,12 @@ export function useProjectExtraction(projectId: string, extractionTab: boolean, 
     setBox(itemId, opening);
   }, [setBox]);
 
-  return { data, waiting, refresh, applyCommand, consoles, open, toggleConsole, loadConsole };
+  const restarted = useCallback(() => {
+    stamp.current++;
+    dataRef.current = null;
+    setData(null);
+    void refresh();
+  }, [refresh]);
+
+  return { data, waiting, refresh, applyCommand, restarted, consoles, open, toggleConsole, loadConsole };
 }

@@ -41,6 +41,11 @@ internal interface IMediaTools
     /// as 48 kHz mono 16-bit samples in memory, for listening (my S4 check: Windows' own FLAC
     /// decoder lands seconds to tens of seconds away from a requested time in a long copy).</summary>
     Task<byte[]> DecodeAsync(string flac, long startMs, long lengthMs, CancellationToken cancellation);
+
+    /// <summary>N2 (163 A): cuts <paramref name="lengthMs"/> of the original <paramref name="input"/> from <paramref name="startMs"/>, its
+    /// picture and audio track <paramref name="track"/>, into a small H.264/AAC MP4 at <paramref name="outputMp4"/>. False, and nothing
+    /// written, when the file has no picture (an audio file; a cover image does not count).</summary>
+    Task<bool> CutVideoAsync(string input, int track, long startMs, long lengthMs, string outputMp4, CancellationToken cancellation);
 }
 
 /// <summary>FFmpeg and ffprobe from the model store (D77), run as child processes of the Host's job
@@ -210,6 +215,37 @@ internal sealed class FfmpegMediaTools(Func<string> ffmpeg, Func<string> ffprobe
         var text = await errors.ConfigureAwait(false);
         if (process.ExitCode != 0) throw Failure(text, $"FFmpeg exited with {process.ExitCode} decoding track {track} of {input}", noAudio: false, failureCode: ErrorCodes.SourceAudioFailed);
         return pcm.ToArray();
+    }
+
+    public async Task<bool> CutVideoAsync(string input, int track, long startMs, long lengthMs, string outputMp4, CancellationToken cancellation)
+    {
+        // The first picture stream that is not a cover image (an MP3's or an M4A's attached picture).
+        var probe = Start(ffprobe(), ["-v", "error", "-select_streams", "v", "-show_entries", "stream=index:stream_disposition=attached_pic", "-of", "json", input]);
+        var (probed, output, probeErrors) = await ReadAsync(probe, cancellation).ConfigureAwait(false);
+        if (probed != 0) throw new ClipperException(ErrorCodes.VoiceVideoFailed, $"ffprobe exited with {probed} reading {input}: {probeErrors.Trim()}");
+        JsonObject? json = null;
+        try { json = JsonNode.Parse(output) as JsonObject; }
+        catch (System.Text.Json.JsonException) { }
+        var picture = (json?["streams"] as JsonArray ?? []).OfType<JsonObject>()
+            .FirstOrDefault(s => !(s["disposition"]?["attached_pic"] is JsonValue a && a.TryGetValue<int>(out var flag) && flag == 1));
+        if (picture?["index"] is not JsonValue i || !i.TryGetValue<int>(out var index)) return false;
+        var start = Start(ffmpeg(),
+        [
+            "-nostdin", "-hide_banner", "-nostats", "-v", "error",
+            "-ss", (startMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture), "-t", (lengthMs / 1000.0).ToString("0.000", CultureInfo.InvariantCulture),
+            "-i", input, "-map", "0:" + index.ToString(CultureInfo.InvariantCulture), "-map", $"0:a:{track.ToString(CultureInfo.InvariantCulture)}?",
+            "-map_metadata", "-1", "-map_chapters", "-1", "-sn", "-dn",
+            // At most 640 px wide, even sides, as H.264 any player and Media Foundation open; small and quick, not for keeping.
+            "-vf", "scale='trunc(min(640,iw)/2)*2':-2,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
+            "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-movflags", "+faststart", "-f", "mp4", "-y", outputMp4,
+        ]);
+        var (code, errors) = await RunAsync(start, cancellation).ConfigureAwait(false);
+        if (code != 0)
+        {
+            try { File.Delete(outputMp4); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw Failure(errors, $"FFmpeg exited with {code} cutting the moment of {input}", noAudio: false, failureCode: ErrorCodes.VoiceVideoFailed);
+        }
+        return true;
     }
 
     /// <summary>The input's length in seconds (0 when unknown); a file without that audio track is

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.FileSystem;
@@ -44,6 +45,8 @@ public sealed partial class ClipperEngine
     /// is cut again from the project's copy only when the edges, cuts or join changed it.</summary>
     public async Task<ClipChangeDto> SaveClipAsync(Guid projectId, string clipId, ClipSaveRequest request, CancellationToken cancellation)
     {
+        // N2: a composed clip is only approved, with its character and a category (D212).
+        if (Composition.IsComposedId(clipId)) return ApproveComposed(projectId, clipId, request);
         string folder, flac, sha;
         ClipRecord clip;
         ClipRecord? next = null;
@@ -82,7 +85,7 @@ public sealed partial class ClipperEngine
                 if (bounds[i + 1] - bounds[i] > maxMs) throw Invalid("long", $"fragment {i + 1} is {bounds[i + 1] - bounds[i]} ms");
             }
             if (request.Fragments.Count != bounds.Count - 1) throw Invalid("fragments", $"{request.Fragments.Count} choices for {bounds.Count - 1} fragments");
-            var voices = ProjectStore.ReadVoices(folder, withVectors: false).Voices.Select(v => v.Id).ToHashSet();
+            var voices = ProjectStore.ReadVoiceList(folder).Select(v => v.Id).ToHashSet();
             var (active, _) = ActiveCategories(project);
             categories = active.ToDictionary(c => c.Id);
             for (var i = 0; i < request.Fragments.Count; i++)
@@ -95,7 +98,8 @@ public sealed partial class ClipperEngine
             }
             audioChanged = request.StartMs != clip.StartMs || request.EndMs != clip.EndMs || cuts.Count > 0 || next is not null;
             clean = clip.Cleaned || next?.Cleaned == true;
-            words = ProjectStore.ReadPhraseWords(folder, item.Id).ToDictionary(p => p.Key, p => p.Value);
+            // Only a new cut needs the file's words (D231: an approval read them for nothing).
+            words = audioChanged ? ProjectStore.ReadPhraseWords(folder, item.Id).ToDictionary(p => p.Key, p => p.Value) : [];
             flac = AudioPath(folder, item.AudioFile);
             sha = item.AudioSha256 ?? item.Id.ToString("N");
             if (audioChanged)
@@ -165,7 +169,7 @@ public sealed partial class ClipperEngine
         });
         RaiseClips(projectId);
         TranslateSoonIfLoaded(produced);
-        return new ClipChangeDto(GetClips(projectId), produced.Select(p => p.Id).ToList());
+        return Change(projectId, next is null ? [clip.Id] : [clip.Id, next.Id], produced.Select(p => p.Id).ToList());
     }
 
     /// <summary>The words of a file whose middle falls inside a span, as one text, and the phrases they belong to.</summary>
@@ -285,32 +289,34 @@ public sealed partial class ClipperEngine
     /// <summary>«Rechazar» (D108): the clip moves to «Rechazados» with its master and its reasons.</summary>
     public ClipChangeDto RejectClip(Guid projectId, string clipId)
     {
+        if (Composition.IsComposedId(clipId)) return SetComposedState(projectId, clipId, ClipState.Rejected);
         ClipRecord clip;
         lock (_sync) clip = ProjectStore.ReadClip(ProjectFolder(projectId), clipId) ?? throw NotFound(clipId);
-        if (clip.State == ClipState.Rejected) return new ClipChangeDto(GetClips(projectId), [clipId]);
+        if (clip.State == ClipState.Rejected) return Change(projectId, [clipId], [clipId]);
         Store(projectId, ClipEditKinds.Reject, [clip], [clip with { State = ClipState.Rejected, Reviewed = true }], null);
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipRejected, ClipperException.Arg("id", clipId));
         RaiseClips(projectId);
-        return new ClipChangeDto(GetClips(projectId), [clipId]);
+        return Change(projectId, [clipId], [clipId]);
     }
 
     /// <summary>«Recuperar» (D108): a rejected clip goes back to «Pendientes», no longer reviewed.</summary>
     public ClipChangeDto RecoverClip(Guid projectId, string clipId)
     {
+        if (Composition.IsComposedId(clipId)) return SetComposedState(projectId, clipId, ClipState.Pending);
         ClipRecord clip;
         lock (_sync) clip = ProjectStore.ReadClip(ProjectFolder(projectId), clipId) ?? throw NotFound(clipId);
-        if (clip.State != ClipState.Rejected) return new ClipChangeDto(GetClips(projectId), [clipId]);
+        if (clip.State != ClipState.Rejected) return Change(projectId, [clipId], [clipId]);
         Store(projectId, ClipEditKinds.Recover, [clip], [clip with { State = ClipState.Pending, Reviewed = false }], null);
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipRecovered, ClipperException.Arg("id", clipId));
         RaiseClips(projectId);
-        return new ClipChangeDto(GetClips(projectId), [clipId]);
+        return Change(projectId, [clipId], [clipId]);
     }
 
     /// <summary>«Deshacer» (D112 point 10): the latest decision that produced the clip is undone; its products go and
     /// the clips it replaced come back with their masters.</summary>
     public ClipChangeDto UndoClip(Guid projectId, string clipId)
     {
-        List<string> restored;
+        List<string> restored, gone;
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
@@ -331,19 +337,31 @@ public sealed partial class ClipperEngine
             try { if (Directory.Exists(history)) Directory.Delete(history, recursive: true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             restored = edit.Before.Select(b => b.Id).ToList();
+            gone = removed.Select(p => p.Id).ToList();
         }
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipUndone, ClipperException.Arg("id", clipId));
         RaiseClips(projectId);
-        return new ClipChangeDto(GetClips(projectId), restored);
+        return Change(projectId, gone, restored);
     }
 
     /// <summary>«Volver a extraer toda la Biblioteca» (D109): the clips the user did not review go (or every clip and
     /// the history), every file's extraction is forgotten and the queue starts again with the active model. The
     /// active language model is loaded first (s8.1): one that cannot load refuses the request with its reason, and
-    /// nothing is deleted.</summary>
+    /// nothing is deleted. D226: with a character, only that character's part of each extracted file is extracted
+    /// again (<see cref="ReextractScope"/>), keeping what the user reviewed; nothing is deleted up front.</summary>
     public ClipLibraryDto ReextractLibrary(Guid projectId, LibraryReextractRequest request)
     {
-        lock (_sync) ProjectFolder(projectId);
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            if (request.VoiceId is { } wanted)
+            {
+                // «Borrar todo» is for the whole Library only.
+                if (!request.KeepReviewed) throw new ClipperException(ErrorCodes.InvalidRequest, "one character keeps what was reviewed");
+                if (ProjectStore.ReadVoiceList(folder).All(v => v.Id != wanted))
+                    throw new ClipperException(ErrorCodes.VoiceNotFound, wanted.ToString("D"));
+            }
+        }
         _llmFailure = null;
         try { _classifier.PrepareAsync(CancellationToken.None).GetAwaiter().GetResult(); }
         catch (OperationCanceledException ex)
@@ -351,29 +369,41 @@ public sealed partial class ClipperEngine
             // «Liberar memoria» or closing Clipper during the load: nothing is deleted.
             throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "the load was cancelled", ClipperException.Arg("reason", "start"), ex);
         }
+        var restart = true;
         try
         {
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var (removed, dropped) = ProjectStore.ResetLibrary(folder, request.KeepReviewed);
-            foreach (var clip in removed) TryDelete(MasterPath(folder, clip));
-            DeleteHistory(folder, dropped);
-            ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
-            ProjectStore.WriteSetting(folder, ReclassifyKey, null);
-            lock (_extractSync)
+            if (request.VoiceId is { } voice)
             {
-                _extractAttempts.Clear();
-                _extractRetryAfter.Clear();
-                _classifyMemo.Clear();
-                _consoles.Clear();
-                _reclassify = null;
+                restart = ScopeReextraction(projectId, folder, voice);
+                ProjectStore.WriteSetting(folder, WorkedKey, "0");
             }
-            Log(DiagnosticLevels.Info, EventCodes.LibraryReextracted, new Dictionary<string, string>
+            else
             {
-                ["project"] = projectId.ToString("D"), ["kept"] = request.KeepReviewed ? "reviewed" : "none",
-                ["removed"] = removed.Count.ToString(CultureInfo.InvariantCulture),
-            });
+                var (removed, dropped) = ProjectStore.ResetLibrary(folder, request.KeepReviewed);
+                foreach (var clip in removed) TryDelete(MasterPath(folder, clip));
+                DeleteHistory(folder, dropped);
+                ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
+                ProjectStore.WriteSetting(folder, ReclassifyKey, null);
+                ProjectStore.WriteSetting(folder, ReextractScopeKey, null);
+                // D227: «llevas» and «Tiempo total» count this extraction only.
+                ProjectStore.WriteSetting(folder, WorkedKey, "0");
+                lock (_extractSync)
+                {
+                    _extractAttempts.Clear();
+                    _extractRetryAfter.Clear();
+                    _classifyMemo.Clear();
+                    _consoles.Clear();
+                    _reclassify = null;
+                }
+                Log(DiagnosticLevels.Info, EventCodes.LibraryReextracted, new Dictionary<string, string>
+                {
+                    ["project"] = projectId.ToString("D"), ["kept"] = request.KeepReviewed ? "reviewed" : "none",
+                    ["removed"] = removed.Count.ToString(CultureInfo.InvariantCulture),
+                });
+            }
         }
         }
         catch
@@ -383,10 +413,63 @@ public sealed partial class ClipperEngine
             throw;
         }
         // The file being extracted now starts again from the beginning.
-        CancelExtraction();
+        if (restart) CancelExtraction();
         RaiseExtraction(projectId);
         RaiseClips(projectId);
         KickExtraction();
         return GetClips(projectId);
+    }
+
+    /// <summary>D226: the files a character's re-extraction still has to go through, with the identity each had then
+    /// (a file prepared again since is extracted whole) and the characters asked; kept in the project's settings,
+    /// so a restart goes on with it.</summary>
+    const string ReextractScopeKey = "reextract_scope";
+
+    sealed record ReextractScope(string Identity, List<Guid> Voices);
+
+    static Dictionary<Guid, ReextractScope> ReadReextractScopes(string folder)
+    {
+        try { return JsonSerializer.Deserialize<Dictionary<Guid, ReextractScope>>(ProjectStore.ReadSetting(folder, ReextractScopeKey) ?? "{}") ?? []; }
+        catch (JsonException) { return []; }
+    }
+
+    static void WriteReextractScopes(string folder, Dictionary<Guid, ReextractScope> scopes) =>
+        ProjectStore.WriteSetting(folder, ReextractScopeKey, scopes.Count == 0 ? null : JsonSerializer.Serialize(scopes));
+
+    /// <summary>D226: every file extracted as it is now (or already waiting for another character's re-extraction)
+    /// is queued again for <paramref name="voice"/>'s part; a file not extracted yet is extracted whole anyway.
+    /// Returns whether the running file is one of them (it starts again with the character added).</summary>
+    bool ScopeReextraction(Guid projectId, string folder, Guid voice)
+    {
+        var data = ProjectStore.ReadSources(folder);
+        var extractions = ProjectStore.ReadExtractions(folder).ToDictionary(e => e.ItemId);
+        var scopes = ReadReextractScopes(folder);
+        var queued = new List<Guid>();
+        foreach (var source in data.Sources)
+        foreach (var item in Visible(data, source.Id))
+        {
+            if (item.State != SourceItemState.Ready || item.AudioFile is null) continue;
+            var identity = ExtractionIdentity(source, item);
+            var extracted = extractions.TryGetValue(item.Id, out var e) && e.Identity == identity && e.Stage == ExtractionStage.Done;
+            var waiting = scopes.TryGetValue(item.Id, out var scope) && scope.Identity == identity;
+            if (!extracted && !waiting) continue;
+            scopes[item.Id] = new ReextractScope(identity, [.. (waiting ? scope!.Voices : []).Append(voice).Distinct()]);
+            ProjectStore.ClearExtraction(folder, item.Id);
+            lock (_extractSync)
+            {
+                _extractAttempts.Remove(item.Id);
+                _extractRetryAfter.Remove(item.Id);
+                _consoles.Remove(item.Id);
+            }
+            queued.Add(item.Id);
+        }
+        WriteReextractScopes(folder, scopes);
+        ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
+        Log(DiagnosticLevels.Info, EventCodes.LibraryReextractedVoice, new Dictionary<string, string>
+        {
+            ["project"] = projectId.ToString("D"), ["voice"] = voice.ToString("D"),
+            ["files"] = queued.Count.ToString(CultureInfo.InvariantCulture),
+        });
+        lock (_extractSync) return _extractProject == projectId && _extractItem is { } running && queued.Contains(running);
     }
 }

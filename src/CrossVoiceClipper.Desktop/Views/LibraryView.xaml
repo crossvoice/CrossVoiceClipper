@@ -7,8 +7,11 @@
   <!-- Slice S5 (D97, D105) made the «Biblioteca» tab as screen 62 A, read-only. Slice S7 (D106, D108–D113, screen
        71 A) puts the clip editor in its right panel: the filters gain «Rechazados» and a search, a notice offers
        reclassification (D22), a divider between the table and the editor drags both ways (D113), and there is no
-       «Revisión» tab. -->
+       «Revisión» tab. Slice N2 (D212) adds composed lines: the «Compuestas» filter and mark (156 A), their detail with pieces and
+       takes and a category to choose (159 B), and the coverage view (156 B). -->
   <UserControl.Resources>
+    <ResourceDictionary>
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="ComposedTemplates.xaml"/></ResourceDictionary.MergedDictionaries>
     <!-- A clip's round play button: the triangle, or a square while it plays (as in Voces). -->
     <Style x:Key="Play" TargetType="Button">
       <Setter Property="Width" Value="34"/>
@@ -141,6 +144,13 @@
               </StackPanel>
             </Grid>
             <WrapPanel Margin="0,10,0,0">
+              <!-- N2 (156 A): «Frase compuesta · 4 piezas». -->
+              <Border Style="{StaticResource ComposedChip}" Margin="0,0,8,0" Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}">
+                <StackPanel Orientation="Horizontal">
+                  <ui:Icon Data="{x:Static ui:Icons.Puzzle}" Foreground="{DynamicResource Clipper.Violet}" Size="12" Margin="0,0,5,0"/>
+                  <TextBlock Text="{Binding PiecesChip}" Foreground="{DynamicResource Clipper.Violet}" FontSize="12" AutomationProperties.AutomationId="ClipDetailPieces"/>
+                </StackPanel>
+              </Border>
               <ui:Pill Text="{Binding StateText}" Kind="{Binding StateKind}" Margin="0,0,8,0"/>
               <TextBlock Text="{Binding Reason}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" AutomationProperties.AutomationId="ClipDetailReason"/>
             </WrapPanel>
@@ -155,7 +165,8 @@
               <ui:Waveform Grid.Column="1" Peaks="{Binding Peaks}" Duration="{Binding ViewDuration, Mode=OneWay}" ShowRange="{Binding ShowEditing, Mode=OneWay}"
                            RangeStart="{Binding RangeStart, Mode=TwoWay}" RangeEnd="{Binding RangeEnd, Mode=TwoWay}" Position="{Binding Position, Mode=TwoWay}"
                            OriginalStart="{Binding OriginalStart, Mode=OneWay}" OriginalEnd="{Binding OriginalEnd, Mode=OneWay}" Cuts="{Binding CutMarks, Mode=TwoWay}"
-                           MinRange="120" MaxRange="{Binding MaxRange, Mode=OneWay}" Origin="{Binding Origin, Mode=OneWay}" AutomationProperties.AutomationId="EditorWaveform"/>
+                           MinRange="120" MaxRange="{Binding MaxRange, Mode=OneWay}" Origin="{Binding RulerOrigin, Mode=OneWay}" Joins="{Binding Joins}" Labels="{Binding JoinLabels}"
+                           AutomationProperties.AutomationId="EditorWaveform"/>
               <Button Grid.Column="2" Style="{StaticResource Side}" Command="{Binding MoreAfterCommand}" Margin="6,0,0,0" ToolTip="{l:Loc Clips.Edit.MoreAfter}" AutomationProperties.Name="{l:Loc Clips.Edit.MoreAfter}"
                       Visibility="{Binding IsContextView, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorMoreAfter">
                 <ui:Icon Data="{x:Static ui:Icons.ChevronRight}" Size="14"/>
@@ -163,6 +174,17 @@
             </Grid>
             <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,8,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
 
+            <!-- N2 (156 A): a composed line's pieces, each with its takes and ▶, and what it is. -->
+            <StackPanel Margin="0,12,0,0" Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}">
+              <ItemsControl ItemsSource="{Binding Pieces}" ItemTemplate="{StaticResource PieceRowTemplate}" Focusable="False" AutomationProperties.AutomationId="ClipDetailPieceRows"/>
+              <Grid Margin="2,6,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Violet}" Size="14" VerticalAlignment="Top" Margin="0,2,8,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding NeverText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" TextWrapping="Wrap"/>
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Visibility="{Binding IsReal, Converter={x:Static ui:Converters.TrueToVisible}}">
             <!-- Clip or context, and what the editor does. -->
             <Grid Margin="0,10,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -259,6 +281,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
 
@@ -279,6 +302,28 @@
             </Grid>
           </Border>
           <TextBlock Text="{Binding SavingText}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,8" Visibility="{Binding HasSavingText, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          <!-- N2 (159 B): a composed line from the Compositor has no category; «Aprobar y siguiente» waits for one. -->
+          <StackPanel Margin="0,0,0,12" Visibility="{Binding NeedsCategory, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ClipDetailComposedCategory">
+            <TextBlock Text="{l:Loc Clips.Composed.Category}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,5"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Grid>
+                <ComboBox Style="{StaticResource Choice}" ItemsSource="{Binding CategoryChoices}" SelectedValue="{Binding ComposedCategory}" AutomationProperties.Name="{l:Loc Clips.Composed.Category}"
+                          AutomationProperties.AutomationId="ClipDetailCategoryChoice"/>
+                <TextBlock Text="{l:Loc Clips.Composed.ChooseCategory}" Style="{StaticResource ChoiceHint}" Foreground="{DynamicResource Clipper.Muted}"
+                           Visibility="{Binding NoComposedCategory, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              </Grid>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Warning}" Size="14" VerticalAlignment="Top" Margin="0,1,8,0"/>
+                <TextBlock Text="{l:Loc Clips.Composed.CategoryHint}" Style="{StaticResource Clipper.Warn}" FontSize="13" TextWrapping="Wrap" MaxWidth="260"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+          <!-- N2 (156 A): the composed line's pieces in the Compositor's editor. -->
+          <Button Style="{StaticResource Clipper.Compact}" Command="{Binding AdjustCommand}" HorizontalAlignment="Right" Margin="0,0,0,10" Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="ClipDetailAdjust">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Puzzle}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Clips.Composed.Adjust}"/></StackPanel>
+          </Button>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal">
@@ -298,6 +343,7 @@
         </StackPanel>
       </Grid>
     </DataTemplate>
+    </ResourceDictionary>
   </UserControl.Resources>
 
   <Grid>
@@ -325,6 +371,20 @@
       <!-- Filters, the reclassification notice and the table (62 A; 71 A drops its source and duration columns). -->
       <Border Style="{StaticResource Clipper.Panel}" Padding="14,12" AutomationProperties.AutomationId="LibraryTable">
         <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <!-- N2 (156 B): «Clips | Cobertura». -->
+        <Grid Margin="0,0,0,10">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Clipper.SegmentFrame}" Height="36" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="LibraryView" IsChecked="{Binding IsClipsView}" Content="{l:Loc Clips.View.Clips}" AutomationProperties.AutomationId="LibraryClipsView"/>
+              <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="LibraryView" IsChecked="{Binding IsCoverage}" Content="{l:Loc Clips.View.Coverage}" AutomationProperties.AutomationId="LibraryCoverageView"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Grid.Column="1" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Clipper.SecondaryText}"
+                     Visibility="{Binding IsCoverage, Converter={x:Static ui:Converters.TrueToVisible}}"><Run Text="{Binding LegendReal, Mode=OneWay}"/><Run Text="{Binding LegendComposed, Mode=OneWay}" Foreground="{DynamicResource Clipper.Violet}"/></TextBlock>
+        </Grid>
+        <Grid Grid.Row="1" Visibility="{Binding IsClipsView, Converter={x:Static ui:Converters.TrueToVisible}}">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Border Style="{StaticResource Clipper.SegmentFrame}" Height="36" HorizontalAlignment="Left" Margin="0,0,0,10">
             <StackPanel Orientation="Horizontal">
@@ -332,6 +392,8 @@
               <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="ClipState" IsChecked="{Binding IsPublished}" Content="{Binding PublishedText}" AutomationProperties.AutomationId="LibraryPublished"/>
               <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="ClipState" IsChecked="{Binding IsPending}" Content="{Binding PendingText}" AutomationProperties.AutomationId="LibraryPending"/>
               <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="ClipState" IsChecked="{Binding IsRejected}" Content="{Binding RejectedText}" BorderThickness="0" AutomationProperties.AutomationId="LibraryRejected"/>
+              <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="ClipState" IsChecked="{Binding IsComposedFilter}" Content="{Binding ComposedText}" BorderThickness="0"
+                           Visibility="{Binding ShowComposedFilter, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryComposed"/>
             </StackPanel>
           </Border>
           <!-- The search and the three lists share one row. -->
@@ -385,6 +447,8 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                       <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Strong}"/>
                       <TextBlock Text="{Binding Under}" Style="{StaticResource Under}"/>
+                      <ContentControl ContentTemplate="{StaticResource ComposedMark}" Content="{Binding}" Focusable="False" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                      Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                     </StackPanel>
                     <TextBlock Grid.Column="2" Text="{Binding Character}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Grid.Column="2" Text="—" Foreground="{DynamicResource Clipper.Muted}" VerticalAlignment="Center" Visibility="{Binding HasCharacter, Converter={x:Static ui:Converters.FalseToVisible}}"/>
@@ -421,6 +485,83 @@
             </StackPanel>
           </Border>
         </Grid>
+
+        <!-- N2 (156 B), turned by D228 (167 A): one row per active category, one column per character with clips, «R +C» in each cell
+             over a light blue by how many clips it has. It grows down, never sideways. -->
+        <Grid Grid.Row="1" Visibility="{Binding IsCoverage, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryCoverage">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="{l:Loc Clips.Coverage.Empty}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Margin="4,6,0,0" Visibility="{Binding NoCoverage, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          <Grid Grid.Row="1" Visibility="{Binding NoCoverage, Converter={x:Static ui:Converters.FalseToVisible}}">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid Margin="0,0,0,6">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="2*" MinWidth="140"/><ColumnDefinition Width="{Binding CoverageCellsWidth}"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{l:Loc Library.Coverage.Category}" Style="{StaticResource Head}" Margin="12,0,0,0"/>
+              <ItemsControl Grid.Column="1" ItemsSource="{Binding CoverageRows}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Head}" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="0,0,14,0"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False" VerticalAlignment="Top">
+              <ItemsControl ItemsSource="{Binding CoverageCategoryRows}" Focusable="False" AutomationProperties.AutomationId="LibraryCoverageRows">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,1,0,0">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="2*" MinWidth="140"/>
+                          <ColumnDefinition Width="{Binding DataContext.CoverageCellsWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource CategoryChip}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,8,0" ToolTip="{Binding Category.Name}">
+                          <TextBlock Text="{Binding Category.Name}" Style="{StaticResource CategoryText}"/>
+                        </Border>
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}" Focusable="False">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <RadioButton GroupName="CoverageCells" IsChecked="{Binding IsSelected}" Height="40" Cursor="Hand" FocusVisualStyle="{StaticResource Clipper.FocusVisual}"
+                                           AutomationProperties.Name="{Binding AccessibleName}">
+                                <RadioButton.Template>
+                                  <ControlTemplate TargetType="RadioButton">
+                                    <Grid>
+                                      <Border Background="{DynamicResource Clipper.Accent}" Opacity="{Binding HeatOpacity}"/>
+                                      <Border x:Name="Cell" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="0,0,14,0">
+                                        <Grid HorizontalAlignment="Right" VerticalAlignment="Center">
+                                          <StackPanel Orientation="Horizontal" Visibility="{Binding HasCounts, Converter={x:Static ui:Converters.TrueToVisible}}">
+                                            <TextBlock Text="{Binding RealText}" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding ComposedText}" FontSize="14" Foreground="{DynamicResource Clipper.Violet}" Margin="5,0,0,0"
+                                                       Visibility="{Binding HasComposed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                                          </StackPanel>
+                                          <TextBlock Text="—" Foreground="{DynamicResource Clipper.Muted}" Visibility="{Binding IsEmpty, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                                        </Grid>
+                                      </Border>
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cell" Property="Background" Value="{DynamicResource Clipper.RowHover}"/></Trigger>
+                                      <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+                                        <Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+                                      </Trigger>
+                                    </ControlTemplate.Triggers>
+                                  </ControlTemplate>
+                                </RadioButton.Template>
+                              </RadioButton>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+          <TextBlock Grid.Row="2" Text="{l:Loc Clips.Coverage.Note}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" TextWrapping="Wrap" Margin="0,12,0,0" VerticalAlignment="Top"/>
+        </Grid>
+        </Grid>
       </Border>
 
       <!-- D113: drag to make the table or the editor wider; the width is kept for the next time. -->
@@ -443,8 +584,54 @@
       <!-- The chosen clip's editor. -->
       <Border Grid.Column="2" Style="{StaticResource Clipper.Panel}" Padding="18,16" AutomationProperties.AutomationId="LibraryDetail">
         <Grid>
-          <TextBlock Text="{l:Loc Clips.Detail.Choose}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Visibility="{Binding HasDetail, Converter={x:Static ui:Converters.FalseToVisible}}"/>
-          <ContentControl Content="{Binding Detail}" Focusable="False"/>
+          <Grid Visibility="{Binding IsClipsView, Converter={x:Static ui:Converters.TrueToVisible}}">
+            <TextBlock Text="{l:Loc Clips.Detail.Choose}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Visibility="{Binding HasDetail, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+            <ContentControl Content="{Binding Detail}" Focusable="False"/>
+          </Grid>
+
+          <!-- N2 (156 B): the chosen cell's clips, published real ones and composed ones, each playable; a pending composed one is
+               approved or rejected here. -->
+          <Grid Visibility="{Binding IsCoverage, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryCoverageCell">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <TextBlock Text="{l:Loc Clips.Coverage.Note}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" TextWrapping="Wrap" Visibility="{Binding HasCell, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+            <Grid Margin="0,0,0,10" Visibility="{Binding HasCell, Converter={x:Static ui:Converters.TrueToVisible}}">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding CellTitle}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="LibraryCoverageCellTitle"/>
+              <TextBlock Grid.Column="1" Text="{Binding CellCounts}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </Grid>
+            <ListBox Grid.Row="1" ItemsSource="{Binding CellClips}" SelectedItem="{Binding CoverageSelected}" ItemContainerStyle="{StaticResource ClipItem}"
+                     Visibility="{Binding HasCell, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryCoverageClips">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid MinHeight="40">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource Play}" Command="{Binding PlayOnlyCommand}" ToolTip="{Binding PlayTooltip}" AutomationProperties.Name="{Binding PlayTooltip}"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Strong}" TextWrapping="Wrap"/>
+                      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <ContentControl ContentTemplate="{StaticResource ComposedMark}" Content="{Binding}" Focusable="False" Margin="0,0,10,0"
+                                        Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                        <TextBlock Text="{Binding StateText}" Foreground="{Binding StateBrush}" FontSize="13" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <ui:Waveform Grid.Row="2" Height="104" Margin="0,12,0,0" Peaks="{Binding CoveragePeaks}" Duration="{Binding CoverageDuration, Mode=OneWay}" Position="{Binding CoveragePosition, Mode=OneWay}" Joins="{Binding CoverageJoins}"
+                         Labels="{Binding CoverageLabels}" IsHitTestVisible="False" Visibility="{Binding HasCoverageSelected, Converter={x:Static ui:Converters.TrueToVisible}}"
+                         AutomationProperties.AutomationId="LibraryCoverageWaveform"/>
+            <ui:ErrorTextBlock Grid.Row="3" Message="{Binding CoverageError}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,8,0,0"
+                               Visibility="{Binding HasCoverageError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,14,0,0" Visibility="{Binding ShowCoverageDecision, Converter={x:Static ui:Converters.TrueToVisible}}">
+              <Button Style="{StaticResource Clipper.Primary}" Command="{Binding CoverageApproveCommand}" Margin="0,0,10,0" AutomationProperties.AutomationId="LibraryCoverageApprove">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Clips.Coverage.Approve}"/></StackPanel>
+              </Button>
+              <Button Style="{StaticResource Clipper.Danger}" Command="{Binding CoverageRejectCommand}" AutomationProperties.AutomationId="LibraryCoverageReject">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Foreground="{DynamicResource Clipper.Error}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Clips.Coverage.Reject}"/></StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
         </Grid>
       </Border>
     </Grid>

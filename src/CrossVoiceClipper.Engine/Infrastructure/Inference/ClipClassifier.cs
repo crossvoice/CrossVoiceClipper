@@ -51,6 +51,10 @@ internal interface IClipClassifier
     /// <summary>Makes the model ready before something that depends on it (s8.1: before a whole Library is deleted);
     /// throws when it cannot be.</summary>
     Task PrepareAsync(CancellationToken cancellation) => Task.CompletedTask;
+
+    /// <summary>N2 (D219): whether each composed line does what its category says, as a classified clip is checked; a fake confirms all.</summary>
+    Task<IReadOnlyList<bool>> CheckLinesAsync(IReadOnlyList<string> lines, ClassifyCategory category, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<bool>>(lines.Select(_ => true).ToList());
 }
 
 /// <summary>llama-server's OpenAI-compatible chat endpoint with a strict JSON schema, temperature 0 and
@@ -131,6 +135,14 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
 
     /// <summary>Loads the language model, as the first request would.</summary>
     public Task PrepareAsync(CancellationToken cancellation) => server(cancellation);
+
+    public async Task<IReadOnlyList<bool>> CheckLinesAsync(IReadOnlyList<string> lines, ClassifyCategory category, CancellationToken cancellation)
+    {
+        if (lines.Count == 0) return [];
+        var items = lines.Select((l, i) => ($"l{i}", category.Text, l)).ToList();
+        var fits = await VerifyBatchAsync(items, (1, 1), _ => { }, cancellation).ConfigureAwait(false);
+        return items.Select(i => fits.GetValueOrDefault(i.Item1)).ToList();
+    }
 
     public async Task<IReadOnlyList<ClassifyMatch>> ClassifyAsync(IReadOnlyList<ClassifyUnit> units, IReadOnlyList<ClassifyCategory> categories,
         Action<double> progress, Action<ClassifierResponse> responded, CancellationToken cancellation)

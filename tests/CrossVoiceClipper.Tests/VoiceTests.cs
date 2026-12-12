@@ -137,11 +137,14 @@ static class VoiceTests
 
         readonly ExtractionOptions? _extraction;
         readonly ISoundDetector? _sounds;
+        /// <summary>D234: the style worker, off unless a test asks for it.</summary>
+        readonly bool _style;
 
-        public World(bool open = true, IVoicePreparer? preparer = null, ExtractionOptions? extraction = null, ISoundDetector? sounds = null)
+        public World(bool open = true, IVoicePreparer? preparer = null, ExtractionOptions? extraction = null, ISoundDetector? sounds = null, bool style = false)
         {
             _extraction = extraction;
             _sounds = sounds;
+            _style = style;
             Bin = new FakeRecycleBin(Temp.Sub("bin"));
             Engine = New(preparer);
             Engine.CompleteFirstStart(new FirstStartRequest(Languages.Spanish, Library));
@@ -162,7 +165,7 @@ static class VoiceTests
                 DataDirectory = Data, Time = Time, RecycleBin = Bin,
                 Models = new ModelsOptions { ResumeOnStart = false },
                 Sources = new SourcesOptions { Media = Media, Language = Language, Links = Links, DiskRetry = TimeSpan.FromMilliseconds(200) },
-                Voices = new VoicesOptions { Preparer = preparer ?? Preparer, RetryDelay = TimeSpan.FromMilliseconds(50), SoundDetector = _sounds },
+                Voices = new VoicesOptions { Preparer = preparer ?? Preparer, RetryDelay = TimeSpan.FromMilliseconds(50), SoundDetector = _sounds, StyleBackfill = _style },
                 Extraction = _extraction ?? new ExtractionOptions(),
                 Exports = new ExportOptions { Encoder = Encoder, DefaultFolder = Temp.Sub("Exportaciones") },
             });
@@ -832,7 +835,7 @@ static class VoiceTests
             using var w = new World(open: false);
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
                 SqliteStore.Execute(connection, """
-                    DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
+                    DROP TABLE composed_clips; DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; DROP TABLE clips; DROP TABLE extractions; DROP TABLE sound_windows;
                     DROP TABLE item_flags; DROP TABLE source_answers; DROP TABLE phrase_labels; DROP TABLE voices;
                     DROP TABLE phrases; DROP TABLE preparations; DELETE FROM schema_migrations WHERE version >= 5;

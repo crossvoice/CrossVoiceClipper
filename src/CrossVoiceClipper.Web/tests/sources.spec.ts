@@ -1,7 +1,7 @@
 // L3.2: «Fuentes» in the browser (41 B, 42 A and C with 91 A, 43 A; D156–D158) against the «sources» scenario, whose media, language
 // and link tools are the tests' fakes: copies take a moment, the second file detected reads as a doubtful language, a file holds
 // no audio, a file brings an English and a Spanish track, and a playlist link is refused.
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { shot, startClipper } from './clipper';
@@ -21,7 +21,8 @@ for (const language of ['es', 'en'] as const) {
       await openProject(page, 'Mandalorian');
       // D158: a project with a template opens on «Fuentes», between Resumen and Ajustes del proyecto.
       // L3.3 (D160): «Voces» joins between Fuentes and Ajustes del proyecto.
-      await expect(page.locator('[role="tab"]')).toHaveCount(7);
+      // N2 (D212): «Compositor» joins between Biblioteca and Exportación.
+      await expect(page.locator('[role="tab"]')).toHaveCount(8);
       await expect(page.getByTestId('ProjectTabSources')).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByTestId('SourceRow')).toHaveCount(4);
       // D156: the tab opened the project in the Engine, so its files are copied: the file without audio fails.
@@ -248,6 +249,94 @@ for (const language of ['es', 'en'] as const) {
       await expect(two.getByTestId('WorkingElsewhere')).toContainText('Mandalorian');
     } finally {
       await context.close();
+      await clipper.stop();
+    }
+  });
+}
+
+// D235 (170 C) against the «library» scenario: «Temporada 1» holds two prepared, extracted episodes; the second leaves the folder.
+for (const language of ['es', 'en'] as const) {
+  const es = language === 'es';
+  test(`sources (${language}): episodes gone from a watched folder: the notice, the filter, the selection and its counts, keep, exclude, include, remove`, async ({ page }) => {
+    const clipper = await startClipper('library', language);
+    try {
+      await page.goto(clipper.launch);
+      await openProject(page, 'Mandalorian');
+      const folder = page.getByTestId('SourceRow').filter({ hasText: 'Temporada 1' });
+      await expect(folder).toHaveCount(1);
+      await expect(folder.getByTestId('SourceGoneNotice')).toHaveCount(0);
+      // The second episode leaves the folder; the project keeps its copy and says so on the folder's row.
+      const season = path.join(clipper.data, 'media', 'Temporada 1');
+      const outside = path.join(clipper.data, 'media', 'Fuera');
+      mkdirSync(outside, { recursive: true });
+      renameSync(path.join(season, 'S01E02.mkv'), path.join(outside, 'S01E02.mkv'));
+      await expect(folder.getByTestId('SourceGoneNotice')).toHaveText(es ? '● 1 ya no está en la carpeta' : '● 1 no longer in the folder', { timeout: 20_000 });
+      await folder.getByTestId('SourceToggle').click();
+      const rows = page.getByTestId('SourceFileRow');
+      await expect(rows).toHaveCount(2);
+      await expect(page.getByTestId('SourceItemGone')).toHaveCount(1);
+      await expect(page.getByTestId('SourceFilterAll')).toHaveText(es ? 'Todos 2' : 'All 2');
+      await expect(page.getByTestId('SourceFilterInFolder')).toHaveText(es ? 'En la carpeta 1' : 'In the folder 1');
+      await expect(page.getByTestId('SourceFilterGone')).toHaveText(es ? 'Ya no están 1' : 'No longer there 1');
+      await expect(page.getByTestId('SourceFilterExcluded')).toHaveText(es ? 'Excluidos 0' : 'Excluded 0');
+
+      // Shift+click takes a range; the select-all box clears a full selection.
+      await rows.nth(0).getByTestId('SourceItemSelect').click();
+      await rows.nth(1).getByTestId('SourceItemSelect').click({ modifiers: ['Shift'] });
+      const bar = page.getByTestId('SourceBulkBar');
+      await expect(bar.getByTestId('SourceBulkText')).toContainText(es ? '2 seleccionados' : '2 selected');
+      await page.getByTestId('SourceSelectAll').click();
+      await expect(bar).toHaveCount(0);
+
+      // «Ya no están»: the gone episode, selected, with what it holds counted by the Host.
+      await page.getByTestId('SourceFilterGone').click();
+      await expect(rows).toHaveCount(1);
+      await page.getByTestId('SourceSelectAll').click();
+      await expect(bar.getByTestId('SourceBulkText')).toHaveText(es ? /^1 seleccionado · [1-9]\d* frases · [1-9]\d* clips · 0 compuestas$/ : /^1 selected · [1-9]\d* phrases · [1-9]\d* clips · 0 composed$/);
+      await shot(page, `170C-gone-${language}`);
+
+      // «Mantener y no avisar más»: no notice, still listed under «Ya no están».
+      await bar.getByTestId('SourceBulkKeep').click();
+      await expect(folder.getByTestId('SourceGoneNotice')).toHaveCount(0);
+      await expect(rows).toHaveCount(1);
+      await expect(bar.getByTestId('SourceBulkKeep')).toBeDisabled();
+
+      // «Excluir del proyecto…» asks first; the episode moves to «Excluidos», where «Incluir de nuevo» brings it back.
+      await bar.getByTestId('SourceBulkExclude').click();
+      await expect(page.getByTestId('ConfirmDialog')).toContainText(es ? '¿Excluir 1 episodio del proyecto?' : 'Exclude 1 episode from the project?');
+      await page.getByTestId('ConfirmAction').click();
+      await expect(page.getByTestId('SourceFilterExcluded')).toHaveText(es ? 'Excluidos 1' : 'Excluded 1');
+      await expect(rows).toHaveCount(0);
+      await page.getByTestId('SourceFilterExcluded').click();
+      await expect(page.getByTestId('SourceItemExcluded')).toHaveCount(1);
+      await page.getByTestId('SourceSelectAll').click();
+      await expect(bar.getByTestId('SourceBulkExclude')).toHaveCount(0);
+      await bar.getByTestId('SourceBulkInclude').click();
+      await expect(page.getByTestId('SourceFilterExcluded')).toHaveText(es ? 'Excluidos 0' : 'Excluded 0');
+
+      // «Quitar del proyecto…»: the shared dialog keeps by default; choosing «Quitarlo» removes the episode and its clips.
+      await page.getByTestId('SourceFilterGone').click();
+      await page.getByTestId('SourceSelectAll').click();
+      await bar.getByTestId('SourceBulkRemove').click();
+      const dialog = page.getByTestId('RemoveItemsDialog');
+      await expect(dialog).toContainText(es ? '1 episodio ya no está en la carpeta' : '1 episode is no longer in the folder');
+      await expect(dialog.getByTestId('RemoveItemsText')).toContainText(es ? 'S01E02 salió de «Temporada 1». Clipper aún guarda su audio.' : 'S01E02 left «Temporada 1». Clipper still keeps its audio.');
+      await expect(dialog.getByTestId('RemoveItemsKeep')).toHaveAttribute('aria-pressed', 'true');
+      await shot(page, `170-dialog-${language}`);
+      // Keeping changes nothing here (it was kept already).
+      await dialog.getByTestId('RemoveItemsApply').click();
+      await expect(dialog).toHaveCount(0);
+      await expect(rows).toHaveCount(1);
+      await bar.getByTestId('SourceBulkRemove').click();
+      await dialog.getByTestId('RemoveItemsRemove').click();
+      await expect(dialog.getByTestId('RemoveItemsRemove')).toHaveAttribute('aria-pressed', 'true');
+      await dialog.getByTestId('RemoveItemsApply').click();
+      await expect(dialog).toHaveCount(0);
+      await page.getByTestId('SourceFilterAll').click();
+      await expect(rows).toHaveCount(1);
+      await expect(rows.first()).toHaveAttribute('data-name', 'S01E01.mkv');
+      await expect(page.getByTestId('SourceFilterGone')).toHaveText(es ? 'Ya no están 0' : 'No longer there 0');
+    } finally {
       await clipper.stop();
     }
   });

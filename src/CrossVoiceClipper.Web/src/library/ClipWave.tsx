@@ -2,7 +2,8 @@
 // drag, the original edges as dashed lines, amber cut marks to drag (a right click removes one), the shortest piece and the longest
 // range (D19), the playhead, a click that moves it, and a ruler in seconds from the clip's start. Times are milliseconds relative to what
 // is shown. Drawn on one canvas, as the Desktop's control, with the pointer captured while dragging; the values are also on the element
-// (data-*) so the checks can find where to drag.
+// (data-*) so the checks can find where to drag. A composed piece's edges (162 C) use it too: no playhead there (a negative position), and
+// the edges a drag left are kept when it ends.
 import { useEffect, useRef, useState } from 'react';
 import { locale, number } from '../i18n';
 
@@ -23,7 +24,10 @@ type Props = {
   onRangeEnd: (ms: number) => void;
   onCuts: (cuts: number[]) => void;
   onSeek: (ms: number) => void;
+  /** A drag of an edge or a mark ended (the pointer let go). */
+  onDragEnd?: () => void;
   label: string;
+  testId?: string;
 };
 
 const Height = 132;
@@ -120,7 +124,7 @@ export function ClipWave(props: Props) {
       }
       ctx.setLineDash([]);
     }
-    if (duration > 0) {
+    if (duration > 0 && position >= 0) {
       ctx.fillStyle = text;
       ctx.fillRect(x(position) - 1, 0, 2, height);
     }
@@ -188,7 +192,11 @@ export function ClipWave(props: Props) {
     }
   };
 
-  const up = () => { drag.current = { kind: null, cut: -1 }; };
+  const up = () => {
+    const dragging = drag.current.kind !== null;
+    drag.current = { kind: null, cut: -1 };
+    if (dragging) latest.current.onDragEnd?.();
+  };
 
   // A right click on a cut mark removes it; the browser's own menu is kept from that spot only.
   const context = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -202,7 +210,7 @@ export function ClipWave(props: Props) {
     <div ref={box} className="waveform clip-wave" style={{ height: Height, cursor }} tabIndex={0} role="img" aria-label={props.label}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onContextMenu={context}
       onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } }}
-      data-testid="EditorWaveform" data-duration={duration} data-start={rangeStart} data-end={rangeEnd} data-position={Math.round(position)}
+      data-testid={props.testId ?? 'EditorWaveform'} data-duration={duration} data-start={rangeStart} data-end={rangeEnd} data-position={Math.round(position)}
       data-cuts={cuts.join(',')} data-peaks={peaks ? peaks.length : 0} lang={locale()}>
       <canvas ref={canvas} style={{ width: '100%', height: Height, display: 'block' }} />
     </div>

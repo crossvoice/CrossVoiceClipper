@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.56"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199)"
+version: "0.60"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222"
 date: "2026-11-18"
 ---
 
@@ -613,6 +613,17 @@ What slice S3 built (D25, D76–D80):
   folders first. A watcher's buffer overflow only scans again. A folder that cannot be reached is
   marked on its source and looked for every 30 s; when it comes back it is scanned again and its
   files that failed for it go on. Nothing is deleted on its own.
+- **Files that left a watched folder (D235, 170 C).** A scan that listed the folder marks the files
+  no longer at their place with the `gone_from_folder` item flag (`item_flags`, schema 5) and clears
+  it for a file that is back, with «Mantener y no avisar más» (`gone_kept`); an unreachable folder
+  never gets that far and an empty listing marks nothing. `excluded` leaves a file out of every use
+  (the worker, preparation, extraction, recognition, the composer's inventory) while it stays listed
+  and its copy, phrases and clips are kept; its row keeps the folder's scan from adding it again.
+  `SourceItemDto` carries `gone`, `goneKept` and `excluded`, `SourceDto` the notice count
+  (`goneNotice`). Removing files moves their copies aside, then in one transaction deletes the
+  composed lines with a piece of theirs and their rows (foreign keys take the rest), sweeps the
+  masters and recycles the copies after the Engine's lock is released. Their counts (phrases, clips,
+  published clips, composed lines) come from one query over `json_each`.
 - **Removing a source (D80 point 8).** Its audio copies are moved aside in the project folder
   first; if one is in use, the ones moved go back and nothing is removed (`source.remove_blocked`).
   Then its rows go in one transaction, and the copies go to the Recycle Bin, or are deleted when
@@ -620,6 +631,8 @@ What slice S3 built (D25, D76–D80):
 - **API.**
   - `/api/projects/{id}/sources` (list, add), `/sources/{sid}` (remove), `/sources/{sid}/retry`,
     `/sources/{sid}/language`, `/sources/{sid}/range` and `/sources/items/{iid}/waveform`;
+  - D235: `/sources/{sid}/items/keep`, `/items/exclude`, `/items/impact` and `/items/remove`, each with
+    the item ids of a folder source;
   - `/api/projects/{id}/close` and `/api/links/check`.
 
   `ProjectDto` gains the source count. Events: `sources.changed`, `sources.progress` (per file,
@@ -641,6 +654,9 @@ What slice S3 built (D25, D76–D80):
   - The preview closes when the tab or the page changes, and before a source is removed or the
     project renamed or deleted, so its open file never blocks them.
   - After the Host restarts, the open project is opened again; an open waits for the last close.
+  - D235 (170 C): an unfolded folder has its filter, a check box per episode (Shift+click for a
+    range, a select-all for what is shown) and, with a selection, its bar and the shared
+    `RemoveSourceItemsDialog`; the web client has the same.
 
 ## 11. Preparation and voices (slice S4)
 
@@ -708,6 +724,19 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   minimum without passing is doubtful (S5 sends such clips to review). No file asks for voices because
   of its unrecognized speech (D90); the Sources column still shows it when some character is
   recognized and more than a quarter of a file's speech is nobody's.
+- **Between characters (D234).** Each phrase with a fingerprint also has a style (`VoiceStyle`, 36 values from 16 kHz audio:
+  YIN pitch median, 10th and 90th percentile, range and jump in semitones over 100 Hz; voiced share; periodicity; spectral centroid,
+  tilt and share above 3 kHz; 13 MFCC means and spreads; NaN when not measurable). A background thread below normal priority works
+  them out for the open project (after each preparation, and once for phrases prepared before): per file, windows of at most ten
+  minutes read by FFmpeg outside the Engine's lock (counted like a sample being played), each window stored in one transaction;
+  a file whose copy cannot be read is left for the session with a warning in the diagnostics. Recognition then trains
+  `VoiceClassifier` on the answered phrases with a style (references and «con ruido» for their character; «No es de la lista» and
+  answers for characters that cannot recognize count as none): multinomial logistic regression, L2 with C 0.3, balanced classes,
+  standardized inputs with missing values at the training median, L-BFGS; its threshold is the lowest from 0.50 by hundredths whose
+  error among the character decisions of a cross-validation over the answered files (one fold per file, at most 12) is at most 2 %.
+  It exists only with two recognizing characters with 8 answers each and 8 «No es de la lista» from at least two files. A phrase
+  recognition leaves doubtful for its likeliest character becomes the classifier's character when the classifier is sure of one;
+  nothing else changes (its «none» never rejects). The last four classifiers are kept by what they were trained on.
 - **Suggestions (D90, D91).** A character's page suggests, first, up to 3 phrases nobody holds that come
   within 0.10 of its minimum, most alike first; then 1 phrase already attributed to it, the least alike
   of a file, marked «Ya es de X». Never a labeled phrase, an unstable one or one of an
@@ -753,6 +782,7 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   reference their file with cascading deletes, so a removed source takes its phrases, references and
   answers; removing a character takes its references and answers in one transaction and keeps the
   «No es de la lista» said on its suggestions, for no character. S3's reader refuses a project S4 has written.
+  Schema 11 (D234) adds `phrases.style` and `phrase_labels.style` (36 floats each) and a partial index of the phrases still without one.
 - **Characters.** Names are trimmed, 1–40 characters, without characters a file name cannot hold or a
   reserved device name (CON, NUL…), and unique in the project, since they name exported files (D26).
   «+ Otro personaje» and «Sí, todo es de X» with a new name create the character in the same
@@ -785,6 +815,26 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   15 s pieces fetched ahead, its position read from the device, its events posted to the UI thread.
   The Voices samples (from a phrase's start to its end) and the S3 preview (play, pause, a click on the
   waveform, the range's end) use it. Nothing is written to disk and no file is held open between pieces.
+- **One sample at a time (N2, 165 B2, D224).** «Muestras por asignar» (the samples nobody answered, 10 more when they run out) and a
+  character's suggestions are shown one card at a time, in both clients. The card's moment is on the left: `/sources/items/{iid}/moment?start=&end=`
+  cuts the window from 3 s before to 3 s after the phrase (`MomentRules.ContextMs`, clamped to the file) from the **original** file (a folder's
+  file or a file chosen on this PC; never the audio copy) with FFmpeg: input seek, the first picture stream that is not a cover image, the
+  source's audio track, `libx264 -preset veryfast -crf 28` at most 640 px wide in yuv420p, AAC 128 kb/s stereo, `+faststart`. The MP4 goes to
+  `work/moments` in the data folder, named by file, track, window and the original's size and time, so asking again is immediate; the newest
+  24 stay (`MomentsKept`), one cut runs at a time. The Desktop plays its path with WPF's `MediaPlayer` drawn through a `VideoDrawing`; the web
+  client plays `/moment/video?start=&end=` (`video/mp4`, with ranges). It is shown paused at its start, with its first picture (the Desktop plays a muted instant and pauses at 0, with scrubbing on): «Reproducir», «Repetir la
+  sugerencia/muestra», «Abrir en mi reproductor» (`/sources/items/{iid}/open-original`: the original, never a path from the request, opened
+  with the system's program for it from its start). Without a video the card says why and «Reproducir» plays the audio copy:
+  `voice.video_none` (an audio file), `voice.video_link` (a link keeps only its audio), `voice.video_missing` (moved, a drive not connected,
+  or an upload of the web client, deleted once copied), `voice.video_failed`, or a player that cannot show H.264. On the right, «Este momento»
+  is every phrase of the file's current preparation that overlaps the window, in time order. The window is 3 s each side of the phrase, and each edge that falls inside a phrase moves out to that phrase's start or end, with 150 ms of quiet that never reaches another phrase and at most 6 s further (`MomentRules`); the video is cut from the same window, so it plays exactly the phrases listed, none of them cut (`/moment/phrases`, `MomentPhrasesDto`), read
+  again with every refresh. The card's phrase is a highlighted row of it with its answers numbered 1–n (keys 1–n); a character's suggestion offers its four quick answers first («Es X», «Es X, con ruido», «No está claro», «No»), then the project's other characters and «+ Otro personaje», so a phrase of someone else in that moment becomes that character's reference from the card itself; the other phrases have ▶
+  (the video from that phrase's start) and the samples' «¿Quién habla?». Every answer is a label through `/phrases/{pid}/label`, saved at
+  once and shown at once; the shown answer stays until a load of the moment's phrases started after the Host stored it brings it back
+  (each load is numbered), so a load already on its way never takes it back. An answer never changes the card: «Confirmar y siguiente» (Enter), enabled once the card has an answer, locks the deck, waits for the
+  tab's refreshed list (and the character's suggestions, worked out again after the answers) and shows its first card not confirmed or
+  skipped in this visit. «Saltar» (→) and «Anterior» (←, a history of 20) move without answering; «Hecho: … · Deshacer» clears the last
+  confirmed card's answer and shows it again. Keys never act while a text field, a list or a slider has the keyboard.
 
 ## 12. Extraction, special sounds and the read-only Library (slice S5)
 
@@ -978,6 +1028,16 @@ What slice S7 builds (D106, D108–D112), on S5's Library (§12). The behavior i
   model is loaded first (s8.1, `IClipClassifier.PrepareAsync`), with «Cargando el modelo de lenguaje…» in the
   dialog: one that cannot load refuses the request with its reason, shown in the dialog, and nothing is deleted
   (in my check a whole Library was emptied with a model that could not load).
+- **One character's part of the Library again (D226).** The same call with `voiceId` (only with `keepReviewed`; «Borrar todo» is for
+  every character) deletes nothing up front: every file extracted as it is now gets its extraction record cleared and an entry in the
+  project setting `reextract_scope` (the file's extraction identity and the characters asked, so a restart goes on and a file prepared
+  again since is extracted whole), and the queue runs as usual, with its rows, pause, cancel and time worked. Such a file is extracted by
+  the same pipeline with a phrase filter: the phrases recognition gives that character now (sure or doubtful) plus every phrase of an
+  automatic clip (not reviewed) that is that character's, said or proposed, or that holds a phrase already taken, until nothing is added;
+  every other phrase counts as nobody's, so it gives no unit while its words still guard the edges. Special sounds whose character is not
+  one asked are left out. The store replaces exactly the file's automatic clips of the scope (published by themselves or pending) and keeps
+  every other clip, so other characters, reviewed clips and composed lines stay; a character added while the file runs starts it again.
+  «Volver a extraer» on a file, and the whole Library, drop its entry. The time left counts only the asked characters' speech.
 - **Reclassification (D22, D70, D83).** A pending, unreviewed speech clip is due when the model that
   classified it is not the active language model, or when the text of its category changed since: each clip
   now stores the hash of its category's text at classification (`category_hash`; clips from S5 have none and
@@ -996,7 +1056,10 @@ What slice S7 builds (D106, D108–D112), on S5's Library (§12). The behavior i
   the counts of rejected and due clips, the reclassification's progress, the project's characters and the
   active categories with their kind (the editor's choices). New calls: `/clips/{cid}/save`,
   `/clips/{cid}/reject`, `/clips/{cid}/recover`, `/clips/{cid}/undo`, `/clips/reclassify` and
-  `/clips/reextract`; each save returns the clips it produced so the Desktop shows them at once. Context audio
+  `/clips/reextract`; each save returns the clips it produced so the Desktop shows them at once. A decision that keeps the same clips
+  (approve, reject, recover, the undo of one of them) answers only those clips with the whole Library's counters and choices
+  (`partial`), and the client puts them in place; a split or a join answers the whole Library (D231). Every Library read and every
+  `clips.changed` carries a revision, so a client already holding a change does not read the Library again for it. Context audio
   is S4's `/sources/items/{iid}/audio` (FFmpeg's exact decode of the copy, at most 30 s a piece). `ProjectDto`
   gains the number of voices.
 - **Desktop (71 A).** A divider between the table and the editor drags both ways, each panel with a minimum
@@ -1582,8 +1645,8 @@ What slice L3.5 builds (D164), from the [L3.5 audit](../../crossvoice-clipper/re
 
 - **The tab.** «Biblioteca» sits between Extracción and Ajustes del proyecto, with every clip that is not rejected as its badge.
   `library/model.ts` (`LibraryModel`, the Desktop's `LibraryViewModel`) lives with the project's page, not with the tab, so the Library is
-  read whatever tab shows (it gives the badge) and a clip's draft stays while another tab shows; it is read again on `clips.changed` and
-  `voices.changed` for the project and on `templates.changed`, `models.changed` and `projects.changed`, at most once every 600 ms with calls
+  read whatever tab shows (it gives the badge) and a clip's draft stays while another tab shows; it is read again on `clips.changed` (only
+  when the event's revision is newer than the shown Library's, D231) and `voices.changed` for the project and on `templates.changed`, `models.changed` and `projects.changed`, at most once every 600 ms with calls
   during a read folded into one more; a decision shows its answer at once. Waveforms are read only while the tab shows.
 - **Library.tsx** ports `LibraryView` one to one: the state filter with its counts, the search over the text and the translation without
   case or accents, the character, category (with «Sin categoría» and «Categoría retirada») and kind lists, the D22 notice with «Reclasificar»
@@ -2011,3 +2074,136 @@ its routes, settings and texts are gone, and S10's preview and replacer (§16) r
   Spanish and English: the text with the replaced words and the tool's text left out, «Copiar» (the clipboard's text checked with
   Chromium), «Copiar y abrir GitHub» opening the issue address and closing, a refused clipboard selecting the text without opening
   GitHub. ui-render: 101 A with the new button and 121 B in both languages, checked for the names it must not hold.
+
+## 31. The phrase composer (slice N2)
+
+What slice N2 builds (D212–D220), from the [N2 audit](../../crossvoice-clipper/reports/N2-AUDIT-20261210.md) and screens 155 A, 156 A
+and B, 157 C, 158 A, 159 B, 160, 161 and 162 C of its [mockups](../../design/n2-phrase-composer-20261210/README.md). Clipper composes new lines
+for a character only from runs of words the character said, montages them from the real audio and keeps them apart from real clips,
+always marked. A composed line is a new sentence in a real voice; nothing in it is synthesized, smoothed or retimed beyond a 10 ms
+crossfade.
+
+- **The inventory** (`Domain/Composition`, `ClipperEngine.Composer`). A character's inventory takes every phrase of a current file whose
+  voice recognition gives that character with the certainty a clip needs to publish on its own (labels, answered sources and sure matches;
+  a doubtful voice and a phrase marked «con ruido» stay out, except a phrase of a clip published with that character, D222), in a category or not, with its words (`phrases.words`, S5). It is built
+  from the stored data and kept in memory while the project's recognition is the same object.
+- **The cut rule** (audit §5 A). faster-whisper's word edges are 100–200 ms off, so a pause is looked for in the audio: the S3 peaks file
+  (one byte per 10 ms frame of the 48 kHz copy) around each word edge, within 200 ms (350 ms before a phrase's first word and after
+  its last) and never past the neighbouring words or phrases. A pause is at least 120 ms (longer than a consonant's closure) of frames at or below the phrase's level (its 90th-percentile peak) divided by 16 (about −24 dB); frames
+  outside the audio count as quiet. A run is words `i..j` of one phrase (at most 10, within the clip limit, D19) with a pause before
+  and after, and at least 80 ms of voice between them (frames above the quiet level), and 30 % of its words' span as faster-whisper
+  times it (a word Whisper places in a silence otherwise gets two pauses in that one silence and a piece with no voice), and at most 1.6
+  times that span plus 150 ms (more means the pauses are not the words' own and the piece says something else); its piece
+  keeps up to 100 ms of the first pause and 150 ms of the second, never more than two thirds of either, measured from each pause's edges
+  narrowed to where its frames reach twice its own median (a soft ending stays in the word, D219); a run ends only at a pause of
+  at least 200 ms or the end of the audio, so a word another follows at once is never the end of a piece. A piece's edges can be dragged by hand
+  up to 500 ms from its run's (162 C, D220); every piece a client sends back must be within that of one of the character's runs, and
+  carries its run's words (`ComposedPieceRef.Key`), so an edge dragged towards a longer run of the same file still resolves to its own. A «word» without a letter (a number Whisper heard,
+  «-11?») is never part of a run. A word is cuttable when it is a run on its own; the others can still be part of a longer run. Runs with the same words are takes of one piece, cleanest first (D214): a
+  score of 0–100, the voice's level against the mean peak of the two pauses around it (0 at 6 dB, full at 30 dB) times one minus the
+  stronger of the music and effects scores of S5's sound windows over it; the surer transcription breaks a tie. The inventory's signature is a hash of its run keys.
+- **The grammar** (`Composition.Grammar`). llama-server's GBNF: `root` is six lines, `line ::= piece (" " piece){1,3}` for the pass and `{1,11}` for a request (two to four runs, or twelve: one run alone is a line the
+  character said, not a new one, more made a category's lines loose fragments, D215, and a joke needs more, D220); for a request each
+  line comes after a free `idea ::= "idea: " [^
+]{1,300} "
+"` where the model says what the line means and which fragments carry it
+  (D220), `piece` is a
+  trie of the runs' words (each word a quoted literal, a shared beginning one rule), lowercase and without punctuation; at most 4,000
+  runs, the shortest first. A line the model writes is split back into the fewest runs that say it (`Composition.Segment`, dynamic
+  programming over runs of up to 10 words); the same split serves a typed line, whose words no run says are listed as missing.
+- **The model's side** (`IPhraseComposer`, `LlmPhraseComposer`). One chat request with the grammar for six lines (three are kept), temperature 0.6, thinking off; a short sentence of 3 to 15
+  words for a category, as long as the request needs and no longer for a request (a joke usually two to five fragments, ending once its
+  idea is said); a new seed each request; the
+  prompt gives the character, the category's English texts (D101) or the request, a sample of up to 800 runs and the lines to avoid. The
+  language model loads as for extraction (`LlmEndpointAsync`); one that cannot load raises s8.1's failure. This short prompt serves the
+  automatic pass, and a request when the loaded context is the model's own 4,096 tokens.
+- **The grounded Compositor** (D232, `PhraseComposer.Grounded.cs`). With a context of 8,192 tokens or more, a request is built from the
+  material, not from a sample: the character's complete runs of four words or more (a whole phrase, or a sentence from its capital to its
+  full stop), ranked by content words, the character's frequent words, an exclamation or question, takes and cleanness, at most two with
+  the same first two words and none sharing most of its words with one already chosen, up to 48,000 characters as the context allows; a
+  glue list of up to 60 vocatives, interjections and one-word answers marked «rhythm, not meaning»; and, from one call per character and
+  inventory kept in memory, ★ on up to 24 runs that land as punchlines and three worked examples from its own runs. Each round makes two
+  calls with that shared prefix: the ideas (six, each with a punchline bound by the grammar to the runs, the punchlines already used in the
+  session listed as such), then, after the runs holding each idea's words are retrieved from the whole inventory (20 per idea, more of its
+  words first), the lines with the request grammar. A line that opens with the character's name, when the request does not name it, loses
+  it. The review gives the part that fails (`situation`, `escalation`, `turn`, `sense`, `none`) before its reason; it is stored apart
+  (`ComposerLogLineDto.Part`), and the next round gets the earlier rounds' lines with their scores and reasons. `ExtractionOptions.ClassicComposer`
+  keeps the short prompt for checks.
+- **The language model's context** (D232, `LlmContext`). A load tries 32,768 tokens, then 16,384 and 8,192, while the model runs out of
+  memory or leaves the card (its memory minus the server's, Windows' GPU counters or nvidia-smi) less than 4.5 GiB, and ends at the model's
+  own context. The context that fitted is stored per model as `llm_context:<id>` with the card's name and memory, and the next load on the
+  same card starts there; `models.llm_loaded` records it with the contexts that did not fit (`tried`). Measured on the RTX 5090: Qwen4-35B-A3B
+  IQ2_M uses 16.2 GB at 32,768 tokens, Qwen3.8-27B Q6_K 25.1 GB.
+- **The montage** (`MontageAsync`). Each piece is cut from its file's copy (`IClipAudio.CutRawAsync`), cleaned on its own with
+  MossFormer2 when the project cleans noise (D103; cleaned as one line, a piece in another voice could be erased, D222), brought to the
+  line's loudness (`Composition.MatchLoudness`: the median of the pieces' voiced levels, ±12 dB, never clipping), joined in C# with a
+  10 ms linear crossfade and faded at the ends, written as a float WAV, and trimmed to a 48 kHz PCM16 master with FFmpeg's fades. The copies are counted as decodes, so a move or a removal waits.
+- **Storage** (project schema 10). `composed_clips`: id (`k` and 19 hex digits of the character and the pieces' files and edges, so the
+  same montage is the same clip), character (`ON DELETE SET NULL`), category (null for a line from the Compositor until it is
+  published), text and its key, translation, state (Pending, Published, Rejected), origin (`Pass`, `Request`, `Typed`), model, cleaned,
+  master (`composed/<id>.wav` in the project folder), its SHA-256 and duration, the pieces as JSON (file, edges, words, phrase, the file's
+  and source's names and origin, kept for when the source goes), reviewed and date. Extraction, reclassification, «Volver a extraer»
+  and S9's retention never touch it; retention removes composed masters no row names.
+- **The automatic pass** (`ComposeStepAsync`, 155 A). A global setting, off by default, with a per-project override stored as
+  `composition` in `project_settings` (D14's pattern). In the extraction worker, after a requested reclassification and before missing
+  translations, once the open project's running queue has no file on its way: for each character with runs and each active speech
+  category with fewer than 100 composed lines (not rejected, D218) that was not found done with this inventory's signature
+  (`composition_tried`), the pairs with fewest lines first, the model proposes six lines and up to three are kept; usable ones (split into two to four different runs with at most one single word, none missing, at most 10 minutes long (D215), within the
+  clip limit, not one of the character's composed or rejected lines) are montaged and stored pending with the category, a second
+  request when too few came back; a step that stores no new line marks the pair done (D218). Before montage, the usable lines are checked against the
+  category's English definition with the classifier's check (`IClipClassifier.CheckLinesAsync`, D219) and the ones that do not fit are
+  left out. A line that starts repeating itself ends where the repeat starts (`Composition.UntilRepeat`), and one where a piece's words
+  are inside another piece of it is left out (`Composition.PieceInside`, D220). Every request is kept in memory with the lines the model wrote and each one's outcome (`ComposeOutcomes`: used, onePiece,
+  missing, tooManyPieces, repeatedPiece, singleWords, proposed, tooLong, nearRepeat, notFit, notNeeded, and `idea` for a request's plan), the latest 60 per project,
+  served by `GET composition/console` for «Ver el modelo». The most lines per pair is Ajustes' `CompositionPerCategory` (at least 3, 100 by
+  default, no maximum). One pair per step, so a pause or cancel stops it at once (it borrows
+  the queue's stop). New files change the inventory and the pairs are tried again; rejecting a composed line of the pass frees its pair, which is
+  composed again at once without it (D217). A line nearly repeating another of its pair (one holds all the other's words, or they share
+  60 % of them) is left out. «Volver a componer» (`POST composition/recompose`, D217) removes the pass's pending lines with their masters,
+  forgets the pairs tried and the inventories in memory, keeps the removed lines' keys so they are never proposed again
+  (`composition_retired`, D218), and composes again; approved, rejected and the Compositor's lines and every real
+  clip stay. `CompositionDto.PendingPass` counts the lines it would replace. A model that does not load pauses the queue with its
+  reason, as extraction does; any other failure marks the pair tried and is recorded (`composer.pass_failed`). `ExtractionDto.Composition`
+  gives the stage (Waiting, Proposing, Montaging, Storing, Done, and Paused when the queue is paused with lines still due), the character
+  being composed, each character's words, runs and composed lines, and Ajustes' lines per category (`PerCategory`); the clients show the
+  composed count alone, without the most it can reach (D220).
+- **The Compositor** (157 C, 158 A). `GET composer` (characters with an inventory, the active model, whether the model can be asked),
+  `GET composer/voices/{id}/inventory`, `POST composer/propose` (three lines without a category, the ones shown before left out),
+  `POST composer/cover` (a typed line), `POST composer/audio` (the whole montage of a line or a piece, raw PCM, not cleaned or stored) and
+  `POST composer/save` (pending, without a category). Every piece a client sends back must be one of the character's current runs.
+  The inventory panel (169 A, D233) shows only what the montage can cut: `InventoryDto.Phrases` lists every run with its best take
+  (shortest first), `Whole` counts the runs some take of which is a whole phrase, and the words come with their cuttable mark. The
+  clients show «Frases» (the runs, each with ▶ and + into the line at the caret, sorted shortest first, longest first or A–Z) and
+  «Palabras» (the cuttable words, a click inserts one; a switch also shows the words said only in fluent speech, dim). `Version` (a hash
+  of the words and each run's best take, also on `ComposerCharacterDto`) lets a client read the inventory again only when it changed.
+  For a typed line with missing words, `ComposedLineDto.Swaps` offers up to three runs per missing word (`Composition.Swaps`): each stands
+  for the longest stretch of the line's words around the missing one that it says in a row (words as compared), the runs that stand for
+  more of the line first, then those with fewer words of their own, then the shorter; «Usar» puts the run's text in that stretch's place
+  (lowercased inside the line, «I» kept, with the stretch's own closing stop when the line goes on) and the line is montaged again.
+  While a request runs (D229, 168 A), the Engine keeps its live state per project in memory: the round of how many, the stage (writing or
+  reviewing; for the grounded Compositor, D232, preparing a character's material once, writing the ideas, building the lines, reviewing),
+  when it started, the lines wanted and how many reached the review's bar, and each round's lines so far with their outcome and
+  score. It is replaced after each round is asked, written and reviewed, announced by `composer.progress` (data: project), read by
+  `GET composer/progress` (`ComposerProgressDto`, not running when none runs) and dropped when the request ends, however it ends. The clients
+  read it on that event while their request runs and show it as the model's live console in the proposals' place; the elapsed time is
+  their own clock. No token is streamed: the console moves by round and review.
+- **In the Library** (156 A and B, 159 B). Composed clips are `ClipDto`s with `Composed`, `Pieces` (each with its takes) and `Origin`, an
+  empty file id and edges 0 to their duration; their pending reason is `composed`; `ClipLibraryDto.Composed` counts them. Approving
+  (`clips/{id}/save`) needs a speech category and publishes; rejecting and recovering work as for any clip; there is no undo.
+  `clips/{id}/pieces` montages the clip again with other takes or dragged edges (a piece sent without its key takes the stored one). Coverage is computed by the clients from the list: each cell's published clips of the character and category,
+  real or composed, and its pending composed lines. The take arrows act only on a pending composed clip.
+- **The clients.** Desktop: `ComposerViewModel` and `ComposerView` (the Compositor and its editor), `ComposedTemplates` (the mark, the
+  piece row with its takes and «Recambios»), `ComposerNoticeDialog`, and the composed parts of the Extraction, Library, Settings and project
+  settings view models. Web: `composer/` (model, page, parts, notice) and the same pages. Both follow one behavior; the web's composer
+  spec (Playwright, Spanish and English, the `composer` fixture scenario) and the Desktop's off-screen renders check it.
+- **Exports** (audit §3). A published composed clip with a character and an active category is exported like a clip, numbered in its
+  character and category's series (D118), with `_compuesta` before the extension; the catalog gains `composed` and `pieces` (source,
+  start, end, words), and the CSV two columns; a `.cvo` variant is named after the file, so the mark reaches Overlay.
+- **The notice** (160, D213). `ProcessingSettingsDto.ComposerNoticeSeen`, set by `POST settings/composer-notice`; the clients show it
+  once, when the global setting is turned on.
+- **Tests.** C#: the cut rule on synthetic peaks (a real pause where Whisper puts touching words, fluent speech, the clip limit), the
+  inventory (counts, cuttable words, takes, the signature), the grammar and the split, the crossfade, the pass (off by default, 3 pending
+  lines per character and category stored apart, nothing more with the same inventory, a fluent word never a piece, a rejected line never
+  again, a model that does not load pausing the queue, the project override), the Compositor and approving with a category, the
+  inventory's runs, whole phrases and version and «Usar» (D233), and the
+  export marks in the name, the JSON and CSV catalog and the `.cvo`.

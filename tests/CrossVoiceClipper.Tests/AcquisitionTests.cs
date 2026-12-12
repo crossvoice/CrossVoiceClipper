@@ -86,8 +86,18 @@ static partial class AcquisitionTests
             return new AudioCopy(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(audio))), duration, new FileInfo(outputFlac).Length, peaks);
         }
 
-        public Task ExtractPieceAsync(string flac, double startSeconds, double seconds, string outputWav, CancellationToken cancellation) =>
-            File.WriteAllTextAsync(outputWav, $"{File.ReadAllText(flac)} {startSeconds}", cancellation);
+        /// <summary>D234: when set, writes the real WAV of a style window (the worker's «style-…» files) instead of the text.</summary>
+        public Action<string, double, double, string>? StyleWav;
+
+        public Task ExtractPieceAsync(string flac, double startSeconds, double seconds, string outputWav, CancellationToken cancellation)
+        {
+            if (StyleWav is { } style && Path.GetFileName(outputWav).StartsWith("style-", StringComparison.Ordinal))
+            {
+                style(File.ReadAllText(flac), startSeconds, seconds, outputWav);
+                return Task.CompletedTask;
+            }
+            return File.WriteAllTextAsync(outputWav, $"{File.ReadAllText(flac)} {startSeconds}", cancellation);
+        }
 
         /// <summary>The pieces asked for, as (file, start, length) in milliseconds.</summary>
         public readonly List<(string Flac, long StartMs, long LengthMs)> Decoded = [];
@@ -116,6 +126,28 @@ static partial class AcquisitionTests
         }
 
         public static short Sample(long index) => (short)(index % 30000);
+
+        /// <summary>N2 (164 A): a real video every cut copies instead (the web checks' player plays it): Fixtures/moment-video.webm,
+        /// 12 s of a synthetic test picture with silence, which every browser plays.</summary>
+        public string? VideoFixture;
+
+        /// <summary>N2 (163 A): the moments cut, as (original, track, start, length).</summary>
+        public readonly List<(string Input, int Track, long StartMs, long LengthMs)> Cuts = [];
+
+        /// <summary>N2 (163 A): an audio file (.wav, .mp3, .flac, .m4a, .ogg, .opus) has no picture; a cut writes «MP4 id start length».</summary>
+        public async Task<bool> CutVideoAsync(string input, int track, long startMs, long lengthMs, string outputMp4, CancellationToken cancellation)
+        {
+            lock (Cuts) Cuts.Add((input, track, startMs, lengthMs));
+            if (Path.GetExtension(input).ToLowerInvariant() is ".wav" or ".mp3" or ".flac" or ".m4a" or ".ogg" or ".opus") return false;
+            if (VideoFixture is { } fixture)
+            {
+                File.Copy(fixture, outputMp4, overwrite: true);
+                return true;
+            }
+            var parts = (await File.ReadAllTextAsync(input, cancellation)).Split(' ');
+            await File.WriteAllTextAsync(outputMp4, $"MP4 {parts[1]} {startMs} {lengthMs}", cancellation);
+            return true;
+        }
     }
 
     internal sealed class FakeLanguage : ILanguageDetector
@@ -263,6 +295,8 @@ static partial class AcquisitionTests
     {
         RegisterReview(t);
         RegisterWeb(t);
+        // D235 (170 C): files that left a watched folder, kept, excluded or removed.
+        RegisterGone(t);
         t.Add("sources: the language is decided from several pieces, and weak pieces do not count", () =>
         {
             // The S3 measurement on the Tarkov excerpt: the opening reads English at 0.51 (almost no speech).
@@ -683,7 +717,7 @@ static partial class AcquisitionTests
             // The S2 schema: version 2, with its template copy and without the S3, S4 and S5 tables.
             using (var connection = ProjectStore.OpenForTests(w.ProjectFolder))
                 SqliteStore.Execute(connection, """
-                    DROP TABLE extraction_memo;
+                    DROP TABLE composed_clips; DROP TABLE extraction_memo;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; DROP TABLE clips; DROP TABLE extractions; DROP TABLE sound_windows;
                     DROP TABLE item_flags; DROP TABLE source_answers; DROP TABLE phrase_labels; DROP TABLE voices;
                     DROP TABLE phrases; DROP TABLE preparations;

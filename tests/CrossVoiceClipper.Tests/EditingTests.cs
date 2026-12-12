@@ -136,7 +136,10 @@ static class EditingTests
             var library = s.Engine.RejectClip(s.Project, maybe.Id).Library;
             var rejected = library.Clips.Single(c => c.Id == maybe.Id);
             Assert.True(rejected.State == ClipState.Rejected && rejected.Reviewed && rejected.Reasons.SequenceEqual(maybe.Reasons), "rejected with its reasons");
-            Assert.True(library.Rejected == 1 && library.Total == library.Clips.Count - 1 && library.Pending == library.Clips.Count(c => c.State == ClipState.Pending), "counted apart (D108)");
+            // D231: the answer holds the rejected clip and the whole Library's counts.
+            var whole = s.Engine.GetClips(s.Project);
+            Assert.True(library.Clips.Count == 1 && library.Rejected == 1 && library.Total == whole.Clips.Count - 1 && library.Total == whole.Total
+                && library.Pending == whole.Clips.Count(c => c.State == ClipState.Pending), "counted apart (D108)");
             Assert.True(File.Exists(Path.Combine(ClipsFolder(s), $"{maybe.Id}.wav")), "its audio stays");
             var classified = s.Classifier.Classified;
             s.Engine.Reextract(s.Project, item);
@@ -172,6 +175,69 @@ static class EditingTests
             var fresh = s.Engine.GetClips(s.Project).Clips;
             Assert.True(fresh.All(c => !c.Reviewed) && fresh.Single(c => c.Text.StartsWith("Maybe", StringComparison.Ordinal)).State == ClipState.Pending, "as a first extraction");
             Assert.True(!Directory.Exists(Path.Combine(ClipsFolder(s), "history")) || Directory.GetDirectories(Path.Combine(ClipsFolder(s), "history")).Length == 0, "no history files");
+        });
+
+        t.Add("editing: «Volver a extraer» for one character redoes only its automatic clips, keeps the others' and the reviewed ones, and takes a phrase newly its (D226)", () =>
+        {
+            using var s = new Setup();
+            s.English();
+            var lines = new List<Line>
+            {
+                new(5, 7, "Follow me now", "Mando"), new(10, 12, "Maybe follow the river", "Mando"),
+                new(15, 17, "Follow the stars", "Greef"), new(20, 22, "Maybe follow the money", "Greef"), new(25, 27, "Thanks for the help friend", "Greef"),
+                new(30, 32, "Follow the stranger", "Zed"),
+            };
+            lines.AddRange(Enumerable.Range(0, 12).Select(i => new Line(60 + i * 3, 61.5 + i * 3, $"reference line {i}", "Mando")));
+            lines.AddRange(Enumerable.Range(0, 12).Select(i => new Line(100 + i * 3, 101.5 + i * 3, $"other line {i}", "Greef")));
+            var source = s.W.AddFile("ep1", lines);
+            s.W.WaitFor(x => x.Sources.First(v => v.Id == source).Items.Single().Preparation == PreparationState.Prepared, "prepared");
+            var item = s.W.Item(source).Id;
+            var mando = s.Engine.AddVoice(s.Project, new VoiceCreateRequest("Mando")).Id;
+            var greef = s.Engine.AddVoice(s.Project, new VoiceCreateRequest("Greef")).Id;
+            var phrases = ProjectStore.ReadVoices(s.W.ProjectFolder).Phrases.Where(p => p.ItemId == item).ToList();
+            foreach (var p in phrases.Where(x => x.Text.Contains("reference", StringComparison.Ordinal)).Take(6))
+                s.Engine.SetPhraseLabel(s.Project, p.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, mando, null));
+            foreach (var p in phrases.Where(x => x.Text.Contains("other line", StringComparison.Ordinal)).Take(6))
+                s.Engine.SetPhraseLabel(s.Project, p.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, greef, null));
+            s.Engine.StartExtraction(s.Project);
+            s.WaitDone();
+            var first = s.Engine.GetClips(s.Project).Clips;
+            ClipDto Said(IReadOnlyList<ClipDto> clips, string text) => clips.Single(c => c.Text.Contains(text, StringComparison.Ordinal));
+            var mandoMaybe = Said(first, "the river");
+            var greefMaybe = Said(first, "the money");
+            Assert.True(Said(first, "me now").VoiceId == mando && mandoMaybe.VoiceId == mando && mandoMaybe.State == ClipState.Pending, "Mando's clips");
+            Assert.True(greefMaybe.VoiceId == greef && greefMaybe.State == ClipState.Pending && Said(first, "the stars").VoiceId == greef, "Greef's clips");
+            Assert.True(first.All(c => !c.Text.Contains("stranger", StringComparison.Ordinal)), "nobody's phrase gives no clip");
+            // I review one of Greef's clips, and Zed's phrase becomes Greef's.
+            var thanks = Said(first, "Thanks");
+            s.Engine.SaveClipAsync(s.Project, thanks.Id, Keep(thanks, greef, "thanks"), CancellationToken.None).GetAwaiter().GetResult();
+            var stranger = phrases.Single(p => p.Text.Contains("stranger", StringComparison.Ordinal));
+            s.Engine.SetPhraseLabel(s.Project, stranger.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, greef, null));
+            ExpectCode(() => s.Engine.ReextractLibrary(s.Project, new LibraryReextractRequest(KeepReviewed: false, VoiceId: greef)), ErrorCodes.InvalidRequest,
+                "«Borrar todo» is for the whole Library");
+            Assert.Equal(first.Count, s.Engine.GetClips(s.Project).Clips.Count, "a refused request changes nothing");
+            // The verification now confirms «maybe»: a clip made again publishes, one left alone stays pending.
+            s.Classifier.VerifyAll = true;
+            int units;
+            lock (s.Classifier.Units) units = s.Classifier.Units.Count;
+            var classified = s.Classifier.Classified;
+            var library = s.Engine.ReextractLibrary(s.Project, new LibraryReextractRequest(KeepReviewed: true, VoiceId: greef));
+            Assert.Equal(first.Count, library.Clips.Count, "nothing is deleted up front");
+            s.WaitUntil(() => s.Classifier.Classified > classified && s.Engine.GetExtraction(s.Project).Items.Single().Stage == ExtractionStage.Done, "extracted again");
+            var after = s.Engine.GetClips(s.Project).Clips;
+            List<string> asked;
+            lock (s.Classifier.Units) asked = s.Classifier.Units.Skip(units).ToList();
+            Assert.True(asked.Count > 0 && asked.All(u => !u.Contains("reference", StringComparison.Ordinal) && !u.Contains("river", StringComparison.Ordinal)
+                && !u.Contains("me now", StringComparison.Ordinal)), "only Greef's phrases go to the model: " + string.Join(" | ", asked));
+            var river = Said(after, "the river");
+            Assert.True(river.Id == mandoMaybe.Id && river.State == ClipState.Pending && Said(after, "me now").VoiceId == mando, "Mando's clips are untouched");
+            Assert.True(Said(after, "the money").State == ClipState.Published, "Greef's automatic clip is made again");
+            var kept = Said(after, "Thanks");
+            Assert.True(kept.Id == thanks.Id && kept.Reviewed && kept.State == ClipState.Published, "the reviewed clip stays, once");
+            Assert.True(Said(after, "stranger").VoiceId == greef, "the phrase newly Greef's gives Greef a clip");
+            Assert.Equal(first.Count + 1, after.Count, "one clip more");
+            Assert.True(ProjectStore.ReadSetting(s.W.ProjectFolder, "reextract_scope") is null, "nothing left to go through");
+            Assert.True(after.All(c => File.Exists(Path.Combine(ClipsFolder(s), $"{c.Id}.wav"))), "every clip has its master");
         });
 
         t.Add("editing: «Volver a extraer toda la Biblioteca» loads the language model first; one that does not load deletes nothing (s8.1)", () =>
@@ -262,8 +328,9 @@ static class EditingTests
             // The S5 schema: version 6, without «reviewed», «category_hash», the history and S8's export tables.
             using (var connection = ProjectStore.OpenForTests(s.W.ProjectFolder))
                 SqliteStore.Execute(connection, """
-                    DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
+                    DROP TABLE composed_clips; DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; ALTER TABLE clips DROP COLUMN reviewed; ALTER TABLE clips DROP COLUMN category_hash;
+                    DROP INDEX phrases_style_missing; ALTER TABLE phrases DROP COLUMN style; ALTER TABLE phrase_labels DROP COLUMN style;
                     DELETE FROM schema_migrations WHERE version >= 7;
                     """);
             var read = s.Engine.GetClips(s.Project).Clips.OrderBy(c => c.Id).ToList();

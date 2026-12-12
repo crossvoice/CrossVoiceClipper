@@ -10,6 +10,8 @@ namespace CrossVoiceClipper.Engine.Domain;
 public static class ExportNames
 {
     public const int TextLimit = 80;
+    /// <summary>N2: a composed clip's file name ends with this before its extension (D212).</summary>
+    public const string ComposedSuffix = "_compuesta";
 
     /// <summary>A name with its words joined (D119): «Señor Ñu» → «SenorNu», «No ammo» → «NoAmmo», «follow» → «follow».
     /// Letters with no Latin form are dropped; an empty result is <paramref name="fallback"/>.</summary>

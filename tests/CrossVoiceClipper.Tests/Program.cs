@@ -9,6 +9,9 @@ if (args.Length >= 2 && args[0] == PlatformTests.ParentDeathHelperArgument) retu
 if (args.Length >= 1 && args[0] == "--generate-web") return WebGeneration.Run();
 // L2: «--web-fixture scenario data web-root [es|en]» serves the web client to its Playwright checks with the tests' fakes.
 if (args.Length >= 4 && args[0] == "--web-fixture") return await WebFixture.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : "es");
+// D231: the Host's main calls timed on a copy of a large real project, and that copy served to the web's live check; never part of the normal run.
+if (args.Length >= 5 && args[0] == "--live-perf") return await LivePerf.RunAsync(args[1], args[2], args[3], args[4]);
+if (args.Length >= 4 && args[0] == "--live-perf-host") return await LivePerf.HostAsync(args[1], args[2], args[3]);
 // Live qualification of S1's real chain (network, GPU), never part of the normal run.
 if (args.Length >= 3 && args[0] == "--live-provision") return await LiveProvision.RunAsync(args[1], args[2]);
 // Live qualification of S3's real chain (network, GPU, the S1 store), never part of the normal run.
@@ -37,6 +40,28 @@ if (args.Length >= 8 && args[0] == "--live-classify-models")
     return await LiveClassifyModels.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6], args[7..]);
 // S9: «--live-recycle evidence» checks the real Recycle Bin: a temporary folder recycled with no window, one on a share refused.
 if (args.Length >= 2 && args[0] == "--live-recycle") return LiveRecycle.Run(args[1]);
+// N2: «--live-compose server key evidence [runs.txt]» asks a running llama-server with the composer's grammar.
+// N2: «--live-compose-project store data evidence project [voice]» runs the pass on a copied project with the real store.
+// N2 (D220): «--live-compose-request store data evidence project voice rounds request…» asks the Compositor on a copied project.
+if (args.Length >= 8 && args[0] == "--live-compose-request")
+    return await LiveComposeRequest.RunAsync(args[1], args[2], args[3], args[4], args[5], int.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture), args[7..]);
+if (args.Length >= 5 && args[0] == "--live-compose-project") return await LiveComposeProject.RunAsync(args[1], args[2], args[3], args[4], args.Length > 5 ? args[5] : null);
+// N2: «--live-import-llm store data gguf» imports and activates a language model in an isolated data folder.
+if (args.Length >= 4 && args[0] == "--live-import-llm") return await LiveImportLlm.RunAsync(args[1], args[2], args[3]);
+// N2: «--live-piece-edges store data project» compares stored composed pieces with the current cut rule.
+// The cut rule under music (experiment, 2026-12-12): «--live-cut-rule store data evidence project voice…» measures the alternatives.
+if (args.Length >= 6 && args[0] == "--live-cut-rule") return await LiveCutRule.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
+if (args.Length >= 4 && args[0] == "--live-piece-edges") return await LivePieceEdges.RunAsync(args[1], args[2], args[3]);
+if (args.Length >= 4 && args[0] == "--live-compose") return await LiveCompose.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : null);
+// N2 (163 A): «--live-moment store work evidence [original [start-ms end-ms]]» cuts «Vídeo del momento» with the real FFmpeg on copies.
+if (args.Length >= 4 && args[0] == "--live-moment")
+    return await LiveMoment.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : null,
+        args.Length > 6 ? long.Parse(args[5], System.Globalization.CultureInfo.InvariantCulture) : 10_000,
+        args.Length > 6 ? long.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture) : 12_000);
+// D234: «--live-voice-style store work evidence source-db project» works out every phrase's style on a copied project and compares
+// recognition before and after.
+if (args.Length >= 2 && args[0] == "--live-voice-style-synthetic") return LiveVoiceStyle.RunSynthetic(args[1]);
+if (args.Length >= 6 && args[0] == "--live-voice-style") return await LiveVoiceStyle.RunAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();
@@ -47,9 +72,17 @@ CategoryTests.Register(runner);
 AcquisitionTests.Register(runner);
 SourceTests.Register(runner);
 VoiceTests.Register(runner);
+// D234: the phrases' style and the per-project classifier.
+VoiceStyleTests.Register(runner);
+// N2 (163 A): «Vídeo del momento».
+MomentTests.Register(runner);
 ExtractionTests.Register(runner);
 EditingTests.Register(runner);
 ExportTests.Register(runner);
+// N2: the phrase composer.
+ComposerTests.Register(runner);
+// D232: the grounded Compositor's pieces that need no model.
+GroundedComposerTests.Register(runner);
 LlmClassifierTests.Register(runner);
 RobustnessTests.Register(runner);
 ReportTests.Register(runner);

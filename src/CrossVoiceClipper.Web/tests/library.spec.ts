@@ -45,7 +45,8 @@ for (const language of ['es', 'en'] as const) {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D164 point 1: Biblioteca between Extracción and Ajustes del proyecto, with every clip that is not rejected as its badge.
-      await expect(page.locator('[role="tab"]')).toHaveCount(7);
+      // N2 (D212): «Compositor» joins between Biblioteca and Exportación.
+      await expect(page.locator('[role="tab"]')).toHaveCount(8);
       await expect(page.locator('[role="tab"]').nth(4)).toHaveAttribute('data-testid', 'ProjectTabLibrary');
       await expect(page.getByTestId('LibraryBadge')).toHaveText('7');
       await page.getByTestId('ProjectTabLibrary').click();
@@ -172,11 +173,25 @@ for (const language of ['es', 'en'] as const) {
       // Approving a pending clip moves on (D112 point 7); the counts follow.
       await page.getByTestId('LibraryPending').click();
       await expect(page.getByTestId('ClipDetailTitle')).toContainText('Maybe follow the river');
+      // D231: the answer holds the approved clip only, and the tab does not read the whole Library again for its own decision.
+      const reads: string[] = [];
+      const counting = (request: { method(): string; url(): string }) => {
+        if (request.method() === 'GET' && /\/api\/projects\/[^/]+\/clips$/.test(new URL(request.url()).pathname)) reads.push(request.url());
+      };
+      page.on('request', counting);
+      const answer = page.waitForResponse(response => /\/clips\/[^/]+\/save$/.test(new URL(response.url()).pathname));
       await page.getByTestId('EditorMain').click();
+      const approved = await (await answer).json() as { partial: boolean; library: { clips: unknown[] } };
+      expect(approved.partial).toBe(true);
+      expect(approved.library.clips).toHaveLength(1);
       await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip aprobado.' : 'Clip approved.');
       await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Pendientes 1' : 'Pending 1');
       await expect(page.getByTestId('LibraryPublished')).toHaveText(es ? 'Publicados 6' : 'Published 6');
       await expect(page.getByTestId('ClipDetailTitle')).toContainText('Maybe thanks for that');
+      // «clips.changed» arrives and the 600 ms refresh would have run by now.
+      await page.waitForTimeout(1500);
+      page.off('request', counting);
+      expect(reads).toEqual([]);
 
       // Rejecting (D108) and recovering from «Rechazados».
       await page.getByTestId('EditorReject').click();
@@ -310,13 +325,69 @@ for (const language of ['es', 'en'] as const) {
       await page.getByTestId('ProjectMenu').click();
       await page.getByTestId('LibraryMenuReextract').click();
       await expect(page.getByTestId('ReextractKeep')).toHaveAttribute('aria-pressed', 'true');
+      // The extraction's reads are answered 1.5 s late meanwhile: the finished run from before never shows again (with its «Ver en la
+      // Biblioteca», which would go from under the pointer as soon as the new run is read).
+      let held = 0;
+      await page.route(url => /\/api\/projects\/[^/]+\/extraction$/.test(url.pathname), async route => {
+        held++;
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await route.continue();
+      });
       await page.getByTestId('ReextractAction').click();
       await expect(page.getByTestId('ReextractDialog')).toHaveCount(0);
       await expect(page.getByTestId('ProjectTabExtraction')).toHaveAttribute('aria-selected', 'true');
+      // At once and again while the reads are held, not «eventually»: the button must not be there at any moment.
+      expect(await page.getByTestId('ExtractionShowLibrary').count()).toBe(0);
+      await page.waitForTimeout(700);
+      expect(await page.getByTestId('ExtractionShowLibrary').count()).toBe(0);
+      expect(held).toBeGreaterThan(0);
+      await page.unrouteAll({ behavior: 'wait' });
       await expect(page.getByTestId('ExtractionShowLibrary')).toBeVisible({ timeout: 20_000 });
       await page.getByTestId('ExtractionShowLibrary').click();
       await expect(page.getByTestId('ProjectTabLibrary')).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 2' : 'Rejected 2');
+      await expect(page.getByTestId('Reconnecting')).toHaveCount(0);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
+  test(`library (${language}): the whole Library again for one character (D226)`, async ({ page }) => {
+    const clipper = await startClipper('library', language);
+    try {
+      await page.goto(clipper.launch);
+      await openLibrary(page);
+      await page.getByTestId('ProjectMenu').click();
+      await page.getByTestId('LibraryMenuReextract').click();
+      const who = page.getByTestId('ReextractWho');
+      // «Todos los personajes» by default, as before; then each character with its clips.
+      await expect(who.locator('option:checked')).toHaveText(es ? 'Todos los personajes' : 'Every character');
+      const all = await page.getByTestId('ReextractKeepText').textContent();
+      const mando = await who.locator('option', { hasText: 'Mando' }).getAttribute('value');
+      const mandoClips = await page.getByTestId('ClipRow').count() + 1;
+      await expect(who.locator('option', { hasText: 'Mando' })).toHaveText(`Mando (${mandoClips} clips)`);
+      await expect(who.locator('option', { hasText: 'Cara Dune' })).toHaveText('Cara Dune (0 clips)');
+      // Cara Dune has no clips: nothing reviewed of hers, and «Borrar todo» is for every character only.
+      await who.selectOption({ label: 'Cara Dune (0 clips)' });
+      await expect(page.getByTestId('ReextractKeepText')).toHaveText(es
+        ? 'Todavía no has revisado ningún clip de Cara Dune: se rehacen sus 0 clips, con las frases que ahora se reconocen como suyas.'
+        : "You haven't reviewed any of Cara Dune's clips yet: their 0 clips are made again, with the lines now recognized as theirs.");
+      await expect(page.getByTestId('ReextractModel')).toContainText(es ? 'Se extraen otra vez las frases de Cara Dune' : "Cara Dune's lines are extracted again");
+      await expect(page.getByTestId('ReextractWipe')).toBeDisabled();
+      await expect(page.getByTestId('ReextractWipeText')).toHaveText(es ? 'Borrar todo es solo para todos los personajes.' : 'Deleting everything is only for every character.');
+      // Mando's counts are his: the one approved and the one rejected stay, his automatic ones are made again.
+      await who.selectOption(mando!);
+      await expect(page.getByTestId('ReextractKeepText')).toContainText(es ? 'Se quedan 2 clips de Mando: 1 aprobados o editados y 1 rechazados.' : "2 of Mando's clips stay: 1 approved or edited and 1 rejected.");
+      expect(await page.getByTestId('ReextractKeepText').textContent()).not.toBe(all);
+      await shot(page, `74-reextract-voice-${language}`);
+      const request = page.waitForRequest(r => r.url().endsWith('/clips/reextract') && r.method() === 'POST');
+      await page.getByTestId('ReextractAction').click();
+      expect((await request).postDataJSON()).toEqual({ keepReviewed: true, voiceId: mando });
+      await expect(page.getByTestId('ReextractDialog')).toHaveCount(0);
+      await expect(page.getByTestId('ProjectTabExtraction')).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('ExtractionShowLibrary')).toBeVisible({ timeout: 20_000 });
+      await page.getByTestId('ExtractionShowLibrary').click();
+      await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 1' : 'Rejected 1');
       await expect(page.getByTestId('Reconnecting')).toHaveCount(0);
     } finally {
       await clipper.stop();

@@ -252,7 +252,7 @@ public class PhraseRow : ObservableObject
     {
         Owner = owner;
         Dto = dto;
-        PlayCommand = new RelayCommand(() => { Error = null; Owner.Player.Toggle(Dto); });
+        PlayCommand = new RelayCommand(() => { Error = null; Play(); });
     }
 
     protected VoicesViewModel Owner { get; }
@@ -262,8 +262,12 @@ public class PhraseRow : ObservableObject
     public virtual string Meta => Loc.Format("Voices.Meta", ("item", Dto.ItemName), ("time", SourceText.Clock(Dto.StartMs)), ("length", VoiceText.Seconds(Dto.EndMs - Dto.StartMs)));
     public bool IsPlaying => Owner.Player.PlayingId == Dto.Id;
     public Geometry PlayIcon => IsPlaying ? Icons.Stop : Icons.Play;
-    public string PlayTooltip => Loc.Text(IsPlaying ? "Voices.Stop" : "Voices.Play");
+    public string PlayTooltip => IsPlaying ? Loc.Text("Voices.Stop") : PlayTooltipText;
+    public virtual string PlayTooltipText => Loc.Text("Voices.Play");
     public ICommand PlayCommand { get; }
+
+    /// <summary>▶: the phrase's audio (in a card's moment, the video from that phrase instead).</summary>
+    protected virtual void Play() => Owner.TogglePhrase(Dto);
 
     /// <summary>A failed action on this phrase, shown under it (S0: the error at the action).</summary>
     public string? Error
@@ -322,7 +326,7 @@ public sealed class SpeakerChip(SampleRow row, SpeakerChipKind kind, Guid? voice
 
 /// <summary>A sample of «Muestras por asignar» (51 A) with its «¿Quién habla?» chips. «+ Otro personaje»
 /// opens a name field in its place that creates the character with this sample.</summary>
-public sealed class SampleRow : PhraseRow
+public class SampleRow : PhraseRow
 {
     IReadOnlyList<VoiceDto> _voices;
     (PhraseLabelKind? Kind, Guid? VoiceId)? _local;
@@ -394,11 +398,23 @@ public sealed class SampleRow : PhraseRow
         Chips.Add(new SpeakerChip(this, SpeakerChipKind.Mixed, null, null));
     }
 
-    public void Update(PhraseDto dto, IReadOnlyList<VoiceDto> voices)
+    /// <summary>The answers of this row still on their way, and the load of the phrases that was the last one started when the Host had
+    /// saved the latest of them. What was shown at once stays until a load started after that brings the Host's answer, so a load
+    /// that was already on its way (or a refresh of the characters) never takes it back (n2.14: I had to click several
+    /// times).</summary>
+    int _pending;
+    long _savedAt = -1;
+
+    /// <summary>The number of the last load of the phrases started; a row outside a deck has none.</summary>
+    protected virtual long LoadsStarted => 0;
+
+    /// <param name="load">The load of the phrases this data comes from; <see cref="long.MaxValue"/> outside a deck, -1 for the same
+    /// data with new characters.</param>
+    public void Update(PhraseDto dto, IReadOnlyList<VoiceDto> voices, long load = long.MaxValue)
     {
         var sameVoices = voices.Count == _voices.Count && voices.Zip(_voices).All(p => p.First.Id == p.Second.Id && p.First.Name == p.Second.Name);
         _voices = voices;
-        _local = null;
+        if (_pending == 0 && load > _savedAt) _local = null;
         base.Update(dto);
         if (!sameVoices) BuildChips();
         else foreach (var chip in Chips) chip.Refresh();
@@ -430,7 +446,9 @@ public sealed class SampleRow : PhraseRow
         // The answer shows at once; the refresh that follows confirms it.
         _local = (kind, voice);
         foreach (var each in Chips) each.Refresh();
-        var failure = await Owner.LabelAsync(Id, kind, voice, null);
+        _pending++;
+        var failure = await Owner.LabelAsync(Id, kind, voice, null, () => _savedAt = LoadsStarted);
+        _pending--;
         if (failure is null) return;
         _local = null;
         foreach (var each in Chips) each.Refresh();
@@ -445,7 +463,9 @@ public sealed class SampleRow : PhraseRow
             IsNaming = false;
             return;
         }
-        var failure = await Owner.LabelAsync(Id, PhraseLabelKind.Voice, null, name);
+        _pending++;
+        var failure = await Owner.LabelAsync(Id, PhraseLabelKind.Voice, null, name, () => _savedAt = LoadsStarted);
+        _pending--;
         if (failure is null) IsNaming = false;
         else NameError = VoiceText.NameError(failure);
     }
@@ -463,55 +483,6 @@ public sealed class ReferenceRow : PhraseRow
 
     public override string Meta => Loc.Format("Voices.Confirmed", ("meta", base.Meta));
     public ICommand RemoveCommand { get; }
-}
-
-/// <summary>A suggestion of a character (51, shared; D90): a phrase that looks like it, or one already
-/// attributed to it. «Es X» makes it a reference; «No» marks it «No es de la lista», which teaches Clipper
-/// not to confuse that voice with the character, and another suggestion takes its place.</summary>
-public sealed class VoiceSuggestionRow : PhraseRow
-{
-    readonly CharacterPanel _panel;
-
-    public VoiceSuggestionRow(VoicesViewModel owner, CharacterPanel panel, PhraseDto dto) : base(owner, dto)
-    {
-        _panel = panel;
-        YesCommand = new RelayCommand(async () =>
-        {
-            Error = null;
-            if (await Owner.LabelAsync(Id, PhraseLabelKind.Voice, panel.VoiceId, null) is { } failure) Error = VoiceText.Error(failure);
-        });
-        NoCommand = new RelayCommand(async () =>
-        {
-            Error = null;
-            if (await Owner.LabelAsync(Id, PhraseLabelKind.Other, panel.VoiceId, null) is { } failure) panel.ShowError(failure);
-            else panel.Rejected(Dto, PhraseLabelKind.Other);
-        });
-        // «Es X, con ruido» (D92): the character's phrase under heavy noise, without becoming a reference.
-        NoisyCommand = new RelayCommand(async () =>
-        {
-            Error = null;
-            if (await Owner.LabelAsync(Id, PhraseLabelKind.Noisy, panel.VoiceId, null) is { } failure) panel.ShowError(failure);
-            else panel.Rejected(Dto, PhraseLabelKind.Noisy);
-        });
-        // «No está claro» (D91): a phrase that cannot be told; stored as «Varias voces o no se entiende».
-        UnclearCommand = new RelayCommand(async () =>
-        {
-            Error = null;
-            if (await Owner.LabelAsync(Id, PhraseLabelKind.Mixed, null, null) is { } failure) panel.ShowError(failure);
-            else panel.Rejected(Dto, PhraseLabelKind.Mixed);
-        });
-    }
-
-    public ICommand UnclearCommand { get; }
-    public ICommand NoisyCommand { get; }
-    public string NoisyText => Loc.Format("Voices.Suggestion.Noisy", ("name", _panel.Name));
-
-    public string SimilarityText => Dto.Attributed ? Loc.Format("Voices.Suggestion.Attributed", ("name", _panel.Name))
-        : Loc.Text(Dto.Similarity is { } similarity && similarity >= _panel.MinSimilarity ? "Voices.Suggestion.VerySimilar" : "Voices.Suggestion.Similar");
-    public PillKind SimilarityKind => Dto.Attributed ? PillKind.Ok : PillKind.Info;
-    public string YesText => Loc.Format("Voices.Suggestion.Yes", ("name", _panel.Name));
-    public ICommand YesCommand { get; }
-    public ICommand NoCommand { get; }
 }
 
 /// <summary>A file attributed whole to the character with «Sí, todo es de X» (D85), with «Cambiar la respuesta».</summary>
@@ -565,22 +536,22 @@ public sealed class PoolPanel : ObservableObject, IPhrasePanel
     public PoolPanel(VoicesViewModel owner) : base(followLanguage: true)
     {
         _owner = owner;
-        MoreCommand = new RelayCommand(async () => await owner.MorePoolAsync());
         ShowSourcesCommand = owner.ShowSourcesCommand;
+        // D224: one sample at a time; the samples nobody answered are its cards, ten more when they run out.
+        Deck = new DeckPanel(owner, DeckKind.Pool, () => _owner.Data?.Pool.Where(p => p.Label is null).ToList() ?? [], () => null,
+            owner.RefreshAsync, owner.MorePoolAsync, () => _owner.Data is { PoolMore: > 0 });
         Update();
     }
 
     ProjectVoicesDto? Source => _owner.Data;
-    public ObservableCollection<SampleRow> Rows { get; } = [];
-    public IEnumerable<PhraseRow> PhraseRows => Rows;
-    public ICommand MoreCommand { get; }
+    public DeckPanel Deck { get; }
+    public IEnumerable<PhraseRow> PhraseRows => Deck.Rows.OfType<PhraseRow>();
     public ICommand ShowSourcesCommand { get; }
 
     public string Title => Loc.Text("Voices.Pool.Title");
     public string Subtitle => Loc.Text("Voices.Pool.Subtitle");
-    public bool HasRows => Rows.Count > 0;
+    public bool HasRows => Source is { Pool.Count: > 0 };
     public string AssignedText => Loc.Format("Voices.Pool.Assigned", ("assigned", Source?.PoolAssigned ?? 0), ("total", Source?.Pool.Count ?? 0));
-    public bool ShowMore => Source is { PoolMore: > 0 };
 
     // ------------------------------------------------------------------ empty states (51 sheet)
 
@@ -605,18 +576,11 @@ public sealed class PoolPanel : ObservableObject, IPhrasePanel
 
     public bool HasError => Error is not null;
 
-    /// <summary>The rows follow the data in place, so an open name field, the focus and the scroll stay.</summary>
+    /// <summary>The data changed: the deck keeps its card and follows the rest.</summary>
     public void Update()
     {
-        var voices = _owner.Data?.Voices ?? [];
-        ListSync.Sync(Rows, Source?.Pool ?? [], r => r.Id, p => p.Id, p => new SampleRow(_owner, p, voices), (r, p) => r.Update(p, voices));
+        Deck.OnData();
         Raise(string.Empty);
-    }
-
-    protected override void OnLanguageChanged()
-    {
-        foreach (var row in Rows) row.Relocalize();
-        base.OnLanguageChanged();
     }
 }
 
@@ -669,7 +633,8 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
             Customize = false;
             await SaveStrictnessAsync(null, null);
         });
-        UndoRejectCommand = new RelayCommand(async () => await UndoRejectAsync());
+        // D224: the suggestions one at a time, read again with the tab for «Confirmar y siguiente».
+        Deck = new DeckPanel(owner, DeckKind.Suggestions, () => _detail?.Suggestions ?? [], () => Voice, async () => { await owner.RefreshAsync(); await LoadAsync(); });
         ToggleReferencesCommand = new RelayCommand(() => ReferencesOpen = !ReferencesOpen);
         ReadStrictness();
     }
@@ -679,11 +644,10 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
     int Min => _owner.Data?.MinReferences ?? 3;
 
     public ObservableCollection<ReferenceRow> References { get; } = [];
-    public ObservableCollection<VoiceSuggestionRow> Suggestions { get; } = [];
+    public DeckPanel Deck { get; }
     public ObservableCollection<AnsweredRow> Answered { get; } = [];
     public ObservableCollection<VoiceStepItem> Steps { get; } = [];
-    public IEnumerable<PhraseRow> PhraseRows => References.Cast<PhraseRow>().Concat(Suggestions);
-    public ICommand UndoRejectCommand { get; }
+    public IEnumerable<PhraseRow> PhraseRows => References.Cast<PhraseRow>().Concat(Deck.Rows.OfType<PhraseRow>());
     public ICommand ToggleReferencesCommand { get; }
     public ICommand RenameCommand { get; }
     public ICommand RemoveCommand { get; }
@@ -708,7 +672,7 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
         _ => Loc.Format("Voices.Character.Text.None", ("min", Min)),
     };
 
-    public bool IsEmpty => _loaded && References.Count == 0 && Suggestions.Count == 0 && Answered.Count == 0;
+    public bool IsEmpty => _loaded && References.Count == 0 && (_detail?.Suggestions.Count ?? 0) == 0 && Answered.Count == 0;
 
     /// <summary>The references fold to one line until opened (D94), so answering moves nothing.</summary>
     public bool ReferencesOpen
@@ -868,40 +832,6 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
 
     public bool HasError => Error is not null;
 
-    /// <summary>The last suggestion answered «No» or «No está claro», which «Deshacer» puts back (review 2, D91).</summary>
-    public PhraseDto? LastRejected { get; private set { field = value; Raise(); Raise(nameof(HasRejected)); Raise(nameof(RejectedText)); } }
-    PhraseLabelKind _rejectedAs;
-    public bool HasRejected => LastRejected is not null;
-    public string RejectedText => LastRejected is { } phrase
-        ? Loc.Format(_rejectedAs switch
-        {
-            PhraseLabelKind.Mixed => "Voices.Suggestion.UnclearDone",
-            PhraseLabelKind.Noisy => "Voices.Suggestion.NoisyDone",
-            _ => "Voices.Suggestion.Rejected",
-        }, ("text", phrase.Text), ("name", Name)) : "";
-
-    public void Rejected(PhraseDto phrase, PhraseLabelKind kind)
-    {
-        _rejectedAs = kind;
-        LastRejected = phrase;
-    }
-
-    /// <summary>An answer failed on a row that may have gone with the refresh: the panel shows it.</summary>
-    public void ShowError(HostApiException failure) => Error = VoiceText.Error(failure);
-
-    async Task UndoRejectAsync()
-    {
-        if (LastRejected is not { } phrase) return;
-        Error = null;
-        // Back to what the phrase had before the answer: nothing, or a «No es de la lista» said for another
-        // character (D90), which must not be lost (review of D92).
-        var failure = phrase.Label is PhraseLabelKind.Other
-            ? await _owner.LabelAsync(phrase.Id, PhraseLabelKind.Other, phrase.VoiceId, null)
-            : await _owner.LabelAsync(phrase.Id, null, null, null);
-        if (failure is not null) Error = VoiceText.Error(failure);
-        else LastRejected = null;
-    }
-
     /// <summary>The tab's data changed: the character's name, state and strictness follow.</summary>
     public void UpdateVoice()
     {
@@ -909,7 +839,7 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
         SyncAnswered();
         Raise(string.Empty);
         foreach (var step in Steps) step.Refresh();
-        foreach (var row in Suggestions) row.Relocalize();
+        Deck.OnData();
     }
 
     void SyncAnswered() =>
@@ -924,8 +854,6 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
             _detail = await _owner.Shell.Client.VoiceAsync(_owner.ProjectId, VoiceId);
             _loaded = true;
             ListSync.Sync(References, _detail.References, r => r.Id, p => p.Id, p => new ReferenceRow(_owner, p), (r, p) => r.Update(p));
-            ListSync.Sync(Suggestions, _detail.Suggestions, r => r.Id, p => p.Id,
-                p => new VoiceSuggestionRow(_owner, this, p), (r, p) => r.Update(p));
             UpdateVoice();
         }
         catch (HostApiException ex) when (ex.Code == ErrorCodes.VoiceNotFound)
@@ -1090,6 +1018,8 @@ public sealed class VoicesViewModel : ObservableObject
     public ShellViewModel Shell => _shell;
     public Guid ProjectId => _project.Item.Id;
     public PhrasePlayer Player { get; }
+    /// <summary>D224: the cards of the panel shown, «Muestras por asignar» or a character's suggestions.</summary>
+    public DeckPanel? Deck => (_panel as PoolPanel)?.Deck ?? (_panel as CharacterPanel)?.Deck;
     public ProjectVoicesDto? Data => _data;
     public ObservableCollection<VoiceEntry> Characters { get; } = [];
     public ObservableCollection<VoiceEntry> Pending { get; } = [];
@@ -1109,8 +1039,10 @@ public sealed class VoicesViewModel : ObservableObject
         get => _panel;
         private set
         {
+            var old = Deck;
             if (!Set(ref _panel, value)) return;
             Player.Stop();
+            old?.Close();
             Raise(nameof(IsQuestion));
             Raise(nameof(MeterPanel));
             Raise(nameof(HasMeter));
@@ -1225,6 +1157,8 @@ public sealed class VoicesViewModel : ObservableObject
                 _refreshAgain = false;
                 _data = await _shell.Client.VoicesAsync(ProjectId, _poolSize);
                 Rebuild();
+                // 164 A: the answers of the card's moment follow.
+                _ = Deck?.RefreshPhrasesAsync();
                 RaisePage();
                 _project.OnVoicesChanged();
                 if (_project.IsVoicesTab) await LoadPanelAsync();
@@ -1303,7 +1237,14 @@ public sealed class VoicesViewModel : ObservableObject
     };
 
     /// <summary>The tab or the page goes away: playback stops and lets the audio copy go.</summary>
-    public void Leave() => Player.Close();
+    public void Leave()
+    {
+        Player.Close();
+        Deck?.Close();
+    }
+
+    /// <summary>▶ on a row: its audio; ■ stops it.</summary>
+    public void TogglePhrase(PhraseDto phrase) => Player.Toggle(phrase);
 
     protected override void OnLanguageChanged()
     {
@@ -1321,7 +1262,8 @@ public sealed class VoicesViewModel : ObservableObject
     }
 
     /// <summary>A label for a phrase (D87 point 4); null when it worked. «+ Otro personaje» gives a name.</summary>
-    public async Task<HostApiException?> LabelAsync(string phraseId, PhraseLabelKind? kind, Guid? voiceId, string? newName)
+    /// <param name="saved">Called once the Host has stored the answer, before the tab reads it again.</param>
+    public async Task<HostApiException?> LabelAsync(string phraseId, PhraseLabelKind? kind, Guid? voiceId, string? newName, Action? saved = null)
     {
         // A suggestion that leaves the list stops sounding (review 4).
         if (Player.PlayingId == phraseId) Player.Stop();
@@ -1334,6 +1276,7 @@ public sealed class VoicesViewModel : ObservableObject
             if (!VoiceText.NameCodes.Contains(ex.Code)) await RefreshAsync();
             return ex;
         }
+        saved?.Invoke();
         await RefreshAsync();
         return null;
     }

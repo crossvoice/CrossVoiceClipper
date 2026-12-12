@@ -9,6 +9,8 @@
 // Biblioteca» in the hero after a finished extraction, and the Library's actions in the «⋯» menu while it shows; a clip's draft asks
 // before it is lost when the page leaves, and the browser's own warning covers closing or reloading the tab.
 // L3.6 adds «Exportación» (81 B, D166) between Biblioteca and Ajustes del proyecto, without a badge.
+// N2 (157 C, D212) adds «Compositor» between Biblioteca and Exportación, with the characters that have an inventory as its badge; the
+// Library's «Ajustar en el Compositor» opens it with that clip in the editor, and the hero says «Componiendo frases» while the pass works.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -31,9 +33,12 @@ import { LibraryTab } from '../library/Library';
 import { useProjectLibrary } from '../library/model';
 import { ReextractLibraryDialog } from '../library/ReextractLibraryDialog';
 import { ExportTab } from '../exports/Export';
+import { ComposerTab } from '../composer/Composer';
+import { useProjectComposer } from '../composer/model';
+import { composing } from '../extraction/text';
 import { ProjectSettings } from './ProjectSettings';
 
-type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'library' | 'export' | 'settings';
+type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'library' | 'composer' | 'export' | 'settings';
 
 function state(p: ProjectDto): [string, PillKind] {
   if (p.problemCode !== null) return [t('Projects.State.Problem'), 'err'];
@@ -62,6 +67,8 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   useEffect(() => { shell.setProjectExtracting(extractionState.extracting); }, [shell, extractionState.extracting]);
   // The Library gives the tab its badge whatever tab shows, and keeps a clip's draft while another tab shows (S5, S7).
   const library = useProjectLibrary(projectId, tab === 'library', shell.showError);
+  // N2: the Compositor gives its tab a badge and keeps its proposals and editor while another tab shows.
+  const composer = useProjectComposer(projectId, tab === 'composer', shell.showError);
   const [confirm, ask] = useConfirm();
   library.ask = ask;
   // D112 point 11: leaving the project with a draft asks first; closing or reloading the tab gets the browser's own warning (D164).
@@ -164,6 +171,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
                 <Pill kind={stateKind}>{project.problemCode !== null ? errorTitle(project.problemCode) : stateText}</Pill>
                 {/* S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada»; «En espera» while another tab works. */}
                 {extractionState.pill && <Pill kind={extractionState.pill[1]} testId="ExtractionPill">{extractionState.pill[0]}</Pill>}
+                {composing(extraction.data?.composition) && <Pill kind="info" testId="ComposingPill">{t('Extraction.Composition.Badge')}</Pill>}
                 {attention && <Pill kind="warn" testId="VoicesAttention">{t('Voices.Hero.Attention')}</Pill>}
               </div>
             </div>
@@ -201,6 +209,9 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         <button type="button" role="tab" aria-selected={tab === 'library'} className={'tab' + (tab === 'library' ? ' on' : '')} onClick={() => setTab('library')} data-testid="ProjectTabLibrary">
           {t('Project.Tab.Library')}{library.total > 0 && <span className="count" data-testid="LibraryBadge">{number(library.total)}</span>}
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'composer'} className={'tab' + (tab === 'composer' ? ' on' : '')} onClick={() => setTab('composer')} data-testid="ProjectTabComposer">
+          {t('Project.Tab.Composer')}{composer.count > 0 && <span className="count" data-testid="ComposerBadge">{number(composer.count)}</span>}
+        </button>
         <button type="button" role="tab" aria-selected={tab === 'export'} className={'tab' + (tab === 'export' ? ' on' : '')} onClick={() => setTab('export')} data-testid="ProjectTabExport">
           {t('Project.Tab.Export')}
         </button>
@@ -225,7 +236,8 @@ export function ProjectPage({ projectId }: { projectId: string }) {
           <ExtractionTab projectId={project.id} projectName={project.name} templateName={template?.name ?? null} extraction={extraction}
             onShowSources={() => setTab('sources')} onShowVoices={() => setTab('voices')} />
         )}
-        {tab === 'library' && <LibraryTab model={library} onShowExtraction={() => setTab('extraction')} />}
+        {tab === 'library' && <LibraryTab model={library} onShowExtraction={() => setTab('extraction')} onAdjust={clip => { composer.adjustClip(clip); setTab('composer'); }} />}
+        {tab === 'composer' && <ComposerTab model={composer} />}
         {tab === 'export' && <ExportTab projectId={project.id} />}
         {tab === 'settings' && <ProjectSettings projectId={project.id} projectName={project.name} onProjectChanged={() => void refresh()} onGone={gone} />}
         {tab === 'summary' && (
@@ -271,7 +283,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
       {dialog === 'delete' && <DeleteProjectDialog project={project} onClose={() => setDialog(null)} onDone={() => { setDialog(null); shell.showProjectsNow(); }} />}
       {dialog === 'reextract' && library.data && (
         <ReextractLibraryDialog projectId={project.id} projectName={project.name} library={library.data} onClose={() => setDialog(null)}
-          onDone={result => { setDialog(null); library.reextracted(result); setTab('extraction'); void extraction.refresh(); }} />
+          onDone={result => { setDialog(null); library.reextracted(result); setTab('extraction'); extraction.restarted(); }} />
       )}
       {confirm}
     </div>

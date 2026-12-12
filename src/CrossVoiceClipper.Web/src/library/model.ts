@@ -3,18 +3,25 @@
 // with the project's page, not with the tab, so a draft stays while another tab shows (the Desktop's «a draft stays for when the Library
 // shows again»), and it is read whatever tab shows, since it gives the tab its badge. «clips.changed» reads it again at most once every
 // 600 ms; a decision shows its answer at once. One clip plays at a time: a master from the table, the audio copy for a draft or context.
+// N2 (156 A, 156 B, 159 B, D212): the «Compuestas» filter, a composed clip's takes and pieces played alone, and the «Cobertura» view with
+// its cell's clips, approved or rejected there.
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
 import type { ConfirmRequest } from '../confirm';
-import { ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto } from '../generated/contracts';
+import {
+  ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto, type ComposedPieceDto, type ComposedPieceRef,
+} from '../generated/contracts';
 import { errorHelp, errorTitle, number, t, tf } from '../i18n';
 import { useConnection, useHostEvents } from '../live';
 import { voiceError } from '../voices/text';
 import { ClipDraft, type JoinCheck } from './editor';
 import { plain, retired } from './text';
+import { MontageMaxMs, montageSource, refOf, takeOf, withinReach, type EdgePanelState, type Edges } from '../composer/text';
 
-export type StateFilter = 'all' | 'published' | 'pending' | 'rejected';
+export type StateFilter = 'all' | 'published' | 'pending' | 'rejected' | 'composed';
+export type CoverageCell = { voiceId: string; categoryId: string };
+export type CoverageRow = { voiceId: string; name: string; cells: { categoryId: string; real: number; composed: number }[] };
 export type Option = { id: string | null; name: string };
 
 export const NoCategory = '\u0000none';
@@ -73,6 +80,10 @@ export class LibraryModel {
   private refreshing = false;
   private refreshAgain = false;
   private soon: number | null = null;
+  /** D231: the «clips.changed» count the shown Library includes, the latest one heard, and whether a refresh was asked for another reason. */
+  private revision = 0;
+  private awaited = 0;
+  private forced = false;
   private noticeTimer: number | null = null;
   private playheadTimer: number | null = null;
   private readonly peaks = new Map<string, number[]>();
@@ -105,6 +116,7 @@ export class LibraryModel {
     this.alive = false;
     this.stop();
     for (const timer of [this.soon, this.noticeTimer]) if (timer !== null) window.clearTimeout(timer);
+    this.edgeDraft = null;
     this.soon = null;
     this.noticeTimer = null;
   }
@@ -147,6 +159,7 @@ export class LibraryModel {
     const state = this.state === 'all' ? clip.state !== 'Rejected'
       : this.state === 'published' ? clip.state === 'Published'
       : this.state === 'pending' ? clip.state === 'Pending'
+      : this.state === 'composed' ? clip.composed && clip.state !== 'Rejected'
       : clip.state === 'Rejected';
     if (!state) return false;
     if (this.character !== null && clip.voiceId !== this.character) return false;
@@ -354,11 +367,12 @@ export class LibraryModel {
 
   // ------------------------------------------------------------------ playback
 
-  /** Play or stop a clip's master (one at a time); playing a clip also chooses it. */
+  /** Play or stop a clip's master (one at a time); playing a clip also chooses it, and when a draft is kept instead (its question
+   * answered «Seguir editando») the clip plays without being chosen. */
   async toggle(id: string) {
     if (this.playingId === id) { this.stop(); return; }
-    if (!(await this.chooseAsking(id)) || this.selectedId !== id) return;
-    const clip = this.selected;
+    await this.chooseAsking(id);
+    const clip = this.all.find(c => c.id === id);
     if (!clip) return;
     this.stop();
     const draft = this.draft;
@@ -431,7 +445,7 @@ export class LibraryModel {
       const change = recover ? await api.recoverClip(this.projectId, draft.id) : await api.saveClip(this.projectId, draft.id, draft.request());
       this.applyChange(change, advance ? index : -1, draft);
       this.setNotice(recover ? t('Clips.Notice.Recovered') : fragments > 1 ? t('Clips.Notice.Split') : joined ? t('Clips.Notice.Joined')
-        : advance ? t('Clips.Notice.Approved') : t('Clips.Notice.Saved'), change.produced[0] ?? null);
+        : advance ? t('Clips.Notice.Approved') : t('Clips.Notice.Saved'), draft.clip.composed ? null : change.produced[0] ?? null);
     } catch (failure) {
       draft.setFailure(voiceError(failure));
       if (failure instanceof ApiError && (failure.code === ErrorCodes.ClipNotFound || failure.code === ErrorCodes.ClipChanged)) this.refreshSoon();
@@ -451,7 +465,8 @@ export class LibraryModel {
     try {
       const change = await api.rejectClip(this.projectId, draft.id);
       this.applyChange(change, index, draft);
-      this.setNotice(t('Clips.Notice.Rejected'), draft.id);
+      // A composed clip has no undo (D212): it is recovered from «Rechazados».
+      this.setNotice(t('Clips.Notice.Rejected'), draft.clip.composed ? null : draft.id);
     } catch (failure) {
       draft.setFailure(voiceError(failure), () => this.reject(), t('Clips.Edit.RetryReject'));
       if (failure instanceof ApiError && (failure.code === ErrorCodes.ClipNotFound || failure.code === ErrorCodes.ClipChanged)) this.refreshSoon();
@@ -513,7 +528,7 @@ export class LibraryModel {
     this.choosing = true;
     try {
       if (stayed && this.draft) this.draft.reset(false);
-      this.apply(change.library);
+      this.apply(this.merged(change));
       if (!stayed) return;
       let target: string | null = null;
       if (advanceFrom >= 0) {
@@ -543,11 +558,276 @@ export class LibraryModel {
     this.changed();
   }
 
+  // ------------------------------------------------------------------ N2: composed clips (156 A, 159 B)
+
+  /** How far what plays now has played, in its own milliseconds (a piece's montage and a composed master start at 0): «Bordes» and the
+   * composed clip's waveform move their playheads by it. */
+  get playedMs() { return this.player.positionMs; }
+
+  /** ▶ of one piece of a composed clip: that piece alone, as the Host cuts it from its file, with its edges as they are now (D219). */
+  playPiece(clip: ClipDto, index: number) {
+    const key = `piece:${clip.id}:${index}`;
+    if (this.playingId === key) { this.stop(); return; }
+    const piece = clip.pieces?.[index];
+    if (!piece || clip.voiceId === null) return;
+    const edges = this.pieceEdges(clip, index);
+    this.stop();
+    this.draft?.setError(null);
+    this.setPlaying(key);
+    this.player.play(montageSource(this.projectId, {
+      voiceId: clip.voiceId, pieces: [{ itemId: piece.itemId, startMs: edges.startMs, endMs: edges.endMs, key: piece.key }], origin: clip.origin ?? 'Pass', model: null,
+    }), 0, MontageMaxMs);
+  }
+
+  /** The pieces as stored, each with its own edges (moved by hand or not). */
+  private storedRefs(pieces: ComposedPieceDto[]) { return pieces.map(p => ({ itemId: p.itemId, startMs: p.startMs, endMs: p.endMs, key: p.key })); }
+
+  /** «‹ toma k de n ›»: the composed clip montaged again with that take (its edges as the take has them); it may come back with a new id,
+   * which stays chosen. */
+  async setTake(index: number, take: number) {
+    const clip = this.draft?.clip;
+    const pieces = clip?.pieces;
+    if (!clip || !pieces || take < 0 || take >= (pieces[index]?.takes.length ?? 0)) return;
+    // Another take drops edges still on their way: they were for the take shown.
+    this.edgeDraft = null;
+    const refs = this.storedRefs(pieces).map((r, i) => (i === index ? refOf(takeOf(pieces[i]!, take), pieces[i]!.key) : r));
+    await this.sendPieces(refs, () => this.setTake(index, take));
+  }
+
+  // D219, 162 C: edges by hand. The edges a drag left show at once and the clip is montaged again with them.
+  private edgeDraft: { clipId: string; edges: Map<number, Edges> } | null = null;
+
+  // Which pieces show «Bordes», and with «Con contexto» or not, kept here so they stay open when the clip comes back under a new id.
+  private edgePanels: { clipId: string; open: Map<number, boolean> } | null = null;
+
+  edgePanel(clip: ClipDto, index: number): EdgePanelState {
+    const context = this.edgePanels?.clipId === clip.id ? this.edgePanels.open.get(index) : undefined;
+    return { open: context !== undefined, context: context ?? false };
+  }
+
+  setEdgePanel(clip: ClipDto, index: number, state: EdgePanelState) {
+    const open = new Map(this.edgePanels?.clipId === clip.id ? this.edgePanels.open : []);
+    if (state.open) open.set(index, state.context);
+    else open.delete(index);
+    this.edgePanels = { clipId: clip.id, open };
+    this.changed();
+  }
+
+  /** A piece's edges now: the ones on their way to a montage, or the stored ones. */
+  pieceEdges(clip: ClipDto, index: number): Edges {
+    const gathered = this.edgeDraft?.clipId === clip.id ? this.edgeDraft.edges.get(index) : undefined;
+    const piece = clip.pieces?.[index];
+    return gathered ?? { startMs: piece?.startMs ?? 0, endMs: piece?.endMs ?? 0 };
+  }
+
+  /** «Bordes» (162 C): when a drag of a piece's edge ends, the clip is montaged again with the edges it left, within 500 ms of the take's own. */
+  setPieceEdges(index: number, next: Edges) {
+    const draft = this.draft;
+    const clip = draft?.clip;
+    const piece = clip?.pieces?.[index];
+    if (!draft || !clip || !piece || draft.saving || !draft.isPending) return;
+    if (!withinReach(takeOf(piece, piece.take), next)) return;
+    const now = this.pieceEdges(clip, index);
+    if (now.startMs === next.startMs && now.endMs === next.endMs) return;
+    this.edgeDraft = { clipId: clip.id, edges: new Map([[index, next]]) };
+    this.changed();
+    void this.flushEdges();
+  }
+
+  private async flushEdges() {
+    const gathered = this.edgeDraft;
+    this.edgeDraft = null;
+    const clip = gathered ? this.all.find(c => c.id === gathered.clipId) : undefined;
+    if (!gathered || !clip?.pieces || this.draft?.clip.id !== clip.id) { this.changed(); return; }
+    const refs = this.storedRefs(clip.pieces).map((r, i) => { const e = gathered.edges.get(i); return e ? { ...r, startMs: e.startMs, endMs: e.endMs } : r; });
+    // The edges show until the montage comes back.
+    this.edgeDraft = gathered;
+    try {
+      await this.sendPieces(refs, async () => { await this.sendPieces(refs, null); });
+    } finally {
+      if (this.edgeDraft === gathered) { this.edgeDraft = null; this.changed(); }
+    }
+  }
+
+  /** The composed clip montaged again with these pieces; a new id that comes back stays chosen. */
+  private async sendPieces(refs: ComposedPieceRef[], retry: (() => Promise<void>) | null) {
+    const draft = this.draft;
+    const clip = draft?.clip;
+    if (!draft || !clip || draft.saving) return;
+    this.stop();
+    draft.setFailure(null);
+    draft.setSaving(true);
+    try {
+      const change = await api.setComposedPieces(this.projectId, clip.id, refs);
+      const id = change.produced[0] ?? clip.id;
+      // The pieces' «Bordes» stay as they were open on the clip montaged again (162 C).
+      if (this.edgePanels?.clipId === clip.id) this.edgePanels = { clipId: id, open: this.edgePanels.open };
+      this.peaks.delete(clip.id);
+      this.peaks.delete(id);
+      this.choosing = true;
+      try {
+        if (this.draft === draft) draft.reset(false);
+        this.apply(this.merged(change));
+        if (this.draft === draft || this.selectedId === clip.id || this.selectedId === id) {
+          this.selectedId = null;
+          this.choose(this.all.some(c => c.id === id) ? id : this.rows[0]?.id ?? null);
+        }
+      } finally {
+        this.choosing = false;
+      }
+    } catch (failure) {
+      draft.setFailure(voiceError(failure), retry);
+      if (failure instanceof ApiError && failure.code === ErrorCodes.ClipNotFound) this.refreshSoon();
+    } finally {
+      draft.setSaving(false);
+    }
+  }
+
+  // ------------------------------------------------------------------ N2: «Cobertura» (156 B)
+
+  view: 'clips' | 'coverage' = 'clips';
+  cell: CoverageCell | null = null;
+  coverageClip: string | null = null;
+  coverageBusy = false;
+  coverageError: string | null = null;
+
+  setView(view: 'clips' | 'coverage') {
+    if (this.view === view) return;
+    this.view = view;
+    this.stop();
+    this.changed();
+  }
+
+  /** The active categories, as the table's columns. */
+  get coverageColumns() { return this.data?.categoryChoices ?? []; }
+
+  /** One row per character with clips, real or composed; each cell its published clips (real or composed) and its pending composed lines. */
+  get coverage(): CoverageRow[] {
+    const data = this.data;
+    if (!data) return [];
+    const columns = this.coverageColumns;
+    const rows: CoverageRow[] = [];
+    for (const voice of data.characterChoices ?? data.voices) {
+      const mine = this.all.filter(c => c.voiceId === voice.id && c.state !== 'Rejected');
+      if (mine.length === 0) continue;
+      rows.push({
+        voiceId: voice.id, name: voice.name,
+        cells: columns.map(k => ({
+          categoryId: k.id,
+          real: mine.filter(c => c.state === 'Published' && c.categoryId === k.id).length,
+          composed: mine.filter(c => c.composed && c.state === 'Pending' && c.categoryId === k.id).length,
+        })),
+      });
+    }
+    return rows;
+  }
+
+  /** A cell's clips, as its counts: its published clips (real or composed) and its pending composed lines. */
+  get cellClips(): ClipDto[] {
+    const cell = this.cell;
+    if (!cell) return [];
+    return this.all.filter(c => c.voiceId === cell.voiceId && c.categoryId === cell.categoryId
+      && (c.state === 'Published' || (c.composed && c.state === 'Pending')));
+  }
+
+  chooseCell(cell: CoverageCell) {
+    this.cell = cell;
+    this.coverageError = null;
+    const clips = this.cellClips;
+    this.coverageClip = (clips.find(c => c.composed && c.state === 'Pending') ?? clips[0])?.id ?? null;
+    this.stop();
+    this.changed();
+  }
+
+  chooseCoverageClip(id: string) {
+    if (this.coverageClip === id) return;
+    this.coverageClip = id;
+    this.coverageError = null;
+    this.changed();
+  }
+
+  get coverageSelected(): ClipDto | null { return this.cellClips.find(c => c.id === this.coverageClip) ?? null; }
+
+  /** A clip's waveform from its master, read once and kept (the coverage panel's composed line). */
+  peaksFor(id: string): number[] | null {
+    const known = this.peaks.get(id);
+    if (known) return known;
+    const clip = this.all.find(c => c.id === id);
+    if (!clip || this.loading.has(id)) return null;
+    this.loading.add(id);
+    api.clipAudio(this.projectId, id, 0, Math.min(Math.max(clip.durationMs, 1), 30_000))
+      .then(pcm => { if (this.peaks.size <= 500) this.peaks.set(id, peaksOf(pcm, 160)); this.changed(); }, () => {})
+      .finally(() => this.loading.delete(id));
+    return null;
+  }
+
+  /** ▶ of a clip in the coverage panel: its master, without choosing it in the clips view. */
+  playCoverage(id: string) {
+    if (this.playingId === id) { this.stop(); return; }
+    const clip = this.all.find(c => c.id === id);
+    if (!clip) return;
+    this.stop();
+    this.setPlaying(id);
+    this.player.play((start, length, signal) => api.clipAudio(this.projectId, id, start, length, signal), 0, clip.durationMs);
+  }
+
+  /** «Aprobar» or «Rechazar» of the chosen composed line in the coverage panel; the next pending one of the cell is chosen. */
+  async decideCoverage(approve: boolean) {
+    const clip = this.coverageSelected;
+    if (!clip || this.coverageBusy || clip.state !== 'Pending') return;
+    this.stop();
+    this.coverageBusy = true;
+    this.coverageError = null;
+    this.changed();
+    try {
+      const change = approve
+        ? await api.saveClip(this.projectId, clip.id, { startMs: 0, endMs: clip.endMs, cuts: null, fragments: [{ voiceId: clip.voiceId, categoryId: clip.categoryId }], joinNext: null })
+        : await api.rejectClip(this.projectId, clip.id);
+      this.apply(this.merged(change));
+      const clips = this.cellClips;
+      this.coverageClip = (clips.find(c => c.composed && c.state === 'Pending') ?? clips.find(c => c.id === clip.id) ?? clips[0])?.id ?? null;
+      this.setNotice(approve ? t('Clips.Notice.Approved') : t('Clips.Notice.Rejected'), null);
+    } catch (failure) {
+      this.coverageError = voiceError(failure);
+      if (failure instanceof ApiError && (failure.code === ErrorCodes.ClipNotFound || failure.code === ErrorCodes.ClipChanged)) this.refreshSoon();
+    } finally {
+      this.coverageBusy = false;
+      this.changed();
+    }
+  }
+
   // ------------------------------------------------------------------ refresh
 
   refreshSoon() {
+    this.forced = true;
+    this.schedule();
+  }
+
+  /** D231: «clips.changed» reads the Library again only when what it says is not shown yet (a decision's answer already holds its own). */
+  clipsChanged(revision: number) {
+    if (Number.isNaN(revision)) { this.refreshSoon(); return; }
+    if (revision > this.awaited) this.awaited = revision;
+    if (this.awaited > this.revision) this.schedule();
+  }
+
+  private schedule() {
     if (this.soon !== null) return;
-    this.soon = window.setTimeout(() => { this.soon = null; void this.refresh(); }, RefreshEveryMs);
+    this.soon = window.setTimeout(() => {
+      this.soon = null;
+      const forced = this.forced;
+      this.forced = false;
+      if (forced || this.awaited > this.revision) void this.refresh();
+    }, RefreshEveryMs);
+  }
+
+  /** D231: a decision's answer as the whole Library: a partial one (the decision kept the same clips) puts its clips in place of the shown
+   * ones. Its revision counts only when no other change came between, so another change is still read. */
+  private merged(change: ClipChangeDto): ClipLibraryDto {
+    if (!change.partial || this.data === null) return change.library;
+    const fresh = new Map(change.library.clips.map(c => [c.id, c]));
+    const clips = this.all.map(c => fresh.get(c.id) ?? c);
+    const revision = change.library.revision === this.revision + 1 ? change.library.revision : this.revision;
+    return { ...change.library, clips, revision };
   }
 
   async refresh() {
@@ -570,6 +850,7 @@ export class LibraryModel {
   /** Shows the Host's clips: the selection, the filters that still exist and a draft stay. */
   apply(data: ClipLibraryDto) {
     this.data = data;
+    this.revision = data.revision;
     this.all = data.clips;
     this.searchable = new Map(data.clips.map(c => [c.id, plain(`${c.text} ${c.translation ?? ''}`)]));
     if (this.playingId !== null && !this.all.some(c => c.id === this.playingId) && this.draft?.editorKey !== this.playingId) this.stop();
@@ -607,7 +888,8 @@ export function useProjectLibrary(projectId: string, libraryTab: boolean, showEr
   }, [model, libraryTab]);
   const mine = (event: { data: Record<string, string> }) => event.data.project === projectId;
   // The Library's table and badge follow «clips.changed»; a voice renamed or a template changed renames its choices.
-  useHostEvents([HostEventKinds.ClipsChanged, HostEventKinds.VoicesChanged], event => { if (mine(event)) model.refreshSoon(); });
+  useHostEvents([HostEventKinds.ClipsChanged], event => { if (mine(event)) model.clipsChanged(Number.parseInt(event.data.revision ?? '', 10)); });
+  useHostEvents([HostEventKinds.VoicesChanged], event => { if (mine(event)) model.refreshSoon(); });
   // The Desktop reads the open project again when projects, the library or the settings change; templates and models change what is due.
   useHostEvents([HostEventKinds.TemplatesChanged, HostEventKinds.ModelsChanged, HostEventKinds.ProjectsChanged, HostEventKinds.LibraryChanged,
     HostEventKinds.SettingsChanged], () => model.refreshSoon());

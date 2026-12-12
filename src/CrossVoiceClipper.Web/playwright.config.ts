@@ -16,8 +16,10 @@ export default defineConfig({
   use: {
     browserName: (process.env.CLIPPER_BROWSER as 'firefox' | 'chromium' | undefined) ?? 'firefox',
     viewport: { width: 1600, height: 900 },
-    trace: 'off',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     reducedMotion: 'reduce',
+    // The checks play their audio (▶): silent, so nothing comes out of the PC's speakers while they run.
+    launchOptions: { args: ['--mute-audio'], firefoxUserPrefs: { 'media.volume_scale': '0.0' } },
   },
 });

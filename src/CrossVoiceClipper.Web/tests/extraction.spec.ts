@@ -28,7 +28,8 @@ for (const language of ['es', 'en'] as const) {
       await page.goto(clipper.launch);
       await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
       // D162 point 1: Extracción between Voces and Ajustes del proyecto, without a badge.
-      await expect(page.locator('[role="tab"]')).toHaveCount(7);
+      // N2 (D212): «Compositor» joins between Biblioteca and Exportación.
+      await expect(page.locator('[role="tab"]')).toHaveCount(8);
       await expect(page.locator('[role="tab"]').nth(3)).toHaveAttribute('data-testid', 'ProjectTabExtraction');
       await expect(page.getByTestId('ExtractionPill')).toHaveCount(0);
       await page.getByTestId('ProjectTabExtraction').click();
@@ -112,6 +113,12 @@ for (const language of ['es', 'en'] as const) {
       await expect(first.getByTestId('ExtractionRowState')).toContainText('·');
       await expect(first.getByTestId('ReextractSource')).toBeVisible();
       await expect(page.getByTestId('ExtractionPublished')).not.toHaveText('0');
+      // 166 A: the tile lists each character's published clips on its right; Mando is the only one, so his count is the total.
+      const published = page.getByTestId('PublishedCharacter');
+      await expect(published).toHaveCount(1);
+      await expect(published.first()).toContainText('Mando');
+      await expect(published.first().getByTestId('PublishedCharacterCount')).toHaveText((await page.getByTestId('ExtractionPublished').textContent())!);
+      await expect(page.getByTestId('PublishedCharacterMore')).toHaveCount(0);
       // A finished file keeps its box while Clipper runs: the model's responses as it gave them.
       if (await first.getByTestId('ModelConsole').count() === 0) await first.getByTestId('ToggleModelConsole').click();
       await expect(first.getByTestId('ModelConsoleText')).toContainText(es ? 'Propuesta de clasificación · grupo 1 de 1' : 'Classification proposal · group 1 of 1');

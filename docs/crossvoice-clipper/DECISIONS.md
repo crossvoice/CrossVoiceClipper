@@ -2315,3 +2315,355 @@ for a link, only the needed sections downloaded (D76 unchanged); the source's fo
 CrossVoice Clipper logo; a visible «compuesta» mark on by default that can be turned off, and always in the metadata. Alternatives
 considered: typing a line as the main function (151–153), composed clips in a list of their own (153 B), composed clips published on
 their own when clean, a video copy kept per source, and video inside N2.
+
+## D213 · 2026-12-11 · The composer's undrawn details; the notice and the marks
+
+For the N2 candidate, the details the chosen screens leave out ([mockups](../design/n2-phrase-composer-20261210/README.md) 158–161):
+«Ajustar» and «Escribir yo la frase» open an editor in place of the proposals in the Compositor's left panel, with the line, «Montar»,
+the pieces as the Library's rows with their takes and the words the character never said between pauses marked (158 A); a composed
+clip without a category shows a «Categoría» dropdown in its detail and «Aprobar y siguiente» waits for one (159 B); the settings are the
+«Composición automática» row after noise reduction in Ajustes and a «Composición» group in Ajustes del proyecto with the same three
+choices as noise reduction (161 A and B). The notice about composed lines (160) appears once, only when I turn on the global setting,
+and it does not present the marks as a protection: a mark in the name, the catalog or the Library is like a fence round a field, anyone
+can take it off, all the more in open-source code. The marks stay because they keep composed lines apart from real ones in my own
+Library and exports; the notice says that, and what the lines are. Alternatives considered: the editor as a dialog (158 B), a category
+dialog on «Aprobar» (159 A), the notice on the Compositor's first opening, and a notice saying the marks cannot be removed.
+
+## D214 · 2026-12-11 · Takes cleanest first, swapped like building blocks
+
+When the same words were said in several places, each place is a take of one piece. Takes are ordered by how clean they are: the
+voice against the floor of the pauses around it, and the music or effects S5's sound model heard behind it (D96), as a score from 0 to
+100; the surer transcription only breaks a tie. The montage uses the cleanest. In the Compositor's editor (158 A) each piece has
+«Recambios», its other takes cleanest first with their score, ▶ and «Usar», so a piece is swapped like a building block; the Library's
+detail keeps 156 A's arrows, in the same order. Alternatives considered: the surest transcription first (the first build), and the take
+whose loudness is closest to its neighbours' (audit §2, not built).
+
+## D215 · 2026-12-11 · The length and pieces of a composed line
+
+A composed line is limited only by Overlay's 10 minutes (D167), not by the clip duration limit of extraction (D19), and ▶ plays it
+whole. The automatic pass keeps soundboard lines: one short sentence of 3 to 15 words. A request in the Compositor gets lines as long
+as it needs (a joke has a setup and a punchline, up to about 40 words). A line the model proposes has two to four different pieces in
+the pass and up to six in a request, at most one single word among them in the pass and two in a request, so a line is a few phrases
+joined, not loose words strung together; the same piece never comes twice, and a «word» without a letter (a number Whisper heard) is
+never a piece. The model is asked for six lines and three are kept. Alternatives considered: 3 to 12 words for every line, and the clip
+duration limit for composed lines.
+
+## D216 · 2026-12-11 · The forced aligner comes into N2
+
+My check of the N2 candidates found many pieces that say nothing, or something else («it» from «There it is», «the» that says «where
+the»), because faster-whisper's word times are off. Stricter pauses and voice checks lowered them, but only a forced aligner places
+each word in the audio. It is measured first with the S1 fixtures' known joins, as Whisper was (audit §5 B), and, if it holds, used to
+cut, which also lets words said only in fluent speech into the inventory. Alternatives considered: the aligner as a step after N2.
+
+## D217 · 2026-12-11 · Composing again, rejected lines replaced, no near repeats
+
+«Volver a componer», a link in Extracción's «Frases compuestas» row with a confirmation, removes the automatic pass's pending lines with
+their masters, builds the inventory again and composes every character and category anew; approved and rejected lines, the lines sent
+from the Compositor and every real clip stay, and nothing is extracted again («Volver a extraer toda la Biblioteca» would extract the
+real clips again). Rejecting a line of the pass frees its place, and its character and category are composed again at once without it.
+A line whose words nearly repeat another of the same character and category (one holds all the other's words, or they share 60 % of
+them) is left out, as is one nearly repeating another of the same answer in the Compositor. Alternatives considered: starting over
+through «Volver a extraer toda la Biblioteca», removing rejected lines too, and keeping near repeats to reject by hand.
+
+## D218 · 2026-12-11 · Up to 100 lines per category, while there are new ones
+
+The automatic pass no longer stops at 3 lines per character and category (D212): it composes up to 100, as long as the model finds new
+ones. It goes round every pair, about three lines at a time and the pairs with fewest lines first, so every category grows together; a
+pair is done when a step gives no new line (a repeat, a near repeat, a line already proposed or rejected) and is tried again when its
+inventory changes or a line of it is rejected. The lines «Volver a componer» removes are never proposed again. Alternatives considered:
+3 per category, and no limit at all.
+
+## D219 · 2026-12-11 · The composer's fixes from my listening
+
+From listening to the candidate's lines: a piece keeps up to 100 ms of its pause before its first word and 150 ms after its last (never
+past two thirds of the pause), from the pause's edges found at twice its own floor, so a soft ending (an «m», an «-ly») is no longer cut, and a piece ends only at a pause of at least 200 ms (or the end of the audio):
+a word another follows within 200 ms is in connected speech and sounds clipped alone («get some training», «and so»);
+every line of the pass is checked against its category's definition by the model, as a classified clip is, and one that does not fit is
+left out, so a category with little material gets fewer lines that fit (the grammar holds a line to the character's fragments, not to a
+meaning: written word by word, a line can start towards an idea the fragments do not have and be forced elsewhere); Ajustes has «Frases
+por categoría», at least 3, 100 by default, with no maximum; «Ver el modelo» on the «Frases compuestas» row shows every request in this
+session with the lines the model wrote and why each was used or left out; and each piece's edges can be moved by hand, 20 ms a step and at
+most 500 ms from its take's, in the composed detail and the editor. Alternatives considered: a larger margin alone, no check, and a
+grammar that lets the model write nothing.
+
+## D220 · 2026-12-11 · The composer's fixes from my check of `n2.8`
+
+- **The lines per category in use.** The Extracción box says them from Ajustes, not a fixed 100. The setting is disabled while automatic
+  composition is off.
+- **Pauses are shown.** A paused queue with lines still due shows «En pausa» on the «Frases compuestas» row, instead of «Después de los
+  archivos».
+- **The composed counts have no target.** «125 de 700» read as unfinished when the pass was done. The tile and each character's row show
+  only the lines composed, and the character's bar moves while composing and is full when done.
+- **A Compositor request plans first.** «A joke about anything» came back as fragments strung together with no sense, so before each line
+  the model writes freely, as «idea: …», what the line means to say (a joke's setup and punchline), then builds the line from the
+  fragments under the grammar. «Ver el modelo» shows the idea above its line.
+- **The model reviews a request's lines.** Every usable line gets a score of 0 to 10 and a reason from the model; the best three of at
+  least 6 are proposed, and none when none is, with the scores in «Ver el modelo».
+- **Unsure words stay out.** A word faster-whisper gives a probability under 0.5 is never part of a run.
+- **Longer requested lines.** A request's line may have up to 12 pieces, three of them single words.
+- **No piece repeats another.** A line where one piece's words are inside another piece of it is left out. A line that starts repeating itself
+  («great job kid great job kid …») ends where the repeat starts. Each request gets a new seed.
+- **Edges are dragged (162 C).** A piece's edges are dragged on its waveform, in the style of the Library's clip editor: «Clip» and «Con
+  contexto», the same handles, «Escuchar», within 500 ms of its take's edges. The buttons of `n2.8` are gone.
+
+My acceptance of the Compositor waits for the first joke that makes me laugh. Alternatives considered: a separate planning request before
+the grammar one, a larger model only, and 162 A (it hides the audio outside the piece) and B.
+
+## D221 · 2026-12-11 · Time worked, and the moment's video in Voces
+
+From my check of `n2.10` on a new project:
+
+- **The time left comes back.** With composition on, «Compuestas» had taken the place of «Tiempo restante» in Extracción (155 A drew
+  four tiles), so the time left was gone. It is a fifth tile again.
+- **«Tiempo total» when the queue is done.** That tile then shows the time the queue spent working, on the files and on the composed
+  lines. It does not count pauses, or time with Clipper closed, so a night with the PC off does not inflate it.
+- **«10 más» at the end too.** In «Muestras por asignar», the button is also after the last sample, not only at the top.
+- **The moment's video in Voces (163 A).** When I am not sure who speaks, I used to find the source file and the time by hand. Now ▶ on a
+  sample or suggestion shows its video on the right, from 3 s before to 3 s after, cut from the original file with FFmpeg into a format
+  both clients play, with «Repetir la frase» and «Abrir en mi reproductor». A source without video says so.
+
+Alternatives considered: the video under the sample, or in a floating window (163 B and C, not drawn); counting the total time from
+«Extraer» to the end.
+
+## D222 · 2026-12-11 · Each piece cleaned on its own and at one loudness
+
+From my check of `n2.11`: in «You're not joking, you look so... Fat.» the last piece could not be heard, although it plays fine in
+«Bordes»; and in «Daddy let you down, you take special care of him.» the first piece was quiet and the second loud.
+
+- **Each piece is cleaned on its own.** Cleaned as one line, MossFormer2 took the last piece, said in another voice and another scene, for
+  noise and erased it. Cleaned alone, it keeps it.
+- **One loudness.** Each piece's voiced level is brought to the median of the line's pieces, never more than 12 dB either way, and the
+  line is scaled down if it would clip. So a whispered piece and a shouted one sound like one line.
+- **Old lines stay as they are.** The lines already composed keep their masters until they are montaged again: «Volver a componer», a
+  take or an edge.
+- **While the queue works**, the time tile also says the time worked so far, beside its label.
+- **The Compositor proposes as many lines as Ajustes says.** A request proposes up to «Frases por categoría» lines (at least 3), not
+  three, asking the model for more rounds as needed (at most 20). When no line reaches the review's bar (6), the best three are shown
+  anyway with their score and reason, instead of an empty list («asking for help» for Dr. Evil gave nothing).
+- **A request's words point at their fragments.** The fragments holding a word of the request are named first in the prompt («bastard
+  phrases» left «bastard» out, though Dr. Evil says it in several runs).
+- **What I publish counts as sure.** A phrase of a clip I published with a character enters that character's inventory, even when
+  recognition found its voice doubtful: in «Austin Powers Qwen4», 260 of Dr. Evil's 374 clips carried «Voz dudosa». Composing with doubtful
+  voices too was left out, since it can put another character's words in his mouth.
+- **The moment's video follows the list.** When I answer a sample or suggestion, the video moves to the next one, prepared but not playing,
+  and its row is marked.
+
+Alternatives considered: cleaning the whole line and checking afterwards that no piece lost its voice; a fixed loudness target instead of
+the line's median.
+
+## D223 · 2026-12-11 · The moment's other phrases can be answered (164 A)
+
+Confirming voices for a new series, I often find that the sample's phrase is said by someone else, so I answer «No está en la lista».
+But the character I am looking for speaks in the same seconds, in another phrase that never comes up as a sample, so I lose it. Under
+the moment's video, «Otras frases de este momento» now lists every phrase of those seconds, each with ▶ (the video jumps to it) and the
+same «¿Quién habla?» answers as a sample, so I mark the character there.
+
+Alternatives considered: the phrases as segments of the video's bar, answered one at a time (164 B).
+
+## D224 · 2026-12-11 · One sample at a time in Voces (165 B, iterated)
+
+Confirming voices with the moment's video, my answer went to the wrong card more than once:
+- every answer teaches recognition, so the suggestions are worked out again and come back reordered after a delay, and the cards move
+  under the mouse;
+- the video had already jumped to the next card of the old list, which then disappeared (Zoidberg's «5G chips»);
+- with answers on the left and on the right, two panels compete.
+
+So a sample or suggestion is shown one at a time, the moment's video on the left. Beside it, «Este momento» is one list of every phrase
+of those seconds in time order. The sample or suggestion is one row of that list, highlighted, with large answers and keys 1–4. The other
+phrases have the same «¿Quién habla?» answers, so there is one place to answer.
+
+Answering never changes the card. «Confirmar y siguiente» (or Enter) moves to the next card, the one the Engine gives after the answers,
+and the video is always that card's. There are «Saltar», «Anterior» and «Deshacer».
+
+Alternatives considered: the single card with the video on the right (165 A); the other phrases as a separate list under the video (165 B);
+advancing as soon as the sample is answered.
+
+## D225 · 2026-12-12 · «Volver a componer» for one character
+
+In Futurama, Zoiberg got 53 composed lines against Bender's 155: recognition doubts 96 % of his clips, so his inventory is small. To
+compose his again after approving his clips, «Volver a componer» would have thrown away Bender's 155 pending lines too. Its dialog now
+has «De quién»: every character, as before, or one character, whose pending lines of the pass alone are removed and composed again, with
+his tried categories, his inventory and his removed lines handled as before; the others' lines stay.
+
+Alternatives considered: a button per character in «Composición por personaje»; waking the queue on its own when a clip is published.
+
+## D226 · 2026-12-12 · «Volver a extraer toda la Biblioteca…» for one character
+
+In Futurama (158 episodes), recognition doubts 96 % of Zoiberg's clips because Clipper had not learnt his voice. Once I confirm more of
+his samples in Voces I want his clips made again, without redoing Bender's and without the 2.5 h of a whole re-extraction. The dialog
+now has «De quién»: every character, as before, or one. For one character only «Conservar lo que revisaste» applies: in every
+extracted file, the phrases that are his now (sure or doubtful) and the phrases of his automatic clips are extracted again exactly as an
+extraction does, and his automatic clips are replaced; other characters' clips, reviewed clips and composed lines are not touched. It
+runs through the queue like any extraction, and a restart goes on with it.
+
+Alternatives considered: «Borrar todo» for one character; deleting his clips up front, as the whole Library does; reclassifying his
+clips without extracting them again (it would not pick up the phrases newly his).
+
+## D227 · 2026-12-12 · The time left from this PC's own pace
+
+Re-extracting Futurama's whole Library showed «quedan 42 h» where the first extraction of the same 158 files had taken 2 h 34 min: the
+time left used a fixed 75 s per minute of speech. It now learns from this project's own files: each whole file extracted adds its time
+and its speech to two counters, and once they hold ten minutes of speech the time left uses that pace; before, the fixed guess.
+
+Also from that run:
+- **«Volver a extraer toda la Biblioteca» resets the time worked**, for every character or one, so «llevas» and «Tiempo total» count that
+  extraction only. It had shown «llevas 2 h 36 min» at its start.
+- **«Frases compuestas» says «En cola» while files are still queued**, and hides «Volver a componer» until they are done.
+
+Alternatives considered: one pace for every project on this PC; measuring the GPU at the start.
+
+## D228 · 2026-12-12 · Clips per character while extracting, and «Cobertura» without scrolling sideways
+
+- **Clips per character (166 A).** While extracting, the «Clips publicados» tile shows each character's published clips in a column on
+  its right, beside the total.
+- **«Cobertura» turned (167 A).** The Library's coverage table had a column per category and needed horizontal scrolling. Now it has a
+  row per category and a column per character, so it grows downwards only. Each cell keeps «real +composed» and opens its clips.
+
+Alternatives considered: a bar split by character, or chips with the pending clips too (166 B, C); a compact table with slanted headers
+and a heat map, or a card per character (167 B, C).
+
+## D229 · 2026-12-12 · The Compositor's live console (168 A)
+
+While the Compositor waits for the model, which can take minutes with many lines wanted, the panel showed only «Pidiendo frases al modelo
+local…». Now it shows the model's live console, as the Extraction tab does:
+- each round as it starts;
+- each idea and line the model wrote;
+- each line's outcome or review score with its reason;
+- above it: round N of M, the time elapsed, and how many good lines so far out of the wanted ones.
+
+When the request ends the proposals replace it, and «Ver el modelo» keeps the whole record.
+
+Alternatives considered: proposal cards appearing as they come (168 B); a summary by stage with counters (168 C).
+
+## D230 · 2026-12-12 · One «sure voice» everywhere, and a meter that does not claim accuracy
+
+From my Futurama data, read only:
+- **Doubtful voice by length.** Bender has 3,034 clips; a doubtful voice is far more common in short ones (89 % under 1 s, 43 % over 4 s).
+- **Composed lines from doubtful phrases.** 51 of his 256 composed lines used a piece from a phrase whose clip the Library shows with
+  «Voz dudosa». At least one such phrase, «mom thanks for the crystal», is not Bender at all.
+
+The inventory took recognition's present answer, while the Library kept the doubt of its own extraction. So:
+- **The inventory leaves out any phrase whose clip is pending with a doubtful voice,** unless I published it.
+- **The pass removes its pending lines built from such phrases**, without retiring them, and composes those pairs again.
+- **The doubt is right, so the thresholds stay.**
+
+The voices meter said «100 % aprendido» for Bender while some of his references were Zoidberg's lines. It measures how little my last
+answers still change what is recognized, not whether the references are right. It now says «estable», and its text says so. I check
+the references it lists as least like the others myself; Clipper changes none on its own.
+
+Alternatives considered: recognizing the Library's clips again with the present references; lowering the doubt threshold.
+
+
+## D231 · 2026-12-12 · A decision answers only its clips, and the Library is read once per change
+
+In my Futurama project (7,290 clips, 448 composed) «Aprobar y siguiente» took 13.6 s and every view of the Library 12.3 s. Measured on
+a copy, the Library read rebuilt a character's inventory check, and read every clip again, for each composed line; and each decision
+answered the whole Library (5.4 MB) and then the clients read it again on `clips.changed`. So:
+- **The Library is built in one pass:** one inventory per character, the clips read once, the characters without their phrases.
+- **A decision that keeps the same clips** (approve, reject, recover, the undo of one of them, approving a composed line) answers those
+  clips only, with the whole Library's counters and choices (`partial: true`). A split, a join or a new composed line answers the whole
+  Library, as before.
+- **Revisions:** every `clips.changed` and every Library read carries a count, started from the Host's start time so a restarted Host never
+  counts below an earlier one. A client reads the Library again only when the event is
+  newer than what it shows; a partial answer counts only when no other change came in between, so another tab's change is still read.
+- **The inventory is kept while the same phrases make it,** so an approval that leaves a character's phrases as they were does not build
+  it again; the extraction's composition box reads Ajustes once.
+
+Alternatives considered: clients patching rows from the event's clip ids; a request for given clips; caching every phrase's words.
+
+## D232 · 2026-12-12 · The Compositor builds jokes from whole lines, with the context the card allows
+
+On my Futurama copy the Compositor's jokes scored 0–2: the model saw about 6,000 characters of the shortest runs and built lines from
+two-word scraps. The grounded prompt raised the mean to about 2, gave the first lines of 6–8, and halved the pieces per line. I listened to
+both and chose the grounded one. So, for Compositor requests:
+- **The model sees** the character's long, complete lines first (characteristic and varied), a short glue list «rhythm, not meaning», ★
+  punchlines and three worked examples, picked once per character from its own lines («Preparando el material de …»).
+- **Ideas first:** each idea builds toward a punchline from the list; the runs holding its words are retrieved from the whole inventory,
+  then the lines are written with the grammar. The review names the part that fails (situation, escalation, turn, sense), and the next
+  round sees it.
+- **Cheap fixes from the measurement:** the punchlines already used in the session go back as «already used», and a line does not open
+  with the character's own name unless the request names it.
+- **The context:** a load tries 32,768 tokens and steps down (16,384, 8,192) while the model runs out of memory or leaves the card less
+  than 4.5 GiB for the inference process, down to the model's own 4,096, where the Compositor keeps its earlier prompt. The context that
+  fitted is remembered per model and card, and recorded in the diagnostics.
+- **The automatic pass keeps its prompt:** its lines are short and bound to a category, it makes hundreds of calls in the background, and
+  nothing measured shows it fails as the jokes did.
+
+Alternatives considered: a fixed larger context (it would break 8 GB cards and the default Qwen 3.5 4B with the inference process);
+showing every run longest first without the ideas step; fixed examples written for one character.
+
+## D233 · 2026-12-12 · The Compositor's inventory shows only what can be montaged (169 A)
+
+The inventory panel listed every word a character said, most of them grey (said only in fluent speech, never a piece), and a typed
+«thank» only said «Bender no la dijo entre pausas». I chose 169 A, «Frases y palabras»:
+- **Only what can be montaged:** «Solo lo que se puede montar: N frases enteras, M tramos», and a switch between «Frases» (every run,
+  each with ▶ and + into the line at the caret, shortest first, longest first or A–Z) and «Palabras» (the words cut between pauses; a
+  click inserts one). The search filters the tab shown. At the foot, a switch also shows the words said only in fluent speech, dim and
+  not insertable.
+- **«Usar» on a missing word:** its row lists up to three runs that say it, each with ▶ and «Usar». A run stands for the longest stretch
+  of the line's words around the missing one that it says in a row, without case or punctuation; «Usar» puts the run's text in that
+  stretch's place and the line is montaged again. With no such run the row keeps its help.
+- **Read once per change:** the runs come with the inventory (estimated at a few hundred kilobytes for Futurama's Bender) and the
+  clients read it again only when its version changes, not on every refresh (D231's lesson).
+
+Alternatives considered: 169 B, a panel that follows the line being typed; 169 C, the inventory grouped by size with a popover for a
+grey word.
+
+## D234 · 2026-12-12 · A per-project classifier decides doubtful phrases between characters
+
+When one actor plays several characters the fingerprint puts them close, and the lead rule leaves most of their phrases doubtful (my
+«Rick and Mory»: Morty 41 % decided). Measured on a copy of it (EXPERIMENT_LOG, two entries of 2026-12-12), a classifier over the
+fingerprint and a few style values decided 96–98 % of held-out answers with one wrong character; when I listened, its twelve
+«doubtful → character» samples were right and all three of its «none of the two» were Rick or Morty, two of them under loud noise.
+So, inside recognition and with no change to any page:
+- **Style per phrase:** 36 values from the audio copy (pitch median, 10th and 90th percentile, range and jump; voiced share,
+  periodicity, spectral centroid, tilt and share above 3 kHz; 13 MFCC means and spreads), on the CPU. Speaking rate is left out: it
+  told nothing. They are stored with the phrase and its label (project schema 11); a background thread at low priority works them out
+  for the open project, file by file, ten minutes of audio per FFmpeg read, and goes on where it was after a restart.
+- **The classifier:** multinomial logistic regression (L2, C 0.3, balanced classes) over the standardized fingerprint and style,
+  trained on my answers (references and «con ruido» for their character, «No es de la lista» for none) whenever recognition is
+  rebuilt. It is sure from a threshold chosen by cross-validation over the answered files: the lowest, from 0.50, whose held-out error
+  among the phrases it gives a character is at most 2 %.
+- **The rule:** what recognition decides stays. A phrase it leaves doubtful becomes the classifier's character when the classifier is
+  sure of one. When the classifier says «none» or is unsure, the phrase stays doubtful: the «none» class learned from 69 rejections
+  took noisy and clean phrases of the two characters, so it never rejects.
+- **The minimum:** two characters with at least 8 answered phrases each, and 8 «No es de la lista», from at least two files. Cutting
+  the answers to N per class, held out by episode: at 5 the rule made up to 4 wrong characters, from 8 on at most 2 (under 2 %).
+  Below it, or with one character, recognition is exactly as before.
+
+Alternatives considered: the classifier deciding every phrase, «none» included (it rejected the two characters' noisy phrases); the
+Engine's scores plus style instead of the fingerprint (fewer decided); the 10 pitch and spectrum values alone (93 % against 98 %).
+
+## D235 · 2026-12-12 · Episodes that left a watched folder: a filter and a selection (170 C), kept unless I remove them
+
+I moved seasons 7–9 of «Rick and Mory» out of its watched folder (another cast confuses the voice profiles). The project keeps its own
+copy of every file, so they stayed «Lista» and were still used; the only way out was removing the whole source. I chose 170 C,
+«Filtro y selección», with the shared dialog of the 170 mockups:
+- **Detection:** a scan of the watched folder (when it changes and when the project opens) that listed it marks the files no longer at
+  their place as «Ya no está en la carpeta», and clears the mark of a file that is back. An unreachable folder or drive never gets to
+  that point, and an empty listing marks nothing (a drive coming back can list nothing for a moment), so nothing is marked wholesale.
+  The folder's row says «● N ya no están en la carpeta». Nothing is ever deleted on its own.
+- **The filter and the selection:** an unfolded folder has «Todos · En la carpeta · Ya no están · Excluidos» (a partition: an excluded
+  file counts only as excluded), a check box per episode, a select-all for what the filter shows and Shift+click for a range, which is
+  how a season is taken. A bar with the selection's phrases, clips and composed lines, counted by the Host in one query, offers:
+  - **«Mantener y no avisar más»:** the files stay as they are, still listed under «Ya no están», and stop counting as a notice. A
+    file that comes back and leaves again is told again.
+  - **«Excluir del proyecto…»** (asks first): the file is not acquired, prepared, extracted or recognized, its phrases are no pieces
+    of composed lines, and it is not copied again when it comes back (its row stays, so the folder's scan knows it). Its audio copy,
+    phrases, clips and composed lines are kept. «Incluir de nuevo» undoes it.
+  - **«Quitar del proyecto…»:** the dialog counts what they hold and keeps them by default; «Quitarlos del proyecto» deletes their
+    audio copy (to the Recycle Bin), phrases, clips (published ones too) and the composed lines that use their pieces, in one
+    transaction, as a source's removal does. Other files' references and clips are not touched. It cannot be undone.
+- **Stored as item flags** (`item_flags`, schema 5): no migration. The copies are recycled after the Engine's lock is released (D231).
+
+Alternatives considered: 170 A, a notice with a menu on the source; 170 B, the folder as a tree of seasons with check boxes;
+deleting files gone from the folder automatically; a search by name prefix to pick a season.
+
+## D236 · 2026-12-12 · N2 is done: the phrase composer and what my use of it asked for
+
+I used the candidates up to `n2.24` on my real projects (Futurama, Rick and Morty): composed lines in the Library, the Compositor's
+proposals and its live console, Voces one card at a time with the moment's video, the inventory of what can be montaged, and the files
+gone from a watched folder. N2 is done with `n2.24` (the suite, 360, and the 81 Playwright checks pass). Not checked: the Linux candidate.
+Left after N2: the cut rule (e) «fin de frase», measured but waiting for my listening, and the items in NEXT_STEPS. No tag and no release
+come with it. Alternatives considered: keeping N2 open until a joke made me laugh (D220), until the cut rule was decided, or until the
+next release.

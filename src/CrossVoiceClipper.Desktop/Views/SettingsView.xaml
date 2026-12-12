@@ -50,6 +50,59 @@
               <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding NoiseReduction}" Content="{Binding NoiseReductionState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsNoiseReduction"/>
             </Grid>
             <Border Style="{StaticResource Clipper.Divider}"/>
+            <!-- N2 (161 A, D212): automatic composition, next to noise reduction and off by default. -->
+            <Grid Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Puzzle}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
+                <TextBlock Text="{l:Loc Settings.Composition.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Text="{l:Loc Settings.Composition.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding Composition}" Content="{Binding CompositionState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsComposition"/>
+            </Grid>
+            <Border Style="{StaticResource Clipper.Divider}"/>
+            <!-- D219: how many composed lines at most per character and category (at least 3); dimmed and locked while automatic
+                 composition is off. -->
+            <Grid Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Tag}" Size="20" HorizontalAlignment="Left">
+                <ui:Icon.Style>
+                  <Style TargetType="ui:Icon" BasedOn="{StaticResource {x:Type ui:Icon}}">
+                    <Setter Property="Foreground" Value="{DynamicResource Clipper.Accent}"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Composition}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Clipper.Disabled}"/></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </ui:Icon.Style>
+              </ui:Icon>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
+                <TextBlock Text="{l:Loc Settings.CompositionPerCategory.Title}">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Clipper.Strong}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Composition}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Clipper.Disabled}"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{l:Loc Settings.CompositionPerCategory.Text}" Margin="0,3,0,0">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallSecondary}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Composition}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Clipper.Disabled}"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{l:Loc Settings.CompositionPerCategory.Off}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"
+                           Visibility="{Binding Composition, Converter={x:Static ui:Converters.FalseToVisible}}" AutomationProperties.AutomationId="SettingsPerCategoryOff"/>
+                <ui:ErrorTextBlock Message="{Binding PerCategoryError}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,6,0,0"
+                                   Visibility="{Binding HasPerCategoryError, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SettingsPerCategoryError"/>
+              </StackPanel>
+              <TextBox Grid.Column="2" Width="110" MinHeight="36" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding PerCategoryText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Composition}"
+                       ui:Hint.Invalid="{Binding HasPerCategoryError}" AutomationProperties.Name="{l:Loc Settings.CompositionPerCategory.Title}" AutomationProperties.AutomationId="SettingsPerCategory"/>
+            </Grid>
+            <Border Style="{StaticResource Clipper.Divider}"/>
             <Grid Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="540"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Voice}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0"/>

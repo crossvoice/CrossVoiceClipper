@@ -141,3 +141,33 @@ public sealed record VoiceStrictnessRequest(double? MinSimilarity, double? Margi
 public sealed record PhraseLabelRequest(PhraseLabelKind? Kind, Guid? VoiceId, string? NewVoiceName);
 /// <summary>«Sí, todo es de X» (D85), with an existing character or a new name; both null remove the answer.</summary>
 public sealed record SourceAnswerRequest(Guid? VoiceId, string? NewVoiceName);
+
+/// <summary>N2 (163 A): «Vídeo del momento», a phrase from <see cref="MomentRules.ContextMs"/> before to as much after, cut from the
+/// original file into a small MP4 the Voices tab plays. <c>VideoPath</c> is that MP4 on this PC; the web client plays it from the Host's
+/// route instead. <c>OriginalPath</c> is what «Abrir en mi reproductor» opens.</summary>
+public sealed record MomentVideoDto(
+    Guid ItemId,
+    string ItemName,
+    long WindowStartMs,
+    long WindowEndMs,
+    long PhraseStartMs,
+    long PhraseEndMs,
+    string VideoPath,
+    string OriginalPath);
+
+/// <summary>N2 (164 A): «Otras frases de este momento», every phrase of the file that overlaps the moment's window, in time order, with
+/// its current answer (<see cref="PhraseDto.Label"/>), the sample's own phrase included. An answer to one is a label like a sample's.</summary>
+public sealed record MomentPhrasesDto(Guid ItemId, long WindowStartMs, long WindowEndMs, IReadOnlyList<PhraseDto> Phrases);
+
+/// <summary>The rules of «Vídeo del momento» (163 A).</summary>
+public static class MomentRules
+{
+    /// <summary>How much is shown before and after the phrase.</summary>
+    public const long ContextMs = 3000;
+    /// <summary>The longest phrase a moment is cut for: longer requests are refused.</summary>
+    public const long MaxPhraseMs = 60_000;
+    /// <summary>The quiet kept before the first phrase of a moment and after its last one, never into another phrase.</summary>
+    public const long EdgeMarginMs = 150;
+    /// <summary>How far past <see cref="ContextMs"/> a moment's edge moves out to take in a whole phrase.</summary>
+    public const long MaxSnapMs = 6000;
+}
