@@ -627,12 +627,12 @@ public sealed partial class ClipperEngine
             {
                 var vectors = await _clipAudio.FingerprintsAsync(cleanedWavs.Select(c => c.Wav).ToList(), stop.Token).ConfigureAwait(false);
                 var usable = recognition.Models.Values.Where(m => m.References.Count >= VoiceRules.MinReferences).ToList();
-                var others = recognition.Data.Labels.Where(l => l.Kind == PhraseLabelKind.Other && l.Vector is not null).Select(l => l.Vector!).ToList();
+                var (others, against) = Rejections(recognition.Data.Labels);
                 for (var i = 0; i < cleanedWavs.Count; i++)
                 {
                     var c = cleanedWavs[i].Candidate;
                     var hasModel = c.VoiceId is { } v && recognition.Models.TryGetValue(v, out var m) && m.References.Count >= VoiceRules.MinReferences;
-                    var still = !hasModel || (vectors[i] is { } vector && VoiceMatcher.Match(vector, usable, others).VoiceId == c.VoiceId);
+                    var still = !hasModel || (vectors[i] is { } vector && VoiceMatcher.Match(vector, usable, others, against: against).VoiceId == c.VoiceId);
                     c.Cleaned = true;
                     c.VoiceLost = !still;
                 }

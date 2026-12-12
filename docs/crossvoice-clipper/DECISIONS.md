@@ -2462,7 +2462,7 @@ Alternatives considered: the phrases as segments of the video's bar, answered on
 
 ## D224 · 2026-12-11 · One sample at a time in Voces (165 B, iterated)
 
-Confirming voices with the moment's video, my answer went to the wrong card more than once:
+Confirming voices with the moment's video, answers went to the wrong card more than once:
 - every answer teaches recognition, so the suggestions are worked out again and come back reordered after a delay, and the cards move
   under the mouse;
 - the video had already jumped to the next card of the old list, which then disappeared (Zoidberg's «5G chips»);
@@ -2667,3 +2667,37 @@ gone from a watched folder. N2 is done with `n2.24` (the suite, 360, and the 81 
 Left after N2: the cut rule (e) «fin de frase», measured but waiting for my listening, and the items in NEXT_STEPS. No tag and no release
 come with it. Alternatives considered: keeping N2 open until a joke made me laugh (D220), until the cut rule was decided, or until the
 next release.
+
+## D237 · 2026-12-12 · Between characters: a suggestion's «No» counts against its character only, and the classifier is sure from 0.80
+
+Amends D234. On `n2.24`, in «Rick and Mory», the more answers I gave, the more phrases were doubtful: Morty's «Clipper ya decide» went
+72 % → 50 % and his phrases for the Compositor 5,012 → 3,958 over 98 answers. Replaying my answers on a copy (EXPERIMENT_LOG, «Voces: why
+doubts grew on n2.24»), two causes:
+- **The threshold from cross-validation** jumped 0.79 → 0.96–0.99 when four «No es de la lista» from S01E08 entered: the same actor's other
+  voices, which the classifier calls Morty with confidence, keep the held-out error near 2 % at every threshold, so the rule climbed. No
+  held-out answer got the wrong character from 0.65 up.
+- **A «No» on a character's suggestion counted as «none of the list»** for every character. One, on a Rick suggestion, was Morty's line,
+  and it held back the lead of every Morty-like phrase.
+
+I listened to four sets:
+- the five answers the diagnosis named: the «No» on Rick's suggestion is Morty; three S01E08 answers are neither, as I had said; the
+  fourth sounds like Morty, unsure;
+- C′ (characters only, no «none»): 3 of 16 right; without «none» every voice of the show lands on Rick or Morty;
+- A + B (that «No» left out everywhere, fixed 0.80): 11 of 16; the classifier at 0.80 6 of 7 (its miss a mixed phrase), recognition with
+  the answers left out 5 of 9;
+- A′ + B (that «No» against its own character only): 15 of 16 of the phrases it adds to B; the miss is neither character.
+
+So:
+- **A «No» on X's suggestion means «not X».** It counts in X's lead when X is the likeliest character and in X's automatic strictness,
+  and in no other character's. The classifier leaves it out: it is no «none» sample. A «No es de la lista» from «Muestras por asignar»
+  stays «none of the list» for everyone.
+- **The classifier is sure from a fixed 0.80**, close to the 0.73–0.78 whose changes I first listened to. The minimum (two recognizing
+  characters with 8 answers each, 8 «No es de la lista», two files) and the rest of D234 stay: it decides only between characters, and
+  «none» or unsure leaves a phrase as recognition decided it. Answers that say nothing no longer keep the classifier out on their own.
+
+On the copy with my 320 answers: Rick 10,151 sure and 2,639 doubtful (79 %), Morty 4,895 and 2,732 (64 %), against 71 % and 50 % on
+`n2.24`; held out by file, 94.3 % of character answers decided, none wrong, 5 of 79 rejections given a character (as on `n2.24`).
+
+Alternatives considered: a suggestion's «No» left out everywhere (it also dropped what those answers rightly say against other voices);
+characters only, with no «none» class (C′); 0.90 as the fixed threshold (89 % of held-out character answers decided against 94 %, 4 rejections given a character against 5); keeping
+the cross-validation with a stability guard.

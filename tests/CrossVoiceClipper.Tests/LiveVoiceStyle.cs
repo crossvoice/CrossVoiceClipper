@@ -147,12 +147,13 @@ static class LiveVoiceStyle
         return new { characters, unlabeledPhrases = matches.Count, undecided, coldRecognitionMs = cold.Select(c => Math.Round(c, 1)).ToList() };
     }
 
+    /// <summary>D237: <paramref name="others"/> are the general «No es de la lista» plus those said on this character's suggestions.</summary>
     static VoiceModel Model(VoiceRecord v, IReadOnlyList<float[]> refs, IReadOnlyList<float[]> others, ProcessingSettingsDto settings) =>
         new(v.Id, refs, v.MinSimilarity ?? AutoStrictness.Minimum(refs, others, settings.VoiceMinSimilarity),
             v.MinSimilarity is null ? settings.VoiceMargin : v.Margin ?? settings.VoiceMargin);
 
     static IEnumerable<ClassifierSample> Samples(IEnumerable<LabelRecord> labels) => labels
-        .Where(l => l.Vector is not null && l.Style is not null && (l.Kind == PhraseLabelKind.Other || l.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy && l.VoiceId is not null))
+        .Where(l => l.Vector is not null && l.Style is not null && (l.Kind == PhraseLabelKind.Other && l.VoiceId is null || l.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy && l.VoiceId is not null))
         .Select(l => new ClassifierSample(l.Vector!, l.Style!, l.Kind == PhraseLabelKind.Other ? null : l.VoiceId, l.ItemId));
 
     /// <summary>Every answered phrase held out by its file: recognition now and D234's rule, each trained without that file.</summary>
@@ -167,9 +168,9 @@ static class LiveVoiceStyle
         {
             folds++;
             var train = labels.Where(l => l.ItemId != file).ToList();
-            var others = train.Where(l => l.Kind == PhraseLabelKind.Other).Select(l => l.Vector!).ToList();
+            var (others, against) = ClipperEngine.Rejections(train);
             var models = data.Voices.ToDictionary(v => v.Id, v => Model(v,
-                train.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == v.Id).Select(l => l.Vector!).ToList(), others, settings));
+                train.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == v.Id).Select(l => l.Vector!).ToList(), [.. others, .. against.GetValueOrDefault(v.Id) ?? []], settings));
             var usable = models.Values.Where(m => m.References.Count >= VoiceRules.MinReferences).ToList();
             var classifier = VoiceClassifier.Train(Samples(train).ToList(), usable.Select(m => m.Id).Order().ToList());
             if (classifier is not null)
@@ -180,7 +181,7 @@ static class LiveVoiceStyle
             foreach (var l in labels.Where(l => l.ItemId == file))
             {
                 Guid? truth = l.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy ? l.VoiceId : null;
-                var match = VoiceMatcher.Match(l.Vector!, usable, others);
+                var match = VoiceMatcher.Match(l.Vector!, usable, others, against: against);
                 var rule = match.BestId is { } best ? VoiceClassifier.Combine(match, models.GetValueOrDefault(best), l.Vector!, l.Style, classifier) : match;
                 foreach (var (name, decision) in new[] { ("now", match.VoiceId), ("rule", rule.VoiceId) })
                 {
@@ -204,8 +205,8 @@ static class LiveVoiceStyle
     static object Training(ProjectVoicesData data, ProcessingSettingsDto settings)
     {
         var labels = data.Labels.Where(l => l.Vector is not null && l.Kind != PhraseLabelKind.Mixed).ToList();
-        var others = labels.Where(l => l.Kind == PhraseLabelKind.Other).Select(l => l.Vector!).ToList();
-        var usable = data.Voices.Select(v => Model(v, labels.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == v.Id).Select(l => l.Vector!).ToList(), others, settings))
+        var (others, against) = ClipperEngine.Rejections(labels);
+        var usable = data.Voices.Select(v => Model(v, labels.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == v.Id).Select(l => l.Vector!).ToList(), [.. others, .. against.GetValueOrDefault(v.Id) ?? []], settings))
             .Where(m => m.References.Count >= VoiceRules.MinReferences).Select(m => m.Id).Order().ToList();
         var samples = Samples(labels).ToList();
         var times = new List<double>();

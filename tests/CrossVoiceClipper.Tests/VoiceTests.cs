@@ -314,6 +314,46 @@ static class VoiceTests
                 "doubtful means close to the strictness");
         });
 
+        t.Add("voices: a «No» on a character's suggestion counts against that character only, in the lead and the strictness (D237)", () =>
+        {
+            var a = Guid.NewGuid();
+            var b = Guid.NewGuid();
+            VoiceModel Model(Guid id, string voice) => new(id, Enumerable.Range(0, 3).Select(i => FakePreparer.Voice(voice, 100 + i)).ToList(), 0.35, 0.10);
+            var phrase = FakePreparer.Voice("Mando", 7);
+            var models = new[] { Model(a, "Mando"), Model(b, "Cara") };
+            var rejection = FakePreparer.Voice("Mando", 900);
+            Assert.Equal(a, VoiceMatcher.Match(phrase, models, []).VoiceId, "the setting: Mando recognized");
+            Assert.True(VoiceMatcher.Match(phrase, models, [rejection]).VoiceId is null, "«No es de la lista» from the pool holds every character back");
+            var againstCara = new Dictionary<Guid, IReadOnlyList<float[]>> { [b] = [rejection] };
+            Assert.Equal(a, VoiceMatcher.Match(phrase, models, [], against: againstCara).VoiceId, "a «No» on Cara's suggestion does not hold Mando back");
+            var againstMando = new Dictionary<Guid, IReadOnlyList<float[]>> { [a] = [rejection] };
+            Assert.True(VoiceMatcher.Match(phrase, models, [], against: againstMando) is { VoiceId: null } m && m.BestId == a, "a «No» on Mando's suggestion still holds Mando back");
+
+            // In the Engine: the same «No» said as «not Mando» or as «none of the list».
+            using var w = new World();
+            w.Preparer.Noise = 0.9;
+            w.AddFile("m1", Script(80, 14, ("Mando", 1), ("Cara", 1)));
+            w.WaitPrepared(1);
+            var mando = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Mando"));
+            var cara = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Cara"));
+            Confirm(w, mando.Id, "Mando", 4);
+            Confirm(w, cara.Id, "Cara", 4);
+            var labeled = ProjectStore.ReadVoices(w.ProjectFolder).Labels.Select(l => l.PhraseId).ToHashSet();
+            var caraLines = ProjectStore.ReadVoices(w.ProjectFolder).Phrases
+                .Where(p => p.Vector is not null && !labeled.Contains(p.Id) && p.Text.TrimEnd('.').EndsWith("said by Cara", StringComparison.Ordinal)).Take(3).ToList();
+            Assert.True(caraLines.Count == 3, "the setting: Cara's lines to answer");
+            (double Mando, double Cara, Dictionary<string, Guid?> Matches) State() => (w.Engine.GetVoice(w.Project, mando.Id).Voice.Strictness.MinSimilarity,
+                w.Engine.GetVoice(w.Project, cara.Id).Voice.Strictness.MinSimilarity,
+                w.Engine.PhraseMatches(w.Project).Where(p => caraLines.All(c => c.Id != p.Key)).ToDictionary(p => p.Key, p => p.Value.VoiceId));
+            var baseline = State();
+            foreach (var line in caraLines) w.Engine.SetPhraseLabel(w.Project, line.Id, new PhraseLabelRequest(PhraseLabelKind.Other, mando.Id, null));
+            var notMando = State();
+            foreach (var line in caraLines) w.Engine.SetPhraseLabel(w.Project, line.Id, new PhraseLabelRequest(PhraseLabelKind.Other, null, null));
+            var none = State();
+            Assert.Equal(baseline.Cara, notMando.Cara, "«not Mando» leaves Cara's strictness as it was");
+            Assert.True(notMando.Matches.All(p => baseline.Matches[p.Key] != cara.Id || p.Value == cara.Id), "«not Mando» takes no phrase from Cara");
+            Assert.Equal(none.Mando, notMando.Mando, "«not Mando» counts against Mando's strictness as «none of the list» does");        });
+
         t.Add("voices: a preparation's identity follows the audio, range, language and models, never the folder", () =>
         {
             var one = VoiceRules.PreparationIdentity("sha", null, null, "en", "m1");

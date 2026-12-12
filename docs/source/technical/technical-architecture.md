@@ -719,7 +719,9 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   and languages). A phrase is, in order: its label's character (none for «No es de
   la lista» or «Varias voces»); its file's answered character; or, by fingerprint, the character whose
   reference centroid it resembles most when that cosine reaches the character's minimum and leads the
-  next character, or the closest «No es de la lista» sample, by its margin. Only characters with at
+  next character, or the closest «No es de la lista» sample, by its margin. A «No es de la lista» said on
+  a character's suggestion means only «not this character» (D237): it counts in that character's lead,
+  when it is the likeliest, and in its automatic strictness, and in no other character's. Only characters with at
   least 3 references recognize. A phrase that is a character's likeliest and comes within 0.10 of its
   minimum without passing is doubtful (S5 sends such clips to review). No file asks for voices because
   of its unrecognized speech (D90); the Sources column still shows it when some character is
@@ -730,10 +732,10 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   them out for the open project (after each preparation, and once for phrases prepared before): per file, windows of at most ten
   minutes read by FFmpeg outside the Engine's lock (counted like a sample being played), each window stored in one transaction;
   a file whose copy cannot be read is left for the session with a warning in the diagnostics. Recognition then trains
-  `VoiceClassifier` on the answered phrases with a style (references and «con ruido» for their character; «No es de la lista» and
-  answers for characters that cannot recognize count as none): multinomial logistic regression, L2 with C 0.3, balanced classes,
-  standardized inputs with missing values at the training median, L-BFGS; its threshold is the lowest from 0.50 by hundredths whose
-  error among the character decisions of a cross-validation over the answered files (one fold per file, at most 12) is at most 2 %.
+  `VoiceClassifier` on the answered phrases with a style (references and «con ruido» for their character; «No es de la lista» from
+  «Muestras por asignar» and answers for characters that cannot recognize count as none; a «No» on a suggestion is left out, D237):
+  multinomial logistic regression, L2 with C 0.3, balanced classes, standardized inputs with missing values at the training median,
+  L-BFGS; it is sure from a fixed probability of 0.80 (D237).
   It exists only with two recognizing characters with 8 answers each and 8 «No es de la lista» from at least two files. A phrase
   recognition leaves doubtful for its likeliest character becomes the classifier's character when the classifier is sure of one;
   nothing else changes (its «none» never rejects). The last four classifiers are kept by what they were trained on.

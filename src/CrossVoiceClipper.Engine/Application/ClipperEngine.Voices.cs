@@ -151,12 +151,13 @@ public sealed partial class ClipperEngine
         var voices = data.Voices.ToDictionary(v => v.Id);
         var referencesOf = data.Voices.ToDictionary(v => v.Id, v =>
             (IReadOnlyList<float[]>)data.Labels.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == v.Id && l.Vector is not null).Select(l => l.Vector!).ToList());
-        var others = data.Labels.Where(l => l.Kind == PhraseLabelKind.Other && l.Vector is not null).Select(l => l.Vector!).ToList();
-        // A character without its own values follows the automatic strictness (D91), from Settings' values.
+        var (others, against) = Rejections(data.Labels);
+        // A character without its own values follows the automatic strictness (D91), from Settings' values; a «No» said on its own
+        // suggestions counts against it (D237).
         var strictness = data.Voices.ToDictionary(v => v.Id, v => v.Id == overrideVoice
             ? (overrideMin, overrideMargin, false)
             : v.MinSimilarity is { } own ? (own, v.Margin ?? defaults.VoiceMargin, false)
-            : (AutoStrictness.Minimum(referencesOf[v.Id], others, defaults.VoiceMinSimilarity), defaults.VoiceMargin, true));
+            : (AutoStrictness.Minimum(referencesOf[v.Id], [.. others, .. against.GetValueOrDefault(v.Id) ?? []], defaults.VoiceMinSimilarity), defaults.VoiceMargin, true));
         var models = data.Voices.ToDictionary(v => v.Id, v => new VoiceModel(v.Id, referencesOf[v.Id], strictness[v.Id].Item1, strictness[v.Id].Item2));
         var usable = models.Values.Where(m => m.References.Count >= VoiceRules.MinReferences).ToList();
         // D234: between characters, the project's classifier decides some of the phrases recognition leaves doubtful.
@@ -177,7 +178,7 @@ public sealed partial class ClipperEngine
             else if (answers.TryGetValue(phrase.ItemId, out var answer)) voice = answer.VoiceId;
             else if (phrase.Vector is not null)
             {
-                var match = VoiceMatcher.Match(phrase.Vector, usable, others);
+                var match = VoiceMatcher.Match(phrase.Vector, usable, others, against: against);
                 if (classifier is not null && match.BestId is { } likeliest)
                     match = VoiceClassifier.Combine(match, models.GetValueOrDefault(likeliest), phrase.Vector, phrase.Style, classifier);
                 matches[phrase.Id] = match;
@@ -206,18 +207,30 @@ public sealed partial class ClipperEngine
         return recognition;
     }
 
+    /// <summary>D237: the «No es de la lista» answers with a fingerprint, split by what they say. One given in «Muestras por asignar» (no
+    /// character) is «none of the list» for every character; one given on a character's suggestion only says «not this character»,
+    /// so it counts against that character alone (its lead and its automatic strictness) and teaches the classifier nothing.</summary>
+    internal static (List<float[]> General, Dictionary<Guid, IReadOnlyList<float[]>> Against) Rejections(IEnumerable<LabelRecord> labels)
+    {
+        var rejected = labels.Where(l => l.Kind == PhraseLabelKind.Other && l.Vector is not null).ToList();
+        return (rejected.Where(l => l.VoiceId is null).Select(l => l.Vector!).ToList(),
+            rejected.Where(l => l.VoiceId is not null).GroupBy(l => l.VoiceId!.Value)
+                .ToDictionary(g => g.Key, g => (IReadOnlyList<float[]>)g.Select(l => l.Vector!).ToList()));
+    }
+
     readonly object _classifierSync = new();
     readonly List<(string Key, VoiceClassifier? Value)> _classifiers = [];
 
     /// <summary>D234: the classifier trained on the project's answered phrases (references and «con ruido» for their
-    /// character, «No es de la lista» for none) that have a fingerprint and a style; null below its minimum. The last few
+    /// character, «No es de la lista» for none, but not one said on a character's suggestion, D237) that have a fingerprint and a
+    /// style; null below its minimum. The last few
     /// are kept by what they were trained on, so recognition rebuilt for another reason (a file prepared, the meter's
     /// recognition before the last answers, a strictness tried) does not train again.</summary>
     VoiceClassifier? ClassifierFor(ProjectVoicesData data, IReadOnlyList<VoiceModel> usable)
     {
         var samples = data.Labels
             .Where(l => l.Vector is not null && l.Style is not null && l.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy or PhraseLabelKind.Other
-                && (l.Kind == PhraseLabelKind.Other || l.VoiceId is not null))
+                && (l.Kind == PhraseLabelKind.Other ? l.VoiceId is null : l.VoiceId is not null))
             .Select(l => new ClassifierSample(l.Vector!, l.Style!, l.Kind == PhraseLabelKind.Other ? null : l.VoiceId, l.ItemId))
             .ToList();
         if (usable.Count < 2 || samples.Count(s => s.Voice is null) < VoiceClassifier.MinAnswers) return null;

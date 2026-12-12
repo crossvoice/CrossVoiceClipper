@@ -9,18 +9,18 @@ internal sealed record ClassifierSample(float[] Vector, float[] Style, Guid? Voi
 /// <summary>D234: a per-project classifier that tells characters apart when recognition leaves a phrase doubtful. A
 /// multinomial logistic regression (L2, C 0.3, classes weighted by their size) over the standardized fingerprint and style,
 /// with missing style values taken as the training median, trained on the answered phrases; a phrase is «sure» when the
-/// likeliest class reaches a threshold chosen by cross-validation over the answered files: the lowest one, by hundredths
-/// from 0.50, whose error among the phrases it gives a character is at most 2 %. Measured on one series where one actor
-/// plays two characters (EXPERIMENT_LOG 2026-12-12). It only ever chooses between characters: its «none» never rejects.</summary>
+/// likeliest class reaches <see cref="FixedThreshold"/> (D237). Measured on one series where one actor plays two characters
+/// (EXPERIMENT_LOG 2026-12-12). It only ever chooses between characters: its «none» never rejects.</summary>
 internal sealed class VoiceClassifier
 {
     /// <summary>The classifier is used only with at least two characters with this many answered phrases each (references or
     /// «con ruido») and as many «No es de la lista» (measured: with 8 per class held out by episode, at most 2 % wrong).</summary>
     public const int MinAnswers = 8;
     public const double C = 0.3;
-    public const double TargetError = 0.02;
-    /// <summary>The threshold's cross-validation: one fold per answered file, files shared round-robin when there are more.</summary>
-    public const int MaxFolds = 12;
+    /// <summary>D237: the classifier is sure from this probability on. It replaced D234's threshold from cross-validation (the
+    /// lowest whose held-out error was at most 2 %), which a handful of confident «No es de la lista» answers drove up to 0.97–0.99
+    /// and down again as answers came in; at 0.80 my listening found 6 of 7 right (the miss a mixed phrase).</summary>
+    public const double FixedThreshold = 0.80;
 
     readonly Guid?[] _classes;
     readonly int _size;
@@ -41,8 +41,8 @@ internal sealed class VoiceClassifier
         _weights = weights;
     }
 
-    /// <summary>The classifier for a project's answers, or null when they are too few, come from a single file, or no
-    /// threshold keeps the error within <see cref="TargetError"/>. <paramref name="characters"/> are the characters
+    /// <summary>The classifier for a project's answers, or null when they are too few or come from a single file.
+    /// <paramref name="characters"/> are the characters
     /// recognition can give (enough references); answers for any other character count as «none».</summary>
     public static VoiceClassifier? Train(IReadOnlyList<ClassifierSample> samples, IReadOnlyCollection<Guid> characters)
     {
@@ -59,48 +59,9 @@ internal sealed class VoiceClassifier
         var classOf = labels.Select(l => Array.IndexOf(classes, l)).ToArray();
         var rows = usable.Select(s => Row(s.Vector, s.Style)).ToArray();
 
-        var groups = usable.Select(s => s.Group).Distinct().Order().ToList();
-        if (groups.Count < 2) return null;
-        var foldOf = groups.Select((g, i) => (g, i)).ToDictionary(x => x.g, x => x.i % MaxFolds);
-        var folds = Math.Min(groups.Count, MaxFolds);
-
-        var final = Fit(rows, classOf, classes, null);
-        // Held-out answers: the likeliest class and its probability, each from a model that never saw its file.
-        var predicted = new int[rows.Length];
-        var confidence = new double[rows.Length];
-        for (var fold = 0; fold < folds; fold++)
-        {
-            var train = Enumerable.Range(0, rows.Length).Where(i => foldOf[usable[i].Group] != fold).ToArray();
-            var test = Enumerable.Range(0, rows.Length).Where(i => foldOf[usable[i].Group] == fold).ToArray();
-            var model = Fit(train.Select(i => rows[i]).ToArray(), train.Select(i => classOf[i]).ToArray(), classes, final._weights);
-            foreach (var i in test)
-            {
-                var p = model.Probabilities(rows[i]);
-                var top = Array.IndexOf(p, p.Max());
-                predicted[i] = top;
-                confidence[i] = p[top];
-            }
-        }
-        double? threshold = null;
-        for (var step = 50; step <= 99; step++)
-        {
-            var tau = step / 100.0;
-            int decided = 0, wrong = 0;
-            for (var i = 0; i < rows.Length; i++)
-            {
-                if (confidence[i] < tau - 1e-12 || predicted[i] == 0) continue;
-                decided++;
-                if (predicted[i] != classOf[i]) wrong++;
-            }
-            // Nothing decided at this threshold: none higher decides anything either.
-            if (decided == 0) break;
-            if (wrong <= TargetError * decided + 1e-9)
-            {
-                threshold = tau;
-                break;
-            }
-        }
-        return threshold is { } chosen ? final.With(chosen) : null;
+        // Answers from a single file are too narrow to trust.
+        if (usable.Select(s => s.Group).Distinct().Count() < 2) return null;
+        return Fit(rows, classOf, classes, null).With(FixedThreshold);
     }
 
     VoiceClassifier With(double threshold) => new(_classes, _size, _median, _mean, _scale, _weights) { Threshold = threshold };

@@ -480,7 +480,10 @@ internal sealed record VoiceMatch(Guid? VoiceId, Guid? BestId, double BestScore,
 /// the next character, or from what the user marked «No es de la lista», by its margin.</summary>
 internal static class VoiceMatcher
 {
-    public static VoiceMatch Match(float[] vector, IReadOnlyList<VoiceModel> voices, IReadOnlyList<float[]> others, VoiceScoring scoring = VoiceRules.Scoring)
+    /// <summary><paramref name="against"/> (D237): the «No es de la lista» said on a character's own suggestions, which count in the
+    /// lead only when that character is the likeliest («not X» says nothing about the others).</summary>
+    public static VoiceMatch Match(float[] vector, IReadOnlyList<VoiceModel> voices, IReadOnlyList<float[]> others, VoiceScoring scoring = VoiceRules.Scoring,
+        IReadOnlyDictionary<Guid, IReadOnlyList<float[]>>? against = null)
     {
         Guid? bestId = null;
         var best = double.NegativeInfinity;
@@ -502,6 +505,8 @@ internal static class VoiceMatcher
         // «No es de la lista» holds many different people, so the closest of them counts.
         if (others.Count > 0) second = Math.Max(second, VoiceMath.Score(vector, others, VoiceScoring.Max));
         if (bestVoice is null) return new VoiceMatch(null, null, 0, 0);
+        if (against is not null && against.TryGetValue(bestVoice.Id, out var own) && own.Count > 0)
+            second = Math.Max(second, VoiceMath.Score(vector, own, VoiceScoring.Max));
         var lead = double.IsNegativeInfinity(second) ? 1 : best - second;
         var recognized = best >= bestVoice.MinSimilarity - 1e-9 && lead >= bestVoice.Margin - 1e-9;
         return new VoiceMatch(recognized ? bestId : null, bestId, best, lead);

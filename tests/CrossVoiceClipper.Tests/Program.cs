@@ -62,6 +62,12 @@ if (args.Length >= 4 && args[0] == "--live-moment")
 // recognition before and after.
 if (args.Length >= 2 && args[0] == "--live-voice-style-synthetic") return LiveVoiceStyle.RunSynthetic(args[1]);
 if (args.Length >= 6 && args[0] == "--live-voice-style") return await LiveVoiceStyle.RunAsync(args[1], args[2], args[3], args[4], args[5]);
+// «Why doubts grew on n2.24» (2026-12-12): «--live-voice-replay work project evidence [store]» replays a copied project's answers.
+if (args.Length >= 5 && args[0] == "--live-voice-d237") return await LiveVoiceReplay.RunD237Check(args[1], args[2], args[3], args[4]);
+if (args.Length >= 4 && args[0] == "--live-voice-a2")return LiveVoiceReplay.RunA2(args[1], args[2], args[3]);
+if (args.Length >= 4 && args[0] == "--live-voice-replay-export-ab")return LiveVoiceReplay.ExportAb(args[1], args[2], args[3]);
+if (args.Length >= 4 && args[0] == "--live-voice-replay-export")return LiveVoiceReplay.Export(args[1], args[2], args[3]);
+if (args.Length >= 4 && args[0] == "--live-voice-replay")return await LiveVoiceReplay.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : null);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();

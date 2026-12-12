@@ -13,6 +13,90 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 
 
 
+## 2026-12-12 · Voces: why doubts grew on n2.24 (measured)
+
+- **Why:** on `n2.24`, in «Rick and Mory», the doubtful phrases grew and the sure ones fell as I kept answering.
+- **What:** on a fresh copy of the project's database (SQLite backup API, only read; no audio needed), `CrossVoiceClipper.Tests
+  --live-voice-replay` rebuilds recognition as the Engine does after every ten answers, in the order I gave them (320: 222 on
+  `n2.22`, 98 on `n2.24`), with the rule before D234, with D234's, and with fix candidates (a research copy of the classifier). An
+  Engine opened on the same copy agrees on all 33,525 phrases, and the copy reproduces the product's classifier exactly.
+- **What happened on `n2.24`:** from 222 to 320 answers (references Rick 62 → 101, Morty 67 → 109) Morty's sure phrases went
+  4,937 → 3,841 and doubtful 1,952 → 3,784, «decide» 72 % → 50 % (Rick 75 % → 71 %); Morty's phrases for the Compositor 5,012 → 3,958.
+  The rule before D234 also fell (Morty 43 % → 37 %), so there are two effects.
+- **Cause 1, D234's threshold:** at answers 251–260 it jumps 0.79 → 0.96 and stays at 0.96–0.99. Those answers include four «No es de
+  la lista» in a row from S01E08, Morty-like (probably the same actor's other voices; not listened), which the classifier gives
+  Morty at 0.96 or more. In the cross-validation no answer gets the wrong character from 0.65 up; the error is four or five such
+  rejections, 2.0–2.5 % at every threshold up to 0.96, so the 2 % rule climbs until one drops out (0.97: 3 of 161). Over the replay
+  the threshold moves 0.75 → 0.88 → 0.68 → 0.99: more answers can lower what is decided.
+- **Cause 2, both rules:** a «No es de la lista» given on a character's suggestion counts as «none of the list» in the lead, the
+  automatic strictness and the classifier. One, on a Rick suggestion, is 0.80 like Morty's centroid (probably Morty; not listened):
+  in its batch Morty before D234 fell 60 % → 29 %, the phrases held back by a «No es de la lista» going 2 → 2,625. Without the three
+  such answers, Morty before D234 decides 51 % at 320 answers instead of 37 %.
+- **Cause 3, both rules:** the four S01E08 rejections also hold back Morty-like phrases in the lead (61 % → 52 % in their batch,
+  cause 2 removed), and Morty's automatic minimum went 0.27 → 0.25, which moves the doubtful band down (1,283 → 1,710 doubtful under
+  the minimum).
+- **Not a cause:** the 2,984 phrases and 24 answers without a style are exactly those without a fingerprint (120–400 ms); recognition
+  never matches them and the style worker rightly skips them. «Varias voces» trains nothing. 24 answers fell on such phrases and
+  teach nothing.
+- **Fixes at 320 answers, and held out by file** (290 answers, 211 of a character, 79 rejections, 33 files):
+
+  | Option | Threshold | Rick sure / doubtful | Rick decides | Morty sure / doubtful | Morty decides | Held out decided | Wrong character | Rejections given a character |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | `n2.24` | 0.97 | 9,071 / 3,721 | 71 % | 3,841 / 3,784 | 50 % | 76.8 % | 0 | 5 |
+  | Before D234 | — | 8,713 / 4,081 | 68 % | 2,800 / 4,823 | 37 % | 62.6 % | 0 | 2 |
+  | A: a suggestion's «No» left out | 0.57 | 10,856 / 1,886 | 85 % | 5,582 / 2,093 | 73 % | 95.7 % | 1 | 6 |
+  | B: fixed threshold 0.80 | 0.80 | 10,037 / 2,729 | 79 % | 4,974 / 2,677 | 65 % | 93.8 % | 0 | 5 |
+  | A and B | 0.80 | 10,243 / 2,547 | 80 % | 4,909 / 2,718 | 64 % | 94.3 % | 0 | 5 |
+  | C: characters only, fixed 0.80 | 0.80 | 11,567 / 1,129 | 91 % | 7,097 / 624 | 92 % | 98.1 % | 0 | 7 |
+
+  After 222 answers Morty's share moves 43–73 % with `n2.24`, 63–84 % with A, 62–73 % with A and B, 88–92 % with C. Characters only
+  with its own cross-validation always picks 0.50 and gives 15 of 79 rejections a character.
+- **Reading:** A and B together are the conservative fix: an answer on a suggestion means «not this character», and a fixed 0.80 is
+  near the 0.73–0.78 whose changes I listened to. C decides far more with no wrong character held out, but its 5,752 extra phrases
+  are unlistened.
+- **Limits:** one series, one copy; inferences about five answers not yet heard (S03E04 8:54.8; S01E08 11:16.9–11:23.5); the held-out
+  answers are samples Clipper offered. A is measured as «left out everywhere», not as a rejection for its own character only.
+- **Evidence:** `.local/evidence/rickmorty-voices-20261212/diag/` (`report.txt`, `replay.json`, `curve.tsv`, `tables.txt`).
+
+
+Listening (the same day), the five answers the diagnosis named: S03E04 8:54.8 («Rick, whoever did this…», a «No» on a Rick suggestion)
+is Morty; S01E08 11:16.9, 11:17.9 and 11:20.1 are none of the two, as I had answered; S01E08 11:22.5 sounds like Morty but I am not
+sure. So the classifier's confident «Morty» on 11:16.9 and 11:20.1 is wrong: the same actor's other voices exist in this show, and a
+fixed threshold of 0.80 accepts that risk (5 of 79 held-out rejections took a character, as at n2.24's 0.97). The «No» on a suggestion
+that was really the other character is the case fix A is for.
+
+
+Option C′ by ear (the same day): 16 phrases drawn at random (seed 20261212) from the 3,590 that only C′ (characters only, fixed 0.80)
+makes sure and A + B leaves doubtful, 8 per character. I listened: 3 are the character C′ chose (06, 10 and 13, Morty), 1 sounds like
+Morty but I am not sure (05), 1 mixes two voices with Rick at the end (08), 2 are unintelligible under noise (07, 14) and 9 are neither
+character. C′ is wrong on most of its extra phrases: without a «none» class every voice of this show lands on Rick or Morty. Rejected.
+
+
+A + B by ear (the same day): 16 phrases drawn at random (seed 20261212) from the 2,252 that A + B makes sure and n2.24 leaves doubtful.
+11 are the character A + B chose, 3 mix both characters (01, 03 where Rick speaks and Morty complains, 14) and 2 are neither (02, 04
+in S01E08). By the way each became sure: the classifier at 0.80 (part B) is right on 6 of 7 (its one miss, 01 at 0.87, is a mixed
+phrase, which no threshold can tell); recognition once a suggestion's «No» is left out (part A) is right on 5 of 9, with both phrases of
+neither character among them. So part B holds and part A, as measured, does not: leaving those answers out everywhere also drops what
+they rightly say against other voices. Counting a suggestion's «No» against its own character only was not measured.
+
+
+A′ + B, measured and by ear (the same day). A′: a «No» on X's suggestion counts against X only, in X's lead when X is the likeliest and
+in X's automatic strictness, and the classifier leaves it out entirely (`--live-voice-a2`, `LiveVoiceReplay.A2.cs`). At 320 answers:
+
+| Option | Rick sure / doubtful | Rick decides | Morty sure / doubtful | Morty decides | Held out decided | Wrong character | Rejections given a character |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `n2.24` | 9,071 / 3,721 | 70.9 % | 3,841 / 3,784 | 50.4 % | 76.8 % | 0 | 5 |
+| B | 10,037 / 2,729 | 78.6 % | 4,974 / 2,677 | 65.0 % | 93.8 % | 0 | 5 |
+| A′ + B | 10,151 / 2,639 | 79.4 % | 4,895 / 2,732 | 64.2 % | 94.3 % | 0 | 5 |
+
+After 222 answers Morty decides 43–73 % with `n2.24`, 63–72 % with B and 62–73 % with A′ + B. With the threshold fixed, A′ changes
+little: it adds 469 phrases B leaves doubtful (Morty 247, Rick 222). 16 of them (seed 20261212, 8 per character) by ear: 15 are the
+character chosen; the one miss, 02 «Just joy and happiness.» (Rick, classifier at 0.878), is neither. I chose A′ + B (D237).
+
+In the product (D237), through an Engine on the same copy: all 33,525 unanswered phrases agree with the A′ + B replay; Rick 10,151 sure
+and 2,639 doubtful (79.4 %), Morty 4,895 and 2,732 (64.2 %). Evidence: `.local/evidence/rickmorty-voices-20261212/diag/`
+(`a2.json`, `d237-engine.json`, `wav-c/`, `wav-ab/`, `wav-a2/`).
+
 ## 2026-12-12 · N2 done with `n2.24`
 
 `n2.24` holds everything since `n2.22`: D233 (169 A), the suggestion answerable as any character, the moment's window on whole phrases,

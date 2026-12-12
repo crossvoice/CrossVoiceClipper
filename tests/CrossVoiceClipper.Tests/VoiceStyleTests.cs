@@ -156,13 +156,13 @@ static class VoiceStyleTests
             Assert.True(Throws<InvalidDataException>(() => VoiceStyle.FloatWav(text)), "a text file is not a WAV");
         });
 
-        t.Add("voice classifier: separable answers train it, with a threshold from held-out files; deterministic", () =>
+        t.Add("voice classifier: separable answers train it, sure from the fixed threshold (D237); deterministic", () =>
         {
             var samples = new Actor(1).Samples(20, 6);
             var characters = new[] { Actor.A, Actor.B };
             var classifier = VoiceClassifier.Train(samples, characters);
             Assert.True(classifier is not null, "trained");
-            Assert.True(classifier!.Threshold is >= 0.5 and <= 0.99, $"threshold {classifier.Threshold}");
+            Assert.True(classifier!.Threshold == VoiceClassifier.FixedThreshold, $"threshold {classifier.Threshold}");
             Assert.Equal(3, classifier.Classes.Count, "two characters and none");
             var fresh = new Actor(2);
             int right = 0, wrong = 0;
@@ -187,7 +187,7 @@ static class VoiceStyleTests
             Assert.Equal(classifier.Decide(v0, s0), classifier.Decide(v0, withGap), "a value that could not be measured is the training median");
         });
 
-        t.Add("voice classifier: answers that say nothing keep it out, and so do too few answers", () =>
+        t.Add("voice classifier: answers that say nothing decide little (D237), and too few answers keep it out", () =>
         {
             var characters = new[] { Actor.A, Actor.B };
             var noise = VoiceClassifier.Train(new Actor(3).Samples(20, 6, separable: false), characters);
@@ -195,7 +195,9 @@ static class VoiceStyleTests
             {
                 var fresh = new Actor(4);
                 var decided = Enumerable.Range(0, 100).Count(n => fresh.Phrase(new[] { "A", "B", "X" }[n % 3], 700 + n) is var p && noise.Decide(p.Vector, p.Style) is not null);
-                Assert.True(noise.Threshold >= 0.9 && decided <= 5, $"labels unrelated to the voices: threshold {noise.Threshold}, {decided} of 100 decided");
+                // D237: with the fixed threshold nothing keeps such a classifier out any more (D234's cross-validation did); it stays
+                // far from deciding what it does with real answers, and the rule acts only on phrases recognition finds doubtful.
+                Assert.True(decided <= 25, $"labels unrelated to the voices: {decided} of 100 decided at {noise.Threshold}");
             }
             var all = new Actor(5).Samples(20, 6);
             List<ClassifierSample> Keep(int perCharacter, int others) =>
@@ -296,8 +298,8 @@ static class VoiceStyleTests
                 }
                 if (expectChange)
                 {
-                    // The threshold aims at 2 % wrong among what it decides.
-                    Assert.True(flips >= 50 && wrong <= flips * VoiceClassifier.TargetError, $"doubtful phrases became their character: {flips}, {wrong} wrong");
+                    // At most 2 % wrong among what it decides.
+                    Assert.True(flips >= 50 && wrong <= flips * 0.02, $"doubtful phrases became their character: {flips}, {wrong} wrong");
                     Assert.True(before.Where(p => Who(byId[p.Key]) == "X").All(p => after[p.Key].VoiceId == p.Value.VoiceId), "no stranger became a character");
                     Assert.True(w.Engine.GetVoice(w.Project, a).Voice.Security > securityBefore, $"«Clipper ya decide» goes up: {securityBefore} → {w.Engine.GetVoice(w.Project, a).Voice.Security}");
                 }
