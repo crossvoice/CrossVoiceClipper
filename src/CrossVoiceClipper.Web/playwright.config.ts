@@ -10,7 +10,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 60_000,
+  timeout: 150_000,
   outputDir: path.join(evidence, 'browser-artifacts'),
   reporter: [['list'], ['json', { outputFile: path.join(evidence, 'results.json') }]],
   use: {

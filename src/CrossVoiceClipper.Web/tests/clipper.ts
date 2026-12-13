@@ -29,7 +29,8 @@ export async function startClipper(scenario: Scenario, language: 'es' | 'en' = '
   const child = spawn(testsExe, ['--web-fixture', scenario, data, webRoot, language], { stdio: ['pipe', 'pipe', 'inherit'] });
   const line = await new Promise<string>((resolve, reject) => {
     let buffer = '';
-    const timer = setTimeout(() => reject(new Error('the fixture Host did not start')), 30_000);
+    // A ceiling, not a wait: here the Host starts in about 2 s, but a busy CI runner once needed more than 30 s (run 49132656663).
+    const timer = setTimeout(() => { child.kill(); reject(new Error('the fixture Host did not start')); }, 90_000);
     child.stdout!.on('data', (chunk: Buffer) => {
       buffer += chunk.toString('utf8');
       const end = buffer.indexOf('\n');
