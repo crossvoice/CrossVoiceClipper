@@ -1,5 +1,14 @@
 # Project state
 
+## 1.1.0 · 2026-12-13 · published
+
+N2 «Phrase composer» and the corrections after it (D211–D243), tag `v1.1.0` on `0655a06`. The signed setup (built from `ed78b85`,
+whose program is the same; only a web check changed after it) and the Linux package from Actions are on the release page, each equal
+to its `.sha256` after download, the setup's signature valid. CI passed on both systems once it made the voices checks' moment video
+itself (no video goes into the public history) and the Library check waited for the read a join and its undo cause. The wiki is
+published with a Compositor page and its screens and animations taken again with whole windows (`tools/wiki/Build-WikiImages.ps1`).
+The CrossVoice website still offers 1.0.1: its `clipper.json` and Clipper's changes there follow, in the CrossVoice repository.
+
 ## Corrections after N2 · 2026-12-13 · done (D243)
 
 From my use of `n2.25` on my real projects: a Compositor request I can pause, resume and cancel from the project banner, and never

@@ -13,6 +13,19 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 
 
 
+## 2026-12-13 · The 1.1.0 release
+
+- **What:** `Build-Release.ps1 -Sign real` with my Certum certificate on `ed78b85`: the suite in it (363), 12 unsigned PE files of the
+  program signed, the setup signed (valid). Tag `v1.1.0` on `0655a06` after CI passed there on Windows and Linux; the release draft
+  from Actions with the Linux package, the setup and its `.sha256` added and published on the release page.
+- **CI before it:** `22507fe` failed the web checks on both systems: the voices checks' moment video was never in Git (every `.webm`
+  is ignored, and the history scan refuses audio and video files), so CI now makes it with FFmpeg (`make-moment-video.sh`). `ed78b85`
+  then failed only on Windows: the Library check counted a whole-Library read that a join and its undo cause 600 ms later, which a
+  slower runner reaches inside the count; the check now waits for it. Read from the run's results artifact.
+- **Result:** the four published files downloaded again: the setup `7f2a4b62…44fb4e4eb` and the Linux package `1ed45f0b…f19355821`
+  each equal to its `.sha256`, the setup's signature valid. The wiki pushed after its history scan found nothing (`a39bdfe`).
+- **Limits:** the published setup was not installed here; the Linux package was not run on the Kubuntu PC.
+
 ## 2026-12-13 · The Compositor's loose words tagged by kind (measured)
 
 - **What:** `CrossVoiceClipper.Tests --live-word-kinds` on my Futurama copy (`.local/futurama-exp`, 2026-12-12) with the real store and
