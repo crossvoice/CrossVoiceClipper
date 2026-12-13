@@ -188,6 +188,9 @@ for (const language of ['es', 'en'] as const) {
       await page.getByTestId('LibraryPending').click();
       await expect(page.getByTestId('ClipDetailTitle')).toContainText('Maybe follow the river');
       // D231: the answer holds the approved clip only, and the tab does not read the whole Library again for its own decision.
+      // The join and its «Deshacer» above are two changes in a row, so the tab reads the Library once more 600 ms later, as it should;
+      // on a slow machine that read lands after this point, so the count starts once it is done.
+      await page.waitForTimeout(1500);
       const reads: string[] = [];
       const counting = (request: { method(): string; url(): string }) => {
         if (request.method() === 'GET' && /\/api\/projects\/[^/]+\/clips$/.test(new URL(request.url()).pathname)) reads.push(request.url());
