@@ -186,7 +186,10 @@ public sealed record ClipDto(
     // edges are 0 and its duration), and its pieces say where each part comes from.
     bool Composed = false,
     IReadOnlyList<ComposedPieceDto>? Pieces = null,
-    ComposedOrigin? Origin = null);
+    ComposedOrigin? Origin = null,
+    // D241: the language model's reason for its category and its check's, in the model's words (English); null when none was kept.
+    string? ModelReason = null,
+    string? CheckReason = null);
 
 /// <summary>The Library: <see cref="Total"/> counts published and pending clips; rejected ones are counted apart
 /// (D108). <see cref="Due"/> pending clips can be reclassified (D22); <see cref="Reclassifying"/> while it runs.</summary>

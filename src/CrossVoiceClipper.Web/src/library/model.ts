@@ -10,7 +10,7 @@ import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
 import type { ConfirmRequest } from '../confirm';
 import {
-  ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto, type ComposedPieceDto, type ComposedPieceRef,
+  ClipReasons, ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto, type ComposedPieceDto, type ComposedPieceRef,
 } from '../generated/contracts';
 import { errorHelp, errorTitle, number, t, tf } from '../i18n';
 import { useConnection, useHostEvents } from '../live';
@@ -21,7 +21,7 @@ import { MontageMaxMs, montageSource, refOf, takeOf, withinReach, type EdgePanel
 
 export type StateFilter = 'all' | 'published' | 'pending' | 'rejected' | 'composed';
 export type CoverageCell = { voiceId: string; categoryId: string };
-export type CoverageRow = { voiceId: string; name: string; cells: { categoryId: string; real: number; composed: number }[] };
+export type CoverageRow = { voiceId: string; name: string; cells: { categoryId: string; real: number; doubtful: number; composed: number }[] };
 export type Option = { id: string | null; name: string };
 
 export const NoCategory = '\u0000none';
@@ -60,6 +60,8 @@ export class LibraryModel {
   character: string | null = null;
   category: string | null = null;
   kind: string | null = null;
+  /** D241: one reason a doubtful clip waits for, as the state column says it; null for every reason. */
+  reason: string | null = null;
   search = '';
   private plainSearch = '';
   characters: Option[] = [];
@@ -140,6 +142,12 @@ export class LibraryModel {
   setCharacter(id: string | null) { if (this.character !== id) { this.character = id; this.filter(); } }
   setCategory(id: string | null) { if (this.category !== id) { this.category = id; this.filter(); } }
   setKind(id: string | null) { if (this.kind !== id) { this.kind = id; this.filter(); } }
+  setReason(id: string | null) { if (this.reason !== id) { this.reason = id; this.filter(); } }
+
+  /** D241: the reasons doubtful clips have, in the order the state column ranks them. */
+  get reasons(): string[] {
+    return Object.values(ClipReasons).filter(r => this.all.some(c => c.state === 'Pending' && c.reasons.includes(r)));
+  }
 
   /** The search over the text and the translation, ignoring case and accents (71 A). */
   setSearch(value: string) {
@@ -170,6 +178,7 @@ export class LibraryModel {
       if (!ok) return false;
     }
     if (this.kind !== null && (this.kind === Sounds) !== (clip.kind === 'Sound')) return false;
+    if (this.reason !== null && !clip.reasons.includes(this.reason)) return false;
     return this.plainSearch.length === 0 || (this.searchable.get(clip.id) ?? '').includes(this.plainSearch);
   }
 
@@ -701,7 +710,8 @@ export class LibraryModel {
   /** The active categories, as the table's columns. */
   get coverageColumns() { return this.data?.categoryChoices ?? []; }
 
-  /** One row per character with clips, real or composed; each cell its published clips (real or composed) and its pending composed lines. */
+  /** One row per character with clips, real or composed; each cell its published clips (real or composed), its doubtful real clips (D240)
+   * and its doubtful composed lines. */
   get coverage(): CoverageRow[] {
     const data = this.data;
     if (!data) return [];
@@ -715,6 +725,7 @@ export class LibraryModel {
         cells: columns.map(k => ({
           categoryId: k.id,
           real: mine.filter(c => c.state === 'Published' && c.categoryId === k.id).length,
+          doubtful: mine.filter(c => !c.composed && c.state === 'Pending' && c.categoryId === k.id).length,
           composed: mine.filter(c => c.composed && c.state === 'Pending' && c.categoryId === k.id).length,
         })),
       });
@@ -722,12 +733,12 @@ export class LibraryModel {
     return rows;
   }
 
-  /** A cell's clips, as its counts: its published clips (real or composed) and its pending composed lines. */
+  /** A cell's clips, as its counts: every clip of it but the rejected ones. */
   get cellClips(): ClipDto[] {
     const cell = this.cell;
     if (!cell) return [];
     return this.all.filter(c => c.voiceId === cell.voiceId && c.categoryId === cell.categoryId
-      && (c.state === 'Published' || (c.composed && c.state === 'Pending')));
+      && c.state !== 'Rejected');
   }
 
   chooseCell(cell: CoverageCell) {

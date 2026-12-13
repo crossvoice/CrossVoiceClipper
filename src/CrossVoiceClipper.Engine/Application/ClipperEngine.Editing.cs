@@ -141,7 +141,9 @@ public sealed partial class ClipperEngine
                 produced.Add(new ClipRecord(id, clip.ItemId, clip.Kind, start, end, clip.Kind == ClipKind.Sound ? "" : text, translation, translationLanguage,
                     choice.VoiceId, false, category, clip.SoundGroup, ClipState.Published, [], clip.Model, audioChanged ? clean : clip.Cleaned, master, hash,
                     clip.Kind == ClipKind.Sound ? [] : phraseIds, clip.CreatedUtc, Reviewed: true,
-                    CategoryHash: category == clip.CategoryId ? clip.CategoryHash : null));
+                    CategoryHash: category == clip.CategoryId ? clip.CategoryHash : null,
+                    // D241: the model's reasons explain its category; another category chosen by hand leaves them behind.
+                    ModelReason: category == clip.CategoryId ? clip.ModelReason : null, CheckReason: category == clip.CategoryId ? clip.CheckReason : null));
             }
         }
         finally

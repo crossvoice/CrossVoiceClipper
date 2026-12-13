@@ -868,6 +868,73 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>D242: the kind of each cuttable word of the character, for the Compositor's «Palabras». Kinds are kept in the project by
+    /// word, so only words new to the inventory go to the model, each with a line the character said it in. The GPU does one thing at a
+    /// time (D238): while the project extracts, or with no language model, nothing is asked and the words not tagged yet stay «other».</summary>
+    public async Task<WordKindsDto> GetWordKindsAsync(Guid projectId, Guid voiceId, CancellationToken cancellation)
+    {
+        Inventory inventory;
+        string folder;
+        Dictionary<string, string> kinds;
+        bool canAsk;
+        // A finished extraction stays «running» (it takes files added later): what counts is the queue working now.
+        bool queueWorking;
+        lock (_extractSync) queueWorking = _extracting;
+        lock (_sync)
+        {
+            (_, inventory, _) = Character(projectId, voiceId);
+            folder = ProjectFolder(projectId);
+            kinds = ReadWordKinds(folder, voiceId);
+            canAsk = ComposerBlocked() != "noModels" && !(queueWorking && ReadRun(folder) == ExtractionRun.Running);
+        }
+        var words = inventory.Words.Where(w => w.Cuttable).ToList();
+        var missing = words.Where(w => !kinds.ContainsKey(w.Key)).ToList();
+        if (missing.Count > 0 && canAsk)
+        {
+            var asks = missing.Select(w => (w.Text, ExampleLine(inventory, w.Key))).ToList();
+            IReadOnlyList<string> tagged = [];
+            await AsUserAsync(async () => tagged = await _composer.TagWordsAsync(asks, cancellation).ConfigureAwait(false)).ConfigureAwait(false);
+            for (var i = 0; i < missing.Count && i < tagged.Count; i++) kinds[missing[i].Key] = tagged[i];
+            lock (_sync) ProjectStore.WriteSetting(ProjectFolder(projectId), WordKindsKey(voiceId), System.Text.Json.JsonSerializer.Serialize(kinds));
+        }
+        return new WordKindsDto(voiceId, words.GroupBy(w => w.Text).ToDictionary(g => g.Key, g => kinds.GetValueOrDefault(g.First().Key, WordKinds.Other)),
+            words.All(w => kinds.ContainsKey(w.Key)));
+    }
+
+    static string WordKindsKey(Guid voiceId) => $"word_kinds:{voiceId:N}";
+
+    /// <summary>The live check (D242): a voice's kept kinds cleared, so it is tagged again.</summary>
+    internal void ClearWordKindsForTests(Guid projectId, Guid voiceId)
+    {
+        lock (_sync) ProjectStore.WriteSetting(ProjectFolder(projectId), WordKindsKey(voiceId), null);
+    }
+
+    /// <summary>The live check (D242): the line each cuttable word is asked with, by its text.</summary>
+    internal Dictionary<string, string> WordLinesForTests(Guid projectId, Guid voiceId)
+    {
+        lock (_sync)
+        {
+            var (_, inventory, _) = Character(projectId, voiceId);
+            return inventory.Words.Where(w => w.Cuttable).GroupBy(w => w.Text).ToDictionary(g => g.Key, g => ExampleLine(inventory, g.First().Key));
+        }
+    }
+
+    static Dictionary<string, string> ReadWordKinds(string folder, Guid voiceId)
+    {
+        if (ProjectStore.ReadSetting(folder, WordKindsKey(voiceId)) is not { Length: > 0 } json) return [];
+        try { return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? []; }
+        catch (System.Text.Json.JsonException) { return []; }
+    }
+
+    /// <summary>A line the character said the word in: the phrase of its own cuttable run, or of the shortest run that holds it.</summary>
+    static string ExampleLine(Inventory inventory, string key)
+    {
+        if (inventory.Runs.TryGetValue(key, out var takes) && takes.Count > 0) return takes[0].PhraseText.Trim();
+        var holder = inventory.Runs.Where(r => (" " + r.Key + " ").Contains(" " + key + " ", StringComparison.Ordinal))
+            .OrderBy(r => r.Key.Length).Select(r => r.Value[0].PhraseText).FirstOrDefault();
+        return holder?.Trim() ?? key;
+    }
+
     /// <summary>«Proponer» (157 C): three lines for the character from what it should say, without a category.</summary>
     public async Task<ComposerProposalsDto> ProposeAsync(Guid projectId, ComposerProposeRequest request, CancellationToken cancellation)
     {
@@ -894,7 +961,11 @@ public sealed partial class ClipperEngine
         var scores = new List<(int Score, string Reason, bool Low)>();
         var siblings = new List<string>();
         // D229: what the request does, round by round, for the live console; gone when it ends.
-        var live = new LiveRequest(projectId, request.VoiceId, name, request.Request!, model, _time.GetUtcNow());
+        using var live = new LiveRequest(projectId, request.VoiceId, name, request.Request!, model, _time.GetUtcNow(), cancellation);
+        // The GPU does one thing at a time: a request pauses a running extraction and resumes it when it ends; the banner shows the
+        // request's state and buttons in the extraction's place.
+        Publish(live, ComposerStages.Writing, []);
+        HoldExtraction(live);
         try
         {
             await AsUserAsync(async () =>
@@ -915,13 +986,13 @@ public sealed partial class ClipperEngine
                     Publish(live, ComposerStages.Writing, log);
                     // D232: the grounded composer reads the whole inventory and the earlier rounds' reviews, and says which stage it is in.
                     var feedback = candidates.Select(c => (Composition.DisplayText(c.Runs.Select(x => x.Text)), c.Score, c.Reason)).ToList();
-                    var lines = await _composer.ProposeAsync(new ComposeAsk(name, null, null, request.Request, keys, avoid.ToList(), Composition.LinesAsked,
-                        inventory, feedback, stage => Publish(live, stage, log)), cancellation).ConfigureAwait(false);
+                    var lines = await StepAsync(live, token => _composer.ProposeAsync(new ComposeAsk(name, null, null, request.Request, keys,
+                        avoid.ToList(), Composition.LinesAsked, inventory, feedback, stage => Publish(live, stage, log)), token)).ConfigureAwait(false);
                     var usable = Usable(inventory, lines, avoid, maxMs, Composition.RequestMaxPieces, Composition.RequestMaxSingleWordPieces, siblings, log);
                     Publish(live, ComposerStages.Reviewing, log);
                     if (usable.Count == 0 && round >= 1) break;
                     var texts = usable.Select(u => Composition.DisplayText(u.Select(x => x.Text))).ToList();
-                    var reviews = await _composer.ReviewAsync(name, request.Request!, texts, cancellation).ConfigureAwait(false);
+                    var reviews = await StepAsync(live, token => _composer.ReviewAsync(name, request.Request!, texts, token)).ConfigureAwait(false);
                     var at = from;
                     for (var i = 0; i < usable.Count; i++)
                     {
@@ -950,9 +1021,15 @@ public sealed partial class ClipperEngine
                 AddLog(projectId, name, null, request.Request, model, log);
             }).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (live.Cancelled && !cancellation.IsCancellationRequested)
+        {
+            // «Cancelar» in the banner: nothing is proposed and nothing is kept.
+            return new ComposerProposalsDto(request.VoiceId, model, [], Cancelled: true);
+        }
         finally
         {
             EndLive(live);
+            ReleaseExtraction(live);
         }
         lock (_sync) return new ComposerProposalsDto(request.VoiceId, model, chosen.Select((runs, i) => LineDto(inventory, r, runs) with
             { Score = scores[i].Score, Review = scores[i].Reason, LowScore = scores[i].Low }).ToList());
@@ -961,13 +1038,143 @@ public sealed partial class ClipperEngine
     // ------------------------------------------------------------------ the live console of a request (D229)
 
     /// <summary>A running Compositor request: its fixed facts, and where each round's lines start in its log.</summary>
-    sealed class LiveRequest(Guid project, Guid voiceId, string voiceName, string request, string model, DateTimeOffset started)
+    sealed class LiveRequest(Guid project, Guid voiceId, string voiceName, string request, string model, DateTimeOffset started,
+        CancellationToken caller) : IDisposable
     {
         public readonly Guid Project = project, VoiceId = voiceId;
         public readonly string VoiceName = voiceName, Request = request, Model = model;
         public readonly DateTimeOffset Started = started;
         public readonly List<int> Starts = [];
         public int Wanted, Rounds, Good;
+        /// <summary>Ends the request: the caller went away, or «Cancelar» in the banner.</summary>
+        public readonly CancellationTokenSource Stop = CancellationTokenSource.CreateLinkedTokenSource(caller);
+        public volatile bool Cancelled;
+        /// <summary>The banner's «Pausar»: the running step is cut and waits for <see cref="Resumed"/> (guarded by <see cref="Gate"/>).</summary>
+        public readonly object Gate = new();
+        public bool Paused;
+        public CancellationTokenSource? Step;
+        public TaskCompletionSource Resumed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>This request paused the project's running extraction, so it resumes it when it ends.</summary>
+        public volatile bool HoldsExtraction;
+
+        public void Dispose() => Stop.Dispose();
+    }
+
+    /// <summary>One call to the model that «Pausar» can cut: it waits while paused, and a cut call runs again from its start on «Reanudar».</summary>
+    static async Task<T> StepAsync<T>(LiveRequest live, Func<CancellationToken, Task<T>> step)
+    {
+        while (true)
+        {
+            Task resumed;
+            lock (live.Gate) resumed = live.Paused ? live.Resumed.Task : Task.CompletedTask;
+            await resumed.WaitAsync(live.Stop.Token).ConfigureAwait(false);
+            CancellationTokenSource cut;
+            lock (live.Gate)
+            {
+                if (live.Paused) continue;
+                cut = CancellationTokenSource.CreateLinkedTokenSource(live.Stop.Token);
+                live.Step = cut;
+            }
+            try
+            {
+                return await step(cut.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!live.Stop.IsCancellationRequested && cut.IsCancellationRequested)
+            {
+                // Paused: the step runs again once resumed.
+            }
+            finally
+            {
+                lock (live.Gate) if (live.Step == cut) live.Step = null;
+                cut.Dispose();
+            }
+        }
+    }
+
+    LiveRequest? LiveFor(Guid projectId)
+    {
+        lock (_composerLive) return _composerLive.TryGetValue(projectId, out var live) ? live.Owner : null;
+    }
+
+    /// <summary>The banner's «Pausar» while a Compositor request runs: the model stops at once; what earlier rounds wrote is kept.</summary>
+    public ComposerProgressDto PauseComposer(Guid projectId)
+    {
+        if (LiveFor(projectId) is { } live)
+        {
+            CancellationTokenSource? cut;
+            lock (live.Gate)
+            {
+                if (live.Paused) return GetComposerProgress(projectId);
+                live.Paused = true;
+                live.Resumed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                cut = live.Step;
+            }
+            try { cut?.Cancel(); } catch (ObjectDisposedException) { }
+            ShowPaused(live, paused: true);
+        }
+        return GetComposerProgress(projectId);
+    }
+
+    /// <summary>The banner's «Reanudar»: the cut step runs again.</summary>
+    public ComposerProgressDto ResumeComposer(Guid projectId)
+    {
+        if (LiveFor(projectId) is { } live)
+        {
+            TaskCompletionSource resumed;
+            lock (live.Gate)
+            {
+                if (!live.Paused) return GetComposerProgress(projectId);
+                live.Paused = false;
+                resumed = live.Resumed;
+            }
+            ShowPaused(live, paused: false);
+            resumed.TrySetResult();
+        }
+        return GetComposerProgress(projectId);
+    }
+
+    /// <summary>The banner's «Cancelar»: the request ends without lines; an extraction it paused resumes.</summary>
+    public ComposerProgressDto CancelComposer(Guid projectId)
+    {
+        if (LiveFor(projectId) is { } live)
+        {
+            live.Cancelled = true;
+            try { live.Stop.Cancel(); } catch (ObjectDisposedException) { }
+        }
+        return GetComposerProgress(projectId);
+    }
+
+    /// <summary>A request that starts while the project's extraction runs pauses it, as the banner's «Pausar» would.</summary>
+    void HoldExtraction(LiveRequest live)
+    {
+        lock (_sync)
+            if (ReadRun(ProjectFolder(live.Project)) != ExtractionRun.Running) return;
+        live.HoldsExtraction = true;
+        PauseExtraction(live.Project);
+    }
+
+    /// <summary>When a request that paused the extraction ends, the extraction resumes, unless something else changed it meanwhile.</summary>
+    void ReleaseExtraction(LiveRequest live)
+    {
+        if (!live.HoldsExtraction) return;
+        try
+        {
+            lock (_sync)
+                if (ReadRun(ProjectFolder(live.Project)) != ExtractionRun.Paused) return;
+            ResumeExtraction(live.Project);
+        }
+        catch (ClipperException)
+        {
+            // The project closed or its folder went away: there is nothing to resume.
+        }
+    }
+
+    /// <summary>«Extraer» or «Reanudar» while a request runs: the extraction waits, paused, and the request resumes it when it ends.</summary>
+    bool HeldByComposer(Guid projectId)
+    {
+        if (LiveFor(projectId) is not { } live) return false;
+        live.HoldsExtraction = true;
+        return true;
     }
 
     /// <summary>Each project's running request as its console shows it (guarded by itself); a newer request of the same project takes the
@@ -977,15 +1184,28 @@ public sealed partial class ClipperEngine
     /// <summary>The request's state after a round started, was written or was reviewed: copied, so a reader never sees the log change.</summary>
     void Publish(LiveRequest live, string stage, List<ComposerLogLineDto> log)
     {
+        bool paused;
+        lock (live.Gate) paused = live.Paused;
         var rounds = live.Starts.Select((from, i) => new ComposerRoundDto(i + 1, Composition.LinesAsked,
             log.GetRange(from, (i + 1 < live.Starts.Count ? live.Starts[i + 1] : log.Count) - from))).ToList();
         var progress = new ComposerProgressDto(live.Project, true, live.VoiceId, live.VoiceName, live.Request, live.Model, stage, live.Starts.Count,
-            live.Rounds, live.Started, live.Wanted, live.Good, Composition.ReviewMin, rounds);
+            live.Rounds, live.Started, live.Wanted, live.Good, Composition.ReviewMin, rounds, paused);
         lock (_composerLive)
         {
             // An older request still running does not hide a newer one's console.
             if (_composerLive.TryGetValue(live.Project, out var current) && current.Owner != live && current.Owner.Started > live.Started) return;
             _composerLive[live.Project] = (live, progress);
+        }
+        Raise(HostEventKinds.ComposerProgress, ClipperException.Arg("project", live.Project.ToString("D")));
+    }
+
+    /// <summary>The request's last published state with «Pausar»'s state changed, so the banner shows it at once.</summary>
+    void ShowPaused(LiveRequest live, bool paused)
+    {
+        lock (_composerLive)
+        {
+            if (!_composerLive.TryGetValue(live.Project, out var current) || current.Owner != live) return;
+            _composerLive[live.Project] = (live, current.Progress with { Paused = paused });
         }
         Raise(HostEventKinds.ComposerProgress, ClipperException.Arg("project", live.Project.ToString("D")));
     }
@@ -1059,12 +1279,13 @@ public sealed partial class ClipperEngine
         var (_, inventory, _) = Character(projectId, voiceId);
         if (pieces.Count == 0) throw new ClipperException(ErrorCodes.ComposerLineInvalid, "no pieces", ClipperException.Arg("reason", "empty"));
         if (pieces.Count > Composition.MaxPieces) throw new ClipperException(ErrorCodes.ComposerLineInvalid, "too many pieces", ClipperException.Arg("reason", "long"));
-        // A piece is one of the character's runs, its edges nudged by hand at most NudgeMs either way (D219).
+        // A piece is one of the character's runs, its edges moved out by hand at most NudgeMs (D219) and in as far as it still keeps voice (D239).
         var all = inventory.Runs.Values.SelectMany(x => x).ToList();
         var runs = pieces.Select(p =>
         {
             // A piece's own words first: an edge dragged 500 ms can be nearer another, longer run of the same file (D220).
-            var run = all.Where(x => x.ItemId == p.ItemId && Math.Abs(x.StartMs - p.StartMs) <= Composition.NudgeMs && Math.Abs(x.EndMs - p.EndMs) <= Composition.NudgeMs)
+            var run = all.Where(x => x.ItemId == p.ItemId && p.StartMs >= x.StartMs - Composition.NudgeMs && p.StartMs < x.EndMs
+                    && p.EndMs <= x.EndMs + Composition.NudgeMs && p.EndMs > x.StartMs)
                 .OrderBy(x => string.IsNullOrEmpty(p.Key) || x.Key == p.Key ? 0 : 1).ThenBy(x => Math.Abs(x.StartMs - p.StartMs) + Math.Abs(x.EndMs - p.EndMs)).FirstOrDefault();
             if (run is null || p.StartMs < 0 || p.EndMs - p.StartMs < Composition.MinVoiceMs)
                 throw new ClipperException(ErrorCodes.ComposerLineInvalid, $"{p.ItemId:D} {p.StartMs}–{p.EndMs}", ClipperException.Arg("reason", "pieces"));

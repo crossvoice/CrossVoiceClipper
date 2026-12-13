@@ -514,7 +514,7 @@ table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--
 /* L3.5: Biblioteca (71 A with the sheets 72–74, D164): the table and its filters on the left, the divider (D113), the clip editor on the right. */
 .library { display: grid; gap: 0; flex: 1; min-height: 0; }
 .library-table { display: flex; flex-direction: column; padding: 12px 14px; min-height: 0; }
-.library-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.library-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
 .library-filters select.field { text-overflow: ellipsis; }
 .library-filters .field { min-height: 36px; padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
 .library-filters .search .field { padding-left: 34px; }
@@ -626,6 +626,7 @@ table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--
 /* N2: the phrase composer (155 A, 156 A/B, 157 C, 158 A, 159 B, 160, D212): violet marks what is composed; pieces are blue and teal by turns. */
 :root { --violet: #A99BFF; --violet-border: #4B3F8F; --violet-background: #17142B; --teal: #3FD0B8; }
 .violet-text { color: var(--violet); }
+.warning-text { color: var(--warning); }
 .composed-mark { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--violet-border); background: var(--violet-background); color: var(--violet);
   border-radius: 10px; padding: 1px 8px 2px; font-size: 12px; white-space: nowrap; }
 .composed-mark.big { font-size: 13px; padding: 2px 10px 3px; }
@@ -717,7 +718,18 @@ table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--
 .inventory-run { display: grid; grid-template-columns: minmax(0, 1fr) 34px 34px; gap: 6px; align-items: center; padding: 6px 8px 6px 12px; border: 1px solid var(--border);
   border-radius: 8px; background: var(--surface); flex: none; content-visibility: auto; contain-intrinsic-size: auto 48px; }
 .phrase-play.add { color: var(--accent); }
-.composer-inventory .word-chips { flex: 1; }
+.composer-inventory .word-groups { flex: 1; overflow: auto; min-height: 0; }
+/* D242 (171 A with colours): nouns blue, verbs green, adjectives amber, pronouns violet. */
+.word-group + .word-group { margin-top: 12px; }
+.word-group-head { margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--secondary); }
+.kind-noun { color: var(--accent); }
+.kind-verb { color: var(--active); }
+.kind-adjective { color: var(--warning); }
+.kind-pronoun { color: var(--violet); }
+button.word-chip.kind-noun { color: var(--accent); border-color: var(--accent); }
+button.word-chip.kind-verb { color: var(--active); border-color: var(--active); }
+button.word-chip.kind-adjective { color: var(--warning); border-color: var(--warning); }
+button.word-chip.kind-pronoun { color: var(--violet); border-color: var(--violet); }
 button.word-chip { color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 button.word-chip:hover:not(:disabled) { border-color: var(--accent); }
 button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: default; }

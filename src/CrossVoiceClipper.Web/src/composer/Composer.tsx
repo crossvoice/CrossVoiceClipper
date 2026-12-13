@@ -5,7 +5,8 @@
 // is in model.ts.
 import { useShell } from '../App';
 import { useLayoutEffect, useRef } from 'react';
-import { Banner, Bar, Button, ErrorText } from '../components';
+import { api } from '../api';
+import { Banner, Bar, Button, ErrorText, Pill } from '../components';
 import type { ComposedLineDto, InventoryRunDto } from '../generated/contracts';
 import { number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
@@ -13,6 +14,30 @@ import { seconds } from '../library/text';
 import { PieceRow } from './parts';
 import { liveCounts, liveRows, liveShare, liveStage } from './text';
 import type { ComposerModel } from './model';
+
+/** While «Proponer» runs, the project banner is the request's, in the extraction's place and style: the GPU does one thing at a time,
+ * so a running extraction waits paused until the request ends. */
+export function ComposerHeroPill({ model }: { model: ComposerModel }) {
+  useLanguage();
+  if (!model.proposing) return null;
+  const { paused, round, rounds } = model.banner;
+  const text = rounds === 0 ? t('Composer.Banner.Starting')
+    : tf(paused ? 'Composer.Banner.Paused' : 'Composer.Banner.Running', { round: number(Math.max(1, round)), rounds: number(rounds) });
+  return <Pill kind={paused ? 'warn' : 'info'} testId="ComposerRequestPill">{text}</Pill>;
+}
+
+export function ComposerHeroButtons({ model }: { model: ComposerModel }) {
+  useLanguage();
+  if (!model.proposing) return null;
+  const busy = model.bannerBusy;
+  return (
+    <>
+      {!model.banner.paused && <Button icon="pause" onClick={() => void model.changeRequest(api.pauseComposer)} disabled={busy} testId="PauseComposerRequest">{t('Extraction.Pause')}</Button>}
+      {model.banner.paused && <Button kind="primary" icon="play" onClick={() => void model.changeRequest(api.resumeComposer)} disabled={busy} testId="ResumeComposerRequest">{t('Extraction.Resume')}</Button>}
+      <Button kind="danger" icon="close" onClick={() => void model.changeRequest(api.cancelComposer)} disabled={busy} testId="CancelComposerRequest">{t('Extraction.Cancel')}</Button>
+    </>
+  );
+}
 
 /** Firefox's own Escape could stop the page's live connection (L3.2): it is kept from the browser in the tab's fields. */
 const keepEscape = (e: React.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } };
@@ -328,10 +353,26 @@ function Inventory({ model }: { model: ComposerModel }) {
       {phrasesTab
         ? <div className="inventory-runs" data-testid="ComposerRuns">{phrases.map(run => <RunRow key={run.key} model={model} run={run} />)}</div>
         : (
-          <div className="word-chips" style={{ marginTop: 12 }} data-testid="ComposerWords">
-            {words.map(w => (
-              <button type="button" key={w.text} className={'word-chip' + (w.cuttable ? '' : ' dim')} disabled={!w.cuttable} onClick={() => model.insert(w.text)}
-                title={tf('Composer.Inventory.Count', { word: w.text, count: number(w.count) })} data-testid="ComposerWord" data-cuttable={w.cuttable ? 'true' : 'false'}>{w.text}</button>
+          <div className="word-groups" style={{ marginTop: 12 }} data-testid="ComposerWords">
+            {/* D242: «Ordenando las palabras por tipo…», or why they are not sorted yet. */}
+            {model.kindsNote && <div className="small secondary" style={{ marginBottom: 8 }} data-testid="ComposerKindsNote">{model.kindsNote}</div>}
+            {/* D242 (171 A with colours): a section per kind, each word in its kind's colour. */}
+            {model.wordGroups.map(group => (
+              <div key={group.kind ?? 'all'} className="word-group" data-kind={group.kind ?? ''} data-testid="ComposerKindGroup">
+                {group.kind && (
+                  <div className="spread word-group-head">
+                    <span className={'kind-' + group.kind} data-testid="ComposerKindTitle">{t('Composer.Kinds.' + group.kind)}</span>
+                    <span className="small muted">{number(group.words.length)}</span>
+                  </div>
+                )}
+                <div className="word-chips">
+                  {group.words.map(w => (
+                    <button type="button" key={w.text} className={'word-chip' + (w.cuttable ? '' : ' dim') + (group.kind ? ' kind-' + group.kind : '')} disabled={!w.cuttable}
+                      onClick={() => model.insert(w.text)} title={tf('Composer.Inventory.Count', { word: w.text, count: number(w.count) })}
+                      data-testid="ComposerWord" data-cuttable={w.cuttable ? 'true' : 'false'} data-kind={group.kind ?? ''}>{w.text}</button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}

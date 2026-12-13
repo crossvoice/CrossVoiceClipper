@@ -50,13 +50,29 @@ public sealed record InventoryRunDto(string Text, string Key, Guid ItemId, long 
 /// <summary>A character's inventory (157 C's right panel): every word it said in phrases recognized as its own with a sure voice,
 /// each marked cuttable when a run between pauses holds it. D233 (169 A): its cuttable runs (shortest first), how many of them are a
 /// whole phrase, and the inventory's <see cref="ComposerCharacterDto.Version"/>.</summary>
+/// <summary>D242: the kinds the Compositor groups a character's loose words by.</summary>
+public static class WordKinds
+{
+    public const string Noun = "noun";
+    public const string Verb = "verb";
+    public const string Adjective = "adjective";
+    public const string Pronoun = "pronoun";
+    public const string Other = "other";
+    public static readonly IReadOnlyList<string> All = [Noun, Verb, Adjective, Pronoun, Other];
+}
+
+/// <summary>D242: each cuttable word of a character's inventory (as <see cref="InventoryWordDto.Text"/>) with its kind; <see cref="Tagged"/>
+/// is false when the model could not be asked (none active, or the project extracting), and the words not tagged yet are «other».</summary>
+public sealed record WordKindsDto(Guid VoiceId, IReadOnlyDictionary<string, string> Kinds, bool Tagged);
+
 public sealed record InventoryDto(Guid VoiceId, string Name, IReadOnlyList<InventoryWordDto> Words, int Runs,
     int Whole = 0, IReadOnlyList<InventoryRunDto>? Phrases = null, string Version = "");
 
 /// <summary>«Proponer»: what the character should say; the lines already shown are left out of the next proposals.</summary>
 public sealed record ComposerProposeRequest(Guid VoiceId, string Request, IReadOnlyList<string>? Exclude);
 
-public sealed record ComposerProposalsDto(Guid VoiceId, string Model, IReadOnlyList<ComposedLineDto> Proposals);
+/// <summary>The lines «Proponer» found; <see cref="Cancelled"/> when «Cancelar» in the project banner ended the request, with none.</summary>
+public sealed record ComposerProposalsDto(Guid VoiceId, string Model, IReadOnlyList<ComposedLineDto> Proposals, bool Cancelled = false);
 
 /// <summary>«Escribir yo la frase»: a typed line, covered with the fewest runs the character said between pauses.</summary>
 public sealed record ComposerLineRequest(Guid VoiceId, string Text);
@@ -162,7 +178,8 @@ public sealed record ComposerRoundDto(int Round, int Asked, IReadOnlyList<Compos
 
 /// <summary>D229: the project's running Compositor request, as its live console shows it: the round (1-based) of <see cref="Rounds"/>, the
 /// stage, how many lines reached the review's bar of the <see cref="Wanted"/> ones, and each round's lines so far. Not
-/// <see cref="Running"/> when no request runs. <see cref="ReviewMin"/> is the review's bar: a line scored under it is shown as low.</summary>
+/// <see cref="Running"/> when no request runs. <see cref="ReviewMin"/> is the review's bar: a line scored under it is shown as low.
+/// <see cref="Paused"/> while «Pausar» in the project banner holds it: the model is not working and the step it cut runs again on «Reanudar».</summary>
 public sealed record ComposerProgressDto(Guid ProjectId, bool Running, Guid? VoiceId = null, string? VoiceName = null, string? Request = null,
     string? Model = null, string? Stage = null, int Round = 0, int Rounds = 0, DateTimeOffset? StartedUtc = null, int Wanted = 0, int Good = 0,
-    int ReviewMin = 0, IReadOnlyList<ComposerRoundDto>? RoundLog = null);
+    int ReviewMin = 0, IReadOnlyList<ComposerRoundDto>? RoundLog = null, bool Paused = false);

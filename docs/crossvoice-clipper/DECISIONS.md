@@ -2701,3 +2701,78 @@ On the copy with my 320 answers: Rick 10,151 sure and 2,639 doubtful (79 %), Mor
 Alternatives considered: a suggestion's «No» left out everywhere (it also dropped what those answers rightly say against other voices);
 characters only, with no «none» class (C′); 0.90 as the fixed threshold (89 % of held-out character answers decided against 94 %, 4 rejections given a character against 5); keeping
 the cross-validation with a stability guard.
+
+## D238 · 2026-12-13 · Extracting or composing, never both: the Compositor's request in the project banner
+
+«Proponer» in the Compositor could not be stopped while the local model worked, and it ran beside a running extraction, both on the GPU.
+Extracting and composing now take turns, and a request is stopped as an extraction is:
+- **One at a time.** A request that starts while the project's extraction runs pauses it, and resumes it when the request ends, however
+  it ends. An extraction I had paused stays paused. «Extraer» or «Reanudar» while a request runs leaves the extraction paused until then.
+- **The banner is the request's.** While it runs, the project banner shows «Componiendo · ronda 2 de 3» or «Composición en pausa · ronda 2
+  de 3», with «Pausar» or «Reanudar» and «Cancelar» in the place and style of the extraction's, on every tab; the extraction's pill and
+  buttons come back when it ends. The same in both clients.
+- **«Pausar» frees the GPU.** The model cannot hold a half-written answer, so «Pausar» cuts the running call and «Reanudar» asks it again
+  from its start; what earlier rounds wrote and reviewed is kept. The live console says «En pausa · el modelo local no está trabajando».
+- **«Cancelar» keeps nothing**: no lines are proposed and the request leaves no entry in the model's log, as if «Proponer» had not been
+  pressed.
+
+Alternatives considered: two groups of buttons in the banner, one per job, and buttons that change with the tab; both let the two jobs
+race for the GPU. A «Pausar» that waits for the running call to end keeps the GPU busy for tens of seconds.
+
+## D239 · 2026-12-13 · A piece's edges move in freely
+
+Amends D219. A piece's edges, dragged by hand in «Bordes» (the Compositor's editor and a composed clip in the Library), stayed within 0.5 s
+of the take's own edges both ways. Trimming «You'll be fine.» towards «be fine.» stopped half way. Now an edge moves **in** as far as the
+piece keeps 80 ms, from the left and from the right; **out** it still goes at most 0.5 s past the take's own edge, so a piece does not
+take in another phrase's voice. The Engine accepts such a piece as the run it was cut from; both clients follow the same rule.
+
+## D240 · 2026-12-13 · «Dudoso», not «pendiente»; «Cobertura» counts the doubtful real clips
+
+A clip that waits for my review is called **«dudoso»** («doubtful») everywhere in the interface, in both languages and both clients:
+the Library's filter («Dudosos 12») and a clip's state («● Dudoso»), Extracción's rows, the notices, Exportación and the Compositor
+(a composed line arrives «como dudosa»). The state itself keeps its name in the code and the contracts (`Pending`).
+
+In «Cobertura» each cell said the character's published clips and its composed lines waiting; the real clips waiting were not there.
+Now a cell reads «9 +4 +38»: the published clips, **+ the doubtful real clips in amber** (the colour of a doubtful clip's state) and
++ the doubtful composed lines in violet; the legend says «Clips reales · +dudosos · +compuestas dudosas» in the same colours, the
+cell's heat counts all three, and its clip list holds every clip of the cell but the rejected ones. Approving or rejecting from that
+list stays for composed lines; a doubtful real clip is reviewed in the clips view as before.
+
+Alternatives considered: one violet «+» adding both kinds, and both «+» in violet; either hides how many real clips wait.
+
+## D241 · 2026-12-13 · The model's reasons kept with each clip, and the Library filtered by reason
+
+Reviewing doubtful clips, I want to read why the language model chose a category and why its check did not confirm it, and to take the
+doubtful clips one reason at a time («Voz dudosa», «La categoría no está clara»…).
+- **The reasons are kept.** The model already writes a short reason (at most 20 words, in English) when it classifies and when it checks;
+  they only showed in the «Modelo local» console while extracting. Each speech clip now keeps both (project schema 12), and the Library's
+  detail shows them under «Cómo se decidió»: «Modelo: «…»» and «Comprobación: «…»». Clips classified before say «Sin razón guardada: se
+  clasificó antes de esta versión»; extracting or reclassifying them again fills them. Choosing another category by hand leaves them
+  behind, since they explain the model's category.
+- **A filter by reason.** Beside «Frases y sonidos», «Todos los motivos» lists the reasons the doubtful clips have, in the state
+  column's order, and keeps the clips that have the one chosen (a clip may have several; the column shows the first).
+
+No mockup: a text under an existing section and one more list in the filters' row, in the place and style of the others.
+
+## D242 · 2026-12-13 · The Compositor's loose words by kind, tagged by the local model
+
+Building a line piece by piece is easier when the loose words are grouped. From the [171 mockups](../design/n2-phrase-composer-20261210/README.md)
+I chose A with C's colours: «Palabras» shows a section per kind, Nombres, Verbos, Adjetivos, Pronombres and Otras (adverbs,
+prepositions, interjections, numbers…), each with its count and its colour (blue, green, amber, violet, grey), and each word in its
+kind's colour; the words said only in fluent speech come last, as before.
+
+The kinds come from the active language model, each word asked with a line the character said it in, since a word's kind depends on
+its use. Measured on my Futurama copy with Qwen4-35B-A3B (EXPERIMENT_LOG): Bender's 282 cuttable words in 11.6 s, Zoiberg's 35 in
+1.4 s; read by hand, the kinds follow the lines («can» a noun in «trash can», «act» a verb in «you should act better»), with odd cases
+only where the transcription is odd. They are kept in the project by word, so a read after that takes under 0.1 s and only words new
+to the inventory go to the model. The model is asked only when «Palabras» shows, never while the project's queue is working (D238);
+then the words stay in one list with «Las palabras se ordenan por tipo cuando no se esté extrayendo».
+
+Alternatives considered: a word list shipped with Clipper (instant and without the GPU, but blind to each show's own words and to a
+word's use, and one list per language); sections without colours (171 A) and a filter by kind (171 B).
+
+## D243 · 2026-12-13 · The corrections after N2 are done
+
+D238–D242 are done with candidate `n2.27`: I used it on my real projects and saw the Compositor's words by kind in the Desktop. What
+stays after N2 is in NEXT_STEPS: the suggestions that keep proposing one other voice, the cut rule (e) waiting for my listening, and
+the Compositor's small items.

@@ -15,7 +15,8 @@ internal sealed record ClassifyCategory(string Id, CategoryTextDto Text);
 
 /// <summary>The model's answer for one unit: a category (null for «none») and the words that do it, and the
 /// verification of that category; <see cref="Failed"/> when the unit could not be classified.</summary>
-internal sealed record ClassifyMatch(string UnitId, string? CategoryId, int FirstWord, int LastWord, string Reason, bool Verified, bool Failed = false);
+internal sealed record ClassifyMatch(string UnitId, string? CategoryId, int FirstWord, int LastWord, string Reason, bool Verified, bool Failed = false,
+    string? CheckReason = null);
 
 internal enum ClassifierPhase { Classify, Check }
 
@@ -141,7 +142,7 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
         if (lines.Count == 0) return [];
         var items = lines.Select((l, i) => ($"l{i}", category.Text, l)).ToList();
         var fits = await VerifyBatchAsync(items, (1, 1), _ => { }, cancellation).ConfigureAwait(false);
-        return items.Select(i => fits.GetValueOrDefault(i.Item1)).ToList();
+        return items.Select(i => fits.TryGetValue(i.Item1, out var f) && f.Fits).ToList();
     }
 
     public async Task<IReadOnlyList<ClassifyMatch>> ClassifyAsync(IReadOnlyList<ClassifyUnit> units, IReadOnlyList<ClassifyCategory> categories,
@@ -171,7 +172,7 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
         }
         var byId = categories.ToDictionary(c => c.Id);
         var toVerify = first.Where(m => m.CategoryId is not null && !m.Failed).ToList();
-        var verified = new Dictionary<string, bool>();
+        var verified = new Dictionary<string, (bool Fits, string Reason)>();
         var checks = (toVerify.Count + Domain.ExtractionRules.BatchSize - 1) / Domain.ExtractionRules.BatchSize;
         if (checks > 0) responded(new ClassifierResponse(ClassifierPhase.Check, 0, checks, 0, false, [], Starting: true));
         for (var at = 0; at < toVerify.Count; at += Domain.ExtractionRules.BatchSize)
@@ -187,7 +188,13 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
             foreach (var (id, ok) in fits) verified[id] = ok;
             progress(0.7 + Math.Min(1, (at + batch.Count) / (double)toVerify.Count) * 0.3);
         }
-        foreach (var m in first) result.Add(m with { Verified = m.CategoryId is not null && verified.GetValueOrDefault(m.UnitId) });
+        // D241: the check's own reason is kept beside the classification's.
+        foreach (var m in first)
+            result.Add(m with
+            {
+                Verified = m.CategoryId is not null && verified.TryGetValue(m.UnitId, out var v) && v.Fits,
+                CheckReason = verified.TryGetValue(m.UnitId, out var c) && c.Reason.Length > 0 ? c.Reason : null,
+            });
         progress(1);
         return result;
     }
@@ -282,7 +289,7 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
         return node;
     }
 
-    async Task<Dictionary<string, bool>> VerifyBatchAsync(IReadOnlyList<(string Id, CategoryTextDto Text, string Line)> items, (int Number, int Of) group,
+    async Task<Dictionary<string, (bool Fits, string Reason)>> VerifyBatchAsync(IReadOnlyList<(string Id, CategoryTextDto Text, string Line)> items, (int Number, int Of) group,
         Action<ClassifierResponse> responded, CancellationToken cancellation)
     {
         var ids = items.Select(i => i.Id).ToList();
@@ -309,7 +316,7 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
             responded(new ClassifierResponse(ClassifierPhase.Check, group.Number, group.Of, attempts, false,
                 parsed.Select(p => new ClassifierAnswer(p.Key, null, 0, 0, p.Value.Fits, p.Value.Reason)).ToList()));
         // A verification that cannot be read confirms nothing: those clips go to review.
-        return parsed?.ToDictionary(p => p.Key, p => p.Value.Fits) ?? ids.ToDictionary(id => id, _ => false);
+        return parsed?.ToDictionary(p => p.Key, p => (p.Value.Fits, p.Value.Reason)) ?? ids.ToDictionary(id => id, _ => (false, ""));
     }
 
     public async Task<IReadOnlyDictionary<string, string>> TranslateAsync(IReadOnlyList<(string Id, string Text)> texts, string language, CancellationToken cancellation)

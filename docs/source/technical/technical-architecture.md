@@ -928,6 +928,10 @@ What slice S5 builds (D96–D106). The numbers marked «measured» come from the
   single-voice source and for laughter or screams, with clean edges. Every other clip is pending with its
   reasons (`voice`, `category`, `edges`, `transcription`, `tooLong`, `background`, `uncategorized`,
   `soundWho`, `soundGroup`), shown in the Library as «Cómo se decidió».
+  Since project schema 12 (D241) a clip also keeps the language model's own words: `clips.model_reason`, why it chose the category, and
+  `clips.check_reason`, why its check confirmed it or not (`ClipDto.ModelReason`, `CheckReason`; null for clips classified before, sounds
+  and composed lines). Reclassification replaces them; an edit keeps them while the category stays. The Library shows them under «Cómo se
+  decidió», in English as the model wrote them, and filters doubtful clips by one reason (`Reasons` contains it).
 - **Noise (D99, D103).** Background is the highest music and effects score of the windows a clip covers
   (the prototype's thresholds: music 0.20, effects 0.30). With noise reduction on for the project, a clip
   with background or from a phrase marked «con ruido» is cut with 0.5 s of context at 48 kHz, cleaned by the
@@ -2189,10 +2193,19 @@ crossfade.
   `GET composer/progress` (`ComposerProgressDto`, not running when none runs) and dropped when the request ends, however it ends. The clients
   read it on that event while their request runs and show it as the model's live console in the proposals' place; the elapsed time is
   their own clock. No token is streamed: the console moves by round and review.
+  The GPU does one thing at a time (D238): a request that starts while the project's extraction runs pauses it, and «Extraer» or «Reanudar»
+  during a request leave it paused; the request resumes it when it ends, however it ends, unless it was paused before. While a request runs
+  the project banner is the request's, with «Pausar», «Reanudar» and «Cancelar» in the extraction's place (`POST composer/pause`, `resume`,
+  `cancel`, each answering `ComposerProgressDto`, whose `Paused` says it is held). «Pausar» cuts the model's running call, which runs again
+  from its start on «Reanudar»; earlier rounds are kept. «Cancelar» ends the request with `ComposerProposalsDto.Cancelled` and no lines.
+  The loose words' kinds (D242): `GET composer/voices/{voiceId}/word-kinds` answers `WordKindsDto` (each cuttable word's kind, `noun`,
+  `verb`, `adjective`, `pronoun` or `other`, and `Tagged`). The kinds are kept by word in the project's settings (`word_kinds:<voice>`);
+  only words not kept yet go to the active model, in batches of 40, each with a line the character said it in, under a grammar that
+  allows only the five kinds. Nothing is asked with no model or while the project's queue works; the clients ask when «Palabras» shows.
 - **In the Library** (156 A and B, 159 B). Composed clips are `ClipDto`s with `Composed`, `Pieces` (each with its takes) and `Origin`, an
   empty file id and edges 0 to their duration; their pending reason is `composed`; `ClipLibraryDto.Composed` counts them. Approving
   (`clips/{id}/save`) needs a speech category and publishes; rejecting and recovering work as for any clip; there is no undo.
-  `clips/{id}/pieces` montages the clip again with other takes or dragged edges (a piece sent without its key takes the stored one). Coverage is computed by the clients from the list: each cell's published clips of the character and category,
+  `clips/{id}/pieces` montages the clip again with other takes or dragged edges (a piece sent without its key takes the stored one; an edge goes out at most 0.5 s past its run's and in as far as the piece keeps 80 ms, D239). Coverage is computed by the clients from the list: each cell's published clips of the character and category,
   real or composed, and its pending composed lines. The take arrows act only on a pending composed clip.
 - **The clients.** Desktop: `ComposerViewModel` and `ComposerView` (the Compositor and its editor), `ComposedTemplates` (the mark, the
   piece row with its takes and «Recambios»), `ComposerNoticeDialog`, and the composed parts of the Extraction, Library, Settings and project

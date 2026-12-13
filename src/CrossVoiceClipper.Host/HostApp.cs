@@ -409,9 +409,14 @@ public static class HostApp
         // N2: the phrase composer (D212).
         api.MapGet("/projects/{id:guid}/composer", (Guid id) => engine.GetComposer(id));
         api.MapGet("/projects/{id:guid}/composer/voices/{voiceId:guid}/inventory", (Guid id, Guid voiceId) => engine.GetInventory(id, voiceId));
+        api.MapGet("/projects/{id:guid}/composer/voices/{voiceId:guid}/word-kinds", (Guid id, Guid voiceId, CancellationToken cancellation) =>
+            engine.GetWordKindsAsync(id, voiceId, cancellation));
         api.MapPost("/projects/{id:guid}/composer/propose", (Guid id, ComposerProposeRequest request, CancellationToken cancellation) =>
             engine.ProposeAsync(id, request, cancellation));
         api.MapGet("/projects/{id:guid}/composer/progress", (Guid id) => engine.GetComposerProgress(id));
+        api.MapPost("/projects/{id:guid}/composer/pause", (Guid id) => engine.PauseComposer(id));
+        api.MapPost("/projects/{id:guid}/composer/resume", (Guid id) => engine.ResumeComposer(id));
+        api.MapPost("/projects/{id:guid}/composer/cancel", (Guid id) => engine.CancelComposer(id));
         api.MapPost("/projects/{id:guid}/composer/cover", (Guid id, ComposerLineRequest request) => engine.CoverLine(id, request));
         // The montage of a line: 48 kHz mono 16-bit samples, at most 30 s.
         api.MapPost("/projects/{id:guid}/composer/audio", async (Guid id, ComposerMontageRequest request, CancellationToken cancellation) =>

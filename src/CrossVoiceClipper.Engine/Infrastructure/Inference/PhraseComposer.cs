@@ -26,6 +26,10 @@ internal interface IPhraseComposer
     /// what was asked) and a short reason. A fake gives every line full marks.</summary>
     Task<IReadOnlyList<(int Score, string Reason)>> ReviewAsync(string character, string request, IReadOnlyList<string> lines, CancellationToken cancellation) =>
         Task.FromResult<IReadOnlyList<(int, string)>>(lines.Select(_ => (10, "")).ToList());
+
+    /// <summary>D242: each word's kind (<see cref="WordKinds"/>) as it is used in its line. A fake calls every word «other».</summary>
+    Task<IReadOnlyList<string>> TagWordsAsync(IReadOnlyList<(string Word, string Line)> words, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<string>>(words.Select(_ => WordKinds.Other).ToList());
 }
 
 /// <summary>llama-server's chat endpoint with a GBNF grammar (audit §2): the answer can only be lines made of the character's runs.

@@ -281,6 +281,13 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- D241: the language model's own words for its category and its check. -->
+            <TextBlock Text="{Binding ModelReasonText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Visibility="{Binding HasModelReason, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ClipDetailModelReason"/>
+            <TextBlock Text="{Binding CheckReasonText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"
+                       Visibility="{Binding HasCheckReason, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ClipDetailCheckReason"/>
+            <TextBlock Text="{l:Loc Clips.Detail.NoReason}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                       Visibility="{Binding NoReasonKept, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ClipDetailNoReason"/>
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
@@ -382,7 +389,7 @@
             </StackPanel>
           </Border>
           <TextBlock Grid.Column="1" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Clipper.SecondaryText}"
-                     Visibility="{Binding IsCoverage, Converter={x:Static ui:Converters.TrueToVisible}}"><Run Text="{Binding LegendReal, Mode=OneWay}"/><Run Text="{Binding LegendComposed, Mode=OneWay}" Foreground="{DynamicResource Clipper.Violet}"/></TextBlock>
+                     Visibility="{Binding IsCoverage, Converter={x:Static ui:Converters.TrueToVisible}}"><Run Text="{Binding LegendReal, Mode=OneWay}"/><Run Text="{Binding LegendDoubtful, Mode=OneWay}" Foreground="{DynamicResource Clipper.Warning}"/><Run Text="{Binding LegendComposed, Mode=OneWay}" Foreground="{DynamicResource Clipper.Violet}"/></TextBlock>
         </Grid>
         <Grid Grid.Row="1" Visibility="{Binding IsClipsView, Converter={x:Static ui:Converters.TrueToVisible}}">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -398,7 +405,7 @@
           </Border>
           <!-- The search and the three lists share one row. -->
           <Grid Grid.Row="1" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
             <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ui:Hint.Text="{l:Loc Clips.Search}" MinHeight="36" AutomationProperties.Name="{l:Loc Clips.Search}"
                      AutomationProperties.AutomationId="LibrarySearch"/>
             <ComboBox Grid.Column="1" Style="{StaticResource Filter}" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}"
@@ -407,6 +414,9 @@
                       AutomationProperties.Name="{l:Loc Clips.Column.Category}" AutomationProperties.AutomationId="LibraryCategory"/>
             <ComboBox Grid.Column="3" Style="{StaticResource Filter}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}"
                       AutomationProperties.Name="{l:Loc Clips.Filter.AllKinds}" AutomationProperties.AutomationId="LibraryKind"/>
+            <!-- D241: why a doubtful clip waits. -->
+            <ComboBox Grid.Column="4" Style="{StaticResource Filter}" ItemsSource="{Binding Reasons}" SelectedItem="{Binding Reason}"
+                      AutomationProperties.Name="{l:Loc Clips.Filter.AllReasons}" AutomationProperties.AutomationId="LibraryReason"/>
           </Grid>
           <!-- Reclassification (D22): due clips, or its progress. -->
           <Border Grid.Row="2" Style="{StaticResource Clipper.InlineInfo}" Margin="0,0,0,10" Visibility="{Binding HasDue, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibraryDue">
@@ -532,6 +542,9 @@
                                         <Grid HorizontalAlignment="Right" VerticalAlignment="Center">
                                           <StackPanel Orientation="Horizontal" Visibility="{Binding HasCounts, Converter={x:Static ui:Converters.TrueToVisible}}">
                                             <TextBlock Text="{Binding RealText}" FontSize="15" FontWeight="SemiBold"/>
+                                            <!-- D240: the doubtful real clips, amber as a doubtful clip's state. -->
+                                            <TextBlock Text="{Binding DoubtfulText}" FontSize="14" Foreground="{DynamicResource Clipper.Warning}" Margin="5,0,0,0"
+                                                       Visibility="{Binding HasDoubtful, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                                             <TextBlock Text="{Binding ComposedText}" FontSize="14" Foreground="{DynamicResource Clipper.Violet}" Margin="5,0,0,0"
                                                        Visibility="{Binding HasComposed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                                           </StackPanel>

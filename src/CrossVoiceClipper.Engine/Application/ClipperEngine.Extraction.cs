@@ -403,6 +403,9 @@ public sealed partial class ClipperEngine
         return false;
     }
 
+    /// <summary>D241: a reason as the model wrote it, or null when it wrote none.</summary>
+    internal static string? Reason(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
     sealed record Candidate(
         string Id,
         ClipKind Kind,
@@ -419,6 +422,9 @@ public sealed partial class ClipperEngine
     {
         public bool Cleaned { get; set; }
         public bool VoiceLost { get; set; }
+        /// <summary>D241: the language model's reason for the category and its check's.</summary>
+        public string? ModelReason { get; init; }
+        public string? CheckReason { get; init; }
         public string? CleanMaster { get; set; }
     }
 
@@ -585,7 +591,7 @@ public sealed partial class ClipperEngine
                 // A doubtful character is only proposed (review 19).
                 candidates.Add(new Candidate(ExtractionRules.ClipId(item.AudioSha256 ?? item.Id.ToString("N"), ClipKind.Speech, start, end), ClipKind.Speech,
                     start, end, text, unit.VoiceId, unit.Doubtful, match.CategoryId, null, facts, unit.Phrases.Select(p => p.Id).ToList(),
-                    noisy && noiseReduction));
+                    noisy && noiseReduction) { ModelReason = Reason(match.Reason), CheckReason = Reason(match.CheckReason) });
             }
             // Special sounds (D96, D102): from the stored windows, where no words were heard.
             foreach (var sound in ExtractionRules.SoundEvents(windows, fileWords, maxMs))
@@ -655,7 +661,8 @@ public sealed partial class ClipperEngine
                 records.Add(new ClipRecord(c.Id, item.Id, c.Kind, c.StartMs, c.EndMs, c.Text, null, null, c.VoiceId, c.VoiceProposed, c.CategoryId, c.SoundGroup,
                     reasons.Count == 0 ? ClipState.Published : state, reasons, c.Kind == ClipKind.Sound ? SoundModelName : model, c.Cleaned,
                     $"{ClipsFolder}/{c.Id}.wav", Sha256Of(master), c.PhraseIds, now,
-                    CategoryHash: c.Kind == ClipKind.Speech && c.CategoryId is { } k ? categoryHashes.GetValueOrDefault(k) : null));
+                    CategoryHash: c.Kind == ClipKind.Speech && c.CategoryId is { } k ? categoryHashes.GetValueOrDefault(k) : null,
+                    ModelReason: c.ModelReason, CheckReason: c.CheckReason));
                 ExtractProgress(job, ExtractionStage.Publishing, (i + 1) / (double)Math.Max(1, candidates.Count) * 0.8);
             }
             IReadOnlyList<ClipRecord> replaced, stored;
@@ -1332,6 +1339,8 @@ public sealed partial class ClipperEngine
             ProjectStore.WriteSetting(folder, WorkedKey, "0");
             Log(DiagnosticLevels.Info, EventCodes.ExtractionStarted, ClipperException.Arg("project", projectId.ToString("D")));
         }
+        // The GPU does one thing at a time: while a Compositor request runs, the extraction waits paused and the request resumes it.
+        if (HeldByComposer(projectId)) return PauseExtraction(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);
@@ -1365,6 +1374,7 @@ public sealed partial class ClipperEngine
             if (ReadRun(folder) == ExtractionRun.Paused) ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
             Log(DiagnosticLevels.Info, EventCodes.ExtractionResumed, ClipperException.Arg("project", projectId.ToString("D")));
         }
+        if (HeldByComposer(projectId)) return PauseExtraction(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);
@@ -1517,7 +1527,7 @@ public sealed partial class ClipperEngine
                     c.VoiceId, c.VoiceId is { } v && voices.TryGetValue(v, out var voice) ? voice.Name : null, c.VoiceProposed,
                     c.CategoryId, c.CategoryId is { } k && categories.TryGetValue(k, out var category) ? category.Name : null, c.SoundGroup,
                     c.State, c.Reasons, c.Model, c.Cleaned, c.DurationMs, c.CreatedUtc, c.Reviewed, IsDue(c, activeModel, hashes),
-                    steps.GetValueOrDefault(c.Id));
+                    steps.GetValueOrDefault(c.Id), ModelReason: c.ModelReason, CheckReason: c.CheckReason);
             }).ToList();
             var dueClips = clips.Where(c => IsDue(c, activeModel, hashes)).ToList();
             var dueModels = dueClips.Where(c => activeModel is not null && c.Model != activeModel).Select(c => c.Model).Distinct().ToList();

@@ -54,7 +54,7 @@ for (const language of ['es', 'en'] as const) {
       // 71 A: the counts, the table, the first clip in the editor, the D22 notice.
       await expect(page.getByTestId('LibraryAll')).toHaveText(es ? 'Todos 7' : 'All 7');
       await expect(page.getByTestId('LibraryPublished')).toHaveText(es ? 'Publicados 5' : 'Published 5');
-      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Pendientes 2' : 'Pending 2');
+      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Dudosos 2' : 'Doubtful 2');
       await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 1' : 'Rejected 1');
       await expect(page.getByTestId('ClipRow')).toHaveCount(7);
       await expect(page.getByTestId('ClipRow').first()).toHaveAttribute('aria-selected', 'true');
@@ -68,6 +68,20 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ClipRow')).toHaveCount(2);
       await expect(page.getByTestId('ClipDetailReason')).toHaveText(es ? 'La categoría no está clara' : "The category isn't clear");
       await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Aprobar y siguiente' : 'Approve and next');
+      // D241: the model's own words for its category and its check, under «Cómo se decidió».
+      await expect(page.getByTestId('ClipDetailModelReason')).toHaveText(es ? 'Modelo: «keyword»' : 'Model: «keyword»');
+      await expect(page.getByTestId('ClipDetailCheckReason')).toHaveText(es ? 'Comprobación: «does not fit»' : 'Check: «does not fit»');
+      await expect(page.getByTestId('ClipDetailNoReason')).toHaveCount(0);
+      // D241: the doubtful clips filtered by why they wait; the choices are the reasons they have.
+      const reasons = page.getByTestId('LibraryReason');
+      await expect(reasons.locator('option').first()).toHaveText(es ? 'Todos los motivos' : 'All reasons');
+      await expect(reasons.locator('option[value="category"]')).toHaveText(es ? 'La categoría no está clara' : "The category isn't clear");
+      await reasons.selectOption('category');
+      const unclear = await page.getByTestId('ClipRow').count();
+      expect(unclear).toBeGreaterThanOrEqual(1);
+      expect(unclear).toBeLessThanOrEqual(2);
+      await reasons.selectOption('');
+      await expect(page.getByTestId('ClipRow')).toHaveCount(2);
       await page.getByTestId('LibrarySearch').fill('light');
       await expect(page.getByTestId('ClipRow')).toHaveCount(0);
       await page.getByTestId('LibrarySearchAll').click();
@@ -185,7 +199,7 @@ for (const language of ['es', 'en'] as const) {
       expect(approved.partial).toBe(true);
       expect(approved.library.clips).toHaveLength(1);
       await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip aprobado.' : 'Clip approved.');
-      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Pendientes 1' : 'Pending 1');
+      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Dudosos 1' : 'Doubtful 1');
       await expect(page.getByTestId('LibraryPublished')).toHaveText(es ? 'Publicados 6' : 'Published 6');
       await expect(page.getByTestId('ClipDetailTitle')).toContainText('Maybe thanks for that');
       // «clips.changed» arrives and the 600 ms refresh would have run by now.
@@ -204,9 +218,9 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Recuperar' : 'Recover');
       await expect(page.getByTestId('EditorReject')).toHaveCount(0);
       await page.getByTestId('EditorMain').click();
-      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip recuperado: vuelve a estar pendiente.' : 'Clip recovered: it is pending again.');
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip recuperado: vuelve a estar dudoso.' : 'Clip recovered: it is doubtful again.');
       await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 1' : 'Rejected 1');
-      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Pendientes 1' : 'Pending 1');
+      await expect(page.getByTestId('LibraryPending')).toHaveText(es ? 'Dudosos 1' : 'Doubtful 1');
 
       // Reclassifying the due clip (D22): asked, then done by the extraction worker; the notice goes.
       await page.getByTestId('LibraryAll').click();

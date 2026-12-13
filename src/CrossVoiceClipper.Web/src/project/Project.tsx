@@ -33,7 +33,7 @@ import { LibraryTab } from '../library/Library';
 import { useProjectLibrary } from '../library/model';
 import { ReextractLibraryDialog } from '../library/ReextractLibraryDialog';
 import { ExportTab } from '../exports/Export';
-import { ComposerTab } from '../composer/Composer';
+import { ComposerHeroButtons, ComposerHeroPill, ComposerTab } from '../composer/Composer';
 import { useProjectComposer } from '../composer/model';
 import { composing } from '../extraction/text';
 import { ProjectSettings } from './ProjectSettings';
@@ -170,16 +170,20 @@ export function ProjectPage({ projectId }: { projectId: string }) {
               <div className="row" style={{ gap: 8 }}>
                 <Pill kind={stateKind}>{project.problemCode !== null ? errorTitle(project.problemCode) : stateText}</Pill>
                 {/* S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada»; «En espera» while another tab works. */}
-                {extractionState.pill && <Pill kind={extractionState.pill[1]} testId="ExtractionPill">{extractionState.pill[0]}</Pill>}
+                {/* While «Proponer» runs the banner is the request's: the extraction waits paused (the GPU does one thing at a time). */}
+                {extractionState.pill && !composer.proposing && <Pill kind={extractionState.pill[1]} testId="ExtractionPill">{extractionState.pill[0]}</Pill>}
+                <ComposerHeroPill model={composer} />
                 {composing(extraction.data?.composition) && <Pill kind="info" testId="ComposingPill">{t('Extraction.Composition.Badge')}</Pill>}
                 {attention && <Pill kind="warn" testId="VoicesAttention">{t('Voices.Hero.Attention')}</Pill>}
               </div>
             </div>
           </div>
           <div className="row">
-            <ExtractionHeroButtons projectId={project.id} extraction={extraction} onShowLibrary={() => setTab('library')} />
+            {composer.proposing
+              ? <ComposerHeroButtons model={composer} />
+              : <ExtractionHeroButtons projectId={project.id} extraction={extraction} onShowLibrary={() => setTab('library')} />}
             {/* «Renombrar» gives its place to the extraction's buttons (61 A); the «⋯» menu keeps it. */}
-            {project.problemCode === null && !extractionState.active && <Button icon="pencil" onClick={() => setDialog('rename')} testId="RenameProject">{t('Detail.Rename')}</Button>}
+            {project.problemCode === null && !extractionState.active && !composer.proposing && <Button icon="pencil" onClick={() => setDialog('rename')} testId="RenameProject">{t('Detail.Rename')}</Button>}
             <MoreMenu title={t('Project.More')} testId="ProjectMenu" items={[
               ...(project.problemCode === null ? [{ label: t('Detail.Rename'), icon: 'pencil' as const, hint: 'F2', onClick: () => setDialog('rename') }] : []),
               { label: shell.platform === 'linux' ? t('Common.OpenInFileManager') : t('Project.Menu.OpenFolder'), icon: 'external', onClick: () => void reveal(), testId: 'ProjectMenuOpenFolder' },

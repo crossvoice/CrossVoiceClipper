@@ -8,9 +8,10 @@ import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
 import {
   ErrorCodes, HostEventKinds, type ClipDto, type ComposedLineDto, type ComposedOrigin, type ComposedPieceRef, type ComposedSwapDto, type ComposerDto, type ComposerProgressDto,
-  type InventoryDto, type InventoryRunDto,
+  WordKinds, type InventoryDto, type InventoryRunDto, type InventoryWordDto, type WordKindsDto,
 } from '../generated/contracts';
 import { useConnection, useHostEvents } from '../live';
+import { t } from '../i18n';
 import { voiceError } from '../voices/text';
 import { MontageMaxMs, montageSource, refOf, takeOf, withinReach, type Edges } from './text';
 import { plain } from '../library/text';
@@ -139,7 +140,11 @@ export class ComposerModel {
     if (voiceId === null) { this.inventory = null; this.changed(); return; }
     try {
       const inventory = await api.inventory(this.projectId, voiceId);
-      if (ticket === this.inventoryTicket) { this.inventory = inventory; this.changed(); }
+      if (ticket === this.inventoryTicket) {
+        this.inventory = inventory;
+        this.changed();
+        if (this.inventoryTab === 'words') void this.loadKinds();
+      }
     } catch (failure) {
       if (ticket === this.inventoryTicket) this.showError(failure);
     }
@@ -175,7 +180,49 @@ export class ComposerModel {
 
   setSearch(value: string) { this.search = value; this.changed(); }
   setRequest(value: string) { this.request = value; this.changed(); }
-  setInventoryTab(tab: InventoryTab) { this.inventoryTab = tab; this.changed(); }
+  setInventoryTab(tab: InventoryTab) { this.inventoryTab = tab; this.changed(); if (tab === 'words') void this.loadKinds(); }
+
+  // ------------------------------------------------------------------ D242: the loose words by kind (171 A with colours)
+
+  /** The kinds of the shown character's words, for the inventory's version they were read for. */
+  kinds: { voiceId: string; version: string; dto: WordKindsDto } | null = null;
+  kindsLoading = false;
+
+  /** Asked when «Palabras» shows: the first time the model tags the words (seconds); after, only words new to the inventory. */
+  async loadKinds() {
+    const inventory = this.inventory;
+    if (!inventory || this.kindsLoading) return;
+    const known = this.kinds;
+    if (known && known.voiceId === inventory.voiceId && known.version === inventory.version && known.dto.tagged) return;
+    this.kindsLoading = true;
+    this.changed();
+    try {
+      const dto = await api.wordKinds(this.projectId, inventory.voiceId);
+      if (this.inventory?.voiceId === inventory.voiceId) this.kinds = { voiceId: inventory.voiceId, version: inventory.version, dto };
+    } catch {
+      // The words stay in one list; the next time «Palabras» shows they are asked again.
+    } finally {
+      this.kindsLoading = false;
+      this.changed();
+    }
+  }
+
+  /** «Palabras» by kind: nouns, verbs, adjectives, pronouns and others, then the words said only in fluent speech; one untitled list while
+   * the kinds are not known. */
+  get wordGroups(): { kind: string | null; words: InventoryWordDto[] }[] {
+    const words = this.words;
+    const kinds = this.kinds && this.kinds.voiceId === this.inventory?.voiceId ? this.kinds.dto.kinds : null;
+    if (!kinds) return words.length > 0 ? [{ kind: null, words }] : [];
+    const groups = Object.values(WordKinds).map(kind => ({ kind: kind as string | null, words: words.filter(w => w.cuttable && (kinds[w.text] ?? WordKinds.Other) === kind) }));
+    groups.push({ kind: 'fluent', words: words.filter(w => !w.cuttable) });
+    return groups.filter(g => g.words.length > 0);
+  }
+
+  /** «Ordenando las palabras por tipo…» while the model tags them; why they are not sorted when it could not. */
+  get kindsNote(): string | null {
+    if (this.kindsLoading) return t('Composer.Kinds.Tagging');
+    return this.kinds && this.kinds.voiceId === this.inventory?.voiceId && !this.kinds.dto.tagged ? t('Composer.Kinds.Later') : null;
+  }
   setSort(sort: InventorySort) { this.sort = sort; this.changed(); }
   /** The switch changes only «Palabras»: turned on, that tab shows. */
   setShowFluent(show: boolean) { this.showFluent = show; if (show) this.inventoryTab = 'words'; this.changed(); }
@@ -262,7 +309,8 @@ export class ComposerModel {
     void this.readLive();
     try {
       const answer = await api.propose(this.projectId, voiceId, this.request.trim(), more ? [...this.shown] : null);
-      if (this.voiceId !== voiceId) return;
+      // «Cancelar» in the banner: nothing is shown, as before «Proponer».
+      if (this.voiceId !== voiceId || answer.cancelled) return;
       this.proposals = answer.proposals;
       this.proposalsModel = answer.model;
       this.shown.push(...answer.proposals.map(p => p.key));
@@ -283,13 +331,42 @@ export class ComposerModel {
       const live = await api.composerProgress(this.projectId);
       if (ticket !== this.liveTicket || !this.proposing) return;
       this.live = live.running && live.voiceId === this.voiceId ? live : this.live;
+      this.applyBanner(live);
       this.changed();
     } catch {
       // The console is a view of the work: a failed read leaves it as it was, the request's own answer still comes.
     }
   }
 
+  // ------------------------------------------------------------------ the project banner while a request runs
+
+  /** The banner's pill and buttons while a request runs, as an extraction's: the GPU does one thing at a time. */
+  banner = { paused: false, round: 0, rounds: 0 };
+  bannerBusy = false;
+
+  private applyBanner(live: ComposerProgressDto) {
+    if (live.running) this.banner = { paused: live.paused, round: live.round, rounds: live.rounds };
+  }
+
+  /** «Pausar», «Reanudar» or «Cancelar» in the banner. */
+  async changeRequest(call: (id: string) => Promise<ComposerProgressDto>) {
+    if (this.bannerBusy || !this.proposing) return;
+    this.bannerBusy = true;
+    this.changed();
+    try {
+      const live = await call(this.projectId);
+      this.applyBanner(live);
+      if (live.running && live.voiceId === this.voiceId) this.live = live;
+    } catch (failure) {
+      this.showError(failure);
+    } finally {
+      this.bannerBusy = false;
+      this.changed();
+    }
+  }
+
   private endLive() {
+    this.banner = { paused: false, round: 0, rounds: 0 };
     this.liveTicket++;
     this.live = null;
     if (this.liveClock !== null) { window.clearInterval(this.liveClock); this.liveClock = null; }

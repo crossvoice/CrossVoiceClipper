@@ -27,13 +27,28 @@
             <!-- S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada». -->
             <ui:Pill Text="{Binding Extraction.PillText}" Kind="{Binding Extraction.PillKind}" Margin="8,0,0,0" Visibility="{Binding Extraction.HasPill, Converter={x:Static ui:Converters.TrueToVisible}}"
                      AutomationProperties.AutomationId="ExtractionPill"/>
+            <!-- The Compositor's request takes the extraction's place while it runs: the GPU does one thing at a time. -->
+            <ui:Pill Text="{Binding Composer.RequestPillText}" Kind="{Binding Composer.RequestPillKind}" Margin="8,0,0,0" Visibility="{Binding Composer.IsProposing, Converter={x:Static ui:Converters.TrueToVisible}}"
+                     AutomationProperties.AutomationId="ComposerRequestPill"/>
             <!-- S4 (51 A): the voices need the user. -->
             <ui:Pill Text="{l:Loc Voices.Hero.Attention}" Kind="Warn" Margin="8,0,0,0" Visibility="{Binding VoicesAttention, Converter={x:Static ui:Converters.TrueToVisible}}"
                      AutomationProperties.AutomationId="VoicesAttention"/>
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-          <!-- S5 (61 A, 61 sheet cases 2, 3 and 7): the extraction's buttons take «Renombrar»'s place. -->
+          <!-- S5 (61 A, 61 sheet cases 2, 3 and 7): the extraction's buttons take «Renombrar»'s place; a Compositor request's, the same way. -->
+          <Button Command="{Binding Composer.PauseRequestCommand}" Margin="0,0,10,0" Visibility="{Binding Composer.ShowRequestPause, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="PauseComposerRequest">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.PauseLine}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Pause}"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Clipper.Primary}" Command="{Binding Composer.ResumeRequestCommand}" Margin="0,0,10,0" Visibility="{Binding Composer.ShowRequestResume, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="ResumeComposerRequest">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Play}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Resume}"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Clipper.Danger}" Command="{Binding Composer.CancelRequestCommand}" Margin="0,0,10,0" Visibility="{Binding Composer.IsProposing, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="CancelComposerRequest">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Foreground="{DynamicResource Clipper.Error}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Cancel}"/></StackPanel>
+          </Button>
           <Button Command="{Binding Extraction.PauseCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowPause, Converter={x:Static ui:Converters.TrueToVisible}}"
                   AutomationProperties.AutomationId="PauseExtraction">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.PauseLine}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Pause}"/></StackPanel>

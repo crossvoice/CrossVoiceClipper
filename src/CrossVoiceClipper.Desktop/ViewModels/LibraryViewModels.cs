@@ -50,7 +50,10 @@ public static class ClipText
         Loc.Format("Clips.Range", ("item", clip.ItemName), ("start", SourceText.Clock(clip.StartMs)), ("end", SourceText.Clock(clip.EndMs)));
 
     /// <summary>Why a clip is pending, in a few words (the table's state column and the detail's pill).</summary>
-    public static string Reason(string reason) => Loc.Text(reason switch
+    public static string Reason(string reason) => Loc.Text(ReasonKey(reason));
+
+    /// <summary>The catalog key of a reason (D241's reason filter keeps the key, so its choices follow the language).</summary>
+    public static string ReasonKey(string reason) => reason switch
     {
         ClipReasons.Voice => "Clips.Reason.Voice",
         ClipReasons.Category => "Clips.Reason.Category",
@@ -63,7 +66,7 @@ public static class ClipText
         ClipReasons.SoundGroup => "Clips.Reason.SoundGroup",
         ClipReasons.Composed => "Clips.Reason.Composed",
         _ => "Clips.Reason.Other",
-    });
+    };
 
     public static string MainReason(ClipDto clip) => clip.State != ClipState.Pending ? ""
         // N2 (156 A, 159 B): a composed line is listened to before publishing it, and one from the Compositor needs its category.
@@ -692,6 +695,14 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
             : new(Loc.Text("Clips.Detail.ClassifiedBy"), Dto.Model),
     ];
 
+    /// <summary>D241: the language model's own words under «Cómo se decidió»: why it chose the category and why its check confirmed it
+    /// or not, in English as it wrote them; a real speech clip classified before they were kept says so.</summary>
+    public string ModelReasonText => Dto.ModelReason is { } r ? Loc.Format("Clips.Detail.ModelReason", ("reason", r)) : "";
+    public bool HasModelReason => Dto.ModelReason is not null;
+    public string CheckReasonText => Dto.CheckReason is { } r ? Loc.Format("Clips.Detail.CheckReason", ("reason", r)) : "";
+    public bool HasCheckReason => Dto.CheckReason is not null;
+    public bool NoReasonKept => !Dto.Composed && Dto.Kind == ClipKind.Speech && Dto.ModelReason is null && Dto.CheckReason is null;
+
     /// <summary>«Cómo se decidió», built from its reasons and its data (D24, D102); a clip the user approved or
     /// edited says so instead (D112 point 9).</summary>
     public IReadOnlyList<DecisionLine> Lines
@@ -933,9 +944,10 @@ public sealed class FilterOption(string? id, string? key, string? name) : Observ
 /// <summary>A category column of the coverage view (156 B).</summary>
 public sealed record CoverageColumn(string Id, string Name);
 
-/// <summary>A cell of the coverage view (156 B): a character's published clips in a category (real, or composed and approved) and its
-/// pending composed lines there.</summary>
-public sealed class CoverageCell(LibraryViewModel owner, string voiceId, string voiceName, CoverageColumn column, int real, int composed) : ObservableObject
+/// <summary>A cell of the coverage view (156 B): a character's published clips in a category (real, or composed and approved), its
+/// doubtful real clips there (D240) and its doubtful composed lines.</summary>
+public sealed class CoverageCell(LibraryViewModel owner, string voiceId, string voiceName, CoverageColumn column, int real, int doubtful, int composed)
+    : ObservableObject
 {
     bool _selected;
 
@@ -943,18 +955,22 @@ public sealed class CoverageCell(LibraryViewModel owner, string voiceId, string 
     public string VoiceName => voiceName;
     public CoverageColumn Column => column;
     public int Real => real;
+    public int Doubtful => doubtful;
     public int Composed => composed;
     public string RealText => real.ToString("N0", Loc.Instance.Culture);
+    public string DoubtfulText => "+" + doubtful.ToString("N0", Loc.Instance.Culture);
+    public bool HasDoubtful => doubtful > 0;
     public string ComposedText => "+" + composed.ToString("N0", Loc.Instance.Culture);
     public bool HasComposed => composed > 0;
-    public bool IsEmpty => real == 0 && composed == 0;
+    public bool IsEmpty => real == 0 && doubtful == 0 && composed == 0;
     public bool HasCounts => !IsEmpty;
     /// <summary>D228 (167 A): a light blue behind the cell, stronger the more clips it has against the table's fullest cell.</summary>
     public double Heat { get; set; }
     public double HeatOpacity => IsEmpty ? 0 : 0.08 + 0.37 * Heat;
-    /// <summary>What a screen reader says: «Mando · friendly · 2 reales · 1 compuestas».</summary>
-    public string AccessibleName => Loc.Format("Clips.Coverage.Cell", ("voice", voiceName), ("category", column.Name)) + " · "
-        + Loc.Format("Clips.Coverage.Counts", ("real", RealText), ("composed", composed.ToString("N0", Loc.Instance.Culture)));
+    /// <summary>What a screen reader says: «Mando · friendly · 2 reales · 3 dudosos · 1 compuestas».</summary>
+    public string AccessibleName => Loc.Format("Clips.Coverage.Cell", ("voice", voiceName), ("category", column.Name)) + " · " + CountsText;
+    public string CountsText => Loc.Format("Clips.Coverage.Counts", ("real", RealText), ("doubtful", doubtful.ToString("N0", Loc.Instance.Culture)),
+        ("composed", composed.ToString("N0", Loc.Instance.Culture)));
     public void Relocalize() => Raise(string.Empty);
 
     public bool IsSelected
@@ -1005,6 +1021,7 @@ public sealed class LibraryViewModel : ObservableObject
     FilterOption _character;
     FilterOption _category;
     FilterOption _kind;
+    FilterOption _reason;
     string _search = "";
     string _plainSearch = "";
     ClipRow? _selected;
@@ -1026,6 +1043,7 @@ public sealed class LibraryViewModel : ObservableObject
         Categories = [_category];
         Kinds = [new FilterOption(null, "Clips.Filter.AllKinds", null), new FilterOption(Speech, "Clips.Filter.Speech", null), new FilterOption(Sounds, "Clips.Filter.Sounds", null)];
         _kind = Kinds[0];
+        _reason = Reasons[0];
         ShowExtractionCommand = new RelayCommand(() => project.IsExtractionTab = true);
         SearchAllCommand = new RelayCommand(() => SetState(ClipStateFilter.All));
         ClearSearchCommand = new RelayCommand(() => Search = "");
@@ -1079,6 +1097,8 @@ public sealed class LibraryViewModel : ObservableObject
     public ObservableCollection<FilterOption> Characters { get; private set; }
     public ObservableCollection<FilterOption> Categories { get; private set; }
     public IReadOnlyList<FilterOption> Kinds { get; }
+    /// <summary>D241: why a clip waits, as the state column says it: «Todos los motivos» or one reason a doubtful clip has.</summary>
+    public ObservableCollection<FilterOption> Reasons { get; private set; } = [new FilterOption(null, "Clips.Filter.AllReasons", null)];
     public ICommand ShowExtractionCommand { get; }
     public ICommand SearchAllCommand { get; }
     public ICommand ClearSearchCommand { get; }
@@ -1164,6 +1184,12 @@ public sealed class LibraryViewModel : ObservableObject
         set { if (value is not null && Set(ref _kind, value)) Filter(); }
     }
 
+    public FilterOption? Reason
+    {
+        get => _reason;
+        set { if (value is not null && Set(ref _reason, value)) Filter(); }
+    }
+
     /// <summary>The search over the text and the translation, ignoring case and accents (71 A).</summary>
     public string Search
     {
@@ -1201,6 +1227,7 @@ public sealed class LibraryViewModel : ObservableObject
                 _ => clip.CategoryId == _category.Id && clip.CategoryName is not null,
             }))
             && (_kind.Id is null || (_kind.Id == Sounds) == (clip.Kind == ClipKind.Sound))
+            && (_reason.Id is null || clip.Reasons.Contains(_reason.Id))
             && (_plainSearch.Length == 0 || row.Searchable.Contains(_plainSearch, StringComparison.Ordinal));
     }
 
@@ -1250,6 +1277,18 @@ public sealed class LibraryViewModel : ObservableObject
             Raise(nameof(Categories));
             _category = keep;
             Raise(nameof(Category));
+        }
+        // D241: the reasons doubtful clips have, in the order the state column ranks them.
+        var reasons = ClipReasons.All.Where(r => data.Clips.Any(c => c.State == ClipState.Pending && c.Reasons.Contains(r))).ToList();
+        if (!reasons.SequenceEqual(Reasons.Skip(1).Select(o => o.Id!)))
+        {
+            var options = new ObservableCollection<FilterOption> { Reasons[0] };
+            foreach (var reason in reasons) options.Add(new FilterOption(reason, ClipText.ReasonKey(reason), null));
+            var keep = options.FirstOrDefault(o => o.Id == _reason.Id) ?? options[0];
+            Reasons = options;
+            Raise(nameof(Reasons));
+            _reason = keep;
+            Raise(nameof(Reason));
         }
     }
 
@@ -1623,20 +1662,16 @@ public sealed class LibraryViewModel : ObservableObject
     public ICommand CoverageApproveCommand { get; }
     public ICommand CoverageRejectCommand { get; }
     public bool NoCoverage => CoverageRows.Count == 0;
-    /// <summary>«Clips reales · » and «+compuestas pendientes», the second in violet.</summary>
-    public string LegendReal => Legend().Real;
-    public string LegendComposed => Legend().Composed;
+    /// <summary>«Clips reales · », «+dudosos · » in amber and «+compuestas dudosas» in violet, as the cells' numbers (D240).</summary>
+    public string LegendReal => Legend()[0];
+    public string LegendDoubtful => Legend().ElementAtOrDefault(1) ?? "";
+    public string LegendComposed => Legend().ElementAtOrDefault(2) ?? "";
 
-    static (string Real, string Composed) Legend()
-    {
-        var text = Loc.Text("Clips.Coverage.Legend");
-        var plus = text.IndexOf('+');
-        return plus < 0 ? (text, "") : (text[..plus], text[plus..]);
-    }
+    static string[] Legend() => System.Text.RegularExpressions.Regex.Split(Loc.Text("Clips.Coverage.Legend"), @"(?=\+)");
 
     public bool HasCell => _cell is not null;
     public string CellTitle => _cell is { } c ? Loc.Format("Clips.Coverage.Cell", ("voice", c.VoiceName), ("category", c.Column.Name)) : "";
-    public string CellCounts => _cell is { } c ? Loc.Format("Clips.Coverage.Counts", ("real", c.RealText), ("composed", c.Composed.ToString("N0", Loc.Instance.Culture))) : "";
+    public string CellCounts => _cell?.CountsText ?? "";
 
     /// <summary>One row per character with clips, one column per active category: «R +C» (156 B); shown turned, a row per category (167 A).</summary>
     void BuildCoverage()
@@ -1649,24 +1684,27 @@ public sealed class LibraryViewModel : ObservableObject
             foreach (var column in columns) CoverageColumns.Add(column);
         }
         var clips = data.Clips.Where(c => c.VoiceId is not null && c.State != ClipState.Rejected).ToList();
-        // R: published clips, real or composed (an approved composed line counts as published); C: pending composed lines.
+        // R: published clips, real or composed (an approved composed line counts as published); D: doubtful real clips (D240); C: doubtful
+        // composed lines.
         var wanted = data.Voices.Where(v => clips.Any(c => c.VoiceId!.Value.ToString("D") == v.Id)).Select(voice =>
         {
             var mine = clips.Where(c => c.VoiceId!.Value.ToString("D") == voice.Id).ToList();
             return (voice.Id, voice.Name, Counts: columns.Select(column => (Column: column,
                 Real: mine.Count(c => c.State == ClipState.Published && c.CategoryId == column.Id),
+                Doubtful: mine.Count(c => !c.Composed && c.State == ClipState.Pending && c.CategoryId == column.Id),
                 Composed: mine.Count(c => c.Composed && c.State == ClipState.Pending && c.CategoryId == column.Id))).ToList());
         }).ToList();
         // «clips.changed» comes often: the cells stay (and keep the focus) while their counts do not change.
         var same = CoverageRows.Count == wanted.Count && CoverageRows.Zip(wanted).All(x => x.First.VoiceId == x.Second.Id && x.First.Name == x.Second.Name
-            && x.First.Cells.Select(c => (c.Column, c.Real, c.Composed)).SequenceEqual(x.Second.Counts));
+            && x.First.Cells.Select(c => (c.Column, c.Real, c.Doubtful, c.Composed)).SequenceEqual(x.Second.Counts));
         if (!same)
         {
             CoverageRows.Clear();
-            var most = Math.Max(1, wanted.SelectMany(w => w.Counts).Select(c => c.Real + c.Composed).DefaultIfEmpty(0).Max());
+            var most = Math.Max(1, wanted.SelectMany(w => w.Counts).Select(c => c.Real + c.Doubtful + c.Composed).DefaultIfEmpty(0).Max());
             foreach (var (voiceId, name, counts) in wanted)
             {
-                var cells = counts.Select(c => new CoverageCell(this, voiceId, name, c.Column, c.Real, c.Composed) { Heat = (c.Real + c.Composed) / (double)most }).ToList();
+                var cells = counts.Select(c => new CoverageCell(this, voiceId, name, c.Column, c.Real, c.Doubtful, c.Composed)
+                    { Heat = (c.Real + c.Doubtful + c.Composed) / (double)most }).ToList();
                 foreach (var cell in cells.Where(c => _cellKey == (c.VoiceId, c.Column.Id))) cell.Keep();
                 CoverageRows.Add(new CoverageRow(voiceId, name, cells));
             }
@@ -1696,7 +1734,7 @@ public sealed class LibraryViewModel : ObservableObject
         _cell = cell;
         var keep = _coverageSelected?.Id;
         var rows = cell is null ? [] : _all.Where(r => r.Dto.VoiceId?.ToString("D") == cell.VoiceId && r.Dto.CategoryId == cell.Column.Id
-            && (r.Dto.Composed ? r.Dto.State != ClipState.Rejected : r.Dto.State == ClipState.Published)).ToList();
+            && r.Dto.State != ClipState.Rejected).ToList();
         ListSync.Sync(CellClips, rows, r => r.Id, r => r.Id, r => r, (_, _) => { });
         CoverageSelected = CellClips.FirstOrDefault(r => r.Id == keep) ?? CellClips.FirstOrDefault(r => r.IsComposed && r.Dto.State == ClipState.Pending) ?? CellClips.FirstOrDefault();
         foreach (var name in new[] { nameof(HasCell), nameof(CellTitle), nameof(CellCounts) }) Raise(name);
@@ -2087,7 +2125,7 @@ public sealed class LibraryViewModel : ObservableObject
     protected override void OnLanguageChanged()
     {
         foreach (var row in _all) row.Relocalize();
-        foreach (var option in Characters.Concat(Categories).Concat(Kinds)) option.Relocalize();
+        foreach (var option in Characters.Concat(Categories).Concat(Kinds).Concat(Reasons)) option.Relocalize();
         Detail?.Relocalize();
         foreach (var cell in CoverageRows.SelectMany(r => r.Cells)) cell.Relocalize();
         base.OnLanguageChanged();

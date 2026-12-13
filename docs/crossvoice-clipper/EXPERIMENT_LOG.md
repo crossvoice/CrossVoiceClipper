@@ -13,6 +13,19 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 
 
 
+## 2026-12-13 · The Compositor's loose words tagged by kind (measured)
+
+- **What:** `CrossVoiceClipper.Tests --live-word-kinds` on my Futurama copy (`.local/futurama-exp`, 2026-12-12) with the real store and
+  the active Qwen4-35B-A3B-UD-IQ2_M: each voice's kept kinds cleared, its cuttable words tagged by the Engine's own path (D242), then
+  read again.
+- **Result:** Bender 282 words in 11.6 s (154 nouns, 31 verbs, 34 adjectives, 9 pronouns, 54 others), read again in 49 ms; Zoiberg 35
+  in 1.4 s. The model loaded in 8 s (30 s the first time). Read by hand, the kinds follow each word's line: «can» a noun in «That was my
+  best trash can!», «work» a noun in «doing crap work», «act» a verb in «you should act better», «like» other; the odd ones come from the
+  transcription («its» from «taxa-choof-its»). A first run tagged nothing: a finished extraction stays «running», and the rule read
+  that as the queue working; it now reads whether the queue works.
+- **Evidence:** `.local/evidence/d242-word-kinds-20261213/` (each word with its kind, count and line; `word-kinds.json`).
+- **Limits:** one model, one project, English; the correctness is my reading of the lists, not a labelled set.
+
 ## 2026-12-12 · Voces: why doubts grew on n2.24 (measured)
 
 - **Why:** on `n2.24`, in «Rick and Mory», the doubtful phrases grew and the sure ones fell as I kept answering.

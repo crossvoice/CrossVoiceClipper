@@ -113,16 +113,16 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ConfirmDialog')).toContainText(es ? 'De quién' : 'Whose lines');
       await expect(choice).toHaveValue('');
       await expect(choice.locator('option')).toHaveCount(2);
-      await expect(choice.locator('option').first()).toHaveText(es ? /^Todos los personajes \(\d+ pendientes?\)$/ : /^Every character \(\d+ pending\)$/);
-      await expect(choice.locator(`option[value="${mandoId}"]`)).toHaveText(es ? /^Mando \(\d+ pendientes?\)$/ : /^Mando \(\d+ pending\)$/);
+      await expect(choice.locator('option').first()).toHaveText(es ? /^Todos los personajes \(\d+ dudosas?\)$/ : /^Every character \(\d+ doubtful\)$/);
+      await expect(choice.locator(`option[value="${mandoId}"]`)).toHaveText(es ? /^Mando \(\d+ dudosas?\)$/ : /^Mando \(\d+ doubtful\)$/);
       const pendingAll = Number(/\d+/.exec((await choice.locator('option').first().textContent())!)![0]);
       const pendingMando = Number(/\d+/.exec((await choice.locator(`option[value="${mandoId}"]`).textContent())!)![0]);
       await choice.selectOption(mandoId);
-      await expect(page.getByTestId('ConfirmText')).toContainText(pendingMando === 1 ? (es ? 'la frase compuesta pendiente' : 'The pending line')
-        : (es ? `Se quitan las ${pendingMando} frases` : `The ${pendingMando} pending lines`));
+      await expect(page.getByTestId('ConfirmText')).toContainText(pendingMando === 1 ? (es ? 'la frase compuesta dudosa' : 'The doubtful line')
+        : (es ? `Se quitan las ${pendingMando} frases` : `The ${pendingMando} doubtful lines`));
       await choice.selectOption('');
-      await expect(page.getByTestId('ConfirmText')).toContainText(pendingAll === 1 ? (es ? 'la frase compuesta pendiente' : 'The pending line')
-        : (es ? `Se quitan las ${pendingAll} frases` : `The ${pendingAll} pending lines`));
+      await expect(page.getByTestId('ConfirmText')).toContainText(pendingAll === 1 ? (es ? 'la frase compuesta dudosa' : 'The doubtful line')
+        : (es ? `Se quitan las ${pendingAll} frases` : `The ${pendingAll} doubtful lines`));
       await page.getByTestId('ConfirmCancel').click();
       await expect(page.getByTestId('ConfirmDialog')).toHaveCount(0);
       await expect(page.getByTestId('CompositionRow')).toHaveAttribute('data-stage', 'Done');
@@ -410,7 +410,7 @@ for (const language of ['es', 'en'] as const) {
       await rejected.locator('.clip-title').click();
       await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Recuperar' : 'Recover');
       await page.getByTestId('EditorMain').click();
-      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip recuperado: vuelve a estar pendiente.' : 'Clip recovered: it is pending again.');
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip recuperado: vuelve a estar dudoso.' : 'Clip recovered: it is doubtful again.');
       await expect(page.getByTestId('LibraryComposed')).toHaveText((es ? 'Compuestas ' : 'Composed ') + composed);
       await page.getByTestId('LibraryComposed').click();
       await expect(page.getByTestId('ClipRow')).toHaveCount(composed);
@@ -433,23 +433,27 @@ for (const language of ['es', 'en'] as const) {
       expect(await scroller.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
       for (const cell of await page.getByTestId('CoverageCell').all()) {
         const real = Number(await cell.getAttribute('data-real'));
+        const doubtful = Number(await cell.getAttribute('data-doubtful'));
         const pending = Number(await cell.getAttribute('data-composed'));
-        await expect(cell).toHaveText(real === 0 && pending === 0 ? '—' : pending > 0 ? `${real} +${pending}` : `${real}`);
+        // D240: «R +D +C», the doubtful real clips in amber and the doubtful composed lines in violet.
+        await expect(cell).toHaveText(real === 0 && doubtful === 0 && pending === 0 ? '—'
+          : `${real}` + (doubtful > 0 ? ` +${doubtful}` : '') + (pending > 0 ? ` +${pending}` : ''));
       }
       const thanks = page.locator('[data-testid="CoverageCell"][data-category="thanks"]');
       // R: «Thanks for the help friend», «Thanks again friend» and the composed line approved above are published; C: the pass's pending lines.
       await expect(thanks).toHaveAttribute('data-real', '3');
       const waiting = Number(await thanks.getAttribute('data-composed'));
+      const doubtful = Number(await thanks.getAttribute('data-doubtful'));
       expect(waiting).toBeGreaterThan(0);
       await thanks.click();
       await expect(page.getByTestId('CoverageCellTitle')).toHaveText('Mando · thanks');
-      await expect(page.getByTestId('CoverageCellCounts')).toHaveText(es ? `3 reales · ${waiting} compuestas` : `3 real · ${waiting} composed`);
-      await expect(page.getByTestId('CoverageClip')).toHaveCount(3 + waiting);
+      await expect(page.getByTestId('CoverageCellCounts')).toHaveText(es ? `3 reales · ${doubtful} dudosos · ${waiting} compuestas` : `3 real · ${doubtful} doubtful · ${waiting} composed`);
+      await expect(page.getByTestId('CoverageClip')).toHaveCount(3 + doubtful + waiting);
       // The rows answer the keyboard.
       await page.getByTestId('CoverageClip').first().focus();
       await page.keyboard.press('Enter');
       await expect(page.getByTestId('CoverageClip').first()).toHaveClass(/on/);
-      await page.locator('[data-testid="CoverageClip"][data-state="Pending"]').first().focus();
+      await page.locator('[data-testid="CoverageClip"][data-state="Pending"][data-composed="true"]').first().focus();
       await page.keyboard.press(' ');
       await expect(page.locator('[data-testid="CoverageClip"].on')).toHaveAttribute('data-state', 'Pending');
       await expect(page.getByTestId('CoverageWave')).toBeVisible();
@@ -554,6 +558,14 @@ for (const language of ['es', 'en'] as const) {
       const words = page.getByTestId('ComposerWord');
       await expect(words).toHaveCount(await count(page.getByTestId('ComposerInventoryWords')));
       await expect(page.locator('[data-testid="ComposerWord"][data-cuttable="false"]')).toHaveCount(0);
+      // D242 (171 A with colours): the words by kind, as the fixture's model tags them, each section and word in its kind's colour.
+      const verbs = page.locator('[data-testid="ComposerKindGroup"][data-kind="verb"]');
+      await expect(verbs.getByTestId('ComposerKindTitle')).toHaveText(es ? 'Verbos' : 'Verbs', { timeout: 15_000 });
+      await expect(verbs.locator('[data-testid="ComposerWord"]', { hasText: /^follow$/ })).toHaveClass(/kind-verb/);
+      await expect(page.locator('[data-testid="ComposerKindGroup"][data-kind="noun"]').locator('[data-testid="ComposerWord"]', { hasText: /^friend$/ })).toHaveCount(1);
+      await expect(page.locator('[data-testid="ComposerKindGroup"]').first()).toHaveAttribute('data-kind', 'noun');
+      await expect(page.getByTestId('ComposerKindsNote')).toHaveCount(0);
+      await shot(page, `171A-words-by-kind-${language}`);
       await page.locator('[data-testid="ComposerWord"]', { hasText: /^thanks$/ }).click();
       await expect(line).toHaveValue(/^Talking all at once\.? thanks$/);
       await line.press('Home');
@@ -564,6 +576,7 @@ for (const language of ['es', 'en'] as const) {
       const fluent = page.locator('[data-testid="ComposerWord"][data-cuttable="false"]');
       await expect(fluent).toHaveCount(4);
       await expect(fluent.filter({ hasText: /^talking$/ })).toBeDisabled();
+      await expect(page.locator('[data-testid="ComposerKindGroup"]').last()).toHaveAttribute('data-kind', 'fluent');
       await shot(page, `169A-words-${language}`);
 
       // A word said only in fluent speech: its row offers the runs that hold it, each with ▶ and «Usar», which puts the run in place of the
@@ -590,6 +603,42 @@ for (const language of ['es', 'en'] as const) {
       await page.getByTestId('ComposerMontage').click();
       await expect(page.getByTestId('MissingWord')).toContainText(es ? 'Cámbiala por otra palabra' : 'Change it for another word');
       await expect(page.getByTestId('MissingSwap')).toHaveCount(0);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
+  test(`composer (${language}): while «Proponer» works, the project banner is the request's, with Pausar, Reanudar and Cancelar as an extraction's`, async ({ page }) => {
+    const clipper = await startClipper('composer', language);
+    try {
+      await page.goto(clipper.launch);
+      await openProject(page);
+      await page.getByTestId('ProjectTabComposer').click();
+      await expect(page.getByTestId('ComposerRequestPill')).toHaveCount(0);
+      await page.getByTestId('ComposerRequest').fill(es ? 'Un chiste' : 'A joke');
+      await holdCompose(clipper);
+      await page.getByTestId('ComposerPropose').click();
+      const pill = page.getByTestId('ComposerRequestPill');
+      await expect(pill).toHaveText(es ? 'Componiendo · ronda 2 de 3' : 'Composing · round 2 of 3', { timeout: 15_000 });
+      // The extraction's pill and buttons and «Renombrar» give their place to the request's.
+      await expect(page.getByTestId('ExtractionPill')).toHaveCount(0);
+      await expect(page.getByTestId('RenameProject')).toHaveCount(0);
+      await expect(page.getByTestId('ResumeComposerRequest')).toHaveCount(0);
+      await page.getByTestId('PauseComposerRequest').click();
+      await expect(pill).toHaveText(es ? 'Composición en pausa · ronda 2 de 3' : 'Composing paused · round 2 of 3');
+      await expect(pill).toHaveClass(/warn/);
+      await expect(page.getByTestId('ComposerLiveStage')).toHaveText(es ? '● En pausa · el modelo local no está trabajando' : '● Paused · the local model is not working');
+      await expect(page.getByTestId('PauseComposerRequest')).toHaveCount(0);
+      await shot(page, `composer-banner-paused-${language}`);
+      await page.getByTestId('ResumeComposerRequest').click();
+      await expect(pill).toHaveText(es ? 'Componiendo · ronda 2 de 3' : 'Composing · round 2 of 3');
+      // «Cancelar»: the request ends without lines, and the banner is the extraction's again.
+      await page.getByTestId('CancelComposerRequest').click();
+      await expect(page.getByTestId('ComposerProposing')).toHaveCount(0, { timeout: 15_000 });
+      await expect(pill).toHaveCount(0);
+      await expect(page.getByTestId('Proposal')).toHaveCount(0);
+      await expect(page.getByTestId('ComposerPropose')).toBeEnabled();
+      clipper.process.stdin!.write('release-compose\n');
     } finally {
       await clipper.stop();
     }
@@ -680,7 +729,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(proposal.getByTestId('ProposalPlay')).not.toHaveClass(/on/);
       // «A la Biblioteca»: pending, without a category; the card says so and the Library counts it.
       await proposal.getByTestId('ProposalSave').click();
-      await expect(proposal.getByTestId('ProposalSent')).toHaveText(es ? 'Enviada a la Biblioteca, pendiente' : 'Sent to the Library, pending');
+      await expect(proposal.getByTestId('ProposalSent')).toHaveText(es ? 'Enviada a la Biblioteca, como dudosa' : 'Sent to the Library, doubtful');
       await expect(proposal.getByTestId('ProposalSave')).toBeDisabled();
       await expect(page.getByTestId('LibraryBadge')).toHaveText(String(badge + 1));
       // «Más» leaves out what was shown.
@@ -775,7 +824,7 @@ for (const language of ['es', 'en'] as const) {
       const saveRequest = page.waitForRequest(r => r.url().includes('/composer/save'));
       await page.getByTestId('ComposerSave').click();
       expect(((await saveRequest).postDataJSON() as { pieces: { endMs: number }[] }).pieces[1]!.endMs).toBe(endAfter);
-      await expect(page.getByTestId('ComposerEditorSaved')).toHaveText(es ? 'Enviada a la Biblioteca, pendiente' : 'Sent to the Library, pending');
+      await expect(page.getByTestId('ComposerEditorSaved')).toHaveText(es ? 'Enviada a la Biblioteca, como dudosa' : 'Sent to the Library, doubtful');
       await expect(page.getByTestId('LibraryBadge')).toHaveText(String(badge + 2));
       await page.getByTestId('ComposerBack').click();
       await expect(page.getByTestId('Proposal')).toHaveCount(3);

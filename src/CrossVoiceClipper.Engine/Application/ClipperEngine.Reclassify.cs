@@ -191,6 +191,8 @@ public sealed partial class ClipperEngine
             Reasons = reasons,
             State = reasons.Count == 0 ? ClipState.Published : ClipState.Pending,
             Model = model,
+            ModelReason = Reason(match.Reason),
+            CheckReason = Reason(match.CheckReason),
         };
     }
 }

@@ -176,9 +176,10 @@ internal static partial class ProjectStore
                 var current = ReadClipIn(connection, transaction, read.Id);
                 if (current is null || current.State != ClipState.Pending || current.Reviewed || !SameDecision(current, read)) continue;
                 Run(connection, transaction, """
-                    UPDATE clips SET category_id = $category, category_hash = $hash, state = $state, reasons = $reasons, model = $model
+                    UPDATE clips SET category_id = $category, category_hash = $hash, state = $state, reasons = $reasons, model = $model,
+                        model_reason = $mreason, check_reason = $creason
                     WHERE id = $id;
-                    """, ("$id", now.Id), ("$category", now.CategoryId), ("$hash", now.CategoryHash), ("$state", now.State.ToString()),
+                    """, ("$mreason", now.ModelReason), ("$creason", now.CheckReason), ("$id", now.Id), ("$category", now.CategoryId), ("$hash", now.CategoryHash), ("$state", now.State.ToString()),
                     ("$reasons", string.Join(',', now.Reasons)), ("$model", now.Model));
                 changed++;
             }

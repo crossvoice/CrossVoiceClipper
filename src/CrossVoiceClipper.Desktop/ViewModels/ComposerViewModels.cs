@@ -220,7 +220,8 @@ public sealed class PieceRow : ObservableObject
         {
             if (_owner.PiecesBusy) { Raise(); return; }
             var ts = TakeEdges.Start;
-            var start = Math.Clamp(_viewStart + value, Math.Max(0, ts - EdgeReachMs), Math.Max(Math.Max(0, ts - EdgeReachMs), Math.Min(ts + EdgeReachMs, _end - MinPieceMs)));
+            // D239: out at most 0.5 s from the take's own edge; in as far as the piece keeps 80 ms.
+            var start = Math.Clamp(_viewStart + value, Math.Max(0, ts - EdgeReachMs), Math.Max(Math.Max(0, ts - EdgeReachMs), _end - MinPieceMs));
             if (start == _start) return;
             _start = start;
             RaiseEdges();
@@ -234,7 +235,7 @@ public sealed class PieceRow : ObservableObject
         {
             if (_owner.PiecesBusy) { Raise(); return; }
             var te = TakeEdges.End;
-            var end = Math.Clamp(_viewStart + value, Math.Max(te - EdgeReachMs, _start + MinPieceMs), Math.Max(Math.Max(te - EdgeReachMs, _start + MinPieceMs), te + EdgeReachMs));
+            var end = Math.Clamp(_viewStart + value, _start + MinPieceMs, Math.Max(_start + MinPieceMs, te + EdgeReachMs));
             if (end == _end) return;
             _end = end;
             RaiseEdges();
@@ -389,11 +390,38 @@ public sealed class PieceRow : ObservableObject
     }
 }
 
+/// <summary>D242 (171 A with colours): a section of «Palabras»: its kind's name, how many words and its colour; no title when the kinds are not
+/// known yet.</summary>
+public sealed class WordGroup(string? kind, IReadOnlyList<InventoryWord> words) : ObservableObject(followLanguage: true)
+{
+    public const string Fluent = "fluent";
+    public string? Kind => kind;
+    public IReadOnlyList<InventoryWord> Words => words;
+    public bool HasTitle => kind is not null;
+    public string Title => kind is null ? "" : Loc.Text("Composer.Kinds." + kind);
+    public string CountText => words.Count.ToString("N0", Loc.Instance.Culture);
+    public Brush TitleBrush => InventoryWord.KindBrush(kind) ?? VoiceText.BrushOf("Clipper.Secondary");
+}
+
 /// <summary>A word of a character's inventory (157 C): bright when a run between pauses holds it, dim and dashed otherwise. D233 (169 A): a
-/// click puts a cuttable one in the line.</summary>
-public sealed class InventoryWord(InventoryWordDto dto, Action<string>? insert = null) : ObservableObject
+/// click puts a cuttable one in the line. D242: its kind's colour.</summary>
+public sealed class InventoryWord(InventoryWordDto dto, Action<string>? insert = null, string? kind = null) : ObservableObject
 {
     public InventoryWordDto Dto => dto;
+    public string? Kind => kind;
+
+    /// <summary>D242: nouns blue, verbs green, adjectives amber, pronouns violet; the others in the usual colours.</summary>
+    public static Brush? KindBrush(string? kind) => kind switch
+    {
+        WordKinds.Noun => VoiceText.BrushOf("Clipper.Accent"),
+        WordKinds.Verb => VoiceText.BrushOf("Clipper.Active"),
+        WordKinds.Adjective => VoiceText.BrushOf("Clipper.Warning"),
+        WordKinds.Pronoun => VoiceText.BrushOf("Clipper.Violet"),
+        _ => null,
+    };
+
+    public Brush FrameBrush => KindBrush(kind) ?? VoiceText.BrushOf("Clipper.Border");
+    public Brush TextBrush => KindBrush(kind) ?? VoiceText.BrushOf(dto.Cuttable ? "Clipper.Text" : "Clipper.Muted");
     public string Text => dto.Text;
     public bool Cuttable => dto.Cuttable;
     public string Tooltip => Loc.Format("Composer.Inventory.Count", ("word", dto.Text), ("count", dto.Count.ToString("N0", Loc.Instance.Culture)));
@@ -801,7 +829,8 @@ public static class ComposerLiveText
     /// <summary>«Escribiendo la ronda 2», «Revisando la ronda 2», or «Pidiendo frases al modelo local…» before the first round.</summary>
     /// D232: «Preparando el material de Bender…» once per character, «Escribiendo las ideas · ronda 2», «Montando las frases · ronda 2».
     public static string Stage(ComposerProgressDto? progress) =>
-        progress is not { Running: true } || progress.Round == 0 ? Loc.Text("Composer.Proposing")
+        progress is { Running: true, Paused: true } ? Loc.Text("Composer.Live.Paused")
+        : progress is not { Running: true } || progress.Round == 0 ? Loc.Text("Composer.Proposing")
         : progress.Stage == ComposerStages.Preparing ? Loc.Format("Composer.Live.Preparing", ("voice", progress.VoiceName ?? ""))
         : Loc.Format(progress.Stage switch
         {
@@ -908,10 +937,15 @@ public sealed class ComposerViewModel : ObservableObject
         _project = project;
         AudioSource = request => shell.Client.ComposedAudioAsync(project.Item.Id, request);
         InventorySource = voice => shell.Client.InventoryAsync(project.Item.Id, voice);
+        KindsSource = voice => shell.Client.WordKindsAsync(project.Item.Id, voice);
         CopyAudio = (item, start, length, stop) => shell.Client.AudioAsync(project.Item.Id, item, start, length, stop);
         ProposeCommand = new RelayCommand(() => _ = ProposeAsync(again: false), () => CanPropose);
         OtherThreeCommand = new RelayCommand(() => _ = ProposeAsync(again: true), () => CanPropose && _proposed);
         WriteCommand = new RelayCommand(() => OpenEditor((ComposedLineDto?)null, null), () => _character is not null);
+        // The project banner's buttons while a request runs, as an extraction's.
+        PauseRequestCommand = new RelayCommand(async () => await ChangeRequestAsync(id => shell.Client.PauseComposerAsync(id)), () => _proposing);
+        ResumeRequestCommand = new RelayCommand(async () => await ChangeRequestAsync(id => shell.Client.ResumeComposerAsync(id)), () => _proposing);
+        CancelRequestCommand = new RelayCommand(async () => await ChangeRequestAsync(id => shell.Client.CancelComposerAsync(id)), () => _proposing);
         ShowModelsCommand = shell.ShowModelsCommand;
         _player.Ended += () => SetPlaying(null);
         _player.Failed += ex =>
@@ -936,6 +970,8 @@ public sealed class ComposerViewModel : ObservableObject
 
     /// <summary>Where a character's inventory comes from; the off-screen renders give illustrative ones.</summary>
     public Func<Guid, Task<InventoryDto>> InventorySource { get; set; }
+    /// <summary>D242: where the words' kinds come from; the off-screen renders give fixed ones.</summary>
+    public Func<Guid, Task<WordKindsDto>> KindsSource { get; set; }
 
     /// <summary>162 C: a file's audio copy for a piece's edges waveform, as the Library reads it.</summary>
     public Func<Guid, long, long, CancellationToken, Task<byte[]>> CopyAudio { get; set; }
@@ -946,6 +982,8 @@ public sealed class ComposerViewModel : ObservableObject
     public int CharacterCount => Characters.Count;
     public ObservableCollection<ProposalCard> Proposals { get; } = [];
     public ObservableCollection<InventoryWord> Words { get; } = [];
+    /// <summary>D242 (171 A with colours): «Palabras» by kind, each section in its colour; the words said only in fluent speech last.</summary>
+    public ObservableCollection<WordGroup> WordGroups { get; } = [];
     public ICommand ProposeCommand { get; }
     public ICommand OtherThreeCommand { get; }
     public ICommand WriteCommand { get; }
@@ -995,8 +1033,53 @@ public sealed class ComposerViewModel : ObservableObject
         private set
         {
             if (!Set(ref _proposing, value)) return;
+            if (!value) _requestPaused = false;
             RaiseProposals();
+            RaiseBanner();
+            _project.Extraction?.OnComposerChanged();
             CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    // ------------------------------------------------------------------ the project banner while a request runs
+
+    bool _requestPaused;
+    int _bannerRound, _bannerRounds;
+
+    public ICommand PauseRequestCommand { get; }
+    public ICommand ResumeRequestCommand { get; }
+    public ICommand CancelRequestCommand { get; }
+    public bool ShowRequestPause => _proposing && !_requestPaused;
+    public bool ShowRequestResume => _proposing && _requestPaused;
+    public string RequestPillText => _bannerRounds == 0 ? Loc.Text("Composer.Banner.Starting")
+        : Loc.Format(_requestPaused ? "Composer.Banner.Paused" : "Composer.Banner.Running", ("round", Math.Max(1, _bannerRound)), ("rounds", _bannerRounds));
+    public PillKind RequestPillKind => _requestPaused ? PillKind.Warn : PillKind.Info;
+
+    void RaiseBanner()
+    {
+        foreach (var name in new[] { nameof(ShowRequestPause), nameof(ShowRequestResume), nameof(RequestPillText), nameof(RequestPillKind) }) Raise(name);
+    }
+
+    /// <summary>What the Host says of the running request, whichever character it is for.</summary>
+    void ApplyBanner(ComposerProgressDto live)
+    {
+        if (!live.Running) return;
+        _requestPaused = live.Paused;
+        _bannerRound = live.Round;
+        _bannerRounds = live.Rounds;
+        RaiseBanner();
+        Raise(nameof(LiveStageText));
+    }
+
+    async Task ChangeRequestAsync(Func<Guid, Task<ComposerProgressDto>> change)
+    {
+        try
+        {
+            ApplyBanner(await change(ProjectId));
+        }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
         }
     }
 
@@ -1053,6 +1136,8 @@ public sealed class ComposerViewModel : ObservableObject
         {
             var result = await _shell.Client.ProposeAsync(ProjectId, new ComposerProposeRequest(character.VoiceId, _request.Trim(), exclude));
             if (stamp != _proposeStamp || _character?.VoiceId != character.VoiceId) return;
+            // «Cancelar» in the banner: nothing is shown, as before «Proponer».
+            if (result.Cancelled) return;
             _proposalsModel = result.Model;
             foreach (var line in result.Proposals) Proposals.Add(new ProposalCard(this, line, line.Key));
             _shown.AddRange(result.Proposals.Select(l => l.Key).Where(k => !_shown.Contains(k)));
@@ -1092,6 +1177,7 @@ public sealed class ComposerViewModel : ObservableObject
         {
             var live = await _shell.Client.ComposerProgressAsync(ProjectId);
             if (ticket != _liveTicket || !_proposing) return;
+            ApplyBanner(live);
             if (live.Running && live.VoiceId == _character?.VoiceId) ShowLive(live);
         }
         catch (HostApiException)
@@ -1220,6 +1306,7 @@ public sealed class ComposerViewModel : ObservableObject
     {
         if (_wordsTab == words) return;
         _wordsTab = words;
+        if (words) _ = LoadKindsAsync();
         foreach (var name in new[] { nameof(IsPhrasesTab), nameof(IsWordsTab), nameof(SearchHint), nameof(NoMatch) }) Raise(name);
     }
 
@@ -1298,6 +1385,9 @@ public sealed class ComposerViewModel : ObservableObject
     public void ShowInventory(InventoryDto inventory)
     {
         _inventory = inventory;
+        // D242: the kinds follow the inventory; a word new to it is tagged when «Palabras» shows.
+        if (_kinds?.VoiceId != inventory.VoiceId || _kindsVersion != inventory.Version) _kindsStale = true;
+        if (_wordsTab) _ = LoadKindsAsync();
         _runs = (inventory.Phrases ?? []).Select(p => new InventoryRun(this, p)).ToList();
         FilterWords();
         FilterPhrases();
@@ -1311,10 +1401,68 @@ public sealed class ComposerViewModel : ObservableObject
         foreach (var word in _inventory?.Words ?? [])
         {
             if (!word.Cuttable && !_showFluent) continue;
-            var row = new InventoryWord(word, Insert);
+            var kind = word.Cuttable && _kinds?.VoiceId == _inventory!.VoiceId ? _kinds.Kinds.GetValueOrDefault(word.Text) : null;
+            var row = new InventoryWord(word, Insert, kind);
             if (terms.Length == 0 || terms.Any(t => row.Plain.Contains(t, StringComparison.Ordinal))) Words.Add(row);
         }
+        BuildWordGroups();
         Raise(nameof(NoMatch));
+    }
+
+    // ------------------------------------------------------------------ D242: the words by kind
+
+    WordKindsDto? _kinds;
+    string? _kindsVersion;
+    bool _kindsStale = true;
+    bool _kindsLoading;
+
+    void BuildWordGroups()
+    {
+        WordGroups.Clear();
+        var known = _kinds is not null && _kinds.VoiceId == _inventory?.VoiceId;
+        if (!known)
+        {
+            if (Words.Count > 0) WordGroups.Add(new WordGroup(null, Words.ToList()));
+        }
+        else
+        {
+            foreach (var kind in WordKinds.All)
+                if (Words.Where(w => w.Cuttable && w.Kind == kind).ToList() is { Count: > 0 } list) WordGroups.Add(new WordGroup(kind, list));
+            if (Words.Where(w => !w.Cuttable).ToList() is { Count: > 0 } fluent) WordGroups.Add(new WordGroup(WordGroup.Fluent, fluent));
+        }
+        Raise(nameof(KindsNote));
+        Raise(nameof(HasKindsNote));
+    }
+
+    /// <summary>«Ordenando las palabras por tipo…» while the model tags them; «…cuando no se esté extrayendo» when it could not.</summary>
+    public string KindsNote => _kindsLoading ? Loc.Text("Composer.Kinds.Tagging")
+        : _kinds is { Tagged: false } && _kinds.VoiceId == _inventory?.VoiceId ? Loc.Text("Composer.Kinds.Later") : "";
+    public bool HasKindsNote => KindsNote.Length > 0;
+
+    async Task LoadKindsAsync()
+    {
+        if (_inventory is not { } inventory || _kindsLoading || (!_kindsStale && _kinds?.VoiceId == inventory.VoiceId && _kinds.Tagged)) return;
+        _kindsLoading = true;
+        _kindsStale = false;
+        Raise(nameof(KindsNote));
+        Raise(nameof(HasKindsNote));
+        try
+        {
+            var kinds = await KindsSource(inventory.VoiceId);
+            if (_inventory?.VoiceId != inventory.VoiceId) return;
+            _kinds = kinds;
+            _kindsVersion = inventory.Version;
+        }
+        catch (HostApiException)
+        {
+            // The words stay in one list; the next time «Palabras» shows they are asked again.
+            _kindsStale = true;
+        }
+        finally
+        {
+            _kindsLoading = false;
+            FilterWords();
+        }
     }
 
     void FilterPhrases()

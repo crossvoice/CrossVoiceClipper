@@ -47,6 +47,7 @@ the buttons of `n2.8`, was drawn on 2026-12-11; I went with C in the style of th
 | 168 | The Compositor while the model works | [A live console](png/168-compositor-A-consola-en-directo.png) | [Proposals as they come](png/168-compositor-B-propuestas-segun-llegan.png) | [A summary by stage](png/168-compositor-C-resumen-por-etapas.png) | **A** |
 | 169 | The inventory shows what can be used | [Phrases and words, usable only](png/169-inventario-A-frases-y-palabras.png) | [It follows the line](png/169-inventario-B-sigue-a-la-frase.png) | [By size, grey words open their runs](png/169-inventario-C-por-tamano.png) | **A** |
 | 170 | Files that leave a watched folder | [A notice and «⋯» per file](png/170-fuera-A-aviso-y-menu.png) | [Seasons with check boxes](png/170-fuera-B-temporadas-con-casillas.png) | [A filter and multiple selection](png/170-fuera-C-filtro-y-seleccion.png) | **C** |
+| 171 | The loose words by kind (after N2) | [Sections per kind](png/171-palabras-A-secciones.png) | [A filter by kind](png/171-palabras-B-filtro-por-tipo.png) | [Colour per kind, the legend filters](png/171-palabras-C-color-por-tipo.png) | **A**, with C's colours (D242) |
 | 170 | (all three) Keep or remove what left | [The dialog](png/170-fuera-dialogo-mantener-o-quitar.png) | — | — | **with C** |
 
 ## Alternatives

@@ -16,7 +16,7 @@ import { ClipWave } from './ClipWave';
 import { MinFragmentMs, type ClipDraft } from './editor';
 import { NoCategory, RetiredCategory, SoundsKind, SpeechKind, type LibraryModel, type StateFilter } from './model';
 import {
-  category, character, decisions, editorReason, mainReason, meta, plainCategory, seconds, showReviewed, stateColor, stateText, title, under, underMuted,
+  category, character, decisions, editorReason, mainReason, meta, reason as reasonText, plainCategory, seconds, showReviewed, stateColor, stateText, title, under, underMuted,
 } from './text';
 
 const EditorWidthKey = 'clipper.libraryEditorWidth';
@@ -141,6 +141,12 @@ function Filters({ model }: { model: LibraryModel }) {
           <option value="">{t('Clips.Filter.AllKinds')}</option>
           <option value={SpeechKind}>{t('Clips.Filter.Speech')}</option>
           <option value={SoundsKind}>{t('Clips.Filter.Sounds')}</option>
+        </select>
+        {/* D241: why a doubtful clip waits. */}
+        <select className="field" value={model.reason ?? ''} onChange={e => model.setReason(e.target.value || null)} onKeyDown={keepEscape}
+          aria-label={t('Clips.Filter.AllReasons')} data-testid="LibraryReason">
+          <option value="">{t('Clips.Filter.AllReasons')}</option>
+          {model.reasons.map(r => <option key={r} value={r}>{reasonText(r)}</option>)}
         </select>
       </div>
       {model.hasDue && (
@@ -317,12 +323,16 @@ function Coverage({ model }: { model: LibraryModel }) {
   const categories = model.coverageColumns;
   const rows = model.coverage;
   const template = `minmax(120px, 1.3fr) repeat(${rows.length}, minmax(0, 1fr))`;
-  const most = Math.max(1, ...rows.flatMap(r => r.cells.map(c => c.real + c.composed)));
+  const most = Math.max(1, ...rows.flatMap(r => r.cells.map(c => c.real + c.doubtful + c.composed)));
+  // «Clips reales · +dudosos · +compuestas dudosas»: each «+» part in its cell number's colour.
+  const legend = t('Clips.Coverage.Legend').split(/(?=\+)/);
   return (
     <div className="panel library-table" data-testid="LibraryCoverage">
       <div className="spread" style={{ marginBottom: 10 }}>
         <ViewSwitch model={model} />
-        <span className="small secondary">{t('Clips.Coverage.Legend')}</span>
+        <span className="small secondary" data-testid="CoverageLegend">
+          {legend[0]}{legend[1] !== undefined && <span className="warning-text">{legend[1]}</span>}{legend[2] !== undefined && <span className="violet-text">{legend[2]}</span>}
+        </span>
       </div>
       {rows.length === 0 ? <div className="small muted">{t('Clips.Coverage.Empty')}</div> : (
         <div className="coverage-scroll">
@@ -336,15 +346,16 @@ function Coverage({ model }: { model: LibraryModel }) {
               {rows.map(row => {
                 const cell = row.cells[k]!;
                 const selected = model.cell?.voiceId === row.voiceId && model.cell.categoryId === cell.categoryId;
-                const count = cell.real + cell.composed;
+                const count = cell.real + cell.doubtful + cell.composed;
                 const empty = count === 0;
                 // A light heat by how many clips the cell has, the most in the table at its strongest.
                 const heat = empty || selected ? undefined : { background: `rgba(88, 166, 255, ${(0.06 + 0.24 * count / most).toFixed(3)})` };
                 return (
                   <button key={row.voiceId} type="button" className={'coverage-cell' + (selected ? ' on' : '')} disabled={empty} style={heat}
                     onClick={() => model.chooseCell({ voiceId: row.voiceId, categoryId: cell.categoryId })} data-testid="CoverageCell" data-category={cell.categoryId}
-                    data-voice={row.voiceId} data-real={cell.real} data-composed={cell.composed} aria-pressed={selected}>
-                    {empty ? <span className="muted">—</span> : <>{number(cell.real)}{cell.composed > 0 && <span className="violet-text"> +{number(cell.composed)}</span>}</>}
+                    data-voice={row.voiceId} data-real={cell.real} data-doubtful={cell.doubtful} data-composed={cell.composed} aria-pressed={selected}>
+                    {empty ? <span className="muted">—</span> : <>{number(cell.real)}{cell.doubtful > 0 && <span className="warning-text"> +{number(cell.doubtful)}</span>}
+                      {cell.composed > 0 && <span className="violet-text"> +{number(cell.composed)}</span>}</>}
                   </button>
                 );
               })}
@@ -377,7 +388,8 @@ function CoveragePanel({ model }: { model: LibraryModel }) {
         <div className="spread">
           <span className="clip-editor-title" data-testid="CoverageCellTitle">{tf('Clips.Coverage.Cell', { voice, category })}</span>
           <span className="small secondary" data-testid="CoverageCellCounts">
-            {tf('Clips.Coverage.Counts', { real: number(clips.filter(c => c.state === 'Published').length), composed: number(clips.filter(c => c.state === 'Pending').length) })}
+            {tf('Clips.Coverage.Counts', { real: number(clips.filter(c => c.state === 'Published').length),
+              doubtful: number(clips.filter(c => !c.composed && c.state === 'Pending').length), composed: number(clips.filter(c => c.composed && c.state === 'Pending').length) })}
           </span>
         </div>
         <div style={{ marginTop: 12 }}>
@@ -385,7 +397,7 @@ function CoveragePanel({ model }: { model: LibraryModel }) {
             <div key={clip.id} className={'coverage-clip' + (clip.id === model.coverageClip ? ' on' : '')} onClick={() => model.chooseCoverageClip(clip.id)}
               role="button" tabIndex={0} aria-pressed={clip.id === model.coverageClip}
               onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); model.chooseCoverageClip(clip.id); } }}
-              data-testid="CoverageClip" data-clip={clip.id} data-state={clip.state}>
+              data-testid="CoverageClip" data-clip={clip.id} data-state={clip.state} data-composed={clip.composed}>
               <PlayButton playing={model.isPlaying(clip.id)} onClick={() => model.playCoverage(clip.id)} testId="CoverageClipPlay" top />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="strong clip-title">{title(clip)}</div>
@@ -517,6 +529,11 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
             <span key={i} className="decision"><Icon name={DecisionIcon[line.kind][0]} size={13} color={DecisionIcon[line.kind][1]} /><span>{line.text}</span></span>
           ))}
         </div>
+        {/* D241: the language model's own words for its category and its check, in English as it wrote them. */}
+        {clip.modelReason !== null && <div className="small secondary" style={{ marginTop: 6 }} data-testid="ClipDetailModelReason">{tf('Clips.Detail.ModelReason', { reason: clip.modelReason })}</div>}
+        {clip.checkReason !== null && <div className="small secondary" style={{ marginTop: 3 }} data-testid="ClipDetailCheckReason">{tf('Clips.Detail.CheckReason', { reason: clip.checkReason })}</div>}
+        {!clip.composed && clip.kind === 'Speech' && clip.modelReason === null && clip.checkReason === null
+          && <div className="small muted" style={{ marginTop: 6 }} data-testid="ClipDetailNoReason">{t('Clips.Detail.NoReason')}</div>}
       </div>
 
       <div className="clip-editor-foot">

@@ -263,7 +263,7 @@ Per project:
   project, and its suggestions learn from every confirmation and rejection. Voices are not shared
   between projects.
 - **Clip:** a proposed or published fragment, with a state: pending, approved or
-  rejected. A pending clip shows the model that classified it. After a change of the
+  rejected. The interface calls a pending clip «dudoso» («doubtful», D240). A pending clip shows the model that classified it. After a change of the
   global model, reclassifying a project's pending clips is an explicit action (D22).
 
 ## 7. Out of scope until decided

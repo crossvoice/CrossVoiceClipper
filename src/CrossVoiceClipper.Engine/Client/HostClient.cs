@@ -275,11 +275,23 @@ public sealed class HostClient : IDisposable
     public Task<ComposerDto> ComposerAsync(Guid id, CancellationToken ct = default) => Get<ComposerDto>($"api/projects/{id:D}/composer", ct);
     public Task<InventoryDto> InventoryAsync(Guid id, Guid voiceId, CancellationToken ct = default) =>
         Get<InventoryDto>($"api/projects/{id:D}/composer/voices/{voiceId:D}/inventory", ct);
+    /// <summary>D242: the kinds of a character's loose words; the first time it may load the language model, so it is a long call.</summary>
+    public Task<WordKindsDto> WordKindsAsync(Guid id, Guid voiceId, CancellationToken ct = default) =>
+        Send<WordKindsDto>(HttpMethod.Get, $"api/projects/{id:D}/composer/voices/{voiceId:D}/word-kinds", null, ct, _stream);
     public Task<ComposerProposalsDto> ProposeAsync(Guid id, ComposerProposeRequest request, CancellationToken ct = default) =>
         Send<ComposerProposalsDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/propose", request, ct, _stream);
     /// <summary>D229: the project's running Compositor request, for its live console.</summary>
     public Task<ComposerProgressDto> ComposerProgressAsync(Guid id, CancellationToken ct = default) =>
         Get<ComposerProgressDto>($"api/projects/{id:D}/composer/progress", ct);
+
+    public Task<ComposerProgressDto> PauseComposerAsync(Guid id, CancellationToken ct = default) =>
+        Send<ComposerProgressDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/pause", null, ct);
+
+    public Task<ComposerProgressDto> ResumeComposerAsync(Guid id, CancellationToken ct = default) =>
+        Send<ComposerProgressDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/resume", null, ct);
+
+    public Task<ComposerProgressDto> CancelComposerAsync(Guid id, CancellationToken ct = default) =>
+        Send<ComposerProgressDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/cancel", null, ct);
     public Task<ComposedLineDto> CoverLineAsync(Guid id, ComposerLineRequest request, CancellationToken ct = default) =>
         Send<ComposedLineDto>(HttpMethod.Post, $"api/projects/{id:D}/composer/cover", request, ct);
     /// <summary>A line's montage: 48 kHz mono 16-bit samples, at most 30 s.</summary>

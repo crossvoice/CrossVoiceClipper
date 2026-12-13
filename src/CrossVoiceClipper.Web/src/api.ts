@@ -18,7 +18,7 @@ import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfile
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
 import type {
-  ComposedLineDto, ComposedPieceRef, ComposerConsoleDto, ComposerDto, ComposerMontageRequest, ComposerProgressDto, ComposerProposalsDto, InventoryDto,
+  ComposedLineDto, ComposedPieceRef, ComposerConsoleDto, ComposerDto, ComposerMontageRequest, ComposerProgressDto, ComposerProposalsDto, InventoryDto, WordKindsDto,
 } from './generated/contracts';
 
 export class ApiError extends Error {
@@ -330,6 +330,7 @@ export const api = {
   // N2: the phrase composer (D212): the Compositor, a composed clip's takes, the project's override and the first-use notice.
   composer: (id: string) => get<ComposerDto>(`projects/${id}/composer`),
   inventory: (id: string, voiceId: string) => get<InventoryDto>(`projects/${id}/composer/voices/${voiceId}/inventory`),
+  wordKinds: (id: string, voiceId: string) => get<WordKindsDto>(`projects/${id}/composer/voices/${voiceId}/word-kinds`),
   propose: (id: string, voiceId: string, request: string, exclude: string[] | null) =>
     post<ComposerProposalsDto>(`projects/${id}/composer/propose`, { voiceId, request, exclude }),
   coverLine: (id: string, voiceId: string, text: string) => post<ComposedLineDto>(`projects/${id}/composer/cover`, { voiceId, text }),
@@ -340,6 +341,9 @@ export const api = {
   composerConsole: (id: string) => get<ComposerConsoleDto>(`projects/${id}/composition/console`),
   /** D229: the running Compositor request, for its live console. */
   composerProgress: (id: string) => get<ComposerProgressDto>(`projects/${id}/composer/progress`),
+  pauseComposer: (id: string) => post<ComposerProgressDto>(`projects/${id}/composer/pause`),
+  resumeComposer: (id: string) => post<ComposerProgressDto>(`projects/${id}/composer/resume`),
+  cancelComposer: (id: string) => post<ComposerProgressDto>(`projects/${id}/composer/cancel`),
   /** D217: the automatic pass's pending lines go and the pass composes again. */
   /** D217: every character's pass composed again, or only <voiceId>'s. */
   recompose: (id: string, voiceId?: string) =>

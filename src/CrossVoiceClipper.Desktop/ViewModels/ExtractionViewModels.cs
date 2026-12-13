@@ -494,17 +494,23 @@ public sealed class ExtractionViewModel : ObservableObject
 
     // ------------------------------------------------------------------ project banner
 
-    public bool ShowPause => IsRunning && (!IsFinished || IsComposing);
-    public bool ShowResume => IsPaused;
-    public bool ShowCancel => IsPaused || IsRunning && (!IsFinished || IsComposing);
-    public bool ShowLibrary => IsFinished && DoneCount > 0 && !IsComposing;
+    /// <summary>The GPU does one thing at a time: while the Compositor's request runs, the banner is the request's, and the extraction
+    /// waits paused.</summary>
+    bool Held => _project.Composer?.IsProposing == true;
+    public bool ShowPause => !Held && IsRunning && (!IsFinished || IsComposing);
+    public bool ShowResume => !Held && IsPaused;
+    public bool ShowCancel => !Held && (IsPaused || IsRunning && (!IsFinished || IsComposing));
+    public bool ShowLibrary => !Held && IsFinished && DoneCount > 0 && !IsComposing;
     /// <summary>s8.3: a finished extraction with failed files offers to try them all again, not only row by row.</summary>
-    public bool ShowRetryFailed => IsFinished && FailedCount > 0;
+    public bool ShowRetryFailed => !Held && IsFinished && FailedCount > 0;
     public string RetryFailedText => Loc.Plural("Extraction.RetryFailed", FailedCount);
     /// <summary>«Renombrar» gives its place to the extraction's buttons (61 A); the «⋯» menu keeps it.</summary>
-    public bool ShowRename => !IsActive;
+    public bool ShowRename => !IsActive && !Held;
 
-    public bool HasPill => IsActive;
+    public bool HasPill => IsActive && !Held;
+
+    /// <summary>The Compositor's request started or ended: the banner changes hands.</summary>
+    public void OnComposerChanged() => Raise(string.Empty);
     public string PillText
     {
         get

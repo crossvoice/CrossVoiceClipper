@@ -74,7 +74,8 @@ export const MontageMaxMs = 600_000;
 
 // ------------------------------------------------------------------ D219, 162 C: a piece's edges by hand
 
-/** An edge stays within this of its take's own edge, and a piece keeps at least this much. «Con contexto» shows this much around the take. */
+/** An edge moves out at most this from its take's own edge (in, as far as the piece keeps MinPieceMs, D239). «Con contexto» shows this much
+ * around the take. */
 export const EdgeReachMs = 500;
 export const MinPieceMs = 80;
 
@@ -83,18 +84,19 @@ export type Edge = 'start' | 'end';
 /** Whether a piece shows «Bordes», and with «Con contexto». */
 export type EdgePanelState = { open: boolean; context: boolean };
 
-/** The edges with one of them dragged to <ms>, kept within the take's reach, at or after 0 and with the piece at least 80 ms long. */
+/** The edges with one of them dragged to <ms>: out at most 0.5 s past the take's own edge, at or after 0, and in as far as the piece keeps
+ * 80 ms (D239). */
 export function dragged(take: ComposedTakeDto, edges: Edges, edge: Edge, ms: number): Edges {
   const fit = (value: number, low: number, high: number) => (low > high ? value : Math.min(Math.max(value, low), high));
   return edge === 'start'
-    ? { ...edges, startMs: fit(Math.round(ms), Math.max(0, take.startMs - EdgeReachMs), Math.min(take.startMs + EdgeReachMs, edges.endMs - MinPieceMs)) }
-    : { ...edges, endMs: fit(Math.round(ms), Math.max(take.endMs - EdgeReachMs, edges.startMs + MinPieceMs), take.endMs + EdgeReachMs) };
+    ? { ...edges, startMs: fit(Math.round(ms), Math.max(0, take.startMs - EdgeReachMs), edges.endMs - MinPieceMs) }
+    : { ...edges, endMs: fit(Math.round(ms), edges.startMs + MinPieceMs, take.endMs + EdgeReachMs) };
 }
 
-/** Edges a hand can give this take: both within its reach, at or after 0, and the piece at least 80 ms long. */
+/** Edges a hand can give this take: at or after 0, out at most 0.5 s past its own edges, and the piece at least 80 ms long. */
 export function withinReach(take: ComposedTakeDto, edges: Edges): boolean {
   return edges.startMs >= 0 && edges.endMs - edges.startMs >= MinPieceMs
-    && Math.abs(edges.startMs - take.startMs) <= EdgeReachMs && Math.abs(edges.endMs - take.endMs) <= EdgeReachMs;
+    && edges.startMs >= take.startMs - EdgeReachMs && edges.endMs <= take.endMs + EdgeReachMs;
 }
 
 /** What the edges panel shows of the piece's file: «Clip», the take and the edges; «Con contexto», 0.5 s around the take. */
@@ -118,6 +120,7 @@ export type LiveRow = { kind: 'round' | 'idea' | 'line'; text: string; tone: '' 
 /** The stage over the console: «Escribiendo la ronda 2», «Revisando la ronda 2», or «Pidiendo frases al modelo local…» before the first
  * round. D232: «Preparando el material de Bender…» once per character, «Escribiendo las ideas · ronda 2», «Montando las frases · ronda 2». */
 export function liveStage(progress: ComposerProgressDto | null): string {
+  if (progress?.running && progress.paused) return t('Composer.Live.Paused');
   if (!progress?.running || progress.round === 0) return t('Composer.Proposing');
   const round = { round: number(progress.round) };
   switch (progress.stage) {

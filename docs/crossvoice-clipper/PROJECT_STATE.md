@@ -1,5 +1,15 @@
 # Project state
 
+## Corrections after N2 · 2026-12-13 · done (D243)
+
+From my use of `n2.25` on my real projects: a Compositor request I can pause, resume and cancel from the project banner, and never
+beside an extraction (D238); a piece's edges that move in freely (D239); «dudoso» instead of «pendiente», with the doubtful real
+clips in «Cobertura» (D240); the language model's reasons kept with each clip (project schema 12) and the Library filtered by reason
+(D241); the Compositor's loose words by kind, tagged by the local model (D242, 171 A with colours). Candidate `n2.27`: the suite
+(363) and the 83 Playwright checks pass; I used it on «Rick and Mory» and saw the words by kind in the Desktop. My project databases
+were backed up in `.local/backup-before-n2.26-real-20261213` before `n2.26` migrated them. Not checked: the Linux candidate; the
+Desktop's banner and reason filter only in my own use.
+
 ## 1.0.1 · 2026-12-10 · published
 
 N1, the cuBLAS fix and the Visual C++ runtime (D210), tag `v1.0.1` on `45b50a3`. The signed setup and the Linux package are on the

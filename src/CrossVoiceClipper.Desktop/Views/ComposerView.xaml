@@ -431,24 +431,42 @@
           <!-- «Palabras». -->
           <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
                         Visibility="{Binding IsWordsTab, Converter={x:Static ui:Converters.TrueToVisible}}">
-            <ItemsControl ItemsSource="{Binding Words}" Focusable="False" AutomationProperties.AutomationId="ComposerInventoryWords">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Button Command="{Binding InsertCommand}" Margin="0,0,8,8" ToolTip="{Binding Tooltip}" ToolTipService.ShowOnDisabled="True" Cursor="Hand"
-                          FocusVisualStyle="{StaticResource Clipper.FocusVisual}">
-                    <Button.Template>
-                      <ControlTemplate TargetType="Button">
-                        <Grid Background="Transparent">
-                          <Rectangle Style="{StaticResource WordFrame}"/>
-                          <TextBlock Text="{Binding Text}" Style="{StaticResource WordText}"/>
-                        </Grid>
-                      </ControlTemplate>
-                    </Button.Template>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <StackPanel>
+              <!-- D242: «Ordenando las palabras por tipo…», or why they are not sorted yet. -->
+              <TextBlock Text="{Binding KindsNote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"
+                         Visibility="{Binding HasKindsNote, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ComposerKindsNote"/>
+              <!-- D242 (171 A with colours): a section per kind, each word in its kind's colour. -->
+              <ItemsControl ItemsSource="{Binding WordGroups}" Focusable="False" AutomationProperties.AutomationId="ComposerInventoryWords">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Margin="0,0,0,6">
+                      <Grid Margin="0,0,0,6" Visibility="{Binding HasTitle, Converter={x:Static ui:Converters.TrueToVisible}}">
+                        <TextBlock Text="{Binding Title}" Foreground="{Binding TitleBrush}" FontSize="13" FontWeight="SemiBold" AutomationProperties.AutomationId="ComposerKindTitle"/>
+                        <TextBlock Text="{Binding CountText}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12" HorizontalAlignment="Right"/>
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Words}" Focusable="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Button Command="{Binding InsertCommand}" Margin="0,0,8,8" ToolTip="{Binding Tooltip}" ToolTipService.ShowOnDisabled="True" Cursor="Hand"
+                                    FocusVisualStyle="{StaticResource Clipper.FocusVisual}" AutomationProperties.AutomationId="ComposerWord">
+                              <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                  <Grid Background="Transparent">
+                                    <Rectangle Style="{StaticResource WordFrame}" Stroke="{Binding FrameBrush}"/>
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource WordText}" Foreground="{Binding TextBrush}"/>
+                                  </Grid>
+                                </ControlTemplate>
+                              </Button.Template>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </ScrollViewer>
           <Border Grid.Row="6" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,8,0,0">
             <CheckBox Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding ShowFluent}" AutomationProperties.AutomationId="ComposerShowFluent">

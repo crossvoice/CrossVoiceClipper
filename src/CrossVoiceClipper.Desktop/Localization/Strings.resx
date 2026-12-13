@@ -1136,7 +1136,7 @@ Your clips.</value></data>
   <data name="Event.extraction.paused" xml:space="preserve"><value>Extraction paused</value></data>
   <data name="Event.extraction.resumed" xml:space="preserve"><value>Extraction resumed</value></data>
   <data name="Event.extraction.cancelled" xml:space="preserve"><value>Extraction cancelled</value></data>
-  <data name="Event.extraction.item_done" xml:space="preserve"><value>Source extracted: {name} ({published} published, {pending} pending)</value></data>
+  <data name="Event.extraction.item_done" xml:space="preserve"><value>Source extracted: {name} ({published} published, {pending} doubtful)</value></data>
   <data name="Event.extraction.item_retried" xml:space="preserve"><value>Something failed while extracting a source; it is extracted again</value></data>
   <data name="Event.extraction.failed_retried" xml:space="preserve"><value>Every source that could not be extracted is extracted again</value></data>
   <data name="Event.extraction.translation_failed" xml:space="preserve"><value>The clips of {name} couldn't be translated; their original text stays</value></data>
@@ -1173,11 +1173,11 @@ Your clips.</value></data>
   <data name="Extraction.Noise.On" xml:space="preserve"><value>Noise reduction on</value></data>
   <data name="Extraction.Noise.Off" xml:space="preserve"><value>Noise reduction off</value></data>
   <data name="Extraction.Noise.OnText" xml:space="preserve"><value>Clips with music or noise behind them and phrases marked «noisy» are cleaned.</value></data>
-  <data name="Extraction.Noise.OffText" xml:space="preserve"><value>Clips with music or noise behind them will stay pending. It is turned on in Project settings.</value></data>
+  <data name="Extraction.Noise.OffText" xml:space="preserve"><value>Clips with music or noise behind them will stay doubtful. It is turned on in Project settings.</value></data>
   <data name="Extraction.Explain.Before" xml:space="preserve"><value>Clipper looks in each source for the phrases and sounds that fit your categories. </value></data>
   <data name="Extraction.Explain.Safe" xml:space="preserve"><value>Safe clips publish by themselves</value></data>
   <data name="Extraction.Explain.Middle" xml:space="preserve"><value>; doubtful ones stay </value></data>
-  <data name="Extraction.Explain.Pending" xml:space="preserve"><value>pending</value></data>
+  <data name="Extraction.Explain.Pending" xml:space="preserve"><value>doubtful</value></data>
   <data name="Extraction.Explain.After" xml:space="preserve"><value> in the Library, with the reason. You can pause whenever you want.</value></data>
   <data name="Extraction.Start" xml:space="preserve"><value>Extract</value></data>
   <data name="Extraction.Estimate" xml:space="preserve"><value>About {time} for {sources} on this graphics card</value></data>
@@ -1228,8 +1228,8 @@ Your clips.</value></data>
   <data name="Extraction.Row.Done" xml:space="preserve"><value>{published} · {pending}</value></data>
   <data name="Extraction.Row.Published.One" xml:space="preserve"><value>1 published</value></data>
   <data name="Extraction.Row.Published.Other" xml:space="preserve"><value>{count} published</value></data>
-  <data name="Extraction.Row.Pending.One" xml:space="preserve"><value>1 pending</value></data>
-  <data name="Extraction.Row.Pending.Other" xml:space="preserve"><value>{count} pending</value></data>
+  <data name="Extraction.Row.Pending.One" xml:space="preserve"><value>1 doubtful</value></data>
+  <data name="Extraction.Row.Pending.Other" xml:space="preserve"><value>{count} doubtful</value></data>
   <data name="Extraction.Row.NoClips" xml:space="preserve"><value>No clips</value></data>
   <data name="Extraction.Row.Failed" xml:space="preserve"><value>Couldn't be extracted</value></data>
   <data name="Extraction.Row.Retry" xml:space="preserve"><value>Retry</value></data>
@@ -1255,7 +1255,7 @@ Your clips.</value></data>
   <data name="Extraction.Cancel.Action" xml:space="preserve"><value>Cancel the extraction</value></data>
   <data name="Clips.Filter.All" xml:space="preserve"><value>All {count}</value></data>
   <data name="Clips.Filter.Published" xml:space="preserve"><value>Published {count}</value></data>
-  <data name="Clips.Filter.Pending" xml:space="preserve"><value>Pending {count}</value></data>
+  <data name="Clips.Filter.Pending" xml:space="preserve"><value>Doubtful {count}</value></data>
   <data name="Clips.Filter.AllCharacters" xml:space="preserve"><value>All characters</value></data>
   <data name="Clips.Filter.AllCategories" xml:space="preserve"><value>All categories</value></data>
   <data name="Clips.Filter.NoCategory" xml:space="preserve"><value>No category</value></data>
@@ -1279,7 +1279,7 @@ Your clips.</value></data>
   <data name="Clips.Where" xml:space="preserve"><value>{item} · {time}</value></data>
   <data name="Clips.Range" xml:space="preserve"><value>{item} · {start}–{end}</value></data>
   <data name="Clips.State.Published" xml:space="preserve"><value>✓ Published</value></data>
-  <data name="Clips.State.Pending" xml:space="preserve"><value>● Pending</value></data>
+  <data name="Clips.State.Pending" xml:space="preserve"><value>● Doubtful</value></data>
   <data name="Clips.Reason.Voice" xml:space="preserve"><value>Doubtful voice</value></data>
   <data name="Clips.Reason.Category" xml:space="preserve"><value>The category isn't clear</value></data>
   <data name="Clips.Reason.Uncategorized" xml:space="preserve"><value>No category</value></data>
@@ -1321,11 +1321,11 @@ Your clips.</value></data>
   <data name="Clips.How.WhoUnknown" xml:space="preserve"><value>Whose it is: unknown</value></data>
   <data name="Clips.PlayFailed" xml:space="preserve"><value>This clip's audio couldn't be played.</value></data>
   <data name="Clips.Empty.Title" xml:space="preserve"><value>No clips yet</value></data>
-  <data name="Clips.Empty.Text" xml:space="preserve"><value>Clips appear here when the extraction publishes them or leaves them pending.</value></data>
+  <data name="Clips.Empty.Text" xml:space="preserve"><value>Clips appear here when the extraction publishes them or leaves them doubtful.</value></data>
   <data name="Clips.Empty.Show" xml:space="preserve"><value>Go to Extraction</value></data>
   <data name="Clips.NoMatches" xml:space="preserve"><value>No clip matches these filters.</value></data>
   <data name="Extraction.Row.Reextract" xml:space="preserve"><value>Extract again</value></data>
-  <data name="Extraction.Row.ReextractTooltip" xml:space="preserve"><value>Replaces its pending clips and keeps the published ones.</value></data>
+  <data name="Extraction.Row.ReextractTooltip" xml:space="preserve"><value>Replaces its doubtful clips and keeps the published ones.</value></data>
   <data name="Extraction.Pill.FinishedFailed.One" xml:space="preserve"><value>● Extraction finished · 1 source couldn't be extracted</value></data>
   <data name="Extraction.Pill.FinishedFailed.Other" xml:space="preserve"><value>● Extraction finished · {count} sources couldn't be extracted</value></data>
   <data name="Extraction.Pill.AllFailed.One" xml:space="preserve"><value>● 1 source couldn't be extracted</value></data>
@@ -1373,8 +1373,8 @@ Your clips.</value></data>
   <data name="Event.clip.recovered" xml:space="preserve"><value>Clip recovered</value></data>
   <data name="Event.clip.undone" xml:space="preserve"><value>A change of a clip was undone</value></data>
   <data name="Event.clip.library_reextracted" xml:space="preserve"><value>A whole Library is being extracted again</value></data>
-  <data name="Event.clip.reclassify_requested" xml:space="preserve"><value>Reclassification of pending clips requested</value></data>
-  <data name="Event.clip.reclassify_done" xml:space="preserve"><value>Pending clips reclassified</value></data>
+  <data name="Event.clip.reclassify_requested" xml:space="preserve"><value>Reclassification of doubtful clips requested</value></data>
+  <data name="Event.clip.reclassify_done" xml:space="preserve"><value>Doubtful clips reclassified</value></data>
   <data name="Tip.15" xml:space="preserve"><value>Every change in the Library can be undone, even another day.</value></data>
   <data name="Clips.State.Rejected" xml:space="preserve"><value>✕ Rejected</value></data>
   <data name="Clips.Filter.Rejected" xml:space="preserve"><value>Rejected {count}</value></data>
@@ -1382,7 +1382,7 @@ Your clips.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Search the text or the translation</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Search in all</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Drag to make the table or the editor wider</value></data>
-  <data name="Clips.Menu.Reclassify" xml:space="preserve"><value>Reclassify the pending clips…</value></data>
+  <data name="Clips.Menu.Reclassify" xml:space="preserve"><value>Reclassify the doubtful clips…</value></data>
   <data name="Clips.Menu.Reextract" xml:space="preserve"><value>Extract the whole Library again…</value></data>
   <data name="Clips.Edit.ClipView" xml:space="preserve"><value>Clip</value></data>
   <data name="Clips.Edit.ContextView" xml:space="preserve"><value>With context</value></data>
@@ -1434,27 +1434,27 @@ Your clips.</value></data>
   <data name="Clips.Notice.Split" xml:space="preserve"><value>Clip split into fragments.</value></data>
   <data name="Clips.Notice.Joined" xml:space="preserve"><value>Clips joined.</value></data>
   <data name="Clips.Notice.Rejected" xml:space="preserve"><value>Clip rejected.</value></data>
-  <data name="Clips.Notice.Recovered" xml:space="preserve"><value>Clip recovered: it is pending again.</value></data>
+  <data name="Clips.Notice.Recovered" xml:space="preserve"><value>Clip recovered: it is doubtful again.</value></data>
   <data name="Clips.Notice.Undone" xml:space="preserve"><value>Change undone.</value></data>
   <data name="Clips.Discard.Caption" xml:space="preserve"><value>Library</value></data>
   <data name="Clips.Discard.Question" xml:space="preserve"><value>Discard the changes of this clip?</value></data>
   <data name="Clips.Discard.Consequence" xml:space="preserve"><value>Edges, cuts, a join or choices you haven't saved are lost.</value></data>
   <data name="Clips.Discard.Action" xml:space="preserve"><value>Discard</value></data>
   <data name="Clips.Discard.Keep" xml:space="preserve"><value>Keep editing</value></data>
-  <data name="Clips.Due.Model" xml:space="preserve"><value>{count} pending clips were classified with {models}. The active model is {active}.</value></data>
-  <data name="Clips.Due.Category" xml:space="preserve"><value>{count} pending clips were classified with an older text of {categories}.</value></data>
+  <data name="Clips.Due.Model" xml:space="preserve"><value>{count} doubtful clips were classified with {models}. The active model is {active}.</value></data>
+  <data name="Clips.Due.Category" xml:space="preserve"><value>{count} doubtful clips were classified with an older text of {categories}.</value></data>
   <data name="Clips.Due.Running" xml:space="preserve"><value>Reclassifying {done} of {total}…</value></data>
   <data name="Clips.Due.Action" xml:space="preserve"><value>Reclassify</value></data>
   <data name="Clips.Reclassify.Caption" xml:space="preserve"><value>Library</value></data>
-  <data name="Clips.Reclassify.Question" xml:space="preserve"><value>Reclassify {count} pending clips?</value></data>
-  <data name="Clips.Reclassify.Model" xml:space="preserve"><value>They were classified with {models}. They are classified again with {active}, with the same edges and character. The ones confirmed publish by themselves; the rest stay pending with their new reason. The ones you reviewed are not touched.</value></data>
-  <data name="Clips.Reclassify.Category" xml:space="preserve"><value>Their category's text changed. They are classified again with {active}, with the same edges and character. The ones confirmed publish by themselves; the rest stay pending. The ones you reviewed are not touched.</value></data>
+  <data name="Clips.Reclassify.Question" xml:space="preserve"><value>Reclassify {count} doubtful clips?</value></data>
+  <data name="Clips.Reclassify.Model" xml:space="preserve"><value>They were classified with {models}. They are classified again with {active}, with the same edges and character. The ones confirmed publish by themselves; the rest stay doubtful with their new reason. The ones you reviewed are not touched.</value></data>
+  <data name="Clips.Reclassify.Category" xml:space="preserve"><value>Their category's text changed. They are classified again with {active}, with the same edges and character. The ones confirmed publish by themselves; the rest stay doubtful. The ones you reviewed are not touched.</value></data>
   <data name="Clips.Reclassify.Action" xml:space="preserve"><value>Reclassify</value></data>
   <data name="Clips.Reextract.Caption" xml:space="preserve"><value>Library</value></data>
   <data name="Clips.Reextract.Question" xml:space="preserve"><value>Extract the whole Library of {project} again?</value></data>
   <data name="Clips.Reextract.Model" xml:space="preserve"><value>Every source is extracted again with the active model, {model}.</value></data>
   <data name="Clips.Reextract.Keep" xml:space="preserve"><value>Keep what you reviewed</value></data>
-  <data name="Clips.Reextract.KeepText" xml:space="preserve"><value>{kept} clips stay: {approved} approved or edited and {rejected} rejected. The {auto} automatic ones are made again ({published} published by themselves and {pending} pending).</value></data>
+  <data name="Clips.Reextract.KeepText" xml:space="preserve"><value>{kept} clips stay: {approved} approved or edited and {rejected} rejected. The {auto} automatic ones are made again ({published} published by themselves and {pending} doubtful).</value></data>
   <data name="Clips.Reextract.KeepNone" xml:space="preserve"><value>You haven't reviewed any clip yet: the {total} clips are made again.</value></data>
   <data name="Clips.Reextract.Wipe" xml:space="preserve"><value>Delete everything</value></data>
   <data name="Clips.Reextract.WipeText" xml:space="preserve"><value>The {total} clips are deleted with their audio, including the {kept} you reviewed. It can't be undone.</value></data>
@@ -1579,7 +1579,7 @@ Your clips.</value></data>
   <data name="Export.Out.Title" xml:space="preserve"><value>STAYS OUT OR EMPTY</value></data>
   <data name="Export.Out.Empty" xml:space="preserve"><value>{n} empty voicelines ({names}…) to fill in Overlay</value></data>
   <data name="Export.Out.Long" xml:space="preserve"><value>{n} clips over 10 min: Overlay will ask to trim them after the import</value></data>
-  <data name="Export.Out.Pending" xml:space="preserve"><value>{n} pending clips stay out: only published clips are exported</value></data>
+  <data name="Export.Out.Pending" xml:space="preserve"><value>{n} doubtful clips stay out: only published clips are exported</value></data>
   <data name="Export.Out.Categories" xml:space="preserve"><value>{n} published clips of categories switched off or removed stay out</value></data>
   <data name="Export.Sync.Title" xml:space="preserve"><value>Compared with what you exported {when}</value></data>
   <data name="Export.Sync.Added" xml:space="preserve"><value>new clips</value></data>
@@ -1597,7 +1597,7 @@ Your clips.</value></data>
   <data name="Export.Replaces.Cvo" xml:space="preserve"><value>Replaces the {file} of {when}</value></data>
   <data name="Export.Replaces.Folder" xml:space="preserve"><value>Updates the folder exported {when}</value></data>
   <data name="Export.Blocked.NoClips" xml:space="preserve"><value>There are no published clips to export.</value></data>
-  <data name="Export.Blocked.NoClipsOf" xml:space="preserve"><value>{name} has no published clips: {pending} wait for review in the Library.</value></data>
+  <data name="Export.Blocked.NoClipsOf" xml:space="preserve"><value>{name} has no published clips: {pending} doubtful wait for review in the Library.</value></data>
   <data name="Export.Blocked.NoCharacter" xml:space="preserve"><value>A .cvo needs a character: the project has none yet.</value></data>
   <data name="Export.Blocked.Exporting" xml:space="preserve"><value>Another export is running; this one can start when it ends.</value></data>
   <data name="Export.Blocked.Profile" xml:space="preserve"><value>That profile no longer exists.</value></data>
@@ -1830,12 +1830,12 @@ Your clips.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>No lines could be composed for {voice} in {category}; tried again when there are new words</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>A composed line went to the Library</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automatic composition</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Composes lines for each character and category when extraction ends; they reach the Library pending. Each project can change it.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Composes lines for each character and category when extraction ends; they reach the Library as doubtful. Each project can change it.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>On</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Composition</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automatic composition</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Composes lines for each character and category when extraction ends; they reach the Library pending.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Composes lines for each character and category when extraction ends; they reach the Library as doubtful.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>As in Settings ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>on</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>off</value></data>
@@ -1848,7 +1848,7 @@ Your clips.</value></data>
   <data name="Composer.Notice.Marks" xml:space="preserve"><value>Clipper marks them as composed in the Library, the catalog and the file name, so you can tell them apart.</value></data>
   <data name="Composer.Notice.Ok" xml:space="preserve"><value>Got it</value></data>
   <data name="Extraction.Tile.Composed" xml:space="preserve"><value>Composed</value></data>
-  <data name="Extraction.Tile.ComposedNote" xml:space="preserve"><value>Arrive pending</value></data>
+  <data name="Extraction.Tile.ComposedNote" xml:space="preserve"><value>Arrive doubtful</value></data>
   <data name="Extraction.Tile.PendingRealNote" xml:space="preserve"><value>Real clips in the Library</value></data>
   <data name="Extraction.Composition.Row" xml:space="preserve"><value>Composed lines</value></data>
   <data name="Extraction.Composition.Stage.Inventory" xml:space="preserve"><value>Inventory</value></data>
@@ -1864,7 +1864,7 @@ Your clips.</value></data>
   <data name="Extraction.Composition.Box" xml:space="preserve"><value>Composition by character</value></data>
   <data name="Extraction.Composition.BoxNote" xml:space="preserve"><value>up to {count} per active category, while there are new ones · {model} · only words said with a sure voice</value></data>
   <data name="Extraction.Composition.Inventory" xml:space="preserve"><value>{words} words · {runs} cuttable runs</value></data>
-  <data name="Extraction.Composition.Footnote" xml:space="preserve"><value>Composed lines are made at the end, from the inventory of the whole project, and reach the Library pending.</value></data>
+  <data name="Extraction.Composition.Footnote" xml:space="preserve"><value>Composed lines are made at the end, from the inventory of the whole project, and reach the Library as doubtful.</value></data>
   <data name="Extraction.Composition.Badge" xml:space="preserve"><value>Composing lines</value></data>
   <data name="Clips.Filter.Composed" xml:space="preserve"><value>Composed {count}</value></data>
   <data name="Clips.Composed.Mark" xml:space="preserve"><value>Composed</value></data>
@@ -1890,11 +1890,11 @@ Your clips.</value></data>
   <data name="Clips.Composed.Adjust" xml:space="preserve"><value>Adjust in the Compositor</value></data>
   <data name="Clips.View.Clips" xml:space="preserve"><value>Clips</value></data>
   <data name="Clips.View.Coverage" xml:space="preserve"><value>Coverage</value></data>
-  <data name="Clips.Coverage.Legend" xml:space="preserve"><value>Real clips · +pending composed</value></data>
+  <data name="Clips.Coverage.Legend" xml:space="preserve"><value>Real clips · +doubtful · +doubtful composed</value></data>
   <data name="Clips.Coverage.Character" xml:space="preserve"><value>Character</value></data>
-  <data name="Clips.Coverage.Note" xml:space="preserve"><value>Each cell: how many real clips the character has in that category and how many composed lines wait. Click one to see them.</value></data>
+  <data name="Clips.Coverage.Note" xml:space="preserve"><value>Each cell: the character's published real clips in that category, its doubtful real clips and its doubtful composed lines. Click one to see them.</value></data>
   <data name="Clips.Coverage.Cell" xml:space="preserve"><value>{voice} · {category}</value></data>
-  <data name="Clips.Coverage.Counts" xml:space="preserve"><value>{real} real · {composed} composed</value></data>
+  <data name="Clips.Coverage.Counts" xml:space="preserve"><value>{real} real · {doubtful} doubtful · {composed} composed</value></data>
   <data name="Clips.Coverage.Empty" xml:space="preserve"><value>No characters with clips yet.</value></data>
   <data name="Clips.Coverage.Approve" xml:space="preserve"><value>Approve</value></data>
   <data name="Clips.Coverage.Reject" xml:space="preserve"><value>Reject</value></data>
@@ -1915,9 +1915,9 @@ Your clips.</value></data>
   <data name="Composer.Play" xml:space="preserve"><value>Listen</value></data>
   <data name="Composer.Adjust" xml:space="preserve"><value>Adjust</value></data>
   <data name="Composer.ToLibrary" xml:space="preserve"><value>To the Library</value></data>
-  <data name="Composer.Footnote" xml:space="preserve"><value>«To the Library» saves it pending and without a category: you choose it when publishing it.</value></data>
+  <data name="Composer.Footnote" xml:space="preserve"><value>«To the Library» saves it as doubtful and without a category: you choose it when publishing it.</value></data>
   <data name="Composer.WriteMyself" xml:space="preserve"><value>Write the line myself</value></data>
-  <data name="Composer.Saved" xml:space="preserve"><value>Sent to the Library, pending</value></data>
+  <data name="Composer.Saved" xml:space="preserve"><value>Sent to the Library, doubtful</value></data>
   <data name="Composer.NoCharacters" xml:space="preserve"><value>No character has words said with a sure voice yet. Extract the project's files first.</value></data>
   <data name="Composer.NoModel" xml:space="preserve"><value>The local model is not ready: download or choose one in Modelos to ask for lines.</value></data>
   <data name="Composer.Inventory.Title" xml:space="preserve"><value>{voice}'s inventory</value></data>
@@ -1941,10 +1941,10 @@ Your clips.</value></data>
   <data name="Composer.Editor.MissingWord" xml:space="preserve"><value>«{word}»: {voice} did not say it between pauses</value></data>
   <data name="Composer.Editor.MissingHelp" xml:space="preserve"><value>Change it for another word or look for it in the inventory. While it is there, the line cannot be saved.</value></data>
   <data name="Composer.Editor.Back" xml:space="preserve"><value>Back to the proposals</value></data>
-  <data name="Composer.Editor.SavedPending" xml:space="preserve"><value>Saved pending and without a category</value></data>
+  <data name="Composer.Editor.SavedPending" xml:space="preserve"><value>Saved as doubtful and without a category</value></data>
   <data name="Composer.Editor.Empty" xml:space="preserve"><value>Type a line and press «Montage».</value></data>
   <data name="Tip.Composer.Extraction" xml:space="preserve"><value>Composition is turned on in Settings (or in the project's settings), like noise reduction.</value></data>
-  <data name="Tip.Composer.Library" xml:space="preserve"><value>Composed lines arrive pending; they are approved or rejected like any clip.</value></data>
+  <data name="Tip.Composer.Library" xml:space="preserve"><value>Composed lines arrive doubtful; they are approved or rejected like any clip.</value></data>
   <data name="Tip.Composer.Coverage" xml:space="preserve"><value>The «Coverage» view shows which categories each character has, real and composed.</value></data>
   <data name="Tip.Composer.Tab" xml:space="preserve"><value>You only ask for what it should say; the category is chosen in the Library, when publishing.</value></data>
   <data name="Tip.Composer.Editor" xml:space="preserve"><value>«Adjust» opens the editor in place of the proposals, with the line written; «Write the line myself» opens it empty.</value></data>
@@ -1956,11 +1956,11 @@ Your clips.</value></data>
   <data name="Composer.Editor.NoReplacements" xml:space="preserve"><value>Only one take of these words.</value></data>
   <data name="Clips.Composed.Clean" xml:space="preserve"><value>Clean {clean}%</value></data>
   <data name="Web.Clips.View" xml:space="preserve"><value>Library view</value></data>
-  <data name="Event.composer.restarted" xml:space="preserve"><value>{count} pending composed lines removed to compose them again</value></data>
+  <data name="Event.composer.restarted" xml:space="preserve"><value>{count} doubtful composed lines removed to compose them again</value></data>
   <data name="Extraction.Composition.Recompose" xml:space="preserve"><value>Compose again</value></data>
   <data name="Composer.Recompose.Title" xml:space="preserve"><value>Compose again?</value></data>
-  <data name="Composer.Recompose.Text.One" xml:space="preserve"><value>The pending line of automatic composition is removed and others are composed. Approved and rejected lines, and the ones you sent from the Compositor, stay. Real clips are not touched.</value></data>
-  <data name="Composer.Recompose.Text.Other" xml:space="preserve"><value>The {count} pending lines of automatic composition are removed and others are composed. Approved and rejected lines, and the ones you sent from the Compositor, stay. Real clips are not touched.</value></data>
+  <data name="Composer.Recompose.Text.One" xml:space="preserve"><value>The doubtful line of automatic composition is removed and others are composed. Approved and rejected lines, and the ones you sent from the Compositor, stay. Real clips are not touched.</value></data>
+  <data name="Composer.Recompose.Text.Other" xml:space="preserve"><value>The {count} doubtful lines of automatic composition are removed and others are composed. Approved and rejected lines, and the ones you sent from the Compositor, stay. Real clips are not touched.</value></data>
   <data name="Composer.Recompose.Confirm" xml:space="preserve"><value>Compose again</value></data>
   <data name="Settings.CompositionPerCategory.Title" xml:space="preserve"><value>Lines per category</value></data>
   <data name="Settings.CompositionPerCategory.Text" xml:space="preserve"><value>The most composed lines for each character and category, while the model finds new ones. At least 3.</value></data>
@@ -2035,13 +2035,13 @@ Your clips.</value></data>
   <data name="Voices.Deck.EmptyPool" xml:space="preserve"><value>No samples left to answer.</value></data>
   <data name="Voices.Deck.EmptySuggestions" xml:space="preserve"><value>No suggestions left for {name} for now. New answers and sources bring more.</value></data>
   <data name="Extraction.Composition.RecomposeWho" xml:space="preserve"><value>Whose lines</value></data>
-  <data name="Extraction.Composition.RecomposeAll" xml:space="preserve"><value>Every character ({count} pending)</value></data>
-  <data name="Extraction.Composition.RecomposeOne" xml:space="preserve"><value>{name} ({count} pending)</value></data>
+  <data name="Extraction.Composition.RecomposeAll" xml:space="preserve"><value>Every character ({count} doubtful)</value></data>
+  <data name="Extraction.Composition.RecomposeOne" xml:space="preserve"><value>{name} ({count} doubtful)</value></data>
   <data name="Clips.Reextract.Who" xml:space="preserve"><value>Whose clips</value></data>
   <data name="Clips.Reextract.WhoAll" xml:space="preserve"><value>Every character</value></data>
   <data name="Clips.Reextract.WhoOne" xml:space="preserve"><value>{name} ({count} clips)</value></data>
   <data name="Clips.Reextract.ModelVoice" xml:space="preserve"><value>{name}'s lines are extracted again in every source with the active model, {model}. The other characters are not touched.</value></data>
-  <data name="Clips.Reextract.KeepVoiceText" xml:space="preserve"><value>{kept} of {name}'s clips stay: {approved} approved or edited and {rejected} rejected. Their {auto} automatic ones are made again ({published} published by themselves and {pending} pending), with the lines now recognized as theirs.</value></data>
+  <data name="Clips.Reextract.KeepVoiceText" xml:space="preserve"><value>{kept} of {name}'s clips stay: {approved} approved or edited and {rejected} rejected. Their {auto} automatic ones are made again ({published} published by themselves and {pending} doubtful), with the lines now recognized as theirs.</value></data>
   <data name="Clips.Reextract.KeepVoiceNone" xml:space="preserve"><value>You haven't reviewed any of {name}'s clips yet: their {total} clips are made again, with the lines now recognized as theirs.</value></data>
   <data name="Clips.Reextract.WipeVoice" xml:space="preserve"><value>Deleting everything is only for every character.</value></data>
   <data name="Event.clip.library_reextracted_voice" xml:space="preserve"><value>A character's clips are being extracted again in the whole Library</value></data>
@@ -2132,4 +2132,20 @@ Your clips.</value></data>
   <data name="Event.source.items_included" xml:space="preserve"><value>{count} files of «{name}» included again</value></data>
   <data name="Event.source.items_removed" xml:space="preserve"><value>{count} files of «{name}» removed from the project, with {composed} composed lines</value></data>
   <data name="Tip.Sources.Gone" xml:space="preserve"><value>A «No longer there» filter and multiple selection: keep, exclude or remove several at once.</value></data>
+  <data name="Composer.Banner.Starting" xml:space="preserve"><value>Composing…</value></data>
+  <data name="Composer.Banner.Running" xml:space="preserve"><value>Composing · round {round} of {rounds}</value></data>
+  <data name="Composer.Banner.Paused" xml:space="preserve"><value>Composing paused · round {round} of {rounds}</value></data>
+  <data name="Composer.Live.Paused" xml:space="preserve"><value>Paused · the local model is not working</value></data>
+  <data name="Clips.Detail.ModelReason" xml:space="preserve"><value>Model: «{reason}»</value></data>
+  <data name="Clips.Detail.CheckReason" xml:space="preserve"><value>Check: «{reason}»</value></data>
+  <data name="Clips.Detail.NoReason" xml:space="preserve"><value>No reason kept: it was classified before this version.</value></data>
+  <data name="Clips.Filter.AllReasons" xml:space="preserve"><value>All reasons</value></data>
+  <data name="Composer.Kinds.noun" xml:space="preserve"><value>Nouns</value></data>
+  <data name="Composer.Kinds.verb" xml:space="preserve"><value>Verbs</value></data>
+  <data name="Composer.Kinds.adjective" xml:space="preserve"><value>Adjectives</value></data>
+  <data name="Composer.Kinds.pronoun" xml:space="preserve"><value>Pronouns</value></data>
+  <data name="Composer.Kinds.other" xml:space="preserve"><value>Others</value></data>
+  <data name="Composer.Kinds.fluent" xml:space="preserve"><value>Only in fluent speech</value></data>
+  <data name="Composer.Kinds.Tagging" xml:space="preserve"><value>Sorting the words by kind with the local model…</value></data>
+  <data name="Composer.Kinds.Later" xml:space="preserve"><value>The words are sorted by kind when nothing is being extracted.</value></data>
 </root>

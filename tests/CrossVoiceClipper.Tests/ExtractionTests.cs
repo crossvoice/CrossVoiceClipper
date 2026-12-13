@@ -75,7 +75,8 @@ static class ExtractionTests
                 if (text.Contains("crash")) { result.Add(new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "", false, Failed: true)); continue; }
                 var category = text.Contains("follow") ? "follow" : text.Contains("thanks") ? "thanks" : null;
                 if (category is null || categories.All(c => c.Id != category)) { result.Add(new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "none", false)); continue; }
-                result.Add(new ClassifyMatch(unit.Id, category, 0, unit.Words.Count - 1, "keyword", VerifyAll || !text.Contains("maybe")));
+                var fits = VerifyAll || !text.Contains("maybe");
+                result.Add(new ClassifyMatch(unit.Id, category, 0, unit.Words.Count - 1, "keyword", fits, CheckReason: fits ? "fits" : "does not fit"));
             }
             // The «Modelo local» box: one proposal for the call and, when something was categorized, one check.
             responded(new ClassifierResponse(ClassifierPhase.Classify, 1, 1, 1, false,
@@ -420,6 +421,10 @@ static class ExtractionTests
             Assert.True(clips.All(c => !c.Text.Contains("weather")), "a line that fits no category gives no clip");
             var maybe = clips.Single(c => c.Text.StartsWith("Maybe", StringComparison.Ordinal));
             Assert.True(maybe.State == ClipState.Pending && maybe.Reasons.Contains(ClipReasons.Category), "the verification did not confirm it");
+            // D241: the model's own words for its category and its check are kept with the clip; a sound has none.
+            Assert.True(follow is { ModelReason: "keyword", CheckReason: "fits" } && maybe is { ModelReason: "keyword", CheckReason: "does not fit" },
+                $"the reasons kept: {follow.ModelReason}/{follow.CheckReason}, {maybe.ModelReason}/{maybe.CheckReason}");
+            Assert.True(clips.Where(c => c.Kind == ClipKind.Sound).All(c => c.ModelReason is null && c.CheckReason is null), "a sound has no model reason");
             var crash = clips.Single(c => c.Text.Contains("crash"));
             Assert.True(crash.State == ClipState.Pending && crash.Reasons.Contains(ClipReasons.Uncategorized) && crash.CategoryId is null, "a failed classification keeps the phrase, uncategorized");
             var laugh = clips.Single(c => c.Kind == ClipKind.Sound && c.SoundGroup == SoundGroups.Laughter);

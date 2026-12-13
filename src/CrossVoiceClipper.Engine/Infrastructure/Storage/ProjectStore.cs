@@ -304,6 +304,12 @@ internal static partial class ProjectStore
                ALTER TABLE phrase_labels ADD COLUMN style BLOB NULL;
                CREATE INDEX phrases_style_missing ON phrases(item_id) WHERE style IS NULL AND embedding IS NOT NULL;
                """),
+        // D241: the language model's own words for a clip: why it chose the category, and why its check confirmed it or not; null for
+        // clips classified before, sounds and composed lines.
+        new(12, """
+               ALTER TABLE clips ADD COLUMN model_reason TEXT NULL;
+               ALTER TABLE clips ADD COLUMN check_reason TEXT NULL;
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

@@ -1136,7 +1136,7 @@ Tus clips.</value></data>
   <data name="Event.extraction.paused" xml:space="preserve"><value>Extracción en pausa</value></data>
   <data name="Event.extraction.resumed" xml:space="preserve"><value>Extracción reanudada</value></data>
   <data name="Event.extraction.cancelled" xml:space="preserve"><value>Extracción cancelada</value></data>
-  <data name="Event.extraction.item_done" xml:space="preserve"><value>Fuente extraída: {name} ({published} publicados, {pending} pendientes)</value></data>
+  <data name="Event.extraction.item_done" xml:space="preserve"><value>Fuente extraída: {name} ({published} publicados, {pending} dudosos)</value></data>
   <data name="Event.extraction.item_retried" xml:space="preserve"><value>Algo falló al extraer una fuente; se extrae otra vez</value></data>
   <data name="Event.extraction.failed_retried" xml:space="preserve"><value>Se vuelven a extraer todas las fuentes que no se pudieron extraer</value></data>
   <data name="Event.extraction.translation_failed" xml:space="preserve"><value>No se pudieron traducir los clips de {name}; se queda su texto original</value></data>
@@ -1173,11 +1173,11 @@ Tus clips.</value></data>
   <data name="Extraction.Noise.On" xml:space="preserve"><value>Reducción de ruido activada</value></data>
   <data name="Extraction.Noise.Off" xml:space="preserve"><value>Reducción de ruido desactivada</value></data>
   <data name="Extraction.Noise.OnText" xml:space="preserve"><value>Se limpian los clips con música o ruido detrás y las frases marcadas «con ruido».</value></data>
-  <data name="Extraction.Noise.OffText" xml:space="preserve"><value>Los clips con música o ruido detrás quedarán pendientes. Se activa en Ajustes del proyecto.</value></data>
+  <data name="Extraction.Noise.OffText" xml:space="preserve"><value>Los clips con música o ruido detrás quedarán como dudosos. Se activa en Ajustes del proyecto.</value></data>
   <data name="Extraction.Explain.Before" xml:space="preserve"><value>Clipper busca en cada fuente las frases y los sonidos que encajan en tus categorías. </value></data>
   <data name="Extraction.Explain.Safe" xml:space="preserve"><value>Los clips seguros se publican solos</value></data>
   <data name="Extraction.Explain.Middle" xml:space="preserve"><value>; los dudosos quedan </value></data>
-  <data name="Extraction.Explain.Pending" xml:space="preserve"><value>pendientes</value></data>
+  <data name="Extraction.Explain.Pending" xml:space="preserve"><value>dudosos</value></data>
   <data name="Extraction.Explain.After" xml:space="preserve"><value> en la Biblioteca, con el motivo. Puedes pausar cuando quieras.</value></data>
   <data name="Extraction.Start" xml:space="preserve"><value>Extraer</value></data>
   <data name="Extraction.Estimate" xml:space="preserve"><value>Unos {time} para {sources} en esta tarjeta gráfica</value></data>
@@ -1228,8 +1228,8 @@ Tus clips.</value></data>
   <data name="Extraction.Row.Done" xml:space="preserve"><value>{published} · {pending}</value></data>
   <data name="Extraction.Row.Published.One" xml:space="preserve"><value>1 publicado</value></data>
   <data name="Extraction.Row.Published.Other" xml:space="preserve"><value>{count} publicados</value></data>
-  <data name="Extraction.Row.Pending.One" xml:space="preserve"><value>1 pendiente</value></data>
-  <data name="Extraction.Row.Pending.Other" xml:space="preserve"><value>{count} pendientes</value></data>
+  <data name="Extraction.Row.Pending.One" xml:space="preserve"><value>1 dudoso</value></data>
+  <data name="Extraction.Row.Pending.Other" xml:space="preserve"><value>{count} dudosos</value></data>
   <data name="Extraction.Row.NoClips" xml:space="preserve"><value>Sin clips</value></data>
   <data name="Extraction.Row.Failed" xml:space="preserve"><value>No se pudo extraer</value></data>
   <data name="Extraction.Row.Retry" xml:space="preserve"><value>Reintentar</value></data>
@@ -1255,7 +1255,7 @@ Tus clips.</value></data>
   <data name="Extraction.Cancel.Action" xml:space="preserve"><value>Cancelar la extracción</value></data>
   <data name="Clips.Filter.All" xml:space="preserve"><value>Todos {count}</value></data>
   <data name="Clips.Filter.Published" xml:space="preserve"><value>Publicados {count}</value></data>
-  <data name="Clips.Filter.Pending" xml:space="preserve"><value>Pendientes {count}</value></data>
+  <data name="Clips.Filter.Pending" xml:space="preserve"><value>Dudosos {count}</value></data>
   <data name="Clips.Filter.AllCharacters" xml:space="preserve"><value>Todos los personajes</value></data>
   <data name="Clips.Filter.AllCategories" xml:space="preserve"><value>Todas las categorías</value></data>
   <data name="Clips.Filter.NoCategory" xml:space="preserve"><value>Sin categoría</value></data>
@@ -1279,7 +1279,7 @@ Tus clips.</value></data>
   <data name="Clips.Where" xml:space="preserve"><value>{item} · {time}</value></data>
   <data name="Clips.Range" xml:space="preserve"><value>{item} · {start}–{end}</value></data>
   <data name="Clips.State.Published" xml:space="preserve"><value>✓ Publicado</value></data>
-  <data name="Clips.State.Pending" xml:space="preserve"><value>● Pendiente</value></data>
+  <data name="Clips.State.Pending" xml:space="preserve"><value>● Dudoso</value></data>
   <data name="Clips.Reason.Voice" xml:space="preserve"><value>Voz dudosa</value></data>
   <data name="Clips.Reason.Category" xml:space="preserve"><value>La categoría no está clara</value></data>
   <data name="Clips.Reason.Uncategorized" xml:space="preserve"><value>Sin categoría</value></data>
@@ -1321,11 +1321,11 @@ Tus clips.</value></data>
   <data name="Clips.How.WhoUnknown" xml:space="preserve"><value>De quién es: no se sabe</value></data>
   <data name="Clips.PlayFailed" xml:space="preserve"><value>No se pudo reproducir el audio de este clip.</value></data>
   <data name="Clips.Empty.Title" xml:space="preserve"><value>Todavía no hay clips</value></data>
-  <data name="Clips.Empty.Text" xml:space="preserve"><value>Los clips aparecen aquí cuando la extracción los publica o los deja pendientes.</value></data>
+  <data name="Clips.Empty.Text" xml:space="preserve"><value>Los clips aparecen aquí cuando la extracción los publica o los deja como dudosos.</value></data>
   <data name="Clips.Empty.Show" xml:space="preserve"><value>Ir a Extracción</value></data>
   <data name="Clips.NoMatches" xml:space="preserve"><value>Ningún clip con estos filtros.</value></data>
   <data name="Extraction.Row.Reextract" xml:space="preserve"><value>Volver a extraer</value></data>
-  <data name="Extraction.Row.ReextractTooltip" xml:space="preserve"><value>Sustituye sus clips pendientes y conserva los publicados.</value></data>
+  <data name="Extraction.Row.ReextractTooltip" xml:space="preserve"><value>Sustituye sus clips dudosos y conserva los publicados.</value></data>
   <data name="Extraction.Pill.FinishedFailed.One" xml:space="preserve"><value>● Extracción terminada · 1 fuente no se pudo extraer</value></data>
   <data name="Extraction.Pill.FinishedFailed.Other" xml:space="preserve"><value>● Extracción terminada · {count} fuentes no se pudieron extraer</value></data>
   <data name="Extraction.Pill.AllFailed.One" xml:space="preserve"><value>● 1 fuente no se pudo extraer</value></data>
@@ -1373,8 +1373,8 @@ Tus clips.</value></data>
   <data name="Event.clip.recovered" xml:space="preserve"><value>Clip recuperado</value></data>
   <data name="Event.clip.undone" xml:space="preserve"><value>Se deshizo un cambio de un clip</value></data>
   <data name="Event.clip.library_reextracted" xml:space="preserve"><value>Se vuelve a extraer toda una Biblioteca</value></data>
-  <data name="Event.clip.reclassify_requested" xml:space="preserve"><value>Se pidió reclasificar los pendientes</value></data>
-  <data name="Event.clip.reclassify_done" xml:space="preserve"><value>Pendientes reclasificados</value></data>
+  <data name="Event.clip.reclassify_requested" xml:space="preserve"><value>Se pidió reclasificar los dudosos</value></data>
+  <data name="Event.clip.reclassify_done" xml:space="preserve"><value>Dudosos reclasificados</value></data>
   <data name="Tip.15" xml:space="preserve"><value>Cada cambio en la Biblioteca se puede deshacer, también otro día.</value></data>
   <data name="Clips.State.Rejected" xml:space="preserve"><value>✕ Rechazado</value></data>
   <data name="Clips.Filter.Rejected" xml:space="preserve"><value>Rechazados {count}</value></data>
@@ -1382,7 +1382,7 @@ Tus clips.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Buscar en el texto o la traducción</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Buscar en todos</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Arrastra para ensanchar la tabla o el editor</value></data>
-  <data name="Clips.Menu.Reclassify" xml:space="preserve"><value>Reclasificar los pendientes…</value></data>
+  <data name="Clips.Menu.Reclassify" xml:space="preserve"><value>Reclasificar los dudosos…</value></data>
   <data name="Clips.Menu.Reextract" xml:space="preserve"><value>Volver a extraer toda la Biblioteca…</value></data>
   <data name="Clips.Edit.ClipView" xml:space="preserve"><value>Clip</value></data>
   <data name="Clips.Edit.ContextView" xml:space="preserve"><value>Con contexto</value></data>
@@ -1434,27 +1434,27 @@ Tus clips.</value></data>
   <data name="Clips.Notice.Split" xml:space="preserve"><value>Clip dividido en fragmentos.</value></data>
   <data name="Clips.Notice.Joined" xml:space="preserve"><value>Clips unidos.</value></data>
   <data name="Clips.Notice.Rejected" xml:space="preserve"><value>Clip rechazado.</value></data>
-  <data name="Clips.Notice.Recovered" xml:space="preserve"><value>Clip recuperado: vuelve a estar pendiente.</value></data>
+  <data name="Clips.Notice.Recovered" xml:space="preserve"><value>Clip recuperado: vuelve a estar dudoso.</value></data>
   <data name="Clips.Notice.Undone" xml:space="preserve"><value>Cambio deshecho.</value></data>
   <data name="Clips.Discard.Caption" xml:space="preserve"><value>Biblioteca</value></data>
   <data name="Clips.Discard.Question" xml:space="preserve"><value>¿Descartar los cambios de este clip?</value></data>
   <data name="Clips.Discard.Consequence" xml:space="preserve"><value>Se pierden los bordes, cortes, uniones o elecciones que no has guardado.</value></data>
   <data name="Clips.Discard.Action" xml:space="preserve"><value>Descartar</value></data>
   <data name="Clips.Discard.Keep" xml:space="preserve"><value>Seguir editando</value></data>
-  <data name="Clips.Due.Model" xml:space="preserve"><value>{count} pendientes se clasificaron con {models}. El modelo activo es {active}.</value></data>
-  <data name="Clips.Due.Category" xml:space="preserve"><value>{count} pendientes se clasificaron con un texto anterior de {categories}.</value></data>
+  <data name="Clips.Due.Model" xml:space="preserve"><value>{count} dudosos se clasificaron con {models}. El modelo activo es {active}.</value></data>
+  <data name="Clips.Due.Category" xml:space="preserve"><value>{count} dudosos se clasificaron con un texto anterior de {categories}.</value></data>
   <data name="Clips.Due.Running" xml:space="preserve"><value>Reclasificando {done} de {total}…</value></data>
   <data name="Clips.Due.Action" xml:space="preserve"><value>Reclasificar</value></data>
   <data name="Clips.Reclassify.Caption" xml:space="preserve"><value>Biblioteca</value></data>
-  <data name="Clips.Reclassify.Question" xml:space="preserve"><value>¿Reclasificar {count} pendientes?</value></data>
-  <data name="Clips.Reclassify.Model" xml:space="preserve"><value>Se clasificaron con {models}. Se vuelven a clasificar con {active}, con sus mismos bordes y personaje. Los que se confirmen se publican solos; los demás siguen pendientes con su nuevo motivo. Los que revisaste no se tocan.</value></data>
-  <data name="Clips.Reclassify.Category" xml:space="preserve"><value>El texto de su categoría cambió. Se vuelven a clasificar con {active}, con sus mismos bordes y personaje. Los que se confirmen se publican solos; los demás siguen pendientes. Los que revisaste no se tocan.</value></data>
+  <data name="Clips.Reclassify.Question" xml:space="preserve"><value>¿Reclasificar {count} dudosos?</value></data>
+  <data name="Clips.Reclassify.Model" xml:space="preserve"><value>Se clasificaron con {models}. Se vuelven a clasificar con {active}, con sus mismos bordes y personaje. Los que se confirmen se publican solos; los demás siguen dudosos con su nuevo motivo. Los que revisaste no se tocan.</value></data>
+  <data name="Clips.Reclassify.Category" xml:space="preserve"><value>El texto de su categoría cambió. Se vuelven a clasificar con {active}, con sus mismos bordes y personaje. Los que se confirmen se publican solos; los demás siguen dudosos. Los que revisaste no se tocan.</value></data>
   <data name="Clips.Reclassify.Action" xml:space="preserve"><value>Reclasificar</value></data>
   <data name="Clips.Reextract.Caption" xml:space="preserve"><value>Biblioteca</value></data>
   <data name="Clips.Reextract.Question" xml:space="preserve"><value>¿Volver a extraer toda la Biblioteca de {project}?</value></data>
   <data name="Clips.Reextract.Model" xml:space="preserve"><value>Se extraen otra vez todas las fuentes con el modelo activo, {model}.</value></data>
   <data name="Clips.Reextract.Keep" xml:space="preserve"><value>Conservar lo que revisaste</value></data>
-  <data name="Clips.Reextract.KeepText" xml:space="preserve"><value>Se quedan {kept} clips: {approved} aprobados o editados y {rejected} rechazados. Se rehacen los {auto} automáticos ({published} publicados solos y {pending} pendientes).</value></data>
+  <data name="Clips.Reextract.KeepText" xml:space="preserve"><value>Se quedan {kept} clips: {approved} aprobados o editados y {rejected} rechazados. Se rehacen los {auto} automáticos ({published} publicados solos y {pending} dudosos).</value></data>
   <data name="Clips.Reextract.KeepNone" xml:space="preserve"><value>Todavía no has revisado ningún clip: se rehacen los {total}.</value></data>
   <data name="Clips.Reextract.Wipe" xml:space="preserve"><value>Borrar todo</value></data>
   <data name="Clips.Reextract.WipeText" xml:space="preserve"><value>Se borran los {total} clips con su audio, también los {kept} que revisaste. No se puede deshacer.</value></data>
@@ -1579,7 +1579,7 @@ Tus clips.</value></data>
   <data name="Export.Out.Title" xml:space="preserve"><value>QUEDA FUERA O VACÍO</value></data>
   <data name="Export.Out.Empty" xml:space="preserve"><value>{n} voicelines vacías ({names}…) para llenar en Overlay</value></data>
   <data name="Export.Out.Long" xml:space="preserve"><value>{n} clips de más de 10 min: Overlay pedirá recortarlos al importar</value></data>
-  <data name="Export.Out.Pending" xml:space="preserve"><value>{n} pendientes quedan fuera: solo se exportan los publicados</value></data>
+  <data name="Export.Out.Pending" xml:space="preserve"><value>{n} dudosos quedan fuera: solo se exportan los publicados</value></data>
   <data name="Export.Out.Categories" xml:space="preserve"><value>{n} clips publicados de categorías desactivadas o quitadas quedan fuera</value></data>
   <data name="Export.Sync.Title" xml:space="preserve"><value>Comparado con lo que exportaste {when}</value></data>
   <data name="Export.Sync.Added" xml:space="preserve"><value>clips nuevos</value></data>
@@ -1597,7 +1597,7 @@ Tus clips.</value></data>
   <data name="Export.Replaces.Cvo" xml:space="preserve"><value>Reemplaza el {file} de {when}</value></data>
   <data name="Export.Replaces.Folder" xml:space="preserve"><value>Actualiza la carpeta exportada {when}</value></data>
   <data name="Export.Blocked.NoClips" xml:space="preserve"><value>No hay clips publicados que exportar.</value></data>
-  <data name="Export.Blocked.NoClipsOf" xml:space="preserve"><value>{name} no tiene clips publicados: {pending} esperan revisión en la Biblioteca.</value></data>
+  <data name="Export.Blocked.NoClipsOf" xml:space="preserve"><value>{name} no tiene clips publicados: {pending} dudosos esperan revisión en la Biblioteca.</value></data>
   <data name="Export.Blocked.NoCharacter" xml:space="preserve"><value>Un .cvo necesita un personaje: el proyecto aún no tiene.</value></data>
   <data name="Export.Blocked.Exporting" xml:space="preserve"><value>Hay otra exportación en marcha; esta podrá empezar cuando termine.</value></data>
   <data name="Export.Blocked.Profile" xml:space="preserve"><value>Ese perfil ya no existe.</value></data>
@@ -1830,12 +1830,12 @@ Tus clips.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>No se pudieron componer frases para {voice} en {category}; se intentará cuando haya palabras nuevas</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Una frase compuesta pasó a la Biblioteca</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Composición automática</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan pendientes a la Biblioteca. Cada proyecto puede cambiarlo.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan a la Biblioteca como dudosas. Cada proyecto puede cambiarlo.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Activada</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Desactivada</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Composición</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Composición automática</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan pendientes a la Biblioteca.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan a la Biblioteca como dudosas.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Como en Ajustes ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>activada</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>desactivada</value></data>
@@ -1848,7 +1848,7 @@ Tus clips.</value></data>
   <data name="Composer.Notice.Marks" xml:space="preserve"><value>Clipper las marca como compuestas en la Biblioteca, en el catálogo y en el nombre del archivo, para que las distingas.</value></data>
   <data name="Composer.Notice.Ok" xml:space="preserve"><value>Entendido</value></data>
   <data name="Extraction.Tile.Composed" xml:space="preserve"><value>Compuestas</value></data>
-  <data name="Extraction.Tile.ComposedNote" xml:space="preserve"><value>Llegan pendientes</value></data>
+  <data name="Extraction.Tile.ComposedNote" xml:space="preserve"><value>Llegan como dudosas</value></data>
   <data name="Extraction.Tile.PendingRealNote" xml:space="preserve"><value>Clips reales en la Biblioteca</value></data>
   <data name="Extraction.Composition.Row" xml:space="preserve"><value>Frases compuestas</value></data>
   <data name="Extraction.Composition.Stage.Inventory" xml:space="preserve"><value>Inventario</value></data>
@@ -1864,7 +1864,7 @@ Tus clips.</value></data>
   <data name="Extraction.Composition.Box" xml:space="preserve"><value>Composición por personaje</value></data>
   <data name="Extraction.Composition.BoxNote" xml:space="preserve"><value>hasta {count} por categoría activa, mientras haya nuevas · {model} · solo palabras dichas con voz segura</value></data>
   <data name="Extraction.Composition.Inventory" xml:space="preserve"><value>{words} palabras · {runs} tramos cortables</value></data>
-  <data name="Extraction.Composition.Footnote" xml:space="preserve"><value>Las frases compuestas se hacen al final, con el inventario de todo el proyecto, y llegan a la Biblioteca como pendientes.</value></data>
+  <data name="Extraction.Composition.Footnote" xml:space="preserve"><value>Las frases compuestas se hacen al final, con el inventario de todo el proyecto, y llegan a la Biblioteca como dudosas.</value></data>
   <data name="Extraction.Composition.Badge" xml:space="preserve"><value>Componiendo frases</value></data>
   <data name="Clips.Filter.Composed" xml:space="preserve"><value>Compuestas {count}</value></data>
   <data name="Clips.Composed.Mark" xml:space="preserve"><value>Compuesta</value></data>
@@ -1890,11 +1890,11 @@ Tus clips.</value></data>
   <data name="Clips.Composed.Adjust" xml:space="preserve"><value>Ajustar en el Compositor</value></data>
   <data name="Clips.View.Clips" xml:space="preserve"><value>Clips</value></data>
   <data name="Clips.View.Coverage" xml:space="preserve"><value>Cobertura</value></data>
-  <data name="Clips.Coverage.Legend" xml:space="preserve"><value>Clips reales · +compuestas pendientes</value></data>
+  <data name="Clips.Coverage.Legend" xml:space="preserve"><value>Clips reales · +dudosos · +compuestas dudosas</value></data>
   <data name="Clips.Coverage.Character" xml:space="preserve"><value>Personaje</value></data>
-  <data name="Clips.Coverage.Note" xml:space="preserve"><value>Cada celda: cuántos clips reales tiene el personaje en esa categoría y cuántas frases compuestas esperan. Pulsa una para verlas.</value></data>
+  <data name="Clips.Coverage.Note" xml:space="preserve"><value>Cada celda: los clips reales publicados del personaje en esa categoría, sus clips reales dudosos y sus frases compuestas dudosas. Pulsa una para verlas.</value></data>
   <data name="Clips.Coverage.Cell" xml:space="preserve"><value>{voice} · {category}</value></data>
-  <data name="Clips.Coverage.Counts" xml:space="preserve"><value>{real} reales · {composed} compuestas</value></data>
+  <data name="Clips.Coverage.Counts" xml:space="preserve"><value>{real} reales · {doubtful} dudosos · {composed} compuestas</value></data>
   <data name="Clips.Coverage.Empty" xml:space="preserve"><value>Aún no hay personajes con clips.</value></data>
   <data name="Clips.Coverage.Approve" xml:space="preserve"><value>Aprobar</value></data>
   <data name="Clips.Coverage.Reject" xml:space="preserve"><value>Rechazar</value></data>
@@ -1915,9 +1915,9 @@ Tus clips.</value></data>
   <data name="Composer.Play" xml:space="preserve"><value>Escuchar</value></data>
   <data name="Composer.Adjust" xml:space="preserve"><value>Ajustar</value></data>
   <data name="Composer.ToLibrary" xml:space="preserve"><value>A la Biblioteca</value></data>
-  <data name="Composer.Footnote" xml:space="preserve"><value>«A la Biblioteca» la guarda pendiente y sin categoría: la eliges al publicarla.</value></data>
+  <data name="Composer.Footnote" xml:space="preserve"><value>«A la Biblioteca» la guarda como dudosa y sin categoría: la eliges al publicarla.</value></data>
   <data name="Composer.WriteMyself" xml:space="preserve"><value>Escribir yo la frase</value></data>
-  <data name="Composer.Saved" xml:space="preserve"><value>Enviada a la Biblioteca, pendiente</value></data>
+  <data name="Composer.Saved" xml:space="preserve"><value>Enviada a la Biblioteca, como dudosa</value></data>
   <data name="Composer.NoCharacters" xml:space="preserve"><value>Aún no hay personajes con palabras dichas con voz segura. Extrae primero los archivos del proyecto.</value></data>
   <data name="Composer.NoModel" xml:space="preserve"><value>El modelo local no está listo: descarga o elige uno en Modelos para pedir frases.</value></data>
   <data name="Composer.Inventory.Title" xml:space="preserve"><value>Inventario de {voice}</value></data>
@@ -1941,10 +1941,10 @@ Tus clips.</value></data>
   <data name="Composer.Editor.MissingWord" xml:space="preserve"><value>«{word}»: {voice} no la dijo entre pausas</value></data>
   <data name="Composer.Editor.MissingHelp" xml:space="preserve"><value>Cámbiala por otra palabra o búscala en el inventario. Mientras esté, la frase no se puede guardar.</value></data>
   <data name="Composer.Editor.Back" xml:space="preserve"><value>Volver a las propuestas</value></data>
-  <data name="Composer.Editor.SavedPending" xml:space="preserve"><value>Se guarda pendiente y sin categoría</value></data>
+  <data name="Composer.Editor.SavedPending" xml:space="preserve"><value>Se guarda como dudosa y sin categoría</value></data>
   <data name="Composer.Editor.Empty" xml:space="preserve"><value>Escribe una frase y pulsa «Montar».</value></data>
   <data name="Tip.Composer.Extraction" xml:space="preserve"><value>La composición se activa en Ajustes (o en los ajustes del proyecto), como la reducción de ruido.</value></data>
-  <data name="Tip.Composer.Library" xml:space="preserve"><value>Las compuestas llegan pendientes; se aprueban o rechazan como cualquier clip.</value></data>
+  <data name="Tip.Composer.Library" xml:space="preserve"><value>Las compuestas llegan como dudosas; se aprueban o rechazan como cualquier clip.</value></data>
   <data name="Tip.Composer.Coverage" xml:space="preserve"><value>La vista «Cobertura» muestra qué categorías tiene cada personaje, reales y compuestas.</value></data>
   <data name="Tip.Composer.Tab" xml:space="preserve"><value>Pides solo lo que quieres que diga; la categoría se elige en la Biblioteca, al publicar.</value></data>
   <data name="Tip.Composer.Editor" xml:space="preserve"><value>«Ajustar» abre el editor en lugar de las propuestas, con la frase escrita; «Escribir yo la frase» lo abre vacío.</value></data>
@@ -1956,11 +1956,11 @@ Tus clips.</value></data>
   <data name="Composer.Editor.NoReplacements" xml:space="preserve"><value>Solo hay una toma de estas palabras.</value></data>
   <data name="Clips.Composed.Clean" xml:space="preserve"><value>Limpieza {clean} %</value></data>
   <data name="Web.Clips.View" xml:space="preserve"><value>Vista de la Biblioteca</value></data>
-  <data name="Event.composer.restarted" xml:space="preserve"><value>Se quitaron {count} frases compuestas pendientes para componerlas de nuevo</value></data>
+  <data name="Event.composer.restarted" xml:space="preserve"><value>Se quitaron {count} frases compuestas dudosas para componerlas de nuevo</value></data>
   <data name="Extraction.Composition.Recompose" xml:space="preserve"><value>Volver a componer</value></data>
   <data name="Composer.Recompose.Title" xml:space="preserve"><value>¿Volver a componer?</value></data>
-  <data name="Composer.Recompose.Text.One" xml:space="preserve"><value>Se quita la frase compuesta pendiente de la composición automática y se componen otras. Las aprobadas, las rechazadas y las que enviaste desde el Compositor se quedan. Los clips reales no se tocan.</value></data>
-  <data name="Composer.Recompose.Text.Other" xml:space="preserve"><value>Se quitan las {count} frases compuestas pendientes de la composición automática y se componen otras. Las aprobadas, las rechazadas y las que enviaste desde el Compositor se quedan. Los clips reales no se tocan.</value></data>
+  <data name="Composer.Recompose.Text.One" xml:space="preserve"><value>Se quita la frase compuesta dudosa de la composición automática y se componen otras. Las aprobadas, las rechazadas y las que enviaste desde el Compositor se quedan. Los clips reales no se tocan.</value></data>
+  <data name="Composer.Recompose.Text.Other" xml:space="preserve"><value>Se quitan las {count} frases compuestas dudosas de la composición automática y se componen otras. Las aprobadas, las rechazadas y las que enviaste desde el Compositor se quedan. Los clips reales no se tocan.</value></data>
   <data name="Composer.Recompose.Confirm" xml:space="preserve"><value>Volver a componer</value></data>
   <data name="Settings.CompositionPerCategory.Title" xml:space="preserve"><value>Frases por categoría</value></data>
   <data name="Settings.CompositionPerCategory.Text" xml:space="preserve"><value>Cuántas frases compuestas como mucho para cada personaje y categoría, mientras el modelo encuentre nuevas. Mínimo 3.</value></data>
@@ -2035,13 +2035,13 @@ Tus clips.</value></data>
   <data name="Voices.Deck.EmptyPool" xml:space="preserve"><value>No quedan muestras por contestar.</value></data>
   <data name="Voices.Deck.EmptySuggestions" xml:space="preserve"><value>Por ahora no quedan sugerencias para {name}. Las nuevas respuestas y fuentes traen más.</value></data>
   <data name="Extraction.Composition.RecomposeWho" xml:space="preserve"><value>De quién</value></data>
-  <data name="Extraction.Composition.RecomposeAll" xml:space="preserve"><value>Todos los personajes ({count} pendientes)</value></data>
-  <data name="Extraction.Composition.RecomposeOne" xml:space="preserve"><value>{name} ({count} pendientes)</value></data>
+  <data name="Extraction.Composition.RecomposeAll" xml:space="preserve"><value>Todos los personajes ({count} dudosas)</value></data>
+  <data name="Extraction.Composition.RecomposeOne" xml:space="preserve"><value>{name} ({count} dudosas)</value></data>
   <data name="Clips.Reextract.Who" xml:space="preserve"><value>De quién</value></data>
   <data name="Clips.Reextract.WhoAll" xml:space="preserve"><value>Todos los personajes</value></data>
   <data name="Clips.Reextract.WhoOne" xml:space="preserve"><value>{name} ({count} clips)</value></data>
   <data name="Clips.Reextract.ModelVoice" xml:space="preserve"><value>Se extraen otra vez las frases de {name} en todas las fuentes con el modelo activo, {model}. Los demás personajes no se tocan.</value></data>
-  <data name="Clips.Reextract.KeepVoiceText" xml:space="preserve"><value>Se quedan {kept} clips de {name}: {approved} aprobados o editados y {rejected} rechazados. Se rehacen sus {auto} automáticos ({published} publicados solos y {pending} pendientes), con las frases que ahora se reconocen como suyas.</value></data>
+  <data name="Clips.Reextract.KeepVoiceText" xml:space="preserve"><value>Se quedan {kept} clips de {name}: {approved} aprobados o editados y {rejected} rechazados. Se rehacen sus {auto} automáticos ({published} publicados solos y {pending} dudosos), con las frases que ahora se reconocen como suyas.</value></data>
   <data name="Clips.Reextract.KeepVoiceNone" xml:space="preserve"><value>Todavía no has revisado ningún clip de {name}: se rehacen sus {total} clips, con las frases que ahora se reconocen como suyas.</value></data>
   <data name="Clips.Reextract.WipeVoice" xml:space="preserve"><value>Borrar todo es solo para todos los personajes.</value></data>
   <data name="Event.clip.library_reextracted_voice" xml:space="preserve"><value>Se vuelven a extraer los clips de un personaje en toda la Biblioteca</value></data>
@@ -2132,4 +2132,20 @@ Tus clips.</value></data>
   <data name="Event.source.items_included" xml:space="preserve"><value>{count} archivos de «{name}» incluidos de nuevo</value></data>
   <data name="Event.source.items_removed" xml:space="preserve"><value>{count} archivos de «{name}» quitados del proyecto, con {composed} frases compuestas</value></data>
   <data name="Tip.Sources.Gone" xml:space="preserve"><value>Un filtro «Ya no están» y la selección múltiple: mantener, excluir o quitar varios a la vez.</value></data>
+  <data name="Composer.Banner.Starting" xml:space="preserve"><value>Componiendo…</value></data>
+  <data name="Composer.Banner.Running" xml:space="preserve"><value>Componiendo · ronda {round} de {rounds}</value></data>
+  <data name="Composer.Banner.Paused" xml:space="preserve"><value>Composición en pausa · ronda {round} de {rounds}</value></data>
+  <data name="Composer.Live.Paused" xml:space="preserve"><value>En pausa · el modelo local no está trabajando</value></data>
+  <data name="Clips.Detail.ModelReason" xml:space="preserve"><value>Modelo: «{reason}»</value></data>
+  <data name="Clips.Detail.CheckReason" xml:space="preserve"><value>Comprobación: «{reason}»</value></data>
+  <data name="Clips.Detail.NoReason" xml:space="preserve"><value>Sin razón guardada: se clasificó antes de esta versión.</value></data>
+  <data name="Clips.Filter.AllReasons" xml:space="preserve"><value>Todos los motivos</value></data>
+  <data name="Composer.Kinds.noun" xml:space="preserve"><value>Nombres</value></data>
+  <data name="Composer.Kinds.verb" xml:space="preserve"><value>Verbos</value></data>
+  <data name="Composer.Kinds.adjective" xml:space="preserve"><value>Adjetivos</value></data>
+  <data name="Composer.Kinds.pronoun" xml:space="preserve"><value>Pronombres</value></data>
+  <data name="Composer.Kinds.other" xml:space="preserve"><value>Otras</value></data>
+  <data name="Composer.Kinds.fluent" xml:space="preserve"><value>Solo en habla seguida</value></data>
+  <data name="Composer.Kinds.Tagging" xml:space="preserve"><value>Ordenando las palabras por tipo con el modelo local…</value></data>
+  <data name="Composer.Kinds.Later" xml:space="preserve"><value>Las palabras se ordenan por tipo cuando no se esté extrayendo.</value></data>
 </root>

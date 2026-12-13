@@ -46,6 +46,8 @@ if (args.Length >= 2 && args[0] == "--live-recycle") return LiveRecycle.Run(args
 if (args.Length >= 8 && args[0] == "--live-compose-request")
     return await LiveComposeRequest.RunAsync(args[1], args[2], args[3], args[4], args[5], int.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture), args[7..]);
 if (args.Length >= 5 && args[0] == "--live-compose-project") return await LiveComposeProject.RunAsync(args[1], args[2], args[3], args[4], args.Length > 5 ? args[5] : null);
+// D242: «--live-word-kinds store data evidence project voice…» tags each voice's loose words on a copied project.
+if (args.Length >= 6 && args[0] == "--live-word-kinds") return await LiveWordKinds.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
 // N2: «--live-import-llm store data gguf» imports and activates a language model in an isolated data folder.
 if (args.Length >= 4 && args[0] == "--live-import-llm") return await LiveImportLlm.RunAsync(args[1], args[2], args[3]);
 // N2: «--live-piece-edges store data project» compares stored composed pieces with the current cut rule.

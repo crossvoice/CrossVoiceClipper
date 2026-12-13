@@ -149,6 +149,8 @@ export interface ClipDto {
   composed: boolean;
   pieces: ComposedPieceDto[] | null;
   origin: ComposedOrigin | null;
+  modelReason: string | null;
+  checkReason: string | null;
 }
 
 export interface ClipFragmentRequest {
@@ -349,12 +351,14 @@ export interface ComposerProgressDto {
   good: number;
   reviewMin: number;
   roundLog: ComposerRoundDto[] | null;
+  paused: boolean;
 }
 
 export interface ComposerProposalsDto {
   voiceId: string;
   model: string;
   proposals: ComposedLineDto[];
+  cancelled: boolean;
 }
 
 export interface ComposerProposeRequest {
@@ -1688,4 +1692,18 @@ export interface VoiceStrictnessRequest {
 export interface WaveformDto {
   durationMs: number;
   peaks: number[];
+}
+
+export const WordKinds = {
+  Noun: "noun",
+  Verb: "verb",
+  Adjective: "adjective",
+  Pronoun: "pronoun",
+  Other: "other",
+} as const;
+
+export interface WordKindsDto {
+  voiceId: string;
+  kinds: Record<string, string>;
+  tagged: boolean;
 }

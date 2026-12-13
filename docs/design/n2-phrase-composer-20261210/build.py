@@ -2010,4 +2010,63 @@ sources_170_dialog()
 sources_170_b()
 sources_170_c()
 
+# ================================================================= 171 · the loose words by kind (my request after N2)
+# In 169 A's «Palabras» the cuttable words come as one list; building a line piece by piece («like Lego») is easier when they are
+# grouped by kind. Three ways to group them; the words are Bender's from 169, their kinds as a tagger would give them.
+KINDS_171 = [("Nombres", ["ass", "baby", "beer", "boss", "cash", "Fry", "guys", "meatbag", "money", "picture", "sucker"]),
+             ("Verbos", ["bite", "care", "gonna", "kill", "know", "wait", "want", "see"]),
+             ("Adjetivos", ["metal", "shiny", "sure", "dumb"]),
+             ("Pronombres", ["I", "me", "my", "you", "us", "it"]),
+             ("Otras", ["hey", "nope", "thanks", "for", "just", "like"])]
+KIND_COLOR_171 = {"Nombres": "#58A6FF", "Verbos": "#3FB98A", "Adjetivos": "#E7BF70", "Pronombres": "#B9A8FF", "Otras": MUTED}
+
+
+def word_chip_171(w, kind=None):
+    color = KIND_COLOR_171.get(kind) if kind else None
+    style = f' style="border-color:{color};color:{color}"' if color and kind != "Otras" else ""
+    return f'<span{style}>{w}</span>'
+
+
+def words_panel_171(content, sub="Solo lo que se puede montar: 882 frases enteras, 2.707 tramos"):
+    return f"""<div class="panel" style="width:420px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden">
+{inv_head(sub)}
+<div class="seg" style="align-self:flex-start"><span>Frases 2.707</span><span class="on">Palabras 35</span></div>
+<div class="search">{ic("search", MUTED, 14)}Buscar en las palabras</div>
+{content}
+<div style="margin-top:auto;border-top:1px solid var(--border);padding-top:8px">{toggle("Mostrar también las 1.176 palabras que solo dijo en habla seguida")}</div></div>"""
+
+
+def kinds_a():
+    groups = "".join(f'<div><div class="spread"><span class="label" style="margin:0">{k}</span><span class="small muted">{len(ws)}</span></div>'
+                     f'<div class="vocab" style="margin-top:6px">{"".join(word_chip_171(w) for w in ws)}</div></div>' for k, ws in KINDS_171)
+    content = f'<div style="display:flex;flex-direction:column;gap:12px;overflow:hidden">{groups}</div>'
+    composer_169_page("171-palabras-A-secciones", missing_plain(), words_panel_171(content),
+                      "Las palabras sueltas, agrupadas por tipo: nombres, verbos, adjetivos, pronombres y otras; un clic añade una a la frase.")
+
+
+def kinds_b():
+    chips = "".join(f'<span class="{"on" if k == "Verbos" else ""}">{k} {len(ws)}</span>' for k, ws in [("Todas", [0] * 35)] + KINDS_171)
+    verbs = dict(KINDS_171)["Verbos"]
+    content = (f'<div class="seg" style="flex-wrap:wrap">{chips}</div>'
+               f'<div class="vocab" style="overflow:hidden">{"".join(word_chip_171(w) for w in verbs)}</div>'
+               f'<div class="small secondary">Elige un tipo para ver solo esas palabras; «Todas» las enseña juntas, de la A a la Z.</div>')
+    composer_169_page("171-palabras-B-filtro-por-tipo", missing_plain(), words_panel_171(content),
+                      "Un filtro por tipo encima de las palabras: Todas, Nombres, Verbos, Adjetivos, Pronombres u Otras.")
+
+
+def kinds_c():
+    legend = "".join(f'<span class="row small" style="gap:5px"><i style="width:9px;height:9px;border-radius:50%;background:{KIND_COLOR_171[k]};display:inline-block"></i>{k}</span>'
+                     for k, _ in KINDS_171)
+    words = sorted(((w, k) for k, ws in KINDS_171 for w in ws), key=lambda x: x[0].lower())
+    content = (f'<div class="row" style="gap:12px;flex-wrap:wrap">{legend}</div>'
+               f'<div class="vocab" style="overflow:hidden">{"".join(word_chip_171(w, k) for w, k in words)}</div>'
+               f'<div class="small secondary">De la A a la Z; el color dice el tipo. Pulsar un tipo de la leyenda deja solo esas palabras.</div>')
+    composer_169_page("171-palabras-C-color-por-tipo", missing_plain(), words_panel_171(content),
+                      "Todas las palabras juntas, cada una con el color de su tipo; la leyenda filtra.")
+
+
+kinds_a()
+kinds_b()
+kinds_c()
+
 print("written:", ", ".join(sorted(p.stem for p in OUT.glob("*.html"))))

@@ -49,7 +49,10 @@ internal sealed record ClipRecord(
     // S7: approved, edited or rejected by the user (D112 point 9).
     bool Reviewed = false,
     // S7: the hash of its category's text when it was classified (D70, D83); null for sounds and S5's clips.
-    string? CategoryHash = null)
+    string? CategoryHash = null,
+    // D241: the language model's reason for the category, and its check's reason; null when none was kept.
+    string? ModelReason = null,
+    string? CheckReason = null)
 {
     public long DurationMs => EndMs - StartMs;
 }
@@ -58,9 +61,10 @@ internal static partial class ProjectStore
 {
     const int ClipsVersion = 6;
     const int EditsVersion = 7;
+    const int ModelReasonsVersion = 12;
 
     const string ClipColumns = "id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, " +
-        "category_id, sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc, reviewed, category_hash";
+        "category_id, sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc, reviewed, category_hash, model_reason, check_reason";
 
     static readonly JsonSerializerOptions WordsJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
@@ -175,15 +179,19 @@ internal static partial class ProjectStore
     });
 
     /// <summary>The clip columns this database has: S5's, or S7's with «reviewed» and «category_hash».</summary>
-    static string Columns(SqliteConnection connection) => SqliteStore.CurrentVersion(connection) >= EditsVersion
-        ? ClipColumns
-        : ClipColumns.Replace(", reviewed, category_hash", ", 0, NULL");
+    static string Columns(SqliteConnection connection) => SqliteStore.CurrentVersion(connection) switch
+    {
+        >= ModelReasonsVersion => ClipColumns,
+        >= EditsVersion => ClipColumns.Replace(", model_reason, check_reason", ", NULL, NULL"),
+        _ => ClipColumns.Replace(", reviewed, category_hash, model_reason, check_reason", ", 0, NULL, NULL, NULL"),
+    };
 
     static ClipRecord ReadClip(SqliteDataReader r) => new(
         r.GetString(0), Guid.Parse(r.GetString(1)), Enum.Parse<ClipKind>(r.GetString(2)), r.GetInt64(3), r.GetInt64(4), r.GetString(5),
         NullableString(r, 6), NullableString(r, 7), r.IsDBNull(8) ? null : Guid.Parse(r.GetString(8)), r.GetInt64(9) != 0, NullableString(r, 10),
         NullableString(r, 11), Enum.Parse<ClipState>(r.GetString(12)), Split(r.GetString(13)), r.GetString(14), r.GetInt64(15) != 0,
-        r.GetString(16), r.GetString(17), Split(r.GetString(18)), Utc(r.GetString(19)), r.GetInt64(20) != 0, NullableString(r, 21));
+        r.GetString(16), r.GetString(17), Split(r.GetString(18)), Utc(r.GetString(19)), r.GetInt64(20) != 0, NullableString(r, 21),
+        NullableString(r, 22), NullableString(r, 23));
 
     static IReadOnlyList<string> Split(string text) => text.Length == 0 ? [] : text.Split(',');
 
@@ -267,11 +275,12 @@ internal static partial class ProjectStore
 
     static void InsertClip(SqliteConnection connection, SqliteTransaction transaction, ClipRecord c) => Run(connection, transaction, """
         INSERT INTO clips (id, item_id, kind, start_ms, end_ms, text, translation, translation_language, voice_id, voice_proposed, category_id,
-                           sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc, reviewed, category_hash)
+                           sound_group, state, reasons, model, cleaned, master_file, sha256, phrase_ids, created_utc, reviewed, category_hash,
+                           model_reason, check_reason)
         VALUES ($id, $item, $kind, $start, $end, $text, $translation, $tlang, $voice, $proposed, $category, $group, $state, $reasons, $model,
-                $cleaned, $master, $sha, $phrases, $utc, $reviewed, $chash)
+                $cleaned, $master, $sha, $phrases, $utc, $reviewed, $chash, $mreason, $creason)
         ON CONFLICT(id) DO NOTHING;
-        """, ("$reviewed", c.Reviewed ? 1 : 0), ("$chash", c.CategoryHash), ("$id", c.Id), ("$item", Id(c.ItemId)), ("$kind", c.Kind.ToString()), ("$start", c.StartMs), ("$end", c.EndMs), ("$text", c.Text),
+        """, ("$mreason", c.ModelReason), ("$creason", c.CheckReason), ("$reviewed", c.Reviewed ? 1 : 0), ("$chash", c.CategoryHash), ("$id", c.Id), ("$item", Id(c.ItemId)), ("$kind", c.Kind.ToString()), ("$start", c.StartMs), ("$end", c.EndMs), ("$text", c.Text),
         ("$translation", c.Translation), ("$tlang", c.TranslationLanguage), ("$voice", c.VoiceId?.ToString("D")), ("$proposed", c.VoiceProposed ? 1 : 0),
         ("$category", c.CategoryId), ("$group", c.SoundGroup), ("$state", c.State.ToString()), ("$reasons", string.Join(',', c.Reasons)),
         ("$model", c.Model), ("$cleaned", c.Cleaned ? 1 : 0), ("$master", c.MasterFile), ("$sha", c.Sha256), ("$phrases", string.Join(',', c.PhraseIds)),

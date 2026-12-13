@@ -25,9 +25,14 @@ static class ComposerTests
         /// <summary>D229: awaited before each round of a Compositor request (an ask with a request), to look at or hold its live state.</summary>
         public Func<ComposeAsk, Task>? BeforeRequestRound { get; set; }
 
+        /// <summary>Awaited inside each call of a Compositor request with the call's token, to hold the model as if it were working.</summary>
+        public Func<ComposeAsk, CancellationToken, Task>? Working { get; set; }
+
         public async Task<IReadOnlyList<string>> ProposeAsync(ComposeAsk ask, CancellationToken cancellation)
         {
-            if (ask.Request is not null && BeforeRequestRound is { } before) await before(ask);
+            // The call's token ends a held round, as the model's own call ends when «Pausar» or «Cancelar» cuts it.
+            if (ask.Request is not null && BeforeRequestRound is { } before) await before(ask).WaitAsync(cancellation);
+            if (ask.Request is not null && Working is { } working) await working(ask, cancellation);
             var call = Interlocked.Increment(ref Calls);
             lock (Asks) Asks.Add(ask);
             if (LoadFailure is { } reason)
@@ -46,6 +51,22 @@ static class ComposerTests
 
         public Task<IReadOnlyList<(int Score, string Reason)>> ReviewAsync(string character, string request, IReadOnlyList<string> lines, CancellationToken cancellation) =>
             Task.FromResult<IReadOnlyList<(int, string)>>(lines.Select(l => (Scores?.Invoke(l) ?? 10, Reasons?.Invoke(l) ?? "fake")).ToList());
+
+        /// <summary>D242: the words each tagging was asked for, and their kinds: «follow» and «stay» verbs, «friend» and «help» nouns,
+        /// «i» and «me» pronouns, the rest «other».</summary>
+        public readonly List<IReadOnlyList<(string Word, string Line)>> Tagged = [];
+
+        public Task<IReadOnlyList<string>> TagWordsAsync(IReadOnlyList<(string Word, string Line)> words, CancellationToken cancellation)
+        {
+            lock (Tagged) Tagged.Add(words);
+            return Task.FromResult<IReadOnlyList<string>>(words.Select(w => w.Word.ToLowerInvariant() switch
+            {
+                "follow" or "stay" => WordKinds.Verb,
+                "friend" or "help" => WordKinds.Noun,
+                "i" or "me" => WordKinds.Pronoun,
+                _ => WordKinds.Other,
+            }).ToList());
+        }
     }
 
     static InventoryPhrase Phrase(string id, Guid item, params (long Start, long End, string Text)[] words) =>
@@ -554,6 +575,19 @@ static class ComposerTests
             var keyed = after.Pieces!.Select(p => new ComposedPieceRef(p.ItemId, p.StartMs, p.EndMs, p.Key)).ToList();
             Assert.True(c.Engine.PreviewMontageAsync(c.Project, new ComposerMontageRequest(c.Mando, keyed, ComposedOrigin.Pass, null), CancellationToken.None)
                 .GetAwaiter().GetResult().Length > 0 && after.Pieces!.All(p => p.Key.Length > 0), "each piece carries its words back");
+            // D239: an edge moves in further than 500 ms, from either side, while the piece keeps voice; out, still at most 500 ms.
+            var longest = keyed.Select((p, i) => (Length: p.EndMs - p.StartMs, Index: i)).MaxBy(x => x.Length).Index;
+            var span = keyed[longest].EndMs - keyed[longest].StartMs;
+            Assert.True(span > 1200, "a piece long enough to trim 600 ms and keep voice: " + span);
+            foreach (var trim in new[] { keyed[longest] with { StartMs = keyed[longest].StartMs + 600 }, keyed[longest] with { EndMs = keyed[longest].EndMs - 600 } })
+            {
+                var pieces = keyed.ToList();
+                pieces[longest] = trim;
+                var trimmed = c.Engine.SetComposedPiecesAsync(c.Project, after.Id, new ComposedPiecesRequest(pieces), CancellationToken.None).GetAwaiter().GetResult();
+                var cut = trimmed.Library.Clips.Single(x => x.Id == trimmed.Produced.Single());
+                Assert.True(cut.Pieces![longest].StartMs == trim.StartMs && cut.Pieces[longest].EndMs == trim.EndMs, $"trimmed in: {trim.StartMs}–{trim.EndMs}");
+                after = cut;
+            }
             // Ajustes' lines per category: at least 3.
             var settings = c.Engine.GetProcessingSettings();
             Assert.Equal(100, settings.CompositionPerCategory, "100 by default (D219)");
@@ -754,6 +788,73 @@ static class ComposerTests
             c.Composer.LoadFailure = "memory";
             Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => c.Engine.ProposeAsync(c.Project, new ComposerProposeRequest(c.Mando, "otro", null), CancellationToken.None).GetAwaiter().GetResult());
             Assert.True(!c.Engine.GetComposerProgress(c.Project).Running, "cleared after a failure");
+        });
+
+        t.Add("composer request: the banner pauses it (the model's call cut and run again), resumes and cancels it; it pauses a running extraction", () =>
+        {
+            using var c = new Composing(composition: false);
+            c.Composer.Lines = _ => ["follow me now thanks for the help friend", "stay down womp rat follow me now", "i can pay handsomely stay down womp rat"];
+            var started = 0;
+            var entered = new SemaphoreSlim(0);
+            // The first call works until it is cut; the call made again after «Reanudar» answers at once.
+            c.Composer.Working = async (_, token) =>
+            {
+                if (Interlocked.Increment(ref started) > 1) return;
+                entered.Release();
+                await Task.Delay(Timeout.Infinite, token);
+            };
+            var request = Task.Run(() => c.Engine.ProposeAsync(c.Project, new ComposerProposeRequest(c.Mando, "un chiste", null), CancellationToken.None));
+            Assert.True(entered.Wait(10_000), "the model is working");
+            Assert.True(c.Engine.PauseComposer(c.Project) is { Running: true, Paused: true }, "paused");
+            Thread.Sleep(300);
+            Assert.True(Volatile.Read(ref started) == 1 && !request.IsCompleted, "the cut call is not made again while paused");
+            Assert.True(c.Engine.ResumeComposer(c.Project) is { Running: true, Paused: false }, "resumed");
+            var answer = request.GetAwaiter().GetResult();
+            Assert.True(!answer.Cancelled && answer.Proposals.Count > 0 && Volatile.Read(ref started) >= 2, $"the cut call ran again: {started} calls, {answer.Proposals.Count} lines");
+            Assert.True(!c.Engine.GetComposerProgress(c.Project).Running, "cleared when it ends");
+
+            // A running extraction is paused while a request works, and resumed when it is cancelled.
+            c.S.Classifier.Gate = new TaskCompletionSource();
+            c.Engine.StartExtraction(c.Project);
+            Assert.Equal(ExtractionRun.Running, c.Engine.GetExtraction(c.Project).Run, "extracting");
+            started = 0;
+            request = Task.Run(() => c.Engine.ProposeAsync(c.Project, new ComposerProposeRequest(c.Mando, "otro", null), CancellationToken.None));
+            Assert.True(entered.Wait(10_000), "the model is working again");
+            Assert.Equal(ExtractionRun.Paused, c.Engine.GetExtraction(c.Project).Run, "the request paused the extraction");
+            // «Extraer» or «Reanudar» while it works: the extraction waits.
+            Assert.Equal(ExtractionRun.Paused, c.Engine.ResumeExtraction(c.Project).Run, "«Reanudar» waits for the request");
+            c.Engine.CancelComposer(c.Project);
+            answer = request.GetAwaiter().GetResult();
+            Assert.True(answer is { Cancelled: true, Proposals.Count: 0 }, "cancelled, with no lines");
+            Assert.True(!c.Engine.GetComposerProgress(c.Project).Running, "cleared after a cancel");
+            Assert.Equal(ExtractionRun.Running, c.Engine.GetExtraction(c.Project).Run, "the extraction it paused runs again");
+            c.S.Classifier.Gate.TrySetResult();
+            c.S.WaitDone();
+
+            // An extraction I paused myself stays paused after a request.
+            c.Engine.PauseExtraction(c.Project);
+            var paused = c.Engine.GetExtraction(c.Project).Run;
+            c.Composer.Working = null;
+            c.Engine.ProposeAsync(c.Project, new ComposerProposeRequest(c.Mando, "tercero", null), CancellationToken.None).GetAwaiter().GetResult();
+            Assert.Equal(paused, c.Engine.GetExtraction(c.Project).Run, "a request does not resume what it did not pause");
+        });
+
+        t.Add("composer words by kind: tagged once with a line each was said in, kept in the project, only new words asked again (D242)", () =>
+        {
+            using var c = new Composing(composition: false);
+            var inventory = c.Engine.GetInventory(c.Project, c.Mando);
+            var cuttable = inventory.Words.Where(w => w.Cuttable).ToList();
+            var kinds = c.Engine.GetWordKindsAsync(c.Project, c.Mando, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.True(kinds.Tagged && kinds.Kinds.Count == cuttable.Select(w => w.Text).Distinct().Count(), $"every cuttable word has a kind: {kinds.Kinds.Count} of {cuttable.Count}");
+            Assert.True(kinds.Kinds.Where(k => k.Key.Equals("follow", StringComparison.OrdinalIgnoreCase)).All(k => k.Value == WordKinds.Verb)
+                && kinds.Kinds.Where(k => k.Key.Equals("friend", StringComparison.OrdinalIgnoreCase)).All(k => k.Value == WordKinds.Noun), "the model's kinds kept by word");
+            var asked = c.Composer.Tagged.Single();
+            Assert.True(asked.Count == cuttable.Count && asked.All(a => a.Line.Contains(a.Word, StringComparison.OrdinalIgnoreCase)),
+                "each word asked once, with a line the character said it in: " + string.Join(" | ", asked.Select(a => $"{a.Word} in «{a.Line}»")));
+            // Read again: nothing new, nothing asked; the kinds come from the project.
+            var again = c.Engine.GetWordKindsAsync(c.Project, c.Mando, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.True(again.Tagged && c.Composer.Tagged.Count == 1 && again.Kinds.SequenceEqual(kinds.Kinds), "kept: the model is not asked again");
+            Assert.True(ProjectStore.ReadSetting(c.S.W.ProjectFolder, $"word_kinds:{c.Mando:N}") is { Length: > 0 }, "kept in the project");
         });
 
         t.Add("composer live console: the grounded stages and the part the review says fails; the request gives the inventory and the reviews (D232)", () =>
