@@ -34,6 +34,12 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: src/CrossVoiceClipper.Web/package-lock.json
+      - name: Moment video for the voices checks (made here, never in Git)
+        shell: bash
+        run: |
+          command -v ffmpeg || choco install ffmpeg -y --no-progress
+          export PATH="$PATH:/c/ProgramData/chocolatey/bin"
+          bash tests/CrossVoiceClipper.Tests/Fixtures/make-moment-video.sh
       - name: Build (Desktop, Host, Engine, tests; warnings are errors)
         run: dotnet build CrossVoiceClipper.slnx -c Release -nologo
       - name: Suite
@@ -80,6 +86,10 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: src/CrossVoiceClipper.Web/package-lock.json
+      - name: Moment video for the voices checks (made here, never in Git)
+        run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          bash tests/CrossVoiceClipper.Tests/Fixtures/make-moment-video.sh
       - name: Build (Host, Engine, tests; the WPF Desktop is Windows only)
         run: dotnet build tests/CrossVoiceClipper.Tests/CrossVoiceClipper.Tests.csproj -c Release -nologo
       - name: Suite (Windows-only tests are listed as skipped)

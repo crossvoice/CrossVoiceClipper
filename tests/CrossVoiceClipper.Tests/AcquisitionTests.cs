@@ -128,7 +128,8 @@ static partial class AcquisitionTests
         public static short Sample(long index) => (short)(index % 30000);
 
         /// <summary>N2 (164 A): a real video every cut copies instead (the web checks' player plays it): Fixtures/moment-video.webm,
-        /// 12 s of a slowly moving dark gradient with silence (neutral in the guide's screenshots), which every browser plays.</summary>
+        /// 12 s of a slowly moving dark gradient with silence (neutral in the guide's screenshots), which every browser plays; made by
+        /// Fixtures/make-moment-video.sh, never kept in Git.</summary>
         public string? VideoFixture;
 
         /// <summary>N2 (163 A): the moments cut, as (original, track, start, length).</summary>
