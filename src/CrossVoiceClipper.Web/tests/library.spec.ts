@@ -216,6 +216,7 @@ for (const language of ['es', 'en'] as const) {
       await choose(page, 'Maybe thanks for that');
       await expect(page.getByTestId('ClipDetailReason')).toHaveText(es ? 'Rechazado por ti' : 'Rejected by you');
       await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Recuperar' : 'Recover');
+      await shot(page, `73-rejected-${language}`);
       await expect(page.getByTestId('EditorReject')).toHaveCount(0);
       await page.getByTestId('EditorMain').click();
       await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip recuperado: vuelve a estar dudoso.' : 'Clip recovered: it is doubtful again.');

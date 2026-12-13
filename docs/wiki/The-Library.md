@@ -1,13 +1,13 @@
-The Library is where every clip of a project lives. Clips that passed every check are published on their own; doubtful ones wait there as pending until you look at them. You review, fix and approve them in the same tab: there is no separate review screen. Open a project and select the **Library** tab.
+The Library is where every clip of a project lives. Clips that passed every check are published on their own; doubtful ones wait there until you look at them. You review, fix and approve them in the same tab: there is no separate review screen. Open a project and select the **Library** tab.
 
 ![Animation: reviewing clips in the Library](images/demo-biblioteca-en.gif)
 
-## Pending, published and rejected
+## Doubtful, published and rejected
 
 Each clip has one state:
 
 - **Published**: ready to export. It passed every check, or you approved or edited it.
-- **Pending**: waiting for you. The table's **State** column says why, for example "Doubtful voice", "The category isn't clear", "Doubtful edges" or "Sound: unsure whose it is".
+- **Doubtful** (**● Doubtful**): waiting for you. The table's **State** column says why, for example "Doubtful voice", "The category isn't clear", "Doubtful edges" or "Sound: unsure whose it is".
 - **Rejected**: you rejected it. It is never exported and never comes back with a later extraction, but you can recover it.
 
 Only published clips are exported (see [Exporting](Exporting)).
@@ -16,18 +16,31 @@ Only published clips are exported (see [Exporting](Exporting)).
 
 Above the table:
 
-- **All**, **Published**, **Pending** and **Rejected**, each with its count.
+- **All**, **Published**, **Doubtful**, **Rejected** and **Composed**, each with its count. **Composed** shows only the composed lines (see [The Compositor](The-Compositor)).
 - **All characters** and **All categories** to narrow the list to one character or one category.
 - **Phrases and sounds**, **Phrases** or **Special sounds**.
+- **All reasons** lists the reasons the doubtful clips have, such as "Doubtful voice" or "The category isn't clear", and keeps the clips with the one you choose. A clip can have several reasons; the **State** column shows the first.
 - **Search the text or the translation**: finds a clip by its words, ignoring capitals and accents.
 
 The divider between the table and the editor drags both ways, so you can make either side wider. Its position is kept.
 
+## Clips and Coverage
+
+**Clips**, at the top left, is the table this page describes. **Coverage** shows instead which categories each character has.
+
+![The Coverage view with the clips of one cell](images/156B-coverage-en.png)
+
+- Each row is a category and each column a character.
+- Each cell reads, for example, «9 +4 +38»: the character's published real clips in that category, **+** its doubtful real clips (in amber) and **+** its doubtful composed lines (in violet). The legend at the top says the same.
+- Click a cell to see its clips on the right, all but the rejected ones. A composed line can be approved or rejected right there; a doubtful real clip is reviewed in **Clips**.
+
 ## The clip editor
 
-![The Library with a pending clip open in the editor](images/71A-editor-pendiente-en.png)
+![The Library with a clip open in the editor](images/71A-library-en.png)
 
 Choose a clip in the table and the editor on the right shows it: its text, its source and time, its length, the model that classified it, its waveform, its character and category, and **HOW IT WAS DECIDED**, the checks it passed or failed.
+
+Under the checks, a phrase also shows the local model's own reasons, in English as it wrote them: **Model: «…»**, why it chose the category, and **Check: «…»**, what its check of that category said. Clips classified before Clipper kept these reasons say «No reason kept: it was classified before this version»; they get them when you reclassify them or extract them again. If you choose another category by hand, the reasons are no longer shown, since they explain the model's choice.
 
 ### Listen with context
 
@@ -39,7 +52,7 @@ Choose a clip in the table and the editor on the right shows it: its text, its s
 
 Drag the blue edges of the waveform to make the clip shorter. In **With context** you can also make it longer, into the audio around it, as long as it stays within the maximum clip length set in [Settings](Settings).
 
-![Trimming a clip with its context](images/72-recortar-con-contexto-en.png)
+![Trimming a clip with its context](images/72-context-en.png)
 
 ### Split
 
@@ -59,11 +72,11 @@ Use the **Character** and **Category** lists. A clip needs both to be approved; 
 ### Approve, skip or reject
 
 - **Approve and next** publishes the clip with your changes and moves to the next one.
-- **Skip** leaves it pending and moves on.
+- **Skip** leaves it doubtful and moves on.
 - **Reject** sends it to **Rejected**. Unsaved changes to that clip are dropped.
 - On a published clip, **Save changes** stores your edits.
 
-Your edits to a pending clip are a draft until you approve it. If you leave a clip, the project or Clipper with a draft, Clipper asks whether to discard it. If a save fails, your changes stay with **Retry** and **Discard the changes**.
+Your edits to a doubtful clip are a draft until you approve it. If you leave a clip, the project or Clipper with a draft, Clipper asks whether to discard it. If a save fails, your changes stay with **Retry** and **Discard the changes**.
 
 Saving a trim or split of a clip whose background noise was cleaned can take a few seconds, because the noise is cleaned again on the graphics card.
 
@@ -71,32 +84,49 @@ Saving a trim or split of a clip whose background noise was cleaned can take a f
 
 **Undo** (with the number of steps) reverses the last saved change of that clip, one at a time. It also works after you close and reopen Clipper; the history is kept for 7 days.
 
+## Composed lines
+
+![A composed line open in the editor, with its pieces and edges](images/156A-composed-en.png)
+
+A composed line carries the **Composed** mark in the table and arrives doubtful, with the reason «Composed: listen to it before publishing it». Its editor shows:
+
+- **Composed line · N pieces**, and whether it was proposed by the model, asked for in the Compositor or written there.
+- Each piece with its source, its time and the phrase it was cut from. The arrows (**Previous take** / **Next take**) change the take, cleanest first, and ▶ plays the piece alone.
+- **Edges** on a piece, to drag its edges on its waveform, as in the Compositor: inwards freely, outwards at most 0.5 s in **With context**. The line is montaged again when you let go.
+- A reminder that the character never said the whole line, and that it is exported with `composed` in the catalog and `_compuesta` in the name.
+- **Category**: a line sent from the Compositor has none («Composed: choose its category when publishing it»); choose one before **Approve and next**.
+- **Adjust in the Compositor** opens it in the Compositor's editor.
+
+Approving and rejecting work as for any clip. See [The Compositor](The-Compositor).
+
 ## Recovering rejected clips
 
-![A rejected clip with its Recover button](images/73-rechazados-en.png)
+![A rejected clip with its Recover button](images/73-rejected-en.png)
 
 1. Select **Rejected**.
 2. Choose the clip.
-3. Select **Recover**. It becomes pending again, and you can approve it.
+3. Select **Recover**. It becomes doubtful again, and you can approve it.
 
-## Reclassifying pending clips after a model change
+## Reclassifying doubtful clips after a model change
 
-If you change the active language model in **Models**, or edit the text of a category, some pending clips were classified with the old one. The Library then shows a notice with **Reclassify**. You can also use the project's **⋯** button (**More actions**) while the Library is open and choose **Reclassify the pending clips…**.
+If you change the active language model in **Models**, or edit the text of a category, some doubtful clips were classified with the old one. The Library then shows a notice with **Reclassify**. You can also use the project's **⋯** button (**More actions**) while the Library is open and choose **Reclassify the doubtful clips…**.
 
-Reclassifying keeps each clip's edges and character and asks the active model again. The clips that are now confirmed publish by themselves; the rest stay pending with their new reason. Clips you reviewed are not touched. It runs only in the open project.
+Reclassifying keeps each clip's edges and character and asks the active model again. The clips that are now confirmed publish by themselves; the rest stay doubtful with their new reason. Clips you reviewed are not touched. It runs only in the open project.
 
 ## Extracting the whole Library again
 
-To redo every clip of a project, for example with a new model, use **⋯** > **Extract the whole Library again…**. The confirmation always offers two choices:
+To redo every clip of a project, for example with a new model, use **⋯** > **Extract the whole Library again…**. Under **Whose clips** choose **Every character** or one character. The confirmation offers two choices:
 
 - **Keep what you reviewed**: clips you approved, edited or rejected stay as they are; only the automatic ones are made again.
 - **Delete everything**: every clip is deleted with its audio, including the ones you reviewed, and the sources are extracted again. This can't be undone.
+
+For one character only **Keep what you reviewed** applies: their lines are extracted again in every source, including the phrases now recognized as theirs after you confirmed more of their voice, and their automatic clips are replaced. Other characters' clips and composed lines are not touched.
 
 Select **Extract again** to start. Clipper first loads the language model to check that it works; if it cannot load, it says why and nothing is deleted. Progress shows in the [Extraction](Extraction) tab.
 
 ## Tips
 
-- An extraction or a reclassification never changes what you approved, edited or rejected.
+- An extraction, a reclassification or a composition never changes what you approved, edited or rejected.
 - A rejected clip stays rejected even if you extract its source again.
 - Corrections you make do not train Clipper.
 

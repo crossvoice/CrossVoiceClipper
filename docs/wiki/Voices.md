@@ -6,7 +6,7 @@ The left panel lists what is waiting for you under **TO CONFIRM** and your **CHA
 
 ## A source with a single voice
 
-![The single-voice question for a source](images/52A-una-voz-en.png)
+![The single-voice question for a source](images/52A-question-en.png)
 
 When the whole audio of a source seems to be one voice (a voice pack, a compilation of one character), Clipper asks one question instead of making you confirm samples:
 
@@ -20,18 +20,25 @@ The answer covers that source only. To recognize the same character in other sou
 
 ## Several voices: samples per character
 
-![Samples to assign, with one answer per phrase](images/51A-muestras-en.png)
+![One sample at a time, with the moment's video and its other phrases](images/165B2-sample-en.png)
 
-**Samples to assign** shows varied phrases from the prepared sources. For each one:
+**Samples to assign** shows varied phrases from the prepared sources, one at a time («Samples to assign · 1 of 16»):
 
-1. Press play and listen.
+- **On the left, the moment's video**: from 3 s before the phrase to 3 s after, cut from your original file. **Play** plays it, **Repeat the sample** plays the phrase again, and **Open in my player** opens the original file in your system's player (look for the time shown under the video). For a source with no video, its audio plays.
+- **On the right, This moment** lists every phrase of those seconds in order. The sample is the highlighted row, with large answers. The other phrases have the same answers, so when the sample turns out to be someone else, you can still mark the character you are looking for in a phrase next to it. ▶ on a phrase shows it in the video.
+
+To answer a phrase:
+
+1. Listen to it.
 2. Under **Who is speaking?**, pick the character, or:
    - **+ Another character** to create a new one with that phrase;
    - **Not on the list** for a voice you don't want;
    - **Several voices or unclear** when you can't tell.
-3. Click the same answer again to clear it.
+3. Click the same answer again to clear it. The number keys answer the sample.
 
-Each phrase you confirm becomes a **reference** for that character. A character is recognized from **3 references**; 5 or more varied ones work better. Until then, its phrases are not recognized or extracted as theirs. **10 more** brings more samples when there are any.
+Answering never changes the card. **Confirm and next** (or Enter) moves to the next sample, and its video is prepared. **Skip** and **Previous** move without answering, and **Undo** reverses your last answer.
+
+Each phrase you confirm becomes a **reference** for that character. A character is recognized from **3 references**; 5 or more varied ones work better. Until then, its phrases are not recognized or extracted as theirs.
 
 Confirmed voices are recognized in every source of the project, including sources you add later. Voices are not shared between projects.
 
@@ -43,16 +50,16 @@ To rename or remove a character, use the **...** button on its page. **Remove ch
 
 ## Suggestions to confirm or reject
 
-![A character's page with its suggestions and the learning meter](images/51-personaje-en.png)
+![A character's page with a suggestion and how settled its recognition is](images/51-character-en.png)
 
-Once a character is recognized, its page keeps suggesting phrases that may be theirs, the doubtful ones first. Answer each one:
+Once a character is recognized, its page keeps suggesting phrases that may be theirs, the doubtful ones first. They come one at a time, like the samples («Suggestions for *name* · 1 of N»), with the moment's video and the moment's other phrases. Answer each one:
 
 - **It's *name***: it is theirs and becomes a reference.
 - **It's *name*, noisy**: it is theirs, but heard under heavy noise or music (see below).
 - **Unclear**: you can't tell.
-- **No**: it isn't theirs; it now counts as **Not on the list**.
+- **No**: it isn't theirs.
 
-Each answer has **Undo**. Every answer teaches Clipper, so a few minutes here mean more clips that publish by themselves later.
+Then press **Confirm and next**. **Undo** reverses your last answer. Every answer teaches Clipper, so a few minutes here mean more clips that publish by themselves later.
 
 ## Strictness and the meter
 
@@ -62,7 +69,7 @@ The strictness decides how closely a phrase must resemble a character to count a
 - **Set it by hand** fixes it yourself; **Back to automatic** returns it to automatic. The starting point for new voices is in [Settings](Settings).
 - The box **With this strictness, in the whole project** shows how many phrases would be the character's, and how many doubtful ones would go to review.
 
-At the bottom of the page, **How well Clipper has learned *name*** shows a bar from **Learning** to **Learned**: how little your last answers still change what is recognized. When it barely moves, the voice is ready. The meter starts once the character is recognized, and its percentage also shows in the left panel.
+At the bottom of the page, **How settled *name*'s recognition is** shows a bar from **Learning** to **Settled**: how little your last answers still change what is recognized. It doesn't tell whether the references are right, so it is worth listening again to any that seem out of place. When it barely moves, the voice is ready. Beside it, Clipper says how much of what sounds like the character it already decides by itself. The meter starts once the character is recognized, and its percentage also shows in the left panel.
 
 ## Marking noisy phrases
 

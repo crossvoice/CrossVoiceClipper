@@ -6,7 +6,7 @@ Exporting turns the published clips of a project into something you can use: a C
 
 Export profiles are shared by every project. You see them all in **Export** in the side menu.
 
-![The export profiles table](images/82B-perfiles-en.png)
+![The export profiles table](images/82B-profiles-en.png)
 
 Four come built in and can't be edited:
 
@@ -30,7 +30,7 @@ Exports are always mono, like the clips. File names and the catalog are fixed an
 
 ## Exporting a CrossVoice Overlay Profile (.cvo)
 
-![Exporting a .cvo: the Overlay page it will create](images/81B-cvo-en.png)
+![Exporting a .cvo: the Overlay page it will create](images/81B-export-cvo-en.png)
 
 A `.cvo` always holds **one character on one page**, in Overlay's Classic style:
 
@@ -66,16 +66,17 @@ Names follow a fixed pattern: `Character_categoryN_text.ext`, for example `Mando
 - The words of a character or category name are joined, without accents (`Señor Ñu` becomes `SenorNu`).
 - `N` is the clip's number within its character and category. A clip keeps its number every time you export.
 - The text is the clip's words in lowercase. Special sounds have no text.
+- A composed line (see [The Compositor](The-Compositor)) carries `_compuesta` before the extension.
 
 ### The catalog
 
-Every audio folder also gets `catalog.json` and `catalog.csv`, with one entry per file: file, character, category, text, translation, source, start and end in the source, duration, approval (by you or by the system), the model that classified it, date and the file's SHA-256 fingerprint. Use them to load the clips into any other app.
+Every audio folder also gets `catalog.json` and `catalog.csv`, with one entry per file: file, character, category, text, translation, source, start and end in the source, duration, approval (by you or by the system), the model that classified it, date and the file's SHA-256 fingerprint. Use them to load the clips into any other app. A composed line's entry is also marked `composed` and lists its `pieces`: the source, start, end and words of each one.
 
 The CSV uses `;` and a decimal comma when Clipper is in Spanish, and `,` and a decimal point in English, so it opens correctly in a spreadsheet.
 
 ## Only published clips are exported
 
-Pending and rejected clips never go out. Published clips of a category you switched off in the project stay out too. The **STAYS OUT OR EMPTY** box tells you how many. Review pending clips in [The Library](The-Library) first if you want them included.
+Doubtful and rejected clips never go out. Published clips of a category you switched off in the project stay out too. The **STAYS OUT OR EMPTY** box tells you how many. Review doubtful clips in [The Library](The-Library) first if you want them included.
 
 ## The export folder
 
@@ -83,7 +84,7 @@ Every export goes to one export folder, inside it a folder per project, and insi
 
 ## Exporting again
 
-![Exporting a folder again: what changes](images/81B-carpeta-sincronizar-en.png)
+![Exporting a folder again: what changes](images/81B-export-folder-en.png)
 
 Exporting again with the same profile leaves the folder equal to the Library. Before you export, the preview shows what will change:
 

@@ -450,7 +450,7 @@ static class WebFixture
     }
 
     /// <summary>N2: the «composer» scenario's language model for lines.</summary>
-    static readonly ComposerTests.FakeComposer Composer = new();
+    static readonly ComposerTests.FakeComposer Composer = new() { DefaultReason = "a natural line for him" };
     static TaskCompletionSource? ComposeGate;
 
     static void HoldCompose(string? stage = null)
@@ -458,7 +458,7 @@ static class WebFixture
         var gate = ComposeGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var rounds = 0;
         Composer.Scores = line => line.StartsWith("Follow me now", StringComparison.Ordinal) ? 8 : 4;
-        if (stage is not null) Composer.Reasons = line => line.StartsWith("Follow me now", StringComparison.Ordinal) ? "none - fake" : "turn - fake";
+        if (stage is not null) Composer.Reasons = line => line.StartsWith("Follow me now", StringComparison.Ordinal) ? "none - a natural line for him" : "turn - a natural line for him";
         Composer.BeforeRequestRound = ask =>
         {
             if (Interlocked.Increment(ref rounds) < 2) return Task.CompletedTask;

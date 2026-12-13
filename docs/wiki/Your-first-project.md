@@ -4,7 +4,7 @@ A project is one library of clips: its sources, its characters and the categorie
 
 ## Create a project
 
-![The Create project window with the category templates](images/32B-crear-proyecto-en.png)
+![The Create project window with the category templates](images/13A-create-en.png)
 
 1. On the **Projects** page, press **Create project**.
 2. Write a **Name**. The cover is generated from its initials, and you can rename the project later with **Rename**.
@@ -36,6 +36,14 @@ Good to know:
 - A file whose audio is the same as a source already in the project is not added again.
 - **Preview and range**, in a source's **...** menu, lets you listen to it and use only a part of it.
 
+### Files that leave a watched folder
+
+The project keeps its own copy of each file's audio, so a file you move out of a watched folder is still used. Its row says **No longer in the folder**, and the folder's row counts them. Unfold the folder to filter its episodes by **All**, **In the folder**, **No longer there** or **Excluded**, tick the ones you want (Shift+click selects a range), and choose:
+
+- **Keep and stop telling me**: they stay as they are, without the notice.
+- **Exclude from the project…**: they are no longer prepared or extracted, their voices don't count, and they are not copied again if they come back. Their phrases and clips are kept, and **Include again** undoes it.
+- **Remove from the project…**: their audio copy, phrases and clips, published ones too, are deleted, with the composed lines that use their pieces. This can't be undone.
+
 ## Preparation starts on its own
 
 ![The Sources tab with the preparation of each file](images/53A-preparacion-en.png)
@@ -55,8 +63,9 @@ As soon as a source is added, Clipper detects its language and prepares it in th
 - **Voices**: who speaks in the sources. See [Voices](Voices).
 - **Extraction**: the queue that turns sources into clips. See [Extraction](Extraction).
 - **Library**: every clip, to review and edit. See [The Library](The-Library).
+- **Compositor**: new lines made from what each character said. See [The Compositor](The-Compositor).
 - **Export**: a CrossVoice Overlay Profile or audio files. See [Exporting](Exporting).
-- **Project settings**: the template, the categories that are on and the noise reduction for this project.
+- **Project settings**: the template, the categories that are on, the noise reduction and the automatic composition for this project.
 
 ## What can go wrong
 

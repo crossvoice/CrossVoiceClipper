@@ -1932,7 +1932,7 @@
   "Voices.Character.Text.NeedsMore.One": "{count} more reference and their voice is recognized; 5 or more varied ones work better. Until then, their phrases are not recognized or extracted as theirs.",
   "Voices.Character.Text.NeedsMore.Other": "{count} more references and their voice is recognized; 5 or more varied ones work better. Until then, their phrases are not recognized or extracted as theirs.",
   "Voices.Character.Text.None": "Assign them at least {min} samples in «Samples to assign»; 5 or more varied references work better.",
-  "Voices.Character.Text.Recognized": "Their voice is recognized; 5 or more varied references work better. Suggestions learn from every answer: confirming one makes it a reference, and «No» marks it «Not on the list».",
+  "Voices.Character.Text.Recognized": "Their voice is recognized; 5 or more varied references work better. Suggestions learn from every answer: confirming one makes it a reference, and «No» says it is not this character.",
   "Voices.Characters": "CHARACTERS",
   "Voices.Chip.Clear": "Click again to clear the answer",
   "Voices.Chip.Mixed": "Several voices or unclear",

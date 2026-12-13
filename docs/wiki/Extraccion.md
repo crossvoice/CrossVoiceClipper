@@ -16,11 +16,19 @@ Consejo: cuanto mejor conozca Clipper cada voz, más clips se publican solos. El
 
 ## La cola
 
-![La pestaña Extracción mientras se extrae un proyecto](images/61A-extrayendo-es.png)
+![La pestaña Extracción mientras se extrae un proyecto](images/61A-running-es.png)
 
 Cada proyecto tiene su propia cola. Pulsa **Extraer** y Clipper procesa las fuentes preparadas una a una, solo mientras el proyecto está abierto. Si abres otro proyecto, el trabajo se detiene; sigue cuando vuelves a abrir este.
 
-Cada fuente pasa por cuatro etapas: **Preparar**, **Clasificar**, **Limpiar ruido** y **Publicar**. Los recuadros de arriba cuentan **FUENTES EXTRAÍDAS**, **CLIPS PUBLICADOS**, **CLIPS POR REVISAR** y **TIEMPO RESTANTE**. En la fuente que se está clasificando, **Ver el modelo** abre un recuadro con las respuestas del modelo local a medida que las escribe, en inglés; **Ocultar el modelo** lo cierra.
+Cada fuente pasa por cuatro etapas: **Preparar**, **Clasificar**, **Limpiar ruido** y **Publicar**. Los recuadros de arriba muestran:
+
+- **FUENTES EXTRAÍDAS**.
+- **CLIPS PUBLICADOS**, con los clips publicados de cada personaje en una columna junto al total.
+- **CLIPS POR REVISAR**: los clips reales dudosos que esperan en la Biblioteca.
+- **Compuestas**, con la composición automática activada: las frases compuestas hasta ahora, que llegan como dudosas.
+- **TIEMPO RESTANTE**, con el tiempo que lleva trabajando junto a su título. Al principio es una estimación; cuando el proyecto ha extraído unos diez minutos de habla, sigue el ritmo de tu propio equipo. Cuando la cola termina, el recuadro pasa a **TIEMPO TOTAL**: el tiempo que estuvo trabajando, sin contar las pausas ni el tiempo con Clipper cerrado.
+
+En la fuente que se está clasificando, **Ver el modelo** abre un recuadro con las respuestas del modelo local a medida que las escribe, en inglés; **Ocultar el modelo** lo cierra.
 
 ## Pausar y cancelar
 
@@ -33,24 +41,36 @@ Los botones del encabezado del proyecto controlan la cola:
 
 Una vez pulsado **Extraer**, las fuentes que añadas después, o que terminen de prepararse más tarde, entran solas en la cola y se marcan como **nuevo**. Una carpeta vigilada funciona igual.
 
-Los cambios que hagas después en Voces o en las categorías no vuelven a extraer una fuente por sí solos. Para aplicarlos a una fuente, usa **Volver a extraer** en su fila: sustituye sus clips pendientes y conserva los publicados. Una fuente que falla muestra **Reintentar**.
+Los cambios que hagas después en Voces o en las categorías no vuelven a extraer una fuente por sí solos. Para aplicarlos a una fuente, usa **Volver a extraer** en su fila: sustituye sus clips dudosos y conserva los publicados. Una fuente que falla muestra **Reintentar**.
+
+## Frases compuestas
+
+![La fila Frases compuestas después de los archivos](images/155A-composition-es.png)
+
+Con la composición automática activada (consulta [Ajustes](Ajustes)), después de los archivos aparece la fila **Frases compuestas**. Cuando los archivos están extraídos, Clipper compone frases nuevas para cada personaje y categoría activa con tramos de palabras que de verdad dijo entre pausas, y las manda a la Biblioteca como dudosas. Hasta entonces la fila dice **Después de los archivos** o **En cola**, y al final **Terminada**.
+
+- **Composición por personaje**, debajo, muestra las palabras, los tramos cortables y las frases compuestas de cada personaje.
+- **Volver a componer** quita las frases dudosas de la composición automática, de todos los personajes o de uno, y compone otras.
+- **Ver el modelo** muestra lo que escribió el modelo local y por qué cada frase se usó o se quedó fuera.
+
+Consulta [El Compositor](El-Compositor) para saber qué son las frases compuestas y cómo pedirlas tú. Mientras pides frases en el Compositor, la extracción espera en pausa y sigue sola después.
 
 ## Reducción de ruido
 
 Con la reducción de ruido activada, se limpian los clips con música o ruido detrás y las frases que marcaste «con ruido» en Voces. Después de limpiarlos, la voz se comprueba otra vez con su personaje. Los sonidos especiales (risas, gritos…) nunca se limpian.
 
-Con ella desactivada, esos clips quedan pendientes. La reducción de ruido está activada por defecto; cada proyecto puede cambiarla en **Ajustes del proyecto**, y el valor por defecto está en [Ajustes](Ajustes).
+Con ella desactivada, esos clips quedan como dudosos. La reducción de ruido está activada por defecto; cada proyecto puede cambiarla en **Ajustes del proyecto**, y el valor por defecto está en [Ajustes](Ajustes).
 
 ## Traducción
 
-![Una extracción terminada](images/61A-terminada-es.png)
+![Una extracción terminada](images/61A-finished-es.png)
 
 Después de extraer una fuente, el texto de cada clip se traduce con el modelo local al idioma de la interfaz (cuando la fuente está en otro idioma). Se hace después y nunca para la extracción. Si una traducción falla, se queda el texto original.
 
 ## Clips seguros y clips dudosos
 
 - **Los clips seguros se publican solos**: la voz se reconoce, la categoría se confirmó, los bordes están limpios, la transcripción es segura, el clip cabe en la duración máxima y no tiene ruido de fondo o se limpió.
-- **Los dudosos quedan pendientes** en la Biblioteca, con el motivo (por ejemplo, voz dudosa, la categoría no está clara o demasiado largo), para que los apruebes, los arregles o los rechaces.
+- **Los dudosos esperan** en la Biblioteca, con el motivo (por ejemplo, voz dudosa, la categoría no está clara o demasiado largo), para que los apruebes, los arregles o los rechaces.
 - **Los sonidos especiales** se publican solos solo cuando la fuente se respondió como una sola voz y el sonido es una risa o un grito. Los demás esperan, con el personaje que habla justo antes o después como propuesta.
 
 Cuando la cola termina, **Ver en la Biblioteca** te lleva a los clips. Solo se exportan los clips publicados.

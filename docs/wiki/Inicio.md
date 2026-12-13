@@ -6,6 +6,7 @@ CrossVoice Clipper convierte audio o vídeo en una biblioteca de clips de voz co
 
 - Encuentra **frases habladas** y **sonidos especiales**: risas, gritos, llantos y gimoteos, suspiros y esfuerzos.
 - Publica por sí solo los clips de los que está seguro; los dudosos te esperan en la Biblioteca, donde puedes escucharlos, recortarlos, dividirlos, unirlos y corregirlos.
+- Compone frases nuevas con tramos de palabras que cada personaje dijo de verdad entre pausas, siempre marcadas como compuestas, en el Compositor o solo al terminar una extracción.
 - Exporta un Perfil de [CrossVoice Overlay](https://over9th.com/crossvoice/) (`.cvo`), o archivos de audio (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) con un catálogo JSON y CSV para cualquier otro uso.
 - Lo guarda todo en tu equipo. El audio, las transcripciones, los perfiles de voz y los clips nunca salen de él.
 
@@ -24,7 +25,8 @@ Descárgalo desde la [última versión publicada](https://github.com/crossvoice/
 3. **Di quién habla** en la pestaña «Voces»: una sola pregunta si en la fuente habla una voz, o unas cuantas muestras por personaje si hay varias.
 4. **Extrae**: pulsa «Extraer» y Clipper corta los clips de cada personaje y categoría.
 5. **Revisa** los clips dudosos en la pestaña «Biblioteca»: apruébalos, recházalos, recórtalos o corrígelos.
-6. **Exporta** como Perfil de Overlay o como archivos de audio con su catálogo.
+6. **Compón**, si quieres, frases nuevas en la pestaña «Compositor». Consulta [El Compositor](El-Compositor).
+7. **Exporta** como Perfil de Overlay o como archivos de audio con su catálogo.
 
 ## Páginas
 
@@ -36,10 +38,11 @@ Descárgalo desde la [última versión publicada](https://github.com/crossvoice/
 6. [Voces](Voces)
 7. [Extracción](Extraccion)
 8. [La Biblioteca](La-Biblioteca)
-9. [Exportar](Exportar)
-10. [Ajustes](Ajustes)
-11. [Usarlo en el navegador](Usarlo-en-el-navegador)
-12. [Problemas e informes](Problemas-e-informes)
-13. [Preguntas frecuentes](Preguntas-frecuentes)
+9. [El Compositor](El-Compositor)
+10. [Exportar](Exportar)
+11. [Ajustes](Ajustes)
+12. [Usarlo en el navegador](Usarlo-en-el-navegador)
+13. [Problemas e informes](Problemas-e-informes)
+14. [Preguntas frecuentes](Preguntas-frecuentes)
 
 *[English](Home)*

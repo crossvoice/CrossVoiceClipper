@@ -1,13 +1,13 @@
-La Biblioteca es donde viven todos los clips de un proyecto. Los clips que pasan todas las comprobaciones se publican solos; los dudosos esperan ahí como pendientes hasta que los mires. Los revisas, corriges y apruebas en la misma pestaña: no hay una pantalla de revisión aparte. Abre un proyecto y elige la pestaña **Biblioteca**.
+La Biblioteca es donde viven todos los clips de un proyecto. Los clips que pasan todas las comprobaciones se publican solos; los dudosos esperan ahí hasta que los mires. Los revisas, corriges y apruebas en la misma pestaña: no hay una pantalla de revisión aparte. Abre un proyecto y elige la pestaña **Biblioteca**.
 
 ![Animación: revisar clips en la Biblioteca](images/demo-biblioteca-es.gif)
 
-## Pendientes, publicados y rechazados
+## Dudosos, publicados y rechazados
 
 Cada clip tiene un estado:
 
 - **Publicado**: listo para exportar. Pasó todas las comprobaciones, o lo aprobaste o editaste tú.
-- **Pendiente**: te espera. La columna **Estado** de la tabla dice por qué, por ejemplo «Voz dudosa», «La categoría no está clara», «Bordes dudosos» o «Sonido: falta saber de quién es».
+- **Dudoso** (**● Dudoso**): te espera. La columna **Estado** de la tabla dice por qué, por ejemplo «Voz dudosa», «La categoría no está clara», «Bordes dudosos» o «Sonido: falta saber de quién es».
 - **Rechazado**: lo rechazaste. Nunca se exporta ni vuelve con una extracción posterior, pero puedes recuperarlo.
 
 Solo se exportan los clips publicados (consulta [Exportar](Exportar)).
@@ -16,18 +16,31 @@ Solo se exportan los clips publicados (consulta [Exportar](Exportar)).
 
 Encima de la tabla:
 
-- **Todos**, **Publicados**, **Pendientes** y **Rechazados**, cada uno con su número.
+- **Todos**, **Publicados**, **Dudosos**, **Rechazados** y **Compuestas**, cada uno con su número. **Compuestas** muestra solo las frases compuestas (consulta [El Compositor](El-Compositor)).
 - **Todos los personajes** y **Todas las categorías**, para quedarte con un personaje o una categoría.
 - **Frases y sonidos**, **Frases** o **Sonidos especiales**.
+- **Todos los motivos** muestra los motivos que tienen los clips dudosos, como «Voz dudosa» o «La categoría no está clara», y deja los clips con el que elijas. Un clip puede tener varios motivos; la columna **Estado** muestra el primero.
 - **Buscar en el texto o la traducción**: encuentra un clip por sus palabras, sin importar mayúsculas ni tildes.
 
 El separador entre la tabla y el editor se arrastra hacia los dos lados, para ensanchar uno u otro. Su posición se guarda.
 
+## Clips y Cobertura
+
+**Clips**, arriba a la izquierda, es la tabla que describe esta página. **Cobertura** muestra en cambio qué categorías tiene cada personaje.
+
+![La vista Cobertura con los clips de una celda](images/156B-coverage-es.png)
+
+- Cada fila es una categoría y cada columna un personaje.
+- Cada celda dice, por ejemplo, «9 +4 +38»: los clips reales publicados del personaje en esa categoría, **+** sus clips reales dudosos (en ámbar) y **+** sus frases compuestas dudosas (en violeta). La leyenda de arriba dice lo mismo.
+- Pulsa una celda para ver sus clips a la derecha, todos menos los rechazados. Una frase compuesta se puede aprobar o rechazar ahí mismo; un clip real dudoso se revisa en **Clips**.
+
 ## El editor de clips
 
-![La Biblioteca con un clip pendiente abierto en el editor](images/71A-editor-pendiente-es.png)
+![La Biblioteca con un clip abierto en el editor](images/71A-library-es.png)
 
 Elige un clip en la tabla y el editor de la derecha lo muestra: su texto, su fuente y su momento, su duración, el modelo que lo clasificó, su forma de onda, su personaje y su categoría, y **CÓMO SE DECIDIÓ**, las comprobaciones que pasó o no.
+
+Debajo de las comprobaciones, una frase muestra también las razones del propio modelo local, en inglés tal como las escribió: **Modelo: «…»**, por qué eligió la categoría, y **Comprobación: «…»**, lo que dijo su comprobación de esa categoría. Los clips que se clasificaron antes de que Clipper guardara estas razones dicen «Sin razón guardada: se clasificó antes de esta versión»; las reciben cuando los reclasificas o los vuelves a extraer. Si eliges otra categoría a mano, las razones dejan de mostrarse, porque explican la elección del modelo.
 
 ### Escuchar con contexto
 
@@ -39,7 +52,7 @@ Elige un clip en la tabla y el editor de la derecha lo muestra: su texto, su fue
 
 Arrastra los bordes azules de la forma de onda para acortar el clip. En **Con contexto** también puedes alargarlo hacia el audio de alrededor, siempre que no pase de la duración máxima que fijas en [Ajustes](Ajustes).
 
-![Recortar un clip con su contexto](images/72-recortar-con-contexto-es.png)
+![Recortar un clip con su contexto](images/72-context-es.png)
 
 ### Dividir
 
@@ -59,11 +72,11 @@ Usa las listas **Personaje** y **Categoría**. Un clip necesita los dos para apr
 ### Aprobar, saltar o rechazar
 
 - **Aprobar y siguiente** publica el clip con tus cambios y pasa al siguiente.
-- **Saltar** lo deja pendiente y sigue.
+- **Saltar** lo deja dudoso y sigue.
 - **Rechazar** lo manda a **Rechazados**. Los cambios sin guardar de ese clip se pierden.
 - En un clip publicado, **Guardar cambios** guarda lo que has editado.
 
-Lo que editas en un clip pendiente es un borrador hasta que lo apruebas. Si sales del clip, del proyecto o de Clipper con un borrador, Clipper te pregunta si quieres descartarlo. Si falla al guardar, tus cambios se quedan, con **Reintentar** y **Descartar los cambios**.
+Lo que editas en un clip dudoso es un borrador hasta que lo apruebas. Si sales del clip, del proyecto o de Clipper con un borrador, Clipper te pregunta si quieres descartarlo. Si falla al guardar, tus cambios se quedan, con **Reintentar** y **Descartar los cambios**.
 
 Guardar un recorte o una división de un clip al que se le limpió el ruido de fondo puede tardar unos segundos, porque el ruido se vuelve a limpiar en la tarjeta gráfica.
 
@@ -71,32 +84,49 @@ Guardar un recorte o una división de un clip al que se le limpió el ruido de f
 
 **Deshacer** (con el número de pasos) revierte el último cambio guardado de ese clip, de uno en uno. También funciona después de cerrar y volver a abrir Clipper; el historial se guarda 7 días.
 
+## Frases compuestas
+
+![Una frase compuesta abierta en el editor, con sus piezas y sus bordes](images/156A-composed-es.png)
+
+Una frase compuesta lleva la marca **Compuesta** en la tabla y llega como dudosa, con el motivo «Compuesta: escúchala antes de publicarla». Su editor muestra:
+
+- **Frase compuesta · N piezas**, y si la propuso el modelo, se pidió en el Compositor o se escribió allí.
+- Cada pieza con su fuente, su momento y la frase de la que se cortó. Las flechas (**Toma anterior** / **Toma siguiente**) cambian de toma, la más limpia primero, y ▶ escucha la pieza sola.
+- **Bordes**, en una pieza, para arrastrar sus bordes sobre la forma de onda, como en el Compositor: hacia dentro con libertad, hacia fuera como mucho 0,5 s en **Con contexto**. Al soltar, la frase se vuelve a montar.
+- Un recordatorio de que el personaje nunca dijo la frase entera y de que se exporta con `composed` en el catálogo y `_compuesta` en el nombre.
+- **Categoría**: una frase enviada desde el Compositor no tiene («Compuesta: elige su categoría al publicarla»); elige una antes de **Aprobar y siguiente**.
+- **Ajustar en el Compositor** la abre en el editor del Compositor.
+
+Aprobar y rechazar funcionan como en cualquier clip. Consulta [El Compositor](El-Compositor).
+
 ## Recuperar clips rechazados
 
-![Un clip rechazado con su botón Recuperar](images/73-rechazados-es.png)
+![Un clip rechazado con su botón Recuperar](images/73-rejected-es.png)
 
 1. Elige **Rechazados**.
 2. Elige el clip.
-3. Pulsa **Recuperar**. Vuelve a estar pendiente y puedes aprobarlo.
+3. Pulsa **Recuperar**. Vuelve a estar dudoso y puedes aprobarlo.
 
-## Reclasificar los pendientes tras cambiar de modelo
+## Reclasificar los dudosos tras cambiar de modelo
 
-Si cambias el modelo de lenguaje activo en **Modelos**, o editas el texto de una categoría, algunos pendientes se clasificaron con el anterior. La Biblioteca muestra entonces un aviso con **Reclasificar**. También puedes usar el botón **⋯** del proyecto (**Más acciones**) con la Biblioteca abierta y elegir **Reclasificar los pendientes…**.
+Si cambias el modelo de lenguaje activo en **Modelos**, o editas el texto de una categoría, algunos dudosos se clasificaron con el anterior. La Biblioteca muestra entonces un aviso con **Reclasificar**. También puedes usar el botón **⋯** del proyecto (**Más acciones**) con la Biblioteca abierta y elegir **Reclasificar los dudosos…**.
 
-Al reclasificar, cada clip conserva sus bordes y su personaje y se le pregunta de nuevo al modelo activo. Los que ahora se confirman se publican solos; los demás siguen pendientes con su nuevo motivo. Los clips que revisaste no se tocan. Solo se hace en el proyecto abierto.
+Al reclasificar, cada clip conserva sus bordes y su personaje y se le pregunta de nuevo al modelo activo. Los que ahora se confirman se publican solos; los demás siguen dudosos con su nuevo motivo. Los clips que revisaste no se tocan. Solo se hace en el proyecto abierto.
 
 ## Volver a extraer toda la Biblioteca
 
-Para rehacer todos los clips de un proyecto, por ejemplo con un modelo nuevo, usa **⋯** > **Volver a extraer toda la Biblioteca…**. La confirmación siempre ofrece dos opciones:
+Para rehacer todos los clips de un proyecto, por ejemplo con un modelo nuevo, usa **⋯** > **Volver a extraer toda la Biblioteca…**. En **De quién** elige **Todos los personajes** o uno solo. La confirmación ofrece dos opciones:
 
 - **Conservar lo que revisaste**: los clips que aprobaste, editaste o rechazaste se quedan como están; solo se rehacen los automáticos.
 - **Borrar todo**: se borran todos los clips con su audio, también los que revisaste, y las fuentes se extraen de nuevo. No se puede deshacer.
+
+Para un solo personaje solo vale **Conservar lo que revisaste**: sus frases se vuelven a extraer en todas las fuentes, también las que ahora se reconocen como suyas después de confirmar más de su voz, y se sustituyen sus clips automáticos. Los clips de los demás personajes y las frases compuestas no se tocan.
 
 Pulsa **Volver a extraer** para empezar. Clipper primero carga el modelo de lenguaje para comprobar que funciona; si no se puede cargar, te dice por qué y no se borra nada. El avance se ve en la pestaña [Extracción](Extraccion).
 
 ## Consejos
 
-- Una extracción o una reclasificación nunca cambia lo que aprobaste, editaste o rechazaste.
+- Una extracción, una reclasificación o una composición nunca cambia lo que aprobaste, editaste o rechazaste.
 - Un clip rechazado sigue rechazado aunque vuelvas a extraer su fuente.
 - Tus correcciones no entrenan a Clipper.
 

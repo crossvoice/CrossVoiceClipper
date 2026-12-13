@@ -6,7 +6,7 @@ El panel izquierdo muestra lo que te espera en **POR CONFIRMAR** y tus **PERSONA
 
 ## Una fuente con una sola voz
 
-![La pregunta de una sola voz para una fuente](images/52A-una-voz-es.png)
+![La pregunta de una sola voz para una fuente](images/52A-question-es.png)
 
 Cuando todo el audio de una fuente parece una sola voz (un paquete de voces, una recopilación de un personaje), Clipper te hace una sola pregunta en vez de pedirte que confirmes muestras:
 
@@ -20,18 +20,25 @@ La respuesta vale solo para esa fuente. Para reconocer al mismo personaje en otr
 
 ## Varias voces: muestras por personaje
 
-![Muestras por asignar, con una respuesta por frase](images/51A-muestras-es.png)
+![Una muestra cada vez, con el vídeo del momento y sus otras frases](images/165B2-sample-es.png)
 
-**Muestras por asignar** muestra frases variadas de las fuentes preparadas. Con cada una:
+**Muestras por asignar** muestra frases variadas de las fuentes preparadas, de una en una («Muestras por asignar · 1 de 16»):
 
-1. Pulsa reproducir y escucha.
+- **A la izquierda, el vídeo del momento**: desde 3 s antes de la frase hasta 3 s después, cortado de tu archivo original. **Reproducir** lo reproduce, **Repetir la muestra** vuelve a poner la frase y **Abrir en mi reproductor** abre el archivo original en el reproductor de tu sistema (busca el momento que aparece bajo el vídeo). Si la fuente no tiene vídeo, suena su audio.
+- **A la derecha, Este momento** muestra en orden todas las frases de esos segundos. La muestra es la fila resaltada, con las respuestas grandes. Las demás frases tienen las mismas respuestas, así que, si la muestra resulta ser de otra persona, puedes marcar igualmente al personaje que buscas en una frase de al lado. ▶ en una frase la muestra en el vídeo.
+
+Para responder a una frase:
+
+1. Escúchala.
 2. En **¿Quién habla?**, elige el personaje, o bien:
    - **+ Otro personaje** para crear uno nuevo con esa frase;
    - **No es de la lista** para una voz que no te interesa;
    - **Varias voces o no se entiende** cuando no lo tienes claro.
-3. Haz clic otra vez en la misma respuesta para quitarla.
+3. Haz clic otra vez en la misma respuesta para quitarla. Las teclas numéricas responden a la muestra.
 
-Cada frase que confirmas se convierte en una **referencia** de ese personaje. Un personaje se reconoce a partir de **3 referencias**; con 5 variadas o más, mejor. Mientras le falten, sus frases no se reconocen ni se extraen como suyas. **Otras 10** trae más muestras cuando las hay.
+Responder nunca cambia la tarjeta. **Confirmar y siguiente** (o Intro) pasa a la muestra siguiente, con su vídeo ya preparado. **Saltar** y **Anterior** se mueven sin responder, y **Deshacer** revierte tu última respuesta.
+
+Cada frase que confirmas se convierte en una **referencia** de ese personaje. Un personaje se reconoce a partir de **3 referencias**; con 5 variadas o más, mejor. Mientras le falten, sus frases no se reconocen ni se extraen como suyas.
 
 Las voces confirmadas se reconocen en todas las fuentes del proyecto, también en las que añadas después. Las voces no se comparten entre proyectos.
 
@@ -43,16 +50,16 @@ Para renombrar o quitar un personaje, usa el botón **...** de su página. **Qui
 
 ## Sugerencias para confirmar o rechazar
 
-![La página de un personaje con sus sugerencias y el medidor de aprendizaje](images/51-personaje-es.png)
+![La página de un personaje con una sugerencia y lo asentado que está su reconocimiento](images/51-character-es.png)
 
-En cuanto un personaje se reconoce, su página te va sugiriendo frases que pueden ser suyas, primero las dudosas. Responde a cada una:
+En cuanto un personaje se reconoce, su página te va sugiriendo frases que pueden ser suyas, primero las dudosas. Llegan de una en una, como las muestras («Sugerencias de *nombre* · 1 de N»), con el vídeo del momento y sus otras frases. Responde a cada una:
 
 - **Es *nombre***: es suya y pasa a ser una referencia.
 - **Es *nombre*, con ruido**: es suya, pero se oye con mucho ruido o música (mira más abajo).
 - **No está claro**: no lo distingues.
-- **No**: no es suya; pasa a contar como **No es de la lista**.
+- **No**: no es suya.
 
-Cada respuesta tiene **Deshacer**. Clipper aprende de cada respuesta, así que unos minutos aquí son más clips que luego se publican solos.
+Después pulsa **Confirmar y siguiente**. **Deshacer** revierte tu última respuesta. Clipper aprende de cada respuesta, así que unos minutos aquí son más clips que luego se publican solos.
 
 ## La exigencia y el medidor
 
@@ -62,7 +69,7 @@ La exigencia decide cuánto tiene que parecerse una frase a un personaje para co
 - **Fijarla a mano** la fija a tu gusto; **Volver a automática** la devuelve a automática. El punto de partida de cada voz nueva está en [Ajustes](Ajustes).
 - El recuadro **Con esta exigencia, en todo el proyecto** indica cuántas frases serían del personaje y cuántas dudosas irían a revisión.
 
-Al pie de la página, **Aprendizaje de la voz de *nombre*** muestra una barra de **Aprendiendo** a **Aprendido**: lo poco que cambian ya tus últimas respuestas lo que se reconoce. Cuando apenas se mueve, la voz está lista. El medidor empieza cuando se reconoce al personaje, y su porcentaje también se ve en el panel izquierdo.
+Al pie de la página, **Cuánto se ha asentado el reconocimiento de *nombre*** muestra una barra de **Aprendiendo** a **Estable**: lo poco que cambian ya tus últimas respuestas lo que se reconoce. No dice si las referencias son correctas, así que conviene volver a escuchar las que parezcan fuera de lugar. Cuando apenas se mueve, la voz está lista. Al lado, Clipper indica cuánto de lo que se parece al personaje decide ya por sí solo. El medidor empieza cuando se reconoce al personaje, y su porcentaje también se ve en el panel izquierdo.
 
 ## Marcar frases con ruido
 

@@ -4,7 +4,7 @@ Categories say what Clipper looks for in your sources: a kind of line ("follow m
 
 ## Templates
 
-![The Categories and templates page](images/31A-categorias-en.png)
+![The Categories and templates page](images/31A-categories-en.png)
 
 A template is a named list of categories. Every project uses one template, chosen when you create it.
 
@@ -36,7 +36,7 @@ You can write the texts in your own language. Clipper's local model translates t
 
 ## Suggestions
 
-![A new category with the list of suggestions](images/31A-nueva-categoria-sugerencias-en.png)
+![A new category with the list of suggestions](images/31A-new-category-en.png)
 
 A new category, which has no definition yet, shows **Suggestions**: 50 ready-made categories in six groups, with their texts in Spanish and English. Search or filter by group and press **Use** to fill the category with one. **Undo** takes it back. A suggestion the template already has is not offered.
 

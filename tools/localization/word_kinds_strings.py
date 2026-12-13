@@ -20,6 +20,9 @@ TEXT = {
     "Composer.Kinds.pronoun": ("Pronouns", "Pronombres"),
     "Composer.Kinds.other": ("Others", "Otras"),
     "Composer.Kinds.fluent": ("Only in fluent speech", "Solo en habla seguida"),
+    # D237: a suggestion's «No» counts against that character only, not as «none of the list».
+    "Voices.Character.Text.Recognized": ("Their voice is recognized; 5 or more varied references work better. Suggestions learn from every answer: confirming one makes it a reference, and «No» says it is not this character.",
+                                         "Ya se reconoce su voz; con 5 referencias variadas o más, mejor. Las sugerencias aprenden de cada respuesta: confirmar una la convierte en referencia, y «No» indica que no es este personaje."),
     "Composer.Kinds.Tagging": ("Sorting the words by kind with the local model…", "Ordenando las palabras por tipo con el modelo local…"),
     "Composer.Kinds.Later": ("The words are sorted by kind when nothing is being extracted.", "Las palabras se ordenan por tipo cuando no se esté extrayendo."),
 }

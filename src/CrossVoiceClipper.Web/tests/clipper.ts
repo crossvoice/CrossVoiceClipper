@@ -22,7 +22,10 @@ export const evidence = process.env.CLIPPER_EVIDENCE ?? path.join(repo, '.local'
 export async function startClipper(scenario: Scenario, language: 'es' | 'en' = 'es'): Promise<Clipper> {
   // The real path: a temporary folder can be named in its short 8.3 form (C:\Users\RUNNER~1\… on GitHub's Windows runners), while
   // the Host shows and redacts the long one.
-  const data = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'clipper-web-')));
+  // CLIPPER_FIXTURE_ROOT puts the check's folders under a neutral folder (the user's guide's screenshots show no path of this PC).
+  const base = process.env.CLIPPER_FIXTURE_ROOT ?? tmpdir();
+  mkdirSync(base, { recursive: true });
+  const data = realpathSync.native(mkdtempSync(path.join(base, 'clipper-web-')));
   const child = spawn(testsExe, ['--web-fixture', scenario, data, webRoot, language], { stdio: ['pipe', 'pipe', 'inherit'] });
   const line = await new Promise<string>((resolve, reject) => {
     let buffer = '';
@@ -48,10 +51,21 @@ export async function startClipper(scenario: Scenario, language: 'es' | 'en' = '
   return { ...info, data, process: child, stop };
 }
 
-/** Saves a screen of the check into the evidence folder, by name and language. */
+/** Saves a screen of the check into the evidence folder, by name and language. With CLIPPER_SHOT_SIZE («1920x1200») the window is that
+ * size only for the screen and goes back after, so the checks run as always and the user's guide gets whole screens. */
 export async function shot(page: Page, name: string) {
   const folder = path.join(evidence, 'screens');
   mkdirSync(folder, { recursive: true });
+  const size = /^(\d+)x(\d+)$/.exec(process.env.CLIPPER_SHOT_SIZE ?? '');
+  const before = page.viewportSize();
+  if (size) {
+    await page.setViewportSize({ width: Number(size[1]), height: Number(size[2]) });
+    await page.waitForTimeout(400);
+  }
   await page.waitForTimeout(150);
   await page.screenshot({ path: path.join(folder, `${name}.png`) });
+  if (size && before) {
+    await page.setViewportSize(before);
+    await page.waitForTimeout(150);
+  }
 }

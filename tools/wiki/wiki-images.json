@@ -1,0 +1,375 @@
+{
+  "images": [
+    {
+      "shot": "157C-composer",
+      "name": "157C-composer"
+    },
+    {
+      "shot": "168A-composer-live",
+      "name": "168A-composer-live"
+    },
+    {
+      "shot": "169A-inventory",
+      "name": "169A-inventory"
+    },
+    {
+      "shot": "171A-words-by-kind",
+      "name": "171A-words-by-kind"
+    },
+    {
+      "shot": "158A-editor",
+      "name": "158A-editor"
+    },
+    {
+      "shot": "162C-edges",
+      "name": "162C-edges"
+    },
+    {
+      "shot": "composer-banner-paused",
+      "name": "composer-banner-paused"
+    },
+    {
+      "shot": "156A-composed",
+      "name": "156A-composed"
+    },
+    {
+      "shot": "156B-coverage",
+      "name": "156B-coverage"
+    },
+    {
+      "shot": "71A-library",
+      "name": "71A-library"
+    },
+    {
+      "shot": "155A-composition",
+      "name": "155A-composition"
+    },
+    {
+      "shot": "61A-running",
+      "name": "61A-running"
+    },
+    {
+      "shot": "165B2-sample",
+      "name": "165B2-sample"
+    },
+    {
+      "shot": "161A-settings",
+      "name": "161A-settings",
+      "cut": 0.595
+    },
+    {
+      "shot": "51-character",
+      "name": "51-character"
+    },
+    {
+      "shot": "72-context",
+      "name": "72-context"
+    },
+    {
+      "shot": "73-rejected",
+      "name": "73-rejected"
+    },
+    {
+      "shot": "61A-finished",
+      "name": "61A-finished"
+    },
+    {
+      "shot": "31A-categories",
+      "name": "31A-categories"
+    },
+    {
+      "shot": "31A-new-category",
+      "name": "31A-new-category"
+    },
+    {
+      "shot": "13A-create",
+      "name": "13A-create"
+    },
+    {
+      "shot": "33B-project-settings",
+      "name": "33B-project-settings"
+    },
+    {
+      "shot": "52A-question",
+      "name": "52A-question"
+    },
+    {
+      "shot": "81B-export-cvo",
+      "name": "81B-export-cvo"
+    },
+    {
+      "shot": "81B-export-folder",
+      "name": "81B-export-folder"
+    },
+    {
+      "shot": "82B-profiles",
+      "name": "82B-profiles"
+    },
+    {
+      "shot": "132B-first-start-templates",
+      "name": "132B-first-start-templates"
+    }
+  ],
+  "gifs": [
+    {
+      "name": "demo-categorias",
+      "steps": [
+        {
+          "shot": "131A-categories-welcome",
+          "en": "Start in Categories: the templates and their categories",
+          "es": "Empieza en Categorías: las plantillas y sus categorías"
+        },
+        {
+          "shot": "31A-categories",
+          "en": "Each category says what Clipper looks for",
+          "es": "Cada categoría dice qué busca Clipper"
+        },
+        {
+          "shot": "31A-new-category",
+          "en": "Add a category, with suggestions to start from",
+          "es": "Añade una categoría, con sugerencias para empezar"
+        },
+        {
+          "shot": "31A-builtin-update",
+          "en": "Built-in templates stay up to date",
+          "es": "Las plantillas incluidas se mantienen al día"
+        },
+        {
+          "shot": "33B-project-settings",
+          "en": "Each project turns its categories on or off",
+          "es": "Cada proyecto activa o desactiva sus categorías"
+        }
+      ]
+    },
+    {
+      "name": "demo-proyecto",
+      "steps": [
+        {
+          "shot": "01B-projects",
+          "en": "Projects: one for each show, game or stream",
+          "es": "Proyectos: uno por serie, juego o directo"
+        },
+        {
+          "shot": "13A-create",
+          "en": "Name it and choose its template",
+          "es": "Ponle nombre y elige su plantilla"
+        },
+        {
+          "shot": "41B-sources",
+          "en": "Add files, folders or links",
+          "es": "Añade archivos, carpetas o enlaces"
+        },
+        {
+          "shot": "42A-link",
+          "en": "A YouTube or Twitch link works too",
+          "es": "También sirve un enlace de YouTube o Twitch"
+        },
+        {
+          "shot": "91A-tracks",
+          "en": "Choose the audio track with the voices",
+          "es": "Elige la pista de audio con las voces"
+        },
+        {
+          "shot": "43A-preview",
+          "en": "Listen to a source before extracting",
+          "es": "Escucha una fuente antes de extraer"
+        }
+      ]
+    },
+    {
+      "name": "demo-voces",
+      "steps": [
+        {
+          "shot": "51A-voices",
+          "en": "Say who speaks in each sample",
+          "es": "Di quién habla en cada muestra"
+        },
+        {
+          "shot": "52A-question",
+          "en": "A file with a single voice: say whose it is",
+          "es": "Un archivo con una sola voz: di de quién es"
+        },
+        {
+          "shot": "165B2-sample",
+          "en": "Watch the moment and answer each phrase",
+          "es": "Mira el momento y responde cada frase"
+        },
+        {
+          "shot": "51-character",
+          "en": "Each character gets suggestions to confirm",
+          "es": "Cada personaje recibe sugerencias para confirmar"
+        },
+        {
+          "shot": "56A-meter-manual",
+          "en": "See how settled its recognition is",
+          "es": "Mira lo asentado que está su reconocimiento"
+        }
+      ]
+    },
+    {
+      "name": "demo-extraccion",
+      "steps": [
+        {
+          "shot": "61-before",
+          "en": "See what will be extracted and press Extract",
+          "es": "Mira qué se va a extraer y pulsa Extraer"
+        },
+        {
+          "shot": "61A-running",
+          "en": "Each file goes through its stages",
+          "es": "Cada archivo pasa por sus etapas"
+        },
+        {
+          "shot": "155A-composition",
+          "en": "Composed lines come after the files",
+          "es": "Las frases compuestas llegan después de los archivos"
+        },
+        {
+          "shot": "61A-finished",
+          "en": "Done: the clips wait in the Library",
+          "es": "Terminada: los clips esperan en la Biblioteca"
+        }
+      ]
+    },
+    {
+      "name": "demo-biblioteca",
+      "steps": [
+        {
+          "shot": "71A-library",
+          "en": "Published and doubtful clips, with filters",
+          "es": "Clips publicados y dudosos, con filtros"
+        },
+        {
+          "shot": "72-context",
+          "en": "Listen and trim with context",
+          "es": "Escucha y recorta con contexto"
+        },
+        {
+          "shot": "72-split",
+          "en": "Split a clip in two",
+          "es": "Divide un clip en dos"
+        },
+        {
+          "shot": "156A-composed",
+          "en": "Composed lines are always marked",
+          "es": "Las compuestas siempre van marcadas"
+        },
+        {
+          "shot": "156B-coverage",
+          "en": "Coverage: clips per character and category",
+          "es": "Cobertura: clips por personaje y categoría"
+        },
+        {
+          "shot": "74-reextract",
+          "en": "Extract the Library again when you need to",
+          "es": "Vuelve a extraer la Biblioteca cuando haga falta"
+        }
+      ]
+    },
+    {
+      "name": "demo-exportar",
+      "steps": [
+        {
+          "shot": "82B-profiles",
+          "en": "Export profiles: .cvo and audio formats",
+          "es": "Perfiles de exportación: .cvo y formatos de audio"
+        },
+        {
+          "shot": "81B-export-cvo",
+          "en": "A .cvo per character for CrossVoice Overlay",
+          "es": "Un .cvo por personaje para CrossVoice Overlay"
+        },
+        {
+          "shot": "81B-export-folder",
+          "en": "Or an audio folder with its catalog",
+          "es": "O una carpeta de audio con su catálogo"
+        },
+        {
+          "shot": "83-export-running",
+          "en": "Exporting, file by file",
+          "es": "Exportando, archivo a archivo"
+        },
+        {
+          "shot": "83-export-done",
+          "en": "Done: open the folder",
+          "es": "Hecho: abre la carpeta"
+        }
+      ]
+    },
+    {
+      "name": "demo-extraer-revisar",
+      "steps": [
+        {
+          "shot": "61-before",
+          "en": "Press Extract",
+          "es": "Pulsa Extraer"
+        },
+        {
+          "shot": "61A-running",
+          "en": "Follow the progress",
+          "es": "Sigue el progreso"
+        },
+        {
+          "shot": "61A-finished",
+          "en": "Open the Library",
+          "es": "Abre la Biblioteca"
+        },
+        {
+          "shot": "71A-library",
+          "en": "Listen to a doubtful clip",
+          "es": "Escucha un clip dudoso"
+        },
+        {
+          "shot": "72-context",
+          "en": "Trim it with context and approve it",
+          "es": "Recórtalo con contexto y apruébalo"
+        },
+        {
+          "shot": "156B-coverage",
+          "en": "Check what each character has",
+          "es": "Revisa lo que tiene cada personaje"
+        },
+        {
+          "shot": "157C-composer",
+          "en": "Compose new lines from their words",
+          "es": "Compón frases nuevas con sus palabras"
+        }
+      ]
+    },
+    {
+      "name": "demo-compositor",
+      "steps": [
+        {
+          "shot": "157C-composer",
+          "en": "Ask the local model for lines",
+          "es": "Pide frases al modelo local"
+        },
+        {
+          "shot": "168A-composer-live",
+          "en": "Watch it write and review them",
+          "es": "Mira cómo las escribe y las revisa"
+        },
+        {
+          "shot": "composer-banner-paused",
+          "en": "Pause or cancel it from the banner",
+          "es": "Páusalo o cancélalo desde la cabecera"
+        },
+        {
+          "shot": "158A-editor",
+          "en": "Adjust a line piece by piece",
+          "es": "Ajusta una frase pieza a pieza"
+        },
+        {
+          "shot": "162C-edges",
+          "en": "Drag a piece's edges",
+          "es": "Arrastra los bordes de una pieza"
+        },
+        {
+          "shot": "171A-words-by-kind",
+          "en": "Build with the words, by kind",
+          "es": "Monta con las palabras, por tipo"
+        }
+      ]
+    }
+  ]
+}

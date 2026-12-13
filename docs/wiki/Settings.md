@@ -4,7 +4,7 @@ Clipper has two kinds of settings: the global **Settings**, shared by all your p
 
 Open **Settings** in the side menu.
 
-![The global Settings page](images/35B-ajustes-en.png)
+![The global Settings page](images/161A-settings-en.png)
 
 ### Language
 
@@ -12,7 +12,15 @@ The interface language, Spanish or English, and also the language clips are tran
 
 ### Background noise reduction
 
-Cleans the music and noise behind the voice before a clip is cut. It is **On** by default. Each project can follow it or change it (see below). With it off, clips with background noise wait as pending in the Library.
+Cleans the music and noise behind the voice before a clip is cut. It is **On** by default. Each project can follow it or change it (see below). With it off, clips with background noise wait as doubtful in the Library.
+
+### Automatic composition
+
+Composes new lines for each character and category when an extraction ends, from runs of words the character really said between pauses. They reach the Library as doubtful and are always marked as composed (see [The Compositor](The-Compositor)). It is **Off** by default, and each project can follow it or change it (see below). The first time you turn it on, Clipper explains what composed lines are before you go on.
+
+### Lines per category
+
+The most composed lines for each character and category, while the model keeps finding new ones. At least 3; 100 by default. It is available only with automatic composition on, and it also sets how many lines a request in the Compositor proposes.
 
 ### Strictness when recognizing a voice
 
@@ -57,13 +65,13 @@ Open **Models** in the side menu. Models are shared by every project.
 - **Already have another model?**: **Import model…** uses a `.gguf` language model that is already on your PC. It has not been tried by CrossVoice, so results may vary.
 - **Included with this version of Clipper**: the model engine, the audio models (transcription, voice recognition, special sounds, noise reduction) and the tools that copy audio and download links. They arrive and are updated with each version of Clipper; you don't choose them.
 
-After changing the language model, pending clips can be reclassified with the new one from [The Library](The-Library).
+After changing the language model, doubtful clips can be reclassified with the new one from [The Library](The-Library).
 
 ## Project settings
 
 Open a project and select the **Project settings** tab.
 
-![A project's own settings](images/33B-ajustes-del-proyecto-en.png)
+![A project's own settings](images/33B-project-settings-en.png)
 
 ### Template
 
@@ -78,5 +86,9 @@ Clips of a category you switch off are not exported.
 ### Audio
 
 **Background noise reduction** for this project only: **As in Settings**, **On in this project** or **Off in this project**.
+
+### Composition
+
+**Automatic composition** for this project only, with the same three choices: **As in Settings**, **On in this project** or **Off in this project**.
 
 *[Español](Ajustes)*

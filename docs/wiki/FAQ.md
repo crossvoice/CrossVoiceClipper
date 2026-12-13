@@ -26,6 +26,10 @@ No audio, transcripts, voice profiles or clips ever leave it. Clipper sends no e
 
 When you want to report a problem, «Report on GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a GitHub issue yourself. See [Troubleshooting and reporting](Troubleshooting-and-reporting).
 
+## Are composed lines marked, and are they made on my PC?
+
+Yes to both. A composed line is built only from runs of words the character really said between pauses, and it is always marked: **Composed** in the Library, `composed` in the catalog and `_compuesta` in the file name. It arrives doubtful and is never published by itself. The local language model proposes it on your PC; nothing is sent anywhere. Don't present composed lines as things the person said. See [The Compositor](The-Compositor).
+
 ## Which languages does the interface have?
 
 Spanish and English. The first start takes your system's language (or your browser's) and you can change it at any time in [Settings](Settings). Each clip's text is translated into that same language.

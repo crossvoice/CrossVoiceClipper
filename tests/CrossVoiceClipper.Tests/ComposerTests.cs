@@ -46,11 +46,14 @@ static class ComposerTests
 
         /// <summary>D220: the review's score of each line; every line 10 unless set.</summary>
         public Func<string, int>? Scores { get; set; }
-        /// <summary>D232: the review's reason of each line; «fake» unless set.</summary>
+        /// <summary>D232: the review's reason of each line; <see cref="DefaultReason"/> unless set.</summary>
         public Func<string, string>? Reasons { get; set; }
+        /// <summary>The review's reason when <see cref="Reasons"/> is not set: «fake» here; the web scenario uses a plain sentence, since its
+        /// screens are the user's guide's screenshots.</summary>
+        public string DefaultReason { get; set; } = "fake";
 
         public Task<IReadOnlyList<(int Score, string Reason)>> ReviewAsync(string character, string request, IReadOnlyList<string> lines, CancellationToken cancellation) =>
-            Task.FromResult<IReadOnlyList<(int, string)>>(lines.Select(l => (Scores?.Invoke(l) ?? 10, Reasons?.Invoke(l) ?? "fake")).ToList());
+            Task.FromResult<IReadOnlyList<(int, string)>>(lines.Select(l => (Scores?.Invoke(l) ?? 10, Reasons?.Invoke(l) ?? DefaultReason)).ToList());
 
         /// <summary>D242: the words each tagging was asked for, and their kinds: «follow» and «stay» verbs, «friend» and «help» nouns,
         /// «i» and «me» pronouns, the rest «other».</summary>

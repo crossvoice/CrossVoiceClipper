@@ -1038,7 +1038,7 @@ Your clips.</value></data>
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} reference</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} references</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} of {min} references</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Their voice is recognized; 5 or more varied references work better. Suggestions learn from every answer: confirming one makes it a reference, and «No» marks it «Not on the list».</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Their voice is recognized; 5 or more varied references work better. Suggestions learn from every answer: confirming one makes it a reference, and «No» says it is not this character.</value></data>
   <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>{count} more reference and their voice is recognized; 5 or more varied ones work better. Until then, their phrases are not recognized or extracted as theirs.</value></data>
   <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>{count} more references and their voice is recognized; 5 or more varied ones work better. Until then, their phrases are not recognized or extracted as theirs.</value></data>
   <data name="Voices.Character.Text.None" xml:space="preserve"><value>Assign them at least {min} samples in «Samples to assign»; 5 or more varied references work better.</value></data>

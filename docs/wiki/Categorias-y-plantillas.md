@@ -4,7 +4,7 @@ Las categorías dicen qué busca Clipper en tus fuentes: un tipo de frase («sí
 
 ## Plantillas
 
-![La página Categorías y plantillas](images/31A-categorias-es.png)
+![La página Categorías y plantillas](images/31A-categories-es.png)
 
 Una plantilla es una lista de categorías con nombre. Cada proyecto usa una plantilla, elegida al crearlo.
 
@@ -36,7 +36,7 @@ Puedes escribir los textos en tu idioma. El modelo local de Clipper los traduce 
 
 ## Sugerencias
 
-![Una categoría nueva con la lista de sugerencias](images/31A-nueva-categoria-sugerencias-es.png)
+![Una categoría nueva con la lista de sugerencias](images/31A-new-category-es.png)
 
 Una categoría nueva, que aún no tiene definición, muestra **Sugerencias**: 50 categorías ya hechas en seis grupos, con sus textos en español e inglés. Busca o filtra por grupo y pulsa **Usar** para rellenar la categoría con una. **Deshacer** la devuelve como estaba. Una sugerencia que la plantilla ya tiene no se ofrece.
 

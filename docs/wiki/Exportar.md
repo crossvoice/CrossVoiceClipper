@@ -6,7 +6,7 @@ Exportar convierte los clips publicados de un proyecto en algo que puedes usar: 
 
 Los perfiles de exportación son comunes a todos los proyectos. Los ves todos en **Exportación**, en el menú lateral.
 
-![La tabla de perfiles de exportación](images/82B-perfiles-es.png)
+![La tabla de perfiles de exportación](images/82B-profiles-es.png)
 
 Cuatro vienen de serie y no se pueden editar:
 
@@ -30,7 +30,7 @@ Las exportaciones son siempre mono, como los clips. Los nombres de archivo y el 
 
 ## Exportar un Profile de CrossVoice Overlay (.cvo)
 
-![Exportar un .cvo: la página de Overlay que se creará](images/81B-cvo-es.png)
+![Exportar un .cvo: la página de Overlay que se creará](images/81B-export-cvo-es.png)
 
 Un `.cvo` lleva siempre **un personaje en una página**, con el estilo Classic de Overlay:
 
@@ -66,16 +66,17 @@ Los nombres siguen un patrón fijo: `Personaje_categoríaN_texto.ext`, por ejemp
 - Las palabras del nombre de un personaje o una categoría van juntas y sin tildes (`Señor Ñu` queda `SenorNu`).
 - `N` es el número del clip dentro de su personaje y su categoría. Un clip conserva su número cada vez que exportas.
 - El texto son las palabras del clip en minúsculas. Los sonidos especiales no llevan texto.
+- Una frase compuesta (consulta [El Compositor](El-Compositor)) lleva `_compuesta` antes de la extensión.
 
 ### El catálogo
 
-Cada carpeta de audio lleva también `catalog.json` y `catalog.csv`, con una entrada por archivo: archivo, personaje, categoría, texto, traducción, fuente, inicio y fin en la fuente, duración, aprobación (por ti o por el sistema), el modelo que lo clasificó, fecha y la huella SHA-256 del archivo. Úsalos para cargar los clips en cualquier otra aplicación.
+Cada carpeta de audio lleva también `catalog.json` y `catalog.csv`, con una entrada por archivo: archivo, personaje, categoría, texto, traducción, fuente, inicio y fin en la fuente, duración, aprobación (por ti o por el sistema), el modelo que lo clasificó, fecha y la huella SHA-256 del archivo. Úsalos para cargar los clips en cualquier otra aplicación. La entrada de una frase compuesta va marcada además como `composed` y lista sus `pieces`: la fuente, el inicio, el fin y las palabras de cada una.
 
 El CSV usa `;` y coma decimal con Clipper en español, y `,` y punto decimal en inglés, para que se abra bien en una hoja de cálculo.
 
 ## Solo se exportan los clips publicados
 
-Los pendientes y los rechazados nunca salen. Los clips publicados de una categoría que desactivaste en el proyecto también quedan fuera. El recuadro **QUEDA FUERA O VACÍO** te dice cuántos. Si quieres incluir los pendientes, revísalos antes en [La Biblioteca](La-Biblioteca).
+Los dudosos y los rechazados nunca salen. Los clips publicados de una categoría que desactivaste en el proyecto también quedan fuera. El recuadro **QUEDA FUERA O VACÍO** te dice cuántos. Si quieres incluir los dudosos, revísalos antes en [La Biblioteca](La-Biblioteca).
 
 ## La carpeta de exportación
 
@@ -83,7 +84,7 @@ Todas las exportaciones van a una carpeta de exportación; dentro, una carpeta p
 
 ## Volver a exportar
 
-![Volver a exportar una carpeta: lo que cambia](images/81B-carpeta-sincronizar-es.png)
+![Volver a exportar una carpeta: lo que cambia](images/81B-export-folder-es.png)
 
 Si vuelves a exportar con el mismo perfil, la carpeta queda igual que la Biblioteca. Antes de exportar, la vista previa muestra lo que cambiará:
 

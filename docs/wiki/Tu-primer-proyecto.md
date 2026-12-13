@@ -4,7 +4,7 @@ Un proyecto es una biblioteca de clips: sus fuentes, sus personajes y las catego
 
 ## Crea un proyecto
 
-![La ventana Crear proyecto con las plantillas de categorías](images/32B-crear-proyecto-es.png)
+![La ventana Crear proyecto con las plantillas de categorías](images/13A-create-es.png)
 
 1. En la página **Proyectos**, pulsa **Crear proyecto**.
 2. Escribe un **Nombre**. La portada se genera con sus iniciales, y puedes cambiar el nombre más adelante con **Renombrar**.
@@ -36,6 +36,14 @@ Conviene saber:
 - Un archivo cuyo audio es el mismo que el de una fuente que ya está en el proyecto no se añade otra vez.
 - **Vista previa y tramo**, en el menú **...** de una fuente, te deja escucharla y usar solo una parte.
 
+### Archivos que salen de una carpeta vigilada
+
+El proyecto guarda su propia copia del audio de cada archivo, así que un archivo que sacas de una carpeta vigilada se sigue usando. Su fila dice **Ya no está en la carpeta**, y la fila de la carpeta los cuenta. Despliega la carpeta para filtrar sus episodios por **Todos**, **En la carpeta**, **Ya no están** o **Excluidos**, marca los que quieras (Mayús+clic selecciona un intervalo) y elige:
+
+- **Mantener y no avisar más**: siguen como hasta ahora, sin el aviso.
+- **Excluir del proyecto…**: dejan de prepararse y extraerse, sus voces no cuentan y no se vuelven a copiar si vuelven a la carpeta. Sus frases y clips se guardan, e **Incluir de nuevo** lo deshace.
+- **Quitar del proyecto…**: se borran su copia de audio, sus frases y sus clips, también los publicados, junto con las frases compuestas que usan sus piezas. No se puede deshacer.
+
 ## La preparación empieza sola
 
 ![La pestaña Fuentes con la preparación de cada archivo](images/53A-preparacion-es.png)
@@ -55,8 +63,9 @@ En cuanto añades una fuente, Clipper detecta su idioma y la prepara en segundo 
 - **Voces**: quién habla en las fuentes. Consulta [Voces](Voces).
 - **Extracción**: la cola que convierte las fuentes en clips. Consulta [Extracción](Extraccion).
 - **Biblioteca**: todos los clips, para revisarlos y editarlos. Consulta [La Biblioteca](La-Biblioteca).
+- **Compositor**: frases nuevas hechas con lo que dijo cada personaje. Consulta [El Compositor](El-Compositor).
 - **Exportación**: un Perfil de CrossVoice Overlay o archivos de audio. Consulta [Exportar](Exportar).
-- **Ajustes del proyecto**: la plantilla, las categorías activas y la reducción de ruido de este proyecto.
+- **Ajustes del proyecto**: la plantilla, las categorías activas, la reducción de ruido y la composición automática de este proyecto.
 
 ## Qué puede fallar
 

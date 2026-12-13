@@ -491,10 +491,10 @@ for (const language of ['es', 'en'] as const) {
         await expect(page.getByTestId('ComposerLiveStage')).toHaveText(text, { timeout: 15_000 });
         // The review names the part that fails, in the interface's language; a line that fails nothing shows only its score and reason.
         const low = page.getByTestId('ComposerLiveRow').filter({ hasText: 'stay down womp rat friend' });
-        await expect(low).toHaveText(es ? '«stay down womp rat friend» → revisión 4/10 · falla el giro · «fake»'
-          : '«stay down womp rat friend» → review 4/10 · the turn fails · «fake»');
+        await expect(low).toHaveText(es ? '«stay down womp rat friend» → revisión 4/10 · falla el giro · «a natural line for him»'
+          : '«stay down womp rat friend» → review 4/10 · the turn fails · «a natural line for him»');
         await expect(page.getByTestId('ComposerLiveRow').filter({ hasText: 'follow me now thanks for the help friend' }))
-          .toHaveText(es ? '«follow me now thanks for the help friend» → revisión 8/10 · «fake»' : '«follow me now thanks for the help friend» → review 8/10 · «fake»');
+          .toHaveText(es ? '«follow me now thanks for the help friend» → revisión 8/10 · «a natural line for him»' : '«follow me now thanks for the help friend» → review 8/10 · «a natural line for him»');
         if (stage === 'ideas') await shot(page, `D232-composer-grounded-${language}`);
         clipper.process.stdin!.write('release-compose\n');
         await expect(page.getByTestId('ComposerLive')).toHaveCount(0, { timeout: 15_000 });
@@ -685,10 +685,10 @@ for (const language of ['es', 'en'] as const) {
       await expect(rows.nth(1)).toHaveText('idea: Mando thanks a friend and asks him to follow');
       await expect(rows.nth(1)).toHaveAttribute('data-kind', 'idea');
       const good = rows.filter({ hasText: 'follow me now thanks for the help friend' });
-      await expect(good).toHaveText(es ? '«follow me now thanks for the help friend» → revisión 8/10 · «fake»' : '«follow me now thanks for the help friend» → review 8/10 · «fake»');
+      await expect(good).toHaveText(es ? '«follow me now thanks for the help friend» → revisión 8/10 · «a natural line for him»' : '«follow me now thanks for the help friend» → review 8/10 · «a natural line for him»');
       await expect(good).not.toHaveClass(/warn/);
       const low = rows.filter({ hasText: 'stay down womp rat friend' });
-      await expect(low).toHaveText(es ? '«stay down womp rat friend» → revisión 4/10 · «fake»' : '«stay down womp rat friend» → review 4/10 · «fake»');
+      await expect(low).toHaveText(es ? '«stay down womp rat friend» → revisión 4/10 · «a natural line for him»' : '«stay down womp rat friend» → review 4/10 · «a natural line for him»');
       await expect(low).toHaveClass(/warn/);
       const out = rows.filter({ hasText: 'cookies please' });
       await expect(out).toHaveAttribute('data-outcome', 'missing');
@@ -704,7 +704,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ComposerLive')).toHaveCount(0);
       await expect(page.getByTestId('Proposal')).toHaveCount(1);
       await expect(page.getByTestId('Proposal').first()).toContainText('Follow me now');
-      await expect(page.getByTestId('Proposal').first().getByTestId('ProposalScore')).toHaveText('8/10 · fake');
+      await expect(page.getByTestId('Proposal').first().getByTestId('ProposalScore')).toHaveText('8/10 · a natural line for him');
 
       await page.getByTestId('ComposerRequest').fill(es ? 'Algo para despedirse' : 'Something to say goodbye');
       await page.route('**/api/projects/*/composer/propose', async route => { await new Promise(r => setTimeout(r, 1000)); await route.continue(); });
@@ -717,7 +717,7 @@ for (const language of ['es', 'en'] as const) {
       const proposal = page.getByTestId('Proposal').first();
       await expect(proposal).toContainText('Follow me now');
       // The fake model's review gives every line 10, in its own words.
-      for (const card of await page.getByTestId('Proposal').all()) await expect(card.getByTestId('ProposalScore')).toHaveText('10/10 · fake');
+      for (const card of await page.getByTestId('Proposal').all()) await expect(card.getByTestId('ProposalScore')).toHaveText('10/10 · a natural line for him');
       await expect(page.getByTestId('ComposerLowScoreNote')).toHaveCount(0);
       await expect(page.getByTestId('ComposerMore')).toHaveText(es ? 'Más' : 'More');
       await expect(proposal.locator('.piece-u')).toHaveCount(2);

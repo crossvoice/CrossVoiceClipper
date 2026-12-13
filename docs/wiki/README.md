@@ -4,10 +4,13 @@ These pages are the source of `crossvoice/CrossVoiceClipper`'s GitHub wiki (D206
 Spanish, with `_Sidebar.md` and the screenshots in `images/`. Links between pages use wiki page names, so they work in the wiki, not
 in this folder.
 
-- **Screenshots** are real screens rendered off-screen by `tools/ui-render` with its demo project and a neutral temporary folder, so
-  no path of my PC shows, reduced to 1280 px.
-- **Animations:** each section page and the home pages open with a short GIF of the same real screens in sequence, one caption
-  per step in the page's language (`images/demo-*.gif`, 960 px).
+- **Screenshots and animations** come from the web client's real screens, taken by its checks with a large window and a neutral
+  folder, so no path of my PC shows (in `src/CrossVoiceClipper.Web`: `CLIPPER_SHOT_SIZE=1920x1200`, `CLIPPER_FIXTURE_ROOT=C:\CrossVoice-demo`,
+  `CLIPPER_EVIDENCE=<folder>`, `npx playwright test`). `tools/wiki/Build-WikiImages.ps1 -Screens <folder>\screens` then writes the
+  images (1280 px, cut where a screen would show a folder of the PC) and the animations (`images/demo-*.gif`, 960 px, one screen per
+  step with «n/N» and the step in the page's language), as `tools/wiki/wiki-images.json` lists them. A few older screens of the
+  Desktop stay where the web checks have no equivalent. Every image is looked at before publishing: a path, a user name or a
+  file of my own never shows.
 - **Publishing:** the wiki is its own repository, `CrossVoiceClipper.wiki.git`. Copy every file here except this README into a
   clone of it, commit as Mateo, run `tools/publish/scan_history.py` over that clone with the private patterns, and push only when it
   finds nothing. A publication is a push of its own.

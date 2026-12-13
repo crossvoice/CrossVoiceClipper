@@ -4,7 +4,7 @@ Clipper tiene dos tipos de ajustes: los **Ajustes** globales, comunes a todos tu
 
 Abre **Ajustes** en el menú lateral.
 
-![La página de Ajustes globales](images/35B-ajustes-es.png)
+![La página de Ajustes globales](images/161A-settings-es.png)
 
 ### Idioma
 
@@ -12,7 +12,15 @@ El idioma de la interfaz, español o inglés, que es también el idioma al que s
 
 ### Reducción de ruido de fondo
 
-Limpia la música y los ruidos detrás de la voz antes de cortar un clip. Viene **Activada**. Cada proyecto puede seguirla o cambiarla (más abajo). Si está desactivada, los clips con ruido de fondo esperan como pendientes en la Biblioteca.
+Limpia la música y los ruidos detrás de la voz antes de cortar un clip. Viene **Activada**. Cada proyecto puede seguirla o cambiarla (más abajo). Si está desactivada, los clips con ruido de fondo esperan como dudosos en la Biblioteca.
+
+### Composición automática
+
+Compone frases nuevas para cada personaje y categoría al terminar una extracción, con tramos de palabras que el personaje dijo de verdad entre pausas. Llegan a la Biblioteca como dudosas y siempre van marcadas como compuestas (consulta [El Compositor](El-Compositor)). Viene **Desactivada**, y cada proyecto puede seguirla o cambiarla (más abajo). La primera vez que la activas, Clipper te explica qué son las frases compuestas antes de seguir.
+
+### Frases por categoría
+
+Cuántas frases compuestas como mucho para cada personaje y categoría, mientras el modelo siga encontrando nuevas. Mínimo 3; 100 por defecto. Solo está disponible con la composición automática activada, y también fija cuántas frases propone una petición en el Compositor.
 
 ### Exigencia al reconocer una voz
 
@@ -57,13 +65,13 @@ Abre **Modelos** en el menú lateral. Los modelos valen para todos los proyectos
 - **¿Ya tienes otro modelo?**: **Importar modelo…** usa un modelo de lenguaje `.gguf` que ya esté en tu equipo. CrossVoice no lo ha probado, así que los resultados pueden variar.
 - **Incluido con esta versión de Clipper**: el motor de los modelos, los modelos de audio (transcripción, reconocimiento de voces, sonidos especiales, reducción de ruido) y las herramientas que copian el audio y descargan enlaces. Llegan y se actualizan con cada versión de Clipper; no hace falta elegirlos.
 
-Después de cambiar el modelo de lenguaje, puedes reclasificar los pendientes con el nuevo desde [La Biblioteca](La-Biblioteca).
+Después de cambiar el modelo de lenguaje, puedes reclasificar los dudosos con el nuevo desde [La Biblioteca](La-Biblioteca).
 
 ## Ajustes del proyecto
 
 Abre un proyecto y elige la pestaña **Ajustes del proyecto**.
 
-![Los ajustes propios de un proyecto](images/33B-ajustes-del-proyecto-es.png)
+![Los ajustes propios de un proyecto](images/33B-project-settings-es.png)
 
 ### Plantilla
 
@@ -78,5 +86,9 @@ Los clips de una categoría desactivada no se exportan.
 ### Audio
 
 **Reducción de ruido de fondo** solo para este proyecto: **Como en Ajustes**, **Activada en este proyecto** o **Desactivada en este proyecto**.
+
+### Composición
+
+**Composición automática** solo para este proyecto, con las mismas tres opciones: **Como en Ajustes**, **Activada en este proyecto** o **Desactivada en este proyecto**.
 
 *[English](Settings)*

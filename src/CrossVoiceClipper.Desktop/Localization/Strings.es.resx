@@ -1038,7 +1038,7 @@ Tus clips.</value></data>
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} referencia</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} referencias</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} de {min} referencias</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Ya se reconoce su voz; con 5 referencias variadas o más, mejor. Las sugerencias aprenden de cada respuesta: confirmar una la convierte en referencia, y «No» la marca como «No es de la lista».</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Ya se reconoce su voz; con 5 referencias variadas o más, mejor. Las sugerencias aprenden de cada respuesta: confirmar una la convierte en referencia, y «No» indica que no es este personaje.</value></data>
   <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Le falta {count} referencia para que se reconozca su voz; con 5 variadas o más, mejor. Mientras le falte, sus frases no se reconocen ni se extraen como suyas.</value></data>
   <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Le faltan {count} referencias para que se reconozca su voz; con 5 variadas o más, mejor. Mientras le falten, sus frases no se reconocen ni se extraen como suyas.</value></data>
   <data name="Voices.Character.Text.None" xml:space="preserve"><value>Asígnale al menos {min} muestras en «Muestras por asignar»; con 5 referencias variadas o más, mejor.</value></data>
