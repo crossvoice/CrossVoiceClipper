@@ -2147,13 +2147,13 @@ Your clips.</value></data>
   <data name="Composer.Kinds.fluent" xml:space="preserve"><value>Only in fluent speech</value></data>
   <data name="Composer.Kinds.Tagging" xml:space="preserve"><value>Sorting the words by kind with the local model…</value></data>
   <data name="Composer.Kinds.Later" xml:space="preserve"><value>The words are sorted by kind when nothing is being extracted.</value></data>
-  <data name="Models.Llm.Qwen4.Text" xml:space="preserve"><value>Precise at classifying short phrases and translating them.</value></data>
-  <data name="Models.Llm.Qwen35.Text" xml:space="preserve"><value>Lighter and faster, at the cost of less precise clips.</value></data>
-  <data name="Models.Llm.SlowerOnThisCard" xml:space="preserve"><value>It does not fit whole on this card: part of the model will go to system memory and extracting will be about 4 times slower.</value></data>
+  <data name="Models.Llm.Qwen4.Text" xml:space="preserve"><value>Accurate at classifying and translating short phrases.</value></data>
+  <data name="Models.Llm.Qwen35.Text" xml:space="preserve"><value>Lighter and faster, but its clips are less accurate.</value></data>
+  <data name="Models.Llm.SlowerOnThisCard" xml:space="preserve"><value>It doesn't fit entirely on this card: part of the model will run from system memory, so extraction will be about 4 times slower.</value></data>
   <data name="Models.Llm.SystemMemoryShort" xml:space="preserve"><value>It needs {need} of system memory and this PC has {have}.</value></data>
   <data name="Models.Llm.Suggested" xml:space="preserve"><value>Suggested for this PC</value></data>
-  <data name="Models.Llm.ActivatesWhenReady" xml:space="preserve"><value>Becomes active when the download ends</value></data>
-  <data name="FirstStart.Models.PreferSpeed" xml:space="preserve"><value>Rather have speed? {name} ({size}) fits whole on this card, at the cost of less precise clips.</value></data>
+  <data name="Models.Llm.ActivatesWhenReady" xml:space="preserve"><value>Becomes active when the download finishes</value></data>
+  <data name="FirstStart.Models.PreferSpeed" xml:space="preserve"><value>Prefer speed? {name} ({size}) fits entirely on this card, but its clips are less accurate.</value></data>
   <data name="FirstStart.Models.DownloadInstead" xml:space="preserve"><value>Download {name} instead</value></data>
   <data name="FirstStart.Models.NotDownloaded" xml:space="preserve"><value>Not downloaded</value></data>
   <data name="FirstStart.Models.DownloadAnyway" xml:space="preserve"><value>Download it anyway</value></data>

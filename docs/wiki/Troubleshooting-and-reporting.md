@@ -66,7 +66,7 @@ If Clipper says it needs a compatible graphics card, it found no NVIDIA card it 
 
 ### The language model could not be loaded
 
-Usually the model doesn't fit in the graphics card's memory. Close other applications that use the card, such as a game, and try again, or switch to Qwen 3.5 4B in **Models**, which needs less memory. A recommended model that does not fit whole on the card loads anyway, with part of it in system memory, and its card says it will be slower. An imported model may also not work with this version of Clipper; use another one, such as the recommended model. See [Settings](Settings) for the Models page.
+Usually the model doesn't fit in the graphics card's memory. Close other applications that use the card, such as a game, and try again, or switch to Qwen 3.5 4B in **Models**, which needs less memory. A recommended model that doesn't fit entirely on the card still loads, with part of it in system memory, and its card says it will be slower. An imported model may also not work with this version of Clipper; use another one, such as the recommended model. See [Settings](Settings) for the Models page.
 
 ### A source couldn't be extracted
 

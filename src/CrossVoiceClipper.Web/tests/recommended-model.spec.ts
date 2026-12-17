@@ -21,18 +21,18 @@ const text = {
     activates: 'Se activará al terminar la descarga',
   },
   en: {
-    slower: 'It does not fit whole on this card: part of the model will go to system memory and extracting will be about 4 times slower.',
+    slower: "It doesn't fit entirely on this card: part of the model will run from system memory, so extraction will be about 4 times slower.",
     memory: 'It needs 32 GB of system memory and this PC has 16 GB.',
-    qwen4: 'Precise at classifying short phrases and translating them.',
-    small: 'Lighter and faster, at the cost of less precise clips.',
+    qwen4: 'Accurate at classifying and translating short phrases.',
+    small: 'Lighter and faster, but its clips are less accurate.',
     recommendedRow: 'Qwen4 35B A3B · recommended',
     instead: 'Download Qwen 3.5 4B instead',
-    preferSpeed: 'Rather have speed? Qwen 3.5 4B (',
+    preferSpeed: 'Prefer speed? Qwen 3.5 4B (',
     notDownloaded: 'Not downloaded',
     suggested: 'Suggested for this PC',
     subtitle: 'Qwen4 35B A3B publishes half as many wrong clips as Qwen 3.5 4B.',
     now: 'Qwen 3.5 4B · your active model',
-    activates: 'Becomes active when the download ends',
+    activates: 'Becomes active when the download finishes',
   },
 };
 
