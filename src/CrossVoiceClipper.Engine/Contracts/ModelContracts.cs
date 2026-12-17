@@ -38,13 +38,27 @@ public sealed record LlmDto(
     long DoneBytes,
     bool Active,
     string? ErrorCode,
-    bool GpuMemoryMeasured = false);
+    bool GpuMemoryMeasured = false,
+    // M1 (D244): on the card shown, the model does not fit whole with the inference process's room left, so part of it would stay
+    // in system memory and it would run slower.
+    bool SlowerOnThisCard = false,
+    // M1 (D246, 174 B): the system memory the model needs, when it has such a need; this PC has less of it; the model suggested in
+    // place of the recommended one on such a PC.
+    long? MinSystemMemoryBytes = null,
+    bool SystemMemoryShort = false,
+    bool SuggestedForThisPc = false,
+    // M1 (D247): it becomes active when its download ends; the active model keeps working meanwhile.
+    bool ActivatesWhenReady = false,
+    // M1 (D244): the catalog's recommended model; since M1 the catalog also holds an optional one, so Source alone no longer says it.
+    bool Recommended = false);
 
 public enum LlmRuntimeState { NotLoaded, Loading, Loaded, Failed }
 
 /// <summary>The language model's runtime; <see cref="ErrorReason"/> is a failed load's «reason» (s8.1), such as
 /// «unsupported» or «memory».</summary>
-public sealed record LlmRuntimeDto(LlmRuntimeState State, string? LlmId, long? GpuMemoryBytes, string? ErrorCode, string? ErrorReason = null);
+/// <param name="PartlyInSystemMemory">M1 (D244): the loaded model keeps part of itself in system memory, so it runs slower.</param>
+public sealed record LlmRuntimeDto(LlmRuntimeState State, string? LlmId, long? GpuMemoryBytes, string? ErrorCode, string? ErrorReason = null,
+    bool PartlyInSystemMemory = false);
 
 /// <summary>The background download and installation (screen 22 B).</summary>
 public sealed record ProvisioningDto(
@@ -71,7 +85,11 @@ public sealed record ModelsDto(
     bool Ready,
     // S4: every NVIDIA card, and the one chosen when more than one is compatible (54 B).
     IReadOnlyList<GpuDto>? Gpus = null,
-    string? ChosenGpu = null);
+    string? ChosenGpu = null,
+    // M1 (D246): the PC's system memory, null when it cannot be read.
+    long? SystemMemoryBytes = null,
+    // M1 (D245, 175 A): offer the recommended model once, after an update with the 4B active.
+    bool OfferRecommended = false);
 
 /// <summary>S4: the graphics card Clipper uses, by its UUID.</summary>
 public sealed record GpuChoiceRequest(string Uuid);

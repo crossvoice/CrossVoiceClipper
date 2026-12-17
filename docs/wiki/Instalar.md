@@ -5,7 +5,7 @@ Clipper tiene un instalador para Windows y un paquete para Linux. Los dos están
 - **Windows:** Windows 10 (versión 1809 o posterior) o Windows 11, x64.
 - **Linux:** Ubuntu 24.04 o 26.04 (Kubuntu incluido), x86-64.
 - Una tarjeta gráfica NVIDIA con el controlador al día (en Linux, el 570.124.06 o posterior; compruébalo con `nvidia-smi`). En las [Preguntas frecuentes](Preguntas-frecuentes) verás qué tarjetas funcionan.
-- Unos 15 GB libres para los modelos (en Linux, cuenta con unos 20 GB).
+- Unos 40 GB libres para los modelos (en Linux, cuenta con unos 45 GB); unos 15 GB (20 en Linux) con Qwen 3.5 4B, el más ligero.
 
 ## Windows
 
@@ -33,7 +33,7 @@ Clipper te avisa cuando hay una versión más nueva: en la barra de título de l
 Desinstálalo desde la Configuración de Windows, en las aplicaciones instaladas. Clipper te pide confirmación en su propia ventana:
 
 - **Tu biblioteca nunca se borra**, con tus proyectos y clips.
-- «Borrar también los datos de Clipper» viene sin marcar. Márcalo para quitar también el motor y los modelos (unos 13 GB), los ajustes y el índice de proyectos. Déjalo sin marcar si vas a volver a instalar Clipper.
+- «Borrar también los datos de Clipper» viene sin marcar. Márcalo para quitar también el motor y los modelos (unos 37 GB con el modelo de lenguaje recomendado), los ajustes y el índice de proyectos. Déjalo sin marcar si vas a volver a instalar Clipper.
 
 ## Linux
 

@@ -68,21 +68,33 @@ static class LiveClassifyModels
         var format = ClassifyLineFormat.NumberedWords;
         var tolerate = false;
         var context = 4096;
+        // «extra=a,b,c» adds llama-server arguments for the models after it («extra=» clears them): measuring expert offload.
+        string[] extra = [];
+        // M1: «fit=MiB» loads the models after it as Clipper does when they do not fit whole on the card («fit=» back to whole).
+        long? fitMargin = null;
         foreach (var model in models)
         {
+            if (model.StartsWith("fit=", StringComparison.Ordinal))
+            {
+                fitMargin = model.Length > 4 ? long.Parse(model[4..], System.Globalization.CultureInfo.InvariantCulture) * 1024 * 1024 : null;
+                continue;
+            }
             if (model.StartsWith("format=", StringComparison.Ordinal)) { format = model[7..] == "sentences" ? ClassifyLineFormat.Sentences : ClassifyLineFormat.NumberedWords; continue; }
             if (model.StartsWith("tolerate=", StringComparison.Ordinal)) { tolerate = model[9..] == "on"; continue; }
             if (model.StartsWith("context=", StringComparison.Ordinal)) { context = int.Parse(model[8..], System.Globalization.CultureInfo.InvariantCulture); continue; }
-            var variant = $"{(format == ClassifyLineFormat.Sentences ? "sentences" : "words")}{(tolerate ? "-tolerant" : "")}-ctx{context}";
+            if (model.StartsWith("extra=", StringComparison.Ordinal)) { extra = model[6..].Split(',', StringSplitOptions.RemoveEmptyEntries); continue; }
+            var variant = $"{(format == ClassifyLineFormat.Sentences ? "sentences" : "words")}{(tolerate ? "-tolerant" : "")}-ctx{context}"
+                + (extra.Length > 0 ? "-x" + string.Concat(string.Join('_', extra).Select(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-' ? ch : '-')) : "")
+                + (fitMargin is long marginBytes ? $"-fit{marginBytes / (1024 * 1024)}" : "");
             var name = Path.GetFileNameWithoutExtension(model) + "." + variant;
             var folder = Path.Combine(evidence, name);
             Directory.CreateDirectory(folder);
-            var result = new Dictionary<string, object?> { ["model"] = Path.GetFileName(model), ["variant"] = variant };
+            var result = new Dictionary<string, object?> { ["model"] = Path.GetFileName(model), ["variant"] = variant, ["extra"] = extra };
             try
             {
-                var launcher = new LlamaServerLauncher(() => new ChosenCard(card, 0));
+                var launcher = new LlamaServerLauncher(() => new ChosenCard(card, 0)) { ExtraArguments = extra };
                 var watch = Stopwatch.StartNew();
-                await using var server = await launcher.StartAsync(serverExe, model, context, Path.Combine(folder, "llama-server.log"), CancellationToken.None);
+                await using var server = await launcher.StartAsync(serverExe, model, context, fitMargin, Path.Combine(folder, "llama-server.log"), CancellationToken.None);
                 result["load_seconds"] = Math.Round(watch.Elapsed.TotalSeconds, 1);
                 result["gpu_memory_bytes"] = ProcessGpuMemory.Read(server.ProcessId);
                 var retried = 0;
@@ -116,6 +128,12 @@ static class LiveClassifyModels
                 result["answers_asked_again"] = retried;
                 result["asked_again_because"] = errors;
                 result["gpu_memory_bytes_after"] = ProcessGpuMemory.Read(server.ProcessId);
+                // The server's system memory: its peak working set and its private (committed) bytes.
+                using (var process = Process.GetProcessById(server.ProcessId))
+                {
+                    result["ram_peak_working_set_bytes"] = process.PeakWorkingSet64;
+                    result["ram_private_bytes"] = process.PrivateMemorySize64;
+                }
                 result["score"] = Score(clips, excerpts.SelectMany(e => e).ToList(), matches);
                 var rows = clips.Concat(excerpts.SelectMany(e => e)).Select(i =>
                 {

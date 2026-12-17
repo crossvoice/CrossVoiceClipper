@@ -27,6 +27,10 @@ internal sealed class InferenceHost(Func<InferencePaths> paths)
     /// <summary>How many times a process was started (tests and diagnostics).</summary>
     public int Starts { get; private set; }
 
+    /// <summary>M1: the running process's id, read without waiting for a request in progress, so the language model's load can
+    /// count the card memory it holds; null when none runs.</summary>
+    public int? ProcessId => _process is { HasExited: false } running ? running.ProcessId : null;
+
     public async Task<JsonObject> RequestAsync(JsonObject request, string failureCode, TimeSpan timeout, CancellationToken cancellation,
         Action<double>? progress = null)
     {

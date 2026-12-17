@@ -308,6 +308,37 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
+    // ------------------------------------------------------------------ M1: the recommended model's notice (175 A, D245)
+
+    bool _offered;
+
+    /// <summary>How long after the first page the notice is shown, once the main window is on screen.</summary>
+    public static TimeSpan OfferDelay { get; set; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>Once per start, over the first page: when the Host offers the recommended model (a PC updated with the 4B active),
+    /// «Hay un modelo recomendado nuevo». «Descargar y usar» answers it in the dialog; «Ahora no» and closing it answer here.</summary>
+    async Task OfferRecommendedLaterAsync()
+    {
+        try
+        {
+            await FirstView;
+            await Task.Delay(OfferDelay);
+            // The loading screen hands over to the main window after the first page; a dialog needs its owner on screen.
+            for (var i = 0; i < 100 && Application.Current.MainWindow is { IsVisible: false }; i++) await Task.Delay(200);
+            if (_offered || Application.Current.MainWindow is not { IsVisible: true }) return;
+            await Models.RefreshAsync();
+            if (_offered || IsFirstStart || !NavigationEnabled || Models.Dto is not { OfferRecommended: true } models
+                || !models.Llms.Any(l => l.Recommended) || !models.Llms.Any(l => l.Active)) return;
+            _offered = true;
+            if (await Dialogs.OfferRecommendedAsync(this, models) is { } result) Models.ApplyResult(result);
+            else await Models.DismissOfferAsync();
+        }
+        catch (HostApiException ex)
+        {
+            ShowError(ex);
+        }
+    }
+
     /// <summary>Called by <see cref="ModelsState"/> when the models or their progress change.</summary>
     public void OnModelsChanged()
     {
@@ -327,7 +358,12 @@ public sealed class ShellViewModel : ObservableObject
             // A download that resumed with the Host shows in the navigation at once.
             _ = Models.RefreshAsync();
             if (!settings.FirstStartCompleted) ShowFirstStart();
-            else await ShowProjectsPageAsync();
+            else
+            {
+                await ShowProjectsPageAsync();
+                // M1 (175 A): a PC updated with the 4B active is offered the recommended model once.
+                if (!_offered) _ = OfferRecommendedLaterAsync();
+            }
             _ = RefreshIssuesAsync();
         }
         catch (HostApiException ex)

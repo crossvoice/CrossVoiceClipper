@@ -329,7 +329,6 @@ Your clips.</value></data>
   <data name="Models.Llm.Title" xml:space="preserve"><value>Language model</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>One is used at a time · the CrossVoice team recommends the ones it has tried</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Recommended</value></data>
-  <data name="Models.Llm.RecommendedText" xml:space="preserve"><value>Light and accurate for classifying short phrases and translating them.</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>File</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU memory</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
@@ -2148,4 +2147,25 @@ Your clips.</value></data>
   <data name="Composer.Kinds.fluent" xml:space="preserve"><value>Only in fluent speech</value></data>
   <data name="Composer.Kinds.Tagging" xml:space="preserve"><value>Sorting the words by kind with the local model…</value></data>
   <data name="Composer.Kinds.Later" xml:space="preserve"><value>The words are sorted by kind when nothing is being extracted.</value></data>
+  <data name="Models.Llm.Qwen4.Text" xml:space="preserve"><value>Precise at classifying short phrases and translating them.</value></data>
+  <data name="Models.Llm.Qwen35.Text" xml:space="preserve"><value>Lighter and faster, at the cost of less precise clips.</value></data>
+  <data name="Models.Llm.SlowerOnThisCard" xml:space="preserve"><value>It does not fit whole on this card: part of the model will go to system memory and extracting will be about 4 times slower.</value></data>
+  <data name="Models.Llm.SystemMemoryShort" xml:space="preserve"><value>It needs {need} of system memory and this PC has {have}.</value></data>
+  <data name="Models.Llm.Suggested" xml:space="preserve"><value>Suggested for this PC</value></data>
+  <data name="Models.Llm.ActivatesWhenReady" xml:space="preserve"><value>Becomes active when the download ends</value></data>
+  <data name="FirstStart.Models.PreferSpeed" xml:space="preserve"><value>Rather have speed? {name} ({size}) fits whole on this card, at the cost of less precise clips.</value></data>
+  <data name="FirstStart.Models.DownloadInstead" xml:space="preserve"><value>Download {name} instead</value></data>
+  <data name="FirstStart.Models.NotDownloaded" xml:space="preserve"><value>Not downloaded</value></data>
+  <data name="FirstStart.Models.DownloadAnyway" xml:space="preserve"><value>Download it anyway</value></data>
+  <data name="Models.Offer.Title" xml:space="preserve"><value>There is a new recommended model</value></data>
+  <data name="Models.Offer.Subtitle" xml:space="preserve"><value>{recommended} publishes half as many wrong clips as {active}.</value></data>
+  <data name="Models.Offer.Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Models.Offer.NowValue" xml:space="preserve"><value>{name} · your active model</value></data>
+  <data name="Models.Offer.Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Models.Offer.RecommendedValue" xml:space="preserve"><value>{name} · {size} download</value></data>
+  <data name="Models.Offer.Meanwhile" xml:space="preserve"><value>While it downloads</value></data>
+  <data name="Models.Offer.MeanwhileValue" xml:space="preserve"><value>You keep {name}; the new one becomes active when it finishes.</value></data>
+  <data name="Models.Offer.Card" xml:space="preserve"><value>Your card</value></data>
+  <data name="Models.Offer.Footer" xml:space="preserve"><value>You can change it whenever you like in Models.</value></data>
+  <data name="Models.Offer.Later" xml:space="preserve"><value>Not now</value></data>
 </root>

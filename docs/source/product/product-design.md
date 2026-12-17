@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.31"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213"
+version: "0.32"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246"
 date: "2026-11-18"
 ---
 
@@ -77,9 +77,10 @@ project:
   - crying and whimpering;
   - sighs and effort sounds.
 - **Review (D37, D106, D108–D113):** a full clip-by-clip editor, as in the prototype, inside the Library.
-- **Models (D38, D44):** a guided download on first start. The language model comes
+- **Models (D38, D44, D244):** a guided download on first start. The language model comes
   from a list of recommended models I have tried; the audio models are fixed
-  by each Clipper version.
+  by each Clipper version. Since M1 the recommended one is Qwen4-35B-A3B (26.6 GB), with Qwen 3.5 4B
+  as a lighter option, suggested to a PC with less than 32 GB of system memory (D246).
 - **Export (D8, D17, D20):** global export profiles that produce either:
   - a CrossVoice Overlay Profile (`.cvo`) ready to import, with its audio in Opus,
     Overlay's default format;
@@ -118,6 +119,8 @@ project:
 - **Hardware (D61, D62, D64):** processing on the GPU only. Without a compatible GPU,
   Clipper says so instead of running on the processor.
   - The first version supports NVIDIA GeForce RTX 3070 or newer only.
+  - Since M1 the recommended language model needs 32 GB of system memory; on a card it does not fit whole,
+    part of it stays in system memory and extraction is slower, about 4 times on an 8 GB card (D244, D246).
   - AMD comes in a later version, and Intel GPUs are out of scope.
   - Only an RTX 5090 has been tested so far.
 - **Distribution (D34, D133):** an independent application with its own installer, offered on its

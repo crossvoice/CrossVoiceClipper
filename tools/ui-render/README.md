@@ -86,6 +86,16 @@ tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s8.1-2026
 Candidate s8.3 adds checks to `--s5`'s finished states: «Reintentar las N fuentes» shows in the project banner only when a
 finished extraction has failed files, with the right count, and its command reaches the Host.
 
+Slice M1 adds `--m1`: Qwen4 35B A3B as the recommended model (D244–D247) with the real catalog, on a fake RTX 3070 with 8 GB
+where it does not fit whole, in Spanish and English (`M1Render.cs`): 172 A (its card in Models, slower on this card) and 173 A (the
+first start, with «Descargar Qwen 3.5 4B en su lugar», which it then uses) with 31 GiB of system memory; 174 B (the first start and
+Models, then Qwen4 chosen anyway and back) with 16 GiB; 175 A (the notice after an update with the 4B active, then the Models page while
+Qwen4 downloads to become active). Each PC has its own Host and data folder; the downloads are zeros that move slowly and never leave
+this process, and nothing is loaded. It checks what the view models show.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\m1-ui-20261217\desktop --m1
+```
 `--player` (D89) renders nothing: on the WPF dispatcher it drives the Desktop's `PcmPlayer` and
 `PhrasePlayer` with silent pieces, so nothing is heard, and checks the pieces they ask for, the
 position while playing, Stop, the end of a file, a failed piece, quick toggles and a sample from its

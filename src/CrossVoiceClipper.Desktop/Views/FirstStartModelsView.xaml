@@ -7,6 +7,9 @@
   <!-- Screen 22 B: first start, step 2 of 3. The download starts when the step appears and goes
        on in the background; «Continuar» works at once (D65). Problems follow 23 A: a banner for
        the whole download, the row's state for one model. -->
+  <!-- M1 (D247): on a card the recommended model does not fit whole, its amber note and the model that fits, to download in its
+       place (173 A); on a PC short of system memory the suggested model is downloaded and the recommended one is listed greyed, with
+       the reason and «Descargarlo igualmente» (174 B). -->
   <!-- Centered like step 1 while it fits; it scrolls in a small window or with a banner. -->
   <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
@@ -53,20 +56,55 @@
             <ItemsControl ItemsSource="{Binding Models.DownloadRows}" Focusable="False" AutomationProperties.AutomationId="FirstStartModelRows">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,9" MinHeight="56">
+                  <Border Padding="12,9" MinHeight="56">
+                    <Border.Style>
+                      <Style TargetType="Border">
+                        <Setter Property="BorderBrush" Value="{DynamicResource Clipper.RowLine}"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding HasNoteBelow}" Value="True"><Setter Property="BorderThickness" Value="0"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Border.Style>
                     <Grid>
                       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="72"/><ColumnDefinition Width="250"/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions>
                       <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
                           <ui:Icon Data="{Binding Icon}" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,10,0"/>
-                          <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Strong}" TextWrapping="NoWrap"/>
+                          <TextBlock Text="{Binding Title}" TextWrapping="NoWrap" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock" BasedOn="{StaticResource Clipper.Strong}">
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding NotDownloaded}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/></DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
+                          <ui:Pill Text="{l:Loc Models.Llm.Suggested}" Kind="Ok" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   Visibility="{Binding IsSuggested, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="FirstStartSuggested"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding Description}" Style="{StaticResource Clipper.SmallSecondary}" Margin="26,1,0,0"
-                                   Visibility="{Binding IsFailed, Converter={x:Static ui:Converters.FalseToVisible}}"/>
-                        <TextBlock Text="{Binding Reason}" ToolTip="{Binding ReasonHelp}" Style="{StaticResource Clipper.ErrorText}" Margin="26,1,0,0"
-                                   Visibility="{Binding IsFailed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                        <StackPanel Visibility="{Binding NotDownloaded, Converter={x:Static ui:Converters.FalseToVisible}}">
+                          <TextBlock Text="{Binding Description}" Style="{StaticResource Clipper.SmallSecondary}" Margin="26,1,0,0"
+                                     Visibility="{Binding IsFailed, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+                          <TextBlock Text="{Binding Reason}" ToolTip="{Binding ReasonHelp}" Style="{StaticResource Clipper.ErrorText}" Margin="26,1,0,0"
+                                     Visibility="{Binding IsFailed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                        </StackPanel>
+                        <!-- M1 (174 B): the recommended model, not downloaded on this PC: why, and «Descargarlo igualmente». -->
+                        <StackPanel Margin="26,1,0,0" Visibility="{Binding NotDownloaded, Converter={x:Static ui:Converters.TrueToVisible}}">
+                          <TextBlock Text="{Binding Note}" Style="{StaticResource Clipper.Warn}" AutomationProperties.AutomationId="FirstStartMemoryNote"/>
+                          <Button Style="{StaticResource Clipper.Link}" Command="{Binding AnywayCommand}" CommandParameter="{Binding Llm.Id}" HorizontalAlignment="Left" Margin="0,2,0,0"
+                                  Content="{l:Loc FirstStart.Models.DownloadAnyway}" AutomationProperties.AutomationId="FirstStartDownloadAnyway"/>
+                        </StackPanel>
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="13" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                      <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="13" VerticalAlignment="Center" TextWrapping="NoWrap">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding NotDownloaded}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/></DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
                       <ProgressBar Grid.Column="2" Style="{StaticResource Clipper.Bar}" Foreground="{Binding BarBrush}" Value="{Binding Progress, Mode=OneWay}" Maximum="100" VerticalAlignment="Center" Margin="0,0,26,0"/>
                       <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                         <ui:Pill Text="{Binding StateText}" Kind="{Binding StateKind}" Visibility="{Binding StateIsPill, Converter={x:Static ui:Converters.TrueToVisible}}"/>
@@ -82,6 +120,27 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- M1 (173 A): under the language model, its note and, while it is not downloaded, the model that fits whole. -->
+            <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="38,0,12,10"
+                    Visibility="{Binding Models.LlmNote, Converter={x:Static ui:Converters.NotEmptyToVisible}}">
+              <StackPanel>
+                <Border Background="{DynamicResource Clipper.WarnBackground}" BorderBrush="{DynamicResource Clipper.WarnBorder}" BorderThickness="1" CornerRadius="7" Padding="12,9">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <ui:Icon Data="{Binding Models.LlmNoteIcon}" Foreground="{DynamicResource Clipper.Warning}" Size="16" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Models.LlmNote}" Style="{StaticResource Clipper.Small}" AutomationProperties.AutomationId="FirstStartLlmNote"/>
+                  </Grid>
+                </Border>
+                <Grid Margin="0,10,0,0" Visibility="{Binding Models.Instead, Converter={x:Static ui:Converters.NotNullToVisible}}">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Models.PreferSpeedText}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                  <Button Grid.Column="1" Style="{StaticResource Clipper.Compact}" Command="{Binding Models.UseCommand}" CommandParameter="{Binding Models.Instead.Id}"
+                          AutomationProperties.AutomationId="FirstStartDownloadInstead">
+                    <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Download}" Margin="0,0,8,0"/><TextBlock Text="{Binding Models.InsteadText}"/></StackPanel>
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
             <TextBlock Text="{Binding Models.ProgressLine}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,12,0,0" AutomationProperties.AutomationId="FirstStartProgress"/>
 
             <Border Style="{StaticResource Clipper.PanelRaised}" Margin="0,16,0,0" Visibility="{Binding Models.ShowFirstStartInfo, Converter={x:Static ui:Converters.TrueToVisible}}">

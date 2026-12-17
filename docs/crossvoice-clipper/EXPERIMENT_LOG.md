@@ -13,6 +13,72 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 
 
 
+## 2026-12-17 · Qwen4-35B-A3B-UD-IQ2_M with its experts in system memory (measured)
+
+- **Why:** a PC at Clipper's floor (RTX 3070 with 8 GB, 32 GB of system memory) cannot hold the IQ2_M on its card. With
+  llama.cpp's `--cpu-moe` the experts stay in system memory and only the shared part goes to the card. Does it fit the room a
+  card of 8 GB leaves the language model (8 GiB less `LlmContext.ReserveBytes`, 4.5 GiB, so 3.5 GiB), and how slow is it?
+- **What:** `--live-classify-models` on S5's data, as in the entry below, now with `extra=` (more llama-server arguments for
+  the next models) and the server's system memory in each result; both measurement-only (`LlamaServerLauncher.ExtraArguments`).
+  The 4B and the IQ2_M on the card, then the IQ2_M with `--cpu-moe` at contexts 4096 and 8192.
+- **Identity:** HEAD `e9ab959` plus that change, built as `bin/Release/net10.0` (the current classifier, with D241); llama.cpp
+  b13030 of `.local/live-s5/data/models`; RTX 5090; this PC has 32 GB of system memory, as the floor PC.
+- **Result** (fixture-tested, live-executed, not listened to):
+
+  | Run | GPU memory | Server's peak working set | Classify time | Published right / wrong | Excerpts published / review |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | 4B on the card | 2.7 GiB | 10.8 GB | 149 s | 71 / 32 | 73 / 89 |
+  | IQ2_M on the card | 13.7 GiB | 19.6 GB | 229 s | 71 / 14 | 38 / 14 |
+  | IQ2_M, experts in memory, 4096 | 2.1 GiB | 19.8 GB | 972 s | 71 / 15 | 34 / 22 |
+  | IQ2_M, experts in memory, 8192 | 2.2 GiB | 19.6 GB | 881 s | 71 / 15 | 34 / 22 |
+
+  - With the experts in system memory the model takes 2.1 GiB of the card, inside the 3.5 GiB an 8 GB card leaves it.
+  - It is about 4 times slower than on the card and 6 times slower than the 4B: prompts at a median 225 tokens/s against
+    1,644, answers at 33 tokens/s against 132. The answers (25,000 tokens, with their reasons) take most of the time.
+  - Its answers barely change (one clip more published wrong, one fewer sent to review wrong).
+  - The current classifier gives the 4B and the IQ2_M on the card the same figures as S9's, so D241 did not change them.
+  - llama-server used 8 threads here.
+  - **llama.cpp's own fit** (`--fit on --fit-target MiB`, loads only, at context 8192): without `-ngl`, a margin leaving the
+    IQ2_M about 3.7 GiB of the card made it keep part of the model in system memory, using 4.3 GiB of the card; with Clipper's
+    `-ngl 99` it refuses («n_gpu_layers already set by user to 99, abort») and loads all on the card; without `-ngl` and a margin
+    of 4.5 GiB (the inference process's reserve) the 5090 holds it whole, 13.8 GiB, as today.
+  - **M1's load at a floor card's room** (`fit=27650`: the 5090's 30,742 MiB free less what an 8 GB card leaves the model with
+    4.5 GiB kept, about 3,080 MiB; context 32,768, as D232 tries first): 3.68 GiB of the card, a peak of 17.2 GB of system memory,
+    70 published right and 15 wrong, 35 / 19 excerpt lines, **1,208 s**; prompts at a median 166 tokens/s, answers at 30. Slower than
+    all experts in system memory at 8,192 tokens (881 s): a large context costs more than the experts it leaves on the card, so a
+    load with part of the model in system memory now stops at 8,192 tokens (`LlmContext.FitContexts`), still enough for the
+    grounded Compositor. llama.cpp's fit took about 0.6 GiB more than the margin left it. Evidence `.local/evidence/m1-fit-20261217/`.
+- **Evidence:** `.local/evidence/moe-20261217/classify/` and `.local/evidence/moe-20261217-run.log`.
+- **Limits:** this PC's processor and memory (Ryzen 9 9950X3D, DDR5) are faster than a floor PC's, so the times are a best
+  case; the card's 3.5 GiB were not filled with some of the experts (`--n-cpu-moe`); no 8 GB card was used.
+
+## 2026-12-17 · Qwen4-35B-A3B: UD-Q4_K_XL against UD-IQ2_M (measured)
+
+- **Why:** my copy of «Rick and Mory» extracted again with the recommended Qwen 3.5 4B left 9,440 doubtful clips, against 3,527
+  with my Qwen4-35B-A3B-UD-IQ2_M, and IQ2_M is a very low quant. Does a larger quant of the same model classify better?
+- **What:** `CrossVoiceClipper.Tests --live-classify-models` with `format=sentences context=4096` on S5's data, as in S9
+  ([report](reports/S9-CLASSIFIER-FORMAT-20261207.md)): the 4B, the IQ2_M and Unsloth's Qwen4-35B-A3B-UD-Q4_K_XL. Its first part
+  is 24.72 GB (`df7f699d…`); its second, the 11.52 GB `per_layer_token_embd` file, is the same file in every quant up to Q4
+  (`419b9385…`, equal to my IQ2_M's), so only the first part was downloaded.
+- **Identity:** HEAD `e9ab959`, but the program that ran was an older Release build (2026-12-08, `bin/Release/net10.0-windows`,
+  left from before L1 moved the tests to `net10.0`), so the classifier is S9's, before D241's changes; llama.cpp b13030 of
+  `.local/live-s5/data/models`; RTX 5090. Both quants ran with that same build, so the comparison between them holds; the Q4 was
+  not measured with the current classifier.
+- **Result** (fixture-tested, live-executed, not listened to):
+  - The 4B and the IQ2_M repeat S9's figures exactly (the same classifier): 71 published right and 32 wrong, and 71 and 14.
+  - Q4_K_XL: 63 published right and 10 wrong, 4 right and 4 wrong sent to review, 85 none (IQ2_M 66); excerpt lines 32 published
+    and 23 to review (IQ2_M 38 and 14); 190 s and 22.6 GiB of GPU memory (IQ2_M 202 s and 13.7 GiB).
+  - **Paired with the IQ2_M:** 61 right with both, 10 only with the IQ2_M (8 of them answered none by the Q4), 2 only with the Q4.
+  - The larger quant is more cautious, not better: fewer published wrong (10 against 14) for fewer right (63 against 71), with
+    9 GiB more.
+  - **Why it publishes less:** in 8 of its 10 losses the Q4 answered none by reading the category's definition literally («No way»
+    is disbelief, not a refusal; «Boss, please fix it for me» asks for a fix, not for rescue). My labels are wider than those
+    definitions; the IQ2_M is looser and lands closer to them.
+  - I keep the IQ2_M.
+- **Evidence:** `.local/evidence/q4-20261217/classify/` (per-model `answers.json` and `llama-server.log`) and
+  `.local/evidence/q4-20261217-run.log`.
+- **Limits:** one run per model at temperature 0, on 166 labeled clips; the differences are a few clips.
+
 ## 2026-12-13 · The 1.1.0 release
 
 - **What:** `Build-Release.ps1 -Sign real` with my Certum certificate on `ed78b85`: the suite in it (363), 12 unsigned PE files of the

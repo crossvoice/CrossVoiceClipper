@@ -1013,12 +1013,35 @@
  ],
  "llms": [
   {
+   "id": "qwen4-35b-a3b-ud-iq2_m",
+   "name": "Qwen4 35B A3B",
+   "quantization": "UD-IQ2_M",
+   "gpuMemoryBytes": 16200000000,
+   "contextSize": 4096,
+   "recommended": true,
+   "files": [
+    {
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+     "path": "llm/qwen4-35b-a3b-ud-iq2_m/UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+     "size": 15092736096,
+     "sha256": "8d1e8959bfc6d8311ddb67caf71b3334fccff0d74550abccf89b92babd1327cd"
+    },
+    {
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf",
+     "path": "llm/qwen4-35b-a3b-ud-iq2_m/UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf",
+     "size": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+   ],
+   "minSystemMemoryBytes": 32212254720
+  },
+  {
    "id": "qwen3.5-4b-q4_k_s",
    "name": "Qwen 3.5 4B",
    "quantization": "Q4_K_S",
    "gpuMemoryBytes": 3510000000,
    "contextSize": 4096,
-   "recommended": true,
+   "recommended": false,
    "files": [
     {
      "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_S.gguf",

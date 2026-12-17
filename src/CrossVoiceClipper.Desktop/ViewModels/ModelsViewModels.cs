@@ -77,8 +77,20 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Denoise => Loc.Text("Models.Denoise.Name"),
         _ => Llm is { Source: LlmSource.Imported }
             ? Loc.Format("Models.Llm.ImportedName", ("name", Llm.Name))
-            : Loc.Format("Models.Llm.RowName", ("name", Llm?.Name)),
+            // M1 (D244): only the recommended model says so; the optional one (the 4B) is its name.
+            : Llm is { Recommended: true } ? Loc.Format("Models.Llm.RowName", ("name", Llm.Name)) : Llm?.Name ?? "",
     };
+
+    /// <summary>M1 (174 B): the recommended model on a PC short of system memory, listed at the first start but not downloaded;
+    /// <see cref="Note"/> says why, and <see cref="AnywayCommand"/> («Descargarlo igualmente») makes it the active model.</summary>
+    public bool NotDownloaded { get; init; }
+    public string? Note { get; init; }
+    public ICommand? AnywayCommand { get; init; }
+    /// <summary>M1 (173 A): the first start shows the model's note right under this row, which then has no line of its own.</summary>
+    public bool HasNoteBelow { get; init; }
+
+    /// <summary>M1 (174 B): «Sugerido para este PC» next to the language model's name.</summary>
+    public bool IsSuggested => Kind == ModelRowKind.Llm && Llm?.SuggestedForThisPc == true;
 
     public string Description => Kind switch
     {
@@ -106,7 +118,7 @@ public sealed class ModelRow : ObservableObject
 
     public double Progress => State is ModelRowState.Verified or ModelRowState.Ready ? 100 : Size > 0 ? 100.0 * Done / Size : 0;
 
-    public string StateText => State switch
+    public string StateText => NotDownloaded ? Loc.Text("FirstStart.Models.NotDownloaded") : State switch
     {
         ModelRowState.Verified => Loc.Text("Models.State.Verified"),
         ModelRowState.Ready => Loc.Text("Models.State.Ready"),
@@ -164,17 +176,37 @@ public sealed class ModelRow : ObservableObject
     public ICommand RetryCommand => _owner.RetryCommand;
 }
 
-/// <summary>A language model card (21 A): the recommended ones and the imported ones.</summary>
+/// <summary>A language model card (21 A): the catalog's ones and the imported ones.</summary>
 public sealed class LlmCard(ModelsState owner, LlmDto dto, ModelRow? download) : ObservableObject
 {
+    /// <summary>M1: each catalog model's own description, by its id; a model without one shows none.</summary>
+    static readonly Dictionary<string, string> Descriptions = new()
+    {
+        ["qwen4-35b-a3b-ud-iq2_m"] = "Models.Llm.Qwen4.Text",
+        ["qwen3.5-4b-q4_k_s"] = "Models.Llm.Qwen35.Text",
+    };
+
     public ModelsState Owner => owner;
     public LlmDto Dto => dto;
-    public bool IsRecommended => dto.Source == LlmSource.Recommended;
+    /// <summary>The «Recomendado» mark: the catalog's recommended model only (M1, D244).</summary>
+    public bool IsRecommended => dto.Recommended;
+    /// <summary>A model of CrossVoice's catalog: checked by its hash and downloaded again with «Descargar y usar».</summary>
+    public bool IsCatalog => dto.Source == LlmSource.Recommended;
     public bool IsImported => dto.Source == LlmSource.Imported;
     public bool IsActive => dto.Active;
     public bool IsReady => dto.State == PackageState.Ready;
     public string Title => IsImported ? Loc.Format("Models.Llm.ImportedName", ("name", dto.Name)) : dto.Name;
-    public string Description => Loc.Text("Models.Llm.RecommendedText");
+    public string Description => IsCatalog && Descriptions.TryGetValue(dto.Id, out var key) ? Loc.Text(key) : "";
+    public bool ShowDescription => Description.Length > 0;
+    /// <summary>M1 (174 B): «Sugerido para este PC» in place of «Recomendado».</summary>
+    public bool IsSuggested => dto.SuggestedForThisPc;
+    /// <summary>M1 (174 B): this PC has less system memory than the model needs; this note takes the place of 172 A's.</summary>
+    public bool ShowMemoryNote => dto.SystemMemoryShort;
+    public string MemoryNote => owner.MemoryNote(dto);
+    /// <summary>M1 (172 A): the model does not fit whole on the card shown, so it will be slower there.</summary>
+    public bool ShowSlowNote => dto.SlowerOnThisCard && !dto.SystemMemoryShort;
+    /// <summary>M1 (D247): downloading while the active model keeps working; it becomes active when its download ends.</summary>
+    public bool ActivatesWhenReady => dto.ActivatesWhenReady;
     public string SizeText => Display.Gigabytes(dto.SizeBytes);
     public string MemoryText => dto.GpuMemoryBytes is long memory
         ? Loc.Format(dto.GpuMemoryMeasured ? "Models.Llm.MemoryMeasured" : "Models.Llm.MemoryValue", ("size", Display.Bytes(memory))) : "—";
@@ -187,14 +219,15 @@ public sealed class LlmCard(ModelsState owner, LlmDto dto, ModelRow? download) :
     public bool ShowDownloadText => download is { StateIsPill: false };
     /// <summary>The download bar; an imported model is never downloaded, so it has none.</summary>
     public bool ShowDownloadBar => download is not null && !IsImported;
-    public bool ShowVerified => IsActive && IsReady && IsRecommended;
+    public bool ShowVerified => IsActive && IsReady && IsCatalog;
     public bool ShowUse => !IsActive && IsReady;
     /// <summary>A model on the PC that is not active can be removed (D66); a recommended one
     /// comes back with «Descargar y usar». An imported model that lacks one of its files can be
     /// removed too, since it cannot be used.</summary>
     public bool ShowRemove => !IsActive && (IsReady || IsImported);
-    /// <summary>A recommended model that is not on the PC: activating it starts its download.</summary>
-    public bool ShowDownload => !IsActive && !IsReady && IsRecommended;
+    /// <summary>A catalog model that is not on the PC: activating it starts its download. One already on its way to become active
+    /// (M1) shows its download instead.</summary>
+    public bool ShowDownload => !IsActive && !IsReady && IsCatalog && !ActivatesWhenReady;
 }
 
 /// <summary>The «Importar modelo…» tile, the last item of the language model grid.</summary>
@@ -228,7 +261,7 @@ public sealed class ModelsBanner(Func<string> message) : ObservableObject
 public sealed class ActiveModelStrip(ModelsState owner, ModelsDto dto, LlmDto llm) : ObservableObject
 {
     LlmRuntimeState Runtime => dto.Runtime.State;
-    LlmDto? Recommended => dto.Llms.FirstOrDefault(l => l.Source == LlmSource.Recommended);
+    LlmDto? Recommended => dto.Llms.FirstOrDefault(l => l.Recommended);
 
     public ModelsState Owner => owner;
 
@@ -332,6 +365,8 @@ public sealed class ModelsState : ObservableObject
     GpuChoice? _selectedGpu;
     bool _choosingGpu;
     string? _gpuError;
+    /// <summary>M1 (D247): the card of a model downloading to become active, whose bar the progress events move too.</summary>
+    ModelRow? _pendingRow;
 
     public ModelsState(ShellViewModel shell) : base(followLanguage: true)
     {
@@ -559,6 +594,23 @@ public sealed class ModelsState : ObservableObject
     public string InfoAfter => InfoParts.Length > 1 ? InfoParts[1] : "";
     public bool ShowFirstStartInfo => Banner is null || Banner.IsGpuWarning;
 
+    /// <summary>M1 (173 A, 174 B): under the active language model's row, why it will be slower on this card, or that this PC has
+    /// too little system memory for it (that note takes the slowness note's place).</summary>
+    public string? LlmNote { get; private set; }
+    public bool LlmNoteIsMemory { get; private set; }
+    public Geometry LlmNoteIcon => LlmNoteIsMemory ? Icons.Memory : Icons.Alert;
+
+    /// <summary>M1 (173 A): while the recommended model is not downloaded yet, the catalog model that fits whole on this card, to
+    /// download in its place.</summary>
+    public LlmDto? Instead { get; private set; }
+    public string PreferSpeedText => Instead is { } other
+        ? Loc.Format("FirstStart.Models.PreferSpeed", ("name", other.Name), ("size", Display.Gigabytes(other.SizeBytes))) : "";
+    public string InsteadText => Instead is { } other ? Loc.Format("FirstStart.Models.DownloadInstead", ("name", other.Name)) : "";
+
+    /// <summary>M1 (174 B): «Necesita 32 GB de memoria del sistema y este PC tiene 16 GB.»</summary>
+    public string MemoryNote(LlmDto llm) => Loc.Format("Models.Llm.SystemMemoryShort",
+        ("need", Display.SystemMemory(llm.MinSystemMemoryBytes)), ("have", Display.SystemMemory(_dto?.SystemMemoryBytes)));
+
     // ------------------------------------------------------------------ Models page texts
 
     public string IncludedText
@@ -635,7 +687,7 @@ public sealed class ModelsState : ObservableObject
         _samples.Enqueue((now, done));
         while (_samples.Count > 2 && now - _samples.Peek().Time > TimeSpan.FromSeconds(30)) _samples.Dequeue();
         var delta = done - _dto.Provisioning.DoneBytes;
-        if (DownloadRows.FirstOrDefault(r => r.State == ModelRowState.Downloading) is { } live)
+        if ((DownloadRows.FirstOrDefault(r => r.State == ModelRowState.Downloading) ?? (_pendingRow is { State: ModelRowState.Downloading } pending ? pending : null)) is { } live)
             live.Done = Math.Clamp(live.BaseDone + delta, live.BaseDone, Math.Max(live.BaseDone, live.Size));
         RaiseProgress();
     }
@@ -689,18 +741,40 @@ public sealed class ModelsState : ObservableObject
         Tiles = rows.ToList();
 
         var active = dto.Llms.FirstOrDefault(l => l.Active);
+        var recommended = dto.Llms.FirstOrDefault(l => l.Recommended);
+        // M1 (173 A): the active model's note under its row, and the model that fits whole on this card while the recommended one
+        // is not downloaded yet.
+        LlmNoteIsMemory = active is { SystemMemoryShort: true };
+        LlmNote = active is null ? null : LlmNoteIsMemory ? MemoryNote(active) : active.SlowerOnThisCard ? Loc.Text("Models.Llm.SlowerOnThisCard") : null;
+        Instead = active is { Recommended: true } && active.State != PackageState.Ready && (active.SlowerOnThisCard || active.SystemMemoryShort)
+            ? dto.Llms.Where(l => l.Source == LlmSource.Recommended && !l.Active && !l.SlowerOnThisCard && !l.SystemMemoryShort)
+                .OrderByDescending(l => l.SuggestedForThisPc).FirstOrDefault()
+            : null;
         ModelRow? llmRow = active is null ? null
             : new ModelRow(this, ModelRowKind.Llm, active, active.SizeBytes, active.DoneBytes,
-                Map(active.State, offline, active.Source == LlmSource.Imported), active.ErrorCode, ArgsFor(dto, active.ErrorCode));
+                Map(active.State, offline, active.Source == LlmSource.Imported), active.ErrorCode, ArgsFor(dto, active.ErrorCode)) { HasNoteBelow = LlmNote is not null };
+        // M1 (174 B): on a PC short of system memory the suggested model is the one downloaded; the recommended one is listed above
+        // it, greyed, with the reason and «Descargarlo igualmente».
+        if (active is { SuggestedForThisPc: true } && recommended is { SystemMemoryShort: true, Active: false, ActivatesWhenReady: false }
+            && recommended.State != PackageState.Ready)
+            rows.Add(new ModelRow(this, ModelRowKind.Llm, recommended, recommended.SizeBytes, 0, ModelRowState.Missing, null, null)
+            {
+                NotDownloaded = true, Note = MemoryNote(recommended), AnywayCommand = UseCommand,
+            });
         if (llmRow is not null) rows.Add(llmRow);
         DownloadRows = rows;
 
         LlmItems.Clear();
-        foreach (var llm in dto.Llms.OrderByDescending(l => l.Source == LlmSource.Recommended))
+        _pendingRow = null;
+        // The recommended model first, then the rest of the catalog, then the imported ones.
+        foreach (var llm in dto.Llms.OrderByDescending(l => l.Recommended).ThenByDescending(l => l.Source == LlmSource.Recommended))
         {
-            // An imported model that lacks one of its files says so on its card, active or not.
+            // An imported model that lacks one of its files says so on its card, active or not. M1 (D247): a model downloading to
+            // become active shows its download as the active one does.
             var row = llm.State == PackageState.Ready ? null
                 : llm.Active ? llmRow
+                : llm.ActivatesWhenReady ? _pendingRow = new ModelRow(this, ModelRowKind.Llm, llm, llm.SizeBytes, llm.DoneBytes,
+                    Map(llm.State, offline, false), llm.ErrorCode, ArgsFor(dto, llm.ErrorCode))
                 : llm.Source == LlmSource.Imported ? new ModelRow(this, ModelRowKind.Llm, llm, llm.SizeBytes, llm.DoneBytes, ModelRowState.Missing, null, null)
                 : null;
             LlmItems.Add(new LlmCard(this, llm, row));
@@ -819,6 +893,16 @@ public sealed class ModelsState : ObservableObject
     }
 
     // ------------------------------------------------------------------ commands
+
+    /// <summary>A command's answer obtained elsewhere (175 A's «Descargar y usar»): it is newer than any read in flight.</summary>
+    public void ApplyResult(ModelsDto dto)
+    {
+        ++_version;
+        Apply(dto);
+    }
+
+    /// <summary>M1 (D245, 175 A): «Ahora no», or closing the notice: the recommended model is not offered again.</summary>
+    public Task DismissOfferAsync() => RunAsync(() => _shell.Client.DismissRecommendedOfferAsync());
 
     async Task RunAsync(Func<Task<ModelsDto>> action)
     {

@@ -66,7 +66,7 @@ Si Clipper dice que necesita una tarjeta gráfica compatible, no ha encontrado u
 
 ### No se pudo cargar el modelo de lenguaje
 
-Lo normal es que el modelo no quepa en la memoria de la tarjeta gráfica. Cierra otras aplicaciones que usen la tarjeta, como un juego, y vuelve a intentarlo, o cambia al modelo recomendado en **Modelos**. Un modelo importado también puede no funcionar con esta versión de Clipper; usa otro, por ejemplo el recomendado. La página Modelos se explica en [Ajustes](Ajustes).
+Lo normal es que el modelo no quepa en la memoria de la tarjeta gráfica. Cierra otras aplicaciones que usen la tarjeta, como un juego, y vuelve a intentarlo, o cambia a Qwen 3.5 4B en **Modelos**, que necesita menos memoria. Un modelo recomendado que no cabe entero en la tarjeta se carga igualmente, con parte en la memoria del sistema, y su tarjeta avisa de que irá más lento. Un modelo importado también puede no funcionar con esta versión de Clipper; usa otro, por ejemplo el recomendado. La página Modelos se explica en [Ajustes](Ajustes).
 
 ### Una fuente no se pudo extraer
 

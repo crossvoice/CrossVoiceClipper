@@ -1,7 +1,9 @@
 // Screen 21 A: the global Models page, as the Desktop's ModelsView. The active model strip in its four states (21 states sheet),
 // the language model cards with «Importar modelo…», the engine and the audio models included with this version, and the model
 // folder; problems follow 23 A. S4 (54 B): the strip's graphics card becomes a list on a PC with more than one compatible card.
-// Showing the page starts or resumes a download that is missing (D61), but leaves a problem to its «Reintentar».
+// Showing the page starts or resumes a download that is missing (D61), but leaves a problem to its «Reintentar». M1 (D247): a card's amber
+// note when the model does not fit whole on the card (172 A) or this PC has too little system memory for it (174 B, which takes the
+// other's place), «Sugerido para este PC», each catalog model's own description, and a model downloading to become active.
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -10,7 +12,7 @@ import { FolderBrowser } from '../files/FolderBrowser';
 import { ErrorCodes, type LlmDto } from '../generated/contracts';
 import { t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
-import { BusyBar, ModelsBanner, RemoveModelDialog, ToneBar, toneColor } from '../models/parts';
+import { BusyBar, ModelNote, ModelsBanner, RemoveModelDialog, ToneBar, toneColor } from '../models/parts';
 import {
   activateLlm, chooseGpu, importLlm, loadLlm, refreshModels, releaseLlm, retryModels, startModelsIfNeeded, useModels, type Report,
 } from '../models/state';
@@ -164,7 +166,7 @@ function ActiveStrip({ view, strip, report }: { view: ModelsView; strip: StripVi
   );
 }
 
-/** A language model card: the recommended ones first, then the imported ones. */
+/** A language model card: the recommended model first, then the rest of the catalog, then the imported ones. */
 function LlmCard({ card, view, report, onRemove }: { card: CardView; view: ModelsView; report: Report; onRemove: (model: LlmDto) => void }) {
   const download = card.download;
   const activate = () => { void activateLlm(card.id, report); };
@@ -175,8 +177,9 @@ function LlmCard({ card, view, report, onRemove }: { card: CardView; view: Model
         <Icon name="chip" size={22} color={card.imported ? 'var(--secondary)' : 'var(--accent)'} />
         <span className="subhead md-17 ellipsis grow">{card.title}</span>
         {card.recommended && <Pill kind="info">{t('Models.Llm.Recommended')}</Pill>}
+        {card.suggested && <Pill kind="ok" testId="LlmSuggested">{t('Models.Llm.Suggested')}</Pill>}
       </div>
-      {card.recommended && <div className="small secondary" style={{ marginTop: 9 }}>{card.description}</div>}
+      {card.description && <div className="small secondary" style={{ marginTop: 9 }}>{card.description}</div>}
       {card.imported && <div style={{ marginTop: 9 }}><Pill kind="warn">{t('Models.Llm.Untested')}</Pill></div>}
       <div className="md-kv">
         <span className="secondary">{t('Models.Llm.File')}</span>
@@ -184,6 +187,9 @@ function LlmCard({ card, view, report, onRemove }: { card: CardView; view: Model
         <span className="secondary">{t('Models.Llm.Memory')}</span>
         <span className="nowrap">{card.memoryText}</span>
       </div>
+      {card.showSlowNote && <ModelNote icon="alert" text={t('Models.Llm.SlowerOnThisCard')} testId="LlmSlowNote" />}
+      {card.memoryNote && <ModelNote icon="memory" text={card.memoryNote} testId="LlmMemoryNote" />}
+      {card.activatesWhenReady && <div className="small secondary" style={{ marginTop: 10 }} data-testid="LlmActivatesWhenReady">{t('Models.Llm.ActivatesWhenReady')}</div>}
       {card.showDownloadBar && download && <div style={{ marginTop: 10 }}><ToneBar value={download.progress} tone={download.barTone} /></div>}
       <div className="md-card-actions">
         {card.active && <Pill kind="ok">{t('Models.Llm.Active')}</Pill>}

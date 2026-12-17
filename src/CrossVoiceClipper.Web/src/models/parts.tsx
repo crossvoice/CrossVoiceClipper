@@ -7,7 +7,7 @@ import { Banner, Button, Dialog, ErrorText } from '../components';
 import { gigabytes } from '../display';
 import { ErrorCodes, type LlmDto } from '../generated/contracts';
 import { errorHelp, errorTitle, t, tf } from '../i18n';
-import { Icon } from '../icons';
+import { Icon, type IconName } from '../icons';
 import { retryModels, retryModelsNow } from './state';
 import type { BannerView, Tone } from './view';
 import './models.css';
@@ -37,6 +37,16 @@ export function ToneBar({ value, tone }: { value: number; tone: Tone }) {
  * along the track. */
 export function BusyBar({ width }: { width?: number }) {
   return <div className="md-busy" style={{ width }} role="progressbar" aria-busy="true"><i /></div>;
+}
+
+/** M1 (172 A, 173 A, 174 B): an amber note about a language model: slower on this card, or too little system memory for it. */
+export function ModelNote({ icon, text, testId }: { icon: IconName; text: string; testId?: string }) {
+  return (
+    <div className="md-note" data-testid={testId}>
+      <Icon name={icon} size={16} color="var(--warning)" />
+      <span>{text}</span>
+    </div>
+  );
 }
 
 /** A problem of the whole download or of Clipper (23 A): red when it blocks, yellow when Clipper keeps working. The lost

@@ -33,8 +33,13 @@ static class ModelTests
             var wheels = catalog.Package(ModelCatalog.WheelsPackage);
             Assert.Equal(wheels.Files.Count, wheels.Lock!.Count, "one hashed lock line per wheel");
             Assert.True(wheels.Lock.All(l => l.Contains("--hash=sha256:", StringComparison.Ordinal)), "the lock is hashed");
-            Assert.Equal("qwen3.5-4b-q4_k_s", catalog.RecommendedLlm.Id, "the recommended LLM (D66)");
+            Assert.Equal("qwen4-35b-a3b-ud-iq2_m", catalog.RecommendedLlm.Id, "the recommended LLM (D66; Qwen4 since M1, D244)");
             Assert.Equal(1, catalog.Llms.Count(l => l.Recommended), "one recommended LLM");
+            // M1 (D244): Qwen4 in its two parts, the first given to llama.cpp, the second beside it; the 4B stays as an option.
+            var qwen4 = catalog.RecommendedLlm;
+            Assert.True(qwen4.Files.Count == 2 && qwen4.Files[0].Path.EndsWith("-00001-of-00002.gguf", StringComparison.Ordinal)
+                && Path.GetDirectoryName(qwen4.Files[0].Path) == Path.GetDirectoryName(qwen4.Files[1].Path), "two parts in one folder, the first first");
+            Assert.True(catalog.Llms.Any(l => l.Id == "qwen3.5-4b-q4_k_s" && !l.Recommended), "the 4B, not recommended");
         });
 
         t.Add("models: the GPU rule is an RTX 3070 class NVIDIA card with a recent driver", () =>
@@ -210,7 +215,7 @@ static class ModelTests
             Assert.Fails(ErrorCodes.ModelsImportInvalid, () => fixture.Engine.ImportLlm(fixture.Temp.Sub("missing.gguf")));
             fixture.Engine.ActivateLlm(imported.Id);
             Assert.Fails(ErrorCodes.ModelsLlmInUse, () => fixture.Engine.RemoveLlm(imported.Id));
-            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended);
+            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Recommended);
             models = fixture.Engine.RemoveLlm(recommended.Id);
             Assert.Equal(PackageState.Missing, models.Llms.Single(l => l.Id == recommended.Id).State, "the recommended file is removed");
             Assert.Fails(ErrorCodes.ModelsLlmNotFound, () => fixture.Engine.RemoveLlm("nope"));
@@ -228,7 +233,7 @@ static class ModelTests
             using var fixture = new Fixture();
             fixture.Engine.StartModels();
             await fixture.WaitAsync(m => !m.Provisioning.Running);
-            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended);
+            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Recommended);
             var folder = fixture.Temp.Sub("downloads");
             Directory.CreateDirectory(folder);
             string[] names = ["Big-UD-IQ2_M-00001-of-00003.gguf", "Big-UD-IQ2_M-00002-of-00003.gguf", "Big-UD-IQ2_M-00003-of-00003.gguf"];
@@ -322,7 +327,7 @@ static class ModelTests
             await fixture.Engine.LoadLlmAsync();
             Assert.Equal(Path.Combine(store.ImportedFolder(oldId), names[0]), fixture.Launcher.LastModel, "the first part is loaded");
             await fixture.Engine.ReleaseLlmAsync();
-            fixture.Engine.ActivateLlm(fixture.Engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended).Id);
+            fixture.Engine.ActivateLlm(fixture.Engine.GetModels().Llms.Single(l => l.Recommended).Id);
             fixture.Engine.RemoveLlm(oldId);
             Assert.True(!Directory.Exists(store.ImportedFolder(oldId)), "the old entry is removed");
 
@@ -343,21 +348,25 @@ static class ModelTests
             await fixture.WaitAsync(m => !m.Provisioning.Running);
             fixture.Engine.CompleteFirstStart(new FirstStartRequest(Languages.English, fixture.Temp.Sub("library")));
             var project = fixture.Engine.CreateProject("Mandalorian", "game-communication").Id;
-            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended).Id;
+            var recommended = fixture.Engine.GetModels().Llms.Single(l => l.Recommended).Id;
 
             // «Volver a extraer toda la Biblioteca» loads the model first through llama-server's launcher.
             fixture.Launcher.Fail = true;
             var error = Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => fixture.Engine.ReextractLibrary(project, new LibraryReextractRequest(KeepReviewed: false)));
             Assert.Equal("memory", error.Args["reason"], "the launcher's reason");
-            // D232: out of memory, each smaller context is tried down to the model's own, which fails too.
-            Assert.True(fixture.Launcher.Contexts.SequenceEqual([32768, 16384, 8192, 4096]), "every context once: " + string.Join(",", fixture.Launcher.Contexts));
+            // D232: out of memory, each smaller context is tried down to the model's own, which fails too; M1 (D244): then each again
+            // with part of the model in system memory, which fails too.
+            Assert.True(fixture.Launcher.Contexts.SequenceEqual([32768, 16384, 8192, 4096, 8192, 4096])
+                && fixture.Launcher.Margins.Take(4).All(m => m is null) && fixture.Launcher.Margins.Skip(4).All(m => m is not null),
+                "every context once whole, then once with the fit up to 8,192: " + string.Join(",", fixture.Launcher.Contexts));
             Assert.Equal("memory", fixture.Engine.LlmFailureReason, "remembered for the Extraction tab");
             Assert.Equal("memory", fixture.Engine.GetModels().Runtime.ErrorReason, "the Models page has the reason");
             // Activating a model clears it; a load that works clears it too.
             fixture.Engine.ActivateLlm(recommended);
             Assert.True(fixture.Engine.LlmFailureReason is null, "cleared by activating a model");
             Assert.Fails(ErrorCodes.ModelsLlmLoadFailed, () => fixture.Engine.ReextractLibrary(project, new LibraryReextractRequest(KeepReviewed: false)));
-            Assert.Equal(8, fixture.Launcher.Starts, "the Library request tries again");
+            // Each failed load tries every context whole, then up to 8,192 with part in system memory (M1): 6 starts each.
+            Assert.Equal(12, fixture.Launcher.Starts, "the Library request tries again");
             fixture.Launcher.Fail = false;
             await fixture.Engine.LoadLlmAsync();
             Assert.True(fixture.Engine.LlmFailureReason is null && fixture.Engine.GetModels().Runtime.ErrorReason is null, "cleared by a load that works");
@@ -491,6 +500,117 @@ static class ModelTests
                 "each larger one stopped: " + string.Join(",", small.Launcher.Contexts));
             Assert.Equal(4096, small.Engine.LlmContextTokens, "the model's own context, so the Compositor's short prompt");
             Assert.Equal(LlmRuntimeState.Loaded, small.Engine.GetModels().Runtime.State, "loaded");
+            Assert.True(small.Launcher.Margins.All(m => m is null) && !small.Engine.GetModels().Runtime.PartlyInSystemMemory,
+                "a model that fits whole always loads whole, as before M1");
+        });
+
+        t.Add("models: llama-server's arguments and the fit rules: the whole model with -ngl 99, else llama.cpp's fit with a margin (M1, D244)", () =>
+        {
+            var whole = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, null);
+            Assert.True(whole.SequenceEqual(["-m", "m.gguf", "-ngl", "99", "-c", "8192", "--host", "127.0.0.1", "--port", "5000", "-np", "1", "--no-webui"]),
+                "as before M1: " + string.Join(' ', whole));
+            var fit = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, LlmContext.ReserveBytes);
+            Assert.True(!fit.Contains("-ngl") && fit.Take(6).SequenceEqual(["-m", "m.gguf", "--fit", "on", "--fit-target", "4608"]),
+                "no -ngl, or llama.cpp refuses to fit; the margin in MiB: " + string.Join(' ', fit));
+            const long gib = 1L << 30;
+            Assert.True(LlmContext.FitsWhole(34_000_000_000, 15_600_000_000), "Qwen4 on a 32 GB card");
+            Assert.True(!LlmContext.FitsWhole(8 * gib, 15_600_000_000) && !LlmContext.FitsWhole(12 * gib, 15_600_000_000), "not on 8 or 12 GB");
+            Assert.True(LlmContext.FitsWhole(8 * gib, 3_510_000_000), "the 4B on an 8 GB card");
+            Assert.True(LlmContext.FitsWhole(null, 15_600_000_000) && LlmContext.FitsWhole(8 * gib, null), "unknown card or need: whole, as before");
+            Assert.Equal(LlmContext.ReserveBytes, LlmContext.FitMargin(null), "no inference process: the whole reserve");
+            Assert.Equal(LlmContext.ReserveBytes - gib, LlmContext.FitMargin(gib), "what the inference process holds is not counted twice");
+            Assert.Equal(LlmContext.MinFitMarginBytes, LlmContext.FitMargin(4 * gib), "never under 1 GiB");
+            Assert.True(LlmContext.FitContexts([32768, 16384, 8192, 4096]).SequenceEqual([8192, 4096]) && LlmContext.FitContexts([16384]).SequenceEqual([16384]),
+                "with the fit, none above 8,192, or the smallest given");
+            return Task.CompletedTask;
+        });
+
+        t.Add("models: Qwen4 is slower on an 8 GB card, the system memory is given, and a PC that had the 4B keeps it (M1, D244–D246)", () =>
+        {
+            // A fresh install on a floor PC: the recommended Qwen4 is active, slower on this card; the 4B is not.
+            using var floor = new Fixture(cardBytes: 8L << 30, withQwen4: true) { SystemMemory = 31L << 30 };
+            var models = floor.Engine.GetModels();
+            var qwen4 = models.Llms.Single(l => l.Id == "qwen4-35b-a3b-ud-iq2_m");
+            var small = models.Llms.Single(l => l.Id == "qwen3.5-4b-q4_k_s");
+            Assert.True(qwen4.Active && qwen4.SlowerOnThisCard && !small.Active && !small.SlowerOnThisCard, "Qwen4 active and slower here, the 4B neither");
+            Assert.True(qwen4.Recommended && !small.Recommended && qwen4.Source == LlmSource.Recommended && small.Source == LlmSource.Recommended,
+                "both from the catalog, only Qwen4 recommended");
+            Assert.Equal(31L << 30, models.SystemMemoryBytes, "the system memory read: a PC sold with 32 GB");
+
+            // On a 32 GB card nothing is slower.
+            using var large = new Fixture(withQwen4: true);
+            Assert.True(large.Engine.GetModels().Llms.All(l => !l.SlowerOnThisCard), "both fit whole on 34 GB");
+
+            // A PC updated from before M1 without a saved active model, with the 4B's file (or part of it) on disk, keeps the 4B.
+            using var updated = new Fixture(withQwen4: true);
+            Directory.CreateDirectory(Path.GetDirectoryName(updated.StorePath("llm/qwen/qwen.gguf"))!);
+            File.WriteAllBytes(updated.StorePath("llm/qwen/qwen.gguf") + ".part", updated.Http["https://test/llm/qwen/qwen.gguf"][..10]);
+            var engine = updated.NewEngine(resume: false);
+            Assert.True(engine.GetModels().Llms.Single(l => l.Id == "qwen3.5-4b-q4_k_s").Active, "the 4B stays active after the update");
+            return Task.CompletedTask;
+        });
+
+        t.Add("models: under 32 GB the 4B is suggested and used; after an update the recommended one is offered, downloaded while the 4B works, then used (M1, D245–D247)", async () =>
+        {
+            // 174 B: a fresh install with 16 GB starts with the 4B, suggested; Qwen4 is short of memory, and nothing is offered.
+            using var low = new Fixture(withQwen4: true) { SystemMemory = 16L << 30 };
+            var models = low.NewEngine(resume: false).GetModels();
+            var qwen4 = models.Llms.Single(l => l.Id == "qwen4-35b-a3b-ud-iq2_m");
+            var small = models.Llms.Single(l => l.Id == "qwen3.5-4b-q4_k_s");
+            Assert.True(small.Active && small.SuggestedForThisPc && !small.SystemMemoryShort, "the 4B, suggested and active");
+            Assert.True(!qwen4.Active && qwen4.SystemMemoryShort && qwen4.MinSystemMemoryBytes is not null && !models.OfferRecommended, "Qwen4 short of memory, no offer");
+
+            // 175 A: a PC updated with the 4B, with 32 GB, gets the offer once; «Ahora no» ends it.
+            using var updated = new Fixture(withQwen4: true);
+            Directory.CreateDirectory(Path.GetDirectoryName(updated.StorePath("llm/qwen/qwen.gguf"))!);
+            File.WriteAllBytes(updated.StorePath("llm/qwen/qwen.gguf") + ".part", updated.Http["https://test/llm/qwen/qwen.gguf"][..10]);
+            var engine = updated.NewEngine(resume: false);
+            engine.StartModels();
+            models = await updated.WaitAsync(m => !m.Provisioning.Running && m.Ready, engine);
+            Assert.True(models.OfferRecommended && models.Llms.Single(l => l.Active).Id == "qwen3.5-4b-q4_k_s", "offered, with the 4B ready and active");
+            Assert.True(!engine.DismissRecommendedOffer().OfferRecommended, "«Ahora no»");
+
+            // «Descargar y usar»: the 4B stays active while Qwen4 downloads, and Qwen4 is active once it is there.
+            using var second = new Fixture(withQwen4: true);
+            Directory.CreateDirectory(Path.GetDirectoryName(second.StorePath("llm/qwen/qwen.gguf"))!);
+            File.WriteAllBytes(second.StorePath("llm/qwen/qwen.gguf") + ".part", second.Http["https://test/llm/qwen/qwen.gguf"][..10]);
+            engine = second.NewEngine(resume: false);
+            engine.StartModels();
+            await second.WaitAsync(m => !m.Provisioning.Running && m.Ready, engine);
+            models = engine.DownloadAndUseLlm("qwen4-35b-a3b-ud-iq2_m");
+            Assert.True(models.Llms.Single(l => l.Active).Id == "qwen3.5-4b-q4_k_s" && models.Llms.Single(l => l.Id == "qwen4-35b-a3b-ud-iq2_m").ActivatesWhenReady
+                && !models.OfferRecommended, "the 4B still active, Qwen4 waiting for its download, the offer answered");
+            models = await second.WaitAsync(m => !m.Provisioning.Running && m.Llms.Single(l => l.Id == "qwen4-35b-a3b-ud-iq2_m").Active, engine);
+            var used = models.Llms.Single(l => l.Id == "qwen4-35b-a3b-ud-iq2_m");
+            Assert.True(used.State == PackageState.Ready && !used.ActivatesWhenReady && models.Ready && !models.OfferRecommended, "Qwen4 downloaded and active");
+        });
+
+        t.Add("models: a model that does not fit whole on the card loads with part in system memory, and says so (M1, D244)", async () =>
+        {
+            using var fixture = new Fixture(cardBytes: 8L << 30, llmGpuBytes: 15_600_000_000);
+            fixture.Engine.StartModels();
+            await fixture.WaitAsync(m => !m.Provisioning.Running);
+            var models = await fixture.Engine.LoadLlmAsync();
+            Assert.True(fixture.Launcher.Contexts[0] == 8192 && fixture.Engine.LlmContextTokens == 8192, "the fit starts at 8,192: " + string.Join(",", fixture.Launcher.Contexts));
+            Assert.True(fixture.Launcher.Margins.Count > 0 && fixture.Launcher.Margins.All(m => m == LlmContext.ReserveBytes),
+                "every start with the reserve as fit margin: " + string.Join(",", fixture.Launcher.Margins));
+            Assert.True(models.Runtime.State == LlmRuntimeState.Loaded && models.Runtime.PartlyInSystemMemory, "loaded, partly in system memory");
+            var loaded = fixture.Engine.ReadDiagnostics().Last(e => e.Code == EventCodes.ModelsLlmLoaded);
+            Assert.Equal(LlmContext.ReserveBytes.ToString(System.Globalization.CultureInfo.InvariantCulture), loaded.Args["fit_margin"], "the margin in the diagnostics");
+            models = await fixture.Engine.ReleaseLlmAsync();
+            Assert.True(!models.Runtime.PartlyInSystemMemory, "released: nothing loaded");
+
+            // A model the estimate puts whole on the card, but which runs out of memory at every context, loads again with the fit.
+            using var surprise = new Fixture();
+            surprise.Engine.StartModels();
+            await surprise.WaitAsync(m => !m.Provisioning.Running);
+            surprise.Launcher.WholeFails = true;
+            models = await surprise.Engine.LoadLlmAsync();
+            Assert.True(surprise.Launcher.Margins.Take(4).All(m => m is null) && surprise.Launcher.Margins[4] is not null,
+                "four whole attempts, then the fit: " + string.Join(",", surprise.Launcher.Margins));
+            Assert.True(models.Runtime.PartlyInSystemMemory && surprise.Engine.LlmContextTokens == 8192, "loaded with the fit at 8,192, the largest it tries");
+            var tried = surprise.Engine.ReadDiagnostics().Last(e => e.Code == EventCodes.ModelsLlmLoaded).Args["tried"];
+            Assert.Equal("32768:memory,16384:memory,8192:memory,4096:memory,fit", tried, "recorded");
         });
 
         t.Add("models: the API serves the models and refuses a download without a GPU", async () =>
@@ -507,7 +627,7 @@ static class ModelTests
                 using var client = TestHost.Client(app);
                 var models = await client.ModelsAsync();
                 Assert.Equal(GpuStatus.NotFound, models.Gpu.Status, "the GPU status");
-                Assert.True(models.Llms.Any(l => l.Source == LlmSource.Recommended && l.Active), "the recommended LLM is active by default");
+                Assert.True(models.Llms.Any(l => l.Recommended && l.Active), "the recommended LLM is active by default");
                 await Assert.FailsAsync(ErrorCodes.ModelsGpuUnavailable, () => client.StartModelsAsync());
             }
             finally
@@ -542,10 +662,19 @@ static class ModelTests
         readonly long? _free;
         readonly List<ClipperEngine> _engines = [];
 
-        public Fixture(GpuStatus gpu = GpuStatus.Compatible, long? freeSpace = null)
+        /// <summary>M1: the card's memory and what the catalog's model needs on it.</summary>
+        readonly long _cardBytes;
+
+        /// <summary>M1 (D246): the PC's system memory as the Engine reads it.</summary>
+        public long? SystemMemory = 34_000_000_000;
+
+        /// <param name="withQwen4">M1: the catalog as since M1, Qwen4 recommended before the 4B, which is not.</param>
+        public Fixture(GpuStatus gpu = GpuStatus.Compatible, long? freeSpace = null, long cardBytes = 34_000_000_000, long llmGpuBytes = 3_500_000_000,
+            bool withQwen4 = false)
         {
             _gpu = gpu;
             _free = freeSpace;
+            _cardBytes = cardBytes;
             CatalogPackage Package(string id, string group, params (string Path, int Size)[] files) =>
                 new(id, group, files.Select(f => MakeFile(f.Path, f.Size)).ToList(), files.Sum(f => f.Size), id == ModelCatalog.WheelsPackage ? ["x==1 --hash=sha256:00"] : null);
             _catalog = new ModelCatalog(1, "test",
@@ -556,7 +685,11 @@ static class ModelTests
                 Package("audio.transcription", ModelGroups.Audio, ("audio/transcription/model.bin", 120_000), ("audio/transcription/config.json", 300)),
                 Package("audio.voices", ModelGroups.Audio, ("audio/voices/embedding_model.ckpt", 20_000)),
             ],
-            [new CatalogLlm("qwen3.5-4b-q4_k_s", "Qwen 3.5 4B", "Q4_K_S", 3_500_000_000, 4096, true, [MakeFile("llm/qwen/qwen.gguf", 50_000)])]);
+            withQwen4
+                ? [new CatalogLlm("qwen4-35b-a3b-ud-iq2_m", "Qwen4 35B A3B", "UD-IQ2_M", 15_600_000_000, 4096, true,
+                        [MakeFile("llm/qwen4/q-00001-of-00002.gguf", 60_000), MakeFile("llm/qwen4/q-00002-of-00002.gguf", 40_000)], 30L << 30),
+                    new CatalogLlm("qwen3.5-4b-q4_k_s", "Qwen 3.5 4B", "Q4_K_S", 3_510_000_000, 4096, false, [MakeFile("llm/qwen/qwen.gguf", 50_000)])]
+                : [new CatalogLlm("qwen3.5-4b-q4_k_s", "Qwen 3.5 4B", "Q4_K_S", llmGpuBytes, 4096, true, [MakeFile("llm/qwen/qwen.gguf", 50_000)])]);
             NewEngine(resume: false);
         }
 
@@ -592,11 +725,12 @@ static class ModelTests
                     RetryDelay = TimeSpan.FromMilliseconds(50),
                     Catalog = catalog,
                     Http = Http,
-                    Gpu = new FakeGpu(gpu ?? _gpu),
+                    Gpu = new FakeGpu(gpu ?? _gpu, _cardBytes),
                     ReadTimeout = TimeSpan.FromMilliseconds(300),
                     Installer = Installer,
                     LlmLauncher = Launcher,
                     GpuMemoryOf = pid => GpuMemory(pid),
+                    SystemMemory = () => SystemMemory,
                     FreeSpace = _free is null ? null : () => _free,
                 },
             });
@@ -626,9 +760,9 @@ static class ModelTests
         }
     }
 
-    internal sealed class FakeGpu(GpuStatus status) : IGpuProbe
+    internal sealed class FakeGpu(GpuStatus status, long cardBytes = 34_000_000_000) : IGpuProbe
     {
-        public GpuDto Probe() => new(status == GpuStatus.NotFound ? null : "NVIDIA GeForce RTX 5090", 34_000_000_000, "610.88", "12.0", status);
+        public GpuDto Probe() => new(status == GpuStatus.NotFound ? null : "NVIDIA GeForce RTX 5090", cardBytes, "610.88", "12.0", status);
     }
 
     internal sealed class FakeInstaller : IEngineInstaller
@@ -690,12 +824,16 @@ static class ModelTests
         /// <summary>D232: the context of every start, and the largest one that loads (larger ones run out of memory).</summary>
         public readonly List<int> Contexts = [];
         public int FailAbove = int.MaxValue;
+        /// <summary>M1: the fit margin of every start (null: the whole model on the card), and whole loads that run out of memory.</summary>
+        public readonly List<long?> Margins = [];
+        public bool WholeFails;
 
-        public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation)
+        public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation)
         {
             Interlocked.Increment(ref Starts);
-            lock (Contexts) Contexts.Add(contextSize);
-            if (Fail || contextSize > FailAbove) throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "out of memory", ClipperException.Arg("reason", "memory"));
+            lock (Contexts) { Contexts.Add(contextSize); Margins.Add(fitMarginBytes); }
+            if (Fail || contextSize > FailAbove || (WholeFails && fitMarginBytes is null))
+                throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "out of memory", ClipperException.Arg("reason", "memory"));
             LastModel = modelPath;
             try { await Task.Delay(Delay, cancellation); }
             catch (OperationCanceledException) { Cancelled = true; throw; }

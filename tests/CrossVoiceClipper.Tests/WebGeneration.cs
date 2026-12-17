@@ -189,7 +189,7 @@ static partial class WebGeneration
             Assert.True(licenses.Notice.StartsWith("CrossVoice Clipper\nCopyright 2026 CrossVoice", StringComparison.Ordinal), "the NOTICE");
             Assert.True(licenses.Included.All(i => i.Text is not null || i.License == "Public domain"), "every included component ships its license text");
             Assert.True(licenses.Downloaded.All(i => i.Url is not null && i.Text is null), "every downloaded component points to its upstream");
-            foreach (var name in new[] { "SharpCompress", "Bouncy Castle", "React", "MossFormer2", "FFmpeg", "yt-dlp", "Qwen 3.5 4B", "llama.cpp", "PyTorch", "Deno" })
+            foreach (var name in new[] { "SharpCompress", "Bouncy Castle", "React", "MossFormer2", "FFmpeg", "yt-dlp", "Qwen4 35B A3B", "Qwen 3.5 4B", "llama.cpp", "PyTorch", "Deno" })
                 Assert.True(licenses.Included.Concat(licenses.Downloaded).Any(i => i.Name.Contains(name, StringComparison.Ordinal)), "listed: " + name);
             Assert.True(!(written.Contains("laughter-detection", StringComparison.Ordinal)), "the removed laughter ResNet is not listed");
         });

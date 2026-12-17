@@ -1,6 +1,6 @@
 // What the models' pages say, as the Desktop's ModelRow, LlmCard, ModelsBanner, ActiveModelStrip, GpuChoice and the texts of
 // ModelsState: pure functions of the store's snapshot, computed again on every change and in the current language.
-import { bytes, gigabytes, gpuMemory, percent } from '../display';
+import { bytes, gigabytes, gpuMemory, percent, systemMemory } from '../display';
 import { ErrorCodes, ModelGroups, type LlmDto, type ModelsDto, type PackageState } from '../generated/contracts';
 import { errorHelp, errorTitle, plural, t, tf } from '../i18n';
 import type { IconName } from '../icons';
@@ -26,6 +26,11 @@ export type Row = {
   state: RowState;
   errorCode: string | null;
   errorArgs: Record<string, string> | null;
+  /** M1 (174 B): the recommended model on a PC short of system memory, listed at the first start but not downloaded; note says why. */
+  notDownloaded?: boolean;
+  note?: string;
+  /** M1 (173 A): the first start shows the model's note right under this row, which then has no line of its own. */
+  noteBelow?: boolean;
 };
 
 export type RowView = {
@@ -49,13 +54,23 @@ export type RowView = {
   /** One line on why it failed, in place of its description (23 A, case 3). */
   reason: string;
   reasonHelp: string;
+  /** M1 (174 B): «Sugerido para este PC» next to the language model's name. */
+  suggested: boolean;
+  /** M1 (174 B): not downloaded on this PC, with its reason and «Descargarlo igualmente», which makes it the active model. */
+  notDownloaded: boolean;
+  note: string | null;
+  llmId: string | null;
+  noteBelow: boolean;
 };
 
-/** A language model card (21 A): the recommended ones and the imported ones. */
+/** A language model card (21 A): the catalog's ones and the imported ones. */
 export type CardView = {
   id: string;
   llm: LlmDto;
+  /** The «Recomendado» mark: the catalog's recommended model only (M1, D244). */
   recommended: boolean;
+  /** M1 (174 B): «Sugerido para este PC» in place of «Recomendado». */
+  suggested: boolean;
   imported: boolean;
   active: boolean;
   title: string;
@@ -74,8 +89,15 @@ export type CardView = {
   /** A model on the PC that is not active can be removed (D66); a recommended one comes back with «Descargar y usar». An imported
    * model that lacks one of its files can be removed too, since it cannot be used. */
   showRemove: boolean;
-  /** A recommended model that is not on the PC: activating it starts its download. */
+  /** A catalog model that is not on the PC: activating it starts its download. One already on its way to become active (M1) shows its
+   * download instead. */
   showDownload: boolean;
+  /** M1 (172 A): the model does not fit whole on the card shown, so it will be slower there. */
+  showSlowNote: boolean;
+  /** M1 (174 B): this PC has less system memory than the model needs; this note takes the place of 172 A's. */
+  memoryNote: string | null;
+  /** M1 (D247): downloading while the active model keeps working; it becomes active when its download ends. */
+  activatesWhenReady: boolean;
 };
 
 /** The active language model strip and its four states (21 A and its states sheet). */
@@ -183,7 +205,21 @@ function groupRow(dto: ModelsDto, offline: boolean, group: string, kind: RowKind
   return row(kind, null, parts.reduce((sum, p) => sum + p.downloadBytes, 0), parts.reduce((sum, p) => sum + p.doneBytes, 0), state, code, argsFor(dto, code));
 }
 
-export type Rows = { rows: Row[]; tiles: Row[]; llmRow: Row | null };
+export type Rows = { rows: Row[]; tiles: Row[]; llmRow: Row | null; pendingRow: Row | null };
+
+/** M1 (174 B): «Necesita 32 GB de memoria del sistema y este PC tiene 16 GB.» */
+export function memoryNote(dto: ModelsDto, llm: LlmDto): string {
+  return tf('Models.Llm.SystemMemoryShort', { need: systemMemory(llm.minSystemMemoryBytes), have: systemMemory(dto.systemMemoryBytes) });
+}
+
+/** M1 (173 A, 174 B): the note under the active language model at the first start: too little system memory for it, else slower on
+ * this card. */
+export function llmNote(dto: ModelsDto): { text: string; memory: boolean } | null {
+  const active = dto.llms.find(l => l.active);
+  if (!active) return null;
+  if (active.systemMemoryShort) return { text: memoryNote(dto, active), memory: true };
+  return active.slowerOnThisCard ? { text: t('Models.Llm.SlowerOnThisCard'), memory: false } : null;
+}
 
 /** The download rows (22 B): the engine, the tools, the audio models and the active language model; the tiles (21 A) are the same
  * rows without the language model. <done> is the progress events' figure: the bytes since the Host's last report belong to the
@@ -199,16 +235,28 @@ export function buildRows(dto: ModelsDto, done?: number): Rows {
   }
   const tiles = [...rows];
   const active = dto.llms.find(l => l.active);
+  const recommended = dto.llms.find(l => l.recommended);
   const llmRow = active
     ? row('Llm', active, active.sizeBytes, active.doneBytes, mapState(active.state, offline, active.source === 'Imported'), active.errorCode, argsFor(dto, active.errorCode))
     : null;
+  if (llmRow) llmRow.noteBelow = llmNote(dto) !== null;
+  // M1 (174 B): on a PC short of system memory the suggested model is the one downloaded; the recommended one is listed above it,
+  // greyed, with the reason and «Descargarlo igualmente».
+  if (active?.suggestedForThisPc && recommended && recommended.systemMemoryShort && !recommended.active && !recommended.activatesWhenReady
+    && recommended.state !== 'Ready')
+    rows.push({ ...row('Llm', recommended, recommended.sizeBytes, 0, 'Missing', null, null), notDownloaded: true, note: memoryNote(dto, recommended) });
   if (llmRow) rows.push(llmRow);
-  const live = rows.find(r => r.state === 'Downloading');
+  // M1 (D247): a model downloading to become active, whose card shows its download as the active one does.
+  const pending = dto.llms.find(l => l.activatesWhenReady && !l.active && l.state !== 'Ready');
+  const pendingRow = pending
+    ? row('Llm', pending, pending.sizeBytes, pending.doneBytes, mapState(pending.state, offline, false), pending.errorCode, argsFor(dto, pending.errorCode))
+    : null;
+  const live = rows.find(r => r.state === 'Downloading') ?? (pendingRow?.state === 'Downloading' ? pendingRow : undefined);
   if (live && done !== undefined) {
     const delta = done - dto.provisioning.doneBytes;
     live.done = Math.min(Math.max(live.baseDone + delta, live.baseDone), Math.max(live.baseDone, live.size));
   }
-  return { rows, tiles, llmRow };
+  return { rows, tiles, llmRow, pendingRow };
 }
 
 export function anyFailed(dto: ModelsDto): boolean {
@@ -235,7 +283,9 @@ function rowTitle(r: Row): string {
     case 'Voices': return t('Models.Voices.Name');
     case 'Sounds': return t('Models.Sounds.Name');
     case 'Denoise': return t('Models.Denoise.Name');
-    default: return r.llm?.source === 'Imported' ? tf('Models.Llm.ImportedName', { name: r.llm.name }) : tf('Models.Llm.RowName', { name: r.llm?.name });
+    // M1 (D244): only the recommended model says so; the optional one (the 4B) is its name.
+    default: return r.llm?.source === 'Imported' ? tf('Models.Llm.ImportedName', { name: r.llm.name })
+      : r.llm?.recommended ? tf('Models.Llm.RowName', { name: r.llm.name }) : r.llm?.name ?? '';
   }
 }
 
@@ -257,6 +307,7 @@ function rowDescription(r: Row): string {
 }
 
 function rowStateText(r: Row, progress: number): string {
+  if (r.notDownloaded) return t('FirstStart.Models.NotDownloaded');
   switch (r.state) {
     case 'Verified': return t('Models.State.Verified');
     case 'Ready': return t('Models.State.Ready');
@@ -317,13 +368,29 @@ export function viewRow(r: Row, index: number): RowView {
     verified: r.state === 'Verified' || r.state === 'Ready',
     reason: rowReason(r),
     reasonHelp: failed ? errorHelp(r.errorCode ?? ErrorCodes.Unexpected, r.errorArgs ?? undefined) : '',
+    suggested: r.kind === 'Llm' && r.llm?.suggestedForThisPc === true,
+    notDownloaded: r.notDownloaded === true,
+    note: r.note ?? null,
+    llmId: r.llm?.id ?? null,
+    noteBelow: r.noteBelow === true,
   };
 }
 
 // ------------------------------------------------------------------ the language model cards and the strip
 
-function card(dto: LlmDto, download: RowView | null): CardView {
-  const recommended = dto.source === 'Recommended';
+/** M1: each catalog model's own description, by its id; a model without one shows none. */
+function description(dto: LlmDto): string {
+  if (dto.source !== 'Recommended') return '';
+  switch (dto.id) {
+    case 'qwen4-35b-a3b-ud-iq2_m': return t('Models.Llm.Qwen4.Text');
+    case 'qwen3.5-4b-q4_k_s': return t('Models.Llm.Qwen35.Text');
+    default: return '';
+  }
+}
+
+function card(models: ModelsDto, dto: LlmDto, download: RowView | null): CardView {
+  // A model of CrossVoice's catalog: checked by its hash and downloaded again with «Descargar y usar».
+  const catalog = dto.source === 'Recommended';
   const imported = dto.source === 'Imported';
   const active = dto.active;
   const ready = dto.state === 'Ready';
@@ -331,11 +398,12 @@ function card(dto: LlmDto, download: RowView | null): CardView {
   return {
     id: dto.id,
     llm: dto,
-    recommended,
+    recommended: dto.recommended,
+    suggested: dto.suggestedForThisPc,
     imported,
     active,
     title: imported ? tf('Models.Llm.ImportedName', { name: dto.name }) : dto.name,
-    description: t('Models.Llm.RecommendedText'),
+    description: description(dto),
     sizeText: gigabytes(dto.sizeBytes),
     memoryText: memory === null ? '—' : dto.gpuMemoryMeasured ? tf('Models.Llm.MemoryMeasured', { size: bytes(memory) }) : tf('Models.Llm.MemoryValue', { size: bytes(memory) }),
     download,
@@ -343,16 +411,19 @@ function card(dto: LlmDto, download: RowView | null): CardView {
     showDownloadPill: download?.stateIsPill === true,
     showDownloadText: download !== null && !download.stateIsPill,
     showDownloadBar: download !== null && !imported,
-    showVerified: active && ready && recommended,
+    showVerified: active && ready && catalog,
     showUse: !active && ready,
     showRemove: !active && (ready || imported),
-    showDownload: !active && !ready && recommended,
+    showDownload: !active && !ready && catalog && !dto.activatesWhenReady,
+    showSlowNote: dto.slowerOnThisCard && !dto.systemMemoryShort,
+    memoryNote: dto.systemMemoryShort ? memoryNote(models, dto) : null,
+    activatesWhenReady: dto.activatesWhenReady,
   };
 }
 
 function strip(dto: ModelsDto, llm: LlmDto): StripView {
   const runtime = dto.runtime.state;
-  const recommended = dto.llms.find(l => l.source === 'Recommended') ?? null;
+  const recommended = dto.llms.find(l => l.recommended) ?? null;
   const failed = runtime === 'Failed';
   const used = dto.runtime.gpuMemoryBytes ?? llm.gpuMemoryBytes;
   const total = dto.gpu.memoryBytes;
@@ -601,11 +672,29 @@ export type ModelsView = Progress & {
   storageText: string;
   importing: boolean;
   importError: string | null;
+  /** M1 (173 A, 174 B): under the active language model at the first start, its note. */
+  llmNote: { text: string; memory: boolean } | null;
+  /** M1 (173 A): while the recommended model is not downloaded yet, the catalog model that fits whole on this card, to download in its
+   * place. */
+  instead: { id: string; preferSpeedText: string; insteadText: string } | null;
 };
+
+/** M1 (173 A): the model to download in place of the active recommended one that does not fit whole, or this PC is short of memory for. */
+function instead(dto: ModelsDto): ModelsView['instead'] {
+  const active = dto.llms.find(l => l.active);
+  if (!active?.recommended || active.state === 'Ready' || !(active.slowerOnThisCard || active.systemMemoryShort)) return null;
+  const others = dto.llms.filter(l => l.source === 'Recommended' && !l.active && !l.slowerOnThisCard && !l.systemMemoryShort);
+  const other = others.find(l => l.suggestedForThisPc) ?? others[0];
+  return other ? {
+    id: other.id,
+    preferSpeedText: tf('FirstStart.Models.PreferSpeed', { name: other.name, size: gigabytes(other.sizeBytes) }),
+    insteadText: tf('FirstStart.Models.DownloadInstead', { name: other.name }),
+  } : null;
+}
 
 export function modelsView(s: ModelsSnapshot): ModelsView {
   const dto = s.dto;
-  const built = dto ? buildRows(dto, s.done) : { rows: [], tiles: [], llmRow: null };
+  const built: Rows = dto ? buildRows(dto, s.done) : { rows: [], tiles: [], llmRow: null, pendingRow: null };
   const views = new Map(built.rows.map((r, i) => [r, viewRow(r, i)] as const));
   const rows = built.rows.map(r => views.get(r)!);
   const tiles = built.tiles.map(r => views.get(r)!);
@@ -615,14 +704,18 @@ export function modelsView(s: ModelsSnapshot): ModelsView {
 
   const cards: CardView[] = [];
   if (dto) {
-    const ordered = [...dto.llms.filter(l => l.source === 'Recommended'), ...dto.llms.filter(l => l.source !== 'Recommended')];
+    // The recommended model first, then the rest of the catalog, then the imported ones.
+    const ordered = [...dto.llms.filter(l => l.recommended), ...dto.llms.filter(l => l.source === 'Recommended' && !l.recommended),
+      ...dto.llms.filter(l => l.source !== 'Recommended')];
     for (const llm of ordered) {
-      // An imported model that lacks one of its files says so on its card, active or not.
+      // An imported model that lacks one of its files says so on its card, active or not. M1 (D247): a model downloading to become
+      // active shows its download as the active one does.
       const download = llm.state === 'Ready' ? null
         : llm.active ? llmRow
+        : built.pendingRow?.llm === llm ? viewRow(built.pendingRow, 0)
         : llm.source === 'Imported' ? viewRow(row('Llm', llm, llm.sizeBytes, llm.doneBytes, 'Missing', null, null), 0)
         : null;
-      cards.push(card(llm, download));
+      cards.push(card(dto, llm, download));
     }
   }
   const active = dto?.llms.find(l => l.active) ?? null;
@@ -674,5 +767,44 @@ export function modelsView(s: ModelsSnapshot): ModelsView {
     storageText: tf('Models.Storage.Text', { used: bytes(storage?.usedBytes ?? 0), drive: storage?.driveName ?? '', free: bytes(storage?.freeBytes) }),
     importing: s.importing,
     importError: actionErrorText(s.importError),
+    llmNote: dto ? llmNote(dto) : null,
+    instead: dto ? instead(dto) : null,
+  };
+}
+
+// ------------------------------------------------------------------ M1: the recommended model's notice (175 A, D245)
+
+export type OfferView = {
+  recommendedId: string;
+  subtitle: string;
+  nowValue: string;
+  /** «{name} · descarga de {size}», split around the recommended model's name, which shows in bold. */
+  recommendedBefore: string;
+  recommendedName: string;
+  recommendedAfter: string;
+  meanwhileValue: string;
+  card: string;
+  /** 172 A's note, where the recommended model does not fit whole on the card. */
+  slower: boolean;
+};
+
+/** What «Hay un modelo recomendado nuevo» says, when the Host offers the recommended model. */
+export function offerView(dto: ModelsDto | null): OfferView | null {
+  if (!dto?.offerRecommended) return null;
+  const recommended = dto.llms.find(l => l.recommended);
+  const active = dto.llms.find(l => l.active);
+  if (!recommended || !active) return null;
+  const mark = '\u0001';
+  const parts = tf('Models.Offer.RecommendedValue', { name: mark, size: gigabytes(recommended.sizeBytes) }).split(mark);
+  return {
+    recommendedId: recommended.id,
+    subtitle: tf('Models.Offer.Subtitle', { recommended: recommended.name, active: active.name }),
+    nowValue: tf('Models.Offer.NowValue', { name: active.name }),
+    recommendedBefore: parts[0] ?? '',
+    recommendedName: recommended.name,
+    recommendedAfter: parts.slice(1).join(mark),
+    meanwhileValue: tf('Models.Offer.MeanwhileValue', { name: active.name }),
+    card: gpuName(dto),
+    slower: recommended.slowerOnThisCard,
   };
 }

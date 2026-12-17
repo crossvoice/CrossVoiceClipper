@@ -11,6 +11,10 @@
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <!-- M1 (174 B): the Desktop's system memory sizes, pure code with no WPF, compiled here so the tests check it on every OS. -->
+    <Compile Include="..\..\src\CrossVoiceClipper.Desktop\Localization\SystemMemorySize.cs" Link="Desktop\SystemMemorySize.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
     <ProjectReference Include="..\..\src\CrossVoiceClipper.Host\CrossVoiceClipper.Host.csproj" />
   </ItemGroup>

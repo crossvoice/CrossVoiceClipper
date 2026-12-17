@@ -1,13 +1,15 @@
 // Screen 22 B: the first start, step 2 of 3, as the Desktop's FirstStartModelsView; step 3 is the templates (N1). The download starts when the step appears and
 // goes on in the background; «Continuar» works at once (D65) and «Atrás» goes back to step 1. Problems follow 23 A: a banner for
-// the whole download, the row's state for one model.
+// the whole download, the row's state for one model. M1 (D247): on a card the recommended model does not fit whole, its amber note and the
+// model that fits, to download in its place (173 A); on a PC short of system memory the suggested model is downloaded and the recommended
+// one is listed greyed, with the reason and «Descargarlo igualmente» (174 B).
 import { useEffect } from 'react';
 import { useShell } from '../App';
 import { Button, Pill } from '../components';
 import { t, useLanguage } from '../i18n';
 import { Icon } from '../icons';
-import { ModelsBanner, ToneBar } from '../models/parts';
-import { retryModels, startModelsIfNeeded, useModels, type Report } from '../models/state';
+import { ModelNote, ModelsBanner, ToneBar } from '../models/parts';
+import { activateLlm, retryModels, startModelsIfNeeded, useModels, type Report } from '../models/state';
 import { modelsView, type RowView } from '../models/view';
 
 export function FirstStartModels() {
@@ -56,6 +58,19 @@ export function FirstStartModels() {
             <div data-testid="FirstStartModelRows">
               {view.rows.map(row => <DownloadRow key={row.key} row={row} busy={view.busy} report={report} />)}
             </div>
+            {/* M1 (173 A): under the language model, its note and, while it is not downloaded, the model that fits whole. */}
+            {view.llmNote && (
+              <div className="md-fs-note">
+                <ModelNote icon={view.llmNote.memory ? 'memory' : 'alert'} text={view.llmNote.text} testId="FirstStartLlmNote" />
+                {view.instead && (
+                  <div className="spread md-fs-instead">
+                    <span className="small secondary">{view.instead.preferSpeedText}</span>
+                    <Button kind="compact" icon="download" onClick={() => { if (view.instead) void activateLlm(view.instead.id, report); }} disabled={view.busy}
+                      testId="FirstStartDownloadInstead">{view.instead.insteadText}</Button>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="small secondary" style={{ marginTop: 12 }} data-testid="FirstStartProgress">{view.progressLine}</div>
 
             {view.showFirstStartInfo && (
@@ -82,18 +97,25 @@ export function FirstStartModels() {
 /** One line of the download: the engine, the tools, an audio model or the active language model. */
 function DownloadRow({ row, busy, report }: { row: RowView; busy: boolean; report: Report }) {
   const retry = () => { void retryModels(report); };
+  const anyway = () => { if (row.llmId) void activateLlm(row.llmId, report); };
   return (
-    <div className="md-table md-row">
+    <div className={'md-table md-row' + (row.notDownloaded ? ' skipped' : '') + (row.noteBelow ? ' noted' : '')} data-testid={row.notDownloaded ? 'FirstStartNotDownloaded' : undefined}>
       <div style={{ minWidth: 0, marginRight: 12 }}>
         <div className="row">
           <Icon name={row.icon} color="var(--accent)" />
-          <span className="strong nowrap">{row.title}</span>
+          <span className="strong nowrap md-row-title">{row.title}</span>
+          {row.suggested && <Pill kind="ok" testId="FirstStartSuggested">{t('Models.Llm.Suggested')}</Pill>}
         </div>
-        {row.failed
+        {row.notDownloaded ? (
+          <div className="md-row-text">
+            <div className="warn-text" data-testid="FirstStartMemoryNote">{row.note}</div>
+            <Button kind="link" onClick={anyway} disabled={busy} testId="FirstStartDownloadAnyway">{t('FirstStart.Models.DownloadAnyway')}</Button>
+          </div>
+        ) : row.failed
           ? <div className="error-text md-row-text" title={row.reasonHelp}>{row.reason}</div>
           : <div className="small secondary md-row-text">{row.description}</div>}
       </div>
-      <span className="nowrap" style={{ fontSize: 13 }}>{row.sizeText}</span>
+      <span className="nowrap md-row-size" style={{ fontSize: 13 }}>{row.sizeText}</span>
       <div style={{ marginRight: 26 }}><ToneBar value={row.progress} tone={row.barTone} /></div>
       <div className="row" style={{ gap: 8 }}>
         {row.stateIsPill ? <Pill kind={row.tone}>{row.stateText}</Pill> : <span className="small secondary nowrap">{row.stateText}</span>}

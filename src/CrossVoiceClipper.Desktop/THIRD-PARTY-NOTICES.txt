@@ -101,8 +101,12 @@ MossFormer2_SE_48K · Apache-2.0
   The noise reduction model's weights, by the ClearerVoice-Studio authors.
   https://huggingface.co/alibabasglab/MossFormer2_SE_48K
 
-Qwen 3.5 4B (GGUF) · Apache-2.0
+Qwen4 35B A3B (GGUF) · Apache-2.0
   Copyright (c) Alibaba Cloud (Qwen team); quantized to GGUF by Unsloth. The recommended language model; one the user imports keeps its own license.
+  https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
+
+Qwen 3.5 4B (GGUF) · Apache-2.0
+  Copyright (c) Alibaba Cloud (Qwen team); quantized to GGUF by Unsloth. An optional, lighter language model.
   https://huggingface.co/unsloth/Qwen3.5-4B-GGUF
 
 llama.cpp b13030 · MIT

@@ -9,7 +9,9 @@ import type { Page } from '@playwright/test';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'ready' | 'no-gpu' | 'templates' | 'sources' | 'voices' | 'extraction' | 'library' | 'exports' | 'reports' | 'below-floor' | 'composer';
+export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'ready' | 'no-gpu' | 'templates' | 'sources' | 'voices' | 'extraction' | 'library' | 'exports' | 'reports' | 'below-floor' | 'composer'
+  // M1 (D244–D247): an RTX 3070 with 8 GB at Clipper's floor (WebFixture.cs).
+  | 'm1-floor-first-start' | 'm1-floor' | 'm1-low-memory-first-start' | 'm1-low-memory' | 'm1-updated';
 export type Clipper = { launch: string; web: string; key: string; library: string; data: string; process: ChildProcess; stop: () => Promise<void> };
 
 const windows = process.platform === 'win32';

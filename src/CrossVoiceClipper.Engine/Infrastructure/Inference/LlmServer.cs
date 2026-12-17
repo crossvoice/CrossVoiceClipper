@@ -21,7 +21,10 @@ internal sealed record ChosenCard(string Name, int SameNameIndex);
 
 internal interface ILlmServerLauncher
 {
-    Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation);
+    /// <summary>Starts llama-server. M1: <paramref name="fitMarginBytes"/> null puts the whole model on the card («-ngl 99»); a
+    /// margin lets llama.cpp's fit keep that much of the card free and put the rest of the model (a MoE model's experts first) in
+    /// system memory.</summary>
+    Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation);
 }
 
 /// <summary>llama.cpp's llama-server as a long-lived child of the Host (D63), on a free
@@ -30,6 +33,9 @@ internal interface ILlmServerLauncher
 internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : ILlmServerLauncher
 {
     public static readonly TimeSpan LoadTimeout = TimeSpan.FromMinutes(3);
+
+    /// <summary>Measurements only: more llama-server arguments after Clipper's own (for example «--cpu-moe»).</summary>
+    internal IReadOnlyList<string> ExtraArguments { get; init; } = [];
 
     /// <summary>The Vulkan device of the chosen card (S4), from «llama-server --list-devices»: the card
     /// with the chosen card's name, the n-th one when several share it (Vulkan and nvidia-smi list the
@@ -88,7 +94,7 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
         return card.SameNameIndex < same.Count ? same[card.SameNameIndex].Device : null;
     }
 
-    public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, string logPath, CancellationToken cancellation)
+    public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation)
     {
         VcRuntime.PlaceNextTo(serverExe);
         var port = FreePort();
@@ -98,9 +104,8 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
             WorkingDirectory = Path.GetDirectoryName(serverExe)!,
         };
-        foreach (var a in new[] { "-m", modelPath, "-ngl", "99", "-c", contextSize.ToString(), "--host", "127.0.0.1",
-                     "--port", port.ToString(), "-np", "1", "--no-webui" })
-            start.ArgumentList.Add(a);
+        foreach (var a in Arguments(modelPath, contextSize, port, fitMarginBytes)) start.ArgumentList.Add(a);
+        foreach (var a in ExtraArguments) start.ArgumentList.Add(a);
         if (OperatingSystem.IsWindows())
         {
             start.ArgumentList.Add("--api-key");
@@ -187,6 +192,20 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
                 throw;
             }
         }
+    }
+
+    /// <summary>llama-server's arguments. M1: with a fit margin «-ngl» is left out, since llama.cpp's fit refuses to adjust a model
+    /// whose layer count was given («n_gpu_layers already set by user»), and «--fit-target» is the margin in MiB.</summary>
+    internal static IReadOnlyList<string> Arguments(string modelPath, int contextSize, int port, long? fitMarginBytes)
+    {
+        var list = new List<string> { "-m", modelPath };
+        if (fitMarginBytes is long margin)
+            list.AddRange(["--fit", "on", "--fit-target", Math.Max(1, margin / (1024 * 1024)).ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+        else
+            list.AddRange(["-ngl", "99"]);
+        list.AddRange(["-c", contextSize.ToString(System.Globalization.CultureInfo.InvariantCulture), "--host", "127.0.0.1",
+            "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "-np", "1", "--no-webui"]);
+        return list;
     }
 
     static int FreePort()

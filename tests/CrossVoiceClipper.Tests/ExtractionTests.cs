@@ -437,7 +437,7 @@ static class ExtractionTests
             Assert.Equal(follow.DurationMs * 48 * 2, (long)audio.Length, "the master plays whole");
             clips = s.WaitClips(list => list.Where(c => c.Kind == ClipKind.Speech).All(c => c.Translation is not null), "the translations");
             Assert.True(clips.Where(c => c.Kind == ClipKind.Speech).All(c => c.Translation == $"ES: {c.Text}"), "translated into the interface language (D32)");
-            Assert.True(clips.All(c => c.Model == (c.Kind == ClipKind.Sound ? "AST AudioSet" : "Qwen 3.5 4B")), "the classifying or detecting model (D22)");
+            Assert.True(clips.All(c => c.Model == (c.Kind == ClipKind.Sound ? "AST AudioSet" : "Qwen4 35B A3B")), "the classifying or detecting model (D22): the recommended one, D244");
         });
 
         t.Add("extraction: pause stops the running file and resume goes on from its classified lines; cancel stops new files until «Extraer»", () =>

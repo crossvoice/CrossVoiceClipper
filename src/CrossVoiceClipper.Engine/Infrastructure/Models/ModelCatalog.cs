@@ -19,7 +19,10 @@ internal sealed record CatalogPackage(string Id, string Group, IReadOnlyList<Cat
     static string Hash(string text) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
 }
 
-internal sealed record CatalogLlm(string Id, string Name, string? Quantization, long GpuMemoryBytes, int ContextSize, bool Recommended, IReadOnlyList<CatalogFile> Files);
+/// <param name="MinSystemMemoryBytes">M1 (D246): the system memory under which the model is not suggested («Necesita 32 GB»); null
+/// for a model with no such need. A PC sold with 32 GB reports less (31 GiB here), so the figure is 30 GiB.</param>
+internal sealed record CatalogLlm(string Id, string Name, string? Quantization, long GpuMemoryBytes, int ContextSize, bool Recommended, IReadOnlyList<CatalogFile> Files,
+    long? MinSystemMemoryBytes = null);
 
 /// <summary>The model catalog (D38, D44, D63): versioned data built by
 /// tools/models/build_catalog.py and embedded in the Engine.</summary>

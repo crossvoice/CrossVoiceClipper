@@ -161,10 +161,16 @@
    "notice": "The noise reduction model's weights, by the ClearerVoice-Studio authors."
   },
   {
+   "name": "Qwen4 35B A3B (GGUF)",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+   "notice": "Copyright (c) Alibaba Cloud (Qwen team); quantized to GGUF by Unsloth. The recommended language model; one the user imports keeps its own license."
+  },
+  {
    "name": "Qwen 3.5 4B (GGUF)",
    "license": "Apache-2.0",
    "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF",
-   "notice": "Copyright (c) Alibaba Cloud (Qwen team); quantized to GGUF by Unsloth. The recommended language model; one the user imports keeps its own license."
+   "notice": "Copyright (c) Alibaba Cloud (Qwen team); quantized to GGUF by Unsloth. An optional, lighter language model."
   },
   {
    "name": "llama.cpp",

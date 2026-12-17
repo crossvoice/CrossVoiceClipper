@@ -29,7 +29,7 @@ static class LiveLlmFailure
         try
         {
             var models = engine.GetModels(refreshGpu: true);
-            var recommended = models.Llms.Single(l => l.Source == LlmSource.Recommended);
+            var recommended = models.Llms.Single(l => l.Recommended);
             badId = engine.ImportLlm(badModelPart).Llms.Single(l => l.Source == LlmSource.Imported && l.State == PackageState.Ready
                 && Path.GetFileName(badModelPart).StartsWith(l.Name, StringComparison.Ordinal)).Id;
             engine.ActivateLlm(badId);
@@ -102,7 +102,7 @@ static class LiveLlmFailure
             try
             {
                 await engine.ReleaseLlmAsync();
-                var recommended = engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended);
+                var recommended = engine.GetModels().Llms.Single(l => l.Recommended);
                 engine.ActivateLlm(recommended.Id);
                 if (badId is not null) result["removed"] = engine.RemoveLlm(badId).Llms.All(l => l.Id != badId) && !Directory.Exists(Path.Combine(store, "llm", badId));
             }

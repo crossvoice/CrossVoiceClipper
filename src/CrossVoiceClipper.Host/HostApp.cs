@@ -473,6 +473,9 @@ public static class HostApp
         api.MapPost("/models/start", () => engine.StartModels());
         api.MapPost("/models/pause", () => engine.PauseModels());
         api.MapPost("/models/llms/{id}/activate", (string id) => engine.ActivateLlm(id));
+        // M1 (D245, D247, 175 A): the offer after an update: download and use once downloaded, or «Ahora no».
+        api.MapPost("/models/llms/{id}/download-and-use", (string id) => engine.DownloadAndUseLlm(id));
+        api.MapPost("/models/offer/dismiss", () => engine.DismissRecommendedOffer());
         api.MapPost("/models/llms/import", (HttpContext context, LlmImportRequest request) => Long(context, engine, () => engine.ImportLlm(request.Path)));
         api.MapDelete("/models/llms/{id}", (string id) => engine.RemoveLlm(id));
         api.MapPost("/models/llm/load", (CancellationToken cancellation) => engine.LoadLlmAsync(cancellation));

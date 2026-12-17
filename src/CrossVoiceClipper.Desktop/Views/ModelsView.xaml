@@ -8,10 +8,22 @@
   <!-- Screen 21 A: the active model strip in its four states (21 states sheet), the language
        model cards with «Importar modelo…», the engine and audio models included with this
        version, and the model folder. Problems follow 23 A. S4 (54 B): the strip's graphics card
-       becomes a list on a PC with more than one compatible card. -->
+       becomes a list on a PC with more than one compatible card. M1 (D247): a card's amber note when
+       the model does not fit whole on the card (172 A) or this PC has too little system memory for it
+       (174 B, which takes the other's place), «Sugerido para este PC», each catalog model's own
+       description, and a model downloading to become active. -->
   <UserControl.Resources>
     <Style x:Key="KeyValue" TargetType="TextBlock" BasedOn="{StaticResource Clipper.Small}">
       <Setter Property="TextWrapping" Value="NoWrap"/>
+    </Style>
+    <!-- M1 (172 A, 174 B): an amber note inside a model's card. -->
+    <Style x:Key="CardNote" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Clipper.WarnBackground}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Clipper.WarnBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="Margin" Value="0,10,0,0"/>
     </Style>
 
     <DataTemplate DataType="{x:Type vm:LlmCard}">
@@ -62,8 +74,10 @@
                 <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Subhead}" FontSize="17" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
               <ui:Pill Grid.Column="1" Text="{l:Loc Models.Llm.Recommended}" Kind="Info" Visibility="{Binding IsRecommended, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <ui:Pill Grid.Column="1" Text="{l:Loc Models.Llm.Suggested}" Kind="Ok" Visibility="{Binding IsSuggested, Converter={x:Static ui:Converters.TrueToVisible}}"
+                       AutomationProperties.AutomationId="LlmSuggested"/>
             </Grid>
-            <TextBlock Text="{Binding Description}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,9,0,0" Visibility="{Binding IsRecommended, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <TextBlock Text="{Binding Description}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,9,0,0" Visibility="{Binding ShowDescription, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ui:Pill Text="{l:Loc Models.Llm.Untested}" Kind="Warn" Margin="0,9,0,0" Visibility="{Binding IsImported, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <Grid Margin="0,10,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -73,6 +87,23 @@
               <TextBlock Grid.Row="1" Text="{l:Loc Models.Llm.Memory}" Style="{StaticResource Clipper.SmallSecondary}"/>
               <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding MemoryText}" Style="{StaticResource KeyValue}"/>
             </Grid>
+            <Border Style="{StaticResource CardNote}" Visibility="{Binding ShowSlowNote, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LlmSlowNote">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Warning}" Size="16" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                <TextBlock Grid.Column="1" Text="{l:Loc Models.Llm.SlowerOnThisCard}" Style="{StaticResource Clipper.Small}"/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource CardNote}" Visibility="{Binding ShowMemoryNote, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LlmMemoryNote">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:Icon Data="{x:Static ui:Icons.Memory}" Foreground="{DynamicResource Clipper.Warning}" Size="16" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding MemoryNote}" Style="{StaticResource Clipper.Small}"/>
+              </Grid>
+            </Border>
+            <!-- M1 (D247): a model downloading while the active one keeps working. -->
+            <TextBlock Text="{l:Loc Models.Llm.ActivatesWhenReady}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,10,0,0"
+                       Visibility="{Binding ActivatesWhenReady, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LlmActivatesWhenReady"/>
             <ProgressBar Style="{StaticResource Clipper.Bar}" Foreground="{Binding Download.BarBrush}" Value="{Binding Download.Progress, Mode=OneWay}" Maximum="100" Margin="0,10,0,0"
                          Visibility="{Binding ShowDownloadBar, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           </StackPanel>

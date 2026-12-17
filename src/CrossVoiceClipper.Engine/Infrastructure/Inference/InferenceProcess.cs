@@ -28,6 +28,7 @@ internal sealed class InferenceProcess : IAsyncDisposable
 
     public JsonObject Hello { get; }
     public bool HasExited => _process.HasExited;
+    public int ProcessId => _process.Id;
 
     public static async Task<InferenceProcess> StartAsync(string pythonExe, string script, string modelsRoot, string logPath, CancellationToken cancellation,
         string? gpu = null)

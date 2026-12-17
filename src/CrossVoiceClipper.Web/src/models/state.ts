@@ -184,6 +184,17 @@ export function activateLlm(id: string, report: Report) {
   return run(() => api.activateLlm(id), report);
 }
 
+/** M1 (175 A): a command's answer obtained elsewhere («Descargar y usar» in the notice): it is newer than any read in flight. */
+export function applyModels(dto: ModelsDto) {
+  ++version;
+  apply(dto);
+}
+
+/** M1 (D245, 175 A): «Ahora no», or closing the notice: the recommended model is not offered again. */
+export function dismissRecommendedOffer(report: Report) {
+  return run(() => api.dismissRecommendedOffer(), report);
+}
+
 /** «Liberar memoria», and «Cancelar» while the model loads (releasing stops the load at once). */
 export function releaseLlm(report: Report) {
   return run(() => api.releaseLlm(), report);

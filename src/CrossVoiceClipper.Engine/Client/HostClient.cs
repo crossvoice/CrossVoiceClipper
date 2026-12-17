@@ -150,6 +150,14 @@ public sealed class HostClient : IDisposable
     public Task<ModelsDto> PauseModelsAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/pause", null, ct);
     public Task<ModelsDto> ActivateLlmAsync(string id, CancellationToken ct = default) =>
         Send<ModelsDto>(HttpMethod.Post, $"api/models/llms/{Uri.EscapeDataString(id)}/activate", null, ct);
+
+    /// <summary>M1 (D247, 175 A): downloads a model while the active one keeps working, and makes it active when it is downloaded.</summary>
+    public Task<ModelsDto> DownloadAndUseLlmAsync(string id, CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Post, $"api/models/llms/{Uri.EscapeDataString(id)}/download-and-use", null, ct);
+
+    /// <summary>M1 (D245, 175 A): «Ahora no» on the offer after an update.</summary>
+    public Task<ModelsDto> DismissRecommendedOfferAsync(CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Post, "api/models/offer/dismiss", null, ct);
     /// <summary>No time limit: hashing and copying a large model file can take minutes.</summary>
     public Task<ModelsDto> ImportLlmAsync(string path, CancellationToken ct = default) =>
         Send<ModelsDto>(HttpMethod.Post, "api/models/llms/import", new LlmImportRequest(path), ct, _stream);

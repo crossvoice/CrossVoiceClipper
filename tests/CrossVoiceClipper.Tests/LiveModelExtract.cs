@@ -84,7 +84,7 @@ static class LiveModelExtract
             try
             {
                 await engine.ReleaseLlmAsync();
-                var restore = activeBefore is not null && activeBefore != modelId ? activeBefore : engine.GetModels().Llms.Single(l => l.Source == LlmSource.Recommended).Id;
+                var restore = activeBefore is not null && activeBefore != modelId ? activeBefore : engine.GetModels().Llms.Single(l => l.Recommended).Id;
                 engine.ActivateLlm(restore);
                 if (modelId is not null && importedHere)
                     result["removed"] = engine.RemoveLlm(modelId).Llms.All(l => l.Id != modelId) && !Directory.Exists(Path.Combine(store, "llm", modelId));

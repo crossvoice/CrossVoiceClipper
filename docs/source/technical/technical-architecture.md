@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.60"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222"
+version: "0.61"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247)"
 date: "2026-11-18"
 ---
 
@@ -324,10 +324,12 @@ What slice S1 built on option B (D63–D67):
     - llama.cpp's Vulkan llama-server, build b13030 since s8.2 (D124; b12503 before, which could not read
       Qwen4's tokenizer);
   - the three audio models;
-  - the recommended LLM, Qwen 3.5 4B Q4_K_S (D44, D66).
+  - the recommended LLM, since M1 Qwen4-35B-A3B UD-IQ2_M in two parts of 15.09 GB and 11.52 GB (D244), with
+    `minSystemMemoryBytes` 30 GiB (D246), and Qwen 3.5 4B Q4_K_S as an optional one (D44, D66; the recommended one before M1).
+    `build_catalog.py --only llms` resolves the LLMs again and keeps every package.
 
-  The download is 8.35 GB, and about 13 GB stay on disk once installed. The catalog is
-  versioned data; changing a pinned file changes the package's fingerprint.
+  The download is 8.35 GB with the 4B, about 32.4 GB with Qwen4 (computed from the catalog), and about 13 GB and 37 GB stay on
+  disk once installed. The catalog is versioned data; changing a pinned file changes the package's fingerprint.
 - **Model store.** A fixed folder, «models» under the application data (D66). A package
   counts as installed only when its marker records the catalog fingerprint it was installed
   from. Files alone never count, so a half-installed package is never taken as ready.
@@ -367,6 +369,16 @@ What slice S1 built on option B (D63–D67):
     - A server that exits before it is ready gives its reason from the end of its log (s8.1):
       `unsupported` when this llama.cpp cannot read the model («unknown pre-tokenizer type»,
       «unknown model architecture»), `memory` when it did not fit, else `start`.
+    - **Card or system memory (M1, D244).** A model whose GPU need (the catalog's figure, or an imported model's measured or
+      estimated one) leaves the card at least `LlmContext.ReserveBytes` (4.5 GiB) loads whole with `-ngl 99`, as before M1.
+      One that does not loads with llama.cpp's fit, `--fit on --fit-target <MiB>` and no `-ngl` (llama.cpp refuses to fit a
+      layer count given to it): the margin is the reserve less what the inference process holds on the card at that moment,
+      never under 1 GiB, and llama.cpp keeps that much free, putting a MoE model's experts in system memory first. A whole load
+      that runs out of memory at every context loads again from the largest with the fit. The runtime says so
+      (`PartlyInSystemMemory`), `models.llm_loaded` records the margin (`fit_margin`), and an imported model's measured GPU
+      memory is kept only from a whole load. Measured on the RTX 5090 with Qwen4 IQ2_M: whole 13.8 GiB; with all its experts in
+      system memory 2.1 GiB of the card, about 20 GB of system memory, and classification about 4 times slower (EXPERIMENT_LOG,
+      2026-12-17).
   - **Job object:** both processes belong to a Windows job object that kills them when the
     Host exits for any reason, so no orphan keeps GPU memory.
 - **LLMs (D66).**
@@ -389,6 +401,14 @@ What slice S1 built on option B (D63–D67):
   - **Active LLM:** one for every project (D11), stored in the application settings. When the
     stored one no longer exists, the recommended one is active. Activating a recommended model
     that is not on the PC downloads it.
+    - **M1 (D245–D247).** On a PC with less system memory than the recommended model's `minSystemMemoryBytes` (read with
+      `GC.GetGCMemoryInfo().TotalAvailableMemoryBytes`), the default is the first other catalog model it has the memory for,
+      marked `SuggestedForThisPc` (174 B). At its start after the update, a PC that never stored its active model keeps the
+      4B when the 4B's files, or part of them, are there (`KeepPreviousDefaultLlm`). A PC with the 4B active and the memory
+      for the recommended model gets `OfferRecommended` until it answers (`llm_offer_dismissed`, 175 A): «Descargar y usar»
+      stores the model in `llm_pending_active`, provisioning downloads it after the active one, which keeps working, and
+      activates it when it is there; activating any model clears that, and activating another than the recommended one
+      answers the offer. Each model says whether it is `SlowerOnThisCard` on the shown card (172 A, 173 A).
   - **Serialized changes:** activate, import and remove are serialized among themselves, as
     the S0 calls are. A recommended model cannot be removed while a download runs.
 - **GPU check (D62, D64, D67).** nvidia-smi reports the name, memory, driver and compute
@@ -399,7 +419,8 @@ What slice S1 built on option B (D63–D67):
 - **API.**
   - **Endpoints:** `/api/models` (overview), `/api/models/start` and `/pause`,
     `/api/models/llms/{id}/activate`, `/api/models/llms/import`,
-    `DELETE /api/models/llms/{id}`, and `/api/models/llm/load` and `/release`.
+    `DELETE /api/models/llms/{id}`, and `/api/models/llm/load` and `/release`; since M1
+    `/api/models/llms/{id}/download-and-use` and `/api/models/offer/dismiss` (175 A).
   - **Events:** `models.changed`, and `models.progress` with the downloaded and total bytes.
 - **Measured live on my PC** (RTX 5090), from an empty folder:
   - download, installation and engine check in 3 min 39 s;
@@ -2139,7 +2160,10 @@ crossfade.
   memory or leaves the card (its memory minus the server's, Windows' GPU counters or nvidia-smi) less than 4.5 GiB, and ends at the model's
   own context. The context that fitted is stored per model as `llm_context:<id>` with the card's name and memory, and the next load on the
   same card starts there; `models.llm_loaded` records it with the contexts that did not fit (`tried`). Measured on the RTX 5090: Qwen4-35B-A3B
-  IQ2_M uses 16.2 GB at 32,768 tokens, Qwen3.8-27B Q6_K 25.1 GB.
+  IQ2_M uses 16.2 GB at 32,768 tokens, Qwen3.8-27B Q6_K 25.1 GB. Since M1 a model that does not fit whole loads with llama.cpp's fit
+  (§8) and tries no context above 8,192 (`LlmContext.FitContexts`): with part of the model in system memory a larger context costs more
+  speed than it brings (Qwen4 IQ2_M at a floor card's room: 1,208 s at 32,768 tokens, 881 s at 8,192, the same answers), and 8,192
+  still gives the grounded Compositor its prompt.
 - **The montage** (`MontageAsync`). Each piece is cut from its file's copy (`IClipAudio.CutRawAsync`), cleaned on its own with
   MossFormer2 when the project cleans noise (D103; cleaned as one line, a piece in another voice could be erased, D222), brought to the
   line's loudness (`Composition.MatchLoudness`: the median of the pieces' voiced levels, ±12 dB, never clipping), joined in C# with a

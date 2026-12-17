@@ -220,6 +220,9 @@ export const api = {
   startModels: () => post<ModelsDto>('models/start'),
   pauseModels: () => post<ModelsDto>('models/pause'),
   activateLlm: (id: string) => post<ModelsDto>(`models/llms/${encodeURIComponent(id)}/activate`),
+  // M1 (D245, D247, 175 A): the offer after an update.
+  downloadAndUseLlm: (id: string) => post<ModelsDto>(`models/llms/${encodeURIComponent(id)}/download-and-use`),
+  dismissRecommendedOffer: () => post<ModelsDto>('models/offer/dismiss'),
   importLlm: (path: string) => long<ModelsDto>('models/llms/import', { path }),
   removeLlm: (id: string) => del<ModelsDto>(`models/llms/${encodeURIComponent(id)}`),
   loadLlm: () => post<ModelsDto>('models/llm/load'),

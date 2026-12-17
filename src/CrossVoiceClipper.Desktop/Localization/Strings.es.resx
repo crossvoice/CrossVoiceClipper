@@ -329,7 +329,6 @@ Tus clips.</value></data>
   <data name="Models.Llm.Title" xml:space="preserve"><value>Modelo de lenguaje</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Se usa uno a la vez · el equipo de CrossVoice recomienda los que ha probado</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Recomendado</value></data>
-  <data name="Models.Llm.RecommendedText" xml:space="preserve"><value>Ligero y preciso para clasificar frases cortas y traducirlas.</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Archivo</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Memoria de GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
@@ -2148,4 +2147,25 @@ Tus clips.</value></data>
   <data name="Composer.Kinds.fluent" xml:space="preserve"><value>Solo en habla seguida</value></data>
   <data name="Composer.Kinds.Tagging" xml:space="preserve"><value>Ordenando las palabras por tipo con el modelo local…</value></data>
   <data name="Composer.Kinds.Later" xml:space="preserve"><value>Las palabras se ordenan por tipo cuando no se esté extrayendo.</value></data>
+  <data name="Models.Llm.Qwen4.Text" xml:space="preserve"><value>Preciso para clasificar frases cortas y traducirlas.</value></data>
+  <data name="Models.Llm.Qwen35.Text" xml:space="preserve"><value>Más ligero y más rápido, a cambio de clips menos precisos.</value></data>
+  <data name="Models.Llm.SlowerOnThisCard" xml:space="preserve"><value>En esta tarjeta no cabe entero: parte del modelo irá a la memoria del sistema y extraer será unas 4 veces más lento.</value></data>
+  <data name="Models.Llm.SystemMemoryShort" xml:space="preserve"><value>Necesita {need} de memoria del sistema y este PC tiene {have}.</value></data>
+  <data name="Models.Llm.Suggested" xml:space="preserve"><value>Sugerido para este PC</value></data>
+  <data name="Models.Llm.ActivatesWhenReady" xml:space="preserve"><value>Se activará al terminar la descarga</value></data>
+  <data name="FirstStart.Models.PreferSpeed" xml:space="preserve"><value>¿Prefieres velocidad? {name} ({size}) cabe entero en esta tarjeta, a cambio de clips menos precisos.</value></data>
+  <data name="FirstStart.Models.DownloadInstead" xml:space="preserve"><value>Descargar {name} en su lugar</value></data>
+  <data name="FirstStart.Models.NotDownloaded" xml:space="preserve"><value>No se descarga</value></data>
+  <data name="FirstStart.Models.DownloadAnyway" xml:space="preserve"><value>Descargarlo igualmente</value></data>
+  <data name="Models.Offer.Title" xml:space="preserve"><value>Hay un modelo recomendado nuevo</value></data>
+  <data name="Models.Offer.Subtitle" xml:space="preserve"><value>{recommended} publica la mitad de clips equivocados que {active}.</value></data>
+  <data name="Models.Offer.Now" xml:space="preserve"><value>Ahora</value></data>
+  <data name="Models.Offer.NowValue" xml:space="preserve"><value>{name} · tu modelo activo</value></data>
+  <data name="Models.Offer.Recommended" xml:space="preserve"><value>Recomendado</value></data>
+  <data name="Models.Offer.RecommendedValue" xml:space="preserve"><value>{name} · descarga de {size}</value></data>
+  <data name="Models.Offer.Meanwhile" xml:space="preserve"><value>Mientras se descarga</value></data>
+  <data name="Models.Offer.MeanwhileValue" xml:space="preserve"><value>Sigues con {name}; el nuevo se activa al terminar.</value></data>
+  <data name="Models.Offer.Card" xml:space="preserve"><value>Tu tarjeta</value></data>
+  <data name="Models.Offer.Footer" xml:space="preserve"><value>Puedes cambiarlo cuando quieras en Modelos.</value></data>
+  <data name="Models.Offer.Later" xml:space="preserve"><value>Ahora no</value></data>
 </root>

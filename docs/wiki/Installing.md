@@ -5,7 +5,7 @@ Clipper has a setup for Windows and a package for Linux. Both are on the [latest
 - **Windows:** Windows 10 (version 1809 or later) or Windows 11, x64.
 - **Linux:** Ubuntu 24.04 or 26.04 (Kubuntu included), x86-64.
 - An NVIDIA graphics card with an up-to-date driver (on Linux, 570.124.06 or later; check it with `nvidia-smi`). See the [FAQ](FAQ) for which cards work.
-- About 15 GB free for the models (on Linux, plan for about 20 GB).
+- About 40 GB free for the models (on Linux, plan for about 45 GB); about 15 GB (20 on Linux) with the lighter Qwen 3.5 4B.
 
 ## Windows
 
@@ -33,7 +33,7 @@ Clipper tells you when a newer version exists: «A new version is available» ap
 Uninstall it from Windows' Settings, under installed apps. Clipper asks for confirmation in its own window:
 
 - **Your library is never deleted**, with your projects and clips.
-- «Also delete Clipper's data» is unticked by default. Tick it to also remove the engine and the models (about 13 GB), the settings and the project index. Leave it unticked if you will install Clipper again.
+- «Also delete Clipper's data» is unticked by default. Tick it to also remove the engine and the models (about 37 GB with the recommended language model), the settings and the project index. Leave it unticked if you will install Clipper again.
 
 ## Linux
 

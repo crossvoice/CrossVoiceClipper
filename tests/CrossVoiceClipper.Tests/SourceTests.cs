@@ -151,6 +151,26 @@ static partial class SourceTests
             Assert.True(offenders.Count == 0, "files: " + string.Join(", ", offenders));
         });
 
+        t.Add("models: system memory reads as PCs are sold, in GB (M1, 174 B)", () =>
+        {
+            const long Gib = 1L << 30;
+            static int Gb(double gib) => CrossVoiceClipper.Desktop.Localization.SystemMemorySize.Gigabytes((long)(gib * Gib));
+            Assert.Equal(32, Gb(30), "the catalog's 30 GiB threshold reads as 32");
+            Assert.Equal(32, Gb(31), "a PC sold with 32 GB, which reports 31 GiB");
+            Assert.Equal(16, Gb(15.9), "a PC sold with 16 GB");
+            Assert.Equal(16, Gb(16), "exactly 16 GiB");
+            Assert.Equal(8, Gb(7.8), "a PC sold with 8 GB");
+            Assert.Equal(12, Gb(11.9), "12 GB");
+            Assert.Equal(24, Gb(23.5), "24 GB");
+            Assert.Equal(48, Gb(32.5), "more than 32 GiB is the next size");
+            Assert.Equal(64, Gb(63.8), "64 GB");
+            Assert.Equal(96, Gb(95.5), "96 GB");
+            Assert.Equal(128, Gb(127.9), "128 GB");
+            Assert.Equal(6, Gb(5.9), "below 8 GiB, the GiB rounded up");
+            Assert.Equal(1, Gb(0.2), "never 0");
+            Assert.Equal(192, Gb(191.5), "above 128 GiB, the GiB rounded up");
+        });
+
         t.AddWindows("layering: the Desktop uses only the Engine's Contracts and Client", () =>
         {
             var offenders = Files("*.cs")

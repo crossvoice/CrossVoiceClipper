@@ -195,6 +195,23 @@
   ],
   "llms": [
     {
+      "id": "qwen4-35b-a3b-ud-iq2_m",
+      "name": "Qwen4 35B A3B",
+      "quantization": "UD-IQ2_M",
+      "kind": "hf",
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "files": [
+        "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+        "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf"
+      ],
+      "target": "llm/qwen4-35b-a3b-ud-iq2_m",
+      "gpuMemoryBytes": 16200000000,
+      "contextSize": 4096,
+      "recommended": true,
+      "minSystemMemoryBytes": 32212254720
+    },
+    {
       "id": "qwen3.5-4b-q4_k_s",
       "name": "Qwen 3.5 4B",
       "quantization": "Q4_K_S",
@@ -205,7 +222,7 @@
       "target": "llm/qwen3.5-4b-q4_k_s",
       "gpuMemoryBytes": 3510000000,
       "contextSize": 4096,
-      "recommended": true
+      "recommended": false
     }
   ]
 }

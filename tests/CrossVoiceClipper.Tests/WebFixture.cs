@@ -55,7 +55,12 @@ namespace CrossVoiceClipper.Tests;
 /// <item><c>reports</c> (L3.7): the first start done, «Mandalorian» and «Escape from Tarkov», and the diagnostics of an afternoon: two errors
 /// that name the project and the library (one with a tool's text, which the copied diagnostics leave out), a warning and an information
 /// event. The latest release is a file of the fixture's own, 9.0.0 (newer than any real version), so the version notice shows.</item>
+/// <item>M1 (D244–D247), on an RTX 3070 with 8 GB, where Qwen4 does not fit whole: <c>m1-floor-first-start</c> (nothing done yet,
+/// 31 GiB of system memory, a PC sold with 32 GB: 173 A), <c>m1-floor</c> (the same PC after its first start, the models downloading:
+/// 172 A), <c>m1-low-memory-first-start</c> and <c>m1-low-memory</c> (16 GiB: 174 B), and <c>m1-updated</c> (31 GiB, three projects,
+/// updated from 1.1.0 with part of the 4B's file on disk, so the 4B stays active and the recommended model is offered: 175 A).</item>
 /// </list>
+/// Every scenario has a fixed system memory (34 GB unless named), so a check never depends on the PC it runs on.
 /// Clipper sends no report (D197). Only <c>reports</c> has a latest release to read; the others read none.</summary>
 static class WebFixture
 {
@@ -64,6 +69,17 @@ static class WebFixture
         Directory.CreateDirectory(data);
         var library = Path.Combine(data, "Biblioteca");
         var ready = scenario == "ready";
+        // M1: the scenarios of Clipper's floor card.
+        var m1 = scenario.StartsWith("m1-", StringComparison.Ordinal);
+        long systemMemory = scenario.StartsWith("m1-low-memory", StringComparison.Ordinal) ? 16L << 30 : m1 ? 31L << 30 : 34_000_000_000;
+        if (scenario == "m1-updated")
+        {
+            // Part of the 4B's file, as a PC updated from 1.1.0 that was downloading it or has it: the update keeps it active (M1).
+            var small = ModelCatalog.LoadEmbedded().Llms.Single(l => l.Id == "qwen3.5-4b-q4_k_s").Files[0];
+            var part = Path.Combine(data, "models", small.Path.Replace('/', Path.DirectorySeparatorChar)) + ".part";
+            Directory.CreateDirectory(Path.GetDirectoryName(part)!);
+            File.WriteAllBytes(part, new byte[65_536]);
+        }
         var models = new ModelsOptions
         {
             StoreFolder = Path.Combine(data, "models"),
@@ -72,7 +88,8 @@ static class WebFixture
             Catalog = ready ? SmallCatalog() : null,
             Http = ready ? new MemoryHttp(Files) : new SlowHttp(),
             // S11.1: «below-floor» has a card below the floor, which works with a warning (D174, 114 A).
-            Gpu = new ModelTests.FakeGpu(scenario switch { "no-gpu" => GpuStatus.NotFound, "below-floor" => GpuStatus.BelowFloor, _ => GpuStatus.Compatible }),
+            Gpu = m1 ? new FloorGpu() : new ModelTests.FakeGpu(scenario switch { "no-gpu" => GpuStatus.NotFound, "below-floor" => GpuStatus.BelowFloor, _ => GpuStatus.Compatible }),
+            SystemMemory = () => systemMemory,
             Installer = new ModelTests.FakeInstaller(),
             LlmLauncher = new ModelTests.FakeLauncher(),
         };
@@ -155,10 +172,11 @@ static class WebFixture
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports" or "composer"))
+        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports" or "composer"
+            or "m1-floor-first-start" or "m1-low-memory-first-start"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
-            if (scenario is "projects" or "reports")
+            if (scenario is "projects" or "reports" or "m1-updated")
             {
                 engine.CreateProject("Mandalorian", "game-communication");
                 engine.CreateProject("Escape from Tarkov", "squire-boy");
@@ -173,7 +191,7 @@ static class WebFixture
         if (scenario == "exports") SeedExports(engine, data, language, library);
         if (scenario == "composer") SeedComposer(engine, data, language, library);
         if (scenario == "reports") SeedReports(engine, data, library);
-        if (scenario is "empty" or "projects" or "ready" or "below-floor") engine.StartModels();
+        if (scenario is "empty" or "projects" or "ready" or "below-floor" or "m1-floor" or "m1-low-memory" or "m1-updated") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
         await app.StartAsync();
         var endpoint = LoopbackGate.Endpoint(app)!;
@@ -606,6 +624,12 @@ static class WebFixture
     }
 
     static readonly Dictionary<string, byte[]> Files = [];
+
+    /// <summary>M1: an RTX 3070 with 8 GB, Clipper's floor (D62), where Qwen4 does not fit whole.</summary>
+    sealed class FloorGpu : CrossVoiceClipper.Engine.Infrastructure.Models.IGpuProbe
+    {
+        public GpuDto Probe() => new("NVIDIA GeForce RTX 3070", 8L << 30, "610.88", "8.6", GpuStatus.Compatible, "GPU-3070-0000-fixture");
+    }
 
     /// <summary>A catalog of small files with real hashes, served from memory, so «ready» is reached in a moment.</summary>
     static ModelCatalog SmallCatalog()

@@ -13,7 +13,7 @@ You can change both later in [Settings](Settings).
 Clipper works offline: the engine and the models are downloaded once, checked and kept on your PC. The table shows each download with its size, progress and status.
 
 - **You do not need to wait.** The download goes on while you use Clipper, and you can follow it in «Models», in the side menu, which shows its percentage. You can create projects and add sources right away; extracting clips needs the engine and the four audio models.
-- **Disk space.** The download is about 8 GB and takes about 13 GB once installed; keep about 15 GB free on the drive of Clipper's data folder (see [Installing](Installing)). If it does not fit, Clipper shows «Not enough space on drive …» with how much to free; free it and select «Retry».
+- **Disk space.** With the recommended language model the download is about 32 GB and takes about 37 GB once installed; keep about 40 GB free on the drive of Clipper's data folder (see [Installing](Installing)). With Qwen 3.5 4B, the lighter one Clipper suggests to a PC with less than 32 GB of system memory, it is about 8 GB and 13 GB. If it does not fit, Clipper shows «Not enough space on drive …» with how much to free; free it and select «Retry».
 - **Connection lost.** The download pauses and resumes on its own where it stopped when the connection comes back, also after closing Clipper.
 - **Every file is checked** after downloading; a wrong file is deleted and downloaded again. Once everything is installed, Clipper runs a check of the engine on your graphics card.
 

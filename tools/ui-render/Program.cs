@@ -53,6 +53,8 @@ static class Program
         var n1 = args.Contains("--n1");
         // D235: «--d235» renders 170 C (a folder's episodes gone from it: the filter, the selection, its bar) and the shared dialog.
         var d235 = args.Contains("--d235");
+        // M1 (D247): «--m1» renders 172 A, 173 A, 174 B and 175 A with the real catalog on a fake RTX 3070 with 8 GB.
+        var m1 = args.Contains("--m1");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/CrossVoiceClipper.Desktop;component/Theme/{name}.xaml") });
@@ -74,6 +76,7 @@ static class Program
                 else if (s10) code = await new Renderer(output).RunReportsAsync();
                 else if (n1) code = await new Renderer(output).RunOrderAsync();
                 else if (d235) code = await new Renderer(output).RunSourcesGoneAsync();
+                else if (m1) code = await new Renderer(output).RunRecommendedModelAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

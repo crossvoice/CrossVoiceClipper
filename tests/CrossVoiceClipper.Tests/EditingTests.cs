@@ -285,7 +285,7 @@ static class EditingTests
             s.WaitUntil(() => s.Engine.GetClips(s.Project) is { Due: 0, Reclassifying: null }, "reclassified");
             var now = s.Engine.GetClips(s.Project).Clips;
             var again = now.Single(c => c.Id == maybe.Id);
-            Assert.True(again.State == ClipState.Published && again.Model == "Qwen 3.5 4B" && again.Reasons.Count == 0 && !again.Reviewed, "it now passes and publishes (D112 point 12)");
+            Assert.True(again.State == ClipState.Published && again.Model == "Qwen4 35B A3B" && again.Reasons.Count == 0 && !again.Reviewed, "it now passes and publishes (D112 point 12)");
             Assert.True(now.Single(c => c.Id == crash.Id) is { Reviewed: true, CategoryId: "thanks" }, "the user's decision stays");
             Assert.True(s.Classifier.UnitsClassified > units, "the model was asked");
             // A category whose text changed marks its pending clips (D70, D83).
@@ -512,7 +512,7 @@ static class EditingTests
             Assert.True(library.CharacterChoices!.Any(c => c.Name == "Mando"), "the characters");
             Assert.True(library.CategoryChoices!.Any(c => c.Id == "follow" && c.Kind == CategoryKinds.Speech) && library.CategoryChoices!.Any(c => c.Id == "laugh" && c.Kind == CategoryKinds.Sound),
                 "the active categories with their kind");
-            Assert.Equal("Qwen 3.5 4B", library.ActiveModel, "the model reclassification would use");
+            Assert.Equal("Qwen4 35B A3B", library.ActiveModel, "the model reclassification would use (the recommended one, D244)");
         });
     }
 }

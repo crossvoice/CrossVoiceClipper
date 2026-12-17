@@ -1,0 +1,69 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.OfferRecommendedDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Width="720" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
+        Title="{l:Loc Models.Offer.Title}" AutomationProperties.AutomationId="OfferRecommended">
+  <!-- M1 (175 A, D245, D247): once, when Clipper starts after an update with the 4B active. The active model, the recommended one
+       and its download, that the active one keeps working until the download ends, the card and, where the recommended model does
+       not fit whole on it, 172 A's note. «Ahora no» and the × keep the active model; «Descargar y usar» downloads the recommended
+       one, which becomes active when its download ends. -->
+  <Border Style="{StaticResource Clipper.SecondaryCard}">
+    <StackPanel Margin="28,26">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border Width="46" Height="46" CornerRadius="10" Background="{DynamicResource Clipper.SelectedSoft}" BorderBrush="{DynamicResource Clipper.AccentBorder}" BorderThickness="1" VerticalAlignment="Top">
+          <ui:Icon Data="{x:Static ui:Icons.Spark}" Foreground="{DynamicResource Clipper.Accent}" Size="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+          <TextBlock Text="{l:Loc Models.Offer.Title}" FontSize="{DynamicResource Clipper.DialogTitleSize}" FontWeight="SemiBold"/>
+          <TextBlock x:Name="Subtitle" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,4,0,0" AutomationProperties.AutomationId="OfferSubtitle"/>
+        </StackPanel>
+        <Button Grid.Column="2" Style="{StaticResource Clipper.CaptionButton}" VerticalAlignment="Top" Click="Later" ToolTip="{l:Loc Common.Close}"
+                AutomationProperties.Name="{l:Loc Common.Close}" AutomationProperties.AutomationId="OfferClose">
+          <ui:Icon Data="{x:Static ui:Icons.Close}" Size="16"/>
+        </Button>
+      </Grid>
+
+      <Grid Margin="0,22,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="150"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+        <TextBlock Text="{l:Loc Models.Offer.Now}" Style="{StaticResource Clipper.SecondaryText}" Margin="0,0,24,12"/>
+        <TextBlock x:Name="NowValue" Grid.Column="1" Margin="0,0,0,12" AutomationProperties.AutomationId="OfferNow"/>
+        <TextBlock Grid.Row="1" Text="{l:Loc Models.Offer.Recommended}" Style="{StaticResource Clipper.SecondaryText}" Margin="0,0,24,12"/>
+        <TextBlock x:Name="RecommendedValue" Grid.Row="1" Grid.Column="1" Margin="0,0,0,12" AutomationProperties.AutomationId="OfferRecommendedModel"/>
+        <TextBlock Grid.Row="2" Text="{l:Loc Models.Offer.Meanwhile}" Style="{StaticResource Clipper.SecondaryText}" Margin="0,0,24,12"/>
+        <TextBlock x:Name="MeanwhileValue" Grid.Row="2" Grid.Column="1" Margin="0,0,0,12"/>
+        <TextBlock Grid.Row="3" Text="{l:Loc Models.Offer.Card}" Style="{StaticResource Clipper.SecondaryText}" Margin="0,0,24,0"/>
+        <TextBlock x:Name="CardValue" Grid.Row="3" Grid.Column="1" AutomationProperties.AutomationId="OfferCard"/>
+      </Grid>
+
+      <!-- 172 A's note, where the recommended model does not fit whole on the card. -->
+      <Border x:Name="SlowNote" Style="{StaticResource Clipper.BannerWarn}" Padding="16,12" Margin="0,18,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="OfferSlowNote">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <ui:Icon Data="{x:Static ui:Icons.Clock}" Foreground="{DynamicResource Clipper.Warning}" Size="18" VerticalAlignment="Top" Margin="0,1,12,0"/>
+          <TextBlock Grid.Column="1" Text="{l:Loc Models.Llm.SlowerOnThisCard}"/>
+        </Grid>
+      </Border>
+      <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" Margin="0,12,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="OfferError"/>
+
+      <Grid Margin="0,24,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="{l:Loc Models.Offer.Footer}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <Button x:Name="LaterButton" Content="{l:Loc Models.Offer.Later}" IsCancel="True" Click="Later" Margin="0,0,10,0" AutomationProperties.AutomationId="OfferLater"/>
+          <Button x:Name="AcceptButton" Style="{StaticResource Clipper.Primary}" Click="Accept" AutomationProperties.AutomationId="OfferAccept">
+            <StackPanel Orientation="Horizontal">
+              <ui:Icon Data="{x:Static ui:Icons.Download}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
+              <TextBlock Text="{l:Loc Models.Llm.DownloadAndUse}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>

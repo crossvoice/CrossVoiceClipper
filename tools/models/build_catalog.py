@@ -7,6 +7,7 @@ Usage (from the repository root, with a Python 3.13 that has pip 25 or later):
 
 With --only, just the named packages are resolved («id» for every OS, «id@os» for one); every other package and LLM is
 kept exactly as it is in the current output, so pins that did not change (and their fingerprints) stay the same.
+«--only llms» resolves the language models again (M1), keeping every package.
 
 L1 (D140): the interpreter, the wheels, llama-server and the tools are built per OS («os»: windows or linux); the audio
 models and the LLMs are shared. The Linux wheels are resolved through tools/models/pip_linux.py, which evaluates the
@@ -163,13 +164,19 @@ def main():
             package["lock"] = lock
         catalog["packages"].append(package)
         print(f"{key(entry)}: {len(files)} files, {package['downloadBytes'] / 1e9:.2f} GB", flush=True)
-    if current is not None:
+    # M1: «--only llms» resolves the language models again and keeps every package.
+    llms_again = current is None or "llms" in only
+    if not llms_again:
         catalog["llms"] = current["llms"]
-    for llm in ([] if current is not None else source["llms"]):
-        files = hf_files(llm["repo"], llm["revision"], [llm["file"]], llm["target"])
-        catalog["llms"].append({k: llm[k] for k in ("id", "name", "quantization", "gpuMemoryBytes",
-                                                     "contextSize", "recommended")} | {"files": files})
-        print(f"{llm['id']}: {files[0]['size'] / 1e9:.2f} GB", flush=True)
+    for llm in (source["llms"] if llms_again else []):
+        # M1: a model split into parts lists them all in «files», in order; llama.cpp is given the first.
+        files = hf_files(llm["repo"], llm["revision"], llm.get("files") or [llm["file"]], llm["target"])
+        entry = {k: llm[k] for k in ("id", "name", "quantization", "gpuMemoryBytes", "contextSize", "recommended")} | {"files": files}
+        # M1 (D246): the system memory a model needs, when it has such a need.
+        if "minSystemMemoryBytes" in llm:
+            entry["minSystemMemoryBytes"] = llm["minSystemMemoryBytes"]
+        catalog["llms"].append(entry)
+        print(f"{llm['id']}: {len(files)} files, {sum(f['size'] for f in files) / 1e9:.2f} GB", flush=True)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(catalog, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {OUTPUT.relative_to(ROOT)}")

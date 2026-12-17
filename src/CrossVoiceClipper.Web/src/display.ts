@@ -1,5 +1,6 @@
 // L2: how numbers, sizes and times read, as the Desktop's Display (sizes in 1024 units, «N1» below 100).
 import { locale, number, t, tf } from './i18n';
+import { systemMemoryGigabytes } from './memory';
 
 export function bytes(value: number | null | undefined): string {
   if (value === null || value === undefined) return '—';
@@ -18,6 +19,11 @@ export function gigabytes(value: number): string {
 /** A graphics card's total memory in whole GB, as cards are sold. */
 export function gpuMemory(value: number): string {
   return number(Math.max(1, Math.round(value / (1024 * 1024 * 1024)))) + ' GB';
+}
+
+/** M1 (174 B): the PC's system memory as PCs are sold («32 GB»; see memory.ts). */
+export function systemMemory(value: number | null | undefined): string {
+  return value === null || value === undefined ? '—' : number(systemMemoryGigabytes(value)) + ' GB';
 }
 
 /** A whole percentage without its sign, rounded down so a task never reads 100 before it ends. */

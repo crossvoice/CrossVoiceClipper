@@ -560,3 +560,20 @@ Reels from a composed line, made of the real pieces of the original video (D212)
 file or, for a link, only the needed sections downloaded, without a video copy (D76 unchanged); the source's format and Instagram's 9:16
 (1080 × 1920); optional burned-in subtitles and CrossVoice Clipper logo; a visible «compuesta» mark on by default that can be turned off,
 always in the file's metadata. Mockups of its screens first (D52). Candidate and acceptance set when it opens.
+
+### M1 · Qwen4 as the recommended model
+
+Baseline: 1.1.0 at `e9ab959`. Qwen4-35B-A3B-UD-IQ2_M becomes the recommended model on every card, with its experts in system memory
+where it does not fit whole on the card, and Qwen 3.5 4B stays as an optional model (D244); a notice after an update with the 4B active
+offers the change (D245); under 32 GB of system memory Clipper warns and suggests the 4B (D246). The audit settles the catalog entry,
+how a load chooses between the card and system memory and remembers it per card, how system memory is read on Windows and Linux, and
+the changed screens, with mockups first (D52) and both catalogs updated.
+
+**Candidate:** a release candidate on Windows and Linux with the new recommended model.
+
+**Acceptance:** the inherited suite and web checks pass; on this PC the recommended model downloads, loads whole on the card and, with
+the card's room limited, with its experts in system memory, and extracts a copied project; the notices show in both clients; a PC at
+the floor (RTX 3070, 32 GB) loads it and extracts with it, checked by its owner.
+
+**Progress (2026-12-17):** opened with its [audit](reports/M1-AUDIT-20261217.md) and [mockups](../design/m1-recommended-model-20261217/README.md);
+I chose 172 A, 173 A, 174 B and 175 A (D247). The Engine loads a model that does not fit whole with llama.cpp's fit (D244).

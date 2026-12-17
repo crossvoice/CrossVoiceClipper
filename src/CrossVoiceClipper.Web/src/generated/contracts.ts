@@ -1101,6 +1101,12 @@ export interface LlmDto {
   active: boolean;
   errorCode: string | null;
   gpuMemoryMeasured: boolean;
+  slowerOnThisCard: boolean;
+  minSystemMemoryBytes: number | null;
+  systemMemoryShort: boolean;
+  suggestedForThisPc: boolean;
+  activatesWhenReady: boolean;
+  recommended: boolean;
 }
 
 export interface LlmImportRequest {
@@ -1113,6 +1119,7 @@ export interface LlmRuntimeDto {
   gpuMemoryBytes: number | null;
   errorCode: string | null;
   errorReason: string | null;
+  partlyInSystemMemory: boolean;
 }
 
 export type LlmRuntimeState = "NotLoaded" | "Loading" | "Loaded" | "Failed";
@@ -1179,6 +1186,8 @@ export interface ModelsDto {
   ready: boolean;
   gpus: GpuDto[] | null;
   chosenGpu: string | null;
+  systemMemoryBytes: number | null;
+  offerRecommended: boolean;
 }
 
 export interface MomentPhrasesDto {

@@ -14,7 +14,7 @@ CrossVoice Clipper turns audio or video into a library of short voice clips, sor
 
 - Windows 10 or 11 (x64), or Ubuntu 24.04 or 26.04 (x64).
 - An NVIDIA graphics card. An RTX 3070 or better is recommended; older cards from the GeForce GTX 16 or RTX 20 series onward work with a warning.
-- About 15 GB free for the engine and the models, which Clipper downloads at its first start.
+- About 40 GB free for the engine and the models, which Clipper downloads at its first start, and 32 GB of system memory for the recommended language model (with less, Clipper suggests a lighter one that needs about 15 GB).
 
 Download it from the [latest release](https://github.com/crossvoice/CrossVoiceClipper/releases/latest).
 

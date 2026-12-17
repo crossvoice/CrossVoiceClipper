@@ -29,6 +29,10 @@ public static class Display
     public static string GpuMemory(long bytes) =>
         Math.Max(1, Math.Round(bytes / (1024.0 * 1024 * 1024))).ToString("N0", Loc.Instance.Culture) + " GB";
 
+    /// <summary>M1 (174 B): the PC's system memory as PCs are sold («32 GB»; see <see cref="SystemMemorySize"/>).</summary>
+    public static string SystemMemory(long? bytes) =>
+        bytes is long value ? SystemMemorySize.Gigabytes(value).ToString("N0", Loc.Instance.Culture) + " GB" : "—";
+
     /// <summary>A whole percentage without its sign («57»), rounded down so a task never
     /// reads 100 before it ends.</summary>
     public static string Percent(double percent) =>

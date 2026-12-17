@@ -91,6 +91,13 @@ public sealed class Dialogs
         IReadOnlyList<string> choices, Func<int, string> consequenceFor, Func<int, Task> run) =>
         Task.FromResult(Modal(shell, new ConfirmDialog(caption, question, action, danger, choiceLabel, choices, consequenceFor, run)) == true);
 
+    /// <summary>M1 (175 A): «Hay un modelo recomendado nuevo»; the models after «Descargar y usar», or null for «Ahora no».</summary>
+    public Task<ModelsDto?> OfferRecommendedAsync(ShellViewModel shell, ModelsDto models)
+    {
+        var dialog = new OfferRecommendedDialog(shell, models);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
     /// <summary>N2 (160, D213): «Antes de componer frases», when automatic composition is turned on for the first time.</summary>
     public void ShowComposerNotice(ShellViewModel shell) => Modal(shell, new ComposerNoticeDialog());
 

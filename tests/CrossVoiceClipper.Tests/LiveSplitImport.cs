@@ -34,7 +34,7 @@ static class LiveSplitImport
         {
             var before = await client.ModelsAsync(refreshGpu: true);
             result["gpu"] = new { before.Gpu.Name, before.Gpu.MemoryBytes };
-            var recommended = before.Llms.Single(l => l.Source == LlmSource.Recommended);
+            var recommended = before.Llms.Single(l => l.Recommended);
             recommendedId = recommended.Id;
 
             var watch = Stopwatch.StartNew();

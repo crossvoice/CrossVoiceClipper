@@ -67,3 +67,27 @@
 .md-row-text { margin: 1px 0 0 26px; }
 .md-fs-info { align-items: flex-start; margin-top: 16px; }
 .md-fs-info b { color: var(--text); font-weight: 600; }
+
+/* ------------------------------------------------------------------ M1 (D247): the recommended model */
+/* 172 A, 173 A, 174 B: an amber note about a language model (the Desktop's CardNote) */
+.md-note { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; padding: 9px 12px; border: 1px solid var(--warn-border); border-radius: 7px;
+  background: var(--warn-background); font-size: var(--small); line-height: 1.45; }
+.md-note > .ico { flex: none; margin-top: 1px; }
+/* 173 A: the note under the language model at the first start, and the model to download in its place */
+.md-row.noted { border-bottom: none; }
+.md-fs-note { padding: 0 12px 10px 38px; border-bottom: 1px solid var(--row-line); }
+.md-fs-note .md-note { margin-top: 0; }
+.md-fs-instead { margin-top: 10px; }
+/* 174 B: the recommended model, not downloaded on a PC short of system memory */
+.md-row.skipped .md-row-title, .md-row.skipped .md-row-size { color: var(--secondary); }
+.md-row .btn.link { padding-left: 0; }
+
+/* 175 A: «Hay un modelo recomendado nuevo» */
+.offer-ico { flex: none; width: 46px; height: 46px; border-radius: 10px; border: 1px solid var(--accent-border); background: var(--selected-soft);
+  display: inline-flex; align-items: center; justify-content: center; }
+.offer-rows { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 1fr); gap: 12px 24px; margin-top: 22px; }
+.offer-rows > dt { color: var(--secondary); }
+.offer-rows > dd { margin: 0; }
+.offer-rows b { font-weight: 600; }
+.offer-note { margin-top: 18px; padding: 12px 16px; font-size: 14px; }
+.offer-foot { margin-top: 24px; }

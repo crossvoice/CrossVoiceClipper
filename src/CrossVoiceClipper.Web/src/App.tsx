@@ -3,7 +3,8 @@
 // «Ajustes del proyecto» (L3.1, D150-D152). Every other section comes with its L3 slice and is not shown. L3.6 adds «Exportación», the
 // global export profiles (82 B, D166), between Modelos and Ajustes as in the Desktop. L3.7 (D170) adds «Incidencias» at the bottom of the
 // sidebar with its count of new errors (101 A), a page with the diagnostics and the report form, and the version notice (103 A) next to
-// the version, read by the Host; with it every accepted screen is in the browser, and the footer shows every tip.
+// the version, read by the Host; with it every accepted screen is in the browser, and the footer shows every tip. M1 (175 A, D245): once
+// per tab, over the first page, «Hay un modelo recomendado nuevo» when the Host offers the recommended model.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
 import { Banner, Button } from './components';
@@ -11,6 +12,8 @@ import { ErrorCodes, HostEventKinds, type PlacesDto, type StatusDto } from './ge
 import { errorHelp, errorTitle, number, plural, setLanguage, setPlatform, t, tf, useLanguage, browserLanguage } from './i18n';
 import { Icon, Logo } from './icons';
 import { retryLive, startLive, useConnection, useHostEvents } from './live';
+import { OfferDialog } from './models/OfferDialog';
+import { applyModels, dismissRecommendedOffer } from './models/state';
 import { useModelsSummary } from './models/summary';
 import { FirstStart, type FirstStartChoice } from './pages/FirstStart';
 import { FirstStartModels } from './pages/FirstStartModels';
@@ -117,6 +120,8 @@ export function App() {
   const [firstStart, setFirstStart] = useState<FirstStartChoice>({ language: browserLanguage(), path: '', edited: false });
   const [issues, setIssues] = useState(0);
   const [update, setUpdate] = useState<{ version: string; page: string | null } | null>(null);
+  // M1 (175 A): answered in this tab, so it is not shown again while the Host's answer arrives.
+  const [offerAnswered, setOfferAnswered] = useState(false);
   const firstStartLanguage = useRef(firstStart.language);
   firstStartLanguage.current = firstStart.language;
 
@@ -278,6 +283,7 @@ export function App() {
 
   const firstStarting = page === 'first-start' || page === 'first-start-models' || page === 'first-start-templates';
   const navEnabled = !firstStarting && page !== 'loading';
+  const offer = !offerAnswered && navEnabled && connection.state === 'online' && !startError ? models.offer : null;
   const statusText = !firstStarting && models.footerStatus ? models.footerStatus
     : firstStarting ? t('Footer.Status.FirstStart')
     : page === 'models' || page === 'categories' || page === 'exports' || page === 'settings' || page === 'issues' ? t('Footer.Status.Global')
@@ -372,6 +378,11 @@ export function App() {
             {content}
           </main>
         </div>
+        {offer && (
+          <OfferDialog offer={offer}
+            onLater={() => { setOfferAnswered(true); void dismissRecommendedOffer(showError); }}
+            onDone={result => { setOfferAnswered(true); applyModels(result); }} />
+        )}
         <footer className="footer">
           <b>{t('Footer.Tip')}</b><span className="tip-icon"><Icon name="bulb" size={13} /></span><span>{t(TipKeys[tip] === 'Tip.3' && shell.platform === 'linux' ? 'Tip.3.Linux' : TipKeys[tip]!)}</span>
           <span className="right" data-testid="FooterStatus">{statusText}</span>

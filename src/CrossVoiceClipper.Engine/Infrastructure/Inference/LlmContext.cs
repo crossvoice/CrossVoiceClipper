@@ -28,6 +28,29 @@ internal static class LlmContext
     public static bool Fits(long? cardBytes, long? serverBytes) =>
         cardBytes is not > 0 || serverBytes is not > 0 || cardBytes.Value - serverBytes.Value >= ReserveBytes;
 
+    /// <summary>M1 (D244): whether a model that needs <paramref name="modelBytes"/> on the card fits there whole with
+    /// <see cref="ReserveBytes"/> left; otherwise part of it stays in system memory and it runs slower. An unknown card or need
+    /// counts as fitting, as before M1.</summary>
+    public static bool FitsWhole(long? cardBytes, long? modelBytes) => Fits(cardBytes, modelBytes);
+
+    /// <summary>M1: the contexts a load with part of the model in system memory tries: none larger than <see cref="Grounded"/>, since
+    /// there a larger context costs more speed than it brings (Qwen4 IQ2_M with about 3.7 GiB of the card classified S5's data in
+    /// 1,208 s at 32,768 tokens and 881 s at 8,192, with the same answers; EXPERIMENT_LOG 2026-12-17). The smallest is kept when all
+    /// are larger.</summary>
+    public static IReadOnlyList<int> FitContexts(IReadOnlyList<int> contexts)
+    {
+        var fit = contexts.Where(c => c <= Grounded).ToList();
+        return fit.Count > 0 ? fit : [contexts[^1]];
+    }
+
+    /// <summary>M1: the least llama.cpp's fit keeps free on the card (its own default is 1 GiB).</summary>
+    public const long MinFitMarginBytes = 1L << 30;
+
+    /// <summary>M1: what llama.cpp's fit keeps free on the card: the reserve, less what the inference process already holds there (it
+    /// is counted in the card's free memory once), never under <see cref="MinFitMarginBytes"/>.</summary>
+    public static long FitMargin(long? inferenceHeldBytes) =>
+        Math.Max(MinFitMarginBytes, ReserveBytes - Math.Max(0, inferenceHeldBytes ?? 0));
+
     /// <summary>The remembered context of a model as stored: «context|card name|card bytes»; null when it was for another card.</summary>
     public static int? Remembered(string? stored, string? cardName, long? cardBytes)
     {

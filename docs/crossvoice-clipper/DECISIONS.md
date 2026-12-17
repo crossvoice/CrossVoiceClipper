@@ -2776,3 +2776,54 @@ word's use, and one list per language); sections without colours (171 A) and a f
 D238–D242 are done with candidate `n2.27`: I used it on my real projects and saw the Compositor's words by kind in the Desktop. What
 stays after N2 is in NEXT_STEPS: the suggestions that keep proposing one other voice, the cut rule (e) waiting for my listening, and
 the Compositor's small items.
+
+## D244 · 2026-12-17 · Qwen4-35B-A3B-UD-IQ2_M is the recommended model; where it does not fit the card, its experts stay in system memory
+
+The recommended Qwen 3.5 4B leaves too much to review. My «Rick and Mory» extracted again with it left 9,440 doubtful clips, against
+3,527 with my imported Qwen4-35B-A3B-UD-IQ2_M, and on S5's labeled data it publishes 32 clips wrong for 71 right, where Qwen4 publishes
+14 wrong for the same 71. A friend's PC at Clipper's floor (RTX 3070 with 8 GB, 32 GB of system memory) gets the 4B's results. Qwen4
+takes 13.7 GiB of a card; with llama.cpp's `--cpu-moe` its experts stay in system memory, the card holds 2.1 GiB, inside the 3.5 GiB an
+8 GB card leaves the language model, and the server takes about 20 GB of system memory. It then classifies about 4 times slower than
+on the card, with the same answers (EXPERIMENT_LOG, 2026-12-17).
+
+- Unsloth's Qwen4-35B-A3B-UD-IQ2_M, two files of 15.09 GB and 11.52 GB (26.6 GB), is the recommended model on every card, in place
+  of the 4B (D44's list keeps one recommended model).
+- Where it does not fit whole on the card with the room the inference process needs (`LlmContext.ReserveBytes`), Clipper keeps its
+  experts in system memory by itself, and Models says the extraction will be slower on that card. The screens come with M1's mockups.
+- Qwen 3.5 4B stays in the catalog as an optional model, lighter and faster, without the recommended mark.
+
+Alternatives considered: Qwen4's UD-Q4_K_XL (more cautious, not better, with 9 GiB more; EXPERIMENT_LOG); Qwen4 recommended only where
+it fits whole and the 4B elsewhere; recommending it everywhere without a notice; taking the 4B out of the catalog.
+
+## D245 · 2026-12-17 · After an update with the 4B active, a notice offers the recommended model
+
+A PC that updates with Qwen 3.5 4B as its active model gets a notice that offers downloading the recommended model (26.6 GB) and
+making it active; if I decline, the 4B stays active. The screen comes with M1's mockups.
+
+Alternatives considered: nothing beyond the recommended mark in Models; switching by itself, which downloads 26.6 GB without asking.
+
+## D246 · 2026-12-17 · Under 32 GB of system memory, Clipper warns and suggests the 4B
+
+With its experts in system memory Qwen4 needs about 20 GB of it, measured on a PC with 32 GB; with 16 GB it would page to disk or not
+load. On a PC with less than 32 GB, the first start and Models say the recommended model needs 32 GB and suggest Qwen 3.5 4B. The
+screens come with M1's mockups.
+
+Alternatives considered: no check, with 32 GB only written as the floor; offering no model in its place.
+
+## D247 · 2026-12-17 · M1's screens: 172 A, 173 A, 174 B, 175 A
+
+From the [M1 mockups](../design/m1-recommended-model-20261217/README.md):
+
+- **172 A:** on a card the recommended model does not fit whole, an amber note inside its card in Models: «En esta tarjeta no cabe
+  entero: parte del modelo irá a la memoria del sistema y extraer será unas 4 veces más lento.»
+- **173 A:** at the first start on such a card the recommended model stays chosen, with the same note and «¿Prefieres velocidad?»,
+  whose «Descargar Qwen 3.5 4B en su lugar» switches the download to the 4B.
+- **174 B:** under 32 GB of system memory, the recommended model's card says it needs 32 GB and how much this PC has, and the 4B is
+  marked «Sugerido para este PC»; at the first start the 4B is the one downloaded, and the recommended model shows «No se descarga»
+  with «Descargarlo igualmente».
+- **175 A:** after an update with the 4B active, a dialog at start, once: «Ahora no» keeps the 4B; «Descargar y usar» downloads the
+  recommended model while the 4B stays active, and makes the new one active when its download ends, so extraction never waits for
+  26.6 GB. On a card it does not fit whole the dialog carries 172's note.
+
+Alternatives considered: 172 B (a band in the active-model strip) and C (a chip and the loaded state); 173 B (two choices side by
+side); 174 A (a warning above the list); 175 B (a band in Projects) and C (only in Models, with a dot in the menu).

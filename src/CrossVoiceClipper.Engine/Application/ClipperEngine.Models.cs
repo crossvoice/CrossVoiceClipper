@@ -35,6 +35,8 @@ public sealed class ModelsOptions
     internal int LlmContextSize { get; init; }
     /// <summary>D232: a process's GPU memory (tests); by default Windows' counters or nvidia-smi.</summary>
     internal Func<int, long?>? GpuMemoryOf { get; init; }
+    /// <summary>M1 (D246): the PC's system memory (tests); by default what .NET reads from the system on Windows and Linux.</summary>
+    internal Func<long?>? SystemMemory { get; init; }
 }
 
 public sealed partial class ClipperEngine
@@ -89,6 +91,23 @@ public sealed partial class ClipperEngine
     /// <summary>The «reason» of the last load failure (s8.1), so the Models page says the same as the Extraction tab.</summary>
     string? _llmErrorReason;
     long? _llmMemory;
+    /// <summary>M1 (D244): the loaded model keeps part of itself in system memory, since it does not fit whole on the card.</summary>
+    bool _llmPartial;
+    Func<long?> _systemMemory = () => null;
+
+    /// <summary>M1: the recommended model before M1, which a PC without a saved active model used.</summary>
+    internal const string PreviousRecommendedLlm = "qwen3.5-4b-q4_k_s";
+
+    /// <summary>M1 (D244, D245): a PC that never saved its active model used the recommended one, the 4B before M1. When the 4B's
+    /// files, or part of them, are there, it is saved as the active model, so the update neither switches the PC to a model it does
+    /// not have nor skips D245's notice. A fresh install has none, and starts with the recommended model.</summary>
+    void KeepPreviousDefaultLlm()
+    {
+        if (_app.Get(AppStore.KeyActiveLlm) is not null || _catalog.RecommendedLlm.Id == PreviousRecommendedLlm) return;
+        if (_catalog.Llms.FirstOrDefault(l => l.Id == PreviousRecommendedLlm) is { } previous
+            && previous.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size)) > 0)
+            _app.Set((AppStore.KeyActiveLlm, previous.Id));
+    }
     readonly SemaphoreSlim _llmGate = new(1, 1);
     CancellationTokenSource? _llmLoading;
     /// <summary>Serializes the calls that change the LLMs (activate, import, remove), as the
@@ -116,7 +135,9 @@ public sealed partial class ClipperEngine
         _freeSpace = models.FreeSpace;
         _llmContextOverride = models.LlmContextSize;
         _gpuMemoryOf = models.GpuMemoryOf ?? ProcessGpuMemory.Read;
+        _systemMemory = models.SystemMemory ?? (() => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes is > 0 and var bytes ? bytes : null);
         _logsFolder = Path.Combine(_diagnostics.FolderPath, "models");
+        KeepPreviousDefaultLlm();
         // Resume off the constructor: a GPU check that fails or hangs must never stop the Host
         // from starting (projects work without models). S9: the store's leftovers go first, off the
         // constructor too (an old Python folder can take seconds), before anything is installed.
@@ -177,11 +198,14 @@ public sealed partial class ClipperEngine
         }
         var packages = PackageOrder().Select(PackageDto).ToList();
         packages.Add(EngineCheckDto());
-        var llms = ListLlms();
-        long done = packages.Sum(p => p.DoneBytes) + llms.Where(l => l.Source == LlmSource.Recommended && l.Active).Sum(l => l.DoneBytes);
-        long total = packages.Sum(p => p.DownloadBytes) + llms.Where(l => l.Source == LlmSource.Recommended && l.Active).Sum(l => l.SizeBytes);
+        var llms = ListLlms(gpu.MemoryBytes);
+        long done = packages.Sum(p => p.DoneBytes) + llms.Where(l => l.Source == LlmSource.Recommended && (l.Active || l.ActivatesWhenReady)).Sum(l => l.DoneBytes);
+        long total = packages.Sum(p => p.DownloadBytes) + llms.Where(l => l.Source == LlmSource.Recommended && (l.Active || l.ActivatesWhenReady)).Sum(l => l.SizeBytes);
         var storage = Storage(total - done);
         var ready = AllReady();
+        // M1 (D245, D246): read outside the lock, as the settings are.
+        var systemMemory = _systemMemory();
+        var offer = OfferRecommended();
         lock (_modelsSync)
         {
             if (_llmState == LlmRuntimeState.Loaded && _llm is { HasExited: true })
@@ -191,8 +215,9 @@ public sealed partial class ClipperEngine
                 _llmMemory = null;
             }
             var provisioning = new ProvisioningDto(running, paused, done, total, retryAt, error, errorArgs);
-            var runtime = new LlmRuntimeDto(_llmState, _llmId, _llmMemory, _llmError, _llmError is null ? null : _llmErrorReason);
-            return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready, gpus, chosenGpu);
+            var runtime = new LlmRuntimeDto(_llmState, _llmId, _llmMemory, _llmError, _llmError is null ? null : _llmErrorReason,
+                _llmState == LlmRuntimeState.Loaded && _llmPartial);
+            return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready, gpus, chosenGpu, systemMemory, offer);
         }
     }
 
@@ -409,6 +434,19 @@ public sealed partial class ClipperEngine
                 SetPackageState(llm.Id, PackageState.Ready);
                 Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", llm.Id));
             }
+            // M1 (D247): a model to use once downloaded comes after the active one, which keeps working, and becomes active.
+            if (PendingLlm() is { } pending)
+            {
+                if (!LlmReady(pending))
+                {
+                    current = pending.Id;
+                    await DownloadFilesAsync(pending.Id, pending.Files, stop).ConfigureAwait(false);
+                    _store.MarkInstalled(pending.Id, LlmFingerprint(pending));
+                    SetPackageState(pending.Id, PackageState.Ready);
+                    Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", pending.Id));
+                }
+                ActivateLlm(pending.Id);
+            }
             if (!EngineChecked())
             {
                 current = EngineCheckId;
@@ -592,8 +630,8 @@ public sealed partial class ClipperEngine
             total += package.DownloadBytes;
             done += PackageReady(package) ? package.DownloadBytes : package.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size));
         }
-        var llm = _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId());
-        if (llm is not null)
+        // M1 (D247): the model to use once downloaded counts with the active one.
+        foreach (var llm in new[] { _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId()), PendingLlm() }.OfType<CatalogLlm>())
         {
             var size = llm.Files.Sum(f => f.Size);
             total += size;
@@ -607,17 +645,71 @@ public sealed partial class ClipperEngine
     // ------------------------------------------------------------------ LLMs (21 A, D66)
 
     /// <summary>The active LLM; the recommended one when none was chosen or the chosen one no
-    /// longer exists (for example after a catalog update).</summary>
+    /// longer exists (for example after a catalog update). M1 (D246): on a PC without the system memory the recommended one needs,
+    /// the model suggested for it.</summary>
     string ActiveLlmId()
     {
         var id = _app.Get(AppStore.KeyActiveLlm);
         if (id is not null && (_catalog.Llms.Any(l => l.Id == id) || _app.ListImportedLlms().Any(l => l.Id == id))) return id;
-        return _catalog.RecommendedLlm.Id;
+        return SuggestedLlm()?.Id ?? _catalog.RecommendedLlm.Id;
     }
 
-    IReadOnlyList<LlmDto> ListLlms()
+    /// <summary>M1 (D247): a model to make active once its download ends, while the active one keeps working.</summary>
+    const string PendingLlmKey = "llm_pending_active";
+    /// <summary>M1 (D245): the recommended model whose offer after an update was answered or no longer applies.</summary>
+    const string OfferDismissedKey = "llm_offer_dismissed";
+
+    /// <summary>M1 (D246): this PC has less system memory than the model needs; an unknown amount is not short.</summary>
+    bool SystemMemoryShort(CatalogLlm llm) => llm.MinSystemMemoryBytes is long need && _systemMemory() is long have && have < need;
+
+    /// <summary>M1 (D246, 174 B): the catalog model suggested in place of the recommended one on a PC without the memory it needs: the
+    /// first other catalog model this PC has the memory for; null when the recommended one is fine.</summary>
+    CatalogLlm? SuggestedLlm() =>
+        SystemMemoryShort(_catalog.RecommendedLlm) ? _catalog.Llms.FirstOrDefault(l => !l.Recommended && !SystemMemoryShort(l)) : null;
+
+    /// <summary>M1 (D247): the catalog model waiting to become active when its download ends; null when none is, or it is active.</summary>
+    CatalogLlm? PendingLlm() =>
+        _app.Get(PendingLlmKey) is { } id && id != ActiveLlmId() ? _catalog.Llms.FirstOrDefault(l => l.Id == id) : null;
+
+    /// <summary>M1 (D245, 175 A): the recommended model is offered once to a PC that has the 4B active after an update, has the memory
+    /// for it, and is not already downloading it.</summary>
+    bool OfferRecommended()
+    {
+        var recommended = _catalog.RecommendedLlm;
+        return recommended.Id != PreviousRecommendedLlm && ActiveLlmId() == PreviousRecommendedLlm && !SystemMemoryShort(recommended)
+            && PendingLlm() is null && _app.Get(OfferDismissedKey) != recommended.Id;
+    }
+
+    /// <summary>M1 (D245, 175 A): «Ahora no»: the offer is not shown again for this recommended model.</summary>
+    public ModelsDto DismissRecommendedOffer()
+    {
+        _app.Set((OfferDismissedKey, _catalog.RecommendedLlm.Id));
+        RaiseModelsChanged();
+        return GetModels();
+    }
+
+    /// <summary>M1 (D247, 175 A): «Descargar y usar»: a catalog model already on the PC becomes active now; one that is not is
+    /// downloaded while the active one keeps working, and becomes active when its download ends.</summary>
+    public ModelsDto DownloadAndUseLlm(string id)
+    {
+        var llm = _catalog.Llms.FirstOrDefault(l => l.Id == id) ?? throw new ClipperException(ErrorCodes.ModelsLlmNotFound, id, ClipperException.Arg("id", id));
+        _app.Set((OfferDismissedKey, _catalog.RecommendedLlm.Id));
+        if (LlmReady(llm) || id == ActiveLlmId()) return ActivateLlm(id);
+        var gpu = GetModels(refreshGpu: true).Gpu;
+        if (!GpuRequirement.IsUsable(gpu.Status))
+            throw new ClipperException(ErrorCodes.ModelsGpuUnavailable, $"{gpu.Name ?? "no NVIDIA GPU"}: {gpu.Status}",
+                ClipperException.Arg("reason", gpu.Status.ToString()));
+        _app.Set((PendingLlmKey, id));
+        Log(DiagnosticLevels.Info, EventCodes.ModelsLlmActivated, new Dictionary<string, string> { ["name"] = llm.Name, ["when"] = "downloaded" });
+        return StartModels();
+    }
+
+    /// <param name="cardBytes">M1: the shown card's memory, for <see cref="LlmDto.SlowerOnThisCard"/>; null leaves it false.</param>
+    IReadOnlyList<LlmDto> ListLlms(long? cardBytes = null)
     {
         var active = ActiveLlmId();
+        var pending = PendingLlm()?.Id;
+        var suggested = SuggestedLlm()?.Id;
         var result = new List<LlmDto>();
         foreach (var llm in _catalog.Llms)
         {
@@ -627,19 +719,22 @@ public sealed partial class ClipperEngine
             (PackageState State, string? Error) state;
             lock (_modelsSync) state = _packageState.GetValueOrDefault(llm.Id, (PackageState.Missing, null));
             var current = ready ? PackageState.Ready : state.State == PackageState.Ready ? PackageState.Missing : state.State;
-            if (current == PackageState.Missing && llm.Id == active && _provisioning is { IsCompleted: false })
+            if (current == PackageState.Missing && (llm.Id == active || llm.Id == pending) && _provisioning is { IsCompleted: false })
                 current = _paused ? PackageState.Paused : PackageState.Waiting;
             result.Add(new LlmDto(llm.Id, llm.Name, llm.Quantization, LlmSource.Recommended, size, llm.GpuMemoryBytes,
-                current, done, llm.Id == active, ready ? null : state.Error));
+                current, done, llm.Id == active, ready ? null : state.Error, SlowerOnThisCard: !LlmContext.FitsWhole(cardBytes, llm.GpuMemoryBytes),
+                MinSystemMemoryBytes: llm.MinSystemMemoryBytes, SystemMemoryShort: SystemMemoryShort(llm), SuggestedForThisPc: llm.Id == suggested,
+                ActivatesWhenReady: llm.Id == pending, Recommended: llm.Recommended));
         }
         foreach (var llm in _app.ListImportedLlms())
         {
             var present = ImportedPresent(llm);
             // S9: the figure measured after its first load replaces the estimate from its files.
             var measured = MeasuredGpuMemory(llm.Id);
+            var need = measured ?? EstimateGpuMemory(llm.SizeBytes);
             result.Add(new LlmDto(llm.Id, llm.Name, Quantization(llm.FileName), LlmSource.Imported, llm.SizeBytes,
-                measured ?? EstimateGpuMemory(llm.SizeBytes), present ? PackageState.Ready : PackageState.Missing, present ? llm.SizeBytes : 0,
-                llm.Id == active, null, measured is not null));
+                need, present ? PackageState.Ready : PackageState.Missing, present ? llm.SizeBytes : 0,
+                llm.Id == active, null, measured is not null, !LlmContext.FitsWhole(cardBytes, need)));
         }
         return result;
     }
@@ -655,6 +750,18 @@ public sealed partial class ClipperEngine
     /// <summary>An imported model's GPU memory is estimated from its file: the weights plus
     /// a margin for the context. Recommended models carry a measured figure.</summary>
     static long EstimateGpuMemory(long fileBytes) => (long)(fileBytes * 1.15) + 400_000_000;
+
+    /// <summary>M1: what a model needs on the card to load whole: the catalog's figure, or an imported model's measured or estimated
+    /// one, as the Models page shows it.</summary>
+    long? LlmGpuNeed(string id)
+    {
+        if (_catalog.Llms.FirstOrDefault(l => l.Id == id) is { } catalog) return catalog.GpuMemoryBytes;
+        return _app.ListImportedLlms().FirstOrDefault(l => l.Id == id) is { } imported
+            ? MeasuredGpuMemory(id) ?? EstimateGpuMemory(imported.SizeBytes) : null;
+    }
+
+    /// <summary>M1: the margin llama.cpp's fit keeps free now, counting what the inference process already holds on the card.</summary>
+    long FitMarginNow() => LlmContext.FitMargin(_inference?.ProcessId is int pid ? _gpuMemoryOf(pid) : null);
 
     static string? Quantization(string fileName)
     {
@@ -679,6 +786,10 @@ public sealed partial class ClipperEngine
                         ClipperException.Arg("reason", gpu.Status.ToString()));
             }
             _app.Set((AppStore.KeyActiveLlm, id));
+            // M1 (D247): a model chosen now replaces one waiting for its download; choosing another than the recommended one answers
+            // the offer after an update (D245), as «Descargar Qwen 3.5 4B en su lugar» does at the first start.
+            _app.Delete(PendingLlmKey);
+            if (id != _catalog.RecommendedLlm.Id) _app.Set((OfferDismissedKey, _catalog.RecommendedLlm.Id));
             _llmFailure = null;
             Log(DiagnosticLevels.Info, EventCodes.ModelsLlmActivated, ClipperException.Arg("name", llm.Name));
         }
@@ -851,9 +962,12 @@ public sealed partial class ClipperEngine
             var contexts = _llmContextOverride > 0 ? [_llmContextOverride] : LlmContext.Candidates(modelContext, remembered);
             var tried = new List<string>();
             var context = contexts[0];
+            // M1 (D244): a model that does not fit whole on the card with the reserve left keeps part of itself in system memory.
+            long? margin = LlmContext.FitsWhole(card?.MemoryBytes, LlmGpuNeed(id)) ? null : FitMarginNow();
+            if (margin is not null) contexts = LlmContext.FitContexts(contexts);
             // Not tied to the request: «Liberar memoria» and shutdown cancel a load in progress.
             using var loading = new CancellationTokenSource();
-            lock (_modelsSync) { _llmState = LlmRuntimeState.Loading; _llmId = id; _llmError = null; _llmErrorReason = null; _llmMemory = null; _llmLoading = loading; }
+            lock (_modelsSync) { _llmState = LlmRuntimeState.Loading; _llmId = id; _llmError = null; _llmErrorReason = null; _llmMemory = null; _llmPartial = false; _llmLoading = loading; }
             RaiseModelsChanged();
             try
             {
@@ -863,12 +977,19 @@ public sealed partial class ClipperEngine
                     var last = i == contexts.Count - 1;
                     try
                     {
-                        _llm = await _llmLauncher.StartAsync(_store.LlamaServerExe, model, context, Path.Combine(_logsFolder, "llama-server.log"), loading.Token)
+                        _llm = await _llmLauncher.StartAsync(_store.LlamaServerExe, model, context, margin, Path.Combine(_logsFolder, "llama-server.log"), loading.Token)
                             .ConfigureAwait(false);
                     }
-                    catch (ClipperException error) when (!last && error.Args.GetValueOrDefault("reason") == "memory")
+                    catch (ClipperException error) when (error.Args.GetValueOrDefault("reason") == "memory" && (!last || margin is null))
                     {
                         tried.Add($"{context}:memory");
+                        if (!last) continue;
+                        // M1: the whole model did not load even at its own context, against the estimate: from the largest context
+                        // again, with part of it in system memory.
+                        margin = FitMarginNow();
+                        contexts = LlmContext.FitContexts(contexts);
+                        tried.Add("fit");
+                        i = -1;
                         continue;
                     }
                     // A larger context that leaves the card too little for the inference process steps down too.
@@ -901,17 +1022,20 @@ public sealed partial class ClipperEngine
             }
             var memory = _gpuMemoryOf(_llm.ProcessId);
             _llmFailure = null;
-            if (memory is long used && used > 0 && _app.ListImportedLlms().Any(l => l.Id == id))
+            // A model partly in system memory holds less of the card than it needs whole, so that figure is not kept as its own.
+            if (margin is null && memory is long used && used > 0 && _app.ListImportedLlms().Any(l => l.Id == id))
                 try { _app.Set((MeasuredPrefix + id, used.ToString(System.Globalization.CultureInfo.InvariantCulture))); }
                 catch (ClipperException) { }
             if (_llmContextOverride <= 0)
                 try { _app.Set((ContextPrefix + id, LlmContext.Store(context, card?.Name, card?.MemoryBytes))); }
                 catch (ClipperException) { }
-            lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; _llmContext = context; }
-            // D232: the context chosen and the larger ones that did not fit go to the diagnostics.
+            lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; _llmContext = context; _llmPartial = margin is not null; }
+            // D232: the context chosen and the larger ones that did not fit go to the diagnostics; M1: and the fit margin, when part of
+            // the model stays in system memory.
             Log(DiagnosticLevels.Info, EventCodes.ModelsLlmLoaded, new Dictionary<string, string>
             {
                 ["id"] = id, ["context"] = context.ToString(System.Globalization.CultureInfo.InvariantCulture), ["tried"] = string.Join(',', tried),
+                ["fit_margin"] = margin?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "",
             });
             RaiseModelsChanged();
             return GetModels();

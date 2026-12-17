@@ -37,6 +37,8 @@ public static class Icons
     public static readonly Geometry Voice = G("M8,8 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M4,21 a8,8 0 0 1 16,0");
     public static readonly Geometry Spark = G("M12,3 l1.8,5.2 L19,10 l-5.2,1.8 L12,17 l-1.8,-5.2 L5,10 l5.2,-1.8 z");
     public static readonly Geometry Gpu = G("M5,7 h14 a2,2 0 0 1 2,2 v6 a2,2 0 0 1 -2,2 h-14 a2,2 0 0 1 -2,-2 v-6 a2,2 0 0 1 2,-2 z M6.5,12 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0 M13.5,12 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0");
+    // M1 (174 B): system memory, a memory module.
+    public static readonly Geometry Memory = G("M3,7 h18 v9 h-18 z M6,10 h3 v3 h-3 z M10.5,10 h3 v3 h-3 z M15,10 h3 v3 h-3 z M6,16 v3 M10,16 v3 M14,16 v3 M18,16 v3");
     public static readonly Geometry Download = G("M12,3 v12 M7,10 l5,5 l5,-5 M4,17 v2 a2,2 0 0 0 2,2 h12 a2,2 0 0 0 2,-2 v-2");
     public static readonly Geometry WifiOff = G("M2,8.5 a15,15 0 0 1 20,0 M5,12 a10,10 0 0 1 14,0 M8.5,15.5 a5,5 0 0 1 7,0 M12,19 h0.01 M3,3 l18,18");
     public static readonly Geometry FilePlus = G("M7,3 h7 l5,5 v13 h-12 z M14,3 v5 h5 M13,11 v6 M10,14 h6");
