@@ -83,16 +83,16 @@ internal static partial class ProjectStore
 
     /// <summary>The project's preparations and voices; a project from before S4 has none. Read without
     /// migrating. A value this Clipper cannot read is a typed <see cref="ErrorCodes.ProjectUnreadable"/>.</summary>
-    public static ProjectVoicesData ReadVoices(string projectFolder, bool withVectors = true)
+    public static ProjectVoicesData ReadVoices(string projectFolder, bool withVectors = true, bool withPhrases = true)
     {
-        try { return ReadVoicesCore(projectFolder, withVectors); }
+        try { return ReadVoicesCore(projectFolder, withVectors, withPhrases); }
         catch (Exception ex) when (ex is ArgumentException or FormatException or System.Text.Json.JsonException or OverflowException)
         {
             throw new ClipperException(ErrorCodes.ProjectUnreadable, $"{projectFolder}: {ex.Message}", inner: ex);
         }
     }
 
-    static ProjectVoicesData ReadVoicesCore(string projectFolder, bool withVectors) => SqliteStore.Guard("voices read", () =>
+    static ProjectVoicesData ReadVoicesCore(string projectFolder, bool withVectors, bool withPhrases) => SqliteStore.Guard("voices read", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
         var version = SqliteStore.CurrentVersion(connection);
@@ -103,12 +103,11 @@ internal static partial class ProjectStore
             SELECT item_id, identity, state, error_code, error_args, language, speech_ms, largest_share, prepared_utc FROM preparations;
             """, r => new PreparationRecord(Guid.Parse(r.GetString(0)), r.GetString(1), Enum.Parse<PreparationState>(r.GetString(2)),
             NullableString(r, 3), ReadArgs(NullableString(r, 4)), NullableString(r, 5), r.GetInt64(6), r.GetDouble(7), Utc(r.GetString(8))));
-        var phrases = Query(connection, $"""
+        // M2: recognition keeps each file's phrases and reads only those of files prepared again (ReadPhrases).
+        var phrases = withPhrases ? Query(connection, $"""
             SELECT id, item_id, start_ms, end_ms, text, quality, {(withVectors ? "embedding" : "NULL")}, unstable, voice_group, sample_rank, {style}
             FROM phrases ORDER BY item_id, start_ms;
-            """, r => new PhraseRecord(r.GetString(0), Guid.Parse(r.GetString(1)), r.GetInt64(2), r.GetInt64(3), r.GetString(4), r.GetDouble(5),
-            r.IsDBNull(6) ? null : VoiceMath.FromBytes((byte[])r.GetValue(6)), r.GetInt64(7) != 0,
-            r.IsDBNull(8) ? null : r.GetInt32(8), r.IsDBNull(9) ? null : r.GetInt32(9), r.IsDBNull(10) ? null : VoiceMath.FromBytes((byte[])r.GetValue(10))));
+            """, ReadPhrase) : [];
         var voices = Query(connection, "SELECT id, name, position, created_utc, min_similarity, margin FROM voices ORDER BY position;",
             r => new VoiceRecord(Guid.Parse(r.GetString(0)), r.GetString(1), r.GetInt32(2), Utc(r.GetString(3)),
                 r.IsDBNull(4) ? null : r.GetDouble(4), r.IsDBNull(5) ? null : r.GetDouble(5)));
@@ -123,6 +122,46 @@ internal static partial class ProjectStore
             r => new AnswerRecord(Guid.Parse(r.GetString(0)), Guid.Parse(r.GetString(1)), Utc(r.GetString(2))));
         var flags = Query(connection, "SELECT item_id, flag FROM item_flags;", r => (Guid.Parse(r.GetString(0)), r.GetString(1)));
         return new ProjectVoicesData(preparations, phrases, voices, labels, answers, flags);
+    });
+
+    static PhraseRecord ReadPhrase(SqliteDataReader r) => new(r.GetString(0), Guid.Parse(r.GetString(1)), r.GetInt64(2), r.GetInt64(3), r.GetString(4),
+        r.GetDouble(5), r.IsDBNull(6) ? null : VoiceMath.FromBytes((byte[])r.GetValue(6)), r.GetInt64(7) != 0,
+        r.IsDBNull(8) ? null : r.GetInt32(8), r.IsDBNull(9) ? null : r.GetInt32(9), r.IsDBNull(10) ? null : VoiceMath.FromBytes((byte[])r.GetValue(10)));
+
+    /// <summary>M2: the phrases of the files given, with their fingerprints and styles, by file, each file's in the order of their start.
+    /// Many files are read on several connections at once (opening a project of 1,580 files: 2 s on one).</summary>
+    public static Dictionary<Guid, List<PhraseRecord>> ReadPhrases(string projectFolder, IReadOnlyList<Guid> items)
+    {
+        var parts = items.Count < 64 ? 1 : Math.Min(8, Environment.ProcessorCount);
+        var results = new Dictionary<Guid, List<PhraseRecord>>[parts];
+        Parallel.For(0, parts, part => results[part] = ReadPhrasesPart(projectFolder, items.Where((_, i) => i % parts == part).ToList()));
+        var result = new Dictionary<Guid, List<PhraseRecord>>();
+        foreach (var part in results)
+            foreach (var (item, phrases) in part) result[item] = phrases;
+        return result;
+    }
+
+    static Dictionary<Guid, List<PhraseRecord>> ReadPhrasesPart(string projectFolder, IReadOnlyList<Guid> items) => SqliteStore.Guard("phrases read", () =>
+    {
+        using var connection = SqliteStore.OpenForReading(DatabasePath(projectFolder));
+        var version = SqliteStore.CurrentVersion(connection);
+        var result = new Dictionary<Guid, List<PhraseRecord>>();
+        if (version < VoicesVersion) return result;
+        using var command = connection.CreateCommand();
+        command.CommandText = $"""
+            SELECT id, item_id, start_ms, end_ms, text, quality, embedding, unstable, voice_group, sample_rank, {(version >= StyleVersion ? "style" : "NULL")}
+            FROM phrases WHERE item_id = $id ORDER BY start_ms;
+            """;
+        var id = command.Parameters.Add("$id", SqliteType.Text);
+        foreach (var item in items)
+        {
+            id.Value = Id(item);
+            var list = new List<PhraseRecord>();
+            using (var reader = command.ExecuteReader())
+                while (reader.Read()) list.Add(ReadPhrase(reader));
+            result[item] = list;
+        }
+        return result;
     });
 
     /// <summary>D231: the characters alone, in their order, without phrases or labels (the Library, a decision, an export: reading every

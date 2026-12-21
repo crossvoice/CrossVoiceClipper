@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using CrossVoiceClipper.Desktop.ViewModels;
 
 namespace CrossVoiceClipper.Desktop.Views;
@@ -88,6 +89,22 @@ public partial class SourcesView : UserControl
             box.IsDropDownOpen = true;
             if (e.Key is Key.Up or Key.Down or Key.PageUp or Key.PageDown or Key.Home or Key.End or Key.Enter or Key.Space or Key.F4) e.Handled = true;
         }
+    }
+
+    /// <summary>M2: a folder's file list scrolls on its own; at its top or its end (or when it has nothing to scroll) the wheel moves the
+    /// table instead, as it did before the list had a scroll of its own.</summary>
+    void FilesWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ItemsControl list || list.Template?.FindName("FilesScroll", list) is not ScrollViewer inner) return;
+        var canScroll = e.Delta > 0 ? inner.VerticalOffset > 0 : inner.VerticalOffset < inner.ScrollableHeight - 0.5;
+        if (inner.ScrollableHeight > 0 && canScroll) return;
+        e.Handled = true;
+        for (var node = VisualTreeHelper.GetParent(list); node is not null; node = VisualTreeHelper.GetParent(node))
+            if (node is ScrollViewer outer)
+            {
+                outer.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent, Source = list });
+                return;
+            }
     }
 
     void ShowRowMenu(object sender, RoutedEventArgs e)

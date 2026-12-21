@@ -20,6 +20,36 @@ public sealed partial class ClipperEngine
     /// <summary>What recognition says about a project now.</summary>
     sealed class Recognition
     {
+        public required IReadOnlyList<FileVoices> Files { get; init; }
+
+        /// <summary>M2: every phrase's place in the order inventories are built in (files by their identity, phrases by their start), and
+        /// each character's phrases in that order, worked out once per recognition.</summary>
+        public IReadOnlyDictionary<string, (int Order, PhraseRecord Phrase)> InventoryOrder => _inventoryOrder ??= BuildInventoryOrder();
+        public IReadOnlyList<(int Order, PhraseRecord Phrase)> InventoryPhrases(Guid voiceId)
+        {
+            _ = InventoryOrder;
+            return _byVoice!.GetValueOrDefault(voiceId) ?? [];
+        }
+        public string FileStamp(Guid item) => (_stamps ??= Files.ToDictionary(f => f.Item, f => f.Stamp)).GetValueOrDefault(item) ?? "";
+        Dictionary<string, (int, PhraseRecord)>? _inventoryOrder;
+        Dictionary<Guid, List<(int, PhraseRecord)>>? _byVoice;
+        Dictionary<Guid, string>? _stamps;
+
+        Dictionary<string, (int, PhraseRecord)> BuildInventoryOrder()
+        {
+            var order = new Dictionary<string, (int, PhraseRecord)>(StringComparer.Ordinal);
+            _byVoice = [];
+            var at = 0;
+            foreach (var file in Files.OrderBy(f => f.Item))
+                foreach (var phrase in file.Phrases)
+                {
+                    order.TryAdd(phrase.Id, (at, phrase));
+                    if (PhraseVoice.GetValueOrDefault(phrase.Id) is { } voice)
+                        (_byVoice.TryGetValue(voice, out var list) ? list : _byVoice[voice] = []).Add((at, phrase));
+                    at++;
+                }
+            return order;
+        }
         public required ProjectSources Sources { get; init; }
         public required ProjectVoicesData Data { get; init; }
         public required IReadOnlyDictionary<Guid, PreparationRecord> Preparations { get; init; }
@@ -28,8 +58,38 @@ public sealed partial class ClipperEngine
         public required IReadOnlyDictionary<Guid, VoiceRecord> Voices { get; init; }
         public required IReadOnlyDictionary<Guid, VoiceModel> Models { get; init; }
         public required IReadOnlyDictionary<Guid, (double Min, double Margin, bool Automatic)> Strictness { get; init; }
-        /// <summary>Recognition as it was before the project's last answers, for the meter (D93); null with fewer.</summary>
-        public Recognition? Previous { get; init; }
+        /// <summary>Recognition as it was before the project's last answers, for the meter (D93); null with fewer. M2: built the first
+        /// time the meter asks for it, not with every recognition (it doubled the cost of each).</summary>
+        public EarlierRecognition? Previous
+        {
+            get
+            {
+                if (_previousBuilt) return _previous;
+                _previous = PreviousBuilder?.Invoke();
+                _previousBuilt = true;
+                return _previous;
+            }
+        }
+        public Func<EarlierRecognition?>? PreviousBuilder { get; init; }
+
+        /// <summary>The meter's earlier recognition is still to be worked out.</summary>
+        public bool PreviousPending => !_previousBuilt && PreviousBuilder is not null;
+        EarlierRecognition? _previous;
+        bool _previousBuilt;
+
+        /// <summary>The phrases recognition gave each character by itself (the meter, D93), worked out once.</summary>
+        public HashSet<string> MatchedTo(Guid voiceId)
+        {
+            if (_matchedTo is null)
+            {
+                _matchedTo = [];
+                foreach (var (id, match) in Matches)
+                    if (match.VoiceId is { } voice)
+                        (_matchedTo.TryGetValue(voice, out var set) ? set : _matchedTo[voice] = new HashSet<string>(StringComparer.Ordinal)).Add(id);
+            }
+            return _matchedTo.GetValueOrDefault(voiceId) ?? [];
+        }
+        Dictionary<Guid, HashSet<string>>? _matchedTo;
 
         /// <summary>For each phrase, where the previous one of its file ends and the next one starts (D94).</summary>
         public IReadOnlyDictionary<string, (long? PreviousEnd, long? NextStart)> Neighbours => _neighbours ??= BuildNeighbours();
@@ -122,10 +182,89 @@ public sealed partial class ClipperEngine
                 return cache.Value;
             version = _recognitionVersion;
         }
-        var value = BuildRecognition(sources, ProjectStore.ReadVoices(folder));
+        // M2: the voices data without its phrases, then each file's phrases from what is kept, read again only for files prepared
+        // again (or given their style) since; the matches of a file are kept for the answers they were worked out with.
+        var light = ProjectStore.ReadVoices(folder, withPhrases: false);
+        var files = FilesFor(projectId, folder, light.Preparations);
+        var value = BuildRecognition(sources, light with { Phrases = AllPhrases(files) }, files);
         lock (_voicesSync)
             if (version == _recognitionVersion) _recognitionCache = (projectId, version, signature, value);
         return value;
+    }
+
+    /// <summary>M2: one file's phrases as stored, read once for each preparation (and style run) of it, with the matches recognition
+    /// worked out for them, for the last few sets of answers (now, before the last answers for the meter).</summary>
+    sealed class FileVoices(Guid item, string stamp, IReadOnlyList<PhraseRecord> phrases)
+    {
+        public Guid Item { get; } = item;
+        public string Stamp { get; } = stamp;
+        public IReadOnlyList<PhraseRecord> Phrases { get; } = phrases;
+        readonly List<(string Key, VoiceMatch?[] Matches)> _matches = [];
+
+        public VoiceMatch?[]? MatchesFor(string key)
+        {
+            foreach (var (k, matches) in _matches)
+                if (k == key) return matches;
+            return null;
+        }
+
+        public void Keep(string key, VoiceMatch?[] matches)
+        {
+            _matches.RemoveAll(m => m.Key == key);
+            _matches.Add((key, matches));
+            if (_matches.Count > 2) _matches.RemoveAt(0);
+        }
+    }
+
+    (Guid Project, Dictionary<Guid, FileVoices> Files)? _voiceFiles;
+    /// <summary>Counts each file's style runs, so a file given its style is read again (M2).</summary>
+    readonly Dictionary<(Guid Project, Guid Item), int> _styleRuns = [];
+
+    /// <summary>The project's prepared files (any preparation record) with their phrases, ordered as the store orders phrases.</summary>
+    List<FileVoices> FilesFor(Guid projectId, string folder, IReadOnlyList<PreparationRecord> preparations)
+    {
+        lock (_voicesSync)
+        {
+            var known = _voiceFiles is { } kept && kept.Project == projectId ? kept.Files : [];
+            var wanted = new Dictionary<Guid, string>();
+            foreach (var p in preparations)
+                wanted[p.ItemId] = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                    $"{p.Identity}|{p.State}|{p.PreparedUtc:O}|{_styleRuns.GetValueOrDefault((projectId, p.ItemId))}");
+            var stale = wanted.Where(w => !known.TryGetValue(w.Key, out var file) || file.Stamp != w.Value).Select(w => w.Key).ToList();
+            if (stale.Count > 0)
+            {
+                var read = ProjectStore.ReadPhrases(folder, stale);
+                foreach (var id in stale) known[id] = new FileVoices(id, wanted[id], read.GetValueOrDefault(id) ?? []);
+            }
+            foreach (var id in known.Keys.Where(k => !wanted.ContainsKey(k)).ToList()) known.Remove(id);
+            _voiceFiles = (projectId, known);
+            return [.. known.Values.OrderBy(f => f.Item.ToString("D"), StringComparer.Ordinal)];
+        }
+    }
+
+    static List<PhraseRecord> AllPhrases(IReadOnlyList<FileVoices> files)
+    {
+        var all = new List<PhraseRecord>(files.Sum(f => f.Phrases.Count));
+        foreach (var file in files) all.AddRange(file.Phrases);
+        return all;
+    }
+
+    /// <summary>What recognition's matches depend on besides the phrase: the characters' strictness and references, every answer with
+    /// its fingerprint and style, and Settings' values; two builds with the same key match every phrase alike.</summary>
+    static string SpaceKey(ProjectVoicesData data, ProcessingSettingsDto defaults, Guid? overrideVoice, double overrideMin, double overrideMargin)
+    {
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        void Text(string value) => hash.AppendData(System.Text.Encoding.UTF8.GetBytes(value + "|"));
+        Text(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{defaults.VoiceMinSimilarity:R}/{defaults.VoiceMargin:R}/{overrideVoice}/{overrideMin:R}/{overrideMargin:R}"));
+        foreach (var v in data.Voices) Text(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{v.Id}/{v.MinSimilarity:R}/{v.Margin:R}"));
+        foreach (var l in data.Labels)
+        {
+            Text($"{l.PhraseId}/{l.ItemId}/{l.Kind}/{l.VoiceId}");
+            if (l.Vector is not null) hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(l.Vector.AsSpan()));
+            Text("s");
+            if (l.Style is not null) hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(l.Style.AsSpan()));
+        }
+        return Convert.ToHexString(hash.GetHashAndReset());
     }
 
     static string SourcesSignature(ProjectSources sources)
@@ -137,8 +276,8 @@ public sealed partial class ClipperEngine
         return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text.ToString())));
     }
 
-    Recognition BuildRecognition(ProjectSources sources, ProjectVoicesData data, Guid? overrideVoice = null, double overrideMin = 0, double overrideMargin = 0,
-        bool withPrevious = true)
+    Recognition BuildRecognition(ProjectSources sources, ProjectVoicesData data, IReadOnlyList<FileVoices> files, Guid? overrideVoice = null, double overrideMin = 0,
+        double overrideMargin = 0, bool withPrevious = true)
     {
         var defaults = ReadProcessing();
         var preparations = data.Preparations.ToDictionary(p => p.ItemId);
@@ -149,6 +288,64 @@ public sealed partial class ClipperEngine
                 && preparations.TryGetValue(item.Id, out var preparation) && preparation.State == PreparationState.Prepared && IsCurrent(source, item, preparation))
                 current.Add(item.Id);
         var voices = data.Voices.ToDictionary(v => v.Id);
+        var (strictness, models, usable, others, against, classifier) = Models(data, defaults, overrideVoice, overrideMin, overrideMargin);
+        var labels = data.Labels.ToDictionary(l => l.PhraseId);
+        var answers = data.Answers.ToDictionary(a => a.ItemId);
+        // M2: sized for every phrase at once (a project of 640,000 phrases grew them twenty times over).
+        var phraseCount = files.Sum(f => current.Contains(f.Item) ? f.Phrases.Count : 0);
+        var phraseVoice = new Dictionary<string, Guid?>(phraseCount);
+        var matches = new Dictionary<string, VoiceMatch>(phraseCount);
+        var speech = new Dictionary<Guid, long>();
+        var unrecognized = new Dictionary<Guid, long>();
+        var voiceSpeech = new Dictionary<Guid, Dictionary<Guid, long>>();
+        var fileMatches = MatchFiles(files, current, SpaceKey(data, defaults, overrideVoice, overrideMin, overrideMargin),
+            () => new MatchSpace(usable, models, others, against, classifier), keep: overrideVoice is null);
+        foreach (var file in files)
+        {
+            if (!fileMatches.TryGetValue(file.Item, out var fileMatch)) continue;
+            for (var index = 0; index < file.Phrases.Count; index++)
+            {
+            var phrase = file.Phrases[index];
+            Guid? voice = null;
+            // A reference or «con ruido» (D92) is its character's; only references shape the voice.
+            if (labels.TryGetValue(phrase.Id, out var label)) voice = label.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy ? label.VoiceId : null;
+            else if (answers.TryGetValue(phrase.ItemId, out var answer)) voice = answer.VoiceId;
+            else if (fileMatch[index] is { } match)
+            {
+                matches[phrase.Id] = match;
+                voice = match.VoiceId;
+            }
+            phraseVoice[phrase.Id] = voice;
+            speech[phrase.ItemId] = speech.GetValueOrDefault(phrase.ItemId) + phrase.DurationMs;
+            if (voice is { } v)
+            {
+                if (!voiceSpeech.TryGetValue(phrase.ItemId, out var heard)) voiceSpeech[phrase.ItemId] = heard = [];
+                heard[v] = heard.GetValueOrDefault(v) + phrase.DurationMs;
+            }
+            else unrecognized[phrase.ItemId] = unrecognized.GetValueOrDefault(phrase.ItemId) + phrase.DurationMs;
+            }
+        }
+        // The meter (D93) needs recognition without the project's last answers; M2: only when the meter is read, and only which phrases
+        // it gave each character.
+        Func<EarlierRecognition?>? previous = withPrevious && overrideVoice is null && data.Labels.Count >= VoiceRules.LearningAnswers && usable.Count > 0
+            ? () => Earlier(data with { Labels = data.Labels.OrderBy(l => l.LabeledUtc).SkipLast(VoiceRules.LearningAnswers).ToList() }, defaults, files, current)
+            : null;
+        var recognition = new Recognition
+        {
+            Files = files, Sources = sources, Data = data, Preparations = preparations, Current = current, Voices = voices, Models = models,
+            Strictness = strictness, Labels = labels, Answers = answers, PhraseVoice = phraseVoice, Matches = matches,
+            Speech = speech, Unrecognized = unrecognized, VoiceSpeech = voiceSpeech, PreviousBuilder = previous,
+        };
+        foreach (var item in Questions(recognition)) recognition.Asking.Add(item);
+        return recognition;
+    }
+
+    /// <summary>The characters as recognition sees them from the answers: their strictness (their own, or automatic, D91), their models,
+    /// the ones that recognize, the rejections (D237) and the project's classifier (D234).</summary>
+    (Dictionary<Guid, (double, double, bool)> Strictness, Dictionary<Guid, VoiceModel> Models, List<VoiceModel> Usable, List<float[]> Others,
+        Dictionary<Guid, IReadOnlyList<float[]>> Against, VoiceClassifier? Classifier)
+        Models(ProjectVoicesData data, ProcessingSettingsDto defaults, Guid? overrideVoice, double overrideMin, double overrideMargin)
+    {
         var referencesOf = data.Voices.ToDictionary(v => v.Id, v =>
             (IReadOnlyList<float[]>)data.Labels.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == v.Id && l.Vector is not null).Select(l => l.Vector!).ToList());
         var (others, against) = Rejections(data.Labels);
@@ -162,49 +359,97 @@ public sealed partial class ClipperEngine
         var usable = models.Values.Where(m => m.References.Count >= VoiceRules.MinReferences).ToList();
         // D234: between characters, the project's classifier decides some of the phrases recognition leaves doubtful.
         var classifier = ClassifierFor(data, usable);
-        var labels = data.Labels.ToDictionary(l => l.PhraseId);
-        var answers = data.Answers.ToDictionary(a => a.ItemId);
-        var phraseVoice = new Dictionary<string, Guid?>();
-        var matches = new Dictionary<string, VoiceMatch>();
-        var speech = new Dictionary<Guid, long>();
-        var unrecognized = new Dictionary<Guid, long>();
-        var voiceSpeech = new Dictionary<Guid, Dictionary<Guid, long>>();
-        foreach (var phrase in data.Phrases)
+        return (strictness, models, usable, others, against, classifier);
+    }
+
+    /// <summary>M2: every current file's phrases with a fingerprint matched for one set of answers (<paramref name="key"/>), in parallel
+    /// against the rejections laid out for speed; with <paramref name="keep"/>, kept with the file, so a file prepared later or a new read
+    /// matches only what is new.</summary>
+    static Dictionary<Guid, VoiceMatch?[]> MatchFiles(IReadOnlyList<FileVoices> files, HashSet<Guid> current, string key, Func<MatchSpace> space, bool keep)
+    {
+        var fileMatches = new Dictionary<Guid, VoiceMatch?[]>();
+        var missing = new List<(FileVoices File, int Index)>();
+        foreach (var file in files)
         {
-            if (!current.Contains(phrase.ItemId)) continue;
-            Guid? voice = null;
-            // A reference or «con ruido» (D92) is its character's; only references shape the voice.
-            if (labels.TryGetValue(phrase.Id, out var label)) voice = label.Kind is PhraseLabelKind.Voice or PhraseLabelKind.Noisy ? label.VoiceId : null;
-            else if (answers.TryGetValue(phrase.ItemId, out var answer)) voice = answer.VoiceId;
-            else if (phrase.Vector is not null)
-            {
-                var match = VoiceMatcher.Match(phrase.Vector, usable, others, against: against);
-                if (classifier is not null && match.BestId is { } likeliest)
-                    match = VoiceClassifier.Combine(match, models.GetValueOrDefault(likeliest), phrase.Vector, phrase.Style, classifier);
-                matches[phrase.Id] = match;
-                voice = match.VoiceId;
-            }
-            phraseVoice[phrase.Id] = voice;
-            speech[phrase.ItemId] = speech.GetValueOrDefault(phrase.ItemId) + phrase.DurationMs;
-            if (voice is { } v)
-            {
-                if (!voiceSpeech.TryGetValue(phrase.ItemId, out var heard)) voiceSpeech[phrase.ItemId] = heard = [];
-                heard[v] = heard.GetValueOrDefault(v) + phrase.DurationMs;
-            }
-            else unrecognized[phrase.ItemId] = unrecognized.GetValueOrDefault(phrase.ItemId) + phrase.DurationMs;
+            if (!current.Contains(file.Item)) continue;
+            if (file.MatchesFor(key) is { } known) { fileMatches[file.Item] = known; continue; }
+            fileMatches[file.Item] = new VoiceMatch?[file.Phrases.Count];
+            for (var i = 0; i < file.Phrases.Count; i++)
+                if (file.Phrases[i].Vector is not null) missing.Add((file, i));
         }
-        // The meter (D93) needs recognition without the project's last answers.
-        var previous = withPrevious && overrideVoice is null && data.Labels.Count >= VoiceRules.LearningAnswers && usable.Count > 0
-            ? BuildRecognition(sources, data with { Labels = data.Labels.OrderBy(l => l.LabeledUtc).SkipLast(VoiceRules.LearningAnswers).ToList() }, withPrevious: false)
-            : null;
-        var recognition = new Recognition
+        if (missing.Count == 0) return fileMatches;
+        var computed = space().MatchAll(missing.Select(m => m.File.Phrases[m.Index]).ToList());
+        for (var i = 0; i < missing.Count; i++) fileMatches[missing[i].File.Item][missing[i].Index] = computed[i];
+        if (keep)
+            foreach (var file in missing.Select(m => m.File).Distinct()) file.Keep(key, fileMatches[file.Item]);
+        return fileMatches;
+    }
+
+    /// <summary>D93's recognition before the last answers, as the meter reads it: the characters it recognized and the phrases it gave
+    /// each of them by itself.</summary>
+    sealed class EarlierRecognition(IReadOnlyDictionary<Guid, VoiceModel> models, IReadOnlyDictionary<Guid, HashSet<string>> phrases)
+    {
+        public bool Recognizes(Guid voiceId) => models.TryGetValue(voiceId, out var model) && model.References.Count >= VoiceRules.MinReferences;
+        public HashSet<string> PhrasesOf(Guid voiceId) => phrases.GetValueOrDefault(voiceId) ?? [];
+    }
+
+    EarlierRecognition Earlier(ProjectVoicesData data, ProcessingSettingsDto defaults, IReadOnlyList<FileVoices> files, HashSet<Guid> current)
+    {
+        var (_, models, usable, others, against, classifier) = Models(data, defaults, null, 0, 0);
+        var fileMatches = MatchFiles(files, current, SpaceKey(data, defaults, null, 0, 0), () => new MatchSpace(usable, models, others, against, classifier), keep: true);
+        var labeled = data.Labels.Select(l => l.PhraseId).ToHashSet(StringComparer.Ordinal);
+        var answered = data.Answers.Select(a => a.ItemId).ToHashSet();
+        var phrases = new Dictionary<Guid, HashSet<string>>();
+        foreach (var file in files)
         {
-            Sources = sources, Data = data, Preparations = preparations, Current = current, Voices = voices, Models = models,
-            Strictness = strictness, Labels = labels, Answers = answers, PhraseVoice = phraseVoice, Matches = matches,
-            Speech = speech, Unrecognized = unrecognized, VoiceSpeech = voiceSpeech, Previous = previous,
-        };
-        foreach (var item in Questions(recognition)) recognition.Asking.Add(item);
-        return recognition;
+            if (!fileMatches.TryGetValue(file.Item, out var matches) || answered.Contains(file.Item)) continue;
+            for (var i = 0; i < file.Phrases.Count; i++)
+                if (matches[i] is { VoiceId: { } voice } && !labeled.Contains(file.Phrases[i].Id))
+                    (phrases.TryGetValue(voice, out var set) ? set : phrases[voice] = new HashSet<string>(StringComparer.Ordinal)).Add(file.Phrases[i].Id);
+        }
+        return new EarlierRecognition(models, phrases);
+    }
+
+    /// <summary>M2: what a recognition compares the phrases nobody answered with: the recognizing characters' centroids, the rejections
+    /// laid out for speed and the project's classifier (D234).</summary>
+    sealed class MatchSpace(IReadOnlyList<VoiceModel> usable, IReadOnlyDictionary<Guid, VoiceModel> models, IReadOnlyList<float[]> others,
+        IReadOnlyDictionary<Guid, IReadOnlyList<float[]>> against, VoiceClassifier? classifier)
+    {
+        readonly FingerprintSet _others = new(others);
+        readonly Dictionary<Guid, FingerprintSet> _against = against.ToDictionary(a => a.Key, a => new FingerprintSet(a.Value));
+
+        int Scratch => Math.Max(_against.Values.Select(a => a.ScratchLength).Append(_others.ScratchLength).Max(), 4 * _others.ScratchLength);
+
+        public VoiceMatch Match(PhraseRecord phrase, float[] scratch, double? othersMax = null)
+        {
+            var match = VoiceMatcher.Match(phrase.Vector!, usable, _others, _against, scratch, othersMax);
+            if (classifier is not null && match.BestId is { } likeliest)
+                match = VoiceClassifier.Combine(match, models.GetValueOrDefault(likeliest), phrase.Vector!, phrase.Style, classifier);
+            return match;
+        }
+
+        /// <summary>Every phrase's match, in their order, the phrases split among the processor's cores.</summary>
+        public VoiceMatch[] MatchAll(IReadOnlyList<PhraseRecord> phrases)
+        {
+            var result = new VoiceMatch[phrases.Count];
+            if (phrases.Count == 0) return result;
+            var scratch = Scratch;
+            var chunk = Math.Max(256, phrases.Count / (Environment.ProcessorCount * 8) + 1);
+            Parallel.For(0, (phrases.Count + chunk - 1) / chunk, () => new float[scratch], (c, _, buffer) =>
+            {
+                Span<double> highest = stackalloc double[4];
+                int i = c * chunk, end = Math.Min(phrases.Count, i + chunk);
+                // The «No es de la lista» answers are compared four phrases at a time (M2).
+                for (; i + 4 <= end; i += 4)
+                {
+                    _others.Max4(phrases[i].Vector!, phrases[i + 1].Vector!, phrases[i + 2].Vector!, phrases[i + 3].Vector!, highest, buffer);
+                    for (var k = 0; k < 4; k++) result[i + k] = Match(phrases[i + k], buffer, highest[k]);
+                }
+                for (; i < end; i++) result[i] = Match(phrases[i], buffer);
+                return buffer;
+            }, _ => { });
+            return result;
+        }
     }
 
     /// <summary>D237: the «No es de la lista» answers with a fingerprint, split by what they say. One given in «Muestras por asignar» (no
@@ -297,7 +542,7 @@ public sealed partial class ClipperEngine
             var prepared = visible.Count(i => r.Current.Contains(i.Id));
             var modelsReady = _preparer.Ready;
             var preparing = visible.Count(i => i.State == SourceItemState.Ready && i.AudioFile is not null
-                && PreparationOf(r.Sources.Sources.First(s => s.Id == i.SourceId), i, r.Preparation(i.Id), modelsReady).State
+                && PreparationOf(projectId, r.Sources.Sources.First(s => s.Id == i.SourceId), i, r.Preparation(i.Id), modelsReady).State
                     is PreparationState.Queued or PreparationState.Transcribing or PreparationState.AnalyzingVoices);
             string? restarted;
             lock (_prepareSync)
@@ -339,10 +584,71 @@ public sealed partial class ClipperEngine
         lock (_sync) return RecognitionFor(projectId, ProjectFolder(projectId)).Matches;
     }
 
+    /// <summary>M2: what recognition says about every phrase of the prepared files, for comparing two builds of it (the live check): the
+    /// character it is, and for the phrases recognition decides itself, the likeliest character, its score, its lead and whether the
+    /// phrase is doubtful for it.</summary>
+    internal IReadOnlyList<(string Phrase, Guid? Voice, Guid? Best, double Score, double Lead, bool Doubtful)> RecognitionSnapshot(Guid projectId)
+    {
+        lock (_sync)
+        {
+            var r = RecognitionFor(projectId, ProjectFolder(projectId));
+            return r.PhraseVoice.Select(p => r.Matches.TryGetValue(p.Key, out var m)
+                    ? (p.Key, p.Value, m.BestId, m.BestScore, m.Lead, m.BestId is { } b && r.Models.TryGetValue(b, out var model) && VoiceMatcher.Doubtful(m, model))
+                    : (p.Key, p.Value, (Guid?)null, double.NaN, double.NaN, false))
+                .OrderBy(p => p.Key, StringComparer.Ordinal).ToList();
+        }
+    }
+
+    /// <summary>M2: the cost of a project's first extraction read, part by part, from nothing kept (timings of the live check).</summary>
+    internal string FirstReadParts(Guid projectId)
+    {
+        var text = new System.Text.StringBuilder();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        void Step(string name)
+        {
+            text.Append(System.Globalization.CultureInfo.InvariantCulture, $"{name} {watch.Elapsed.TotalMilliseconds:0} ms; ");
+            watch.Restart();
+        }
+        ForgetRecognition();
+        lock (_inventories) { _inventories.Clear(); _inventoryParts = null; }
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), projectId));
+            var light = ProjectStore.ReadVoices(project.Folder, withPhrases: false);
+            Step("the voices without phrases");
+            FilesFor(projectId, project.Folder, light.Preparations);
+            Step("the phrases");
+            var r = RecognitionFor(projectId, project.Folder);
+            Step("recognition from them");
+            var phrases = r.Files.SelectMany(f => f.Phrases).Where(p => p.Vector is not null).ToList();
+            var (_, models, usable, others, against, classifier) = Models(r.Data, ReadProcessing(), null, 0, 0);
+            Step("the phrases and the models");
+            new MatchSpace(usable, models, others, against, classifier).MatchAll(phrases);
+            Step($"matching {phrases.Count} phrases with {others.Count} rejections");
+            _ = r.Previous;
+            Step("meter's earlier recognition");
+            var clips = ProjectStore.ReadClipVoices(project.Folder);
+            Step("clips for the inventories");
+            PartsWordsTicks = PartsPeaksTicks = PartsCutTicks = PartsPhrases = 0;
+            PrefetchInventories(projectId, project.Folder, r, r.Voices.Keys, clips);
+            Step(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"inventories' parts ({PartsPhrases} phrases; summed over the cores: words {PartsWordsTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency:0} ms, peaks {PartsPeaksTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency:0} ms, cutting {PartsCutTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency:0} ms)"));
+            foreach (var voice in r.Voices.Values) InventoryOf(projectId, project.Folder, r, voice.Id, clips);
+            Step("inventories put together");
+            GetExtraction(projectId);
+            Step("the extraction read with all that kept");
+        }
+        return text.ToString();
+    }
+
+    /// <summary>M2: recognition is worked out again at the next read, from the files' phrases and matches it keeps (timings).</summary>
+    internal void InvalidateRecognitionForTests() => InvalidateRecognition();
+
     /// <summary>D234: recognition and the trained classifiers are forgotten, so the next read builds them again (timings).</summary>
     internal void ForgetRecognition()
     {
         InvalidateRecognition();
+        lock (_voicesSync) _voiceFiles = null;
         lock (_classifierSync) _classifiers.Clear();
     }
 
@@ -354,7 +660,7 @@ public sealed partial class ClipperEngine
         {
             var r = RecognitionFor(projectId, ProjectFolder(projectId));
             if (r.Data.Voices.All(v => v.Id != voiceId)) throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
-            return Count(BuildRecognition(r.Sources, r.Data, voiceId, minSimilarity, margin), voiceId);
+            return Count(BuildRecognition(r.Sources, r.Data, r.Files, voiceId, minSimilarity, margin), voiceId);
         }
     }
 
@@ -376,8 +682,8 @@ public sealed partial class ClipperEngine
     static double? Learning(Recognition r, Guid voiceId)
     {
         if (!r.Recognizes(voiceId) || r.Previous is not { } before || !before.Recognizes(voiceId)) return null;
-        var now = r.Matches.Where(p => p.Value.VoiceId == voiceId).Select(p => p.Key).ToHashSet();
-        var then = before.Matches.Where(p => p.Value.VoiceId == voiceId).Select(p => p.Key).ToHashSet();
+        var now = r.MatchedTo(voiceId);
+        var then = before.PhrasesOf(voiceId);
         if (now.Count == 0) return null;
         var changed = now.Count(p => !then.Contains(p)) + then.Count(p => !now.Contains(p));
         return Math.Round(Math.Clamp(1 - changed / (double)now.Count, 0, 1), 3);
@@ -521,7 +827,7 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var data = ProjectStore.ReadVoices(folder, withVectors: false);
+            var data = ProjectStore.ReadVoices(folder, withVectors: false, withPhrases: false);
             var voice = NewVoice(request.Name, data.Voices);
             ProjectStore.AddVoice(folder, voice);
             Log(DiagnosticLevels.Info, EventCodes.VoiceAdded, ClipperException.Arg("name", voice.Name));
@@ -535,7 +841,7 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var data = ProjectStore.ReadVoices(folder, withVectors: false);
+            var data = ProjectStore.ReadVoices(folder, withVectors: false, withPhrases: false);
             var voice = data.Voices.FirstOrDefault(v => v.Id == voiceId) ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
             var name = CheckVoiceName(request.Name, data.Voices, voiceId);
             if (name != voice.Name)
@@ -555,7 +861,7 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var voice = ProjectStore.ReadVoices(folder, withVectors: false).Voices.FirstOrDefault(v => v.Id == voiceId)
+            var voice = ProjectStore.ReadVoices(folder, withVectors: false, withPhrases: false).Voices.FirstOrDefault(v => v.Id == voiceId)
                 ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
             ProjectStore.DeleteVoice(folder, voiceId);
             Log(DiagnosticLevels.Info, EventCodes.VoiceRemoved, ClipperException.Arg("name", voice.Name));
@@ -579,7 +885,7 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var voice = ProjectStore.ReadVoices(folder, withVectors: false).Voices.FirstOrDefault(v => v.Id == voiceId)
+            var voice = ProjectStore.ReadVoices(folder, withVectors: false, withPhrases: false).Voices.FirstOrDefault(v => v.Id == voiceId)
                 ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
             ProjectStore.SetVoiceStrictness(folder, voiceId,
                 request.MinSimilarity is { } m ? Math.Round(m, 2) : null, request.Margin is { } g ? Math.Round(g, 2) : null);
@@ -664,7 +970,7 @@ public sealed partial class ClipperEngine
             var folder = ProjectFolder(projectId);
             var sources = ProjectStore.ReadSources(folder);
             var item = sources.Items.FirstOrDefault(i => i.Id == itemId) ?? throw new ClipperException(ErrorCodes.SourceNotFound, itemId.ToString("D"));
-            var data = ProjectStore.ReadVoices(folder, withVectors: false);
+            var data = ProjectStore.ReadVoices(folder, withVectors: false, withPhrases: false);
             if (request.VoiceId is null && request.NewVoiceName is null)
             {
                 ProjectStore.SetAnswer(folder, itemId, null);

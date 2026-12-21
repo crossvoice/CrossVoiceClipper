@@ -90,9 +90,20 @@
   <Style TargetType="ui:Cover">
     <Setter Property="Focusable" Value="False"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ui:Cover">
-      <Border Width="{TemplateBinding Size}" Height="{TemplateBinding Size}" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding Radius}" Padding="{TemplateBinding Padding}">
-        <TextBlock Text="{TemplateBinding Initials}" FontSize="{TemplateBinding FontSize}" FontWeight="Bold" Foreground="White" VerticalAlignment="Bottom" HorizontalAlignment="Left" TextWrapping="NoWrap"/>
-      </Border>
+      <Grid Width="{TemplateBinding Size}" Height="{TemplateBinding Size}">
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding Radius}" Padding="{TemplateBinding Padding}">
+          <TextBlock Text="{TemplateBinding Initials}" FontSize="{TemplateBinding FontSize}" FontWeight="Bold" Foreground="White" VerticalAlignment="Bottom" HorizontalAlignment="Left" TextWrapping="NoWrap"/>
+        </Border>
+        <!-- D254 (183 A): the project's image in place of its initials, whole and with its corners rounded. -->
+        <Border x:Name="Backdrop" Background="{DynamicResource Clipper.CoverBackdrop}" CornerRadius="{TemplateBinding Radius}" Visibility="Collapsed">
+          <Border CornerRadius="{TemplateBinding Radius}" RenderOptions.BitmapScalingMode="HighQuality">
+            <Border.Background><ImageBrush Stretch="Uniform" ImageSource="{Binding Image, RelativeSource={RelativeSource TemplatedParent}}"/></Border.Background>
+          </Border>
+        </Border>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="HasImage" Value="True"><Setter TargetName="Backdrop" Property="Visibility" Value="Visible"/></Trigger>
+      </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
 

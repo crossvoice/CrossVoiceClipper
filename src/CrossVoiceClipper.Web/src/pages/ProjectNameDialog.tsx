@@ -77,7 +77,7 @@ export function ProjectNameDialog({ project, onDone, onClose }: { project: Proje
     <Dialog onClose={onClose} busy={busy} width={760} label={t(rename ? 'NameDialog.Rename.Title' : 'NameDialog.Create.Title')} testId="ProjectNameDialog">
       <DialogHead eyebrow={t(rename ? 'NameDialog.Rename.Eyebrow' : 'NameDialog.Create.Eyebrow')} title={t(rename ? 'NameDialog.Rename.Title' : 'NameDialog.Create.Title')} onClose={onClose} busy={busy} />
       <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 18, marginTop: 22 }}>
-        <div style={{ marginTop: 20 }}><Cover name={trimmed.length === 0 ? '?' : trimmed} size="md" /></div>
+        <div style={{ marginTop: 20 }}><Cover name={trimmed.length === 0 ? '?' : trimmed} size="md" project={project ?? undefined} /></div>
         <div>
           <label className="label" htmlFor="project-name">{t('NameDialog.Name')}</label>
           <input id="project-name" className={'field' + (nameProblem ? ' invalid' : '')} value={name} maxLength={ProjectNaming.MaxLength} autoFocus

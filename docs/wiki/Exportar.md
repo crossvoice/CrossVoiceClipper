@@ -36,6 +36,7 @@ Un `.cvo` lleva siempre **un personaje en una página**, con el estilo Classic d
 
 - Cada categoría activa en el proyecto se convierte en una voiceline, y los clips de ese personaje en ella son sus variantes.
 - Una categoría sin clips de ese personaje queda como una voiceline vacía que puedes llenar en Overlay.
+- Si el proyecto tiene portada, el Profile la lleva, la misma para todos sus personajes. **Así se verá en Overlay** la enseña antes de exportar, y en Overlay puedes cambiarla o quitarla.
 - Los atajos, la apariencia y el resto del Profile se completan en Overlay. Overlay decide cómo se reproducen las variantes.
 
 Pasos:

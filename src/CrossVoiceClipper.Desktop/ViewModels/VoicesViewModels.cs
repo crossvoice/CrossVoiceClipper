@@ -66,22 +66,121 @@ public static class StrictnessRange
     public static double MarginHigh => Math.Round(ProcessingLimits.MarginHigh * 100);
 }
 
+/// <summary>An <see cref="ObservableCollection{T}"/> whose rows can be replaced all at once with a single Reset notice (M2): a list of
+/// 70,000 clips that changes filter is laid out once, not once per row added or removed.</summary>
+public sealed class ResettableCollection<T> : ObservableCollection<T>
+{
+    public ResettableCollection() { }
+
+    public ResettableCollection(IEnumerable<T> items) : base(items) { }
+
+    /// <summary>The rows become <paramref name="items"/>, announced as one Reset.</summary>
+    public void ReplaceAll(IEnumerable<T> items)
+    {
+        CheckReentrancy();
+        Items.Clear();
+        if (Items is List<T> list) list.AddRange(items);
+        else foreach (var item in items) Items.Add(item);
+        OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs(nameof(Count)));
+        OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("Item[]"));
+        OnCollectionChanged(new System.Collections.Specialized.NotifyCollectionChangedEventArgs(System.Collections.Specialized.NotifyCollectionChangedAction.Reset));
+    }
+}
+
 /// <summary>Keeps a list's rows in step with new data by key: rows that stay are updated in place (so
-/// their focus, open fields and scroll position stay), new ones are inserted and gone ones removed.</summary>
+/// their focus, open fields and scroll position stay), new ones are inserted and gone ones removed.
+/// M2: it works in time linear in the rows. When much changes (more than <see cref="MaxSteps"/> rows come or go, or the rows that
+/// stay change their order), a <see cref="ResettableCollection{T}"/> takes the new rows in one Reset instead.</summary>
 static class ListSync
 {
+    /// <summary>Inserts and removals beyond which one Reset is cheaper than a notice per row.</summary>
+    public const int MaxSteps = 64;
+
     public static void Sync<TRow, TItem, TKey>(ObservableCollection<TRow> rows, IReadOnlyList<TItem> items, Func<TRow, TKey> rowKey, Func<TItem, TKey> itemKey,
         Func<TItem, TRow> create, Action<TRow, TItem> update) where TKey : notnull
     {
-        var wanted = items.Select(itemKey).ToHashSet();
-        for (var i = rows.Count - 1; i >= 0; i--)
-            if (!wanted.Contains(rowKey(rows[i]))) rows.RemoveAt(i);
+        var comparer = EqualityComparer<TKey>.Default;
+        var wanted = new Dictionary<TKey, int>(items.Count);
+        var unique = true;
+        for (var i = 0; i < items.Count && unique; i++) unique = wanted.TryAdd(itemKey(items[i]), i);
+        if (!unique)
+        {
+            // Two items with one key cannot be matched by a dictionary: the step by step way, as before M2.
+            var keys = items.Select(itemKey).ToHashSet();
+            for (var i = rows.Count - 1; i >= 0; i--)
+                if (!keys.Contains(rowKey(rows[i]))) rows.RemoveAt(i);
+            Move(rows, items, rowKey, itemKey, create, update);
+            return;
+        }
+        var current = new Dictionary<TKey, TRow>(rows.Count);
+        var removals = 0;
+        var reordered = false;
+        var last = -1;
+        foreach (var row in rows)
+        {
+            var key = rowKey(row);
+            if (!wanted.TryGetValue(key, out var at) || !current.TryAdd(key, row))
+            {
+                removals++;
+                continue;
+            }
+            // The rows that stay keep their order when their places in the items only grow.
+            if (at < last) reordered = true;
+            last = at;
+        }
+        var inserts = items.Count - current.Count;
+        var resettable = rows as ResettableCollection<TRow>;
+        if (resettable is not null && (reordered || removals + inserts > MaxSteps) || reordered && rows.Count > MaxSteps)
+        {
+            var next = new List<TRow>(items.Count);
+            foreach (var item in items)
+            {
+                if (current.TryGetValue(itemKey(item), out var row))
+                {
+                    update(row, item);
+                    next.Add(row);
+                }
+                else next.Add(create(item));
+            }
+            if (resettable is not null) resettable.ReplaceAll(next);
+            else
+            {
+                // A long plain list in another order: emptied and filled again, still linear.
+                rows.Clear();
+                foreach (var row in next) rows.Add(row);
+            }
+            return;
+        }
+        if (removals > 0)
+        {
+            // A row whose key goes, or a second row with a key that stays, leaves.
+            for (var i = rows.Count - 1; i >= 0; i--)
+                if (!current.TryGetValue(rowKey(rows[i]), out var kept) || !ReferenceEquals(kept, rows[i])) rows.RemoveAt(i);
+        }
+        if (!reordered)
+        {
+            // The rows left are the items' survivors in their order: one pass inserts the new ones between them.
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (i < rows.Count && comparer.Equals(rowKey(rows[i]), itemKey(items[i]))) update(rows[i], items[i]);
+                else rows.Insert(i, create(items[i]));
+            }
+            return;
+        }
+        Move(rows, items, rowKey, itemKey, create, update);
+    }
+
+    /// <summary>A short list whose rows changed their order: each row is moved to its place.</summary>
+    static void Move<TRow, TItem, TKey>(ObservableCollection<TRow> rows, IReadOnlyList<TItem> items, Func<TRow, TKey> rowKey, Func<TItem, TKey> itemKey,
+        Func<TItem, TRow> create, Action<TRow, TItem> update) where TKey : notnull
+    {
+        var comparer = EqualityComparer<TKey>.Default;
         for (var i = 0; i < items.Count; i++)
         {
             var key = itemKey(items[i]);
             var at = -1;
             for (var j = i; j < rows.Count; j++)
-                if (EqualityComparer<TKey>.Default.Equals(rowKey(rows[j]), key)) { at = j; break; }
+                if (comparer.Equals(rowKey(rows[j]), key)) { at = j; break; }
             if (at < 0)
             {
                 rows.Insert(i, create(items[i]));
@@ -1012,7 +1111,7 @@ public sealed class VoicesViewModel : ObservableObject
         ShowModelsCommand = shell.ShowModelsCommand;
         ShowSourcesCommand = new RelayCommand(() => project.IsSourcesTab = true);
         _refreshSoon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        _refreshSoon.Tick += async (_, _) => { _refreshSoon.Stop(); await RefreshAsync(); };
+        _refreshSoon.Tick += async (_, _) => { _refreshSoon.Stop(); if (!_project.Closed) await RefreshAsync(); };
     }
 
     public ShellViewModel Shell => _shell;

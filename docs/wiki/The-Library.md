@@ -22,6 +22,8 @@ Above the table:
 - **All reasons** lists the reasons the doubtful clips have, such as "Doubtful voice" or "The category isn't clear", and keeps the clips with the one you choose. A clip can have several reasons; the **State** column shows the first.
 - **Search the text or the translation**: finds a clip by its words, ignoring capitals and accents.
 
+Below the editor, **Published by category** shows how many published clips each active category has: the ones a `.cvo` would hold. With **All characters** it adds them all up; choose a character and it counts theirs. Click a category to see only its clips; **All categories** brings them all back.
+
 The divider between the table and the editor drags both ways, so you can make either side wider. Its position is kept.
 
 ## Clips and Coverage
@@ -39,6 +41,8 @@ The divider between the table and the editor drags both ways, so you can make ei
 ![The Library with a clip open in the editor](images/71A-library-en.png)
 
 Choose a clip in the table and the editor on the right shows it: its text, its source and time, its length, the model that classified it, its waveform, its character and category, and **HOW IT WAS DECIDED**, the checks it passed or failed.
+
+If the project evens out the volume of clips (see [Settings](Settings)), a blue tag says how much the clip is raised or lowered, for example «Volume evened out · +21 dB». You hear it that way, with context too, and it is exported that way.
 
 Under the checks, a phrase also shows the local model's own reasons, in English as it wrote them: **Model: «…»**, why it chose the category, and **Check: «…»**, what its check of that category said. Clips classified before Clipper kept these reasons say «No reason kept: it was classified before this version»; they get them when you reclassify them or extract them again. If you choose another category by hand, the reasons are no longer shown, since they explain the model's choice.
 
@@ -70,6 +74,8 @@ Drag the blue edges of the waveform to make the clip shorter. In **With context*
 Use the **Character** and **Category** lists. A clip needs both to be approved; for a sound whose owner is not known yet, the editor asks you to choose who it is.
 
 ### Approve, skip or reject
+
+The buttons are just below the character and the category:
 
 - **Approve and next** publishes the clip with your changes and moves to the next one.
 - **Skip** leaves it doubtful and moves on.

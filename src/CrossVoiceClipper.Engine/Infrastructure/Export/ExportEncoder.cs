@@ -8,20 +8,23 @@ using CrossVoiceClipper.Engine.Infrastructure.Media;
 namespace CrossVoiceClipper.Engine.Infrastructure.Export;
 
 /// <summary>How an export profile encodes (D45): its format, quality and sample rate. <see cref="Key"/> is stored with
-/// each exported file, so a changed profile writes its files again (D118).</summary>
-internal sealed record EncodeSpec(string Format, int? BitrateKbps, int SampleRate)
+/// each exported file, so a changed profile writes its files again (D118). D251: <see cref="Level"/> when the project evens out its
+/// clips; it joins the key, so switching it writes the files again.</summary>
+internal sealed record EncodeSpec(string Format, int? BitrateKbps, int SampleRate, bool Level = false)
 {
-    public string Key => $"{Format}:{BitrateKbps?.ToString(CultureInfo.InvariantCulture) ?? "-"}:{SampleRate.ToString(CultureInfo.InvariantCulture)}";
+    public string Key => $"{Format}:{BitrateKbps?.ToString(CultureInfo.InvariantCulture) ?? "-"}:{SampleRate.ToString(CultureInfo.InvariantCulture)}"
+        + (Level ? ":" + ClipLevel.Revision : "");
 
-    /// <summary>A WAV at the masters' rate is the master itself (D20, D45).</summary>
-    public bool IsMasterCopy => Format == ExportFormats.Wav && SampleRate == 48000;
+    /// <summary>A WAV at the masters' rate is the master itself (D20, D45), unless it is levelled.</summary>
+    public bool IsMasterCopy => Format == ExportFormats.Wav && SampleRate == 48000 && !Level;
 
     /// <summary>Overlay's own Opus (D45), the encoding of every .cvo.</summary>
     public static EncodeSpec OverlayOpus { get; } = new(ExportFormats.Opus, ExportFormats.OverlayOpusKbps, 48000);
 }
 
-/// <summary>One file to encode: a clip's 48 kHz mono WAV master and where its encoded copy goes.</summary>
-internal sealed record EncodeJob(string Input, string Output);
+/// <summary>One file to encode: a clip's 48 kHz mono WAV master, where its encoded copy goes, and the gain in dB it is written with
+/// (D251; 0 leaves it as it is).</summary>
+internal sealed record EncodeJob(string Input, string Output, double GainDb = 0);
 
 /// <summary>The audio work of an export. The real one runs FFmpeg; tests use a fake.</summary>
 internal interface IExportEncoder
@@ -52,6 +55,8 @@ internal sealed class FfmpegExportEncoder(Func<string> ffmpeg) : IExportEncoder
             for (var i = 0; i < batch.Length; i++)
             {
                 arguments.AddRange(["-map", $"{i.ToString(CultureInfo.InvariantCulture)}:a:0", "-map_metadata", "-1"]);
+                // D251: the clip's levelling gain, held below the peak ceiling when it was worked out.
+                if (batch[i].GainDb != 0) arguments.AddRange(["-af", "volume=" + batch[i].GainDb.ToString("0.00", CultureInfo.InvariantCulture) + "dB"]);
                 arguments.AddRange(Codec(spec));
                 arguments.AddRange(["-y", batch[i].Output]);
             }

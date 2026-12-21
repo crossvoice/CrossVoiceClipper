@@ -1,5 +1,5 @@
 // The Desktop's S0 components (D56, D58) for the web client: buttons, pills, banners, covers, bars and the dialog frame.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from './icons';
 import { coverClass, initials } from './display';
 import { t } from './i18n';
@@ -42,7 +42,13 @@ export function Banner({ kind = 'err', title, message, children, onDismiss, test
   );
 }
 
-export function Cover({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
+/** A project's cover: its image (183 A, D254), read again when its key changes, or its initials while it has none or it cannot be read. */
+export function Cover({ name, size = 'sm', project }: { name: string; size?: 'sm' | 'md' | 'lg'; project?: { id: string; cover: string | null } }) {
+  const source = project?.cover ? `/api/projects/${project.id}/cover?v=${encodeURIComponent(project.cover)}` : null;
+  const [failed, setFailed] = useState<string | null>(null);
+  if (source !== null && failed !== source) return (
+    <div className={`cover ${size} pictured`} aria-hidden="true"><img src={source} alt="" draggable={false} onError={() => setFailed(source)} data-testid="CoverImage" /></div>
+  );
   return <div className={`cover ${size} ${coverClass(name)}`} aria-hidden="true">{initials(name)}</div>;
 }
 

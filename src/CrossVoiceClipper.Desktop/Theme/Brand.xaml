@@ -56,6 +56,8 @@
   <LinearGradientBrush x:Key="Clipper.CardOnBrush" StartPoint="0.33,0" EndPoint="0.67,1">
     <GradientStop Color="#10243A" Offset="0"/><GradientStop Color="#0F1720" Offset="1"/>
   </LinearGradientBrush>
+  <!-- D254: behind a cover whose image is not square. -->
+  <SolidColorBrush x:Key="Clipper.CoverBackdrop" Color="#0B1016"/>
   <LinearGradientBrush x:Key="Clipper.Cover.0" StartPoint="0,0" EndPoint="1,1">
     <GradientStop Color="#6CB4FF" Offset="0"/><GradientStop Color="#1B4F8C" Offset="0.7"/><GradientStop Color="#0E2238" Offset="1"/>
   </LinearGradientBrush>

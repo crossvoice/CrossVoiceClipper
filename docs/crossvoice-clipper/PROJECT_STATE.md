@@ -1,5 +1,115 @@
 # Project state
 
+## M5 · Duplicating a project · done (D260), candidate `m5` · 2026-12-21
+
+On M4's tree (`m4`), from screens 185 A and 186 A of its
+[mockups](../design/m5-duplicate-project-20261221/README.md) (D253), as Technical Architecture §35 describes. The data formats do not
+change (project schema 12, application schema 7), so `m4` opens a copy as any other project. Candidate `artifacts/candidates/m5` and
+`m5-linux.tar.gz`, built 2026-12-21; it carries M1 to M4 and «Memoria extra» (D259).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - «Duplicar…» in the project row's «⋯» menu and right click, and in the open project's «⋯»: the copy's name and one mark per part
+    (sources, project settings, confirmed voices, and the Library's clips, off at first), with what each holds and the disk it takes;
+  - the copy's progress with «Cancelar», and what it has at the end, with «Abrir la copia»;
+  - the original goes on working while it is copied; a copy cancelled, failed or cut short leaves nothing in the library;
+  - on one drive both projects share the audio copies' files on disk, and deleting either leaves the other's.
+  - Tests: 17 new C# checks (`DuplicateTests`) and 4 new web checks; the suite passes (403, 7 for the other OS) and so do the web client's
+    122 checks, with «Memoria extra» (D259) in the same tree; the Desktop's screens rendered off screen in both languages with no
+    problems (`tools/ui-render --m5`). Going over the change again I found thirteen issues, all
+    fixed ([log](EXPERIMENT_LOG.md), 2026-12-21).
+- **Live-executed** on test copies of my projects, never on the projects themselves (`--live-duplicate`): the Futurama copy (158 episodes,
+  64 h, 8.5 GB of audio, 6,842 clips) duplicated in 0.7–0.8 s with 144 MB more on disk, or in 4–6 s with 2 GB with its clips; the enlarged
+  one of M2 (1,580 files, 68,420 clips, a 1.2 GB database) in about 5 s with 1.2 GB. Meanwhile no call to Clipper waited more than 22 ms.
+  Every phrase is recognized as in the original, and the original stays the same file by file.
+- **The candidate itself:** the suite passes on its build (403), its own Host duplicated a test copy with and without clips, and the related web
+  checks pass against its own page.
+- **Tried:** `m5` is right to me as it is (D260).
+- **Limit:** «Usado» and each project's size count the shared audio in both projects.
+- **Not checked:** a drive that cannot share files other than through a test switch; a full disk on Linux; the
+  Linux build.
+
+## M1 · «Memoria extra» in Modelos (D259) · in candidate `m5` · 2026-12-21
+
+On M5's tree, from a [measurement](EXPERIMENT_LOG.md) of llama-server's prompt cache and screen 202 A of its
+[mockups](../design/m1-prompt-cache-20261221/README.md), as Technical Architecture §8 describes. Candidate `m5` carries it; `m4` does not.
+
+- **Implemented and fixture-tested**, both clients and both catalogs: 1 GB for every model instead of llama-server's 8; nothing, 1, 2, 4 or
+  8 GB to choose from in the active model's strip; a loaded model keeps its own until its next load. The suite passes (403, 7 for the other
+  OS), and so do the web client's 122 checks and the Desktop's Modelos off screen.
+- **Live-executed:** the values, in the measurement; the real 4B loaded by Clipper's Engine with 1 GB, 4 GB and nothing, each reaching
+  llama-server, and a change while it was loaded waiting for the next load.
+- **Not checked:** tried by hand in either client; a card with 8 GB; Linux; the Compositor and a chat with 1 GB.
+
+## M4 · The Library's grid and project covers · done (D258), candidate `m4` · 2026-12-21
+
+On M3's tree (`vol1`), from screens 182 B, 183 A and 184 A of its
+[mockups](../design/m4-library-covers-20261221/README.md) (D254), as Technical Architecture §34 describes. Candidate
+`artifacts/candidates/m4` and `m4-linux.tar.gz`, built 2026-12-21; it carries M1, M2 and M3, and its data formats are `vol1`'s (project
+schema 12, application schema 7), so either opens the same projects: `vol1` shows initials where `m4` shows a cover.
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - «Publicados por categoría» under the Library's editor: what a `.cvo` would hold of each active category, for the character filter; a
+    click filters the Library by the category;
+  - «Guardar cambios», «Aprobar y siguiente», «Saltar» and «Rechazar» just below Personaje and Categoría, in sight at 1600 × 900;
+  - a project's cover: «Editar portada» with an image chosen, dropped or pasted, framed and zoomed, and removed; seen in Proyectos, in the
+    project and in Exportación, and carried by each `.cvo`;
+  - Tests: 5 new C# checks (`CoverTests`); the suite passes (385, 7 for the other OS) and so do the web client's 116 checks (4 new); the
+    Desktop's screens rendered off screen with no problems (`tools/ui-render --m4`). Going over the change again I found eleven issues, all
+    fixed and checked again ([log](EXPERIMENT_LOG.md), 2026-12-21).
+- **Low windows:** under some 900 pixels of height the editor's decision needs scrolling, because the grid keeps its title and two rows.
+- **Live-executed:** the `.cvo` of a copy of my Mandalorian project (72 clips), with a cover, accepted by the installed Overlay's own import
+  code: container, manifest, Profile, the cover's bytes up to its image decoder, and every Opus file.
+- **Tried:** `m4` is right to me as it is (D258).
+- **Not checked:** a `.cvo` with its cover imported by hand in Overlay; a photo from a phone or an image pasted from a browser in the
+  Desktop; the Linux candidate on the Kubuntu PC.
+
+## M3 · One loudness for the clips · done (D252), candidate `vol1` · 2026-12-21
+
+On M2's candidate tree (`m2.1`), from the [measurement](reports/M3-LOUDNESS-20261221.md) and screen 180 A of its
+[mockups](../design/m3-clip-loudness-20261221/README.md) (D251), as Technical Architecture §33 describes. Candidate
+`artifacts/candidates/vol1` and `vol1-linux.tar.gz`, built 2026-12-21 with the suite passing inside the build; it carries M1 and M2, and
+its data formats are 1.2.0-rc.1's (project schema 12, application schema 7), so either opens the same projects.
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - «Igualar el volumen de los clips» in Ajustes → Procesado, on by default, and each project's choice in «Ajustes del proyecto»;
+  - every clip heard levelled in the Library (its own audio, context audio with its gain, the Compositor's preview) and the detail's
+    chip «Volumen igualado · +21 dB»; the masters never change;
+  - every export written levelled (audio folders, WAV 48 kHz no longer a copy while levelled, the `.cvo`), each file written again when
+    the setting changes, names and numbers kept;
+  - Tests: 5 new C# checks (`LevelTests`); four inherited export checks adapted to levelling being on by default; the suite passes (380,
+    7 for the other OS) and the web client's 112 checks pass; the Desktop's three screens rendered off screen with no problems
+    (`tools/ui-render --m3`). Going over the change again I found five issues (context audio past −1 dBFS, the web chip not read again,
+    an export's measuring not cancellable, rounding, memory), all fixed and checked again ([log](EXPERIMENT_LOG.md), 2026-12-21).
+- **Listened to:** `vol1` sounds right to me (D252).
+- **Not checked:** a levelled `.cvo` in Overlay, and whether −20 LUFS sits well beside Overlay's other sounds; the Linux candidate on the
+  Kubuntu PC.
+
+## M2 · Large projects · candidate `m2.1` · 2026-12-18
+
+On M1's candidate (`a07c40a`, D248), from the [audit](reports/M2-AUDIT-20261217.md) and screens 176 D, 177 A, 178 B and 179 A with B
+(D249), as Technical Architecture §32 describes. Candidate `artifacts/candidates/m2.1` and `m2.1-linux.tar.gz`; it carries M1.
+
+- **`m2.1`, after my first look at `m2` (D250):** in Voces the characters come first and «Por confirmar» below them, in both clients;
+  a project of many sources asked dozens of single-voice questions above my characters.
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - recognition with the plain loop's answers to the last digit: the «No es de la lista» fingerprints compared four phrases at a time
+    with SIMD and checked again in double precision, in parallel, each file read and matched once, the meter's earlier recognition only
+    when it is read;
+  - the characters' inventories by phrase, so a decision or a prepared file cuts only what is new;
+  - the Library read since a revision after a change, merged in linear time by both clients; the Desktop's table with one Reset when much
+    changed; the web client draws only the rows in view;
+  - Fuentes: a folder of more than 200 files opens folded and its list is virtualized;
+  - a folder of more than 1,000 audio and video files, or one of Clipper's library, is refused, counted first in «Añadir fuente»;
+  - one «Pausar» in the project banner for the sources' work and the extraction;
+  - Proyectos' «⋯» menu, right click and bin; a project deleted from inside is closed first.
+  - Tests: 7 new C# checks (`LargeProjectTests`); the suite (375, 7 for the other OS) and the web client's 112 Playwright checks (16 new)
+    pass; the Desktop's new screens were rendered off screen (`tools/ui-render --m2`).
+- **Live-executed** on the 70,000-clip copy, made right first ([log](EXPERIMENT_LOG.md), 2026-12-18): the first read after opening went
+  from 332 s to 4.8–4.9 s, a decision takes 0.33–0.60 s, the Desktop's reads after it 0.75–1.1 s, and a trivial call waits at most 0.65 s
+  while the Library is read. Recognition on copies of Futurama and «Rick and Mory» is unchanged phrase by phrase.
+- **Not checked:** my check of `m2.1` in both clients; the tester's project on the tester's PC; the Linux candidate; a watched folder that
+  grows past 1,000 files after it was added (not limited).
+
 ## 1.1.0 · 2026-12-13 · published
 
 N2 «Phrase composer» and the corrections after it (D211–D243), tag `v1.1.0` on `0655a06`. The signed setup (built from `ed78b85`,

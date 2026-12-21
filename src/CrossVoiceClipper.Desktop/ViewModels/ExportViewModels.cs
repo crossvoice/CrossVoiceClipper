@@ -136,9 +136,9 @@ public sealed class ExportViewModel : ObservableObject
         _shell = shell;
         _project = project;
         _refresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
-        _refresh.Tick += async (_, _) => { _refresh.Stop(); await RefreshAsync(); };
+        _refresh.Tick += async (_, _) => { _refresh.Stop(); if (!_project.Closed) await RefreshAsync(); };
         _preview = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
-        _preview.Tick += async (_, _) => { _preview.Stop(); await PreviewAsync(); };
+        _preview.Tick += async (_, _) => { _preview.Stop(); if (!_project.Closed) await PreviewAsync(); };
         ExportCommand = new RelayCommand(async () => await ExportAsync(), () => CanExport);
         CancelCommand = new RelayCommand(async () => await CancelAsync(), () => IsRunning);
         OpenFolderCommand = new RelayCommand(() => _shell.Dialogs.OpenFolder(OpenablePath()), () => _data is not null);
@@ -198,6 +198,16 @@ public sealed class ExportViewModel : ObservableObject
     public string GeneratedText => _profile is null ? "" : IsCvo ? Loc.Text("Export.Generated.CvoText")
         : Loc.Format("Export.Generated.FolderText", ("quality", ExportDisplay.Quality(_profile.Dto)), ("rate", ExportDisplay.Rate(_profile.Dto.SampleRate)));
     public string PageName => _data?.FileName is { } file ? System.IO.Path.GetFileNameWithoutExtension(file) : "";
+    // D254 (184 A): a .cvo takes the project's cover as the Profile's.
+    public ProjectItem Project => _project.Item;
+    public bool ShowsCover => IsCvo && _project.Item.Dto.Cover is not null;
+    public string ProfileName => _data?.ProfileName ?? "";
+    /// <summary>The project's cover changed, or its image arrived.</summary>
+    public void OnProjectChanged()
+    {
+        Raise(nameof(Project));
+        Raise(nameof(ShowsCover));
+    }
     public bool HasLeftOut => LeftOut.Count > 0;
     public bool HasSync => Sync.Count > 0;
     public string SyncTitle => _data?.PreviousUtc is { } when ? Loc.Format("Export.Sync.Title", ("when", ExportDisplay.InSentence(when))) : "";
@@ -322,6 +332,7 @@ public sealed class ExportViewModel : ObservableObject
         foreach (var other in Profiles.Where(p => p != card)) other.Show(false);
         Raise(nameof(IsCvo));
         Raise(nameof(IsFolder));
+        Raise(nameof(ShowsCover));
         Raise(nameof(CharacterLabel));
         PreviewSoon();
     }

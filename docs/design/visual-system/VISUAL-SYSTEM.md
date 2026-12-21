@@ -103,7 +103,7 @@ Studio pages.
 | Progress bar | 6 px, `--raised` track, accent fill; green fill when complete. |
 | Toggle and slider | Toggle on in `--active`; slider fill in accent with a light thumb. |
 | Waveform | Dark blue panel; selected range in accent with draggable handles; context outside the range in grey-blue. |
-| Project cover | Square with initials over a gradient, 96, 64 or 40 px, as Overlay's Profile covers. |
+| Project cover | Square with initials over a gradient, 96, 64 or 40 px, as Overlay's Profile covers; or the project's image, whole over `#0B1016`, with the same rounded corners (D254). |
 | Modal | Radius 10 on a dark scrim, used for multi-step dialogs. |
 
 ## 6. States and language

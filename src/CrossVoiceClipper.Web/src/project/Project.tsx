@@ -9,12 +9,16 @@
 // Biblioteca» in the hero after a finished extraction, and the Library's actions in the «⋯» menu while it shows; a clip's draft asks
 // before it is lost when the page leaves, and the browser's own warning covers closing or reloading the tab.
 // L3.6 adds «Exportación» (81 B, D166) between Biblioteca and Ajustes del proyecto, without a badge.
+// M2 (178 B, D249): with no extraction running, the sources' work under way or paused gives the hero its pill and «Pausar» or «Reanudar»
+// in «Renombrar»'s place, on every tab. «Eliminar proyecto…» from here works while the project works: the Engine closes it first.
+// M4 (183 A, D254): the hero's cover is the project's image or its initials, and opens «Editar portada» with its pencil; so does the «⋯» menu.
 // N2 (157 C, D212) adds «Compositor» between Biblioteca and Exportación, with the characters that have an inventory as its badge; the
 // Library's «Ajustar en el Compositor» opens it with that clip in the editor, and the hero says «Componiendo frases» while the pass works.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { Button, Cover, Pill, type PillKind } from '../components';
+import { ProjectCoverDialog } from '../covers/ProjectCoverDialog';
 import { bytes, dateAndTime, day } from '../display';
 import { ErrorCodes, HostEventKinds, type OpenProjectDto, type ProjectDto } from '../generated/contracts';
 import { errorTitle, libraryFolder, number, plural, t, tf, useLanguage } from '../i18n';
@@ -23,6 +27,7 @@ import { useConnection, useHostEvents } from '../live';
 import { useConfirm } from '../confirm';
 import { MoreMenu } from '../menu';
 import { DeleteProjectDialog } from '../pages/DeleteProjectDialog';
+import { DuplicateProjectDialog } from '../pages/DuplicateProjectDialog';
 import { ProjectNameDialog } from '../pages/ProjectNameDialog';
 import { SourcesTab } from '../sources/Sources';
 import { ExtractionHeroButtons, ExtractionTab } from '../extraction/Extraction';
@@ -51,7 +56,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   const { generation } = useConnection();
   const [project, setProject] = useState<ProjectDto | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
-  const [dialog, setDialog] = useState<'rename' | 'delete' | 'reextract' | null>(null);
+  const [dialog, setDialog] = useState<'rename' | 'cover' | 'duplicate' | 'delete' | 'reextract' | null>(null);
   const [failed, setFailed] = useState(false);
   const [working, setWorking] = useState<OpenProjectDto | null>(null);
   const [opened, setOpened] = useState(false);
@@ -163,7 +168,13 @@ export function ProjectPage({ projectId }: { projectId: string }) {
       <div className="panel hero">
         <div className="spread">
           <div className="row" style={{ gap: 18, minWidth: 0 }}>
-            <Cover name={project.name} size="lg" />
+            {/* D254 (183 A1): the cover opens «Editar portada»; the pencil shows under the pointer or with the focus. */}
+            {project.problemCode === null ? (
+              <button type="button" className="cover-button" onClick={() => setDialog('cover')} title={t('Project.Cover.Edit')} aria-label={t('Project.Cover.Edit')} data-testid="ProjectCover">
+                <Cover name={project.name} size="lg" project={project} />
+                <span className="cover-pencil"><Icon name="pencil" size={14} /></span>
+              </button>
+            ) : <Cover name={project.name} size="lg" />}
             <div style={{ minWidth: 0 }}>
               <div className="project-title ellipsis" data-testid="ProjectTitle">{project.name}</div>
               <div className="small secondary" style={{ margin: '3px 0 8px' }} data-testid="ProjectMeta">{meta}</div>
@@ -172,6 +183,8 @@ export function ProjectPage({ projectId }: { projectId: string }) {
                 {/* S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada»; «En espera» while another tab works. */}
                 {/* While «Proponer» runs the banner is the request's: the extraction waits paused (the GPU does one thing at a time). */}
                 {extractionState.pill && !composer.proposing && <Pill kind={extractionState.pill[1]} testId="ExtractionPill">{extractionState.pill[0]}</Pill>}
+                {/* M2 (178 B): «● Preparando 1.234 de 70.412», or «● En pausa · 1.234 de 70.412». */}
+                {extractionState.workPill && !composer.proposing && <Pill kind={extractionState.workPill[1]} testId="WorkPill">{extractionState.workPill[0]}</Pill>}
                 <ComposerHeroPill model={composer} />
                 {composing(extraction.data?.composition) && <Pill kind="info" testId="ComposingPill">{t('Extraction.Composition.Badge')}</Pill>}
                 {attention && <Pill kind="warn" testId="VoicesAttention">{t('Voices.Hero.Attention')}</Pill>}
@@ -183,9 +196,12 @@ export function ProjectPage({ projectId }: { projectId: string }) {
               ? <ComposerHeroButtons model={composer} />
               : <ExtractionHeroButtons projectId={project.id} extraction={extraction} onShowLibrary={() => setTab('library')} />}
             {/* «Renombrar» gives its place to the extraction's buttons (61 A); the «⋯» menu keeps it. */}
-            {project.problemCode === null && !extractionState.active && !composer.proposing && <Button icon="pencil" onClick={() => setDialog('rename')} testId="RenameProject">{t('Detail.Rename')}</Button>}
+            {project.problemCode === null && !extractionState.active && !extractionState.work && !composer.proposing && <Button icon="pencil" onClick={() => setDialog('rename')} testId="RenameProject">{t('Detail.Rename')}</Button>}
             <MoreMenu title={t('Project.More')} testId="ProjectMenu" items={[
-              ...(project.problemCode === null ? [{ label: t('Detail.Rename'), icon: 'pencil' as const, hint: 'F2', onClick: () => setDialog('rename') }] : []),
+              ...(project.problemCode === null ? [{ label: t('Detail.Rename'), icon: 'pencil' as const, hint: 'F2', onClick: () => setDialog('rename') },
+                { label: t('Project.Menu.EditCover'), icon: 'image' as const, onClick: () => setDialog('cover'), testId: 'ProjectMenuCover' },
+                // M5 (185 A, D253): the project goes on as it is, unless its copy is opened.
+                { label: t('Project.Menu.Duplicate'), icon: 'copy' as const, onClick: () => setDialog('duplicate'), testId: 'ProjectMenuDuplicate' }] : []),
               { label: shell.platform === 'linux' ? t('Common.OpenInFileManager') : t('Project.Menu.OpenFolder'), icon: 'external', onClick: () => void reveal(), testId: 'ProjectMenuOpenFolder' },
               // S7 (D22, D109): the Library's own actions, while it shows.
               ...(tab === 'library' ? ['separator' as const,
@@ -234,7 +250,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         </div>
       )}
       <div className="tab-body">
-        {tab === 'sources' && <SourcesTab projectId={project.id} onCountChanged={() => void refresh()} />}
+        {tab === 'sources' && <SourcesTab projectId={project.id} workPaused={extraction.data?.workPaused === true} onCountChanged={() => void refresh()} />}
         {tab === 'voices' && <VoicesTab projectId={project.id} voices={voices} onShowSources={() => setTab('sources')} />}
         {tab === 'extraction' && (
           <ExtractionTab projectId={project.id} projectName={project.name} templateName={template?.name ?? null} extraction={extraction}
@@ -242,7 +258,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         )}
         {tab === 'library' && <LibraryTab model={library} onShowExtraction={() => setTab('extraction')} onAdjust={clip => { composer.adjustClip(clip); setTab('composer'); }} />}
         {tab === 'composer' && <ComposerTab model={composer} />}
-        {tab === 'export' && <ExportTab projectId={project.id} />}
+        {tab === 'export' && <ExportTab project={project} />}
         {tab === 'settings' && <ProjectSettings projectId={project.id} projectName={project.name} onProjectChanged={() => void refresh()} onGone={gone} />}
         {tab === 'summary' && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: 18, flex: 1, minHeight: 0 }} data-testid="ProjectSummary">
@@ -284,6 +300,10 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         )}
       </div>
       {dialog === 'rename' && <ProjectNameDialog project={project} onClose={() => setDialog(null)} onDone={renamed => { setDialog(null); setProject(renamed); shell.setProjectName(renamed.name); }} />}
+      {dialog === 'cover' && <ProjectCoverDialog project={project} onClose={() => setDialog(null)} onDone={changed => { setDialog(null); setProject(changed); }} />}
+      {dialog === 'duplicate' && (
+        <DuplicateProjectDialog project={project} open onClose={() => setDialog(null)} onDone={() => {}} onOpen={copy => { setDialog(null); shell.showProject(copy.id); }} />
+      )}
       {dialog === 'delete' && <DeleteProjectDialog project={project} onClose={() => setDialog(null)} onDone={() => { setDialog(null); shell.showProjectsNow(); }} />}
       {dialog === 'reextract' && library.data && (
         <ReextractLibraryDialog projectId={project.id} projectName={project.name} library={library.data} onClose={() => setDialog(null)}

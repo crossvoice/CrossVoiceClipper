@@ -9,6 +9,27 @@
        S4's «Voces» (screen 51 A), S5's «Extracción» and «Biblioteca» (screens 61 A and 62 A; the
        «Revisión» tab is gone, D106) and S2's last tab, «Ajustes del proyecto» (screen 33 B). While
        the extraction runs or is paused, the banner shows its state and its buttons on every tab. -->
+  <UserControl.Resources>
+    <!-- D254 (183 A1): the banner's cover opens «Editar portada»; the pencil and the accent edge show under the pointer. -->
+    <Style x:Key="CoverButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Grid Background="Transparent">
+          <ContentPresenter/>
+          <Border x:Name="Edge" BorderBrush="{DynamicResource Clipper.Accent}" BorderThickness="2" CornerRadius="6" Margin="-2" Visibility="Collapsed"/>
+          <Border x:Name="Pencil" Width="28" Height="28" CornerRadius="7" Background="#D10A0A08" BorderBrush="{DynamicResource Clipper.Secondary}" BorderThickness="1"
+                  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,5,5" Visibility="Collapsed">
+            <ui:Icon Data="{x:Static ui:Icons.Pencil}" Foreground="{DynamicResource Clipper.Text}" Size="14"/>
+          </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="Visibility" Value="Visible"/><Setter TargetName="Pencil" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pencil" Property="Visibility" Value="Visible"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </UserControl.Resources>
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <Button Style="{StaticResource Clipper.Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.AutomationId="BackToProjects">
@@ -18,7 +39,10 @@
     <Border Grid.Row="1" Style="{StaticResource Clipper.Hero}">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <ui:Cover Size="96" Initials="{Binding Item.Initials}" Background="{Binding Item.CoverBrush}"/>
+        <Button Style="{StaticResource CoverButton}" Command="{Binding EditCoverCommand}" ToolTip="{l:Loc Project.Cover.Edit}" AutomationProperties.Name="{l:Loc Project.Cover.Edit}"
+                VerticalAlignment="Center" AutomationProperties.AutomationId="ProjectCover">
+          <ui:Cover Size="96" Initials="{Binding Item.Initials}" Background="{Binding Item.CoverBrush}" Image="{Binding Item.CoverImage}"/>
+        </Button>
         <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
           <TextBlock Text="{Binding Item.Name}" FontSize="{DynamicResource Clipper.ProjectTitleSize}" FontWeight="SemiBold" AutomationProperties.AutomationId="ProjectTitle"/>
           <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,8"/>
@@ -27,6 +51,9 @@
             <!-- S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada». -->
             <ui:Pill Text="{Binding Extraction.PillText}" Kind="{Binding Extraction.PillKind}" Margin="8,0,0,0" Visibility="{Binding Extraction.HasPill, Converter={x:Static ui:Converters.TrueToVisible}}"
                      AutomationProperties.AutomationId="ExtractionPill"/>
+            <!-- M2 (178 B): before «Extraer», the sources' preparation: «● Preparando 1.234 de 70.412» or «● En pausa · 1.234 de 70.412». -->
+            <ui:Pill Text="{Binding Extraction.WorkPillText}" Kind="{Binding Extraction.WorkPillKind}" Margin="8,0,0,0" Visibility="{Binding Extraction.ShowsWork, Converter={x:Static ui:Converters.TrueToVisible}}"
+                     AutomationProperties.AutomationId="WorkPill"/>
             <!-- The Compositor's request takes the extraction's place while it runs: the GPU does one thing at a time. -->
             <ui:Pill Text="{Binding Composer.RequestPillText}" Kind="{Binding Composer.RequestPillKind}" Margin="8,0,0,0" Visibility="{Binding Composer.IsProposing, Converter={x:Static ui:Converters.TrueToVisible}}"
                      AutomationProperties.AutomationId="ComposerRequestPill"/>
@@ -49,13 +76,23 @@
                   AutomationProperties.AutomationId="CancelComposerRequest">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Foreground="{DynamicResource Clipper.Error}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Cancel}"/></StackPanel>
           </Button>
+          <!-- M2 (178 B): the extraction's «Pausar» and «Reanudar» hold and release the sources' work with it. -->
           <Button Command="{Binding Extraction.PauseCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowPause, Converter={x:Static ui:Converters.TrueToVisible}}"
-                  AutomationProperties.AutomationId="PauseExtraction">
+                  ToolTip="{l:Loc Project.Work.PauseTip}" AutomationProperties.AutomationId="PauseExtraction">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.PauseLine}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Pause}"/></StackPanel>
           </Button>
           <Button Style="{StaticResource Clipper.Primary}" Command="{Binding Extraction.ResumeCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowResume, Converter={x:Static ui:Converters.TrueToVisible}}"
-                  AutomationProperties.AutomationId="ResumeExtraction">
+                  ToolTip="{l:Loc Project.Work.ResumeTip}" AutomationProperties.AutomationId="ResumeExtraction">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Play}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Resume}"/></StackPanel>
+          </Button>
+          <!-- M2 (178 B): before «Extraer», one «Pausar» or «Reanudar» for the sources' work, in «Renombrar»'s place. -->
+          <Button Command="{Binding Extraction.PauseCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowWorkPause, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  ToolTip="{l:Loc Project.Work.PauseTip}" AutomationProperties.AutomationId="PauseWork">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.PauseLine}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Project.Work.Pause}"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource Clipper.Primary}" Command="{Binding Extraction.ResumeCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowWorkResume, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  ToolTip="{l:Loc Project.Work.ResumeTip}" AutomationProperties.AutomationId="ResumeWork">
+            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Play}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Project.Work.Resume}"/></StackPanel>
           </Button>
           <!-- s8.3: a finished extraction with failed sources retries them all at once. -->
           <Button Command="{Binding Extraction.RetryFailedCommand}" Margin="0,0,10,0" Visibility="{Binding Extraction.ShowRetryFailed, Converter={x:Static ui:Converters.TrueToVisible}}"
@@ -79,6 +116,13 @@
               <ContextMenu Placement="Bottom">
                 <MenuItem Header="{l:Loc Detail.Rename}" InputGestureText="F2" Command="{Binding RenameCommand}">
                   <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Pencil}"/></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{l:Loc Project.Menu.EditCover}" Command="{Binding EditCoverCommand}" AutomationProperties.AutomationId="ProjectMenuEditCover">
+                  <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Image}"/></MenuItem.Icon>
+                </MenuItem>
+                <!-- M5 (185 A, D253). -->
+                <MenuItem Header="{l:Loc Project.Menu.Duplicate}" Command="{Binding DuplicateCommand}" AutomationProperties.AutomationId="ProjectMenuDuplicateOpen">
+                  <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Copy}"/></MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="{l:Loc Project.Menu.OpenFolder}" Command="{Binding OpenFolderCommand}">
                   <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.External}"/></MenuItem.Icon>

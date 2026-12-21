@@ -61,7 +61,8 @@ public sealed partial class ClipperEngine
     /// <summary>What the language model already answered for a file's units, by the units' content, while the
     /// Clipper runs: a paused or interrupted file goes on from it (README point 2, review 2).</summary>
     readonly Dictionary<Guid, (string Key, Dictionary<string, ClassifyMatch> Units)> _classifyMemo = [];
-    /// <summary>Clips whose translation was tried in this session, by clip and language (review 16).</summary>
+    /// <summary>Clips whose translation was tried in this session, by project, clip and language (review 16): a copy's clips have the ids of
+    /// its original's (M5).</summary>
     readonly HashSet<string> _translateTried = [];
 
     /// <summary>A file's «Modelo local» box (the prototype's model console): what the model is doing for it and
@@ -85,7 +86,8 @@ public sealed partial class ClipperEngine
     /// <summary>S9: the classifier's way of asking (D130's sentence format); answers kept under another one are not reused.</summary>
     const string ClassifierVersion = "s9-sentences";
 
-    readonly Dictionary<Guid, ItemConsole> _consoles = [];
+    /// <summary>By project too: a duplicated project (M5) has files with the original's ids.</summary>
+    readonly Dictionary<(Guid Project, Guid Item), ItemConsole> _consoles = [];
     /// <summary>Responses kept per file (the prototype kept 40 in all).</summary>
     const int ConsoleResponses = 60;
 
@@ -134,7 +136,7 @@ public sealed partial class ClipperEngine
             lock (_extractSync)
             {
                 (item, project) = (_extractItem, _extractProject);
-                if (item is { } running) previous = ConsoleOf(running).Activity;
+                if (item is { } running && project is { } of) previous = ConsoleOf(of, running).Activity;
             }
             if (item is { } loading && project is { } owner) SetActivity(owner, loading, ModelActivity.Loading);
             try { await LoadLlmAsync(cancellation).ConfigureAwait(false); }
@@ -707,7 +709,7 @@ public sealed partial class ClipperEngine
                 ["name"] = item.Name, ["published"] = stored.Count(r => r.State == ClipState.Published).ToString(CultureInfo.InvariantCulture),
                 ["pending"] = stored.Count(r => r.State == ClipState.Pending).ToString(CultureInfo.InvariantCulture),
             });
-            RaiseClips(job.ProjectId);
+            RaiseClips(job.ProjectId, ClipSelection.OfItem(job.ItemId));
 
             // Translation (D32): afterwards, never stopping the queue.
             var sourceLanguage = preparation.Language;
@@ -721,7 +723,7 @@ public sealed partial class ClipperEngine
                     if (translations.Count > 0)
                     {
                         lock (_sync) ProjectStore.SaveTranslations(ProjectFolder(job.ProjectId), translations, language);
-                        RaiseClips(job.ProjectId);
+                        RaiseClips(job.ProjectId, ClipSelection.OfItem(job.ItemId));
                     }
                 }
                 catch (Exception ex) when (ex is ClipperException or IOException)
@@ -944,14 +946,14 @@ public sealed partial class ClipperEngine
         try { stored = ProjectStore.ReadMemo(ProjectFolder(job.ProjectId), job.ItemId); }
         catch (ClipperException) { return null; }
         if (stored is null) return null;
-        RestoreConsole(stored);
+        RestoreConsole(job.ProjectId, stored);
         if (stored.Key != memoKey) return null;
         try { return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, ClassifyMatch>>(stored.Units, MemoJson); }
         catch (System.Text.Json.JsonException) { return null; }
     }
 
     /// <summary>S9: a stored box becomes the file's box when the Clipper has none for it (after a restart).</summary>
-    void RestoreConsole(ExtractionMemoRecord stored)
+    void RestoreConsole(Guid projectId, ExtractionMemoRecord stored)
     {
         StoredConsole? console;
         try { console = System.Text.Json.JsonSerializer.Deserialize<StoredConsole>(stored.Console, MemoJson); }
@@ -959,10 +961,10 @@ public sealed partial class ClipperEngine
         if (console is null) return;
         lock (_extractSync)
         {
-            if (_consoles.ContainsKey(stored.ItemId)) return;
+            if (_consoles.ContainsKey((projectId, stored.ItemId))) return;
             var box = new ItemConsole { Trimmed = console.Trimmed, Sequence = console.Sequence, Checks = console.Checks, Restored = console.Responses.Count };
             box.Responses.AddRange(console.Responses);
-            _consoles[stored.ItemId] = box;
+            _consoles[(projectId, stored.ItemId)] = box;
         }
     }
 
@@ -978,7 +980,7 @@ public sealed partial class ClipperEngine
                 // Only the memory this call works on: a file extracted again, or a whole Library, dropped it meanwhile.
                 if (!_classifyMemo.TryGetValue(job.ItemId, out var kept) || kept.Key != memoKey || !ReferenceEquals(kept.Units, memo)) return;
                 units = System.Text.Json.JsonSerializer.Serialize(kept.Units, MemoJson);
-                var box = ConsoleOf(job.ItemId);
+                var box = ConsoleOf(job.ProjectId, job.ItemId);
                 console = System.Text.Json.JsonSerializer.Serialize(new StoredConsole(box.Trimmed, box.Sequence, box.Checks, [.. box.Responses]), MemoJson);
             }
             try
@@ -993,9 +995,9 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>The box of a file; called inside <see cref="_extractSync"/>.</summary>
-    ItemConsole ConsoleOf(Guid itemId)
+    ItemConsole ConsoleOf(Guid projectId, Guid itemId)
     {
-        if (!_consoles.TryGetValue(itemId, out var console)) _consoles[itemId] = console = new ItemConsole();
+        if (!_consoles.TryGetValue((projectId, itemId), out var console)) _consoles[(projectId, itemId)] = console = new ItemConsole();
         return console;
     }
 
@@ -1003,7 +1005,7 @@ public sealed partial class ClipperEngine
     {
         lock (_extractSync)
         {
-            var console = ConsoleOf(itemId);
+            var console = ConsoleOf(projectId, itemId);
             if (console.Activity == activity) return;
             console.Activity = activity;
         }
@@ -1016,7 +1018,7 @@ public sealed partial class ClipperEngine
     {
         lock (_extractSync)
         {
-            var console = ConsoleOf(itemId);
+            var console = ConsoleOf(projectId, itemId);
             console.Responses.Add(make(++console.Sequence, console.Checks));
             if (countsCheck) console.Checks++;
             while (console.Responses.Count > ConsoleResponses)
@@ -1063,7 +1065,7 @@ public sealed partial class ClipperEngine
                         if (texts.Count >= 50) break;
                         if (c.Kind != ClipKind.Speech || c.Text.Length == 0 || c.TranslationLanguage == language) continue;
                         if (spoken.GetValueOrDefault(c.ItemId) is not { } from || from == language) continue;
-                        if (_translateTried.Add($"{c.Id}|{language}")) texts.Add((c.Id, c.Text));
+                        if (_translateTried.Add($"{projectId:N}|{c.Id}|{language}")) texts.Add((c.Id, c.Text));
                     }
                 // N2: composed lines too, from their first piece's file (review of N2).
                 lock (_extractSync)
@@ -1072,7 +1074,7 @@ public sealed partial class ClipperEngine
                         if (texts.Count >= 50) break;
                         if (c.TranslationLanguage == language || c.Pieces.Count == 0) continue;
                         if (spoken.GetValueOrDefault(c.Pieces[0].ItemId) is not { } from || from == language) continue;
-                        if (_translateTried.Add($"{c.Id}|{language}")) texts.Add((c.Id, c.Text));
+                        if (_translateTried.Add($"{projectId:N}|{c.Id}|{language}")) texts.Add((c.Id, c.Text));
                     }
             }
         }
@@ -1098,14 +1100,14 @@ public sealed partial class ClipperEngine
                     ProjectStore.SaveTranslations(folder, translations.Where(t => !Composition.IsComposedId(t.Key)).ToDictionary(), language);
                     ProjectStore.SaveComposedTranslations(folder, translations.Where(t => Composition.IsComposedId(t.Key)).ToDictionary(), language);
                 }
-                RaiseClips(projectId);
+                RaiseClips(projectId, ClipSelection.Of(translations.Keys));
             }
         }
         catch (Exception ex) when (stop.IsCancellationRequested || ex is OperationCanceledException
             || ex is ClipperException { Code: ErrorCodes.ModelsLlmLoadFailed })
         {
             // Paused or cancelled, or the language model did not load (s8.1): they are tried again later.
-            lock (_extractSync) foreach (var (id, _) in texts) _translateTried.Remove($"{id}|{language}");
+            lock (_extractSync) foreach (var (id, _) in texts) _translateTried.Remove($"{projectId:N}|{id}|{language}");
         }
         catch (Exception ex) when (ex is ClipperException or IOException)
         {
@@ -1191,10 +1193,12 @@ public sealed partial class ClipperEngine
     /// never counts below what a client kept from the one before.</summary>
     long _clipsRevision = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1000;
 
-    void RaiseClips(Guid projectId) => Raise(HostEventKinds.ClipsChanged, new Dictionary<string, string>
+    /// <summary>Tells the clients the Library changed. M2: <paramref name="scope"/> says which clips (null: it cannot say), so a client
+    /// reads only those (<see cref="GetClipsSince"/>).</summary>
+    void RaiseClips(Guid projectId, ClipSelection? scope = null) => Raise(HostEventKinds.ClipsChanged, new Dictionary<string, string>
     {
         ["project"] = projectId.ToString("D"),
-        ["revision"] = Interlocked.Increment(ref _clipsRevision).ToString(CultureInfo.InvariantCulture),
+        ["revision"] = Journal(projectId, scope).ToString(CultureInfo.InvariantCulture),
     });
 
     /// <summary>D231: what a decision answers. When it kept the same clips (an approval, a rejection, a recovery, the undo of one of them),
@@ -1203,7 +1207,7 @@ public sealed partial class ClipperEngine
     {
         var same = before.ToHashSet(StringComparer.Ordinal);
         return same.SetEquals(produced)
-            ? new ClipChangeDto(GetClips(projectId, same), produced, Partial: true)
+            ? new ClipChangeDto(GetClips(projectId, ClipSelection.Of(same)), produced, Partial: true)
             : new ClipChangeDto(GetClips(projectId), produced);
     }
 
@@ -1221,16 +1225,11 @@ public sealed partial class ClipperEngine
 
     /// <summary>Stops the running file when it belongs to the source being removed (a range or language change
     /// needs no stop: the identity check stores nothing stale).</summary>
-    void CancelExtractionOf(Guid? sourceId, string? folder)
+    void CancelExtractionOf(Guid projectId, Guid sourceId, string folder)
     {
         Guid? item;
-        lock (_extractSync) item = _extractItem;
-        if (item is null) return;
-        if (sourceId is not null && folder is not null)
-        {
-            var data = ProjectStore.ReadSources(folder);
-            if (data.Items.FirstOrDefault(i => i.Id == item)?.SourceId != sourceId) return;
-        }
+        lock (_extractSync) item = _extractProject == projectId ? _extractItem : null;
+        if (item is null || ProjectStore.ReadSources(folder).Items.FirstOrDefault(i => i.Id == item)?.SourceId != sourceId) return;
         CancelExtraction();
     }
 
@@ -1245,11 +1244,17 @@ public sealed partial class ClipperEngine
             var folder = project.Folder;
             var data = ProjectStore.ReadSources(folder);
             var r = RecognitionFor(projectId, folder, data);
+            // M2: the meter's earlier recognition (D93) is worked out beside the characters' inventories, both long on a large project;
+            // nothing else touches it until the voices below.
+            var earlier = r.PreviousPending ? Task.Run(() => r.Previous) : null;
+            CompositionDto? composition;
+            try { composition = CompositionOf(projectId, project, r); }
+            finally { earlier?.GetAwaiter().GetResult(); }
             var extractions = ProjectStore.ReadExtractions(folder).ToDictionary(e => e.ItemId);
             var counts = ProjectStore.CountClipsByItem(folder);
             var scopes = ReadReextractScopes(folder);
             Dictionary<Guid, int> responses;
-            lock (_extractSync) responses = _consoles.ToDictionary(c => c.Key, c => c.Value.Responses.Count);
+            lock (_extractSync) responses = _consoles.Where(c => c.Key.Project == projectId).ToDictionary(c => c.Key.Item, c => c.Value.Responses.Count);
             var run = ReadRun(folder);
             Guid? runningItem;
             ExtractionStage runningStage;
@@ -1260,6 +1265,17 @@ public sealed partial class ClipperEngine
             var items = new List<ExtractionItemDto>();
             int published = 0, pending = 0, prepared = 0, extracted = 0;
             long remainingSpeech = 0;
+            // M2 (178 B): the banner's sources work: the files the project uses, and whether any is still to be copied or prepared.
+            int files = 0;
+            var sourcesBusy = false;
+            foreach (var source in data.Sources)
+            foreach (var item in Visible(data, source.Id))
+            {
+                files++;
+                if (sourcesBusy || item.State == SourceItemState.Failed || r.Current.Contains(item.Id)) continue;
+                sourcesBusy = item.State != SourceItemState.Ready
+                    || PreparationOf(projectId, source, item, r.Preparation(item.Id), true).State is not (PreparationState.Failed or PreparationState.Prepared);
+            }
             foreach (var source in data.Sources)
             foreach (var item in Visible(data, source.Id))
             {
@@ -1274,7 +1290,7 @@ public sealed partial class ClipperEngine
                 {
                     stage = ExtractionStage.Preparing;
                     // 61 A: the Preparar line fills with the preparation's own progress.
-                    var (state, preparing, _) = PreparationOf(source, item, r.Preparation(item.Id), true);
+                    var (state, preparing, _) = PreparationOf(projectId, source, item, r.Preparation(item.Id), true);
                     // Null while it waits for its turn: 61 A says it is queued for preparation.
                     percent = state is PreparationState.Transcribing or PreparationState.AnalyzingVoices or PreparationState.DetectingSounds ? preparing ?? 0 : null;
                 }
@@ -1319,8 +1335,9 @@ public sealed partial class ClipperEngine
             // A language model that did not load is said, but «Extraer» tries it again (review of s8.1).
             var canStart = blocked is null || blocked.StartsWith("llm", StringComparison.Ordinal);
             return new ExtractionDto(projectId, run, canStart, blocked, prepared, extracted, published, pending, left, voices,
-                active.Count, NoiseReductionFor(folder), items, CompositionOf(projectId, project, r),
-                long.TryParse(ProjectStore.ReadSetting(folder, WorkedKey), NumberStyles.Integer, CultureInfo.InvariantCulture, out var worked) ? worked / 1000.0 : 0);
+                active.Count, NoiseReductionFor(folder), items, composition,
+                long.TryParse(ProjectStore.ReadSetting(folder, WorkedKey), NumberStyles.Integer, CultureInfo.InvariantCulture, out var worked) ? worked / 1000.0 : 0,
+                WorkPaused(folder), files, sourcesBusy);
         }
     }
 
@@ -1335,6 +1352,8 @@ public sealed partial class ClipperEngine
             if (!dto.CanStart) throw new ClipperException(ErrorCodes.ExtractionNotReady, dto.Blocked ?? "", ClipperException.Arg("reason", dto.Blocked ?? ""));
             var folder = ProjectFolder(projectId);
             ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
+            // M2 (178 B): «Extraer» starts the project's paused work again.
+            ClearWorkPause(folder);
             ProjectStore.WriteSetting(folder, "extraction_started_utc", _time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture));
             ProjectStore.WriteSetting(folder, WorkedKey, "0");
             Log(DiagnosticLevels.Info, EventCodes.ExtractionStarted, ClipperException.Arg("project", projectId.ToString("D")));
@@ -1421,7 +1440,7 @@ public sealed partial class ClipperEngine
                         _extractAttempts.Remove(id);
                         _extractRetryAfter.Remove(id);
                         _classifyMemo.Remove(id);
-                        _consoles.Remove(id);
+                        _consoles.Remove((projectId, id));
                     }
                     failed.Add(id);
                 }
@@ -1462,7 +1481,7 @@ public sealed partial class ClipperEngine
                 _extractAttempts.Remove(itemId);
                 _extractRetryAfter.Remove(itemId);
                 _classifyMemo.Remove(itemId);
-                _consoles.Remove(itemId);
+                _consoles.Remove((projectId, itemId));
             }
         }
         RaiseExtraction(projectId);
@@ -1478,15 +1497,15 @@ public sealed partial class ClipperEngine
         {
             var project = Readable(Find(RequireRoot(), projectId));
             bool known;
-            lock (_extractSync) known = _consoles.ContainsKey(itemId);
+            lock (_extractSync) known = _consoles.ContainsKey((projectId, itemId));
             // S9: the box of a file paused before a restart comes back with its answers.
             if (!known)
                 try { stored = ProjectStore.ReadMemo(project.Folder, itemId); }
                 catch (ClipperException) { }
         }
-        if (stored is not null) RestoreConsole(stored);
+        if (stored is not null) RestoreConsole(projectId, stored);
         lock (_extractSync)
-            return _consoles.TryGetValue(itemId, out var console)
+            return _consoles.TryGetValue((projectId, itemId), out var console)
                 ? new ExtractionConsoleDto(projectId, itemId, console.Activity, console.Trimmed, console.Responses.ToList(), console.Restored)
                 : new ExtractionConsoleDto(projectId, itemId, ModelActivity.Idle, false, []);
     }
@@ -1496,12 +1515,12 @@ public sealed partial class ClipperEngine
     /// its clips only, with the counters and choices of the whole Library.</summary>
     public ClipLibraryDto GetClips(Guid projectId) => GetClips(projectId, null);
 
-    ClipLibraryDto GetClips(Guid projectId, IReadOnlySet<string>? only)
+    ClipLibraryDto GetClips(Guid projectId, ClipSelection? only, long? known = null)
     {
         lock (_sync)
         {
             // Read first: a «clips.changed» with this revision or an older one is already in this answer (D231).
-            var revision = Interlocked.Read(ref _clipsRevision);
+            var revision = known ?? Interlocked.Read(ref _clipsRevision);
             var project = Readable(Find(RequireRoot(), projectId));
             var folder = project.Folder;
             var data = ProjectStore.ReadSources(folder);
@@ -1517,7 +1536,9 @@ public sealed partial class ClipperEngine
             var items = data.Items.ToDictionary(i => i.Id);
             var sources = data.Sources.ToDictionary(s => s.Id);
             var language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
-            var list = clips.Select(c =>
+            // M2: a partial answer builds only the clips it holds; the counters and choices come from every record.
+            var shownClips = only is null ? clips : clips.Where(c => only.Includes(c.Id, c.ItemId, composed: false)).ToList();
+            var list = shownClips.Select(c =>
             {
                 items.TryGetValue(c.ItemId, out var item);
                 var source = item is null ? null : sources.GetValueOrDefault(item.SourceId);
@@ -1537,16 +1558,21 @@ public sealed partial class ClipperEngine
             lock (_extractSync) running = _reclassify;
             // N2: composed clips sit in the same list, marked (156 A).
             var composedClips = ComposedClips(projectId, folder, voices, categories, language, clips, data, only);
-            list.AddRange(composedClips);
+            list.AddRange(only is null ? composedClips : composedClips.Where(c => only.Includes(c.Id, c.ItemId, composed: true)));
+            // Every clip, real then composed, as the counters and the filters' choices see it.
+            var every = clips.Select(c => (c.State, c.VoiceId, c.CategoryId))
+                .Concat(composedClips.Select(c => (c.State, c.VoiceId, c.CategoryId))).ToList();
             var characterChoices = voices.Values.OrderBy(v => v.Position).Select(v => new ClipOptionDto(v.Id.ToString("D"), v.Name, 0)).ToList();
             var categoryChoices = active.Select(c => new ClipCategoryChoiceDto(c.Id, c.Name, c.Kind)).ToList();
-            var voiceOptions = list.Where(c => c.VoiceId is not null).GroupBy(c => c.VoiceId!.Value)
-                .Select(g => new ClipOptionDto(g.Key.ToString("D"), g.First().VoiceName ?? "", g.Count())).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-            var categoryOptions = list.Where(c => c.CategoryId is not null).GroupBy(c => c.CategoryId!)
+            var voiceOptions = every.Where(c => c.VoiceId is not null).GroupBy(c => c.VoiceId!.Value)
+                .Select(g => new ClipOptionDto(g.Key.ToString("D"), voices.TryGetValue(g.Key, out var voice) ? voice.Name : "", g.Count()))
+                .OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            var categoryOptions = every.Where(c => c.CategoryId is not null).GroupBy(c => c.CategoryId!)
                 // A category no longer in the template has no name: the Desktop shows it as retired (review 10).
-                .Select(g => new ClipOptionDto(g.Key, g.First().CategoryName ?? "", g.Count())).OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
-            return new ClipLibraryDto(projectId, list.Count(c => c.State != ClipState.Rejected), list.Count(c => c.State == ClipState.Published),
-                list.Count(c => c.State == ClipState.Pending), only is null ? list : list.Where(c => only.Contains(c.Id)).ToList(), voiceOptions, categoryOptions, list.Count(c => c.State == ClipState.Rejected),
+                .Select(g => new ClipOptionDto(g.Key, categories.TryGetValue(g.Key, out var category) ? category.Name : "", g.Count()))
+                .OrderBy(o => o.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            return new ClipLibraryDto(projectId, every.Count(c => c.State != ClipState.Rejected), every.Count(c => c.State == ClipState.Published),
+                every.Count(c => c.State == ClipState.Pending), list, voiceOptions, categoryOptions, every.Count(c => c.State == ClipState.Rejected),
                 dueClips.Count, running is { } r && r.ProjectId == projectId ? new ReclassifyProgressDto(r.Done, r.Total) : null,
                 characterChoices, categoryChoices, activeModel, dueModels, dueCategories, ReadProcessing().ClipMaxSeconds * 1000L,
                 composedClips.Count(c => c.State != ClipState.Rejected), revision);
@@ -1584,16 +1610,16 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>A piece of a clip's master as raw 48 kHz mono 16-bit samples, at most 30 s (like S4's source
-    /// audio, D89); empty past its end.</summary>
+    /// audio, D89); empty past its end. D251: levelled when the project evens out its clips, so both clients hear it so.</summary>
     public byte[] ReadClipAudio(Guid projectId, string clipId, long startMs, long lengthMs)
     {
         string path;
+        bool level;
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var master = Composition.IsComposedId(clipId) ? ProjectStore.ReadComposedClip(folder, clipId)?.MasterFile : ProjectStore.ReadClip(folder, clipId)?.MasterFile;
-            if (master is null) throw new ClipperException(ErrorCodes.ClipNotFound, clipId, ClipperException.Arg("id", clipId));
-            path = Path.Combine(folder, master.Replace('/', Path.DirectorySeparatorChar));
+            path = MasterPath(folder, clipId);
+            level = LevelFor(folder);
         }
         try
         {
@@ -1606,6 +1632,7 @@ public sealed partial class ClipperEngine
             var bytes = new byte[length];
             stream.Position = dataStart + from;
             stream.ReadExactly(bytes);
+            if (level) ClipLevel.Apply(bytes, _levels.GainOf(path));
             return bytes;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or EndOfStreamException)

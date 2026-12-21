@@ -89,7 +89,7 @@ public sealed partial class ClipperEngine
     public ProjectSourcesDto SetItemsExcluded(Guid projectId, Guid sourceId, SourceItemsExcludeRequest request)
     {
         var ids = (request.ItemIds ?? []).ToHashSet();
-        if (request.Excluded) StopWorkOf(ids);
+        if (request.Excluded) StopWorkOf(projectId, ids);
         ProjectSourcesDto dto;
         lock (_sync)
         {
@@ -138,7 +138,7 @@ public sealed partial class ClipperEngine
     public ProjectSourcesDto RemoveItems(Guid projectId, Guid sourceId, SourceItemsRequest request)
     {
         var ids = (request.ItemIds ?? []).ToHashSet();
-        StopWorkOf(ids);
+        StopWorkOf(projectId, ids);
         string? aside;
         ProjectSourcesDto dto;
         lock (_sync)
@@ -187,17 +187,17 @@ public sealed partial class ClipperEngine
         return dto;
     }
 
-    /// <summary>Stops the acquisition, preparation or extraction running on one of these files.</summary>
-    void StopWorkOf(IReadOnlySet<Guid> ids)
+    /// <summary>Stops the acquisition, preparation or extraction running on one of these files of the project.</summary>
+    void StopWorkOf(Guid projectId, IReadOnlySet<Guid> ids)
     {
-        foreach (var id in ids) CancelJobOf(null, id);
+        foreach (var id in ids) CancelJobOf(projectId, null, id);
         CancellationTokenSource? prepare = null;
         lock (_prepareSync)
-            if (_prepareJob is not null && _prepareItem is { } preparing && ids.Contains(preparing)) prepare = _prepareJob;
+            if (_prepareJob is not null && _prepareProject == projectId && _prepareItem is { } preparing && ids.Contains(preparing)) prepare = _prepareJob;
         try { prepare?.Cancel(); }
         catch (ObjectDisposedException) { }
         bool extracting;
-        lock (_extractSync) extracting = _extractItem is { } item && ids.Contains(item);
+        lock (_extractSync) extracting = _extractProject == projectId && _extractItem is { } item && ids.Contains(item);
         if (extracting) CancelExtraction();
     }
 }

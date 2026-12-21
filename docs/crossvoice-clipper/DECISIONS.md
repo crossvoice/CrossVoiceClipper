@@ -2827,3 +2827,154 @@ From the [M1 mockups](../design/m1-recommended-model-20261217/README.md):
 
 Alternatives considered: 172 B (a band in the active-model strip) and C (a chip and the loaded state); 173 B (two choices side by
 side); 174 A (a warning above the list); 175 B (a band in Projects) and C (only in Models, with a dot in the menu).
+
+## D248 · 2026-12-17 · M2 opens for large projects, on M1's candidate
+
+A tester's project with about 70,000 clips loads its Library very slowly, and a folder of tens of thousands of audio files added as a
+source (another project's clips folder, on the tester's PC and on mine) kept a project busy with no way to pause it. On a synthetic
+copy ten times my Futurama copy, opening the project held the Engine 42.6 s to recognize the voices, and again after some decisions;
+the Library's answer is 49.5 MB (EXPERIMENT_LOG, 2026-12-17). So M2 opens now, on M1's candidate (`a07c40a`) before M1 is accepted,
+since the tester checking M1 is the one with the large project:
+
+- **Speed:** recognition, the Library and the Desktop's table keep up with a project ten times larger, measured with D231's run.
+- **Folders:** a very large folder, or one inside Clipper's library, is not added without a word; the work on the sources can be
+  paused; a project can be deleted from Proyectos without a hidden key, and from inside while it works.
+- **Screens first** (D52): 176–179, both catalogs.
+
+M1's acceptance stays its own step; M2's candidate carries M1.
+
+## D249 · 2026-12-17 · M2's screens and targets: 176 D, 177 A, 178 B, 179 A with B
+
+From the [M2 mockups](../design/m2-large-projects-20261217/README.md) and the [audit](reports/M2-AUDIT-20261217.md) §4:
+
+- **176 D:** a folder of more than 1,000 audio and video files is not added. «Añadir fuente» counts the folder and, above 1,000,
+  says «Esta carpeta tiene demasiados archivos» with the limit, a subfolder or «Archivos» in parts as the way forward, and only
+  «Cancelar» and «Elegir otra carpeta…». I chose not to allow it rather than any of A, B or C, so D was drawn after them.
+- **177 A:** a folder inside Clipper's library (its root or any project's folder) is refused with what it holds, for example the
+  clips of «Rick and Mory», with only «Cancelar» and «Elegir otra carpeta…».
+- **178 B:** one «Pausar» in the project banner, on every tab, pauses the work on the sources and the extraction together;
+  «Reanudar» undoes it.
+- **179 A with B:** Proyectos gets a ⋯ button at the end of each row and the same menu on a right click, with a bin on the hovered
+  row: «Abrir», «Renombrar», «Abrir carpeta en el Explorador», «Eliminar proyecto…».
+- **Targets** on the 70,000-clip copy, Release, this PC, with D231's run: opening the project within 5 s; a decision within 1 s and
+  the Desktop's reads after it within 2 s; a trivial call never waiting more than 1 s while the Library is read.
+
+Alternatives considered: 176 A (confirm), B (added paused) and C (only the first 500); 177 B (warned, then allowed); 178 A (in
+Fuentes) and C (per folder); limits of 2,000 and 5,000 files; tighter targets (2 s, 0.5 s, 1 s).
+
+## D250 · 2026-12-18 · In Voces, «Personajes» comes before «Por confirmar»
+
+Trying candidate `m2` on a project of 147 prepared files, dozens of single-voice questions (D85) filled «Por confirmar» and pushed my
+characters out of sight. With many sources each file that is nearly one voice no character recognizes asks once, so the list grows with
+the project. The left panel now shows «Personajes» first and «Por confirmar» («Muestras por asignar» and the questions) below it, in
+both clients. This supersedes my s4.2 note in D91 («Por confirmar» above «Personajes»). Which entry is selected when the tab opens does
+not change. No mockups: the screen keeps its two groups, swapped.
+
+Alternatives considered: one row «Archivos de una sola voz» under «Muestras por asignar» that goes through the questions one by one; the
+first 5 questions with the rest folded behind «Ver las N restantes».
+
+## D251 · 2026-12-21 · One loudness for the clips (180 A), on by default
+
+Going through my published clips, some samples sounded much louder than others. Composed lines even out their own pieces (D222), but
+nothing evened out one clip against another: the [measurement](reports/M3-LOUDNESS-20261221.md) found 25 dB between the quietest and
+the loudest tenth of the fixture clips, and 17 dB in a test copy of my Mandalorian Library. From the
+[M3 mockups](../design/m3-clip-loudness-20261221/README.md) I chose 180 A:
+
+- **Automatic, a setting.** «Igualar el volumen de los clips» («Even out the volume of clips», the words Overlay uses for its own
+  switch) sits beside noise reduction in Ajustes → Procesado, and each project follows it or sets its own in «Ajustes del proyecto»,
+  as D14 does for noise reduction.
+- **Heard and exported.** The Library and the Compositor's preview play every clip levelled, and every export writes it so: audio
+  folders, WAV 48 kHz too (no longer a copy of the master while levelled), and the `.cvo`.
+- **The rule (sheet 181).** Each clip's integrated loudness, as BS.1770-4 measures it (Overlay's own measurement), is brought to
+  −20 LUFS, at most 24 dB up, down without limit, and never past a sample peak of −1 dBFS. −20 LUFS is the highest target about nine
+  clips in ten reach without a limiter.
+- **A gain, not new masters.** The masters stay as they were cut (D20), so switching it off brings every clip back as it was.
+- **Every clip, old and new.** Clips already published are levelled in the Library at once; the next export writes the audio folders
+  and the `.cvo` again, keeping names and numbers (D118). A `.cvo` already imported into Overlay stays as it was until it is exported
+  and imported again.
+- **On by default**, in the projects I already have too.
+- The Library's detail says by how much, «Volumen igualado · +21 dB», and context audio plays with the clip's own gain.
+
+Alternatives considered: 180 B (a volume per clip in the editor as well) and 180 C (only when exporting); levelling only the clips
+cut from now on; off by default, as Overlay's own switch; −16 LUFS, Overlay's target, which most clips reach only with a limiter, and
+−23 LUFS.
+
+## D252 · 2026-12-21 · M3 is done: one loudness for the clips
+
+I listened to candidate `vol1`, and the evened-out volume sounds right. D251's rule stays as it is: −20 LUFS, at most 24 dB up, a sample
+peak at most −1 dBFS, on by default. Not covered by this: a levelled `.cvo` played in Overlay beside its other sounds, and the Linux
+candidate on the Kubuntu PC.
+
+## D253 · 2026-12-21 · Duplicating a project by parts (185 A, 186 A)
+
+Trying another template on the same episodes meant a new project: adding the sources, waiting for their audio copies and their
+transcription, and confirming every voice again. From the [M5 mockups](../design/m5-duplicate-project-20261221/README.md) I chose:
+
+- **185 A:** «Duplicar…» in the row's «⋯» menu, its right click and the open project's «⋯» opens a dialog with the copy's name and
+  one mark per part, each saying what it carries and how much there is:
+  - «Fuentes»: the files, folders and links with their audio copies, range, track, language and preparation, and the files left out; a
+    watched folder is watched in both projects;
+  - «Ajustes del proyecto»: the template and its switches, the cover (D254), noise reduction, «Igualar el volumen de los clips» and
+    composition. Without them the copy's template is chosen in the same row and the rest follows Ajustes;
+  - «Voces confirmadas»: the characters with their strictness, references and answers. They go only with their sources: without
+    «Fuentes» they cannot be marked;
+  - «Clips de la Biblioteca»: the clips with their review and the Compositor's lines. Off at first, and it needs the other three.
+- **Never copied:** the exports and their numbering.
+- **186 A:** the dialog shows the copy's progress with «Cancelar», and ends with what the copy has, «Cerrar» and «Abrir la copia».
+- **Disk:** on one drive both projects share the audio copies' files, so a copy takes about the size of its database; on a drive that
+  cannot share them they are copied whole, and the dialog says how much.
+
+Alternatives considered: 185 B (by purpose) and C (inside «Crear proyecto»); the clips always left out, or marked at first; 186 B (the
+copy as a row of Proyectos while it is made); 187 A and B (the voices without their sources, with or without a piece of audio for each
+reference).
+
+## D254 · 2026-12-21 · The Library's grid and project covers (182 B, 183 A, 184 A)
+
+M4, two small changes to the interface, from the [M4 mockups](../design/m4-library-covers-20261221/README.md):
+
+- **182 B, the Library's grid.** «Publicados por categoría» is a panel of its own under the clip editor, in Clipper's look and always in
+  sight: Exportación's grid is the quickest way I have to see how many variants each category has. It counts what a `.cvo` would hold,
+  published clips with a character and a category switched on in the project, and follows the character filter: one character's, or
+  everyone's together. A click on a category filters the Library by it, exactly as its list does, and the list is where the filter is
+  taken off.
+- **The editor's actions higher up.** «Guardar cambios», «Aprobar y siguiente», «Saltar» and «Rechazar» sit just below Personaje and
+  Categoría, near «Escuchar», «Dividir aquí» and «Unir con el siguiente», instead of at the bottom of the panel.
+- **183 A, a cover for each project, as Overlay's Profiles have.** A pencil on the banner's cover and «Editar portada…» in both «⋯» menus
+  open a panel that takes a PNG or JPEG image chosen, dropped or pasted, frames it by dragging and zooming, and shows how it will look.
+  «Quitar portada» goes back to the initials.
+- **184 A, the cover goes in the `.cvo`.** Every `.cvo` of a project with a cover carries it as the Profile's cover, the same for all its
+  characters; Overlay can change it or take it off. This amends D46 for the cover: without one, the `.cvo` stays as it was.
+
+Alternatives considered: 182 A (Exportación's own cells inside the editor's panel) and C (category chips with their counts); 183 B (the
+file dialog and a cut by the center, without a panel) and C (a group in «Ajustes del proyecto»); 184 B (a switch in Exportación) and C
+(no cover in the `.cvo`).
+
+## D258 · 2026-12-21 · M4 is done: the Library's grid and project covers
+
+I tried candidate `m4` and it is right as it is. D254 stays: the grid of published clips by category under the Library's editor, the
+decision just below Personaje and Categoría, a project's cover, and that cover in every `.cvo`. Not covered by this: a `.cvo` with its
+cover imported in Overlay by hand, a photo from a phone or an image pasted from a browser in the Desktop, and the Linux candidate on the
+Kubuntu PC.
+
+## D259 · 2026-12-21 · The language model's extra memory: 1 GB, and a choice in Modelos (202 A)
+
+llama-server keeps the prompts it has already read in system memory, up to 8,192 MiB by default, and Clipper left it at that. That
+memory fills up in every extraction, mostly with checks, of which only the short start they all share is used again, and on a 32 GB PC it
+competes with the part of Qwen4 that stays in system memory (D244).
+
+- **1 GB for every model.** Against 8 GB it frees 6 to 7 GiB. With Qwen4's experts in system memory it saves about 40 s of the 888 s an
+  extraction's classification takes without it, and 8 GB about 61 s; with the model whole on the card the difference is 2 % or less.
+- **«Memoria extra» in Modelos,** the second line of the active model's strip: Nada, 1, 2, 4 or 8 GB, for whichever model is active. A
+  loaded model keeps the memory it was loaded with until its next load, and the line says so; nothing running is stopped.
+- Its text says what each side gives: more memory classifies a little faster, less leaves more RAM for other programs.
+- The value changes a few answers (10 to 38 of 460 in the measurement) with no clear direction, so two measurements are only comparable
+  with the same value.
+
+Alternatives considered: no extra memory, or 8 GB as until now; a row in Ajustes (201 A, B and C); a row of its own under the models (202 B);
+a list next to the graphics card (202 C).
+
+## D260 · 2026-12-21 · M5 is done: duplicating a project
+
+Candidate `m5` is right as it is. D253 stays: a copy by parts, with the clips apart and off at first, its progress in the dialog, and voices only
+with their sources. Not covered by this: a library on a drive that cannot share files between projects, a full disk on Linux, and the Linux
+candidate on the Kubuntu PC.

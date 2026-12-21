@@ -10,8 +10,286 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-21 · M5: candidate `m5`
 
+- **Built** for Windows and Linux with `Build-Candidate.ps1 -Name m5 -SkipTests`, on M4's tree with M5 and «Memoria extra» (D259), nothing
+  committed; then the suite on that Release build in four parts, two at a time: 403 passed, 0 failed, 7 for the other OS. Nothing under
+  `src` or `tests` changed from the build to the end of the checks.
+- **The candidate itself:** its Host, on an isolated data folder with the S8 check's copy of my Mandalorian project (707 clips, no audio
+  copies), duplicated it without its clips in 0.3 s and with them in 1.0 s: the masters and the cover the same byte for byte, a name already
+  used refused, the original unchanged and nothing else left in the library. Of the web client's checks, those of duplicating, covers,
+  Proyectos, the Library's grid, the project, Modelos, the recommended model and memory passed against the candidate's own page with Firefox.
+- **Evidence:** `.local/m5/candidate` (`s1` to `s4`, `w1`, `w2`, `check.py` with its log).
+- **Limits:** the Linux build was not run; the Desktop's window was not opened.
 
+## 2026-12-21 · M5: duplicating a project, built in both clients
+
+- **Why:** D253 (185 A, 186 A).
+- **Change:** `ClipperEngine.Duplicate` and `ProjectStore.Duplicate` (the copy made aside, the audio shared on disk, the database copied as it
+  is at one moment and left with the parts chosen), three calls of the Host, «Duplicar…» and its dialog in both clients (Technical
+  Architecture §35).
+- **Checks:** 17 new C# checks (`DuplicateTests`); the suite in Debug, in four parts at the same time: 403 passed, 0 failed, 7 for the other OS.
+  The web client's checks with Firefox: 122 passed (4 new, and 2 of «Memoria extra»); the two of Voces that play a video failed first,
+  because the copy of the tree they ran on lacked `moment-video.webm`, which Git ignores, and passed with it. The Desktop's screens off
+  screen in both languages with no problems (`--m5`, and `--m2`, whose menu has one more entry).
+- **Going over the change again** I found these, all fixed, most with a check of their own:
+  - a copy's files have the original's ids, and the running copy, preparation and extraction were known only by them: with both projects
+    open in two tabs, the copy showed the original's progress, and excluding, removing or changing the language of a file in the copy
+    stopped the original's work on it. They are now known by project too, and so are the translations already tried;
+  - the whole database was copied inside the Engine's lock, and after a rename in the middle so were all the files left: the database now
+    goes 8 MB at a time outside it and only its end inside, and the files are taken from the new folder;
+  - a master being written at that moment could end the copy with an error, or that write;
+  - what a cancelled copy could not delete stayed until the next start (now also the next copy takes it away), and closing Clipper did not
+    stop a copy;
+  - a copy with the clips made while a request to the Compositor held the extraction stayed paused, and the usual copy lost the speed
+    learnt from its files (D227);
+  - Enter at the end closed the web's dialog instead of opening the copy, as the Desktop does;
+  - without a check of their own: a failure just after the copy took its name said that there was no copy, a late progress event could
+    bring the Desktop's progress back after an error, and a full disk was not recognized as such on Linux.
+- **Live, on test copies** (`CrossVoiceClipper.Tests --live-duplicate`, Release; `.local/futurama-exp` and M2's enlarged `.local/big-perf`), three
+  rounds with the PC otherwise quiet, making a trivial call to the Engine every few milliseconds meanwhile:
+
+  | Copy | Time | Disk | A trivial call waited at most |
+  | --- | --- | --- | --- |
+  | Futurama, without its clips | 0.67–0.81 s | 144 MB | 10 ms |
+  | Futurama, with its clips | 4.0–6.1 s | 1.9–2.0 GB | 22 ms |
+  | Enlarged (1,580 files, 68,420 clips), without its clips | 4.9–5.6 s | 1.2 GB | 12 ms |
+
+  With the whole database copied inside the Engine's lock, as it was at first, the same copies made a call wait 226 ms, 195 ms and 2.4 s. Each
+  time: every phrase recognized as in the original (64,232 and 642,320), the 158 audio copies shared, the same Library of 7,290 clips when
+  they go, and after deleting the copy the original the same file by file. With the language model loaded partly in system memory at the
+  same time, the copies took several times longer (5.7 s, 39 s and 7.1 s) and a call still waited 18 ms at most.
+- **Evidence:** `.local/m5` (`suite2`, `web2-1` to `web2-4`, `web2-voices`, `ui`, `ui-m2`, `live2-futurama`, `live2-big`; the first run in `suite`,
+  `web`, `web-1` to `web-3`, `live-futurama`, `live-big`).
+- **Limits:** no dialog used by hand; a drive that cannot share files is a test switch; the Linux build was not run. The disk taken is the
+  drive's free space before and after, so anything else that writes meanwhile counts too.
+
+## 2026-12-21 · «Memoria extra» in Modelos, built in both clients (D259)
+
+- **Why:** the measurement below; 1 GB unless changed, and a place to change it (202 A).
+- **Change:** `--cache-ram` always given to llama-server; the choice kept in the application's database, read when a load starts and
+  recorded in `models.llm_loaded`; `/api/models/extra-memory`; the second line of the active model's strip in both clients, which says so
+  while a loaded model still uses another amount (Technical Architecture §8).
+- **Checks**, on one tree with M5: the C# suite in Debug in four parts, 403 passed, 0 failed, 7 for the other OS (1 new here); the web
+  client's 122 checks with Firefox (2 new here: the default, a loaded model keeping its own, the choice after a reload and after «Nada»), two
+  of Voces repeated with a video file that copy of the tree lacked; the Desktop's Modelos off screen in both languages with no problems
+  (`--m1`: 1 GB, 8 GB and back, read again from the Host).
+- **Evidence:** `.local/evidence/m1-extra-memory-20261221/`, `.local/m5/suite2`, `.local/m5/web2-*.log`, `.local/m5/ui-m1`.
+- **Live-executed:** the real 4B loaded by Clipper's Engine three times, reading llama-server's own command line: `--cache-ram 1024` on a
+  new PC; 4 GB chosen while it was loaded left it running with 1,024; the next loads had 4096 and, with «Nada», 0. 13 s in all.
+- **Limits:** no extraction ran in that check; not tried by hand in either client; not on Linux nor on a card with 8 GB.
+
+## 2026-12-21 · llama-server's prompt cache, `--cache-ram` (measured)
+
+- **Why:** llama-server keeps the prompts it swaps out in system memory, up to 8,192 MiB, and Clipper did not set it. M1's kept logs
+  suggested that it fills up, and on a 32 GB PC with Qwen4's experts in system memory (D244) those 8 GB compete with the model.
+- **What:** `--live-classify-models` on S5's data with `--cache-ram` at 0, 1,024 and 8,192, for the IQ2_M whole on the card, the IQ2_M with
+  `--cpu-moe` at context 8,192, and the 4B. The bench classified 20 lines at a time (`chunk=20`), as an extraction does: with one call
+  for the 180 clips, as before, the cache could help 7 times instead of 32.
+- **Identity:** commit `a07c40a` built apart, plus that change; llama.cpp b13030 of `.local/live-s5/data/models`; RTX 5090; 32 GB of
+  system memory.
+- **Result** (fixture-tested, live-executed, not listened to):
+
+  | Run | `--cache-ram` | Server's private memory | Peak working set | Classify time, as measured | Saved by the cache, worked out | Published right / wrong | Excerpts published / review |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | IQ2_M on the card | 0 | 15.2 GiB | 14.5 GiB | 224 s | — | 67 / 14 | 34 / 23 |
+  | | 1,024 | 15.7 GiB | 15.6 GiB | 239 s | 2 s | 67 / 14 | 37 / 16 |
+  | | 8,192 | 22.5 GiB | 19.8 GiB | 207 s | 4 s | 65 / 15 | 33 / 16 |
+  | IQ2_M, experts in memory | 0 | 3.6 GiB | 13.8 GiB | 888 s | — | 69 / 17 | 35 / 15 |
+  | | 1,024 | 4.3 GiB | 14.9 GiB | 901 s | 40 s | 69 / 17 | 36 / 17 |
+  | | 8,192 | 10.9 GiB | 19.4 GiB | 1,016 s | 61 s | 67 / 15 | 37 / 11 |
+  | 4B on the card | 0 | 3.5 GiB | 2.9 GiB | 144 s | — | 68 / 33 | 62 / 95 |
+  | | 1,024 | 4.4 GiB | 4.1 GiB | 147 s | 0 s | 68 / 36 | 69 / 92 |
+  | | 8,192 | 10.6 GiB | 10.5 GiB | 147 s | 1 s | 69 / 33 | 62 / 98 |
+
+  - The cache fills (8,086 to 8,186 MiB held), mostly with checks. What saves time is the classification's instructions, about 1,400
+    tokens, coming back after each chunk's check: 20 to 23 times per run with 8,192, 13 to 15 with 1,024, which holds four prompts.
+  - **The value changes a few answers:** 10 to 38 of the 460, up to 3 clips in the published counts, in no clear direction. The 4B
+    repeated at 0 and at 8,192 gave the same 460 answers each time, so it is the value and not chance. I did not look for the cause.
+  - 1 GB it is (D259).
+- **Unexplained:** the 4B with exactly the call of 2026-12-17 publishes 72 right and 35 wrong today, against 71 and 32 then; 132 of the 460
+  answers differ, from the first request on, with the same classifier, server and model files. It is not the cache. Figures from that day are
+  not comparable with today's.
+- **Evidence:** `.local/evidence/m1-cache-ram-20261221/` (`report.md`, `summary.json`, `compare.txt`, `restores.txt`, and each run's log,
+  answers and memory every second).
+- **Limits:** builds and test suites were running during most of the runs, so the measured times cannot be compared with each other; the
+  seconds saved are the tokens not read again at the speed of the run without cache, and with little else running the answers were
+  written at the same speed with the three values (38.1 to 38.7 tokens/s with the experts in memory). This PC's processor is faster than a
+  floor PC's. 2,048 and 4,096 were not run, nor the Compositor, nor a chat.
+
+## 2026-12-21 · M4: the Library's grid and project covers, built in both clients
+
+- **Why:** D254 (182 B, 183 A, 184 A).
+- **Change:** the grid of published clips by category and the editor's decision moved up in the Library; `CoverPng`, `cover.png` in the
+  project's folder with its three calls, «Editar portada» in both clients, and the cover in the `.cvo` (Technical Architecture §34).
+- **Checks:** 5 new C# checks (`CoverTests`); the suite in Debug, in four parts at the same time (`--shard`): 385 passed, 0 failed, 7 for the
+  other OS. The web client's checks: 116 passed with Firefox (4 new). The Desktop's screens off screen in both languages with no
+  problems (`--m4`), with its reading of the eight photo orientations and its framing. What the checks found on the way: writing a PNG failed when a row held a
+  difference of −128 (the filter's sum negated it as a signed byte), and the browser showed the image inset by the initials' own padding.
+- **A real `.cvo`:** a copy of the S8 check's copy of my Mandalorian project (database and masters, `.local/m4/live`), given a 1024 × 683
+  cover, exported 72 clips with the real FFmpeg in 4.2 s (`--live-export` with a PNG). `research/s8-exports/OverlayImportCheck`, which now
+  evaluates the cover too, loaded the installed Overlay's `CrossVoice.Persistence` (1.0.0+f48ff01dd): container, manifest 7, Profile 8,
+  the cover's description and bytes, and 72 Opus files accepted.
+- **Going over the change again** I found these, all fixed and checked again:
+  - with the decision inside the editor's scroll, a failed save could end up below the fold at 1600 × 900, and in the Desktop its text was
+    dark on the dark red box: both clients bring it into view, in its colour;
+  - in the Desktop, the editor kept its scroll from one clip to the next (another clip now opens at its top), Tab went through the whole
+    grid before the editor (the grid now follows it), and a chosen cell did not say so to a screen reader;
+  - in the Desktop's panel, a photo's own color profile was ignored (its colors are now converted to sRGB, as the browser does), a photo
+    over 4096 pixels showed its reduced size, and an unexpected failure while writing the image would have kept the panel from closing;
+  - in the web's panel, each touchpad move zoomed as a whole notch of the wheel, and an old save failure hid a newer problem;
+  - «Renombrar» showed initials for a project with a cover, in both clients.
+- **After those fixes:** the suite again, 385 passed; the web's cover, Library, project and Proyectos checks (20) pass; `--m4` and `--s7`
+  render with no problems, with new checks for the scroll, the chosen cell, a photo with a color profile and one of 6000 pixels.
+- **Reading covers:** each one finds its project by looking through the library folder, so all of them take 51 ms with 10 projects, 0.4 s
+  with 30 and 1.5 s with 60, once: the clients keep them until they change. Left as it is.
+- **Evidence:** `.local/m4` (`suite`, `suite2`, `all`, `again`, `fix`, `fix2`, `fix3`, `ui`, `ui-s7`, `live/import-check.json`).
+- **Limits:** Overlay's image decoder is a process of its own that the check does not start; the PNG was read by Windows' decoder in the
+  Desktop's render. No window and no import by hand.
+
+## 2026-12-21 · M4: candidate `m4`
+
+- **Built** for Windows and Linux with `Build-Candidate.ps1 -Name m4 -SkipTests`, then the suite on that Release build in four parts at the
+  same time: 384 passed, 1 failed, 7 for the other OS. The failure is the check that the web's catalogs match the `.resx` files of the
+  working tree: work on M5 changed those files three minutes after the build, while the suite ran. The same check passed on M4's files
+  before the build, and nothing under `src` changed between that run and the end of the build.
+- **The candidate itself:** its Host on an isolated data folder served its page, and set, returned and removed a cover. M4's web checks
+  against its own web client: the grid's 2 passed; one of the cover's 2 failed the first time, on a PC busy with the suite and two
+  browsers, because Firefox took 93 s to open the launch address, which works for 60 s. Run again twice in both languages: 4 passed.
+- **Evidence:** `.local/m4/candidate`.
+- **Limits:** the Linux build was not run; the Desktop's window was not opened.
+
+## 2026-12-21 · M3: how far the clips' loudness spreads (measured)
+
+- **Why:** going through my published clips, some samples sounded much louder than others; the choice of an even level (D251) needed
+  the spread and what each target leaves.
+- **What:** `research/clip-loudness/measure.py` (BS.1770-4 integrated loudness, the K-weighting checked against Overlay's 48 kHz
+  coefficients, sample peak, each target with a −1 dBFS ceiling and a boost limit) on the 180 fixture clips of `.local/fixtures/s1`
+  (16 kHz) and on the 707 masters of the S8 check's copy of my Mandalorian project (`.local/live-s8`, read only); `by_kind.py` splits
+  that copy into speech (382) and special sounds (325). Results in `.local/vol1` (`loudness-fixtures.json`, `by-kind-live-s8.txt`).
+- **Result:** 25.0 dB between the 10th and 90th percentiles of the fixtures (−38.1 to −13.2 LUFS; character medians from −38.7 to
+  −14.1), 17.3 dB in the copy, whose speech sits at −38.7 LUFS and whose special sounds go from −51.8 to −27.5. The peak sits 15–17 dB
+  above the loudness in the median clip (18–19 dB at the 90th percentile). At −20 LUFS with at most +24 dB, speech is left within 0.1
+  dB (fixtures) and 0.5 dB (copy) between the 10th and 90th percentiles, 325 of 382 speech masters reaching the target; at −16 LUFS
+  (Overlay's target) most clips stop at their peak (6.0 dB left in the copy's speech); special sounds keep 8.0 dB at −20 LUFS. The
+  [report](reports/M3-LOUDNESS-20261221.md) has the tables.
+- **Limits:** loudness measured, not listened to; the copy is one film series; the fixtures are the prototype's 16 kHz clips.
+
+## 2026-12-21 · M3: one loudness for the clips, built in both clients
+
+- **Why:** D251 (180 A).
+- **Change:** `Domain/ClipLevel` (the measurement and the gain rule), the setting in Ajustes and per project, `ReadClipAudio` and the
+  Compositor's preview levelled, `GET …/clips/{cid}/level` for the detail's chip and context audio, exports with each clip's gain and
+  the key `…:lv1`; both clients and both catalogs (Technical Architecture §33).
+- **Checks:** 5 new C# checks (`LevelTests`). Four inherited export checks assumed no levelling: the WAV master copy and the WAV
+  without FFmpeg now switch levelling off in their project (and the second also checks that a levelled WAV needs FFmpeg), and the
+  FLAC and `.cvo` checks expect the levelled key. A layering check caught the Desktop using the Engine's domain for context audio; the
+  Desktop has its own copy of the gain. The suite in Release: 380 passed, 0 failed, 7 for the other OS. The web client's checks: 112
+  passed with Firefox (three new expectations: the switch in Ajustes, the project's choice, the chip; the project check counts one more
+  opening for its added reload). The Desktop's three screens rendered off screen in both languages with no problems (`--m3`).
+- **Going over the change again** I found five things, all fixed and checked again: context audio was raised by the clip's
+  gain past −1 dBFS when the passage around a quiet clip is louder (each piece's gain is now held under the ceiling, in both clients);
+  the web client did not read the chosen clip's level again when the setting changed elsewhere (it does on «settings» and «projects»
+  changes); measuring the masters before an export could not be cancelled (they are measured in parallel, a cancel stops it, and after
+  the FFmpeg check); the chip's whole decibels rounded halves differently in the two clients (both away from zero); and the measurement
+  kept 8 bytes per sample (it keeps one value per 100 ms). The checks also gained three tones that exercise both filters (50 Hz, 100 Hz,
+  5 kHz), against values from `research/clip-loudness`, whose filters are designed from their frequencies, not copied. After the fixes:
+  the level, export and layering checks (29) pass, and the web Library, Ajustes and project checks pass (one Library run stopped on a
+  Firefox error while closing its window, `browserContext.close`, and passed when run again).
+- **Limits:** fixtures, synthetic tones and screens drawn off screen; nothing listened to; no candidate built.
+
+## 2026-12-18 · M2: «Personajes» before «Por confirmar» in Voces (candidate `m2.1`)
+
+- **Why:** in `m2`, on a project of 147 prepared files, dozens of single-voice questions (D85) sat above my characters (D250).
+- **Change:** both clients swap the left panel's two groups (`VoicesView.xaml`, `Voices.tsx`); the entry selected when the tab opens
+  is unchanged. The question rule is untouched by M2; it depends on recognition's answers per phrase, unchanged on Futurama and
+  «Rick and Mory» (entry below), not compared on that project itself.
+- **Checks:** the Desktop's Voices screens rendered off screen three times (`tools/ui-render --s4`): the first run reported «the
+  answered character is not shown» once, read 1.5 s after «Sí, todo es de…» while another Clipper on this PC was preparing files; the
+  second and third runs were clean. The web client's Voices checks: 8 passed, Spanish and English. The suite in Release, inside the
+  candidate's build: 375 passed, 0 failed, 7 for the other OS.
+- **Limits:** fixtures and screens drawn off screen; the panel on my project is part of the check of `m2.1`.
+
+## 2026-12-18 · M2: the 70,000-clip copy before and after (measured)
+
+- **Why:** M2's targets (D249) on the copy of the entry below.
+- **The copy, made right first.** That copy recognized only its first 158 files: `make_big.py` gave each repeated file a made-up audio
+  hash but kept its preparation's identity, so the other 1,422 never counted as prepared, and the tests' fake preparer worked on them
+  during the run. `--live-fix-copy-identities` gave those preparations the identity this Clipper works out for them (`pristine-fixed`;
+  the 158 originals already matched, which checks the formula). Now all 642,320 phrases are recognized (53,250 by a character, 126,950
+  doubtful). The run also uses an empty store of the copy's own: start-up retention cleans the store it is given.
+- **What:** `CrossVoiceClipper.Tests --live-perf` (D231's run; the clients' reads after a decision now ask for what changed since their
+  revision), a Release tests build of M1's candidate (`a07c40a`) with M2, on my PC (8 processors visible, AVX2 and FMA); the language model
+  and the audio work are the tests' fakes. «Before» is the same run on the made-right copy with the build of the morning, before any M2
+  change to recognition or the Library.
+- **Result** (ms; «after» is the range of the last three runs of the final build):
+
+  | Call | Before | After |
+  | --- | ---: | ---: |
+  | First read after opening (recognition built, Engine held) | 332,494 | 4,758–4,933 |
+  | Opening the project (the call itself) | 1,298 | 1,303–1,427 |
+  | Library, whole (when a tab opens) | 765 (51.0 MB) | 500–540 (51.0 MB) |
+  | A decision (approve, reject, recover, undo) | 326–694 | 326–596 |
+  | The Desktop's reads after a decision | 2,637–7,847 | 752–1,113 |
+  | The web client's reads after a decision | 1,797–2,077 | 562–978 |
+  | A trivial call while the Library is read in a loop (longest wait) | 875 | 610–653 |
+  | A trivial call while the extraction is read in a loop (longest wait) | 1,270 | 264–455 |
+  | The extraction read after an approval that changes Bender's inventory | 5,768–6,152 | 375–465 |
+
+  - The reads after a decision answer 3.4–13 KiB instead of the whole Library.
+  - All four targets are met on this PC, the first read with little margin: 4,758–4,933 ms with the final build, 5,193–5,729 ms in the
+    runs just before its last change (the meter's earlier recognition worked out beside the inventories).
+  - Where the first read goes now, timed part by part on its own: the phrases read 0.8–1.0 s, recognition from them 0.8–1.1 s, the
+    meter's earlier recognition 0.6–0.7 s, the inventories' parts 0.9–1.6 s, the rest 0.3 s.
+- **Recognition gives the same answers.** `--live-recognition` and `--live-recognition-compare` on copies of my Futurama project (64,232
+  phrases, 110 «No es de la lista») and of «Rick and Mory» (36,805 phrases, with D234's classifier): no phrase changed its character,
+  its likeliest character or its doubtful state, and every score and lead is equal to the last digit. A whole build went from 3,824 to
+  257 ms (Futurama) and from 1,682 to 298 ms («Rick and Mory»); built again from what is kept, 51 and 27 ms. On the copy, a whole build of
+  642,320 phrases takes 2.4–2.9 s and one from what is kept 0.46–0.54 s.
+- **The rejection kernel** (`--live-kernel`, 1,080 random fingerprints): 11.3 µs a phrase on one thread with the plain loop's layout, 6.0
+  µs four phrases at a time; 1.83 and 0.69 µs on every thread. Reading the 830 KB of fingerprints for every phrase was what took the time.
+- **The inventories and the Library are the same.** On the Futurama copy, Bender's and Zoiberg's inventories and the whole Library
+  (7,290 clips, its revision left out) read from the build before M2 and from the final one are equal.
+- **Tests:** the suite passes (375, 7 for the other OS), with 7 new checks; the web client's 112 Playwright checks pass in Spanish and
+  English, 16 of them new.
+- **Limits:**
+  - The copy is synthetic: its rejections are ten times Futurama's, more than a real project of that size might have.
+  - My PC only; the tester's slower one takes longer, and the first read here is just under the target.
+  - The clients' windows were not timed. Off screen, the Desktop's table applies 70,000 clips in about 160 ms and a partial answer in
+    about 30 ms; the web client draws under 100 rows of a 21,000-clip Library. Linux was not run.
+- **Evidence:** `.local/big-perf/evidence/{m2-before-fixed,m2-after-5,m2-final-1,m2-final-2}/`, the profiles in `m2-trace-*` (hot
+  methods only; the traces were deleted), `.local/m2-recognition/evidence/`, the suites in `.local/m2-evidence/`.
+
+## 2026-12-17 · A Library ten times larger: about 70,000 clips (measured)
+
+- **Why:** a tester's project with about 70,000 clips loads its Library very slowly. Separately, a folder of tens of thousands
+  of audio files added as a source kept a project busy until it was taken out by hand.
+- **What:**
+  - `CrossVoiceClipper.Tests --live-perf`, D231's run, on a synthetic copy made from the Futurama performance copy.
+  - Each of its 158 files is repeated 10 times with its phrases, clips and per-file rows under new ids: 1,580 files, 642,320 phrases
+    and 68,420 clips plus 448 composed (60,477 pending).
+  - Release tests build of `a07c40a`, on my PC. The language model and the audio work are the tests' fakes.
+- **Result** (median, ms):
+
+  | Call | Futurama, 7,290 clips (D231, Release) | 68,868 clips |
+  | --- | ---: | ---: |
+  | First read after opening (voice recognition built, Engine held) | 5,800 | 42,610 |
+  | Library (`/clips`) | 99 | 948 (49.5 MB) |
+  | A decision (approve, reject, recover, undo) | 47–69 | 455–811, two of 14 at 34,600–34,900 |
+  | The Desktop's reads after a decision | 230–700 | 2,700–43,300 |
+  | A trivial call while another reads the Library in a loop | 43 | 40,854 |
+
+- **What it means:**
+  - The voice recognition (every phrase against every reference) grows faster than the project: 7× for 10× the data.
+  - It runs with the Engine held, on opening and again after a decision that changes a character's references. For about 40 s
+    nothing else answers, so the window waits.
+  - On top of that, every Library refresh carries the whole 49.5 MB answer. The Desktop rebuilds its 68,868 rows from it, one insert
+    at a time, and that part was not timed.
+- **Limits:**
+  - Synthetic: the copies repeat the same audio and phrases, so the references are ten copies of the same voices.
+  - My PC only; a tester's slower processor takes longer.
+  - The Desktop's table was not timed (no window opened).
+- **Evidence:** `.local/big-perf/evidence/release/{console.log,live-perf.json}`; the copy is made by `.local/big-perf/make_big.py`.
 
 ## 2026-12-17 · Qwen4-35B-A3B-UD-IQ2_M with its experts in system memory (measured)
 

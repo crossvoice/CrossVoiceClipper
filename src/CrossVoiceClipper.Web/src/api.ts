@@ -4,16 +4,16 @@
 import type {
   ApiErrorDto, CategoryAddedDto, CategorySuggestionsDto, CategoryUpdateRequest, DeleteCheckDto, FirstStartRequest, FolderEntryDto,
   FolderListDto, LibraryChangeMode, LibraryCheckDto, LibraryDto, ModelsDto, PlacesDto, ProcessingSettingsDto, ProjectCategoriesDto,
-  ProjectDto, SettingsDto, StatusDto, TemplateDetailDto, TemplateSummaryDto,
+  ProjectDto, ProjectDuplicateInfoDto, ProjectDuplicateRequest, SettingsDto, StatusDto, TemplateDetailDto, TemplateSummaryDto,
 } from './generated/contracts';
 import { ErrorCodes } from './generated/contracts';
 import type {
-  LinkCheckDto, OpenProjectDto, ProjectSourcesDto, SourceAddRequest, SourceItemsImpactDto, SourcesAddedDto, SourceTrackChoice, TrackProbeDto, UploadDto,
-  WaveformDto,
+  LinkCheckDto, OpenProjectDto, ProjectSourcesDto, SourceAddRequest, SourceFolderCheckDto, SourceItemsImpactDto, SourcesAddedDto, SourceTrackChoice, TrackProbeDto,
+  UploadDto, WaveformDto,
 } from './generated/contracts';
 import type { MomentPhrasesDto, MomentVideoDto, PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
-import type { ClipChangeDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
+import type { ClipChangeDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
@@ -26,6 +26,7 @@ export class ApiError extends Error {
     super(code + (detail ? ': ' + detail : ''));
   }
 }
+
 
 type Listener = (error: ApiError) => void;
 const unreachable = new Set<Listener>();
@@ -60,6 +61,19 @@ async function call<T>(method: string, path: string, body?: unknown, signal?: Ab
     });
   } catch (cause) {
     if (signal?.aborted) throw cause;
+    const error = new ApiError(ErrorCodes.HostUnreachable, {}, String(cause), 0);
+    unreachable.forEach(listener => listener(error));
+    throw error;
+  }
+  return answer<T>(response);
+}
+
+/** D254: a file made in the page (a project's cover), sent as the body. */
+async function sendBlob<T>(method: string, path: string, body: Blob): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch('/api/' + path, { method, credentials: 'same-origin', cache: 'no-store', headers: { ...headers(false), 'Content-Type': body.type }, body });
+  } catch (cause) {
     const error = new ApiError(ErrorCodes.HostUnreachable, {}, String(cause), 0);
     unreachable.forEach(listener => listener(error));
     throw error;
@@ -188,7 +202,15 @@ export const api = {
   project: (id: string) => get<ProjectDto>(`projects/${id}`),
   createProject: (name: string, templateId: string | null) => post<ProjectDto>('projects', { name, templateId }),
   suggestedTemplate: () => get<string>('projects/suggested-template'),
+  // D254: a project's cover, and the framed PNG that takes its place.
+  projectCover: (id: string) => bytesOf('GET', `projects/${id}/cover`, undefined),
+  setProjectCover: (id: string, png: Blob) => sendBlob<ProjectDto>('PUT', `projects/${id}/cover`, png),
+  removeProjectCover: (id: string) => del<ProjectDto>(`projects/${id}/cover`),
   renameProject: (id: string, name: string) => put<ProjectDto>(`projects/${id}/name`, { name }),
+  // M5 (D253): what each part of a copy holds, the copy (which ends when it is ready) and its «Cancelar».
+  duplicateInfo: (id: string) => get<ProjectDuplicateInfoDto>(`projects/${id}/duplicate`),
+  duplicateProject: (id: string, request: ProjectDuplicateRequest) => long<ProjectDto>(`projects/${id}/duplicate`, request),
+  cancelDuplicate: (id: string) => post<void>(`projects/${id}/duplicate/cancel`),
   checkDelete: (id: string) => get<DeleteCheckDto>(`projects/${id}/delete-check`),
   deleteProject: (id: string, permanent: boolean) => del<void>(`projects/${id}?permanent=${permanent ? 'true' : 'false'}`),
   templates: () => get<TemplateSummaryDto[]>('templates'),
@@ -212,6 +234,8 @@ export const api = {
   setCategoryEnabled: (id: string, categoryId: string, enabled: boolean) => put<ProjectCategoriesDto>(`projects/${id}/categories/${esc(categoryId)}`, { enabled }),
   enableAllCategories: (id: string) => post<ProjectCategoriesDto>(`projects/${id}/categories/enable-all`),
   setProjectAudio: (id: string, noiseReduction: boolean | null) => put<ProjectCategoriesDto>(`projects/${id}/audio`, { noiseReduction }),
+  // D251: the project's «Igualar el volumen de los clips»; null follows Ajustes.
+  setProjectLevel: (id: string, levelVolume: boolean | null) => put<ProjectCategoriesDto>(`projects/${id}/level`, { levelVolume }),
 
   processing: () => get<ProcessingSettingsDto>('settings/processing'),
   setProcessing: (value: ProcessingSettingsDto) => put<ProcessingSettingsDto>('settings/processing', value),
@@ -228,6 +252,8 @@ export const api = {
   loadLlm: () => post<ModelsDto>('models/llm/load'),
   releaseLlm: () => post<ModelsDto>('models/llm/release'),
   chooseGpu: (uuid: string | null) => post<ModelsDto>('models/gpu', { uuid }),
+  /** M1 (D259): the language model's extra memory, used from its next load. */
+  setLlmExtraMemory: (mib: number) => post<ModelsDto>('models/extra-memory', { mib }),
 
   // L2: the folder browser (121 A) and opening a folder in the system's file manager.
   places: () => get<PlacesDto>('files/places'),
@@ -260,6 +286,8 @@ export const api = {
   sourceAudio: (id: string, itemId: string, start: number, length: number, signal?: AbortSignal) =>
     bytesOf('GET', `projects/${id}/sources/items/${itemId}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
   checkLink: (url: string, signal?: AbortSignal) => call<LinkCheckDto>('POST', 'links/check', { url }, signal),
+  // M2 (176 D, 177 A): a folder counted before it is added, and why it would be refused.
+  checkSourceFolder: (id: string, path: string) => post<SourceFolderCheckDto>(`projects/${id}/sources/folder-check`, { path }),
   probeTracks: (id: string, kind: SourceAddRequest['kind'], paths: string[]) => post<TrackProbeDto>(`projects/${id}/sources/tracks`, { kind, paths }),
   trackAudio: (path: string, track: number, startMs: number, lengthMs: number, signal?: AbortSignal) =>
     bytesOf('POST', 'tracks/audio', { path, track, startMs, lengthMs }, signal),
@@ -291,6 +319,9 @@ export const api = {
   startExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/start`),
   pauseExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/pause`),
   resumeExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/resume`),
+  // M2 (178 B): the banner's «Pausar» and «Reanudar», for the sources' work and the extraction together.
+  pauseWork: (id: string) => post<ExtractionDto>(`projects/${id}/work/pause`),
+  resumeWork: (id: string) => post<ExtractionDto>(`projects/${id}/work/resume`),
   cancelExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/cancel`),
   retryFailedExtraction: (id: string) => post<ExtractionDto>(`projects/${id}/extraction/retry-failed`),
   reextract: (id: string, itemId: string) => post<ExtractionDto>(`projects/${id}/sources/items/${itemId}/reextract`),
@@ -298,8 +329,12 @@ export const api = {
 
   // L3.5: S7's Library and its editing (Technical Architecture §13).
   clips: (id: string) => get<ClipLibraryDto>(`projects/${id}/clips`),
+  // M2: only what changed after a revision this tab shows, when the Engine still remembers it (partial); otherwise the whole Library.
+  clipsSince: (id: string, since: number) => get<ClipLibraryDto>(`projects/${id}/clips?since=${since}`),
   clipAudio: (id: string, clipId: string, start: number, length: number, signal?: AbortSignal) =>
     bytesOf('GET', `projects/${id}/clips/${esc(clipId)}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
+  // D251: the gain a clip plays and exports with.
+  clipLevel: (id: string, clipId: string) => get<ClipLevelDto>(`projects/${id}/clips/${esc(clipId)}/level`),
   saveClip: (id: string, clipId: string, request: ClipSaveRequest) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/save`, request),
   rejectClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/reject`),
   recoverClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/recover`),

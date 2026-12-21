@@ -8,10 +8,10 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
-import { Bar, Button, ErrorText } from '../components';
+import { Bar, Button, Cover, ErrorText } from '../components';
 import { bytes, dateAndTime } from '../display';
 import { FolderBrowser } from '../files/FolderBrowser';
-import { ErrorCodes, HostEventKinds, type ExportPreviewDto, type ExportProfileDto, type ExportRunDto, type ExportStateDto } from '../generated/contracts';
+import { ErrorCodes, HostEventKinds, type ExportPreviewDto, type ExportProfileDto, type ExportRunDto, type ExportStateDto, type ProjectDto } from '../generated/contracts';
 import { errorHelp, errorTitle, number, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
@@ -27,7 +27,8 @@ type Chosen = { id: string | null } | null;
 
 const errorLine = (code: string, args?: Record<string, string> | null) => errorTitle(code, args ?? undefined) + '. ' + errorHelp(code, args ?? undefined);
 
-export function ExportTab({ projectId }: { projectId: string }) {
+export function ExportTab({ project }: { project: ProjectDto }) {
+  const projectId = project.id;
   useLanguage();
   const shell = useShell();
   const { generation } = useConnection();
@@ -334,6 +335,17 @@ export function ExportTab({ projectId }: { projectId: string }) {
                 <div className="export-generated" data-testid="ExportGenerated">{generatedTitle}</div>
                 <div className="small secondary" style={{ marginTop: 4 }}>{generatedText}</div>
               </div>
+              {/* D254 (184 A): the project's cover goes in the .cvo, and how the Profile's card will look in Overlay. */}
+              {isCvo && project.cover !== null && (
+                <div style={{ marginTop: 12 }} data-testid="ExportCover">
+                  <div className="row small secondary" style={{ gap: 8, alignItems: 'flex-start' }}><Icon name="image" size={15} color="var(--accent)" /><span>{t('Export.Cover.Note')}</span></div>
+                  <div className="small secondary" style={{ margin: '12px 0 6px' }}>{t('Export.Cover.Looks')}</div>
+                  <div className="export-cover-card">
+                    <Cover name={project.name} size="lg" project={project} />
+                    <span className="export-cover-name" data-testid="ExportProfileName">{data?.profileName ?? ''}</span>
+                  </div>
+                </div>
+              )}
               {leftOut.length > 0 && (
                 <div style={{ marginTop: 14 }}>
                   <div className="label">{t('Export.Out.Title')}</div>

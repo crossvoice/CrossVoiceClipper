@@ -22,6 +22,8 @@ Encima de la tabla:
 - **Todos los motivos** muestra los motivos que tienen los clips dudosos, como «Voz dudosa» o «La categoría no está clara», y deja los clips con el que elijas. Un clip puede tener varios motivos; la columna **Estado** muestra el primero.
 - **Buscar en el texto o la traducción**: encuentra un clip por sus palabras, sin importar mayúsculas ni tildes.
 
+Debajo del editor, **Publicados por categoría** muestra cuántos clips publicados tiene cada categoría activa: los que llevaría un `.cvo`. Con **Todos los personajes** los suma todos; si eliges un personaje, cuenta los suyos. Haz clic en una categoría para ver solo sus clips; en **Todas las categorías** vuelves a verlos todos.
+
 El separador entre la tabla y el editor se arrastra hacia los dos lados, para ensanchar uno u otro. Su posición se guarda.
 
 ## Clips y Cobertura
@@ -39,6 +41,8 @@ El separador entre la tabla y el editor se arrastra hacia los dos lados, para en
 ![La Biblioteca con un clip abierto en el editor](images/71A-library-es.png)
 
 Elige un clip en la tabla y el editor de la derecha lo muestra: su texto, su fuente y su momento, su duración, el modelo que lo clasificó, su forma de onda, su personaje y su categoría, y **CÓMO SE DECIDIÓ**, las comprobaciones que pasó o no.
+
+Si el proyecto iguala el volumen de los clips (consulta [Ajustes](Ajustes)), una etiqueta azul dice cuánto se sube o se baja el clip, por ejemplo «Volumen igualado · +21 dB». Lo oyes así, también con contexto, y así se exporta.
 
 Debajo de las comprobaciones, una frase muestra también las razones del propio modelo local, en inglés tal como las escribió: **Modelo: «…»**, por qué eligió la categoría, y **Comprobación: «…»**, lo que dijo su comprobación de esa categoría. Los clips que se clasificaron antes de que Clipper guardara estas razones dicen «Sin razón guardada: se clasificó antes de esta versión»; las reciben cuando los reclasificas o los vuelves a extraer. Si eliges otra categoría a mano, las razones dejan de mostrarse, porque explican la elección del modelo.
 
@@ -70,6 +74,8 @@ Arrastra los bordes azules de la forma de onda para acortar el clip. En **Con co
 Usa las listas **Personaje** y **Categoría**. Un clip necesita los dos para aprobarse; en un sonido del que aún no se sabe de quién es, el editor te pide que elijas de quién es.
 
 ### Aprobar, saltar o rechazar
+
+Los botones están justo debajo del personaje y la categoría:
 
 - **Aprobar y siguiente** publica el clip con tus cambios y pasa al siguiente.
 - **Saltar** lo deja dudoso y sigue.

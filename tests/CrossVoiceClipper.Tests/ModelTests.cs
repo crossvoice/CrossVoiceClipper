@@ -506,10 +506,11 @@ static class ModelTests
 
         t.Add("models: llama-server's arguments and the fit rules: the whole model with -ngl 99, else llama.cpp's fit with a margin (M1, D244)", () =>
         {
-            var whole = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, null);
-            Assert.True(whole.SequenceEqual(["-m", "m.gguf", "-ngl", "99", "-c", "8192", "--host", "127.0.0.1", "--port", "5000", "-np", "1", "--no-webui"]),
-                "as before M1: " + string.Join(' ', whole));
-            var fit = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, LlmContext.ReserveBytes);
+            var whole = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, null, LlmExtraMemory.DefaultMib);
+            Assert.True(whole.SequenceEqual(["-m", "m.gguf", "-ngl", "99", "-c", "8192", "--host", "127.0.0.1", "--port", "5000", "-np", "1", "--no-webui",
+                "--cache-ram", "1024"]), "as before M1, with 1 GiB for the prompts already read (D259): " + string.Join(' ', whole));
+            Assert.True(LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, null, 0).TakeLast(2).SequenceEqual(["--cache-ram", "0"]), "none is said too");
+            var fit = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, LlmContext.ReserveBytes, LlmExtraMemory.DefaultMib);
             Assert.True(!fit.Contains("-ngl") && fit.Take(6).SequenceEqual(["-m", "m.gguf", "--fit", "on", "--fit-target", "4608"]),
                 "no -ngl, or llama.cpp refuses to fit; the margin in MiB: " + string.Join(' ', fit));
             const long gib = 1L << 30;
@@ -523,6 +524,30 @@ static class ModelTests
             Assert.True(LlmContext.FitContexts([32768, 16384, 8192, 4096]).SequenceEqual([8192, 4096]) && LlmContext.FitContexts([16384]).SequenceEqual([16384]),
                 "with the fit, none above 8,192, or the smallest given");
             return Task.CompletedTask;
+        });
+
+        t.Add("models: the extra memory is 1 GB until another is chosen, is kept, and a loaded model keeps its own until its next load (M1, D259)", async () =>
+        {
+            using var fixture = new Fixture();
+            fixture.Engine.StartModels();
+            var models = await fixture.WaitAsync(m => !m.Provisioning.Running);
+            Assert.True(models.ExtraMemoryMib == 1024 && models.ExtraMemoryChoicesMib!.SequenceEqual([0, 1024, 2048, 4096, 8192]), "1 GB, among five values");
+            Assert.True(models.Runtime.ExtraMemoryMib is null, "none in use without a loaded model");
+            Assert.Fails(ErrorCodes.InvalidRequest, () => fixture.Engine.SetLlmExtraMemory(1000));
+            Assert.Fails(ErrorCodes.InvalidRequest, () => fixture.Engine.SetLlmExtraMemory(-1));
+            models = await fixture.Engine.LoadLlmAsync();
+            Assert.Equal(1024, models.Runtime.ExtraMemoryMib, "loaded with 1 GB");
+            models = fixture.Engine.SetLlmExtraMemory(4096);
+            Assert.True(models.ExtraMemoryMib == 4096 && models.Runtime is { State: LlmRuntimeState.Loaded, ExtraMemoryMib: 1024 } && fixture.Launcher.Disposed == 0,
+                "chosen, and the loaded model goes on with its own");
+            await fixture.Engine.ReleaseLlmAsync();
+            models = await fixture.Engine.LoadLlmAsync();
+            Assert.Equal(4096, models.Runtime.ExtraMemoryMib, "the next load uses it");
+            Assert.Equal("4096", fixture.Engine.ReadDiagnostics().First(e => e.Code == EventCodes.ModelsLlmLoaded).Args["extra_memory"], "recorded in the diagnostics");
+            Assert.Equal(0, fixture.Engine.SetLlmExtraMemory(0).ExtraMemoryMib, "none is a value of its own");
+            await fixture.Engine.ReleaseLlmAsync();
+            await fixture.Engine.ShutdownAsync();
+            Assert.Equal(0, fixture.NewEngine(resume: false).GetModels().ExtraMemoryMib, "kept for the next start");
         });
 
         t.Add("models: Qwen4 is slower on an 8 GB card, the system memory is given, and a PC that had the 4B keeps it (M1, D244–D246)", () =>

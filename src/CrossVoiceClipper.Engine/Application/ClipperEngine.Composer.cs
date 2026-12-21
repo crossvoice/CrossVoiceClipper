@@ -24,7 +24,7 @@ public sealed partial class ClipperEngine
     IPhraseComposer _composer = null!;
 
     /// <summary>The inventories already built, by project and character, while the project's recognition is the same object.</summary>
-    readonly Dictionary<(Guid Project, Guid Voice), (object Recognition, long MaxMs, string Published, Inventory Value)> _inventories = [];
+    readonly Dictionary<(Guid Project, Guid Voice), (long MaxMs, string Published, Inventory Value)> _inventories = [];
 
     /// <summary>The automatic pass while it runs (guarded by <see cref="_extractSync"/>).</summary>
     (Guid Project, CompositionStage Stage, string? Voice, int Done, int Total)? _composing;
@@ -75,9 +75,54 @@ public sealed partial class ClipperEngine
     Inventory InventoryOf(Guid projectId, string folder, Recognition r, Guid voiceId, IReadOnlyList<ClipRecord>? clips = null)
     {
         var maxMs = Composition.MaxComposedMs;
+        clips ??= ProjectStore.ReadClipVoices(folder);
+        var (chosen, phrasesKey) = Chosen(r, voiceId, clips);
+        lock (_inventories)
+            if (_inventories.TryGetValue((projectId, voiceId), out var cached) && cached.MaxMs == maxMs && cached.Published == phrasesKey)
+                return cached.Value;
+        var Peaks = PeaksOf(folder, r);
+        Inventory inventory;
+        if (Composition.Built is not null)
+        {
+            // The cut-rule experiment reads the phrases the inventory is built from.
+            var words = new Dictionary<Guid, IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>>>();
+            var phrases = new List<InventoryPhrase>();
+            foreach (var p in chosen)
+            {
+                if (!words.TryGetValue(p.ItemId, out var fileWords)) words[p.ItemId] = fileWords = ProjectStore.ReadPhraseWords(folder, p.ItemId);
+                if (!fileWords.TryGetValue(p.Id, out var list) || list.Count == 0) continue;
+                var (previous, next) = r.Neighbours.GetValueOrDefault(p.Id);
+                phrases.Add(new InventoryPhrase(p.Id, p.ItemId, p.Text, list, previous, next));
+            }
+            inventory = Composition.Build(phrases, Peaks, maxMs, id => ProjectStore.ReadSoundWindows(folder, id));
+        }
+        else inventory = Composition.Merge(InventoryParts(projectId, folder, r, chosen, maxMs, Peaks));
+        lock (_inventories) _inventories[(projectId, voiceId)] = (maxMs, phrasesKey, inventory);
+        return inventory;
+    }
+
+    /// <summary>M2: <see cref="ChosenFor"/> worked out once per recognition and clips read: an extraction read asks for it six times.</summary>
+    (List<PhraseRecord> Chosen, string Key) Chosen(Recognition r, Guid voiceId, IReadOnlyList<ClipRecord> clips)
+    {
+        lock (_inventories)
+        {
+            if (_chosen is not { } kept || !ReferenceEquals(kept.R, r) || !ReferenceEquals(kept.Clips, clips)) _chosen = kept = (r, clips, []);
+            if (kept.ByVoice.TryGetValue(voiceId, out var known)) return known;
+        }
+        var value = ChosenFor(r, voiceId, clips);
+        lock (_inventories)
+            if (_chosen is { } kept && ReferenceEquals(kept.R, r) && ReferenceEquals(kept.Clips, clips)) kept.ByVoice[voiceId] = value;
+        return value;
+    }
+
+    (Recognition R, IReadOnlyList<ClipRecord> Clips, Dictionary<Guid, (List<PhraseRecord>, string)> ByVoice)? _chosen;
+
+    /// <summary>The phrases a character's inventory is made of, in the order it is built in, and a key that changes when they or their
+    /// files' preparations change.</summary>
+    static (List<PhraseRecord> Chosen, string Key) ChosenFor(Recognition r, Guid voiceId, IReadOnlyList<ClipRecord> clips)
+    {
         // D222: a phrase of a clip I published with this character is its sure voice too, whatever recognition said (a doubtful voice
         // left most of Dr. Evil's lines out of his inventory: Mike Myers plays three characters).
-        clips ??= ProjectStore.ReadClips(folder);
         var published = clips.Where(c => c.State == ClipState.Published && c.VoiceId == voiceId)
             .SelectMany(c => c.PhraseIds).ToHashSet(StringComparer.Ordinal);
         // D230: a phrase whose clip the Library shows with «Voz dudosa» (not published, not rejected) is not a sure voice for the
@@ -86,41 +131,136 @@ public sealed partial class ClipperEngine
         var doubtful = DoubtfulPhrases(clips);
         // D235: an excluded file's phrases are no pieces, even those of clips I published.
         var excluded = r.Sources.Items.Where(i => i.Excluded).Select(i => i.Id).ToHashSet();
+        // The files in their identity's order, each file's phrases by their start: the order the inventory was always built in. M2: the
+        // character's phrases are kept with the recognition in that order, and its published phrases join them by their place.
+        var candidates = r.InventoryPhrases(voiceId).ToList();
+        foreach (var id in published)
+            if (r.InventoryOrder.TryGetValue(id, out var placed) && r.PhraseVoice.GetValueOrDefault(id) != voiceId) candidates.Add(placed);
+        if (candidates.Count > 0 && published.Count > 0) candidates.Sort((a, b) => a.Order.CompareTo(b.Order));
         var chosen = new List<PhraseRecord>();
-        foreach (var p in r.Data.Phrases.OrderBy(p => p.ItemId).ThenBy(p => p.StartMs))
+        foreach (var (_, p) in candidates)
         {
             if (excluded.Contains(p.ItemId)) continue;
-            if (r.PhraseVoice.GetValueOrDefault(p.Id) != voiceId && !published.Contains(p.Id)) continue;
             if (doubtful.Contains(p.Id) && !published.Contains(p.Id)) continue;
             if (r.Labels.TryGetValue(p.Id, out var label) && label.Kind == PhraseLabelKind.Noisy) continue;
             chosen.Add(p);
         }
         // D231: the inventory is the same while the same phrases make it: approving or rejecting a clip whose phrases stay in (or out) no
-        // longer builds it again (half a second of the Engine's lock after a decision in Futurama).
-        var phrasesKey = string.Join(',', chosen.Select(p => p.Id));
-        lock (_inventories)
-            if (_inventories.TryGetValue((projectId, voiceId), out var cached) && ReferenceEquals(cached.Recognition, r) && cached.MaxMs == maxMs
-                && cached.Published == phrasesKey)
-                return cached.Value;
-        var items = r.Sources.Items.ToDictionary(i => i.Id);
-        var words = new Dictionary<Guid, IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>>>();
-        var phrases = new List<InventoryPhrase>();
+        // longer builds it again (half a second of the Engine's lock after a decision in Futurama). M2: nor does recognition worked out
+        // again while those phrases' files stay as they were prepared (a file prepared elsewhere in a large folder), so the key holds the
+        // phrases and their files' preparations.
+        var keyText = new System.Text.StringBuilder(chosen.Count * 22);
+        Guid? last = null;
         foreach (var p in chosen)
         {
-            if (!words.TryGetValue(p.ItemId, out var fileWords)) words[p.ItemId] = fileWords = ProjectStore.ReadPhraseWords(folder, p.ItemId);
-            if (!fileWords.TryGetValue(p.Id, out var list) || list.Count == 0) continue;
-            var (previous, next) = r.Neighbours.GetValueOrDefault(p.Id);
-            phrases.Add(new InventoryPhrase(p.Id, p.ItemId, p.Text, list, previous, next));
+            if (p.ItemId != last) keyText.Append(r.FileStamp(p.ItemId)).Append(';');
+            last = p.ItemId;
+            keyText.Append(p.Id).Append(',');
         }
-        byte[]? Peaks(Guid itemId)
+        var phrasesKey = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(keyText.ToString())));
+        return (chosen, phrasesKey);
+    }
+
+    /// <summary>M2: the parts of several characters' inventories cut in one pass over their files (each file read once for all of them),
+    /// before each inventory is put together from what is kept.</summary>
+    void PrefetchInventories(Guid projectId, string folder, Recognition r, IEnumerable<Guid> voices, IReadOnlyList<ClipRecord> clips)
+    {
+        if (Composition.Built is not null) return;
+        var maxMs = Composition.MaxComposedMs;
+        var union = new List<PhraseRecord>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var voice in voices)
+        {
+            var (chosen, key) = Chosen(r, voice, clips);
+            lock (_inventories)
+                if (_inventories.TryGetValue((projectId, voice), out var cached) && cached.MaxMs == maxMs && cached.Published == key) continue;
+            foreach (var p in chosen)
+                if (seen.Add(p.Id)) union.Add(p);
+        }
+        if (union.Count > 0) InventoryParts(projectId, folder, r, union, maxMs, PeaksOf(folder, r));
+    }
+
+    static Func<Guid, byte[]?> PeaksOf(string folder, Recognition r)
+    {
+        var items = r.Sources.Items.ToDictionary(i => i.Id);
+        return itemId =>
         {
             if (!items.TryGetValue(itemId, out var item) || item.AudioFile is null) return null;
             try { return File.ReadAllBytes(Path.ChangeExtension(AudioPath(folder, item.AudioFile), ".peaks")); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+        };
+    }
+
+    /// <summary>M2: each phrase's share of an inventory, kept by file while the file stays as it was prepared, so a character's inventory
+    /// that changes by a few phrases (a clip published, a file prepared) cuts only those again; files with phrases to cut are read and
+    /// cut on every core.</summary>
+    sealed class FileParts(string stamp)
+    {
+        public string Stamp { get; } = stamp;
+        public Dictionary<string, InventoryPart> Parts { get; } = new(StringComparer.Ordinal);
+    }
+
+    (Guid Project, long MaxMs, Dictionary<Guid, FileParts> Files)? _inventoryParts;
+    /// <summary>The live check's timings of the inventories' parts, summed over the cores (stopwatch ticks).</summary>
+    internal static long PartsWordsTicks, PartsPeaksTicks, PartsCutTicks, PartsPhrases;
+    static readonly InventoryPart NoPart = new([], []);
+
+    List<InventoryPart> InventoryParts(Guid projectId, string folder, Recognition r, IReadOnlyList<PhraseRecord> chosen, long maxMs, Func<Guid, byte[]?> peaksOf)
+    {
+        var stamps = r.Files.ToDictionary(f => f.Item, f => f.Stamp);
+        var neighbours = r.Neighbours;
+        var work = new List<(FileParts File, Guid Item, List<PhraseRecord> Missing)>();
+        Dictionary<Guid, FileParts> files;
+        lock (_inventories)
+        {
+            if (_inventoryParts is not { } kept || kept.Project != projectId || kept.MaxMs != maxMs) _inventoryParts = kept = (projectId, maxMs, []);
+            files = kept.Files;
+            foreach (var gone in files.Keys.Where(k => !stamps.ContainsKey(k)).ToList()) files.Remove(gone);
+            foreach (var group in chosen.GroupBy(p => p.ItemId))
+            {
+                var stamp = stamps.GetValueOrDefault(group.Key) ?? "";
+                if (!files.TryGetValue(group.Key, out var file) || file.Stamp != stamp) files[group.Key] = file = new FileParts(stamp);
+                var missing = group.Where(p => !file.Parts.ContainsKey(p.Id)).ToList();
+                if (missing.Count > 0) work.Add((file, group.Key, missing));
+            }
         }
-        var inventory = Composition.Build(phrases, Peaks, maxMs, id => ProjectStore.ReadSoundWindows(folder, id));
-        lock (_inventories) _inventories[(projectId, voiceId)] = (r, maxMs, phrasesKey, inventory);
-        return inventory;
+        // A few files at once on each core, each core with one connection to the project (M2).
+        var cores = Math.Min(work.Count, Math.Max(1, Environment.ProcessorCount));
+        Parallel.For(0, cores, core =>
+        {
+            if (cores == 0) return;
+            using var reader = new ProjectStore.Reader(folder);
+            for (var at = core; at < work.Count; at += cores)
+            {
+                var job = work[at];
+                var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                var words = reader.Words(job.Missing.Select(p => p.Id));
+                var t1 = System.Diagnostics.Stopwatch.GetTimestamp();
+                var peaks = peaksOf(job.Item);
+                var t2 = System.Diagnostics.Stopwatch.GetTimestamp();
+                Interlocked.Add(ref PartsWordsTicks, t1 - t0);
+                Interlocked.Add(ref PartsPeaksTicks, t2 - t1);
+                SoundWindowsRecord? windows = null;
+                var read = false;
+                SoundWindowsRecord? Windows()
+                {
+                    if (!read) { windows = reader.SoundWindows(job.Item); read = true; }
+                    return windows;
+                }
+                var made = new List<(string Id, InventoryPart Part)>();
+                foreach (var p in job.Missing)
+                {
+                    // A phrase without its words gives nothing, as before.
+                    if (!words.TryGetValue(p.Id, out var json) || ProjectStore.ParseWords(p.Id, json) is not { Count: > 0 } list) { made.Add((p.Id, NoPart)); continue; }
+                    var (previous, next) = neighbours.GetValueOrDefault(p.Id);
+                    made.Add((p.Id, Composition.Part(new InventoryPhrase(p.Id, p.ItemId, p.Text, list, previous, next), peaks, maxMs, Windows)));
+                }
+                Interlocked.Add(ref PartsCutTicks, System.Diagnostics.Stopwatch.GetTimestamp() - t2);
+                Interlocked.Add(ref PartsPhrases, job.Missing.Count);
+                lock (job.File) foreach (var (id, part) in made) job.File.Parts[id] = part;
+            }
+        });
+        lock (_inventories) return chosen.Select(p => files[p.ItemId].Parts[p.Id]).ToList();
     }
 
     /// <summary>D230: the phrases of clips the Library shows as a doubtful voice: pending with the «voice» reason.</summary>
@@ -571,7 +711,7 @@ public sealed partial class ClipperEngine
                 var r = RecognitionFor(projectId, folder);
                 if (r.Current.Count == 0) return false;
                 // D230: lines built from a doubtful voice go before the pass looks for what is due.
-                if (DropDoubtfulComposed(projectId, folder) > 0) RaiseClips(projectId);
+                if (DropDoubtfulComposed(projectId, folder) > 0) RaiseClips(projectId, ClipSelection.AllComposed());
                 var due = DueCells(projectId, project, r);
                 if (due.Count == 0)
                 {
@@ -669,7 +809,7 @@ public sealed partial class ClipperEngine
             {
                 ["voice"] = cell.VoiceName, ["category"] = cell.Category.Name, ["count"] = stored.Count.ToString(CultureInfo.InvariantCulture),
             });
-            RaiseClips(projectId);
+            RaiseClips(projectId, ClipSelection.AllComposed());
         }
         catch (Exception) when (stop.IsCancellationRequested)
         {
@@ -740,10 +880,11 @@ public sealed partial class ClipperEngine
         var enabled = CompositionFor(folder);
         var (_, speech) = ActiveCategories(project);
         var composed = ProjectStore.ReadComposed(folder);
-        // D231: the clips are read once for every character's inventory, here and in the due cells.
-        var clips = r.Voices.Count > 0 ? ProjectStore.ReadClips(folder) : [];
+        // D231: the clips are read once for every character's inventory, here and in the due cells; M2: only what an inventory reads.
+        var clips = r.Voices.Count > 0 ? ProjectStore.ReadClipVoices(folder) : [];
         var perCategory = PerCategory;
         var characters = new List<CompositionCharacterDto>();
+        PrefetchInventories(projectId, folder, r, r.Voices.Keys, clips);
         foreach (var voice in r.Voices.Values.OrderBy(v => v.Position))
         {
             var inventory = InventoryOf(projectId, folder, r, voice.Id, clips);
@@ -819,7 +960,7 @@ public sealed partial class ClipperEngine
             ["project"] = projectId.ToString("D"), ["count"] = removed.ToString(CultureInfo.InvariantCulture),
             ["voice"] = voiceId?.ToString("D") ?? "",
         });
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.AllComposed());
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);
@@ -839,8 +980,11 @@ public sealed partial class ClipperEngine
         {
             var project = Readable(Find(RequireRoot(), projectId));
             var r = RecognitionFor(projectId, project.Folder);
+            // M2: the clips are read once for every character's inventory, only what an inventory reads.
+            var clips = r.Voices.Count > 0 ? ProjectStore.ReadClipVoices(project.Folder) : [];
+            PrefetchInventories(projectId, project.Folder, r, r.Voices.Keys, clips);
             var characters = r.Voices.Values.OrderBy(v => v.Position)
-                .Select(v => (Voice: v, Inventory: InventoryOf(projectId, project.Folder, r, v.Id)))
+                .Select(v => (Voice: v, Inventory: InventoryOf(projectId, project.Folder, r, v.Id, clips)))
                 .Where(x => x.Inventory.Words.Count > 0)
                 .Select(x => new ComposerCharacterDto(x.Voice.Id, x.Voice.Name, x.Inventory.Words.Count, x.Inventory.Runs.Count, x.Inventory.Version)).ToList();
             return new ComposerDto(projectId, characters, ActiveModelOrNull(), ComposerBlocked(), ReadProcessing().ComposerNoticeSeen);
@@ -901,7 +1045,7 @@ public sealed partial class ClipperEngine
             words.All(w => kinds.ContainsKey(w.Key)));
     }
 
-    static string WordKindsKey(Guid voiceId) => $"word_kinds:{voiceId:N}";
+    static string WordKindsKey(Guid voiceId) => $"{WordKindsPrefix}{voiceId:N}";
 
     /// <summary>The live check (D242): a voice's kept kinds cleared, so it is tagged again.</summary>
     internal void ClearWordKindsForTests(Guid projectId, Guid voiceId)
@@ -1297,12 +1441,15 @@ public sealed partial class ClipperEngine
         return runs;
     }
 
-    /// <summary>▶ on a proposal: the whole montage as raw 48 kHz mono 16-bit samples, not cleaned and not stored.</summary>
+    /// <summary>▶ on a proposal: the whole montage as raw 48 kHz mono 16-bit samples, not cleaned and not stored; levelled as the
+    /// Library would play it (D251).</summary>
     public async Task<byte[]> PreviewMontageAsync(Guid projectId, ComposerMontageRequest request, CancellationToken cancellation)
     {
         List<(string Flac, long StartMs, long EndMs)> audio;
+        bool level;
         lock (_sync)
         {
+            level = LevelFor(ProjectFolder(projectId));
             var runs = Resolve(projectId, request.VoiceId, request.Pieces);
             audio = PieceAudio(ProjectFolder(projectId), RecognitionFor(projectId, ProjectFolder(projectId)), runs);
             lock (_decodeSync) _decodes++;
@@ -1319,6 +1466,7 @@ public sealed partial class ClipperEngine
             try { await MontageAsync(audio, false, work, wav, cancellation, End).ConfigureAwait(false); }
             finally { End(); }
             var samples = ReadWavSamples(wav);
+            if (level) ClipLevel.Apply(samples.AsSpan(), ClipLevel.GainDb(samples));
             var count = (int)Math.Min(samples.Length, Composition.MaxComposedMs * 48);
             var bytes = new byte[count * 2];
             for (var i = 0; i < count; i++)
@@ -1349,7 +1497,7 @@ public sealed partial class ClipperEngine
                 SafeLog(DiagnosticLevels.Warning, EventCodes.TranslationFailed, ClipperException.Arg("name", "composed"), ex.ToString());
             }
         SafeLog(DiagnosticLevels.Info, EventCodes.ComposedSaved, ClipperException.Arg("id", record.Id));
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([record.Id]));
         return new ClipChangeDto(GetClips(projectId), [record.Id]);
     }
 
@@ -1381,7 +1529,7 @@ public sealed partial class ClipperEngine
                 ProjectStore.DeleteComposed(folder, old.Id);
                 TryDelete(Path.Combine(folder, old.MasterFile.Replace('/', Path.DirectorySeparatorChar)));
             }
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([old.Id, record.Id]));
         return new ClipChangeDto(GetClips(projectId), [record.Id]);
     }
 
@@ -1389,7 +1537,7 @@ public sealed partial class ClipperEngine
 
     /// <summary>The composed clips as the Library shows them (156 A), marked, with their pieces and takes. Called inside the Engine's lock.</summary>
     List<ClipDto> ComposedClips(Guid projectId, string folder, IReadOnlyDictionary<Guid, VoiceRecord> voices, IReadOnlyDictionary<string, CategoryDto> categories,
-        string language, IReadOnlyList<ClipRecord> clips, ProjectSources sources, IReadOnlySet<string>? only = null)
+        string language, IReadOnlyList<ClipRecord> clips, ProjectSources sources, ClipSelection? only = null)
     {
         var composed = ProjectStore.ReadComposed(folder);
         if (composed.Count == 0) return [];
@@ -1400,7 +1548,7 @@ public sealed partial class ClipperEngine
         {
             // D231: a decision's answer builds the pieces of the lines it changed only; the others count.
             List<ComposedPieceDto>? pieces = null;
-            if (only is null || only.Contains(c.Id))
+            if (only is null || only.Includes(c.Id, Guid.Empty, composed: true))
             {
                 var inventory = c.VoiceId is { } v && r.Voices.ContainsKey(v)
                     ? inventories.TryGetValue(v, out var known) ? known : inventories[v] = InventoryOf(projectId, folder, r, v, clips)
@@ -1434,7 +1582,7 @@ public sealed partial class ClipperEngine
             ProjectStore.SaveComposed(project.Folder, clip with { VoiceId = who, CategoryId = category, State = ClipState.Published, Reviewed = true });
         }
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipEdited, ClipperException.Arg("id", clipId));
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([clipId]));
         return Change(projectId, [clipId], [clipId]);
     }
 
@@ -1455,7 +1603,7 @@ public sealed partial class ClipperEngine
             }
         }
         SafeLog(DiagnosticLevels.Info, state == ClipState.Rejected ? EventCodes.ClipRejected : EventCodes.ClipRecovered, ClipperException.Arg("id", clipId));
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([clipId]));
         if (state == ClipState.Rejected) KickExtraction();
         return Change(projectId, [clipId], [clipId]);
     }

@@ -103,7 +103,19 @@ public sealed class HostClient : IDisposable
     public Task<string> SuggestedTemplateAsync(CancellationToken ct = default) => Get<string>("api/projects/suggested-template", ct);
     public Task<ProjectDto> OpenProjectAsync(Guid id, CancellationToken ct = default) => Send<ProjectDto>(HttpMethod.Post, $"api/projects/{id:D}/open", null, ct);
     public Task<ProjectDto> RenameProjectAsync(Guid id, string name, CancellationToken ct = default) => Send<ProjectDto>(HttpMethod.Put, $"api/projects/{id:D}/name", new ProjectNameRequest(name), ct);
+    /// <summary>D254: a project's cover, and the framed PNG that takes its place.</summary>
+    public Task<byte[]> ProjectCoverAsync(Guid id, CancellationToken ct = default) => Get<byte[]>($"api/projects/{id:D}/cover", ct);
+    public Task<ProjectDto> SetProjectCoverAsync(Guid id, byte[] png, CancellationToken ct = default) =>
+        Send<ProjectDto>(HttpMethod.Put, $"api/projects/{id:D}/cover", png, ct);
+    public Task<ProjectDto> RemoveProjectCoverAsync(Guid id, CancellationToken ct = default) =>
+        Send<ProjectDto>(HttpMethod.Delete, $"api/projects/{id:D}/cover", null, ct);
     public Task<DeleteCheckDto> CheckDeleteAsync(Guid id, CancellationToken ct = default) => Get<DeleteCheckDto>($"api/projects/{id:D}/delete-check", ct);
+    /// <summary>M5: what «Duplicar…» offers of a project.</summary>
+    public Task<ProjectDuplicateInfoDto> DuplicateInfoAsync(Guid id, CancellationToken ct = default) => Get<ProjectDuplicateInfoDto>($"api/projects/{id:D}/duplicate", ct);
+    /// <summary>M5: duplicates a project; ends when the copy is ready, however long it takes.</summary>
+    public Task<ProjectDto> DuplicateProjectAsync(Guid id, ProjectDuplicateRequest request, CancellationToken ct = default) =>
+        Send<ProjectDto>(HttpMethod.Post, $"api/projects/{id:D}/duplicate", request, ct, _stream);
+    public Task CancelDuplicateAsync(Guid id, CancellationToken ct = default) => Send<object>(HttpMethod.Post, $"api/projects/{id:D}/duplicate/cancel", null, ct);
     public Task DeleteProjectAsync(Guid id, bool permanent, CancellationToken ct = default) => Send<object>(HttpMethod.Delete, $"api/projects/{id:D}?permanent={(permanent ? "true" : "false")}", null, ct);
 
     public Task<ProjectCategoriesDto> ProjectCategoriesAsync(Guid id, CancellationToken ct = default) => Get<ProjectCategoriesDto>($"api/projects/{id:D}/categories", ct);
@@ -115,6 +127,10 @@ public sealed class HostClient : IDisposable
         Send<ProjectCategoriesDto>(HttpMethod.Post, $"api/projects/{id:D}/categories/enable-all", null, ct);
     public Task<ProjectCategoriesDto> SetProjectAudioAsync(Guid id, bool? noiseReduction, CancellationToken ct = default) =>
         Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/audio", new ProjectAudioRequest(noiseReduction), ct);
+
+    /// <summary>D251: the project's «Igualar el volumen de los clips»; null follows Ajustes.</summary>
+    public Task<ProjectCategoriesDto> SetProjectLevelAsync(Guid id, bool? level, CancellationToken ct = default) =>
+        Send<ProjectCategoriesDto>(HttpMethod.Put, $"api/projects/{id:D}/level", new ProjectLevelRequest(level), ct);
 
     public Task<ProcessingSettingsDto> ProcessingSettingsAsync(CancellationToken ct = default) => Get<ProcessingSettingsDto>("api/settings/processing", ct);
     public Task<ProcessingSettingsDto> SetProcessingSettingsAsync(ProcessingSettingsDto value, CancellationToken ct = default) =>
@@ -193,6 +209,9 @@ public sealed class HostClient : IDisposable
         Get<WaveformDto>($"api/projects/{id:D}/sources/items/{itemId:D}/waveform?bins={bins}", ct);
     /// <summary>A piece of a copied file to listen to, decoded exactly: 48 kHz mono 16-bit samples,
     /// at most 30 s per request, empty at the end of the file.</summary>
+    /// <summary>M2 (176 D, 177 A): a folder about to be added, counted, and whether it would be refused.</summary>
+    public Task<SourceFolderCheckDto> CheckSourceFolderAsync(Guid id, string path, CancellationToken ct = default) =>
+        Send<SourceFolderCheckDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/folder-check", new SourceFolderCheckRequest(path), ct);
     /// <summary>S9 (D129): the audio tracks of files or a folder about to be added.</summary>
     public Task<TrackProbeDto> ProbeTracksAsync(Guid id, TrackProbeRequest request, CancellationToken ct = default) =>
         Send<TrackProbeDto>(HttpMethod.Post, $"api/projects/{id:D}/sources/tracks", request, ct);
@@ -240,6 +259,10 @@ public sealed class HostClient : IDisposable
     public Task<ModelsDto> ChooseGpuAsync(string uuid, CancellationToken ct = default) =>
         Send<ModelsDto>(HttpMethod.Post, "api/models/gpu", new GpuChoiceRequest(uuid), ct);
 
+    /// <summary>M1 (D259): the language model's extra memory, used from its next load.</summary>
+    public Task<ModelsDto> SetLlmExtraMemoryAsync(int mib, CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Post, "api/models/extra-memory", new LlmExtraMemoryRequest(mib), ct);
+
     // S5: extraction and the Library.
     public Task<ExtractionDto> ExtractionAsync(Guid id, CancellationToken ct = default) =>
         Get<ExtractionDto>($"api/projects/{id:D}/extraction", ct);
@@ -249,6 +272,12 @@ public sealed class HostClient : IDisposable
         Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/pause", null, ct);
     public Task<ExtractionDto> ResumeExtractionAsync(Guid id, CancellationToken ct = default) =>
         Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/resume", null, ct);
+    /// <summary>M2 (178 B): «Pausar» in the project banner pauses the sources' copying and preparation and the extraction together;
+    /// «Reanudar» undoes it.</summary>
+    public Task<ExtractionDto> PauseWorkAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/work/pause", null, ct);
+    public Task<ExtractionDto> ResumeWorkAsync(Guid id, CancellationToken ct = default) =>
+        Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/work/resume", null, ct);
     public Task<ExtractionDto> CancelExtractionAsync(Guid id, CancellationToken ct = default) =>
         Send<ExtractionDto>(HttpMethod.Post, $"api/projects/{id:D}/extraction/cancel", null, ct);
     /// <summary>s8.3: every file whose extraction failed goes back to the queue.</summary>
@@ -261,9 +290,17 @@ public sealed class HostClient : IDisposable
         Get<ExtractionConsoleDto>($"api/projects/{id:D}/extraction/items/{itemId:D}/console", ct);
     public Task<ClipLibraryDto> ClipsAsync(Guid id, CancellationToken ct = default) =>
         Get<ClipLibraryDto>($"api/projects/{id:D}/clips", ct);
+    /// <summary>M2: only what changed after <paramref name="since"/> (a revision this client shows), when the Engine still remembers it;
+    /// otherwise the whole Library (<see cref="ClipLibraryDto.Partial"/> says which).</summary>
+    public Task<ClipLibraryDto> ClipsSinceAsync(Guid id, long since, CancellationToken ct = default) =>
+        Get<ClipLibraryDto>(FormattableString.Invariant($"api/projects/{id:D}/clips?since={since}"), ct);
     /// <summary>A piece of a clip's master: 48 kHz mono 16-bit samples, at most 30 s, empty past its end.</summary>
     public Task<byte[]> ClipAudioAsync(Guid id, string clipId, long startMs, long lengthMs, CancellationToken ct = default) =>
         Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/audio?start={startMs}&length={lengthMs}"), ct);
+
+    /// <summary>D251: the gain a clip is played and exported with.</summary>
+    public Task<ClipLevelDto> ClipLevelAsync(Guid id, string clipId, CancellationToken ct = default) =>
+        Get<ClipLevelDto>($"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/level", ct);
 
     // S7: editing in the Library.
     public Task<ClipChangeDto> SaveClipAsync(Guid id, string clipId, ClipSaveRequest request, CancellationToken ct = default) =>
@@ -389,7 +426,8 @@ public sealed class HostClient : IDisposable
     async Task<T> Send<T>(HttpMethod method, string path, object? body, CancellationToken ct, HttpClient? client = null)
     {
         using var request = new HttpRequestMessage(method, path);
-        if (body is not null) request.Content = JsonContent.Create(body, body.GetType(), options: Json);
+        if (body is byte[] bytes) request.Content = new ByteArrayContent(bytes);
+        else if (body is not null) request.Content = JsonContent.Create(body, body.GetType(), options: Json);
         HttpResponseMessage response;
         try
         {

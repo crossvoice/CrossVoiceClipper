@@ -622,13 +622,14 @@
           </Button>
         </Grid>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+          <!-- M2: the characters first; a project of many sources can ask dozens of single-voice questions, which buried them. -->
           <StackPanel Margin="8,0,8,10">
-            <TextBlock Text="{l:Loc Voices.Pending}" Style="{StaticResource Eyebrow}"/>
-            <ItemsControl ItemsSource="{Binding Pending}" ItemTemplate="{StaticResource EntryTemplate}" Focusable="False" AutomationProperties.AutomationId="VoicesPending"/>
             <TextBlock Text="{l:Loc Voices.Characters}" Style="{StaticResource Eyebrow}"/>
             <TextBlock Text="{Binding NoCharactersText}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Margin="12,0,12,8"
                        Visibility="{Binding HasCharacters, Converter={x:Static ui:Converters.FalseToVisible}}"/>
             <ItemsControl ItemsSource="{Binding Characters}" ItemTemplate="{StaticResource EntryTemplate}" Focusable="False" AutomationProperties.AutomationId="VoicesCharacters"/>
+            <TextBlock Text="{l:Loc Voices.Pending}" Style="{StaticResource Eyebrow}"/>
+            <ItemsControl ItemsSource="{Binding Pending}" ItemTemplate="{StaticResource EntryTemplate}" Focusable="False" AutomationProperties.AutomationId="VoicesPending"/>
           </StackPanel>
         </ScrollViewer>
       </Grid>

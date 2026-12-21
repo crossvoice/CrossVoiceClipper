@@ -482,7 +482,9 @@ export function ExtractionTab({ projectId, projectName, templateName, extraction
 }
 
 /** The hero's extraction buttons (61 A, 61 sheet cases 2, 3 and 7), shown on every tab in «Renombrar»'s place while it runs: Pausar,
- * Reanudar, «Reintentar las N fuentes» (s8.3) and Cancelar, which asks first with «Seguir extrayendo» as the default. */
+ * Reanudar, «Reintentar las N fuentes» (s8.3) and Cancelar, which asks first with «Seguir extrayendo» as the default. M2 (178 B): Pausar
+ * and Reanudar hold and free the project's whole work (its sources' copying and preparation with the extraction); with no extraction
+ * running, the sources' work under way or paused has its own Pausar or Reanudar here. */
 export function ExtractionHeroButtons({ projectId, extraction, onShowLibrary }: { projectId: string; extraction: ProjectExtraction; onShowLibrary: () => void }) {
   const shell = useShell();
   const [busy, setBusy] = useState(false);
@@ -504,8 +506,10 @@ export function ExtractionHeroButtons({ projectId, extraction, onShowLibrary }: 
   };
   return (
     <>
-      {state.showPause && <Button icon="pause" onClick={() => void change(api.pauseExtraction)} disabled={busy} testId="PauseExtraction">{t('Extraction.Pause')}</Button>}
-      {state.showResume && <Button kind="primary" icon="play" onClick={() => void change(api.resumeExtraction)} disabled={busy} testId="ResumeExtraction">{t('Extraction.Resume')}</Button>}
+      {state.showPause && <Button icon="pause" title={t('Project.Work.PauseTip')} onClick={() => void change(api.pauseWork)} disabled={busy} testId="PauseExtraction">{t('Extraction.Pause')}</Button>}
+      {state.showResume && <Button kind="primary" icon="play" title={t('Project.Work.ResumeTip')} onClick={() => void change(api.resumeWork)} disabled={busy} testId="ResumeExtraction">{t('Extraction.Resume')}</Button>}
+      {state.work && !state.workPaused && <Button icon="pauseLine" title={t('Project.Work.PauseTip')} onClick={() => void change(api.pauseWork)} disabled={busy} testId="PauseWork">{t('Project.Work.Pause')}</Button>}
+      {state.work && state.workPaused && <Button kind="primary" icon="play" title={t('Project.Work.ResumeTip')} onClick={() => void change(api.resumeWork)} disabled={busy} testId="ResumeWork">{t('Project.Work.Resume')}</Button>}
       {state.showRetryFailed && (
         <Button icon="refresh" onClick={() => void change(api.retryFailedExtraction)} disabled={busy} testId="RetryFailedExtraction">{plural('Extraction.RetryFailed', state.failed)}</Button>
       )}

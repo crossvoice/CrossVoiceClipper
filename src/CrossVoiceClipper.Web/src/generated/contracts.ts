@@ -160,6 +160,11 @@ export interface ClipFragmentRequest {
 
 export type ClipKind = "Speech" | "Sound";
 
+export interface ClipLevelDto {
+  levelled: boolean;
+  gainDb: number;
+}
+
 export interface ClipLibraryDto {
   projectId: string;
   total: number;
@@ -179,6 +184,10 @@ export interface ClipLibraryDto {
   maxClipMs: number;
   composed: number;
   revision: number;
+  partial: boolean;
+  changedItems: string[] | null;
+  changedClips: string[] | null;
+  changedComposed: boolean;
 }
 
 export interface ClipOptionDto {
@@ -469,6 +478,13 @@ export const ErrorCodes = {
   ProjectCreateFailed: "project.create_failed",
   ProjectRenameBlocked: "project.rename_blocked",
   ProjectDeleteBlocked: "project.delete_blocked",
+  ProjectCoverInvalid: "project.cover_invalid",
+  ProjectCoverMissing: "project.cover_missing",
+  ProjectCoverFailed: "project.cover_failed",
+  ProjectCopyRunning: "project.copy_running",
+  ProjectCopyNoSpace: "project.copy_no_space",
+  ProjectCopyFailed: "project.copy_failed",
+  ProjectCopyCancelled: "project.copy_cancelled",
   RecycleBinTooLarge: "recycle_bin.too_large",
   RecycleBinUnavailable: "recycle_bin.unavailable",
   StorageNewerVersion: "storage.newer_version",
@@ -518,6 +534,8 @@ export const ErrorCodes = {
   SourceLanguageFailed: "source.language_failed",
   SourceRemoveBlocked: "source.remove_blocked",
   SourceAudioFailed: "source.audio_failed",
+  SourceFolderTooLarge: "source.folder_too_large",
+  SourceFolderInLibrary: "source.folder_in_library",
   LinkInvalid: "link.invalid",
   LinkUnsupportedSite: "link.unsupported_site",
   LinkPlaylist: "link.playlist",
@@ -589,6 +607,9 @@ export const EventCodes = {
   ProjectRecycled: "project.recycled",
   ProjectOpened: "project.opened",
   ProjectDeletedPermanently: "project.deleted_permanently",
+  ProjectCoverSet: "project.cover_set",
+  ProjectCoverRemoved: "project.cover_removed",
+  ProjectCopied: "project.copied",
   DiagnosticsPruned: "diagnostics.pruned",
   ModelsProvisioningStarted: "models.provisioning_started",
   ModelsPackageReady: "models.package_ready",
@@ -639,6 +660,8 @@ export const EventCodes = {
   ExtractionPaused: "extraction.paused",
   ExtractionResumed: "extraction.resumed",
   ExtractionCancelled: "extraction.cancelled",
+  ProjectWorkPaused: "project.work_paused",
+  ProjectWorkResumed: "project.work_resumed",
   ExtractionDone: "extraction.item_done",
   ExtractionRetried: "extraction.item_retried",
   ExtractionFailedRetried: "extraction.failed_retried",
@@ -733,6 +756,7 @@ export interface ExportPreviewDto {
   characters: ExportCharacterDto[];
   blocked: string | null;
   previousUtc: string | null;
+  profileName: string | null;
 }
 
 export interface ExportProfileDto {
@@ -830,6 +854,9 @@ export interface ExtractionDto {
   items: ExtractionItemDto[];
   composition: CompositionDto | null;
   secondsWorked: number;
+  workPaused: boolean;
+  files: number;
+  sourcesBusy: boolean;
 }
 
 export interface ExtractionItemDto {
@@ -916,6 +943,7 @@ export const HostEventKinds = {
   ProjectsChanged: "projects.changed",
   LibraryChanged: "library.changed",
   LibraryMoveProgress: "library.move.progress",
+  ProjectDuplicateProgress: "projects.duplicate.progress",
   SettingsChanged: "settings.changed",
   DiagnosticsAdded: "diagnostics.added",
   ModelsChanged: "models.changed",
@@ -1109,6 +1137,14 @@ export interface LlmDto {
   recommended: boolean;
 }
 
+export const LlmExtraMemory = {
+  DefaultMib: 1024,
+} as const;
+
+export interface LlmExtraMemoryRequest {
+  mib: number;
+}
+
 export interface LlmImportRequest {
   path: string;
 }
@@ -1120,6 +1156,7 @@ export interface LlmRuntimeDto {
   errorCode: string | null;
   errorReason: string | null;
   partlyInSystemMemory: boolean;
+  extraMemoryMib: number | null;
 }
 
 export type LlmRuntimeState = "NotLoaded" | "Loading" | "Loaded" | "Failed";
@@ -1188,6 +1225,8 @@ export interface ModelsDto {
   chosenGpu: string | null;
   systemMemoryBytes: number | null;
   offerRecommended: boolean;
+  extraMemoryMib: number;
+  extraMemoryChoicesMib: number[] | null;
 }
 
 export interface MomentPhrasesDto {
@@ -1272,6 +1311,7 @@ export type PreparationState = "NotReady" | "WaitingForModels" | "Queued" | "Tra
 
 export const ProcessingLimits = {
   DefaultNoiseReduction: true,
+  DefaultLevelVolume: true,
   DefaultMinSimilarity: 0.35,
   DefaultMargin: 0.1,
   DefaultClipMaxSeconds: 10,
@@ -1294,6 +1334,7 @@ export interface ProcessingSettingsDto {
   composition: boolean;
   composerNoticeSeen: boolean;
   compositionPerCategory: number;
+  levelVolume: boolean;
 }
 
 export interface ProjectAudioRequest {
@@ -1308,6 +1349,8 @@ export interface ProjectCategoriesDto {
   noiseReductionDefault: boolean;
   compositionOverride: boolean | null;
   compositionDefault: boolean;
+  levelVolumeOverride: boolean | null;
+  levelVolumeDefault: boolean;
 }
 
 export interface ProjectCategoryDto {
@@ -1338,6 +1381,39 @@ export interface ProjectDto {
   clipCount: number;
   pendingCount: number;
   voiceCount: number;
+  cover: string | null;
+}
+
+export interface ProjectDuplicateInfoDto {
+  id: string;
+  name: string;
+  sources: number;
+  folders: number;
+  files: number;
+  durationMs: number;
+  template: ProjectTemplateDto | null;
+  voices: number;
+  references: number;
+  clips: number;
+  clipBytes: number;
+  dataBytes: number;
+  audioBytes: number;
+  audioShared: boolean;
+  driveName: string | null;
+  freeBytes: number | null;
+}
+
+export interface ProjectDuplicateRequest {
+  name: string;
+  sources: boolean;
+  settings: boolean;
+  voices: boolean;
+  clips: boolean;
+  templateId: string | null;
+}
+
+export interface ProjectLevelRequest {
+  levelVolume: boolean | null;
 }
 
 export interface ProjectNameRequest {
@@ -1497,6 +1573,20 @@ export interface SourceDto {
   goneNotice: number;
 }
 
+export interface SourceFolderCheckDto {
+  path: string;
+  name: string;
+  files: number;
+  bytes: number;
+  limit: number;
+  problem: string | null;
+  project: string | null;
+}
+
+export interface SourceFolderCheckRequest {
+  path: string;
+}
+
 export interface SourceItemDto {
   id: string;
   name: string;
@@ -1518,6 +1608,7 @@ export interface SourceItemDto {
   gone: boolean;
   goneKept: boolean;
   excluded: boolean;
+  paused: boolean;
 }
 
 export type SourceItemState = "Waiting" | "Downloading" | "Copying" | "DetectingLanguage" | "WaitingForModels" | "Ready" | "Failed" | "Duplicate";

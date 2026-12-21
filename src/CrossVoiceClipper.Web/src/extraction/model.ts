@@ -4,11 +4,14 @@
 // one file's stage and percentage without a read. Every command result moves a stamp on, so a read that started before it is dropped
 // (the Desktop's review 4). A tab whose project waits for another tab (D156, D162 point 4) shows the queue as it was left: «En espera».
 // The «Modelo local» boxes live here too, so they stay as they were when the tab is shown again.
+// M2 (178 B, D249): the same read gives the banner the sources' work: «● Preparando N de M» with «Pausar» while some file is still to be
+// copied or prepared and no extraction runs, «● En pausa · N de M» with «Reanudar» once paused. It follows the preparation on every tab: a
+// file that reaches another stage reads the extraction again, as at most one read every 400 ms.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { ErrorCodes, HostEventKinds, type ExtractionConsoleDto, type ExtractionDto, type ExtractionStage } from '../generated/contracts';
-import { plural, t, tf } from '../i18n';
+import { number, plural, t, tf } from '../i18n';
 import type { PillKind } from '../components';
 import { useConnection, useHostEvents } from '../live';
 import { isActiveRow } from './text';
@@ -47,6 +50,11 @@ export type Derived = {
   pill: [string, PillKind] | null;
   /** The footer says «Extrayendo «X»»: running, not finished, and this tab's project is the one that works. */
   extracting: boolean;
+  /** M2 (178 B): no extraction runs and the sources' work is under way or paused: the banner shows its pill and «Pausar» or «Reanudar»
+   * in «Renombrar»'s place. */
+  work: boolean;
+  workPaused: boolean;
+  workPill: [string, PillKind] | null;
 };
 
 export function derive(data: ExtractionDto | null, waiting: boolean): Derived {
@@ -73,7 +81,15 @@ export function derive(data: ExtractionDto | null, waiting: boolean): Derived {
     else if (waiting) pill = [tf('Web.Extraction.Pill.Waiting', { done: ended, total: items.length }), 'warn'];
     else pill = [tf('Extraction.Pill.Running', { current: Math.min(ended + 1, items.length), total: items.length }), 'info'];
   }
+  // 178 B: with nothing to extract (never started, or every file done) the sources' work has its own pill and button; a project whose work
+  // waits for another tab (D156) prepares nothing, so it shows them only once paused.
+  const workPaused = data?.workPaused === true;
+  const work = data !== null && (!active || finished) && (workPaused || (data.sourcesBusy && !waiting));
+  const progress = { done: number(data?.prepared ?? 0), total: number(data?.files ?? 0) };
+  const workPill: [string, PillKind] | null = !work ? null
+    : workPaused ? [tf('Project.Work.Pill.Paused', progress), 'warn'] : [tf('Project.Work.Pill.Preparing', progress), 'info'];
   return {
+    work, workPaused, workPill,
     stopped, running, paused, active, finished, done, failed,
     showPause: running && (!finished || composing),
     showResume: paused,
@@ -204,8 +220,17 @@ export function useProjectExtraction(projectId: string, extractionTab: boolean, 
     event => { if (mine(event)) refreshSoon(); });
   // S5: the models decide whether «Extraer» is possible (61 sheet, cases 9 and «faltan modelos»).
   useHostEvents([HostEventKinds.ModelsChanged], () => refreshSoon());
-  // 61 A: the Engine gives a preparing file its percentage; the Preparar line follows while the tab shows.
-  useHostEvents([HostEventKinds.PreparationProgress], event => { if (mine(event) && tabShown.current) refreshSoon(); });
+  // 61 A: the Engine gives a preparing file its percentage; the Preparar line follows while the tab shows. M2 (178 B): on any tab, a file
+  // that reaches another stage reads it again, so the banner's «Preparando N de M» follows the preparation.
+  const stages = useRef(new Map<string, string>());
+  useHostEvents([HostEventKinds.PreparationProgress], event => {
+    if (!mine(event)) return;
+    const item = event.data.item ?? '';
+    const stage = event.data.stage ?? '';
+    const moved = stages.current.get(item) !== stage;
+    if (moved) stages.current.set(item, stage);
+    if (tabShown.current || moved) refreshSoon();
+  });
   // «extraction.progress»: one file's stage and percentage, without a read; a stage the row does not know yet asks for one, since
   // the totals change with it.
   useHostEvents([HostEventKinds.ExtractionProgress], event => {

@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.32"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246"
+version: "0.36"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259"
 date: "2026-11-18"
 ---
 
@@ -64,6 +64,8 @@ project:
 
 - **Sources (D25):** local video or audio files, folders, and individual YouTube or
   Twitch links downloaded locally. Playlists, live streams and DRM content are excluded.
+  A folder holds at most 1,000 audio and video files, more than a whole series of episodes, and a folder of Clipper's own
+  library (its root, or any project's folder, such as another project's clips) is never a source (D249: 176 D, 177 A).
 - **Multi-voice sources:** several characters in the same source, identified from
   references the user confirms.
 - **Publication (D24):** clips that pass every control are published automatically;
@@ -80,7 +82,8 @@ project:
 - **Models (D38, D44, D244):** a guided download on first start. The language model comes
   from a list of recommended models I have tried; the audio models are fixed
   by each Clipper version. Since M1 the recommended one is Qwen4-35B-A3B (26.6 GB), with Qwen 3.5 4B
-  as a lighter option, suggested to a PC with less than 32 GB of system memory (D246).
+  as a lighter option, suggested to a PC with less than 32 GB of system memory (D246). «Memoria extra» sets how much
+  system memory the language model may use to avoid reading the same instructions again, 1 GB unless changed (D259).
 - **Export (D8, D17, D20):** global export profiles that produce either:
   - a CrossVoice Overlay Profile (`.cvo`) ready to import, with its audio in Opus,
     Overlay's default format;
@@ -98,6 +101,7 @@ project:
       Overlay to ask for a trim;
     - the Profile contains only that page and its Voicelines, in the Classic style, so Overlay never opens it
       in a style the page cannot use;
+    - a project with a cover puts it in the Profile, the same for all its characters (D254);
     - shortcuts, appearance and other Profile data are completed in Overlay after import;
     - Overlay decides how variants play.
   - **Audio folders:** files use the fixed naming pattern `Character_categoryN_text.ext`
@@ -152,7 +156,8 @@ project:
 ## 5. Journey
 
 1. **Sources:** add a file, folder or link (D25). Preparation (audio, transcription,
-   voices) starts on its own in the background.
+   voices) starts on its own in the background. «Pausar» in the project banner, on every tab, holds the sources' copying and
+   preparation and the extraction together until «Reanudar» (D249: 178 B).
 2. **Voices:** say who speaks. For a single-voice source one question inside the Voices tab is
    enough («is it all X?»), and it attributes the whole source without references (D85); with
    several voices, the user confirms samples per character. Confirmed voices recognize every
@@ -184,6 +189,8 @@ project:
    - Corrections do not teach the Clipper yet; my review is measured to decide which rules
      change (D110).
    - A divider between the clips table and the editor drags both ways (D113).
+   - Under the editor, a grid counts the published clips of each category, what a `.cvo` would hold, for the character filter; a click on
+     a category filters the Library by it (D254).
 5. **Library and export:** search and listen to clips; export with an export profile,
    either as an Overlay Profile or as audio files with their catalog.
 
@@ -225,7 +232,9 @@ Application-wide (shared by every project):
   English; a suggestion the template already has is not offered.
 - **Clip duration limit (D19, D70):** the maximum clip duration, 10 s by default, from 2 to
   30 s. It is global only.
-- **Audio defaults (D14, D70):** background noise reduction, on by default.
+- **Audio defaults (D14, D70, D251):** background noise reduction, on by default; and «Igualar el volumen de los clips», on by
+  default: every clip is heard in the Library and exported at one loudness (−20 LUFS, at most 24 dB up, never past −1 dBFS), while
+  its master stays as it was cut. The Library's detail says by how much a clip is raised or lowered.
 - **Voice threshold default (D15, D70):** the starting recognition threshold for new voices: a
   minimum similarity of 0.65 and a margin of 0.10, chosen on a five-step strictness scale or as
   two custom values.
@@ -247,7 +256,12 @@ Per project:
   Its subfolder carries its name, so project names are unique (D58):
   - renaming also renames the subfolder, and changes nothing if Windows blocks it;
   - deleting moves the subfolder to the Windows Recycle Bin after a confirmation, with a
-    warning first when the folder is too large for the Recycle Bin.
+    warning first when the folder is too large for the Recycle Bin. A project deleted from inside is closed first, so its work
+    stops and its files are free. Proyectos offers it on each row: a «⋯» menu (Abrir, Renombrar, Abrir carpeta en el Explorador,
+    Eliminar proyecto…), the same menu on a right click, and a bin on the hovered row (D249: 179 A with B);
+  - duplicating (D253) makes another project with the parts chosen: its sources with their audio and preparation, its settings, its
+    confirmed voices, which go only with their sources, and, when marked, the Library's clips with their review. The original does not
+    change, and exports are never copied.
 - **Project template (D82, D83):** «Ajustes del proyecto» shows the template and «Cambiar
   plantilla», which shows the template cards and what the change does; after it, all the new
   template's categories are on. A project from before S2, or whose template was deleted, chooses
@@ -256,15 +270,17 @@ Per project:
   least one stays on. A category added to the template starts on, and a project left with none
   on gets all of them on.
   Categories are created and edited only in the global management.
-- **Audio override (D14):** a project may follow the global noise reduction or turn it on or
-  off for itself.
+- **Cover (D254):** a project shows its initials, or an image of the user's framed in a square, as Overlay's Profiles do; it is seen in
+  Projects and in the project, and goes in its `.cvo` exports.
+- **Audio override (D14, D251):** a project may follow the global noise reduction and «Igualar el volumen de los clips», or
+  turn each on or off for itself.
 - **Source:** a file, folder or link, with its provenance and its automatically
   detected language, which the user can correct (D18). No seasons by default; grouping
   sources is optional.
 - **Voice (D13, D15, D86, D90, D91):** a character of this project with references confirmed by the
   user and a recognition threshold that adjusts itself from the answers, or that the user fixes. Its references recognize it in every source of the
   project, and its suggestions learn from every confirmation and rejection. Voices are not shared
-  between projects.
+  between projects; a duplicated project takes a copy of them (D253).
 - **Clip:** a proposed or published fragment, with a state: pending, approved or
   rejected. The interface calls a pending clip «dudoso» («doubtful», D240). A pending clip shows the model that classified it. After a change of the
   global model, reclassifying a project's pending clips is an explicit action (D22).

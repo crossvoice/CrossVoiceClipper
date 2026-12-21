@@ -29,6 +29,11 @@
 .md-strip-memory { margin-right: 24px; min-width: 0; }
 .md-strip-memory .md-strip-bar { margin: 7px 0 5px; }
 .md-strip-actions { gap: 8px; }
+/* M1 (202 A, D259): «Memoria extra», the strip's second line */
+.md-strip-extra { grid-column: 1 / -1; display: grid; grid-template-columns: 42px minmax(0, 1fr) 440px; align-items: center; margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--border); }
+.md-strip-extra > .ico { margin-left: 4px; }
+.md-strip-extra-text { margin-right: 24px; min-width: 0; }
 
 .md-section-head { margin-bottom: 12px; }
 

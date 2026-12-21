@@ -219,6 +219,16 @@ static class WebFixture
                     Console.Out.WriteLine("held-export");
                     Console.Out.Flush();
                 }
+                // M5: the next copy of a project copies its audio whole and waits before its first file, or goes on.
+                if (line.Trim() == "hold-copy")
+                {
+                    var copying = CopyGate = new ManualResetEventSlim();
+                    engine.NeverShareAudio = true;
+                    engine.BeforeDuplicateFile = _ => copying.Wait();
+                    Console.Out.WriteLine("held-copy");
+                    Console.Out.Flush();
+                }
+                if (line.Trim() == "release-copy") { engine.NeverShareAudio = false; engine.BeforeDuplicateFile = null; CopyGate?.Set(); }
                 if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
                 // D229: the «composer» scenario's next Compositor request reviews one line good and the rest low, and its second round
                 // waits, so its live console can be seen; «release-compose» lets it end.
@@ -623,6 +633,7 @@ static class WebFixture
         engine.CloseProject(mando);
     }
 
+    static ManualResetEventSlim? CopyGate;
     static readonly Dictionary<string, byte[]> Files = [];
 
     /// <summary>M1: an RTX 3070 with 8 GB, Clipper's floor (D62), where Qwen4 does not fit whole.</summary>

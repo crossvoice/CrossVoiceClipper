@@ -52,6 +52,44 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
+  // M1 (202 A, D259): the system memory for what the model has already read.
+  test(`models (${language}): «Memoria extra» is 1 GB, a loaded model keeps its own, and the choice stays`, async ({ page }) => {
+    const text = language === 'es'
+      ? { recommended: 'Recomendado: 1 GB', pending: 'Se aplicará la próxima vez que se cargue el modelo', none: 'Nada' }
+      : { recommended: 'Recommended: 1 GB', pending: 'It will apply the next time the model loads', none: 'None' };
+    const clipper = await startClipper('ready', language);
+    try {
+      await page.goto(clipper.launch + '');
+      await page.getByTestId('NavModels').click();
+      await expect(page.getByTestId('LoadLlm')).toBeVisible({ timeout: 20_000 });
+      const step = (mib: number) => page.getByTestId(`ExtraMemory_${mib}`);
+      const note = page.getByTestId('ExtraMemoryNote');
+      await expect(page.getByTestId('ExtraMemorySteps').getByRole('radio')).toHaveText([text.none, '1 GB', '2 GB', '4 GB', '8 GB']);
+      await expect(step(1024)).toHaveAttribute('aria-checked', 'true');
+      await expect(note).toHaveText(text.recommended);
+      await page.getByTestId('LoadLlm').click();
+      await expect(page.getByTestId('ReleaseLlm')).toBeVisible({ timeout: 20_000 });
+      await shot(page, `202A-extra-memory-${language}`);
+      // The loaded model goes on with its own: the choice waits for the next load.
+      await step(4096).click();
+      await expect(step(4096)).toHaveAttribute('aria-checked', 'true');
+      await expect(note).toHaveText(text.pending);
+      await expect(page.getByTestId('ReleaseLlm')).toBeVisible();
+      await shot(page, `202A-extra-memory-pending-${language}`);
+      await page.getByTestId('ReleaseLlm').click();
+      await expect(page.getByTestId('LoadLlm')).toBeVisible();
+      await expect(note).toHaveText(text.recommended);
+      await page.reload();
+      await expect(step(4096)).toHaveAttribute('aria-checked', 'true', { timeout: 20_000 });
+      await step(0).click();
+      await expect(step(0)).toHaveAttribute('aria-checked', 'true');
+      await page.reload();
+      await expect(step(0)).toHaveAttribute('aria-checked', 'true', { timeout: 20_000 });
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`models (${language}): «Cargar» ends loaded even when reads made while it loaded still said «Cargando»`, async ({ page }) => {
     // The live link can miss the «cargado» event (it was reconnecting): the last read then says «Cargando», and the load's own answer, older
     // by count than that read, must not be lost. Here the Host's load answer is held 1.5 s and every read asked meanwhile says «Cargando».

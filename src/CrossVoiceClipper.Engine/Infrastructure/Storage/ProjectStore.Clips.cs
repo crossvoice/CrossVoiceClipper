@@ -16,7 +16,12 @@ internal sealed record PhraseWord(long StartMs, long EndMs, string Text, double 
 internal sealed record SoundWindowsRecord(Guid ItemId, double WindowSeconds, double HopSeconds, long OffsetMs,
     IReadOnlyList<string> Columns, IReadOnlyList<float[]> Rows)
 {
-    public int Column(string name) => Columns.ToList().IndexOf(name);
+    public int Column(string name)
+    {
+        for (var i = 0; i < Columns.Count; i++)
+            if (Columns[i] == name) return i;
+        return -1;
+    }
 }
 
 /// <summary>A file's extraction (S5): what it depended on and how it ended.</summary>
@@ -83,10 +88,91 @@ internal static partial class ProjectStore
         return result;
     });
 
+    /// <summary>M2: a file's phrases' words as stored, by phrase, read without decoding them: an inventory decodes only its character's
+    /// phrases (<see cref="ParseWords"/>), a tenth of a file's in a project like Futurama.</summary>
+    public static IReadOnlyDictionary<string, string> ReadPhraseWordsText(string projectFolder, Guid itemId) => SqliteStore.Guard("phrase words read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyDictionary<string, string>)new Dictionary<string, string>();
+        return Query(connection, $"SELECT id, words FROM phrases WHERE item_id = '{Id(itemId)}' AND words IS NOT NULL;", r => (r.GetString(0), r.GetString(1)))
+            .ToDictionary(x => x.Item1, x => x.Item2, StringComparer.Ordinal);
+    });
+
+    /// <summary>M2: the words of the phrases given, as stored, by phrase, without decoding them; a phrase without words is left out.</summary>
+    public static IReadOnlyDictionary<string, string> ReadPhraseWordsText(string projectFolder, IReadOnlyList<string> phraseIds) => SqliteStore.Guard("phrase words read", () =>
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyDictionary<string, string>)result;
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT words FROM phrases WHERE id = $id AND words IS NOT NULL;";
+        var id = command.Parameters.Add("$id", SqliteType.Text);
+        foreach (var phrase in phraseIds)
+        {
+            id.Value = phrase;
+            if (command.ExecuteScalar() is string words) result[phrase] = words;
+        }
+        return result;
+    });
+
+    /// <summary>One phrase's words, from what <see cref="ReadPhraseWordsText"/> read.</summary>
+    public static IReadOnlyList<PhraseWord> ParseWords(string id, string json)
+    {
+        try { return JsonSerializer.Deserialize<List<PhraseWord>>(json, WordsJson) ?? []; }
+        catch (JsonException ex) { throw new ClipperException(ErrorCodes.ProjectUnreadable, $"words of {id}: {ex.Message}", inner: ex); }
+    }
+
     public static SoundWindowsRecord? ReadSoundWindows(string projectFolder, Guid itemId) => SqliteStore.Guard("sound windows read", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
         if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return null;
+        return SoundWindowsOf(connection, itemId);
+    });
+
+    /// <summary>M2: one connection for many reads of a project (the inventories' parts: each file's words and sound windows), so a
+    /// project of 1,580 files is not opened twice per file.</summary>
+    internal sealed class Reader : IDisposable
+    {
+        readonly SqliteConnection _connection;
+        readonly bool _current;
+        SqliteCommand? _words;
+
+        public Reader(string projectFolder)
+        {
+            _connection = SqliteStore.OpenForReading(DatabasePath(projectFolder));
+            _current = SqliteStore.CurrentVersion(_connection) >= ClipsVersion;
+        }
+
+        /// <summary>The words of the phrases given, as stored, by phrase; a phrase without words is left out.</summary>
+        public IReadOnlyDictionary<string, string> Words(IEnumerable<string> phraseIds) => SqliteStore.Guard("phrase words read", () =>
+        {
+            var result = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (!_current) return (IReadOnlyDictionary<string, string>)result;
+            if (_words is null)
+            {
+                _words = _connection.CreateCommand();
+                _words.CommandText = "SELECT words FROM phrases WHERE id = $id AND words IS NOT NULL;";
+                _words.Parameters.Add("$id", SqliteType.Text);
+            }
+            foreach (var phrase in phraseIds)
+            {
+                _words.Parameters[0].Value = phrase;
+                if (_words.ExecuteScalar() is string words) result[phrase] = words;
+            }
+            return result;
+        });
+
+        public SoundWindowsRecord? SoundWindows(Guid itemId) => SqliteStore.Guard("sound windows read", () => _current ? SoundWindowsOf(_connection, itemId) : null);
+
+        public void Dispose()
+        {
+            _words?.Dispose();
+            _connection.Dispose();
+        }
+    }
+
+    static SoundWindowsRecord? SoundWindowsOf(SqliteConnection connection, Guid itemId)
+    {
         var rows = Query(connection, $"SELECT window_s, hop_s, offset_ms, columns, data FROM sound_windows WHERE item_id = '{Id(itemId)}';",
             r => (Window: r.GetDouble(0), Hop: r.GetDouble(1), Offset: r.GetInt64(2), Columns: r.GetString(3), Data: (byte[])r.GetValue(4)));
         if (rows.Count == 0) return null;
@@ -97,7 +183,7 @@ internal static partial class ProjectStore
         var list = new List<float[]>();
         for (var i = 0; i + columns.Length <= floats.Length; i += columns.Length) list.Add(floats[i..(i + columns.Length)]);
         return new SoundWindowsRecord(itemId, row.Window, row.Hop, row.Offset, columns, list);
-    });
+    }
 
     static void WritePreparationExtras(SqliteConnection connection, SqliteTransaction transaction, Guid itemId,
         IReadOnlyDictionary<string, IReadOnlyList<PhraseWord>>? words, SoundWindowsRecord? sounds)
@@ -156,6 +242,18 @@ internal static partial class ProjectStore
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
         if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyList<ClipRecord>)[];
         return Query(connection, $"SELECT {Columns(connection)} FROM clips ORDER BY created_utc DESC, item_id, start_ms;", ReadClip);
+    });
+
+    /// <summary>M2: the clips with only what the characters' inventories read of them: their file, kind, state, character, reasons and
+    /// phrases; every other field is left empty. A third of a whole read on a 70,000-clip project.</summary>
+    public static IReadOnlyList<ClipRecord> ReadClipVoices(string projectFolder) => SqliteStore.Guard("clips read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyList<ClipRecord>)[];
+        return Query(connection, "SELECT id, item_id, kind, voice_id, state, reasons, phrase_ids FROM clips ORDER BY created_utc DESC, item_id, start_ms;",
+            r => new ClipRecord(r.GetString(0), Guid.Parse(r.GetString(1)), Enum.Parse<ClipKind>(r.GetString(2)), 0, 0, "", null, null,
+                r.IsDBNull(3) ? null : Guid.Parse(r.GetString(3)), false, null, null, Enum.Parse<ClipState>(r.GetString(4)), Split(r.GetString(5)), "", false,
+                "", "", Split(r.GetString(6)), default));
     });
 
     /// <summary>D226: one file's clips.</summary>

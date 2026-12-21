@@ -74,7 +74,12 @@ public sealed partial class ClipperEngine
                     }
                     break;
                 }
-                if (AnalyzeStyle(job, stop)) written = job.ProjectId;
+                if (AnalyzeStyle(job, stop))
+                {
+                    written = job.ProjectId;
+                    // M2: recognition reads this file's phrases again, with their style, once the run ends.
+                    lock (_voicesSync) _styleRuns[(job.ProjectId, job.ItemId)] = _styleRuns.GetValueOrDefault((job.ProjectId, job.ItemId)) + 1;
+                }
             }
         }
         finally
@@ -109,6 +114,8 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
+            // M2 (178 B): no style is worked out while the project's work is paused.
+            if (WorkPaused(folder)) return null;
             var missing = ProjectStore.ReadMissingStyles(folder);
             if (missing.Count == 0) return null;
             var data = ProjectStore.ReadSources(folder);

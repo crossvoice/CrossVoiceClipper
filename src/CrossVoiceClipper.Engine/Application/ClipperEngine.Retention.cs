@@ -74,9 +74,9 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>Folders set aside by Clipper end with its marker and eight hexadecimal characters (review of S9: a project
-    /// the user named «x.deleting-later» is not one of them).</summary>
+    /// the user named «x.deleting-later» is not one of them). M5: a project being duplicated is made in a «.copying-» one.</summary>
     static readonly System.Text.RegularExpressions.Regex AsideName =
-        new(@"^(?<name>.+)\.(?<kind>deleting|renaming)-[0-9a-f]{8}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        new(@"^(?<name>.+)\.(?<kind>deleting|renaming|copying)-[0-9a-f]{8}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     internal static bool IsAside(string folderName) => AsideName.IsMatch(folderName);
 
@@ -102,7 +102,7 @@ public sealed partial class ClipperEngine
 
     /// <summary>Once per library root and run, inside the Engine's lock, before its projects are listed: a project
     /// whose permanent delete was cut short is deleted, and one caught in a rename that only changed its letter case
-    /// (a hidden «.renaming-» folder) gets its name back.</summary>
+    /// (a hidden «.renaming-» folder) gets its name back. A duplicate cut short (M5) is deleted.</summary>
     void TidyLibrary(string root)
     {
         if (string.Equals(_tidiedRoot, root, StringComparison.OrdinalIgnoreCase)) return;
@@ -114,8 +114,10 @@ public sealed partial class ClipperEngine
             {
                 var match = AsideName.Match(Path.GetFileName(folder));
                 if (!match.Success) continue;
-                if (match.Groups["kind"].Value == "deleting")
+                // M5: a copy cut short is only a copy; its original is whole.
+                if (match.Groups["kind"].Value is "deleting" or "copying")
                 {
+                    if (string.Equals(folder, _duplicateStaging, StringComparison.OrdinalIgnoreCase)) continue;
                     doomed.Add(folder);
                     continue;
                 }

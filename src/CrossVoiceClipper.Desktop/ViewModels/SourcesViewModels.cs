@@ -203,6 +203,21 @@ public static class SourceText
     };
 
     public static PillKind StateKind(SourceItemDto item) => InPreparation(item) ? PreparationKind(item.Preparation) : StateKind(item.State);
+
+    /// <summary>M2 (176 D): «70.412 archivos de audio y vídeo · 12,4 GB».</summary>
+    public static string FolderCount(SourceFolderCheckDto check) =>
+        Loc.Format("Sources.Add.FolderCount", ("count", check.Files.ToString("N0", Loc.Instance.Culture)), ("size", Display.Bytes(check.Bytes)));
+
+    /// <summary>M2 (176 D, 177 A): why a folder is not added, as a title.</summary>
+    public static string FolderProblemTitle(SourceFolderCheckDto check) => check.Problem is { } code ? Display.ErrorTitle(code) : "";
+
+    /// <summary>M2 (176 D, 177 A): what to do instead; a folder of the library names the project whose clips it keeps.</summary>
+    public static string FolderProblemText(SourceFolderCheckDto check) => check switch
+    {
+        { Problem: ErrorCodes.SourceFolderInLibrary, Project: { Length: > 0 } project } => Loc.Format("Sources.Add.InLibrary.Project", ("name", project)),
+        { Problem: { } code } => Display.ErrorHelp(code, null),
+        _ => "",
+    };
 }
 
 /// <summary>One file in the table: a folder's episode, or the single file of a file or link source.
@@ -262,11 +277,15 @@ public sealed class SourceFileRow : ObservableObject
     public bool IsNew => _dto.AddedByWatch && _dto.State != SourceItemState.Ready;
     /// <summary>Once its acquisition is done, the state column shows its preparation (S4, 53 A).</summary>
     bool InPreparation => _dto.State == SourceItemState.Ready && _preparation != PreparationState.NotReady;
-    public string StateText => InPreparation ? SourceText.Preparation(_preparation) : SourceText.State(_dto, _toolsReady);
+    /// <summary>M2 (178 B): the project's work is paused and this file had not been copied yet, or its preparation was the one stopped:
+    /// «● En pausa» in amber. A prepared or failed file keeps its pill, and a queued one «En cola para preparar».</summary>
+    public bool IsPaused => _dto.Paused && !ShowOk && !ShowError;
+    public string StateText => IsPaused ? Loc.Text("Sources.Item.Paused")
+        : InPreparation ? SourceText.Preparation(_preparation) : SourceText.State(_dto, _toolsReady);
     /// <summary>S9 (sheet 92 case 4): a file that lacked the language its source chose, copied from its main track.</summary>
     public string? TrackNote => _dto.Track is { Fallback: true } ? SourceText.TrackUsed(_dto.Track) : null;
     public bool HasTrackNote => TrackNote is not null;
-    public PillKind StateKind => InPreparation ? SourceText.PreparationKind(_preparation) : SourceText.StateKind(_dto.State);
+    public PillKind StateKind => IsPaused ? PillKind.Warn : InPreparation ? SourceText.PreparationKind(_preparation) : SourceText.StateKind(_dto.State);
     public bool IsReady => _dto.State == SourceItemState.Ready;
     public bool IsFailed => _dto.State == SourceItemState.Failed;
     /// <summary>A plain line with a dot, for the states that are on their way.</summary>
@@ -276,9 +295,9 @@ public sealed class SourceFileRow : ObservableObject
     // a bar while it downloads, copies, transcribes or analyzes, and a line with a dot otherwise.
     public bool ShowOk => InPreparation ? _preparation == PreparationState.Prepared : IsReady;
     public bool ShowError => InPreparation ? _preparation == PreparationState.Failed : IsFailed;
-    public bool ShowProgress => InPreparation ? _preparation is PreparationState.Transcribing or PreparationState.AnalyzingVoices or PreparationState.DetectingSounds : HasProgress;
+    public bool ShowProgress => !IsPaused && (InPreparation ? _preparation is PreparationState.Transcribing or PreparationState.AnalyzingVoices or PreparationState.DetectingSounds : HasProgress);
     public bool ShowDot => !ShowOk && !ShowError && !ShowProgress;
-    public Brush DotBrush => VoiceText.BrushOf(!InPreparation ? "Clipper.Accent"
+    public Brush DotBrush => VoiceText.BrushOf(IsPaused ? "Clipper.Warning" : !InPreparation ? "Clipper.Accent"
         : _preparation == PreparationState.WaitingForModels ? "Clipper.Warning" : "Clipper.Muted");
     public int Progress => InPreparation ? _preparationPercent ?? 0 : _progress ?? 0;
     /// <summary>«38 %», as in 53 A.</summary>
@@ -344,19 +363,28 @@ public sealed class SourceFileRow : ObservableObject
 
     void RaiseState()
     {
-        foreach (var name in new[] { nameof(Progress), nameof(ProgressText), nameof(HasProgress), nameof(IsWorking), nameof(StateText), nameof(StateKind),
+        foreach (var name in new[] { nameof(Progress), nameof(ProgressText), nameof(HasProgress), nameof(IsWorking), nameof(IsPaused), nameof(StateText), nameof(StateKind),
                      nameof(ShowOk), nameof(ShowError), nameof(ShowProgress), nameof(ShowDot), nameof(DotBrush), nameof(TrackNote), nameof(HasTrackNote) })
             Raise(name);
     }
 }
 
 /// <summary>One source in the table (41 B): a folder that unfolds into its episodes, or a file or
-/// link with its single file. A refresh updates it in place when its files are the same.</summary>
+/// link with its single file. A refresh updates it in place when its files are the same.
+/// M2: a folder with very many files opens folded, and its file rows are built only once it unfolds; what the folder's row shows
+/// of its files is counted once per refresh.</summary>
 public sealed class SourceRow : ObservableObject
 {
+    /// <summary>M2: a folder with more files than this opens folded the first time it shows.</summary>
+    public const int FoldAbove = 200;
+
     readonly SourcesViewModel _owner;
     SourceDto _dto;
     bool _expanded;
+    bool _toolsReady;
+    // Whether Files holds a row for each of the folder's files (a file or link source always does).
+    bool _built;
+    FolderCounts _counts;
     LanguageChoice? _language;
 
     public SourceRow(SourcesViewModel owner, SourceDto dto, bool expanded, bool toolsReady, SourceItemFilter filter = SourceItemFilter.All)
@@ -364,8 +392,10 @@ public sealed class SourceRow : ObservableObject
         _owner = owner;
         _dto = dto;
         _expanded = expanded;
+        _toolsReady = toolsReady;
         _filter = filter;
-        foreach (var item in dto.Items) Files.Add(new SourceFileRow(owner, this, item, toolsReady));
+        _counts = FolderCounts.Of(dto.Items);
+        if (!IsFolder || expanded) Build();
         _language = dto.Language is { } code ? owner.Choice(code) : null;
         ToggleCommand = new RelayCommand(() => IsExpanded = !IsExpanded);
         DetailCommand = new RelayCommand(() => owner.OpenDetail(this), () => CanPreview);
@@ -380,6 +410,18 @@ public sealed class SourceRow : ObservableObject
         RemoveItemsCommand = new RelayCommand(async () => await owner.RemoveItemsAsync(this));
     }
 
+    /// <summary>A row per file, built the first time the folder unfolds.</summary>
+    void Build()
+    {
+        if (_built) return;
+        _built = true;
+        var files = new List<SourceFileRow>(_dto.Items.Count);
+        foreach (var item in _dto.Items) files.Add(new SourceFileRow(_owner, this, item, _toolsReady));
+        Files.ReplaceAll(files);
+        _owner.Register(files);
+        ShowFiltered();
+    }
+
     public SourceDto Dto => _dto;
     public Guid Id => _dto.Id;
     public string Name => _dto.Name;
@@ -388,35 +430,44 @@ public sealed class SourceRow : ObservableObject
     public string TypeText => _dto.Kind == SourceKind.Link ? SourceText.LinkKind(_dto.Origin) : SourceText.Kind(_dto.Kind);
     public bool Watched => IsFolder && !_dto.OriginUnavailable;
     public bool Unavailable => IsFolder && _dto.OriginUnavailable;
-    public ObservableCollection<SourceFileRow> Files { get; } = [];
+    /// <summary>Every file of the source, once built (a folder's when it first unfolds).</summary>
+    public ResettableCollection<SourceFileRow> Files { get; } = [];
+    /// <summary>M2: the files the folder's filter shows, which its list lays out (virtualized).</summary>
+    public ResettableCollection<SourceFileRow> ShownFiles { get; } = [];
     /// <summary>The file of a file or link source, whose state and progress the row shows.</summary>
     public SourceFileRow? Single => IsFolder ? null : Files.FirstOrDefault();
     public string DurationText => IsFolder
-        ? SourceText.Total(_dto.Items.Any(i => i.DurationMs is not null) ? _dto.Items.Sum(i => i.DurationMs ?? 0) : null)
+        ? SourceText.Total(_counts.AnyDuration ? _counts.DurationMs : null)
         : SourceText.Total(Single?.Dto.DurationMs);
-    public int ReadyCount => _dto.Items.Count(i => i.State == SourceItemState.Ready);
+    public int ReadyCount => _counts.Ready;
     /// <summary>A failed copy or a failed preparation: «Reintentar» queues it again.</summary>
-    public bool HasFailures => _dto.Items.Any(i => i.State == SourceItemState.Failed || SourceText.InPreparation(i) && i.Preparation == PreparationState.Failed);
+    public bool HasFailures => _counts.Failures > 0;
     /// <summary>Once some file is being prepared, a folder counts its prepared files (53 A).</summary>
-    bool AnyPreparation => _dto.Items.Any(SourceText.InPreparation);
-    public int PreparedCount => _dto.Items.Count(i => SourceText.InPreparation(i) && i.Preparation == PreparationState.Prepared);
-    public string FolderStateText => AnyPreparation
-        ? Loc.Format("Sources.Folder.Prepared", ("prepared", PreparedCount), ("total", _dto.Items.Count))
-        : Loc.Format("Sources.Folder.Ready", ("ready", ReadyCount), ("total", _dto.Items.Count));
-    public PillKind FolderStateKind => (AnyPreparation ? PreparedCount : ReadyCount) == _dto.Items.Count ? PillKind.Ok : HasFailures ? PillKind.Warn : PillKind.Info;
+    bool AnyPreparation => _counts.AnyPreparation;
+    public int PreparedCount => _counts.Prepared;
+    /// <summary>M2 (178 B): the project's work is paused while this folder still has files to copy or prepare: «En pausa · N de M».</summary>
+    public bool FolderPaused => IsFolder && (_counts.Paused > 0 || _owner.WorkPaused && (AnyPreparation ? PreparedCount : ReadyCount) < _counts.Total);
+    public string FolderStateText => FolderPaused
+        // The 178 mockups mark the paused pill with a dot, as the extraction's own.
+        ? "● " + Loc.Format("Sources.Folder.Paused", ("prepared", N(PreparedCount)), ("total", N(_counts.Total)))
+        : AnyPreparation
+            ? Loc.Format("Sources.Folder.Prepared", ("prepared", N(PreparedCount)), ("total", N(_counts.Total)))
+            : Loc.Format("Sources.Folder.Ready", ("ready", N(ReadyCount)), ("total", N(_counts.Total)));
+    public PillKind FolderStateKind => FolderPaused ? PillKind.Warn
+        : (AnyPreparation ? PreparedCount : ReadyCount) == _counts.Total ? PillKind.Ok : HasFailures ? PillKind.Warn : PillKind.Info;
     // «Voces que se oyen» (53 A): a folder gathers its files' characters.
-    (string Names, long UnrecognizedMs) Heard => SourceText.Heard(_dto.Items);
+    (string Names, long UnrecognizedMs) Heard => _counts.Heard;
     public string VoicesText => Heard.Names;
     public string? VoicesTooltip => VoicesText.Length > 0 ? VoicesText : null;
     public string UnrecognizedText => SourceText.Unrecognized(Heard);
     public string NoVoicesText => Heard is { Names.Length: 0, UnrecognizedMs: <= 0 } ? "—" : "";
     public bool CanPreview => !IsFolder && Single?.Dto.AudioPath is not null;
     public bool Mixed => _dto.LanguageMixed;
-    public bool HasLanguage => _dto.Items.Any(i => i.AudioPath is not null) || _dto.Language is not null;
+    public bool HasLanguage => _counts.AnyAudio || _dto.Language is not null;
     public bool NoLanguage => !HasLanguage;
     /// <summary>A single file's doubtful detection, confirmed from the row; a folder's episodes have their own.</summary>
     public bool Doubtful => !IsFolder && Single?.Doubtful == true;
-    public bool AnyDoubtful => IsFolder && _dto.Items.Any(i => i.Language.Doubtful);
+    public bool AnyDoubtful => IsFolder && _counts.AnyDoubtful;
     public string ConfirmTooltip => Single?.ConfirmTooltip ?? "";
     public ICommand? ConfirmCommand => Single?.ConfirmCommand;
     public IReadOnlyList<LanguageChoice> Languages => _owner.Languages;
@@ -429,8 +480,9 @@ public sealed class SourceRow : ObservableObject
         set
         {
             if (!Set(ref _expanded, value)) return;
+            if (value) Build();
             _owner.RememberExpanded(Id, value);
-            foreach (var name in new[] { nameof(ShowTools), nameof(NothingShown), nameof(HasSelection) }) Raise(name);
+            foreach (var name in new[] { nameof(ShowTools), nameof(NothingShown), nameof(HasSelection), nameof(AllSelected) }) Raise(name);
         }
     }
 
@@ -447,19 +499,39 @@ public sealed class SourceRow : ObservableObject
     }
 
     /// <summary>The same source with the same files, in the same order: it can be updated in place.</summary>
-    public bool SameShape(SourceDto dto) =>
-        dto.Id == _dto.Id && dto.Items.Count == Files.Count && dto.Items.Select(i => i.Id).SequenceEqual(Files.Select(f => f.Id));
+    public bool SameShape(SourceDto dto)
+    {
+        if (dto.Id != _dto.Id || dto.Items.Count != _dto.Items.Count) return false;
+        for (var i = 0; i < dto.Items.Count; i++)
+            if (dto.Items[i].Id != _dto.Items[i].Id) return false;
+        return true;
+    }
 
     public void Update(SourceDto dto, bool toolsReady)
     {
         _dto = dto;
-        for (var i = 0; i < dto.Items.Count; i++) Files[i].Update(dto.Items[i], toolsReady);
-        _language = dto.Language is { } code ? _owner.Choice(code) : null;
-        // D235: a file the filter no longer shows (kept, excluded, back in the folder) leaves the selection.
+        _toolsReady = toolsReady;
+        _counts = FolderCounts.Of(dto.Items);
         var dropped = false;
-        foreach (var file in Files.Where(f => f.IsSelected && !Shows(f))) { file.IsSelected = false; dropped = true; }
+        if (_built)
+        {
+            for (var i = 0; i < dto.Items.Count; i++) Files[i].Update(dto.Items[i], toolsReady);
+            // D235: a file the filter no longer shows (kept, excluded, back in the folder) leaves the selection.
+            foreach (var file in Files)
+                if (file.IsSelected && !Shows(file)) { file.IsSelected = false; dropped = true; }
+            ShowFiltered();
+        }
+        _language = dto.Language is { } code ? _owner.Choice(code) : null;
         Raise(string.Empty);
         if (dropped) SelectionChanged();
+    }
+
+    /// <summary>M2 (178 B): the project's work was paused or resumed.</summary>
+    internal void RaiseWork()
+    {
+        Raise(nameof(FolderPaused));
+        Raise(nameof(FolderStateText));
+        Raise(nameof(FolderStateKind));
     }
 
     public ICommand ToggleCommand { get; }
@@ -486,31 +558,44 @@ public sealed class SourceRow : ObservableObject
             foreach (var file in Files) file.IsSelected = false;
             _anchor = null;
             foreach (var file in Files) file.RaiseShown();
+            ShowFiltered();
             Raise(string.Empty);
             SelectionChanged();
         }
     }
 
-    public bool Shows(SourceFileRow file) => _filter switch
+    public bool Shows(SourceFileRow file) => Shows(file.Dto);
+
+    bool Shows(SourceItemDto item) => _filter switch
     {
-        SourceItemFilter.InFolder => !file.Dto.Gone && !file.Dto.Excluded,
-        SourceItemFilter.Gone => file.Dto.Gone && !file.Dto.Excluded,
-        SourceItemFilter.Excluded => file.Dto.Excluded,
+        SourceItemFilter.InFolder => !item.Gone && !item.Excluded,
+        SourceItemFilter.Gone => item.Gone && !item.Excluded,
+        SourceItemFilter.Excluded => item.Excluded,
         _ => true,
     };
+
+    /// <summary>The list shows the files of the filter, in the folder's order; rows that stay keep their place and their state.</summary>
+    void ShowFiltered()
+    {
+        if (!_built) return;
+        var shown = new List<SourceFileRow>(Files.Count);
+        foreach (var file in Files)
+            if (Shows(file)) shown.Add(file);
+        ListSync.Sync(ShownFiles, shown, f => f.Id, f => f.Id, f => f, (_, _) => { });
+    }
 
     public ICommand FilterCommand { get; }
     public bool FilterAll => _filter == SourceItemFilter.All;
     public bool FilterInFolder => _filter == SourceItemFilter.InFolder;
     public bool FilterGone => _filter == SourceItemFilter.Gone;
     public bool FilterExcluded => _filter == SourceItemFilter.Excluded;
-    public string FilterAllText => Loc.Format("Sources.Filter.All", ("count", N(_dto.Items.Count)));
-    public string FilterInFolderText => Loc.Format("Sources.Filter.InFolder", ("count", N(_dto.Items.Count(i => !i.Gone && !i.Excluded))));
-    public string FilterGoneText => Loc.Format("Sources.Filter.Gone", ("count", N(_dto.Items.Count(i => i.Gone && !i.Excluded))));
-    public string FilterExcludedText => Loc.Format("Sources.Filter.Excluded", ("count", N(_dto.Items.Count(i => i.Excluded))));
+    public string FilterAllText => Loc.Format("Sources.Filter.All", ("count", N(_counts.Total)));
+    public string FilterInFolderText => Loc.Format("Sources.Filter.InFolder", ("count", N(_counts.InFolder)));
+    public string FilterGoneText => Loc.Format("Sources.Filter.Gone", ("count", N(_counts.Gone)));
+    public string FilterExcludedText => Loc.Format("Sources.Filter.Excluded", ("count", N(_counts.Excluded)));
     /// <summary>The folder's toolbar (filter and select-all) shows while it is unfolded.</summary>
     public bool ShowTools => IsFolder && IsExpanded;
-    public bool NothingShown => ShowTools && !Files.Any(Shows);
+    public bool NothingShown => ShowTools && _built && ShownFiles.Count == 0;
     /// <summary>«● N ya no están en la carpeta» on the folder's row.</summary>
     public bool HasGoneNotice => IsFolder && _dto.GoneNotice > 0;
     public string GoneNoticeText => _dto.GoneNotice > 0 ? Loc.Plural("Sources.Gone.Notice", _dto.GoneNotice) : "";
@@ -534,9 +619,8 @@ public sealed class SourceRow : ObservableObject
     {
         get
         {
-            var shown = Files.Where(Shows).ToList();
-            var selected = shown.Count(f => f.IsSelected);
-            return selected == 0 ? false : selected == shown.Count ? true : null;
+            var selected = ShownFiles.Count(f => f.IsSelected);
+            return selected == 0 ? false : selected == ShownFiles.Count ? true : null;
         }
     }
 
@@ -548,9 +632,8 @@ public sealed class SourceRow : ObservableObject
 
     void SelectAll()
     {
-        var shown = Files.Where(Shows).ToList();
-        var select = shown.Any(f => !f.IsSelected);
-        foreach (var file in shown) file.IsSelected = select;
+        var select = ShownFiles.Any(f => !f.IsSelected);
+        foreach (var file in ShownFiles) file.IsSelected = select;
         _anchor = null;
         SelectionChanged();
     }
@@ -559,11 +642,10 @@ public sealed class SourceRow : ObservableObject
     public void Toggle(SourceFileRow file, bool range)
     {
         var value = !file.IsSelected;
-        var shown = Files.Where(Shows).ToList();
-        var from = _anchor is null ? -1 : shown.IndexOf(_anchor);
-        var to = shown.IndexOf(file);
+        var from = _anchor is null ? -1 : ShownFiles.IndexOf(_anchor);
+        var to = range && from >= 0 ? ShownFiles.IndexOf(file) : -1;
         if (range && from >= 0 && to >= 0)
-            for (var i = Math.Min(from, to); i <= Math.Max(from, to); i++) shown[i].IsSelected = value;
+            for (var i = Math.Min(from, to); i <= Math.Max(from, to); i++) ShownFiles[i].IsSelected = value;
         else file.IsSelected = value;
         _anchor = file;
         SelectionChanged();
@@ -594,6 +676,36 @@ public sealed class SourceRow : ObservableObject
         foreach (var file in Files) file.IsSelected = false;
         _anchor = null;
         SelectionChanged();
+    }
+}
+
+/// <summary>M2: what a folder's row shows of its files, counted in one pass when its data arrives (a folder may hold thousands of
+/// files, and its row reads these on every refresh).</summary>
+readonly record struct FolderCounts(int Total, int Ready, int Prepared, bool AnyPreparation, int Failures, long DurationMs, bool AnyDuration,
+    int InFolder, int Gone, int Excluded, bool AnyDoubtful, bool AnyAudio, int Paused, (string Names, long UnrecognizedMs) Heard)
+{
+    public static FolderCounts Of(IReadOnlyList<SourceItemDto> items)
+    {
+        int ready = 0, prepared = 0, failures = 0, inFolder = 0, gone = 0, excluded = 0, paused = 0;
+        bool anyPreparation = false, anyDuration = false, anyDoubtful = false, anyAudio = false;
+        long duration = 0;
+        foreach (var item in items)
+        {
+            var preparing = SourceText.InPreparation(item);
+            if (item.State == SourceItemState.Ready) ready++;
+            if (preparing) anyPreparation = true;
+            if (preparing && item.Preparation == PreparationState.Prepared) prepared++;
+            if (item.State == SourceItemState.Failed || preparing && item.Preparation == PreparationState.Failed) failures++;
+            if (item.DurationMs is { } ms) { duration += ms; anyDuration = true; }
+            if (item.Excluded) excluded++;
+            else if (item.Gone) gone++;
+            else inFolder++;
+            if (item.Language.Doubtful) anyDoubtful = true;
+            if (item.AudioPath is not null) anyAudio = true;
+            if (item.Paused) paused++;
+        }
+        return new FolderCounts(items.Count, ready, prepared, anyPreparation, failures, duration, anyDuration, inFolder, gone, excluded, anyDoubtful,
+            anyAudio, paused, SourceText.Heard(items));
     }
 }
 
@@ -740,11 +852,15 @@ public sealed class SourcesViewModel : ObservableObject
             do
             {
                 _refreshAgain = false;
+                if (_project.Closed) return;
                 var data = await _shell.Client.SourcesAsync(ProjectId);
-                // A new folder opens unfolded the first time it shows.
+                // A new folder opens unfolded the first time it shows, unless it has very many files (M2).
                 if (_data is not null)
-                    foreach (var added in data.Sources.Where(s => s.Kind == SourceKind.Folder && _data.Sources.All(o => o.Id != s.Id)))
+                {
+                    var known = _data.Sources.Select(s => s.Id).ToHashSet();
+                    foreach (var added in data.Sources.Where(s => s.Kind == SourceKind.Folder && !known.Contains(s.Id) && s.Items.Count <= SourceRow.FoldAbove))
                         _expanded.Add(added.Id);
+                }
                 _data = data;
                 Rebuild();
                 RaisePage();
@@ -777,12 +893,9 @@ public sealed class SourcesViewModel : ObservableObject
         {
             Rows.Clear();
             _files.Clear();
+            // A folder's file rows register themselves when they are built (M2: a folded big folder builds none).
             foreach (var source in _data.Sources)
-            {
-                var row = new SourceRow(this, source, _expanded.Contains(source.Id), _data.ToolsReady, _filters.GetValueOrDefault(source.Id));
-                foreach (var file in row.Files) _files[file.Id] = file;
-                Rows.Add(row);
-            }
+                Rows.Add(new SourceRow(this, source, _expanded.Contains(source.Id), _data.ToolsReady, _filters.GetValueOrDefault(source.Id)));
         }
         if (Detail is { } detail)
         {
@@ -790,6 +903,25 @@ public sealed class SourcesViewModel : ObservableObject
             if (source is null || source.Items.FirstOrDefault()?.AudioPath is null) Detail = null;
             else detail.Update(source);
         }
+    }
+
+    /// <summary>A source's file rows, once built, so progress events find them.</summary>
+    internal void Register(IEnumerable<SourceFileRow> files)
+    {
+        foreach (var file in files) _files[file.Id] = file;
+    }
+
+    bool _workPaused;
+
+    /// <summary>M2 (178 B): «Pausar» in the banner holds the project's work; a folder with files still to do says «En pausa».</summary>
+    public bool WorkPaused => _workPaused;
+
+    /// <summary>Called by the project when its extraction data arrives.</summary>
+    public void OnWorkChanged(bool paused)
+    {
+        if (_workPaused == paused) return;
+        _workPaused = paused;
+        foreach (var row in Rows) row.RaiseWork();
     }
 
     /// <summary>«sources.progress»: moves one file's bar without a refresh.</summary>
@@ -842,6 +974,18 @@ public sealed class SourcesViewModel : ObservableObject
     {
         try
         {
+            // M2 (176 D, 177 A): a folder dropped or chosen here is counted first; a refused one says why at once, before its tracks are read.
+            if (request.Kind == SourceKind.Folder && request.Paths is [var folder])
+            {
+                SourceFolderCheckDto? check;
+                try { check = await _shell.Client.CheckSourceFolderAsync(ProjectId, folder); }
+                catch (HostApiException) { check = null; }
+                if (check is { Problem: not null })
+                {
+                    Error = SourceText.FolderProblemTitle(check) + ". " + SourceText.FolderProblemText(check);
+                    return;
+                }
+            }
             // S9 (91 A, D131): files or a folder that bring several audio tracks ask which one, in «Añadir fuente».
             if (request.Kind is SourceKind.File or SourceKind.Folder && request.Track is null && request.Paths is { Count: > 0 } paths)
             {
@@ -866,7 +1010,9 @@ public sealed class SourcesViewModel : ObservableObject
     void Accept(SourcesAddedDto added)
     {
         Error = null;
-        foreach (var id in added.Added) _expanded.Add(id);
+        // A new source opens unfolded, unless it is a folder with very many files (M2).
+        foreach (var id in added.Added)
+            if (added.Sources.Sources.FirstOrDefault(s => s.Id == id) is not { Kind: SourceKind.Folder, Items.Count: > SourceRow.FoldAbove }) _expanded.Add(id);
         Notice = added.Skipped.Count == 0 ? null
             : Loc.Plural("Sources.Skipped", added.Skipped.Count, ("name", Path.GetFileName(added.Skipped[0])));
         _data = added.Sources;

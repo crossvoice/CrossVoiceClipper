@@ -59,6 +59,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ClipRow')).toHaveCount(7);
       await expect(page.getByTestId('ClipRow').first()).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByTestId('ClipEditor')).toBeVisible();
+      // D251 (180 A3): the clip's level while the project evens out its clips.
+      await expect(page.getByTestId('ClipDetailLevel')).toHaveText(new RegExp((es ? 'Volumen igualado · ' : 'Volume evened out · ') + '[+−]?\\d+ dB'));
       await expect(page.getByTestId('LibraryDue')).toContainText(es ? 'se clasificaron con un texto anterior de «thanks»' : 'were classified with an older text of “thanks”');
       await expect(page.getByTestId('ClipReviewed')).toHaveCount(1);
       await shot(page, `71A-library-${language}`);
@@ -301,6 +303,8 @@ for (const language of ['es', 'en'] as const) {
       await other.getByTestId('EditorMain').click();
       await expect(other.getByTestId('EditorSaveError')).toContainText(es ? 'El clip cambió mientras tanto' : 'The clip changed meanwhile');
       await expect(other.getByTestId('EditorSaveError')).toContainText(es ? 'Tus cambios siguen aquí.' : 'Your changes are still here.');
+      // D254: the decision is inside the editor's scroll; the whole failure is brought into view.
+      await expect(other.getByTestId('EditorSaveError')).toBeInViewport({ ratio: 0.99 });
       await shot(other, `73-changed-${language}`);
       // «Descartar los cambios» shows the clip as the other tab left it.
       await other.getByTestId('EditorDiscard').click();

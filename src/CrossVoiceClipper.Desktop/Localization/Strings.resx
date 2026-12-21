@@ -128,6 +128,31 @@ Your clips.</value></data>
   <data name="Project.Meta" xml:space="preserve"><value>Created {date} · {folder} · {size}</value></data>
   <data name="Project.More" xml:space="preserve"><value>More actions</value></data>
   <data name="Project.Menu.OpenFolder" xml:space="preserve"><value>Open folder in Explorer</value></data>
+  <data name="Project.Menu.EditCover" xml:space="preserve"><value>Edit cover…</value></data>
+  <data name="Project.Cover.Edit" xml:space="preserve"><value>Edit cover</value></data>
+  <data name="Cover.LooksLike" xml:space="preserve"><value>How it will look</value></data>
+  <data name="Cover.Drop" xml:space="preserve"><value>Drop an image here or click to choose one</value></data>
+  <data name="Cover.Formats" xml:space="preserve"><value>PNG or JPEG · Ctrl+V pastes a copied image</value></data>
+  <data name="Cover.Help" xml:space="preserve"><value>PNG or JPEG, up to 16 MB. Your original image is not changed.</value></data>
+  <data name="Cover.Hint" xml:space="preserve"><value>Drag the image to frame it. Use the mouse wheel or the slider to zoom.</value></data>
+  <data name="Cover.Frame" xml:space="preserve"><value>Cover framing</value></data>
+  <data name="Cover.None" xml:space="preserve"><value>Without a cover, the project shows its initials.</value></data>
+  <data name="Cover.Current" xml:space="preserve"><value>This is the current cover. Choose another image to change it.</value></data>
+  <data name="Cover.Source" xml:space="preserve"><value>{name} · {width} × {height}</value></data>
+  <data name="Cover.Pasted" xml:space="preserve"><value>Pasted image</value></data>
+  <data name="Cover.Zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="Cover.Whole" xml:space="preserve"><value>Show whole image</value></data>
+  <data name="Cover.Choose" xml:space="preserve"><value>Choose image…</value></data>
+  <data name="Cover.ChooseOther" xml:space="preserve"><value>Choose another…</value></data>
+  <data name="Cover.Remove" xml:space="preserve"><value>Remove cover</value></data>
+  <data name="Cover.Save" xml:space="preserve"><value>Save cover</value></data>
+  <data name="Cover.Picker" xml:space="preserve"><value>PNG or JPEG images</value></data>
+  <data name="Cover.Problem.NotImage" xml:space="preserve"><value>That file is not a PNG or JPEG image.</value></data>
+  <data name="Cover.Problem.TooLarge" xml:space="preserve"><value>The image is too large. The limit is 16 MB and 8192 × 8192 pixels.</value></data>
+  <data name="Cover.Problem.Damaged" xml:space="preserve"><value>The image is damaged or incomplete. Save it again or choose another.</value></data>
+  <data name="Cover.Problem.Unreadable" xml:space="preserve"><value>The file could not be read. Check that it still exists and is not open in another program.</value></data>
+  <data name="Cover.Problem.DropOne" xml:space="preserve"><value>Drop a single image file.</value></data>
+  <data name="Cover.Problem.ClipboardEmpty" xml:space="preserve"><value>There is no copied image to paste.</value></data>
   <data name="Project.Menu.Delete" xml:space="preserve"><value>Delete project…</value></data>
   <data name="Project.Tab.Summary" xml:space="preserve"><value>Summary</value></data>
   <data name="Project.Tab.Sources" xml:space="preserve"><value>Sources</value></data>
@@ -314,6 +339,12 @@ Your clips.</value></data>
   <data name="Models.Active.Text" xml:space="preserve"><value>Classifies and translates the phrases of every project</value></data>
   <data name="Models.Active.Gpu" xml:space="preserve"><value>Graphics card</value></data>
   <data name="Models.Active.Memory" xml:space="preserve"><value>GPU memory</value></data>
+  <data name="Models.ExtraMemory.Title" xml:space="preserve"><value>Extra memory</value></data>
+  <data name="Models.ExtraMemory.Text" xml:space="preserve"><value>More memory: classifies a little faster. Less memory: leaves more RAM free for other programs.</value></data>
+  <data name="Models.ExtraMemory.None" xml:space="preserve"><value>None</value></data>
+  <data name="Models.ExtraMemory.Gigabytes" xml:space="preserve"><value>{n} GB</value></data>
+  <data name="Models.ExtraMemory.Recommended" xml:space="preserve"><value>Recommended: {size}</value></data>
+  <data name="Models.ExtraMemory.Pending" xml:space="preserve"><value>It will apply the next time the model loads</value></data>
   <data name="Models.Runtime.NotLoaded" xml:space="preserve"><value>○ Not loaded</value></data>
   <data name="Models.Runtime.Loading" xml:space="preserve"><value>● Loading…</value></data>
   <data name="Models.Runtime.Loaded" xml:space="preserve"><value>● Loaded</value></data>
@@ -407,6 +438,12 @@ Your clips.</value></data>
   <data name="Error.project.rename_blocked.Help" xml:space="preserve"><value>Another program has a file of its folder open, and Windows does not allow the rename. Close that file (for example a video in a player) and try again. The project keeps its name.</value></data>
   <data name="Error.project.delete_blocked.Title" xml:space="preserve"><value>«{name}» could not be deleted</value></data>
   <data name="Error.project.delete_blocked.Help" xml:space="preserve"><value>Another program has a file of its folder open. Close it and try again. Nothing was deleted.</value></data>
+  <data name="Error.project.cover_invalid.Title" xml:space="preserve"><value>This image can't be used as a cover</value></data>
+  <data name="Error.project.cover_invalid.Help" xml:space="preserve"><value>Choose a PNG or JPEG image and save the cover again.</value></data>
+  <data name="Error.project.cover_missing.Title" xml:space="preserve"><value>The project has no cover</value></data>
+  <data name="Error.project.cover_missing.Help" xml:space="preserve"><value>The image is no longer in the folder of «{name}». Choose another in «Edit cover».</value></data>
+  <data name="Error.project.cover_failed.Title" xml:space="preserve"><value>The cover of «{name}» could not be changed</value></data>
+  <data name="Error.project.cover_failed.Help" xml:space="preserve"><value>Clipper could not write in the project's folder. Check that there is free space and that no program has the image open, and try again.</value></data>
   <data name="Error.recycle_bin.too_large.Title" xml:space="preserve"><value>The folder doesn't fit in the Recycle Bin</value></data>
   <data name="Error.recycle_bin.too_large.Help" xml:space="preserve"><value>Windows would delete it permanently. Confirm the permanent delete if that is what you want.</value></data>
   <data name="Error.recycle_bin.unavailable.Title" xml:space="preserve"><value>This drive has no Recycle Bin</value></data>
@@ -431,6 +468,8 @@ Your clips.</value></data>
   <data name="Event.project.recycled" xml:space="preserve"><value>Project sent to the Recycle Bin: {name}</value></data>
   <data name="Event.project.opened" xml:space="preserve"><value>Project opened: {name}</value></data>
   <data name="Event.project.deleted_permanently" xml:space="preserve"><value>Project deleted permanently: {name}</value></data>
+  <data name="Event.project.cover_set" xml:space="preserve"><value>Cover of «{name}» changed: {size}</value></data>
+  <data name="Event.project.cover_removed" xml:space="preserve"><value>Cover of «{name}» removed</value></data>
   <data name="Event.diagnostics.pruned" xml:space="preserve"><value>Old diagnostics removed</value></data>
   <data name="Error.models.gpu_unavailable.Title" xml:space="preserve"><value>Clipper needs a compatible graphics card</value></data>
   <data name="Error.models.gpu_unavailable.Help" xml:space="preserve"><value>It needs an NVIDIA graphics card from the GeForce GTX 16 or RTX 20 series onward; an RTX 3070 or newer is recommended. If you have one, install or update its driver and restart Clipper.</value></data>
@@ -563,11 +602,29 @@ Your clips.</value></data>
   <data name="Project.Audio.Off" xml:space="preserve"><value>off</value></data>
   <data name="Project.Audio.ForceOn" xml:space="preserve"><value>On in this project</value></data>
   <data name="Project.Audio.ForceOff" xml:space="preserve"><value>Off in this project</value></data>
+  <data name="Project.Level.Title" xml:space="preserve"><value>Even out the volume of clips</value></data>
+  <data name="Project.Level.Text" xml:space="preserve"><value>Every clip sounds as loud as the others in the Library and when exported. The original audio does not change.</value></data>
+  <data name="Project.Level.Global" xml:space="preserve"><value>As in Settings ({state})</value></data>
+  <data name="Project.Level.On" xml:space="preserve"><value>on</value></data>
+  <data name="Project.Level.Off" xml:space="preserve"><value>off</value></data>
+  <data name="Project.Level.ForceOn" xml:space="preserve"><value>On in this project</value></data>
+  <data name="Project.Level.ForceOff" xml:space="preserve"><value>Off in this project</value></data>
+  <data name="Library.Level.Chip" xml:space="preserve"><value>Volume evened out · {gain}</value></data>
+  <data name="Library.Level.Tip" xml:space="preserve"><value>This clip plays and exports with this volume change so it sounds as loud as the others. Its original audio does not change; it is switched off in «Project settings».</value></data>
+  <data name="Library.Grid.Title" xml:space="preserve"><value>Published by category</value></data>
+  <data name="Library.Grid.Total" xml:space="preserve"><value>{who} · {count}</value></data>
+  <data name="Library.Grid.Cell" xml:space="preserve"><value>{category} · {count}</value></data>
+  <data name="Library.Grid.Tip" xml:space="preserve"><value>Click to see only the clips of «{category}». The category list takes you back to all of them.</value></data>
+  <data name="Library.Grid.TipEmpty" xml:space="preserve"><value>No clip is in «{category}».</value></data>
   <data name="Settings.Group.Processing" xml:space="preserve"><value>PROCESSING</value></data>
   <data name="Settings.Noise.Title" xml:space="preserve"><value>Background noise reduction</value></data>
   <data name="Settings.Noise.Text" xml:space="preserve"><value>Cleans the music and noise behind the voice. Each project can change it.</value></data>
   <data name="Settings.Noise.On" xml:space="preserve"><value>On</value></data>
   <data name="Settings.Noise.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Settings.Level.Title" xml:space="preserve"><value>Even out the volume of clips</value></data>
+  <data name="Settings.Level.Text" xml:space="preserve"><value>Every clip sounds as loud as the others in the Library and when exported. The original audio does not change: switched off, clips sound again as they were cut. Each project can change it.</value></data>
+  <data name="Settings.Level.On" xml:space="preserve"><value>On</value></data>
+  <data name="Settings.Level.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Settings.Voices.Title" xml:space="preserve"><value>Strictness when recognizing a voice</value></data>
   <data name="Settings.Voices.Text" xml:space="preserve"><value>Starting point for each new voice. Stricter: fewer clips of another person, but more of the character slip through.</value></data>
   <data name="Settings.Voices.VeryLenient" xml:space="preserve"><value>Very lenient</value></data>
@@ -1567,6 +1624,8 @@ Your clips.</value></data>
   <data name="Export.Preview.Title" xml:space="preserve"><value>What will be generated</value></data>
   <data name="Export.Page.Meta" xml:space="preserve"><value>Page 1 of 1 · Classic</value></data>
   <data name="Export.Page.Note" xml:space="preserve"><value>Each category is a voiceline and its clips are its variants; an empty voiceline can be filled in Overlay. Overlay decides how they play.</value></data>
+  <data name="Export.Cover.Note" xml:space="preserve"><value>With the project's cover. You can change or remove it in Overlay.</value></data>
+  <data name="Export.Cover.Looks" xml:space="preserve"><value>How it will look in Overlay</value></data>
   <data name="Export.Generated" xml:space="preserve"><value>Will be generated</value></data>
   <data name="Export.Generated.Cvo" xml:space="preserve"><value>{file} · 1 page · {voicelines} voicelines · {variants} variants</value></data>
   <data name="Export.Generated.CvoText" xml:space="preserve"><value>Opus like Overlay · Classic style · no shortcuts</value></data>
@@ -2168,4 +2227,96 @@ Your clips.</value></data>
   <data name="Models.Offer.Card" xml:space="preserve"><value>Your card</value></data>
   <data name="Models.Offer.Footer" xml:space="preserve"><value>You can change it whenever you like in Models.</value></data>
   <data name="Models.Offer.Later" xml:space="preserve"><value>Not now</value></data>
+  <data name="Error.source.folder_too_large.Title" xml:space="preserve"><value>This folder has too many files</value></data>
+  <data name="Error.source.folder_too_large.Help" xml:space="preserve"><value>Clipper adds folders of up to 1,000 files. Choose a subfolder, or add its files in parts with «Files».</value></data>
+  <data name="Error.source.folder_in_library.Title" xml:space="preserve"><value>This folder is part of Clipper's library</value></data>
+  <data name="Error.source.folder_in_library.Help" xml:space="preserve"><value>It holds Clipper's clips. If you added it, Clipper would treat every clip as a new episode. Choose the folder with the original videos or audio.</value></data>
+  <data name="Event.project.work_paused" xml:space="preserve"><value>Project work paused</value></data>
+  <data name="Event.project.work_resumed" xml:space="preserve"><value>Project work resumed</value></data>
+  <data name="Sources.Add.FolderCount" xml:space="preserve"><value>{count} audio and video files · {size}</value></data>
+  <data name="Sources.Add.InLibrary.Project" xml:space="preserve"><value>It holds the clips of the project «{name}». If you added it, Clipper would treat every clip as a new episode. Choose the folder with the original videos or audio.</value></data>
+  <data name="Sources.Add.ChooseOther" xml:space="preserve"><value>Choose another folder…</value></data>
+  <data name="Project.Work.Pill.Preparing" xml:space="preserve"><value>● Preparing {done} of {total}</value></data>
+  <data name="Project.Work.Pill.Paused" xml:space="preserve"><value>● Paused · {done} of {total}</value></data>
+  <data name="Project.Work.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Project.Work.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Project.Work.PauseTip" xml:space="preserve"><value>Pauses the sources' preparation and the extraction</value></data>
+  <data name="Project.Work.ResumeTip" xml:space="preserve"><value>Resumes the sources' preparation and the extraction</value></data>
+  <data name="Sources.Item.Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Sources.Folder.Paused" xml:space="preserve"><value>Paused · {prepared} of {total}</value></data>
+  <data name="Projects.Menu.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Projects.Row.More" xml:space="preserve"><value>More actions</value></data>
+  <data name="Sources.Add.Counting" xml:space="preserve"><value>Counting its audio and video files…</value></data>
+  <data name="Projects.Menu.EnterKey" xml:space="preserve"><value>Enter</value></data>
+  <data name="Projects.Menu.DeleteKey" xml:space="preserve"><value>Del</value></data>
+  <!-- M5 (D253): «Duplicar…», the copy with the parts chosen, its progress and its end. -->
+  <data name="Project.Menu.Duplicate" xml:space="preserve"><value>Duplicate…</value></data>
+  <data name="Duplicate.Eyebrow" xml:space="preserve"><value>DUPLICATE PROJECT</value></data>
+  <data name="Duplicate.Title" xml:space="preserve"><value>Duplicate «{name}»</value></data>
+  <data name="Duplicate.CopyName" xml:space="preserve"><value>{name} (copy)</value></data>
+  <data name="Duplicate.CopyNameNumbered" xml:space="preserve"><value>{name} (copy {n})</value></data>
+  <data name="Duplicate.NameHint" xml:space="preserve"><value>«{name}» doesn't change: the two projects go their own way.</value></data>
+  <data name="Duplicate.What" xml:space="preserve"><value>What the copy takes</value></data>
+  <data name="Duplicate.Folders.One" xml:space="preserve"><value>{count} watched folder</value></data>
+  <data name="Duplicate.Folders.Other" xml:space="preserve"><value>{count} watched folders</value></data>
+  <data name="Duplicate.Voices.One" xml:space="preserve"><value>{count} character</value></data>
+  <data name="Duplicate.Voices.Other" xml:space="preserve"><value>{count} characters</value></data>
+  <data name="Duplicate.Clips.One" xml:space="preserve"><value>{count} clip</value></data>
+  <data name="Duplicate.Clips.Other" xml:space="preserve"><value>{count} clips</value></data>
+  <data name="Duplicate.Sources.Title" xml:space="preserve"><value>Sources</value></data>
+  <data name="Duplicate.Sources.None" xml:space="preserve"><value>None yet</value></data>
+  <data name="Duplicate.Sources.On" xml:space="preserve"><value>With their audio, language and transcription, so nothing has to be prepared again.</value></data>
+  <data name="Duplicate.Sources.Off" xml:space="preserve"><value>Without them the copy starts empty and you add your own.</value></data>
+  <data name="Duplicate.Settings.Title" xml:space="preserve"><value>Project settings</value></data>
+  <data name="Duplicate.Settings.Meta" xml:space="preserve"><value>{template} · {on} of {total} categories</value></data>
+  <data name="Duplicate.Settings.NoTemplate" xml:space="preserve"><value>No template</value></data>
+  <data name="Duplicate.Settings.On" xml:space="preserve"><value>Its template with the categories switched on, its cover, noise reduction, the volume of clips and composition.</value></data>
+  <data name="Duplicate.Settings.Off" xml:space="preserve"><value>Without them the copy starts with the general settings and the template you choose.</value></data>
+  <data name="Duplicate.Settings.Template" xml:space="preserve"><value>The copy's template</value></data>
+  <data name="Duplicate.VoicesPart.Title" xml:space="preserve"><value>Confirmed voices</value></data>
+  <data name="Duplicate.VoicesPart.None" xml:space="preserve"><value>No characters yet</value></data>
+  <data name="Duplicate.VoicesPart.On" xml:space="preserve"><value>With your answers and each character's strictness, so they are recognized from the start.</value></data>
+  <data name="Duplicate.VoicesPart.Off" xml:space="preserve"><value>Without them you say who is speaking again in the Voices tab.</value></data>
+  <data name="Duplicate.VoicesPart.Needs" xml:space="preserve"><value>Voices go with their sources: tick «Sources» to take them.</value></data>
+  <data name="Duplicate.ClipsPart.Title" xml:space="preserve"><value>The Library's clips</value></data>
+  <data name="Duplicate.ClipsPart.None" xml:space="preserve"><value>None yet</value></data>
+  <data name="Duplicate.ClipsPart.On" xml:space="preserve"><value>With your review and the Compositor's lines.</value></data>
+  <data name="Duplicate.ClipsPart.Off" xml:space="preserve"><value>Without them the copy starts with no clips and makes its own when you press «Extract».</value></data>
+  <data name="Duplicate.ClipsPart.Needs" xml:space="preserve"><value>Clips need the sources, the settings and the voices.</value></data>
+  <data name="Duplicate.Takes" xml:space="preserve"><value>It will take</value></data>
+  <data name="Duplicate.Takes.Size" xml:space="preserve"><value>{size} more</value></data>
+  <data name="Duplicate.Takes.Little" xml:space="preserve"><value>Less than 1 MB</value></data>
+  <data name="Duplicate.Takes.Shared" xml:space="preserve"><value>the audio ({size}) is shared</value></data>
+  <data name="Duplicate.Takes.Copied" xml:space="preserve"><value>with the whole audio ({size})</value></data>
+  <data name="Duplicate.NoRoom" xml:space="preserve"><value>It doesn't fit: {free} free on {drive}</value></data>
+  <data name="Duplicate.Action" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="Duplicate.Running.Title" xml:space="preserve"><value>Duplicating «{name}»</value></data>
+  <data name="Duplicate.Running.audio" xml:space="preserve"><value>Copying the sources' audio</value></data>
+  <data name="Duplicate.Running.clips" xml:space="preserve"><value>Copying the clips</value></data>
+  <data name="Duplicate.Running.data" xml:space="preserve"><value>Getting the copy ready</value></data>
+  <data name="Duplicate.Running.Files" xml:space="preserve"><value>{done} of {total} files · {doneSize} of {totalSize}</value></data>
+  <data name="Duplicate.Running.Note" xml:space="preserve"><value>«{name}» stays as it was. If you cancel, nothing of the copy is left.</value></data>
+  <data name="Duplicate.Running.NotShared" xml:space="preserve"><value>Drive {drive} can't share the audio between projects, so it is copied whole.</value></data>
+  <data name="Duplicate.Running.Cancelling" xml:space="preserve"><value>Cancelling…</value></data>
+  <data name="Duplicate.Done.Title" xml:space="preserve"><value>«{name}» is ready</value></data>
+  <data name="Duplicate.Done.Files.One" xml:space="preserve"><value>{count} file, with the preparation it already had</value></data>
+  <data name="Duplicate.Done.Files.Other" xml:space="preserve"><value>{count} files, with the preparation they already had</value></data>
+  <data name="Duplicate.Done.Settings" xml:space="preserve"><value>Template {template}, with {on} of {total} categories</value></data>
+  <data name="Duplicate.Done.Voices.One" xml:space="preserve"><value>{count} character, with its references and your answers</value></data>
+  <data name="Duplicate.Done.Voices.Other" xml:space="preserve"><value>{count} characters, with their references and your answers</value></data>
+  <data name="Duplicate.Done.Clips.One" xml:space="preserve"><value>{count} clip, with your review</value></data>
+  <data name="Duplicate.Done.Clips.Other" xml:space="preserve"><value>{count} clips, with your review</value></data>
+  <data name="Duplicate.Done.NoClips" xml:space="preserve"><value>It has no clips yet: open it and press «Extract» when you want its own.</value></data>
+  <data name="Duplicate.Done.NoSources" xml:space="preserve"><value>It has no sources yet: open it and add your own.</value></data>
+  <data name="Duplicate.Done.Switch" xml:space="preserve"><value>Opening it stops the work on «{name}», since Clipper works on one project at a time.</value></data>
+  <data name="Duplicate.Done.Open" xml:space="preserve"><value>Open the copy</value></data>
+  <data name="Error.project.copy_running.Title" xml:space="preserve"><value>A project is already being duplicated</value></data>
+  <data name="Error.project.copy_running.Help" xml:space="preserve"><value>Wait for that copy to finish and try again.</value></data>
+  <data name="Error.project.copy_no_space.Title" xml:space="preserve"><value>There is no room for the copy</value></data>
+  <data name="Error.project.copy_no_space.Help" xml:space="preserve"><value>Free up space on {drive} and try again. Nothing of the copy is left and the original hasn't changed.</value></data>
+  <data name="Error.project.copy_failed.Title" xml:space="preserve"><value>The copy «{name}» could not be made</value></data>
+  <data name="Error.project.copy_failed.Help" xml:space="preserve"><value>Check that the library folder can be written to and try again. The original project hasn't changed.</value></data>
+  <data name="Error.project.copy_cancelled.Title" xml:space="preserve"><value>Copy «{name}» cancelled</value></data>
+  <data name="Error.project.copy_cancelled.Help" xml:space="preserve"><value>Nothing of the copy is left and the original hasn't changed.</value></data>
+  <data name="Event.project.copied" xml:space="preserve"><value>Project «{from}» duplicated as «{name}»</value></data>
 </root>

@@ -2,7 +2,7 @@ In the **Voices** tab you tell Clipper who speaks in your sources. Clipper never
 
 ![Animation: confirming voices](images/demo-voces-en.gif)
 
-The left panel lists what is waiting for you under **TO CONFIRM** and your **CHARACTERS** with their state.
+The left panel lists your **CHARACTERS** with their state and, below them, what is waiting for you under **TO CONFIRM**.
 
 ## A source with a single voice
 

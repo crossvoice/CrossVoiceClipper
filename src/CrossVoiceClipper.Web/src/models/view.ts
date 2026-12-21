@@ -1,7 +1,7 @@
 // What the models' pages say, as the Desktop's ModelRow, LlmCard, ModelsBanner, ActiveModelStrip, GpuChoice and the texts of
 // ModelsState: pure functions of the store's snapshot, computed again on every change and in the current language.
 import { bytes, gigabytes, gpuMemory, percent, systemMemory } from '../display';
-import { ErrorCodes, ModelGroups, type LlmDto, type ModelsDto, type PackageState } from '../generated/contracts';
+import { ErrorCodes, LlmExtraMemory, ModelGroups, type LlmDto, type ModelsDto, type PackageState } from '../generated/contracts';
 import { errorHelp, errorTitle, plural, t, tf } from '../i18n';
 import type { IconName } from '../icons';
 import type { ActionError, ModelsSnapshot } from './state';
@@ -142,6 +142,19 @@ export function gpuUsable(status: string | undefined): boolean {
 }
 
 export type GpuChoiceView = { uuid: string; name: string };
+
+/** M1 (D259, 202 A): the active model strip's second line. The note gives the recommended value, or says that a loaded model keeps
+ * the memory it was loaded with. */
+export type ExtraMemoryView = { steps: { mib: number; label: string; chosen: boolean }[]; note: string };
+
+function extraMemory(dto: ModelsDto, chosen: number): ExtraMemoryView {
+  const label = (mib: number) => mib === 0 ? t('Models.ExtraMemory.None') : tf('Models.ExtraMemory.Gigabytes', { n: mib / 1024 });
+  const loaded = dto.runtime.extraMemoryMib;
+  return {
+    steps: (dto.extraMemoryChoicesMib ?? []).map(mib => ({ mib, label: label(mib), chosen: mib === chosen })),
+    note: loaded !== null && loaded !== chosen ? t('Models.ExtraMemory.Pending') : tf('Models.ExtraMemory.Recommended', { size: label(LlmExtraMemory.DefaultMib) }),
+  };
+}
 
 const LlamaPackage = 'engine.llama';
 const AudioRows: readonly (readonly [string, RowKind])[] = [
@@ -647,6 +660,7 @@ export type ModelsView = Progress & {
   tiles: RowView[];
   cards: CardView[];
   strip: StripView | null;
+  extraMemory: ExtraMemoryView | null;
   banner: BannerView | null;
   gpuName: string;
   gpuStateText: string;
@@ -743,6 +757,7 @@ export function modelsView(s: ModelsSnapshot): ModelsView {
     tiles,
     cards,
     strip: dto && active ? strip(dto, active) : null,
+    extraMemory: dto ? extraMemory(dto, s.chosenExtraMemory ?? dto.extraMemoryMib) : null,
     banner: shownBanner,
     gpuName: gpuName(dto),
     gpuStateText: gpuStateText(dto),

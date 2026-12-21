@@ -1,26 +1,37 @@
 // Screens 01 B (the projects list with its side detail), 12 B (no projects yet, with 32 C's template), the unavailable library of
 // 16 A, S9's interrupted library move and 22 B2's note while the models download, as the Desktop's ProjectsView. Since L3.1 a project
 // opens on its page (131 A, D150) with one click or Enter, without the side panel (D153), and the library changes from Ajustes (D152).
+// M2 (179 A with B, D249): each row ends in «⋯» with «Abrir», «Renombrar», «Abrir carpeta en el Explorador» and «Eliminar proyecto…»
+// (the click on it does not open the project), a right click shows the same menu at the pointer, and the hovered or focused row shows a
+// red bin.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { Banner, Bar, Button, Cover, ErrorText, Pill, type PillKind } from '../components';
 import { bytes, relative } from '../display';
+import { ProjectCoverDialog } from '../covers/ProjectCoverDialog';
 import { ErrorCodes, HostEventKinds, LibraryRecoveryDtoValues, type LibraryDto, type ProjectDto, type TemplateSummaryDto } from '../generated/contracts';
-import { errorHelp, errorTitle, number, plural, t, tf, useLanguage } from '../i18n';
+import { errorHelp, errorTitle, has, number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
+import { PointMenu, type MenuItem, type MenuPlace } from '../menu';
 import { useModelsSummary } from '../models/summary';
 import { ChangeLibraryDialog } from './ChangeLibraryDialog';
 import { DeleteProjectDialog } from './DeleteProjectDialog';
+import { DuplicateProjectDialog } from './DuplicateProjectDialog';
 import { ProjectNameDialog } from './ProjectNameDialog';
 
-type Dialog = { kind: 'create' } | { kind: 'rename'; project: ProjectDto } | { kind: 'delete'; project: ProjectDto } | { kind: 'library' } | null;
+type Dialog = { kind: 'create' } | { kind: 'rename'; project: ProjectDto } | { kind: 'cover'; project: ProjectDto } | { kind: 'duplicate'; project: ProjectDto } | { kind: 'delete'; project: ProjectDto } | { kind: 'library' } | null;
 
 function problem(project: ProjectDto) { return project.problemCode !== null; }
 
 function subtitle(p: ProjectDto) {
   return problem(p) ? errorTitle(p.problemCode!) : p.sourceCount > 0 ? plural('Project.Sources.Count', p.sourceCount) : t('Projects.EmptyProject');
+}
+
+/** The key a menu item answers to («Intro», «Supr»), from the catalog when it has it. */
+function keyHint(key: string): string | undefined {
+  return has(key) ? t(key) : undefined;
 }
 
 function state(p: ProjectDto): [string, PillKind] {
@@ -43,6 +54,9 @@ export function Projects() {
   const [newName, setNewName] = useState('');
   const [newTemplate, setNewTemplate] = useState<string | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
+  // 179: a row's menu, from its «⋯» (which toggles it) or a right click.
+  const [menu, setMenu] = useState<{ project: ProjectDto; place: MenuPlace; button: HTMLElement | null } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const creating = useRef(false);
   // N1 (131 A): «Crear el primer proyecto» in Categories opens this page with its template chosen, once.
   const preferred = useRef(shell.templateHandoff());
@@ -109,6 +123,17 @@ export function Projects() {
   };
 
   const openLabel = t(shell.platform === 'linux' ? 'Common.OpenInFileManager' : 'Common.OpenInExplorer');
+  const menuItems = (p: ProjectDto): MenuItem[] => [
+    { label: t('Projects.Menu.Open'), icon: 'arrow', hint: keyHint('Projects.Menu.EnterKey'), disabled: problem(p), onClick: () => shell.showProject(p.id), testId: 'ProjectRowMenuOpen' },
+    { label: t('Detail.Rename'), icon: 'pencil', hint: 'F2', disabled: problem(p), onClick: () => setDialog({ kind: 'rename', project: p }), testId: 'ProjectRowMenuRename' },
+    // D254 (183 A).
+    { label: t('Project.Menu.EditCover'), icon: 'image', disabled: problem(p), onClick: () => setDialog({ kind: 'cover', project: p }), testId: 'ProjectRowMenuCover' },
+    // M5 (185 A, D253).
+    { label: t('Project.Menu.Duplicate'), icon: 'copy', disabled: problem(p), onClick: () => setDialog({ kind: 'duplicate', project: p }), testId: 'ProjectRowMenuDuplicate' },
+    { label: shell.platform === 'linux' ? t('Common.OpenInFileManager') : t('Project.Menu.OpenFolder'), icon: 'external', onClick: () => void reveal(p.folderPath), testId: 'ProjectRowMenuOpenFolder' },
+    'separator',
+    { label: t('Project.Menu.Delete'), icon: 'trash', danger: true, hint: keyHint('Projects.Menu.DeleteKey'), onClick: () => setDialog({ kind: 'delete', project: p }), testId: 'ProjectRowMenuDelete' },
+  ];
   const recovery = library?.recovery ?? null;
   const recoveryUndone = recovery?.kind === LibraryRecoveryDtoValues.Undone;
   const diskUsed = library && library.totalBytes && library.freeBytes !== null ? (100 * (library.totalBytes - library.freeBytes)) / library.totalBytes : 0;
@@ -135,7 +160,7 @@ export function Projects() {
     <thead><tr>
       <th>{t('Projects.Column.Project')}</th><th style={{ width: 100 }}>{t('Projects.Column.Sources')}</th><th style={{ width: 90 }}>{t('Projects.Column.Voices')}</th>
       <th style={{ width: 80 }}>{t('Projects.Column.Clips')}</th><th style={{ width: 120 }}>{t('Projects.Column.Review')}</th><th style={{ width: 140 }}>{t('Projects.Column.State')}</th>
-      <th style={{ width: 140 }}>{t('Projects.Column.Activity')}</th><th style={{ width: 96 }} />
+      <th style={{ width: 140 }}>{t('Projects.Column.Activity')}</th><th style={{ width: 128 }} />
     </tr></thead>
   );
 
@@ -248,13 +273,14 @@ export function Projects() {
                   const [stateText, stateKind] = state(p);
                   const broken = problem(p);
                   return (
-                    <tr key={p.id} className={selected?.id === p.id ? 'on' : ''} tabIndex={0} data-testid="ProjectRow" data-name={p.name}
+                    <tr key={p.id} className={(selected?.id === p.id ? 'on' : '') + (menu?.project.id === p.id ? ' menu-on' : '')} tabIndex={0} data-testid="ProjectRow" data-name={p.name}
                       title={broken ? errorHelp(p.problemCode!, { name: p.folderName }) : undefined}
                       onClick={() => { setSelectedId(p.id); if (!broken) shell.showProject(p.id); }}
-                      onFocus={() => setSelectedId(p.id)}>
+                      onFocus={() => setSelectedId(p.id)}
+                      onContextMenu={e => { e.preventDefault(); setSelectedId(p.id); setMenu({ project: p, place: { x: e.clientX, y: e.clientY, align: 'left' }, button: null }); }}>
                       <td style={{ height: 62 }}>
                         <div className="row">
-                          <Cover name={p.name} />
+                          <Cover name={p.name} project={p} />
                           <div style={{ minWidth: 0 }}><div className="strong ellipsis">{p.name}</div><div className="small secondary ellipsis">{subtitle(p)}</div></div>
                         </div>
                       </td>
@@ -265,12 +291,29 @@ export function Projects() {
                       <td><Pill kind={stateKind}>{stateText}</Pill></td>
                       <td className="secondary nowrap">{relative(p.openedUtc ?? p.createdUtc)}</td>
                       <td className="nowrap" style={{ textAlign: 'right' }} onClick={e => e.stopPropagation()}>
-                        {broken && (
-                          <span className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
-                            <Button kind="compact" icon="external" title={openLabel} onClick={() => reveal(p.folderPath)} testId="OpenProjectFolder" />
-                            <Button kind="compact danger" icon="trash" title={t('Detail.Delete')} onClick={() => setDialog({ kind: 'delete', project: p })} testId="DeleteBrokenProject" />
-                          </span>
-                        )}
+                        <span className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                          {broken ? (
+                            <>
+                              <Button kind="compact" icon="external" title={openLabel} onClick={() => reveal(p.folderPath)} testId="OpenProjectFolder" />
+                              <Button kind="compact danger" icon="trash" title={t('Detail.Delete')} onClick={() => setDialog({ kind: 'delete', project: p })} testId="DeleteBrokenProject" />
+                            </>
+                          ) : (
+                            // 179 B: the hovered or focused row's bin.
+                            <span className="row-bin"><Button kind="compact danger" icon="trash" title={t('Project.Menu.Delete')} onClick={() => setDialog({ kind: 'delete', project: p })} testId="ProjectRowDelete" /></span>
+                          )}
+                          {/* 179 A: the row's actions, without opening it. */}
+                          <button type="button" className={'btn compact icon row-more' + (menu?.project.id === p.id && menu.button ? ' on' : '')} title={t('Projects.Row.More')}
+                            aria-label={t('Projects.Row.More')} aria-haspopup="menu" aria-expanded={menu?.project.id === p.id && menu.button !== null} data-testid="ProjectRowMore"
+                            onClick={e => {
+                              const button = e.currentTarget;
+                              if (menu?.button === button) { setMenu(null); return; }
+                              const box = button.getBoundingClientRect();
+                              setSelectedId(p.id);
+                              setMenu({ project: p, place: { x: box.right, y: box.bottom + 4, align: 'right' }, button });
+                            }}>
+                            <Icon name="dots" size={16} />
+                          </button>
+                        </span>
                       </td>
                     </tr>
                   );
@@ -281,8 +324,14 @@ export function Projects() {
           </div>
         </div>
       )}
+      {menu && <PointMenu place={menu.place} items={menuItems(menu.project)} onClose={closeMenu} keep={menu.button} testId="ProjectRowMenu" />}
       {dialog?.kind === 'create' && <ProjectNameDialog project={null} onClose={() => setDialog(null)} onDone={created => { setDialog(null); void refresh(created.id); }} />}
       {dialog?.kind === 'rename' && <ProjectNameDialog project={dialog.project} onClose={() => setDialog(null)} onDone={renamed => { setDialog(null); void refresh(renamed.id); }} />}
+      {dialog?.kind === 'cover' && <ProjectCoverDialog project={dialog.project} onClose={() => setDialog(null)} onDone={changed => { setDialog(null); void refresh(changed.id); }} />}
+      {dialog?.kind === 'duplicate' && (
+        <DuplicateProjectDialog project={dialog.project} open={false} onClose={() => setDialog(null)} onDone={copy => void refresh(copy.id)}
+          onOpen={copy => { setDialog(null); shell.showProject(copy.id); }} />
+      )}
       {dialog?.kind === 'delete' && <DeleteProjectDialog project={dialog.project} onClose={() => setDialog(null)} onDone={() => { setDialog(null); void refresh(); }} />}
       {dialog?.kind === 'library' && <ChangeLibraryDialog onClose={() => setDialog(null)} onDone={() => { setDialog(null); void refresh(); }} />}
     </div>

@@ -57,8 +57,17 @@ public enum LlmRuntimeState { NotLoaded, Loading, Loaded, Failed }
 /// <summary>The language model's runtime; <see cref="ErrorReason"/> is a failed load's «reason» (s8.1), such as
 /// «unsupported» or «memory».</summary>
 /// <param name="PartlyInSystemMemory">M1 (D244): the loaded model keeps part of itself in system memory, so it runs slower.</param>
+/// <param name="ExtraMemoryMib">M1 (D259): the extra memory the model was loaded with; null while none is loaded.</param>
 public sealed record LlmRuntimeDto(LlmRuntimeState State, string? LlmId, long? GpuMemoryBytes, string? ErrorCode, string? ErrorReason = null,
-    bool PartlyInSystemMemory = false);
+    bool PartlyInSystemMemory = false, int? ExtraMemoryMib = null);
+
+/// <summary>M1 (D259): «Memoria extra», the system memory where llama-server keeps the prompts it has already read
+/// («--cache-ram», in MiB), so it does not read them again. 0 keeps none.</summary>
+public static class LlmExtraMemory
+{
+    public const int DefaultMib = 1024;
+    public static readonly IReadOnlyList<int> ChoicesMib = [0, 1024, 2048, 4096, 8192];
+}
 
 /// <summary>The background download and installation (screen 22 B).</summary>
 public sealed record ProvisioningDto(
@@ -89,10 +98,17 @@ public sealed record ModelsDto(
     // M1 (D246): the PC's system memory, null when it cannot be read.
     long? SystemMemoryBytes = null,
     // M1 (D245, 175 A): offer the recommended model once, after an update with the 4B active.
-    bool OfferRecommended = false);
+    bool OfferRecommended = false,
+    // M1 (D259, 202 A): the extra memory chosen for the language model, in MiB, and the values to choose from. A loaded model keeps
+    // the one it was loaded with (LlmRuntimeDto.ExtraMemoryMib) until its next load.
+    int ExtraMemoryMib = LlmExtraMemory.DefaultMib,
+    IReadOnlyList<int>? ExtraMemoryChoicesMib = null);
 
 /// <summary>S4: the graphics card Clipper uses, by its UUID.</summary>
 public sealed record GpuChoiceRequest(string Uuid);
+
+/// <summary>M1 (D259): the language model's extra memory, one of <see cref="LlmExtraMemory.ChoicesMib"/>.</summary>
+public sealed record LlmExtraMemoryRequest(int Mib);
 
 public sealed record LlmImportRequest(string Path);
 

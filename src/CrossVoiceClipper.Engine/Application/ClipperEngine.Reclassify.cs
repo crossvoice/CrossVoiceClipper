@@ -78,7 +78,7 @@ public sealed partial class ClipperEngine
                 if (due.Count == 0 || active is null || speech.Count == 0)
                 {
                     ProjectStore.WriteSetting(folder, ReclassifyKey, null);
-                    RaiseClips(projectId);
+                    RaiseClips(projectId, ClipSelection.None());
                     return false;
                 }
                 model = active;
@@ -113,7 +113,7 @@ public sealed partial class ClipperEngine
             _extractProject = projectId;
             _reclassify = (projectId, 0, due.Count);
         }
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.None());
         var changed = 0;
         try
         {
@@ -138,7 +138,7 @@ public sealed partial class ClipperEngine
                 }
                 lock (_sync) changed += ProjectStore.SaveReclassified(ProjectFolder(projectId), updates);
                 lock (_extractSync) _reclassify = (projectId, Math.Min(due.Count, at + chunk.Count), due.Count);
-                RaiseClips(projectId);
+                RaiseClips(projectId, ClipSelection.Of(updates.Select(u => u.Now.Id)));
             }
             lock (_sync) ProjectStore.WriteSetting(ProjectFolder(projectId), ReclassifyKey, null);
             SafeLog(DiagnosticLevels.Info, EventCodes.ReclassifyDone, new Dictionary<string, string>
@@ -166,7 +166,7 @@ public sealed partial class ClipperEngine
                 _extractProject = null;
                 _reclassify = null;
             }
-            RaiseClips(projectId);
+            RaiseClips(projectId, ClipSelection.None());
         }
         return true;
     }

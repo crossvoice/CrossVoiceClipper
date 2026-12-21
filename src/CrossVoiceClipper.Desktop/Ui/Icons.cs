@@ -47,6 +47,10 @@ public static class Icons
     public static readonly Geometry Lock = G("M5,11 h14 v9 h-14 z M8,11 V8 a4,4 0 0 1 8,0 v3");
     public static readonly Geometry Layers = G("M12,3 l9,5 l-9,5 l-9,-5 z M3,13 l9,5 l9,-5");
     public static readonly Geometry Volume = G("M4,9 h4 l5,-4 v14 l-5,-4 H4 z M16.5,8.5 a5,5 0 0 1 0,7 M19,6 a8.5,8.5 0 0 1 0,12");
+    /// <summary>D254 (183 A): an image, for a project's cover.</summary>
+    public static readonly Geometry Image = G("M5,5 h14 a2,2 0 0 1 2,2 v10 a2,2 0 0 1 -2,2 h-14 a2,2 0 0 1 -2,-2 v-10 a2,2 0 0 1 2,-2 z M7,10 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 M4,17 l5,-4 l3.5,2.5 L16,12 l5,4.5");
+    /// <summary>D251 (180 A): «Igualar el volumen de los clips», bars under one line.</summary>
+    public static readonly Geometry Level = G("M4,20 V10 M9,20 V6 M14,20 V12 M19,20 V8 M2,3 H22");
     public static readonly Geometry Clock = G("M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,7 v5 l3,2");
 
     // Slice S3 (docs/design/s3-sources-20261118/build.py): sources, links and the preview.
@@ -88,6 +92,9 @@ public static class Icons
     public static readonly Geometry Puzzle = G("M10,4 a2,2 0 1 1 4,0 v2 h4 v4 h-2 a2,2 0 1 0 0,4 h2 v4 h-4 v-2 a2,2 0 1 0 -4,0 v2 H6 v-4 h2 a2,2 0 1 0 0,-4 H6 V6 h4 z");
     public static readonly Geometry Save = G("M5,4 h11 l3,3 v13 H5 z M8,4 v5 h7 V4 M8,20 v-6 h8 v6");
     public static readonly Geometry Shuffle = G("M4,7 h3 l10,10 h3 M4,17 h3 l3,-3 M14,10 l3,-3 h3 M18,5 l2,2 l-2,2 M18,15 l2,2 l-2,2");
+
+    // Slice M2 (docs/design/m2-large-projects-20261217/build.py): a folder of Clipper's own library (177 A).
+    public static readonly Geometry Library = G("M4,4 h4 v16 H4 z M10,4 h4 v16 h-4 z M16.5,4.6 l3.8,-1 l3.2,15.4 l-3.8,1 z");
 
     static Geometry G(string data)
     {

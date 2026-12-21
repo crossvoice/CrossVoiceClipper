@@ -4,17 +4,19 @@
 // splitting, joining, undo, the character and category of each fragment, «Cómo se decidió» and the decision. A divider between both drags
 // left and right (D113); each browser keeps its place. The work is in model.ts and editor.ts. N2 (156 A, 156 B, 159 B, D212): the
 // «Compuestas» filter and mark, the composed detail with its pieces and takes (and «Categoría» when it came without one), and the «Cobertura»
-// view.
-import { memo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+// view. M4 (D254, 182 B): the decision sits just below the character and the category, and the grid of published clips by category has a
+// panel of its own under the editor. M2 (D248): the table draws only the rows in view and a margin around them (ClipList), so a Library of 70,000 clips stays usable.
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button, ErrorText, Pill, type PillKind } from '../components';
 import type { ClipDto } from '../generated/contracts';
 import { ComposedMark, ComposedWave, PieceRow } from '../composer/parts';
 import { composedMeta, piecesChip } from '../composer/text';
 import { locale, t, tf, number, useLanguage } from '../i18n';
 import { Icon } from '../icons';
+import { drawnRows, RowHeights } from '../windowing';
 import { ClipWave } from './ClipWave';
 import { MinFragmentMs, type ClipDraft } from './editor';
-import { NoCategory, RetiredCategory, SoundsKind, SpeechKind, type LibraryModel, type StateFilter } from './model';
+import { levelText, NoCategory, RetiredCategory, SoundsKind, SpeechKind, type LibraryModel, type StateFilter } from './model';
 import {
   category, character, decisions, editorReason, mainReason, meta, reason as reasonText, plainCategory, seconds, showReviewed, stateColor, stateText, title, under, underMuted,
 } from './text';
@@ -23,6 +25,24 @@ const EditorWidthKey = 'clipper.libraryEditorWidth';
 const TableMin = 480;
 const EditorMin = 460;
 const DividerWidth = 16;
+
+/** D254 (182 B): the editor's waveform gives height back in a low window, so the decision under it stays in sight: «EditorRows» is what the
+ * editor shows from its top to its decision without the waveform. */
+const EditorRows = 322;
+function useWaveHeight() {
+  const scroll = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(132);
+  useLayoutEffect(() => {
+    const element = scroll.current;
+    if (!element) return;
+    const read = () => setHeight(Math.min(132, Math.max(84, element.clientHeight - EditorRows)));
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return { scroll, height };
+}
 
 function readWidth(): number {
   try {
@@ -51,19 +71,16 @@ function PlayButton({ playing, onClick, testId, top }: { playing: boolean; onCli
 }
 
 /** One row; drawn again only when its clip, its choice or its playing changes (review of L3.5: the playhead redraws the page 25 times a
- * second). */
-const ClipRowView = memo(function ClipRowView({ clip, model, selected, playing, reveal }: {
-  clip: ClipDto; model: LibraryModel; selected: boolean; playing: boolean; reveal: number;
+ * second). The list keeps the chosen row in view (ClipList). */
+const ClipRowView = memo(function ClipRowView({ clip, model, selected, playing }: {
+  clip: ClipDto; model: LibraryModel; selected: boolean; playing: boolean;
 }) {
-  const row = useRef<HTMLDivElement>(null);
-  // A row chosen from outside the list (a filter, a refresh, a decision, playing another clip) is kept in view.
-  useLayoutEffect(() => { if (selected) row.current?.scrollIntoView({ block: 'nearest' }); }, [selected, reveal]);
   const who = character(clip);
   const chip = clip.categoryName !== null;
   const reason = mainReason(clip);
   const text = under(clip);
   return (
-    <div ref={row} id={'clip-' + clip.id} role="option" aria-selected={selected} className={'clip-row' + (selected ? ' sel' : '')} onClick={() => model.select(clip.id)}
+    <div id={'clip-' + clip.id} role="option" aria-selected={selected} className={'clip-row' + (selected ? ' sel' : '')} onClick={() => model.select(clip.id)}
       data-testid="ClipRow" data-clip={clip.id} data-state={clip.state}>
       <PlayButton playing={playing} onClick={() => void model.toggle(clip.id)} testId="ClipPlay" />
       <div className="clip-cell">
@@ -166,6 +183,88 @@ function Filters({ model }: { model: LibraryModel }) {
   );
 }
 
+/** How far beyond the visible part of the list rows are drawn, and the height a row is taken to have until rows were drawn. */
+const OverscanPx = 600;
+const RowEstimatePx = 58;
+
+/** M2: the table's rows, drawn only around what is in view: the rest is space of their measured height, or an estimate until a row was
+ * drawn once (windowing.ts). A row chosen from outside the list (a filter, a refresh, a decision, Up and Down, playing another clip) is
+ * scrolled into view, drawn or not. */
+function ClipList({ model }: { model: LibraryModel }) {
+  const list = useRef<HTMLDivElement>(null);
+  const heights = useRef(new RowHeights());
+  const [measured, setMeasured] = useState(0);
+  const [view, setView] = useState({ top: 0, height: 800 });
+  const rows = model.rows;
+  // «measured» moves when a drawn row's height changed.
+  const offsets = useMemo(() => heights.current.offsets(rows, RowEstimatePx), [rows, measured]);
+  const { first, last } = drawnRows(offsets, view.top, view.height, OverscanPx);
+  const drawn = last >= first ? rows.slice(first, last + 1) : [];
+
+  // The list's own size, and where it is scrolled.
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const read = () => setView(v => (v.top === element.scrollTop && v.height === element.clientHeight ? v : { top: element.scrollTop, height: element.clientHeight }));
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const scrolled = () => {
+    const element = list.current;
+    if (element) setView(v => (v.top === element.scrollTop && v.height === element.clientHeight ? v : { top: element.scrollTop, height: element.clientHeight }));
+  };
+
+  // The drawn rows' heights, kept for when they are not drawn; and where the list is now, since a height that changed can move it without
+  // a scroll event.
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    if (heights.current.measure(element.querySelectorAll<HTMLElement>('.clip-row[data-clip]'), row => row.dataset.clip)) setMeasured(m => m + 1);
+    scrolled();
+  });
+
+  // A chosen row is brought into view once per choice: drawn, it scrolls into view; not drawn, the list scrolls to where it is and the next
+  // drawing finishes the job.
+  const revealing = useRef(false);
+  useLayoutEffect(() => { revealing.current = model.selectedId !== null; }, [model.selectedId, model.reveal]);
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!revealing.current || !element || model.selectedId === null) return;
+    const row = element.querySelector<HTMLElement>(`#${CSS.escape('clip-' + model.selectedId)}`);
+    if (row) { row.scrollIntoView({ block: 'nearest' }); revealing.current = false; return; }
+    const index = rows.findIndex(r => r.id === model.selectedId);
+    if (index < 0) { revealing.current = false; return; }
+    const top = offsets[index]!;
+    const bottom = offsets[index + 1]!;
+    if (top < element.scrollTop) element.scrollTop = top;
+    else if (bottom > element.scrollTop + element.clientHeight) element.scrollTop = bottom - element.clientHeight;
+    scrolled();
+  });
+
+  return (
+    <div ref={list} className="clip-list" role="listbox" aria-label={t('Project.Tab.Library')} tabIndex={0} data-testid="LibraryClips" data-rows={rows.length}
+      aria-activedescendant={model.selectedId ? 'clip-' + model.selectedId : undefined} onScroll={scrolled}
+      onKeyDown={e => {
+        keepEscape(e);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); model.step(e.key === 'ArrowDown' ? 1 : -1); }
+      }}>
+      {model.noMatches && (
+        <div style={{ margin: '14px 0 0 12px' }}>
+          <div className="small muted">{t('Clips.NoMatches')}</div>
+          {model.showSearchAll && <div style={{ marginTop: 8 }}><Button kind="compact" onClick={() => model.setState('all')} testId="LibrarySearchAll">{t('Clips.SearchAll')}</Button></div>}
+        </div>
+      )}
+      {drawn.length > 0 && <div style={{ height: offsets[first] }} aria-hidden="true" />}
+      {drawn.map(clip => (
+        <ClipRowView key={clip.id} clip={clip} model={model} selected={clip.id === model.selectedId} playing={model.isPlaying(clip.id)} />
+      ))}
+      {drawn.length > 0 && <div style={{ height: offsets[rows.length]! - offsets[last + 1]! }} aria-hidden="true" />}
+    </div>
+  );
+}
+
 function Table({ model }: { model: LibraryModel }) {
   return (
     <div className="panel library-table" data-testid="LibraryTable">
@@ -177,23 +276,7 @@ function Table({ model }: { model: LibraryModel }) {
         <span>{t('Clips.Column.Category')}</span>
         <span>{t('Clips.Column.State')}</span>
       </div>
-      <div className="clip-list" role="listbox" aria-label={t('Project.Tab.Library')} tabIndex={0} data-testid="LibraryClips"
-        aria-activedescendant={model.selectedId ? 'clip-' + model.selectedId : undefined}
-        onKeyDown={e => {
-          keepEscape(e);
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); model.step(e.key === 'ArrowDown' ? 1 : -1); }
-        }}>
-        {model.noMatches && (
-          <div style={{ margin: '14px 0 0 12px' }}>
-            <div className="small muted">{t('Clips.NoMatches')}</div>
-            {model.showSearchAll && <div style={{ marginTop: 8 }}><Button kind="compact" onClick={() => model.setState('all')} testId="LibrarySearchAll">{t('Clips.SearchAll')}</Button></div>}
-          </div>
-        )}
-        {model.rows.map(clip => (
-          <ClipRowView key={clip.id} clip={clip} model={model} selected={clip.id === model.selectedId} playing={model.isPlaying(clip.id)}
-            reveal={clip.id === model.selectedId ? model.reveal : 0} />
-        ))}
-      </div>
+      <ClipList model={model} />
       {model.notice && (
         <div className="library-notice" role="status" data-testid="LibraryNotice">
           <Icon name="check" size={15} color="var(--active)" />
@@ -224,9 +307,13 @@ const DecisionIcon = { ok: ['check', 'var(--active)'], doubt: ['alert', 'var(--w
 
 /** A failed action at the editor, with «Reintentar» and «Descartar los cambios» (D112 point 11). */
 function SaveError({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
+  // D254: the decision is inside the editor's scroll, so a failure that appears there is brought into view.
+  const box = useRef<HTMLDivElement>(null);
+  const failed = draft.saveError !== null;
+  useEffect(() => { if (failed) box.current?.scrollIntoView({ block: 'nearest' }); }, [failed]);
   if (!draft.saveError) return null;
   return (
-    <div className="banner err" role="alert" style={{ padding: '10px 12px', marginBottom: 10 }} data-testid="EditorSaveError">
+    <div ref={box} className="banner err" role="alert" style={{ padding: '10px 12px', marginBottom: 10 }} data-testid="EditorSaveError">
       <Icon name="alert" size={16} color="var(--error)" />
       <div className="grow">
         <div style={{ fontSize: 13 }}>{draft.saveError}</div>
@@ -273,6 +360,7 @@ function ComposedEditor({ model, draft, onAdjust }: { model: LibraryModel; draft
           <span className="composed-mark big" data-testid="ComposedPieces"><Icon name="grid" size={12} />{piecesChip(pieces.length)}</span>
           <Pill kind={pill} testId="ClipDetailState">{stateText(clip)}</Pill>
           <span className="small muted" data-testid="ClipDetailMeta">{composedMeta(clip)}</span>
+          <LevelChip gainDb={model.levelOf(clip.id)} />
         </div>
         <div className="secondary" style={{ fontSize: 13, marginTop: 6 }} data-testid="ClipDetailReason">{editorReason(clip)}</div>
         <div style={{ marginTop: 12 }}><ComposedWave peaks={draft.peaks} pieces={pieces} testId="ComposedWave" positionMs={played} durationMs={clip.durationMs} /></div>
@@ -290,9 +378,8 @@ function ComposedEditor({ model, draft, onAdjust }: { model: LibraryModel; draft
         <div className="row small secondary" style={{ gap: 8, marginTop: 10, alignItems: 'flex-start' }} data-testid="ComposedNever">
           <Icon name="info" size={14} /><span>{tf('Clips.Composed.Never', { voice: clip.voiceName ?? '' })}</span>
         </div>
-      </div>
 
-      <div className="clip-editor-foot">
+      <div className="clip-editor-decision" data-testid="ClipEditorDecision">
         <SaveError model={model} draft={draft} />
         {draft.saving && <div className="small secondary" style={{ marginBottom: 8 }} data-testid="EditorSaving">{draft.savingText}</div>}
         {choosing && (
@@ -305,13 +392,14 @@ function ComposedEditor({ model, draft, onAdjust }: { model: LibraryModel; draft
             {chosen === null && <span className="warn-text row" style={{ gap: 6, fontSize: 13 }} data-testid="ComposedCategoryHint"><Icon name="info" size={14} />{t('Clips.Composed.CategoryHint')}</span>}
           </div>
         )}
-        <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-          <Button kind="primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
-          {draft.isPending && <Button icon="skip" onClick={() => model.skip()} disabled={draft.saving} testId="EditorSkip">{t('Clips.Edit.Skip')}</Button>}
-          {!draft.isRejected && <Button kind="danger" icon="close" onClick={() => void model.reject()} disabled={draft.saving} testId="EditorReject">{t('Clips.Edit.Reject')}</Button>}
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <Button kind="compact primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
+          {draft.isPending && <Button kind="compact" icon="skip" onClick={() => model.skip()} disabled={draft.saving} testId="EditorSkip">{t('Clips.Edit.Skip')}</Button>}
+          {!draft.isRejected && <Button kind="compact danger" icon="close" onClick={() => void model.reject()} disabled={draft.saving} testId="EditorReject">{t('Clips.Edit.Reject')}</Button>}
           <span className="grow" />
-          {clip.voiceId !== null && <Button icon="grid" onClick={() => onAdjust(clip)} disabled={draft.saving} testId="EditorAdjust">{t('Clips.Composed.Adjust')}</Button>}
+          {clip.voiceId !== null && <Button kind="compact" icon="grid" onClick={() => onAdjust(clip)} disabled={draft.saving} testId="EditorAdjust">{t('Clips.Composed.Adjust')}</Button>}
         </div>
+      </div>
       </div>
     </div>
   );
@@ -432,9 +520,10 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
   const single = draft.fragments.length === 1 ? draft.fragments[0]! : null;
   const who = t('Clips.Edit.ChooseWho');
   const hint = draft.hint;
+  const wave = useWaveHeight();
   return (
     <div className="clip-editor" data-testid="ClipEditor" data-clip={clip.id}>
-      <div className="clip-editor-scroll">
+      <div className="clip-editor-scroll" ref={wave.scroll} data-testid="ClipEditorScroll">
         <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
           <PlayButton playing={playing} onClick={() => model.playEditor()} testId="ClipDetailPlay" top />
           <div className="grow">
@@ -446,6 +535,7 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
         <div className="row" style={{ gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <Pill kind={pill} testId="ClipDetailState">{stateText(clip)}</Pill>
           <span className="secondary" style={{ fontSize: 13 }} data-testid="ClipDetailReason">{editorReason(clip)}</span>
+          <LevelChip gainDb={model.levelOf(clip.id)} />
         </div>
 
         <div className="row clip-wave-row">
@@ -454,7 +544,7 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
               aria-label={t('Clips.Edit.MoreBefore')} data-testid="EditorMoreBefore"><Icon name="chevronLeft" size={14} /></button>
           )}
           <div className="grow">
-            <ClipWave peaks={draft.peaks} duration={draft.viewDuration} showRange={editing} rangeStart={draft.rangeStart} rangeEnd={draft.rangeEnd}
+            <ClipWave height={wave.height} peaks={draft.peaks} duration={draft.viewDuration} showRange={editing} rangeStart={draft.rangeStart} rangeEnd={draft.rangeEnd}
               position={draft.position} originalStart={draft.originalStart} originalEnd={draft.originalEnd} cuts={draft.cutMarks}
               minRange={MinFragmentMs} maxRange={draft.maxRange} origin={draft.origin} label={title(clip)}
               onRangeStart={ms => draft.setRangeStart(ms)} onRangeEnd={ms => draft.setRangeEnd(ms)} onCuts={cuts => draft.setCutMarks(cuts)}
@@ -523,6 +613,18 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
           </div>
         )}
 
+        {/* D254: the decision just below the character and the category. */}
+        <div className="clip-editor-decision" data-testid="ClipEditorDecision">
+          <SaveError model={model} draft={draft} />
+          {draft.saving && <div className="small secondary" style={{ marginBottom: 8 }} data-testid="EditorSaving">{draft.savingText}</div>}
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <Button kind="compact primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
+            {draft.isPending && <Button kind="compact" icon="skip" onClick={() => model.skip()} disabled={draft.saving} testId="EditorSkip">{t('Clips.Edit.Skip')}</Button>}
+            {!draft.isRejected && <Button kind="compact danger" icon="close" onClick={() => void model.reject()} disabled={draft.saving} testId="EditorReject">{t('Clips.Edit.Reject')}</Button>}
+            {hint && <span className="warn-text" style={{ fontSize: 13 }} data-testid="EditorHint">{hint}</span>}
+          </div>
+        </div>
+
         <div className="secondary" style={{ fontSize: 12, margin: '12px 0 4px' }}>{t('Clips.Detail.How')}</div>
         <div className="decisions" data-testid="ClipDetailHow">
           {decisions(clip, locale()).map((line, i) => (
@@ -535,16 +637,40 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
         {!clip.composed && clip.kind === 'Speech' && clip.modelReason === null && clip.checkReason === null
           && <div className="small muted" style={{ marginTop: 6 }} data-testid="ClipDetailNoReason">{t('Clips.Detail.NoReason')}</div>}
       </div>
+    </div>
+  );
+}
 
-      <div className="clip-editor-foot">
-        <SaveError model={model} draft={draft} />
-        {draft.saving && <div className="small secondary" style={{ marginBottom: 8 }} data-testid="EditorSaving">{draft.savingText}</div>}
-        <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-          <Button kind="primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
-          {draft.isPending && <Button icon="skip" onClick={() => model.skip()} disabled={draft.saving} testId="EditorSkip">{t('Clips.Edit.Skip')}</Button>}
-          {!draft.isRejected && <Button kind="danger" icon="close" onClick={() => void model.reject()} disabled={draft.saving} testId="EditorReject">{t('Clips.Edit.Reject')}</Button>}
-          {hint && <span className="warn-text" style={{ fontSize: 13 }} data-testid="EditorHint">{hint}</span>}
-        </div>
+/** D251 (180 A3): «Volumen igualado · +21 dB» while the project evens out its clips. */
+function LevelChip({ gainDb }: { gainDb: number | null }) {
+  if (gainDb === null) return null;
+  return (
+    <span className="level-chip" title={t('Library.Level.Tip')} data-testid="ClipDetailLevel">
+      <Icon name="level" size={12} />{tf('Library.Level.Chip', { gain: levelText(gainDb) })}
+    </span>
+  );
+}
+
+/** D254 (182 B): the published clips of each active category, what a .cvo would hold, for the character filter. A click filters the Library by
+ * the category exactly as its list does, and the list is where the filter is taken off. */
+function CategoryGrid({ model }: { model: LibraryModel }) {
+  if (model.categoryGrid.length === 0) return null;
+  const who = model.characters.find(o => o.id === model.character)?.name ?? t('Clips.Filter.AllCharacters');
+  return (
+    <div className="panel category-grid" data-testid="LibraryCategoryGrid">
+      <div className="spread" style={{ marginBottom: 7 }}>
+        <span className="strong ellipsis" style={{ fontSize: 13 }}>{t('Library.Grid.Title')}</span>
+        <span className="small secondary nowrap" data-testid="LibraryCategoryGridTotal">{tf('Library.Grid.Total', { who, count: number(model.categoryGridTotal) })}</span>
+      </div>
+      <div className="category-cells">
+        {model.categoryGrid.map(c => (
+          <button key={c.id} type="button" className={'category-cell' + (c.count === 0 ? ' empty' : '') + (model.category === c.id ? ' on' : '')} disabled={!c.listed}
+            aria-pressed={model.category === c.id} title={tf(c.listed ? 'Library.Grid.Tip' : 'Library.Grid.TipEmpty', { category: c.name })}
+            aria-label={tf('Library.Grid.Cell', { category: c.name, count: number(c.count) })} onClick={() => model.setCategory(c.id)}
+            data-testid="LibraryCategoryCell" data-category={c.id} data-count={c.count}>
+            <span className="ellipsis">{c.name}</span><b>{c.count === 0 ? '—' : number(c.count)}</b>
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -610,12 +736,15 @@ export function LibraryTab({ model, onShowExtraction, onAdjust }: { model: Libra
       {model.view === 'coverage' ? <Coverage model={model} /> : <Table model={model} />}
       <div className="library-divider" title={t('Clips.Divider')} aria-label={t('Clips.Divider')} role="separator" aria-orientation="vertical"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="LibraryDivider" data-width={editorWidth}><i /></div>
-      <div className="panel library-detail" data-testid="LibraryDetail">
-        {model.view === 'coverage' ? <CoveragePanel model={model} />
-          : model.draft ? (model.draft.clip.composed
-            ? <ComposedEditor key={model.draft.id} model={model} draft={model.draft} onAdjust={onAdjust} />
-            : <Editor key={model.draft.id} model={model} draft={model.draft} />)
-          : <div className="small muted">{t('Clips.Detail.Choose')}</div>}
+      <div className="library-side">
+        <div className="panel library-detail" data-testid="LibraryDetail">
+          {model.view === 'coverage' ? <CoveragePanel model={model} />
+            : model.draft ? (model.draft.clip.composed
+              ? <ComposedEditor key={model.draft.id} model={model} draft={model.draft} onAdjust={onAdjust} />
+              : <Editor key={model.draft.id} model={model} draft={model.draft} />)
+            : <div className="small muted">{t('Clips.Detail.Choose')}</div>}
+        </div>
+        {model.view === 'clips' && <CategoryGrid model={model} />}
       </div>
     </div>
   );

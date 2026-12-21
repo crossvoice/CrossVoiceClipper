@@ -429,8 +429,9 @@ public sealed class ExtractionViewModel : ObservableObject
         _project = project;
         ComposerConsoleSource = () => shell.Client.ComposerConsoleAsync(project.Item.Id);
         StartCommand = new RelayCommand(async () => await StartAsync(), () => !_busy && CanStart);
-        PauseCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.PauseExtractionAsync(id)), () => !_busy);
-        ResumeCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.ResumeExtractionAsync(id)), () => !_busy);
+        // M2 (178 B): the banner's «Pausar» and «Reanudar» hold and release the project's whole work, its sources and the extraction.
+        PauseCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.PauseWorkAsync(id)), () => !_busy);
+        ResumeCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.ResumeWorkAsync(id)), () => !_busy);
         CancelCommand = new RelayCommand(async () => await CancelAsync(), () => !_busy);
         RetryFailedCommand = new RelayCommand(async () => await ChangeAsync(id => shell.Client.RetryFailedExtractionAsync(id)), () => !_busy);
         ShowSourcesCommand = new RelayCommand(() => project.IsSourcesTab = true);
@@ -449,7 +450,7 @@ public sealed class ExtractionViewModel : ObservableObject
             }
         });
         _refreshSoon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        _refreshSoon.Tick += async (_, _) => { _refreshSoon.Stop(); await RefreshAsync(); };
+        _refreshSoon.Tick += async (_, _) => { _refreshSoon.Stop(); if (!_project.Closed) await RefreshAsync(); };
     }
 
     public Guid ProjectId => _project.Item.Id;
@@ -504,10 +505,26 @@ public sealed class ExtractionViewModel : ObservableObject
     /// <summary>s8.3: a finished extraction with failed files offers to try them all again, not only row by row.</summary>
     public bool ShowRetryFailed => !Held && IsFinished && FailedCount > 0;
     public string RetryFailedText => Loc.Plural("Extraction.RetryFailed", FailedCount);
-    /// <summary>«Renombrar» gives its place to the extraction's buttons (61 A); the «⋯» menu keeps it.</summary>
-    public bool ShowRename => !IsActive && !Held;
+    /// <summary>«Renombrar» gives its place to the extraction's buttons (61 A), and to the sources' work (178 B); the «⋯» menu keeps it.</summary>
+    public bool ShowRename => !IsActive && !Held && !ShowsWork;
 
     public bool HasPill => IsActive && !Held;
+
+    // ------------------------------------------------------------------ the sources' work in the banner (M2, 178 B)
+
+    /// <summary>«Pausar» in the banner holds the project's work (its sources and the extraction) until «Reanudar».</summary>
+    public bool WorkPaused => _data is { WorkPaused: true };
+
+    /// <summary>Before «Extraer», while some file is still to be copied or prepared, or the work is paused: the banner shows
+    /// «● Preparando 1.234 de 70.412» or «● En pausa · 1.234 de 70.412» and one «Pausar» or «Reanudar», on every tab.</summary>
+    public bool ShowsWork => !Held && !IsActive && _data is { } data && (data.SourcesBusy || data.WorkPaused);
+    public bool ShowWorkPause => ShowsWork && !WorkPaused;
+    public bool ShowWorkResume => ShowsWork && WorkPaused;
+    public string WorkPillText => _data is { } data && ShowsWork
+        ? Loc.Format(data.WorkPaused ? "Project.Work.Pill.Paused" : "Project.Work.Pill.Preparing",
+            ("done", data.Prepared.ToString("N0", Loc.Instance.Culture)), ("total", data.Files.ToString("N0", Loc.Instance.Culture)))
+        : "";
+    public PillKind WorkPillKind => WorkPaused ? PillKind.Warn : PillKind.Info;
 
     /// <summary>The Compositor's request started or ended: the banner changes hands.</summary>
     public void OnComposerChanged() => Raise(string.Empty);

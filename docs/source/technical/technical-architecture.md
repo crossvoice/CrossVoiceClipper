@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.61"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247)"
+version: "0.65"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253)"
 date: "2026-11-18"
 ---
 
@@ -159,7 +159,8 @@ Proven contracts that are kept:
 ## 4. Masters and exports (D8, D17)
 
 - **Masters (D20):** each clip keeps one 48 kHz mono WAV master in the project folder.
-  Edits work on the master; exports never modify it.
+  Edits work on the master; exports never modify it. Clips are heard and exported at one
+  loudness as a gain over the master, never written into it (D251, §33).
 - **Export profiles:** global and named. Each profile sets:
   - the target: an audio folder with a catalog, or a `.cvo` Profile;
   - the audio format (WAV, FLAC, Opus or another) and its encoding parameters.
@@ -379,6 +380,13 @@ What slice S1 built on option B (D63–D67):
       memory is kept only from a whole load. Measured on the RTX 5090 with Qwen4 IQ2_M: whole 13.8 GiB; with all its experts in
       system memory 2.1 GiB of the card, about 20 GB of system memory, and classification about 4 times slower (EXPERIMENT_LOG,
       2026-12-17).
+    - **Extra memory (M1, D259).** llama-server keeps the prompts it swaps out of its slot in system memory, so a prompt that comes
+      back is not read again; its own limit is 8,192 MiB. Clipper always gives it one with `--cache-ram`: 1,024 MiB, or what «Memoria
+      extra» in Modelos says (`LlmExtraMemory`: 0, 1,024, 2,048, 4,096 or 8,192; `llm_extra_memory_mib` in the application's
+      database). It is read when a load starts; a loaded model keeps its own (`LlmRuntimeDto.ExtraMemoryMib`), and
+      `models.llm_loaded` records it (`extra_memory`). What saves time is the classification's instructions coming back after each
+      chunk of 20 lines is checked; of a check, only the start every check shares (some 120 tokens) does. Measured in EXPERIMENT_LOG,
+      2026-12-21.
   - **Job object:** both processes belong to a Windows job object that kills them when the
     Host exits for any reason, so no orphan keeps GPU memory.
 - **LLMs (D66).**
@@ -420,7 +428,7 @@ What slice S1 built on option B (D63–D67):
   - **Endpoints:** `/api/models` (overview), `/api/models/start` and `/pause`,
     `/api/models/llms/{id}/activate`, `/api/models/llms/import`,
     `DELETE /api/models/llms/{id}`, and `/api/models/llm/load` and `/release`; since M1
-    `/api/models/llms/{id}/download-and-use` and `/api/models/offer/dismiss` (175 A).
+    `/api/models/llms/{id}/download-and-use`, `/api/models/offer/dismiss` (175 A) and `/api/models/extra-memory` (202 A).
   - **Events:** `models.changed`, and `models.progress` with the downloaded and total bytes.
 - **Measured live on my PC** (RTX 5090), from an empty folder:
   - download, installation and engine check in 3 min 39 s;
@@ -791,7 +799,7 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   character over those recognized or doubtful for it; 1 when none is left undecided. The Desktop shows
   «Aprendizaje de la voz de X» with its percentage at the needle and three coloured zones (under 80 %,
   under 95 %, the rest; only the ends are named), pinned at the foot of the character's page outside the list that scrolls, and in the
-  character's state in the left panel, where «Por confirmar» comes first. In the page the suggestions
+  character's state in the left panel, where the characters come first and «Por confirmar» below them (D250). In the page the suggestions
   come first and the references fold to one line until opened (D94).
 - **Listening margins (D94).** `PhraseDto.PlayStartMs`/`PlayEndMs`: 0.10 s before the phrase and 0.25 s
   after it, never into the previous or next phrase of the file nor past its ends (measured: speech goes
@@ -1130,7 +1138,7 @@ the sixteen behavior points of the [S8 mockups](../../design/s8-exports-20261120
 - **Encoding (D45).** `IExportEncoder`; the real one runs the store's FFmpeg (D77) with up to 24 clips per process:
   one FFmpeg reads the masters and writes each output with its own options. Opus is `libopus` at 96 kbps, VBR,
   complexity 10, 20 ms frames, the `audio` application, 48 kHz, written as Ogg Opus (`.opus`, as Overlay reads it):
-  Overlay's own conversion parameters (Concentus in Overlay). WAV at 48 kHz is the master itself (a copy), FLAC is
+  Overlay's own conversion parameters (Concentus in Overlay). WAV at 48 kHz is the master itself (a copy) unless the project levels its clips (D251, §33), FLAC is
   level 5. An encoding key (format, bitrate, rate) is stored with each exported file, so a changed profile writes its
   files again.
 - **Names (D26, D119).** `ExportNames`: the character's and category's words joined, each word after the first in
@@ -1191,7 +1199,7 @@ the sixteen behavior points of the [S8 mockups](../../design/s8-exports-20261120
   library and settings Overlay writes with (D51 forbids Overlay's code, not its libraries); `manifest.json` format 7
   with Profile format 8, every member (`path`, `length`, uppercase `sha256`, `required`, `role`), no entry for itself;
   `profile.json` format 8 with every member Overlay's codec requires, at a new Profile's defaults (processing, Overlay's
-  default appearance with Noto Sans and the Classic style selected, `cover: null`, behavior `AlwaysVisible`, no
+  default appearance with Noto Sans and the Classic style selected, `cover: null` (or the project's cover, D254, §34), behavior `AlwaysVisible`, no
   shortcuts, description, trims or tactical keys, since a description would need manifest 8); each variant as
   `audio/<asset id>.opus`. The package is read back and every entry's length and hash checked; then the previous `.cvo`
   is set aside, the new one moved into place (the old one put back if that fails), and the old one goes to the Recycle
@@ -1447,8 +1455,8 @@ client of the same Host and the same library.
   ended it, and every stream ends as soon as the Host starts stopping, so a tab says so at once (seen on Linux, where SIGTERM stops it in
   order). `--stay` keeps a web Host running (the headless `run-host.sh`); `CROSSVOICE_CLIPPER_IDLE_SECONDS` gives checks another time.
 - **Long calls.** Firefox gives up on a request whose answer has not started after 300 s, and a library move or a model import across
-  drives can take longer. With `X-Clipper-Long: 1` (the web client's only), `/api/library/change` and `/api/models/llms/import` answer
-  200 at once, write a space every 20 s while the work runs and end the body with `{"result":…}` or `{"error":ApiErrorDto}`, recorded as
+  drives can take longer. With `X-Clipper-Long: 1` (the web client's only), `/api/library/change`, `/api/models/llms/import` and a
+  project's `/duplicate` (M5, §35) answer 200 at once, write a space every 20 s while the work runs and end the body with `{"result":…}` or `{"error":ApiErrorDto}`, recorded as
   the error middleware records it; the work goes on if the tab leaves and counts as in flight until it ends. Without the header (the
   desktop) they answer as before. A library change whose connection drops waits for the reconnection and asks the library where it is.
 - **Live tabs and reconnecting (D148 points 4 and 6, 123 A).** Every tab follows the events on a WebSocket, `/api/events/socket` (the
@@ -1590,8 +1598,8 @@ since L3.2 (Fuentes' 53 A states, the tab that opens a project takes the work, D
   whatever tab shows, as the Desktop's `VoicesViewModel` does: read again on `voices.changed` and `sources.changed` for the project, and,
   while the tab shows, on `models.changed` and when `preparation.progress` reports a new stage, at most once every 400 ms, with calls
   that arrive during a read folded into one more; «Otras 10» asks for ten more samples.
-- **Voices.tsx** ports `VoicesView` and its view models one to one: the left panel (`VoiceEntry`: «Por confirmar» with «Muestras por
-  asignar» and the questions, then the characters with their line and state), the default selection and the character to select once it
+- **Voices.tsx** ports `VoicesView` and its view models one to one: the left panel (`VoiceEntry`: the characters with their line and
+  state, then «Por confirmar» with «Muestras por asignar» and the questions, D250), the default selection and the character to select once it
   exists (one just added or answered for by name), the 51 sheet's banners (the audio models missing, with the download percentage and «Ver
   Modelos»; the audio engine restarted); `PoolPanel`/`SampleRow` (the chips, the answer shown at once and confirmed by the next read, a
   click on the chosen chip clearing it, «+ Otro personaje» turning into a name field, the empty states); `CharacterPanel` (the suggestions
@@ -2113,7 +2121,8 @@ crossfade.
 - **The inventory** (`Domain/Composition`, `ClipperEngine.Composer`). A character's inventory takes every phrase of a current file whose
   voice recognition gives that character with the certainty a clip needs to publish on its own (labels, answered sources and sure matches;
   a doubtful voice and a phrase marked «con ruido» stay out, except a phrase of a clip published with that character, D222), in a category or not, with its words (`phrases.words`, S5). It is built
-  from the stored data and kept in memory while the project's recognition is the same object.
+  from the stored data, one part per phrase (§32), and kept in memory while the same phrases make it and their files stay as they were
+  prepared.
 - **The cut rule** (audit §5 A). faster-whisper's word edges are 100–200 ms off, so a pause is looked for in the audio: the S3 peaks file
   (one byte per 10 ms frame of the 48 kHz copy) around each word edge, within 200 ms (350 ms before a phrase's first word and after
   its last) and never past the neighbouring words or phrases. A pause is at least 120 ms (longer than a consonant's closure) of frames at or below the phrase's level (its 90th-percentile peak) divided by 16 (about −24 dB); frames
@@ -2246,3 +2255,197 @@ crossfade.
   again, a model that does not load pausing the queue, the project override), the Compositor and approving with a category, the
   inventory's runs, whole phrases and version and «Usar» (D233), and the
   export marks in the name, the JSON and CSV catalog and the `.cvo`.
+
+## 32. Large projects (slice M2)
+
+What slice M2 builds (D248, D249), from the [M2 audit](../../crossvoice-clipper/reports/M2-AUDIT-20261217.md) and screens 176 D, 177 A,
+178 B and 179 A with B of its [mockups](../../design/m2-large-projects-20261217/README.md), so a project ten times my Futurama copy (68,868 clips,
+642,320 phrases, 1,240 «No es de la lista») opens and is reviewed without the Engine's lock held for tens of seconds. Measured on that copy
+in the [EXPERIMENT_LOG](../../crossvoice-clipper/EXPERIMENT_LOG.md) (2026-12-18).
+
+- **Recognition gives the same answers, faster** (`Domain/VoiceRules`, `ClipperEngine.Voices`).
+  - *The rejections laid out for speed* (`FingerprintSet`): the «No es de la lista» fingerprints are packed eight at a time, dimension by
+    dimension, and four phrases are compared with each pack in one pass (AVX2 with FMA, the runtime's own `Vector256`; a plain multiply and
+    add elsewhere). Reading the pack once for four phrases is what made it fast: one phrase at a time, the 830 KB of fingerprints came from
+    the processor's second-level cache for every phrase. `System.Numerics.Tensors` would have added a package for the same arithmetic.
+  - *Exact answers:* the single-precision sums only choose the candidates. Every fingerprint whose sum is within eight times the sum's
+    error bound (`size × 2⁻²⁴ × |phrase| × |fingerprint|`) of the best one is compared again with `VoiceMath.Dot` in double precision, and
+    the highest of those is the answer, so the maximum, the lead and every decision are the plain loop's to the last digit (a fingerprint
+    of another length or holding a value that is not a number is compared one by one, as before). Checked phrase by phrase on copies of
+    Futurama (64,232 phrases) and «Rick and Mory» (36,805, with the classifier of D234): nothing changed.
+  - *Matched in parallel* on every core, in chunks.
+  - *Each file read once per preparation:* recognition keeps each file's phrases (`FileVoices`) with a stamp of its preparation (identity,
+    state, time) and of its style runs (D234); a rebuild reads the voices data without phrases and only the phrases of files prepared, or
+    given their style, since, on several connections at once when there are many. A file's matches are kept for the answers they were
+    worked out with (`SpaceKey`: the characters' strictness, every answer's fingerprint and style, Settings' values), for the last two sets
+    of answers, so a file prepared later, a source renamed or a style run matches only what is new. A strictness only tried (D87 point 8)
+    is not kept.
+  - *The meter's earlier recognition* (D93) is built when the meter is read, as the phrases it gave each character, not as a second whole
+    recognition with every rebuild; the extraction read works it out beside the characters' inventories.
+- **Inventories by part** (`Domain/Composition.Part`, `Merge`, `ClipperEngine.Composer`). A character's inventory is put together from one
+  part per phrase (its counted words and the runs cut from it), kept per file while the file stays as it was prepared, so publishing a clip
+  or preparing a file cuts only the phrases that are new to it. The parts of every character are cut in one pass over their files, a few
+  files per core, each core with one connection (`ProjectStore.Reader`, read through SQLite's memory map); only the chosen phrases' words
+  are read and decoded. The characters' phrases are kept with the recognition in the inventory's order, and the inventory's key holds
+  the phrases and their files' stamps. The clips an inventory reads come without their text (`ReadClipVoices`); a special-sound window
+  lookup looks only at the windows that can overlap the span.
+- **The Library read since a revision** (`GET …/clips?since=`, `GetClipsSince`). Every «clips.changed» (D231) records, in a journal of the
+  last 512, what it touched (`ClipSelection`): some clips by id (a decision, a translation, a reclassified chunk), every clip of a file (its
+  extraction, its translations) or every composed clip (the Compositor's pass); nothing (reclassification's progress); or it cannot say
+  (a source removed, the whole Library extracted again). A read since a revision the journal still reaches answers only those clips, with
+  the whole Library's counters, choices and revision (`Partial`, `ChangedItems`, `ChangedClips`, `ChangedComposed`); otherwise the whole
+  Library. A partial read builds only the clips it answers; the counters and choices come from every record. A client reads since its
+  revision on «clips.changed» and the whole Library for anything else (a tab opening, another event, the language), and merges a partial
+  answer in time linear in its rows: a shown clip keeps its place when it comes again, a real clip of a changed file, a clip named as
+  changed or (after a change of the composed lines) a composed one that did not come again is gone, new real clips go first and new
+  composed ones last, as a whole read orders them.
+- **The clients' tables.** The Desktop's `ListSync` works with a dictionary, and replaces the rows with one Reset
+  (`ResettableCollection.ReplaceAll`) when more than 64 rows come or go or the survivors change order; the Library's table and «Cobertura»'s
+  list use it, and the Library's table virtualizes with recycling. The web client draws only the rows in view (`windowing.ts`). In
+  Fuentes, a folder of more than 200 files opens folded, its rows built only when it unfolds, in a list of its own that virtualizes (both
+  clients).
+- **Folders** (176 D, 177 A; `ClipperEngine.LargeProjects`). `CheckSourceFolder` (`POST …/sources/folder-check`) counts a folder's audio and
+  video files and their bytes outside the Engine's lock, and says why it would be refused: `source.folder_too_large` above
+  `SourceFolderLimit` (1,000), or `source.folder_in_library` when the folder or any folder above it is the library root or a project
+  folder (found by its database, so a project of another library counts too), with that project's name. Adding a folder enforces both. A
+  folder that holds the library (a parent of it) lists everything but the library, as does a watched folder's scan. A watched folder that
+  grows past 1,000 files later is not limited.
+- **One pause** (178 B). `PauseWork`/`ResumeWork` (`POST …/work/pause|resume`) set the project's `work_paused`: no file is copied, has its
+  language detected, is prepared or given its style while it is set, and a running extraction pauses as its own «Pausar» does; the running
+  copy and preparation stop where they are (they start that file again on «Reanudar»). The pause survives a restart. «Extraer» clears
+  it. `ExtractionDto` carries `WorkPaused`, `Files` and `SourcesBusy` for the banner's pill («● Preparando N de M» or «● En pausa · N de M»),
+  and a file still to copy, or whose preparation the pause stopped, says `Paused` («En pausa»). The banner's «Pausar»/«Reanudar» use them
+  even while the extraction runs; a Compositor request still holds the banner (D238).
+- **Deleting the open project** closes it first (`SetOpenProject(null)`: its copying, preparation, style and extraction stop) and waits up
+  to 15 s for them to let go of its files. Proyectos' row menu (179 A with B) reuses the existing open, rename, folder and delete commands.
+- **Measuring** (`--live-perf`, `--live-recognition`, `--live-kernel`): the 70,000-clip copy is reset from `pristine-fixed` before each run
+  and uses an empty store of its own; `--live-fix-copy-identities` gives each repeated file of the copy the preparation identity of its
+  made-up audio hash, which the copy of the audit lacked (only 158 of its 1,580 files counted as prepared).
+
+## 33. One loudness for the clips (slice M3)
+
+What slice M3 builds (D251): screen 180 A and sheet 181 of its [mockups](../../design/m3-clip-loudness-20261221/README.md), from the
+[measurement](../../crossvoice-clipper/reports/M3-LOUDNESS-20261221.md).
+
+- **The rule** (`Domain/ClipLevel`). A clip's level is its integrated loudness by ITU-R BS.1770-4 at 48 kHz: the K-weighting's two
+  filters (the coefficients Overlay uses), summed per 100 ms, 400 ms blocks every 100 ms, an absolute gate at −70 LUFS and a relative one 10 LU below; a clip
+  shorter than one block is measured as one block. Its gain brings it to −20 LUFS, at most 24 dB up, down without limit, and never so
+  far that its sample peak passes −1 dBFS; silence and a clip under 100 ms keep 0 dB. Samples are held inside their range.
+- **The setting.** The application's `level_volume` (`ProcessingSettingsDto.LevelVolume`, on by default) and the project's
+  `level_volume` in `project_settings` (`PUT /api/projects/{id}/level` with `ProjectLevelRequest`; null follows Ajustes), shown in
+  `ProjectCategoriesDto.LevelVolumeOverride` and `LevelVolumeDefault`. No schema changes.
+- **A gain, never a master.** The masters stay as they were cut (D20). `ClipLevelCache` measures a master once while its file keeps
+  its size and time (a master written again under the same id, by an extraction, has another), up to 100,000 entries; a 3 s master
+  takes a few milliseconds.
+- **Heard levelled.** `ReadClipAudio`, the clip audio of both clients and of composed lines, multiplies the samples it returns by the
+  clip's gain while the project levels its clips. The waveform is drawn scaled to its loudest stretch, so it looks the same.
+  `GET /api/projects/{id}/clips/{cid}/level` (`ClipLevelDto`: whether it is levelled, and the gain) feeds the detail's chip «Volumen
+  igualado · +21 dB» and the gain the editor plays context audio with (the copy around the clip, or a draft), so a clip sounds the
+  same with and without its context; a passage louder than the clip lowers the gain of its piece (at most 30 s), so context audio never
+  passes −1 dBFS either. The Compositor's preview of a proposal is levelled from its own samples.
+- **Exported levelled.** The export plan's `EncodeSpec` carries `Level`, which joins the encoding key (`…:lv1`, the rule's revision),
+  so switching the setting, or a later change of the rule, writes every file again, keeping names and numbers (D118). Each `EncodeJob`
+  carries its clip's gain, measured outside the Engine's lock after the FFmpeg check, in parallel and stopped by a cancel, and FFmpeg
+  applies it with `-af volume=<gain>dB` before the profile's
+  codec; a levelled WAV 48 kHz is written as PCM, no longer copied. A `.cvo`'s Opus files carry the gain and its variants keep gain 1,
+  so Overlay's own «Igualar el volumen de los sonidos», when on, measures them again the same way and lifts them toward its −16 LUFS
+  within the same peak ceiling.
+- **Clients.** Ajustes → Procesado gains the switch beside noise reduction, «Ajustes del proyecto» → Audio the project's choice, and the
+  Library's detail the chip, read when a clip is chosen and again when the Library tab shows, since the setting changes in other tabs
+  (both clients); the web client also reads it again on «settings» and «projects» changes. Whole decibels round halves away from zero
+  in both. Catalog keys `Settings.Level.*`, `Project.Level.*` and `Library.Level.*`.
+- **Tests.** `LevelTests`: BS.1770-4's 1 kHz reference (−23.0 LUFS at amplitude 0.1), tones at 50 Hz, 100 Hz and 5 kHz against
+  values from `research/clip-loudness`, whose filters are designed independently, the gates, the gain rule with sheet 181's cases,
+  samples held in range, a clip heard levelled and as cut with the setting in Ajustes and in the project, and exports written levelled
+  and written again when it is switched. The web checks cover the switch, the project's choice and the chip.
+
+## 34. The Library's grid and project covers (slice M4)
+
+What slice M4 builds (D254): screens 182 B, 183 A and 184 A of its [mockups](../../design/m4-library-covers-20261221/README.md).
+
+- **The Library's grid** (182 B). Both clients count it from the clips they already hold, with no call of its own: for each active category
+  (`ClipLibraryDto.CategoryChoices`, in the project's order), the published clips with a character, which is what `Plan` puts in a `.cvo`
+  (§14), composed lines included; the character filter narrows it to one. It is counted again with every read of the Library and every
+  filter. A click sets the category filter, the same property its list is bound to; a category that no clip has is not in that list, so its
+  cell cannot be clicked. The cells stay while the categories are the same, so nothing blinks under the pointer.
+- **Its room.** The grid is a panel of its own under the editor, as wide as it, with as many columns as fit (132 units each on the
+  desktop, 124 pixels in the browser). Its height is what the editor does not need to show its decision, never over 45 % of the side nor
+  under its title and two rows; past that it scrolls. «Cobertura» has no grid.
+- **The editor's decision** sits in the editor's scroll just below Personaje and Categoría (or the fragments, or a composed line's
+  pieces), with a failed save and its hint, and «Cómo se decidió» follows. In a low window the waveform gives back height, from 132 down
+  to 84, so at 1600 × 900 the whole decision shows without scrolling (`Converters.EditorWaveHeight`, `useWaveHeight`). Another clip opens
+  at the editor's top, and a failed save is brought into view.
+- **A cover is one file** (183 A): `cover.png` in the project's folder. It goes with the project when that is renamed, moved or deleted, no
+  schema changes, and without it a project shows its initials. `ProjectDto.Cover` is a key of the file's time and length: the clients read
+  the image again only when it changes. `GET`, `PUT` (the PNG as the body) and `DELETE /api/projects/{id}/cover`; an image is written
+  beside the old one and put in place whole.
+- **The client frames, the Engine keeps only pixels.** Each client reads the image with its platform's decoder (WIC, the browser), applies
+  a photo's orientation and color profile, and sends the framed part as a PNG of at most 1024 per side. `CoverPng` (`Infrastructure/Media`) accepts only an
+  8-bit RGB or RGBA PNG that is not interlaced, checks every chunk's CRC, decodes it and writes it again as RGBA with only `IHDR`, `sRGB`,
+  `IDAT` and `IEND`: no text, place, camera or color profile of the original reaches the project or a `.cvo`. No image library was
+  added: PNG is a zlib stream with five row filters.
+- **«Editar portada»**, after Overlay's own panel (D51: its conventions, not its code): PNG or JPEG, at most 16 MiB and 8192 per side,
+  chosen, dropped or pasted; a square frame that starts filled, dragged and zoomed with the wheel, a slider or the keyboard, up to eight
+  times closer and never under 32 pixels; «Mostrar imagen completa» keeps an image that is not square whole, over a dark square. The
+  original file is only read.
+- **In the `.cvo`** (184 A, amending D46): `CvoWriter` adds the cover as `images/<id>.png`, declared with role `Cover` and not required, and
+  describes it in the Profile (`assetId`, `path`, `revision`, `mediaType`, `length`, `sha256`, `pixelWidth`, `pixelHeight`). Its size is
+  always within Overlay's limits (2048 per side, 4,194,304 pixels, 8 MiB). A `cover.png` changed outside Clipper that is no longer such an
+  image stays out of the export, with a warning in the diagnostics. `ExportPreviewDto.ProfileName` gives Exportación the name for «Así se
+  verá en Overlay».
+- **Codes.** Errors `project.cover_invalid`, `project.cover_missing` and `project.cover_failed`; events `project.cover_set` and
+  `project.cover_removed`. Catalog keys `Cover.*`, `Project.Cover.*`, `Library.Grid.*` and `Export.Cover.*`.
+- **Tests.** `CoverTests`: every row filter with RGB and RGBA read back pixel by pixel, what an image carries besides its pixels gone, what is
+  not such a PNG refused, a cover set, changed, kept through a rename and removed, the `.cvo` with it and without it, and the Host's calls.
+  The web checks cover the panel (chosen, dropped, pasted, refused, framed with the pointer, the wheel, the slider and the keyboard),
+  the grid by character and its filter, and the decision in sight at 1600 × 900. `tools/ui-render --m4` draws the Desktop's screens and
+  checks how it reads the eight photo orientations, frames and writes an image.
+
+## 35. Duplicating a project (slice M5)
+
+What slice M5 builds (D253): screens 185 A and 186 A of its [mockups](../../design/m5-duplicate-project-20261221/README.md).
+
+- **Parts.** A copy takes the sources, the project's settings, the confirmed voices and the Library's clips, each or not
+  (`ProjectDuplicateRequest`). The voices need the sources and the clips need the other three; the Engine refuses any other combination
+  (`request.invalid`) and the clients never offer it. `GET /api/projects/{id}/duplicate` (`ProjectDuplicateInfoDto`) says what each part holds
+  and how much disk it takes; `POST` makes the copy and answers when it is ready, as the library's move does (§18: the web client's long
+  answer); `POST …/duplicate/cancel` stops it. One copy at a time (`project.copy_running`). Progress goes out as
+  `projects.duplicate.progress`, with its stage (the audio, the clips, the rest), files and bytes, at most every 250 ms.
+- **The copy is made aside** (`ClipperEngine.Duplicate`), in `<name>.copying-xxxxxxxx` inside the library, which no list shows, and takes its
+  name in one step at the end. A failure, a cancel or closing Clipper deletes that folder; one that could not be deleted, or that a closed
+  Clipper left, goes with the next copy or at the next start, as a permanent delete cut short does (§15).
+- **One moment of a project at work.** The original goes on while it is duplicated. Its files are copied first, outside the Engine's lock and
+  four at a time, and one renamed meanwhile gives the rest from its new folder. Then the database, with SQLite's own backup
+  (`DatabaseCopy`): 8 MB at a time outside the lock, so a database of gigabytes stops nobody, and its end inside it, where SQLite starts
+  over by itself if the original wrote since. In that same lock the files that changed are copied again, so rows and files belong together.
+  Masters are read without stopping a write to them. A file the original was still copying waits again in the copy; opening the copy does
+  what was left.
+- **A project's jobs are its own.** The copy's sources and files have the original's ids, so the running copy, preparation and extraction
+  are known by project too: what is excluded, removed or changed in one project never stops the other's work or shows its progress.
+- **The database keeps only what was chosen** (`ProjectStore.KeepParts`), in one transaction: a new project id and name; never the exports, their
+  numbers or their settings; without the clips, nothing of the extraction; without the voices, no character, reference, answer or
+  «No, hay más voces»; without the settings, the template chosen in the dialog with every category on. A pause of the project's work and the
+  speed learnt from its files (D227) go with the sources, so nothing starts by itself and the time left is not guessed again. Without
+  the sources the copy is a new project with the settings alone. `project_settings` keys are chosen by name; one the rule does not know
+  goes only with the clips, that is, in a complete copy.
+- **Ids stay.** Files, phrases, characters and clips keep their ids, which name content and never a folder: a phrase's comes from its audio's
+  hash and its span, and a preparation's identity from that hash, the range, the language and the models (§11), so nothing is prepared
+  again. What the Engine keeps in memory for a file or a clip is kept by project too («Modelo local»'s boxes, the translations already
+  tried).
+- **Shared audio.** The FLAC copies and pending uploads are placed whole and never written again, so on one volume both projects name the same file
+  on disk (a hard link, as an imported model, §8): it takes no room and deleting either project leaves the other's. Whether the volume can is
+  tried first with a file of Clipper's own; on one that cannot, they are copied whole and the dialog says so. The waveforms beside them and the
+  masters are written in place (an undo writes a master back), so each project always has its own. A project's size is what it holds, so
+  the shared audio counts in both, also in «Usado».
+- **Room.** The copy starts only when what it writes fits in the drive (`project.copy_no_space`); the dialog says it before.
+- **Clients.** «Duplicar…» is in the project row's «⋯» menu and right click, and in the open project's «⋯», in both. The name proposed is
+  «{name} (copia)», then «(copia 2)». The cover (`cover.png`, §34) goes with the settings. The end says what the copy has and opens it; from the
+  open project it also says that opening the copy stops the original's work, since one project works at a time (D40).
+- **Codes.** Errors `project.copy_running`, `project.copy_no_space`, `project.copy_failed` and `project.copy_cancelled`; event `project.copied`.
+  Catalog keys `Duplicate.*` and `Project.Menu.Duplicate`.
+- **Tests.** `DuplicateTests`: each part carried and left out, nothing prepared again, the audio shared and what a delete of either project leaves,
+  an undo in the copy that does not touch the original, whole copies with their progress, a cancel, a project renamed, reviewed or
+  deleted meanwhile, a master being written, a large database that changes while it is copied, both projects at work on the same files, a
+  project from an older Clipper, a copy cut short, and the Host's calls. The web checks go through the dialog in both languages;
+  `tools/ui-render --m5` draws the Desktop's. `--live-duplicate` duplicates a project of a test copy of the library and says how long it
+  takes, how much disk, how long a trivial call waits meanwhile, and whether recognition, the Library and the original are the same.

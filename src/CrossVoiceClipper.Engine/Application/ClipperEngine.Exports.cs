@@ -235,7 +235,8 @@ public sealed partial class ClipperEngine
         lock (_exportSync) if (blocked is null && _exportRunning is not null) blocked = "exporting";
         var voicelines = plan.Voicelines.Select(v => new ExportVoicelineDto(v.Category.Id, v.Category.Name, v.Files.Count)).ToList();
         return new ExportPreviewDto(projectId, request.ProfileId, plan.Profile?.Target ?? ExportTarget.AudioFolder, plan.Voice?.Id, plan.Destination,
-            plan.CvoFile, plan.Files.Count, voicelines, plan.Pending, plan.OtherCategories, plan.LongClips, plan.Sync, plan.Characters, blocked, plan.PreviousUtc);
+            plan.CvoFile, plan.Files.Count, voicelines, plan.Pending, plan.OtherCategories, plan.LongClips, plan.Sync, plan.Characters, blocked, plan.PreviousUtc,
+            plan.CvoFile is not null && plan.Voice is { } voice ? CvoWriter.ProfileName(voice.Name, plan.ProjectName) : null);
     }
 
     // ------------------------------------------------------------------ the plan
@@ -288,8 +289,9 @@ public sealed partial class ClipperEngine
     {
         var folder = project.Folder;
         var profile = _app.ListExportProfiles().FirstOrDefault(p => p.Id == request.ProfileId);
-        var spec = profile is null ? EncodeSpec.OverlayOpus
-            : profile.Target == ExportTarget.Cvo ? EncodeSpec.OverlayOpus : new EncodeSpec(profile.Format, profile.BitrateKbps, profile.SampleRate);
+        var spec = (profile is null ? EncodeSpec.OverlayOpus
+            : profile.Target == ExportTarget.Cvo ? EncodeSpec.OverlayOpus : new EncodeSpec(profile.Format, profile.BitrateKbps, profile.SampleRate))
+            with { Level = LevelFor(folder) };
         var projectName = project.Record!.Name;
         var exportRoot = ExportFolder().Folder;
         var destination = Path.Combine(exportRoot, project.FolderName, ExportNames.FolderName(profile?.Name ?? "Export"));
@@ -551,7 +553,7 @@ public sealed partial class ClipperEngine
         try
         {
             var (records, bytes) = plan.Profile!.Target == ExportTarget.Cvo
-                ? await RunCvoAsync(plan, run, temporary, cancellation).ConfigureAwait(false)
+                ? await RunCvoAsync(projectFolder, plan, run, temporary, cancellation).ConfigureAwait(false)
                 : await RunFolderAsync(projectFolder, plan, run, temporary, cancellation).ConfigureAwait(false);
             lock (_sync)
             {
@@ -616,6 +618,24 @@ public sealed partial class ClipperEngine
             foreach (var file in Directory.EnumerateFiles(folder, "catalog.*.clipper-tmp")) DeleteTemporary(file);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>D251: each job with the gain its clip is written with, when the project evens out its clips. The masters are measured
+    /// in parallel, outside the Engine's lock, and a cancel stops the measuring; a master that cannot be read fails as it would encoding.</summary>
+    async Task<List<EncodeJob>> LevelledAsync(ExportPlan plan, List<EncodeJob> jobs, CancellationToken cancellation)
+    {
+        if (!plan.Spec.Level || jobs.Count == 0) return jobs;
+        var gains = new double[jobs.Count];
+        var options = new ParallelOptions { CancellationToken = cancellation, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) };
+        try
+        {
+            await Task.Run(() => Parallel.For(0, jobs.Count, options, i => gains[i] = _levels.GainOf(jobs[i].Input)), cancellation).ConfigureAwait(false);
+        }
+        catch (AggregateException ex) when (ex.InnerExceptions.Count > 0)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerExceptions[0]).Throw();
+        }
+        return [.. jobs.Select((job, i) => job with { GainDb = gains[i] })];
     }
 
     void ExportProgress(ExportRunDto run, int done)
@@ -690,7 +710,8 @@ public sealed partial class ClipperEngine
         else if (jobs.Count > 0)
         {
             if (!_encoder.Ready) throw new ClipperException(ErrorCodes.ExportToolsMissing, "FFmpeg is not installed");
-            await _encoder.EncodeAsync(jobs, plan.Spec, done => ExportProgress(run, done), cancellation).ConfigureAwait(false);
+            await _encoder.EncodeAsync(await LevelledAsync(plan, jobs, cancellation).ConfigureAwait(false), plan.Spec, done => ExportProgress(run, done), cancellation)
+                .ConfigureAwait(false);
         }
         var hashes = jobs.ToDictionary(j => j.Output, j => FileSha(j.Output) ?? throw new ClipperException(ErrorCodes.ExportFailed, $"{j.Output} was not written"),
             StringComparer.OrdinalIgnoreCase);
@@ -784,16 +805,17 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>A .cvo (D23, D27, D46, D116, D121): every active category as a Voiceline, its published clips of the
-    /// character as variants in Overlay's Opus (D45), packed as Overlay reads it. The previous .cvo is set aside, the new
+    /// character as variants in Overlay's Opus (D45), with the project's cover (D254), packed as Overlay reads it. The previous .cvo is set aside, the new
     /// one put in place, and only then the old one goes to the Recycle Bin (review 7).</summary>
-    async Task<(IReadOnlyList<ExportFileRecord> Records, long Bytes)> RunCvoAsync(ExportPlan plan, ExportRunDto run, List<string> temporary,
-        CancellationToken cancellation)
+    async Task<(IReadOnlyList<ExportFileRecord> Records, long Bytes)> RunCvoAsync(string projectFolder, ExportPlan plan, ExportRunDto run,
+        List<string> temporary, CancellationToken cancellation)
     {
         var work = Path.Combine(_exportWork, Guid.NewGuid().ToString("N"));
         temporary.Add(work);
         Directory.CreateDirectory(work);
         var jobs = plan.Files.Select((f, i) => new EncodeJob(f.Master, Path.Combine(work, i.ToString(CultureInfo.InvariantCulture) + ".opus"))).ToList();
         if (!_encoder.Ready) throw new ClipperException(ErrorCodes.ExportToolsMissing, "FFmpeg is not installed");
+        jobs = await LevelledAsync(plan, jobs, cancellation).ConfigureAwait(false);
         await _encoder.EncodeAsync(jobs, plan.Spec, done => ExportProgress(run, done), cancellation).ConfigureAwait(false);
         var opus = plan.Files.Select((f, i) => (File: f, Path: jobs[i].Output)).ToDictionary(x => x.File, x => x.Path);
         var voicelines = plan.Voicelines.Select(v => new CvoVoiceline(v.Category.Name,
@@ -808,7 +830,8 @@ public sealed partial class ClipperEngine
         RequireFree([final]);
         var temp = Path.Combine(plan.Destination, "." + plan.CvoFile + "." + Guid.NewGuid().ToString("N")[..8] + ".clipper-tmp");
         temporary.Add(temp);
-        await CvoWriter.WriteAsync(temp, CvoWriter.ProfileName(plan.Voice!.Name, plan.ProjectName), plan.Voice.Name, voicelines, cancellation).ConfigureAwait(false);
+        await CvoWriter.WriteAsync(temp, CvoWriter.ProfileName(plan.Voice!.Name, plan.ProjectName), plan.Voice.Name, voicelines, CoverForExport(projectFolder),
+            cancellation).ConfigureAwait(false);
         cancellation.ThrowIfCancellationRequested();
         string? aside = null;
         if (File.Exists(final))

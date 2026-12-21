@@ -88,6 +88,7 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     ProjectCategoriesDto? _data;
     AudioOption? _audio;
     AudioOption? _composition;
+    AudioOption? _level;
     TemplateChoice? _choice;
     string? _switchError;
     bool _loading;
@@ -107,6 +108,8 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     public ObservableCollection<AudioOption> AudioOptions { get; } = [];
     /// <summary>N2 (161 B): automatic composition follows Ajustes or is fixed for the project, like noise reduction.</summary>
     public ObservableCollection<AudioOption> CompositionOptions { get; } = [];
+    /// <summary>D251 (180 A2): «Igualar el volumen de los clips» follows Ajustes or is fixed for the project, like noise reduction.</summary>
+    public ObservableCollection<AudioOption> LevelOptions { get; } = [];
     public ICommand EnableAllCommand { get; }
     public ICommand ChangeTemplateCommand { get; }
     public ICommand ChooseTemplateCommand { get; }
@@ -157,6 +160,16 @@ public sealed class ProjectSettingsViewModel : ObservableObject
         }
     }
 
+    public AudioOption? Level
+    {
+        get => _level;
+        set
+        {
+            if (!Set(ref _level, value) || value is null || _loading) return;
+            _ = SetLevelAsync(value.Value);
+        }
+    }
+
     protected override void OnLanguageChanged()
     {
         if (_data is not null) Show(_data);
@@ -192,6 +205,12 @@ public sealed class ProjectSettingsViewModel : ObservableObject
         CompositionOptions.Add(new AudioOption(true, Loc.Text("Project.Composition.ForceOn")));
         CompositionOptions.Add(new AudioOption(false, Loc.Text("Project.Composition.ForceOff")));
         Composition = CompositionOptions.First(o => o.Value == data.CompositionOverride);
+        LevelOptions.Clear();
+        var level = Loc.Text(data.LevelVolumeDefault ? "Project.Level.On" : "Project.Level.Off");
+        LevelOptions.Add(new AudioOption(null, Loc.Format("Project.Level.Global", ("state", level))));
+        LevelOptions.Add(new AudioOption(true, Loc.Text("Project.Level.ForceOn")));
+        LevelOptions.Add(new AudioOption(false, Loc.Text("Project.Level.ForceOff")));
+        Level = LevelOptions.First(o => o.Value == data.LevelVolumeOverride);
         _loading = false;
         Raise(string.Empty);
         CommandManager.InvalidateRequerySuggested();
@@ -239,6 +258,12 @@ public sealed class ProjectSettingsViewModel : ObservableObject
     async Task SetAudioAsync(bool? value)
     {
         try { Show(await _shell.Client.SetProjectAudioAsync(_project.Item.Id, value)); }
+        catch (HostApiException ex) { _shell.ShowError(ex); }
+    }
+
+    async Task SetLevelAsync(bool? value)
+    {
+        try { Show(await _shell.Client.SetProjectLevelAsync(_project.Item.Id, value)); }
         catch (HostApiException ex) { _shell.ShowError(ex); }
     }
 

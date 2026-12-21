@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Media;
 using SharpCompress.Archives;
 using SharpCompress.Archives.SevenZip;
 using SharpCompress.Common;
@@ -20,9 +21,9 @@ internal sealed record CvoVoiceline(string Label, IReadOnlyList<CvoVariant> Vari
 
 /// <summary>Writes a CrossVoice Overlay Profile package as Overlay's current import reads it (the S8 contract check,
 /// reports/S8-CVO-CONTRACT-20261120.md): a non-solid 7z with LZMA2 and an uncompressed header, holding
-/// <c>manifest.json</c> (format 7, Profile format 8), <c>profile.json</c> and each variant as
-/// <c>audio/&lt;asset id&gt;.opus</c>. The Profile has one page with the Voicelines (D27, D116), the Classic style with
-/// Overlay's default appearance, no shortcuts, cover or description (D46).</summary>
+/// <c>manifest.json</c> (format 7, Profile format 8), <c>profile.json</c>, each variant as
+/// <c>audio/&lt;asset id&gt;.opus</c> and, for a project with a cover, the cover as <c>images/&lt;id&gt;.png</c> (D254). The Profile has one
+/// page with the Voicelines (D27, D116), the Classic style with Overlay's default appearance, no shortcuts or description (D46).</summary>
 internal static class CvoWriter
 {
     public const int ManifestFormat = 7;
@@ -32,19 +33,21 @@ internal static class CvoWriter
 
     /// <summary>Writes the package to <paramref name="output"/> (a new file) and checks it by reading it back: every entry
     /// must have the length and SHA-256 the manifest declares. Returns the number of audio entries.</summary>
-    public static async Task<int> WriteAsync(string output, string profileName, string pageName, IReadOnlyList<CvoVoiceline> voicelines,
+    public static async Task<int> WriteAsync(string output, string profileName, string pageName, IReadOnlyList<CvoVoiceline> voicelines, CoverPng? cover,
         CancellationToken cancellation)
     {
         var assets = new List<(string Path, string File)>();
-        var profile = ProfileJson(profileName, pageName, voicelines, assets);
+        var coverId = Guid.NewGuid();
+        var profile = ProfileJson(profileName, pageName, voicelines, assets, cover, coverId);
         var entries = new List<(string Path, byte[]? Bytes, string? File)> { ("profile.json", profile, null) };
         entries.AddRange(assets.Select(a => (a.Path, (byte[]?)null, (string?)a.File)));
+        if (cover is not null) entries.Add((CoverPath(coverId), cover.Bytes, null));
         var declared = new List<(string Path, long Length, string Sha256, string Role)>();
         foreach (var (path, bytes, file) in entries)
         {
             cancellation.ThrowIfCancellationRequested();
             var data = bytes ?? await File.ReadAllBytesAsync(file!, cancellation).ConfigureAwait(false);
-            declared.Add((path, data.Length, Convert.ToHexString(SHA256.HashData(data)), path == "profile.json" ? "Profile" : "Audio"));
+            declared.Add((path, data.Length, Convert.ToHexString(SHA256.HashData(data)), path == "profile.json" ? "Profile" : path == CoverPath(coverId) ? "Cover" : "Audio"));
         }
         var manifest = ManifestJson(declared);
 
@@ -116,7 +119,8 @@ internal static class CvoWriter
                 w.WriteString("path", path);
                 w.WriteNumber("length", length);
                 w.WriteString("sha256", sha);
-                w.WriteBoolean("required", true);
+                // Overlay imports a Profile whose cover it cannot use, without it.
+                w.WriteBoolean("required", role != "Cover");
                 w.WriteString("role", role);
                 w.WriteEndObject();
             }
@@ -128,7 +132,8 @@ internal static class CvoWriter
 
     /// <summary>The Profile (format 8) with every member Overlay's codec requires, at Overlay's default values: a new
     /// Profile's processing, appearance (AppearancePresets.CreateDefault: Classic, Noto Sans) and behavior.</summary>
-    static byte[] ProfileJson(string profileName, string pageName, IReadOnlyList<CvoVoiceline> voicelines, List<(string Path, string File)> assets)
+    static byte[] ProfileJson(string profileName, string pageName, IReadOnlyList<CvoVoiceline> voicelines, List<(string Path, string File)> assets,
+        CoverPng? cover, Guid coverId)
     {
         using var buffer = new MemoryStream();
         using (var w = new Utf8JsonWriter(buffer, Indented))
@@ -188,7 +193,7 @@ internal static class CvoWriter
             w.WriteNull("nextPageBinding");
             w.WriteString("playbackPolicy", "IgnoreWhilePlaying");
             WriteAppearance(w);
-            w.WriteNull("cover");
+            WriteCover(w, cover, coverId);
             w.WriteStartObject("behavior");
             w.WriteString("visibility", "AlwaysVisible");
             w.WriteNumber("onDemandTimeoutMilliseconds", 3000);
@@ -200,6 +205,28 @@ internal static class CvoWriter
     }
 
     static string NewId() => Guid.NewGuid().ToString("D");
+
+    static string CoverPath(Guid id) => $"images/{id:N}.png";
+
+    /// <summary>The Profile's cover as Overlay describes it (its Profile codec): the same length and hash the manifest declares.</summary>
+    static void WriteCover(Utf8JsonWriter w, CoverPng? cover, Guid id)
+    {
+        if (cover is null)
+        {
+            w.WriteNull("cover");
+            return;
+        }
+        w.WriteStartObject("cover");
+        w.WriteString("assetId", id.ToString("D"));
+        w.WriteString("path", CoverPath(id));
+        w.WriteNumber("revision", 1);
+        w.WriteString("mediaType", "image/png");
+        w.WriteNumber("length", cover.Bytes.Length);
+        w.WriteString("sha256", Convert.ToHexString(SHA256.HashData(cover.Bytes)));
+        w.WriteNumber("pixelWidth", cover.Width);
+        w.WriteNumber("pixelHeight", cover.Height);
+        w.WriteEndObject();
+    }
 
     /// <summary>Overlay's default appearance with the Classic style selected (D116).</summary>
     static void WriteAppearance(Utf8JsonWriter w)

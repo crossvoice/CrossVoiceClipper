@@ -90,6 +90,18 @@
           <ComboBox Grid.Column="2" Width="320" ItemsSource="{Binding AudioOptions}" SelectedItem="{Binding Audio}" DisplayMemberPath="Label" AutomationProperties.AutomationId="ProjectNoiseReduction"/>
         </Grid>
       </Border>
+      <!-- D251 (180 A2): «Igualar el volumen de los clips» follows Ajustes or is fixed for this project, like noise reduction. -->
+      <Border Style="{StaticResource Clipper.Panel}" Padding="16,12" Margin="0,8,0,0">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <ui:Icon Data="{x:Static ui:Icons.Level}" Foreground="{DynamicResource Clipper.Accent}" Size="20" Margin="0,0,14,0" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+            <TextBlock Text="{l:Loc Project.Level.Title}" Style="{StaticResource Clipper.Strong}"/>
+            <TextBlock Text="{l:Loc Project.Level.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,0"/>
+          </StackPanel>
+          <ComboBox Grid.Column="2" Width="320" ItemsSource="{Binding LevelOptions}" SelectedItem="{Binding Level}" DisplayMemberPath="Label" AutomationProperties.AutomationId="ProjectLevelVolume"/>
+        </Grid>
+      </Border>
 
       <!-- N2 (161 B, D212): automatic composition follows Ajustes or is fixed for this project, like noise reduction. -->
       <TextBlock Text="{l:Loc Project.Composition.Group}" Style="{StaticResource Group}" Margin="2,14,0,6"/>

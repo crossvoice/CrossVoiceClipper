@@ -35,6 +35,7 @@ public partial class ProjectNameDialog : Window
         FolderLabel.Text = Loc.Text(rename ? "NameDialog.NewFolder" : "NameDialog.SavedIn");
         NameBox.MaxLength = ProjectNaming.MaxLength;
         NameBox.Text = project?.Name ?? "";
+        ShowCover();
         Loaded += async (_, _) =>
         {
             NameBox.Focus();
@@ -89,6 +90,9 @@ public partial class ProjectNameDialog : Window
         ShowError(null);
         UpdatePreview();
     }
+
+    /// <summary>D254: a project with a cover keeps it whatever its name; without one its initials follow the name.</summary>
+    void ShowCover() => Preview.Image = _project is null ? null : _shell.Covers.Of(_project, ShowCover);
 
     void UpdatePreview()
     {

@@ -27,7 +27,8 @@ static class LiveClassifyModels
         Directory.CreateDirectory(evidence);
         var template = BuiltInTemplates.All.Single(t => t.Id == BuiltInTemplates.GameCommunication);
         var offered = template.Categories.Where(c => c.Kind is CategoryKinds.Speech or CategoryKinds.SpeechOrSound).ToList();
-        var categories = offered.Select(c => new ClassifyCategory(c.Id, ExtractionRules.ClassificationText(c)!)).ToList();
+        var builtIn = offered.Select(c => new ClassifyCategory(c.Id, ExtractionRules.ClassificationText(c)!)).ToList();
+        var categories = builtIn;
         var ids = categories.Select(c => c.Id).ToHashSet();
 
         // The fixture clips: the cached transcript, or the fixture's own text when nothing was transcribed (as S5).
@@ -72,8 +73,17 @@ static class LiveClassifyModels
         string[] extra = [];
         // M1: «fit=MiB» loads the models after it as Clipper does when they do not fit whole on the card («fit=» back to whole).
         long? fitMargin = null;
+        // M6.1: «template=file.json» gives the models after it that file's texts for the same categories («template=» back to the
+        // built-in template). The file is a template's stored content, a list of categories, with every id of the built-in one.
+        string? templateFile = null;
         foreach (var model in models)
         {
+            if (model.StartsWith("template=", StringComparison.Ordinal))
+            {
+                templateFile = model.Length > 9 ? model[9..] : null;
+                categories = templateFile is null ? builtIn : ReadTexts(templateFile, builtIn);
+                continue;
+            }
             if (model.StartsWith("fit=", StringComparison.Ordinal))
             {
                 fitMargin = model.Length > 4 ? long.Parse(model[4..], System.Globalization.CultureInfo.InvariantCulture) * 1024 * 1024 : null;
@@ -85,11 +95,12 @@ static class LiveClassifyModels
             if (model.StartsWith("extra=", StringComparison.Ordinal)) { extra = model[6..].Split(',', StringSplitOptions.RemoveEmptyEntries); continue; }
             var variant = $"{(format == ClassifyLineFormat.Sentences ? "sentences" : "words")}{(tolerate ? "-tolerant" : "")}-ctx{context}"
                 + (extra.Length > 0 ? "-x" + string.Concat(string.Join('_', extra).Select(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-' ? ch : '-')) : "")
-                + (fitMargin is long marginBytes ? $"-fit{marginBytes / (1024 * 1024)}" : "");
+                + (fitMargin is long marginBytes ? $"-fit{marginBytes / (1024 * 1024)}" : "")
+                + (templateFile is null ? "" : "-t." + Path.GetFileNameWithoutExtension(templateFile));
             var name = Path.GetFileNameWithoutExtension(model) + "." + variant;
             var folder = Path.Combine(evidence, name);
             Directory.CreateDirectory(folder);
-            var result = new Dictionary<string, object?> { ["model"] = Path.GetFileName(model), ["variant"] = variant, ["extra"] = extra };
+            var result = new Dictionary<string, object?> { ["model"] = Path.GetFileName(model), ["variant"] = variant, ["extra"] = extra, ["template"] = templateFile ?? template.Id };
             try
             {
                 var launcher = new LlamaServerLauncher(() => new ChosenCard(card, 0)) { ExtraArguments = extra };
@@ -161,6 +172,15 @@ static class LiveClassifyModels
         await File.WriteAllTextAsync(Path.Combine(evidence, "classify-models.json"), json);
         Console.WriteLine(json);
         return ok ? 0 : 1;
+    }
+
+    /// <summary>The same categories with the texts of a template's stored content; one that is missing or has no text is an error,
+    /// since the labels name the built-in template's categories.</summary>
+    static List<ClassifyCategory> ReadTexts(string file, IReadOnlyList<ClassifyCategory> categories)
+    {
+        var read = ContentJson.Read(File.ReadAllText(file)).ToDictionary(c => c.Id);
+        return [.. categories.Select(c => new ClassifyCategory(c.Id, (read.TryGetValue(c.Id, out var other) ? ExtractionRules.ClassificationText(other) : null)
+            ?? throw new InvalidOperationException($"{file}: no text for «{c.Id}»")))];
     }
 
     /// <summary>A verified category is published straight away; a category the check rejects goes to review with it

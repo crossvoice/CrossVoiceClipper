@@ -61,7 +61,7 @@ static class LivePerf
 
     sealed record Sample(string Name, double Ms, long Bytes);
 
-    public static async Task<int> RunAsync(string store, string data, string evidence, string projectName)
+    public static async Task<int> RunAsync(string store, string data, string evidence, string projectName, bool since = true)
     {
         Directory.CreateDirectory(evidence);
         await using var app = Build(store, data, null);
@@ -108,6 +108,12 @@ static class LivePerf
         engine.GetExtraction(project.Id);
         var coldMs = cold.Elapsed.TotalMilliseconds;
         Console.WriteLine($"first extraction read after the start (recognition built) {coldMs:0} ms");
+        // M2: «CLIPPER_PERF_OPEN_ONLY» stops after the opening, for a profile of it alone.
+        if (Environment.GetEnvironmentVariable("CLIPPER_PERF_OPEN_ONLY") == "1")
+        {
+            await app.StopAsync();
+            return 0;
+        }
         // The queue stays still while the reads are timed.
         try { engine.PauseExtraction(project.Id); } catch (ClipperException) { }
 
@@ -152,6 +158,9 @@ static class LivePerf
         var pending = library.Clips.Where(c => !c.Composed && c.State == ClipState.Pending && c.VoiceId is not null && c.CategoryId is { } k && choices.Contains(k)).ToList();
         var composedPending = library.Clips.Where(c => c.Composed && c.State == ClipState.Pending && c.VoiceId is not null && c.CategoryId is { } k && choices.Contains(k)).ToList();
         var decisions = new List<object>();
+        // M2: a client that shows the Library at a revision reads only what changed since (another tab's or window's view of the
+        // decision); a client without since-reads (D231's) reads the whole Library.
+        var shown = library.Revision;
         async Task Decide(string name, string path, object? body)
         {
             lock (events) events.Clear();
@@ -160,12 +169,16 @@ static class LivePerf
             await Task.Delay(700);
             List<string> raised;
             lock (events) raised = events.ToList();
+            var clipsPath = since ? $"{p}/clips?since={shown}" : $"{p}/clips";
             var watch = Stopwatch.StartNew();
-            var desktop = await Task.WhenAll(Call("clips", HttpMethod.Get, $"{p}/clips"), Call("extraction", HttpMethod.Get, $"{p}/extraction"), Call("composer", HttpMethod.Get, $"{p}/composer"));
+            var desktop = await Task.WhenAll(Call("clips", HttpMethod.Get, clipsPath), Call("extraction", HttpMethod.Get, $"{p}/extraction"), Call("composer", HttpMethod.Get, $"{p}/composer"));
             var desktopMs = watch.Elapsed.TotalMilliseconds;
             watch.Restart();
-            var web = await Task.WhenAll(Call("clips", HttpMethod.Get, $"{p}/clips"), Call("extraction", HttpMethod.Get, $"{p}/extraction"));
+            var web = await Task.WhenAll(Call("clips", HttpMethod.Get, clipsPath), Call("extraction", HttpMethod.Get, $"{p}/extraction"));
             var webMs = watch.Elapsed.TotalMilliseconds;
+            var read = Read<ClipLibraryDto>(desktop[0].Body);
+            if (since) shown = read.Revision;
+            Console.WriteLine($"    clips read {(read.Partial ? "partial" : "whole")}: {read.Clips.Count} clips, {desktop[0].Sample.Bytes / 1024.0:0.0} KiB");
             decisions.Add(new
             {
                 name, ms = s.Ms, bytes = s.Bytes, clipsChanged = raised.Count(k => k == HostEventKinds.ClipsChanged), events = raised,

@@ -269,8 +269,12 @@
                         <TextBlock Text="{l:Loc Sources.Select.Hint}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
                       </StackPanel>
                     </Border>
-                    <!-- A folder's episodes. -->
-                    <ItemsControl ItemsSource="{Binding Files}">
+                    <!-- A folder's episodes. M2: the files the filter shows, in a list of their own that lays out only the rows in sight
+                         (a folder may hold a thousand files, or many more from before the limit), at most as tall as the table's view;
+                         the wheel goes on to the table at its ends. -->
+                    <ItemsControl ItemsSource="{Binding ShownFiles}" Focusable="False" MaxHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
+                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                                  ScrollViewer.CanContentScroll="True" PreviewMouseWheel="FilesWheel" AutomationProperties.AutomationId="SourceItems">
                       <ItemsControl.Style>
                         <Style TargetType="ItemsControl">
                           <Setter Property="Visibility" Value="Collapsed"/>
@@ -285,11 +289,20 @@
                           </Style.Triggers>
                         </Style>
                       </ItemsControl.Style>
+                      <ItemsControl.Template>
+                        <ControlTemplate TargetType="ItemsControl">
+                          <ScrollViewer x:Name="FilesScroll" Focusable="False" CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsPresenter/>
+                          </ScrollViewer>
+                        </ControlTemplate>
+                      </ItemsControl.Template>
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,5"
-                                  Visibility="{Binding IsShown, Converter={x:Static ui:Converters.TrueToVisible}}">
-                            <Grid MinHeight="30">
+                          <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,5">
+                            <Grid MinHeight="30" Margin="{Binding ComputedVerticalScrollBarVisibility, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={x:Static ui:Converters.UnderScrollBar}}">
                               <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
                               <StackPanel Orientation="Horizontal" Margin="26,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Dto.RelativePath}">
                                 <!-- D235 (170 C): the episode's place in the selection; Shift+click takes a range. -->

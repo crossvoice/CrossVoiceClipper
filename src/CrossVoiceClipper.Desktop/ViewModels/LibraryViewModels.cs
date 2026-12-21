@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Globalization;
 using System.Text;
 using System.Windows;
@@ -182,6 +183,8 @@ public sealed class ClipRow : ObservableObject
 
     public void Update(ClipDto dto)
     {
+        // M2: a clip a read since a revision did not touch comes back as the same object.
+        if (ReferenceEquals(dto, Dto) && Searchable.Length > 0) return;
         // A record compares its reasons by reference; every refresh brings a new list (review 7).
         if (dto with { Reasons = Dto.Reasons } == Dto && dto.Reasons.SequenceEqual(Dto.Reasons) && Searchable.Length > 0) return;
         Dto = dto;
@@ -271,6 +274,7 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     string? _initialVoice;
     string? _initialCategory;
     long _playedFrom;
+    ClipLevelDto? _level;
 
     public ClipDetail(LibraryViewModel owner, ClipRow row)
     {
@@ -414,6 +418,36 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     public void PlayTake(PieceRow row, int take) { }
     public bool IsTakePlaying(PieceRow row, int take) => false;
     public Task<byte[]> SourceAudioAsync(Guid itemId, long startMs, long lengthMs) => _owner.CopyAudio(itemId, startMs, lengthMs, CancellationToken.None);
+
+    // ------------------------------------------------------------------ the level (D251, 180 A3)
+
+    /// <summary>The gain the clip plays and exports with, read when it is chosen; null until then or when it could not be read.</summary>
+    public ClipLevelDto? Level
+    {
+        get => _level;
+        set
+        {
+            if (!Set(ref _level, value)) return;
+            Raise(nameof(HasLevel));
+            Raise(nameof(LevelChip));
+        }
+    }
+
+    public bool HasLevel => _level is { Levelled: true };
+
+    /// <summary>«Volumen igualado · +21 dB».</summary>
+    public string LevelChip => _level is { Levelled: true } level ? Loc.Format("Library.Level.Chip", ("gain", LevelText(level.GainDb))) : "";
+
+    /// <summary>The gain context audio is played with, so the clip sounds the same with and without it.</summary>
+    public double PlayGainDb => _level is { Levelled: true } level ? level.GainDb : 0;
+
+    /// <summary>A gain in whole decibels with its sign: «+21 dB», «−8 dB», «0 dB».</summary>
+    public static string LevelText(double gainDb)
+    {
+        var rounded = Math.Round(gainDb, MidpointRounding.AwayFromZero);
+        var sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
+        return sign + Math.Abs(rounded).ToString("0", Loc.Instance.Culture) + " dB";
+    }
 
     /// <summary>«S01E01 · 04:18–04:21 · 2,9 s · Clasificado por Qwen 3.5 4B».</summary>
     public string Meta => IsComposed
@@ -989,6 +1023,41 @@ public sealed record CoverageRow(string VoiceId, string Name, IReadOnlyList<Cove
 /// <summary>D228 (167 A): a category's row of the coverage view, one cell per character (the same cells as <see cref="CoverageRow"/>).</summary>
 public sealed record CoverageCategoryRow(CoverageColumn Category, IReadOnlyList<CoverageCell> Cells);
 
+/// <summary>D254 (182 B): a category of the grid under the clip editor, with the published clips it has for the character filter.</summary>
+public sealed class CategoryCount : ObservableObject
+{
+    int _count;
+    bool _hasClips;
+    bool _selected;
+
+    public CategoryCount(string id, string name, Action<string> filter)
+    {
+        Id = id;
+        Name = name;
+        FilterCommand = new RelayCommand(() => filter(Id), () => _hasClips);
+    }
+
+    public string Id { get; }
+    public string Name { get; }
+    /// <summary>The category filter, exactly as its list; a category no clip has is not in that list either.</summary>
+    public ICommand FilterCommand { get; }
+    public int Count => _count;
+    public bool IsEmpty => _count == 0;
+    public bool IsSelected => _selected;
+    public string CountText => _count == 0 ? "—" : _count.ToString("N0", Loc.Instance.Culture);
+    public string Tip => Loc.Format(_hasClips ? "Library.Grid.Tip" : "Library.Grid.TipEmpty", ("category", Name));
+    public string AccessibleName => Loc.Format("Library.Grid.Cell", ("category", Name), ("count", _count.ToString("N0", Loc.Instance.Culture)));
+
+    public void Update(int count, bool hasClips, bool selected)
+    {
+        if (count == _count && hasClips == _hasClips && selected == _selected) return;
+        (_count, _hasClips, _selected) = (count, hasClips, selected);
+        Raise(string.Empty);
+    }
+
+    public void Relocalize() => Raise(string.Empty);
+}
+
 public enum ClipStateFilter { All, Published, Pending, Rejected, Composed }
 
 /// <summary>The project's Library (S5, screen 62 A; S7, screen 71 A): its clips filtered by state, character,
@@ -1012,11 +1081,15 @@ public sealed class LibraryViewModel : ObservableObject
     readonly HashSet<string> _loading = [];
     ClipLibraryDto? _data;
     readonly List<ClipRow> _all = [];
+    // M2: the rows by clip id, so a refresh, playback and the coverage find a row without a scan of the Library.
+    readonly Dictionary<string, ClipRow> _byId = new(StringComparer.Ordinal);
     // D231: the «clips.changed» count the shown Library includes, the latest one heard, and whether a refresh was asked for another reason.
     long _revision, _awaited;
     bool _forced;
     bool _refreshing;
     bool _refreshAgain;
+    // M2: the next read is of the whole Library (a forced refresh, a tab that opens), not only of what changed since _revision.
+    bool _wantWhole;
     ClipStateFilter _state;
     FilterOption _character;
     FilterOption _category;
@@ -1036,6 +1109,7 @@ public sealed class LibraryViewModel : ObservableObject
         _project = project;
         AudioSource = (clip, start, length, stop) => shell.Client.ClipAudioAsync(project.Item.Id, clip, start, length, stop);
         CopyAudio = (item, start, length, stop) => shell.Client.AudioAsync(project.Item.Id, item, start, length, stop);
+        LevelSource = (clip, stop) => shell.Client.ClipLevelAsync(project.Item.Id, clip, stop);
         ComposedSource = request => shell.Client.ComposedAudioAsync(project.Item.Id, request);
         _character = new FilterOption(null, "Clips.Filter.AllCharacters", null);
         _category = new FilterOption(null, "Clips.Filter.AllCategories", null);
@@ -1063,9 +1137,12 @@ public sealed class LibraryViewModel : ObservableObject
         _refreshSoon.Tick += async (_, _) =>
         {
             _refreshSoon.Stop();
+            if (_project.Closed) return;
             var forced = _forced;
             _forced = false;
-            if (forced || _awaited > _revision) await RefreshAsync();
+            // M2: «clips.changed» alone reads only what changed since the shown revision; anything else reads the whole Library.
+            if (forced) await RefreshAsync();
+            else if (_awaited > _revision) await ReadAsync(whole: false);
         };
         _playhead = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
         _playhead.Tick += (_, _) =>
@@ -1086,6 +1163,8 @@ public sealed class LibraryViewModel : ObservableObject
     /// <summary>Where a clip's samples come from: the Host's 48 kHz mono 16-bit pieces (at most 30 s each).
     /// The off-screen renders give synthetic ones.</summary>
     public Func<string, long, long, CancellationToken, Task<byte[]>> AudioSource { get; set; }
+    /// <summary>D251: the gain a clip plays and exports with.</summary>
+    public Func<string, CancellationToken, Task<ClipLevelDto>> LevelSource { get; set; }
 
     /// <summary>Where the audio copy's samples come from (context, a draft, D112 point 2): S4's exact pieces.</summary>
     public Func<Guid, long, long, CancellationToken, Task<byte[]>> CopyAudio { get; set; }
@@ -1093,7 +1172,8 @@ public sealed class LibraryViewModel : ObservableObject
     /// <summary>N2: where a composed line's single piece is montaged (▶ of a piece, 156 A).</summary>
     public Func<ComposerMontageRequest, Task<byte[]>> ComposedSource { get; set; }
 
-    public ObservableCollection<ClipRow> Rows { get; } = [];
+    /// <summary>The table's rows; M2: a filter or a refresh that changes many of them replaces them in one Reset.</summary>
+    public ResettableCollection<ClipRow> Rows { get; } = [];
     public ObservableCollection<FilterOption> Characters { get; private set; }
     public ObservableCollection<FilterOption> Categories { get; private set; }
     public IReadOnlyList<FilterOption> Kinds { get; }
@@ -1169,13 +1249,23 @@ public sealed class LibraryViewModel : ObservableObject
     public FilterOption? Character
     {
         get => _character;
-        set { if (value is not null && Set(ref _character, value)) Filter(); }
+        set
+        {
+            if (value is null || !Set(ref _character, value)) return;
+            Filter();
+            BuildCategoryGrid();
+        }
     }
 
     public FilterOption? Category
     {
         get => _category;
-        set { if (value is not null && Set(ref _category, value)) Filter(); }
+        set
+        {
+            if (value is null || !Set(ref _category, value)) return;
+            Filter();
+            BuildCategoryGrid();
+        }
     }
 
     public FilterOption? Kind
@@ -1233,11 +1323,24 @@ public sealed class LibraryViewModel : ObservableObject
 
     void Filter()
     {
-        var shown = _all.Where(Matches).ToList();
-        ListSync.Sync(Rows, shown, r => r.Id, r => r.Id, r => r, (_, _) => { });
+        var shown = new List<ClipRow>(_all.Count);
+        var chosenShown = false;
+        foreach (var row in _all)
+        {
+            if (!Matches(row)) continue;
+            shown.Add(row);
+            if (ReferenceEquals(row, _selected)) chosenShown = true;
+        }
+        var reset = false;
+        NotifyCollectionChangedEventHandler watch = (_, e) => reset |= e.Action == NotifyCollectionChangedAction.Reset;
+        Rows.CollectionChanged += watch;
+        try { ListSync.Sync(Rows, shown, r => r.Id, r => r.Id, r => r, (_, _) => { }); }
+        finally { Rows.CollectionChanged -= watch; }
         // A draft stays in the editor even when a filter, the search or a refresh takes its clip out of the list
         // (D112 point 11, review 2); a save then says what changed.
-        if ((_selected is null || !Rows.Contains(_selected)) && _detail is not { Dirty: true }) Choose(Rows.FirstOrDefault());
+        if (!chosenShown && _detail is not { Dirty: true }) Choose(Rows.FirstOrDefault());
+        // M2: after one Reset of the rows the list is told its chosen row again, so it stays chosen.
+        else if (reset && chosenShown) Raise(nameof(Selected));
         Raise(nameof(NoMatches));
         Raise(nameof(ShowSearchAll));
     }
@@ -1256,12 +1359,23 @@ public sealed class LibraryViewModel : ObservableObject
             _character = keep;
             Raise(nameof(Character));
         }
+        // M2: one pass over the clips gathers what the category and reason choices need.
+        var named = new HashSet<string>(StringComparer.Ordinal);
+        var waiting = new HashSet<string>(StringComparer.Ordinal);
+        bool retired = false, none = false;
+        foreach (var clip in data.Clips)
+        {
+            if (clip.CategoryId is null) none = true;
+            else if (clip.CategoryName is not null) named.Add(clip.CategoryId);
+            else retired = true;
+            if (clip.State == ClipState.Pending)
+                foreach (var reason in clip.Reasons) waiting.Add(reason);
+        }
         // Categories still in the template by name; every removed one is one choice, «Categoría retirada»
         // (review 2), and «Sin categoría» is for clips without one.
-        var categories = data.Categories.Where(c => c.Name.Length > 0 && data.Clips.Any(clip => clip.CategoryId == c.Id && clip.CategoryName is not null))
-            .Select(c => (c.Id, c.Name)).ToList();
-        if (data.Clips.Any(ClipText.Retired)) categories.Add((RetiredCategory, ""));
-        if (data.Clips.Any(c => c.CategoryId is null)) categories.Add((NoCategory, ""));
+        var categories = data.Categories.Where(c => c.Name.Length > 0 && named.Contains(c.Id)).Select(c => (c.Id, c.Name)).ToList();
+        if (retired) categories.Add((RetiredCategory, ""));
+        if (none) categories.Add((NoCategory, ""));
         if (!categories.SequenceEqual(Categories.Skip(1).Select(o => (o.Id!, o.Id is NoCategory or RetiredCategory ? "" : o.Name))))
         {
             var options = new ObservableCollection<FilterOption> { Categories[0] };
@@ -1279,7 +1393,7 @@ public sealed class LibraryViewModel : ObservableObject
             Raise(nameof(Category));
         }
         // D241: the reasons doubtful clips have, in the order the state column ranks them.
-        var reasons = ClipReasons.All.Where(r => data.Clips.Any(c => c.State == ClipState.Pending && c.Reasons.Contains(r))).ToList();
+        var reasons = ClipReasons.All.Where(waiting.Contains).ToList();
         if (!reasons.SequenceEqual(Reasons.Skip(1).Select(o => o.Id!)))
         {
             var options = new ObservableCollection<FilterOption> { Reasons[0] };
@@ -1290,6 +1404,44 @@ public sealed class LibraryViewModel : ObservableObject
             _reason = keep;
             Raise(nameof(Reason));
         }
+    }
+
+    // ------------------------------------------------------------------ the grid of published clips by category (182 B, D254)
+
+    /// <summary>The project's active categories in their order, each with what a .cvo would hold of it: published clips with a character,
+    /// the filter's or anyone.</summary>
+    public ObservableCollection<CategoryCount> CategoryGrid { get; } = [];
+    public bool ShowCategoryGrid => IsClipsView && CategoryGrid.Count > 0;
+    /// <summary>«Mando · 96», the character filter and every clip counted.</summary>
+    public string CategoryGridTotal => Loc.Format("Library.Grid.Total", ("who", _character.Name), ("count", CategoryGrid.Sum(c => c.Count).ToString("N0", Loc.Instance.Culture)));
+
+    void BuildCategoryGrid()
+    {
+        var categories = _data?.CategoryChoices ?? [];
+        var counts = categories.ToDictionary(c => c.Id, _ => 0, StringComparer.Ordinal);
+        foreach (var row in _all)
+        {
+            var clip = row.Dto;
+            if (clip.State != ClipState.Published || clip.VoiceId is not { } voice || clip.CategoryId is not { } category) continue;
+            if (_character.Id is not null && voice.ToString("D") != _character.Id) continue;
+            if (counts.TryGetValue(category, out var count)) counts[category] = count + 1;
+        }
+        // The cells stay while the categories are the same, so nothing blinks under the pointer.
+        if (!categories.Select(c => (c.Id, c.Name)).SequenceEqual(CategoryGrid.Select(c => (c.Id, c.Name))))
+        {
+            CategoryGrid.Clear();
+            foreach (var c in categories) CategoryGrid.Add(new CategoryCount(c.Id, c.Name, FilterByCategory));
+        }
+        var listed = Categories.Where(o => o.Id is not null).Select(o => o.Id!).ToHashSet(StringComparer.Ordinal);
+        foreach (var cell in CategoryGrid) cell.Update(counts[cell.Id], listed.Contains(cell.Id), cell.Id == _category.Id);
+        Raise(nameof(ShowCategoryGrid));
+        Raise(nameof(CategoryGridTotal));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    void FilterByCategory(string id)
+    {
+        if (Categories.FirstOrDefault(o => o.Id == id) is { } option) Category = option;
     }
 
     // ------------------------------------------------------------------ reclassification notice (D22)
@@ -1386,6 +1538,7 @@ public sealed class LibraryViewModel : ObservableObject
             if (value is not null && Visible)
             {
                 _ = LoadPeaksAsync(value);
+                _ = LoadLevelAsync(value);
                 Prefetch();
             }
         }
@@ -1477,6 +1630,20 @@ public sealed class LibraryViewModel : ObservableObject
         }
     }
 
+    /// <summary>D251 (180 A3): the chosen clip's level, for its chip and for context audio. A failure only leaves the chip out.</summary>
+    async Task LoadLevelAsync(ClipDetail detail)
+    {
+        try
+        {
+            var level = await LevelSource(detail.Id, CancellationToken.None);
+            if (ReferenceEquals(Detail, detail)) detail.Level = level;
+        }
+        catch (Exception ex) when (ex is HostApiException or System.Net.Http.HttpRequestException or System.IO.IOException or InvalidOperationException or OperationCanceledException)
+        {
+            if (ReferenceEquals(Detail, detail)) detail.Level = null;
+        }
+    }
+
     /// <summary>The next two clips' waveforms are read ahead, so moving on is immediate (I found the prototype
     /// slow from one clip to the next).</summary>
     void Prefetch()
@@ -1552,8 +1719,29 @@ public sealed class LibraryViewModel : ObservableObject
     {
         Stop();
         var item = detail.ItemId;
+        // D251: with the clip's own gain, so it sounds as loud with its context as alone.
+        var gain = detail.PlayGainDb;
         SetPlaying(detail.EditorKey);
-        _player.Play((start, length, stop) => CopyAudio(item, start, length, stop), from, to);
+        _player.Play(async (start, length, stop) => Levelled(await CopyAudio(item, start, length, stop), gain), from, to);
+    }
+
+    /// <summary>D251: context audio (16-bit mono) with the clip's gain, never past −1 dBFS: a passage louder than the clip lowers the gain
+    /// of its piece, so it is not clipped (the clip's own audio comes levelled from the Engine).</summary>
+    public static byte[] Levelled(byte[] pcm, double gainDb)
+    {
+        var peak = 0;
+        for (var i = 0; i + 1 < pcm.Length; i += 2) peak = Math.Max(peak, Math.Abs((int)(short)(pcm[i] | pcm[i + 1] << 8)));
+        var gain = peak > 0 ? Math.Min(gainDb, -1 - 20 * Math.Log10(peak / 32768.0)) : gainDb;
+        if (gainDb == 0 || gain == 0) return pcm;
+        var factor = Math.Pow(10, gain / 20);
+        var result = new byte[pcm.Length];
+        for (var i = 0; i + 1 < pcm.Length; i += 2)
+        {
+            var value = (short)Math.Clamp(Math.Round((short)(pcm[i] | pcm[i + 1] << 8) * factor), short.MinValue, short.MaxValue);
+            result[i] = (byte)value;
+            result[i + 1] = (byte)(value >> 8);
+        }
+        return result;
     }
 
     /// <summary>Plays a clip's master from the coverage view's list (156 B) without changing the table's chosen clip; it chooses the row in
@@ -1610,7 +1798,9 @@ public sealed class LibraryViewModel : ObservableObject
         if (PlayingId == id) return;
         var was = PlayingId;
         PlayingId = id;
-        foreach (var row in _all) row.RefreshPlaying();
+        // Only the rows that stop or start playing change (M2: not a pass over every clip).
+        if (was is not null && _byId.TryGetValue(was, out var stopped)) stopped.RefreshPlaying();
+        if (id is not null && _byId.TryGetValue(id, out var started)) started.RefreshPlaying();
         Detail?.RefreshPlaying();
         Raise(nameof(CoverageIsPlaying));
         Raise(nameof(CoveragePlayIcon));
@@ -1640,6 +1830,7 @@ public sealed class LibraryViewModel : ObservableObject
             _coverage = value;
             Raise();
             Raise(nameof(IsClipsView));
+            Raise(nameof(ShowCategoryGrid));
             Stop();
             BuildCoverage();
             _shell.RefreshTip();
@@ -1658,7 +1849,7 @@ public sealed class LibraryViewModel : ObservableObject
     public ObservableCollection<CoverageCategoryRow> CoverageCategoryRows { get; } = [];
     /// <summary>The characters' share of the width against the category column (2*): 1.5* per character, at least 3*.</summary>
     public GridLength CoverageCellsWidth => new(Math.Max(2, CoverageRows.Count) * 1.5, GridUnitType.Star);
-    public ObservableCollection<ClipRow> CellClips { get; } = [];
+    public ResettableCollection<ClipRow> CellClips { get; } = [];
     public ICommand CoverageApproveCommand { get; }
     public ICommand CoverageRejectCommand { get; }
     public bool NoCoverage => CoverageRows.Count == 0;
@@ -1683,16 +1874,29 @@ public sealed class LibraryViewModel : ObservableObject
             CoverageColumns.Clear();
             foreach (var column in columns) CoverageColumns.Add(column);
         }
-        var clips = data.Clips.Where(c => c.VoiceId is not null && c.State != ClipState.Rejected).ToList();
         // R: published clips, real or composed (an approved composed line counts as published); D: doubtful real clips (D240); C: doubtful
-        // composed lines.
-        var wanted = data.Voices.Where(v => clips.Any(c => c.VoiceId!.Value.ToString("D") == v.Id)).Select(voice =>
+        // composed lines. M2: counted in one pass over the clips, by character and category.
+        var voices = new HashSet<Guid>();
+        var tally = new Dictionary<(Guid Voice, string Category), (int Real, int Doubtful, int Composed)>();
+        foreach (var clip in data.Clips)
         {
-            var mine = clips.Where(c => c.VoiceId!.Value.ToString("D") == voice.Id).ToList();
-            return (voice.Id, voice.Name, Counts: columns.Select(column => (Column: column,
-                Real: mine.Count(c => c.State == ClipState.Published && c.CategoryId == column.Id),
-                Doubtful: mine.Count(c => !c.Composed && c.State == ClipState.Pending && c.CategoryId == column.Id),
-                Composed: mine.Count(c => c.Composed && c.State == ClipState.Pending && c.CategoryId == column.Id))).ToList());
+            if (clip.VoiceId is not { } voice || clip.State == ClipState.Rejected) continue;
+            voices.Add(voice);
+            if (clip.CategoryId is not { } category) continue;
+            var count = tally.GetValueOrDefault((voice, category));
+            if (clip.State == ClipState.Published) count.Real++;
+            else if (clip.Composed) count.Composed++;
+            else count.Doubtful++;
+            tally[(voice, category)] = count;
+        }
+        var wanted = data.Voices.Where(v => Guid.TryParse(v.Id, out var id) && voices.Contains(id)).Select(voice =>
+        {
+            var id = Guid.Parse(voice.Id);
+            return (voice.Id, voice.Name, Counts: columns.Select(column =>
+            {
+                var (real, doubtful, composed) = tally.GetValueOrDefault((id, column.Id));
+                return (Column: column, Real: real, Doubtful: doubtful, Composed: composed);
+            }).ToList());
         }).ToList();
         // «clips.changed» comes often: the cells stay (and keep the focus) while their counts do not change.
         var same = CoverageRows.Count == wanted.Count && CoverageRows.Zip(wanted).All(x => x.First.VoiceId == x.Second.Id && x.First.Name == x.Second.Name
@@ -1736,7 +1940,10 @@ public sealed class LibraryViewModel : ObservableObject
         var rows = cell is null ? [] : _all.Where(r => r.Dto.VoiceId?.ToString("D") == cell.VoiceId && r.Dto.CategoryId == cell.Column.Id
             && r.Dto.State != ClipState.Rejected).ToList();
         ListSync.Sync(CellClips, rows, r => r.Id, r => r.Id, r => r, (_, _) => { });
-        CoverageSelected = CellClips.FirstOrDefault(r => r.Id == keep) ?? CellClips.FirstOrDefault(r => r.IsComposed && r.Dto.State == ClipState.Pending) ?? CellClips.FirstOrDefault();
+        var next = CellClips.FirstOrDefault(r => r.Id == keep) ?? CellClips.FirstOrDefault(r => r.IsComposed && r.Dto.State == ClipState.Pending) ?? CellClips.FirstOrDefault();
+        // M2: the same clip after a Reset of the list is told to it again, so it stays chosen there.
+        if (ReferenceEquals(next, _coverageSelected)) Raise(nameof(CoverageSelected));
+        else CoverageSelected = next;
         foreach (var name in new[] { nameof(HasCell), nameof(CellTitle), nameof(CellCounts) }) Raise(name);
     }
 
@@ -1842,6 +2049,14 @@ public sealed class LibraryViewModel : ObservableObject
 
     /// <summary>The tab or the page goes away: playback stops; a draft stays for when the Library shows again.</summary>
     public void Leave() => Stop();
+
+    /// <summary>The project is gone (M2: deleted from its own page): nothing more is read or played.</summary>
+    public void Close()
+    {
+        _refreshSoon.Stop();
+        _noticeTimer.Stop();
+        Stop();
+    }
 
     // ------------------------------------------------------------------ decisions (D112)
 
@@ -2058,8 +2273,19 @@ public sealed class LibraryViewModel : ObservableObject
         return change.Library with { Clips = clips, Revision = revision };
     }
 
-    public async Task RefreshAsync()
+    /// <summary>Reads the whole Library (a tab that opens, a forced refresh), and the chosen clip's level again, since «Igualar el
+    /// volumen de los clips» is changed in other tabs (D251).</summary>
+    public Task RefreshAsync()
     {
+        if (Detail is { } detail && Visible) _ = LoadLevelAsync(detail);
+        return ReadAsync(whole: true);
+    }
+
+    /// <summary>M2: reads the Library from the Host; calls that arrive while one runs are folded into one more. Once a Library shows,
+    /// a read that is not <paramref name="whole"/> asks only for what changed since its revision.</summary>
+    async Task ReadAsync(bool whole)
+    {
+        if (whole) _wantWhole = true;
         if (_refreshing)
         {
             _refreshAgain = true;
@@ -2071,7 +2297,20 @@ public sealed class LibraryViewModel : ObservableObject
             do
             {
                 _refreshAgain = false;
-                Apply(await _shell.Client.ClipsAsync(ProjectId));
+                if (_project.Closed) return;
+                if (_wantWhole || _data is null)
+                {
+                    _wantWhole = false;
+                    Apply(await _shell.Client.ClipsAsync(ProjectId));
+                    continue;
+                }
+                if (_awaited <= _revision) continue;
+                var since = _revision;
+                var answer = await _shell.Client.ClipsSinceAsync(ProjectId, since);
+                if (!answer.Partial) Apply(answer);
+                // A decision's answer moved the shown Library meanwhile: what changed is read again from there.
+                else if (_revision != since) _refreshAgain = true;
+                else Apply(MergedSince(answer));
             } while (_refreshAgain);
         }
         catch (HostApiException ex) when (ex.Code is ErrorCodes.ProjectNotFound or ErrorCodes.LibraryRootUnavailable)
@@ -2087,14 +2326,41 @@ public sealed class LibraryViewModel : ObservableObject
         }
     }
 
+    /// <summary>M2: a read «since» the shown revision as the whole Library, in time linear in the rows. A shown clip keeps its place
+    /// when it comes again; a real one of a changed file, a clip named as changed and, after a change of the composed lines, a
+    /// composed one that did not come again are gone; new real clips go first (they are the newest, in the answer's order) and new
+    /// composed ones last, as a whole read orders them.</summary>
+    ClipLibraryDto MergedSince(ClipLibraryDto answer)
+    {
+        var fresh = new Dictionary<string, ClipDto>(answer.Clips.Count, StringComparer.Ordinal);
+        foreach (var clip in answer.Clips) fresh.TryAdd(clip.Id, clip);
+        var items = answer.ChangedItems is { Count: > 0 } changedItems ? new HashSet<Guid>(changedItems) : null;
+        var named = answer.ChangedClips is { Count: > 0 } changedClips ? new HashSet<string>(changedClips, StringComparer.Ordinal) : null;
+        var clips = new List<ClipDto>(_all.Count + answer.Clips.Count);
+        foreach (var clip in answer.Clips)
+            if (!clip.Composed && !_byId.ContainsKey(clip.Id)) clips.Add(clip);
+        foreach (var row in _all)
+        {
+            var shown = row.Dto;
+            if (fresh.TryGetValue(shown.Id, out var now)) clips.Add(now);
+            else if (named?.Contains(shown.Id) == true) continue;
+            else if (shown.Composed ? answer.ChangedComposed : items?.Contains(shown.ItemId) == true) continue;
+            else clips.Add(shown);
+        }
+        foreach (var clip in answer.Clips)
+            if (clip.Composed && !_byId.ContainsKey(clip.Id)) clips.Add(clip);
+        return answer with { Clips = clips, Partial = false, ChangedItems = null, ChangedClips = null, ChangedComposed = false };
+    }
+
     /// <summary>Shows the Host's clips: rows that stay are updated in place, so the selection and the
     /// scroll position stay; a draft stays too.</summary>
     public void Apply(ClipLibraryDto data)
     {
         _data = data;
         _revision = data.Revision;
-        var byId = _all.ToDictionary(r => r.Id);
+        var byId = new Dictionary<string, ClipRow>(_byId, StringComparer.Ordinal);
         _all.Clear();
+        _byId.Clear();
         foreach (var clip in data.Clips)
         {
             if (byId.TryGetValue(clip.Id, out var row)) row.Update(clip);
@@ -2103,16 +2369,19 @@ public sealed class LibraryViewModel : ObservableObject
                 row = new ClipRow(this, clip);
                 row.Update(clip);
             }
+            // A clip listed twice keeps one row.
+            if (!_byId.TryAdd(clip.Id, row)) continue;
             _all.Add(row);
         }
-        if (PlayingId is not null && _all.All(r => r.Id != PlayingId && Detail?.EditorKey != PlayingId)) Stop();
+        if (PlayingId is not null && !_byId.ContainsKey(PlayingId) && Detail?.EditorKey != PlayingId) Stop();
         RebuildOptions(data);
         var choosing = _choosing;
         _choosing = true;
         try { Filter(); }
         finally { _choosing = choosing; }
-        if (Detail is { } detail && _all.Contains(detail.Row)) detail.Update(detail.Row);
+        if (Detail is { } detail && _byId.TryGetValue(detail.Row.Id, out var listed) && ReferenceEquals(listed, detail.Row)) detail.Update(detail.Row);
         BuildCoverage();
+        BuildCategoryGrid();
         // The tab just showed: the chosen clip's waveform is read now.
         if (Visible && Detail is { Peaks: null } shown) _ = LoadPeaksAsync(shown);
         foreach (var name in new[] { nameof(Loaded), nameof(IsEmpty), nameof(HasClips), nameof(NoMatches), nameof(ShowSearchAll), nameof(Total), nameof(AllText),
@@ -2128,6 +2397,7 @@ public sealed class LibraryViewModel : ObservableObject
         foreach (var option in Characters.Concat(Categories).Concat(Kinds).Concat(Reasons)) option.Relocalize();
         Detail?.Relocalize();
         foreach (var cell in CoverageRows.SelectMany(r => r.Cells)) cell.Relocalize();
+        foreach (var cell in CategoryGrid) cell.Relocalize();
         base.OnLanguageChanged();
     }
 }

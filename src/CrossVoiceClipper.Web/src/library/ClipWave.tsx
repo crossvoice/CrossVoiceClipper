@@ -28,9 +28,10 @@ type Props = {
   onDragEnd?: () => void;
   label: string;
   testId?: string;
+  /** Its height, 132 unless the room is low (D254). */
+  height?: number;
 };
 
-const Height = 132;
 const RulerHeight = 18;
 const HandleGrab = 9;
 
@@ -40,7 +41,7 @@ type Drag = 'start' | 'end' | 'cut' | null;
 const fit = (value: number, low: number, high: number) => (low > high ? value : Math.min(Math.max(value, low), high));
 
 export function ClipWave(props: Props) {
-  const { peaks, duration, showRange, rangeStart, rangeEnd, position, originalStart, originalEnd, cuts, origin } = props;
+  const { peaks, duration, showRange, rangeStart, rangeEnd, position, originalStart, originalEnd, cuts, origin, height: Height = 132 } = props;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
@@ -141,7 +142,7 @@ export function ClipWave(props: Props) {
         ctx.fillText(label, left, height + 3);
       }
     }
-  }, [peaks, width, duration, showRange, rangeStart, rangeEnd, position, originalStart, originalEnd, cuts, origin]);
+  }, [peaks, width, duration, showRange, rangeStart, rangeEnd, position, originalStart, originalEnd, cuts, origin, Height]);
 
   const msAt = (clientX: number) => {
     const rect = box.current!.getBoundingClientRect();

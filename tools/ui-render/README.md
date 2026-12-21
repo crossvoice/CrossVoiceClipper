@@ -91,11 +91,45 @@ where it does not fit whole, in Spanish and English (`M1Render.cs`): 172 A (its 
 first start, with «Descargar Qwen 3.5 4B en su lugar», which it then uses) with 31 GiB of system memory; 174 B (the first start and
 Models, then Qwen4 chosen anyway and back) with 16 GiB; 175 A (the notice after an update with the 4B active, then the Models page while
 Qwen4 downloads to become active). Each PC has its own Host and data folder; the downloads are zeros that move slowly and never leave
-this process, and nothing is loaded. It checks what the view models show.
+this process, and nothing is loaded. It checks what the view models show. 202 A (D259) comes with the 31 GiB PC: «Memoria extra» in the
+active model strip at 1 GB, then 8 GB and back, each read again from the Host.
 
 ```powershell
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\m1-ui-20261217\desktop --m1
 ```
+
+Slice M2 adds `--m2` (`M2Render.cs`, D249), in Spanish and English: «Añadir fuente» with a folder of 1.204 files (176 D), the clips folder of
+another project and the library's own folder (177 A), and a folder that may be added, its count above the track step; Proyectos with «⋯»
+on each row, its menu laid out on its own and the bin of the hovered row (179 A with B; the pointer cannot hover off screen, so the bin is
+shown by hand for the picture); Fuentes with a folder of 640 fake files, folded and unfolded, and the banner preparing, paused (on Fuentes
+and on Voces) and resumed (178 B). One file holds at 35 % of its transcription, so the work stays «Preparando». It checks that a folder of
+more than 200 files opens folded without file rows, that its unfolded list lays out only the rows in sight, that a click on «⋯» does not
+open the project, and the Library with 70.000 synthetic clips: its table lays out only the rows in sight, a read since a revision is merged
+in place (new real clips first, new composed ones last, gone ones out, the chosen clip kept), and a filter change is one Reset.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\m2-ui\desktop --m2
+```
+
+Slice M3 adds `--m3` (`M3Render.cs`, D251), in Spanish and English: «Igualar el volumen de los clips» in Ajustes, on by default (180 A1),
+the project's choice in «Ajustes del proyecto» (180 A2) and the Library's chip «Volumen igualado · +21 dB» for a levelled clip (180 A3),
+gone for a clip that is not levelled.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\vol1\ui-m3 --m3
+```
+
+Slice M4 adds `--m4` (`M4Render.cs`, D254), in Spanish and English: the grid of published clips by category under the Library's editor and
+the decision moved up (182 B) at 2560 × 1400, 1920 × 1040 and 1600 × 900, where the whole decision must show without scrolling; a
+project's cover (183 A): the pencil on the banner, «Editar portada» empty, with a file that is not an image, framing, whole and with the
+current cover, the banner and Proyectos; and the cover in Exportación (184 A). The covers go through the real Host. It also checks how
+the Desktop reads an image (a photo's eight orientations, what is refused), frames it and writes it. `--es` or `--en` renders one
+language, so both can run at the same time into one folder.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\m4\ui --m4
+```
+
 `--player` (D89) renders nothing: on the WPF dispatcher it drives the Desktop's `PcmPlayer` and
 `PhrasePlayer` with silent pieces, so nothing is heard, and checks the pieces they ask for, the
 position while playing, Stop, the end of a file, a failed piece, quick toggles and a sample from its
@@ -121,4 +155,12 @@ preferences go to the run's own data folder.
 
 ```powershell
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s10-ui-render --s10
+```
+
+Slice M5 adds `--m5` (`M5Render.cs`, D253), in Spanish and English: «Duplicar…» as it opens, with the clips, without the settings, without the
+sources and without room (185 A), the copy being made on a drive that cannot share the audio and its end (186 A), with the mockups' numbers. It
+checks how the parts follow each other, both menus, the name proposed and the next one, and makes one copy through the real Host:
+
+```
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\m5\ui --m5
 ```

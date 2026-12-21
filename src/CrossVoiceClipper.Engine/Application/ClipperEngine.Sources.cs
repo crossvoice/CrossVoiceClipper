@@ -59,6 +59,8 @@ public sealed partial class ClipperEngine
     bool _working;
     bool _workAgain;
     CancellationTokenSource? _currentJob;
+    /// <summary>The running job's project: a copy's files and sources have the ids of its original's (M5).</summary>
+    Guid? _currentProject;
     Guid? _currentItem;
     Guid? _currentSource;
     readonly Dictionary<Guid, int> _progress = [];
@@ -141,21 +143,23 @@ public sealed partial class ClipperEngine
         (string Code, IReadOnlyDictionary<string, string> Args)? blocking;
         lock (_acquisitionSync)
         {
-            progress = new(_progress);
+            progress = _currentProject == projectId ? new(_progress) : [];
             blocking = _openProject == projectId ? _blocking : null;
         }
         var recognition = RecognitionFor(projectId, folder, data);
         var modelsReady = _preparer.Ready;
-        var sources = data.Sources.Select(s => SourceDto(folder, s, Shown(data, s.Id).ToList(), progress, recognition, modelsReady)).ToList();
+        var paused = WorkPaused(folder);
+        var sources = data.Sources.Select(s => SourceDto(projectId, folder, s, Shown(data, s.Id).ToList(), progress, recognition, modelsReady, paused)).ToList();
         var durations = sources.SelectMany(s => s.Items).Where(i => i.DurationMs is not null).Select(i => i.DurationMs!.Value).ToList();
         return new ProjectSourcesDto(projectId, sources, sources.Sum(s => s.AudioBytes), durations.Count == 0 ? null : durations.Sum(),
             _media.Ready && _links.Ready, _language.Ready, blocking?.Code, blocking?.Args ?? new Dictionary<string, string>());
     }
 
-    SourceDto SourceDto(string folder, SourceRecord source, IReadOnlyList<SourceItemRecord> items, IReadOnlyDictionary<Guid, int> progress, Recognition recognition,
-        bool modelsReady)
+    SourceDto SourceDto(Guid projectId, string folder, SourceRecord source, IReadOnlyList<SourceItemRecord> items, IReadOnlyDictionary<Guid, int> progress,
+        Recognition recognition, bool modelsReady, bool paused)
     {
-        var itemDtos = items.Select(i => WithPreparation(ItemDto(folder, source, i, progress), source, i, recognition, modelsReady)).ToList();
+        var itemDtos = items.Select(i => WithPreparation(projectId, ItemDto(folder, source, i, progress), source, i, recognition, modelsReady)
+            with { Paused = PausedItem(projectId, i, paused) }).ToList();
         var known = itemDtos.Select(i => i.Language.Code).Where(c => c is not null).Distinct().ToList();
         var language = source.ManualLanguage ?? (known.Count == 1 ? known[0] : null);
         var range = source.RangeStartMs is { } start && source.RangeEndMs is { } end ? new SourceRangeDto(start, end) : null;
@@ -182,11 +186,11 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>S4: a file's preparation and the voices heard in it (53 A).</summary>
-    SourceItemDto WithPreparation(SourceItemDto dto, SourceRecord source, SourceItemRecord item, Recognition recognition, bool modelsReady)
+    SourceItemDto WithPreparation(Guid projectId, SourceItemDto dto, SourceRecord source, SourceItemRecord item, Recognition recognition, bool modelsReady)
     {
         // D235: an excluded file is not prepared; its row says it is excluded.
         if (item.Excluded) return dto;
-        var (state, percent, error) = PreparationOf(source, item, recognition.Preparation(item.Id), modelsReady);
+        var (state, percent, error) = PreparationOf(projectId, source, item, recognition.Preparation(item.Id), modelsReady);
         return dto with
         {
             Preparation = state, PreparationPercent = percent, PreparationErrorCode = error,
@@ -213,11 +217,8 @@ public sealed partial class ClipperEngine
             folderPath = request.Paths is [var single] && !string.IsNullOrWhiteSpace(single) ? Path.GetFullPath(single)
                 : throw new ClipperException(ErrorCodes.SourcePathInvalid, "a folder source takes one folder");
             if (!Directory.Exists(folderPath)) throw new ClipperException(ErrorCodes.SourcePathInvalid, folderPath, ClipperException.Arg("path", folderPath));
-            try { folderFiles = MediaFiles.Enumerate(folderPath); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                throw new ClipperException(ErrorCodes.SourcePathInvalid, $"{folderPath}: {ex.Message}", ClipperException.Arg("path", folderPath), ex);
-            }
+            // M2 (176 D, 177 A): never a folder of Clipper's library, never more than SourceFolderLimit files.
+            folderFiles = CheckedFolderFiles(folderPath);
             if (folderFiles.Count == 0) throw new ClipperException(ErrorCodes.SourceFolderEmpty, folderPath, ClipperException.Arg("name", Path.GetFileName(folderPath)));
         }
 
@@ -310,7 +311,7 @@ public sealed partial class ClipperEngine
         try
         {
             files = request.Kind == SourceKind.Folder
-                ? request.Paths is [var folder] && Directory.Exists(folder) ? MediaFiles.Enumerate(Path.GetFullPath(folder)) : []
+                ? request.Paths is [var folder] && Directory.Exists(folder) ? MediaFiles.Enumerate(Path.GetFullPath(folder), LibrarySkip(folder)) : []
                 : [.. request.Paths.Where(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p) && MediaFiles.IsMedia(p)).Select(Path.GetFullPath)];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { files = []; }
@@ -412,9 +413,9 @@ public sealed partial class ClipperEngine
     /// originals are never touched and can be added again.</summary>
     public ProjectSourcesDto RemoveSource(Guid projectId, Guid sourceId)
     {
-        CancelJobOf(sourceId, null);
-        CancelPreparationOf(sourceId);
-        lock (_sync) CancelExtractionOf(sourceId, ProjectFolder(projectId));
+        CancelJobOf(projectId, sourceId, null);
+        CancelPreparationOf((projectId, sourceId));
+        lock (_sync) CancelExtractionOf(projectId, sourceId, ProjectFolder(projectId));
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
@@ -581,7 +582,7 @@ public sealed partial class ClipperEngine
             }
             Log(DiagnosticLevels.Info, EventCodes.SourceLanguageChosen, new Dictionary<string, string> { ["language"] = request.Language ?? "detected", ["source"] = source.Name });
             // S4: another language means transcribing again (D87 point 1).
-            CancelStalePreparation(folder);
+            CancelStalePreparation(projectId, folder);
             InvalidateRecognition();
             RaiseSources(projectId);
             dto = SourcesDto(projectId, folder, ProjectStore.ReadSources(folder));
@@ -614,7 +615,7 @@ public sealed partial class ClipperEngine
                 else ProjectStore.SetRange(folder, sourceId, start, end);
             }
             // S4: a file with another range is prepared again (D87 point 2).
-            CancelStalePreparation(folder);
+            CancelStalePreparation(projectId, folder);
             InvalidateRecognition();
             KickPreparation();
             RaiseSources(projectId);
@@ -727,7 +728,7 @@ public sealed partial class ClipperEngine
             Raise(HostEventKinds.ProjectOpenChanged, new Dictionary<string, string> { ["project"] = projectId?.ToString("D") ?? "" });
         if (previous is not null && previous != projectId)
         {
-            CancelJobOf(null, null);
+            CancelJobOf(null, null, null);
             CancelPreparationOf(null);
             CancelExtraction();
             CancelStyle(wait: false);
@@ -849,7 +850,7 @@ public sealed partial class ClipperEngine
         }
         if (!Directory.Exists(origin)) return false;
         IReadOnlyList<string> files;
-        try { files = MediaFiles.Enumerate(origin); }
+        try { files = MediaFiles.Enumerate(origin, LibrarySkip(origin)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
         // D235: only a folder that was listed says which files left it.
         MarkGone(projectId, sourceId, origin, files);
@@ -1005,7 +1006,10 @@ public sealed partial class ClipperEngine
         if (project is not { } projectId || !_media.Ready) return null;
         lock (_sync)
         {
-            var data = ProjectStore.ReadSources(ProjectFolder(projectId));
+            var projectFolder = ProjectFolder(projectId);
+            // M2 (178 B): nothing is copied while the project's work is paused.
+            if (WorkPaused(projectFolder)) return null;
+            var data = ProjectStore.ReadSources(projectFolder);
             var now = Environment.TickCount64;
             foreach (var source in data.Sources)
             foreach (var item in Visible(data, source.Id))
@@ -1030,6 +1034,7 @@ public sealed partial class ClipperEngine
         lock (_acquisitionSync)
         {
             _currentJob = stop;
+            _currentProject = job.ProjectId;
             _currentItem = job.ItemId;
             _currentSource = job.SourceId;
         }
@@ -1089,6 +1094,7 @@ public sealed partial class ClipperEngine
             lock (_acquisitionSync)
             {
                 _currentJob = null;
+                _currentProject = null;
                 _currentItem = null;
                 _currentSource = null;
                 _progress.Remove(job.ItemId);
@@ -1111,6 +1117,8 @@ public sealed partial class ClipperEngine
     {
         ClipperException { Code: ErrorCodes.SourceDiskFull } => true,
         ClipperException { Code: ErrorCodes.StorageFailed } storage => storage.Detail?.Contains("full", StringComparison.OrdinalIgnoreCase) == true,
+        // ENOSPC, which .NET gives as the error itself on Linux.
+        IOException { HResult: 28 } when !OperatingSystem.IsWindows() => true,
         IOException io => (io.HResult & 0xFFFF) is 0x70 or 0x27,
         _ => ex.InnerException is { } inner && IsDiskFull(inner),
     };
@@ -1446,14 +1454,14 @@ public sealed partial class ClipperEngine
         });
     }
 
-    /// <summary>Stops the running file when it belongs to the source (or item) given, or any running
-    /// file when both are null.</summary>
-    void CancelJobOf(Guid? sourceId, Guid? itemId)
+    /// <summary>Stops the running file when it is the project's and belongs to the source (or item) given, or any running
+    /// file when the three are null.</summary>
+    void CancelJobOf(Guid? projectId, Guid? sourceId, Guid? itemId)
     {
         CancellationTokenSource? stop = null;
         lock (_acquisitionSync)
         {
-            if (_currentJob is not null && ((sourceId is null && itemId is null) || _currentSource == sourceId || _currentItem == itemId))
+            if (_currentJob is not null && (projectId is null || _currentProject == projectId && (_currentSource == sourceId || _currentItem == itemId)))
                 stop = _currentJob;
         }
         try { stop?.Cancel(); }
@@ -1471,7 +1479,7 @@ public sealed partial class ClipperEngine
     async Task StopSourcesAsync()
     {
         lock (_acquisitionSync) _openProject = null;
-        CancelJobOf(null, null);
+        CancelJobOf(null, null, null);
         // The preparation is cancelled before the shared inference process is stopped, so a running
         // transcription never holds the shutdown (review 1).
         CancelPreparationOf(null);

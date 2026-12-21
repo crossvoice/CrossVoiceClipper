@@ -42,6 +42,8 @@ public sealed partial class ClipperEngine
     bool _preparing;
     bool _prepareAgain;
     CancellationTokenSource? _prepareJob;
+    /// <summary>The running job's project: a copy's files and sources have the ids of its original's (M5).</summary>
+    Guid? _prepareProject;
     Guid? _prepareItem;
     Guid? _prepareSource;
     PreparationState _prepareStage;
@@ -92,11 +94,11 @@ public sealed partial class ClipperEngine
         preparation is not null && preparation.Identity == PreparationIdentity(source, item);
 
     /// <summary>Where a file is in its preparation, for the Sources tab (53 A).</summary>
-    (PreparationState State, int? Percent, string? Error) PreparationOf(SourceRecord source, SourceItemRecord item, PreparationRecord? preparation, bool modelsReady)
+    (PreparationState State, int? Percent, string? Error) PreparationOf(Guid projectId, SourceRecord source, SourceItemRecord item, PreparationRecord? preparation, bool modelsReady)
     {
         if (item.State != SourceItemState.Ready || item.AudioFile is null) return (PreparationState.NotReady, null, null);
         lock (_prepareSync)
-            if (_prepareItem == item.Id) return (_prepareStage, _preparePercent, null);
+            if (_prepareProject == projectId && _prepareItem == item.Id) return (_prepareStage, _preparePercent, null);
         if (IsCurrent(source, item, preparation))
             return preparation!.State == PreparationState.Failed ? (PreparationState.Failed, null, preparation.ErrorCode) : (PreparationState.Prepared, null, null);
         if (!modelsReady) return (PreparationState.WaitingForModels, null, null);
@@ -175,6 +177,8 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
+            // M2 (178 B): nothing is prepared while the project's work is paused.
+            if (WorkPaused(folder)) return null;
             var data = ProjectStore.ReadSources(folder);
             var preparations = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId);
             var now = Environment.TickCount64;
@@ -208,6 +212,7 @@ public sealed partial class ClipperEngine
             // so a switch either drops the job here or finds it to cancel (review 18).
             lock (_acquisitionSync) if (_openProject != job.ProjectId) return;
             _prepareJob = stop;
+            _prepareProject = job.ProjectId;
             _prepareItem = job.ItemId;
             _prepareSource = job.SourceId;
             _prepareStage = PreparationState.Transcribing;
@@ -380,6 +385,7 @@ public sealed partial class ClipperEngine
             lock (_prepareSync)
             {
                 _prepareJob = null;
+                _prepareProject = null;
                 _prepareItem = null;
                 _prepareSource = null;
                 _prepareIdentity = null;
@@ -459,12 +465,12 @@ public sealed partial class ClipperEngine
         });
     }
 
-    /// <summary>Stops the file being prepared when it belongs to the source given, or any when null.</summary>
-    void CancelPreparationOf(Guid? sourceId)
+    /// <summary>Stops the file being prepared when it belongs to the project's source given, or any when null.</summary>
+    void CancelPreparationOf((Guid Project, Guid Id)? source)
     {
         CancellationTokenSource? stop = null;
         lock (_prepareSync)
-            if (_prepareJob is not null && (sourceId is null || _prepareSource == sourceId)) stop = _prepareJob;
+            if (_prepareJob is not null && (source is not { } of || _prepareProject == of.Project && _prepareSource == of.Id)) stop = _prepareJob;
         try { stop?.Cancel(); }
         catch (ObjectDisposedException) { }
     }
@@ -472,13 +478,13 @@ public sealed partial class ClipperEngine
     /// <summary>After a range or language change: the running file stops only when what it depends on
     /// changed (review 15), so confirming the same language does not restart a long transcription.
     /// Called inside the Engine's lock.</summary>
-    void CancelStalePreparation(string folder)
+    void CancelStalePreparation(Guid projectId, string folder)
     {
-        Guid? itemId;
+        Guid? project, itemId;
         string? identity;
         CancellationTokenSource? stop;
-        lock (_prepareSync) (itemId, identity, stop) = (_prepareItem, _prepareIdentity, _prepareJob);
-        if (stop is null || itemId is null || identity is null) return;
+        lock (_prepareSync) (project, itemId, identity, stop) = (_prepareProject, _prepareItem, _prepareIdentity, _prepareJob);
+        if (stop is null || project != projectId || itemId is null || identity is null) return;
         var data = ProjectStore.ReadSources(folder);
         var item = data.Items.FirstOrDefault(i => i.Id == itemId);
         var source = item is null ? null : data.Sources.FirstOrDefault(s => s.Id == item.SourceId);

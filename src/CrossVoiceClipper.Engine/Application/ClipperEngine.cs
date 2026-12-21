@@ -254,6 +254,7 @@ public sealed partial class ClipperEngine
             ClipCount = clips.Total,
             PendingCount = clips.Pending,
             VoiceCount = project.Record is null ? 0 : SafeVoiceCount(project.Folder),
+            Cover = project.Record is null ? null : CoverKey(project.Folder),
         };
     }
 

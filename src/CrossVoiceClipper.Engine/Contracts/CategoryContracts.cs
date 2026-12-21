@@ -132,6 +132,9 @@ public sealed record CategorySwitchRequest(bool Enabled);
 /// <summary>The project's audio override (D14): null follows the global setting.</summary>
 public sealed record ProjectAudioRequest(bool? NoiseReduction);
 
+/// <summary>D251: the project's «Igualar el volumen de los clips»; null follows Ajustes.</summary>
+public sealed record ProjectLevelRequest(bool? LevelVolume);
+
 public sealed record ProjectCategoryDto(CategoryDto Category, bool Enabled);
 
 /// <summary>The «Ajustes del proyecto» tab (screen 33 B).</summary>
@@ -143,7 +146,10 @@ public sealed record ProjectCategoriesDto(
     bool NoiseReductionDefault,
     // N2: automatic composition's override and Ajustes' value (D212).
     bool? CompositionOverride = null,
-    bool CompositionDefault = false);
+    bool CompositionDefault = false,
+    // D251: «Igualar el volumen de los clips»' override and Ajustes' value.
+    bool? LevelVolumeOverride = null,
+    bool LevelVolumeDefault = ProcessingLimits.DefaultLevelVolume);
 
 // ---------------------------------------------------------------- global settings
 
@@ -153,11 +159,14 @@ public sealed record ProcessingSettingsDto(bool NoiseReduction, double VoiceMinS
     bool Composition = false,
     bool ComposerNoticeSeen = false,
     // D219: the most lines the automatic pass composes per character and category; at least 3, no maximum.
-    int CompositionPerCategory = ProcessingLimits.DefaultCompositionPerCategory);
+    int CompositionPerCategory = ProcessingLimits.DefaultCompositionPerCategory,
+    // D251: one loudness for the clips when they are played and exported, on by default.
+    bool LevelVolume = ProcessingLimits.DefaultLevelVolume);
 
 public static class ProcessingLimits
 {
     public const bool DefaultNoiseReduction = true;
+    public const bool DefaultLevelVolume = true;
     public const double DefaultMinSimilarity = 0.35;
     public const double DefaultMargin = 0.10;
     public const int DefaultClipMaxSeconds = 10;

@@ -826,6 +826,8 @@ static class ComposerTests
             Assert.Equal(ExtractionRun.Paused, c.Engine.GetExtraction(c.Project).Run, "the request paused the extraction");
             // «Extraer» or «Reanudar» while it works: the extraction waits.
             Assert.Equal(ExtractionRun.Paused, c.Engine.ResumeExtraction(c.Project).Run, "«Reanudar» waits for the request");
+            var copy = c.Engine.DuplicateProject(c.Project, new ProjectDuplicateRequest("Copia", true, true, true, true));
+            Assert.Equal(ExtractionRun.Running, c.Engine.GetExtraction(copy.Id).Run, "a copy made meanwhile waits for no request (M5)");
             c.Engine.CancelComposer(c.Project);
             answer = request.GetAwaiter().GetResult();
             Assert.True(answer is { Cancelled: true, Proposals.Count: 0 }, "cancelled, with no lines");

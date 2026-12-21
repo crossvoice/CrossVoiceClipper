@@ -163,6 +163,8 @@ public sealed partial class ClipperEngine
     /// <paramref name="permanent"/> request deletes it for good.</summary>
     public void DeleteProject(Guid id, bool permanent)
     {
+        // M2: an open project stops its work first, so its files are not in use (D248).
+        CloseBeforeDelete(id);
         lock (_sync)
         {
             var project = Find(RequireRoot(), id);

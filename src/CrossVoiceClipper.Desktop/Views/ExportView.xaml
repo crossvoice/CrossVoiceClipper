@@ -140,6 +140,22 @@
                     <TextBlock Text="{Binding GeneratedText}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                   </StackPanel>
                 </Border>
+                <!-- D254 (184 A): the project's cover goes in the .cvo, and how the Profile's card will look in Overlay. -->
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding ShowsCover, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ExportCover">
+                  <DockPanel>
+                    <ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Image}" Foreground="{DynamicResource Clipper.Accent}" Size="15" Margin="0,1,8,0" VerticalAlignment="Top"/>
+                    <TextBlock Text="{l:Loc Export.Cover.Note}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap"/>
+                  </DockPanel>
+                  <TextBlock Text="{l:Loc Export.Cover.Looks}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,12,0,6"/>
+                  <Border Background="{DynamicResource Clipper.CoverBackdrop}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="8" Padding="10">
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                      <ui:Cover Size="88" Initials="{Binding Project.Initials}" Background="{Binding Project.CoverBrush}" Image="{Binding Project.CoverImage}"/>
+                      <TextBlock Grid.Column="1" Text="{Binding ProfileName}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="88" VerticalAlignment="Center" Margin="14,0,0,0"
+                                 AutomationProperties.AutomationId="ExportProfileName"/>
+                    </Grid>
+                  </Border>
+                </StackPanel>
                 <StackPanel Margin="0,14,0,0" Visibility="{Binding HasLeftOut, Converter={x:Static ui:Converters.TrueToVisible}}">
                   <TextBlock Text="{l:Loc Export.Out.Title}" Style="{StaticResource Clipper.Label}"/>
                   <ItemsControl ItemsSource="{Binding LeftOut}" AutomationProperties.AutomationId="ExportLeftOut">

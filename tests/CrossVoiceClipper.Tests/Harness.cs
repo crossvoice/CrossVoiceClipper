@@ -24,8 +24,12 @@ sealed class TestRunner
     public async Task<int> RunAsync(string[] args)
     {
         var evidence = Option(args, "--evidence");
-        var filter = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal) && a != evidence);
+        // «--shard 2/4» runs every fourth test from the second, so four processes run the whole suite between them at the same time.
+        var shard = Option(args, "--shard");
+        var filter = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal) && a != evidence && a != shard);
         var selected = _tests.Where(t => filter is null || t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (shard?.Split('/') is [var part, var parts] && int.TryParse(part, out var which) && int.TryParse(parts, out var count))
+            selected = selected.Where((_, i) => i % count == which - 1).ToList();
         var results = new List<object>();
         var failures = 0;
         var skipped = 0;

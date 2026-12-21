@@ -5,6 +5,9 @@
 // 600 ms; a decision shows its answer at once. One clip plays at a time: a master from the table, the audio copy for a draft or context.
 // N2 (156 A, 156 B, 159 B, D212): the «Compuestas» filter, a composed clip's takes and pieces played alone, and the «Cobertura» view with
 // its cell's clips, approved or rejected there.
+// M2 (D248): a «clips.changed» newer than the shown Library reads only what changed since the shown revision (`?since=`), merged in place
+// in one pass over the rows; any other reason to refresh (the tab shown, other events, a reconnection) reads the whole Library as before.
+// With a Library of 70,000 clips the table draws only the rows in view (Library.tsx).
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
@@ -23,6 +26,9 @@ export type StateFilter = 'all' | 'published' | 'pending' | 'rejected' | 'compos
 export type CoverageCell = { voiceId: string; categoryId: string };
 export type CoverageRow = { voiceId: string; name: string; cells: { categoryId: string; real: number; doubtful: number; composed: number }[] };
 export type Option = { id: string | null; name: string };
+/** D254 (182 B): a category of the grid under the editor, with its published clips for the character filter; «listed» when some clip has it,
+ * so the category list offers it too. */
+export type CategoryCount = { id: string; name: string; count: number; listed: boolean };
 
 export const NoCategory = '\u0000none';
 export const RetiredCategory = '\u0000retired';
@@ -51,6 +57,28 @@ export function peaksOf(pcm: ArrayBuffer, count: number): number[] {
   return loudest > 0.01 ? peaks.map(p => p / loudest) : peaks;
 }
 
+/** D251: context audio (16-bit mono) with the clip's gain, never past −1 dBFS: a passage louder than the clip lowers the gain of its
+ * piece, so it is not clipped (the clip's own audio comes levelled from the Engine). */
+export function levelled(pcm: ArrayBuffer, gainDb: number): ArrayBuffer {
+  const source = new Int16Array(pcm, 0, Math.floor(pcm.byteLength / 2));
+  let peak = 0;
+  for (let i = 0; i < source.length; i++) peak = Math.max(peak, Math.abs(source[i]!));
+  const ceiling = peak > 0 ? -1 - 20 * Math.log10(peak / 32768) : gainDb;
+  const gain = Math.min(gainDb, ceiling);
+  if (gain === 0 || gainDb === 0) return pcm;
+  const factor = Math.pow(10, gain / 20);
+  const result = new Int16Array(source.length);
+  for (let i = 0; i < source.length; i++) result[i] = Math.max(-32768, Math.min(32767, Math.round(source[i]! * factor)));
+  return result.buffer;
+}
+
+/** «+21 dB», «−8 dB», «0 dB»: a gain in whole decibels with its sign. */
+export function levelText(gainDb: number): string {
+  // Half away from zero, as the Desktop rounds it.
+  const rounded = Math.sign(gainDb) * Math.round(Math.abs(gainDb));
+  return (rounded > 0 ? '+' : rounded < 0 ? '−' : '') + Math.abs(rounded) + ' dB';
+}
+
 export class LibraryModel {
   data: ClipLibraryDto | null = null;
   all: ClipDto[] = [];
@@ -68,6 +96,8 @@ export class LibraryModel {
   categories: Option[] = [];
   selectedId: string | null = null;
   draft: ClipDraft | null = null;
+  /** D251 (180 A3): the chosen clip's level, for its chip and for context audio; null until read or when it could not be. */
+  level: { clipId: string; levelled: boolean; gainDb: number } | null = null;
   notice: { text: string; undo: string | null } | null = null;
   playingId: string | null = null;
   /** The Library tab shows: waveforms are read only then (the Desktop's review 7). */
@@ -81,6 +111,10 @@ export class LibraryModel {
   private choosing = false;
   private refreshing = false;
   private refreshAgain = false;
+  /** A whole read was asked while another read ran: the next read is whole. */
+  private wholeAgain = false;
+  /** D241: the reasons the doubtful clips have, found once per change of the clips. */
+  private reasonList: string[] = [];
   private soon: number | null = null;
   /** D231: the «clips.changed» count the shown Library includes, the latest one heard, and whether a refresh was asked for another reason. */
   private revision = 0;
@@ -145,9 +179,7 @@ export class LibraryModel {
   setReason(id: string | null) { if (this.reason !== id) { this.reason = id; this.filter(); } }
 
   /** D241: the reasons doubtful clips have, in the order the state column ranks them. */
-  get reasons(): string[] {
-    return Object.values(ClipReasons).filter(r => this.all.some(c => c.state === 'Pending' && c.reasons.includes(r)));
-  }
+  get reasons(): string[] { return this.reasonList; }
 
   /** The search over the text and the translation, ignoring case and accents (71 A). */
   setSearch(value: string) {
@@ -182,7 +214,25 @@ export class LibraryModel {
     return this.plainSearch.length === 0 || (this.searchable.get(clip.id) ?? '').includes(this.plainSearch);
   }
 
+  /** D254 (182 B): the project's active categories in their order, each with what a .cvo would hold of it: published clips with a character,
+   * the filter's or anyone. */
+  categoryGrid: CategoryCount[] = [];
+  get categoryGridTotal() { return this.categoryGrid.reduce((sum, c) => sum + c.count, 0); }
+
+  private countCategories() {
+    const counts = new Map((this.data?.categoryChoices ?? []).map(c => [c.id, 0]));
+    for (const clip of this.all) {
+      if (clip.state !== 'Published' || clip.voiceId === null || clip.categoryId === null) continue;
+      if (this.character !== null && clip.voiceId !== this.character) continue;
+      const count = counts.get(clip.categoryId);
+      if (count !== undefined) counts.set(clip.categoryId, count + 1);
+    }
+    const listed = new Set(this.categories.map(o => o.id));
+    this.categoryGrid = (this.data?.categoryChoices ?? []).map(c => ({ id: c.id, name: c.name, count: counts.get(c.id) ?? 0, listed: listed.has(c.id) }));
+  }
+
   private filter() {
+    this.countCategories();
     this.rows = this.all.filter(c => this.matches(c));
     // A draft stays in the editor even when a filter, the search or a refresh takes its clip out of the list (D112 point 11, the
     // Desktop's review 2); a save then says what changed.
@@ -190,17 +240,28 @@ export class LibraryModel {
     this.changed();
   }
 
-  /** The character and category choices follow the clips; a choice that still exists stays. */
+  /** The character and category choices follow the clips; a choice that still exists stays. One pass over the clips (M2). */
   private rebuildOptions(data: ClipLibraryDto) {
     this.characters = data.voices.map(v => ({ id: v.id, name: v.name }));
     if (this.character !== null && !this.characters.some(o => o.id === this.character)) this.character = null;
+    const named = new Set<string>();
+    const reasons = new Set<string>();
+    let anyRetired = false;
+    let anyNone = false;
+    for (const clip of data.clips) {
+      if (clip.categoryId === null) anyNone = true;
+      else if (clip.categoryName === null) anyRetired = true;
+      else named.add(clip.categoryId);
+      if (clip.state === 'Pending') for (const r of clip.reasons) reasons.add(r);
+    }
+    this.reasonList = Object.values(ClipReasons).filter(r => reasons.has(r));
     // Categories still in the template by name; every removed one is one choice, «Categoría retirada» (the Desktop's review 2), and
     // «Sin categoría» is for clips without one.
     const categories: Option[] = data.categories
-      .filter(c => c.name.length > 0 && data.clips.some(clip => clip.categoryId === c.id && clip.categoryName !== null))
+      .filter(c => c.name.length > 0 && named.has(c.id))
       .map(c => ({ id: c.id, name: c.name }));
-    if (data.clips.some(retired)) categories.push({ id: RetiredCategory, name: '' });
-    if (data.clips.some(c => c.categoryId === null)) categories.push({ id: NoCategory, name: '' });
+    if (anyRetired) categories.push({ id: RetiredCategory, name: '' });
+    if (anyNone) categories.push({ id: NoCategory, name: '' });
     this.categories = categories;
     if (this.category !== null && !categories.some(o => o.id === this.category)) this.category = null;
   }
@@ -277,9 +338,28 @@ export class LibraryModel {
     this.draft = clip ? new ClipDraft(clip, this.draftHost) : null;
     if (this.draft && this.visible) {
       void this.loadPeaks(this.draft);
+      void this.loadLevel(this.draft.id);
       this.prefetch();
     }
     this.changed();
+  }
+
+  /** D251: the gain the chosen clip plays and exports with; a failure only leaves the chip out. */
+  private async loadLevel(clipId: string) {
+    try {
+      const level = await api.clipLevel(this.projectId, clipId);
+      if (this.draft?.id === clipId) { this.level = { clipId, levelled: level.levelled, gainDb: level.gainDb }; this.changed(); }
+    } catch {
+      if (this.draft?.id === clipId && this.level?.clipId === clipId) { this.level = null; this.changed(); }
+    }
+  }
+
+  /** The setting may have changed: the chosen clip's level is read again. */
+  levelChanged() { if (this.draft && this.visible) void this.loadLevel(this.draft.id); }
+
+  /** The chosen clip's level when it is levelled, for the editor's chip. */
+  levelOf(clipId: string): number | null {
+    return this.level && this.level.clipId === clipId && this.level.levelled ? this.level.gainDb : null;
   }
 
   private readonly draftHost = {
@@ -308,6 +388,8 @@ export class LibraryModel {
     this.visible = visible;
     if (!visible) this.stop();
     else if (this.draft && this.draft.peaks === null) { void this.loadPeaks(this.draft); this.prefetch(); }
+    // «Igualar el volumen de los clips» is changed in other tabs (D251).
+    if (visible && this.draft) void this.loadLevel(this.draft.id);
   }
 
   private async loadPeaks(draft: ClipDraft) {
@@ -400,8 +482,10 @@ export class LibraryModel {
     if (range.master) { void this.toggle(draft.id); return; }
     this.stop();
     const item = draft.itemId;
+    // D251: with the clip's own gain, so it sounds as loud with its context as alone.
+    const gain = this.levelOf(draft.id) ?? 0;
     this.setPlaying(draft.editorKey);
-    this.player.play((start, length, signal) => api.sourceAudio(this.projectId, item, start, length, signal), range.from, range.to);
+    this.player.play(async (start, length, signal) => levelled(await api.sourceAudio(this.projectId, item, start, length, signal), gain), range.from, range.to);
   }
 
   isPlaying(id: string) { return this.playingId === id; }
@@ -537,7 +621,7 @@ export class LibraryModel {
     this.choosing = true;
     try {
       if (stayed && this.draft) this.draft.reset(false);
-      this.apply(this.merged(change));
+      this.applyDecision(change);
       if (!stayed) return;
       let target: string | null = null;
       if (advanceFrom >= 0) {
@@ -676,7 +760,7 @@ export class LibraryModel {
       this.choosing = true;
       try {
         if (this.draft === draft) draft.reset(false);
-        this.apply(this.merged(change));
+        this.applyDecision(change);
         if (this.draft === draft || this.selectedId === clip.id || this.selectedId === id) {
           this.selectedId = null;
           this.choose(this.all.some(c => c.id === id) ? id : this.rows[0]?.id ?? null);
@@ -794,7 +878,7 @@ export class LibraryModel {
       const change = approve
         ? await api.saveClip(this.projectId, clip.id, { startMs: 0, endMs: clip.endMs, cuts: null, fragments: [{ voiceId: clip.voiceId, categoryId: clip.categoryId }], joinNext: null })
         : await api.rejectClip(this.projectId, clip.id);
-      this.apply(this.merged(change));
+      this.applyDecision(change);
       const clips = this.cellClips;
       this.coverageClip = (clips.find(c => c.composed && c.state === 'Pending') ?? clips.find(c => c.id === clip.id) ?? clips[0])?.id ?? null;
       this.setNotice(approve ? t('Clips.Notice.Approved') : t('Clips.Notice.Rejected'), null);
@@ -827,30 +911,75 @@ export class LibraryModel {
       this.soon = null;
       const forced = this.forced;
       this.forced = false;
-      if (forced || this.awaited > this.revision) void this.refresh();
+      // M2: only «clips.changed» reads what changed since the shown revision; anything else reads the whole Library.
+      if (forced) void this.read(true);
+      else if (this.awaited > this.revision) void this.read(false);
     }, RefreshEveryMs);
   }
 
   /** D231: a decision's answer as the whole Library: a partial one (the decision kept the same clips) puts its clips in place of the shown
    * ones. Its revision counts only when no other change came between, so another change is still read. */
-  private merged(change: ClipChangeDto): ClipLibraryDto {
-    if (!change.partial || this.data === null) return change.library;
+  private applyDecision(change: ClipChangeDto) {
+    if (!change.partial || this.data === null) { this.apply(change.library); return; }
     const fresh = new Map(change.library.clips.map(c => [c.id, c]));
     const clips = this.all.map(c => fresh.get(c.id) ?? c);
     const revision = change.library.revision === this.revision + 1 ? change.library.revision : this.revision;
-    return { ...change.library, clips, revision };
+    this.apply({ ...change.library, clips, revision }, change.library.clips, []);
   }
 
-  async refresh() {
-    if (this.refreshing) { this.refreshAgain = true; return; }
+  /** M2: what changed since the shown revision, merged in one pass. The answer holds the changed clips as they are now: every clip of
+   * `changedItems`' files (a shown real clip of them that is missing is gone), the clips named in `changedClips` that still exist, and with
+   * `changedComposed` every composed clip. A shown clip keeps its place when it comes again; new real clips go first (the newest, in the
+   * answer's order) and new composed ones last, as a whole read orders them. An answer no newer than what shows is dropped: a decision's
+   * answer already moved the shown revision past it. */
+  private applySince(answer: ClipLibraryDto) {
+    if (answer.revision <= this.revision) return;
+    const fresh = new Map(answer.clips.map(c => [c.id, c]));
+    const items = new Set(answer.changedItems ?? []);
+    const named = new Set(answer.changedClips ?? []);
+    const placed = new Set<string>();
+    const gone: string[] = [];
+    const kept: ClipDto[] = [];
+    for (const clip of this.all) {
+      const now = fresh.get(clip.id);
+      if (now) { kept.push(now); placed.add(clip.id); continue; }
+      if (named.has(clip.id) || (clip.composed ? answer.changedComposed : items.has(clip.itemId))) gone.push(clip.id);
+      else kept.push(clip);
+    }
+    const newReal: ClipDto[] = [];
+    const newComposed: ClipDto[] = [];
+    for (const clip of answer.clips) if (!placed.has(clip.id)) (clip.composed ? newComposed : newReal).push(clip);
+    const clips = newReal.length === 0 && newComposed.length === 0 ? kept : [...newReal, ...kept, ...newComposed];
+    this.apply({ ...answer, clips, partial: false, changedItems: null, changedClips: null, changedComposed: false }, answer.clips, gone);
+  }
+
+  /** The whole Library, read again (the tab shown, a reconnection, a change that is not a «clips.changed»). */
+  async refresh() { await this.read(true); }
+
+  /** One read at a time; calls during a read are folded into one more, whole when any of them asked for the whole Library. A read «since»
+   * needs a Library already shown. */
+  private async read(whole: boolean) {
+    if (this.refreshing) {
+      this.refreshAgain = true;
+      if (whole) this.wholeAgain = true;
+      return;
+    }
     this.refreshing = true;
     try {
-      do {
+      let wholeRead = whole;
+      for (;;) {
         this.refreshAgain = false;
-        const next = await api.clips(this.projectId);
-        if (!this.alive) return;
-        this.apply(next);
-      } while (this.refreshAgain);
+        this.wholeAgain = false;
+        const since = !wholeRead && this.data !== null ? this.revision : null;
+        // A «clips.changed» already shown (a decision's own answer) needs no read.
+        if (since === null || this.awaited > since) {
+          const next = since === null ? await api.clips(this.projectId) : await api.clipsSince(this.projectId, since);
+          if (!this.alive) return;
+          if (next.partial) this.applySince(next); else this.apply(next);
+        }
+        if (!this.refreshAgain) break;
+        wholeRead = this.wholeAgain;
+      }
     } catch (failure) {
       if (!(failure instanceof ApiError && (failure.code === ErrorCodes.ProjectNotFound || failure.code === ErrorCodes.LibraryRootUnavailable))) this.showError(failure);
     } finally {
@@ -858,12 +987,17 @@ export class LibraryModel {
     }
   }
 
-  /** Shows the Host's clips: the selection, the filters that still exist and a draft stay. */
-  apply(data: ClipLibraryDto) {
+  /** Shows the Host's clips: the selection, the filters that still exist and a draft stay. With `fresh` only those clips changed (and
+   * `gone` left), so the search text of every other clip is kept (M2). */
+  apply(data: ClipLibraryDto, fresh: ClipDto[] | null = null, gone: string[] = []) {
     this.data = data;
     this.revision = data.revision;
     this.all = data.clips;
-    this.searchable = new Map(data.clips.map(c => [c.id, plain(`${c.text} ${c.translation ?? ''}`)]));
+    if (fresh === null) this.searchable = new Map(data.clips.map(c => [c.id, plain(`${c.text} ${c.translation ?? ''}`)]));
+    else {
+      for (const id of gone) this.searchable.delete(id);
+      for (const c of fresh) this.searchable.set(c.id, plain(`${c.text} ${c.translation ?? ''}`));
+    }
     if (this.playingId !== null && !this.all.some(c => c.id === this.playingId) && this.draft?.editorKey !== this.playingId) this.stop();
     this.rebuildOptions(data);
     const choosing = this.choosing;
@@ -904,6 +1038,8 @@ export function useProjectLibrary(projectId: string, libraryTab: boolean, showEr
   // The Desktop reads the open project again when projects, the library or the settings change; templates and models change what is due.
   useHostEvents([HostEventKinds.TemplatesChanged, HostEventKinds.ModelsChanged, HostEventKinds.ProjectsChanged, HostEventKinds.LibraryChanged,
     HostEventKinds.SettingsChanged], () => model.refreshSoon());
+  // D251: «Igualar el volumen de los clips» changes in Ajustes or in the project's settings (here, in another tab or in the Desktop).
+  useHostEvents([HostEventKinds.ProjectsChanged, HostEventKinds.SettingsChanged], () => model.levelChanged());
   return model;
 }
 

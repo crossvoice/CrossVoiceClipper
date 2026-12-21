@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -205,6 +206,275 @@ internal static class VoiceMath
                     else if (value > second) second = value;
                 }
                 return double.IsNegativeInfinity(second) ? first : (first + second) / 2;
+        }
+    }
+}
+
+/// <summary>M2: fingerprints laid out for comparing a great many phrases with them (the «No es de la lista» answers, D237), so a
+/// project ten times Futurama's is recognized in well under a second instead of 40 (EXPERIMENT_LOG, 2026-12-17). They are kept in
+/// blocks of <see cref="Vector{T}.Count"/> fingerprints, dimension by dimension, so one multiply-add compares a phrase with a whole
+/// block. Those single-precision sums only choose the candidates: the highest is <see cref="VoiceMath.Dot"/>'s double-precision value of
+/// the fingerprints within a bound of the best sum, so <see cref="Max"/> answers what the plain loop over every fingerprint answers, to
+/// the last digit. A fingerprint of another length (an older voice model) or holding a value that is not a number is compared one by
+/// one, as before.</summary>
+internal sealed class FingerprintSet
+{
+    static readonly int Width = Vector<float>.Count;
+    readonly float[][] _block;
+    readonly float[][] _loose;
+    readonly float[] _packed;
+    readonly int _size;
+    readonly int _blocks;
+    readonly double _norm;
+
+    public FingerprintSet(IReadOnlyList<float[]> fingerprints)
+    {
+        Count = fingerprints.Count;
+        // The block takes the commonest length among the fingerprints whose values are all numbers.
+        _size = fingerprints.Where(Finite).GroupBy(f => f.Length).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).FirstOrDefault()?.Key ?? 0;
+        _block = fingerprints.Where(f => f.Length == _size && _size > 0 && Finite(f)).ToArray();
+        _loose = fingerprints.Where(f => !(f.Length == _size && _size > 0 && Finite(f))).ToArray();
+        _blocks = (_block.Length + Width - 1) / Width;
+        _packed = new float[_blocks * _size * Width];
+        for (var i = 0; i < _block.Length; i++)
+        {
+            var (block, lane) = Math.DivRem(i, Width);
+            for (var d = 0; d < _size; d++) _packed[(block * _size + d) * Width + lane] = _block[i][d];
+            _norm = Math.Max(_norm, Math.Sqrt(VoiceMath.Dot(_block[i], _block[i])));
+        }
+    }
+
+    public static readonly FingerprintSet Empty = new([]);
+
+    public int Count { get; }
+
+    /// <summary>Room <see cref="Max"/> needs for its sums.</summary>
+    public int ScratchLength => _blocks * Width;
+
+    static bool Finite(float[] vector)
+    {
+        foreach (var value in vector)
+            if (!float.IsFinite(value)) return false;
+        return true;
+    }
+
+    /// <summary>The highest <see cref="VoiceMath.Dot"/> of <paramref name="vector"/> with these fingerprints, as
+    /// <c>Enumerable.Max</c> gives it over all of them (a value that is not a number counts only when every one is); negative infinity
+    /// without fingerprints. <paramref name="scratch"/> holds at least <see cref="ScratchLength"/> values.</summary>
+    public double Max(float[] vector, float[] scratch)
+    {
+        if (Count == 0) return double.NegativeInfinity;
+        if (vector.Length != _size || _block.Length == 0 || !Finite(vector)) return Finish(vector, null);
+        Sums(vector, scratch);
+        return Finish(vector, scratch);
+    }
+
+    /// <summary>M2: <see cref="Max"/> for four phrases at once, so the fingerprints are read from memory once for the four (one phrase
+    /// at a time, reading them was what took the time). <paramref name="scratch"/> holds four times <see cref="ScratchLength"/>.</summary>
+    public void Max4(float[] a, float[] b, float[] c, float[] d, Span<double> results, float[] scratch)
+    {
+        if (Count == 0)
+        {
+            results[..4].Fill(double.NegativeInfinity);
+            return;
+        }
+        if (!(Width == 8 && System.Runtime.Intrinsics.X86.Fma.IsSupported) || _block.Length == 0 || !Fits(a) || !Fits(b) || !Fits(c) || !Fits(d))
+        {
+            results[0] = Max(a, scratch);
+            results[1] = Max(b, scratch);
+            results[2] = Max(c, scratch);
+            results[3] = Max(d, scratch);
+            return;
+        }
+        Sums4(a, b, c, d, scratch);
+        var length = ScratchLength;
+        results[0] = Finish(a, scratch.AsSpan(0, length));
+        results[1] = Finish(b, scratch.AsSpan(length, length));
+        results[2] = Finish(c, scratch.AsSpan(2 * length, length));
+        results[3] = Finish(d, scratch.AsSpan(3 * length, length));
+    }
+
+    bool Fits(float[] vector) => vector.Length == _size && Finite(vector);
+
+    /// <summary>The highest exact product, from the single-precision sums when there are some (null: every fingerprint compared one by
+    /// one), then the loose fingerprints.</summary>
+    double Finish(float[] vector, ReadOnlySpan<float> sums)
+    {
+        var best = double.NaN;
+        void Take(double value)
+        {
+            if (double.IsNaN(best) || value > best) best = value;
+        }
+        if (sums.IsEmpty)
+        {
+            foreach (var row in _block) Take(VoiceMath.Dot(vector, row));
+        }
+        else
+        {
+            var count = _block.Length;
+            var i = 0;
+            var top = float.NegativeInfinity;
+            if (Vector.IsHardwareAccelerated && count >= Width)
+            {
+                var highest = new Vector<float>(float.NegativeInfinity);
+                for (; i + Width <= count; i += Width) highest = Vector.Max(highest, new Vector<float>(sums.Slice(i, Width)));
+                for (var k = 0; k < Width; k++) top = Math.Max(top, highest[k]);
+            }
+            for (; i < count; i++) top = Math.Max(top, sums[i]);
+            // Each sum is within size · 2^-24 · |vector| · |fingerprint| of the exact product (one rounding per multiply-add); four
+            // times that bound, on each side, keeps every fingerprint that could be the true highest.
+            var bound = 4 * _size * Math.ScaleB(1.0, -24) * Math.Sqrt(VoiceMath.Dot(vector, vector)) * _norm * 2 + 1e-12;
+            var floor = (float)(top - bound);
+            i = 0;
+            if (Vector.IsHardwareAccelerated)
+            {
+                var low = new Vector<float>(floor);
+                for (; i + Width <= count; i += Width)
+                {
+                    if (!Vector.GreaterThanOrEqualAny(new Vector<float>(sums.Slice(i, Width)), low)) continue;
+                    for (var k = i; k < i + Width; k++)
+                        if (sums[k] >= top - bound) Take(VoiceMath.Dot(vector, _block[k]));
+                }
+            }
+            for (; i < count; i++)
+                if (sums[i] >= top - bound) Take(VoiceMath.Dot(vector, _block[i]));
+        }
+        foreach (var row in _loose) Take(VoiceMath.Dot(vector, row));
+        return best;
+    }
+
+    /// <summary>The sums of four phrases with the whole block: two blocks at a time, each block's fingerprints loaded once for the
+    /// four phrases.</summary>
+    void Sums4(float[] a, float[] b, float[] c, float[] d, float[] scratch)
+    {
+        const int W = 8;
+        var size = _size;
+        var stride = size * W;
+        var length = ScratchLength;
+        ref var packed = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(_packed);
+        ref var output = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(scratch);
+        ref var ra = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(a);
+        ref var rb = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(b);
+        ref var rc = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(c);
+        ref var rd = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(d);
+        var block = 0;
+        for (; block < _blocks; block += 2)
+        {
+            var two = block + 1 < _blocks;
+            var o0 = block * stride;
+            var o1 = two ? o0 + stride : o0;
+            var zero = System.Runtime.Intrinsics.Vector256<float>.Zero;
+            System.Runtime.Intrinsics.Vector256<float> a0 = zero, b0 = zero, c0 = zero, d0 = zero, a1 = zero, b1 = zero, c1 = zero, d1 = zero;
+            for (var k = 0; k < size; k++)
+            {
+                var p0 = System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, (nuint)(o0 + k * W));
+                var p1 = System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, (nuint)(o1 + k * W));
+                var x = System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref ra, k));
+                var y = System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref rb, k));
+                var z = System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref rc, k));
+                var w = System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref rd, k));
+                a0 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, p0, a0);
+                b0 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(y, p0, b0);
+                c0 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(z, p0, c0);
+                d0 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(w, p0, d0);
+                a1 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, p1, a1);
+                b1 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(y, p1, b1);
+                c1 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(z, p1, c1);
+                d1 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(w, p1, d1);
+            }
+            var at = (nuint)(block * W);
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(a0, ref output, at);
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(b0, ref output, at + (nuint)length);
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(c0, ref output, at + (nuint)(2 * length));
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(d0, ref output, at + (nuint)(3 * length));
+            if (!two) continue;
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(a1, ref output, at + W);
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(b1, ref output, at + W + (nuint)length);
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(c1, ref output, at + W + (nuint)(2 * length));
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(d1, ref output, at + W + (nuint)(3 * length));
+        }
+    }
+
+    /// <summary>The single-precision dot products of <paramref name="vector"/> with every fingerprint of the block, four blocks at a
+    /// time with two sums each, so the processor's multiply-adds overlap. With AVX2 and FMA (every card Clipper runs with has such a
+    /// processor beside it) the multiply-add is one instruction; elsewhere a multiply and an add.</summary>
+    void Sums(float[] vector, float[] scratch)
+    {
+        if (Width == 8 && System.Runtime.Intrinsics.X86.Fma.IsSupported) SumsFma(vector, scratch);
+        else SumsPortable(vector, scratch);
+    }
+
+    void SumsFma(float[] vector, float[] scratch)
+    {
+        const int W = 8;
+        var size = _size;
+        var stride = size * W;
+        ref var packed = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(_packed);
+        ref var output = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(scratch);
+        ref var input = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(vector);
+        var b = 0;
+        for (; b + 4 <= _blocks; b += 4)
+        {
+            var a0 = System.Runtime.Intrinsics.Vector256<float>.Zero;
+            var a1 = a0; var a2 = a0; var a3 = a0; var c0 = a0; var c1 = a0; var c2 = a0; var c3 = a0;
+            var o = b * stride;
+            var d = 0;
+            for (; d + 2 <= size; d += 2)
+            {
+                var x = System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref input, d));
+                var y = System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref input, d + 1));
+                var at = (nuint)(o + d * W);
+                a0 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at), a0);
+                a1 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + (nuint)stride), a1);
+                a2 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + (nuint)(2 * stride)), a2);
+                a3 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + (nuint)(3 * stride)), a3);
+                c0 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(y, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + W), c0);
+                c1 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(y, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + W + (nuint)stride), c1);
+                c2 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(y, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + W + (nuint)(2 * stride)), c2);
+                c3 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(y, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + W + (nuint)(3 * stride)), c3);
+            }
+            for (; d < size; d++)
+            {
+                var x = System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref input, d));
+                var at = (nuint)(o + d * W);
+                a0 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at), a0);
+                a1 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + (nuint)stride), a1);
+                a2 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + (nuint)(2 * stride)), a2);
+                a3 = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(x, System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, at + (nuint)(3 * stride)), a3);
+            }
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(a0 + c0, ref output, (nuint)(b * W));
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(a1 + c1, ref output, (nuint)((b + 1) * W));
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(a2 + c2, ref output, (nuint)((b + 2) * W));
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(a3 + c3, ref output, (nuint)((b + 3) * W));
+        }
+        for (; b < _blocks; b++)
+        {
+            var a = System.Runtime.Intrinsics.Vector256<float>.Zero;
+            var o = b * stride;
+            for (var d = 0; d < size; d++)
+                a = System.Runtime.Intrinsics.X86.Fma.MultiplyAdd(System.Runtime.Intrinsics.Vector256.Create(System.Runtime.CompilerServices.Unsafe.Add(ref input, d)),
+                    System.Runtime.Intrinsics.Vector256.LoadUnsafe(ref packed, (nuint)(o + d * W)), a);
+            System.Runtime.Intrinsics.Vector256.StoreUnsafe(a, ref output, (nuint)(b * W));
+        }
+    }
+
+    void SumsPortable(float[] vector, float[] scratch)
+    {
+        var size = _size;
+        var stride = size * Width;
+        ref var packed = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(_packed);
+        for (var b = 0; b < _blocks; b++)
+        {
+            Vector<float> a = default, c = default;
+            var o = b * stride;
+            var d = 0;
+            for (; d + 2 <= size; d += 2)
+            {
+                a += new Vector<float>(vector[d]) * Vector.LoadUnsafe(ref packed, (nuint)(o + d * Width));
+                c += new Vector<float>(vector[d + 1]) * Vector.LoadUnsafe(ref packed, (nuint)(o + (d + 1) * Width));
+            }
+            for (; d < size; d++) a += new Vector<float>(vector[d]) * Vector.LoadUnsafe(ref packed, (nuint)(o + d * Width));
+            (a + c).CopyTo(scratch, b * Width);
         }
     }
 }
@@ -507,6 +777,38 @@ internal static class VoiceMatcher
         if (bestVoice is null) return new VoiceMatch(null, null, 0, 0);
         if (against is not null && against.TryGetValue(bestVoice.Id, out var own) && own.Count > 0)
             second = Math.Max(second, VoiceMath.Score(vector, own, VoiceScoring.Max));
+        var lead = double.IsNegativeInfinity(second) ? 1 : best - second;
+        var recognized = best >= bestVoice.MinSimilarity - 1e-9 && lead >= bestVoice.Margin - 1e-9;
+        return new VoiceMatch(recognized ? bestId : null, bestId, best, lead);
+    }
+
+    /// <summary>M2: <see cref="Match(float[], IReadOnlyList{VoiceModel}, IReadOnlyList{float[]}, VoiceScoring, IReadOnlyDictionary{Guid, IReadOnlyList{float[]}}?)"/>
+    /// with the rejections laid out for speed (<see cref="FingerprintSet"/>), giving the same answer to the last digit; the centroids
+    /// are compared as before. <paramref name="scratch"/> holds at least the longest set's <see cref="FingerprintSet.ScratchLength"/>.</summary>
+    public static VoiceMatch Match(float[] vector, IReadOnlyList<VoiceModel> voices, FingerprintSet others, IReadOnlyDictionary<Guid, FingerprintSet>? against,
+        float[] scratch, double? othersMax = null)
+    {
+        Guid? bestId = null;
+        var best = double.NegativeInfinity;
+        var second = double.NegativeInfinity;
+        VoiceModel? bestVoice = null;
+        foreach (var voice in voices)
+        {
+            if (voice.References.Count < VoiceRules.MinReferences) continue;
+            var score = VoiceMath.Dot(vector, voice.Centroid);
+            if (score > best)
+            {
+                second = best;
+                best = score;
+                bestId = voice.Id;
+                bestVoice = voice;
+            }
+            else if (score > second) second = score;
+        }
+        if (others.Count > 0) second = Math.Max(second, othersMax ?? others.Max(vector, scratch));
+        if (bestVoice is null) return new VoiceMatch(null, null, 0, 0);
+        if (against is not null && against.TryGetValue(bestVoice.Id, out var own) && own.Count > 0)
+            second = Math.Max(second, own.Max(vector, scratch));
         var lead = double.IsNegativeInfinity(second) ? 1 : best - second;
         var recognized = best >= bestVoice.MinSimilarity - 1e-9 && lead >= bestVoice.Margin - 1e-9;
         return new VoiceMatch(recognized ? bestId : null, bestId, best, lead);

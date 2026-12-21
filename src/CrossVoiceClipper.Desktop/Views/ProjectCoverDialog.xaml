@@ -1,0 +1,102 @@
+<Window x:Class="CrossVoiceClipper.Desktop.Views.ProjectCoverDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
+        xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
+        Title="{l:Loc Project.Cover.Edit}" Width="840" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True" AllowDrop="True"
+        AutomationProperties.AutomationId="ProjectCoverDialog">
+  <!-- D254 (183 A2): «Editar portada», after CrossVoice Overlay's own panel. The square on the left takes an image (chosen, dropped or
+       pasted) and frames it; the right side shows how it will look, where it comes from and what went wrong. -->
+  <Border Style="{StaticResource Clipper.DialogCard}">
+    <StackPanel>
+      <Grid>
+        <StackPanel>
+          <TextBlock Text="{l:Loc Project.Cover.Edit}" FontSize="{DynamicResource Clipper.DialogTitleSize}" FontWeight="SemiBold"/>
+          <TextBlock x:Name="ProjectName" Style="{StaticResource Clipper.SecondaryText}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+        </StackPanel>
+        <Button Style="{StaticResource Clipper.CaptionButton}" HorizontalAlignment="Right" VerticalAlignment="Top" IsCancel="True" Click="Cancel" ToolTip="{l:Loc Common.Close}">
+          <ui:Icon Data="{x:Static ui:Icons.Close}" Size="20"/>
+        </Button>
+      </Grid>
+      <Border Style="{StaticResource Clipper.Panel}" Padding="16" Margin="0,16,0,0">
+        <Grid MinHeight="326">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <StackPanel Width="250">
+            <Border x:Name="Stage" Width="250" Height="250" CornerRadius="8" Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1"
+                    Focusable="True" FocusVisualStyle="{StaticResource Clipper.FocusVisual}" AutomationProperties.Name="{l:Loc Cover.Frame}" AutomationProperties.HelpText="{l:Loc Cover.Hint}"
+                    AutomationProperties.AutomationId="CoverStage"
+                    MouseLeftButtonDown="StagePress" MouseMove="StageMove" MouseLeftButtonUp="StageRelease" LostMouseCapture="StageLost" MouseWheel="StageWheel" KeyDown="StageKey">
+              <Grid Width="248" Height="248">
+                <Grid.Clip><RectangleGeometry Rect="0,0,248,248" RadiusX="7" RadiusY="7"/></Grid.Clip>
+                <!-- No image yet: where to drop one. -->
+                <Grid x:Name="Empty">
+                  <Rectangle Stroke="{DynamicResource Clipper.Secondary}" StrokeThickness="1.5" StrokeDashArray="4 3" RadiusX="6" RadiusY="6" Margin="8"/>
+                  <StackPanel VerticalAlignment="Center" Margin="24,0">
+                    <ui:Icon Data="{x:Static ui:Icons.Image}" Foreground="{DynamicResource Clipper.Accent}" Size="38" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{l:Loc Cover.Drop}" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    <TextBlock Text="{l:Loc Cover.Formats}" Style="{StaticResource Clipper.SmallSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                  </StackPanel>
+                </Grid>
+                <Border x:Name="Backdrop" Background="{DynamicResource Clipper.CoverBackdrop}" Visibility="Collapsed">
+                  <Canvas ClipToBounds="True"><Image x:Name="Picture" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/></Canvas>
+                </Border>
+                <Border x:Name="DropMark" BorderBrush="{DynamicResource Clipper.Accent}" BorderThickness="2" CornerRadius="7" Background="#3058A6FF" Visibility="Collapsed" IsHitTestVisible="False"/>
+              </Grid>
+            </Border>
+            <StackPanel x:Name="Tools" Margin="0,10,0,0" Visibility="Collapsed">
+              <DockPanel>
+                <TextBlock Text="{l:Loc Cover.Zoom}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Slider x:Name="ZoomSlider" Style="{StaticResource Clipper.Slider}" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1" ValueChanged="ZoomMoved"
+                        AutomationProperties.Name="{l:Loc Cover.Zoom}" AutomationProperties.AutomationId="CoverZoom"/>
+              </DockPanel>
+              <Button x:Name="Whole" Style="{StaticResource Clipper.Compact}" Content="{l:Loc Cover.Whole}" Click="ShowWhole" HorizontalAlignment="Left" Margin="0,8,0,0"
+                      AutomationProperties.AutomationId="CoverWhole"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="24,0,0,0">
+            <TextBlock Text="{l:Loc Cover.LooksLike}" Style="{StaticResource Clipper.SmallSecondary}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <Border Background="{DynamicResource Clipper.Window}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="8" Padding="14,12"
+                    AutomationProperties.AutomationId="CoverPreview">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <ui:Cover x:Name="Initials" Size="96"/>
+                <Border x:Name="Look" Width="96" Height="96" CornerRadius="4" Background="{DynamicResource Clipper.CoverBackdrop}" Visibility="Collapsed">
+                  <Border CornerRadius="4" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Border.Background><ImageBrush x:Name="LookBrush" Stretch="Uniform" ViewboxUnits="RelativeToBoundingBox"/></Border.Background>
+                  </Border>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="LookName" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="62"/>
+                  <TextBlock x:Name="LookMeta" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <TextBlock x:Name="SourceText" Style="{StaticResource Clipper.SecondaryText}" Margin="0,12,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="CoverSource"/>
+            <TextBlock x:Name="StateText" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.AutomationId="CoverState"/>
+            <ui:ErrorTextBlock x:Name="ErrorText" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="CoverError"/>
+            <TextBlock Text="{l:Loc Cover.Help}" Style="{StaticResource Clipper.SmallMuted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            <Button x:Name="Choose" Style="{StaticResource Clipper.Compact}" Click="ChooseFile" HorizontalAlignment="Left" Margin="0,14,0,0" AutomationProperties.AutomationId="CoverChoose">
+              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Image}" Size="15" Margin="0,0,8,0"/><TextBlock x:Name="ChooseText"/></StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid Margin="0,18,0,0">
+        <Button x:Name="RemoveButton" Style="{StaticResource Clipper.Danger}" Click="RemoveCover" HorizontalAlignment="Left" Visibility="Collapsed" AutomationProperties.AutomationId="CoverRemove">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Foreground="{DynamicResource Clipper.Error}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Cover.Remove}"/></StackPanel>
+        </Button>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Content="{l:Loc Common.Cancel}" Click="Cancel" Margin="0,0,10,0"/>
+          <Button x:Name="Save" Style="{StaticResource Clipper.Primary}" IsDefault="True" IsEnabled="False" Click="SaveCover" AutomationProperties.AutomationId="CoverSave">
+            <StackPanel Orientation="Horizontal">
+              <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
+              <TextBlock Text="{l:Loc Cover.Save}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>

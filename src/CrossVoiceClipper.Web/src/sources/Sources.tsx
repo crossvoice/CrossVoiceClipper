@@ -5,7 +5,10 @@
 // says how to add it; Ctrl+V with a link opens «Añadir fuente» on it. D235 (170 C): an unfolded folder has a filter («Todos · En la
 // carpeta · Ya no están · Excluidos»), a check box per episode (Shift+click takes a range) and, with a selection, a bar with its counts
 // and «Mantener y no avisar más», «Excluir del proyecto…» (or «Incluir de nuevo») and «Quitar del proyecto…».
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// M2 (D248, 178 B): a folder of more than 200 files opens folded, and unfolded it draws only the files in view (windowing.ts), with the
+// same filter, check boxes, select-all and Shift+click; while the project's work is paused a file stopped or not copied yet says «En pausa»
+// with an amber dot, and a folder not fully prepared says «En pausa · N de M».
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, upload } from '../api';
 import { useShell } from '../App';
 import { Bar, Button, Pill } from '../components';
@@ -18,6 +21,7 @@ import { errorHelp, errorTitle, number, plural, t, tf, useLanguage } from '../i1
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { MoreMenu } from '../menu';
+import { drawnRows, RowHeights } from '../windowing';
 import { AddSourceDialog, MediaExtensions, skippedNotice, type PendingTracks } from './AddSourceDialog';
 import { SourceDetail } from './Detail';
 import { LanguageSelect } from './LanguageSelect';
@@ -30,6 +34,40 @@ import {
 type Live = { progress?: number; stage?: PreparationState; stagePercent?: number };
 /** D235: what an unfolded folder lists. */
 type Filter = 'all' | 'inFolder' | 'gone' | 'excluded';
+
+/** M2: a folder with more files than this opens folded, and its list is drawn only around what is in view. */
+const FoldAbove = 200;
+/** How far beyond the visible part of the table a long folder's files are drawn, and a file row's height until rows were drawn. */
+const OverscanPx = 500;
+const FileRowEstimatePx = 46;
+
+/** What a source's row says about all its files, worked out once per read of the sources (a folder can hold thousands). */
+type Summary = {
+  hasFailures: boolean; anyPreparation: boolean; prepared: number; ready: number; duration: number | null; hasLanguage: boolean;
+  anyDoubtful: boolean; counts: Record<Filter, number>; voices: { names: string; unrecognizedMs: number };
+};
+
+function summarize(source: SourceDto): Summary {
+  let hasFailures = false, anyPreparation = false, prepared = 0, ready = 0, anyDuration = false, duration = 0, anyAudio = false, anyDoubtful = false;
+  const counts: Record<Filter, number> = { all: 0, inFolder: 0, gone: 0, excluded: 0 };
+  for (const i of source.items) {
+    const preparing = inPreparation(i);
+    if (i.state === 'Failed' || (preparing && i.preparation === 'Failed')) hasFailures = true;
+    if (preparing) { anyPreparation = true; if (i.preparation === 'Prepared') prepared++; }
+    if (i.state === 'Ready') ready++;
+    if (i.durationMs !== null) { anyDuration = true; duration += i.durationMs; }
+    if (i.audioPath !== null) anyAudio = true;
+    if (i.language.doubtful) anyDoubtful = true;
+    counts.all++;
+    if (shows('inFolder', i)) counts.inFolder++;
+    if (shows('gone', i)) counts.gone++;
+    if (shows('excluded', i)) counts.excluded++;
+  }
+  return {
+    hasFailures, anyPreparation, prepared, ready, duration: anyDuration ? duration : null, hasLanguage: anyAudio || source.language !== null,
+    anyDoubtful, counts, voices: heard(source.items),
+  };
+}
 
 function shows(filter: Filter, item: SourceItemDto): boolean {
   if (filter === 'inFolder') return !item.gone && !item.excluded;
@@ -87,6 +125,12 @@ function isMedia(name: string): boolean {
 /** A file's state cell (41 B with 53 A): a green pill when ready or prepared, a red one when it failed, a bar while it downloads,
  * copies, transcribes or analyzes, and a line with a dot otherwise. */
 function StateCell({ item, live, toolsReady }: { item: SourceItemDto; live: Live | undefined; toolsReady: boolean }) {
+  // M2 (178 B): the project's work is paused and this file was stopped or not copied yet.
+  if (item.paused) return (
+    <div className="stack" style={{ gap: 3 }} data-testid="SourceState" data-state={item.state} data-paused="true">
+      <span className="row small secondary" style={{ gap: 7 }} data-testid="SourceItemPaused"><span className="dotc" style={{ background: 'var(--warning)' }} />{t('Sources.Item.Paused')}</span>
+    </div>
+  );
   const stage = live?.stage ?? item.preparation;
   const preparing = item.state === 'Ready' && stage !== 'NotReady';
   const text = itemState(item, toolsReady, stage);
@@ -115,8 +159,7 @@ function StateCell({ item, live, toolsReady }: { item: SourceItemDto; live: Live
   );
 }
 
-function Voices({ items }: { items: SourceItemDto[] }) {
-  const value = heard(items);
+function Voices({ items, value = heard(items) }: { items: SourceItemDto[]; value?: { names: string; unrecognizedMs: number } }) {
   const extra = unrecognized(value);
   return (
     <span className="ellipsis small" title={value.names || undefined}>
@@ -125,7 +168,7 @@ function Voices({ items }: { items: SourceItemDto[] }) {
   );
 }
 
-export function SourcesTab({ projectId, onCountChanged }: { projectId: string; onCountChanged: () => void }) {
+export function SourcesTab({ projectId, workPaused, onCountChanged }: { projectId: string; workPaused: boolean; onCountChanged: () => void }) {
   useLanguage();
   const shell = useShell();
   const { generation } = useConnection();
@@ -153,11 +196,28 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
   const dialogOpen = useRef(false);
   const refreshing = useRef<Promise<void> | null>(null);
   const again = useRef(false);
+  // M2: the table's scroll, and for each long unfolded folder where its files start in it and how tall they were drawn.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ top: 0, height: 800 });
+  const [blockTops, setBlockTops] = useState<Record<string, number>>({});
+  const fileHeights = useRef(new Map<string, RowHeights>());
+  // Moves when a drawn file's height changed, so the spacers follow.
+  const [measured, setMeasured] = useState(0);
+  const heightsOf = (id: string) => { let h = fileHeights.current.get(id); if (!h) { h = new RowHeights(); fileHeights.current.set(id, h); } return h; };
+  // A long folder's offsets, kept while its list and its drawn heights stay (a scroll draws the table again).
+  const offsetCache = useRef(new Map<string, { shown: SourceItemDto[]; measured: number; offsets: Float64Array }>());
+  const offsetsOf = (id: string, shown: SourceItemDto[]) => {
+    const kept = offsetCache.current.get(id);
+    if (kept && kept.shown === shown && kept.measured === measured) return kept.offsets;
+    const offsets = heightsOf(id).offsets(shown, FileRowEstimatePx);
+    offsetCache.current.set(id, { shown, measured, offsets });
+    return offsets;
+  };
 
   const accept = useCallback((next: ProjectSourcesDto) => {
-    // A new folder opens unfolded the first time it shows.
+    // A new folder opens unfolded the first time it shows, unless it has very many files (M2).
     if (known.current) {
-      const added = next.sources.filter(s => s.kind === 'Folder' && !known.current!.has(s.id)).map(s => s.id);
+      const added = next.sources.filter(s => s.kind === 'Folder' && !known.current!.has(s.id) && s.items.length <= FoldAbove).map(s => s.id);
       if (added.length > 0) setExpanded(current => new Set([...current, ...added]));
     }
     known.current = new Set(next.sources.map(s => s.id));
@@ -222,7 +282,8 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
   const added = (result: SourcesAddedDto) => {
     closeAdding();
     setError(null);
-    setExpanded(current => new Set([...current, ...result.added]));
+    const big = new Set(result.sources.sources.filter(s => s.items.length > FoldAbove).map(s => s.id));
+    setExpanded(current => new Set([...current, ...result.added.filter(id => !big.has(id))]));
     setNotice(skippedNotice(result.skipped));
     accept(result.sources);
     onCountChanged();
@@ -284,7 +345,8 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
   };
   const toggleAll = (source: SourceDto) => {
     const shown = source.items.filter(i => shows(filterOf(source), i));
-    const all = shown.length > 0 && shown.every(i => (selected[source.id] ?? []).includes(i.id));
+    const chosen = new Set(selected[source.id] ?? []);
+    const all = shown.length > 0 && shown.every(i => chosen.has(i.id));
     setSelected(current => ({ ...current, [source.id]: all ? [] : shown.map(i => i.id) }));
     delete anchors.current[source.id];
   };
@@ -375,6 +437,49 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
     return () => window.removeEventListener('paste', paste);
   }, []);
 
+  const summaries = useMemo(() => new Map((data?.sources ?? []).map(source => [source.id, summarize(source)])), [data]);
+  // Each unfolded folder's files as its filter shows them, kept between drawings.
+  const shownLists = useMemo(() => {
+    const lists = new Map<string, SourceItemDto[]>();
+    for (const source of data?.sources ?? []) if (source.kind === 'Folder' && expanded.has(source.id)) lists.set(source.id, source.items.filter(i => shows(filters[source.id] ?? 'all', i)));
+    return lists;
+  }, [data, filters, expanded]);
+
+  // M2: the table's scroll and size, for the long folders' files.
+  const scrolled = useCallback(() => {
+    const element = scroller.current;
+    if (element) setView(v => (v.top === element.scrollTop && v.height === element.clientHeight ? v : { top: element.scrollTop, height: element.clientHeight }));
+  }, []);
+  const hasTable = data !== null && data.sources.length > 0;
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    scrolled();
+    const observer = new ResizeObserver(scrolled);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [hasTable, scrolled]);
+  // After each drawing: where each long folder's files start in the table, and the drawn files' heights.
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const box = element.getBoundingClientRect();
+    const tops: Record<string, number> = {};
+    let changed = false;
+    for (const spacer of element.querySelectorAll<HTMLElement>('tr[data-window-top]')) {
+      const id = spacer.dataset.windowTop!;
+      tops[id] = Math.round(spacer.getBoundingClientRect().top - box.top + element.scrollTop);
+      const rows = element.querySelectorAll<HTMLElement>(`tr[data-window-source="${CSS.escape(id)}"]`);
+      if (heightsOf(id).measure(rows, row => row.dataset.item)) changed = true;
+    }
+    setBlockTops(current => {
+      const keys = Object.keys(tops);
+      return keys.length === Object.keys(current).length && keys.every(k => current[k] === tops[k]) ? current : tops;
+    });
+    if (changed) setMeasured(m => m + 1);
+    scrolled();
+  });
+
   const detailSource = useMemo(() => {
     const source = data?.sources.find(s => s.id === detail) ?? null;
     return source && source.kind !== 'Folder' && source.items[0]?.audioPath ? source : null;
@@ -435,16 +540,15 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
     const single = folder ? null : source.items[0] ?? null;
     const open = folder && expanded.has(source.id);
     const canPreview = !folder && single?.audioPath !== null && single !== null;
-    const hasFailures = source.items.some(i => i.state === 'Failed' || (inPreparation(i) && i.preparation === 'Failed'));
-    const anyPreparation = source.items.some(inPreparation);
-    const prepared = source.items.filter(i => inPreparation(i) && i.preparation === 'Prepared').length;
-    const ready = source.items.filter(i => i.state === 'Ready').length;
+    const summary = summaries.get(source.id) ?? summarize(source);
+    const { hasFailures, anyPreparation, prepared, ready, hasLanguage } = summary;
     const count = anyPreparation ? prepared : ready;
     const folderKind = count === source.items.length ? 'ok' : hasFailures ? 'warn' : 'info';
-    const duration = folder ? (source.items.some(i => i.durationMs !== null) ? source.items.reduce((s, i) => s + (i.durationMs ?? 0), 0) : null) : single?.durationMs ?? null;
-    const hasLanguage = source.items.some(i => i.audioPath !== null) || source.language !== null;
+    // 178 B: while the project's work is paused, a folder not fully prepared says so in amber.
+    const folderPaused = folder && workPaused && count < source.items.length;
+    const duration = folder ? summary.duration : single?.durationMs ?? null;
     const doubtful = !folder && single?.language.doubtful === true;
-    const anyDoubtful = folder && source.items.some(i => i.language.doubtful);
+    const anyDoubtful = folder && summary.anyDoubtful;
     const typeText = source.kind === 'Link' ? linkKind(source.origin) : kindText(source.kind);
     const icon = folder ? 'folder' : source.kind === 'Link' ? 'link' : isAudio(source.origin) ? 'music' : 'film';
     rows.push(
@@ -479,9 +583,11 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
           </span>
         </td>
         <td>{folder
-          ? <Pill kind={folderKind}>{anyPreparation ? tf('Sources.Folder.Prepared', { prepared, total: source.items.length }) : tf('Sources.Folder.Ready', { ready, total: source.items.length })}</Pill>
+          ? folderPaused
+            ? <Pill kind="warn" testId="SourceFolderPaused"><span className="pill-dot" />{tf('Sources.Folder.Paused', { prepared: number(count), total: number(source.items.length) })}</Pill>
+            : <Pill kind={folderKind}>{anyPreparation ? tf('Sources.Folder.Prepared', { prepared: number(prepared), total: number(source.items.length) }) : tf('Sources.Folder.Ready', { ready: number(ready), total: number(source.items.length) })}</Pill>
           : single && <StateCell item={single} live={live[single.id]} toolsReady={toolsReady} />}</td>
-        <td style={{ maxWidth: 260 }}><Voices items={source.items} /></td>
+        <td style={{ maxWidth: 260 }}><Voices items={source.items} value={summary.voices} /></td>
         <td style={{ width: 40 }}>
           <MoreMenu title={t('Sources.Menu.More')} testId="SourceMenu" items={[
             ...(canPreview ? [{ label: t('Sources.Menu.Preview'), icon: 'wave' as const, onClick: () => setDetail(source.id), testId: 'SourceMenuPreview' }] : []),
@@ -494,11 +600,11 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
       </tr>,
     );
     const filter = filterOf(source);
-    const shown = open ? source.items.filter(i => shows(filter, i)) : [];
+    const shown = open ? shownLists.get(source.id) ?? source.items.filter(i => shows(filter, i)) : [];
     const chosen = open ? selectedOf(source) : [];
     const chosenIds = new Set(chosen.map(i => i.id));
     if (open) {
-      const count = (f: Filter) => number(source.items.filter(i => shows(f, i)).length);
+      const count = (f: Filter) => number(summary.counts[f]);
       const segments: [Filter, string, string][] = [
         ['all', tf('Sources.Filter.All', { count: count('all') }), 'SourceFilterAll'],
         ['inFolder', tf('Sources.Filter.InFolder', { count: count('inFolder') }), 'SourceFilterInFolder'],
@@ -524,11 +630,23 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
       );
       if (shown.length === 0) rows.push(<tr key={source.id + '#empty'} className="child"><td colSpan={6}><span className="small muted" style={{ paddingLeft: 52 }}>{t('Sources.Filter.Empty')}</span></td></tr>);
     }
-    for (const item of shown) {
+    // M2: a long folder draws only the files around the view, between two spacers of the height the others take.
+    const windowed = open && shown.length > FoldAbove;
+    let drawn = shown;
+    let below = 0;
+    if (windowed) {
+      const offsets = offsetsOf(source.id, shown);
+      const { first, last } = drawnRows(offsets, view.top - (blockTops[source.id] ?? 0), view.height, OverscanPx);
+      drawn = last >= first ? shown.slice(first, last + 1) : [];
+      below = offsets[shown.length]! - offsets[last + 1]!;
+      rows.push(<tr key={source.id + '#above'} className="child window-spacer" data-window-top={source.id} aria-hidden="true"><td colSpan={6} style={{ height: offsets[first] }} /></tr>);
+    }
+    for (const item of drawn) {
       const fileDoubtful = item.language.doubtful;
       const fileHasLanguage = item.audioPath !== null || item.language.code !== null;
       rows.push(
-        <tr key={item.id} className={'child' + (chosenIds.has(item.id) ? ' picked' : '')} data-testid="SourceFileRow" data-name={item.name}>
+        <tr key={item.id} className={'child' + (chosenIds.has(item.id) ? ' picked' : '')} data-testid="SourceFileRow" data-name={item.name}
+          data-item={item.id} data-window-source={windowed ? source.id : undefined}>
           <td>
             <span className="row" style={{ gap: 8, paddingLeft: 26 }}>
               <input type="checkbox" className="pick" checked={chosenIds.has(item.id)} onChange={() => undefined}
@@ -559,6 +677,7 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
         </tr>,
       );
     }
+    if (windowed) rows.push(<tr key={source.id + '#below'} className="child window-spacer" aria-hidden="true"><td colSpan={6} style={{ height: below }} /></tr>);
     if (chosen.length > 0) rows.push(
       <tr key={source.id + '#bulk'} className="child bulk">
         <td colSpan={6}>
@@ -608,7 +727,7 @@ export function SourcesTab({ projectId, onCountChanged }: { projectId: string; o
           </div>
         </div>
         {uploadRows}
-        <div className="table-scroll">
+        <div className="table-scroll" ref={scroller} onScroll={scrolled} data-testid="SourcesScroll">
           <table className="compact sources-table">
             <thead><tr>
               <th style={{ width: '32%' }}>{t('Sources.Column.Source')}</th><th>{t('Sources.Column.Duration')}</th><th>{t('Sources.Column.Language')}</th>

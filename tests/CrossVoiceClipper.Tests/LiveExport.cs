@@ -10,10 +10,11 @@ namespace CrossVoiceClipper.Tests;
 /// <summary>Live check of S8's exports on a copy of a real project (research/s7-library-editing/copy_owner_project.py),
 /// never part of the normal run: through the Host's pipe, as the Desktop calls it, every built-in profile and a user MP3
 /// profile export the project with the store's real FFmpeg into a folder of the evidence, then export again to show
-/// what a second export writes (D118). The project is never opened, so nothing is prepared or extracted.</summary>
+/// what a second export writes (D118). The project is never opened, so nothing is prepared or extracted. With a PNG as the
+/// last argument the copy takes it as its cover, and only its .cvo is exported, once (D254).</summary>
 static class LiveExport
 {
-    public static async Task<int> RunAsync(string store, string data, string evidence, string projectName)
+    public static async Task<int> RunAsync(string store, string data, string evidence, string projectName, string? cover = null)
     {
         (store, data, evidence) = (Path.GetFullPath(store), Path.GetFullPath(data), Path.GetFullPath(evidence));
         Directory.CreateDirectory(evidence);
@@ -42,11 +43,13 @@ static class LiveExport
             var first = await client.PreviewExportAsync(project.Id, new ExportRequest("wav-48", null));
             var character = first.Characters.OrderByDescending(c => c.Published).First();
             result["project"] = new { project.Name, characters = first.Characters, files = first.Files, first.Pending, first.OtherCategories };
+            if (cover is not null) result["cover"] = (await client.SetProjectCoverAsync(project.Id, await File.ReadAllBytesAsync(cover))).Cover!;
+            (string, Guid?)[] profiles = cover is not null ? [("overlay", character.Id)]
+                : [("overlay", character.Id), ("wav-48", null), ("flac", null), ("opus-ogg", null), (mp3.Id, null), (vorbis.Id, null), (aac.Id, null)];
             var runs = new List<object>();
-            foreach (var (profile, voice) in new (string, Guid?)[]
-                     { ("overlay", character.Id), ("wav-48", null), ("flac", null), ("opus-ogg", null), (mp3.Id, null), (vorbis.Id, null), (aac.Id, null) })
+            foreach (var (profile, voice) in profiles)
             {
-                for (var pass = 1; pass <= 2; pass++)
+                for (var pass = 1; pass <= (cover is null ? 2 : 1); pass++)
                 {
                     var preview = await client.PreviewExportAsync(project.Id, new ExportRequest(profile, voice));
                     var watch = Stopwatch.StartNew();

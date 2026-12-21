@@ -25,7 +25,15 @@ public sealed class Cover : Control
     public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(nameof(Size), typeof(double), typeof(Cover), new PropertyMetadata(96.0, OnSize));
     public static readonly DependencyProperty RadiusProperty = DependencyProperty.Register(nameof(Radius), typeof(CornerRadius), typeof(Cover), new PropertyMetadata(new CornerRadius(4)));
 
+    static readonly DependencyPropertyKey HasImageKey = DependencyProperty.RegisterReadOnly(nameof(HasImage), typeof(bool), typeof(Cover), new PropertyMetadata(false));
+    public static readonly DependencyProperty HasImageProperty = HasImageKey.DependencyProperty;
+    /// <summary>D254 (183 A): the project's cover, in place of the initials; null shows them.</summary>
+    public static readonly DependencyProperty ImageProperty = DependencyProperty.Register(nameof(Image), typeof(ImageSource), typeof(Cover),
+        new PropertyMetadata(null, (d, e) => d.SetValue(HasImageKey, e.NewValue is not null)));
+
     public string? Initials { get => (string?)GetValue(InitialsProperty); set => SetValue(InitialsProperty, value); }
+    public ImageSource? Image { get => (ImageSource?)GetValue(ImageProperty); set => SetValue(ImageProperty, value); }
+    public bool HasImage => (bool)GetValue(HasImageProperty);
     public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
     public CornerRadius Radius { get => (CornerRadius)GetValue(RadiusProperty); set => SetValue(RadiusProperty, value); }
 
@@ -116,9 +124,22 @@ public static class Converters
     public static readonly IValueConverter FalseToVisible = new Lambda(v => v is true ? Visibility.Collapsed : Visibility.Visible);
     public static readonly IValueConverter NotNullToVisible = new Lambda(v => v is null ? Visibility.Collapsed : Visibility.Visible);
     public static readonly IValueConverter NullToVisible = new Lambda(v => v is null ? Visibility.Visible : Visibility.Collapsed);
+    /// <summary>What the Library's clip editor shows from its top to its decision, without the waveform.</summary>
+    const double EditorRows = 314;
+    /// <summary>D254 (182 B): the clip editor's waveform gives height back in a low window, so the decision under it stays in sight. The
+    /// value is the height the editor shows.</summary>
+    public static readonly IValueConverter EditorWaveHeight = new Lambda(v => v is double shown && shown > 0 ? Math.Clamp(shown - EditorRows, 84, 132) : 132.0);
+    /// <summary>D254 (182 B): how high the grid under the clip editor may be, of the height both share: what the editor does not need to show
+    /// its decision, never more than 45 % nor less than its title and two rows; it scrolls past that.</summary>
+    public static readonly IValueConverter CategoryGridHeight = new Lambda(v => v is double side && side > 0 ? Math.Max(110, Math.Min(side * 0.45, side - EditorRows - 132 - 44)) : 110.0);
+    /// <summary>D254 (182 B): the grid's columns for its width, wide enough for a category's name and its count.</summary>
+    public static readonly IValueConverter CategoryGridColumns = new Lambda(v => v is double width ? Math.Clamp((int)(width / 132), 2, 8) : 4);
     public static readonly IValueConverter Not = new Lambda(v => v is not true);
     /// <summary>N2 (163 A): a width's 16:9 height, for the video frame of «Vídeo del momento».</summary>
     public static readonly IValueConverter SixteenByNine = new Lambda(v => v is double width && width > 0 ? width * 9 / 16 : 180.0);
+    /// <summary>M2: a row of a list with a scroll bar of its own reaches under that bar (14 px wide), so its columns line up with the rows
+    /// around the list (a folder's files in Fuentes).</summary>
+    public static readonly IValueConverter UnderScrollBar = new Lambda(v => v is Visibility.Visible ? new Thickness(0, 0, -14, 0) : new Thickness(0));
 
     /// <summary>D224: a card's answer button, hidden while «+ Otro personaje» is a name field (values: IsAdd, IsNaming).</summary>
     public static readonly IMultiValueConverter DeckAnswerVisible = new MultiLambda(v => v is [true, true] ? Visibility.Collapsed : Visibility.Visible);

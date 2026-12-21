@@ -44,6 +44,9 @@ internal sealed record CutRun(Guid ItemId, string PhraseId, string PhraseText, i
 /// a word that is not can still be part of a longer run.</summary>
 internal sealed record InventoryWord(string Key, string Text, int Count, bool Cuttable);
 
+/// <summary>M2: one phrase's share of an inventory (<see cref="Composition.Part"/>).</summary>
+internal sealed record InventoryPart(IReadOnlyList<string> Counted, IReadOnlyList<CutRun> Runs);
+
 /// <summary>A character's inventory: every word it said in the phrases recognized as its own, and its cuttable runs by key, each key with
 /// its takes (the same words cut from different places), best take first.</summary>
 internal sealed record Inventory(IReadOnlyList<InventoryWord> Words, IReadOnlyDictionary<string, IReadOnlyList<CutRun>> Runs)
@@ -356,24 +359,46 @@ internal static class Composition
         CutRule? rule = null)
     {
         if (Built is not null) phrases = phrases.ToList();
+        var peaksCache = new Dictionary<Guid, byte[]?>();
+        var windowsCache = new Dictionary<Guid, SoundWindowsRecord?>();
+        SoundWindowsRecord? Windows(Guid item)
+        {
+            if (!windowsCache.TryGetValue(item, out var windows)) windowsCache[item] = windows = windowsOf?.Invoke(item);
+            return windows;
+        }
+        var inventory = Merge(phrases.Select(phrase =>
+        {
+            if (!peaksCache.TryGetValue(phrase.ItemId, out var peaks)) peaksCache[phrase.ItemId] = peaks = peaksOf(phrase.ItemId);
+            return Part(phrase, peaks, maxMs, () => Windows(phrase.ItemId), rule);
+        }));
+        Built?.Invoke((IReadOnlyList<InventoryPhrase>)phrases, inventory);
+        return inventory;
+    }
+
+    /// <summary>M2: what one phrase gives its character's inventory: the words it counts and the runs cut from it. It depends only on
+    /// the phrase, its file's peaks and sound windows, so it is kept while the file stays as it was prepared, and an inventory that
+    /// changes by a phrase or two is put together again without cutting every other phrase again.</summary>
+    public static InventoryPart Part(InventoryPhrase phrase, byte[]? peaks, long maxMs, Func<SoundWindowsRecord?> windows, CutRule? rule = null)
+    {
+        var words = phrase.Words.Where(w => WordKey(w.Text).Length > 0).ToList();
+        var counted = words.Select(w => WordKey(w.Text)).Where(key => key.Any(char.IsLetter)).ToList();
+        if (peaks is null || words.Count == 0) return new InventoryPart(counted, []);
+        var clean = phrase with { Words = words };
+        return new InventoryPart(counted, Runs(clean, Boundaries(clean, peaks, rule), maxMs, peaks, windows()).ToList());
+    }
+
+    /// <summary>An inventory from its phrases' parts, in the phrases' order: the words with their counts, and each run's takes best
+    /// first.</summary>
+    public static Inventory Merge(IEnumerable<InventoryPart> parts)
+    {
         var counts = new Dictionary<string, (string Text, int Count)>();
         var cuttable = new HashSet<string>();
         var runs = new Dictionary<string, List<CutRun>>();
-        var peaksCache = new Dictionary<Guid, byte[]?>();
-        var windowsCache = new Dictionary<Guid, SoundWindowsRecord?>();
-        foreach (var phrase in phrases)
+        foreach (var part in parts)
         {
-            var words = phrase.Words.Where(w => WordKey(w.Text).Length > 0).ToList();
-            foreach (var w in words.Where(w => WordKey(w.Text).Any(char.IsLetter)))
-            {
-                var key = WordKey(w.Text);
+            foreach (var key in part.Counted)
                 counts[key] = counts.TryGetValue(key, out var c) ? (c.Text, c.Count + 1) : (key, 1);
-            }
-            if (!peaksCache.TryGetValue(phrase.ItemId, out var peaks)) peaksCache[phrase.ItemId] = peaks = peaksOf(phrase.ItemId);
-            if (peaks is null || words.Count == 0) continue;
-            var clean = phrase with { Words = words };
-            if (!windowsCache.TryGetValue(phrase.ItemId, out var windows)) windowsCache[phrase.ItemId] = windows = windowsOf?.Invoke(phrase.ItemId);
-            foreach (var run in Runs(clean, Boundaries(clean, peaks, rule), maxMs, peaks, windows))
+            foreach (var run in part.Runs)
             {
                 (runs.TryGetValue(run.Key, out var list) ? list : runs[run.Key] = []).Add(run);
                 // A word is cuttable when it can be cut on its own: both its edges on a pause (157 C dims the others).
@@ -383,9 +408,7 @@ internal static class Composition
         var ordered = runs.ToDictionary(r => r.Key, r => (IReadOnlyList<CutRun>)r.Value.OrderByDescending(x => x.Clean).ThenByDescending(x => x.Probability).ThenBy(x => x.ItemId).ThenBy(x => x.StartMs).ToList());
         var list2 = counts.Select(c => new InventoryWord(c.Key, c.Value.Text, c.Value.Count, cuttable.Contains(c.Key)))
             .OrderBy(w => w.Key, StringComparer.Create(CultureInfo.InvariantCulture, true)).ToList();
-        var inventory = new Inventory(list2, ordered);
-        Built?.Invoke((IReadOnlyList<InventoryPhrase>)phrases, inventory);
-        return inventory;
+        return new Inventory(list2, ordered);
     }
 
     /// <summary>Experiment (2026-12-12): set only by the live test mode «--live-cut-rule», to read the phrases an inventory was built

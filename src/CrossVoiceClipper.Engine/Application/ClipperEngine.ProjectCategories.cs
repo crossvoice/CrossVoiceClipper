@@ -88,6 +88,19 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>D251: the project's «Igualar el volumen de los clips»; null follows Ajustes (as noise reduction, D14). The Library hears
+    /// the change at once and the next export writes the files again.</summary>
+    public ProjectCategoriesDto SetProjectLevel(Guid id, bool? level)
+    {
+        lock (_sync)
+        {
+            var project = Readable(Find(RequireRoot(), id));
+            ProjectStore.WriteSetting(project.Folder, LevelKey, level is bool on ? (on ? "true" : "false") : null);
+            Raise(HostEventKinds.ProjectsChanged);
+            return Categories(Reread(project));
+        }
+    }
+
     /// <summary>N2: the project's automatic composition; null follows Ajustes (D212, as noise reduction, D14).</summary>
     public ProjectCategoriesDto SetProjectComposition(Guid id, bool? composition)
     {
@@ -135,6 +148,7 @@ public sealed partial class ClipperEngine
             var invariant = CultureInfo.InvariantCulture;
             _app.Set(
                 (AppStore.KeyNoiseReduction, value.NoiseReduction ? "true" : "false"),
+                (AppStore.KeyLevelVolume, value.LevelVolume ? "true" : "false"),
                 (AppStore.KeyVoiceMinSimilarity, Math.Round(value.VoiceMinSimilarity, 2).ToString("0.00", invariant)),
                 (AppStore.KeyVoiceMargin, Math.Round(value.VoiceMargin, 2).ToString("0.00", invariant)),
                 (AppStore.KeyClipMaxSeconds, value.ClipMaxSeconds.ToString(invariant)),
@@ -181,7 +195,8 @@ public sealed partial class ClipperEngine
             _app.Get(AppStore.KeyComposition) is { } composition ? composition == "true" : ProcessingLimits.DefaultComposition,
             _app.Get(AppStore.KeyComposerNotice) == "true",
             int.TryParse(_app.Get(AppStore.KeyCompositionPerCategory), NumberStyles.Integer, invariant, out var perCategory)
-                ? Math.Max(ProcessingLimits.CompositionPerCategoryLow, perCategory) : ProcessingLimits.DefaultCompositionPerCategory);
+                ? Math.Max(ProcessingLimits.CompositionPerCategoryLow, perCategory) : ProcessingLimits.DefaultCompositionPerCategory,
+            _app.Get(AppStore.KeyLevelVolume) is { } level ? level == "true" : ProcessingLimits.DefaultLevelVolume);
     }
 
     /// <summary>The template proposed for the next project: the last one used, while it still
@@ -230,7 +245,8 @@ public sealed partial class ClipperEngine
         }
         return new ProjectCategoriesDto(project.Id, TemplateInfo(link, template), items,
             ProjectStore.ReadNoiseReduction(project.Folder), ReadProcessing().NoiseReduction,
-            CompositionOverride(project.Folder), ReadProcessing().Composition);
+            CompositionOverride(project.Folder), ReadProcessing().Composition,
+            LevelOverride(project.Folder), ReadProcessing().LevelVolume);
     }
 
     /// <summary>Every template, by id, for a list of projects.</summary>

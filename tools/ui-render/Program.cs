@@ -55,6 +55,16 @@ static class Program
         var d235 = args.Contains("--d235");
         // M1 (D247): «--m1» renders 172 A, 173 A, 174 B and 175 A with the real catalog on a fake RTX 3070 with 8 GB.
         var m1 = args.Contains("--m1");
+        // M2 (D249): «--m2» renders 176 D, 177 A, 178 B and 179 A with B, and checks the Library with 70.000 clips and Fuentes' big folder.
+        var m2 = args.Contains("--m2");
+        // M3 (D251): «--m3» renders 180 A: the switch in Ajustes, the project's choice and the Library's chip.
+        var m3 = args.Contains("--m3");
+        // M4 (D254): «--m4» renders 182 B (the Library's grid and decision), 183 A (a project's cover) and 184 A (the cover in the .cvo).
+        // «--es» or «--en» renders one language, so both can run at the same time into the same folder.
+        var m4 = args.Contains("--m4");
+        // M5 (D253): «--m5» renders 185 A and 186 A, a project duplicated by parts; it takes «--es» or «--en» too.
+        var m5 = args.Contains("--m5");
+        string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English] : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/CrossVoiceClipper.Desktop;component/Theme/{name}.xaml") });
@@ -77,6 +87,10 @@ static class Program
                 else if (n1) code = await new Renderer(output).RunOrderAsync();
                 else if (d235) code = await new Renderer(output).RunSourcesGoneAsync();
                 else if (m1) code = await new Renderer(output).RunRecommendedModelAsync();
+                else if (m2) code = await new Renderer(output).RunLargeProjectsAsync();
+                else if (m3) code = await new Renderer(output).RunLevelAsync();
+                else if (m4) code = await new Renderer(output).RunGridAndCoversAsync(languages);
+                else if (m5) code = await new Renderer(output).RunDuplicateAsync(languages);
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

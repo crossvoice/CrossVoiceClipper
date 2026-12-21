@@ -52,6 +52,10 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('SettingsClipSecondsText')).toHaveText('20 s');
       await page.locator('.toggle-row').filter({ has: page.getByTestId('SettingsNoiseReduction') }).click();
       await expect(page.getByTestId('SettingsNoiseReduction')).not.toBeChecked();
+      // D251 (180 A1): «Igualar el volumen de los clips», on by default.
+      await expect(page.getByTestId('SettingsLevelVolume')).toBeChecked();
+      await page.locator('.toggle-row').filter({ has: page.getByTestId('SettingsLevelVolume') }).click();
+      await expect(page.getByTestId('SettingsLevelVolume')).not.toBeChecked();
       await shot(page, `35B-processing-${language}`);
       await page.waitForTimeout(800);
       await page.reload();
@@ -59,6 +63,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('SettingsClipSecondsText')).toHaveText('20 s');
       await expect(page.getByTestId('StrictnessSummary')).toContainText('50');
       await expect(page.getByTestId('SettingsNoiseReduction')).not.toBeChecked();
+      await expect(page.getByTestId('SettingsLevelVolume')).not.toBeChecked();
 
       // D152: the library changes from Ajustes; Projects' panel only opens it.
       await page.getByTestId('NavProjects').click();

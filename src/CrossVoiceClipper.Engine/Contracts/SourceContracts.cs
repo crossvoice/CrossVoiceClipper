@@ -56,7 +56,9 @@ public sealed record SourceItemDto(
     bool Gone = false,
     bool GoneKept = false,
     // D235: excluded from the project: not prepared, extracted or recognized again, not copied again; its phrases and clips stay.
-    bool Excluded = false);
+    bool Excluded = false,
+    // M2 (178 B): the project's work is paused and this file was stopped or had not been copied yet («En pausa»).
+    bool Paused = false);
 
 /// <summary>S9 (D129, D131): an audio track of a file as ffprobe reads it. <see cref="Index"/> counts the file's audio tracks
 /// from 0; <see cref="Language"/> is the file's tag (ISO 639-2, such as «eng» or «spa»), null when it names none;
@@ -78,6 +80,14 @@ public sealed record TrackProbeRequest(SourceKind Kind, IReadOnlyList<string> Pa
 /// <see cref="WithTracks"/> of them bring several. When every one of those has the same tracks, <see cref="Tracks"/> lists them
 /// (chosen by number); when they differ, <see cref="Languages"/> lists each language with how many files bring it (chosen by
 /// language). <see cref="Sample"/> is the file «Escuchar» plays from. Nothing to ask when <see cref="WithTracks"/> is 0.</summary>
+/// <summary>M2 (176 D, 177 A): a folder about to be added, counted before anything is added: its audio and video files and their
+/// bytes, and why it would be refused: <see cref="ErrorCodes.SourceFolderTooLarge"/> above <see cref="Limit"/> files, or
+/// <see cref="ErrorCodes.SourceFolderInLibrary"/> inside Clipper's library, with <see cref="Project"/> the project whose folder it
+/// is (null for the library's own folder).</summary>
+public sealed record SourceFolderCheckDto(string Path, string Name, int Files, long Bytes, int Limit, string? Problem, string? Project);
+
+public sealed record SourceFolderCheckRequest(string Path);
+
 public sealed record TrackProbeDto(int Files, int WithTracks, IReadOnlyList<AudioTrackDto> Tracks, IReadOnlyList<TrackLanguageDto> Languages, string? Sample,
     long SampleDurationMs = 0);
 

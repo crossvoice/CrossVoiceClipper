@@ -14,7 +14,7 @@ import { t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { BusyBar, ModelNote, ModelsBanner, RemoveModelDialog, ToneBar, toneColor } from '../models/parts';
 import {
-  activateLlm, chooseGpu, importLlm, loadLlm, refreshModels, releaseLlm, retryModels, startModelsIfNeeded, useModels, type Report,
+  activateLlm, chooseExtraMemory, chooseGpu, importLlm, loadLlm, refreshModels, releaseLlm, retryModels, startModelsIfNeeded, useModels, type Report,
 } from '../models/state';
 import { modelsView, type CardView, type ModelsView, type RowView, type StripView } from '../models/view';
 
@@ -162,6 +162,25 @@ function ActiveStrip({ view, strip, report }: { view: ModelsView; strip: StripVi
         )}
         {strip.showRetry && <Button icon="refresh" onClick={load} disabled={!strip.canLoad} testId="RetryLoadLlm">{t('Banner.Retry')}</Button>}
       </div>
+      {/* M1 (202 A, D259): the system memory for what the model has already read, used from its next load. */}
+      {view.extraMemory && (
+        <div className="md-strip-extra" data-testid="ExtraMemory">
+          <Icon name="memory" size={20} color="var(--accent)" />
+          <div className="md-strip-extra-text">
+            <div className="strong">{t('Models.ExtraMemory.Title')}</div>
+            <div className="small secondary" style={{ marginTop: 3 }}>{t('Models.ExtraMemory.Text')}</div>
+          </div>
+          <div>
+            <div className="scale" role="radiogroup" aria-label={t('Models.ExtraMemory.Title')} data-testid="ExtraMemorySteps">
+              {view.extraMemory.steps.map(s => (
+                <button type="button" key={s.mib} role="radio" aria-checked={s.chosen} className={s.chosen ? 'on' : ''} data-testid={'ExtraMemory_' + s.mib}
+                  onClick={() => { void chooseExtraMemory(s.mib, report); }}>{s.label}</button>
+              ))}
+            </div>
+            <div className="small muted" style={{ textAlign: 'right', marginTop: 6 }} data-testid="ExtraMemoryNote">{view.extraMemory.note}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

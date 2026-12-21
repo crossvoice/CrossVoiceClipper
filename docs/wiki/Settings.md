@@ -14,6 +14,12 @@ The interface language, Spanish or English, and also the language clips are tran
 
 Cleans the music and noise behind the voice before a clip is cut. It is **On** by default. Each project can follow it or change it (see below). With it off, clips with background noise wait as doubtful in the Library.
 
+### Even out the volume of clips
+
+Makes every clip sound equally loud, when you listen to it in the Library and when you export it: clips cut quiet are raised and clips cut loud are lowered. Each clip's original audio does not change, so with it off they sound again as they were cut. It is **On** by default and also applies to the clips you already had. Each project can follow it or change it (see below).
+
+After you change it, the next export writes the files again with the new volume and the same names. A `.cvo` you already imported into Overlay does not change until you export it and import it again.
+
 ### Automatic composition
 
 Composes new lines for each character and category when an extraction ends, from runs of words the character really said between pauses. They reach the Library as doubtful and are always marked as composed (see [The Compositor](The-Compositor)). It is **Off** by default, and each project can follow it or change it (see below). The first time you turn it on, Clipper explains what composed lines are before you go on.
@@ -61,6 +67,7 @@ Where every export goes, with a folder per project and another per profile insid
 Open **Models** in the side menu. Models are shared by every project.
 
 - **Active language model**: the model that classifies and translates the phrases, with your graphics card and how much GPU memory it uses. **Load now** loads it in advance (otherwise it loads when an extraction starts) and **Free memory** unloads it, for example before playing a game.
+- **Extra memory**, in the same strip: how much of the PC's memory (RAM) the model may use to avoid reading its instructions again with every batch of phrases. With more memory it classifies a little faster; with less, more RAM stays free for other programs. 1 GB is recommended. More than 1 GB only makes a difference, a small one, when the model doesn't fit entirely on your graphics card. If the model is already loaded, the change applies the next time it loads.
 - **Language model**: one is used at a time. The recommended ones have been tried by the CrossVoice team; select **Download and use** or **Use** to switch. **Remove** deletes a model's copy to free space.
 - **Already have another model?**: **Import model…** uses a `.gguf` language model that is already on your PC. It has not been tried by CrossVoice, so results may vary.
 - **Included with this version of Clipper**: the model engine, the audio models (transcription, voice recognition, special sounds, noise reduction) and the tools that copy audio and download links. They arrive and are updated with each version of Clipper; you don't choose them.
@@ -86,6 +93,8 @@ Clips of a category you switch off are not exported.
 ### Audio
 
 **Background noise reduction** for this project only: **As in Settings**, **On in this project** or **Off in this project**.
+
+**Even out the volume of clips** for this project only, with the same three choices: **As in Settings**, **On in this project** or **Off in this project**.
 
 ### Composition
 

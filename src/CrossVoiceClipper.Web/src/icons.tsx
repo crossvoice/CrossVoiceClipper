@@ -63,6 +63,9 @@ const paths = {
   copy: 'M8,8 h12 v12 h-12 z M16,8 V5 a1,1 0 0 0 -1,-1 H5 a1,1 0 0 0 -1,1 v10 a1,1 0 0 0 1,1 h3',
   layers: 'M12,3 l9,5 l-9,5 l-9,-5 z M3,13 l9,5 l9,-5',
   volume: 'M4,9 h4 l5,-4 v14 l-5,-4 H4 z M16.5,8.5 a5,5 0 0 1 0,7 M19,6 a8.5,8.5 0 0 1 0,12',
+  // D251 (180 A): «Igualar el volumen de los clips», bars under one line.
+  image: 'M5,5 h14 a2,2 0 0 1 2,2 v10 a2,2 0 0 1 -2,2 h-14 a2,2 0 0 1 -2,-2 v-10 a2,2 0 0 1 2,-2 z M7,10 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 M4,17 l5,-4 l3.5,2.5 L16,12 l5,4.5',
+  level: 'M4,20 V10 M9,20 V6 M14,20 V12 M19,20 V8 M2,3 H22',
   clock: 'M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M12,7 v5 l3,2',
   // L3.3: S4's voices, the Desktop's path data.
   mic: 'M9,5 a3,3 0 0 1 6,0 v6 a3,3 0 0 1 -6,0 z M5,11 a7,7 0 0 0 14,0 M12,18 v3',
@@ -72,6 +75,8 @@ const paths = {
   scissors: 'M9,7 a3,3 0 1 1 -6,0 a3,3 0 1 1 6,0 M9,17 a3,3 0 1 1 -6,0 a3,3 0 1 1 6,0 M8.5,8.5 L20,19 M8.5,15.5 L20,5',
   join: 'M4,7 h6 v10 h-6 M20,7 h-6 v10 h6 M10,12 h4',
   skip: 'M6,5 l9,7 l-9,7 z M18,5 v14',
+  // M2 (177 A): Clipper's library, books on a shelf, as the mockups draw it.
+  library: 'M4,4 h4 v16 H4 z M10,4 h4 v16 h-4 z M16.5,4.6 l3.8,-1 l3.2,15.4 l-3.8,1 z',
 } as const;
 
 export type IconName = keyof typeof paths;

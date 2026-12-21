@@ -37,6 +37,15 @@ public static class ErrorCodes
     public const string ProjectCreateFailed = "project.create_failed";
     public const string ProjectRenameBlocked = "project.rename_blocked";
     public const string ProjectDeleteBlocked = "project.delete_blocked";
+    // D254: a project's cover: an image that is not one, a cover that is not there, and one that cannot be saved or removed.
+    public const string ProjectCoverInvalid = "project.cover_invalid";
+    public const string ProjectCoverMissing = "project.cover_missing";
+    public const string ProjectCoverFailed = "project.cover_failed";
+    // M5 (D253): duplicating a project: another one is being duplicated, the disk has no room for the copy, it failed, or it was cancelled.
+    public const string ProjectCopyRunning = "project.copy_running";
+    public const string ProjectCopyNoSpace = "project.copy_no_space";
+    public const string ProjectCopyFailed = "project.copy_failed";
+    public const string ProjectCopyCancelled = "project.copy_cancelled";
 
     public const string RecycleBinTooLarge = "recycle_bin.too_large";
     public const string RecycleBinUnavailable = "recycle_bin.unavailable";
@@ -95,6 +104,9 @@ public static class ErrorCodes
     public const string SourceLanguageFailed = "source.language_failed";
     public const string SourceRemoveBlocked = "source.remove_blocked";
     public const string SourceAudioFailed = "source.audio_failed";
+    // M2 (D249): a folder of more than SourceFolderLimit audio and video files (176 D), or one inside Clipper's library (177 A).
+    public const string SourceFolderTooLarge = "source.folder_too_large";
+    public const string SourceFolderInLibrary = "source.folder_in_library";
     public const string LinkInvalid = "link.invalid";
     public const string LinkUnsupportedSite = "link.unsupported_site";
     public const string LinkPlaylist = "link.playlist";
@@ -186,6 +198,8 @@ public static class ErrorCodes
         LibraryMoveConflict, LibraryMoveFailed, LibraryMovePartial, LibraryNotEnoughSpace,
         ProjectNameEmpty, ProjectNameTooLong, ProjectNameInvalid, ProjectNameTaken, ProjectFolderExists,
         ProjectNotFound, ProjectUnreadable, ProjectDuplicate, ProjectCreateFailed, ProjectRenameBlocked, ProjectDeleteBlocked,
+        ProjectCoverInvalid, ProjectCoverMissing, ProjectCoverFailed,
+        ProjectCopyRunning, ProjectCopyNoSpace, ProjectCopyFailed, ProjectCopyCancelled,
         RecycleBinTooLarge, RecycleBinUnavailable, StorageNewerVersion, StorageFailed,
         ModelsGpuUnavailable, ModelsDiskSpaceInsufficient, ModelsDownloadInterrupted, ModelsDownloadFailed,
         ModelsVerificationFailed, ModelsInstallFailed, ModelsEngineCheckFailed, ModelsNotReady,
@@ -195,7 +209,7 @@ public static class ErrorCodes
         CategoryNameTaken, ProjectLastCategory, ProjectTemplateMissing,
         SourceNotFound, SourcePathInvalid, SourceFileUnsupported, SourceFolderEmpty, SourceNoAudio, SourceDuplicate,
         SourceCopyFailed, SourceDiskFull, SourceOriginUnavailable, SourceToolsMissing, SourceRangeInvalid, SourceRangeNotAllowed,
-        SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
+        SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, SourceFolderTooLarge, SourceFolderInLibrary, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
         PreparationFailed, VoiceVideoNone, VoiceVideoLink, VoiceVideoMissing, VoiceVideoFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipDiskFull, ClipUndoUnavailable,
@@ -227,6 +241,10 @@ public static class EventCodes
     public const string ProjectRecycled = "project.recycled";
     public const string ProjectOpened = "project.opened";
     public const string ProjectDeletedPermanently = "project.deleted_permanently";
+    public const string ProjectCoverSet = "project.cover_set";
+    public const string ProjectCoverRemoved = "project.cover_removed";
+    /// <summary>M5: a project was duplicated; name (the copy), from (the original).</summary>
+    public const string ProjectCopied = "project.copied";
     public const string DiagnosticsPruned = "diagnostics.pruned";
     public const string ModelsProvisioningStarted = "models.provisioning_started";
     public const string ModelsPackageReady = "models.package_ready";
@@ -279,6 +297,9 @@ public static class EventCodes
     public const string ExtractionPaused = "extraction.paused";
     public const string ExtractionResumed = "extraction.resumed";
     public const string ExtractionCancelled = "extraction.cancelled";
+    /// <summary>M2 (178 B): «Pausar» and «Reanudar» in the project banner, for the sources' work and the extraction together.</summary>
+    public const string ProjectWorkPaused = "project.work_paused";
+    public const string ProjectWorkResumed = "project.work_resumed";
     public const string ExtractionDone = "extraction.item_done";
     public const string ExtractionRetried = "extraction.item_retried";
     public const string ExtractionFailedRetried = "extraction.failed_retried";
@@ -337,7 +358,7 @@ public static class EventCodes
     [
         FolderCreated, HostIdleStopped, HostHandedOver, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
         LibraryMoved, LibraryOldCopyLeft, LibraryMoveIncomplete, ProjectCreated, ProjectRenamed,
-        ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, DiagnosticsPruned,
+        ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, ProjectCoverSet, ProjectCoverRemoved, ProjectCopied, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,
         ModelsLlmActivated, ModelsLlmImported, ModelsLlmRemoved, ModelsLlmLoaded, ModelsLlmReleased,
         ProcessingSettingsChanged, TemplateCreated, TemplateRenamed, TemplateDeleted, TemplateCategoryRemoved,
@@ -346,7 +367,7 @@ public static class EventCodes
         SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, SourceItemsGone, SourceItemsKept, SourceItemsExcluded,
         SourceItemsIncluded, SourceItemsRemoved, LinkToolUpdated,
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged, VoiceMomentCut,
-        SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ExtractionDone,
+        SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ProjectWorkPaused, ProjectWorkResumed, ExtractionDone,
         ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
         CompositionDone, CompositionFailed, ComposedSaved, CompositionRestarted,
         LibraryReextracted, LibraryReextractedVoice, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,

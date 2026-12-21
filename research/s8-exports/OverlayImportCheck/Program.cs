@@ -5,7 +5,9 @@
 //   2. CvoProfile7Package.IdentifyManifestVersion: the manifest version Overlay routes the package by;
 //   3. CvoProfile7Package.InspectRequired (Profile format 8): manifest grammar, membership, hashes and the Profile's
 //      strict decoding;
-//   4. OggAudioCodec.Decode on every audio entry: what Overlay plays.
+//   4. CvoProfile7Package.EvaluateCover (D254), without its image decoder: a cover that passes every check of its bytes stops only at
+//      «CodecUnavailable». The decoder is a process of the installed Overlay, which this tool does not start.
+//   5. OggAudioCodec.Decode on every audio entry: what Overlay plays.
 // The candidate review that follows in Overlay (blocking items such as clips over 10 s) is not run here.
 // usage: dotnet run -- <file.cvo> [<Overlay folder>] [<report.json>]
 
@@ -55,6 +57,17 @@ try
         var complete = result.GetType().GetProperty("CompleteProfile")!.GetValue(result)!;
         report["profileType"] = complete.GetType().FullName;
         report["profile"] = Describe(complete);
+        var evaluation = packageType.GetMethod("EvaluateCover", Internal)!.Invoke(null, [reader, result, null, CancellationToken.None])!;
+        await (Task)evaluation;
+        var evaluated = evaluation.GetType().GetProperty("Result")!.GetValue(evaluation)!;
+        var omission = evaluated.GetType().GetProperty("CoverOmission")!.GetValue(evaluated);
+        var described = complete.GetType().GetProperty("Profile8")?.GetValue(complete);
+        var cover = described?.GetType().GetProperty("Cover")?.GetValue(described);
+        report["cover"] = cover is null ? "none" : new
+        {
+            described = cover.ToString(),
+            bytes = omission?.GetType().GetProperty("Reason")!.GetValue(omission)?.ToString() == "CodecUnavailable" ? "accepted, up to the image decoder" : "refused: " + omission,
+        };
         var decoded = new List<object>();
         var openEntry = reader.GetType().GetMethod("OpenEntry", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!;
         var decode = oggType.GetMethod("Decode", Internal)!;

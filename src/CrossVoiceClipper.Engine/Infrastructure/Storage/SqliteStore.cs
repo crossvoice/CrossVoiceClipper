@@ -36,6 +36,18 @@ internal static class SqliteStore
         }
     }
 
+    /// <summary>M2: a connection for a burst of reads over a large project (its phrases, its inventories' words): SQLite reads the file
+    /// through a memory map and keeps more pages, instead of copying every page it visits. Closed right after, so the map never outlives
+    /// the reads (a mapped file cannot be moved or deleted on Windows).</summary>
+    public static SqliteConnection OpenForReading(string path)
+    {
+        var connection = Open(path, create: false);
+        using var pragma = connection.CreateCommand();
+        pragma.CommandText = "PRAGMA mmap_size = 2147483648; PRAGMA cache_size = -32768;";
+        pragma.ExecuteNonQuery();
+        return connection;
+    }
+
     /// <summary>Applies the pending migrations in order, each in its own transaction. A database
     /// written by a newer Clipper is refused rather than silently downgraded.</summary>
     public static int Migrate(SqliteConnection connection, IReadOnlyList<Migration> migrations, string scope)

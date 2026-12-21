@@ -2,7 +2,7 @@ En la pestaña **Voces** le dices a Clipper quién habla en tus fuentes. Clipper
 
 ![Animación: confirmar voces](images/demo-voces-es.gif)
 
-El panel izquierdo muestra lo que te espera en **POR CONFIRMAR** y tus **PERSONAJES** con su estado.
+El panel izquierdo muestra tus **PERSONAJES** con su estado y, debajo, lo que te espera en **POR CONFIRMAR**.
 
 ## Una fuente con una sola voz
 

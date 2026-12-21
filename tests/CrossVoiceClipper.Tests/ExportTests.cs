@@ -23,11 +23,14 @@ static class ExportTests
         public int GateAfterFiles { get; set; }
         public Exception? Throw { get; set; }
         public List<string> Specs { get; } = [];
+        /// <summary>D251: the gain of every job, in the order they came.</summary>
+        public List<double> Gains { get; } = [];
         public int Encoded;
 
         public async Task EncodeAsync(IReadOnlyList<EncodeJob> jobs, EncodeSpec spec, Action<int>? done, CancellationToken cancellation)
         {
             lock (Specs) Specs.Add(spec.Key);
+            lock (Gains) Gains.AddRange(jobs.Select(j => j.GainDb));
             if (Throw is { } failure) throw failure;
             if (Gate is { } gate && GateAfterFiles == 0) await gate.Task.WaitAsync(cancellation);
             for (var i = 0; i < jobs.Count; i++)
@@ -144,6 +147,8 @@ static class ExportTests
         {
             var (s, _, mando) = Extracted();
             using var _s = s;
+            // D251: the master itself while the project does not level its clips; LevelTests covers a levelled WAV.
+            s.Engine.SetProjectLevel(s.Project, false);
             var preview = s.Engine.PreviewExport(s.Project, new ExportRequest("wav-48", null));
             Assert.True(preview.Blocked is null && preview.Files == 2 && preview.Pending == 2 && preview.Sync is null && preview.Destination == Folder(s, "WAV 48 kHz"),
                 $"two published, two pending stay out: {preview.Files} {preview.Pending} {preview.Blocked}");
@@ -185,7 +190,7 @@ static class ExportTests
             Export(s, "flac", null);
             var folder = Folder(s, "FLAC");
             Assert.True(Audio(folder).SequenceEqual(["Mando_follow1_follow_me_now.flac", "Mando_thanks1_thanks_for_the_help_friend.flac"]), "first export");
-            Assert.True(s.W.Encoder.Specs.Single() == "flac:-:48000", "FLAC at 48 kHz");
+            Assert.True(s.W.Encoder.Specs.Single() == "flac:-:48000:" + ClipLevel.Revision, "FLAC at 48 kHz, levelled (D251)");
             var sameBefore = s.Engine.PreviewExport(s.Project, new ExportRequest("flac", null)).Sync;
             Assert.True(sameBefore is { Added: 0, Changed: 0, Removed: 0, Same: 2, Untouched: 0 }, $"nothing changed yet: {sameBefore}");
             // Approve «Maybe…» as follow: a new file, number 2. Trim «Follow me now»: it keeps number 1. Reject the thanks clip.
@@ -268,7 +273,7 @@ static class ExportTests
                 && preview.Voicelines.Count(v => v.Variants == 0) == active - 2, $"every active category, empty ones too (D121 point 3): {preview.Voicelines.Count} of {active}");
             var run = Export(s, "overlay", mando);
             Assert.True(run.Outcome == ExportOutcome.Done && run.Path == Path.Combine(Folder(s, "CrossVoice Overlay"), "Mando.cvo"), $"done: {run.Error}");
-            Assert.True(s.W.Encoder.Specs.Single() == "opus:96:48000", "Overlay's Opus (D45)");
+            Assert.True(s.W.Encoder.Specs.Single() == "opus:96:48000:" + ClipLevel.Revision, "Overlay's Opus (D45), levelled (D251)");
             var entries = ReadCvo(run.Path);
             Assert.True(entries.Keys.First() == "manifest.json" && entries.ContainsKey("profile.json") && entries.Count == 4, "manifest, profile and two Opus files");
             using var manifest = JsonDocument.Parse(entries["manifest.json"]);
@@ -424,7 +429,9 @@ static class ExportTests
             s.W.Encoder.Ready = false;
             var missing = Export(s, "opus-ogg", null);
             Assert.True(missing.Outcome == ExportOutcome.Failed && missing.Error == ErrorCodes.ExportToolsMissing, $"FFmpeg missing has its own code: {missing.Error}");
-            Assert.Equal(ExportOutcome.Done, Export(s, "wav-48", null).Outcome, "a WAV at 48 kHz needs no FFmpeg");
+            Assert.True(Export(s, "wav-48", null) is { Outcome: ExportOutcome.Failed, Error: ErrorCodes.ExportToolsMissing }, "a levelled WAV needs FFmpeg too (D251)");
+            s.Engine.SetProjectLevel(s.Project, false);
+            Assert.Equal(ExportOutcome.Done, Export(s, "wav-48", null).Outcome, "a WAV at 48 kHz that is not levelled needs no FFmpeg");
         });
 
         t.Add("export review 4: names that come out the same get their position; a name with no Latin letters is its position", () =>

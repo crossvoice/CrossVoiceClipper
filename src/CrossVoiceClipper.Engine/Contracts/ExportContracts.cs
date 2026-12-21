@@ -88,7 +88,9 @@ public sealed record ExportPreviewDto(
     IReadOnlyList<ExportCharacterDto> Characters,
     string? Blocked,
     // A .cvo or a folder exported before to the same place.
-    DateTimeOffset? PreviousUtc);
+    DateTimeOffset? PreviousUtc,
+    // D254 (184 A): the Profile's name in Overlay, for how a .cvo with the project's cover will look there; null for a folder.
+    string? ProfileName = null);
 
 public sealed record ExportVoicelineDto(string CategoryId, string Name, int Variants);
 

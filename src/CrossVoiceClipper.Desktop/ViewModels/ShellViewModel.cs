@@ -56,6 +56,7 @@ public sealed class ShellViewModel : ObservableObject
             ExitConfirmed = true;
             Application.Current.Shutdown();
         }));
+        Covers = new CoverImages(id => Client.ProjectCoverAsync(id));
         Models = new ModelsState(this);
         ModelsPage = new ModelsPageViewModel(this);
         Projects = new ProjectsViewModel(this);
@@ -74,6 +75,8 @@ public sealed class ShellViewModel : ObservableObject
 
     public HostConnection Host { get; }
     public HostClient Client => Host.Client;
+    /// <summary>D254: the projects' covers, read once each.</summary>
+    public CoverImages Covers { get; }
 
     /// <summary>Completes once the first page has its data, or a banner says why it cannot:
     /// the moment the loading screen hands over to the main window.</summary>
@@ -101,6 +104,8 @@ public sealed class ShellViewModel : ObservableObject
 
     /// <summary>Library move progress (done, total, project) for the dialog that started it.</summary>
     public event Action<int, int, string?>? LibraryMoveProgress;
+    /// <summary>M5: how a project being duplicated goes, for the dialog that started it.</summary>
+    public event Action<DuplicateProgress>? DuplicateProgress;
     public event Action? DiagnosticsChanged;
 
     Guid? _openProject;
@@ -474,6 +479,9 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
+    /// <summary>«Abrir la copia» (M5): the copy, once a draft of the open project's Library is let go or kept.</summary>
+    public Task OpenCopyAsync(ProjectDto copy) => LeaveThenAsync(() => _ = OpenProjectAsync(copy));
+
     /// <summary>The last close sent to the Host: an open waits for it, so a quick reopen of the same
     /// project is never closed by a late close (review M6).</summary>
     Task? _closing;
@@ -571,6 +579,8 @@ public sealed class ShellViewModel : ObservableObject
 
     void OnHostEvent(HostEventDto item)
     {
+        // M2 (D248): a project being deleted from its own page follows no event of its own.
+        if (Page is ProjectViewModel { Closed: true } closed && item.Data.GetValueOrDefault("project") == closed.Item.Id.ToString("D")) return;
         switch (item.Kind)
         {
             case HostEventKinds.ProjectsChanged:
@@ -595,6 +605,9 @@ public sealed class ShellViewModel : ObservableObject
                 int.TryParse(item.Data.GetValueOrDefault("done"), out var done);
                 int.TryParse(item.Data.GetValueOrDefault("total"), out var total);
                 LibraryMoveProgress?.Invoke(done, total, item.Data.GetValueOrDefault("project"));
+                break;
+            case HostEventKinds.ProjectDuplicateProgress:
+                if (ViewModels.DuplicateProgress.Of(item) is { } copying) DuplicateProgress?.Invoke(copying);
                 break;
             case HostEventKinds.ModelsChanged:
                 _ = Models.RefreshAsync();
@@ -667,8 +680,9 @@ public sealed class ShellViewModel : ObservableObject
                     int.TryParse(item.Data.GetValueOrDefault("percent"), out var share);
                     preparing.Sources.OnPreparation(prepared, stage, share);
                     preparing.Voices.OnPreparation(prepared, stage);
-                    // S5 (61 A): the Engine gives a preparing file its percentage; the Preparar line follows.
-                    if (preparing.IsExtractionTab) preparing.Extraction.RefreshSoon();
+                    // S5 (61 A): the Engine gives a preparing file its percentage; the Preparar line follows. M2 (178 B): so does the banner's
+                    // «Preparando N de M», on every tab.
+                    if (preparing.IsExtractionTab || preparing.Extraction.ShowsWork) preparing.Extraction.RefreshSoon();
                 }
                 break;
             case HostEventKinds.SourcesProgress:

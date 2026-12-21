@@ -85,6 +85,7 @@ export function ProjectSettings({ projectId, projectName, onProjectChanged, onGo
   const template = data.template;
   const audioValue = data.noiseReductionOverride === null ? 'global' : data.noiseReductionOverride ? 'on' : 'off';
   const compositionValue = data.compositionOverride === null ? 'global' : data.compositionOverride ? 'on' : 'off';
+  const levelValue = data.levelVolumeOverride === null ? 'global' : data.levelVolumeOverride ? 'on' : 'off';
   return (
     <div className="stack" style={{ gap: 0, maxWidth: 1180 }} data-testid="ProjectSettings">
       {noTemplate && (
@@ -151,6 +152,21 @@ export function ProjectSettings({ projectId, projectName, onProjectChanged, onGo
             <option value="global">{tf('Project.Audio.Global', { state: t(data.noiseReductionDefault ? 'Project.Audio.On' : 'Project.Audio.Off') })}</option>
             <option value="on">{t('Project.Audio.ForceOn')}</option>
             <option value="off">{t('Project.Audio.ForceOff')}</option>
+          </select>
+        </div>
+      </div>
+      {/* D251 (180 A2): «Igualar el volumen de los clips» follows Ajustes or is fixed for this project, like noise reduction. */}
+      <div className="panel" style={{ padding: '12px 16px', marginTop: 8 }}>
+        <div className="spread">
+          <div className="row" style={{ gap: 14 }}>
+            <Icon name="level" size={20} color="var(--accent)" />
+            <div><div className="strong">{t('Project.Level.Title')}</div><div className="small secondary" style={{ marginTop: 2 }}>{t('Project.Level.Text')}</div></div>
+          </div>
+          <select className="field" style={{ width: 320 }} value={levelValue} disabled={busy} aria-label={t('Project.Level.Title')} data-testid="ProjectLevelVolume"
+            onChange={e => void run(() => api.setProjectLevel(projectId, e.target.value === 'global' ? null : e.target.value === 'on'))}>
+            <option value="global">{tf('Project.Level.Global', { state: t(data.levelVolumeDefault ? 'Project.Level.On' : 'Project.Level.Off') })}</option>
+            <option value="on">{t('Project.Level.ForceOn')}</option>
+            <option value="off">{t('Project.Level.ForceOff')}</option>
           </select>
         </div>
       </div>

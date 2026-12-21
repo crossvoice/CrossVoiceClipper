@@ -27,13 +27,15 @@ export type ModelsSnapshot = {
   /** The graphics card shown as chosen; a new choice shows at once, before the Host answers. */
   selectedGpu: string | null;
   gpuError: ActionError | null;
+  /** M1 (D259): the extra memory just chosen, shown before the Host answers. */
+  chosenExtraMemory: number | null;
 };
 
 /** Where a failed command is shown: the page's banner (the shell's showError). */
 export type Report = (error: unknown) => void;
 
 let snapshot: ModelsSnapshot = {
-  dto: null, done: 0, total: 0, samples: [], busy: false, importing: false, importError: null, selectedGpu: null, gpuError: null,
+  dto: null, done: 0, total: 0, samples: [], busy: false, importing: false, importError: null, selectedGpu: null, gpuError: null, chosenExtraMemory: null,
 };
 const listeners = new Set<() => void>();
 /** A later refresh or command result is newer: it wins over an older one that answers late. */
@@ -229,6 +231,25 @@ export async function chooseGpu(uuid: string) {
     await refreshModels(true);
   } finally {
     choosingGpu = false;
+  }
+}
+
+/** M1 (D259, 202 A): a value of «Memoria extra»; the Host is told at once, and the model uses it from its next load. */
+export async function chooseExtraMemory(mib: number, report: Report) {
+  if (mib === (snapshot.chosenExtraMemory ?? snapshot.dto?.extraMemoryMib)) return;
+  publish({ chosenExtraMemory: mib });
+  // A later choice is still on its way: its own answer follows.
+  const done = () => { if (snapshot.chosenExtraMemory === mib) publish({ chosenExtraMemory: null }); };
+  try {
+    const mine = ++version;
+    const result = await api.setLlmExtraMemory(mib);
+    if (mine === version) apply(result);
+    else await refreshModels();
+    done();
+  } catch (error) {
+    done();
+    report(error);
+    await refreshModels();
   }
 }
 

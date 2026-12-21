@@ -73,13 +73,16 @@ internal static class MediaFiles
 
     /// <summary>The media files of a folder and its subfolders, in a stable order; hidden and
     /// system files are left out.</summary>
-    public static IReadOnlyList<string> Enumerate(string folder)
+    public static IReadOnlyList<string> Enumerate(string folder, string? skip = null)
     {
         var options = new EnumerationOptions
         {
             RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System,
         };
+        // M2 (177 A): a folder that holds Clipper's library never lists the library's own files.
+        var below = skip is null ? null : Path.EndsInDirectorySeparator(skip) ? skip : skip + Path.DirectorySeparatorChar;
         return Directory.EnumerateFiles(folder, "*", options).Where(IsMedia)
+            .Where(f => below is null || !f.StartsWith(below, StringComparison.OrdinalIgnoreCase))
             .OrderBy(f => Path.GetRelativePath(folder, f), NaturalComparer.Instance).ToList();
     }
 

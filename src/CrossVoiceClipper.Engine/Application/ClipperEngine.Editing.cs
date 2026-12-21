@@ -169,7 +169,7 @@ public sealed partial class ClipperEngine
         {
             ["id"] = clipId, ["fragments"] = produced.Count.ToString(CultureInfo.InvariantCulture), ["audio"] = audioChanged ? "true" : "false",
         });
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([clip.Id, .. next is null ? [] : new[] { next.Id }, .. produced.Select(p => p.Id)]));
         TranslateSoonIfLoaded(produced);
         return Change(projectId, next is null ? [clip.Id] : [clip.Id, next.Id], produced.Select(p => p.Id).ToList());
     }
@@ -297,7 +297,7 @@ public sealed partial class ClipperEngine
         if (clip.State == ClipState.Rejected) return Change(projectId, [clipId], [clipId]);
         Store(projectId, ClipEditKinds.Reject, [clip], [clip with { State = ClipState.Rejected, Reviewed = true }], null);
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipRejected, ClipperException.Arg("id", clipId));
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([clipId]));
         return Change(projectId, [clipId], [clipId]);
     }
 
@@ -310,7 +310,7 @@ public sealed partial class ClipperEngine
         if (clip.State != ClipState.Rejected) return Change(projectId, [clipId], [clipId]);
         Store(projectId, ClipEditKinds.Recover, [clip], [clip with { State = ClipState.Pending, Reviewed = false }], null);
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipRecovered, ClipperException.Arg("id", clipId));
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([clipId]));
         return Change(projectId, [clipId], [clipId]);
     }
 
@@ -342,7 +342,7 @@ public sealed partial class ClipperEngine
             gone = removed.Select(p => p.Id).ToList();
         }
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipUndone, ClipperException.Arg("id", clipId));
-        RaiseClips(projectId);
+        RaiseClips(projectId, ClipSelection.Of([clipId, .. gone, .. restored]));
         return Change(projectId, gone, restored);
     }
 
@@ -461,7 +461,7 @@ public sealed partial class ClipperEngine
             {
                 _extractAttempts.Remove(item.Id);
                 _extractRetryAfter.Remove(item.Id);
-                _consoles.Remove(item.Id);
+                _consoles.Remove((projectId, item.Id));
             }
             queued.Add(item.Id);
         }

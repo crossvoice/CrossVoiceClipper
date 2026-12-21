@@ -283,6 +283,24 @@ public static class HostApp
         });
         api.MapGet("/projects/open", () => engine.GetOpenProject());
         api.MapPut("/projects/{id:guid}/name", (Guid id, ProjectNameRequest request) => engine.RenameProject(id, request.Name));
+        // D254 (183 A): the project's cover; the clients ask with the key of ProjectDto.Cover, so a changed one is read again.
+        api.MapGet("/projects/{id:guid}/cover", (HttpContext context, Guid id) =>
+        {
+            context.Response.Headers.CacheControl = context.Request.Query.ContainsKey("v") ? "private, max-age=86400" : "no-store";
+            return Results.Bytes(engine.GetProjectCover(id), "image/png");
+        });
+        api.MapPut("/projects/{id:guid}/cover", (HttpContext context, Guid id) => engine.SetProjectCoverAsync(id, context.Request.Body, context.RequestAborted));
+        api.MapDelete("/projects/{id:guid}/cover", (Guid id) => engine.RemoveProjectCover(id));
+        // M5 (185 A, 186 A): what each part of a copy holds, the copy itself (which can take minutes on a drive that cannot share the
+        // audio) and its «Cancelar».
+        api.MapGet("/projects/{id:guid}/duplicate", (Guid id) => engine.GetDuplicateInfo(id));
+        api.MapPost("/projects/{id:guid}/duplicate", (HttpContext context, Guid id, ProjectDuplicateRequest request) =>
+            Long(context, engine, () => engine.DuplicateProject(id, request)));
+        api.MapPost("/projects/{id:guid}/duplicate/cancel", (Guid id) =>
+        {
+            engine.CancelDuplicate(id);
+            return Results.NoContent();
+        });
         api.MapGet("/projects/{id:guid}/delete-check", (Guid id) => engine.CheckDelete(id));
         api.MapDelete("/projects/{id:guid}", (Guid id, bool? permanent) =>
         {
@@ -296,6 +314,8 @@ public static class HostApp
             engine.SetCategoryEnabled(id, categoryId, request.Enabled));
         api.MapPost("/projects/{id:guid}/categories/enable-all", (Guid id) => engine.EnableAllCategories(id));
         api.MapPut("/projects/{id:guid}/audio", (Guid id, ProjectAudioRequest request) => engine.SetProjectAudio(id, request.NoiseReduction));
+        // D251: the project's «Igualar el volumen de los clips».
+        api.MapPut("/projects/{id:guid}/level", (Guid id, ProjectLevelRequest request) => engine.SetProjectLevel(id, request.LevelVolume));
 
         api.MapPost("/projects/{id:guid}/close", (HttpContext context, Guid id) =>
         {
@@ -333,6 +353,8 @@ public static class HostApp
         api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/audio", async (Guid id, Guid itemId, long start, long length, CancellationToken cancellation) =>
             Results.Bytes(await engine.GetAudioAsync(id, itemId, start, length, cancellation), "application/octet-stream"));
         api.MapPost("/links/check", (LinkCheckRequest request, CancellationToken cancellation) => engine.CheckLinkAsync(request.Url, cancellation));
+        // M2 (176 D, 177 A): a folder counted before it is added, outside the Engine's lock.
+        api.MapPost("/projects/{id:guid}/sources/folder-check", (Guid id, SourceFolderCheckRequest request) => engine.CheckSourceFolder(id, request.Path));
         // S9 (D129, 91 A): the audio tracks of what is about to be added, and a piece of one to listen to.
         api.MapPost("/projects/{id:guid}/sources/tracks", (Guid id, TrackProbeRequest request, CancellationToken cancellation) =>
             engine.ProbeTracksAsync(id, request, cancellation));
@@ -388,14 +410,20 @@ public static class HostApp
         api.MapPost("/projects/{id:guid}/extraction/start", (Guid id) => engine.StartExtraction(id));
         api.MapPost("/projects/{id:guid}/extraction/pause", (Guid id) => engine.PauseExtraction(id));
         api.MapPost("/projects/{id:guid}/extraction/resume", (Guid id) => engine.ResumeExtraction(id));
+        // M2 (178 B): the banner's «Pausar» and «Reanudar», for the sources' work and the extraction together.
+        api.MapPost("/projects/{id:guid}/work/pause", (Guid id) => engine.PauseWork(id));
+        api.MapPost("/projects/{id:guid}/work/resume", (Guid id) => engine.ResumeWork(id));
         api.MapPost("/projects/{id:guid}/extraction/cancel", (Guid id) => engine.CancelExtraction(id));
         api.MapPost("/projects/{id:guid}/extraction/retry-failed", (Guid id) => engine.RetryFailedExtraction(id));
         api.MapPost("/projects/{id:guid}/sources/items/{itemId:guid}/reextract", (Guid id, Guid itemId) => engine.Reextract(id, itemId));
         api.MapGet("/projects/{id:guid}/extraction/items/{iid:guid}/console", (Guid id, Guid iid) => engine.GetExtractionConsole(id, iid));
-        api.MapGet("/projects/{id:guid}/clips", (Guid id) => engine.GetClips(id));
+        // M2: «since» a revision the client shows, only what changed after it, when the Engine still remembers it.
+        api.MapGet("/projects/{id:guid}/clips", (Guid id, long? since) => since is { } revision ? engine.GetClipsSince(id, revision) : engine.GetClips(id));
         // A piece of a clip's master: 48 kHz mono 16-bit samples, at most 30 s.
         api.MapGet("/projects/{id:guid}/clips/{clipId}/audio", (Guid id, string clipId, long start, long length) =>
             Results.Bytes(engine.ReadClipAudio(id, clipId, start, length), "application/octet-stream"));
+        // D251: the gain a clip is played and exported with.
+        api.MapGet("/projects/{id:guid}/clips/{clipId}/level", (Guid id, string clipId) => engine.ReadClipLevel(id, clipId));
 
         // S7: editing in the Library (D106, D108–D112).
         api.MapPost("/projects/{id:guid}/clips/{clipId}/save", (Guid id, string clipId, ClipSaveRequest request, CancellationToken cancellation) =>
@@ -481,6 +509,7 @@ public static class HostApp
         api.MapPost("/models/llm/load", (CancellationToken cancellation) => engine.LoadLlmAsync(cancellation));
         api.MapPost("/models/llm/release", () => engine.ReleaseLlmAsync());
         api.MapPost("/models/gpu", (GpuChoiceRequest request) => engine.ChooseGpuAsync(request.Uuid));
+        api.MapPost("/models/extra-memory", (LlmExtraMemoryRequest request) => engine.SetLlmExtraMemory(request.Mib));
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));
@@ -642,7 +671,7 @@ public static class HostApp
     {
         ErrorCodes.ProjectNotFound or ErrorCodes.ModelsLlmNotFound or ErrorCodes.TemplateNotFound or ErrorCodes.CategoryNotFound
             or ErrorCodes.SourceNotFound or ErrorCodes.VoiceNotFound or ErrorCodes.PhraseNotFound or ErrorCodes.ExportProfileNotFound
-            or ErrorCodes.FilesNotFound => StatusCodes.Status404NotFound,
+            or ErrorCodes.FilesNotFound or ErrorCodes.ProjectCoverMissing => StatusCodes.Status404NotFound,
         ErrorCodes.Unexpected or ErrorCodes.StorageFailed => StatusCodes.Status500InternalServerError,
         ErrorCodes.InvalidRequest or ErrorCodes.LanguageUnsupported or ErrorCodes.LibraryPathInvalid
             or ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong or ErrorCodes.ProjectNameInvalid
@@ -652,7 +681,7 @@ public static class HostApp
             or ErrorCodes.SourceRangeInvalid or ErrorCodes.SourceLanguageUnsupported or ErrorCodes.LinkInvalid
             or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid
             or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileInvalid
-            or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.FilesNameInvalid => StatusCodes.Status400BadRequest,
+            or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.FilesNameInvalid or ErrorCodes.ProjectCoverInvalid => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status409Conflict,
     };
 
@@ -669,7 +698,7 @@ public static class HostApp
     // Validation answers to what the user typed are recorded, but not as errors.
     static bool IsUserInput(string code) => code is ErrorCodes.ProjectNameEmpty or ErrorCodes.ProjectNameTooLong
         or ErrorCodes.ProjectNameInvalid or ErrorCodes.ProjectNameTaken or ErrorCodes.ProjectFolderExists
-        or ErrorCodes.RecycleBinTooLarge or ErrorCodes.RecycleBinUnavailable or ErrorCodes.ModelsImportInvalid or ErrorCodes.ModelsImportPartMissing
+        or ErrorCodes.ProjectCopyCancelled or ErrorCodes.RecycleBinTooLarge or ErrorCodes.RecycleBinUnavailable or ErrorCodes.ModelsImportInvalid or ErrorCodes.ModelsImportPartMissing
         or ErrorCodes.ModelsLlmInUse or ErrorCodes.TemplateNameEmpty or ErrorCodes.TemplateNameTooLong or ErrorCodes.TemplateNameTaken
         or ErrorCodes.CategoryNameEmpty or ErrorCodes.CategoryNameTooLong or ErrorCodes.CategoryNameInvalid or ErrorCodes.CategoryNameTaken
         or ErrorCodes.TemplateEmpty or ErrorCodes.TemplateLastCategory or ErrorCodes.ProjectLastCategory or ErrorCodes.SettingsOutOfRange

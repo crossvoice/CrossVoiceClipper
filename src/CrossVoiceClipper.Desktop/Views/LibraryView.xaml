@@ -8,7 +8,8 @@
        71 A) puts the clip editor in its right panel: the filters gain «Rechazados» and a search, a notice offers
        reclassification (D22), a divider between the table and the editor drags both ways (D113), and there is no
        «Revisión» tab. Slice N2 (D212) adds composed lines: the «Compuestas» filter and mark (156 A), their detail with pieces and
-       takes and a category to choose (159 B), and the coverage view (156 B). -->
+       takes and a category to choose (159 B), and the coverage view (156 B). M4 (D254, 182 B) moves the editor's decision up, under
+       Personaje and Categoría, and puts the grid of published clips by category in a panel of its own under the editor. -->
   <UserControl.Resources>
     <ResourceDictionary>
     <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="ComposedTemplates.xaml"/></ResourceDictionary.MergedDictionaries>
@@ -117,6 +118,39 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- D254 (182 B): a category of the grid with its published clips; a click filters the Library by it. -->
+    <Style x:Key="CategoryCell" TargetType="RadioButton">
+      <Setter Property="Height" Value="25"/>
+      <Setter Property="Margin" Value="0,0,4,4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+      <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="Cell" Background="{DynamicResource Clipper.Raised}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="5" Padding="8,0">
+          <DockPanel VerticalAlignment="Center">
+            <TextBlock x:Name="Count" DockPanel.Dock="Right" Text="{Binding CountText}" Foreground="{TemplateBinding Foreground}" FontSize="12" FontWeight="SemiBold" TextWrapping="NoWrap" Margin="6,0,0,0"/>
+            <TextBlock Text="{Binding Name}" Foreground="{TemplateBinding Foreground}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+          <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+            <Setter TargetName="Cell" Property="Background" Value="Transparent"/>
+            <Setter TargetName="Cell" Property="BorderBrush" Value="#26262B"/>
+            <Setter TargetName="Count" Property="FontWeight" Value="Normal"/>
+            <Setter Property="Foreground" Value="{DynamicResource Clipper.Disabled}"/>
+          </DataTrigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource Clipper.DashedBorder}"/></Trigger>
+          <DataTrigger Binding="{Binding IsSelected}" Value="True">
+            <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Clipper.Selected}"/>
+            <Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+          </DataTrigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Cursor" Value="Arrow"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+
     <!-- The side buttons of the waveform: «‹» and «›» add 5 s of context (D112 point 2). -->
     <Style x:Key="Side" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Width" Value="26"/>
@@ -129,8 +163,7 @@
     <!-- The chosen clip's editor (71 A, 72, 73). -->
     <DataTemplate DataType="{x:Type vm:ClipDetail}">
       <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" DataContextChanged="ShowAnotherClip" AutomationProperties.AutomationId="ClipEditorScroll">
           <StackPanel Margin="0,0,4,0">
             <!-- The clip: play, text and translation, where it comes from and who classified it. -->
             <Grid>
@@ -153,10 +186,19 @@
               </Border>
               <ui:Pill Text="{Binding StateText}" Kind="{Binding StateKind}" Margin="0,0,8,0"/>
               <TextBlock Text="{Binding Reason}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" AutomationProperties.AutomationId="ClipDetailReason"/>
+              <!-- D251 (180 A3): «Volumen igualado · +21 dB». -->
+              <Border BorderBrush="{DynamicResource Clipper.AccentBorder}" Background="{DynamicResource Clipper.SelectedSoft}" BorderThickness="1" CornerRadius="10"
+                      Padding="8,1,8,2" Margin="12,0,0,0" VerticalAlignment="Center" ToolTip="{l:Loc Library.Level.Tip}"
+                      Visibility="{Binding HasLevel, Converter={x:Static ui:Converters.TrueToVisible}}">
+                <StackPanel Orientation="Horizontal">
+                  <ui:Icon Data="{x:Static ui:Icons.Level}" Foreground="{DynamicResource Clipper.Accent}" Size="12" Margin="0,0,5,0"/>
+                  <TextBlock Text="{Binding LevelChip}" Foreground="{DynamicResource Clipper.Accent}" FontSize="12" AutomationProperties.AutomationId="ClipDetailLevel"/>
+                </StackPanel>
+              </Border>
             </WrapPanel>
 
-            <!-- The waveform with its context arrows. -->
-            <Grid Margin="0,12,0,0" Height="132">
+            <!-- The waveform with its context arrows; it is lower in a low window (D254). -->
+            <Grid Margin="0,12,0,0" Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={x:Static ui:Converters.EditorWaveHeight}}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <Button Style="{StaticResource Side}" Command="{Binding MoreBeforeCommand}" Margin="0,0,6,0" ToolTip="{l:Loc Clips.Edit.MoreBefore}" AutomationProperties.Name="{l:Loc Clips.Edit.MoreBefore}"
                       Visibility="{Binding IsContextView, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorMoreBefore">
@@ -268,7 +310,68 @@
               </ItemsControl>
             </StackPanel>
 
+            </StackPanel>
+
+            <!-- The decision just below the character and the category (D254), with a failure in place (D112 point 11) and why it is
+                 not possible yet. -->
+            <StackPanel Margin="0,12,0,0" AutomationProperties.AutomationId="ClipEditorDecision">
+              <Border Style="{StaticResource Clipper.Banner}" Padding="12,10" Margin="0,0,0,10" Visibility="{Binding HasSaveError, Converter={x:Static ui:Converters.TrueToVisible}}" IsVisibleChanged="ShowFailure" AutomationProperties.AutomationId="EditorSaveError">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Error}" Size="16" VerticalAlignment="Top" Margin="0,1,10,0"/>
+                  <StackPanel Grid.Column="1">
+                    <ui:ErrorTextBlock Message="{Binding SaveError}" Foreground="{DynamicResource Clipper.Text}" FontSize="13" TextWrapping="Wrap"/>
+                    <TextBlock Text="{l:Loc Clips.Edit.KeptHere}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                      <Button Style="{StaticResource Clipper.Compact}" Command="{Binding RetryCommand}" Content="{Binding RetryText}" Margin="0,0,8,0" AutomationProperties.AutomationId="EditorRetry"/>
+                      <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DiscardCommand}" Content="{l:Loc Clips.Edit.Discard}" AutomationProperties.AutomationId="EditorDiscard"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <TextBlock Text="{Binding SavingText}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,8" Visibility="{Binding HasSavingText, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <!-- N2 (159 B): a composed line from the Compositor has no category; «Aprobar y siguiente» waits for one. -->
+              <StackPanel Margin="0,0,0,12" Visibility="{Binding NeedsCategory, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ClipDetailComposedCategory">
+                <TextBlock Text="{l:Loc Clips.Composed.Category}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,5"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <Grid>
+                    <ComboBox Style="{StaticResource Choice}" ItemsSource="{Binding CategoryChoices}" SelectedValue="{Binding ComposedCategory}" AutomationProperties.Name="{l:Loc Clips.Composed.Category}"
+                              AutomationProperties.AutomationId="ClipDetailCategoryChoice"/>
+                    <TextBlock Text="{l:Loc Clips.Composed.ChooseCategory}" Style="{StaticResource ChoiceHint}" Foreground="{DynamicResource Clipper.Muted}"
+                               Visibility="{Binding NoComposedCategory, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                  </Grid>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Warning}" Size="14" VerticalAlignment="Top" Margin="0,1,8,0"/>
+                    <TextBlock Text="{l:Loc Clips.Composed.CategoryHint}" Style="{StaticResource Clipper.Warn}" FontSize="13" TextWrapping="Wrap" MaxWidth="260"/>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+              <!-- N2 (156 A): the composed line's pieces in the Compositor's editor. -->
+              <Button Style="{StaticResource Clipper.Compact}" Command="{Binding AdjustCommand}" HorizontalAlignment="Right" Margin="0,0,0,10" Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}"
+                      AutomationProperties.AutomationId="ClipDetailAdjust">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Puzzle}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Clips.Composed.Adjust}"/></StackPanel>
+              </Button>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                  <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="10,5" Command="{Binding MainCommand}" Margin="0,0,8,0" AutomationProperties.AutomationId="EditorMain">
+                    <StackPanel Orientation="Horizontal"><ui:Icon Data="{Binding MainIcon}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{Binding MainText}" FontSize="13"/></StackPanel>
+                  </Button>
+                  <Button Style="{StaticResource Clipper.Compact}" Command="{Binding SkipCommand}" Margin="0,0,8,0" Visibility="{Binding ShowSkip, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorSkip">
+                    <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Skip}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Clips.Edit.Skip}"/></StackPanel>
+                  </Button>
+                  <Button Style="{StaticResource Clipper.DangerCompact}" Command="{Binding RejectCommand}" Visibility="{Binding ShowReject, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorReject">
+                    <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Foreground="{DynamicResource Clipper.Error}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Clips.Edit.Reject}"/></StackPanel>
+                  </Button>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding Hint}" Style="{StaticResource Clipper.Warn}" FontSize="13" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
+                           Visibility="{Binding HasHint, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorHint"/>
+              </Grid>
+            </StackPanel>
+
             <!-- «Cómo se decidió» in one line (71 A). -->
+            <StackPanel Visibility="{Binding IsReal, Converter={x:Static ui:Converters.TrueToVisible}}">
             <TextBlock Text="{l:Loc Clips.Detail.How}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12" Margin="0,12,0,4"/>
             <ItemsControl ItemsSource="{Binding Lines}" Focusable="False" AutomationProperties.AutomationId="ClipDetailHow">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -291,63 +394,6 @@
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
-
-        <!-- The decision, with a failure in place (D112 point 11) and why it is not possible yet. -->
-        <StackPanel Grid.Row="1" Margin="0,12,0,0">
-          <Border Style="{StaticResource Clipper.Banner}" Padding="12,10" Margin="0,0,0,10" Visibility="{Binding HasSaveError, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorSaveError">
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-              <ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Error}" Size="16" VerticalAlignment="Top" Margin="0,1,10,0"/>
-              <StackPanel Grid.Column="1">
-                <ui:ErrorTextBlock Message="{Binding SaveError}" FontSize="13" TextWrapping="Wrap"/>
-                <TextBlock Text="{l:Loc Clips.Edit.KeptHere}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
-                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <Button Style="{StaticResource Clipper.Compact}" Command="{Binding RetryCommand}" Content="{Binding RetryText}" Margin="0,0,8,0" AutomationProperties.AutomationId="EditorRetry"/>
-                  <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DiscardCommand}" Content="{l:Loc Clips.Edit.Discard}" AutomationProperties.AutomationId="EditorDiscard"/>
-                </StackPanel>
-              </StackPanel>
-            </Grid>
-          </Border>
-          <TextBlock Text="{Binding SavingText}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,8" Visibility="{Binding HasSavingText, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-          <!-- N2 (159 B): a composed line from the Compositor has no category; «Aprobar y siguiente» waits for one. -->
-          <StackPanel Margin="0,0,0,12" Visibility="{Binding NeedsCategory, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ClipDetailComposedCategory">
-            <TextBlock Text="{l:Loc Clips.Composed.Category}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,5"/>
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition/></Grid.ColumnDefinitions>
-              <Grid>
-                <ComboBox Style="{StaticResource Choice}" ItemsSource="{Binding CategoryChoices}" SelectedValue="{Binding ComposedCategory}" AutomationProperties.Name="{l:Loc Clips.Composed.Category}"
-                          AutomationProperties.AutomationId="ClipDetailCategoryChoice"/>
-                <TextBlock Text="{l:Loc Clips.Composed.ChooseCategory}" Style="{StaticResource ChoiceHint}" Foreground="{DynamicResource Clipper.Muted}"
-                           Visibility="{Binding NoComposedCategory, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-              </Grid>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
-                <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Warning}" Size="14" VerticalAlignment="Top" Margin="0,1,8,0"/>
-                <TextBlock Text="{l:Loc Clips.Composed.CategoryHint}" Style="{StaticResource Clipper.Warn}" FontSize="13" TextWrapping="Wrap" MaxWidth="260"/>
-              </StackPanel>
-            </Grid>
-          </StackPanel>
-          <!-- N2 (156 A): the composed line's pieces in the Compositor's editor. -->
-          <Button Style="{StaticResource Clipper.Compact}" Command="{Binding AdjustCommand}" HorizontalAlignment="Right" Margin="0,0,0,10" Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}"
-                  AutomationProperties.AutomationId="ClipDetailAdjust">
-            <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Puzzle}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Clips.Composed.Adjust}"/></StackPanel>
-          </Button>
-          <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal">
-              <Button Style="{StaticResource Clipper.Primary}" Command="{Binding MainCommand}" Margin="0,0,10,0" AutomationProperties.AutomationId="EditorMain">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{Binding MainIcon}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{Binding MainText}"/></StackPanel>
-              </Button>
-              <Button Command="{Binding SkipCommand}" Margin="0,0,10,0" Visibility="{Binding ShowSkip, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorSkip">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Skip}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Clips.Edit.Skip}"/></StackPanel>
-              </Button>
-              <Button Style="{StaticResource Clipper.Danger}" Command="{Binding RejectCommand}" Visibility="{Binding ShowReject, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorReject">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Foreground="{DynamicResource Clipper.Error}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Clips.Edit.Reject}"/></StackPanel>
-              </Button>
-            </StackPanel>
-            <TextBlock Grid.Column="1" Text="{Binding Hint}" Style="{StaticResource Clipper.Warn}" FontSize="13" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"
-                       Visibility="{Binding HasHint, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="EditorHint"/>
-          </Grid>
-        </StackPanel>
       </Grid>
     </DataTemplate>
     </ResourceDictionary>
@@ -594,8 +640,10 @@
         </GridSplitter.Template>
       </GridSplitter>
 
-      <!-- The chosen clip's editor. -->
-      <Border Grid.Column="2" Style="{StaticResource Clipper.Panel}" Padding="18,16" AutomationProperties.AutomationId="LibraryDetail">
+      <!-- The chosen clip's editor, and under it the grid of published clips by category (D254, 182 B). -->
+      <Grid x:Name="EditorSide" Grid.Column="2">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Border Style="{StaticResource Clipper.Panel}" Padding="18,16" AutomationProperties.AutomationId="LibraryDetail">
         <Grid>
           <Grid Visibility="{Binding IsClipsView, Converter={x:Static ui:Converters.TrueToVisible}}">
             <TextBlock Text="{l:Loc Clips.Detail.Choose}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Visibility="{Binding HasDetail, Converter={x:Static ui:Converters.FalseToVisible}}"/>
@@ -647,6 +695,32 @@
           </Grid>
         </Grid>
       </Border>
+      <Border Grid.Row="1" Style="{StaticResource Clipper.Panel}" Padding="18,12,14,12" Margin="0,12,0,0" Visibility="{Binding ShowCategoryGrid, Converter={x:Static ui:Converters.TrueToVisible}}"
+              MaxHeight="{Binding ActualHeight, ElementName=EditorSide, Converter={x:Static ui:Converters.CategoryGridHeight}}" AutomationProperties.AutomationId="LibraryCategoryGrid">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,4,7">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding CategoryGridTotal}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="12,0,0,0"
+                       AutomationProperties.AutomationId="LibraryCategoryGridTotal"/>
+            <TextBlock Text="{l:Loc Library.Grid.Title}" FontSize="13" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,0,0,-4">
+            <ItemsControl x:Name="CategoryCells" ItemsSource="{Binding CategoryGrid}" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={x:Static ui:Converters.CategoryGridColumns}}" VerticalAlignment="Top"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <RadioButton Style="{StaticResource CategoryCell}" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding FilterCommand}" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+      </Grid>
     </Grid>
   </Grid>
 </UserControl>

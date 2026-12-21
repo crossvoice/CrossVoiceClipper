@@ -577,3 +577,79 @@ the floor (RTX 3070, 32 GB) loads it and extracts with it, checked by its owner.
 
 **Progress (2026-12-17):** opened with its [audit](reports/M1-AUDIT-20261217.md) and [mockups](../design/m1-recommended-model-20261217/README.md);
 I chose 172 A, 173 A, 174 B and 175 A (D247). The Engine loads a model that does not fit whole with llama.cpp's fit (D244).
+
+**Progress (2026-12-21):** llama-server's prompt cache measured and set to 1 GB, with «Memoria extra» in Modelos to change it (D259, 202 A,
+[mockups](../design/m1-prompt-cache-20261221/README.md)). Built after candidate `m4`; candidate `m5` carries it.
+
+### M2 · Large projects
+
+Baseline: M1's candidate at `a07c40a`, before M1's acceptance (D248). A tester's project with about 70,000 clips loads its Library very
+slowly, and a folder of tens of thousands of audio files added as a source, another project's clips folder, kept a project busy with no
+way to pause it; that project could only be deleted from outside Clipper. On a synthetic copy ten times my Futurama copy, opening the
+project held the Engine 42.6 s to recognize the voices, again after some decisions, and the Library's answer is 49.5 MB
+([EXPERIMENT_LOG](EXPERIMENT_LOG.md), 2026-12-17). The audit settles where the time goes, how recognition, the Library and the
+Desktop's table keep up with a project ten times larger, how a very large folder or a folder of Clipper's own library is added, a
+pause for the work on the sources, and deleting a project from Proyectos and from inside it, with mockups first (D52) and both
+catalogs updated.
+
+**Candidate:** a release candidate on Windows and Linux.
+
+**Acceptance:** the inherited suite and web checks pass; on the 70,000-clip copy, opening the project, the Library and a decision
+answer within the times the audit sets, measured before and after with D231's run; the new screens in both clients; the tester's
+project opens and its Library loads in reasonable time on the tester's PC, checked there.
+
+**Progress (2026-12-17):** opened with its [audit](reports/M2-AUDIT-20261217.md) and [mockups](../design/m2-large-projects-20261217/README.md)
+(176–179);
+I chose 176 D (a folder of more than 1,000 files is refused), 177 A, 178 B, 179 A with B, and the audit's targets (D249).
+**Progress (2026-12-18):** built in candidate `m2`, both clients, as Technical Architecture §32 describes: recognition with the same answers
+to the last digit, each file read and matched once, the Library read since a revision, the inventories by part, the folder checks, one
+pause and the delete that closes the project first. On the copy, made right first (its 1,422 repeated files had never counted as
+prepared), the first read went from 332 s to about 5 s, a decision to under 0.6 s and the Desktop's reads after it to about 1 s
+([EXPERIMENT_LOG](EXPERIMENT_LOG.md), 2026-12-18). After a first look at `m2`, candidate `m2.1` puts the characters before «Por
+confirmar» in Voces (D250). Next: my check of the candidate, then the tester's project on the tester's PC.
+
+### M3 · One loudness for the clips
+
+Baseline: M2's candidate `m2.1`, before M2's acceptance, nothing committed. Going through a Library's published clips, some samples
+sound much louder than others: each master keeps the level of its source, and only composed lines even out their own pieces (D222).
+The [measurement](reports/M3-LOUDNESS-20261221.md) puts 25 dB between the quietest and the loudest tenth of the fixture clips.
+
+**Candidate:** a local candidate with both clients.
+
+**Acceptance:** the inherited suite and web checks pass with the new ones; I listen to a levelled Library in both clients and to a
+levelled export in Overlay.
+
+**Progress (2026-12-21):** [mockups](../design/m3-clip-loudness-20261221/README.md) 180 A, B and C with sheet 181; I chose 180 A, heard
+and exported, every clip, on by default (D251). Built in the Engine and both clients as Technical Architecture §33 describes; candidate
+`vol1` (Windows and Linux) built. I listened to it and it sounds right: M3 is done (D252).
+
+### M4 · The Library's grid and project covers
+
+Baseline: M3's candidate `vol1`, nothing committed. Two small changes to the interface: the grid of Exportación, which shows at a glance how
+many variants each category has, also in the Library, with the editor's actions nearer the controls used before them; and an image as a
+project's cover, as Overlay's Profiles have.
+
+**Candidate:** a local candidate with both clients.
+
+**Acceptance:** the inherited suite and web checks pass with the new ones; I use the grid and the actions on a real Library, and see a
+project's cover in both clients and in Overlay after importing its `.cvo`.
+
+**Progress (2026-12-21):** [mockups](../design/m4-library-covers-20261221/README.md) 182–184; I chose 182 B, 183 A and 184 A (D254). Built in the
+Engine and both clients as Technical Architecture §34 describes; candidate `m4` (Windows and Linux) built. I tried it and it is right as it is:
+M4 is done (D258).
+
+### M5 · Duplicating a project
+
+Baseline: M4 as done (D258), nothing committed. Trying another template on the same episodes, or keeping a project as it is
+before a large change, means adding the sources again, waiting for their transcription and confirming every voice.
+
+**Candidate:** a local candidate with both clients.
+
+**Acceptance:** the inherited suite and web checks pass with the new ones; I duplicate one of my projects in both clients, with and without
+its clips, and extract with the copy.
+
+**Progress (2026-12-21):** [mockups](../design/m5-duplicate-project-20261221/README.md) 185–187; I chose 185 A with the clips as a fourth part,
+186 A, and voices only with their sources (D253). Built in the Engine and both clients as Technical Architecture §35 describes, with the
+suite, the web checks and the Desktop's renders passing, and tried on test copies of my projects
+([PROJECT_STATE](PROJECT_STATE.md)); candidate `m5` (Windows and Linux) built. It is right as it is: M5 is done
+(D260).

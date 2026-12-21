@@ -22,6 +22,22 @@ public sealed class Dialogs
 
     public Task<ProjectDto?> RenameProjectAsync(ShellViewModel shell, ProjectDto project) => Task.FromResult(ShowName(shell, project));
 
+    /// <summary>«Editar portada» (183 A, D254): the project with its new cover, or without it; null when nothing changed.</summary>
+    public Task<ProjectDto?> EditCoverAsync(ShellViewModel shell, ProjectDto project)
+    {
+        var dialog = new ProjectCoverDialog(shell, project);
+        return Task.FromResult(Modal(shell, dialog) == true ? dialog.Result : null);
+    }
+
+    /// <summary>«Duplicar…» (185 A and 186 A, D253): the copy, or null when none was made, and whether to open it;
+    /// <paramref name="open"/> says the project is the open one.</summary>
+    public Task<(ProjectDto? Copy, bool Open)> DuplicateProjectAsync(ShellViewModel shell, ProjectDto project, bool open)
+    {
+        var dialog = new DuplicateProjectDialog(shell, project, open);
+        Modal(shell, dialog);
+        return Task.FromResult((dialog.Result, dialog.OpenResult));
+    }
+
     public Task<bool> DeleteProjectAsync(ShellViewModel shell, ProjectDto project) =>
         Task.FromResult(Modal(shell, new DeleteProjectDialog(shell, project)) == true);
 

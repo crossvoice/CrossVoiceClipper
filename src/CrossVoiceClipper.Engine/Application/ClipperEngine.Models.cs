@@ -93,6 +93,8 @@ public sealed partial class ClipperEngine
     long? _llmMemory;
     /// <summary>M1 (D244): the loaded model keeps part of itself in system memory, since it does not fit whole on the card.</summary>
     bool _llmPartial;
+    /// <summary>M1 (D259): the extra memory of the load in progress or of the loaded model.</summary>
+    volatile int _llmExtraMemory = LlmExtraMemory.DefaultMib;
     Func<long?> _systemMemory = () => null;
 
     /// <summary>M1: the recommended model before M1, which a PC without a saved active model used.</summary>
@@ -130,7 +132,7 @@ public sealed partial class ClipperEngine
         _gpuProbe = models.Gpu ?? new NvidiaSmiProbe();
         _installer = models.Installer ?? new EngineInstaller(models.InferenceScript
             ?? Path.Combine(AppContext.BaseDirectory, "inference", "clipper_inference.py"));
-        _llmLauncher = models.LlmLauncher ?? new LlamaServerLauncher(ChosenCardForLlm);
+        _llmLauncher = models.LlmLauncher ?? new LlamaServerLauncher(ChosenCardForLlm, () => _llmExtraMemory);
         _retryDelay = models.RetryDelay;
         _freeSpace = models.FreeSpace;
         _llmContextOverride = models.LlmContextSize;
@@ -206,6 +208,7 @@ public sealed partial class ClipperEngine
         // M1 (D245, D246): read outside the lock, as the settings are.
         var systemMemory = _systemMemory();
         var offer = OfferRecommended();
+        var extraMemory = ExtraMemoryMib();
         lock (_modelsSync)
         {
             if (_llmState == LlmRuntimeState.Loaded && _llm is { HasExited: true })
@@ -216,9 +219,25 @@ public sealed partial class ClipperEngine
             }
             var provisioning = new ProvisioningDto(running, paused, done, total, retryAt, error, errorArgs);
             var runtime = new LlmRuntimeDto(_llmState, _llmId, _llmMemory, _llmError, _llmError is null ? null : _llmErrorReason,
-                _llmState == LlmRuntimeState.Loaded && _llmPartial);
-            return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready, gpus, chosenGpu, systemMemory, offer);
+                _llmState == LlmRuntimeState.Loaded && _llmPartial,
+                _llmState is LlmRuntimeState.Loaded or LlmRuntimeState.Loading ? _llmExtraMemory : null);
+            return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready, gpus, chosenGpu, systemMemory, offer,
+                extraMemory, LlmExtraMemory.ChoicesMib);
         }
+    }
+
+    /// <summary>M1 (D259): the extra memory chosen for the language model; a value that is no longer offered counts as none saved.</summary>
+    int ExtraMemoryMib() => int.TryParse(_app.Get(AppStore.KeyLlmExtraMemory), System.Globalization.CultureInfo.InvariantCulture, out var mib)
+        && LlmExtraMemory.ChoicesMib.Contains(mib) ? mib : LlmExtraMemory.DefaultMib;
+
+    /// <summary>M1 (D259, 202 A): chooses the language model's extra memory. A loaded model keeps its own until its next load, so
+    /// choosing never stops an extraction.</summary>
+    public ModelsDto SetLlmExtraMemory(int mib)
+    {
+        if (!LlmExtraMemory.ChoicesMib.Contains(mib)) throw new ClipperException(ErrorCodes.InvalidRequest, $"no extra memory of {mib} MiB");
+        lock (_sync) _app.Set((AppStore.KeyLlmExtraMemory, mib.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        RaiseModelsChanged();
+        return GetModels();
     }
 
     /// <summary>The tools come first (S3): they are small, and with them sources can be copied while
@@ -967,6 +986,7 @@ public sealed partial class ClipperEngine
             if (margin is not null) contexts = LlmContext.FitContexts(contexts);
             // Not tied to the request: «Liberar memoria» and shutdown cancel a load in progress.
             using var loading = new CancellationTokenSource();
+            _llmExtraMemory = ExtraMemoryMib();
             lock (_modelsSync) { _llmState = LlmRuntimeState.Loading; _llmId = id; _llmError = null; _llmErrorReason = null; _llmMemory = null; _llmPartial = false; _llmLoading = loading; }
             RaiseModelsChanged();
             try
@@ -1036,6 +1056,7 @@ public sealed partial class ClipperEngine
             {
                 ["id"] = id, ["context"] = context.ToString(System.Globalization.CultureInfo.InvariantCulture), ["tried"] = string.Join(',', tried),
                 ["fit_margin"] = margin?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "",
+                ["extra_memory"] = _llmExtraMemory.ToString(System.Globalization.CultureInfo.InvariantCulture),
             });
             RaiseModelsChanged();
             return GetModels();
@@ -1118,6 +1139,7 @@ public sealed partial class ClipperEngine
             provisioning = _provisioning;
         }
         stop?.Cancel();
+        StopDuplicate(null);
         if (provisioning is not null)
         {
             try { await provisioning.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false); }

@@ -98,9 +98,36 @@ public sealed record ProjectDto(
     int ClipCount = 0,
     int PendingCount = 0,
     // S7: the project's characters (the Projects card).
-    int VoiceCount = 0);
+    int VoiceCount = 0,
+    // D254 (183 A): a key of the project's cover, new whenever the image changes; null while the project shows its initials.
+    string? Cover = null);
 
 public sealed record ProjectNameRequest(string Name);
+
+/// <summary>M5 (185 A): what a project holds in each part a copy can take, and the disk each would use. <see cref="DataBytes"/> goes with
+/// the sources (the database and the waveforms); <see cref="AudioBytes"/> only when the drive cannot share the audio between projects
+/// (<see cref="AudioShared"/> false); <see cref="ClipBytes"/> with the Library's clips.</summary>
+public sealed record ProjectDuplicateInfoDto(
+    Guid Id,
+    string Name,
+    int Sources,
+    int Folders,
+    int Files,
+    long DurationMs,
+    ProjectTemplateDto? Template,
+    int Voices,
+    int References,
+    int Clips,
+    long ClipBytes,
+    long DataBytes,
+    long AudioBytes,
+    bool AudioShared,
+    string? DriveName,
+    long? FreeBytes);
+
+/// <summary>M5 (D253): the copy's name and its parts. The voices need the sources, and the clips need the other three;
+/// <see cref="TemplateId"/> is the copy's template when it does not take the settings.</summary>
+public sealed record ProjectDuplicateRequest(string Name, bool Sources, bool Settings, bool Voices, bool Clips, string? TemplateId = null);
 
 /// <summary>What deleting a project would do. When <see cref="FitsRecycleBin"/> is false the
 /// folder would be deleted permanently, and <see cref="ReasonCode"/> says why.</summary>
@@ -126,6 +153,9 @@ public static class HostEventKinds
     public const string ProjectsChanged = "projects.changed";
     public const string LibraryChanged = "library.changed";
     public const string LibraryMoveProgress = "library.move.progress";
+    /// <summary>M5: a project being duplicated; data: project (the original), stage (audio, clips or data), done and total files,
+    /// doneBytes and totalBytes.</summary>
+    public const string ProjectDuplicateProgress = "projects.duplicate.progress";
     public const string SettingsChanged = "settings.changed";
     public const string DiagnosticsAdded = "diagnostics.added";
     /// <summary>Model packages, the GPU, the active LLM or its runtime changed.</summary>

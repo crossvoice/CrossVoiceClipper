@@ -7,7 +7,7 @@ A project is one library of clips: its sources, its characters and the categorie
 ![The Create project window with the category templates](images/13A-create-en.png)
 
 1. On the **Projects** page, press **Create project**.
-2. Write a **Name**. The cover is generated from its initials, and you can rename the project later with **Rename**.
+2. Write a **Name**. The cover is generated from its initials; later you can give it an image, and rename the project with **Rename**.
 3. Under **Category template**, choose what the project looks for:
    - **Game communication** (built-in): short game calls such as yes, no, help or sorry, plus laughter, crying, screams and effort.
    - **Squire Boy** (built-in): the commands of CrossVoice Overlay's Squire Boy Profile.
@@ -35,6 +35,9 @@ Good to know:
 - If a file has several audio tracks (for example, several languages), Clipper asks which one has the voices you want.
 - A file whose audio is the same as a source already in the project is not added again.
 - **Preview and range**, in a source's **...** menu, lets you listen to it and use only a part of it.
+- A folder can hold up to 1,000 audio and video files, more than a whole series. With more, **Add source** says so: choose a subfolder, or add its files in parts with **Files**.
+- A folder of Clipper's own library, such as another project's clips folder, can't be a source: Clipper would treat every clip as a new episode. Choose the folder with the original videos or audio.
+- A folder with very many files shows folded; unfold it to see its files.
 
 ### Files that leave a watched folder
 
@@ -53,6 +56,7 @@ As soon as a source is added, Clipper detects its language and prepares it in th
 - Check the **Language** column. If the detected language is wrong or uncertain, change it there.
 - You don't have to wait for every file: the samples for the Voices tab show up as soon as the first file is prepared.
 - Only the open project is prepared. If you open another project, the work stops and continues when you come back.
+- **Pause**, in the project's banner on every tab, holds the copying, the preparation and the extraction of this project until you press **Resume**. Files that were waiting say **Paused**.
 - If the models are still downloading after the first start, your sources wait and start by themselves when the download finishes.
 - A file that shows **Couldn't be prepared** can be tried again with **Retry** in its **...** menu.
 
@@ -65,11 +69,40 @@ As soon as a source is added, Clipper detects its language and prepares it in th
 - **Library**: every clip, to review and edit. See [The Library](The-Library).
 - **Compositor**: new lines made from what each character said. See [The Compositor](The-Compositor).
 - **Export**: a CrossVoice Overlay Profile or audio files. See [Exporting](Exporting).
-- **Project settings**: the template, the categories that are on, the noise reduction and the automatic composition for this project.
+- **Project settings**: the template, the categories that are on, the noise reduction, the evened-out volume of clips and the automatic composition for this project.
+
+## Give it a cover
+
+A project shows its initials until you give it an image. Point at the open project's cover and click the pencil, or choose **Edit cover…** in its **⋯** button or in its row's in **Projects**.
+
+1. Drop a PNG or JPEG image on the square, paste it with Ctrl+V or press **Choose image…**. It can take up to 16 MB; the original is not changed.
+2. Drag it to frame it, and use the mouse wheel or **Zoom** to get closer. **Show whole image** keeps all of it, even if it isn't square.
+3. Press **Save cover**. **Remove cover** goes back to the initials.
+
+The cover also goes in the `.cvo` files you export from the project (see [Exporting](Exporting)).
+
+## Duplicate a project
+
+**Duplicate…**, in the **⋯** button of a project's row, with a right click on the row or in the open project's **⋯**, makes another project with the parts you choose. Use it to try another template on the same episodes, or to keep a project as it is before a large change.
+
+1. Type the copy's **Name**, or keep the one it proposes.
+2. Tick what it takes:
+   - **Sources**: with their audio, language and preparation, so nothing has to be transcribed again. A watched folder is watched in both projects.
+   - **Project settings**: the template with the categories that are on, the cover, the noise reduction, the volume of clips and the composition. Without them, you choose the copy's template right there.
+   - **Confirmed voices**: the characters with their references, your answers and their strictness. They go only with the sources.
+   - **The Library's clips**: with your review and the Compositor's lines. It starts unticked and needs the other three parts; without them, the copy makes its clips when you press **Extract** in it.
+3. Press **Duplicate**. When it is done, **Open the copy** takes you to it.
+
+The original doesn't change, and if it was working, it goes on. On one drive both projects share the audio files, so the copy takes little room; deleting one doesn't affect the other. Exports are not copied.
+
+## Rename or delete a project
+
+In **Projects**, the **⋯** button at the end of each row, or a right click on the row, opens **Open**, **Rename**, **Edit cover…**, **Duplicate…**, **Open folder in Explorer** and **Delete project…**; the red bin on the row you point at deletes it too. A deleted project's folder goes to the Recycle Bin after a confirmation. **Delete project…** inside a project closes it first, so its work stops.
 
 ## What can go wrong
 
 - **A name is refused**: another project already uses it, or it holds characters a folder name can't hold.
+- **A project's copy doesn't fit**: the dialog says how much it will take and how much is left. Leave the clips out, or free up space on the library's drive.
 - **A link is refused**: it is a playlist, a live stream or a protected video. Use the link of a single video.
 - **Nothing is prepared**: check the **Models** page; preparation needs the models from the [first start](First-start).
 

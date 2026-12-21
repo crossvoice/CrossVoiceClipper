@@ -64,15 +64,98 @@ public partial class AddSourceDialog : Window
         HideLink();
         var files = _dialogs.PickMediaFiles(Loc.Text("Sources.Add.PickFiles"), this);
         if (files.Count > 0) _ = ProbeThenAddAsync(SourceKind.File, files);
-        else FilesTile.IsChecked = _pending?.Kind == SourceKind.File;
+        else
+        {
+            FilesTile.IsChecked = _pending?.Kind == SourceKind.File;
+            // A refused folder stays on screen until something else is chosen.
+            if (_refused) FolderTile.IsChecked = true;
+        }
     }
 
     void FolderClick(object sender, RoutedEventArgs e)
     {
         HideLink();
         var folder = _dialogs.PickFolder(Loc.Text("Sources.Add.PickFolder"), null, this);
-        if (folder is not null) _ = ProbeThenAddAsync(SourceKind.Folder, [folder]);
-        else FolderTile.IsChecked = _pending?.Kind == SourceKind.Folder;
+        if (folder is not null) _ = ChooseFolderAsync(folder);
+        else FolderTile.IsChecked = _pending?.Kind == SourceKind.Folder || _refused;
+    }
+
+    // ------------------------------------------------------------------ M2: the chosen folder, counted (176 D, 177 A)
+
+    // The chosen folder is not added: only «Cancelar» and «Elegir otra carpeta…» are offered.
+    bool _refused;
+
+    /// <summary>A folder chosen in the picker: the Host counts its audio and video files before anything else. Over the limit, or inside
+    /// Clipper's library, it is refused in red; otherwise its tracks are read and it is added as before.</summary>
+    public async Task ChooseFolderAsync(string folder)
+    {
+        HideError();
+        HideProblem();
+        CountLine.Visibility = Visibility.Collapsed;
+        _pending = null;
+        ShowChosen(SourceKind.Folder, [folder]);
+        TrackPanel.Visibility = Visibility.Visible;
+        TrackChoice.Visibility = Visibility.Collapsed;
+        TrackReading.Visibility = Visibility.Visible;
+        ReadingText.Text = Loc.Text("Sources.Add.Counting");
+        AddButton.IsEnabled = false;
+        SourceFolderCheckDto? check;
+        // A count that cannot be made never stops the add: the add itself says what is wrong.
+        try { check = await _shell.Client.CheckSourceFolderAsync(_project, folder); }
+        catch (HostApiException) { check = null; }
+        ReadingText.Text = Loc.Text("Sources.Add.Track.Reading");
+        if (check is not null && check.Problem != ErrorCodes.SourceFolderInLibrary) ShowCount(check);
+        if (check is { Problem: { } problem })
+        {
+            ShowProblem(problem, check.Project);
+            return;
+        }
+        await ProbeThenAddAsync(SourceKind.Folder, [folder]);
+    }
+
+    /// <summary>«70.412 archivos de audio y vídeo · 12,4 GB»: the count in bold, the size secondary.</summary>
+    void ShowCount(SourceFolderCheckDto check)
+    {
+        var size = Display.Bytes(check.Bytes);
+        var text = SourceText.FolderCount(check);
+        CountText.Inlines.Clear();
+        var at = text.LastIndexOf(size, StringComparison.Ordinal);
+        var strong = at > 0 ? text[..at].TrimEnd(' ', '·') : text;
+        CountText.Inlines.Add(new System.Windows.Documents.Run(strong) { FontWeight = FontWeights.SemiBold });
+        if (strong.Length < text.Length)
+        {
+            var rest = new System.Windows.Documents.Run(text[strong.Length..]);
+            rest.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Clipper.Secondary");
+            CountText.Inlines.Add(rest);
+        }
+        CountLine.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>176 D or 177 A: why the folder is not added, in red, and only «Cancelar» and «Elegir otra carpeta…».</summary>
+    void ShowProblem(string code, string? project)
+    {
+        _refused = true;
+        _pending = null;
+        var check = new SourceFolderCheckDto("", "", 0, 0, 0, code, project);
+        TrackReading.Visibility = Visibility.Collapsed;
+        TrackChoice.Visibility = Visibility.Collapsed;
+        FooterNote.Text = Loc.Text("Sources.Add.DropHint");
+        ProblemIcon.Data = code == ErrorCodes.SourceFolderInLibrary ? Icons.Library : Icons.Alert;
+        ProblemTitle.Text = SourceText.FolderProblemTitle(check);
+        ProblemText.Text = SourceText.FolderProblemText(check);
+        ProblemBox.Visibility = Visibility.Visible;
+        FolderTile.IsChecked = true;
+        AddButton.IsEnabled = false;
+        AddButton.Visibility = Visibility.Collapsed;
+        ChooseOtherButton.Visibility = Visibility.Visible;
+    }
+
+    void HideProblem()
+    {
+        _refused = false;
+        ProblemBox.Visibility = Visibility.Collapsed;
+        AddButton.Visibility = Visibility.Visible;
+        ChooseOtherButton.Visibility = Visibility.Collapsed;
     }
 
     void LinkClick(object sender, RoutedEventArgs e) => ShowLink();
@@ -84,6 +167,8 @@ public partial class AddSourceDialog : Window
     async Task ProbeThenAddAsync(SourceKind kind, IReadOnlyList<string> paths)
     {
         HideError();
+        HideProblem();
+        if (kind != SourceKind.Folder) CountLine.Visibility = Visibility.Collapsed;
         _pending = null;
         ShowChosen(kind, paths);
         TrackReading.Visibility = Visibility.Visible;
@@ -215,12 +300,13 @@ public partial class AddSourceDialog : Window
 
     void ChangeClick(object sender, RoutedEventArgs e)
     {
-        if (_pending?.Kind == SourceKind.Folder) FolderClick(sender, e);
+        if (_pending?.Kind == SourceKind.Folder || _refused || FolderTile.IsChecked == true) FolderClick(sender, e);
         else FilesClick(sender, e);
     }
 
     void ShowLink()
     {
+        HideProblem();
         _pending = null;
         TrackPanel.Visibility = Visibility.Collapsed;
         FooterNote.Text = Loc.Text("Sources.Add.DropHint");
@@ -304,6 +390,12 @@ public partial class AddSourceDialog : Window
             Result = await _shell.Client.AddSourcesAsync(_project, request);
             _busy = false;
             DialogResult = true;
+        }
+        catch (HostApiException ex) when (ex.Code is ErrorCodes.SourceFolderTooLarge or ErrorCodes.SourceFolderInLibrary)
+        {
+            // M2: a folder the count let through (it grew meanwhile) is refused as the count would have.
+            _busy = false;
+            ShowProblem(ex.Code, ex.Error.Args?.GetValueOrDefault("project") is { Length: > 0 } project ? project : null);
         }
         catch (HostApiException ex)
         {

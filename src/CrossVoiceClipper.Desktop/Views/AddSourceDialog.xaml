@@ -9,7 +9,9 @@
         AutomationProperties.AutomationId="AddSourceDialog">
   <!-- Screen 42 A (D80): Archivos, Carpeta or Enlace. Files and folders open Windows' pickers; a
        link is checked as soon as it is pasted and shows its title, length and the size of its audio
-       before it is added. Playlists, live streams, protected and private videos are refused. -->
+       before it is added. Playlists, live streams, protected and private videos are refused. M2 (176 D,
+       177 A): a chosen folder is counted first, and one of more than 1.000 files, or of Clipper's own
+       library, is refused in red with only «Cancelar» and «Elegir otra carpeta…». -->
   <Window.Resources>
     <Style x:Key="Tile" TargetType="RadioButton">
       <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
@@ -123,16 +125,25 @@
       <!-- S9 (91 A, D131): the files or folder chosen, when they bring several audio tracks, and which one to copy. -->
       <StackPanel x:Name="TrackPanel" Margin="0,16,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="AddTrackPanel">
         <Border Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Padding="10,8">
-          <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <ui:Icon x:Name="ChosenIcon" Data="{x:Static ui:Icons.Folder}" Size="16" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,9,0" VerticalAlignment="Center"/>
-            <TextBlock x:Name="ChosenText" Grid.Column="1" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.AutomationId="AddTrackChosen"/>
-            <Button Grid.Column="2" Style="{StaticResource Clipper.Link}" Content="{l:Loc Sources.Add.Track.Change}" Click="ChangeClick" Margin="10,0,0,0"/>
-          </Grid>
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon x:Name="ChosenIcon" Data="{x:Static ui:Icons.Folder}" Size="16" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="ChosenText" Grid.Column="1" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.AutomationId="AddTrackChosen"/>
+              <Button Grid.Column="2" Style="{StaticResource Clipper.Link}" Content="{l:Loc Sources.Add.Track.Change}" Click="ChangeClick" Margin="10,0,0,0"/>
+            </Grid>
+            <!-- M2 (176 D): what the chosen folder holds, «70.412 archivos de audio y vídeo · 12,4 GB». -->
+            <Border x:Name="CountLine" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,8,0,0" Visibility="Collapsed">
+              <StackPanel Orientation="Horizontal">
+                <ui:Icon Data="{x:Static ui:Icons.Wave}" Size="16" Foreground="{DynamicResource Clipper.Secondary}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="CountText" FontSize="14" VerticalAlignment="Center" AutomationProperties.AutomationId="AddFolderCount"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
         </Border>
         <StackPanel x:Name="TrackReading" Orientation="Horizontal" Margin="0,12,0,0">
           <Ellipse Width="7" Height="7" Fill="{DynamicResource Clipper.Accent}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <TextBlock Text="{l:Loc Sources.Add.Track.Reading}" Style="{StaticResource Clipper.SmallSecondary}"/>
+          <TextBlock x:Name="ReadingText" Text="{l:Loc Sources.Add.Track.Reading}" Style="{StaticResource Clipper.SmallSecondary}"/>
         </StackPanel>
         <StackPanel x:Name="TrackChoice" Visibility="Collapsed">
           <TextBlock Text="{l:Loc Sources.Add.Track.Label}" Style="{StaticResource Clipper.Label}" Margin="0,14,0,2"/>
@@ -144,6 +155,19 @@
           </StackPanel>
         </StackPanel>
       </StackPanel>
+
+      <!-- M2: a folder that is not added, and why: more than 1.000 files (176 D), or Clipper's own library (177 A). -->
+      <Border x:Name="ProblemBox" Style="{StaticResource Clipper.Banner}" Padding="16,12" Margin="0,16,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="AddFolderRefused">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <ui:Icon x:Name="ProblemIcon" Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Error}" Size="20" Margin="0,1,14,0" VerticalAlignment="Top"/>
+          <StackPanel Grid.Column="1">
+            <TextBlock x:Name="ProblemTitle" Style="{StaticResource Clipper.Strong}" FontSize="15" TextWrapping="Wrap" AutomationProperties.AutomationId="AddFolderRefusedTitle"/>
+            <TextBlock x:Name="ProblemText" Style="{StaticResource Clipper.SecondaryText}" FontSize="13.5" TextWrapping="Wrap" LineHeight="20" Margin="0,3,0,0"
+                       AutomationProperties.AutomationId="AddFolderRefusedText"/>
+          </StackPanel>
+        </Grid>
+      </Border>
 
       <Border x:Name="ErrorBox" Style="{StaticResource Clipper.Banner}" Padding="12,9" Margin="0,14,0,0" Visibility="Collapsed">
         <Grid>
@@ -162,6 +186,13 @@
           <Button Content="{l:Loc Common.Cancel}" Click="Cancel" Margin="0,0,10,0"/>
           <Button x:Name="AddButton" Style="{StaticResource Clipper.Primary}" IsDefault="True" Click="AddClick" IsEnabled="False" AutomationProperties.AutomationId="AddSourceConfirm">
             <TextBlock Text="{l:Loc Sources.Add.Confirm}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+          </Button>
+          <!-- M2 (176 D, 177 A): a refused folder leaves only «Cancelar» and another folder. -->
+          <Button x:Name="ChooseOtherButton" Style="{StaticResource Clipper.Primary}" Click="FolderClick" Visibility="Collapsed" AutomationProperties.AutomationId="AddSourceChooseOther">
+            <StackPanel Orientation="Horizontal">
+              <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
+              <TextBlock Text="{l:Loc Sources.Add.ChooseOther}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
+            </StackPanel>
           </Button>
         </StackPanel>
       </Grid>

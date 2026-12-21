@@ -962,7 +962,7 @@ public sealed class ComposerViewModel : ObservableObject
         _liveClock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _liveClock.Tick += (_, _) => Raise(nameof(LiveCountsText));
         _refreshSoon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
-        _refreshSoon.Tick += async (_, _) => { _refreshSoon.Stop(); await RefreshAsync(); };
+        _refreshSoon.Tick += async (_, _) => { _refreshSoon.Stop(); if (!_project.Closed) await RefreshAsync(); };
     }
 
     /// <summary>Where a montage's samples come from; the off-screen renders give synthetic ones.</summary>

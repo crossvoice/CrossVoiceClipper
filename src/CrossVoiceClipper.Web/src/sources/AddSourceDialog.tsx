@@ -2,13 +2,18 @@
 // chosen in Clipper's folder window, which gives their paths (D157); a link is checked 600 ms after typing stops and added only
 // once accepted; files or a folder that bring several audio tracks stay in the dialog at «Pista de audio» (D129, D131), with
 // «Escuchar» 10 s of a track. Files dropped on the page and uploaded open the dialog at that step.
-import { useEffect, useRef, useState } from 'react';
+// M2 (176 D, 177 A, D249): a chosen folder is counted first; «N archivos de audio y vídeo · X GB» shows under it, and a folder of more than
+// 1,000 files or one inside Clipper's library is refused in red, with only «Cancelar» and «Elegir otra carpeta…».
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
 import { Button, Dialog, DialogHead } from '../components';
 import { bytes } from '../display';
-import { ErrorCodes, MediaExtensionsAudio, MediaExtensionsVideo, type LinkCheckDto, type SourceKind, type SourcesAddedDto, type SourceTrackChoice, type TrackProbeDto } from '../generated/contracts';
-import { errorHelp, errorTitle, plural, t, tf } from '../i18n';
+import {
+  ErrorCodes, MediaExtensionsAudio, MediaExtensionsVideo, type LinkCheckDto, type SourceFolderCheckDto, type SourceKind, type SourcesAddedDto, type SourceTrackChoice,
+  type TrackProbeDto,
+} from '../generated/contracts';
+import { errorHelp, errorTitle, has, number, plural, t, tf } from '../i18n';
 import { Icon } from '../icons';
 import { FolderBrowser } from '../files/FolderBrowser';
 import { clock, trackDetail, trackLanguage, trackTitle } from './text';
@@ -28,6 +33,19 @@ type Props = {
 };
 
 type Row = { key: string; number: string | null; title: string; detail: string; choice: SourceTrackChoice; listen: number | null; main: boolean };
+
+/** «Contando sus archivos de audio y vídeo…» while a chosen folder is counted, once the catalogs have it; the tracks' reading text before. */
+const CountingKey = 'Sources.Add.Counting';
+
+/** 176 D: «70.412 archivos de audio y vídeo · 12,4 GB», its count in bold and its size secondary where the text has its « · ». */
+function folderCount(check: SourceFolderCheckDto): ReactNode {
+  const args = { count: number(check.files), size: bytes(check.bytes) };
+  const text = t('Sources.Add.FolderCount');
+  const cut = text.indexOf(' · ');
+  if (cut < 0) return tf('Sources.Add.FolderCount', args);
+  const fill = (part: string) => part.replace('{count}', args.count).replace('{size}', args.size);
+  return <><b style={{ fontWeight: 600 }}>{fill(text.slice(0, cut))}</b> <span className="secondary">{fill(text.slice(cut + 1))}</span></>;
+}
 
 function nameOf(path: string): string {
   const trimmed = path.replace(/[\\/]+$/, '');
@@ -66,6 +84,9 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
   const [playingTrack, setPlayingTrack] = useState<number | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
+  // M2: the chosen folder as the Host counted it; a problem refuses it (176 D, 177 A).
+  const [folder, setFolder] = useState<SourceFolderCheckDto | null>(null);
+  const refused = folder !== null && folder.problem !== null;
   const check = useRef<AbortController | null>(null);
   const player = useRef<PcmPlayer | null>(null);
   const linkBox = useRef<HTMLInputElement>(null);
@@ -119,10 +140,29 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
     }
   };
 
-  /** Reads the tracks of what was chosen: nothing to ask adds it at once, as before S9; several tracks stay in the dialog. */
-  const probeThenAdd = async (kind: SourceKind, paths: string[]) => {
+  /** M2: a chosen folder is counted first; a folder Clipper refuses stays in the dialog with why, anything else goes on as before. */
+  const checkFolder = async (path: string) => {
     setError(null);
     setPending(null);
+    setFolder(null);
+    setReading({ kind: 'Folder', paths: [path] });
+    let check: SourceFolderCheckDto;
+    try { check = await api.checkSourceFolder(projectId, path); }
+    catch (failure) {
+      setReading(null);
+      if (failure instanceof ApiError) setError(failure);
+      return;
+    }
+    setFolder(check);
+    if (check.problem !== null) { setReading({ kind: 'Folder', paths: [check.path] }); return; }
+    await probeThenAdd('Folder', [check.path], true);
+  };
+
+  /** Reads the tracks of what was chosen: nothing to ask adds it at once, as before S9; several tracks stay in the dialog. */
+  const probeThenAdd = async (kind: SourceKind, paths: string[], counted = false) => {
+    setError(null);
+    setPending(null);
+    if (!counted) setFolder(null);
     setReading({ kind, paths });
     let probe: TrackProbeDto | null = null;
     // Review of S9: tracks that cannot be read never stop an add that worked before S9.
@@ -157,8 +197,10 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
       ? tf('Sources.Add.Track.Chosen', { name: nameOf(showing.paths[0]!), path: pending?.uploaded ? t('Web.Sources.Uploaded') : showing.paths[0]! })
       : tf('Sources.Add.Track.ChosenFiles', { count: showing.paths.length, path: pending?.uploaded ? t('Web.Sources.Uploaded') : folderOf(showing.paths[0]!) })
     : '';
-  const canAdd = !busy && (pending ? choice !== null : tile === 'link' && checked !== null);
+  const canAdd = !busy && !refused && (pending ? choice !== null : tile === 'link' && checked !== null);
   const pickTile = (which: 'files' | 'folder') => { setTile(which); setChecked(null); setError(null); setPicker(which); };
+  // The refused folder stays shown until another choice; its panel keeps «Cambiar».
+  const forget = () => { setFolder(null); setReading(null); };
 
   return (
     <>
@@ -173,7 +215,7 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
             <Icon name="folder" size={22} color={tile === 'folder' ? 'var(--accent)' : 'var(--secondary)'} />
             <span className="t">{t('Sources.Add.FolderTitle')}</span><span className="s">{t('Sources.Add.FolderText')}</span>
           </button>
-          <button type="button" className={'addtile' + (tile === 'link' ? ' on' : '')} onClick={() => { setTile('link'); setPending(null); setError(null); }} disabled={busy} data-testid="AddLink">
+          <button type="button" className={'addtile' + (tile === 'link' ? ' on' : '')} onClick={() => { setTile('link'); setPending(null); setError(null); forget(); }} disabled={busy} data-testid="AddLink">
             <Icon name="link" size={22} color={tile === 'link' ? 'var(--accent)' : 'var(--secondary)'} />
             <span className="t">{t('Sources.Add.LinkTitle')}</span><span className="s">{t('Sources.Add.LinkText')}</span>
           </button>
@@ -205,12 +247,24 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
 
         {showing && (
           <div style={{ marginTop: 16 }} data-testid="TrackPanel">
-            <div className="panel raised row" style={{ padding: '10px 14px' }}>
-              <Icon name={showing.kind === 'Folder' ? 'folder' : 'film'} color="var(--accent)" />
-              <span className="grow ellipsis small" data-testid="TrackChosen">{chosenText}</span>
-              {pending && !pending.uploaded && <Button kind="compact" onClick={() => setPicker(pending.kind === 'Folder' ? 'folder' : 'files')} disabled={busy} testId="TrackChange">{t('Sources.Add.Track.Change')}</Button>}
+            <div className="panel raised" style={{ padding: '10px 14px' }}>
+              <div className="row">
+                <Icon name={showing.kind === 'Folder' ? 'folder' : 'film'} color="var(--accent)" />
+                <span className="grow ellipsis small" data-testid="TrackChosen">{chosenText}</span>
+                {((pending && !pending.uploaded) || refused) && (
+                  <Button kind="link" onClick={() => setPicker(refused || pending?.kind === 'Folder' ? 'folder' : 'files')} disabled={busy} testId="TrackChange">{t('Sources.Add.Track.Change')}</Button>
+                )}
+              </div>
+              {/* 176 D: the folder's count, but not for a folder of Clipper's library (177 A). */}
+              {folder && folder.problem !== ErrorCodes.SourceFolderInLibrary && (
+                <div className="row folder-count" data-testid="FolderCount"><Icon name="wave" color="var(--secondary)" /><span>{folderCount(folder)}</span></div>
+              )}
             </div>
-            {reading && <div className="row small secondary" style={{ marginTop: 12 }} data-testid="TrackReading"><span className="spinner small" />{t('Sources.Add.Track.Reading')}</div>}
+            {reading && !refused && (
+              <div className="row small secondary" style={{ marginTop: 12 }} data-testid="TrackReading">
+                <span className="spinner small" />{reading.kind === 'Folder' && folder === null && has(CountingKey) ? t(CountingKey) : t('Sources.Add.Track.Reading')}
+              </div>
+            )}
             {pending && (
               <>
                 <div className="label" style={{ marginTop: 14 }}>{t('Sources.Add.Track.Label')}</div>
@@ -248,6 +302,19 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
           </div>
         )}
 
+        {/* 176 D and 177 A: why the folder is refused, in red. */}
+        {refused && folder && (
+          <div className="banner err" role="alert" style={{ marginTop: 14, padding: '12px 16px' }} data-testid="FolderRefused" data-problem={folder.problem}>
+            <Icon name={folder.problem === ErrorCodes.SourceFolderInLibrary ? 'library' : 'alert'} size={20} color="var(--error)" />
+            <div className="grow">
+              <div className="t" data-testid="FolderRefusedTitle">{errorTitle(folder.problem!)}</div>
+              <div className="s" style={{ lineHeight: 1.45 }} data-testid="FolderRefusedText">
+                {folder.problem === ErrorCodes.SourceFolderInLibrary && folder.project !== null ? tf('Sources.Add.InLibrary.Project', { name: folder.project }) : errorHelp(folder.problem!)}
+              </div>
+            </div>
+          </div>
+        )}
+
         {error && (
           <div className="banner err" role="alert" style={{ marginTop: 14 }} data-testid="AddSourceError">
             <Icon name="alert" color="var(--error)" />
@@ -259,20 +326,22 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
           <span className="small muted">{pending ? t('Sources.Add.Track.OneTrack') : t('Web.Sources.Add.DropHint')}</span>
           <div className="row">
             <Button onClick={onClose} disabled={busy} testId="AddSourceCancel">{t('Common.Cancel')}</Button>
-            <Button kind="primary" onClick={confirm} disabled={!canAdd} testId="AddSourceConfirm">{t('Sources.Add.Confirm')}</Button>
+            {refused
+              ? <Button kind="primary" icon="folder" onClick={() => setPicker('folder')} disabled={busy} testId="AddSourceChooseOther">{t('Sources.Add.ChooseOther')}</Button>
+              : <Button kind="primary" onClick={confirm} disabled={!canAdd} testId="AddSourceConfirm">{t('Sources.Add.Confirm')}</Button>}
           </div>
         </div>
       </Dialog>
       {picker === 'files' && (
         <FolderBrowser title={t('Sources.Add.PickFiles')} mode="file" multiple extensions={MediaExtensions} action={t('Web.Sources.AddChosen')}
-          onChoose={path => { setPicker(null); void probeThenAdd('File', [path]); }}
-          onChooseMany={paths => { setPicker(null); void probeThenAdd('File', paths); }}
+          onChoose={path => { setPicker(null); forget(); void probeThenAdd('File', [path]); }}
+          onChooseMany={paths => { setPicker(null); forget(); void probeThenAdd('File', paths); }}
           onClose={() => { setPicker(null); if (start && !pending && !reading) onClose(); else if (!pending) setTile(null); }} testId="SourceFilePicker" />
       )}
       {picker === 'folder' && (
         <FolderBrowser title={t('Sources.Add.PickFolder')} mode="folder" action={t('Web.Files.Choose')}
-          onChoose={path => { setPicker(null); void probeThenAdd('Folder', [path]); }}
-          onClose={() => { setPicker(null); if (start && !pending && !reading) onClose(); else if (!pending) setTile(null); }} testId="SourceFolderPicker" />
+          onChoose={path => { setPicker(null); void checkFolder(path); }}
+          onClose={() => { setPicker(null); if (start && !pending && !reading) onClose(); else if (!pending && !refused) setTile(null); }} testId="SourceFolderPicker" />
       )}
     </>
   );

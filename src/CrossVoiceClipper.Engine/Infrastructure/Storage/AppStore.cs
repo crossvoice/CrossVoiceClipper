@@ -18,6 +18,8 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyActiveLlm = "active_llm";
     // Processing defaults (S2: D14, D15, D19) and the template proposed for the next project.
     public const string KeyNoiseReduction = "noise_reduction";
+    /// <summary>D251: one loudness for the clips when they are played and exported, on by default.</summary>
+    public const string KeyLevelVolume = "level_volume";
     /// <summary>N2: automatic composition after extraction (D212), off by default; and the composer's first-use notice, once seen.</summary>
     public const string KeyComposition = "composition";
     public const string KeyComposerNotice = "composer_notice_seen";
@@ -29,6 +31,8 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyVoiceScale = "voice_scale";
     /// <summary>The graphics card chosen on a PC with more than one compatible card (S4), by its UUID.</summary>
     public const string KeyGpu = "gpu_uuid";
+    /// <summary>M1 (D259): the language model's extra memory in MiB; none saved means <see cref="LlmExtraMemory.DefaultMib"/>.</summary>
+    public const string KeyLlmExtraMemory = "llm_extra_memory_mib";
     public const string KeyLastTemplate = "last_template";
     /// <summary>When yt-dlp's update was last tried (D77), as a round-trip UTC time.</summary>
     public const string KeyLinkToolChecked = "link_tool_checked_utc";

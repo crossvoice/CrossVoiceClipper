@@ -95,6 +95,8 @@ sealed partial class Renderer
                 for (var wait = 0; wait < 40 && (await Client.SourcesAsync(projectId)).Sources.SelectMany(s => s.Items).Any(i => i.State != SourceItemState.Ready); wait++)
                     await Settle(250);
                 await project.Sources.RefreshAsync();
+                // M2 (178 B): the banner shows the sources' work; this run follows no Host events, so it reads it now.
+                await project.Extraction.RefreshAsync();
                 await Settle(600);
                 var seasonRow = project.Sources.Rows.Single(r => r.Name == "Temporada 2");
                 seasonRow.IsExpanded = true;

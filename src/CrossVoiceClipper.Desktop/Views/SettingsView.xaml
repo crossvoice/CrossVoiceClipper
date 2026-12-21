@@ -50,6 +50,17 @@
               <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding NoiseReduction}" Content="{Binding NoiseReductionState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsNoiseReduction"/>
             </Grid>
             <Border Style="{StaticResource Clipper.Divider}"/>
+            <!-- D251 (180 A1): one loudness for the clips, next to noise reduction and on by default. -->
+            <Grid Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Level}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
+                <TextBlock Text="{l:Loc Settings.Level.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Text="{l:Loc Settings.Level.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+              <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding LevelVolume}" Content="{Binding LevelVolumeState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsLevelVolume"/>
+            </Grid>
+            <Border Style="{StaticResource Clipper.Divider}"/>
             <!-- N2 (161 A, D212): automatic composition, next to noise reduction and off by default. -->
             <Grid Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

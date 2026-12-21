@@ -9,7 +9,7 @@ using CrossVoiceClipper.Engine.Contracts;
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
 /// <summary>One project row and its side detail (screen 01 B with S0's empty projects).</summary>
-public sealed class ProjectItem(ProjectDto dto) : ObservableObject
+public sealed class ProjectItem(ProjectDto dto, CoverImages? covers = null) : ObservableObject
 {
     public ProjectDto Dto { get; } = dto;
     public Guid Id => Dto.Id;
@@ -17,6 +17,8 @@ public sealed class ProjectItem(ProjectDto dto) : ObservableObject
     public string Initials => Display.Initials(Dto.Name);
     // From the name, like the preview in the create dialog, so the color never jumps.
     public Brush CoverBrush => Display.CoverBrush(Dto.Name);
+    /// <summary>D254 (183 A): the project's image, in place of its initials once it is read.</summary>
+    public ImageSource? CoverImage => covers?.Of(Dto, () => Raise(nameof(CoverImage)));
     public bool IsProblem => Dto.ProblemCode is not null;
     public string Subtitle => IsProblem ? Display.ErrorTitle(Dto.ProblemCode!)
         : Dto.SourceCount > 0 ? Loc.Plural("Project.Sources.Count", Dto.SourceCount) : Loc.Text("Projects.EmptyProject");
@@ -59,8 +61,11 @@ public sealed class ProjectsViewModel : ObservableObject
         _shell = shell;
         CreateCommand = new RelayCommand(async () => await CreateAsync());
         CreateInlineCommand = new RelayCommand(async () => await CreateInlineAsync());
-        OpenCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await _shell.OpenProjectAsync(item.Dto); });
-        RenameCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await RenameAsync(item); });
+        // M2 (179 A with B): the row's menu shows «Abrir» and «Renombrar» greyed for a project that cannot be read.
+        OpenCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await _shell.OpenProjectAsync(item.Dto); }, p => Target(p) is { IsProblem: false });
+        RenameCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await RenameAsync(item); }, p => Target(p) is { IsProblem: false });
+        EditCoverCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await EditCoverAsync(item); }, p => Target(p) is { IsProblem: false });
+        DuplicateCommand = new RelayCommand(async p => { if (Target(p) is { IsProblem: false } item) await DuplicateAsync(item); }, p => Target(p) is { IsProblem: false });
         DeleteCommand = new RelayCommand(async p => { if (Target(p) is { } item) await DeleteAsync(item); });
         OpenFolderCommand = new RelayCommand(p => _shell.Dialogs.OpenFolder(p as string ?? Library?.Root));
         RetryCommand = new RelayCommand(async () => await RefreshAsync());
@@ -94,6 +99,10 @@ public sealed class ProjectsViewModel : ObservableObject
     public ICommand CreateInlineCommand { get; }
     public ICommand OpenCommand { get; }
     public ICommand RenameCommand { get; }
+    /// <summary>«Editar portada…» (183 A, D254).</summary>
+    public ICommand EditCoverCommand { get; }
+    /// <summary>«Duplicar…» (185 A, D253).</summary>
+    public ICommand DuplicateCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand OpenFolderCommand { get; }
     public ICommand RetryCommand { get; }
@@ -227,7 +236,7 @@ public sealed class ProjectsViewModel : ObservableObject
         foreach (var project in _all
                      .Where(p => Search.Length == 0 || p.Name.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase))
                      .OrderByDescending(p => p.OpenedUtc ?? p.CreatedUtc))
-            Items.Add(new ProjectItem(project));
+            Items.Add(new ProjectItem(project, _shell.Covers));
         Selected = Items.FirstOrDefault(i => i.Id == select) ?? Items.FirstOrDefault();
         Raise(string.Empty);
     }
@@ -260,6 +269,20 @@ public sealed class ProjectsViewModel : ObservableObject
     {
         var renamed = await _shell.Dialogs.RenameProjectAsync(_shell, item.Dto);
         if (renamed is not null) await RefreshAsync(renamed.Id);
+    }
+
+    async Task EditCoverAsync(ProjectItem item)
+    {
+        var changed = await _shell.Dialogs.EditCoverAsync(_shell, item.Dto);
+        if (changed is not null) await RefreshAsync(changed.Id);
+    }
+
+    async Task DuplicateAsync(ProjectItem item)
+    {
+        var (copy, open) = await _shell.Dialogs.DuplicateProjectAsync(_shell, item.Dto, open: false);
+        if (copy is null) return;
+        await RefreshAsync(copy.Id);
+        if (open) await _shell.OpenCopyAsync(copy);
     }
 
     async Task DeleteAsync(ProjectItem item)

@@ -23,7 +23,7 @@
       <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="10,8">
         <Grid>
           <Grid.ColumnDefinitions>
-            <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="96"/>
+            <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="132"/>
           </Grid.ColumnDefinitions>
           <TextBlock Text="{l:Loc Projects.Column.Project}" Style="{StaticResource Clipper.SmallSecondary}"/>
           <TextBlock Grid.Column="1" Text="{l:Loc Projects.Column.Sources}" Style="{StaticResource Clipper.SmallSecondary}"/>
@@ -35,12 +35,43 @@
         </Grid>
       </Border>
     </ControlTemplate>
+    <!-- M2 (179 A with B): a project's actions, from «⋯» at the end of its row or a right click on it. -->
+    <ContextMenu x:Key="ProjectMenu" x:Shared="False">
+      <MenuItem Header="{l:Loc Projects.Menu.Open}" InputGestureText="{l:Loc Projects.Menu.EnterKey}" CommandParameter="{Binding}"
+                Command="{Binding Tag.OpenCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.AutomationId="ProjectMenuOpen">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Arrow}"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{l:Loc Detail.Rename}" InputGestureText="F2" CommandParameter="{Binding}"
+                Command="{Binding Tag.RenameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.AutomationId="ProjectMenuRename">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Pencil}"/></MenuItem.Icon>
+      </MenuItem>
+      <!-- D254 (183 A). -->
+      <MenuItem Header="{l:Loc Project.Menu.EditCover}" CommandParameter="{Binding}"
+                Command="{Binding Tag.EditCoverCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.AutomationId="ProjectMenuCover">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Image}"/></MenuItem.Icon>
+      </MenuItem>
+      <!-- M5 (185 A, D253). -->
+      <MenuItem Header="{l:Loc Project.Menu.Duplicate}" CommandParameter="{Binding}"
+                Command="{Binding Tag.DuplicateCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.AutomationId="ProjectMenuDuplicate">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Copy}"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{l:Loc Project.Menu.OpenFolder}" CommandParameter="{Binding Dto.FolderPath}"
+                Command="{Binding Tag.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.AutomationId="ProjectMenuFolder">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.External}"/></MenuItem.Icon>
+      </MenuItem>
+      <Separator/>
+      <MenuItem Header="{l:Loc Project.Menu.Delete}" InputGestureText="{l:Loc Projects.Menu.DeleteKey}" Style="{StaticResource Clipper.DangerMenuItem}" CommandParameter="{Binding}"
+                Command="{Binding Tag.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" AutomationProperties.AutomationId="ProjectMenuDelete">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}"/></MenuItem.Icon>
+      </MenuItem>
+    </ContextMenu>
     <Style x:Key="Row" TargetType="ListBoxItem">
       <Setter Property="Padding" Value="0"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <EventSetter Event="PreviewMouseLeftButtonUp" Handler="RowClick"/>
+      <EventSetter Event="MouseRightButtonUp" Handler="RowRightClick"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
         <Border x:Name="Row" Background="Transparent" BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1">
           <Grid>
@@ -195,7 +226,8 @@
     </Grid>
 
     <!-- 01 B without its side detail (D153): one click opens a project, whose page has rename, open folder and delete. A project
-         that cannot be read does not open: its row offers its folder and delete, and its tooltip says why. -->
+         that cannot be read does not open: its row offers its folder and delete, and its tooltip says why. M2 (179 A with B): every row
+         ends in «⋯» with the project's actions, a right click shows them too, and the hovered row has a red bin. -->
     <Grid Grid.Row="3" Visibility="{Binding HasProjects, Converter={x:Static ui:Converters.TrueToVisible}}">
       <DockPanel>
         <ContentControl DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource DownloadNote}" Focusable="False" Margin="0,0,0,14"
@@ -204,7 +236,7 @@
           <DockPanel>
             <ContentControl DockPanel.Dock="Top" Template="{StaticResource TableHeader}"/>
             <Grid>
-              <ListBox x:Name="List" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource Row}" AutomationProperties.AutomationId="ProjectList">
+              <ListBox x:Name="List" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource Row}" PreviewKeyDown="ListKey" AutomationProperties.AutomationId="ProjectList">
                 <ListBox.InputBindings>
                   <KeyBinding Key="Enter" Command="{Binding OpenCommand}"/>
                   <KeyBinding Key="F2" Command="{Binding RenameCommand}"/>
@@ -214,10 +246,10 @@
                   <DataTemplate>
                     <Grid Height="62" Margin="10,0" Background="Transparent" ToolTip="{Binding ProblemTooltip}">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="96"/>
+                        <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="132"/>
                       </Grid.ColumnDefinitions>
                       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <ui:Cover Size="40" Initials="{Binding Initials}" Background="{Binding CoverBrush}"/>
+                        <ui:Cover Size="40" Initials="{Binding Initials}" Background="{Binding CoverBrush}" Image="{Binding CoverImage}"/>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                           <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                           <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
@@ -229,17 +261,46 @@
                       <TextBlock Grid.Column="4" Text="{Binding Review}" FontSize="13" Foreground="{DynamicResource Clipper.Muted}" VerticalAlignment="Center"/>
                       <ui:Pill Grid.Column="5" Text="{Binding StateText}" Kind="{Binding StateKind}"/>
                       <TextBlock Grid.Column="6" Text="{Binding Activity}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" TextWrapping="NoWrap"/>
-                      <StackPanel Grid.Column="7" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="{Binding IsProblem, Converter={x:Static ui:Converters.TrueToVisible}}">
-                        <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Dto.FolderPath}"
-                                ToolTip="{l:Loc Common.OpenInExplorer}" Margin="0,0,6,0" AutomationProperties.AutomationId="OpenProjectFolder">
-                          <ui:Icon Data="{x:Static ui:Icons.External}" Size="14"/>
+                      <StackPanel Grid.Column="7" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsProblem, Converter={x:Static ui:Converters.TrueToVisible}}">
+                          <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Dto.FolderPath}"
+                                  ToolTip="{l:Loc Common.OpenInExplorer}" Margin="0,0,6,0" AutomationProperties.AutomationId="OpenProjectFolder">
+                            <ui:Icon Data="{x:Static ui:Icons.External}" Size="14"/>
+                          </Button>
+                          <Button Style="{StaticResource Clipper.DangerCompact}" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                  ToolTip="{l:Loc Detail.Delete}" Margin="0,0,6,0" AutomationProperties.AutomationId="DeleteBrokenProject">
+                            <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="14"/>
+                          </Button>
+                        </StackPanel>
+                        <!-- M2 (179 B): the hovered row, or the one chosen with the keyboard, shows a red bin for the delete confirmation. -->
+                        <Button x:Name="Bin" Style="{StaticResource Clipper.Danger}" Padding="11,9" Margin="0,0,6,0" Focusable="False" Visibility="Hidden"
+                                Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                ToolTip="{l:Loc Project.Menu.Delete}" AutomationProperties.Name="{l:Loc Project.Menu.Delete}" AutomationProperties.AutomationId="ProjectRowDelete">
+                          <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="15"/>
                         </Button>
-                        <Button Style="{StaticResource Clipper.DangerCompact}" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
-                                ToolTip="{l:Loc Detail.Delete}" AutomationProperties.AutomationId="DeleteBrokenProject">
-                          <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="14"/>
+                        <!-- M2 (179 A): «⋯» opens the project's actions without opening it. -->
+                        <Button x:Name="More" Style="{StaticResource Clipper.IconButton}" Focusable="False" Click="ShowRowMenu"
+                                ToolTip="{l:Loc Projects.Row.More}" AutomationProperties.Name="{l:Loc Projects.Row.More}" AutomationProperties.AutomationId="ProjectRowMenu">
+                          <ui:Icon Data="{x:Static ui:Icons.Dots}" Thickness="2.6"/>
                         </Button>
                       </StackPanel>
                     </Grid>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="Bin" Property="Visibility" Value="Visible"/>
+                      </DataTrigger>
+                      <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                          <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+                          <Condition Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True"/>
+                        </MultiDataTrigger.Conditions>
+                        <Setter TargetName="Bin" Property="Visibility" Value="Visible"/>
+                      </MultiDataTrigger>
+                      <!-- A project that cannot be read keeps its own folder and delete buttons. -->
+                      <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                        <Setter TargetName="Bin" Property="Visibility" Value="Collapsed"/>
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>

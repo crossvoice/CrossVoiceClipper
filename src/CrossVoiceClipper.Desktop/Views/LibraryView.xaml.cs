@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using CrossVoiceClipper.Desktop.Services;
+using CrossVoiceClipper.Desktop.ViewModels;
 
 namespace CrossVoiceClipper.Desktop.Views;
 
@@ -22,6 +23,20 @@ public partial class LibraryView : UserControl
     void ShowChosen(object sender, SelectionChangedEventArgs e)
     {
         if (sender is ListBox list && list.SelectedItem is { } chosen) list.ScrollIntoView(chosen);
+    }
+
+    /// <summary>D254: another clip opens at its top, wherever the last one was left on the way to its decision.</summary>
+    void ShowAnotherClip(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is ScrollViewer editor && (e.OldValue as ClipDetail)?.Id != (e.NewValue as ClipDetail)?.Id) editor.ScrollToTop();
+    }
+
+    /// <summary>D254: the decision is inside the editor's scroll, so a failure that appears there is brought into view with its
+    /// «Reintentar» and «Descartar los cambios».</summary>
+    void ShowFailure(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is FrameworkElement failure && e.NewValue is true)
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, (Action)failure.BringIntoView);
     }
 
     void SplitMoved(object sender, DragCompletedEventArgs e) =>

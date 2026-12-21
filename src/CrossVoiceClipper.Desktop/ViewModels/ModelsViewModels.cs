@@ -337,6 +337,22 @@ public sealed class GpuChoice(GpuDto dto)
     public override string ToString() => Name;
 }
 
+/// <summary>One value of «Memoria extra» in the active model strip (M1, D259, 202 A).</summary>
+public sealed class ExtraMemoryStep(ModelsState owner, int mib) : ObservableObject
+{
+    public int Mib => mib;
+    public string Label => NameOf(mib);
+    public static string NameOf(int mib) => mib == 0 ? Loc.Text("Models.ExtraMemory.None") : Loc.Format("Models.ExtraMemory.Gigabytes", ("n", mib / 1024));
+
+    public bool IsChecked
+    {
+        get => owner.ExtraMemoryMib == mib;
+        set { if (value) owner.ExtraMemoryMib = mib; }
+    }
+
+    public void Refresh() => Raise(string.Empty);
+}
+
 /// <summary>The models as the Host reports them, shared by the first-start step (22 B), the
 /// Models page (21 A), the navigation entry, the footer and the projects note (22 B2). It
 /// refetches on «models.changed» and moves the progress bars on «models.progress».</summary>
@@ -365,6 +381,8 @@ public sealed class ModelsState : ObservableObject
     GpuChoice? _selectedGpu;
     bool _choosingGpu;
     string? _gpuError;
+    /// <summary>M1 (D259): the extra memory just chosen, shown before the Host answers.</summary>
+    int? _chosenExtraMemory;
     /// <summary>M1 (D247): the card of a model downloading to become active, whose bar the progress events move too.</summary>
     ModelRow? _pendingRow;
 
@@ -497,6 +515,55 @@ public sealed class ModelsState : ObservableObject
         {
             _choosingGpu = false;
         }
+    }
+
+    // ------------------------------------------------------------------ the language model's extra memory (M1, D259, 202 A)
+
+    public IReadOnlyList<ExtraMemoryStep> ExtraMemorySteps { get; private set; } = [];
+
+    /// <summary>The system memory for what the model has already read, in MiB; choosing another tells the Host at once.</summary>
+    public int ExtraMemoryMib
+    {
+        get => _chosenExtraMemory ?? _dto?.ExtraMemoryMib ?? LlmExtraMemory.DefaultMib;
+        set
+        {
+            if (value == ExtraMemoryMib) return;
+            _chosenExtraMemory = value;
+            RaiseExtraMemory();
+            _ = ChooseExtraMemoryAsync(value);
+        }
+    }
+
+    /// <summary>Under the steps: the recommended value, or that a loaded model keeps the memory it was loaded with.</summary>
+    public string ExtraMemoryNote => _dto?.Runtime.ExtraMemoryMib is int loaded && loaded != ExtraMemoryMib
+        ? Loc.Text("Models.ExtraMemory.Pending")
+        : Loc.Format("Models.ExtraMemory.Recommended", ("size", ExtraMemoryStep.NameOf(LlmExtraMemory.DefaultMib)));
+
+    async Task ChooseExtraMemoryAsync(int mib)
+    {
+        try
+        {
+            var version = ++_version;
+            var result = await _shell.Client.SetLlmExtraMemoryAsync(mib);
+            // A later choice is still on its way: its own answer follows.
+            if (_chosenExtraMemory == mib) _chosenExtraMemory = null;
+            if (version == _version) Apply(result);
+            else await RefreshAsync();
+        }
+        catch (HostApiException ex)
+        {
+            if (_chosenExtraMemory == mib) _chosenExtraMemory = null;
+            _shell.ShowError(ex);
+            await RefreshAsync();
+            RaiseExtraMemory();
+        }
+    }
+
+    void RaiseExtraMemory()
+    {
+        Raise(nameof(ExtraMemoryMib));
+        Raise(nameof(ExtraMemoryNote));
+        foreach (var step in ExtraMemorySteps) step.Refresh();
     }
 
     void BuildGpuChoices(ModelsDto dto)
@@ -739,6 +806,10 @@ public sealed class ModelsState : ObservableObject
                 rows.Add(new ModelRow(this, kind, null, package.DownloadBytes, package.DoneBytes, Map(package.State, offline, false),
                     package.ErrorCode, ArgsFor(dto, package.ErrorCode)));
         Tiles = rows.ToList();
+        // The same values keep their steps, so the focus stays on them.
+        var extraMemory = dto.ExtraMemoryChoicesMib ?? LlmExtraMemory.ChoicesMib;
+        if (!extraMemory.SequenceEqual(ExtraMemorySteps.Select(s => s.Mib))) ExtraMemorySteps = extraMemory.Select(mib => new ExtraMemoryStep(this, mib)).ToList();
+        foreach (var step in ExtraMemorySteps) step.Refresh();
 
         var active = dto.Llms.FirstOrDefault(l => l.Active);
         var recommended = dto.Llms.FirstOrDefault(l => l.Recommended);

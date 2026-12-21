@@ -36,6 +36,7 @@ A `.cvo` always holds **one character on one page**, in Overlay's Classic style:
 
 - Each category switched on in the project becomes a voiceline, and that character's clips in it are its variants.
 - A category without clips of that character stays as an empty voiceline you can fill in Overlay.
+- If the project has a cover, the Profile gets it, the same for all its characters. **How it will look in Overlay** shows it before exporting, and you can change or remove it in Overlay.
 - Shortcuts, appearance and the rest of the Profile are completed in Overlay. Overlay decides how the variants play.
 
 Steps:

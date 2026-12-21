@@ -178,6 +178,9 @@ select.field { appearance: none; padding-right: 32px; background-image: linear-g
 .cover { display: flex; align-items: flex-end; justify-content: flex-start; border-radius: 4px; font-weight: 800; color: #fff; flex: none; letter-spacing: -.02em; }
 .cover.sm { width: 40px; height: 40px; font-size: 15px; padding: 4px 5px; border-radius: 3px; }
 .cover.md { width: 64px; height: 64px; font-size: 24px; padding: 6px 7px; }
+/* D254 (183 A): an image in place of the initials, whole over a dark square */
+div.cover.pictured { padding: 0; background: #0B1016; overflow: hidden; align-items: stretch; justify-content: stretch; }
+.cover.pictured img, .cover.pictured canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
 .c-blue { background: linear-gradient(135deg, #6CB4FF, #1B4F8C 70%, #0E2238); }
 .c-teal { background: linear-gradient(135deg, #3CC7B5, #126B66 70%, #08302E); }
 .c-amber { background: linear-gradient(135deg, #F5B54A, #8A5212 70%, #3A230A); }
@@ -210,6 +213,18 @@ table.list tbody tr.on td:first-child { box-shadow: inset 2px 0 0 var(--accent);
 .radio .dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--secondary); flex: none; margin-top: 1px; position: relative; }
 .radio.on .dot { border-color: var(--accent); }
 .radio.on .dot::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--accent); }
+
+/* M5 (185 A): the parts a project's copy takes */
+.part { border: 1px solid var(--border); border-radius: 8px; }
+.part.on { border-color: var(--accent-border); background: var(--selected-soft); }
+.part.off { opacity: .5; }
+.part > label { display: flex; gap: 13px; align-items: flex-start; padding: 11px 14px; cursor: pointer; }
+.part.off > label { cursor: default; }
+.part input[type=checkbox] { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.part-title { font-weight: 600; font-size: 14px; margin-right: 5px; }
+.part-text { display: block; margin-top: 2px; line-height: 1.45; }
+.part-more { display: flex; align-items: center; gap: 10px; padding: 0 14px 11px 44px; }
+.part-more .field { width: 280px; min-height: 32px; padding: 4px 10px; }
 
 /* Languages with their flags */
 .lang { display: flex; align-items: center; gap: 10px; }
@@ -259,6 +274,21 @@ table.list tbody tr.on td:first-child { box-shadow: inset 2px 0 0 var(--accent);
 /* L3.1 (S2's screens in the browser, D150-D152): the Desktop's Theme for Categories (31 A), «Ajustes del proyecto» (33 B), Ajustes
    (15 B with 35 B) and an open project (17 B as 131 A). */
 .cover.lg { width: 96px; height: 96px; font-size: 32px; padding: 8px 10px; border-radius: 5px; }
+.cover-button { position: relative; flex: none; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-family: inherit; }
+.cover-button:hover { box-shadow: 0 0 0 2px var(--accent); }
+.cover-pencil { position: absolute; right: 5px; bottom: 5px; width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--secondary); background: rgba(10, 10, 8, .82);
+  color: var(--text); display: flex; align-items: center; justify-content: center; opacity: 0; }
+.cover-button:hover .cover-pencil, .cover-button:focus-visible .cover-pencil { opacity: 1; }
+.cover-edit { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; padding: 16px; margin-top: 16px; min-height: 358px; }
+.cover-stage { position: relative; width: 250px; height: 250px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); overflow: hidden; cursor: pointer;
+  touch-action: none; user-select: none; }
+.cover-stage.framing { cursor: move; }
+.cover-stage canvas { display: block; width: 248px; height: 248px; background: #0B1016; }
+.cover-drop { position: absolute; inset: 8px; border: 1.5px dashed var(--secondary); border-radius: 6px; padding: 0 16px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; gap: 6px; }
+.cover-dropping { position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: 7px; background: rgba(88, 166, 255, .19); pointer-events: none; }
+.cover-look { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--window); }
+.cover-look-name { font-size: 22px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .panel.hero { background: linear-gradient(90deg, #0E2238 0%, #0F1824 55%, #101318 100%); border-color: var(--accent-border); padding: 14px 18px; }
 .project-title { font-size: 28px; font-weight: 600; line-height: 1.2; max-width: 900px; }
 .back-link { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 0; color: var(--text); font-size: 13px; padding: 2px 0; cursor: pointer; }
@@ -279,6 +309,15 @@ table.list tbody tr.on td:first-child { box-shadow: inset 2px 0 0 var(--accent);
 .menu-item:hover { background: var(--hover); }
 .menu-item.danger { color: var(--error); }
 .menu-sep { height: 1px; background: var(--border); margin: 4px 2px; }
+/* M2 (179 A with B): a menu at a place of the window (a row's «⋯» in a scrolling list, a right click); a key it answers to. */
+.menu.point-menu { position: fixed; right: auto; min-width: 280px; z-index: 40; }
+.menu-hint { margin-left: 18px; }
+.menu-hint.danger { color: var(--error); opacity: .75; }
+/* 179: a project row's «⋯», and its bin shown on the hovered or focused row. */
+.btn.row-more { background: transparent; border-color: transparent; }
+.btn.row-more:hover:not(:disabled), .btn.row-more.on { background: var(--raised); border-color: var(--border); }
+.row-bin { visibility: hidden; }
+table.list tbody tr:hover .row-bin, table.list tbody tr:focus-within .row-bin, table.list tbody tr.menu-on .row-bin { visibility: visible; }
 
 /* 31 A: templates on the left, the chips and the editor on the right */
 .cat-grid { display: grid; grid-template-columns: 250px 1fr; gap: 16px; margin-top: 22px; flex: 1; min-height: 0; }
@@ -356,7 +395,7 @@ fieldset.plain:disabled { opacity: .6; }
 table.sources-table td.tnum { white-space: nowrap; }
 .sources-main { display: flex; flex-direction: column; min-height: 0; padding: 16px 20px; }
 .panel.dropping, .sources-main.dropping { outline: 2px dashed var(--accent); outline-offset: -6px; }
-.table-scroll { flex: 1; min-height: 0; overflow: auto; }
+.table-scroll { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
 table.sources-table { width: 100%; border-collapse: collapse; }
 table.sources-table th { text-align: left; font-size: var(--small); color: var(--secondary); font-weight: 400; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; position: sticky; top: 0; background: var(--surface); z-index: 1; }
 table.sources-table td { padding: 7px 10px; border-bottom: 1px solid var(--row-line); font-size: 13px; vertical-align: middle; }
@@ -374,6 +413,12 @@ table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--
 .watch { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--active); border: 1px solid #2f5e45; background: #0f1d16; border-radius: 12px; padding: 1px 8px; white-space: nowrap; }
 .watch.off { color: var(--warning); border-color: #6b5730; background: #1C1810; }
 .dotc { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex: none; }
+/* M2 (178 B): a pill's own dot, in its color («● En pausa · 1.234 de 70.412»). */
+.pill .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+/* M2: the space a long folder's files take where they are not drawn. */
+table.sources-table tr.window-spacer td { padding: 0; border: 0; }
+/* 176 D: the chosen folder's count, under it. */
+.folder-count { gap: 9px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 13px; }
 .confirm-btn { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--accent-border); background: var(--selected-soft); color: var(--accent); cursor: pointer; }
 .field.select.cell-select { min-height: 28px; padding: 3px 8px; font-size: 13px; width: auto; max-width: 180px; }
 .tag.new { font-size: 11px; color: var(--accent); border: 1px solid var(--accent-border); border-radius: 10px; padding: 0 7px; }
@@ -522,7 +567,7 @@ table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--
   border-radius: 8px; font-size: 13px; }
 .clip-grid, .clip-row { display: grid; grid-template-columns: 46px minmax(160px, 1fr) 110px 120px 170px; align-items: center; }
 .clip-head { padding: 0 8px 6px 12px; font-size: 13px; color: var(--secondary); white-space: nowrap; border-bottom: 1px solid var(--row-line); }
-.clip-list { flex: 1; min-height: 0; overflow: auto; }
+.clip-list { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
 .clip-row { min-height: 40px; padding: 8px 8px 8px 9px; border-left: 3px solid transparent; border-bottom: 1px solid var(--row-line); cursor: pointer; font-size: 14px; }
 .clip-row:hover { background: var(--row-hover); }
 .clip-row.sel { background: var(--selected); border-left-color: var(--accent); }
@@ -538,7 +583,21 @@ table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--
 .library-divider i { position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; border-radius: 1px; background: var(--border); }
 .library-divider:hover i, .library-divider:active i { background: var(--accent); }
 .library-detail { display: flex; flex-direction: column; padding: 16px 18px; min-height: 0; }
+/* D254 (182 B): the editor, and under it the grid of published clips by category. The grid takes what the editor does not need to show its
+   decision, never more than 45 % nor less than its title and two rows; it scrolls past that. */
+.library-side { container-type: size; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
+.panel.category-grid { display: flex; flex-direction: column; margin-top: 12px; padding: 12px 14px 12px 18px; min-height: 0; max-height: max(110px, min(45cqh, 100cqh - 504px)); }
+.category-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 4px; min-height: 0; overflow: auto; align-content: start; padding-right: 4px; }
+.category-cell { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 25px; min-width: 0; padding: 0 8px; border: 1px solid transparent; border-radius: 5px;
+  background: var(--raised); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.category-cell b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.category-cell:hover { border-color: #55545B; }
+.category-cell.empty { background: transparent; border-color: #26262B; color: var(--disabled); }
+.category-cell.empty b { font-weight: 400; }
+.category-cell.on { background: var(--selected); border-color: var(--accent); color: var(--text); }
+.category-cell:disabled { cursor: default; }
 .clip-editor { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.clip-editor-decision { margin-top: 12px; }
 .clip-editor-scroll { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
 .clip-editor-title { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .clip-editor-foot { margin-top: 12px; flex: none; }
@@ -568,6 +627,8 @@ table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--
 .export-scroll { overflow: auto; min-height: 0; }
 .export-preview { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
 .export-generated { font-size: 17px; font-weight: 600; margin-top: 4px; }
+.export-cover-card { display: flex; align-items: center; gap: 14px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #0B1016; }
+.export-cover-name { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
 .overlay-page { background: #16191D; border: 1px solid #8793A1; border-radius: 4px; padding: 10px 12px; }
 .overlay-page-name { color: #F4F6FA; font-weight: 600; font-size: 14px; }
 .overlay-page-meta { color: #D3DBE5; font-size: 12px; }
@@ -759,3 +820,7 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 /* N2: an «idea» line in the composer console is the model's thought about the next line, not a line. */
 .composer-console-line.idea > span:first-child { font-style: italic; color: var(--secondary); }
 .composer-console-score { display: block; font-style: normal; }
+
+/* D251 (180 A3): the Library's «Volumen igualado · +21 dB». */
+.level-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--accent-border); background: var(--selected-soft); color: var(--accent);
+  border-radius: 10px; padding: 1px 8px 2px; font-size: 12px; white-space: nowrap; margin-left: 4px; }

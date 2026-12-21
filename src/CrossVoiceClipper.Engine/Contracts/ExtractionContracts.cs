@@ -146,7 +146,12 @@ public sealed record ExtractionDto(
     // N2: the automatic composition after the files (155 A); null when the project has no characters.
     CompositionDto? Composition = null,
     // D220: seconds the queue spent working since «Extraer» (files and composed lines; pauses and time with Clipper closed do not count).
-    double SecondsWorked = 0);
+    double SecondsWorked = 0,
+    // M2 (178 B): the project's work (its sources' copying and preparation, and the extraction) is paused by «Pausar» in the banner;
+    // the files the project uses (shown, not excluded) and whether any of them is still to be copied or prepared.
+    bool WorkPaused = false,
+    int Files = 0,
+    bool SourcesBusy = false);
 
 public sealed record ExtractionVoiceDto(Guid Id, string Name, int References, double? Learning, bool Recognized,
     // D228: the character's published clips, for the «Clips publicados» tile (166 A).
@@ -211,7 +216,16 @@ public sealed record ClipLibraryDto(Guid ProjectId, int Total, int Published, in
     // N2: composed clips that are not rejected (156 A's «Compuestas»); the counts above include them.
     int Composed = 0,
     // D231: the count of «clips.changed» this read already includes; an event with this revision or an older one needs no new read.
-    long Revision = 0);
+    long Revision = 0,
+    // M2: a read «since» a revision the Engine still remembers answers only what changed after it (Partial). Clips then holds the changed
+    // clips as they are now. Every clip of ChangedItems' files is in it (a shown real clip of those files that is missing is gone); a shown
+    // clip whose id is in ChangedClips and is missing is gone; with ChangedComposed, Clips holds every composed clip. Counters and choices
+    // are the whole Library's. A client keeps a shown clip's place when it comes again, puts new real clips first (they are the newest) and
+    // composed ones last, as a whole read orders them.
+    bool Partial = false,
+    IReadOnlyList<Guid>? ChangedItems = null,
+    IReadOnlyList<string>? ChangedClips = null,
+    bool ChangedComposed = false);
 
 public sealed record ClipOptionDto(string Id, string Name, int Count);
 
@@ -227,6 +241,10 @@ public sealed record ClipFragmentRequest(Guid? VoiceId, string? CategoryId);
 /// <summary>A clip's draft as the editor saves it (71 A, D112): its edges in milliseconds of the audio copy, the
 /// cut marks inside them, one fragment per piece, and the next clip to join, if any. Saving approves it.</summary>
 public sealed record ClipSaveRequest(long StartMs, long EndMs, IReadOnlyList<long>? Cuts, IReadOnlyList<ClipFragmentRequest> Fragments, string? JoinNext);
+
+/// <summary>D251 (180 A): whether the project evens out its clips' loudness, and the gain in dB this clip is played and exported with
+/// (0 when it is not levelled). The clip's audio already carries it; context audio is played with it too.</summary>
+public sealed record ClipLevelDto(bool Levelled, double GainDb);
 
 /// <summary>What a save, rejection, recovery or undo left: the Library as it is now and the clips it produced. D231: when the decision
 /// kept the same clips (<see cref="Partial"/>), <see cref="ClipLibraryDto.Clips"/> holds only those clips, as they are now, and every other

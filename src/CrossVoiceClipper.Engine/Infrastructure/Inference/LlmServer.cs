@@ -30,7 +30,8 @@ internal interface ILlmServerLauncher
 /// <summary>llama.cpp's llama-server as a long-lived child of the Host (D63), on a free
 /// loopback port with a random API key, so other local programs cannot use it. It belongs to
 /// the Host's job object.</summary>
-internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : ILlmServerLauncher
+/// <param name="extraMemoryMib">M1 (D259): the system memory for the prompts already read; null uses <see cref="LlmExtraMemory.DefaultMib"/>.</param>
+internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null, Func<int>? extraMemoryMib = null) : ILlmServerLauncher
 {
     public static readonly TimeSpan LoadTimeout = TimeSpan.FromMinutes(3);
 
@@ -104,7 +105,7 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
             WorkingDirectory = Path.GetDirectoryName(serverExe)!,
         };
-        foreach (var a in Arguments(modelPath, contextSize, port, fitMarginBytes)) start.ArgumentList.Add(a);
+        foreach (var a in Arguments(modelPath, contextSize, port, fitMarginBytes, extraMemoryMib?.Invoke() ?? LlmExtraMemory.DefaultMib)) start.ArgumentList.Add(a);
         foreach (var a in ExtraArguments) start.ArgumentList.Add(a);
         if (OperatingSystem.IsWindows())
         {
@@ -195,8 +196,10 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
     }
 
     /// <summary>llama-server's arguments. M1: with a fit margin «-ngl» is left out, since llama.cpp's fit refuses to adjust a model
-    /// whose layer count was given («n_gpu_layers already set by user»), and «--fit-target» is the margin in MiB.</summary>
-    internal static IReadOnlyList<string> Arguments(string modelPath, int contextSize, int port, long? fitMarginBytes)
+    /// whose layer count was given («n_gpu_layers already set by user»), and «--fit-target» is the margin in MiB. «--cache-ram» is always
+    /// given (D259): llama-server's own 8,192 MiB fill up, mostly with checks that save next to nothing, and on a 32 GB PC they compete with
+    /// the part of the model in system memory (measured on 2026-12-21, EXPERIMENT_LOG).</summary>
+    internal static IReadOnlyList<string> Arguments(string modelPath, int contextSize, int port, long? fitMarginBytes, int extraMemoryMib)
     {
         var list = new List<string> { "-m", modelPath };
         if (fitMarginBytes is long margin)
@@ -204,7 +207,8 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null) : IL
         else
             list.AddRange(["-ngl", "99"]);
         list.AddRange(["-c", contextSize.ToString(System.Globalization.CultureInfo.InvariantCulture), "--host", "127.0.0.1",
-            "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "-np", "1", "--no-webui"]);
+            "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "-np", "1", "--no-webui",
+            "--cache-ram", extraMemoryMib.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
         return list;
     }
 

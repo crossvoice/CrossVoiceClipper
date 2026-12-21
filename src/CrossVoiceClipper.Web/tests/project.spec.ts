@@ -70,6 +70,14 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ProjectPage')).toBeVisible();
       await page.getByTestId('ProjectTabSettings').click();
       await expect(page.getByTestId('ProjectNoiseReduction')).toHaveValue('off');
+      // D251 (180 A2): the project's «Igualar el volumen de los clips».
+      await expect(page.getByTestId('ProjectLevelVolume')).toHaveValue('global');
+      await page.getByTestId('ProjectLevelVolume').selectOption('off');
+      await expect(page.getByTestId('ProjectLevelVolume')).toHaveValue('off');
+      await page.reload();
+      await expect(page.getByTestId('ProjectPage')).toBeVisible();
+      await page.getByTestId('ProjectTabSettings').click();
+      await expect(page.getByTestId('ProjectLevelVolume')).toHaveValue('off');
 
       await page.getByTestId('ProjectTitle').click();
       await page.keyboard.press('F2');
@@ -78,8 +86,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('ProjectTitle')).toHaveText('Mando');
       await page.getByTestId('BackToProjects').click();
       await expect(page.getByTestId('ProjectRow').filter({ hasText: 'Mando' })).toHaveCount(1);
-      // The reload in the middle is a new tab, which opens the project again.
-      expect(openClose).toEqual(['open', 'open', 'close']);
+      // Each reload in the middle (noise reduction's, then D251's) is a new tab, which opens the project again.
+      expect(openClose).toEqual(['open', 'open', 'open', 'close']);
     } finally {
       await clipper.stop();
     }

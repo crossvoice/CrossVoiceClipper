@@ -263,7 +263,15 @@ internal static class ExtractionRules
         var need = Math.Min(windowMs / 2, Math.Max(1, (endMs - startMs) / 2));
         double m = 0, e = 0;
         var found = false;
-        for (var i = 0; i < windows.Rows.Count; i++)
+        // M2: only the windows that can overlap the span are looked at (every window of the file was, for every piece of an inventory);
+        // the check below decides as before.
+        int first = 0, last = windows.Rows.Count - 1;
+        if (hopMs > 0)
+        {
+            first = (int)Math.Clamp((startMs - windowMs - windows.OffsetMs) / hopMs - 1, 0, windows.Rows.Count);
+            last = (int)Math.Clamp((endMs - windows.OffsetMs) / hopMs + 1, -1, windows.Rows.Count - 1);
+        }
+        for (var i = first; i <= last; i++)
         {
             var ws = windows.OffsetMs + i * hopMs;
             var overlap = Math.Min(endMs, ws + windowMs) - Math.Max(startMs, ws);

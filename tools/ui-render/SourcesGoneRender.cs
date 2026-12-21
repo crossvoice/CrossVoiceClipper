@@ -50,6 +50,8 @@ sealed partial class Renderer
                 Loc.Instance.SetLanguage(language);
                 project = await ProjectTabAsync(projectId, p => p.IsSourcesTab = true);
                 await project.Sources.RefreshAsync();
+                // M2 (178 B): the banner shows the sources' work; this run follows no Host events, so it reads it now.
+                await project.Extraction.RefreshAsync();
                 await Settle(500);
                 var row = project.Sources.Rows.Single();
                 if (!row.HasGoneNotice || row.GoneNoticeText != Loc.Plural("Sources.Gone.Notice", 2)) _problems.Add($"170C ({language}): the notice says «{row.GoneNoticeText}»");

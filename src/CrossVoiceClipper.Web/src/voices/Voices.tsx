@@ -243,17 +243,18 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
           <div className="section-title">{t('Voices.Title')}</div>
           <Button kind="compact" icon="plus" onClick={() => setDialog({ rename: null })} testId="AddCharacter">{t('Voices.Add')}</Button>
         </div>
+        {/* M2: the characters first; a project of many sources can ask dozens of single-voice questions, which buried them. */}
         <div className="voices-list-scroll">
-          <div className="voices-eyebrow">{t('Voices.Pending')}</div>
-          <div data-testid="VoicesPending">
-            {entry({ kind: 'pool', id: PoolId }, t('Voices.Pool.Title'))}
-            {data.questions.map(q => entry({ kind: 'question', id: q.itemId }, q.itemName))}
-          </div>
           <div className="voices-eyebrow">{t('Voices.Characters')}</div>
           {data.voices.length === 0 && (
             <div className="small muted" style={{ margin: '0 12px 8px', fontSize: 13 }}>{t(data.questions.length > 0 ? 'Voices.NoCharactersQuestion' : 'Voices.NoCharacters')}</div>
           )}
           <div data-testid="VoicesCharacters">{data.voices.map(v => entry({ kind: 'character', id: v.id }, v.name))}</div>
+          <div className="voices-eyebrow">{t('Voices.Pending')}</div>
+          <div data-testid="VoicesPending">
+            {entry({ kind: 'pool', id: PoolId }, t('Voices.Pool.Title'))}
+            {data.questions.map(q => entry({ kind: 'question', id: q.itemId }, q.itemName))}
+          </div>
         </div>
       </div>
 

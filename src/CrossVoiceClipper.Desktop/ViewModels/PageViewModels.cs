@@ -55,7 +55,7 @@ public sealed class ProjectViewModel : ObservableObject
     public ProjectViewModel(ShellViewModel shell, ProjectDto project) : base(followLanguage: true)
     {
         _shell = shell;
-        _item = new ProjectItem(project);
+        _item = new ProjectItem(project, shell.Covers);
         Sources = new SourcesViewModel(shell, this);
         Voices = new VoicesViewModel(shell, this);
         Extraction = new ExtractionViewModel(shell, this);
@@ -69,12 +69,40 @@ public sealed class ProjectViewModel : ObservableObject
         {
             Leave();
             var renamed = await shell.Dialogs.RenameProjectAsync(shell, Item.Dto);
-            if (renamed is not null) Item = new ProjectItem(renamed);
+            if (renamed is not null) Item = new ProjectItem(renamed, shell.Covers);
         });
+        // D254 (183 A): the pencil on the banner's cover, and «Editar portada…» in «⋯».
+        EditCoverCommand = new RelayCommand(async () =>
+        {
+            var changed = await shell.Dialogs.EditCoverAsync(shell, Item.Dto);
+            if (changed is not null) Item = new ProjectItem(changed, shell.Covers);
+        });
+        // M5 (185 A, D253): the project goes on as it is, open and working, unless its copy is opened.
+        DuplicateCommand = new RelayCommand(async () =>
+        {
+            var (copy, open) = await shell.Dialogs.DuplicateProjectAsync(shell, Item.Dto, open: true);
+            if (copy is not null && open) await shell.OpenCopyAsync(copy);
+        });
+        // M2 (D248): while the delete is asked and done, the tabs read nothing more of the project; once it is gone they stop for good
+        // and Proyectos shows, without an error for the project that is no longer there.
         DeleteCommand = new RelayCommand(async () =>
         {
             Leave();
-            if (await shell.Dialogs.DeleteProjectAsync(shell, Item.Dto)) shell.ShowProjects();
+            Closed = true;
+            var deleted = false;
+            try { deleted = await shell.Dialogs.DeleteProjectAsync(shell, Item.Dto); }
+            finally
+            {
+                if (!deleted) Closed = false;
+            }
+            if (!deleted)
+            {
+                // What happened while the dialog was open is read now.
+                _ = RefreshAsync();
+                return;
+            }
+            Close();
+            shell.ShowProjects();
         });
         OpenFolderCommand = new RelayCommand(() => shell.Dialogs.OpenFolder(Item.Dto.FolderPath));
         Settings = new ProjectSettingsViewModel(shell, this);
@@ -104,7 +132,20 @@ public sealed class ProjectViewModel : ObservableObject
         Composer.Leave();
     }
 
-    protected override void OnLanguageChanged() => Item = new ProjectItem(Item.Dto);
+    /// <summary>M2: the project is being deleted, or was: its tabs' timers and refreshes do nothing, and the Host's events for it
+    /// are not followed.</summary>
+    public bool Closed { get; private set; }
+
+    /// <summary>The project was deleted from its own page: nothing of it is read, played or refreshed again.</summary>
+    void Close()
+    {
+        Closed = true;
+        Leave();
+        Library.Close();
+        _itemRefresh?.Stop();
+    }
+
+    protected override void OnLanguageChanged() => Item = new ProjectItem(Item.Dto, _shell.Covers);
 
     public ProjectSettingsViewModel Settings { get; }
     public SourcesViewModel Sources { get; }
@@ -217,8 +258,13 @@ public sealed class ProjectViewModel : ObservableObject
         Raise(nameof(VoicesAttention));
     }
 
-    /// <summary>Called by <see cref="ExtractionViewModel"/> after each refresh: the footer says «Extrayendo».</summary>
-    public void OnExtractionChanged() => _shell.RefreshStatus();
+    /// <summary>Called by <see cref="ExtractionViewModel"/> after each refresh: the footer says «Extrayendo», and the folders of
+    /// Fuentes say whether the work is paused (M2, 178 B).</summary>
+    public void OnExtractionChanged()
+    {
+        _shell.RefreshStatus();
+        Sources.OnWorkChanged(Extraction.WorkPaused);
+    }
 
     /// <summary>Called by <see cref="LibraryViewModel"/> after each refresh.</summary>
     public void OnLibraryChanged() => Raise(nameof(LibraryBadge));
@@ -245,12 +291,13 @@ public sealed class ProjectViewModel : ObservableObject
             _itemRefresh = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _itemRefresh.Tick += (_, _) => { _itemRefresh.Stop(); _ = RefreshItemAsync(); };
         }
-        if (!_itemRefresh.IsEnabled) _itemRefresh.Start();
+        if (!_itemRefresh.IsEnabled && !Closed) _itemRefresh.Start();
     }
 
     async Task RefreshItemAsync()
     {
-        try { Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id)); }
+        if (Closed) return;
+        try { Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id), _shell.Covers); }
         catch (HostApiException) { }
     }
 
@@ -268,6 +315,7 @@ public sealed class ProjectViewModel : ObservableObject
             Raise(nameof(SourceCountText));
             Raise(nameof(SourcesBadge));
             Extraction.OnProjectChanged();
+            Export.OnProjectChanged();
             _shell.RefreshStatus();
         }
     }
@@ -279,14 +327,17 @@ public sealed class ProjectViewModel : ObservableObject
 
     public ICommand BackCommand { get; }
     public ICommand RenameCommand { get; }
+    public ICommand EditCoverCommand { get; }
+    public ICommand DuplicateCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand OpenFolderCommand { get; }
 
     public async Task RefreshAsync()
     {
+        if (Closed) return;
         try
         {
-            Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id));
+            Item = new ProjectItem(await _shell.Client.ProjectAsync(Item.Id), _shell.Covers);
             await Settings.RefreshAsync();
             if (IsSourcesTab) await Sources.RefreshAsync();
             await Voices.RefreshAsync();
@@ -374,6 +425,15 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     public string NoiseReductionState => Loc.Text(NoiseReduction ? "Settings.Noise.On" : "Settings.Noise.Off");
+
+    /// <summary>D251 (180 A1): one loudness for the clips when they are played and exported, on by default.</summary>
+    public bool LevelVolume
+    {
+        get => _processing.LevelVolume;
+        set => ChangeProcessing(_processing with { LevelVolume = value });
+    }
+
+    public string LevelVolumeState => Loc.Text(LevelVolume ? "Settings.Level.On" : "Settings.Level.Off");
 
     /// <summary>N2 (161 A, D212): automatic composition after extraction, off by default. Turning it on the first time shows
     /// «Antes de componer frases» (160, D213); it stays on however the notice is closed.</summary>
@@ -497,7 +557,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     void RaiseProcessing()
     {
-        foreach (var name in new[] { nameof(NoiseReduction), nameof(NoiseReductionState), nameof(Composition), nameof(CompositionState), nameof(PerCategoryText), nameof(SimilarityPercent), nameof(MarginPercent),
+        foreach (var name in new[] { nameof(NoiseReduction), nameof(NoiseReductionState), nameof(LevelVolume), nameof(LevelVolumeState), nameof(Composition), nameof(CompositionState), nameof(PerCategoryText), nameof(SimilarityPercent), nameof(MarginPercent),
                      nameof(ClipSeconds), nameof(ClipSecondsText), nameof(SimilarityText), nameof(MarginText), nameof(StrictnessSummary) })
             Raise(name);
         foreach (var step in Steps) step.Refresh();
