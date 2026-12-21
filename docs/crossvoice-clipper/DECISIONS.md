@@ -2949,6 +2949,75 @@ Alternatives considered: 182 A (Exportación's own cells inside the editor's pan
 file dialog and a cut by the center, without a panel) and C (a group in «Ajustes del proyecto»); 184 B (a switch in Exportación) and C
 (no cover in the `.cvo`).
 
+## D255 · 2026-12-21 · One assistant for all of Clipper, in a panel on the right (194 A, 196 B, 197 A)
+
+The [M6–M8 study](reports/M6-M7-ASSISTANT-STUDY-20261221.md) had three uses of the local language model, each in its own place: templates in
+Categorías, a help assistant, and its actions. The first screens of the template (188–193) made it plain that I do not want one more option in
+Categorías: I want one assistant on every page, that acts on my workspace. From the
+[assistant's mockups](../design/assistant-panel-20261221/README.md):
+
+- **A panel on the right of every page,** in both clients, beside the page and not over it. Its left edge is dragged with the mouse to give it its
+  width, which Clipper remembers. It keeps the conversation from one page to another, and says which project it is about.
+- **194 A:** closed, it is a narrow tab on the right edge, always in sight. Ctrl + J opens and closes it too.
+- **196 B:** a request with several actions becomes a plan, one card with a mark for each step. One press does the marked ones in order, and each
+  shows its result and, where there is a way back, its «Deshacer».
+- **197 A:** a template is one of the things I ask for, with a pasted list. Its draft is reviewed inside the panel, a row for each category that opens
+  to show and change the rest, and changes can be asked for in words. Only «Crear plantilla» makes it a template.
+
+**The order.** Earlier the same day it was templates, help, actions. With one panel it is, in the study's names:
+
+1. the panel with its actions (M8) and the questions about the project (M7.2);
+2. the template from a pasted list (M6.1);
+3. the guide (M7.1);
+4. wiki pages and searches for a template (M6.2).
+
+What the study says of the model stays: one slot and one turn at a time, a question waits for the batch being classified, a template pauses the
+extraction, and answers are bound by a schema or a grammar.
+
+Alternatives considered: 188–193, a template of its own in Categorías; 194 B (a button in the title bar); 196 A (each action confirmed on its
+own card); 197 B (the draft reviewed in the centre of the window); the template or the guide before the actions.
+
+## D256 · 2026-12-21 · What the assistant may do, and its permission
+
+**Everything I can do in Clipper,** with a permission menu in the box where I write (198), chosen apart from the internet's (D257):
+
+| Mode | What happens |
+| --- | --- |
+| «Desactivado» | It only answers |
+| «Preguntar cada vez», the default | Every action waits on its card until I press its button |
+| «Revisión automática» | What «Deshacer» takes back goes by itself and shows it; the rest asks |
+
+- **Three kinds of action (sheet 200):** what can be undone; what takes time or is decided by listening, such as extracting, exporting, approving
+  clips or saying who speaks, which always asks; and what deletes, which always asks on a card of its own that says what is lost and whether
+  it goes to the Recycle Bin, never as one more step of a plan.
+- **The model proposes, Clipper checks.** The model gives an action and its values; the Engine checks them against the project, writes the card's
+  words and checks again when I press.
+- **My confirmation is still what makes a voice sample or an approval true,** as Product Design's second principle asks: the assistant only carries out
+  the one I name and confirm.
+- «Revisión automática» comes once the study's 60 requests (§4.4) show that the model picks the right action. They grow with the actions
+  the study left out, deleting among them.
+
+This widens the study's §4.1, which never offered deleting, reviewing clips, answering in Voces, or changing the models, the library folder and the
+language.
+
+Alternatives considered: the study's narrower list; that list with clips and voices, without deleting; a mode that allows everything without
+asking.
+
+## D257 · 2026-12-21 · The permission for the assistant's internet requests
+
+Reading wiki pages and running searches for a template (M6.2) has the same three modes, in the same menu and chosen apart from the actions:
+
+- **«Desactivado»:** only the text I paste; nothing can go out.
+- **«Preguntar cada vez»,** the default once M6.2 exists: each request waits with its site and its exact words until I press its button.
+- **«Revisión automática»:** the model writes the searches and picks the pages, Clipper's fixed rules check each request, and what falls outside them
+  asks. It ends with that template's draft.
+
+The rules, what goes out and where to are the study's §2.5, §2.6 and §2.8. Until M6.2 is built nothing changes: Clipper's network contacts are
+the ones it has today, and the documents that list them change with M6.2.
+
+Alternatives considered: only pasted text; asking for every request with no other mode; an automatic mode that stays on; a fourth mode that
+allows everything.
+
 ## D258 · 2026-12-21 · M4 is done: the Library's grid and project covers
 
 I tried candidate `m4` and it is right as it is. D254 stays: the grid of published clips by category under the Library's editor, the

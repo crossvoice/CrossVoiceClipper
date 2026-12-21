@@ -653,3 +653,66 @@ its clips, and extract with the copy.
 suite, the web checks and the Desktop's renders passing, and tried on test copies of my projects
 ([PROJECT_STATE](PROJECT_STATE.md)); candidate `m5` (Windows and Linux) built. It is right as it is: M5 is done
 (D260).
+
+### M6, M7 and M8 · The assistant
+
+Opened on 2026-12-21 from the [study](reports/M6-M7-ASSISTANT-STUDY-20261221.md) of three uses of the local model, now one assistant in a panel on the
+right of every page (D255), that may do everything I can do in Clipper with my permission (D256). The parts keep the study's names, in this order:
+
+| Order | Part | What it gives |
+| --- | --- | --- |
+| 1 | M8 with M7.2 | The panel (194 A, 195), a turn in front of the model, the questions about the project with Clipper's own figures, the actions with their plan (196 B), their permission and «Deshacer» |
+| 2 | M6.1 | A template from a pasted list, asked for and reviewed in the panel (197 A) |
+| 3 | M7.1 | The guide inside the program, its search, and answers with their source |
+| 4 | M6.2 | Wiki pages and searches for a template, with their own permission (D257) |
+
+Each part opens with its own audit. M1 to M5 come first.
+
+**Before the first part:** a measured `--cache-ram` (study §1.6, in M1's scope; done, D259: 1 GB, to measure again with a chat), and the study's 60 requests (§4.4), widened to the actions D256 adds.
+
+#### M6.1 · A template from a pasted list
+
+Baseline: the first part's candidate. One request turns the pasted text into a list of categories, each matched with one of Clipper's 50
+suggestions or none; one request more for each new one writes its texts in English and Spanish. The draft lives outside the templates until
+«Crear plantilla».
+
+**Candidate:** a local candidate with both clients.
+
+**Acceptance:** the inherited suite and web checks pass with the new ones; I make a template from a real game's list, and read 100 published and
+doubtful lines that it gives on a copy of one of my projects.
+
+**Progress (2026-12-21):** [first screens](../design/m6-templates-model-20261221/README.md) 188–193, none kept, and the
+[assistant's](../design/assistant-panel-20261221/README.md) 194–200 (D255, D256). `--live-classify-models` reads another template
+(`template=file.json`), to measure whether the model's definitions classify as well as the hand-written ones (study §2.9).
+
+**The measurement (2026-12-21): yes, with the second instructions.** The 14 speech categories of «Game communication», written without Clipper's
+suggestions, three seeds each, on S5's data. The hand-written template was measured again in the same bench, and the bars are distances from it: a
+tenth fewer right, 5 more wrong, 10 more excerpt lines. With Qwen4 IQ2_M classifying:
+
+| Template | Right, of 166 (60.3 or more) | Wrong (19 or fewer) | Excerpt lines, of 280 (47 or fewer) |
+| --- | ---: | ---: | ---: |
+| Hand-written | 67 | 14 | 37 |
+| Clipper's suggestions for the same 14 | 64 | 16 | 39 |
+| First instructions, by Qwen4, names alone | 48, 56, 50 | 11, 11, 12 | 26, 22, 27 |
+| First instructions, by Qwen4, a few words each | 58, 56, 53 | 14, 13, 13 | 26, 17, 19 |
+| First instructions, by Qwen 3.5 4B, names alone | 41, 50, 47 | 10, 11, 11 | 30, 26, 21 |
+| First instructions, by Qwen 3.5 4B, a few words each | 54, 52, 53 | 14, 13, 14 | 20, 25, 19 |
+| **Second instructions, by Qwen4, a few words each** | **74, 79, 69** | **15, 17, 16** | **37, 33, 32** |
+| Second instructions, by Qwen4, names alone | 75, 79, 81 | 19, 21, 20 | 39, 39, 40 |
+| Second instructions, by Qwen 3.5 4B, a few words each | 73, 73, 76 | 21, 16, 15 | 30, 31, 28 |
+
+- The first instructions gave definitions that repeated the list's words, and exclusions that cut the category itself. The second ask for three to five
+  ways of doing it, for no limits on who it is said to or why, and for exclusions that only name what other categories do.
+- In the second list `friendl` says what I mean by it (friendship, affection or support); in the first it said something else. Without that category the
+  second instructions still give 71, 74 and 64 against 62 for the hand-written template and 58, 55 and 53 for the first ones.
+- The names alone are enough for the clips published right, but two of the three templates pass the bar of wrong clips by 1 and 2: the model guesses the
+  meaning, and guesses it wide («help» also offers help, `friendl` is greeting someone warmly). A few words for each name take 3 or 4 wrong clips
+  away, so the panel should invite me to add them without requiring them, and show each definition so I can correct it.
+- The Spanish is asked for apart, from the English and at a low temperature. Qwen4's no longer has English words in it, but each template still has about
+  three wrong forms or examples that say something else; the 4B's is poor.
+- With the 4B classifying, its own three templates give 77, 73 and 69 against 68, and one of them publishes 82 excerpt lines where the bar is 79.
+
+**What it does not show:** the second instructions were written after seeing the first figures, category by category, on these same clips, though without
+reading any clip.
+
+**Before building it:** the second instructions on lines of other characters, which the 100 lines of the acceptance can be.

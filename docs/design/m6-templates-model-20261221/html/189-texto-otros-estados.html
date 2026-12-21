@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>189-texto-otros-estados</title><link rel="stylesheet" href="../../visual-system/clipper.css"><link rel="stylesheet" href="../../s0-foundation-20261118/s0.css"><link rel="stylesheet" href="../../s1-models-20261118/s1.css"><link rel="stylesheet" href="../../s2-categories-20261118/s2.css"><link rel="stylesheet" href="../../s3-sources-20261118/s3.css"><link rel="stylesheet" href="../../s4-voices-20261119/s4.css"><link rel="stylesheet" href="../../s5-extraction-20261119/s5.css"><link rel="stylesheet" href="../../s7-library-editing-20261119/s7.css"><link rel="stylesheet" href="../../s8-exports-20261120/s8.css"><link rel="stylesheet" href="../../s9-robustness-20261207/s9.css"><link rel="stylesheet" href="../../s10-reports-20261207/s10.css"><style>
+.menu .mi .k { color:#95939D; font-size:12px; }
+.link { color:#58A6FF; font-size:12px; white-space:nowrap; }
+.pasted { white-space:pre-line; font-size:14px; line-height:1.5; border-color:var(--focus); box-shadow:0 0 0 3px rgba(145,197,255,.16); }
+.counter { display:flex; justify-content:space-between; font-size:12px; color:#B6B4BD; margin-top:7px; }
+.dcard { border:1px solid var(--border); border-radius:8px; background:var(--surface); padding:12px 14px; display:flex; flex-direction:column; gap:7px; font-size:12.5px; line-height:1.42; }
+.dcard.off { opacity:.5; }
+.dcard.warn { border-color:#6b5730; }
+.dcard.now { border-color:var(--accent); background:var(--selected-soft); }
+.dcard.wait { border-style:dashed; background:transparent; color:#95939D; }
+.dcard .nm { font-weight:600; font-size:14.5px; color:#F4F1EB; }
+.dcard .ex { color:#B6B4BD; }
+.dcard .ex::before { content:"“ "; color:#58A6FF; font-weight:700; }
+.dcard .no { color:#95939D; }
+.dcard .ft { display:flex; align-items:center; gap:12px; margin-top:auto; padding-top:7px; border-top:1px solid #232328; font-size:12px; color:#95939D; }
+.org { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#B6B4BD; white-space:nowrap; }
+.warnline { display:flex; gap:7px; align-items:center; font-size:12px; color:#E7BF70; }
+.sk { height:9px; border-radius:4px; background:#26262b; }
+.cgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; grid-auto-rows:max-content; align-content:start; overflow:hidden; flex:1; min-height:0; }
+.dbar { display:flex; align-items:center; gap:14px; padding:11px 14px; border:1px solid var(--border); border-radius:8px; background:var(--raised); margin-top:12px; }
+.dbar.blue { border-color:#2b5a8a; background:var(--selected-soft); margin:0; }
+.lrow { display:grid; grid-template-columns:20px 215px 70px 1fr 180px 20px; gap:12px; align-items:center; min-height:37px; padding:3px 12px; border-bottom:1px solid #1d1d21; font-size:13px; }
+.lrow.head { min-height:0; padding:7px 12px; font-size:12px; color:#B6B4BD; border-bottom:1px solid var(--border); }
+.lrow.open { background:#18181B; border-bottom:0; }
+.lrow .d { color:#B6B4BD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lrow.off { opacity:.5; }
+.lopen { background:#18181B; border-bottom:1px solid #1d1d21; padding:4px 44px 14px; display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; }
+.cchip.off { color:#95939D; border-style:dashed; }
+.cchip.wn { border-color:#6b5730; }
+.cchip.now { border-color:var(--accent); }
+.cchip.wt { color:#95939D; border-style:dashed; background:transparent; }
+.modal { display:flex; flex-direction:column; gap:14px; padding:24px 26px; }
+.ta { min-height:58px; font-size:13px; }
+.fut { border:1.5px dashed #4a5a6e; border-radius:8px; padding:9px 12px; color:#B6B4BD; font-size:12.5px; display:flex; gap:10px; align-items:center; }
+.pm { display:grid; grid-template-columns:22px 1fr 18px; gap:11px; padding:10px 11px; border-radius:7px; align-items:flex-start; }
+.pm.hover { background:var(--hover); }
+.pm .t { font-weight:600; font-size:14px; }
+.pm .s { font-size:12px; color:#B6B4BD; margin-top:1px; line-height:1.4; }
+.num { width:22px; height:22px; border-radius:50%; border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; font-size:12px; flex:none; color:#B6B4BD; }
+ul.tips { margin:0; padding:0 0 0 17px; font-size:13px; line-height:1.5; color:#B6B4BD; }
+ul.tips li { margin-bottom:5px; }
+ul.tips b { color:#F4F1EB; font-weight:600; }
+</style></head>
+<body><div class="app">
+<div class="titlebar"><span>CrossVoice Clipper<span class="capver">1.1.0</span></span><div class="controls"><span>Salir de CrossVoice Clipper</span><span>–</span><span>▫</span><span>×</span></div></div>
+<div class="main"><aside class="sidebar"><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="2" y="7" width="22" height="22" rx="5" stroke="#B6B4BD" stroke-width="2"/><rect x="11" y="3" width="23" height="23" rx="5" fill="#58A6FF"/><path d="M15 15h2M18.5 11v8M22 8.5v13M25.5 12v6M29 14v2" stroke="#0A0A08" stroke-width="2" stroke-linecap="round"/></svg><div class="word"><div class="name">Cross<em>Voice</em></div><div class="sub">Clipper</div></div></div><nav class="nav"><a class="on"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Categorías</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Proyectos</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Modelos</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Exportación</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes</a></nav><div class="bottom"><nav class="nav"><a><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Incidencias</a></nav><div class="tagline">Tus fuentes.<br>Tus clips.</div></div></aside><main class="content" style="position:relative"><div class="spread" style="align-items:flex-start"><div><div class="eyebrow">PLANTILLA NUEVA</div><h1>Crear desde una lista</h1><p class="subtitle">Los mismos avisos en las tres alternativas.</p></div><div class="row" style="margin-top:20px"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px"><div class="panel" style="display:flex;flex-direction:column;gap:11px"><div><h3>El texto no cabe</h3><div class="small secondary" style="margin-top:3px">No se corta sin avisar: quitas lo que sobra o sigues con lo que cabe.</div></div><div><div class="textarea pasted" style="height:108px;overflow:hidden;">Voice lines · 214 lines
+Reloading: «Out of ammo, cover me!» «Swapping mags»
+Low health: «I need a medic!» «Can't take much more»
+Enemy spotted: «Contact, second floor»<span style="color:#58A6FF">|</span></div><div class="counter"><span>Pega una lista, un párrafo o una página copiada del navegador.</span><span style="color:#E7BF70">18.430 de 12.000 caracteres</span></div></div><div class="banner warn" style="padding:10px 13px;align-items:center"><svg class="ico" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="#E7BF70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div class="grow" style="font-size:13px">Sobran 6.430 caracteres: el modelo solo leería los primeros 12.000.</div><span class="btn compact">Ver dónde se corta</span></div><div class="row" style="justify-content:flex-end"><span class="btn "><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h7M4 16h4"/><path d="M11 20l1-3.5 7-7 2.5 2.5-7 7z"/></svg>Escribir con lo que cabe</span></div></div><div class="panel" style="display:flex;flex-direction:column;gap:11px"><div><h3>Hay una extracción en marcha</h3><div class="small secondary" style="margin-top:3px">Se para mientras se escribe el borrador y sigue sola después, como con el Compositor.</div></div><div><div class="textarea pasted" style="height:108px;overflow:hidden;">Frases de voz de la partida
+
+- Saludo
+- Gracias
+- Necesito curación
+- Recargando
+- Enemigo a la vista
+- ¡Francotirador!
+- Agrupaos
+- Definitiva lista
+- Definitiva casi lista
+- Pedir a un compañero que cambie de héroe porque el suyo no funciona
+- Ha caído un aliado
+- Eliminación
+- Racha de eliminaciones
+- Risa
+- Grito de dolor
+- Capturar el objetivo
+- Defender el objetivo
+- Provocación al enemigo<span style="color:#58A6FF">|</span></div><div class="counter"><span>Pega una lista, un párrafo o una página copiada del navegador.</span><span style="color:#B6B4BD">398 de 12.000 caracteres</span></div></div><div class="banner info" style="padding:10px 13px;align-items:center"><svg class="ico" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></svg><div class="grow" style="font-size:13px">«Futurama» se está extrayendo. Se pausará unos 30 s y seguirá donde estaba.</div></div><div class="row" style="justify-content:flex-end"><span class="btn primary"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#0A0A08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h7M4 16h4"/><path d="M11 20l1-3.5 7-7 2.5 2.5-7 7z"/></svg>Escribir el borrador</span></div></div><div class="panel" style="display:flex;flex-direction:column;gap:11px"><div><h3>Sin modelo de lenguaje</h3><div class="small secondary" style="margin-top:3px">Hace falta el mismo modelo que usa «Extraer».</div></div><div class="banner warn" style="padding:10px 13px;align-items:center"><svg class="ico" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="#E7BF70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><div class="grow" style="font-size:13px">Para escribir la plantilla falta el modelo de lenguaje. Tu texto se queda aquí mientras se descarga.</div><span class="btn compact">Ir a Modelos</span></div><div class="row" style="justify-content:flex-end"><span class="btn primary disabled"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#0A0A08" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h7M4 16h4"/><path d="M11 20l1-3.5 7-7 2.5 2.5-7 7z"/></svg>Escribir el borrador</span></div></div><div class="panel" style="display:flex;flex-direction:column;gap:11px"><div><h3>El modelo no encuentra categorías</h3><div class="small secondary" style="margin-top:3px">El texto sigue en su sitio.</div></div><div class="banner err" style="padding:10px 13px;align-items:center"><svg class="ico" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="#FF7772" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div class="grow" style="font-size:13px">No ha salido ninguna categoría de este texto. Prueba con una por línea.</div></div><div class="row" style="justify-content:flex-end"><span class="btn "><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Probar otra vez</span></div></div></div></main></div>
+<div class="footer"><b>Consejo:</b><span style="color:#69DA9B;margin-right:6px"><svg class="ico" width="13" height="13" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="#69DA9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>El texto que pegas no sale de tu equipo.<span class="right">CrossVoice Clipper · Gestión global</span></div>
+</div></body></html>
