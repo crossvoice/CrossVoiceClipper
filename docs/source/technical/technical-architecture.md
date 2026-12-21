@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.67"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266)"
+version: "0.68"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267)"
 date: "2026-11-18"
 ---
 
@@ -2621,3 +2621,70 @@ words stay Clipper's (§36.3): a right number in the wrong place can still be sa
 - **Tests.** `AssistantTalkTests`: the guide in parallel, its names and links, the search with the study's questions, the lines, what is left out and what must not be, the requests under one turn against a fake
   llama-server, the limits, stopping halfway, and a model that is missing, fails or does not converse. The web checks and `tools/ui-render --m8` have the new states.
 - **Measurement.** `--live-talk` runs `research/m71-conversation` through the same code with a real model, and `--guide-search` the search alone.
+
+## 38. A template from a pasted list (slice M6.1)
+
+What M6.1 adds to the assistant (§36, §37; D255, D267), from its [audit](../../crossvoice-clipper/reports/M6.1-AUDIT-20261221.md) and
+[measurement](../../crossvoice-clipper/reports/M6.1-MEASUREMENT-20261221.md): a list pasted in the panel becomes the draft of a template, which I correct there and create. The panel is that of sheets
+197 A, 207, 208 A, 209 A and 210. No data format changes, and nothing here uses the network.
+
+### 38.1 The pasted text
+
+- **It goes apart from the question.** What is pasted with five lines or more, or does not fit in a question, becomes `AssistantAskRequest.Pasted`, up to 12,000 characters (`DraftRules.SourceMaxChars`), and the box
+  shows it as «Texto pegado · N líneas» with «Ver». What I write keeps its 1,200.
+- **The first request (§36.2) keeps its instructions, byte by byte.** It is told the question and the start of the text inside the same 1,200 characters. When it answers `pasted list`, which until now
+  was a reason to say no, the list is read (`ListAsync`). The permission of the actions does not count: nothing outside the draft changes until I press «Crear plantilla».
+- **A pasted text is not something I wrote.** When a question that brings one is taken for an action, the action waits on its card, also with «Revisión automática».
+
+### 38.2 The requests
+
+`TemplateWriter` has their instructions, schemas and grammars, and reads and checks the answers. `IAssistantModel.FillAsync` asks them.
+
+| Request | When | What it gives | Temperature |
+| --- | --- | --- | ---: |
+| `list` | Under the question's turn; in parts, cut between paragraphs, when the text does not fit the context | Each category's name, as the text has it, its kind and sounds, and one sentence of what it is | 0.7 |
+| `match` | Under the question's turn | The template's name, and for each category the nearest of Clipper's 50 suggestions and whether it is the same, narrower, wider or another thing | 0 |
+| `texts` | One for each category without a suggestion, with a turn of its own | Definition, three examples and exclusion, in English, and the kind corrected | 0.7 |
+| `spanish` | After each `texts`, with a turn of its own | The same texts in Spanish | 0.2 |
+| `change` | Before the first request, only while the conversation shows a draft | The changes of the draft that a message asks for, or `NO` | 0 |
+
+- **`list` and `texts` are the measured «second instructions»** (ROADMAP, M6.1), with one line more in `list`: an order written in the text is not a category.
+- **Only `same` uses the suggestion.** A category that the text only names, with one of a suggestion's own names, is that suggestion without asking (`TemplateWriter.Named`). One suggestion is used once.
+- **The English is what classifies;** the Spanish is what I read. Without a readable Spanish both languages show the English.
+- **An answer is asked for again, twice at most, saying what is wrong with it:** a sentence not finished, examples that are repeated, cut or have letters of another script, a sound without its group, a
+  definition that is nearly another category's, or an example with more than five words in a row of the pasted text. What is still wrong is left out, so a copied example is never kept.
+- **A model that does not converse** (Qwen 3.5 4B, §37.3) reads lists and writes texts, but the measurement does not let it choose suggestions or change the draft from what I write: with it only the suggestions the
+  text names are used and the draft is changed in its rows. The card says which model writes better.
+
+### 38.3 The draft
+
+- **It lives outside the templates,** where a saved edit would reach every project at once (D83), and outside the conversations, which go when Clipper closes: `TemplateDraft`, as JSON under the key
+  `template_draft` of the application's settings. It is written with each category and each change, so closing Clipper loses at most the category being written. There is one at a time; a second list shows the one there is.
+- **Its answer shows it** (`AssistantBlockDto.Draft`), only the last one that does; after closing Clipper or «+», an empty conversation begins with it (209 A).
+- **Names** are made valid, at most 40 characters, and unique; a row says so when its name was shortened or numbered. At most 40 categories from a list, and the card says when there were more: the list is asked for one
+  more than fit.
+- **What I type stays.** In a category that is still to be written, or being written, the fields I filled go over the model's; «Escribir otra vez» replaces them. «Crear plantilla» first saves what is
+  being typed, and creates nothing while a name is not valid.
+- **What is worth a look** (`AssistantDraftCategoryDto.Looks`): the model could not write it; its name was changed; a sound without saying which; or its definition nearly says the same as another's
+  (`DraftRules.NearlyThe`: the words with meaning of the two definitions, shared over all of them, 0.30 or more in either language; two suggestions of Clipper's are never compared).
+- **«Crear plantilla»** saves the marked categories that have their texts in one write (`CreateTemplate`). It and «Descartar» leave a done card in the draft's place, whose «Deshacer» brings the draft back; the
+  template's only while nothing uses it or has changed it.
+- **A change in words** is applied to the draft as it is then, and answered by Clipper, not by the model. A category that is joined or left out stays without its mark. Creating and discarding are left to their buttons.
+
+### 38.4 While it is written
+
+- **The question's turn ends when the rows are there;** the texts are written afterwards, one category after another, with the model's turn let go between two requests, so another question is answered in between.
+- **The extraction of the open project waits paused** (`HoldForDraft`) from the list to the last text, and goes on by itself unless I changed it meanwhile. «Extraer» and «Reanudar» wait with it. If Clipper closes, the
+  extraction is left as started. The extraction it lets go on is the queue's own work again: the model is the queue's, and it gives way to a question.
+- **«Liberar memoria» stops the writing,** as it pauses an extraction, and neither goes on by itself. A model chosen in Modelos meanwhile writes the category that was under way.
+- **«Parar» keeps what is written.** «Escribir las que faltan» goes on, and «Escribir otra vez» does one again, with a few words of mine if I give them. After three failures in a row it stops and says why.
+- The model a draft loaded is let go like a question's (§36).
+
+### 38.5 Routes, codes and tests
+
+- **Routes** under `/api/assistant/conversations/{id}`: `turns/{turn}/pasted` (the text, to see it), and `draft/{draft}` with `PUT` (its name), `categories/{category}` (its mark, or an edit as Categorías makes
+  it), `write`, `stop`, `create` and `discard`. Each answers with the conversation.
+- **Codes.** Event `assistant.drafted`: how many categories were written, how many failed and the seconds; never a name or a text.
+- **Tests.** `AssistantDraftTests` (30): the text apart, the names, the suggestions, the texts and what is asked again, «Parar», one written again, edits, changes in words, creating and discarding with their
+  «Deshacer», the draft after closing Clipper, the extraction that waits, and the 4B's limits, against a fake model. The web's `assistant-draft.spec.ts`, and `tools/ui-render --m61`.
+- **Measurement.** `--live-draft` runs `research/m61-templates` through the Engine with a real model, and `--live-draft-engine` makes a template on a test copy of a project and classifies its clips again.

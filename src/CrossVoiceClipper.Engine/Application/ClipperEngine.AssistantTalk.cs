@@ -70,7 +70,7 @@ public sealed partial class ClipperEngine
     /// <summary>The second request of a question, under the same turn as the first: writes the answer and shows it as it comes.</summary>
     async Task<AssistantAnswer> TalkAsync(AssistantAsked turn, AssistantFacts facts, AssistantReply reply, string asked, IReadOnlyList<AssistantExchange> earlier, CancellationToken token)
     {
-        var picked = await PickSectionsAsync(turn.Question, earlier.LastOrDefault()?.Question, asked, turn.Language, token).ConfigureAwait(false);
+        var picked = await PickSectionsAsync(turn.Asked, earlier.LastOrDefault()?.Question, asked, turn.Language, token).ConfigureAwait(false);
         var talking = ReadyToTalk(facts, reply, asked, picked, turn.Language, InterfaceLanguageNow(), earlier, AssistantModeNow(AssistantAbilityNow()) != AssistantModes.Off, _assistant.Context);
         var writer = talking.Writer;
         void Show()
@@ -121,14 +121,14 @@ public sealed partial class ClipperEngine
         if (reply.Kind == AssistantReplyKind.About)
         {
             if (reply.Text.Length > 0) blocks.Add(new(new AssistantBlockDto(Lines: RichLines.Of(reply.Text, facts.Scene.Categories))));
-            if (Figures(facts, reply.Topic!, reply.Voice, turn.Question) is { } figures) blocks.Add(new(new AssistantBlockDto(Figures: figures)));
+            if (Figures(facts, reply.Topic!, reply.Voice, turn.Asked) is { } figures) blocks.Add(new(new AssistantBlockDto(Figures: figures)));
             if (blocks.Count == 0) blocks.Add(Say(Tx("Assistant.Say.Unknown")));
             if (told.Length == 0) told = $"showed the figures about {reply.Topic}";
         }
         else
         {
             var found = reply.Reason is AssistantReasons.HowTo or AssistantReasons.ByHand
-                ? GuideLinks(true, Near(turn.Question, before, asked, await PickSectionsAsync(turn.Question, before, asked, turn.Language, token).ConfigureAwait(false), turn.Language, GuideShown)) : null;
+                ? GuideLinks(true, Near(turn.Asked, before, asked, await PickSectionsAsync(turn.Asked, before, asked, turn.Language, token).ConfigureAwait(false), turn.Language, GuideShown)) : null;
             var (text, place) = Cannot(facts, reply);
             blocks.Add(Say(found is not null && reply.Reason == AssistantReasons.HowTo ? Tx("Assistant.Say.InGuide") : text));
             if (place is not null) blocks.Add(new(new AssistantBlockDto(Link: GoTo(place))));
@@ -150,7 +150,7 @@ public sealed partial class ClipperEngine
         var blocks = new List<AssistantPiece>();
         var lines = writer.Lines;
         var left = writer.Left.Count(l => l.Why is AssistantWrong.Number or AssistantWrong.Name);
-        var figures = reply.Kind == AssistantReplyKind.About ? Figures(facts, reply.Topic!, reply.Voice, turn.Question) : null;
+        var figures = reply.Kind == AssistantReplyKind.About ? Figures(facts, reply.Topic!, reply.Voice, turn.Asked) : null;
         var (text, place) = reply.Kind == AssistantReplyKind.Cannot ? Cannot(facts, reply) : (Tx("Assistant.Say.Unknown"), null);
         if (lines.Count > 0)
         {
@@ -194,6 +194,7 @@ public sealed partial class ClipperEngine
             + (facts.Browser ? $". They use Clipper in the browser, on {RunsOn}" : $". They use Clipper's {RunsOn} application, not the browser version"));
         Add("", $"Pages of Clipper, in the side menu: {string.Join(", ", new[] { AssistantPages.Categories, AssistantPages.Projects, AssistantPages.Models, AssistantPages.ExportProfiles, AssistantPages.Settings, AssistantPages.Issues }.Select(Page))}. "
             + $"Tabs of a project: {string.Join(", ", new[] { AssistantPages.Summary, AssistantPages.Sources, AssistantPages.Voices, AssistantPages.Extraction, AssistantPages.Library, AssistantPages.Composer, AssistantPages.Export, AssistantPages.ProjectSettings }.Select(Page))}");
+        if (facts.Draft is { } draft) Add("", draft);
         if (facts.ProjectId is not null) ToldProject(facts, before, N, Time, Add);
         Add(AssistantTopics.Settings, $"Settings of every project: noise reduction {OnOff(facts.Defaults.NoiseReduction)}; even volume {OnOff(facts.Defaults.LevelVolume)}; automatic composition {OnOff(facts.Defaults.Composition)}; longest clip {facts.Defaults.ClipMaxSeconds} s");
         var projects = facts.Seen.Where(p => p.ProblemCode is null).OrderByDescending(p => p.SizeBytes).ToList();

@@ -3,8 +3,8 @@
 // (195). What a question says about where I am comes from the page shown (setWhere), and a request that only opens or filters comes back as
 // a place (onGo).
 import { useEffect, useSyncExternalStore } from 'react';
-import { api, ApiError } from '../api';
-import { AssistantPages, type AssistantCardDto, type AssistantConversationDto, type AssistantDto, type AssistantPlaceDto, type AssistantTurnDto } from '../generated/contracts';
+import { api, ApiError, sendKeepalive } from '../api';
+import { AssistantPages, type AssistantCardDto, type AssistantConversationDto, type AssistantDraftCategoryRequest, type AssistantDto, type AssistantPlaceDto, type AssistantTurnDto } from '../generated/contracts';
 
 /** 195: the panel's width: its smallest, the usual one a double click goes back to, and what the page keeps for itself, which is what it has in
  * the smallest window (1180 pixels with the 180 of the navigation). */
@@ -30,7 +30,15 @@ function store(storage: Storage, key: string, value: string) {
 /** A clip's mark on a step of a card. */
 export const clipMark = (step: string, clip: string) => `${step}/${clip}`;
 
-export const waiting = (turn: AssistantTurnDto | undefined) => turn !== undefined && (turn.state === 'Waiting' || turn.state === 'Loading' || turn.state === 'Answering' || turn.state === 'Writing');
+export const waiting = (turn: AssistantTurnDto | undefined) => turn !== undefined && (turn.state === 'Waiting' || turn.state === 'Loading' || turn.state === 'Answering' || turn.state === 'Listing' || turn.state === 'Writing');
+
+/** Lines with something in them, as the Engine counts them. */
+export const linesOf = (text: string) => text.split('\n').filter(l => l.trim().length > 0).length;
+/** M6.1: from so many lines on, what is pasted goes apart from the question, and is shown with its lines counted. */
+const PastedLines = 5;
+
+/** Fields saved a moment after the last key: «flush» saves them now and says whether everything was stored; «leave» sends them as the page goes. */
+export interface Typing { flush(): Promise<boolean>; leave?(): void }
 
 export class AssistantModel {
   open = stored(window.sessionStorage, OpenKey) === '1';
@@ -38,6 +46,8 @@ export class AssistantModel {
   info: AssistantDto | null = null;
   talk: AssistantConversationDto | null = null;
   text = '';
+  /** M6.1 (197 A): the longer text pasted, which goes with the question apart from it. */
+  pasted: string | null = null;
   /** Why the last button or question could not go, as its typed error. */
   error: ApiError | null = null;
   sending = false;
@@ -75,7 +85,8 @@ export class AssistantModel {
   /** The project the assistant answers about and acts on, or null for all of Clipper. */
   get project(): string | null { return this.where.projectId; }
   get over(): number { return Math.max(0, this.text.trim().length - (this.info?.questionMaxChars ?? 1200)); }
-  get canSend(): boolean { return !this.busy && this.text.trim().length > 0 && this.over === 0; }
+  get overPasted(): number { return Math.max(0, (this.pasted?.trim().length ?? 0) - (this.info?.pastedMaxChars ?? 12000)); }
+  get canSend(): boolean { return !this.busy && (this.text.trim().length > 0 || this.pasted !== null) && this.over === 0 && this.overPasted === 0; }
 
   // ------------------------------------------------------------------ the panel
 
@@ -148,25 +159,39 @@ export class AssistantModel {
 
   go(place: AssistantPlaceDto) { this.onGo?.(place); }
 
+  /** What is pasted in the box: a list or a longer text goes apart, and joins the one there already is; a few words stay where I write. */
+  paste(text: string): boolean {
+    const clean = text.replace(/\r\n?/g, '\n').trim();
+    if (linesOf(clean) < PastedLines && this.text.length + clean.length <= (this.info?.questionMaxChars ?? 1200)) return false;
+    this.setPasted(this.pasted === null ? clean : this.pasted + '\n' + clean);
+    return true;
+  }
+
+  setPasted(text: string | null) { this.pasted = text; this.error = null; this.changed(); }
+
   setText(text: string) { this.text = text; this.error = null; this.changed(); }
 
   /** An example of the empty panel: it is asked at once. */
   async example(text: string) { this.text = text; await this.send(); }
 
-  async send(again?: string) {
+  /** Sends what I wrote with what I pasted, or a question again, with the text that went with it. */
+  async send(again?: string, turn?: AssistantTurnDto) {
     const question = (again ?? this.text).trim();
-    if (question.length === 0 || this.busy || (again === undefined && this.over > 0)) return;
+    const pasted = again === undefined ? this.pasted : null;
+    if ((question.length === 0 && pasted === null && !turn?.pastedLines) || this.busy || (again === undefined && !this.canSend)) return;
     this.sending = true;
     this.error = null;
-    if (again === undefined) this.text = '';
+    if (again === undefined) { this.text = ''; this.pasted = null; }
     this.changed();
     try {
       const ticket = ++this.ticket;
-      const talk = await api.askAssistant(this.id, { question, projectId: this.where.projectId, page: this.where.page, clipId: this.where.clipId, browser: true });
+      const talk = await api.askAssistant(this.id, { question, projectId: this.where.projectId, page: this.where.page, clipId: this.where.clipId, browser: true, pasted,
+        pastedOf: turn?.pastedLines ? turn.id : null });
       if (ticket === this.ticket) this.apply(talk);
     } catch (failure) {
       // What I wrote is not lost.
       if (again === undefined && this.text.length === 0) this.text = question;
+      if (again === undefined && this.pasted === null) this.pasted = pasted;
       this.error = failure instanceof ApiError ? failure : null;
     } finally {
       this.sending = false;
@@ -186,7 +211,8 @@ export class AssistantModel {
     this.error = null;
     this.focusRequests++;
     this.changed();
-    void api.forgetAssistant(old).catch(() => {});
+    // A template's draft is not the conversation's: it is the first thing of the new one.
+    void api.forgetAssistant(old).catch(() => {}).then(() => this.refresh());
   }
 
   async setMode(mode: string) {
@@ -217,6 +243,42 @@ export class AssistantModel {
   dismiss(card: AssistantCardDto) { return this.act(() => api.dismissAssistantCard(this.id, card.id)); }
   undo(step: string) { return this.act(() => api.undoAssistantStep(this.id, step)); }
   stop(step: string) { return this.act(() => api.stopAssistantStep(this.id, step)); }
+
+  // ------------------------------------------------------------------ a template's draft (M6.1)
+
+  /** The text pasted with a question, to read it again. */
+  async pastedOf(turn: string): Promise<string> { return (await api.assistantPasted(this.id, turn)).text; }
+
+  /** Changes a row of the draft; why it could not be, for the row to say it. */
+  async changeDraft(draft: string, category: string, request: AssistantDraftCategoryRequest): Promise<ApiError | null> { return this.quietly(() => api.changeDraftCategory(this.id, draft, category, request)); }
+  async renameDraft(draft: string, name: string): Promise<ApiError | null> { return this.quietly(() => api.renameDraft(this.id, draft, name)); }
+
+  private async quietly(call: () => Promise<AssistantConversationDto>): Promise<ApiError | null> {
+    const ticket = ++this.ticket;
+    try {
+      const talk = await call();
+      // Something newer was asked for meanwhile, perhaps read before this change: read again, after it.
+      if (ticket === this.ticket) this.apply(talk); else await this.refresh();
+      return null;
+    } catch (failure) {
+      if (failure instanceof ApiError) return failure;
+      throw failure;
+    }
+  }
+
+  writeDraft(draft: string, category: string | null = null, words: string | null = null) { return this.act(() => api.writeDraft(this.id, draft, { category, words })); }
+  stopDraft(draft: string) { return this.act(() => api.stopDraft(this.id, draft)); }
+  /** What is still being typed in the draft goes in too; a name that cannot be is said where it is, and nothing is created. */
+  async createFromDraft(draft: string) {
+    const saved = await Promise.all([...this.typing].map(t => t.flush()));
+    if (saved.every(Boolean)) await this.act(() => api.createFromDraft(this.id, draft));
+  }
+  fail(error: ApiError) { this.error = error; this.changed(); }
+  /** The fields of the draft being typed in. */
+  readonly typing = new Set<Typing>();
+  /** The tab closes or hides (D152): what is being typed goes with keepalive, which the browser finishes after the page is gone. */
+  leaveDraft(draft: string, category: string, request: AssistantDraftCategoryRequest) { sendKeepalive('PUT', `assistant/conversations/${this.id}/draft/${draft}/categories/${category}`, request); }
+  discardDraft(draft: string) { return this.act(() => api.discardDraft(this.id, draft)); }
 
   private async act(call: () => Promise<AssistantConversationDto>) {
     const ticket = ++this.ticket;

@@ -51,6 +51,10 @@ if (args.Length >= 8 && args[0] == "--live-classify-models")
 if (args.Length >= 6 && args[0] == "--live-assistant") return await LiveAssistant.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
 // M7.1: «--live-talk server card model conversations.json evidence [options]» measures the conversation, and «--guide-search conversations.json» the search alone.
 if (args.Length >= 6 && args[0] == "--live-talk") return await LiveTalk.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
+// M6.1: «--live-draft server card model folder evidence [lists=file] [changes=file] [requests=file] [context=N] [memory=MiB] [seed=N] [fit=MiB] [freely=0]» measures a template from a pasted list.
+if (args.Length >= 6 && args[0] == "--live-draft") return await LiveDraft.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
+// «--live-draft-engine data models project list evidence» makes a template from a real list on a test copy, uses it and classifies its clips again.
+if (args.Length >= 6 && args[0] == "--live-draft-engine") return await LiveDraft.RunEngineAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 2 && args[0] == "--guide-search") return LiveTalk.Search(args[1], args.Length > 2 ? args[2] : null);
 // «--live-assistant-engine store data project evidence» asks the whole assistant, in the real Engine on a test copy.
 if (args.Length >= 5 && args[0] == "--live-assistant-engine") return await LiveAssistant.EngineAsync(args[1], args[2], args[3], args[4]);
@@ -120,6 +124,7 @@ LargeProjectTests.Register(runner);
 // M8: the assistant.
 AssistantTests.Register(runner);
 AssistantTests.RegisterTalk(runner);
+AssistantTests.RegisterDraft(runner);
 // M5: a project duplicated by parts.
 DuplicateTests.Register(runner);
 // L1: the Engine and the Host on Windows and Linux.

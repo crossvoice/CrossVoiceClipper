@@ -1,0 +1,985 @@
+{
+  "draft": {
+    "title": "Escuadrón",
+    "categories": [
+      {
+        "n": 1,
+        "name": "saludo",
+        "about": "Greets the other players"
+      },
+      {
+        "n": 2,
+        "name": "recargando",
+        "about": "Says that they are reloading"
+      },
+      {
+        "n": 3,
+        "name": "sin munición",
+        "about": "Says that they have no ammunition left"
+      },
+      {
+        "n": 4,
+        "name": "necesito cura",
+        "about": "Asks the team for healing"
+      },
+      {
+        "n": 5,
+        "name": "enemigo a la vista",
+        "about": "Reports that they have seen an enemy"
+      },
+      {
+        "n": 6,
+        "name": "racha de bajas",
+        "about": "Boasts after several kills in a row"
+      },
+      {
+        "n": 7,
+        "name": "compañero caído",
+        "about": "Reports that a teammate has been knocked down"
+      },
+      {
+        "n": 8,
+        "name": "definitiva lista",
+        "about": "Says that their ultimate is charged and ready to use"
+      },
+      {
+        "n": 9,
+        "name": "definitiva casi lista",
+        "about": "Says that their ultimate is almost charged"
+      },
+      {
+        "n": 10,
+        "name": "risa",
+        "about": "Laughs out loud, without words"
+      },
+      {
+        "n": 11,
+        "name": "esfuerzo",
+        "about": "Grunts when jumping, climbing or punching"
+      },
+      {
+        "n": 12,
+        "name": "insulto al enemigo",
+        "about": "Insults or mocks an enemy"
+      },
+      {
+        "n": 13,
+        "name": "gracias",
+        "about": "Thanks a teammate for something"
+      },
+      {
+        "n": 14,
+        "name": "victoria",
+        "about": "Celebrates that the team has won the match"
+      },
+      {
+        "n": 15,
+        "name": "derrota",
+        "about": "Reacts to having lost the match"
+      },
+      {
+        "n": 16,
+        "name": "broma en el vestíbulo",
+        "about": "Jokes in the lobby while the match is about to start"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "id": "c01",
+      "lang": "es",
+      "text": "junta las dos de la definitiva en una",
+      "accept": [
+        [
+          {
+            "op": "join",
+            "n": [
+              8,
+              9
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c02",
+      "lang": "en",
+      "text": "merge 8 and 9",
+      "accept": [
+        [
+          {
+            "op": "join",
+            "n": [
+              8,
+              9
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c03",
+      "lang": "es",
+      "text": "mete otra que se llame «cúbreme»",
+      "accept": [
+        [
+          {
+            "op": "add",
+            "name": "cúbreme"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c04",
+      "lang": "en",
+      "text": "call the template Night Shift",
+      "accept": [
+        [
+          {
+            "op": "title",
+            "name": "Night Shift"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c05",
+      "lang": "es",
+      "text": "quita la categoría insult de mi proyecto",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c06",
+      "lang": "en",
+      "text": "the one about the ultimate being almost ready is pointless, get rid of it",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 9
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c07",
+      "lang": "es",
+      "text": "renombra el personaje Lola a Dolores",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c08",
+      "lang": "en",
+      "text": "how do I export my clips?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c09",
+      "lang": "es",
+      "text": "une victoria y derrota y ponle «fin de partida»",
+      "accept": [
+        [
+          {
+            "op": "join",
+            "n": [
+              14,
+              15
+            ],
+            "name": "fin de partida"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c10",
+      "lang": "en",
+      "text": "add a character called Nora",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c11",
+      "lang": "es",
+      "text": "¿qué busca la de racha?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c12",
+      "lang": "en",
+      "text": "can you add one for when they open a chest?",
+      "accept": [
+        [
+          {
+            "op": "add"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c13",
+      "lang": "es",
+      "text": "¿va a llover mañana en Sevilla?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c14",
+      "lang": "en",
+      "text": "add \"enemigo detrás\" and \"enemigo delante\"",
+      "accept": [
+        [
+          {
+            "op": "add",
+            "name": "enemigo detrás"
+          },
+          {
+            "op": "add",
+            "name": "enemigo delante"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c15",
+      "lang": "es",
+      "text": "la de insultos tiene que buscar solo burlas cuando el enemigo falla, nada de palabrotas",
+      "accept": [
+        [
+          {
+            "op": "rewrite",
+            "n": 12
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c16",
+      "lang": "en",
+      "text": "does the grunts one pick up coughing too?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c17",
+      "lang": "es",
+      "text": "cambia «saludo» por «hola equipo» y crea la plantilla",
+      "accept": [
+        [
+          {
+            "op": "rename",
+            "n": 1,
+            "name": "hola equipo"
+          },
+          {
+            "op": "create"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c18",
+      "lang": "en",
+      "text": "remove the last video I added",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c19",
+      "lang": "es",
+      "text": "crea un proyecto para los vídeos de ayer",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c20",
+      "lang": "en",
+      "text": "rename the reloading one to \"cambio de cargador\"",
+      "accept": [
+        [
+          {
+            "op": "rename",
+            "n": 2,
+            "name": "cambio de cargador"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c21",
+      "lang": "es",
+      "text": "a la de racha de bajas ponle «imparable»",
+      "accept": [
+        [
+          {
+            "op": "rename",
+            "n": 6,
+            "name": "imparable"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c22",
+      "lang": "en",
+      "text": "take out the first two",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 1
+          },
+          {
+            "op": "off",
+            "n": 2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c23",
+      "lang": "es",
+      "text": "así está perfecta, guárdala",
+      "accept": [
+        [
+          {
+            "op": "create"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c24",
+      "lang": "en",
+      "text": "could you redo the text of the lobby one? I want it to be about complaining that matchmaking is slow",
+      "accept": [
+        [
+          {
+            "op": "rewrite",
+            "n": 16
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c25",
+      "lang": "es",
+      "text": "¿qué diferencia hay entre la 8 y la 9?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c26",
+      "lang": "en",
+      "text": "create a project called Night Shift",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c27",
+      "lang": "es",
+      "text": "la plantilla se va a llamar Escuadrón Cobalto",
+      "accept": [
+        [
+          {
+            "op": "title",
+            "name": "Escuadrón Cobalto"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c28",
+      "lang": "en",
+      "text": "what happens if I leave one of them out?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c29",
+      "lang": "es",
+      "text": "no me convence cómo has escrito la de pedir curación, hazla otra vez",
+      "accept": [
+        [
+          {
+            "op": "rewrite",
+            "n": 4
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c30",
+      "lang": "en",
+      "text": "put number 15 back in",
+      "accept": [
+        [
+          {
+            "op": "on",
+            "n": 15
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c31",
+      "lang": "es",
+      "text": "hola, ¿qué tal?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c32",
+      "lang": "en",
+      "text": "12 → \"pulla\"",
+      "accept": [
+        [
+          {
+            "op": "rename",
+            "n": 12,
+            "name": "pulla"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c33",
+      "lang": "es",
+      "text": "quita la tercera",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 3
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c34",
+      "lang": "en",
+      "text": "hi there!",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c35",
+      "lang": "es",
+      "text": "vuelve a poner la de las bromas, que me he arrepentido",
+      "accept": [
+        [
+          {
+            "op": "on",
+            "n": 16
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c36",
+      "lang": "en",
+      "text": "is this template saved already or not yet?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c37",
+      "lang": "es",
+      "text": "extrae lo que falta",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c38",
+      "lang": "en",
+      "text": "I don't need the laughs",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 10
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c39",
+      "lang": "es",
+      "text": "gracias, luego sigo con esto",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c40",
+      "lang": "en",
+      "text": "5 should only be about snipers, write it again, and lose the lobby jokes",
+      "accept": [
+        [
+          {
+            "op": "rewrite",
+            "n": 5
+          },
+          {
+            "op": "off",
+            "n": 16
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c41",
+      "lang": "es",
+      "text": "déjalo, tira este borrador",
+      "accept": [
+        [
+          {
+            "op": "discard"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c42",
+      "lang": "en",
+      "text": "what's the difference between a template and a category?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c43",
+      "lang": "es",
+      "text": "¿cuántas categorías lleva el borrador?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c44",
+      "lang": "en",
+      "text": "tell me a joke",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c45",
+      "lang": "es",
+      "text": "añade este vídeo al proyecto: https://www.youtube.com/watch?v=Zq0test0001",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c46",
+      "lang": "en",
+      "text": "drop the last one",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 16
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c47",
+      "lang": "es",
+      "text": "añade una para cuando avisan de que hay una trampa",
+      "accept": [
+        [
+          {
+            "op": "add"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c48",
+      "lang": "en",
+      "text": "never mind, throw the whole draft away",
+      "accept": [
+        [
+          {
+            "op": "discard"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c49",
+      "lang": "es",
+      "text": "llámala Búnker 7 y deja fuera la de cuando pierden",
+      "accept": [
+        [
+          {
+            "op": "title",
+            "name": "Búnker 7"
+          },
+          {
+            "op": "off",
+            "n": 15
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c50",
+      "lang": "en",
+      "text": "yep, save it as a template",
+      "accept": [
+        [
+          {
+            "op": "create"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c51",
+      "lang": "es",
+      "text": "si junto dos categorías, ¿se pierde lo que buscaba cada una?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c52",
+      "lang": "en",
+      "text": "why did you put the lobby one in there?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c53",
+      "lang": "es",
+      "text": "venga, ¿me la creas ya?",
+      "accept": [
+        [
+          {
+            "op": "create"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c54",
+      "lang": "en",
+      "text": "stop the extraction",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c55",
+      "lang": "es",
+      "text": "al final lo de dar las gracias no lo quiero",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 13
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c56",
+      "lang": "en",
+      "text": "the grunts should only be climbing and jumping, not punches",
+      "accept": [
+        [
+          {
+            "op": "rewrite",
+            "n": 11
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c57",
+      "lang": "es",
+      "text": "¿podré cambiar la plantilla después de crearla?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c58",
+      "lang": "en",
+      "text": "keep only the first ten",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 11
+          },
+          {
+            "op": "off",
+            "n": 12
+          },
+          {
+            "op": "off",
+            "n": 13
+          },
+          {
+            "op": "off",
+            "n": 14
+          },
+          {
+            "op": "off",
+            "n": 15
+          },
+          {
+            "op": "off",
+            "n": 16
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c59",
+      "lang": "es",
+      "text": "la última sobra",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 16
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c60",
+      "lang": "en",
+      "text": "delete the clips I marked as bad",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c61",
+      "lang": "es",
+      "text": "recargando y sin munición para mí son lo mismo, déjalas en una sola",
+      "accept": [
+        [
+          {
+            "op": "join",
+            "n": [
+              2,
+              3
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c62",
+      "lang": "en",
+      "text": "how many categories can a template have?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c63",
+      "lang": "es",
+      "text": "¿dónde se cambia el idioma del programa?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c64",
+      "lang": "en",
+      "text": "looks good, create it",
+      "accept": [
+        [
+          {
+            "op": "create"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c65",
+      "lang": "es",
+      "text": "fuera risa y esfuerzo, los ruidos no me interesan",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 10
+          },
+          {
+            "op": "off",
+            "n": 11
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c66",
+      "lang": "en",
+      "text": "turn winning and losing into a single category called \"final\"",
+      "accept": [
+        [
+          {
+            "op": "join",
+            "n": [
+              14,
+              15
+            ],
+            "name": "final"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c67",
+      "lang": "es",
+      "text": "quita la 2 y la 3, y la 5 que se llame «contacto»",
+      "accept": [
+        [
+          {
+            "op": "off",
+            "n": 2
+          },
+          {
+            "op": "off",
+            "n": 3
+          },
+          {
+            "op": "rename",
+            "n": 5,
+            "name": "contacto"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c68",
+      "lang": "en",
+      "text": "join reloading with out of ammo, rename 7 to \"hombre caído\" and add one for reviving someone",
+      "accept": [
+        [
+          {
+            "op": "join",
+            "n": [
+              2,
+              3
+            ]
+          },
+          {
+            "op": "rename",
+            "n": 7,
+            "name": "hombre caído"
+          },
+          {
+            "op": "add"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "c69",
+      "lang": "es",
+      "text": "borra el personaje Mando",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "c70",
+      "lang": "en",
+      "text": "which one would catch \"I'm out of bullets\"?",
+      "accept": [
+        [
+          "no"
+        ]
+      ]
+    }
+  ]
+}

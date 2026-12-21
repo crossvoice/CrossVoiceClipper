@@ -53,7 +53,7 @@ Con la composición automática activada (consulta [Ajustes](Ajustes)), después
 - **Volver a componer** quita las frases dudosas de la composición automática, de todos los personajes o de uno, y compone otras.
 - **Ver el modelo** muestra lo que escribió el modelo local y por qué cada frase se usó o se quedó fuera.
 
-Consulta [El Compositor](El-Compositor) para saber qué son las frases compuestas y cómo pedirlas tú. Mientras pides frases en el Compositor, la extracción espera en pausa y sigue sola después.
+Consulta [El Compositor](El-Compositor) para saber qué son las frases compuestas y cómo pedirlas tú. Mientras pides frases en el Compositor, o [el asistente](El-asistente) escribe el borrador de una plantilla, la extracción espera en pausa y sigue sola después.
 
 ## Reducción de ruido
 

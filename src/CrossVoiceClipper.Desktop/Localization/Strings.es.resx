@@ -2391,7 +2391,6 @@ Tus clips.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>Con {model} solo respondo: no acierta lo bastante con las acciones. Puedes hacerlo en {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>La guía no explica eso.</value></data>
   <data name="Assistant.Cannot.Internet" xml:space="preserve"><value>No puedo buscar nada en internet. Solo trabajo con lo que hay en tu equipo.</value></data>
-  <data name="Assistant.Cannot.PastedList" xml:space="preserve"><value>Todavía no sé escribir una plantilla a partir de una lista o una idea. Puedes crearla en Categorías, o decirme una categoría para añadirla.</value></data>
   <data name="Assistant.Cannot.Project" xml:space="preserve"><value>Abre antes el proyecto: solo trabajo en el que está abierto.</value></data>
   <data name="Assistant.Cannot.ByHand" xml:space="preserve"><value>Eso se hace a mano, en {page}.</value></data>
   <data name="Assistant.Cannot.Other" xml:space="preserve"><value>Con eso no puedo ayudarte. Solo sé de Clipper y de lo que hay en tus proyectos.</value></data>
@@ -2802,6 +2801,7 @@ Tus clips.</value></data>
   <data name="Error.assistant.failed.Help" xml:space="preserve"><value>Pregunta otra vez. Si vuelve a pasar, libera la memoria del modelo en Modelos y prueba de nuevo.</value></data>
   <data name="Error.assistant.not_ready.Title" xml:space="preserve"><value>El asistente no puede con esa pregunta</value></data>
   <data name="Error.assistant.not_ready.Help" xml:space="preserve"><value>Espera a la respuesta de la anterior, o escribe una más corta.</value></data>
+  <data name="Error.assistant.not_ready.noModels.Help" xml:space="preserve"><value>Hace falta un modelo de lenguaje: descárgalo en Modelos.</value></data>
   <data name="Error.assistant.gone.Title" xml:space="preserve"><value>Esa tarjeta ya no se puede usar</value></data>
   <data name="Error.assistant.gone.Help" xml:space="preserve"><value>Pídelo otra vez y saldrá una nueva.</value></data>
   <data name="Event.assistant.acted" xml:space="preserve"><value>Ha terminado una acción del asistente</value></data>
@@ -2828,4 +2828,69 @@ Tus clips.</value></data>
   <data name="Assistant.Say.Unchecked" xml:space="preserve"><value>No he podido comprobar lo que iba a decirte. Esto es lo que hay en la guía:</value></data>
   <data name="Assistant.Say.InGuide" xml:space="preserve"><value>La guía lo explica aquí:</value></data>
   <data name="Event.assistant.checked" xml:space="preserve"><value>Respuesta del asistente comprobada: {shown} frases mostradas</value></data>
+  <data name="Assistant.Pasted.One" xml:space="preserve"><value>Texto pegado · 1 línea</value></data>
+  <data name="Assistant.Pasted.Other" xml:space="preserve"><value>Texto pegado · {count} líneas</value></data>
+  <data name="Assistant.Pasted.Show" xml:space="preserve"><value>Ver</value></data>
+  <data name="Assistant.Pasted.Hide" xml:space="preserve"><value>Ocultar</value></data>
+  <data name="Assistant.Pasted.Remove" xml:space="preserve"><value>Quitar el texto pegado</value></data>
+  <data name="Assistant.Pasted.Hint" xml:space="preserve"><value>Si es una lista para una plantilla, con unas palabras en cada nombre acierta más: «retirada: pide a los demás que se replieguen». No hace falta.</value></data>
+  <data name="Assistant.Pasted.TooLong" xml:space="preserve"><value>Al texto pegado le sobran {count} caracteres</value></data>
+  <data name="Assistant.State.Listing" xml:space="preserve"><value>Leyendo la lista…</value></data>
+  <data name="Assistant.Empty.Example8" xml:space="preserve"><value>Hazme una plantilla con una lista</value></data>
+  <data name="Assistant.Draft.Name" xml:space="preserve"><value>Plantilla nueva</value></data>
+  <data name="Assistant.Draft.Found.One" xml:space="preserve"><value>Salen {categories} categorías. Para {known} ya hay una sugerencia de Clipper; la otra la escribo yo.</value></data>
+  <data name="Assistant.Draft.Found.Other" xml:space="preserve"><value>Salen {categories} categorías. Para {known} ya hay una sugerencia de Clipper; las otras {count} las escribo yo.</value></data>
+  <data name="Assistant.Draft.Found.New.One" xml:space="preserve"><value>Sale 1 categoría, y la escribo yo.</value></data>
+  <data name="Assistant.Draft.Found.New.Other" xml:space="preserve"><value>Salen {count} categorías, y las escribo yo.</value></data>
+  <data name="Assistant.Draft.Found.Known.One" xml:space="preserve"><value>Sale 1 categoría, y ya hay una sugerencia de Clipper para ella.</value></data>
+  <data name="Assistant.Draft.Found.Known.Other" xml:space="preserve"><value>Salen {count} categorías, y para todas hay ya una sugerencia de Clipper.</value></data>
+  <data name="Assistant.Draft.None" xml:space="preserve"><value>Ahí no encuentro categorías. Pega una lista con los tipos de frase o de sonido que quieras, uno por línea.</value></data>
+  <data name="Assistant.Draft.Already" xml:space="preserve"><value>Ya hay un borrador, «{name}». Créalo o descártalo antes, y luego pídeme este otra vez.</value></data>
+  <data name="Assistant.Draft.Kept" xml:space="preserve"><value>Este borrador te estaba esperando. No es una plantilla hasta que la crees.</value></data>
+  <data name="Assistant.Draft.Did.Title" xml:space="preserve"><value>El borrador se llama ahora «{name}».</value></data>
+  <data name="Assistant.Draft.Did.Off" xml:space="preserve"><value>He quitado {name}. Sigue en la lista, sin marcar.</value></data>
+  <data name="Assistant.Draft.Did.On" xml:space="preserve"><value>{name} vuelve a estar marcada.</value></data>
+  <data name="Assistant.Draft.Did.Rename" xml:space="preserve"><value>{from} se llama ahora {to}.</value></data>
+  <data name="Assistant.Draft.Did.Rewrite" xml:space="preserve"><value>Escribo otra vez {name}.</value></data>
+  <data name="Assistant.Draft.Did.Join" xml:space="preserve"><value>Juntadas en {name}: {names}. Siguen en la lista, sin marcar.</value></data>
+  <data name="Assistant.Draft.Did.Add" xml:space="preserve"><value>He añadido {name}.</value></data>
+  <data name="Assistant.Draft.Did.Full" xml:space="preserve"><value>El borrador está lleno: no caben más categorías.</value></data>
+  <data name="Assistant.Draft.Did.Create.One" xml:space="preserve"><value>Pulsa «Crear plantilla» cuando esté a tu gusto: tendría 1 categoría.</value></data>
+  <data name="Assistant.Draft.Did.Create.Other" xml:space="preserve"><value>Pulsa «Crear plantilla» cuando esté a tu gusto: tendría {count} categorías.</value></data>
+  <data name="Assistant.Draft.Did.Discard" xml:space="preserve"><value>Si no lo quieres, pulsa «Descartar».</value></data>
+  <data name="Assistant.Draft.Created.One" xml:space="preserve"><value>Plantilla «{name}» creada con 1 categoría</value></data>
+  <data name="Assistant.Draft.Created.Other" xml:space="preserve"><value>Plantilla «{name}» creada con {count} categorías</value></data>
+  <data name="Assistant.Draft.Discarded" xml:space="preserve"><value>Borrador «{name}» descartado</value></data>
+  <data name="Assistant.Draft.Tag" xml:space="preserve"><value>Borrador</value></data>
+  <data name="Assistant.Draft.Rename" xml:space="preserve"><value>Cambiar el nombre de la plantilla</value></data>
+  <data name="Assistant.Draft.Marked" xml:space="preserve"><value>{on} de {total} marcadas</value></data>
+  <data name="Assistant.Draft.Looks.One" xml:space="preserve"><value>1 por mirar</value></data>
+  <data name="Assistant.Draft.Looks.Other" xml:space="preserve"><value>{count} por mirar</value></data>
+  <data name="Assistant.Draft.Writing" xml:space="preserve"><value>Escribiendo · {at} de {total}</value></data>
+  <data name="Assistant.Draft.Stop" xml:space="preserve"><value>Parar</value></data>
+  <data name="Assistant.Draft.State.Waiting" xml:space="preserve"><value>Esperando su turno</value></data>
+  <data name="Assistant.Draft.State.Writing" xml:space="preserve"><value>Escribiendo…</value></data>
+  <data name="Assistant.Draft.State.Left" xml:space="preserve"><value>Sin escribir</value></data>
+  <data name="Assistant.Draft.Words" xml:space="preserve"><value>¿No es eso? Di con unas palabras qué es</value></data>
+  <data name="Assistant.Draft.Words.Example" xml:space="preserve"><value>pide a los demás que se replieguen</value></data>
+  <data name="Assistant.Draft.Again" xml:space="preserve"><value>Escribir otra vez</value></data>
+  <data name="Assistant.Draft.WriteLeft.One" xml:space="preserve"><value>Escribir la que falta</value></data>
+  <data name="Assistant.Draft.WriteLeft.Other" xml:space="preserve"><value>Escribir las {count} que faltan</value></data>
+  <data name="Assistant.Draft.Discard" xml:space="preserve"><value>Descartar</value></data>
+  <data name="Assistant.Draft.Create" xml:space="preserve"><value>Crear plantilla</value></data>
+  <data name="Assistant.Draft.CreateWith" xml:space="preserve"><value>Crear plantilla con {count}</value></data>
+  <data name="Assistant.Draft.Stopped.load" xml:space="preserve"><value>No se ha podido cargar el modelo de lenguaje. En Modelos verás por qué.</value></data>
+  <data name="Assistant.Draft.Stopped.other" xml:space="preserve"><value>El modelo ha dejado de responder, así que faltan algunas por escribir.</value></data>
+  <data name="Assistant.Draft.From.Suggestion" xml:space="preserve"><value>Sugerencia de Clipper «{name}»</value></data>
+  <data name="Assistant.Draft.From.Model" xml:space="preserve"><value>Escrita por {model}</value></data>
+  <data name="Assistant.Draft.From.Own" xml:space="preserve"><value>Con tu texto</value></data>
+  <data name="Assistant.Draft.Look.Failed" xml:space="preserve"><value>El modelo no ha podido escribirla. Prueba otra vez, o escríbela tú.</value></data>
+  <data name="Assistant.Draft.Look.Renamed" xml:space="preserve"><value>En tu lista pone «{listed}». He cambiado el nombre porque es también el de los archivos exportados: 40 caracteres como mucho, ninguno que un archivo no admita y ninguno repetido.</value></data>
+  <data name="Assistant.Draft.Look.NoSound" xml:space="preserve"><value>Es un sonido, pero falta decir cuál. Sin eso, Clipper no encuentra ninguno.</value></data>
+  <data name="Assistant.Draft.Look.Near" xml:space="preserve"><value>Se parece mucho a {name}: una frase podría caer en cualquiera de las dos. Cambia una, o quita la marca de la que sobre.</value></data>
+  <data name="Assistant.Draft.Note.More" xml:space="preserve"><value>Tu lista tiene más: en un borrador solo caben las {max} primeras.</value></data>
+  <data name="Assistant.Draft.Note.Extraction" xml:space="preserve"><value>La extracción está en pausa mientras escribe, y sigue sola al terminar.</value></data>
+  <data name="Assistant.Draft.Note.Model" xml:space="preserve"><value>Las escribe {model}. {better} escribe mejor, sobre todo en español.</value></data>
+  <data name="Event.assistant.drafted" xml:space="preserve"><value>Borrador de una plantilla: {written} categorías escritas, {failed} no</value></data>
+  <data name="Tip.Assistant.Template" xml:space="preserve"><value>Pega una lista en el asistente y pídele una plantilla: hace el borrador y tú lo revisas.</value></data>
 </root>

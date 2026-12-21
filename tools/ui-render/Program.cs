@@ -66,6 +66,8 @@ static class Program
         var m5 = args.Contains("--m5");
         // M8 (D255, D256): «--m8» renders the assistant's panel (194 A to 199, 203 A, 204); it takes «--es» or «--en» too.
         var m8 = args.Contains("--m8");
+        // M6.1 (D255, D267): «--m61» renders a template's draft in that panel (197 A, 207 to 210); it takes «--es» or «--en» too.
+        var m61 = args.Contains("--m61");
         string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English] : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
@@ -93,7 +95,7 @@ static class Program
                 else if (m3) code = await new Renderer(output).RunLevelAsync();
                 else if (m4) code = await new Renderer(output).RunGridAndCoversAsync(languages);
                 else if (m5) code = await new Renderer(output).RunDuplicateAsync(languages);
-                else if (m8) code = await new Renderer(output).RunAssistantAsync(languages);
+                else if (m8 || m61) code = await new Renderer(output).RunAssistantAsync(languages, drafts: m61);
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

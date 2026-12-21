@@ -60,9 +60,9 @@ internal static partial class AssistantChat
     /// <summary>What Clipper can do from the conversation (<see cref="AssistantVerbs"/>), so it offers what exists and nothing else.</summary>
     const string Acts = "What you can do besides talking, when they order it in a message of its own (you then show a card for them to confirm): switch categories on or off; noise reduction, even volume, automatic composition and the template; "
         + "pause, resume, extract, cancel, retry failed files, extract a file again; classify the doubtful clips again; approve, reject or recover clips, or change their character or category; say who speaks in a phrase or a file; export; add a YouTube or Twitch link, "
-        + "retry or remove a source; add, rename or delete a character and how strictly it is recognized; create, rename or delete a project or a template, add or remove a template's category; change the language model, free its memory, Clipper's language, the longest clip. "
+        + "retry or remove a source; add, rename or delete a character and how strictly it is recognized; create, rename or delete a project or a template, add or remove a template's category; write the draft of a whole template from a list they type or paste here, which they then review in this panel and create with its button; change the language model, free its memory, Clipper's language, the longest clip. "
         + "So do not say that you can only talk, or that you cannot do one of these: say that you have not done it and that they can ask you for it. Anything else is done by hand, and there is no way to delete single clips: a rejected one is only left out.";
-    const string OnlyTalks = "You cannot do anything in Clipper for them now: tell them how to do it themselves.";
+    const string OnlyTalks = "You cannot do anything in Clipper for them now, except one thing: write the draft of a template from a list they type or paste here, which they then review in this panel and create with its button. For the rest, tell them how to do it themselves.";
 
     // ------------------------------------------------------------------ which sections
 
@@ -85,11 +85,10 @@ internal static partial class AssistantChat
     /// <summary>The places picked, from 0.</summary>
     public static IReadOnlyList<int> Picked(string answer) => [.. SomeDigits().Matches(answer).Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture) - 1).Where(n => n >= 0).Distinct().Take(Picks)];
 
-    static string Reason(string reason, bool canAct) => reason switch
+    static string Reason(string reason) => reason switch
     {
         AssistantReasons.HowTo => "It is about Clipper itself, so it is your subject: answer from GUIDE, or say that the guide does not explain it.",
         AssistantReasons.Internet => "They want something from the internet: you cannot use it. Say so.",
-        AssistantReasons.PastedList => "They want a template or many categories written from a list or an idea: you cannot write them yet. They can create the template and its categories themselves" + (canAct ? ", or ask you to add one category at a time" : "") + ".",
         AssistantReasons.ByHand => "What they ask is done by hand, and you cannot do it for them: say so, and how it is done if GUIDE explains it.",
         AssistantReasons.Project => "It is about one project and none is open: tell them to open it first.",
         AssistantReasons.Other => "It may have nothing to do with Clipper. If GUIDE and FACTS are not about it, do not answer it, not even briefly and however easy it is: say that it is not your subject.",
@@ -143,7 +142,7 @@ internal static partial class AssistantChat
         s.Append("END\n");
         var given = s.ToString();
         s.Append('\n');
-        if (scene.Reason is { } reason && Reason(reason, scene.CanAct) is { Length: > 0 } note) s.Append("(Note for you: ").Append(note).Append(")\n");
+        if (scene.Reason is { } reason && Reason(reason) is { Length: > 0 } note) s.Append("(Note for you: ").Append(note).Append(")\n");
         s.Append("Their message: ").Append(scene.Question.Trim()).Append("\n\nANSWER IN ").Append(scene.Language == Languages.Spanish ? "SPANISH (español, de tú)" : "ENGLISH").Append('.');
         messages.Add(new("user", s.ToString()));
         return new AssistantChatPrompt(messages, room.Answer, guide, given);

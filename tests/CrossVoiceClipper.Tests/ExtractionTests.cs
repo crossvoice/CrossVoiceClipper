@@ -42,6 +42,8 @@ static class ExtractionTests
         /// <summary>s8.3: a file with a line saying «explode» fails its classification every time while this is on.</summary>
         public bool Explode { get; set; } = true;
         public int Prepared;
+        /// <summary>Called at the start of each request, in its own flow.</summary>
+        public Action? Asked { get; set; }
         /// <summary>N2 (D219): the composed lines the category check refuses.</summary>
         public Func<string, bool>? CheckRefuses { get; set; }
 
@@ -60,6 +62,7 @@ static class ExtractionTests
             Action<double> progress, Action<ClassifierResponse> responded, CancellationToken cancellation)
         {
             var call = Interlocked.Increment(ref Classified);
+            Asked?.Invoke();
             if (LoadFailure is { } failure) throw LoadError(failure);
             if (Explode && units.Any(u => string.Join(" ", u.Words).Contains("explode", StringComparison.OrdinalIgnoreCase)))
                 throw new ClipperException(ErrorCodes.ExtractionFailed, "fake: the file fails");

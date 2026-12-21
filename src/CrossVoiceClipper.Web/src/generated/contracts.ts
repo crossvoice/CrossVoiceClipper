@@ -29,6 +29,8 @@ export interface AssistantAskRequest {
   page: string | null;
   clipId: string | null;
   browser: boolean;
+  pasted: string | null;
+  pastedOf: string | null;
 }
 
 export interface AssistantBlockDto {
@@ -40,6 +42,7 @@ export interface AssistantBlockDto {
   noModel: boolean;
   guide: AssistantGuideDto | null;
   note: AssistantTextDto | null;
+  draft: AssistantDraftDto | null;
 }
 
 export interface AssistantCardDto {
@@ -64,12 +67,51 @@ export interface AssistantConversationDto {
   turns: AssistantTurnDto[];
 }
 
+export interface AssistantDraftCategoryDto {
+  id: string;
+  name: string;
+  kind: string;
+  soundGroups: string[];
+  text: CategoryTextDto;
+  on: boolean;
+  state: AssistantDraftState;
+  from: AssistantTextDto | null;
+  looks: AssistantTextDto[];
+}
+
+export interface AssistantDraftCategoryRequest {
+  on: boolean | null;
+  change: CategoryUpdateRequest | null;
+}
+
+export interface AssistantDraftDto {
+  id: string;
+  name: string;
+  language: string;
+  writing: boolean;
+  done: number;
+  total: number;
+  left: number;
+  ready: number;
+  categories: AssistantDraftCategoryDto[];
+  notes: AssistantTextDto[];
+  errorReason: string | null;
+}
+
+export type AssistantDraftState = "Waiting" | "Writing" | "Ready" | "Failed";
+
+export interface AssistantDraftWriteRequest {
+  category: string | null;
+  words: string | null;
+}
+
 export interface AssistantDto {
   mode: string;
   modes: string[];
   model: string | null;
   blocked: string | null;
   questionMaxChars: number;
+  pastedMaxChars: number;
 }
 
 export interface AssistantFigureDto {
@@ -155,6 +197,10 @@ export const AssistantPages = {
   ProjectSettings: "projectSettings",
 } as const;
 
+export interface AssistantPastedDto {
+  text: string;
+}
+
 export interface AssistantPlaceDto {
   page: string;
   projectId: string | null;
@@ -164,6 +210,7 @@ export interface AssistantPlaceDto {
   search: string | null;
   coverage: boolean;
   addSource: boolean;
+  templateId: string | null;
 }
 
 export interface AssistantRunRequest {
@@ -218,9 +265,10 @@ export interface AssistantTurnDto {
   errorReason: string | null;
   go: AssistantPlaceDto | null;
   language: string;
+  pastedLines: number;
 }
 
-export type AssistantTurnState = "Waiting" | "Loading" | "Answering" | "Writing" | "Done" | "Cancelled" | "Failed";
+export type AssistantTurnState = "Waiting" | "Loading" | "Answering" | "Writing" | "Listing" | "Done" | "Cancelled" | "Failed";
 
 export interface AssistantValueDto {
   kind: string;
@@ -909,6 +957,7 @@ export const EventCodes = {
   AssistantActed: "assistant.acted",
   AssistantAnswered: "assistant.answered",
   AssistantChecked: "assistant.checked",
+  AssistantDrafted: "assistant.drafted",
   RetentionDone: "retention.done",
   RetentionFailed: "retention.failed",
   ProjectRestored: "project.restored",

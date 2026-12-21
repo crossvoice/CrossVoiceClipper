@@ -41,6 +41,17 @@ It can do almost everything you do: switch categories on or off, extract, approv
 
 If you only ask to see something (“show me Mando's doubtful clips”), it opens the page without asking.
 
+## A template from a list
+
+Paste into the box the list of what you want to find in a game or a series, and ask for the template: “make a template from this”. A list, a paragraph or a copied page will do, up to 12,000 characters. A few words for each name help it get them right: `retreat: tells the others to fall back`.
+
+1. Up to 40 categories come out of your text, one in each row. The ones Clipper already has among its suggestions are ready at once; the model writes the others one by one. **Stop** keeps what there is, and the rest can be written later.
+2. Press a row to see and change its name, its type and its texts. If it is not what you wanted, say in a few words what it is and press **Write it again**. The yellow triangle marks what is worth a look: two categories that are nearly the same, a sound that does not say which, or a name that did not fit.
+3. Untick the ones you do not want. You can also ask for changes in words: “join the two about the ultimate”.
+4. Press **Create template**. Until then it is a draft, which touches neither your templates nor your projects. **Discard** throws it away.
+
+The draft is kept: if you close Clipper, it waits for you in the assistant. There is one at a time. While the model writes, the extraction stays paused, and then it goes on by itself.
+
 ## What it can do without asking
 
 The button with the hand, under the box where you write, opens **Actions in Clipper**:
@@ -51,15 +62,16 @@ The button with the hand, under the box where you write, opens **Actions in Clip
 | **Ask every time** | You confirm each action before it is done. This is the initial option |
 | **Automatic review** | What can be undone goes by itself; it asks you about the rest |
 
+If you paste a text with what you ask for, it always asks you, even with **Automatic review**: what that text says was not written by you.
+
 It also depends on the language model you use:
 
 - **Qwen4-35B-A3B**, the recommended one, has all three options.
-- **Qwen 3.5 4B** only answers, and in fewer words: it shows you the figures and the sections of the guide. It is not right often enough to converse or to act.
+- **Qwen 3.5 4B** only answers, and in fewer words: it shows you the figures and the sections of the guide. It is not right often enough to converse or to act. It also writes drafts of templates, but worse, above all in Spanish, and you make the changes yourself in each row.
 - **Any other imported model** always asks.
 
 ## What it does not do
 
-- It cannot create a template from a list yet.
 - It does not search the internet.
 - Cutting and joining clips, the cover, duplicating a project or asking the Compositor for lines are done by hand. It tells you and opens the page.
 

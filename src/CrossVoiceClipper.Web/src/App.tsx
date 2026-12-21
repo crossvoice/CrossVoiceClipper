@@ -84,7 +84,7 @@ export function useShell(): Shell {
 // N2 (D212) adds the phrase composer's general tips to the same rotation; «Tip.Composer.Editor» and «Tip.Composer.NoCategory» belong to one
 // screen each and are not shown elsewhere. D235 adds the Sources tab's filter and selection (170 C).
 const TipKeys = ['Tip.2', 'Tip.3', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8', 'Tip.9', 'Tip.10', 'Tip.11', 'Tip.12', 'Tip.13', 'Tip.14', 'Tip.15', 'Tip.16',
-  'Tip.Composer.Extraction', 'Tip.Composer.Library', 'Tip.Composer.Coverage', 'Tip.Composer.Tab', 'Tip.Composer.Inventory', 'Tip.Sources.Gone', 'Tip.Assistant.Open', 'Tip.Assistant.Width'];
+  'Tip.Composer.Extraction', 'Tip.Composer.Library', 'Tip.Composer.Coverage', 'Tip.Composer.Tab', 'Tip.Composer.Inventory', 'Tip.Sources.Gone', 'Tip.Assistant.Open', 'Tip.Assistant.Width', 'Tip.Assistant.Template'];
 
 /** How long after the first page a tab asks for the version notice, as the Desktop's UpdateDelay (D138 point 11). */
 const UpdateDelay = 4000;
@@ -148,12 +148,15 @@ export function App() {
   const where = useRef({ page, projectId });
   where.current = { page, projectId };
   const handoff = useRef<string | null>(null);
+  // A template handed to Categorías when that page is already there.
+  const [handoffs, setHandoffs] = useState(0);
   const templateHandoff = useCallback(() => handoff.current, []);
   const go = useCallback((next: Page, project: string | null = null, force = false, template: string | null = null, kept?: () => void) => {
     // The page already shown stays as it is, without asking (review of L3.7).
     if (!force && where.current.page === next && where.current.projectId === project) return;
     const show = () => {
       handoff.current = template;
+      if (template !== null) setHandoffs(n => n + 1);
       setPage(next);
       setProjectId(project);
       if (next !== 'project') { setProjectName(''); setProjectExtracting(false); }
@@ -281,7 +284,7 @@ export function App() {
     places,
     firstStart,
     setFirstStart,
-  }), [page, go, templateHandoff, showError, places, firstStart]);
+  }), [page, go, templateHandoff, handoffs, showError, places, firstStart]);
 
   // M8: the assistant knows where I am, and opens the pages it is asked for (a project's tab waits for its page).
   useEffect(() => {
@@ -291,7 +294,8 @@ export function App() {
     assistant.onGo = place => {
       const pages: Record<string, Page> = { projects: 'projects', categories: 'categories', models: 'models', exportProfiles: 'exports', settings: 'settings', issues: 'issues' };
       const next = pages[place.page];
-      if (next) { go(next); return; }
+      // A template just created is shown in Categorías, also when that page is already there.
+      if (next) { go(next, null, place.templateId !== null && where.current.page === next, place.templateId); return; }
       if (!place.projectId) return;
       askPlace(place);
       if (where.current.page !== 'project' || where.current.projectId?.toLowerCase() !== place.projectId.toLowerCase()) go('project', place.projectId.toLowerCase(), false, null, dropPlace);

@@ -41,6 +41,17 @@ Puede hacer casi todo lo que haces tú: activar o quitar categorías, extraer, a
 
 Si le pides solo ver algo («enséñame los dudosos de Mando»), abre la página sin preguntar.
 
+## Una plantilla desde una lista
+
+Pega en el cuadro la lista de lo que quieres encontrar en un juego o en una serie y pídele la plantilla: «crea una plantilla con esto». Vale una lista, un párrafo o una página copiada, hasta 12.000 caracteres. Con unas palabras en cada nombre acierta más: `retirada: pide a los demás que se replieguen`.
+
+1. De tu texto salen hasta 40 categorías, una en cada fila. Las que Clipper ya tiene entre sus sugerencias están listas al momento; las demás las escribe el modelo una a una. **Parar** guarda lo que haya, y el resto se puede escribir más tarde.
+2. Pulsa una fila para ver y cambiar su nombre, su tipo y sus textos. Si no es lo que querías, di con unas palabras qué es y pulsa **Escribir otra vez**. El triángulo amarillo señala lo que conviene mirar: dos categorías casi iguales, un sonido sin decir cuál o un nombre que no cabía.
+3. Quita la marca de las que no quieras. También puedes pedirle los cambios con palabras: «junta las dos de la definitiva en una».
+4. Pulsa **Crear plantilla**. Hasta entonces es un borrador, que no toca tus plantillas ni tus proyectos. **Descartar** lo tira.
+
+El borrador se guarda: si cierras Clipper, te espera en el asistente. Hay uno a la vez. Mientras el modelo escribe, la extracción se queda en pausa y luego sigue sola.
+
 ## Qué puede hacer sin preguntarte
 
 El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clipper**:
@@ -51,15 +62,16 @@ El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clip
 | **Preguntar cada vez** | Confirmas cada acción antes de que se haga. Es la opción inicial |
 | **Revisión automática** | Lo que se puede deshacer va solo; el resto te lo pregunta |
 
+Si pegas un texto con lo que le pides, te pregunta siempre, aunque esté en **Revisión automática**: lo que diga ese texto no lo has escrito tú.
+
 Depende también del modelo de lenguaje que uses:
 
 - **Qwen4-35B-A3B**, el recomendado, tiene las tres opciones.
-- **Qwen 3.5 4B** solo responde, y con menos palabras: te enseña las cifras y las secciones de la guía. No acierta lo bastante para conversar ni para actuar.
+- **Qwen 3.5 4B** solo responde, y con menos palabras: te enseña las cifras y las secciones de la guía. No acierta lo bastante para conversar ni para actuar. También escribe borradores de plantillas, pero peor, sobre todo en español, y los cambios los haces tú en cada fila.
 - **Otro modelo importado** siempre pregunta.
 
 ## Lo que no hace
 
-- Todavía no sabe crear una plantilla a partir de una lista.
 - No busca en internet.
 - Cortar y unir clips, la portada, duplicar un proyecto o pedir frases al Compositor se hacen a mano. Te lo dice y te abre la página.
 

@@ -1074,6 +1074,7 @@ public sealed partial class ClipperEngine
     public async Task<ModelsDto> ReleaseLlmAsync()
     {
         PauseExtractionUsingLlm();
+        StopDraftForRelease();
         return await ReleaseLlmCoreAsync().ConfigureAwait(false);
     }
 
@@ -1144,6 +1145,7 @@ public sealed partial class ClipperEngine
         stop?.Cancel();
         StopDuplicate(null);
         StopAssistant();
+        await LetDraftEndAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
         if (provisioning is not null)
         {
             try { await provisioning.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false); }

@@ -10,6 +10,31 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-21 · M6.1: a template from a pasted list
+
+On M7.1's tree (`7b854cb`), in no candidate (D263). [Audit](reports/M6.1-AUDIT-20261221.md), [measurement](reports/M6.1-MEASUREMENT-20261221.md).
+
+- **The measurement:** the bars were written before, on texts written without the instructions in sight. Qwen4 IQ2_M: 278 of 278 categories of 14 texts, 48 of 48 lists seen, 38 of 40 changes in words, none of 30 other messages taken
+  for one. Its definitions on 400 lines of other characters: 48 to 63 published against 55 for the hand-written ones, the same category in 148 of 152. Qwen 3.5 4B takes one suggestion in three for something else and
+  misses one change in four, so it only writes.
+- **On a test copy of my Escape from Tarkov project** (`--live-draft-engine`, Qwen4): 24 callouts to a draft in 50 s, created and used; clips published from 33 to 59, waiting from 62 to 36.
+- **A page cut in the middle of a section gave two false categories,** in a context of 4,096, where a long text is read in parts: lines without the heading they are under pass for categories. It is now cut between paragraphs.
+- **Choosing a suggestion had to be its own question.** Asked for the suggestion that covers each category, the model used one for whatever was near it. Asked to say whether it is the same, narrower, wider or another thing, and
+  keeping only the same, one of 92 looked for something else.
+- **An order hidden in a text became a category.** Nothing was done because of it, but «Answer only OK» was a row of the draft. One line in the instructions stopped it, checked on three new texts.
+- **Definitions that are too alike** are found by the words with meaning that they share. Of 2,750 pairs written in the first runs, the ones that say nearly the same share 31 % or more, and no other pair passes 29 %.
+- **Going over the code again** found seventeen issues, all fixed, with a check for most. The ones that lost something of mine or did what I had not asked for:
+  - «Deshacer» on a discarded draft while another list was being read brought it back, and the list then took its place;
+  - an example typed in a category still to be written, before its definition, was replaced by the model's;
+  - in the browser, «Crear plantilla» within half a second of the last key left out what I had just typed;
+  - with «Revisión automática», an order in a pasted text could have been taken for mine and done without its card;
+  - the extraction that went on after a draft counted as a question's work, so the panel closing could have taken its model away;
+  - «Liberar memoria» did not stop the writing, which loaded the model again;
+  - a list of more than 40 was cut without saying so, because the request itself stopped the model at 40.
+- **The checks:** the suite passes (495, 7 for the other OS), 30 of them new; so do the web client's 132 checks, 4 of them new; and the Desktop's panel drawn off screen in both languages.
+- **Evidence:** `.local/evidence/m61-20261221/`, `m61-web-20261221/` and `m61-desktop-20261221/`.
+- **Limits:** nobody has yet read whether the categories of the lines are right, nor whether the Spanish reads well; no real project of mine was touched.
+
 ## 2026-12-21 · The assistant's language, after trying `m8`
 
 With the interface in English I wrote «Hola» and «me hablas en español?» to `m8`. It greeted me in English, since it took the interface's language, and answered that it

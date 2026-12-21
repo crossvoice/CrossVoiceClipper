@@ -18,6 +18,11 @@ public partial class AssistantView : UserControl
     public AssistantView()
     {
         InitializeComponent();
+        // M6.1: a list or a longer text pasted goes apart from what I write.
+        DataObject.AddPastingHandler(Question, (_, e) =>
+        {
+            if (e.SourceDataObject.GetData(DataFormats.UnicodeText) is string text && _model?.Paste(text) == true) e.CancelCommand();
+        });
         DataContextChanged += (_, _) => Follow(DataContext as AssistantViewModel);
         Loaded += (_, _) =>
         {
@@ -78,6 +83,34 @@ public partial class AssistantView : UserControl
     }
 
     void BoxPressed(object sender, MouseButtonEventArgs e) => Question.Focus();
+
+    // ------------------------------------------------------------------ a template's draft (M6.1)
+
+    /// <summary>The name's field takes the keyboard when it appears; Enter and leaving it save, Escape leaves the name as it was.</summary>
+    void NameShown(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true && sender is TextBox field) Dispatcher.BeginInvoke(() => { field.Focus(); field.SelectAll(); }, DispatcherPriority.Input);
+    }
+
+    void NameKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Escape) || (sender as FrameworkElement)?.DataContext is not AssistantDraft draft) return;
+        e.Handled = true;
+        (e.Key == Key.Enter ? draft.SaveNameCommand : draft.CancelNameCommand).Execute(null);
+    }
+
+    void NameLeft(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is AssistantDraft { IsNaming: true } draft) draft.SaveNameCommand.Execute(null);
+    }
+
+    /// <summary>The rows scroll by themselves; at their end, or when they all fit, the wheel moves the conversation.</summary>
+    void RowsWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ScrollViewer rows || (e.Delta > 0 ? rows.VerticalOffset > 0 : rows.VerticalOffset < rows.ScrollableHeight)) return;
+        e.Handled = true;
+        Messages.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent, Source = sender });
+    }
 
     // ------------------------------------------------------------------ the permission menu
 

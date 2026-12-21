@@ -1,5 +1,26 @@
 # Project state
 
+## M6.1 · A template from a pasted list · in no candidate yet · 2026-12-21
+
+On M7.1's tree (`7b854cb`), from sheets 197 A, 207, 208 A, 209 A and 210 (D255, D267), as Technical Architecture §38 describes. The data formats do not change. The next candidate is the whole
+assistant's (D263).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - a longer text pasted in the panel goes apart from the question, up to 12,000 characters, and a list becomes the draft of a template with at most 40 categories, their names valid and unique;
+  - each category has the texts of the Clipper suggestion that covers it, or the model writes them, in English and Spanish, one after another; «Parar» keeps what is written, one can be written again with a few
+    words of mine, and the extraction waits paused meanwhile;
+  - the draft waits in the conversation, outside the templates, and survives closing Clipper; its rows unfold to be corrected, say where their texts come from and what is worth a look, and it can be changed in words;
+  - «Crear plantilla» saves the marked ones in one write; it and «Descartar» have «Deshacer».
+  - Tests: 30 new C# checks (`AssistantDraftTests`) and 4 new web checks; the suite passes (495, 7 for the other OS) and so do the web client's 132 checks; the Desktop's panel drawn off screen in both languages
+    (`tools/ui-render --m61`). A review of the changes found seventeen issues, all fixed ([log](EXPERIMENT_LOG.md), 2026-12-21).
+- **Measured** ([report](reports/M6.1-MEASUREMENT-20261221.md)): Qwen4 IQ2_M finds the 278 categories that 14 texts name and adds none, sees every list as one, and does 38 of 40 changes asked for in words. On 400 lines of two series, the definitions it
+  writes publish 48 to 63 lines where the hand-written template publishes 55, and give the same category to 148 of the 152 that both publish. One bar was missed, three hidden orders that became categories, and is corrected. Qwen
+  3.5 4B misses several bars, so it only writes the texts: it does not choose among Clipper's suggestions, except the ones the text calls by their name, nor change the draft in words.
+- **Live-executed** with Qwen4 on a test copy of my Escape from Tarkov project, never on the project itself: a list of 24 callouts became a draft in 50 s, with a question answered in between; two changes in words; created, chosen,
+  and the 62 doubtful speech clips classified again with it: published ones went from 33 to 59.
+- **Not checked:** by hand; on a project of mine; on a PC at the floor; the Linux build; whether the Spanish reads well to me and whether 100 lines are in the right category, which waits for the whole assistant.
+- **Limits:** the model still writes a wrong Spanish form now and then (about one category in six), which its row lets me correct; a question about a pasted list can be taken for a new template.
+
 ## M7.1 · The guide and the conversation · in no candidate yet · 2026-12-21
 
 On M8's tree, from sheets 199, 205 B and 206 (D262, D265), as Technical Architecture §37 describes. The data formats do not change. The next candidate is the whole
@@ -57,7 +78,7 @@ describes. The data formats do not change (project schema 12, application schema
 - **Not checked:** its actions on a project of mine; a question during a real
   extraction, not a reclassification; the sound of ▶ on a card; the Linux build on the Kubuntu PC; a smaller card.
 - **Limits:** the words are the model's and can miss, the figures are not; asked about somebody who is not in the project, it says that it cannot help. In `m8` it cannot
-  explain how Clipper is used, which M7.1 brings, write a template (M6.1) or use the internet (M6.2), and says so.
+  explain how Clipper is used, which M7.1 brings, write a template, which M6.1 brings, or use the internet (M6.2), and says so.
 
 ## The playhead goes with a trimmed edge · in candidate `m8` · 2026-12-21
 

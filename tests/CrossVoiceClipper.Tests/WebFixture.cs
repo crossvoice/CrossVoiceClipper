@@ -140,6 +140,7 @@ static class WebFixture
         if (scenario.StartsWith("assistant", StringComparison.Ordinal))
         {
             Assistant.Answer = AssistantAnswer;
+            Assistant.Fills = DraftAnswer;
             assistant = new AssistantOptions
             {
                 Model = Assistant,
@@ -266,6 +267,16 @@ static class WebFixture
                     held?.TrySetResult();
                     half?.TrySetResult();
                 }
+                // M6.1: the writing of a template's draft waits at one of its categories, or goes on.
+                if (line.StartsWith("hold-draft ", StringComparison.Ordinal))
+                {
+                    var (gate, name) = (Gate(), line.Trim()["hold-draft ".Length..]);
+                    DraftGate = gate;
+                    Assistant.FillGate = f => f.Kind == AssistantForm.Texts && f.Messages[1].Content.Contains($"\"{name}\"", StringComparison.Ordinal) ? gate.Task : null;
+                    Console.Out.WriteLine("held-draft");
+                    Console.Out.Flush();
+                }
+                if (line.Trim() == "release-draft") { Assistant.FillGate = null; DraftGate?.TrySetResult(); }
                 if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
                 // D229: the «composer» scenario's next Compositor request reviews one line good and the rest low, and its second round
                 // waits, so its live console can be seen; «release-compose» lets it end.
@@ -294,11 +305,36 @@ static class WebFixture
     /// <summary>M8: the «assistant» scenario's model.</summary>
     static readonly AssistantTests.FakeAssistant Assistant = new();
 
+    static TaskCompletionSource? DraftGate;
+
+    /// <summary>M6.1: what it writes of a template's draft (the list of sheet 197 A): two that nearly say the same, a sound without saying which, a name to shorten, and the join of the first two.</summary>
+    internal static string DraftAnswer(AssistantForm form)
+    {
+        var user = form.Messages[1].Content;
+        static string Written(string kind, string definition, string exclude, params string[] examples) => System.Text.Json.JsonSerializer.Serialize(new { kind, sound_groups = Array.Empty<string>(), en = new { definition, examples, exclude } });
+        static string Spanish(string definition, string exclude, params string[] examples) => System.Text.Json.JsonSerializer.Serialize(new { definition, examples, exclude });
+        return form.Kind switch
+        {
+            AssistantForm.Match => "NAME: " + (user.EndsWith("Spanish.", StringComparison.Ordinal) ? "Shooter por equipos" : "Team shooter") + AssistantDraftTests.Written(form)["NAME: Shooter".Length..],
+            AssistantForm.Change => user.Contains("«Junta las dos", StringComparison.Ordinal) || user.Contains("«Join the two", StringComparison.Ordinal) ? "join 3 4 as \"" + (user.Contains("Junta") ? "definitiva" : "ultimate") + "\"" : "NO",
+            AssistantForm.Texts when user.Contains("\"definitiva casi lista\"") || user.Contains("\"ultimate almost ready\"") => Written("speech", "The speaker says their strongest ability is nearly charged or asks for a moment to have it ready.", "Does not include saying it is ready now.",
+                "Ultimate almost charged, hold tight.", "Give me ten seconds and I'll have it.", "One more fight and I'm good to go."),
+            AssistantForm.Texts when user.Contains("\"definitiva lista\"") || user.Contains("\"ultimate ready\"") => Written("speech", "The speaker announces that their strongest ability is charged, that they have it ready or are about to use it.", "Does not include saying it is nearly ready.",
+                "I've got my ultimate!", "I'm charged, say when.", "It's coming, get away from them."),
+            AssistantForm.Texts when user.Contains("\"carcajada malvada\"") || user.Contains("\"evil laugh\"") => Written("sound", "The speaker laughs with malice or gloats over a plan.", "Does not include a friendly laugh.", "[a low, evil laugh]", "[cackles]", "[a slow, dark chuckle]"),
+            AssistantForm.Spanish when user.Contains("nearly charged") => Spanish("El hablante dice que a su habilidad más fuerte le falta poco o pide un momento para tenerla lista.", "Queda fuera decir que ya está lista.", "La definitiva casi está, aguantad.", "Dadme diez segundos y la tengo.", "Un combate más y la tengo."),
+            AssistantForm.Spanish when user.Contains("strongest ability is charged") => Spanish("El hablante anuncia que su habilidad más fuerte está cargada, que la tiene lista o que va a usarla.", "Queda fuera decir que le falta poco.", "¡Tengo la definitiva!", "Cargado, avisad.", "Allá va, apartaos."),
+            AssistantForm.Spanish when user.Contains("with malice") => Spanish("El hablante se ríe con maldad o se regodea de su plan.", "Queda fuera la risa amistosa.", "[risa grave y malvada]", "[carcajada]", "[risita lenta y oscura]"),
+            _ => AssistantDraftTests.Written(form),
+        };
+    }
+
     /// <summary>What it answers: the text after «&gt;&gt; » as the model would write it, its lines separated by « | », or one of the questions
     /// the checks' screens ask.</summary>
     static string AssistantAnswer(AssistantScene scene, string question)
     {
         if (question.IndexOf(">> ", StringComparison.Ordinal) is >= 0 and var at) return "ASKED: a check\n" + question[(at + 3)..].Replace(" | ", "\n", StringComparison.Ordinal);
+        if (question.Contains("\n[They pasted a text with it", StringComparison.Ordinal)) return "ASKED: a template from a list\nCANNOT pasted list\n";
         return "ASKED: x\n" + question switch
         {
             "¿Qué le falta a Mando?" => "ABOUT coverage of \"Mando\"\nA Mando le faltan casi todas las categorías. Tiene clips de «follow» y de «thanks», y ninguno de las demás.",

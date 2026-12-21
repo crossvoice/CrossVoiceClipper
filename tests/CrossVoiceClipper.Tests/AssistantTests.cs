@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using CrossVoiceClipper.Engine.Application;
@@ -53,6 +55,35 @@ static partial class AssistantTests
             var words = answer.Split('\n').SkipWhile(l => !l.StartsWith("ABOUT ", StringComparison.Ordinal) && !l.StartsWith("CANNOT ", StringComparison.Ordinal)).Skip(1);
             _words = string.Join('\n', words);
             return new AssistantAnswer(answer, 100, 0, 20);
+        }
+
+        /// <summary>What it answers to a request of a template's draft, and the ones it was asked.</summary>
+        public Func<AssistantForm, string> Fills { get; set; } = AssistantDraftTests.Written;
+        public readonly List<AssistantForm> Filled = [];
+        /// <summary>The answers that end at the limit of what can be written.</summary>
+        public Func<AssistantForm, bool> Cut { get; set; } = _ => false;
+
+        /// <summary>A list has no more categories than its schema lets the real model write.</summary>
+        static string Within(AssistantForm form, string answer)
+        {
+            if (form.Kind != AssistantForm.List || (int?)form.Schema?["properties"]?["categories"]?["maxItems"] is not { } most) return answer;
+            try
+            {
+                if (JsonNode.Parse(answer) is not JsonObject list || list["categories"] is not JsonArray items || items.Count <= most) return answer;
+                while (items.Count > most) items.RemoveAt(items.Count - 1);
+                return list.ToJsonString();
+            }
+            catch (JsonException) { return answer; }
+        }
+
+        /// <summary>Holds each request of a draft of this kind until it is let go.</summary>
+        public Func<AssistantForm, Task?>? FillGate { get; set; }
+
+        public async Task<AssistantAnswer> FillAsync(AssistantForm form, CancellationToken cancellation)
+        {
+            lock (Filled) Filled.Add(form);
+            if (FillGate?.Invoke(form) is { } gate) await gate.WaitAsync(cancellation);
+            return new AssistantAnswer(Within(form, Fills(form)), 100, 0, 20, !Cut(form));
         }
 
         /// <summary>The sections it picks for a question, by their numbers.</summary>
@@ -422,7 +453,7 @@ static partial class AssistantTests
         {
             using var a = new Talk(extracted: false);
             foreach (var (reason, key, page) in new[] { ("how-to", "Assistant.Cannot.HowTo", (string?)null), ("internet", "Assistant.Cannot.Internet", null), ("not Clipper", "Assistant.Cannot.Other", null),
-                ("pasted list", "Assistant.Cannot.PastedList", AssistantPages.Categories), ("by hand in summary", "Assistant.Cannot.ByHand", AssistantPages.Summary) })
+                ("by hand in summary", "Assistant.Cannot.ByHand", AssistantPages.Summary) })
             {
                 var turn = a.Ask("CANNOT " + reason);
                 Assert.True(turn.Blocks[0].Text!.Key == key && turn.Blocks.Skip(1).SingleOrDefault()?.Link?.Place.Page == page, reason);

@@ -26,7 +26,7 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 public sealed class ShellViewModel : ObservableObject
 {
     // D153: «Tip.1» (double click to open) no longer applies: one click opens a project.
-    static readonly string[] TipKeys = ["Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15", "Tip.16", "Tip.Assistant.Open", "Tip.Assistant.Width"];
+    static readonly string[] TipKeys = ["Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15", "Tip.16", "Tip.Assistant.Open", "Tip.Assistant.Width", "Tip.Assistant.Template"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -493,7 +493,8 @@ public sealed class ShellViewModel : ObservableObject
         Action? page = place.Page switch
         {
             AssistantPages.Projects => ShowProjects,
-            AssistantPages.Categories => ShowCategories,
+            // A template just created is shown there.
+            AssistantPages.Categories => () => ShowCategories(place.TemplateId),
             AssistantPages.Models => ShowModels,
             AssistantPages.ExportProfiles => ShowExports,
             AssistantPages.Settings => ShowSettings,

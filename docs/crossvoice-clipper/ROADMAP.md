@@ -766,6 +766,16 @@ reading any clip.
 **Before building it:** the second instructions on lines of other characters. The 100 lines I read at the end can be those (D263), so the instructions may
 still change after them.
 
+**Progress (2026-12-21): built,** as Technical Architecture §38 describes, from its [audit](reports/M6.1-AUDIT-20261221.md) and sheets 207, 208 A, 209 A and 210 (D267). What changed from the points above, by the
+[measurement](reports/M6.1-MEASUREMENT-20261221.md):
+
+- **Which suggestion covers each category is a request of its own,** where the model compares them (the same, narrower, wider or another thing) and only the same is used. Told only to pick one, it took too many.
+- **An order written in the text is not a category:** one line more in the list's instructions.
+- **The draft can be changed in words** («junta las dos de la definitiva en una»), by a short request before the first one that is only made while there is a draft.
+- **Qwen 3.5 4B** writes drafts, with only the suggestions that the text names, and does not change them in words.
+- **The definitions hold on lines of other characters:** 400 lines of two series, 48 to 63 published against 55 for the hand-written template, the same category in 148 of the 152 that both publish.
+- **On a copy of one of my projects,** a list of its game became a template of 23 categories, and the clips published went from 33 to 59.
+
 #### M6.2 · Wiki pages and searches for a template
 
 Baseline: M6.1's code. The draft of M6.1 takes its text from one wiki page or from a search, with the internet's own permission (D257) and the rules of the
@@ -795,5 +805,7 @@ Baseline: M6.2's code.
   whether what it says is so (M7.1);
 - a section of the guide unfolded, «Parar» halfway, and the note when a sentence was left out (M7.1);
 - a plan with «Deshacer», clips approved from a card, a deletion on a copy, and a question while it extracts (M8);
-- a template from a pasted list and one from a search, and 100 lines of what they give (M6.1, M6.2);
+- a template from a list of one of my games, corrected in its rows and in words, created, and used in a project: whether the draft saves me work, and whether its Spanish reads well (M6.1);
+- 100 lines with the category that the hand-written template or one written by the model gives them, mixed: whether each category is right (M6.1; the sheet is ready, apart from the repository);
+- a template from a search (M6.2);
 - the playhead that goes with a trimmed edge, in the Library.

@@ -527,6 +527,15 @@ public static class HostApp
         api.MapPost("/assistant/conversations/{id:guid}/cards/{card:guid}/dismiss", (Guid id, Guid card) => engine.DismissAssistantCard(id, card));
         api.MapPost("/assistant/conversations/{id:guid}/steps/{step:guid}/undo", (Guid id, Guid step) => engine.UndoAssistantStepAsync(id, step));
         api.MapPost("/assistant/conversations/{id:guid}/steps/{step:guid}/stop", (Guid id, Guid step) => engine.StopAssistantStep(id, step));
+        // M6.1: the text pasted with a question, and a template's draft: its name, its categories, its writing, and what becomes of it.
+        api.MapGet("/assistant/conversations/{id:guid}/turns/{turn:guid}/pasted", (Guid id, Guid turn) => engine.GetAssistantPasted(id, turn));
+        var draft = api.MapGroup("/assistant/conversations/{id:guid}/draft/{draft:guid}");
+        draft.MapPut("", (Guid id, Guid draft, TemplateNameRequest request) => engine.RenameDraft(id, draft, request.Name));
+        draft.MapPut("/categories/{category}", (Guid id, Guid draft, string category, AssistantDraftCategoryRequest request) => engine.ChangeDraftCategory(id, draft, category, request));
+        draft.MapPost("/write", (Guid id, Guid draft, AssistantDraftWriteRequest request) => engine.WriteDraft(id, draft, request));
+        draft.MapPost("/stop", (Guid id, Guid draft) => engine.StopDraft(id, draft));
+        draft.MapPost("/create", (Guid id, Guid draft) => engine.CreateFromDraft(id, draft));
+        draft.MapPost("/discard", (Guid id, Guid draft) => engine.DiscardDraft(id, draft));
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));

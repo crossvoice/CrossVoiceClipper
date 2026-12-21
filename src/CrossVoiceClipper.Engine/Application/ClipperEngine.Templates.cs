@@ -122,12 +122,21 @@ public sealed partial class ClipperEngine
     {
         lock (_sync)
         {
-            var name = CategoryNames.ValidateTemplate(request.Name);
+            var source = request.CopyFrom is { } sourceId ? RequireTemplate(sourceId) : null;
+            return CreateTemplate(request.Name, source?.Name, source?.Categories ?? []);
+        }
+    }
+
+    /// <summary>A new user template with its categories, in one write.</summary>
+    TemplateDetailDto CreateTemplate(string requestedName, string? basedOn, IReadOnlyList<CategoryDto> categories)
+    {
+        lock (_sync)
+        {
+            var name = CategoryNames.ValidateTemplate(requestedName);
             EnsureTemplateNameFree(name, except: null);
             var now = _time.GetUtcNow();
             var id = Guid.NewGuid().ToString("N");
-            var source = request.CopyFrom is { } sourceId ? RequireTemplate(sourceId) : null;
-            _app.InsertTemplate(new TemplateRow(id, name, false, source?.Name, now, source?.Categories ?? []), now);
+            _app.InsertTemplate(new TemplateRow(id, name, false, basedOn, now, categories), now);
             Log(DiagnosticLevels.Info, EventCodes.TemplateCreated, ClipperException.Arg("name", name));
             Raise(HostEventKinds.TemplatesChanged);
             return Detail(RequireTemplate(id));

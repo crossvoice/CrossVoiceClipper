@@ -282,6 +282,8 @@ public sealed partial class ClipperEngine
 
     async Task ExtractLoopAsync()
     {
+        // One that a question or a draft set going is still the queue's work: the model it uses is its own, and it gives way to a person.
+        (_userLlm.Value, _question.Value) = (false, false);
         try
         {
             while (true)
@@ -1402,7 +1404,7 @@ public sealed partial class ClipperEngine
             Log(DiagnosticLevels.Info, EventCodes.ExtractionStarted, ClipperException.Arg("project", projectId.ToString("D")));
         }
         // The GPU does one thing at a time: while a Compositor request runs, the extraction waits paused and the request resumes it.
-        if (HeldByComposer(projectId)) return PauseExtraction(projectId);
+        if (HeldByComposer(projectId) || HeldByDraft(projectId)) return PauseExtraction(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);
@@ -1436,7 +1438,7 @@ public sealed partial class ClipperEngine
             if (ReadRun(folder) == ExtractionRun.Paused) ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
             Log(DiagnosticLevels.Info, EventCodes.ExtractionResumed, ClipperException.Arg("project", projectId.ToString("D")));
         }
-        if (HeldByComposer(projectId)) return PauseExtraction(projectId);
+        if (HeldByComposer(projectId) || HeldByDraft(projectId)) return PauseExtraction(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);

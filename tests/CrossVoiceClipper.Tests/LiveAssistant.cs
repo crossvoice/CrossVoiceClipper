@@ -152,6 +152,18 @@ static class LiveAssistant
         Directory.CreateDirectory(evidence);
         var lines = new List<string>();
         void Note(string line) { Console.WriteLine(line); lines.Add(line); }
+        return await OnCopyAsync(data, store, engine => EngineAsync(engine, projectName, evidence, Note, lines));
+    }
+
+    /// <summary>Nothing is downloaded by a measurement.</summary>
+    sealed class NoNetwork : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation) => throw new HttpRequestException("no network here");
+    }
+
+    /// <summary>The real Engine on a test copy, with the models of its store and no network.</summary>
+    public static async Task<int> OnCopyAsync(string data, string store, Func<ClipperEngine, Task<int>> run)
+    {
         await using var app = HostApp.Build(new ClipperHostOptions
         {
             Loopback = true, UpdateSource = () => null,
@@ -161,16 +173,9 @@ static class LiveAssistant
                 Voices = new VoicesOptions { Preparer = new VoiceTests.FakePreparer() },
             },
         });
-        var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
         await app.StartAsync();
-        try { return await EngineAsync(engine, projectName, evidence, Note, lines); }
+        try { return await run((ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!); }
         finally { await app.StopAsync(); }
-    }
-
-    /// <summary>Nothing is downloaded by a measurement.</summary>
-    sealed class NoNetwork : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation) => throw new HttpRequestException("no network here");
     }
 
     static async Task<int> EngineAsync(ClipperEngine engine, string projectName, string evidence, Action<string> Note, List<string> lines)

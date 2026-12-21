@@ -133,6 +133,7 @@ public sealed partial class ClipperEngine
             var folder = ProjectFolder(projectId);
             ProjectStore.WriteSetting(folder, WorkPausedKey, "1");
             if (ReadRun(folder) == ExtractionRun.Running) ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionPausedValue);
+            PausedByHand(projectId);
             Log(DiagnosticLevels.Info, EventCodes.ProjectWorkPaused, ClipperException.Arg("project", projectId.ToString("D")));
         }
         bool open;
@@ -174,7 +175,7 @@ public sealed partial class ClipperEngine
         KickPreparation();
         KickStyle();
         // The GPU does one thing at a time (D238): during a Compositor request the extraction stays paused until it ends.
-        if (HeldByComposer(projectId)) return PauseExtraction(projectId);
+        if (HeldByComposer(projectId) || HeldByDraft(projectId)) return PauseExtraction(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);

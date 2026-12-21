@@ -30,9 +30,10 @@ public sealed record AssistantValueDto(string Kind, string Text, string? Unit = 
 /// form's («.One», «.Other»). The Engine decides what is said; the words are the catalogs'.</summary>
 public sealed record AssistantTextDto(string Key, IReadOnlyDictionary<string, AssistantValueDto>? Values = null, int? Count = null);
 
-/// <summary>A place in Clipper a link of the assistant opens: a page (<see cref="AssistantPages"/>), and in the Library its filters.</summary>
+/// <summary>A place in Clipper a link of the assistant opens: a page (<see cref="AssistantPages"/>), and in the Library its filters, or in Categorías a
+/// template.</summary>
 public sealed record AssistantPlaceDto(string Page, Guid? ProjectId = null, ClipState? State = null, Guid? VoiceId = null, string? CategoryId = null,
-    string? Search = null, bool Coverage = false, bool AddSource = false);
+    string? Search = null, bool Coverage = false, bool AddSource = false, string? TemplateId = null);
 
 public static class AssistantPages
 {
@@ -134,10 +135,30 @@ public sealed record AssistantGuideDto(bool Found, IReadOnlyList<AssistantGuideL
 /// <summary>A section of the guide as it is read, in the language asked, its buttons named as on the screen.</summary>
 public sealed record AssistantGuideSectionDto(string Id, string Page, string Heading, IReadOnlyList<AssistantLineDto> Lines);
 
+/// <summary>Where a category of a template's draft is (207): its turn to be written has not come, it is being written, it can be reviewed, or the model failed on it.</summary>
+public enum AssistantDraftState { Waiting, Writing, Ready, Failed }
+
+/// <summary>A category of a template's draft (197 A, 208): its mark, its name, kind and sounds, its texts in the draft's language, where they come from and what is worth
+/// a look in it, each in a sentence of Clipper's.</summary>
+public sealed record AssistantDraftCategoryDto(string Id, string Name, string Kind, IReadOnlyList<string> SoundGroups, CategoryTextDto Text, bool On, AssistantDraftState State,
+    AssistantTextDto? From, IReadOnlyList<AssistantTextDto> Looks);
+
+/// <summary>A template being drafted from a list (M6.1): it is not a template until <see cref="Ready"/> of its categories are saved with «Crear plantilla». <see cref="Left"/> are the ones
+/// marked and not written yet, <see cref="Done"/> of <see cref="Total"/> the ones written since it started, while <see cref="Writing"/>. <see cref="Notes"/> are small notes: the extraction
+/// that waits, or which model writes better.</summary>
+public sealed record AssistantDraftDto(Guid Id, string Name, string Language, bool Writing, int Done, int Total, int Left, int Ready, IReadOnlyList<AssistantDraftCategoryDto> Categories,
+    IReadOnlyList<AssistantTextDto> Notes, string? ErrorReason = null);
+
+/// <summary>A change of a draft's category: its mark, or what Categorías changes of one.</summary>
+public sealed record AssistantDraftCategoryRequest(bool? On = null, CategoryUpdateRequest? Change = null);
+
+/// <summary>What is left of a draft to be written, or one category once more (<see cref="Category"/>), with a few words that say what it is.</summary>
+public sealed record AssistantDraftWriteRequest(string? Category = null, string? Words = null);
+
 /// <summary>A piece of an answer, one of: Clipper's sentence, the model's words as lines, the figures, a link, a card, the notice that there is no language
-/// model, sections of the guide, or a small note of Clipper's about the answer.</summary>
+/// model, sections of the guide, a small note of Clipper's about the answer, or a template's draft.</summary>
 public sealed record AssistantBlockDto(AssistantTextDto? Text = null, IReadOnlyList<AssistantLineDto>? Lines = null, AssistantFiguresDto? Figures = null,
-    AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null);
+    AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null, AssistantDraftDto? Draft = null);
 
 public enum AssistantTurnState
 {
@@ -148,6 +169,8 @@ public enum AssistantTurnState
     Answering,
     /// <summary>The answer is being written: what is ready of it is already in the turn's blocks (206).</summary>
     Writing,
+    /// <summary>A pasted list is being read into categories (M6.1).</summary>
+    Listing,
     Done,
     /// <summary>Stopped by hand; with blocks, what it had written stays.</summary>
     Cancelled,
@@ -156,19 +179,24 @@ public enum AssistantTurnState
 }
 
 /// <summary>A question and its answer. <see cref="Go"/> is a page to open at once, for a request that only opens or filters. <see cref="Language"/> is
-/// the one it was written in ("es", "en"): everything of the answer is said in it (D262).</summary>
+/// the one it was written in ("es", "en"): everything of the answer is said in it (D262). <see cref="PastedLines"/>: how many lines the text pasted with it has, 0 when there is
+/// none. A turn without a question is Clipper's own: a draft that was waiting.</summary>
 public sealed record AssistantTurnDto(Guid Id, Guid? ProjectId, string? ProjectName, string Question, AssistantTurnState State, DateTimeOffset AskedUtc,
-    IReadOnlyList<AssistantBlockDto> Blocks, string? ErrorReason = null, AssistantPlaceDto? Go = null, string Language = Languages.English);
+    IReadOnlyList<AssistantBlockDto> Blocks, string? ErrorReason = null, AssistantPlaceDto? Go = null, string Language = Languages.English, int PastedLines = 0);
+
+/// <summary>The text pasted with a question, to read it again («Ver»).</summary>
+public sealed record AssistantPastedDto(string Text);
 
 public sealed record AssistantConversationDto(Guid Id, IReadOnlyList<AssistantTurnDto> Turns);
 
 /// <summary>The assistant before any question: its permission, the ones the active model can have, and the model, or why it cannot be asked
 /// ("noModels", "llmUnsupported", "llmMemory", "llmFailed").</summary>
-public sealed record AssistantDto(string Mode, IReadOnlyList<string> Modes, string? Model, string? Blocked, int QuestionMaxChars);
+public sealed record AssistantDto(string Mode, IReadOnlyList<string> Modes, string? Model, string? Blocked, int QuestionMaxChars, int PastedMaxChars);
 
 /// <summary>A question, with where I am: the project shown, the page (<see cref="AssistantPages"/>) and the clip open in the Library. <see cref="Browser"/> is the
-/// Host's own word: whether it came from a tab.</summary>
-public sealed record AssistantAskRequest(string Question, Guid? ProjectId = null, string? Page = null, string? ClipId = null, bool Browser = false);
+/// Host's own word: whether it came from a tab. <see cref="Pasted"/> is a longer text that goes with the question, apart from it (197 A); <see cref="PastedOf"/> takes the one of an
+/// earlier question, which is asked again.</summary>
+public sealed record AssistantAskRequest(string Question, Guid? ProjectId = null, string? Page = null, string? ClipId = null, bool Browser = false, string? Pasted = null, Guid? PastedOf = null);
 
 public sealed record AssistantModeRequest(string Mode);
 

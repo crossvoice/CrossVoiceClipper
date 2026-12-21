@@ -2,28 +2,21 @@
 // 195: it pushes the page, its left edge is dragged with the mouse, a double click goes back to 460 pixels, and in a narrow window it opens over the
 // page. 196 B: several actions are a plan, one card with a mark for each. 203 A: the clips to decide are listed on their card. 198, 199, 204: the
 // permission, the states and the single actions.
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { api } from '../api';
 import { PcmPlayer } from '../audio';
 import { Bar, Button } from '../components';
 import { AssistantModes, HostEventKinds, type AssistantBlockDto, type AssistantCardDto, type AssistantClipDto, type AssistantFiguresDto, type AssistantGuideDto, type AssistantGuideLinkDto, type AssistantGuideSectionDto, type AssistantLinkDto, type AssistantStepDto,
   type AssistantTurnDto } from '../generated/contracts';
-import { errorHelp, errorTitle, has, inLanguage, number, plural, t, tf, type Language } from '../i18n';
+import { errorHelp, errorTitle, has, inLanguage, number, plural, t, tf } from '../i18n';
 import { Icon, type IconName } from '../icons';
 import { useConnection, useHostEvents } from '../live';
-import { MinWidth, PageMinWidth, RailWidth, SideWidth, UsualWidth, assistant, clipMark, useAssistant, waiting, type AssistantModel } from './model';
+import { Draft } from './Draft';
+import { MinWidth, PageMinWidth, RailWidth, SideWidth, UsualWidth, assistant, clipMark, linesOf, useAssistant, waiting, type AssistantModel } from './model';
+import { Spoken, Stay, spoken } from './spoken';
 import { Lines, say, span } from './text';
 
 const ModeIcons: Record<string, IconName> = { off: 'ban', ask: 'hand', auto: 'shield' };
-
-/** D262: a question is answered in the language it was written in, cards included; the panel around it stays in the interface's. */
-const Spoken = createContext<Language | null>(null);
-function spoken<P extends object>(part: (props: P) => ReactNode): (props: P) => ReactNode {
-  return function SpokenPart(props: P) {
-    const language = useContext(Spoken);
-    return language === null ? part(props) : inLanguage(language, () => part(props));
-  };
-}
 
 /** The widest the panel can be while the page keeps its own minimum; under the panel's smallest width it opens over the page. */
 function useRoom(): number {
@@ -132,9 +125,6 @@ function Head({ model }: { model: AssistantModel }) {
 
 // ------------------------------------------------------------------ the conversation
 
-/** Unfolding a section of the guide is to read it from its start: the conversation stays where it is. */
-const Stay = createContext<() => void>(() => {});
-
 function Messages({ model }: { model: AssistantModel }) {
   const box = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
@@ -157,7 +147,7 @@ function Messages({ model }: { model: AssistantModel }) {
 
 function Empty({ model }: { model: AssistantModel }) {
   const project = model.where.projectId !== null;
-  const examples = (project ? [1, 2, 3, 6] : [7, 4, 5]).map(n => `Assistant.Empty.Example${n}`);
+  const examples = (project ? [1, 2, 3, 6] : [7, 8, 4]).map(n => `Assistant.Empty.Example${n}`);
   return (
     <div className="assistant-empty" data-testid="AssistantEmpty">
       <div className="subhead">{t('Assistant.Empty.Title')}</div>
@@ -172,7 +162,12 @@ function Empty({ model }: { model: AssistantModel }) {
 const Turn = spoken(({ model, turn, last }: { model: AssistantModel; turn: AssistantTurnDto; last: boolean }): ReactNode => {
   return (
     <div className="assistant-turn" data-testid="AssistantTurn" data-state={turn.state}>
-      <div className="me" data-testid="AssistantQuestion">{turn.question}</div>
+      {(turn.question.length > 0 || turn.pastedLines > 0) && (
+        <div className="me" data-testid="AssistantQuestion">
+          {turn.question}
+          {turn.pastedLines > 0 && <Pasted lines={turn.pastedLines} read={() => model.pastedOf(turn.id)} />}
+        </div>
+      )}
       {turn.blocks.map((block, i) => <Block key={i} model={model} block={block} />)}
       {waiting(turn) && <Waiting model={model} turn={turn} />}
       {turn.state === 'Cancelled' && <div className="muted small" data-testid="AssistantCancelled">{t(turn.blocks.some(b => b.lines) ? 'Assistant.State.Stopped' : 'Assistant.State.Cancelled')}</div>}
@@ -182,7 +177,7 @@ const Turn = spoken(({ model, turn, last }: { model: AssistantModel; turn: Assis
           <div className="cs">{t(has(`Assistant.Failed.${turn.errorReason}`) ? `Assistant.Failed.${turn.errorReason}` : 'Assistant.Failed.other')}</div>
           <div className="buttons">
             {turn.errorReason === 'load' && <Button kind="compact" onClick={() => model.go({ ...Nowhere, page: 'models' })}>{t('Assistant.NoModel.Go')}</Button>}
-            {last && turn.errorReason !== 'project' && <Button kind="compact" onClick={() => void model.send(turn.question)} disabled={model.busy} testId="AssistantRetry">{t('Assistant.Retry')}</Button>}
+            {last && turn.errorReason !== 'project' && <Button kind="compact" onClick={() => void model.send(turn.question, turn)} disabled={model.busy} testId="AssistantRetry">{t('Assistant.Retry')}</Button>}
           </div>
         </div>
       )}
@@ -190,7 +185,30 @@ const Turn = spoken(({ model, turn, last }: { model: AssistantModel; turn: Assis
   );
 });
 
-const Nowhere = { projectId: null, state: null, voiceId: null, categoryId: null, search: null, coverage: false, addSource: false };
+/** 197 A: a longer text pasted, with its lines counted; «Ver» unfolds it. */
+const Pasted = spoken(({ lines, read, onRemove }: { lines: number; read: () => Promise<string> | string; onRemove?: () => void }): ReactNode => {
+  const stay = useContext(Stay);
+  const [text, setText] = useState<string | null>(null);
+  const toggle = async () => {
+    if (text !== null) { setText(null); return; }
+    stay();
+    try { setText(await read()); } catch { /* the live connection says it */ }
+  };
+  // What was pasted changed while it was unfolded.
+  useEffect(() => { if (text !== null && onRemove) setText(read() as string); }, [lines]);
+  return (
+    <div className="pasted" data-testid="AssistantPasted" data-lines={lines}>
+      <div className="row">
+        <Icon name="list" size={14} /><span>{plural('Assistant.Pasted', lines)}</span>
+        <button type="button" className="link-button" onClick={() => void toggle()} aria-expanded={text !== null} data-testid="AssistantPastedShow">{t(text === null ? 'Assistant.Pasted.Show' : 'Assistant.Pasted.Hide')}</button>
+        {onRemove && <><span className="grow" /><button type="button" className="ib" onClick={onRemove} title={t('Assistant.Pasted.Remove')} aria-label={t('Assistant.Pasted.Remove')} data-testid="AssistantPastedRemove"><Icon name="close" size={13} /></button></>}
+      </div>
+      {text !== null && <pre data-testid="AssistantPastedText">{text}</pre>}
+    </div>
+  );
+});
+
+const Nowhere = { projectId: null, state: null, voiceId: null, categoryId: null, search: null, coverage: false, addSource: false, templateId: null };
 
 /** 199, 206: loading the model with its seconds, waiting for the extraction, thinking, or writing. */
 const Waiting = spoken(({ model, turn }: { model: AssistantModel; turn: AssistantTurnDto }): ReactNode => {
@@ -227,6 +245,7 @@ const Block = spoken(({ model, block }: { model: AssistantModel; block: Assistan
   if (block.figures) return <Figures model={model} figures={block.figures} />;
   if (block.link) return <PlaceLink model={model} link={block.link} />;
   if (block.card) return <Card model={model} card={block.card} />;
+  if (block.draft) return <Draft model={model} draft={block.draft} />;
   return null;
 });
 
@@ -493,9 +512,15 @@ function Composer({ model }: { model: AssistantModel }) {
     <div className="assistant-composer">
       {menu && info && <ModeMenu model={model} onClose={() => setMenu(false)} />}
       {model.error && <div className="error-text" role="alert" data-testid="AssistantError">{errorTitle(model.error.code, model.error.args)}. {errorHelp(model.error.code, model.error.args)}</div>}
+      {model.pasted !== null && (
+        <>
+          <Pasted lines={linesOf(model.pasted)} read={() => model.pasted ?? ''} onRemove={() => model.setPasted(null)} />
+          <div className="cn" data-testid="AssistantPastedHint">{model.overPasted > 0 ? <span className="warn-text">{tf('Assistant.Pasted.TooLong', { count: number(model.overPasted) })}</span> : t('Assistant.Pasted.Hint')}</div>
+        </>
+      )}
       <div className="box" onClick={e => { if (e.target === e.currentTarget) area.current?.focus(); }}>
         <textarea ref={area} rows={1} value={model.text} placeholder={t('Assistant.Placeholder')} aria-label={t('Assistant.Placeholder')} onChange={e => model.setText(e.currentTarget.value)} onKeyDown={key}
-          data-testid="AssistantInput" />
+          onPaste={e => { if (model.paste(e.clipboardData.getData('text/plain'))) e.preventDefault(); }} data-testid="AssistantInput" />
         <div className="row" style={{ gap: 8 }}>
           <button type="button" className="mode" onClick={() => setMenu(!menu)} title={t('Assistant.Mode.Tooltip')} aria-haspopup="menu" aria-expanded={menu} data-testid="AssistantMode" data-mode={mode}>
             <Icon name={ModeIcons[mode] ?? 'hand'} size={14} color="var(--accent)" /><span>{t(`Assistant.Mode.${mode}`)}</span><Icon name="chevronDown" size={12} />

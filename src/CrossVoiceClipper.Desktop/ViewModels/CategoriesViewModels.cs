@@ -33,12 +33,14 @@ public static class CategoryDisplay
         _ => "",
     };
 
-    public static string SoundName(string group) => group switch
+    public static string SoundName(string group) => Loc.Text(SoundKey(group));
+
+    public static string SoundKey(string group) => group switch
     {
-        SoundGroups.Laughter => Loc.Text("Category.Sound.Laughter"),
-        SoundGroups.Screams => Loc.Text("Category.Sound.Screams"),
-        SoundGroups.CryingWhimpering => Loc.Text("Category.Sound.Crying"),
-        _ => Loc.Text("Category.Sound.Sighs"),
+        SoundGroups.Laughter => "Category.Sound.Laughter",
+        SoundGroups.Screams => "Category.Sound.Screams",
+        SoundGroups.CryingWhimpering => "Category.Sound.Crying",
+        _ => "Category.Sound.Sighs",
     };
 
     public static string KindName(string kind) => kind switch

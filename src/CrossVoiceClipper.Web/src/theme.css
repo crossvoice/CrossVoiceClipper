@@ -919,6 +919,64 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 .assistant-composer .box:focus-within { border-color: var(--focus); }
 .assistant-composer textarea { background: transparent; border: 0; outline: none; color: var(--text); font: inherit; font-size: 14px; line-height: 1.4; resize: none; padding: 0; }
 .assistant-composer textarea::placeholder { color: var(--muted); }
+/* M6.1 (197 A, 207, 208 A, 210): the text pasted apart from the question, and a template's draft. */
+.assistant .pasted { border: 1px solid var(--accent-border); background: #132334; border-radius: 7px; padding: 6px 9px; font-size: 12.5px; color: var(--secondary); white-space: normal; }
+.assistant .me .pasted { margin-top: 8px; background: #0f2438; border-color: transparent; }
+.assistant .me .pasted:first-child { margin-top: 0; }
+.assistant .pasted .row { gap: 8px; align-items: center; }
+.assistant .pasted .link-button { align-self: center; line-height: 1.5; }
+.assistant .pasted .ib { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 5px; color: var(--secondary); cursor: pointer; }
+.assistant .pasted .ib:hover { background: var(--hover); color: var(--text); }
+.assistant .pasted pre { margin: 7px 0 2px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.45; color: var(--text); }
+.assistant-card.draft { container-type: inline-size; }
+.assistant-card.draft .ct { align-items: center; flex-wrap: wrap; row-gap: 6px; }
+.assistant-card.draft .ct .ico { margin-top: 0; }
+.assistant-card .draft-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; background: transparent; border: 0; padding: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.assistant-card .draft-name:hover b { text-decoration: underline; }
+.assistant-card .draft-name-edit { display: grid; gap: 4px; flex: 1 1 200px; }
+.assistant-card.draft .field { min-height: 32px; padding: 5px 10px; font-size: 13px; background: var(--window); border-color: #4a4951; }
+.assistant-card.draft .field:focus { border-color: var(--focus); }
+.assistant-card.draft .field.invalid { border-color: var(--error); }
+.assistant-card.draft .writing { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; font-size: 12.5px; color: var(--secondary); }
+.assistant-card.draft .writing .step-bar { flex: 1 0 100%; }
+.draft-rows { border: 1px solid var(--border); border-radius: 7px; background: var(--surface); max-height: max(320px, 58vh); overflow-y: auto; }
+.draft-row { position: relative; }
+.draft-row + .draft-row { border-top: 1px solid #232328; }
+.draft-row .line { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: center; padding: 0 11px; }
+.draft-row .line > input { margin: 0; }
+.draft-row .line > button { display: grid; grid-template-columns: 172px minmax(0, 1fr) 14px; gap: 10px; align-items: center; width: 100%; padding: 7px 0; background: transparent; border: 0; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.draft-row .line b { display: flex; align-items: center; gap: 7px; font-weight: 600; overflow-wrap: anywhere; }
+.draft-row .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.draft-row .kind { color: var(--secondary); font-weight: 400; font-size: 12px; }
+.draft-row .d { color: var(--secondary); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.draft-row:not(.open) .line:hover { background: var(--hover); }
+.draft-row.now .d { color: var(--accent); }
+.draft-row.wait b, .draft-row.wait .d, .draft-row.off b, .draft-row.off .d { color: var(--muted); font-weight: 400; }
+.draft-row.off b { text-decoration: line-through; }
+.draft-row.open { background: #1d2733; }
+.draft-row.open .line { position: sticky; top: 0; background: #1d2733; z-index: 1; }
+.draft-editor { display: flex; flex-direction: column; gap: 10px; padding: 3px 12px 13px 39px; font-size: 13px; }
+.draft-editor label, .draft-editor .label-like { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--secondary); min-width: 0; }
+.draft-editor textarea.field.textarea { min-height: 58px; }
+.draft-editor .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; align-items: start; }
+.draft-editor .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.draft-editor .label-like.col { gap: 5px; align-items: stretch; }
+.draft-editor .segment { align-self: flex-start; }
+.draft-editor .segment button { padding: 6px 11px; font-size: 12.5px; }
+.draft-editor .example { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 4px; align-items: center; }
+.draft-editor .ib { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; border-radius: 5px; color: var(--muted); cursor: pointer; }
+.draft-editor .ib:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.draft-editor .again { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; border-top: 1px solid #2f3a47; padding-top: 10px; }
+.draft-editor .look { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; border: 1px solid var(--warn-border); background: #231f14; border-radius: 7px; padding: 8px 11px; font-size: 12.5px; line-height: 1.45; color: var(--text); }
+.draft-editor .look .ico { margin-top: 2px; }
+/* In a narrow panel the definition goes under the name, and the editor in one column. */
+@container (max-width: 560px) {
+  .draft-row .line > button { grid-template-columns: minmax(0, 1fr) 14px; row-gap: 1px; }
+  .draft-row .line .d { grid-column: 1; grid-row: 2; }
+  .draft-editor { padding-left: 13px; }
+  .draft-editor .two { grid-template-columns: minmax(0, 1fr); }
+  .draft-editor .segment button { padding-inline: 8px; }
+}
 .assistant-composer .mode { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 12.5px; color: var(--text); background: transparent; border: 1px solid var(--border); border-radius: 7px; padding: 4px 9px; white-space: nowrap; cursor: pointer; }
 .assistant-composer .mode:hover { background: var(--hover); }
 .assistant-composer .send { width: 30px; height: 30px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }

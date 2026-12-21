@@ -1035,9 +1035,8 @@ public sealed partial class ClipperEngine
     {
         var template = TemplateIn(facts, command);
         var asked = command["name"] ?? throw Refuse("Which.Category");
-        var key = AssistantLanguage.Key(asked);
         // One of Clipper's own suggestions brings its texts (D73).
-        var suggestion = CategorySuggestions.All.Suggestions.FirstOrDefault(s => AssistantLanguage.Key(s.Name) == key || s.Aliases.Any(a => AssistantLanguage.Key(a) == key) || s.Label.Values.Any(l => AssistantLanguage.Key(l) == key));
+        var suggestion = SuggestionNamed(asked);
         var name = suggestion?.Name ?? CategoryNames.ValidateCategory(asked);
         var row = TemplateNow(template.Id)!;
         if (row.Categories.Any(c => CategoryNames.Same(c.Name, name))) throw new ClipperException(ErrorCodes.CategoryNameTaken, name, ClipperException.Arg("name", name));

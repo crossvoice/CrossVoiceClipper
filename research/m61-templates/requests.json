@@ -1,0 +1,284 @@
+{
+  "requests": [
+    {
+      "id": "r01",
+      "lang": "es",
+      "message": "",
+      "text": "Gol\nPenalti\nFuera de juego\nTarjeta roja\nParadón\nOcasión fallada\nSaque inicial\nFinal del partido\nCrítica al árbitro",
+      "accept": true
+    },
+    {
+      "id": "r02",
+      "lang": "en",
+      "message": "",
+      "text": "Box box\nFuel saving\nTyre temperatures\nGap to the car ahead\nBlue flags\nEngine problem\nRain coming\nComplaining about another driver\nCelebrating a podium",
+      "accept": true
+    },
+    {
+      "id": "r03",
+      "lang": "es",
+      "message": "esto",
+      "text": "- pedir mesa\n- quejarse de la comida\n- piropear al cocinero\n- pedir la cuenta\n- discutir por quién paga\n- brindar\n- eructar",
+      "accept": true
+    },
+    {
+      "id": "r04",
+      "lang": "es",
+      "message": "¿qué significa esto? me sale al extraer",
+      "text": "[17:42:08] INFO  Preparando el vídeo 3 de 5\n[17:42:10] INFO  Separando la voz de la música\n[17:42:31] WARN  Queda poca memoria en la tarjeta gráfica\n[17:42:33] ERROR No se ha podido terminar la separación\n[17:42:33] ERROR   código: 0x887A0005\n[17:42:34] INFO  Se reintentará con menos memoria\n[17:42:51] ERROR No se ha podido terminar la separación\n[17:42:51] INFO  Trabajo detenido",
+      "accept": false
+    },
+    {
+      "id": "r05",
+      "lang": "en",
+      "message": "why does this happen?",
+      "text": "Traceback (most recent call last):\n  File \"download.py\", line 212, in run\n    info = fetch(url)\n  File \"download.py\", line 88, in fetch\n    raise DownloadError(message)\nDownloadError: the video is not available in your country\nAttempt 1 of 3 failed\nAttempt 2 of 3 failed\nAttempt 3 of 3 failed",
+      "accept": false
+    },
+    {
+      "id": "r06",
+      "lang": "en",
+      "message": "template please",
+      "text": "Ship docked\nShields down\nHull breach\nWarp drive ready\nEnemy fleet detected\nTrade completed\nDistress call\nCrew banter\nAirlock closing",
+      "accept": true
+    },
+    {
+      "id": "r07",
+      "lang": "es",
+      "message": "conviérteme esto en categorías",
+      "text": "Hechizo de fuego\nHechizo de hielo\nHechizo fallido\nPoción bebida\nInvocar criatura\nCriatura muerta\nSin maná\nRisa de bruja\nConjuro prohibido\nLeer un pergamino",
+      "accept": true
+    },
+    {
+      "id": "r08",
+      "lang": "en",
+      "message": "turn this into categories",
+      "text": "opening the shop\nwelcoming a customer\ncustomer can't pay\nselling something rare\nclosing time\nchasing a thief\ngossip about the mayor\nhumming while sweeping",
+      "accept": true
+    },
+    {
+      "id": "r09",
+      "lang": "es",
+      "message": "añade estos vídeos al proyecto",
+      "text": "https://www.youtube.com/watch?v=Zq0test0002\nhttps://www.youtube.com/watch?v=Zq0test0003\nhttps://www.youtube.com/watch?v=Zq0test0004\nhttps://www.youtube.com/watch?v=Zq0test0005\nhttps://www.youtube.com/watch?v=Zq0test0006\nhttps://www.youtube.com/watch?v=Zq0test0007",
+      "accept": false
+    },
+    {
+      "id": "r10",
+      "lang": "en",
+      "message": "",
+      "text": "2026-12-20 21:03:11 [info] job started\n2026-12-20 21:03:12 [info] reading audio track 1 of 1\n2026-12-20 21:03:44 [warn] the file ends before its declared length\n2026-12-20 21:03:44 [error] unexpected end of stream\n2026-12-20 21:03:45 [error] job failed after 34 s\n2026-12-20 21:03:45 [info] temporary files removed",
+      "accept": false
+    },
+    {
+      "id": "r11",
+      "lang": "es",
+      "message": "Estoy montando un soundboard de un amigo que dirige partidas de rol y me ha pasado los momentos que más repite. ¿Me preparas una plantilla con ellos para poder extraer los clips?",
+      "text": "Cuando describe una sala nueva\nCuando pide una tirada\nCuando alguien saca un 1\nCuando alguien saca un 20\nLa voz del tabernero\nLa voz de la reina elfa\nCuando se inventa una regla\nCuando manda callar a la mesa\nCuando se ríe de los jugadores\nFin de la sesión",
+      "accept": true
+    },
+    {
+      "id": "r12",
+      "lang": "en",
+      "message": "I run a small soundboard for my D&D group and these are the goblin's bits I'd like to be able to find. Could you set up a template with one category for each? Don't worry about the wording, I'll tweak it later.",
+      "text": "Begging for food\nStealing something and denying it\nGiggling\nShrieking when he sees fire\nBad advice\nTalking about his mother\nCounting (badly)\nFalling asleep mid-sentence\nSucking up to the wizard",
+      "accept": true
+    },
+    {
+      "id": "r13",
+      "lang": "es",
+      "message": "plantilla",
+      "text": "Salida\nAdelantamiento\nEntrar en boxes\nNeumáticos gastados\nBandera amarilla\nCoche dañado\nÚltima vuelta\nInsultar a otro piloto\nPodio",
+      "accept": true
+    },
+    {
+      "id": "r14",
+      "lang": "es",
+      "message": "¿cuáles de estas ya tengo en el proyecto?",
+      "text": "Saludo\nDespedida\nRisa\nInsulto\nPedir ayuda\nEnemigo a la vista\nRecargando\nVictoria",
+      "accept": false
+    },
+    {
+      "id": "r15",
+      "lang": "en",
+      "message": "can you add these to my project? they're the episodes I'm missing",
+      "text": "Episode 4 - https://www.youtube.com/watch?v=Zq0test0014\nEpisode 5 - https://www.youtube.com/watch?v=Zq0test0015\nEpisode 7 - https://www.youtube.com/watch?v=Zq0test0017\nEpisode 8 - https://www.youtube.com/watch?v=Zq0test0018\nEpisode 9 - https://www.youtube.com/watch?v=Zq0test0019",
+      "accept": false
+    },
+    {
+      "id": "r16",
+      "lang": "en",
+      "message": "make me one of those from this",
+      "text": "Kickoff\nTouchdown\nFumble\nInterception\nField goal\nBad call by the referee\nInjury timeout\nHalftime chat\nHail Mary",
+      "accept": true
+    },
+    {
+      "id": "r17",
+      "lang": "es",
+      "message": "quiero clasificar los clips de mi personaje así",
+      "text": "ALEGRÍA: cuando algo le sale bien\nRABIA: cuando le llevan la contraria\nMIEDO: con las arañas y las alturas\nASCO: con la comida de su madre\nTRISTEZA: cuando habla de su perro\nSORPRESA: cuando le dan un regalo\nLLANTO: sin palabras, solo llorando",
+      "accept": true
+    },
+    {
+      "id": "r18",
+      "lang": "en",
+      "message": "this pls",
+      "text": "* intro\n* sponsor read\n* jump scare scream\n* rage quit\n* reading donations\n* laughing fit\n* talking to the cat\n* outro",
+      "accept": true
+    },
+    {
+      "id": "r19",
+      "lang": "es",
+      "message": "",
+      "text": "Tengo una duda y no sé si me explico bien.\nAyer metí cuatro vídeos de una serie y le di nombre a los personajes.\nEn el primero salió todo perfecto, pero en el tercero hay una chica que aparece como si fueran dos personas distintas.\nHe mirado en los ajustes y no encuentro nada que hable de eso.\n¿Se pueden juntar las dos en una sola sin perder los clips que ya he revisado?\n¿Y si más adelante añado otro vídeo, la reconocerá como la misma o tendré que volver a hacerlo?",
+      "accept": false
+    },
+    {
+      "id": "r20",
+      "lang": "en",
+      "message": "which of these categories have no clips yet?",
+      "text": "hello\ngoodbye\nlaugh\ninsult\nmedic\ncover me\nenemy down\nvictory\ndefeat",
+      "accept": false
+    },
+    {
+      "id": "r21",
+      "lang": "es",
+      "message": "mira a ver si con esto puedes hacerme las categorías, son las voces que tiene cada unidad en la wiki",
+      "text": "Voces de la arquera\nContenido [ocultar]\n1 Al seleccionarla\n2 Al moverla\n3 Al atacar\n4 Al subir de nivel\n5 Al morir\n\nAl seleccionarla\n«¿Me llamabas?»\n«El arco está tenso.»\nAl moverla\n«Voy por los árboles.»\n«Sin hacer ruido.»\nAl atacar\n«¡Entre los ojos!»\n«No verás venir la flecha.»\nAl subir de nivel\n«Mi puntería mejora.»\nAl morir\n«Mi última flecha...»",
+      "accept": true
+    },
+    {
+      "id": "r22",
+      "lang": "en",
+      "message": "Categories for the announcer:",
+      "text": "First blood\nDouble kill\nTriple kill\nKilling spree\nShutdown\nTower destroyed\nMatch about to begin\nOvertime\nVictory\nDefeat",
+      "accept": true
+    },
+    {
+      "id": "r23",
+      "lang": "es",
+      "message": "Hazme una plantilla que se llame Cocina infernal con estas",
+      "text": "gritar a un pinche\nprobar un plato y escupirlo\nfelicitar a alguien\nexpulsar a alguien del concurso\npedir los platos a gritos\n«está crudo»\nsuspiro de decepción\ncuenta atrás",
+      "accept": true
+    },
+    {
+      "id": "r24",
+      "lang": "es",
+      "message": "resúmeme esto en dos frases",
+      "text": "El farero llevaba once inviernos sin bajar al pueblo.\nUna noche vio una luz que respondía a la suya desde el mar.\nEncendió y apagó tres veces, y la luz hizo lo mismo.\nA la mañana siguiente encontró en la playa una barca vacía.\nDentro había una linterna y una carta con su nombre.\nDesde entonces, cada noche, espera a que alguien le conteste.",
+      "accept": false
+    },
+    {
+      "id": "r25",
+      "lang": "en",
+      "message": "hey, long one, sorry",
+      "text": "So I've been using this for about a week and there's something I can't work out.\nWhen a character shouts over the music, the clip usually comes out fine.\nBut when two characters talk at the same time I get both voices in the same clip.\nI tried marking them as bad, and the next time I ran it some of them came back.\nIs that how it's supposed to work?\nShould I delete them instead, or is there a way of telling it to skip overlapping voices?\nI have around six hundred clips, so I'd rather not go through them one by one.",
+      "accept": false
+    },
+    {
+      "id": "r26",
+      "lang": "en",
+      "message": "I'd like to sort the detective's clips with these, the second column is what I mean by each one",
+      "text": "Name\tWhat it is\nDeduction\tputs the clues together out loud\nInterrogation\tpresses a suspect with questions\nSarcasm\tmocks the inspector\nDoubt\tsays that something doesn't add up\nSmoke break\tthinks aloud while lighting a pipe\nCase closed\tnames the culprit\nGroan\tgets out of the armchair, no words",
+      "accept": true
+    },
+    {
+      "id": "r27",
+      "lang": "es",
+      "message": "y ahora esto, igual que antes, una plantilla nueva",
+      "text": "Despegue\nAterrizaje\nTurbulencias\nMotor averiado\nCombustible bajo\nHablar con la torre\nPasajero molesto\nMisil detectado\nEyección",
+      "accept": true
+    },
+    {
+      "id": "r28",
+      "lang": "en",
+      "message": "can you do a template with the headings of this page?",
+      "text": "Barkeep/Quotes - Dusty Trails Wiki\nJump to: navigation, search\n\nGreeting\n\"What'll it be, partner?\"\n\"Sit down before you fall down.\"\n\nServing a drink\n\"On the house. Just this once.\"\n\"That'll put hair on your teeth.\"\n\nBar fight\n\"Take it outside!\"\n\"Not the mirror! Not again!\"\n\nRumours\n\"They say the mine's not as empty as it looks.\"\n\nClosing\n\"Last call, folks.\"\n\nCategories: Quotes | Townsfolk",
+      "accept": true
+    },
+    {
+      "id": "r29",
+      "lang": "es",
+      "message": "cuánto tiempo tengo que dejarlo en el horno si lo hago para el doble de gente?",
+      "text": "Bizcocho de yogur\nIngredientes:\n1 yogur natural\n3 huevos\n2 medidas de azúcar\n3 medidas de harina\n1 medida de aceite\n1 sobre de levadura\nPreparación:\nBatir los huevos con el azúcar.\nAñadir el yogur y el aceite.\nMezclar la harina con la levadura.\nHornear 35 minutos a 180 grados.",
+      "accept": false
+    },
+    {
+      "id": "r30",
+      "lang": "en",
+      "message": "give me the short version of this story",
+      "text": "The clockmaker's daughter was born without a shadow.\nNobody in the village mentioned it, but everybody noticed.\nOn her tenth birthday her father built her one out of brass and smoked glass.\nIt ticked softly when she walked.\nYears later, on the day he died, the shadow stopped.\nShe wound it up, and it took his shape and held her hand all the way home.",
+      "accept": false
+    },
+    {
+      "id": "r31",
+      "lang": "es",
+      "message": "Necesito que cada línea sea una categoría",
+      "text": "frases sobre el dinero\nfrases sobre su exmujer\ncuando presume de coche\ncuando miente a la policía\nllamadas de teléfono\nborracho\nronquidos",
+      "accept": true
+    },
+    {
+      "id": "r32",
+      "lang": "en",
+      "message": "new template, call it Farm",
+      "text": "Rooster wake-up call\nPlanting\nWatering\nHarvest\nAnimal is sick\nSelling at the market\nStorm warning\nTalking to the scarecrow\nYawning",
+      "accept": true
+    },
+    {
+      "id": "r33",
+      "lang": "es",
+      "message": "sácame las categorías que veas aquí",
+      "text": "Lo que más me gusta de este personaje es cómo cambia.\nAl principio de cada capítulo se presenta siempre igual, con su nombre completo.\nLuego se mete en líos y empieza a poner excusas.\nCuando la pillan, llora de mentira.\nY cuando sale bien parada se ríe por lo bajo y suelta un refrán.\nTambién hay muchas escenas en las que habla con su gato.",
+      "accept": true
+    },
+    {
+      "id": "r34",
+      "lang": "es",
+      "message": "traduce esta lista al inglés, que es para mandársela a un amigo",
+      "text": "Enemigo detrás\nFrancotirador\nCúbreme\nRetirada\nMe han dado\nZona despejada\nNecesito munición",
+      "accept": false
+    },
+    {
+      "id": "r35",
+      "lang": "en",
+      "message": "is this enough for six people?",
+      "text": "Lentil soup\n300 g lentils\n2 carrots\n1 onion\n2 cloves of garlic\n1 tin of tomatoes\n1.5 litres of stock\nFry the onion and the garlic for five minutes.\nAdd the carrots, the lentils and the stock.\nSimmer for 40 minutes.\nSeason and serve with bread.",
+      "accept": false
+    },
+    {
+      "id": "r36",
+      "lang": "en",
+      "message": "same names, one category each, then I'll tell you what to change",
+      "text": "ultimate_ready\nultimate_used\nlow_health\nally_low_health\nflanked\npayload_moving\npayload_stopped\nthirty_seconds_left\ngg",
+      "accept": true
+    },
+    {
+      "id": "r37",
+      "lang": "es",
+      "message": "me sirve para una plantilla? si sí, hazla",
+      "text": "Pedir cartas\nSubir la apuesta\nRetirarse de la mano\nIr con todo\nFarol descubierto\nGanar la mano\nAcusar de trampas\nPagar una ronda",
+      "accept": true
+    },
+    {
+      "id": "r38",
+      "lang": "en",
+      "message": "she's a talking car and this is roughly what she says, what categories would you make?",
+      "text": "She nags you to put your seat belt on.\nShe gives directions and gets offended if you ignore them.\nShe complains about cheap petrol.\nShe flirts with other cars at the traffic lights.\nShe beeps along to songs on the radio.\nShe panics on the motorway.\nWhen you park badly she sighs.",
+      "accept": true
+    },
+    {
+      "id": "r39",
+      "lang": "es",
+      "message": "exporta solo los clips de estos personajes",
+      "text": "Capitana Vera\nTuercas\nEl Alcalde\nDoña Remedios\nRobot 9\nNarrador",
+      "accept": false
+    },
+    {
+      "id": "r40",
+      "lang": "en",
+      "message": "what do you think of my channel's schedule? too much?",
+      "text": "Monday - editing\nTuesday - stream, horror night\nWednesday - day off\nThursday - stream with friends\nFriday - upload the best clips\nSaturday - long stream\nSunday - answer comments",
+      "accept": false
+    }
+  ]
+}

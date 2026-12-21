@@ -27,6 +27,9 @@ internal interface IAssistantModel
     /// <summary>The second one (M7.1): the answer, written freely; <paramref name="wrote"/> is given each piece as it comes.</summary>
     Task<AssistantAnswer> TalkAsync(AssistantChatPrompt prompt, Action<string> wrote, CancellationToken cancellation);
 
+    /// <summary>A request of a template's draft (M6.1), its answer held by a schema or a grammar.</summary>
+    Task<AssistantAnswer> FillAsync(AssistantForm form, CancellationToken cancellation);
+
     /// <summary>The context the model was loaded with, in tokens.</summary>
     int Context { get; }
 }
@@ -38,6 +41,10 @@ internal sealed class LlmAssistant(Func<CancellationToken, Task<(Uri BaseAddress
 {
     /// <summary>For each request, from when it has its turn.</summary>
     internal static TimeSpan RequestTimeout { get; set; } = TimeSpan.FromMinutes(2);
+    /// <summary>For a pasted list: 40 categories are some 2,400 tokens, more than two minutes with part of the model in system memory.</summary>
+    static readonly TimeSpan ListTimeout = TimeSpan.FromMinutes(6);
+    /// <summary>The same drafts again, for the measurement; null for others each time.</summary>
+    internal static int? Seed { get; set; }
     /// <summary>Another temperature for the second request, for the measurement.</summary>
     internal static double TalkTemperature { get; set; } = AssistantChat.Temperature;
     /// <summary>An answer that is not read to its end is closed at once: .NET would go on reading it for up to two seconds, and llama-server writing it in its only slot.</summary>
@@ -94,7 +101,17 @@ internal sealed class LlmAssistant(Func<CancellationToken, Task<(Uri BaseAddress
         ["max_tokens"] = prompt.MaxTokens,
     }, wrote, null, cancellation);
 
-    async Task<AssistantAnswer> SendAsync(JsonObject body, Action<string>? wrote, Func<string, bool>? enough, CancellationToken cancellation)
+    public Task<AssistantAnswer> FillAsync(AssistantForm form, CancellationToken cancellation)
+    {
+        var body = new JsonObject { ["messages"] = Messages(form.Messages), ["temperature"] = form.Temperature, ["max_tokens"] = form.MaxTokens };
+        if (form.Schema is { } schema)
+            body["response_format"] = new JsonObject { ["type"] = "json_schema", ["json_schema"] = new JsonObject { ["name"] = "answer", ["strict"] = true, ["schema"] = schema.DeepClone() } };
+        if (form.Grammar is { } grammar) body["grammar"] = grammar;
+        if (Seed is { } seed) body["seed"] = seed;
+        return SendAsync(body, null, null, cancellation, form.Kind == AssistantForm.List ? ListTimeout : null);
+    }
+
+    async Task<AssistantAnswer> SendAsync(JsonObject body, Action<string>? wrote, Func<string, bool>? enough, CancellationToken cancellation, TimeSpan? timeout = null)
     {
         var (address, key) = await server(cancellation).ConfigureAwait(false);
         body["chat_template_kwargs"] = new JsonObject { ["enable_thinking"] = false };
@@ -107,7 +124,7 @@ internal sealed class LlmAssistant(Func<CancellationToken, Task<(Uri BaseAddress
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        limit.CancelAfter(RequestTimeout);
+        limit.CancelAfter(timeout ?? RequestTimeout);
         try
         {
             using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);

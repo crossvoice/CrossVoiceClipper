@@ -159,6 +159,17 @@ public static class Converters
     public static readonly IValueConverter CategoryGridHeight = new Lambda(v => v is double side && side > 0 ? Math.Max(110, Math.Min(side * 0.45, side - EditorRows - 132 - 44)) : 110.0);
     /// <summary>D254 (182 B): the grid's columns for its width, wide enough for a category's name and its count.</summary>
     public static readonly IValueConverter CategoryGridColumns = new Lambda(v => v is double width ? Math.Clamp((int)(width / 132), 2, 8) : 4);
+    /// <summary>M6.1: how high a draft's rows go before they scroll by themselves, from the height of the conversation.</summary>
+    public static readonly IValueConverter DraftRowsHeight = new Lambda(v => v is double shown && shown > 0 ? Math.Max(320, shown * 0.72) : 320d);
+    /// <summary>Under this width a draft's definitions go under their names, and its fields in one column.</summary>
+    const double DraftNarrow = 520;
+    public static readonly IValueConverter DraftIsNarrow = new Lambda(v => v is double width && width > 0 && width < DraftNarrow);
+    /// <summary>Half of an open row for each side of its fields, or all of it when it is narrow.</summary>
+    public static readonly IValueConverter DraftHalf = new Lambda(v => v is double width && width > 40 ? width < DraftNarrow ? width : Math.Floor((width - 14) / 2) : 200d);
+    /// <summary>The three kinds need so much; the name has the rest of its line.</summary>
+    const double DraftKinds = 292;
+    public static readonly IValueConverter DraftKind = new Lambda(v => v is double width && width > 40 ? width < DraftNarrow ? width : DraftKinds : 200d);
+    public static readonly IValueConverter DraftName = new Lambda(v => v is double width && width > 40 ? width < DraftNarrow ? width : width - 14 - DraftKinds : 200d);
     public static readonly IValueConverter Not = new Lambda(v => v is not true);
     /// <summary>N2 (163 A): a width's 16:9 height, for the video frame of «Vídeo del momento».</summary>
     public static readonly IValueConverter SixteenByNine = new Lambda(v => v is double width && width > 0 ? width * 9 / 16 : 180.0);

@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.37"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266"
+version: "0.38"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267"
 date: "2026-11-18"
 ---
 
@@ -146,7 +146,7 @@ project:
   («Compuesta» in the Library, `composed` in the catalog, `_compuesta` in the file name); they are new sentences made of real audio, so
   a notice, shown once when the setting is turned on, says what they are and not to present them as real. Video from a composition is
   slice N3.
-- **The assistant (slices M8 and M7.1, D255, D256, D261, D262, D265):** a panel on the right of every page, in both clients, that opens with its tab or Ctrl + J and takes the
+- **The assistant (slices M8, M7.1 and M6.1, D255, D256, D261, D262, D265, D267):** a panel on the right of every page, in both clients, that opens with its tab or Ctrl + J and takes the
   width I give it. It explains how Clipper is used, answers about my projects with Clipper's own figures and does what I ask of it in Clipper, in Spanish or
   English, with the same local model as the extraction: nothing leaves the PC.
   - It answers in the language I write in, whatever the interface's, and talks as in a chat: in its own words, following the conversation, with the text appearing while it writes. It
@@ -159,7 +159,9 @@ project:
   - Its permission is «Desactivado», «Preguntar cada vez» (the default) or «Revisión automática», which does by itself only what can be taken back.
     What deletes always asks, on a card of its own that says what is lost.
   - Which models may act was measured: the recommended one may, Qwen 3.5 4B only answers, in few words and with the guide's sections, and another imported model always asks.
-  - Not yet: a template from a pasted list (M6.1) and the internet (M6.2, D257). Asked for them, it says it cannot.
+  - It makes a template from a list I paste, such as a game's callouts: up to 40 categories, with the texts of Clipper's suggestions where one covers it and written by the model
+    where none does. It is a draft in the conversation, which I correct row by row or in words; it survives closing Clipper, and no project can use it until I press «Crear plantilla».
+  - Not yet: the internet (M6.2, D257). Asked for it, it says it cannot.
 - **Visual identity (D39, D52, D53):** CrossVoice Overlay's visual language (colors,
   typography, components and copy style), with a blue accent instead of Overlay's pink.
   - Color themes follow Overlay's.

@@ -40,6 +40,7 @@ public sealed class AssistantViewModel : ObservableObject
     bool _sending;
     bool _menu;
     string _text = "";
+    string? _pastedText;
     int _ticket;
 
     public AssistantViewModel(ShellViewModel shell) : base(followLanguage: true)
@@ -169,7 +170,7 @@ public sealed class AssistantViewModel : ObservableObject
     public string ScopeText => Project is { } project ? project.Item.Name : Loc.Text("Assistant.Scope.All");
     public Geometry ScopeIcon => InProject ? Icons.Folder : Icons.Grid;
     public string EmptyText => Project is { } project ? Loc.Format("Assistant.Empty.Project", ("project", project.Item.Name)) : Loc.Text("Assistant.Empty.All");
-    public IReadOnlyList<string> Examples => (InProject ? new[] { "Example1", "Example2", "Example3", "Example6" } : ["Example7", "Example4", "Example5"]).Select(e => Loc.Text("Assistant.Empty." + e)).ToList();
+    public IReadOnlyList<string> Examples => (InProject ? new[] { "Example1", "Example2", "Example3", "Example6" } : ["Example7", "Example8", "Example4"]).Select(e => Loc.Text("Assistant.Empty." + e)).ToList();
 
     /// <summary>The page changed, or the project's name did.</summary>
     public void OnPlaceChanged()
@@ -228,11 +229,41 @@ public sealed class AssistantViewModel : ObservableObject
     int Over => Math.Max(0, _text.Trim().Length - (_info?.QuestionMaxChars ?? 1200));
     public string OverText => Over > 0 ? Loc.Format("Assistant.TooLong", ("count", Over.ToString("N0", Loc.Instance.Culture))) : "";
     public bool IsBusy => _sending || Turns.LastOrDefault()?.IsWaiting == true;
-    public bool CanSend => !IsBusy && _text.Trim().Length > 0 && Over == 0;
+    public bool CanSend => !IsBusy && (_text.Trim().Length > 0 || _pastedText is not null) && Over == 0 && OverPasted == 0;
+
+    /// <summary>M6.1: from so many lines on, what is pasted goes apart from the question (197 A), and is shown with its lines counted.</summary>
+    const int PastedLines = 5;
+    int OverPasted => Math.Max(0, (_pastedText?.Length ?? 0) - (_info?.PastedMaxChars ?? 12_000));
+
+    /// <summary>The longer text pasted, which goes with the question apart from it, or null.</summary>
+    public AssistantPasted? Pasted { get; private set; }
+    public bool HasPasted => Pasted is not null;
+    public string PastedHint => OverPasted > 0 ? Loc.Format("Assistant.Pasted.TooLong", ("count", OverPasted.ToString("N0", Loc.Instance.Culture))) : Loc.Text("Assistant.Pasted.Hint");
+    public bool IsPastedTooLong => OverPasted > 0;
+
+    static int LinesOf(string text) => text.Split('\n').Count(l => l.Trim().Length > 0);
+
+    /// <summary>What is pasted in the box: a list or a longer text goes apart, and joins the one there already is; a few words stay where I write.</summary>
+    public bool Paste(string text)
+    {
+        var clean = text.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        if (LinesOf(clean) < PastedLines && _text.Length + clean.Length <= (_info?.QuestionMaxChars ?? 1200)) return false;
+        SetPasted(_pastedText is null ? clean : _pastedText + "\n" + clean);
+        return true;
+    }
+
+    void SetPasted(string? text)
+    {
+        _pastedText = text;
+        Pasted = text is null ? null : new AssistantPasted(this, new AssistantWords(Loc.Instance.Language), LinesOf(text), () => Task.FromResult(text), () => SetPasted(null));
+        SetError(null);
+        foreach (var name in new[] { nameof(Pasted), nameof(HasPasted) }) Raise(name);
+        RaiseSending();
+    }
 
     void RaiseSending()
     {
-        foreach (var name in new[] { nameof(OverText), nameof(IsBusy), nameof(CanSend) }) Raise(name);
+        foreach (var name in new[] { nameof(OverText), nameof(IsBusy), nameof(CanSend), nameof(PastedHint), nameof(IsPastedTooLong) }) Raise(name);
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -255,7 +286,7 @@ public sealed class AssistantViewModel : ObservableObject
             if (ticket != _ticket) return;
             SetInfo(info);
             if (_opened)
-                foreach (var turn in talk.Turns.Where(t => t.State is not (AssistantTurnState.Waiting or AssistantTurnState.Loading or AssistantTurnState.Answering or AssistantTurnState.Writing))) _went.Add(turn.Id);
+                foreach (var turn in talk.Turns.Where(t => !AssistantTurn.Waits(t.State))) _went.Add(turn.Id);
             _opened = false;
             Apply(talk);
         }
@@ -302,24 +333,30 @@ public sealed class AssistantViewModel : ObservableObject
     }
 
     /// <summary>Sends what I wrote, or <paramref name="again"/> (an example, «Reintentar»), which leaves what I was writing as it is.</summary>
-    public async Task SendAsync(string? again)
+    public async Task SendAsync(string? again, AssistantTurnDto? turn = null)
     {
         var question = (again ?? _text).Trim();
-        if (question.Length == 0 || IsBusy || again is null && Over > 0) return;
+        var pasted = again is null ? _pastedText : null;
+        if (question.Length == 0 && pasted is null && turn is not { PastedLines: > 0 } || IsBusy || again is null && !CanSend) return;
         _sending = true;
         SetError(null);
-        if (again is null) Text = "";
+        if (again is null)
+        {
+            Text = "";
+            SetPasted(null);
+        }
         RaiseSending();
         try
         {
             var ticket = ++_ticket;
-            var talk = await _shell.Client.AskAssistantAsync(_id, new AssistantAskRequest(question, ProjectId, PageName, ClipId));
+            var talk = await _shell.Client.AskAssistantAsync(_id, new AssistantAskRequest(question, ProjectId, PageName, ClipId, Pasted: pasted, PastedOf: turn is { PastedLines: > 0 } ? turn.Id : null));
             if (ticket == _ticket) Apply(talk);
         }
         catch (HostApiException ex)
         {
             // What I wrote is not lost.
             if (again is null && _text.Length == 0) Text = question;
+            if (again is null && _pastedText is null) SetPasted(pasted);
             SetError(ex.Error);
         }
         finally
@@ -346,6 +383,8 @@ public sealed class AssistantViewModel : ObservableObject
     {
         try { await _shell.Client.ForgetAssistantConversationAsync(id); }
         catch (HostApiException) { }
+        // A template's draft is not the conversation's: it is the first thing of the new one.
+        await RefreshAsync();
     }
 
     async Task ActAsync(Func<CancellationToken, Task<AssistantConversationDto>> call)
@@ -368,6 +407,34 @@ public sealed class AssistantViewModel : ObservableObject
     public void Dismiss(AssistantCard card) => _ = ActAsync(ct => _shell.Client.DismissAssistantCardAsync(_id, card.Dto.Id, ct));
     public void Undo(Guid step) => _ = ActAsync(ct => _shell.Client.UndoAssistantStepAsync(_id, step, ct));
     public void Stop(Guid step) => _ = ActAsync(ct => _shell.Client.StopAssistantStepAsync(_id, step, ct));
+
+    // ------------------------------------------------------------------ a template's draft (M6.1)
+
+    /// <summary>The text pasted with a question, to read it again.</summary>
+    public async Task<string> PastedOfAsync(Guid turn) => (await _shell.Client.GetAssistantPastedAsync(_id, turn)).Text;
+
+    /// <summary>A change of the draft; why it could not be made, for its row to say it.</summary>
+    async Task<ApiErrorDto?> QuietlyAsync(Func<Task<AssistantConversationDto>> call)
+    {
+        var ticket = ++_ticket;
+        try
+        {
+            var talk = await call();
+            // Something newer was asked for meanwhile, perhaps read before this change: read again, after it.
+            if (ticket == _ticket) Apply(talk);
+            else await RefreshAsync();
+            return null;
+        }
+        catch (HostApiException ex) { return ex.Error; }
+    }
+
+    public void ShowError(ApiErrorDto error) => SetError(error);
+    public Task<ApiErrorDto?> RenameDraftAsync(Guid draft, string name) => QuietlyAsync(() => _shell.Client.RenameDraftAsync(_id, draft, name));
+    public Task<ApiErrorDto?> ChangeDraftAsync(Guid draft, string category, AssistantDraftCategoryRequest request) => QuietlyAsync(() => _shell.Client.ChangeDraftCategoryAsync(_id, draft, category, request));
+    public void WriteDraft(Guid draft, string? category, string? words) => _ = ActAsync(ct => _shell.Client.WriteDraftAsync(_id, draft, new AssistantDraftWriteRequest(category, words), ct));
+    public void StopDraft(Guid draft) => _ = ActAsync(ct => _shell.Client.StopDraftAsync(_id, draft, ct));
+    public void CreateFromDraft(Guid draft) => _ = ActAsync(ct => _shell.Client.CreateFromDraftAsync(_id, draft, ct));
+    public void DiscardDraft(Guid draft) => _ = ActAsync(ct => _shell.Client.DiscardDraftAsync(_id, draft, ct));
 
     // ------------------------------------------------------------------ the permission (198)
 
@@ -434,9 +501,11 @@ public sealed class AssistantViewModel : ObservableObject
     {
         if (_talk is { } talk)
         {
+            foreach (var turn in Turns) turn.Leave();
             Turns.Clear();
             Apply(talk);
         }
+        if (_pastedText is { } pasted) SetPasted(pasted);
         base.OnLanguageChanged();
     }
 }
@@ -472,18 +541,25 @@ public sealed class AssistantTurn : ObservableObject
         Words = new AssistantWords(dto.Language);
         _seen = JsonSerializer.Serialize(dto, HostClient.Json);
         if (dto.State == AssistantTurnState.Loading) _loadingSince = Environment.TickCount64;
-        RetryCommand = new RelayCommand(() => _ = _owner.SendAsync(_dto.Question), () => !_owner.IsBusy);
+        RetryCommand = new RelayCommand(() => _ = _owner.SendAsync(_dto.Question, _dto), () => !_owner.IsBusy);
+        Pasted = dto.PastedLines == 0 ? null : new AssistantPasted(owner, Words, dto.PastedLines, () => owner.PastedOfAsync(dto.Id));
         SyncBlocks();
     }
 
     public Guid Id => _dto.Id;
     public string Question => _dto.Question;
+    /// <summary>197 A: the text pasted with it.</summary>
+    public AssistantPasted? Pasted { get; }
+    public bool HasPasted => Pasted is not null;
+    /// <summary>One without a question is Clipper's own: a draft that was waiting (209 A).</summary>
+    public bool HasQuestion => _dto.Question.Length > 0 || HasPasted;
     /// <summary>D262: everything of the answer, its cards included, is said in the question's language.</summary>
     public AssistantWords Words { get; }
     public ObservableCollection<object> Blocks { get; } = [];
     public ICommand RetryCommand { get; }
 
-    public bool IsWaiting => _dto.State is AssistantTurnState.Waiting or AssistantTurnState.Loading or AssistantTurnState.Answering or AssistantTurnState.Writing;
+    public static bool Waits(AssistantTurnState state) => state is AssistantTurnState.Waiting or AssistantTurnState.Loading or AssistantTurnState.Answering or AssistantTurnState.Listing or AssistantTurnState.Writing;
+    public bool IsWaiting => Waits(_dto.State);
     public bool IsCancelled => _dto.State == AssistantTurnState.Cancelled;
     public bool IsFailed => _dto.State == AssistantTurnState.Failed;
     public string WaitingText => _dto.State switch
@@ -491,6 +567,7 @@ public sealed class AssistantTurn : ObservableObject
         AssistantTurnState.Loading => Words.Format("Assistant.State.Loading", ("seconds", Words.Whole(_loadingSince == 0 ? 0 : (Environment.TickCount64 - _loadingSince) / 1000))),
         AssistantTurnState.Waiting => Words["Assistant.State.Waiting"],
         AssistantTurnState.Writing => Words["Assistant.State.Writing"],
+        AssistantTurnState.Listing => Words["Assistant.State.Listing"],
         _ => Words["Assistant.State.Answering"],
     };
     /// <summary>206: one being written is stopped, and what it had written stays.</summary>
@@ -538,13 +615,28 @@ public sealed class AssistantTurn : ObservableObject
             {
                 if (block.Card is { } same && Blocks[i] is AssistantCard shown && shown.Dto.Id == same.Id) shown.Update(same);
                 else if (block.Lines is { } lines && Blocks[i] is AssistantLines written) written.Update(lines);
+                else if (block.Draft is { } now && Blocks[i] is AssistantDraft draft && draft.Id == now.Id) draft.Update(now);
                 else if (block.Guide is { } guide && Blocks[i] is AssistantGuide open && open.IsSame(guide)) continue;
                 else if (block.Figures is not null && Blocks[i] is AssistantFigures || block.Link is not null && Blocks[i] is AssistantLink) continue;
-                else Blocks[i] = Block(block);
+                else
+                {
+                    (Blocks[i] as AssistantDraft)?.Leave();
+                    Blocks[i] = Block(block);
+                }
             }
             else Blocks.Add(Block(block));
         }
-        while (Blocks.Count > _dto.Blocks.Count) Blocks.RemoveAt(Blocks.Count - 1);
+        while (Blocks.Count > _dto.Blocks.Count)
+        {
+            (Blocks[^1] as AssistantDraft)?.Leave();
+            Blocks.RemoveAt(Blocks.Count - 1);
+        }
+    }
+
+    /// <summary>The answer is drawn again: what was being typed in its draft is saved.</summary>
+    public void Leave()
+    {
+        foreach (var draft in Blocks.OfType<AssistantDraft>()) draft.Leave();
     }
 
     object Block(AssistantBlockDto block)
@@ -557,6 +649,7 @@ public sealed class AssistantTurn : ObservableObject
         if (block.Figures is { } figures) return new AssistantFigures(_owner, Words, figures);
         if (block.Link is { } link) return new AssistantLink(_owner, Words, link);
         if (block.Card is { } card) return new AssistantCard(_owner, Words, card);
+        if (block.Draft is { } draft) return new AssistantDraft(_owner, Words, draft);
         return new AssistantSaid([]);
     }
 }

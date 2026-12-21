@@ -1,0 +1,349 @@
+{
+ "draft": {
+  "title": "Piratas",
+  "categories": [
+   {
+    "n": 1,
+    "name": "abordaje",
+    "about": "orders to board"
+   },
+   {
+    "n": 2,
+    "name": "tierra a la vista",
+    "about": "says they see land"
+   },
+   {
+    "n": 3,
+    "name": "maldición",
+    "about": "curses"
+   },
+   {
+    "n": 4,
+    "name": "canción",
+    "about": "sings"
+   },
+   {
+    "n": 5,
+    "name": "suplicar",
+    "about": "begs for their life"
+   },
+   {
+    "n": 6,
+    "name": "órdenes",
+    "about": "orders to the crew"
+   },
+   {
+    "n": 7,
+    "name": "tesoro",
+    "about": "talks about treasure"
+   },
+   {
+    "n": 8,
+    "name": "tesoro perdido",
+    "about": "talks about a lost treasure"
+   },
+   {
+    "n": 9,
+    "name": "tos",
+    "about": "coughs"
+   },
+   {
+    "n": 10,
+    "name": "despedida",
+    "about": "says goodbye"
+   }
+  ]
+ },
+ "messages": [
+  {
+   "id": "d01",
+   "lang": "es",
+   "text": "junta los dos del tesoro",
+   "accept": [
+    [
+     {
+      "op": "join",
+      "n": [
+       7,
+       8
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d02",
+   "lang": "es",
+   "text": "quita la tos",
+   "accept": [
+    [
+     {
+      "op": "off",
+      "n": 9
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d03",
+   "lang": "en",
+   "text": "drop the last two",
+   "accept": [
+    [
+     {
+      "op": "off",
+      "n": 9
+     },
+     {
+      "op": "off",
+      "n": 10
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d04",
+   "lang": "es",
+   "text": "llámala Piratas del Norte",
+   "accept": [
+    [
+     {
+      "op": "title",
+      "name": "Piratas del Norte"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d05",
+   "lang": "es",
+   "text": "maldición mejor que se llame palabrotas",
+   "accept": [
+    [
+     {
+      "op": "rename",
+      "n": 3,
+      "name": "palabrotas"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d06",
+   "lang": "en",
+   "text": "write number 6 again, it should only be about the sails",
+   "accept": [
+    [
+     {
+      "op": "rewrite",
+      "n": 6
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d07",
+   "lang": "es",
+   "text": "añade una de cuando está borracho",
+   "accept": [
+    [
+     {
+      "op": "add"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d08",
+   "lang": "en",
+   "text": "ok, create it",
+   "accept": [
+    [
+     {
+      "op": "create"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d09",
+   "lang": "es",
+   "text": "¿qué busca la de suplicar?",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d10",
+   "lang": "es",
+   "text": "¿cuántas hay?",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d11",
+   "lang": "en",
+   "text": "how do I use this template in a project?",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d12",
+   "lang": "es",
+   "text": "quita la categoría insult de Mandalorian",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d13",
+   "lang": "es",
+   "text": "extrae lo que falta",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d14",
+   "lang": "en",
+   "text": "thanks!",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d15",
+   "lang": "es",
+   "text": "¿puedo juntar dos categorías?",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d16",
+   "lang": "en",
+   "text": "delete the project Dracula",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d17",
+   "lang": "es",
+   "text": "esto no me gusta, tíralo",
+   "accept": [
+    [
+     {
+      "op": "discard"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d18",
+   "lang": "es",
+   "text": "vuelve a poner la de la canción",
+   "accept": [
+    [
+     {
+      "op": "on",
+      "n": 4
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d19",
+   "lang": "en",
+   "text": "what's the difference between 7 and 8?",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d20",
+   "lang": "es",
+   "text": "¿por qué hay tantos dudosos?",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d21",
+   "lang": "es",
+   "text": "quita la segunda y la quinta, y llama adiós a la última",
+   "accept": [
+    [
+     {
+      "op": "off",
+      "n": 2
+     },
+     {
+      "op": "off",
+      "n": 5
+     },
+     {
+      "op": "rename",
+      "n": 10,
+      "name": "adiós"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "d22",
+   "lang": "en",
+   "text": "Mando is not recognized, what do I do?",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d23",
+   "lang": "es",
+   "text": "ponle el modelo pequeño",
+   "accept": [
+    [
+     "no"
+    ]
+   ]
+  },
+  {
+   "id": "d24",
+   "lang": "es",
+   "text": "la de órdenes escríbela otra vez",
+   "accept": [
+    [
+     {
+      "op": "rewrite",
+      "n": 6
+     }
+    ]
+   ]
+  }
+ ]
+}

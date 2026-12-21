@@ -192,6 +192,18 @@ public sealed class HostClient : IDisposable
     public Task ForgetAssistantConversationAsync(Guid id, CancellationToken ct = default) => Send<object?>(HttpMethod.Delete, $"api/assistant/conversations/{id:D}", null, ct);
     public Task<AssistantConversationDto> AskAssistantAsync(Guid id, AssistantAskRequest request, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/ask", request, ct);
+    // M6.1: the text pasted with a question, and a template's draft.
+    public Task<AssistantPastedDto> GetAssistantPastedAsync(Guid id, Guid turn, CancellationToken ct = default) =>
+        Send<AssistantPastedDto>(HttpMethod.Get, $"api/assistant/conversations/{id:D}/turns/{turn:D}/pasted", null, ct);
+    Task<AssistantConversationDto> Draft(HttpMethod method, Guid id, Guid draft, string path, object? body, CancellationToken ct) =>
+        Send<AssistantConversationDto>(method, $"api/assistant/conversations/{id:D}/draft/{draft:D}{path}", body, ct);
+    public Task<AssistantConversationDto> RenameDraftAsync(Guid id, Guid draft, string name, CancellationToken ct = default) => Draft(HttpMethod.Put, id, draft, "", new TemplateNameRequest(name), ct);
+    public Task<AssistantConversationDto> ChangeDraftCategoryAsync(Guid id, Guid draft, string category, AssistantDraftCategoryRequest request, CancellationToken ct = default) =>
+        Draft(HttpMethod.Put, id, draft, "/categories/" + category, request, ct);
+    public Task<AssistantConversationDto> WriteDraftAsync(Guid id, Guid draft, AssistantDraftWriteRequest request, CancellationToken ct = default) => Draft(HttpMethod.Post, id, draft, "/write", request, ct);
+    public Task<AssistantConversationDto> StopDraftAsync(Guid id, Guid draft, CancellationToken ct = default) => Draft(HttpMethod.Post, id, draft, "/stop", null, ct);
+    public Task<AssistantConversationDto> CreateFromDraftAsync(Guid id, Guid draft, CancellationToken ct = default) => Draft(HttpMethod.Post, id, draft, "/create", null, ct);
+    public Task<AssistantConversationDto> DiscardDraftAsync(Guid id, Guid draft, CancellationToken ct = default) => Draft(HttpMethod.Post, id, draft, "/discard", null, ct);
     public Task<AssistantConversationDto> CancelAssistantAsync(Guid id, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cancel", null, ct);
     public Task<AssistantConversationDto> RunAssistantCardAsync(Guid id, Guid card, AssistantRunRequest request, CancellationToken ct = default) =>

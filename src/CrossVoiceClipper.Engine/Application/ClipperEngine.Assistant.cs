@@ -48,6 +48,8 @@ public sealed partial class ClipperEngine
     readonly LlmTurn _llmTurn = new();
     /// <summary>The request running is a question's: a load it causes is the assistant's.</summary>
     readonly AsyncLocal<bool> _question = new();
+    /// <summary>Whether this work counts as a person's before the language model, for a test.</summary>
+    internal bool AsksForAPerson => _question.Value || _userLlm.Value;
     /// <summary>The loaded model was loaded for a question and nothing else has used it since.</summary>
     volatile bool _questionLoadedLlm;
     long _questionUsed;
@@ -75,9 +77,14 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>A question of a conversation. <see cref="Blocks"/> holds what is shown, in order; a card inside it changes as it is used.</summary>
-    sealed class AssistantAsked(Guid? project, string? projectName, string question, string language, DateTimeOffset utc)
+    sealed class AssistantAsked(Guid? project, string? projectName, string question, string? pasted, string language, DateTimeOffset utc)
     {
         public readonly string Language = language;
+        /// <summary>The longer text that goes with the question (M6.1), or null.</summary>
+        public readonly string? Pasted = pasted;
+        public readonly int PastedLines = LinesOf(pasted);
+        /// <summary>The question as the model reads it.</summary>
+        public readonly string Asked = AskedWith(question, pasted);
         public readonly Guid Id = Guid.NewGuid();
         public readonly Guid? Project = project;
         public readonly string? ProjectName = projectName;
@@ -96,15 +103,30 @@ public sealed partial class ClipperEngine
         public bool FoundShown;
         /// <summary>How many times its answer has grown; above 0 it is being written.</summary>
         public volatile int Written;
+        /// <summary>M6.1: a list is being read into categories.</summary>
+        public volatile bool Listing;
     }
 
-    /// <summary>A block, or the card in its place.</summary>
-    sealed record AssistantPiece(AssistantBlockDto? Block, AssistantCard? Card = null);
+    static int LinesOf(string? pasted) => pasted?.Split('\n').Count(l => l.Trim().Length > 0) ?? 0;
+
+    /// <summary>A question with the start of the text pasted with it (M6.1), within what a question can be: what it is for is decided with that much, and the first request's instructions
+    /// and room stay as they were measured.</summary>
+    internal static string AskedWith(string question, string? pasted)
+    {
+        if (pasted is null) return question;
+        var head = (question.Length > 0 ? question + "\n\n" : "") + $"[They pasted a text with it, {LinesOf(pasted)} lines:]\n";
+        var room = AssistantLanguage.QuestionMaxChars - head.Length;
+        return room < 40 ? question : head + (pasted.Length <= room ? pasted : pasted[..(room - 1)].TrimEnd() + "…");
+    }
+
+    /// <summary>A block, or the card or the draft in its place. A draft is shown as it is now, and only in the last answer that has it.</summary>
+    sealed record AssistantPiece(AssistantBlockDto? Block, AssistantCard? Card = null, Guid? Draft = null);
 
     void InitializeAssistant(EngineOptions options)
     {
         _assistantOptions = options.Assistant;
         _assistant = options.Assistant.Model ?? new LlmAssistant(LlmEndpointAsync, _llmTurn, () => _llmContext);
+        ReadDraft();
     }
 
     // ------------------------------------------------------------------ the permission (198)
@@ -143,7 +165,7 @@ public sealed partial class ClipperEngine
     public AssistantDto GetAssistant()
     {
         var ability = AssistantAbilityNow();
-        return new AssistantDto(AssistantModeNow(ability), ModesFor(ability), ActiveModelOrNull(), AssistantBlocked(), AssistantLanguage.QuestionMaxChars);
+        return new AssistantDto(AssistantModeNow(ability), ModesFor(ability), ActiveModelOrNull(), AssistantBlocked(), AssistantLanguage.QuestionMaxChars, DraftRules.SourceMaxChars);
     }
 
     string? AssistantBlocked()
@@ -236,7 +258,7 @@ public sealed partial class ClipperEngine
     public AssistantConversationDto GetAssistantConversation(Guid id)
     {
         FollowSteps(id);
-        lock (_assistantSync) return _talks.TryGetValue(id, out var talk) ? ConversationDto(talk) : new AssistantConversationDto(id, []);
+        lock (_assistantSync) return WithDraft(id, _talks.GetValueOrDefault(id)) is { } talk ? ConversationDto(talk) : new AssistantConversationDto(id, []);
     }
 
     /// <summary>«+»: the conversation is forgotten; a question being answered leaves the line, and what an action started goes on.</summary>
@@ -255,17 +277,32 @@ public sealed partial class ClipperEngine
         catch (ObjectDisposedException) { }
     }
 
-    AssistantConversationDto ConversationDto(AssistantTalk talk) => new(talk.Id, [.. talk.Turns.Select(TurnDto)]);
+    /// <summary>The text pasted with a question («Ver»).</summary>
+    public AssistantPastedDto GetAssistantPasted(Guid id, Guid turnId)
+    {
+        lock (_assistantSync)
+            return PastedIn(id, turnId) is { } text ? new AssistantPastedDto(text) : throw new ClipperException(ErrorCodes.AssistantGone, "no pasted text " + turnId.ToString("D"));
+    }
 
     // Called inside _assistantSync.
-    AssistantTurnDto TurnDto(AssistantAsked turn)
+    string? PastedIn(Guid id, Guid turnId) => _talks.GetValueOrDefault(id)?.Turns.FirstOrDefault(t => t.Id == turnId)?.Pasted;
+
+    AssistantConversationDto ConversationDto(AssistantTalk talk)
+    {
+        var drafted = talk.Turns.LastOrDefault(Shows);
+        return new(talk.Id, [.. talk.Turns.Select(t => TurnDto(t, t == drafted ? _draft : null))]);
+    }
+
+    // Called inside _assistantSync.
+    AssistantTurnDto TurnDto(AssistantAsked turn, TemplateDraft? draft)
     {
         var state = StateNow(turn);
         // The guide's sections go first while the model loads or waits, and stay until there is an answer: also when there is none.
         turn.FoundShown |= state is AssistantTurnState.Loading or AssistantTurnState.Waiting or AssistantTurnState.Failed;
-        var blocks = turn.Blocks.Select(b => b.Card is { } card ? new AssistantBlockDto(Card: CardDto(card)) : b.Block!);
-        if (turn.Blocks.Count == 0 && turn is { FoundShown: true, Found: { } found }) blocks = [new AssistantBlockDto(Guide: found)];
-        return new(turn.Id, turn.Project, turn.ProjectName, turn.Question, state, turn.Utc, [.. blocks], turn.ErrorReason, turn.Go, turn.Language);
+        var blocks = turn.Blocks.Where(b => b.Draft is not { } id || draft?.Id == id)
+            .Select(b => b.Card is { } card ? new AssistantBlockDto(Card: CardDto(card)) : b.Draft is not null ? new AssistantBlockDto(Draft: DraftDto(draft!)) : b.Block!);
+        if (turn.Blocks.Count == 0 && turn is { FoundShown: true, Found: { } found } && state != AssistantTurnState.Listing) blocks = [new AssistantBlockDto(Guide: found)];
+        return new(turn.Id, turn.Project, turn.ProjectName, turn.Question, state, turn.Utc, [.. blocks], turn.ErrorReason, turn.Go, turn.Language, turn.PastedLines);
     }
 
     /// <summary>What a question not answered yet waits for: the model's load, the extraction's request going on, or its own answer.</summary>
@@ -273,6 +310,7 @@ public sealed partial class ClipperEngine
     {
         if (turn.State != AssistantTurnState.Answering) return turn.State;
         if (turn.Written > 0) return AssistantTurnState.Writing;
+        if (turn.Listing) return AssistantTurnState.Listing;
         LlmRuntimeState runtime;
         lock (_modelsSync) runtime = _llmState;
         if (runtime == LlmRuntimeState.Loading) return AssistantTurnState.Loading;
@@ -306,8 +344,12 @@ public sealed partial class ClipperEngine
     public AssistantConversationDto AskAssistant(Guid id, AssistantAskRequest request)
     {
         var question = (request.Question ?? "").Trim();
-        if (question.Length == 0) throw AssistantRefused("empty");
+        var pasted = request.Pasted?.Replace("\r\n", "\n").Trim();
+        if (request.PastedOf is { } earlier) lock (_assistantSync) pasted ??= PastedIn(id, earlier);
+        if (string.IsNullOrEmpty(pasted)) pasted = null;
+        if (question.Length == 0 && pasted is null) throw AssistantRefused("empty");
         if (question.Length > AssistantLanguage.QuestionMaxChars) throw AssistantRefused("long");
+        if (pasted?.Length > DraftRules.SourceMaxChars) throw AssistantRefused("pasted");
         string? name = null;
         if (request.ProjectId is { } project)
             lock (_sync) name = Readable(Find(RequireRoot(), project)).Record!.Name;
@@ -324,7 +366,7 @@ public sealed partial class ClipperEngine
             }
             // Its own language (D262); one that does not tell («ok») follows the conversation, and the first one the interface.
             talk.Language = AssistantTongue.Asked(question, out _) ?? talk.Language;
-            turn = new AssistantAsked(request.ProjectId, name, question, talk.Language ?? AssistantTongue.Of(question) ?? talk.Turns.LastOrDefault()?.Language ?? InterfaceLanguageNow(), _time.GetUtcNow());
+            turn = new AssistantAsked(request.ProjectId, name, question, pasted, talk.Language ?? AssistantTongue.Of(question) ?? talk.Turns.LastOrDefault()?.Language ?? InterfaceLanguageNow(), _time.GetUtcNow());
             turn.Found = FoundInGuide(question, talk.Turns.LastOrDefault()?.Question, turn.Language);
             talk.Turns.Add(turn);
             if (talk.Turns.Count > AssistantTurns) talk.Turns.RemoveAt(0);
@@ -359,7 +401,7 @@ public sealed partial class ClipperEngine
         {
             // Asking again after a load that failed tries it again, as «Extraer» does (s8.1).
             _llmFailure = null;
-            if (AssistantTongue.Asked(turn.Question, out var only) is { } tongue && only)
+            if (turn.Pasted is null && AssistantTongue.Asked(turn.Question, out var only) is { } tongue && only)
             {
                 AnswerTongue(turn, tongue);
                 outcome = "Language";
@@ -379,31 +421,42 @@ public sealed partial class ClipperEngine
             lock (_assistantSync)
             {
                 // One stopped while it was being written counts for what it had written.
-                var before = talk.Turns.Where(t => t != turn && t.Project == turn.Project && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0)).ToList();
+                var before = talk.Turns.Where(t => t != turn && t.Question.Length > 0 && t.Project == turn.Project && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0)).ToList();
                 earlier = [.. before.Select(t => new AssistantExchange(t.Question, ToldNow(t))).Where(t => t.Answer.Length > 0).TakeLast(AssistantEarlier)];
                 talked = [.. before.Select(t => new AssistantExchange(t.Question, TalkedNow(t))).Where(t => t.Answer.Length > 0).TakeLast(TalkEarlier)];
             }
-            var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Question, turn.Language, request.Browser);
-            AssistantReply reply = null!;
+            var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Asked, turn.Language, request.Browser);
+            AssistantReply? reply = null;
             await AsQuestionAsync(async () =>
             {
                 // Both requests under one turn, so the extraction does not get in between.
                 using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
                 turn.Mine = true;
                 RaiseAssistant(talk.Id);
+                if (await ChangeInWordsAsync(talk, turn, token).ConfigureAwait(false))
+                {
+                    outcome = "Draft";
+                    return;
+                }
                 var converses = AssistantConverses();
-                var decided = await _assistant.AskAsync(facts.Scene with { Earlier = earlier }, turn.Question, !converses, token).ConfigureAwait(false);
+                var decided = await _assistant.AskAsync(facts.Scene with { Earlier = earlier }, turn.Asked, !converses, token).ConfigureAwait(false);
                 tokens = decided.PromptTokens;
                 reply = AssistantLanguage.Read(decided.Content, facts.Scene.Language)
                     ?? throw new ClipperException(ErrorCodes.AssistantFailed, "unreadable answer", ClipperException.Arg("reason", "unreadable"));
                 token.ThrowIfCancellationRequested();
                 outcome = reply.Kind.ToString();
                 if (reply.Kind == AssistantReplyKind.Do) return;
+                if (reply.Reason == AssistantReasons.PastedList)
+                {
+                    outcome = "List";
+                    await ListAsync(turn, token).ConfigureAwait(false);
+                    return;
+                }
                 var asked = AssistantLanguage.AskedIn(decided.Content);
                 if (converses) tokens += (await TalkAsync(turn, facts, reply, asked, talked, token).ConfigureAwait(false)).PromptTokens;
                 else await ShowGuidedAsync(turn, facts, reply, asked, talked.LastOrDefault()?.Question, token).ConfigureAwait(false);
             }).ConfigureAwait(false);
-            if (reply.Kind == AssistantReplyKind.Do) await ProposeActionsAsync(turn, facts, reply.Commands).ConfigureAwait(false);
+            if (reply?.Kind == AssistantReplyKind.Do) await ProposeActionsAsync(turn, facts, reply.Commands).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -439,16 +492,22 @@ public sealed partial class ClipperEngine
                 ["tokens"] = tokens.ToString(CultureInfo.InvariantCulture),
             });
             RaiseAssistant(talk.Id);
-            bool open;
-            lock (_assistantSync) open = _assistantOpen.Count > 0;
-            // The queue may have ended while this question held its model: it lets it go now.
-            bool queues;
-            lock (_extractSync) queues = _extractLoadedLlm;
-            if (queues) KickExtraction();
-            // With the panel closed meanwhile, the model does not wait for the idle time.
-            if (!open) _ = ReleaseQuestionLlmAsync(closed: true);
-            _ = Task.Delay(_assistantOptions.IdleRelease).ContinueWith(_ => ReleaseQuestionLlmAsync(closed: false), TaskScheduler.Default);
+            LetQuestionLlmGo();
         }
+    }
+
+    /// <summary>A question, or the writing of a draft, ended: the model it loaded goes some time later, or now with the panel closed.</summary>
+    void LetQuestionLlmGo()
+    {
+        bool open;
+        lock (_assistantSync) open = _assistantOpen.Count > 0;
+        // The queue may have ended while this held its model: it lets it go now.
+        bool queues;
+        lock (_extractSync) queues = _extractLoadedLlm;
+        if (queues) KickExtraction();
+        // With the panel closed meanwhile, the model does not wait for the idle time.
+        if (!open) _ = ReleaseQuestionLlmAsync(closed: true);
+        _ = Task.Delay(_assistantOptions.IdleRelease).ContinueWith(_ => ReleaseQuestionLlmAsync(closed: false), TaskScheduler.Default);
     }
 
     /// <summary>Tells the clients when what a question waits for changes (the model's load, the extraction's request), and as its answer grows.</summary>
@@ -515,7 +574,6 @@ public sealed partial class ClipperEngine
     {
         AssistantReasons.HowTo => (Tx("Assistant.Cannot.HowTo"), null),
         AssistantReasons.Internet => (Tx("Assistant.Cannot.Internet"), null),
-        AssistantReasons.PastedList => (Tx("Assistant.Cannot.PastedList"), new AssistantPlaceDto(AssistantPages.Categories)),
         AssistantReasons.Project => (Tx("Assistant.Cannot.Project"), new AssistantPlaceDto(AssistantPages.Projects)),
         AssistantReasons.ByHand when PlaceOf(reply.Page, facts.ProjectId) is { } place => (Tx("Assistant.Cannot.ByHand", ("page", PageOf(place.Page))), place),
         _ => (Tx("Assistant.Cannot.Other"), null),

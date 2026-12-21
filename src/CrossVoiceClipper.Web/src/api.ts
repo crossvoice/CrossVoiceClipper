@@ -17,7 +17,7 @@ import type { ClipChangeDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest } fro
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
-import type { AssistantAskRequest, AssistantConversationDto, AssistantDto, AssistantGuideSectionDto, AssistantRunRequest } from './generated/contracts';
+import type { AssistantAskRequest, AssistantConversationDto, AssistantDraftCategoryRequest, AssistantDraftWriteRequest, AssistantDto, AssistantGuideSectionDto, AssistantPastedDto, AssistantRunRequest } from './generated/contracts';
 import type {
   ComposedLineDto, ComposedPieceRef, ComposerConsoleDto, ComposerDto, ComposerMontageRequest, ComposerProgressDto, ComposerProposalsDto, InventoryDto, WordKindsDto,
 } from './generated/contracts';
@@ -404,6 +404,14 @@ export const api = {
   dismissAssistantCard: (id: string, card: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/cards/${card}/dismiss`),
   undoAssistantStep: (id: string, step: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/steps/${step}/undo`),
   stopAssistantStep: (id: string, step: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/steps/${step}/stop`),
+  // M6.1: the text pasted with a question, and a template's draft.
+  assistantPasted: (id: string, turn: string) => get<AssistantPastedDto>(`assistant/conversations/${id}/turns/${turn}/pasted`),
+  renameDraft: (id: string, draft: string, name: string) => put<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}`, { name }),
+  changeDraftCategory: (id: string, draft: string, category: string, request: AssistantDraftCategoryRequest) => put<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/categories/${category}`, request),
+  writeDraft: (id: string, draft: string, request: AssistantDraftWriteRequest) => post<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/write`, request),
+  stopDraft: (id: string, draft: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/stop`),
+  createFromDraft: (id: string, draft: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/create`),
+  discardDraft: (id: string, draft: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/discard`),
 };
 
 export type { SourceTrackChoice };

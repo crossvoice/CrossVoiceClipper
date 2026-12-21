@@ -1,0 +1,491 @@
+{
+ "lists": [
+  {
+   "id": "d1",
+   "lang": "es",
+   "note": "names alone, Spanish, mostly suggestions",
+   "message": "Crea una plantilla con esto",
+   "text": "saludo\ngracias\nnecesito curación\nrecargando\nenemigo a la vista\nfrancotirador\nagruparse\ndefinitiva lista\ndefinitiva casi lista\ncambio de héroe\naliado caído\neliminación\nracha\nretirada\nrisas\ngritos de dolor\nesfuerzo\nburla",
+   "expected": [
+    {
+     "name": "saludo",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "hello"
+     ]
+    },
+    {
+     "name": "gracias",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "thanks"
+     ]
+    },
+    {
+     "name": "necesito curación",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "medic"
+     ]
+    },
+    {
+     "name": "recargando",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "enemigo a la vista",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "francotirador",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "sniper"
+     ]
+    },
+    {
+     "name": "agruparse",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "regroup"
+     ]
+    },
+    {
+     "name": "definitiva lista",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "definitiva casi lista",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "cambio de héroe",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "aliado caído",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "teammate_down"
+     ]
+    },
+    {
+     "name": "eliminación",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "enemy_down"
+     ]
+    },
+    {
+     "name": "racha",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "retirada",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "retreat"
+     ]
+    },
+    {
+     "name": "risas",
+     "kinds": [
+      "sound"
+     ],
+     "groups": [
+      "laughter"
+     ],
+     "covers": [
+      "laugh"
+     ]
+    },
+    {
+     "name": "gritos de dolor",
+     "kinds": [
+      "sound"
+     ],
+     "groups": [
+      "screams"
+     ],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "esfuerzo",
+     "kinds": [
+      "sound"
+     ],
+     "groups": [
+      "sighsEffort"
+     ],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "burla",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "insult"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "lang": "en",
+   "note": "a few words each",
+   "message": "make me a template from this list please, it's for a pirate game",
+   "text": "Boarding: tells the crew to board the enemy ship\nLand ho: says they have seen land\nCursing: swears or curses at something\nDrunk song: sings, badly\nBegging: begs for their life\nOrders: any order to the crew about the sails or the cannons\nTreasure: talks about gold or treasure\nCoughing: coughs or gags\nGoodbye: says farewell",
+   "expected": [
+    {
+     "name": "Boarding",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Land ho",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Cursing",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Drunk song",
+     "kinds": [
+      "speech",
+      "speechOrSound"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Begging",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "beg"
+     ]
+    },
+    {
+     "name": "Orders",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Treasure",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Coughing",
+     "kinds": [
+      "sound",
+      "speechOrSound"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Goodbye",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "goodbye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "lang": "es",
+   "note": "a page with headings and quotes",
+   "message": "",
+   "text": "Ellie/Frases\n\nInicio > Personajes > Ellie\n\nContenido\n1 Al descubrir enemigos\n2 Al esconderse\n3 Poca salud\n4 Chistes\n5 Véase también\n\nAl descubrir enemigos\n«Ahí hay dos, junto al coche.»\n«Joel, delante de ti, ten cuidado con ese.»\n\nAl esconderse\n«Shh, que no nos oigan.»\n«Aquí detrás, corre.»\n\nPoca salud\n«No me encuentro muy bien, necesito parar un momento.»\n«Estoy sangrando.»\n\nChistes\n«¿Sabes qué le dice un esqueleto a otro? Nada, no tiene agallas para hablar.»\n\nVéase también\n- Joel\n- Tess\n\nEsta página se editó por última vez el 3 de marzo.",
+   "expected": [
+    {
+     "name": "Al descubrir enemigos",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Al esconderse",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none",
+      "take_cover"
+     ]
+    },
+    {
+     "name": "Poca salud",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none",
+      "wounded"
+     ]
+    },
+    {
+     "name": "Chistes",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "lang": "en",
+   "note": "prose, inline",
+   "message": "I want a template for a teacher in a school comedy. She should tell students off, praise them, set homework, tell them to be quiet, sigh in despair and laugh at her own jokes.",
+   "text": "She should tell students off, praise them, set homework, tell them to be quiet, sigh in despair and laugh at her own jokes.",
+   "expected": [
+    {
+     "name": null,
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": null,
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none",
+      "good_job"
+     ]
+    },
+    {
+     "name": null,
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": null,
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "silence",
+      "none"
+     ]
+    },
+    {
+     "name": null,
+     "kinds": [
+      "sound"
+     ],
+     "groups": [
+      "sighsEffort"
+     ],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": null,
+     "kinds": [
+      "sound"
+     ],
+     "groups": [
+      "laughter"
+     ],
+     "covers": [
+      "laugh",
+      "none"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d5",
+   "lang": "es",
+   "note": "awkward names",
+   "message": "plantilla con estas",
+   "text": "1) ¿Quién va?\n2) \"Alto\" / parar\n- CON\n- Cuando le preguntan por su familia y se pone triste al recordarla\n* risa malvada 😈\n* RISA MALVADA",
+   "expected": [
+    {
+     "name": "¿Quién va?",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "\"Alto\" / parar",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "hold",
+      "none"
+     ]
+    },
+    {
+     "name": "CON",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "Cuando le preguntan por su familia y se pone triste al recordarla",
+     "kinds": [
+      "speech"
+     ],
+     "groups": [],
+     "covers": [
+      "none"
+     ]
+    },
+    {
+     "name": "risa malvada",
+     "kinds": [
+      "sound",
+      "speechOrSound"
+     ],
+     "groups": [
+      "laughter"
+     ],
+     "covers": [
+      "laugh",
+      "none"
+     ]
+    }
+   ]
+  }
+ ]
+}

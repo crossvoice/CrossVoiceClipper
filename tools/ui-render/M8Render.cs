@@ -29,7 +29,7 @@ sealed partial class Renderer
 
     static object Answered(string text) => EngineTypes.New("Infrastructure.Inference.AssistantAnswer", text, 1, 0, 1, true);
 
-    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages)
+    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages, bool drafts = false)
     {
         Directory.CreateDirectory(output);
         var bindings = new BindingErrors();
@@ -50,6 +50,7 @@ sealed partial class Renderer
                 if (_held is { } held) await held.Task.WaitAsync((CancellationToken)args[3]!);
                 return Answered("ASKED: a check\n" + _reply);
             })),
+            "FillAsync" => EngineTypes.Later(EngineTypes.Get("Infrastructure.Inference.AssistantAnswer"), Task.FromResult(Answered(DraftAnswer(args[0]!)))),
             "PickAsync" => EngineTypes.Later(EngineTypes.Get("Infrastructure.Inference.AssistantAnswer"), Task.FromResult(Answered("1"))),
             _ => EngineTypes.Later(EngineTypes.Get("Infrastructure.Inference.AssistantAnswer"), Task.Run<object>(async () =>
             {
@@ -85,7 +86,8 @@ sealed partial class Renderer
                 await Client.SetLanguageAsync(language);
                 Loc.Instance.SetLanguage(language);
                 await Settle(800);
-                await ShootAssistantAsync(language, id);
+                if (drafts) await ShootDraftAsync(language);
+                else await ShootAssistantAsync(language, id);
             }
         }
         finally
@@ -217,7 +219,7 @@ sealed partial class Renderer
         await assistant.SetModeAsync(AssistantModes.Ask);
         // What the Host says of the change comes first.
         await Settle(600);
-        assistant.SetInfo(new AssistantDto(AssistantModes.Off, [AssistantModes.Off], "Qwen3.5 4B", null, 1200));
+        assistant.SetInfo(new AssistantDto(AssistantModes.Off, [AssistantModes.Off], "Qwen3.5 4B", null, 1200, 12_000));
         assistant.IsMenuOpen = true;
         await Settle(300);
         Check(assistant.Modes.Count(m => m.CanChoose) == 1, "a model that only answers can act");
@@ -235,7 +237,7 @@ sealed partial class Renderer
         Talk(Turn(id, question, AssistantTurnState.Waiting));
         await Settle(400);
         Shot($"199-esperando-{language}");
-        assistant.SetInfo(new AssistantDto(AssistantModes.Ask, [AssistantModes.Off, AssistantModes.Ask], null, "noModels", 1200));
+        assistant.SetInfo(new AssistantDto(AssistantModes.Ask, [AssistantModes.Off, AssistantModes.Ask], null, "noModels", 1200, 12_000));
         Talk(Turn(id, es ? "Confunde a dos personajes, ¿qué hago?" : "It mixes up two characters, what do I do?", AssistantTurnState.Done, new AssistantBlockDto(Guide: new AssistantGuideDto(true, GuideLinks(es))), new AssistantBlockDto(NoModel: true)));
         await Settle(400);
         Shot($"199-sin-modelo-{language}");

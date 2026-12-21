@@ -37,6 +37,8 @@ public sealed partial class ClipperEngine
         public string? Page { get; init; }
         /// <summary>It is asked from the browser version.</summary>
         public bool Browser { get; init; }
+        /// <summary>The template's draft that waits in the panel, in a line, or null.</summary>
+        public string? Draft { get; init; }
         public IReadOnlyList<ExportHistoryRecord> History { get; init; } = [];
         /// <summary>The projects as the list of projects has them, with their sizes and clips.</summary>
         public IReadOnlyList<ProjectDto> Seen { get; init; } = [];
@@ -92,7 +94,7 @@ public sealed partial class ClipperEngine
                     .Select(p => $"Project {Quoted(p.Name)}: template {Quoted(p.Template?.Name ?? "none")}, {(p.PendingCount > 0 ? "doubtful clips waiting" : "no doubtful clips")}").ToList();
                 return new AssistantFacts
                 {
-                    Question = question, Defaults = defaults, Templates = templates, Projects = projects, Models = models.Llms, Page = page, Browser = browser, Seen = _projectsSeen, ModelsNow = models, Now = _time.GetUtcNow(),
+                    Question = question, Defaults = defaults, Templates = templates, Projects = projects, Models = models.Llms, Page = page, Browser = browser, Draft = ToldDraft(), Seen = _projectsSeen, ModelsNow = models, Now = _time.GetUtcNow(),
                     Scene = new AssistantScene(language, null, PageName(page), [.. lines, .. common], [], [], [.. templates.Select(t => t.Name)],
                         Few(projects.Select(p => p.Name)), [], [], [.. models.Llms.Select(l => l.Name)], []),
                 };
@@ -117,7 +119,7 @@ public sealed partial class ClipperEngine
             {
                 Question = question, ProjectId = id, ProjectName = project.Record!.Name, ClipId = clip is null ? null : clipId, TemplateId = settings.Template is { TemplateDeleted: false } t ? t.TemplateId : null,
                 Extraction = extraction, Settings = settings, Defaults = defaults, Clips = groups, Due = due, Voices = voices, Sources = data, Categories = categories,
-                Templates = templates, Projects = projects, Models = models.Llms, Profiles = profiles, Page = page, Browser = browser, Seen = _projectsSeen, ModelsNow = models, Now = _time.GetUtcNow(),
+                Templates = templates, Projects = projects, Models = models.Llms, Profiles = profiles, Page = page, Browser = browser, Draft = ToldDraft(), Seen = _projectsSeen, ModelsNow = models, Now = _time.GetUtcNow(),
                 History = ProjectStore.ReadExportHistory(folder),
                 Scene = new AssistantScene(language, project.Record.Name, PageName(page), [], [.. voices.Select(v => v.Name)], [.. categories.Select(c => c.Name)],
                     [.. templates.Select(x => x.Name)], Few(projects.Select(p => p.Name)), Few(data.Sources.Select(s => s.Name)), Few(files.Select(f => f.Name)),

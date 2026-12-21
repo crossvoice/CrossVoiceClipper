@@ -110,7 +110,8 @@ export class CategoriesModel extends Observable {
       }
       const list = await api.templates();
       this.templates = list;
-      const id = select ?? (list.some(x => x.id === this.selectedId) ? this.selectedId : null) ?? list[0]?.id ?? null;
+      // One asked for that is no longer there, such as an undone draft's, is not shown.
+      const id = list.find(x => x.id === select)?.id ?? (list.some(x => x.id === this.selectedId) ? this.selectedId : null) ?? list[0]?.id ?? null;
       this.selectedId = id;
       await this.#loadDetail(id, this.selectedChipId);
     } catch (error) {

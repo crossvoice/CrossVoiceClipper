@@ -2391,7 +2391,6 @@ Your clips.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>With {model} I only answer: it is not right often enough with the actions. You can do it in {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>The guide does not explain that.</value></data>
   <data name="Assistant.Cannot.Internet" xml:space="preserve"><value>I cannot look anything up on the internet. I only work with what is on your PC.</value></data>
-  <data name="Assistant.Cannot.PastedList" xml:space="preserve"><value>I cannot write a template from a list or an idea yet. You can create it in Categories, or tell me one category to add.</value></data>
   <data name="Assistant.Cannot.Project" xml:space="preserve"><value>Open the project first: I only work in the one that is open.</value></data>
   <data name="Assistant.Cannot.ByHand" xml:space="preserve"><value>That is done by hand, in {page}.</value></data>
   <data name="Assistant.Cannot.Other" xml:space="preserve"><value>I cannot help with that. I only know Clipper and what is in your projects.</value></data>
@@ -2801,7 +2800,8 @@ Your clips.</value></data>
   <data name="Error.assistant.failed.Title" xml:space="preserve"><value>The model did not answer</value></data>
   <data name="Error.assistant.failed.Help" xml:space="preserve"><value>Ask again. If it happens again, free the model's memory in Models and try once more.</value></data>
   <data name="Error.assistant.not_ready.Title" xml:space="preserve"><value>The assistant cannot take that question</value></data>
-  <data name="Error.assistant.not_ready.Help" xml:space="preserve"><value>Wait for the answer to the last one, or write a shorter one.</value></data>
+  <data name="Error.assistant.not_ready.Help" xml:space="preserve"><value>Wait for the previous answer, or write a shorter one.</value></data>
+  <data name="Error.assistant.not_ready.noModels.Help" xml:space="preserve"><value>It needs a language model: download one in Models.</value></data>
   <data name="Error.assistant.gone.Title" xml:space="preserve"><value>That card can no longer be used</value></data>
   <data name="Error.assistant.gone.Help" xml:space="preserve"><value>Ask for it again and you will get a new one.</value></data>
   <data name="Event.assistant.acted" xml:space="preserve"><value>An action of the assistant ended</value></data>
@@ -2828,4 +2828,69 @@ Your clips.</value></data>
   <data name="Assistant.Say.Unchecked" xml:space="preserve"><value>I could not check what I was going to say. This is what the guide has:</value></data>
   <data name="Assistant.Say.InGuide" xml:space="preserve"><value>The guide explains it here:</value></data>
   <data name="Event.assistant.checked" xml:space="preserve"><value>The assistant's answer was checked: {shown} sentences shown</value></data>
+  <data name="Assistant.Pasted.One" xml:space="preserve"><value>Pasted text · 1 line</value></data>
+  <data name="Assistant.Pasted.Other" xml:space="preserve"><value>Pasted text · {count} lines</value></data>
+  <data name="Assistant.Pasted.Show" xml:space="preserve"><value>See</value></data>
+  <data name="Assistant.Pasted.Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Assistant.Pasted.Remove" xml:space="preserve"><value>Remove the pasted text</value></data>
+  <data name="Assistant.Pasted.Hint" xml:space="preserve"><value>If it is a list for a template, a few words for each name help it get them right: “retreat: tells the others to fall back”. You do not have to.</value></data>
+  <data name="Assistant.Pasted.TooLong" xml:space="preserve"><value>The pasted text is {count} characters over the limit</value></data>
+  <data name="Assistant.State.Listing" xml:space="preserve"><value>Reading the list…</value></data>
+  <data name="Assistant.Empty.Example8" xml:space="preserve"><value>Make me a template from a list</value></data>
+  <data name="Assistant.Draft.Name" xml:space="preserve"><value>New template</value></data>
+  <data name="Assistant.Draft.Found.One" xml:space="preserve"><value>{categories} categories come out of it. Clipper already has a suggestion for {known}; I write the other one.</value></data>
+  <data name="Assistant.Draft.Found.Other" xml:space="preserve"><value>{categories} categories come out of it. Clipper already has a suggestion for {known}; I write the other {count}.</value></data>
+  <data name="Assistant.Draft.Found.New.One" xml:space="preserve"><value>1 category comes out of it, and I write it.</value></data>
+  <data name="Assistant.Draft.Found.New.Other" xml:space="preserve"><value>{count} categories come out of it, and I write them.</value></data>
+  <data name="Assistant.Draft.Found.Known.One" xml:space="preserve"><value>1 category comes out of it, and Clipper already has a suggestion for it.</value></data>
+  <data name="Assistant.Draft.Found.Known.Other" xml:space="preserve"><value>{count} categories come out of it, and Clipper already has a suggestion for all of them.</value></data>
+  <data name="Assistant.Draft.None" xml:space="preserve"><value>I find no categories in that. Paste a list of the kinds of phrase or sound you want, one per line.</value></data>
+  <data name="Assistant.Draft.Already" xml:space="preserve"><value>There is already a draft, “{name}”. Create it or discard it first, and then ask me for this one again.</value></data>
+  <data name="Assistant.Draft.Kept" xml:space="preserve"><value>This draft was waiting for you. It is not a template until you create it.</value></data>
+  <data name="Assistant.Draft.Did.Title" xml:space="preserve"><value>The draft is now called “{name}”.</value></data>
+  <data name="Assistant.Draft.Did.Off" xml:space="preserve"><value>I have left {name} out. It is still in the list, unticked.</value></data>
+  <data name="Assistant.Draft.Did.On" xml:space="preserve"><value>{name} is back in.</value></data>
+  <data name="Assistant.Draft.Did.Rename" xml:space="preserve"><value>{from} is now called {to}.</value></data>
+  <data name="Assistant.Draft.Did.Rewrite" xml:space="preserve"><value>I am writing {name} again.</value></data>
+  <data name="Assistant.Draft.Did.Join" xml:space="preserve"><value>Joined in {name}: {names}. They are still in the list, unticked.</value></data>
+  <data name="Assistant.Draft.Did.Add" xml:space="preserve"><value>I have added {name}.</value></data>
+  <data name="Assistant.Draft.Did.Full" xml:space="preserve"><value>The draft is full: no more categories fit.</value></data>
+  <data name="Assistant.Draft.Did.Create.One" xml:space="preserve"><value>Press “Create template” when it is as you want it: it would have 1 category.</value></data>
+  <data name="Assistant.Draft.Did.Create.Other" xml:space="preserve"><value>Press “Create template” when it is as you want it: it would have {count} categories.</value></data>
+  <data name="Assistant.Draft.Did.Discard" xml:space="preserve"><value>If you do not want it, press “Discard”.</value></data>
+  <data name="Assistant.Draft.Created.One" xml:space="preserve"><value>Template “{name}” created with 1 category</value></data>
+  <data name="Assistant.Draft.Created.Other" xml:space="preserve"><value>Template “{name}” created with {count} categories</value></data>
+  <data name="Assistant.Draft.Discarded" xml:space="preserve"><value>Draft “{name}” discarded</value></data>
+  <data name="Assistant.Draft.Tag" xml:space="preserve"><value>Draft</value></data>
+  <data name="Assistant.Draft.Rename" xml:space="preserve"><value>Change the template's name</value></data>
+  <data name="Assistant.Draft.Marked" xml:space="preserve"><value>{on} of {total} ticked</value></data>
+  <data name="Assistant.Draft.Looks.One" xml:space="preserve"><value>1 worth a look</value></data>
+  <data name="Assistant.Draft.Looks.Other" xml:space="preserve"><value>{count} worth a look</value></data>
+  <data name="Assistant.Draft.Writing" xml:space="preserve"><value>Writing · {at} of {total}</value></data>
+  <data name="Assistant.Draft.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Assistant.Draft.State.Waiting" xml:space="preserve"><value>Waiting its turn</value></data>
+  <data name="Assistant.Draft.State.Writing" xml:space="preserve"><value>Writing…</value></data>
+  <data name="Assistant.Draft.State.Left" xml:space="preserve"><value>Not written</value></data>
+  <data name="Assistant.Draft.Words" xml:space="preserve"><value>Not quite? Say in a few words what it is</value></data>
+  <data name="Assistant.Draft.Words.Example" xml:space="preserve"><value>tells the others to fall back</value></data>
+  <data name="Assistant.Draft.Again" xml:space="preserve"><value>Write it again</value></data>
+  <data name="Assistant.Draft.WriteLeft.One" xml:space="preserve"><value>Write the missing one</value></data>
+  <data name="Assistant.Draft.WriteLeft.Other" xml:space="preserve"><value>Write the {count} missing</value></data>
+  <data name="Assistant.Draft.Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Assistant.Draft.Create" xml:space="preserve"><value>Create template</value></data>
+  <data name="Assistant.Draft.CreateWith" xml:space="preserve"><value>Create template with {count}</value></data>
+  <data name="Assistant.Draft.Stopped.load" xml:space="preserve"><value>The language model could not be loaded. Models says why.</value></data>
+  <data name="Assistant.Draft.Stopped.other" xml:space="preserve"><value>The model stopped answering, so some are not written.</value></data>
+  <data name="Assistant.Draft.From.Suggestion" xml:space="preserve"><value>Clipper's suggestion “{name}”</value></data>
+  <data name="Assistant.Draft.From.Model" xml:space="preserve"><value>Written by {model}</value></data>
+  <data name="Assistant.Draft.From.Own" xml:space="preserve"><value>With your own text</value></data>
+  <data name="Assistant.Draft.Look.Failed" xml:space="preserve"><value>The model could not write it. Try again, or write it yourself.</value></data>
+  <data name="Assistant.Draft.Look.Renamed" xml:space="preserve"><value>Your list says “{listed}”. I have changed the name because it is also the exported files': 40 characters at most, none that a file cannot have, and no two the same.</value></data>
+  <data name="Assistant.Draft.Look.NoSound" xml:space="preserve"><value>It is a sound, but it does not say which one. Without that, Clipper finds none.</value></data>
+  <data name="Assistant.Draft.Look.Near" xml:space="preserve"><value>It is very like {name}: a phrase could fall in either. Change one of them, or untick the one you do not need.</value></data>
+  <data name="Assistant.Draft.Note.More" xml:space="preserve"><value>Your list has more: only the first {max} fit in a draft.</value></data>
+  <data name="Assistant.Draft.Note.Extraction" xml:space="preserve"><value>The extraction is paused while it writes, and goes on by itself afterwards.</value></data>
+  <data name="Assistant.Draft.Note.Model" xml:space="preserve"><value>{model} writes them. {better} writes better, above all in Spanish.</value></data>
+  <data name="Event.assistant.drafted" xml:space="preserve"><value>A template's draft: {written} categories written, {failed} not</value></data>
+  <data name="Tip.Assistant.Template" xml:space="preserve"><value>Paste a list in the assistant and ask it for a template: it drafts it and you review it.</value></data>
 </root>

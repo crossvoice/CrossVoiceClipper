@@ -3131,3 +3131,15 @@ them takes 1.05 GB, so with 1 GB each one pushed out the next one and everything
 - «Memoria extra» in Modelos keeps its five values, and whoever had chosen one keeps it.
 
 Alternatives considered: staying at 1 GB, with 2 GB as a choice; 1.5 GB, which is enough too but is not one of the values.
+
+## D267 · 2026-12-21 · The draft of a template, in its list and in the conversation (208 A, 209 A)
+
+From the [mockups](../design/assistant-template-20261221/README.md) of what sheet 197 A had not drawn, for M6.1:
+
+- **208 A: a category unfolds in the list,** with its name, kind, texts and what is worth a look, as a section of the guide does. The neighbours stay in sight; an open row makes the card longer.
+- **209 A: the draft waits in the conversation,** as one more answer. It moves to the latest answer that shows it, and after closing Clipper an empty conversation begins with it.
+- **207 and 210, as drawn:** the rows fill one by one with «Parar», the extraction waiting; a pasted text goes apart from what I write; what is left to write, what failed, created and discarded.
+- **Two of its own rules, from the [measurement](reports/M6.1-MEASUREMENT-20261221.md):** Qwen 3.5 4B writes drafts, and the card says that the recommended model writes better, but it neither chooses among Clipper's suggestions nor changes a draft
+  from what I write. And creating and discarding are always my own press, even when I say it in words.
+
+Alternatives considered: 208 B, one category at a time in the list's place, with arrows; 209 B, a strip above the box with the draft always one press away.

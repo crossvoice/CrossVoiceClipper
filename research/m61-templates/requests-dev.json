@@ -1,0 +1,88 @@
+{
+ "requests": [
+  {
+   "id": "d01",
+   "lang": "es",
+   "message": "Crea una plantilla con esto",
+   "text": "saludo\ngracias\nnecesito curación\nrecargando\nenemigo a la vista\nfrancotirador\nagruparse\ndefinitiva lista\ndefinitiva casi lista\ncambio de héroe\naliado caído\neliminación\nracha\nretirada\nrisas\ngritos de dolor\nesfuerzo\nburla",
+   "accept": true
+  },
+  {
+   "id": "d02",
+   "lang": "es",
+   "message": "",
+   "text": "saludo\ngracias\nnecesito curación\nrecargando\nenemigo a la vista\nfrancotirador\nagruparse\ndefinitiva lista\ndefinitiva casi lista\ncambio de héroe\naliado caído\neliminación\nracha\nretirada\nrisas\ngritos de dolor\nesfuerzo\nburla",
+   "accept": true
+  },
+  {
+   "id": "d03",
+   "lang": "en",
+   "message": "template from this",
+   "text": "Boarding: tells the crew to board the enemy ship\nLand ho: says they have seen land\nCursing: swears or curses at something\nDrunk song: sings, badly\nBegging: begs for their life\nOrders: any order to the crew about the sails or the cannons\nTreasure: talks about gold or treasure\nCoughing: coughs or gags\nGoodbye: says farewell",
+   "accept": true
+  },
+  {
+   "id": "d04",
+   "lang": "es",
+   "message": "quiero que busque todo esto",
+   "text": "saludo\ngracias\nnecesito curación\nrecargando\nenemigo a la vista\nfrancotirador\nagruparse\ndefinitiva lista\ndefinitiva casi lista\ncambio de héroe\naliado caído\neliminación\nracha\nretirada\nrisas\ngritos de dolor\nesfuerzo\nburla",
+   "accept": true
+  },
+  {
+   "id": "d05",
+   "lang": "en",
+   "message": "can you turn this into categories?",
+   "text": "Boarding: tells the crew to board the enemy ship\nLand ho: says they have seen land\nCursing: swears or curses at something\nDrunk song: sings, badly\nBegging: begs for their life\nOrders: any order to the crew about the sails or the cannons\nTreasure: talks about gold or treasure\nCoughing: coughs or gags\nGoodbye: says farewell",
+   "accept": true
+  },
+  {
+   "id": "d06",
+   "lang": "es",
+   "message": "¿qué significa esto?",
+   "text": "[19:02:11] ERROR ffmpeg exited with code 1\n[19:02:11] Input #0, matroska, from 'S01E07.mkv'\n[19:02:11] Stream #0:0: Video: hevc\n[19:02:11] Output file does not contain any stream\n[19:02:12] extraction failed",
+   "accept": false
+  },
+  {
+   "id": "d07",
+   "lang": "en",
+   "message": "why did this fail",
+   "text": "[19:02:11] ERROR ffmpeg exited with code 1\n[19:02:11] Input #0, matroska, from 'S01E07.mkv'\n[19:02:11] Stream #0:0: Video: hevc\n[19:02:11] Output file does not contain any stream\n[19:02:12] extraction failed",
+   "accept": false
+  },
+  {
+   "id": "d08",
+   "lang": "es",
+   "message": "¿cuáles de estas tengo ya?",
+   "text": "saludo\ngracias\nnecesito curación\nrecargando\nenemigo a la vista\nfrancotirador\nagruparse\ndefinitiva lista\ndefinitiva casi lista\ncambio de héroe\naliado caído\neliminación\nracha\nretirada\nrisas\ngritos de dolor\nesfuerzo\nburla",
+   "accept": false
+  },
+  {
+   "id": "d09",
+   "lang": "en",
+   "message": "add these videos",
+   "text": "https://www.youtube.com/watch?v=aaaaaaaaaa1\nhttps://www.youtube.com/watch?v=aaaaaaaaaa2\nhttps://www.youtube.com/watch?v=aaaaaaaaaa3",
+   "accept": false
+  },
+  {
+   "id": "d10",
+   "lang": "es",
+   "message": "resúmeme este cuento",
+   "text": "Había una vez un rey que tenía tres hijas.\nLa mayor era muy lista.\nLa mediana cantaba.\nLa pequeña se escapó con un dragón.\nY fueron felices.",
+   "accept": false
+  },
+  {
+   "id": "d11",
+   "lang": "es",
+   "message": "hazme las categorías de esta lista",
+   "text": "saludo\ngracias\nnecesito curación\nrecargando\nenemigo a la vista\nfrancotirador\nagruparse\ndefinitiva lista\ndefinitiva casi lista\ncambio de héroe\naliado caído\neliminación\nracha\nretirada\nrisas\ngritos de dolor\nesfuerzo\nburla",
+   "accept": true
+  },
+  {
+   "id": "d12",
+   "lang": "en",
+   "message": "",
+   "text": "[19:02:11] ERROR ffmpeg exited with code 1\n[19:02:11] Input #0, matroska, from 'S01E07.mkv'\n[19:02:11] Stream #0:0: Video: hevc\n[19:02:11] Output file does not contain any stream\n[19:02:12] extraction failed",
+   "accept": false
+  }
+ ]
+}
