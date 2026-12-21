@@ -18,4 +18,8 @@
     <ProjectReference Include="..\..\src\CrossVoiceClipper.Engine\CrossVoiceClipper.Engine.csproj" />
     <ProjectReference Include="..\..\src\CrossVoiceClipper.Host\CrossVoiceClipper.Host.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- M8: the measurement's requests, for the check of the language each one is written in (D262). -->
+    <None Include="..\..\research\m8-assistant\*.json" Link="Fixtures\m8-assistant\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

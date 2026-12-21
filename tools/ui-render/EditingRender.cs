@@ -57,6 +57,74 @@ sealed partial class Renderer
         return _problems.Count == 0 ? 0 : 1;
     }
 
+    /// <summary>The playhead goes with a trimmed edge, «Escuchar» plays from it, also after it has played once, the clock moves with the sound,
+    /// and an end moved while it sounds is where it stops. The audio is silence: nothing is heard while this runs.</summary>
+    async Task CheckPlayheadAsync(LibraryViewModel library, ClipDetail detail, string language)
+    {
+        void Check(bool right, string what) { if (!right) _problems.Add($"playhead ({language}): {what}"); }
+        var asked = new List<long>();
+        var copy = library.CopyAudio;
+        library.CopyAudio = (_, start, length, _) =>
+        {
+            lock (asked) asked.Add(start);
+            return Task.FromResult(new byte[length * PcmPlayer.Rate / 1000 * 2]);
+        };
+        async Task<long> ListenAsync()
+        {
+            lock (asked) asked.Clear();
+            detail.PlayCommand.Execute(null);
+            for (var i = 0; i < 40 && detail.Position <= detail.RangeStart; i++) await Settle(25);
+            lock (asked) return asked.Count > 0 ? asked[0] : -1;
+        }
+        detail.IsClipView = true;
+        await Settle(300);
+        detail.RangeStart = 200;
+        Check(detail.Position == 200, $"at {detail.Position} after the start moved to 200");
+        detail.Position = 500;
+        detail.RangeStart = 300;
+        Check(detail.Position == 500, $"at {detail.Position}, put at 500 and still inside");
+        detail.RangeStart = 600;
+        Check(detail.Position == 600, $"at {detail.Position} after the start passed it, at 600");
+        detail.Position = detail.RangeEnd - 100;
+        detail.RangeEnd -= 200;
+        Check(detail.Position == 600, $"at {detail.Position} after the end left it outside");
+
+        var clock = 0;
+        void Heard(object? _, System.ComponentModel.PropertyChangedEventArgs e) { if (e.PropertyName == nameof(ClipDetail.TimeText)) clock++; }
+        detail.PropertyChanged += Heard;
+        var from = await ListenAsync();
+        detail.PropertyChanged -= Heard;
+        Check(from == detail.ViewStart + 600, $"«Escuchar» asked for {from - detail.ViewStart}, not for 600");
+        Check(detail.Position > 600, "it does not move while it plays");
+        Check(clock > 0, "the clock does not move while it plays");
+        detail.PlayCommand.Execute(null);
+        Check(detail.Position == 600, $"at {detail.Position} after stopping, not back at 600");
+        detail.RangeStart = 800;
+        Check(detail.Position == 800, $"at {detail.Position} after a second trim to 800");
+        from = await ListenAsync();
+        Check(from == detail.ViewStart + 800, $"after a second trim «Escuchar» asked for {from - detail.ViewStart}, not for 800");
+
+        // The end moved while it sounds: it stops there, with most of what it was going to play left.
+        var left = detail.RangeEnd - detail.Position;
+        var watch = Stopwatch.StartNew();
+        detail.RangeEnd = Math.Max(detail.Position, detail.RangeStart) + 200;
+        while (detail.IsPlaying && watch.ElapsedMilliseconds < left + 2000) await Settle(20);
+        Check(left > 700 && watch.ElapsedMilliseconds < left - 200, $"the end moved while it sounds stopped it after {watch.ElapsedMilliseconds} ms of {left}");
+        Check(detail.Position == 800, $"at {detail.Position} after the moved end, not back at 800");
+
+        // Put outside on purpose, to hear the context before the clip, it stays.
+        detail.IsContextView = true;
+        await Settle(300);
+        detail.Position = 100;
+        detail.RangeStart += 100;
+        Check(detail.Position == 100, $"at {detail.Position}, put at 100 in the context");
+        detail.IsClipView = true;
+        detail.DiscardCommand.Execute(null);
+        library.CopyAudio = copy;
+        await Settle(300);
+        Check(detail.Position == 0, $"at {detail.Position} after «Descartar los cambios»");
+    }
+
     async Task ShootEditorAsync(string language, Guid id)
     {
         var project = await ProjectTabAsync(id, p => p.IsLibraryTab = true);
@@ -124,6 +192,8 @@ sealed partial class Renderer
         await Settle(300);
         drafted.DiscardCommand.Execute(null);
         await Settle(300);
+
+        await CheckPlayheadAsync(library, drafted, language);
 
         // Review 3: a laugh whose character is only proposed asks for it before approving (D102).
         library.Selected = library.Rows.First(r => r.Dto.Kind == ClipKind.Sound && r.Dto.VoiceProposed);

@@ -1,0 +1,179 @@
+namespace CrossVoiceClipper.Engine.Contracts;
+
+/// <summary>What the assistant may do (D256, sheet 198): only answer, ask before each action, or do by itself what «Deshacer» takes back.</summary>
+public static class AssistantModes
+{
+    public const string Off = "off";
+    public const string Ask = "ask";
+    public const string Auto = "auto";
+}
+
+/// <summary>The kinds of value in one of the assistant's texts, so each client writes it as it writes the rest: a name, a category's name
+/// (in its own type), a number, a counted noun («.One», «.Other» of <see cref="AssistantValueDto.Unit"/>), bytes, seconds, a date,
+/// another text of the catalogs, or a page's name, which is always the interface's: it is what I see on the screen.</summary>
+public static class AssistantValueKinds
+{
+    public const string Text = "text";
+    public const string Code = "code";
+    public const string Number = "number";
+    public const string Count = "count";
+    public const string Bytes = "bytes";
+    public const string Seconds = "seconds";
+    public const string Date = "date";
+    public const string Key = "key";
+    public const string Page = "page";
+}
+
+public sealed record AssistantValueDto(string Kind, string Text, string? Unit = null);
+
+/// <summary>A sentence of Clipper's in the assistant: a key of the catalogs and its values. With <see cref="Count"/> the key is the counted
+/// form's («.One», «.Other»). The Engine decides what is said; the words are the catalogs'.</summary>
+public sealed record AssistantTextDto(string Key, IReadOnlyDictionary<string, AssistantValueDto>? Values = null, int? Count = null);
+
+/// <summary>A place in Clipper a link of the assistant opens: a page (<see cref="AssistantPages"/>), and in the Library its filters.</summary>
+public sealed record AssistantPlaceDto(string Page, Guid? ProjectId = null, ClipState? State = null, Guid? VoiceId = null, string? CategoryId = null,
+    string? Search = null, bool Coverage = false, bool AddSource = false);
+
+public static class AssistantPages
+{
+    public const string Projects = "projects";
+    public const string Categories = "categories";
+    public const string Models = "models";
+    public const string ExportProfiles = "exportProfiles";
+    public const string Settings = "settings";
+    public const string Issues = "issues";
+    public const string Summary = "summary";
+    public const string Sources = "sources";
+    public const string Voices = "voices";
+    public const string Extraction = "extraction";
+    public const string Library = "library";
+    public const string Composer = "composer";
+    public const string Export = "export";
+    public const string ProjectSettings = "projectSettings";
+}
+
+public sealed record AssistantLinkDto(AssistantTextDto Text, AssistantPlaceDto Place);
+
+/// <summary>One figure of a table: what it is and how much, both Clipper's.</summary>
+public sealed record AssistantFigureDto(AssistantTextDto Name, AssistantTextDto Value, bool Empty = false);
+
+/// <summary>The figures under an answer, read by the Engine at that moment (D255): a heading, a grid of small counts or a list.</summary>
+public sealed record AssistantFiguresDto(AssistantTextDto? Heading, IReadOnlyList<AssistantFigureDto> Cells, IReadOnlyList<AssistantFigureDto> Rows,
+    IReadOnlyList<AssistantLinkDto> Links);
+
+public enum AssistantStepState
+{
+    /// <summary>On its card, until I press.</summary>
+    Waiting,
+    /// <summary>Left unmarked in the plan, or the card was dismissed.</summary>
+    Skipped,
+    Running,
+    Done,
+    Undone,
+    Failed,
+    /// <summary>What it was about changed since it was proposed, so nothing was done.</summary>
+    Changed,
+}
+
+/// <summary>A clip on a card (203 A): marked at first, with what it says.</summary>
+public sealed record AssistantClipDto(string Id, string Text, string? Translation, long DurationMs, string? VoiceName, string? CategoryName);
+
+/// <summary>An action on a card: Clipper's own words for what it would do (<see cref="Title"/>, <see cref="Details"/>), its button, and
+/// once done what it did. <see cref="Percent"/> and <see cref="Progress"/> while it runs; <see cref="Note"/> says why «Deshacer» could not;
+/// <see cref="Error"/> is a typed error code.</summary>
+public sealed record AssistantStepDto(
+    Guid Id,
+    string Action,
+    AssistantStepState State,
+    AssistantTextDto Title,
+    IReadOnlyList<AssistantTextDto> Details,
+    AssistantTextDto Button,
+    IReadOnlyList<AssistantClipDto>? Clips,
+    bool CanUndo,
+    bool CanStop,
+    AssistantTextDto? Progress,
+    int? Percent,
+    AssistantTextDto? Note,
+    string? Error,
+    IReadOnlyDictionary<string, string>? ErrorArgs,
+    AssistantLinkDto? Link);
+
+/// <summary>A card (196 B, 203 A, 204): one action, a plan of several, or a deletion, which is always alone. <see cref="Open"/> until it is
+/// used or dismissed: it works once.</summary>
+public sealed record AssistantCardDto(Guid Id, bool Deletes, bool Open, Guid? ProjectId, IReadOnlyList<AssistantStepDto> Steps);
+
+/// <summary>The kinds of line of a text of the guide or of the model's (M7.1): a paragraph, an item of a list, a numbered step, a heading and a line of code.</summary>
+public static class AssistantLineKinds
+{
+    public const string Text = "text";
+    public const string Item = "item";
+    public const string Step = "step";
+    public const string Head = "head";
+    public const string Code = "code";
+}
+
+/// <summary>How a piece of a line is written: as the rest, in bold (a name on the screen) or as code (a category, a file's name).</summary>
+public static class AssistantSpanStyles
+{
+    public const string Plain = "";
+    public const string Bold = "bold";
+    public const string Code = "code";
+}
+
+public sealed record AssistantSpanDto(string Text, string Style = AssistantSpanStyles.Plain);
+
+/// <summary>A line of the guide or of the model's words: its kind, its pieces, a step's number and how deep it is inside another list.</summary>
+public sealed record AssistantLineDto(string Kind, IReadOnlyList<AssistantSpanDto> Spans, string? Mark = null, int Level = 0);
+
+/// <summary>A section of the guide to unfold in the conversation (205 B), by its id, with its page and heading.</summary>
+public sealed record AssistantGuideLinkDto(string Id, string Page, string Heading);
+
+/// <summary>Sections of the guide (199, 206): the ones an answer used, or, with <see cref="Found"/>, the ones the search found, before the model answers or without one.</summary>
+public sealed record AssistantGuideDto(bool Found, IReadOnlyList<AssistantGuideLinkDto> Links);
+
+/// <summary>A section of the guide as it is read, in the language asked, its buttons named as on the screen.</summary>
+public sealed record AssistantGuideSectionDto(string Id, string Page, string Heading, IReadOnlyList<AssistantLineDto> Lines);
+
+/// <summary>A piece of an answer, one of: Clipper's sentence, the model's words as lines, the figures, a link, a card, the notice that there is no language
+/// model, sections of the guide, or a small note of Clipper's about the answer.</summary>
+public sealed record AssistantBlockDto(AssistantTextDto? Text = null, IReadOnlyList<AssistantLineDto>? Lines = null, AssistantFiguresDto? Figures = null,
+    AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null);
+
+public enum AssistantTurnState
+{
+    /// <summary>Waiting for the extraction's request going on (199).</summary>
+    Waiting,
+    /// <summary>The model is being loaded.</summary>
+    Loading,
+    Answering,
+    /// <summary>The answer is being written: what is ready of it is already in the turn's blocks (206).</summary>
+    Writing,
+    Done,
+    /// <summary>Stopped by hand; with blocks, what it had written stays.</summary>
+    Cancelled,
+    /// <summary>No answer; why in <see cref="AssistantTurnDto.ErrorReason"/>: "time", "llm", "unreadable", "load", "project" or "other".</summary>
+    Failed,
+}
+
+/// <summary>A question and its answer. <see cref="Go"/> is a page to open at once, for a request that only opens or filters. <see cref="Language"/> is
+/// the one it was written in ("es", "en"): everything of the answer is said in it (D262).</summary>
+public sealed record AssistantTurnDto(Guid Id, Guid? ProjectId, string? ProjectName, string Question, AssistantTurnState State, DateTimeOffset AskedUtc,
+    IReadOnlyList<AssistantBlockDto> Blocks, string? ErrorReason = null, AssistantPlaceDto? Go = null, string Language = Languages.English);
+
+public sealed record AssistantConversationDto(Guid Id, IReadOnlyList<AssistantTurnDto> Turns);
+
+/// <summary>The assistant before any question: its permission, the ones the active model can have, and the model, or why it cannot be asked
+/// ("noModels", "llmUnsupported", "llmMemory", "llmFailed").</summary>
+public sealed record AssistantDto(string Mode, IReadOnlyList<string> Modes, string? Model, string? Blocked, int QuestionMaxChars);
+
+/// <summary>A question, with where I am: the project shown, the page (<see cref="AssistantPages"/>) and the clip open in the Library. <see cref="Browser"/> is the
+/// Host's own word: whether it came from a tab.</summary>
+public sealed record AssistantAskRequest(string Question, Guid? ProjectId = null, string? Page = null, string? ClipId = null, bool Browser = false);
+
+public sealed record AssistantModeRequest(string Mode);
+
+/// <summary>A step left marked, and the clips left marked on it (null for all of them, or when it lists none).</summary>
+public sealed record AssistantMarkDto(Guid Step, IReadOnlyList<string>? Clips = null);
+
+/// <summary>A card's button: the steps left marked, each with its own clips; null for the whole card.</summary>
+public sealed record AssistantRunRequest(IReadOnlyList<AssistantMarkDto>? Steps = null);

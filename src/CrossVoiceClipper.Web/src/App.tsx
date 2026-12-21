@@ -26,6 +26,8 @@ import { ProjectPage } from './project/Project';
 import { ExportProfiles } from './exports/ExportProfiles';
 import { Issues } from './issues/Issues';
 import { IssuesSeenKey, issuesSeen, markIssuesSeen } from './issues/text';
+import { Assistant } from './assistant/Assistant';
+import { askPlace, assistant, dropPlace } from './assistant/model';
 
 export type Page = 'loading' | 'first-start' | 'first-start-models' | 'first-start-templates' | 'projects' | 'models' | 'categories' | 'exports' | 'settings' | 'issues' | 'project';
 
@@ -82,7 +84,7 @@ export function useShell(): Shell {
 // N2 (D212) adds the phrase composer's general tips to the same rotation; «Tip.Composer.Editor» and «Tip.Composer.NoCategory» belong to one
 // screen each and are not shown elsewhere. D235 adds the Sources tab's filter and selection (170 C).
 const TipKeys = ['Tip.2', 'Tip.3', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8', 'Tip.9', 'Tip.10', 'Tip.11', 'Tip.12', 'Tip.13', 'Tip.14', 'Tip.15', 'Tip.16',
-  'Tip.Composer.Extraction', 'Tip.Composer.Library', 'Tip.Composer.Coverage', 'Tip.Composer.Tab', 'Tip.Composer.Inventory', 'Tip.Sources.Gone'];
+  'Tip.Composer.Extraction', 'Tip.Composer.Library', 'Tip.Composer.Coverage', 'Tip.Composer.Tab', 'Tip.Composer.Inventory', 'Tip.Sources.Gone', 'Tip.Assistant.Open', 'Tip.Assistant.Width'];
 
 /** How long after the first page a tab asks for the version notice, as the Desktop's UpdateDelay (D138 point 11). */
 const UpdateDelay = 4000;
@@ -147,7 +149,7 @@ export function App() {
   where.current = { page, projectId };
   const handoff = useRef<string | null>(null);
   const templateHandoff = useCallback(() => handoff.current, []);
-  const go = useCallback((next: Page, project: string | null = null, force = false, template: string | null = null) => {
+  const go = useCallback((next: Page, project: string | null = null, force = false, template: string | null = null, kept?: () => void) => {
     // The page already shown stays as it is, without asking (review of L3.7).
     if (!force && where.current.page === next && where.current.projectId === project) return;
     const show = () => {
@@ -160,7 +162,7 @@ export function App() {
     };
     // L3.5: a clip's draft asks first (the Desktop's LeaveThenAsync).
     const guard = force ? null : leaveGuard.current;
-    if (guard) void guard().then(leave => { if (leave) show(); });
+    if (guard) void guard().then(leave => { if (leave) show(); else kept?.(); });
     else show();
   }, []);
 
@@ -281,6 +283,22 @@ export function App() {
     setFirstStart,
   }), [page, go, templateHandoff, showError, places, firstStart]);
 
+  // M8: the assistant knows where I am, and opens the pages it is asked for (a project's tab waits for its page).
+  useEffect(() => {
+    assistant.setWhere(page === 'project' ? { projectId, projectName } : { page: page === 'exports' ? 'exportProfiles' : page, projectId: null, projectName: null, clipId: null });
+  }, [page, projectId, projectName]);
+  useEffect(() => {
+    assistant.onGo = place => {
+      const pages: Record<string, Page> = { projects: 'projects', categories: 'categories', models: 'models', exportProfiles: 'exports', settings: 'settings', issues: 'issues' };
+      const next = pages[place.page];
+      if (next) { go(next); return; }
+      if (!place.projectId) return;
+      askPlace(place);
+      if (where.current.page !== 'project' || where.current.projectId?.toLowerCase() !== place.projectId.toLowerCase()) go('project', place.projectId.toLowerCase(), false, null, dropPlace);
+    };
+    return () => { assistant.onGo = null; };
+  }, [go]);
+
   const firstStarting = page === 'first-start' || page === 'first-start-models' || page === 'first-start-templates';
   const navEnabled = !firstStarting && page !== 'loading';
   const offer = !offerAnswered && navEnabled && connection.state === 'online' && !startError ? models.offer : null;
@@ -377,6 +395,7 @@ export function App() {
             )}
             {content}
           </main>
+          {navEnabled && connection.state !== 'closed' && !startError && <Assistant />}
         </div>
         {offer && (
           <OfferDialog offer={offer}

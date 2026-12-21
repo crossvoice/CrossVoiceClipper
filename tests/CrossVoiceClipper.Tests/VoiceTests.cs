@@ -139,10 +139,14 @@ static class VoiceTests
         readonly ISoundDetector? _sounds;
         /// <summary>D234: the style worker, off unless a test asks for it.</summary>
         readonly bool _style;
+        /// <summary>M8: the assistant with a fake language model.</summary>
+        readonly AssistantOptions? _assistant;
 
-        public World(bool open = true, IVoicePreparer? preparer = null, ExtractionOptions? extraction = null, ISoundDetector? sounds = null, bool style = false)
+        public World(bool open = true, IVoicePreparer? preparer = null, ExtractionOptions? extraction = null, ISoundDetector? sounds = null, bool style = false,
+            AssistantOptions? assistant = null)
         {
             _extraction = extraction;
+            _assistant = assistant;
             _sounds = sounds;
             _style = style;
             Bin = new FakeRecycleBin(Temp.Sub("bin"));
@@ -168,6 +172,7 @@ static class VoiceTests
                 Voices = new VoicesOptions { Preparer = preparer ?? Preparer, RetryDelay = TimeSpan.FromMilliseconds(50), SoundDetector = _sounds, StyleBackfill = _style },
                 Extraction = _extraction ?? new ExtractionOptions(),
                 Exports = new ExportOptions { Encoder = Encoder, DefaultFolder = Temp.Sub("Exportaciones") },
+                Assistant = _assistant ?? new AssistantOptions(),
             });
             engine.EventRaised += e => { lock (Events) Events.Add(e); };
             return engine;

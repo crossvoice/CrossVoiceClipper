@@ -21,6 +21,9 @@ export type DraftHost = {
   nextToJoin: (clip: ClipDto, draftStart: number) => JoinCheck;
   /** What is shown changed: its waveform is read again (from the master or the copy). */
   viewChanged: (draft: ClipDraft) => void;
+  /** The clip sounds now, from the table or from the editor; and stopping it. */
+  playing: () => boolean;
+  stop: () => void;
   changed: () => void;
 };
 
@@ -51,6 +54,8 @@ export class ClipDraft {
   private initialVoice: string | null = null;
   private initialCategory: string | null = null;
   private playedFrom = 0;
+  /** The end was moved while it sounds: it stops there (followEdges). */
+  private stopAtEnd = false;
 
   constructor(clip: ClipDto, private readonly host: DraftHost) {
     this.clip = clip;
@@ -112,7 +117,9 @@ export class ClipDraft {
   setRangeStart(value: number) {
     const start = Math.min(Math.max(this.viewStart + value, 0), this.end - MinFragmentMs);
     if (start === this.start) return;
+    const before = this.start;
     this.start = start;
+    this.followEdges(before, this.end);
     this.rebuild();
   }
 
@@ -120,7 +127,9 @@ export class ClipDraft {
     let end = Math.max(this.start + MinFragmentMs, this.viewStart + value);
     if (this.joined) end = Math.max(end, this.joined.startMs + MinFragmentMs);
     if (end === this.end) return;
+    const before = this.end;
     this.end = end;
+    this.followEdges(this.start, before);
     this.rebuild();
   }
 
@@ -136,6 +145,16 @@ export class ClipDraft {
     if (next === this.position) return;
     this.position = next;
     this.host.changed();
+  }
+
+  /** The playhead goes with the clip's edges, given as they were: at the start it stays at the start, and one that an edge leaves outside goes
+   * back to it. One put outside on purpose, to hear the context, stays. While it sounds the sound goes on, up to where the end is now. */
+  private followEdges(start: number, end: number) {
+    const follow = (at: number) => (at === start || (at > start && at < this.start) || (at < end && at >= this.end) ? this.start : at);
+    const now = this.viewStart + this.position;
+    this.playedFrom = follow(this.playedFrom);
+    if (!this.host.playing()) this.position = Math.min(Math.max(follow(now) - this.viewStart, 0), this.viewDuration);
+    else if (this.end !== end && now < end) this.stopAtEnd = true;
   }
 
   /** «0,8 / 2,9 s»: where the playhead is in the clip, and how long the clip is now. */
@@ -232,6 +251,7 @@ export class ClipDraft {
   get joinedText() { return this.joined ? tf('Clips.Edit.Joined', { text: title(this.joined) }) : ''; }
 
   toggleJoin() {
+    const before = this.end;
     if (this.joined) {
       this.joined = null;
       this.end = Math.min(this.end, this.clip.endMs);
@@ -242,6 +262,7 @@ export class ClipDraft {
       this.joined = next;
       this.end = Math.max(this.end, next.endMs);
     }
+    this.followEdges(this.start, before);
     this.view();
     this.rebuild();
   }
@@ -363,15 +384,15 @@ export class ClipDraft {
 
   // ------------------------------------------------------------------ playback
 
-  /** What «Escuchar» plays: the master while nothing changed and no context shows; otherwise the audio copy from the playhead when it
-   * was moved, to the end of the clip (or of what is shown when the playhead is past it). */
+  /** What «Escuchar» plays: the master while nothing changed and no context shows; otherwise the audio copy from the playhead to
+   * the end of the clip (or of what is shown when the playhead is past it). */
   playRange(): { master: true } | { master: false; from: number; to: number } {
     if (!this.context && !this.audioChanged) {
       this.playedFrom = this.viewStart;
       return { master: true };
     }
     const at = this.viewStart + this.position;
-    const from = at >= this.viewStart && at < this.viewEnd && at !== this.clip.startMs ? at : this.start;
+    const from = at >= this.viewStart && at < this.viewEnd ? at : this.start;
     const to = from < this.end ? this.end : this.viewEnd;
     this.playedFrom = from;
     return { master: false, from, to };
@@ -381,10 +402,16 @@ export class ClipDraft {
   masterPlayed() { this.playedFrom = this.clip.startMs; }
 
   /** The player's position: absolute in the copy for the copy, from the master's start for the master. */
-  playhead(positionMs: number, fromCopy: boolean) { this.setPosition((fromCopy ? positionMs : this.clip.startMs + positionMs) - this.viewStart); }
+  playhead(positionMs: number, fromCopy: boolean) {
+    this.setPosition((fromCopy ? positionMs : this.clip.startMs + positionMs) - this.viewStart);
+    if (this.stopAtEnd && this.viewStart + this.position >= this.end) this.host.stop();
+  }
 
   /** Playback ended or stopped: the playhead goes back to where it started. */
-  played() { this.setPosition(this.playedFrom - this.viewStart); }
+  played() {
+    this.stopAtEnd = false;
+    this.setPosition(this.playedFrom - this.viewStart);
+  }
 
   // ------------------------------------------------------------------ refresh
 

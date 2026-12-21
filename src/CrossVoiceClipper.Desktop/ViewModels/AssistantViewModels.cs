@@ -1,0 +1,897 @@
+using System.Collections.ObjectModel;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Services;
+using CrossVoiceClipper.Desktop.Ui;
+using CrossVoiceClipper.Engine.Client;
+using CrossVoiceClipper.Engine.Contracts;
+
+namespace CrossVoiceClipper.Desktop.ViewModels;
+
+/// <summary>M8 with M7.2 (D255, D256): the assistant, a panel on the right of every page. 194 A: closed, a tab on the right edge; Ctrl + J
+/// opens and closes it. 195: it pushes the page, its left edge is dragged with the mouse, a double click goes back to 460 pixels, and in a
+/// narrow window it opens over the page. One conversation, kept by the Host until «+» or until Clipper closes; what a question says about
+/// where I am comes from the page shown, and a request that only opens or filters comes back as a place.</summary>
+public sealed class AssistantViewModel : ObservableObject
+{
+    /// <summary>195: its smallest width, the usual one a double click goes back to, and what the page keeps for itself, which is what it has
+    /// in the smallest window (1180 pixels with the 180 of the navigation).</summary>
+    public const double MinWidth = 360, UsualWidth = 460, PageMinWidth = 1000, RailWidth = 46;
+    const string WidthKey = "assistantWidth";
+
+    readonly ShellViewModel _shell;
+    readonly DispatcherTimer _clock;
+    readonly PcmPlayer _player = new();
+    readonly HashSet<Guid> _went = [];
+    Guid _id = Guid.NewGuid();
+    AssistantConversationDto? _talk;
+    AssistantDto? _info;
+    ApiErrorDto? _error;
+    AssistantClip? _playing;
+    double _width = Math.Max(MinWidth, DesktopPreferences.ReadNumber(WidthKey) ?? UsualWidth);
+    double _room = 1420;
+    bool _open;
+    // The panel just opened: a page asked for while it was closed is not opened now, its link is there.
+    bool _opened;
+    bool _sending;
+    bool _menu;
+    string _text = "";
+    int _ticket;
+
+    public AssistantViewModel(ShellViewModel shell) : base(followLanguage: true)
+    {
+        _shell = shell;
+        AudioSource = (project, clip, start, length, stop) => shell.Client.ClipAudioAsync(project, clip, start, length, stop);
+        ToggleCommand = new RelayCommand(() => IsOpen = !IsOpen, () => IsAvailable);
+        NewCommand = new RelayCommand(StartNew);
+        SendCommand = new RelayCommand(() => _ = SendAsync(null), () => CanSend);
+        CancelCommand = new RelayCommand(() => _ = ActAsync(ct => _shell.Client.CancelAssistantAsync(_id, ct)));
+        ExampleCommand = new RelayCommand(text => _ = SendAsync(text as string), _ => !IsBusy);
+        MenuCommand = new RelayCommand(() => IsMenuOpen = !IsMenuOpen, () => _info is not null);
+        ModelsCommand = new RelayCommand(() => _ = GoAsync(new AssistantPlaceDto(AssistantPages.Models)));
+        _player.Ended += () => SetPlaying(null);
+        _player.Failed += _ => SetPlaying(null);
+        // 199: the seconds the model has been loading.
+        _clock = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        _clock.Tick += (_, _) => Turns.LastOrDefault()?.Tick();
+    }
+
+    /// <summary>Where a clip's samples come from; the off-screen renders give synthetic ones.</summary>
+    public Func<Guid, string, long, long, CancellationToken, Task<byte[]>> AudioSource { get; set; }
+
+    public ObservableCollection<AssistantTurn> Turns { get; } = [];
+    public ICommand ToggleCommand { get; }
+    public ICommand NewCommand { get; }
+    public ICommand SendCommand { get; }
+    public ICommand CancelCommand { get; }
+    public ICommand ExampleCommand { get; }
+    public ICommand MenuCommand { get; }
+    public ICommand ModelsCommand { get; }
+
+    /// <summary>The box where I write takes the keyboard.</summary>
+    public event Action? FocusRequested;
+    /// <summary>A question was added: the conversation goes to its end.</summary>
+    public event Action? QuestionAdded;
+    /// <summary>A section of the guide was unfolded: it is read from its start, so the conversation stays where it is.</summary>
+    public event Action? SectionOpened;
+    public void OnSectionOpened() => SectionOpened?.Invoke();
+
+    // ------------------------------------------------------------------ the panel
+
+    /// <summary>There is no assistant while the first start asks its questions.</summary>
+    public bool IsAvailable => _shell.NavigationEnabled;
+
+    public bool IsOpen
+    {
+        get => _open;
+        set
+        {
+            if (!Set(ref _open, value)) return;
+            RaisePanel();
+            _ = TellAsync();
+            if (value)
+            {
+                _opened = true;
+                FocusRequested?.Invoke();
+                _ = RefreshAsync();
+            }
+            else
+            {
+                IsMenuOpen = false;
+                StopClip();
+            }
+        }
+    }
+
+    public bool ShowTab => IsAvailable && !_open;
+    public bool ShowPanel => IsAvailable && _open;
+
+    /// <summary>The widest the panel can be while the page keeps its own minimum.</summary>
+    double Widest => IsOver ? Math.Max(MinWidth, _room - RailWidth) : _room - PageMinWidth;
+    /// <summary>195: with no room beside the page, the panel opens over it.</summary>
+    public bool IsOver => _room - PageMinWidth < MinWidth;
+    public double PanelWidth => Math.Clamp(_width, MinWidth, Math.Max(MinWidth, Widest));
+    /// <summary>What the panel or its tab takes from the page.</summary>
+    public double ReservedWidth => !IsAvailable ? 0 : !_open ? RailWidth : IsOver ? 0 : PanelWidth;
+    public double BubbleWidth => (PanelWidth - 36) * 0.86;
+    public string WidthText => Loc.Format("Assistant.Width.Pixels", ("width", Math.Round(PanelWidth).ToString("N0", Loc.Instance.Culture)));
+
+    /// <summary>The width beside the navigation, for the page and the panel.</summary>
+    public void SetRoom(double room)
+    {
+        if (room <= 0 || Math.Abs(room - _room) < 0.5) return;
+        _room = room;
+        RaisePanel();
+    }
+
+    public void SetWidth(double width, bool keep)
+    {
+        _width = Math.Round(Math.Clamp(width, MinWidth, Math.Max(MinWidth, Widest)));
+        if (keep) DesktopPreferences.WriteNumber(WidthKey, _width);
+        RaisePanel();
+    }
+
+    /// <summary>The usual width, also for a wider window than this one.</summary>
+    public void ResetWidth()
+    {
+        _width = UsualWidth;
+        DesktopPreferences.WriteNumber(WidthKey, _width);
+        RaisePanel();
+    }
+
+    void RaisePanel()
+    {
+        foreach (var name in new[] { nameof(ShowTab), nameof(ShowPanel), nameof(IsOver), nameof(PanelWidth), nameof(ReservedWidth), nameof(BubbleWidth), nameof(WidthText) }) Raise(name);
+    }
+
+    /// <summary>The first start began or ended.</summary>
+    public void OnNavigationChanged()
+    {
+        Raise(nameof(IsAvailable));
+        RaisePanel();
+    }
+
+    /// <summary>Tells the Host whether the panel is open: closed, a model loaded only for questions leaves the memory.</summary>
+    async Task TellAsync()
+    {
+        try { await (_open ? _shell.Client.OpenAssistantAsync() : _shell.Client.CloseAssistantAsync()); }
+        catch (HostApiException) { }
+    }
+
+    // ------------------------------------------------------------------ where I am
+
+    ProjectViewModel? Project => _shell.Page as ProjectViewModel;
+    public bool InProject => Project is not null;
+    public string ScopeText => Project is { } project ? project.Item.Name : Loc.Text("Assistant.Scope.All");
+    public Geometry ScopeIcon => InProject ? Icons.Folder : Icons.Grid;
+    public string EmptyText => Project is { } project ? Loc.Format("Assistant.Empty.Project", ("project", project.Item.Name)) : Loc.Text("Assistant.Empty.All");
+    public IReadOnlyList<string> Examples => (InProject ? new[] { "Example1", "Example2", "Example3", "Example6" } : ["Example7", "Example4", "Example5"]).Select(e => Loc.Text("Assistant.Empty." + e)).ToList();
+
+    /// <summary>The page changed, or the project's name did.</summary>
+    public void OnPlaceChanged()
+    {
+        foreach (var name in new[] { nameof(InProject), nameof(ScopeText), nameof(ScopeIcon), nameof(EmptyText), nameof(Examples) }) Raise(name);
+        // A card is used in the project it was made for.
+        foreach (var turn in Turns) turn.RefreshCards();
+        StopClip();
+    }
+
+    public Guid? ProjectId => Project?.Item.Id;
+
+    /// <summary>The page's name in the assistant's own words, for its question.</summary>
+    string PageName => _shell.Page switch
+    {
+        CategoriesPageViewModel => AssistantPages.Categories,
+        ModelsPageViewModel => AssistantPages.Models,
+        ExportProfilesPageViewModel => AssistantPages.ExportProfiles,
+        SettingsViewModel => AssistantPages.Settings,
+        ProjectViewModel project => project.Tab switch
+        {
+            ProjectTab.Summary => AssistantPages.Summary,
+            ProjectTab.Voices => AssistantPages.Voices,
+            ProjectTab.Extraction => AssistantPages.Extraction,
+            ProjectTab.Library => AssistantPages.Library,
+            ProjectTab.Composer => AssistantPages.Composer,
+            ProjectTab.Export => AssistantPages.Export,
+            ProjectTab.Settings => AssistantPages.ProjectSettings,
+            _ => AssistantPages.Sources,
+        },
+        _ => AssistantPages.Projects,
+    };
+
+    string? ClipId => Project is { IsLibraryTab: true, Library.IsClipsView: true } project ? project.Library.Selected?.Id : null;
+
+    public Task GoAsync(AssistantPlaceDto place) => _shell.GoToAsync(place);
+
+    /// <summary>A section of the guide in the language of the answer that links it.</summary>
+    public Task<AssistantGuideSectionDto> SectionAsync(string id, string language) => _shell.Client.GetGuideSectionAsync(id, language);
+
+    // ------------------------------------------------------------------ the conversation
+
+    public bool HasTurns => Turns.Count > 0;
+
+    public string Text
+    {
+        get => _text;
+        set
+        {
+            if (!Set(ref _text, value ?? "")) return;
+            SetError(null);
+            RaiseSending();
+        }
+    }
+
+    int Over => Math.Max(0, _text.Trim().Length - (_info?.QuestionMaxChars ?? 1200));
+    public string OverText => Over > 0 ? Loc.Format("Assistant.TooLong", ("count", Over.ToString("N0", Loc.Instance.Culture))) : "";
+    public bool IsBusy => _sending || Turns.LastOrDefault()?.IsWaiting == true;
+    public bool CanSend => !IsBusy && _text.Trim().Length > 0 && Over == 0;
+
+    void RaiseSending()
+    {
+        foreach (var name in new[] { nameof(OverText), nameof(IsBusy), nameof(CanSend) }) Raise(name);
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    public string ErrorText => _error is null ? "" : $"{Display.ErrorTitle(_error.Code, _error.Args)}. {Display.ErrorHelp(_error.Code, _error.Args)}";
+
+    void SetError(ApiErrorDto? error)
+    {
+        if (ReferenceEquals(_error, error)) return;
+        _error = error;
+        Raise(nameof(ErrorText));
+    }
+
+    public async Task RefreshAsync()
+    {
+        var ticket = ++_ticket;
+        try
+        {
+            var info = await _shell.Client.GetAssistantAsync();
+            var talk = await _shell.Client.GetAssistantConversationAsync(_id);
+            if (ticket != _ticket) return;
+            SetInfo(info);
+            if (_opened)
+                foreach (var turn in talk.Turns.Where(t => t.State is not (AssistantTurnState.Waiting or AssistantTurnState.Loading or AssistantTurnState.Answering or AssistantTurnState.Writing))) _went.Add(turn.Id);
+            _opened = false;
+            Apply(talk);
+        }
+        catch (HostApiException) { }
+    }
+
+    /// <summary>«assistant.changed»: this conversation moved, or any may have.</summary>
+    public void OnChanged(string? conversation)
+    {
+        if (!_open || conversation is { Length: > 0 } && conversation != _id.ToString("D")) return;
+        _ = RefreshAsync();
+    }
+
+    /// <summary>The model in use, or that there is one, changes what the panel says at its foot.</summary>
+    public void OnModelsChanged()
+    {
+        if (_open) _ = RefreshAsync();
+    }
+
+    /// <summary>The Host answers again: a new one knows neither the panel nor the conversation.</summary>
+    public void OnHostBack()
+    {
+        if (!_open) return;
+        _ = TellAsync();
+        _ = RefreshAsync();
+    }
+
+    public Guid ConversationId => _id;
+
+    /// <summary>Shows a conversation the Host gave; the off-screen renders give theirs.</summary>
+    public void Apply(AssistantConversationDto talk)
+    {
+        if (talk.Id != _id) return;
+        _talk = talk;
+        var added = talk.Turns.Count > 0 && Turns.All(t => t.Id != talk.Turns[^1].Id);
+        ListSync.Sync(Turns, talk.Turns, t => t.Id, t => t.Id, t => new AssistantTurn(this, t), (row, t) => row.Update(t));
+        for (var i = 0; i < Turns.Count; i++) Turns[i].IsLast = i == Turns.Count - 1;
+        Raise(nameof(HasTurns));
+        RaiseSending();
+        _clock.IsEnabled = Turns.LastOrDefault()?.IsWaiting == true;
+        if (added) QuestionAdded?.Invoke();
+        foreach (var turn in talk.Turns)
+            if (turn is { Go: { } place, State: AssistantTurnState.Done } && _went.Add(turn.Id)) _ = GoAsync(place);
+    }
+
+    /// <summary>Sends what I wrote, or <paramref name="again"/> (an example, «Reintentar»), which leaves what I was writing as it is.</summary>
+    public async Task SendAsync(string? again)
+    {
+        var question = (again ?? _text).Trim();
+        if (question.Length == 0 || IsBusy || again is null && Over > 0) return;
+        _sending = true;
+        SetError(null);
+        if (again is null) Text = "";
+        RaiseSending();
+        try
+        {
+            var ticket = ++_ticket;
+            var talk = await _shell.Client.AskAssistantAsync(_id, new AssistantAskRequest(question, ProjectId, PageName, ClipId));
+            if (ticket == _ticket) Apply(talk);
+        }
+        catch (HostApiException ex)
+        {
+            // What I wrote is not lost.
+            if (again is null && _text.Length == 0) Text = question;
+            SetError(ex.Error);
+        }
+        finally
+        {
+            _sending = false;
+            RaiseSending();
+        }
+    }
+
+    /// <summary>«+»: another conversation; what the last one started goes on by itself.</summary>
+    void StartNew()
+    {
+        var old = _id;
+        _id = Guid.NewGuid();
+        _went.Clear();
+        StopClip();
+        SetError(null);
+        Apply(new AssistantConversationDto(_id, []));
+        FocusRequested?.Invoke();
+        _ = ForgetAsync(old);
+    }
+
+    async Task ForgetAsync(Guid id)
+    {
+        try { await _shell.Client.ForgetAssistantConversationAsync(id); }
+        catch (HostApiException) { }
+    }
+
+    async Task ActAsync(Func<CancellationToken, Task<AssistantConversationDto>> call)
+    {
+        var ticket = ++_ticket;
+        SetError(null);
+        try
+        {
+            var talk = await call(CancellationToken.None);
+            if (ticket == _ticket) Apply(talk);
+        }
+        catch (HostApiException ex)
+        {
+            SetError(ex.Error);
+            _ = RefreshAsync();
+        }
+    }
+
+    public void Run(AssistantCard card, AssistantRunRequest request) => _ = ActAsync(ct => _shell.Client.RunAssistantCardAsync(_id, card.Dto.Id, request, ct));
+    public void Dismiss(AssistantCard card) => _ = ActAsync(ct => _shell.Client.DismissAssistantCardAsync(_id, card.Dto.Id, ct));
+    public void Undo(Guid step) => _ = ActAsync(ct => _shell.Client.UndoAssistantStepAsync(_id, step, ct));
+    public void Stop(Guid step) => _ = ActAsync(ct => _shell.Client.StopAssistantStepAsync(_id, step, ct));
+
+    // ------------------------------------------------------------------ the permission (198)
+
+    /// <summary>The internet's part comes with M6.2 (D257).</summary>
+    public IReadOnlyList<AssistantMode> Modes => _info is not { } info ? [] : new[] { AssistantModes.Off, AssistantModes.Ask, AssistantModes.Auto }.Select(m => new AssistantMode(this, info, m)).ToList();
+    public string ModeText => Loc.Text("Assistant.Mode." + (_info?.Mode ?? AssistantModes.Ask));
+    public Geometry ModeIcon => AssistantMode.IconOf(_info?.Mode ?? AssistantModes.Ask);
+    public string FootText => _info is not { } info ? ""
+        : info.Blocked == "noModels" || info.Model is null ? Loc.Text("Assistant.Model.None")
+        : Loc.Format(info.Modes.Contains(AssistantModes.Ask) ? "Assistant.Model" : "Assistant.Model.OnlyAnswers", ("model", info.Model));
+
+    public bool IsMenuOpen
+    {
+        get => _menu;
+        set => Set(ref _menu, value);
+    }
+
+    public void SetInfo(AssistantDto info)
+    {
+        _info = info;
+        foreach (var name in new[] { nameof(Modes), nameof(ModeText), nameof(ModeIcon), nameof(FootText) }) Raise(name);
+        RaiseSending();
+    }
+
+    public async Task SetModeAsync(string mode)
+    {
+        IsMenuOpen = false;
+        try
+        {
+            SetInfo(await _shell.Client.SetAssistantModeAsync(mode));
+            SetError(null);
+        }
+        catch (HostApiException ex) { SetError(ex.Error); }
+    }
+
+    // ------------------------------------------------------------------ the clips of a card (203 A)
+
+    public void Toggle(AssistantClip clip)
+    {
+        var stop = ReferenceEquals(_playing, clip);
+        StopClip();
+        if (stop || clip.Project is not { } project) return;
+        SetPlaying(clip);
+        _player.Play((start, length, token) => AudioSource(project, clip.Id, start, length, token), 0, clip.DurationMs);
+    }
+
+    public void StopClip()
+    {
+        _player.Stop();
+        SetPlaying(null);
+    }
+
+    void SetPlaying(AssistantClip? clip)
+    {
+        var old = _playing;
+        _playing = clip;
+        old?.RefreshPlaying();
+        clip?.RefreshPlaying();
+    }
+
+    public bool IsPlaying(AssistantClip clip) => ReferenceEquals(_playing, clip);
+
+    protected override void OnLanguageChanged()
+    {
+        if (_talk is { } talk)
+        {
+            Turns.Clear();
+            Apply(talk);
+        }
+        base.OnLanguageChanged();
+    }
+}
+
+/// <summary>A choice of the permission menu; one the model in use was not measured for is off and says so.</summary>
+public sealed class AssistantMode(AssistantViewModel owner, AssistantDto info, string mode)
+{
+    public static Geometry IconOf(string mode) => mode switch { AssistantModes.Off => Icons.Ban, AssistantModes.Auto => Icons.Shield, _ => Icons.Hand };
+
+    public string Id => mode;
+    public Geometry Icon => IconOf(mode);
+    public string Name => Loc.Text("Assistant.Mode." + mode);
+    public bool IsChosen => info.Mode == mode;
+    public bool CanChoose => info.Modes.Contains(mode);
+    public string Under => CanChoose ? Loc.Text($"Assistant.Mode.{mode}.Text")
+        : Loc.Format(info.Modes.Contains(AssistantModes.Ask) ? "Assistant.Mode.NotAuto" : "Assistant.Mode.NotAsk", ("model", info.Model));
+    public ICommand ChooseCommand { get; } = new RelayCommand(() => _ = owner.SetModeAsync(mode), () => info.Modes.Contains(mode));
+}
+
+/// <summary>A question and its answer.</summary>
+public sealed class AssistantTurn : ObservableObject
+{
+    readonly AssistantViewModel _owner;
+    AssistantTurnDto _dto;
+    string _seen;
+    bool _last;
+    long _loadingSince;
+
+    public AssistantTurn(AssistantViewModel owner, AssistantTurnDto dto)
+    {
+        _owner = owner;
+        _dto = dto;
+        Words = new AssistantWords(dto.Language);
+        _seen = JsonSerializer.Serialize(dto, HostClient.Json);
+        if (dto.State == AssistantTurnState.Loading) _loadingSince = Environment.TickCount64;
+        RetryCommand = new RelayCommand(() => _ = _owner.SendAsync(_dto.Question), () => !_owner.IsBusy);
+        SyncBlocks();
+    }
+
+    public Guid Id => _dto.Id;
+    public string Question => _dto.Question;
+    /// <summary>D262: everything of the answer, its cards included, is said in the question's language.</summary>
+    public AssistantWords Words { get; }
+    public ObservableCollection<object> Blocks { get; } = [];
+    public ICommand RetryCommand { get; }
+
+    public bool IsWaiting => _dto.State is AssistantTurnState.Waiting or AssistantTurnState.Loading or AssistantTurnState.Answering or AssistantTurnState.Writing;
+    public bool IsCancelled => _dto.State == AssistantTurnState.Cancelled;
+    public bool IsFailed => _dto.State == AssistantTurnState.Failed;
+    public string WaitingText => _dto.State switch
+    {
+        AssistantTurnState.Loading => Words.Format("Assistant.State.Loading", ("seconds", Words.Whole(_loadingSince == 0 ? 0 : (Environment.TickCount64 - _loadingSince) / 1000))),
+        AssistantTurnState.Waiting => Words["Assistant.State.Waiting"],
+        AssistantTurnState.Writing => Words["Assistant.State.Writing"],
+        _ => Words["Assistant.State.Answering"],
+    };
+    /// <summary>206: one being written is stopped, and what it had written stays.</summary>
+    public string CancelText => Words[_dto.State == AssistantTurnState.Writing ? "Assistant.State.Stop" : "Assistant.Cancel"];
+    public string CancelledText => Words[_dto.Blocks.Any(b => b.Lines is not null) ? "Assistant.State.Stopped" : "Assistant.State.Cancelled"];
+    public string FailedText => Words[Loc.Has("Assistant.Failed." + _dto.ErrorReason) ? "Assistant.Failed." + _dto.ErrorReason : "Assistant.Failed.other"];
+    public bool ShowGoModels => IsFailed && _dto.ErrorReason == "load";
+    public bool ShowRetry => IsFailed && _last && _dto.ErrorReason != "project";
+
+    public bool IsLast
+    {
+        get => _last;
+        set { if (Set(ref _last, value)) Raise(nameof(ShowRetry)); }
+    }
+
+    public void Tick()
+    {
+        if (IsWaiting) Raise(nameof(WaitingText));
+    }
+
+    public void Update(AssistantTurnDto dto)
+    {
+        var seen = JsonSerializer.Serialize(dto, HostClient.Json);
+        if (seen == _seen) return;
+        _seen = seen;
+        if (dto.State == AssistantTurnState.Loading && _dto.State != AssistantTurnState.Loading) _loadingSince = Environment.TickCount64;
+        _dto = dto;
+        SyncBlocks();
+        Raise(string.Empty);
+    }
+
+    public void RefreshCards()
+    {
+        foreach (var card in Blocks.OfType<AssistantCard>()) card.Refresh();
+    }
+
+    /// <summary>What an answer shows grows, and what is already there changes in its place: a card, so a press on it is never lost; the words while they are written; and the guide's
+    /// sections, so one that is unfolded stays so.</summary>
+    void SyncBlocks()
+    {
+        for (var i = 0; i < _dto.Blocks.Count; i++)
+        {
+            var block = _dto.Blocks[i];
+            if (i < Blocks.Count)
+            {
+                if (block.Card is { } same && Blocks[i] is AssistantCard shown && shown.Dto.Id == same.Id) shown.Update(same);
+                else if (block.Lines is { } lines && Blocks[i] is AssistantLines written) written.Update(lines);
+                else if (block.Guide is { } guide && Blocks[i] is AssistantGuide open && open.IsSame(guide)) continue;
+                else if (block.Figures is not null && Blocks[i] is AssistantFigures || block.Link is not null && Blocks[i] is AssistantLink) continue;
+                else Blocks[i] = Block(block);
+            }
+            else Blocks.Add(Block(block));
+        }
+        while (Blocks.Count > _dto.Blocks.Count) Blocks.RemoveAt(Blocks.Count - 1);
+    }
+
+    object Block(AssistantBlockDto block)
+    {
+        if (block.NoModel) return new AssistantNoModel(Words, _owner.ModelsCommand);
+        if (block.Lines is { } lines) return new AssistantLines(lines);
+        if (block.Guide is { } guide) return new AssistantGuide(_owner, Words, guide);
+        if (block.Note is { } note) return new AssistantNote(Words.Plain(note));
+        if (block.Text is { } text) return new AssistantSaid(Words.Say(text));
+        if (block.Figures is { } figures) return new AssistantFigures(_owner, Words, figures);
+        if (block.Link is { } link) return new AssistantLink(_owner, Words, link);
+        if (block.Card is { } card) return new AssistantCard(_owner, Words, card);
+        return new AssistantSaid([]);
+    }
+}
+
+/// <summary>A sentence of Clipper's.</summary>
+public sealed record AssistantSaid(IReadOnlyList<TextPiece> Pieces);
+
+/// <summary>A small note of Clipper's about the answer: something was left out of it (206).</summary>
+public sealed record AssistantNote(string Text);
+
+/// <summary>A line of the guide or of the model's words (M7.1).</summary>
+public sealed class AssistantLine(AssistantLineDto dto)
+{
+    public AssistantLineDto Dto => dto;
+    public IReadOnlyList<TextPiece> Pieces { get; } = AssistantWords.Of(dto);
+    public string Mark => dto.Kind == AssistantLineKinds.Step ? dto.Mark + "." : "•";
+    public bool HasMark => dto.Kind is AssistantLineKinds.Step or AssistantLineKinds.Item;
+    public bool IsHead => dto.Kind == AssistantLineKinds.Head;
+    public bool IsCode => dto.Kind == AssistantLineKinds.Code;
+    public Thickness Margin { get; } = new(dto.Level * 22, 0, 0, 0);
+}
+
+/// <summary>The model's words, which grow while they are written: a line that has not changed is not drawn again.</summary>
+public sealed class AssistantLines
+{
+    public AssistantLines(IReadOnlyList<AssistantLineDto> lines) => Update(lines);
+
+    public ObservableCollection<AssistantLine> Lines { get; } = [];
+
+    static bool Same(AssistantLineDto a, AssistantLineDto b) => a.Kind == b.Kind && a.Mark == b.Mark && a.Level == b.Level && a.Spans.SequenceEqual(b.Spans);
+
+    public void Update(IReadOnlyList<AssistantLineDto> lines)
+    {
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (i >= Lines.Count) Lines.Add(new AssistantLine(lines[i]));
+            else if (!Same(Lines[i].Dto, lines[i])) Lines[i] = new AssistantLine(lines[i]);
+        }
+        while (Lines.Count > lines.Count) Lines.RemoveAt(Lines.Count - 1);
+    }
+}
+
+/// <summary>199, 206: the guide's sections the search found, on a card, or the ones the answer used, under it.</summary>
+public sealed class AssistantGuide(AssistantViewModel owner, AssistantWords words, AssistantGuideDto dto)
+{
+    public AssistantWords Words => words;
+    public bool Found => dto.Found;
+    public IReadOnlyList<AssistantSection> Links { get; } = dto.Links.Select(l => new AssistantSection(owner, words, l)).ToList();
+    public bool IsSame(AssistantGuideDto other) => other.Found == dto.Found && other.Links.SequenceEqual(dto.Links);
+}
+
+/// <summary>205 B: a section of the guide unfolds where its link is, and folds again.</summary>
+public sealed class AssistantSection : ObservableObject
+{
+    readonly AssistantViewModel _owner;
+    readonly AssistantWords _words;
+    readonly AssistantGuideLinkDto _dto;
+    bool _open, _failed;
+
+    public AssistantSection(AssistantViewModel owner, AssistantWords words, AssistantGuideLinkDto dto)
+    {
+        (_owner, _words, _dto) = (owner, words, dto);
+        ToggleCommand = new RelayCommand(() => IsOpen = !IsOpen);
+    }
+
+    public string Text => _dto.Heading.Length == 0 ? _dto.Page : $"{_dto.Page} › {_dto.Heading}";
+    public ICommand ToggleCommand { get; }
+    public ObservableCollection<AssistantLine> Lines { get; } = [];
+    public bool HasLines => _open && Lines.Count > 0;
+    public string FailedText => _open && _failed ? _words["Assistant.Guide.Failed"] : "";
+    public Geometry Icon => _open ? Icons.ChevronDown : Icons.ChevronRight;
+
+    public bool IsOpen
+    {
+        get => _open;
+        set
+        {
+            if (!Set(ref _open, value)) return;
+            if (value) _owner.OnSectionOpened();
+            RaiseAll();
+            if (value && Lines.Count == 0) _ = ReadAsync();
+        }
+    }
+
+    async Task ReadAsync()
+    {
+        try
+        {
+            _failed = false;
+            var section = await _owner.SectionAsync(_dto.Id, _words.Language);
+            if (Lines.Count == 0) foreach (var line in section.Lines) Lines.Add(new AssistantLine(line));
+        }
+        catch (HostApiException) { _failed = true; }
+        RaiseAll();
+    }
+
+    void RaiseAll()
+    {
+        foreach (var name in new[] { nameof(HasLines), nameof(FailedText), nameof(Icon) }) Raise(name);
+    }
+}
+
+/// <summary>199: there is no language model yet.</summary>
+public sealed record AssistantNoModel(AssistantWords Words, ICommand GoCommand);
+
+/// <summary>A place of Clipper to open.</summary>
+public sealed class AssistantLink(AssistantViewModel owner, AssistantWords words, AssistantLinkDto dto)
+{
+    public string Text { get; } = words.Plain(dto.Text);
+    public AssistantPlaceDto Place => dto.Place;
+    public ICommand GoCommand { get; } = new RelayCommand(() => _ = owner.GoAsync(dto.Place));
+}
+
+public sealed record AssistantFigure(string Name, string Value, bool Empty);
+
+/// <summary>The figures, only Clipper's (D255).</summary>
+public sealed class AssistantFigures(AssistantViewModel owner, AssistantWords words, AssistantFiguresDto dto)
+{
+    static AssistantFigure Of(AssistantWords words, AssistantFigureDto f, bool cell) => new(words.Plain(f.Name), cell && f.Empty ? "—" : words.Plain(f.Value), f.Empty);
+
+    public AssistantWords Words => words;
+    public string Heading { get; } = dto.Heading is { } heading ? words.Plain(heading) : "";
+    public IReadOnlyList<AssistantFigure> Cells { get; } = dto.Cells.Select(c => Of(words, c, cell: true)).ToList();
+    public IReadOnlyList<AssistantFigure> Rows { get; } = dto.Rows.Select(r => Of(words, r, cell: false)).ToList();
+    public IReadOnlyList<AssistantLink> Links { get; } = dto.Links.Select(l => new AssistantLink(owner, words, l)).ToList();
+    public bool HasCells => Cells.Count > 0;
+    public bool HasRows => Rows.Count > 0;
+    public bool HasLinks => Links.Count > 0;
+}
+
+/// <summary>A clip on a card, with its mark and its ▶ (203 A).</summary>
+public sealed class AssistantClip(AssistantViewModel owner, AssistantCard card, AssistantClipDto dto, bool alone) : ObservableObject
+{
+    bool _marked = true;
+
+    public string Id => dto.Id;
+    public Guid? Project => card.Dto.ProjectId;
+    public long DurationMs => dto.DurationMs;
+    public string Text { get; } = dto.Text.Length > 0 ? card.Words.Format("Voices.Quote", ("text", dto.Text)) : dto.CategoryName ?? "";
+    public string Under { get; } = dto.Translation ?? string.Join(" · ", new[] { dto.VoiceName, dto.CategoryName }.Where(n => !string.IsNullOrEmpty(n)));
+    public string Length { get; } = card.Words.Seconds(dto.DurationMs);
+    public bool HasMark => !alone;
+
+    public bool IsMarked
+    {
+        get => _marked;
+        set { if (Set(ref _marked, value)) card.OnMarks(); }
+    }
+
+    public bool IsPlaying => owner.IsPlaying(this);
+    public Geometry PlayIcon => IsPlaying ? Icons.Stop : Icons.Play;
+    public string PlayTooltip => card.Words[IsPlaying ? "Voices.Stop" : "Assistant.Card.Clips.Play"];
+    public ICommand PlayCommand { get; private set; } = null!;
+
+    public AssistantClip Ready()
+    {
+        PlayCommand = new RelayCommand(() => owner.Toggle(this));
+        return this;
+    }
+
+    public void RefreshPlaying()
+    {
+        Raise(nameof(IsPlaying));
+        Raise(nameof(PlayIcon));
+        Raise(nameof(PlayTooltip));
+    }
+}
+
+/// <summary>An action on a card: what it would do, and then what it did.</summary>
+public sealed class AssistantStep : ObservableObject
+{
+    readonly AssistantViewModel _owner;
+    readonly AssistantCard _card;
+    AssistantStepDto _dto;
+    bool _marked = true;
+
+    public AssistantStep(AssistantViewModel owner, AssistantCard card, AssistantStepDto dto)
+    {
+        (_owner, _card, _dto) = (owner, card, dto);
+        Clips = dto.Clips?.Select(c => new AssistantClip(owner, card, c, dto.Clips.Count == 1).Ready()).ToList() ?? [];
+        UndoCommand = new RelayCommand(() => _owner.Undo(_dto.Id));
+        StopCommand = new RelayCommand(() => _owner.Stop(_dto.Id));
+        GoCommand = new RelayCommand(() => { if (_dto.Link is { } link) _ = _owner.GoAsync(link.Place); });
+    }
+
+    public AssistantStepDto Dto => _dto;
+    public AssistantWords Words => _card.Words;
+    public Guid Id => _dto.Id;
+    public IReadOnlyList<AssistantClip> Clips { get; }
+    public bool ShowClips => IsWaiting && Clips.Count > 0;
+    public ICommand UndoCommand { get; }
+    public ICommand StopCommand { get; }
+    public ICommand GoCommand { get; }
+
+    static bool IsNote(AssistantTextDto text) => text.Key.StartsWith("Assistant.Can.", StringComparison.Ordinal);
+
+    public IReadOnlyList<TextPiece> Title => Words.Say(_dto.Title);
+    public string PlainTitle => Words.Plain(_dto.Title);
+    /// <summary>What changes, and whether it can be taken back, which goes apart under it on a card of its own.</summary>
+    public IReadOnlyList<TextPiece> Details => Words.Say(_dto.Details.Where(d => !IsNote(d)));
+    public bool HasDetails => _dto.Details.Any(d => !IsNote(d));
+    public IReadOnlyList<TextPiece> Notes => Words.Say(_dto.Details.Where(IsNote));
+    public bool HasNotes => _dto.Details.Any(IsNote);
+    public IReadOnlyList<TextPiece> AllDetails => Words.Say(_dto.Details);
+    public string Button => Words.Plain(_dto.Button);
+
+    public bool IsWaiting => _dto.State == AssistantStepState.Waiting;
+    public bool IsRunning => _dto.State == AssistantStepState.Running;
+    public bool IsDone => _dto.State == AssistantStepState.Done;
+    public bool IsFailed => _dto.State == AssistantStepState.Failed;
+    public bool ShowMark => !IsWaiting && !IsRunning;
+    public Geometry MarkIcon => _dto.State switch
+    {
+        AssistantStepState.Done => Icons.Check,
+        AssistantStepState.Failed or AssistantStepState.Changed => Icons.Alert,
+        AssistantStepState.Undone => Icons.Undo,
+        _ => Icons.Close,
+    };
+    public Brush MarkBrush => VoiceText.BrushOf(_dto.State switch
+    {
+        AssistantStepState.Done => "Clipper.Active",
+        AssistantStepState.Failed => "Clipper.Error",
+        AssistantStepState.Changed => "Clipper.Warning",
+        _ => "Clipper.Muted",
+    });
+
+    public bool HasPercent => IsRunning && _dto.Percent is not null;
+    public double Percent => _dto.Percent ?? 0;
+    public string Progress => IsRunning && _dto.Progress is { } progress ? Words.Plain(progress) : "";
+    /// <summary>What became of a step that is not simply done.</summary>
+    public string Outcome => _dto.State switch
+    {
+        AssistantStepState.Undone => Words["Assistant.Card.Undone"],
+        AssistantStepState.Skipped => Words["Assistant.Card.Skipped"],
+        _ => "",
+    };
+    public string Warning => _dto.State == AssistantStepState.Changed ? Words["Assistant.Card.Changed.Text"] : _dto.Note is { } note ? Words.Plain(note) : "";
+    public string Error => IsFailed ? Words.Error(_dto.Error ?? "", _dto.ErrorArgs) : "";
+    public string ChangedText => $"{PlainTitle}. {Words["Assistant.Card.Changed.Text"]}";
+    public string DismissedText => $"{PlainTitle}. {Words["Assistant.Card.Dismissed"]}";
+
+    public bool CanUndo => _dto.CanUndo;
+    public bool CanStop => !_dto.CanUndo && _dto.CanStop;
+    public bool HasLink => IsDone && !_dto.CanUndo && !_dto.CanStop && _dto.Link is not null;
+    public string LinkText => _dto.Link is { } link ? Words.Plain(link.Text) : "";
+
+    public bool IsMarked
+    {
+        get => _marked;
+        set { if (Set(ref _marked, value)) _card.OnMarks(); }
+    }
+
+    public void Update(AssistantStepDto dto)
+    {
+        _dto = dto;
+        Raise(string.Empty);
+    }
+}
+
+/// <summary>A card (196 B, 203 A, 204): one action, a plan of several with a mark for each, or a deletion, always alone.</summary>
+public sealed class AssistantCard : ObservableObject
+{
+    readonly AssistantViewModel _owner;
+
+    public AssistantCard(AssistantViewModel owner, AssistantWords words, AssistantCardDto dto)
+    {
+        (_owner, Words, Dto) = (owner, words, dto);
+        Steps = dto.Steps.Select(s => new AssistantStep(owner, this, s)).ToList();
+        RunCommand = new RelayCommand(() => _owner.Run(this, Request()), () => CanRun);
+        DismissCommand = new RelayCommand(() => _owner.Dismiss(this));
+    }
+
+    public AssistantCardDto Dto { get; private set; }
+    public AssistantWords Words { get; }
+    public IReadOnlyList<AssistantStep> Steps { get; }
+    public AssistantStep First => Steps[0];
+    public ICommand RunCommand { get; }
+    public ICommand DismissCommand { get; }
+
+    bool Single => Steps.Count == 1;
+    public bool Deletes => Dto.Deletes;
+    public bool IsOpen => Dto.Open;
+    public bool IsPlan => !Single;
+    /// <summary>One action waiting for its button.</summary>
+    public bool ShowAsk => Single && Dto.Open && !Dto.Deletes;
+    public bool ShowDelete => Single && Dto.Open && Dto.Deletes;
+    public bool ShowSingle => Single && Dto.Open;
+    /// <summary>204: what a single action leaves in its card's place.</summary>
+    public bool ShowResult => Single && !Dto.Open && First.Dto.State is not (AssistantStepState.Changed or AssistantStepState.Skipped);
+    public bool ShowChanged => Single && !Dto.Open && First.Dto.State == AssistantStepState.Changed;
+    public bool ShowDismissed => Single && !Dto.Open && First.Dto.State == AssistantStepState.Skipped;
+    /// <summary>The work goes on without the panel, in its own banner.</summary>
+    public bool ShowBanner => !Dto.Open && Steps.Any(s => s is { IsRunning: true, Dto.CanStop: true });
+
+    public string PlanTitle => Dto.Open ? Words.Plural("Assistant.Card.Steps", Steps.Count)
+        : Words.Format("Assistant.Card.StepsDone", ("done", Steps.Count(s => s.Dto.State is AssistantStepState.Done or AssistantStepState.Undone)), ("total", Steps.Count));
+
+    /// <summary>The steps left marked. One whose clips are all left out is not done.</summary>
+    IReadOnlyList<AssistantStep> Marked => Steps.Where(s => (Single || s.IsMarked) && (s.Clips.Count == 0 || s.Clips.Any(c => c.IsMarked))).ToList();
+
+    public string RunText
+    {
+        get
+        {
+            var marked = Marked;
+            if (Single) return First.Clips.Count > 1 ? First.Button + " " + Words.Whole(First.Clips.Count(c => c.IsMarked)) : First.Button;
+            return marked.Count > 1 ? Words.Format("Assistant.Card.DoAll", ("count", marked.Count)) : Words["Assistant.Card.Do"];
+        }
+    }
+
+    /// <summary>A card is used in the project it was made for.</summary>
+    public bool IsElsewhere => Dto.Open && Dto.ProjectId is { } project && project != _owner.ProjectId;
+    public bool CanRun => Dto.Open && !IsElsewhere && Marked.Count > 0;
+
+    /// <summary>Each step with its own clips left: the same clip can be on two of them.</summary>
+    AssistantRunRequest Request() => new(Marked.Select(s => new AssistantMarkDto(s.Id, s.Clips.Count == 0 ? null : s.Clips.Where(c => c.IsMarked).Select(c => c.Id).ToList())).ToList());
+
+    public void OnMarks()
+    {
+        Raise(nameof(RunText));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    public void Refresh()
+    {
+        Raise(nameof(IsElsewhere));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    public void Update(AssistantCardDto dto)
+    {
+        Dto = dto;
+        foreach (var (step, now) in Steps.Zip(dto.Steps)) step.Update(now);
+        if (!dto.Open && Steps.SelectMany(s => s.Clips).Any(_owner.IsPlaying)) _owner.StopClip();
+        Raise(string.Empty);
+        CommandManager.InvalidateRequerySuggested();
+    }
+}

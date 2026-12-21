@@ -8,14 +8,16 @@ namespace CrossVoiceClipper.Desktop.Localization;
 /// <summary>Localized presentation of numbers, sizes, dates, typed errors and diagnostics.</summary>
 public static class Display
 {
-    public static string Bytes(long bytes)
+    public static string Bytes(long bytes) => Bytes(bytes, Loc.Instance.Culture);
+
+    public static string Bytes(long bytes, System.Globalization.CultureInfo culture)
     {
         string[] units = ["B", "KB", "MB", "GB", "TB"];
         double value = bytes;
         var unit = 0;
         while (value >= 1024 && unit < units.Length - 1) { value /= 1024; unit++; }
         var format = unit == 0 || value >= 100 ? "N0" : "N1";
-        return value.ToString(format, Loc.Instance.Culture) + " " + units[unit];
+        return value.ToString(format, culture) + " " + units[unit];
     }
 
     public static string Bytes(long? bytes) => bytes is long value ? Bytes(value) : "—";

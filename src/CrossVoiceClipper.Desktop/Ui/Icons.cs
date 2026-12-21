@@ -96,6 +96,16 @@ public static class Icons
     // Slice M2 (docs/design/m2-large-projects-20261217/build.py): a folder of Clipper's own library (177 A).
     public static readonly Geometry Library = G("M4,4 h4 v16 H4 z M10,4 h4 v16 h-4 z M16.5,4.6 l3.8,-1 l3.2,15.4 l-3.8,1 z");
 
+    // Slice M8 (docs/design/assistant-panel-20261221/build.py): the assistant.
+    public static readonly Geometry Chat = G("M4,5 h16 v11 H11 l-5,4 v-4 H4 z M8,10.5 h0.01 M12,10.5 h0.01 M16,10.5 h0.01");
+    public static readonly Geometry Hand = G("M8,12 V5.5 a1.5,1.5 0 0 1 3,0 V11 M11,10.5 v-6 a1.5,1.5 0 0 1 3,0 V11 M14,11 V6 a1.5,1.5 0 0 1 3,0 v8 a6,6 0 0 1 -6,6 c-3,0 -4.4,-1.6 -5.6,-4 L4,13.2 a1.4,1.4 0 0 1 2.4,-1.4 L8,14");
+    public static readonly Geometry Ban = G("M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M5.6,5.6 l12.8,12.8");
+    public static readonly Geometry List = G("M9,6 h11 M9,12 h11 M9,18 h11 M4.5,6 h0.01 M4.5,12 h0.01 M4.5,18 h0.01");
+    public static readonly Geometry Resize = G("M4,12 h16 M8,8 l-4,4 l4,4 M16,8 l4,4 l-4,4");
+    public static readonly Geometry Up = G("M12,19 V5 M6,11 l6,-6 l6,6");
+    // Slice M7.1 (docs/design/assistant-guide-20261221/build.py): the guide.
+    public static readonly Geometry Book = G("M5,4 h11 a3,3 0 0 1 3,3 v13 H8 a3,3 0 0 1 -3,-3 z M5,17 a3,3 0 0 1 3,-3 h11");
+
     static Geometry G(string data)
     {
         var geometry = Geometry.Parse(data);

@@ -7,7 +7,7 @@ Además de en su ventana de escritorio, Clipper puede funcionar en una pestaña 
 
 ## Qué es igual
 
-Todo: proyectos, fuentes, voces, extracción, la Biblioteca, exportaciones, categorías y plantillas, modelos, ajustes e «Incidencias». Las páginas y sus nombres son los que se describen en el resto de esta guía.
+Todo: proyectos, fuentes, voces, extracción, la Biblioteca, exportaciones, categorías y plantillas, modelos, ajustes, el asistente e «Incidencias». Las páginas y sus nombres son los que se describen en el resto de esta guía.
 
 Algunas cosas funcionan a la manera del navegador:
 

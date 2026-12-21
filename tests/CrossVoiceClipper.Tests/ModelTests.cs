@@ -508,7 +508,7 @@ static class ModelTests
         {
             var whole = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, null, LlmExtraMemory.DefaultMib);
             Assert.True(whole.SequenceEqual(["-m", "m.gguf", "-ngl", "99", "-c", "8192", "--host", "127.0.0.1", "--port", "5000", "-np", "1", "--no-webui",
-                "--cache-ram", "1024"]), "as before M1, with 1 GiB for the prompts already read (D259): " + string.Join(' ', whole));
+                "--cache-ram", "2048"]), "as before M1, with 2 GiB for the prompts already read (D259, D266): " + string.Join(' ', whole));
             Assert.True(LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, null, 0).TakeLast(2).SequenceEqual(["--cache-ram", "0"]), "none is said too");
             var fit = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, LlmContext.ReserveBytes, LlmExtraMemory.DefaultMib);
             Assert.True(!fit.Contains("-ngl") && fit.Take(6).SequenceEqual(["-m", "m.gguf", "--fit", "on", "--fit-target", "4608"]),
@@ -526,19 +526,19 @@ static class ModelTests
             return Task.CompletedTask;
         });
 
-        t.Add("models: the extra memory is 1 GB until another is chosen, is kept, and a loaded model keeps its own until its next load (M1, D259)", async () =>
+        t.Add("models: the extra memory is 2 GB until another is chosen, is kept, and a loaded model keeps its own until its next load (M1, D259, D266)", async () =>
         {
             using var fixture = new Fixture();
             fixture.Engine.StartModels();
             var models = await fixture.WaitAsync(m => !m.Provisioning.Running);
-            Assert.True(models.ExtraMemoryMib == 1024 && models.ExtraMemoryChoicesMib!.SequenceEqual([0, 1024, 2048, 4096, 8192]), "1 GB, among five values");
+            Assert.True(models.ExtraMemoryMib == 2048 && models.ExtraMemoryChoicesMib!.SequenceEqual([0, 1024, 2048, 4096, 8192]), "2 GB, among five values");
             Assert.True(models.Runtime.ExtraMemoryMib is null, "none in use without a loaded model");
             Assert.Fails(ErrorCodes.InvalidRequest, () => fixture.Engine.SetLlmExtraMemory(1000));
             Assert.Fails(ErrorCodes.InvalidRequest, () => fixture.Engine.SetLlmExtraMemory(-1));
             models = await fixture.Engine.LoadLlmAsync();
-            Assert.Equal(1024, models.Runtime.ExtraMemoryMib, "loaded with 1 GB");
+            Assert.Equal(2048, models.Runtime.ExtraMemoryMib, "loaded with 2 GB");
             models = fixture.Engine.SetLlmExtraMemory(4096);
-            Assert.True(models.ExtraMemoryMib == 4096 && models.Runtime is { State: LlmRuntimeState.Loaded, ExtraMemoryMib: 1024 } && fixture.Launcher.Disposed == 0,
+            Assert.True(models.ExtraMemoryMib == 4096 && models.Runtime is { State: LlmRuntimeState.Loaded, ExtraMemoryMib: 2048 } && fixture.Launcher.Disposed == 0,
                 "chosen, and the loaded model goes on with its own");
             await fixture.Engine.ReleaseLlmAsync();
             models = await fixture.Engine.LoadLlmAsync();
@@ -674,7 +674,7 @@ static class ModelTests
 
     /// <summary>A tiny catalog served by <see cref="FakeHttp"/>, with fake installer, GPU and
     /// llama-server.</summary>
-    sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         public readonly TempDir Temp = new();
         public readonly FakeHttp Http = new();
@@ -682,6 +682,7 @@ static class ModelTests
         public readonly FakeLauncher Launcher = new();
         /// <summary>D232: the loaded server's GPU memory; unknown (accepted) by default.</summary>
         public Func<int, long?> GpuMemory = _ => null;
+        readonly AssistantOptions _assistant;
         readonly ModelCatalog _catalog;
         readonly GpuStatus _gpu;
         readonly long? _free;
@@ -695,8 +696,9 @@ static class ModelTests
 
         /// <param name="withQwen4">M1: the catalog as since M1, Qwen4 recommended before the 4B, which is not.</param>
         public Fixture(GpuStatus gpu = GpuStatus.Compatible, long? freeSpace = null, long cardBytes = 34_000_000_000, long llmGpuBytes = 3_500_000_000,
-            bool withQwen4 = false)
+            bool withQwen4 = false, AssistantOptions? assistant = null)
         {
+            _assistant = assistant ?? new AssistantOptions();
             _gpu = gpu;
             _free = freeSpace;
             _cardBytes = cardBytes;
@@ -758,6 +760,7 @@ static class ModelTests
                     SystemMemory = () => SystemMemory,
                     FreeSpace = _free is null ? null : () => _free,
                 },
+                Assistant = _assistant,
             });
             _engines.Add(engine);
             return engine;
@@ -881,7 +884,7 @@ static class ModelTests
     }
 
     /// <summary>An in-memory HTTP server with Range support, status overrides and one-off cuts.</summary>
-    sealed class FakeHttp : HttpMessageHandler
+    internal sealed class FakeHttp : HttpMessageHandler
     {
         readonly Dictionary<string, byte[]> _files = [];
         readonly Dictionary<string, long> _cuts = [];

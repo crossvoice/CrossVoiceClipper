@@ -179,6 +179,30 @@ public sealed class HostClient : IDisposable
         Send<ModelsDto>(HttpMethod.Post, "api/models/llms/import", new LlmImportRequest(path), ct, _stream);
     public Task<ModelsDto> RemoveLlmAsync(string id, CancellationToken ct = default) =>
         Send<ModelsDto>(HttpMethod.Delete, $"api/models/llms/{Uri.EscapeDataString(id)}", null, ct);
+    // M8: the assistant.
+    public Task<AssistantDto> GetAssistantAsync(CancellationToken ct = default) => Send<AssistantDto>(HttpMethod.Get, "api/assistant", null, ct);
+    public Task<AssistantDto> SetAssistantModeAsync(string mode, CancellationToken ct = default) =>
+        Send<AssistantDto>(HttpMethod.Put, "api/assistant/mode", new AssistantModeRequest(mode), ct);
+    public Task OpenAssistantAsync(CancellationToken ct = default) => Send<object?>(HttpMethod.Post, "api/assistant/open", null, ct);
+    public Task CloseAssistantAsync(CancellationToken ct = default) => Send<object?>(HttpMethod.Post, "api/assistant/close", null, ct);
+    public Task<AssistantConversationDto> GetAssistantConversationAsync(Guid id, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Get, $"api/assistant/conversations/{id:D}", null, ct);
+    public Task<AssistantGuideSectionDto> GetGuideSectionAsync(string id, string language, CancellationToken ct = default) =>
+        Send<AssistantGuideSectionDto>(HttpMethod.Get, $"api/assistant/guide/{id}?language={language}", null, ct);
+    public Task ForgetAssistantConversationAsync(Guid id, CancellationToken ct = default) => Send<object?>(HttpMethod.Delete, $"api/assistant/conversations/{id:D}", null, ct);
+    public Task<AssistantConversationDto> AskAssistantAsync(Guid id, AssistantAskRequest request, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/ask", request, ct);
+    public Task<AssistantConversationDto> CancelAssistantAsync(Guid id, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cancel", null, ct);
+    public Task<AssistantConversationDto> RunAssistantCardAsync(Guid id, Guid card, AssistantRunRequest request, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cards/{card:D}/run", request, ct);
+    public Task<AssistantConversationDto> DismissAssistantCardAsync(Guid id, Guid card, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cards/{card:D}/dismiss", null, ct);
+    public Task<AssistantConversationDto> UndoAssistantStepAsync(Guid id, Guid step, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/steps/{step:D}/undo", null, ct);
+    public Task<AssistantConversationDto> StopAssistantStepAsync(Guid id, Guid step, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/steps/{step:D}/stop", null, ct);
+
     public Task<ModelsDto> LoadLlmAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/llm/load", null, ct, _stream);
     public Task<ModelsDto> ReleaseLlmAsync(CancellationToken ct = default) => Send<ModelsDto>(HttpMethod.Post, "api/models/llm/release", null, ct);
 

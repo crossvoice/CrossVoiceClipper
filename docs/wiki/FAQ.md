@@ -20,9 +20,12 @@ Keep the NVIDIA driver up to date.
 
 No audio, transcripts, voice profiles or clips ever leave it. Clipper sends no error reports. Its only network contacts are:
 
-- the download of the engine, the models and the tools at the [first start](First-start), from their public hosts;
+- the download of the engine, the models and the tools at the [first start](First-start), and of another language model if you choose one later, from their public hosts;
 - an anonymous check for a newer release on GitHub, once per start;
-- the YouTube or Twitch links you add yourself, which it downloads to your PC.
+- the YouTube or Twitch links you add yourself, which it downloads to your PC;
+- the update of the tool that downloads those links (yt-dlp): only when you use a link, and at most once a day, or once an hour if a link fails.
+
+The language model that classifies the clips, proposes lines and runs [the assistant](The-assistant) works on your PC: what you write to it does not leave it.
 
 When you want to report a problem, «Report on GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a GitHub issue yourself. See [Troubleshooting and reporting](Troubleshooting-and-reporting).
 

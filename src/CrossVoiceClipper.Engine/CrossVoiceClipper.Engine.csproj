@@ -27,6 +27,11 @@
     <EmbeddedResource Include="..\..\LICENSE" LogicalName="CrossVoiceClipper.Engine.licenses.Apache-2.0.txt" />
     <EmbeddedResource Include="..\..\NOTICE" LogicalName="CrossVoiceClipper.Engine.licenses.NOTICE.txt" />
     <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Fonts\NotoSans-OFL.txt" LogicalName="CrossVoiceClipper.Engine.licenses.OFL-1.1.txt" />
+    <!-- M7.1 (D262): the user's guide as its wiki has it, so the assistant answers from the installed version's, and the clients' catalogs, which say what
+         the buttons and the pages are called. -->
+    <EmbeddedResource Include="..\..\docs\wiki\*.md" Exclude="..\..\docs\wiki\README.md" LogicalName="CrossVoiceClipper.Engine.guide.%(Filename).md" />
+    <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Localization\Strings.es.resx" LogicalName="CrossVoiceClipper.Engine.strings.es.xml" Type="Non-Resx" WithCulture="false" />
+    <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Localization\Strings.resx" LogicalName="CrossVoiceClipper.Engine.strings.en.xml" Type="Non-Resx" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />

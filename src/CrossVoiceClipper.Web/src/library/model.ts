@@ -13,7 +13,7 @@ import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
 import type { ConfirmRequest } from '../confirm';
 import {
-  ClipReasons, ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto, type ComposedPieceDto, type ComposedPieceRef,
+  ClipReasons, ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto, type ComposedPieceDto, type ComposedPieceRef, type AssistantPlaceDto,
 } from '../generated/contracts';
 import { errorHelp, errorTitle, number, t, tf } from '../i18n';
 import { useConnection, useHostEvents } from '../live';
@@ -178,6 +178,32 @@ export class LibraryModel {
   setKind(id: string | null) { if (this.kind !== id) { this.kind = id; this.filter(); } }
   setReason(id: string | null) { if (this.reason !== id) { this.reason = id; this.filter(); } }
 
+  /** M8: a place asked before the clips were read, and the character and the category one asked for, which are choices even while no clip has them. */
+  private asked: AssistantPlaceDto | null = null;
+  private askedCharacter: string | null = null;
+  private askedCategory: string | null = null;
+
+  /** M8: what the assistant was asked to show: the state, character, category and words, or «Cobertura»; the other filters are taken off. A
+   * place without filters leaves the Library as it is. */
+  async show(place: AssistantPlaceDto) {
+    // A project just opened: its clips are read first.
+    if (this.data === null) { this.asked = place; return; }
+    if (place.coverage) { this.setView('coverage'); return; }
+    if (place.state === null && place.voiceId === null && place.categoryId === null && place.search === null) return;
+    if (!(await this.askDiscard())) return;
+    this.draft?.reset();
+    this.view = 'clips';
+    this.state = place.state === 'Pending' ? 'pending' : place.state === 'Published' ? 'published' : place.state === 'Rejected' ? 'rejected' : 'all';
+    this.character = this.askedCharacter = place.voiceId;
+    this.category = this.askedCategory = place.categoryId;
+    this.kind = null;
+    this.reason = null;
+    this.rebuildOptions(this.data);
+    this.search = place.search ?? '';
+    this.plainSearch = plain(this.search.trim());
+    this.filter();
+  }
+
   /** D241: the reasons doubtful clips have, in the order the state column ranks them. */
   get reasons(): string[] { return this.reasonList; }
 
@@ -243,6 +269,8 @@ export class LibraryModel {
   /** The character and category choices follow the clips; a choice that still exists stays. One pass over the clips (M2). */
   private rebuildOptions(data: ClipLibraryDto) {
     this.characters = data.voices.map(v => ({ id: v.id, name: v.name }));
+    const wanted = this.askedCharacter !== null && this.askedCharacter === this.character ? (data.characterChoices ?? []).find(v => v.id === this.askedCharacter) : undefined;
+    if (wanted && !this.characters.some(o => o.id === wanted.id)) this.characters.push({ id: wanted.id, name: wanted.name });
     if (this.character !== null && !this.characters.some(o => o.id === this.character)) this.character = null;
     const named = new Set<string>();
     const reasons = new Set<string>();
@@ -258,7 +286,7 @@ export class LibraryModel {
     // Categories still in the template by name; every removed one is one choice, «Categoría retirada» (the Desktop's review 2), and
     // «Sin categoría» is for clips without one.
     const categories: Option[] = data.categories
-      .filter(c => c.name.length > 0 && named.has(c.id))
+      .filter(c => c.name.length > 0 && (named.has(c.id) || (c.id === this.askedCategory && c.id === this.category)))
       .map(c => ({ id: c.id, name: c.name }));
     if (anyRetired) categories.push({ id: RetiredCategory, name: '' });
     if (anyNone) categories.push({ id: NoCategory, name: '' });
@@ -366,6 +394,8 @@ export class LibraryModel {
     library: () => this.data,
     nextToJoin: (clip: ClipDto, draftStart: number) => this.nextToJoin(clip, draftStart),
     viewChanged: (draft: ClipDraft) => { if (draft === this.draft && this.visible) void this.loadPeaks(draft); },
+    playing: () => this.editorPlaying,
+    stop: () => this.stop(),
     changed: () => this.changed(),
   };
 
@@ -1011,6 +1041,9 @@ export class LibraryModel {
       if (this.visible && draft.peaks === null) void this.loadPeaks(draft);
     }
     this.changed();
+    const asked = this.asked;
+    this.asked = null;
+    if (asked) void this.show(asked);
   }
 
   /** «Volver a extraer toda la Biblioteca» answered (D109): its Library shows at once. */

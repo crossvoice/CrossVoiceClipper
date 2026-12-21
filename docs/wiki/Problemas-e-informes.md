@@ -41,8 +41,7 @@ También puedes abrir una incidencia directamente en [github.com/crossvoice/Cros
 
 ## El aviso de versión nueva
 
-
-Una vez en cada inicio, Clipper comprueba de forma anónima si hay una versión más nueva en GitHub. Si la hay, la barra de título muestra «Hay una nueva versión disponible» junto a la versión, con **Descargar**, que abre la página de esa versión en el navegador. Clipper nunca descarga ni instala nada por su cuenta: instala la versión nueva como se explica en [Instalar](Instalar). Aparte de descargar sus modelos y herramientas en el primer inicio, esta comprobación es el único contacto de Clipper con la red.
+Una vez en cada inicio, Clipper comprueba de forma anónima si hay una versión más nueva en GitHub. Si la hay, la barra de título muestra «Hay una nueva versión disponible» junto a la versión, con **Descargar**, que abre la página de esa versión en el navegador. Clipper nunca descarga ni instala nada por su cuenta: instala la versión nueva como se explica en [Instalar](Instalar). Los demás contactos de Clipper con la red están en [¿Sale algo de mi equipo?](Preguntas-frecuentes#sale-algo-de-mi-equipo).
 
 ## Problemas habituales
 
@@ -60,9 +59,9 @@ Otros mensajes de enlaces:
 
 ### Tu tarjeta gráfica está por debajo del mínimo
 
-Clipper está pensado para una NVIDIA GeForce RTX 3070 o superior. Con una RTX más antigua muestra este aviso: puedes descargar los modelos y probar, pero puede ir más lento o quedarse sin memoria de GPU. Si algo falla, lo verás en el diagnóstico.
+Clipper está pensado para una NVIDIA GeForce RTX 3070 o superior. Con una tarjeta más antigua (GeForce GTX 16 o RTX 20) o con menos de 8 GB de memoria muestra este aviso: puedes descargar los modelos y probar, pero puede ir más lento o quedarse sin memoria de GPU. Si algo falla, lo verás en el diagnóstico.
 
-Si Clipper dice que necesita una tarjeta gráfica compatible, no ha encontrado una tarjeta NVIDIA que pueda usar, o su controlador es demasiado antiguo. Instala o actualiza el controlador de NVIDIA y reinicia Clipper. Esta versión solo admite tarjetas NVIDIA: AMD llegará más adelante, y las gráficas Intel y macOS no están admitidos.
+Si Clipper dice que necesita una tarjeta gráfica compatible, no ha encontrado una tarjeta NVIDIA que pueda usar, o su controlador es demasiado antiguo. Instala o actualiza el controlador de NVIDIA (en Windows, el 572.61 o posterior; en Linux, el 570.124.06 o posterior) y reinicia Clipper. Esta versión solo admite tarjetas NVIDIA: AMD llegará más adelante, y las gráficas Intel y macOS no están admitidos.
 
 ### No se pudo cargar el modelo de lenguaje
 

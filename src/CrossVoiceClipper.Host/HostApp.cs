@@ -511,6 +511,23 @@ public static class HostApp
         api.MapPost("/models/gpu", (GpuChoiceRequest request) => engine.ChooseGpuAsync(request.Uuid));
         api.MapPost("/models/extra-memory", (LlmExtraMemoryRequest request) => engine.SetLlmExtraMemory(request.Mib));
 
+        // M8: the assistant (D255, D256): its permission, the panel that opens and closes, a question, and what its cards do. A conversation's
+        // id is the client's own; the web's tabs are told apart by their id, and the desktop is one.
+        api.MapGet("/assistant", () => engine.GetAssistant());
+        api.MapPut("/assistant/mode", (AssistantModeRequest request) => engine.SetAssistantMode(request.Mode));
+        api.MapPost("/assistant/open", (HttpContext context) => { engine.OpenAssistant(Tab(context) ?? "desktop"); return Results.NoContent(); });
+        api.MapPost("/assistant/close", (HttpContext context) => { engine.CloseAssistant(Tab(context) ?? "desktop"); return Results.NoContent(); });
+        api.MapGet("/assistant/conversations/{id:guid}", (Guid id) => engine.GetAssistantConversation(id));
+        // M7.1: a section of the guide, by its page and its place in it.
+        api.MapGet("/assistant/guide/{page}/{place:int}", (string page, int place, string? language) => engine.GetGuideSection($"{page}/{place}", language));
+        api.MapDelete("/assistant/conversations/{id:guid}", (Guid id) => { engine.ForgetAssistantConversation(id); return Results.NoContent(); });
+        api.MapPost("/assistant/conversations/{id:guid}/ask", (HttpContext context, Guid id, AssistantAskRequest request) => engine.AskAssistant(id, request with { Browser = Tab(context) is not null }));
+        api.MapPost("/assistant/conversations/{id:guid}/cancel", (Guid id) => engine.CancelAssistant(id));
+        api.MapPost("/assistant/conversations/{id:guid}/cards/{card:guid}/run", (Guid id, Guid card, AssistantRunRequest request) => engine.RunAssistantCard(id, card, request));
+        api.MapPost("/assistant/conversations/{id:guid}/cards/{card:guid}/dismiss", (Guid id, Guid card) => engine.DismissAssistantCard(id, card));
+        api.MapPost("/assistant/conversations/{id:guid}/steps/{step:guid}/undo", (Guid id, Guid step) => engine.UndoAssistantStepAsync(id, step));
+        api.MapPost("/assistant/conversations/{id:guid}/steps/{step:guid}/stop", (Guid id, Guid step) => engine.StopAssistantStep(id, step));
+
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));
         // S11.1 (D176 112 A): Ajustes' «Licencias».
@@ -708,6 +725,8 @@ public static class HostApp
         or ErrorCodes.VoiceNameEmpty or ErrorCodes.VoiceNameTooLong or ErrorCodes.VoiceNameInvalid or ErrorCodes.VoiceNameTaken
         or ErrorCodes.ExportProfileNameEmpty or ErrorCodes.ExportProfileNameTooLong or ErrorCodes.ExportProfileNameTaken
         or ErrorCodes.ExportProfileInvalid or ErrorCodes.ExportProfileReadOnly or ErrorCodes.ExportProfileNameInvalid or ErrorCodes.ExportFolderInLibrary
+        // M8: a question the assistant could not take, or a card used twice.
+        or ErrorCodes.AssistantNotReady or ErrorCodes.AssistantGone
         // L2: browsing the PC's folders.
         or ErrorCodes.FilesNotFound or ErrorCodes.FilesAccessDenied or ErrorCodes.FilesNameInvalid or ErrorCodes.FilesExists;
 }

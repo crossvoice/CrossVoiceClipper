@@ -235,6 +235,24 @@ public sealed class ProjectViewModel : ObservableObject
         _shell.RefreshTip();
     }
 
+    /// <summary>M8: the tab the assistant was asked for, with the Library's filters or «Añadir fuente».</summary>
+    public async Task ShowAsync(AssistantPlaceDto place)
+    {
+        SetTab(place.Page switch
+        {
+            AssistantPages.Summary => ProjectTab.Summary,
+            AssistantPages.Voices => ProjectTab.Voices,
+            AssistantPages.Extraction => ProjectTab.Extraction,
+            AssistantPages.Library => ProjectTab.Library,
+            AssistantPages.Composer => ProjectTab.Composer,
+            AssistantPages.Export => ProjectTab.Export,
+            AssistantPages.ProjectSettings => ProjectTab.Settings,
+            _ => ProjectTab.Sources,
+        });
+        if (place.Page == AssistantPages.Library) await Library.ShowAsync(place);
+        if (place is { Page: AssistantPages.Sources, AddSource: true }) await Sources.AddAsync(null);
+    }
+
     /// <summary>The tabs' counts (51 A): the sources, and the characters in the warning color when the
     /// voices need the user, who also sees «Voces por confirmar» in the banner.</summary>
     public string SourcesBadge => Item.Dto.SourceCount > 0 ? Item.Dto.SourceCount.ToString("N0", Loc.Instance.Culture) : "";
@@ -310,6 +328,7 @@ public sealed class ProjectViewModel : ObservableObject
         private set
         {
             Set(ref _item, value);
+            _shell.Assistant.OnPlaceChanged();
             Raise(nameof(Meta));
             Raise(nameof(HasSources));
             Raise(nameof(SourceCountText));

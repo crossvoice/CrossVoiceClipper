@@ -35,14 +35,14 @@ Clipper comprueba tu tarjeta NVIDIA antes de descargar nada. La página «Modelo
 
 - **Compatible:** la tarjeta aparece en la lista y todo funciona.
 - **Varias tarjetas:** la lista te deja elegir cuál usa Clipper. Las tarjetas que no pueden ejecutar Clipper no aparecen, y una línea debajo las nombra.
-- **Por debajo del mínimo:** la tarjeta muestra «por debajo del mínimo» en ámbar, con el aviso «Tu tarjeta gráfica está por debajo del mínimo». Clipper está pensado para una NVIDIA GeForce RTX 3070 o superior; con una tarjeta más antigua puede ir más lento o quedarse sin memoria de GPU. Aun así puedes descargar los modelos y probar; si algo falla, lo verás en el diagnóstico.
+- **Por debajo del mínimo:** la tarjeta muestra «por debajo del mínimo» en ámbar, con el aviso «Tu tarjeta gráfica está por debajo del mínimo». Clipper está pensado para una NVIDIA GeForce RTX 3070 o superior; con una tarjeta más antigua, o con menos de 8 GB de memoria, puede ir más lento o quedarse sin memoria de GPU. Aun así puedes descargar los modelos y probar; si algo falla, lo verás en el diagnóstico.
 - **Sin tarjeta compatible:** Clipper muestra «Clipper necesita una tarjeta gráfica compatible» y no empieza ninguna descarga. Necesita una tarjeta NVIDIA de la serie GeForce GTX 16 o RTX 20 en adelante. Si ya tienes una, instala o actualiza su controlador y reinicia Clipper. Mientras tanto puedes crear proyectos.
 
 ## Qué puede fallar
 
 - **«El motor de los modelos no pasó la comprobación»:** actualiza el controlador de la tarjeta gráfica y pulsa «Reintentar»; los detalles están en el diagnóstico.
 - **«No se pudo descargar …»:** el servidor no entregó el archivo. Vuelve a intentarlo más tarde.
-- **El modelo de lenguaje no se carga:** puede que no quepa en la memoria de tu tarjeta. Cierra otras aplicaciones que usen la GPU, como un juego.
+- **El modelo de lenguaje no se carga:** cierra otras aplicaciones que usen la GPU, como un juego, o cambia a Qwen 3.5 4B en «Modelos», que necesita menos memoria. Si el modelo recomendado no cabe entero en tu tarjeta, se carga igualmente con parte en la memoria del sistema, y extraer va más lento.
 
 Para todo lo demás, consulta [Problemas e informes](Problemas-e-informes).
 

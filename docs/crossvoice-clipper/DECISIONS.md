@@ -3031,7 +3031,7 @@ llama-server keeps the prompts it has already read in system memory, up to 8,192
 memory fills up in every extraction, mostly with checks, of which only the short start they all share is used again, and on a 32 GB PC it
 competes with the part of Qwen4 that stays in system memory (D244).
 
-- **1 GB for every model.** Against 8 GB it frees 6 to 7 GiB. With Qwen4's experts in system memory it saves about 40 s of the 888 s an
+- **1 GB for every model** (2 GB since D266). Against 8 GB it frees 6 to 7 GiB. With Qwen4's experts in system memory it saves about 40 s of the 888 s an
   extraction's classification takes without it, and 8 GB about 61 s; with the model whole on the card the difference is 2 % or less.
 - **«Memoria extra» in Modelos,** the second line of the active model's strip: Nada, 1, 2, 4 or 8 GB, for whichever model is active. A
   loaded model keeps the memory it was loaded with until its next load, and the line says so; nothing running is stopped.
@@ -3047,3 +3047,87 @@ a list next to the graphics card (202 C).
 Candidate `m5` is right as it is. D253 stays: a copy by parts, with the clips apart and off at first, its progress in the dialog, and voices only
 with their sources. Not covered by this: a library on a drive that cannot share files between projects, a full disk on Linux, and the Linux
 candidate on the Kubuntu PC.
+
+## D261 · 2026-12-21 · The assistant's clips, its memory and its context
+
+What the assistant's first part (D255, D256) still left open, on its [sheets 203 and 204](../design/assistant-cards-20261221/README.md):
+
+- **The clips to approve, reject or change are listed on the card** (203 A), each with ▶, its text, its length and its mark. The button says how many are left.
+- **The single actions** and what they leave in the card's place are as drawn (204): done with «Deshacer», under way with «Parar», changed meanwhile, or
+  deleting.
+- **A model loaded only for a question leaves the memory ten minutes after the last one, or when the assistant's panel closes,** whichever comes first. A
+  model that something else uses stays.
+- **A conversation starts again with «+» or when Clipper closes.** It stays from page to page and from project to project, but the model is only
+  told the last exchanges of the project in front, and nothing is kept on disk.
+- **Which model may act comes from the measurement** ([report](reports/M8-MEASUREMENT-20261221.md)): Qwen4 IQ2_M has the three permissions, Qwen 3.5 4B
+  only answers, and any other imported model always asks.
+
+Alternatives considered: the card saying only how many and opening the Library filtered to them (203 B); the model kept until «Liberar memoria», or
+released at each answer; a conversation that starts again when I change projects; one kept on disk until «+».
+
+## D262 · 2026-12-21 · The assistant talks as in a chat, about Clipper
+
+From trying candidate `m8` with the interface in English and writing to it in Spanish:
+
+- **It answers in the language I write in,** Spanish or English, its cards too, whatever the interface's. Asked for one («¿me hablas en español?»), it keeps
+  to it. A page keeps the name it has on the screen. Done after `m8`, in no candidate yet.
+- **It should answer as the same model does in a chat program such as LM Studio, kept to Clipper's scope:** in its own words, as long as the answer needs,
+  with the text appearing while it writes, and knowing how Clipper works. For anything else it says, naturally, that it is not its subject.
+- **That comes with the guide (M7.1),** since what is missing is knowing how Clipper is used. No candidate until then: M8 is not done without it.
+- **The panel closes with «×»,** not with an arrow.
+
+What does not change: an action is always one of Clipper's, on its card, with its permission (D256), and a figure is only one that Clipper counted (D255).
+
+Alternatives considered: a candidate with only the language corrected; the free conversation without the guide.
+
+## D263 · 2026-12-21 · The assistant is tried whole, in one candidate
+
+No candidate until every part of the assistant is built: I want to try it all at once. This goes further than D262, which waited only for the guide.
+
+- **The order of what is left:** the guide and the conversation (M7.1), the template from a pasted list (M6.1), and wiki pages and searches (M6.2). The guide
+  goes before the template, which changes D255's order: what I missed when trying `m8` is there.
+- **Each part ends when it is built, its checks pass and its measurement is inside its bars,** and the next one starts without a candidate of its own. What
+  only I can judge in each part is kept in one list, for the candidate at the end (ROADMAP, «The whole assistant»).
+- **M8 stays open** until that candidate is right to me, and the other three parts are done with it.
+- **One part at a time:** they change the same files of the panel, its requests and its texts.
+
+`m8` stays as it was built, with the panel and the actions alone.
+
+Alternatives considered: a candidate for each part; one with M7.1 and another at the end; the template before the guide.
+
+## D264 · 2026-12-21 · The guide changes with Clipper, and a check watches its names
+
+The assistant answers from the guide (M7.1), so a page left behind would teach something wrong. D207 updated the pages with each release; now:
+
+- **Any change in what Clipper does or shows updates the guide's pages it touches, in Spanish and English, in the same change,** a small correction
+  included. A part is not done while its pages say something else.
+- **A check of the suite fails** when the guide names a button, a page or an option that is not in the catalogs, or links to a section that is not
+  there. It does not know whether an explanation is still true: that is read with each change.
+- **The whole guide was gone over on 2026-12-21** against the code, and what was out of date is corrected.
+- **The screenshots and the public wiki** still follow each release (D207).
+
+Alternatives considered: going over the guide only before each release; the check without the rule.
+
+## D265 · 2026-12-21 · Where the guide is read, and how an answer says where it comes from (205 B, 206)
+
+From the [mockups](../design/assistant-guide-20261221/README.md) of what the panel's sheets had not drawn, for M7.1:
+
+- **205 B: a section of the guide unfolds in the conversation,** where its link is, and folds again. I do not leave what I am talking about; a long section makes the
+  conversation longer.
+- **206, as drawn:** the answer appears while it is written, with «Parar», which keeps what was already there; under it go the sections it used; and when Clipper leaves out a
+  sentence that it could not check, it says so.
+- **The sections the search finds show at once** while the model loads or waits for the extraction (sheet 199), and they are all there is with no model downloaded.
+
+Alternatives considered: 205 A, in the panel, in the conversation's place, with a way back; 205 C, a window in the centre with the whole guide and its index, which covers
+the page where I would follow the steps.
+
+## D266 · 2026-12-21 · The language model's extra memory: 2 GB
+
+The value of D259 was measured for the extraction, before there was a conversation. A question to the assistant makes three requests, and what llama-server keeps of
+them takes 1.05 GB, so with 1 GB each one pushed out the next one and everything was read again ([measurement](reports/M7.1-MEASUREMENT-20261221.md) §6).
+
+- **2 GB for every model.** An answer starts in 1.6 s instead of 2.5 s with the model whole on the card, and in about 13 s instead of 24 s with part of it in system memory.
+- **It costs** up to 1.5 GB more of system memory while the model is loaded, which on a 32 GB PC competes with the part of Qwen4 that stays there.
+- «Memoria extra» in Modelos keeps its five values, and whoever had chosen one keeps it.
+
+Alternatives considered: staying at 1 GB, with 2 GB as a choice; 1.5 GB, which is enough too but is not one of the values.

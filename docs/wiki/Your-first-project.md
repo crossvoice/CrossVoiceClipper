@@ -95,9 +95,11 @@ The cover also goes in the `.cvo` files you export from the project (see [Export
 
 The original doesn't change, and if it was working, it goes on. On one drive both projects share the audio files, so the copy takes little room; deleting one doesn't affect the other. Exports are not copied.
 
-## Rename or delete a project
+## Open, rename or delete a project
 
-In **Projects**, the **⋯** button at the end of each row, or a right click on the row, opens **Open**, **Rename**, **Edit cover…**, **Duplicate…**, **Open folder in Explorer** and **Delete project…**; the red bin on the row you point at deletes it too. A deleted project's folder goes to the Recycle Bin after a confirmation. **Delete project…** inside a project closes it first, so its work stops.
+In **Projects**, a click on a row opens the project, and **Search for a project** finds it by name. The **⋯** button at the end of each row, or a right click on the row, opens **Open**, **Rename**, **Edit cover…**, **Duplicate…**, **Open folder in Explorer** and **Delete project…**; the red bin on the row you point at deletes it too. A deleted project's folder goes to the Recycle Bin after a confirmation. **Delete project…** inside a project closes it first, so its work stops.
+
+The keys work too, with a row chosen: Enter opens it, F2 renames it and Delete deletes it, with the same confirmation.
 
 ## What can go wrong
 

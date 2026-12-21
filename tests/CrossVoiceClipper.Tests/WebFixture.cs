@@ -55,6 +55,9 @@ namespace CrossVoiceClipper.Tests;
 /// <item><c>reports</c> (L3.7): the first start done, «Mandalorian» and «Escape from Tarkov», and the diagnostics of an afternoon: two errors
 /// that name the project and the library (one with a tool's text, which the copied diagnostics leave out), a warning and an information
 /// event. The latest release is a file of the fixture's own, 9.0.0 (newer than any real version), so the version notice shows.</item>
+/// <item><c>assistant</c> (M8): the «library» scenario's projects with a fake model for the assistant (<see cref="AssistantAnswer"/>) that may do
+/// everything; «hold-assistant» on the input holds its next answers «half-assistant» holds them halfway, and «release-assistant» lets them go. <c>assistant-answers</c> is the same
+/// with a model that only answers. The «library» scenario itself has no language model on disk.</item>
 /// <item>M1 (D244–D247), on an RTX 3070 with 8 GB, where Qwen4 does not fit whole: <c>m1-floor-first-start</c> (nothing done yet,
 /// 31 GiB of system memory, a PC sold with 32 GB: 173 A), <c>m1-floor</c> (the same PC after its first start, the models downloading:
 /// 172 A), <c>m1-low-memory-first-start</c> and <c>m1-low-memory</c> (16 GiB: 174 B), and <c>m1-updated</c> (31 GiB, three projects,
@@ -132,6 +135,18 @@ static class WebFixture
             voices = new VoicesOptions { Preparer = ComposerPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
             extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200), Composer = Composer, ComposePerCategory = 3 };
         }
+        // M8: the assistant's scenarios are the library's with a fake model behind the panel.
+        var assistant = new AssistantOptions();
+        if (scenario.StartsWith("assistant", StringComparison.Ordinal))
+        {
+            Assistant.Answer = AssistantAnswer;
+            assistant = new AssistantOptions
+            {
+                Model = Assistant,
+                Ability = scenario == "assistant-answers" ? ClipperEngine.AssistantAbility.Answers : ClipperEngine.AssistantAbility.Alone,
+            };
+            scenario = "library";
+        }
         if (scenario == "library")
         {
             voices = new VoicesOptions { Preparer = LibraryPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
@@ -169,6 +184,7 @@ static class WebFixture
                 Voices = voices,
                 Extraction = extraction,
                 Exports = exportsOptions,
+                Assistant = assistant,
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
@@ -229,6 +245,27 @@ static class WebFixture
                     Console.Out.Flush();
                 }
                 if (line.Trim() == "release-copy") { engine.NeverShareAudio = false; engine.BeforeDuplicateFile = null; CopyGate?.Set(); }
+                // M8: the assistant's model waits before it answers, or goes on.
+                if (line.Trim() == "hold-assistant")
+                {
+                    Assistant.Gate = Gate();
+                    Console.Out.WriteLine("held-assistant");
+                    Console.Out.Flush();
+                }
+                // M7.1: the answer stops halfway while it is being written.
+                if (line.Trim() == "half-assistant")
+                {
+                    Assistant.Half = Gate();
+                    Console.Out.WriteLine("half-assistant");
+                    Console.Out.Flush();
+                }
+                if (line.Trim() == "release-assistant")
+                {
+                    var (held, half) = (Assistant.Gate, Assistant.Half);
+                    (Assistant.Gate, Assistant.Half) = (null, null);
+                    held?.TrySetResult();
+                    half?.TrySetResult();
+                }
                 if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
                 // D229: the «composer» scenario's next Compositor request reviews one line good and the rest low, and its second round
                 // waits, so its live console can be seen; «release-compose» lets it end.
@@ -252,6 +289,34 @@ static class WebFixture
         }), app.WaitForShutdownAsync());
         await app.StopAsync();
         return 0;
+    }
+
+    /// <summary>M8: the «assistant» scenario's model.</summary>
+    static readonly AssistantTests.FakeAssistant Assistant = new();
+
+    /// <summary>What it answers: the text after «&gt;&gt; » as the model would write it, its lines separated by « | », or one of the questions
+    /// the checks' screens ask.</summary>
+    static string AssistantAnswer(AssistantScene scene, string question)
+    {
+        if (question.IndexOf(">> ", StringComparison.Ordinal) is >= 0 and var at) return "ASKED: a check\n" + question[(at + 3)..].Replace(" | ", "\n", StringComparison.Ordinal);
+        return "ASKED: x\n" + question switch
+        {
+            "¿Qué le falta a Mando?" => "ABOUT coverage of \"Mando\"\nA Mando le faltan casi todas las categorías. Tiene clips de «follow» y de «thanks», y ninguno de las demás.",
+            "What is Mando missing?" => "ABOUT coverage of \"Mando\"\nMando is missing most categories. He has clips in “follow” and “thanks”, and none in the others.",
+            "¿Qué falta?" => "ABOUT doubtful\nQuedan clips dudosos por revisar, todos de Mando.",
+            "What's left?" => "ABOUT doubtful\nThere are doubtful clips left to review, all of them Mando's.",
+            "¿Qué proyecto ocupa más?" => "ABOUT projects\nEl que más ocupa es Mandalorian.",
+            "Which project takes the most space?" => "ABOUT projects\nMandalorian takes the most.",
+            "Desactiva «no» y «help», y quita la reducción de ruido" or "Turn off “no” and “help”, and noise reduction too"
+                => "DO\ncategory \"no\" off\ncategory \"help\" off\nnoise reduction off",
+            "Enséñame los clips dudosos" or "Show me the doubtful clips" => "DO\nshow the doubtful clips",
+            "Aprueba los dudosos de Mando" or "Approve Mando's doubtful clips" => "DO\napprove the doubtful clips of \"Mando\"",
+            "Borra a Mando" or "Delete Mando" => "DO\ndelete character \"Mando\"",
+            // M7.1: an answer from the guide, whose last sentence has a number nobody gave.
+            "¿Cómo se exporta a Overlay?" => "CANNOT how-to\n[1]\nDesde la pestaña **Exportación** de tu proyecto:\n1. Elige el perfil **CrossVoice Overlay**.\n2. Elige el personaje y pulsa **Exportar**.\n\nSale un archivo `.cvo` que importas en Overlay. Tarda 999 segundos.",
+            "How do I export to Overlay?" => "CANNOT how-to\n[1]\nFrom your project's **Export** tab:\n1. Choose the **CrossVoice Overlay** profile.\n2. Pick the character and press **Export**.\n\nYou get a `.cvo` file to import into Overlay. It takes 999 seconds.",
+            _ => scene.Language == "es" ? "ABOUT other\nHola." : "ABOUT other\nHello.",
+        };
     }
 
     /// <summary>L3.7: the «reports» scenario's diagnostics, recorded before the Host starts.</summary>

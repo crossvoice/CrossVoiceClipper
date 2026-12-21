@@ -127,8 +127,46 @@ for (const language of ['es', 'en'] as const) {
       await expect.poll(async () => Number(await page.getByTestId('EditorWaveform').getAttribute('data-start'))).toBeGreaterThan(100);
       await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Guardar cambios' : 'Save changes');
       await expect(page.getByTestId('EditorMain')).toBeEnabled();
+      // The playhead goes with the edge, «Escuchar» plays from it, and a second trim after playing takes both along again.
+      const wave = page.getByTestId('EditorWaveform');
+      const edgeAt = async (name: 'position' | 'start' | 'end') => Math.round(Number(await wave.getAttribute(`data-${name}`)));
+      const listen = async () => {
+        const asked = page.waitForRequest(r => /\/sources\/items\/[^/]+\/audio\?start=/.test(r.url()));
+        await page.getByTestId('EditorListen').click();
+        return Number(new URL((await asked).url()).searchParams.get('start'));
+      };
+      const firstStart = await edgeAt('start');
+      expect(await edgeAt('position')).toBe(firstStart);
+      const firstAsked = await listen();
+      await expect.poll(() => edgeAt('position'), { intervals: [40] }).toBeGreaterThan(firstStart);
+      await expect(page.getByTestId('ClipDetailPlay')).not.toHaveClass(/on/, { timeout: 15_000 });
+      expect(await edgeAt('position')).toBe(firstStart);
+      const edge = await waveX(page, 'start');
+      await page.mouse.move(edge.x + 1, edge.y);
+      await page.mouse.down();
+      await page.mouse.move(edge.x + (end.x - start.x) * 0.2, edge.y, { steps: 5 });
+      await page.mouse.up();
+      const secondStart = await edgeAt('start');
+      expect(secondStart).toBeGreaterThan(firstStart + 100);
+      expect(await edgeAt('position')).toBe(secondStart);
+      expect(await listen() - firstAsked).toBe(secondStart - firstStart);
+      await page.getByTestId('EditorListen').click();
+      // A playhead the end leaves outside goes back to the start; one still inside stays where it was put.
+      const inside = await waveX(page, secondStart + (await edgeAt('end') - secondStart) * 0.8);
+      await page.mouse.click(inside.x, inside.y);
+      const put = await edgeAt('position');
+      const tail = await waveX(page, 'end');
+      await page.mouse.move(tail.x - 1, tail.y);
+      await page.mouse.down();
+      await page.mouse.move(tail.x - (tail.x - inside.x) * 0.5, tail.y, { steps: 5 });
+      expect(await edgeAt('position')).toBe(put);
+      await page.mouse.move(inside.x - (tail.x - inside.x), tail.y, { steps: 5 });
+      await page.mouse.up();
+      expect(await edgeAt('end')).toBeLessThan(put);
+      expect(await edgeAt('position')).toBe(secondStart);
       await page.getByTestId('EditorUndo').click();
       await expect(page.getByTestId('EditorWaveform')).toHaveAttribute('data-start', '0');
+      await expect(page.getByTestId('EditorWaveform')).toHaveAttribute('data-position', '0');
       await expect(page.getByTestId('EditorMain')).toBeDisabled();
 
       // Splitting (72, case 2): a cut at the playhead makes two fragments, each with its character and category; a right click removes it.

@@ -9,6 +9,8 @@ export type Language = 'en' | 'es';
 
 const catalogs: Record<Language, Record<string, string>> = { en, es };
 let current: Language = browserLanguage();
+/** The interface's own, also while something is said in another one (inLanguage). */
+let chosen: Language = current;
 const listeners = new Set<() => void>();
 document.documentElement.lang = current;
 
@@ -23,15 +25,28 @@ export function language(): Language {
 
 export function setLanguage(next: string | null | undefined): void {
   const value: Language = next === 'es' ? 'es' : 'en';
-  if (value === current) return;
-  current = value;
+  if (value === chosen) return;
+  current = chosen = value;
   document.documentElement.lang = value;
   listeners.forEach(listener => listener());
 }
 
 /** Re-renders a component when the language changes. */
 export function useLanguage(): Language {
-  return useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); }, () => current);
+  return useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); }, () => chosen);
+}
+
+/** D262: says something in a language of its own, as the assistant answers in the question's; everything it asks for on the way (texts,
+ * numbers, dates) comes in it. */
+export function inLanguage<T>(of: Language, say: () => T): T {
+  const before = current;
+  current = of;
+  try { return say(); } finally { current = before; }
+}
+
+/** What a thing of the screen is called there, whatever is being said. */
+export function onScreen(key: string): string {
+  return catalogs[chosen][key] ?? catalogs.en[key] ?? `[${key}]`;
 }
 
 let platform: 'windows' | 'linux' = 'windows';
@@ -82,6 +97,16 @@ export function number(value: number, digits = 0): string {
 /** «Biblioteca\{folder}»: a project's folder in the library, with Linux's «/» there. */
 export function libraryFolder(folder: string): string {
   return tf(platform === 'linux' ? 'Common.LibraryFolder.Linux' : 'Common.LibraryFolder', { folder });
+}
+
+/** The key of a text's Linux form («….Linux») there, when it has one. */
+export function forPlatform(key: string): string {
+  return platform === 'linux' && has(key + '.Linux') ? key + '.Linux' : key;
+}
+
+/** A text without the placeholders nobody fills, each with the quotes around it; the ones named stay in their place. */
+export function onlyFilled(text: string, names: readonly string[]): string {
+  return fill(text, Object.fromEntries(names.map(name => [name, `{${name}}`])));
 }
 
 /** L3.7: whether a key exists in one language's catalog, and its text there (a report's events go in English, D138 point 3). */

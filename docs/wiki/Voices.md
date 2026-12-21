@@ -32,7 +32,7 @@ To answer a phrase:
 1. Listen to it.
 2. Under **Who is speaking?**, pick the character, or:
    - **+ Another character** to create a new one with that phrase;
-   - **Not on the list** for a voice you don't want;
+   - **Not on the list** for a voice you don't want (it helps too: Clipper learns not to mix it up);
    - **Several voices or unclear** when you can't tell.
 3. Click the same answer again to clear it. The number keys answer the sample.
 

@@ -578,7 +578,7 @@ the floor (RTX 3070, 32 GB) loads it and extracts with it, checked by its owner.
 **Progress (2026-12-17):** opened with its [audit](reports/M1-AUDIT-20261217.md) and [mockups](../design/m1-recommended-model-20261217/README.md);
 I chose 172 A, 173 A, 174 B and 175 A (D247). The Engine loads a model that does not fit whole with llama.cpp's fit (D244).
 
-**Progress (2026-12-21):** llama-server's prompt cache measured and set to 1 GB, with «Memoria extra» in Modelos to change it (D259, 202 A,
+**Progress (2026-12-21):** llama-server's prompt cache measured and set to 1 GB (2 GB since M7.1, D266), with «Memoria extra» in Modelos to change it (D259, 202 A,
 [mockups](../design/m1-prompt-cache-20261221/README.md)). Built after candidate `m4`; candidate `m5` carries it.
 
 ### M2 · Large projects
@@ -662,24 +662,72 @@ right of every page (D255), that may do everything I can do in Clipper with my p
 | Order | Part | What it gives |
 | --- | --- | --- |
 | 1 | M8 with M7.2 | The panel (194 A, 195), a turn in front of the model, the questions about the project with Clipper's own figures, the actions with their plan (196 B), their permission and «Deshacer» |
-| 2 | M6.1 | A template from a pasted list, asked for and reviewed in the panel (197 A) |
-| 3 | M7.1 | The guide inside the program, its search, and answers with their source |
+| 2 | M7.1 | The guide inside the program, its search, answers with their source, and the assistant's free conversation about Clipper (D262) |
+| 3 | M6.1 | A template from a pasted list, asked for and reviewed in the panel (197 A) |
 | 4 | M6.2 | Wiki pages and searches for a template, with their own permission (D257) |
 
 Each part opens with its own audit. M1 to M5 come first.
 
+**One candidate, at the end (D263).** After `m8`, M7.1, M6.1 and M6.2 are built one after another with no candidate of their own; each one ends with its
+checks, its measurement and its pages of the guide in both languages (D264), and what only I can judge waits for «The whole assistant», below.
+
 **Before the first part:** a measured `--cache-ram` (study §1.6, in M1's scope; done, D259: 1 GB, to measure again with a chat), and the study's 60 requests (§4.4), widened to the actions D256 adds.
+
+#### M8 with M7.2 · The panel, the questions and the actions
+
+Baseline: M5 as done (D260), with M1's «Memoria extra» (D259).
+
+**Candidate:** `m8`, with this part alone; the next one is the whole assistant's (D263).
+
+**Acceptance:** the inherited suite and web checks pass with the new ones; I ask about one of my projects and have something done in it, in both
+clients, also while it extracts, with the whole assistant.
+
+**Progress (2026-12-21):** [audit](reports/M8-AUDIT-20261221.md); sheets 203 and 204 on top of 194–200, with 203 A (D261); the
+[measurement](reports/M8-MEASUREMENT-20261221.md) with 200 requests, which Qwen4 IQ2_M passes and Qwen 3.5 4B does not. Built in the Engine and both
+clients as Technical Architecture §36 describes; candidate `m8` (Windows and Linux) built ([PROJECT_STATE](PROJECT_STATE.md)). Trying it, the
+conversation is too stiff and it does not know how Clipper works, which M7.1 brings (D262), so M8 stays open until the whole assistant is tried (D263); the language of the answers and the «×» are
+already corrected in the code.
+
+#### M7.1 · The guide and the conversation
+
+Baseline: M8's code with D262's corrections. Opens with its own audit.
+
+**What it gives:** the guide inside the program with its search, and an assistant that talks about Clipper as the same model does in a chat program (D262).
+
+**Points to start from:**
+
+- **Two requests for each question.** The first is today's, with its grammar: whether it is an action, and which figures go with the answer. It keeps its
+  measurement as long as its instructions do not change. The second writes the answer freely: no grammar, a chat's temperature, the earlier questions as a
+  real conversation, and the text shown as it comes. Both under one turn of the model, so the extraction does not get in between.
+- **What it knows:** the guide's pages that fit the question, with the names of the pages in the interface's language, and the project's facts, now with
+  their figures.
+- **Figures:** a sentence with a number that is not in what Clipper gave is not shown.
+- **It never says it has done something:** what I ask for is still a card.
+- **Context:** the smallest is 4,096 tokens, so the guide goes in parts chosen for each question, not whole.
+
+**Candidate:** none of its own (D263).
+
+**It ends with** the inherited suite and web checks passing with the new ones, and a measurement of its answers about how Clipper is used, about a project and out
+of its subject, in both languages, read against the guide. For the whole assistant: I talk with it in both clients about one of my projects.
+
+**Progress (2026-12-21): built,** as Technical Architecture §37 describes, from its [audit](reports/M7.1-AUDIT-20261221.md) and sheets 205 B and 206 (D265). What changed from the points above, by the
+[measurement](reports/M7.1-MEASUREMENT-20261221.md):
+
+- **A short request between the two,** in which the model picks the sections from the guide's table of contents. The word search alone missed one question in five.
+- **Temperature 0.3,** which talks as naturally as 0.7 and slips less.
+- **Qwen 3.5 4B does not converse:** it makes up steps. With it, the panel shows the guide's sections and Clipper's figures.
+- **More is checked than numbers:** names of buttons and pages, what it says that it has done, and a figure's unit and character.
 
 #### M6.1 · A template from a pasted list
 
-Baseline: the first part's candidate. One request turns the pasted text into a list of categories, each matched with one of Clipper's 50
+Baseline: M7.1's code. One request turns the pasted text into a list of categories, each matched with one of Clipper's 50
 suggestions or none; one request more for each new one writes its texts in English and Spanish. The draft lives outside the templates until
 «Crear plantilla».
 
-**Candidate:** a local candidate with both clients.
+**Candidate:** none of its own (D263).
 
-**Acceptance:** the inherited suite and web checks pass with the new ones; I make a template from a real game's list, and read 100 published and
-doubtful lines that it gives on a copy of one of my projects.
+**It ends with** the inherited suite and web checks passing with the new ones, and a template made from a real game's list on a copy of one of my projects. For
+the whole assistant: I make one myself, and read 100 published and doubtful lines that it gives.
 
 **Progress (2026-12-21):** [first screens](../design/m6-templates-model-20261221/README.md) 188–193, none kept, and the
 [assistant's](../design/assistant-panel-20261221/README.md) 194–200 (D255, D256). `--live-classify-models` reads another template
@@ -715,4 +763,37 @@ tenth fewer right, 5 more wrong, 10 more excerpt lines. With Qwen4 IQ2_M classif
 **What it does not show:** the second instructions were written after seeing the first figures, category by category, on these same clips, though without
 reading any clip.
 
-**Before building it:** the second instructions on lines of other characters, which the 100 lines of the acceptance can be.
+**Before building it:** the second instructions on lines of other characters. The 100 lines I read at the end can be those (D263), so the instructions may
+still change after them.
+
+#### M6.2 · Wiki pages and searches for a template
+
+Baseline: M6.1's code. The draft of M6.1 takes its text from one wiki page or from a search, with the internet's own permission (D257) and the rules of the
+[study](reports/M6-M7-ASSISTANT-STUDY-20261221.md) (§2.4 to §2.8).
+
+**What it gives:** the permission's three modes, apart from the actions' one; a card for each request with its site and its exact words; the sections of a page
+to choose from; the list of requests with «Parar» in automatic; and «Pegar el texto» wherever a wiki does not let a program read it.
+
+**Before building it:** each wiki's own rules read, for the list of allowed ones that comes with Clipper; one page and one search in each. Fandom refused
+every read by a program, so it stays paste only unless its terms, read in a browser, say otherwise.
+
+**Candidate:** none of its own (D263).
+
+**It ends with** the inherited suite and web checks passing with the new ones; ten real lists tried in automatic, to see whether the words and the pages it
+chooses are useful; and the documents that list Clipper's network contacts changed with it (study §2.8). For the whole assistant: I make a template from a
+search, with «Preguntar cada vez» and with «Revisión automática».
+
+#### The whole assistant · its candidate (D263)
+
+Baseline: M6.2's code.
+
+**Candidate:** one local candidate with both clients, for Windows and Linux, once the four parts are built.
+
+**Acceptance:** the inherited suite and web checks pass on its build, and I try, in both clients:
+
+- the conversation, about how Clipper is used and about one of my projects, in Spanish with the interface in English too: whether it talks as I expect of a chat, whether an answer is too long, and
+  whether what it says is so (M7.1);
+- a section of the guide unfolded, «Parar» halfway, and the note when a sentence was left out (M7.1);
+- a plan with «Deshacer», clips approved from a card, a deletion on a copy, and a question while it extracts (M8);
+- a template from a pasted list and one from a search, and 100 lines of what they give (M6.1, M6.2);
+- the playhead that goes with a trimmed edge, in the Library.

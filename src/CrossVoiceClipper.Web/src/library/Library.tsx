@@ -211,6 +211,8 @@ function ClipList({ model }: { model: LibraryModel }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  // The rows whose end the list is scrolled to: the last rows, drawn for the first time, may be taller than was taken, and the end stays in view.
+  const atEnd = useRef<readonly unknown[] | null>(null);
   const scrolled = () => {
     const element = list.current;
     if (element) setView(v => (v.top === element.scrollTop && v.height === element.clientHeight ? v : { top: element.scrollTop, height: element.clientHeight }));
@@ -222,6 +224,7 @@ function ClipList({ model }: { model: LibraryModel }) {
     const element = list.current;
     if (!element) return;
     if (heights.current.measure(element.querySelectorAll<HTMLElement>('.clip-row[data-clip]'), row => row.dataset.clip)) setMeasured(m => m + 1);
+    if (atEnd.current === rows) element.scrollTop = element.scrollHeight;
     scrolled();
   });
 
@@ -233,9 +236,10 @@ function ClipList({ model }: { model: LibraryModel }) {
     const element = list.current;
     if (!revealing.current || !element || model.selectedId === null) return;
     const row = element.querySelector<HTMLElement>(`#${CSS.escape('clip-' + model.selectedId)}`);
-    if (row) { row.scrollIntoView({ block: 'nearest' }); revealing.current = false; return; }
+    if (row) { atEnd.current = null; row.scrollIntoView({ block: 'nearest' }); revealing.current = false; return; }
     const index = rows.findIndex(r => r.id === model.selectedId);
     if (index < 0) { revealing.current = false; return; }
+    atEnd.current = null;
     const top = offsets[index]!;
     const bottom = offsets[index + 1]!;
     if (top < element.scrollTop) element.scrollTop = top;
@@ -245,7 +249,8 @@ function ClipList({ model }: { model: LibraryModel }) {
 
   return (
     <div ref={list} className="clip-list" role="listbox" aria-label={t('Project.Tab.Library')} tabIndex={0} data-testid="LibraryClips" data-rows={rows.length}
-      aria-activedescendant={model.selectedId ? 'clip-' + model.selectedId : undefined} onScroll={scrolled}
+      aria-activedescendant={model.selectedId ? 'clip-' + model.selectedId : undefined}
+      onScroll={e => { const el = e.currentTarget; atEnd.current = el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1 ? rows : null; scrolled(); }}
       onKeyDown={e => {
         keepEscape(e);
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); model.step(e.key === 'ArrowDown' ? 1 : -1); }

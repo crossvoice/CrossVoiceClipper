@@ -20,9 +20,12 @@ Mantén al día el controlador de NVIDIA.
 
 El audio, las transcripciones, los perfiles de voz y los clips nunca salen de él. Clipper no envía informes de errores. Sus únicos contactos con la red son:
 
-- la descarga del motor, los modelos y las herramientas en el [primer inicio](Primer-inicio), desde sus servidores públicos;
+- la descarga del motor, los modelos y las herramientas en el [primer inicio](Primer-inicio), y la de otro modelo de lenguaje si lo eliges después, desde sus servidores públicos;
 - una comprobación anónima de si hay una versión nueva en GitHub, una vez en cada inicio;
-- los enlaces de YouTube o Twitch que añades tú, que descarga a tu equipo.
+- los enlaces de YouTube o Twitch que añades tú, que descarga a tu equipo;
+- la actualización de la herramienta que descarga esos enlaces (yt-dlp): solo cuando usas un enlace, y una vez al día como mucho, o una por hora si un enlace falla.
+
+El modelo de lenguaje que clasifica los clips, propone frases y mueve [el asistente](El-asistente) funciona en tu equipo: lo que le escribes no sale de él.
 
 Cuando quieras informar de un problema, «Informar en GitHub» copia el diagnóstico, con los nombres y las rutas sustituidos y nunca audio ni transcripciones, para que tú lo pegues en una incidencia de GitHub. Consulta [Problemas e informes](Problemas-e-informes).
 
@@ -36,7 +39,7 @@ En español e inglés. El primer inicio toma el idioma de tu sistema (o el de tu
 
 ## ¿Necesito CrossVoice Overlay?
 
-No. Clipper exporta Perfiles de [CrossVoice Overlay](https://over9th.com/crossvoice/) (`.cvo`) si usas Overlay, pero también exporta archivos de audio normales (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) con un catálogo JSON y CSV que puede usar cualquier otra aplicación. Consulta [Exportar](Exportar).
+No. Clipper exporta Profiles de [CrossVoice Overlay](https://over9th.com/crossvoice/) (`.cvo`) si usas Overlay, pero también exporta archivos de audio normales (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) con un catálogo JSON y CSV que puede usar cualquier otra aplicación. Consulta [Exportar](Exportar).
 
 ## ¿Puedo usarlo sin conexión?
 

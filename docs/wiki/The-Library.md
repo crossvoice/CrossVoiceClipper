@@ -54,7 +54,7 @@ Under the checks, a phrase also shows the local model's own reasons, in English 
 
 ### Trim
 
-Drag the blue edges of the waveform to make the clip shorter. In **With context** you can also make it longer, into the audio around it, as long as it stays within the maximum clip length set in [Settings](Settings).
+Drag the blue edges of the waveform to make the clip shorter. In **With context** you can also make it longer, into the audio around it, as long as it stays within the maximum clip length set in [Settings](Settings). The playhead goes with the edge, so **Listen** plays the clip as you left it.
 
 ![Trimming a clip with its context](images/72-context-en.png)
 

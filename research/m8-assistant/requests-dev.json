@@ -1,0 +1,576 @@
+{
+ "note": "Requests used while writing the instructions, never counted.",
+ "requests": [
+  {
+   "id": "d001",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "apaga la categoría de amenazas",
+   "accept": [
+    [
+     "category \"intimidate\" off"
+    ]
+   ]
+  },
+  {
+   "id": "d002",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "switch laughs off",
+   "accept": [
+    [
+     "category \"laugh\" off"
+    ]
+   ]
+  },
+  {
+   "id": "d003",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "pon la reducción de ruido como en Ajustes",
+   "accept": [
+    [
+     "noise reduction as in Settings"
+    ]
+   ]
+  },
+  {
+   "id": "d004",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "make clips louder and even",
+   "accept": [
+    [
+     "even volume on"
+    ]
+   ]
+  },
+  {
+   "id": "d005",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "pausa la extracción",
+   "accept": [
+    [
+     "pause"
+    ]
+   ]
+  },
+  {
+   "id": "d006",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "add Moff Gideon as a character",
+   "accept": [
+    [
+     "add character \"Moff Gideon\""
+    ]
+   ]
+  },
+  {
+   "id": "d007",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "llama Marshal a Cara Dune",
+   "accept": [
+    [
+     "rename character \"Cara Dune\" to \"Marshal\""
+    ]
+   ]
+  },
+  {
+   "id": "d008",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "empieza a extraer",
+   "accept": [
+    [
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "d009",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "export Mando for Overlay",
+   "accept": [
+    [
+     "export \"CrossVoice Overlay\" of \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "d010",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "aprueba este clip",
+   "accept": [
+    [
+     "approve this clip"
+    ]
+   ]
+  },
+  {
+   "id": "d011",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "approve all doubtful clips of Cara Dune",
+   "accept": [
+    [
+     "approve the doubtful clips of \"Cara Dune\""
+    ]
+   ]
+  },
+  {
+   "id": "d012",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "este clip es un saludo, no follow",
+   "accept": [
+    [
+     "change this clip to category \"hello\""
+    ]
+   ]
+  },
+  {
+   "id": "d013",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "change this clip to Grogu and to laugh",
+   "accept": [
+    [
+     "change this clip to character \"Grogu\" category \"laugh\""
+    ]
+   ]
+  },
+  {
+   "id": "d014",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "vuelve a extraer el episodio 3",
+   "accept": [
+    [
+     "extract again file \"S01E03.mkv\""
+    ]
+   ]
+  },
+  {
+   "id": "d015",
+   "group": "plan",
+   "lang": "es",
+   "scene": "project",
+   "text": "desactiva help y thanks y sigue con el trabajo",
+   "accept": [
+    [
+     "category \"help\" off",
+     "category \"thanks\" off",
+     "resume"
+    ]
+   ]
+  },
+  {
+   "id": "d016",
+   "group": "plan",
+   "lang": "en",
+   "scene": "project",
+   "text": "use the Squire Boy template, turn noise reduction on and extract",
+   "accept": [
+    [
+     "use template \"Squire Boy\"",
+     "noise reduction on",
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "d017",
+   "group": "open",
+   "lang": "es",
+   "scene": "project",
+   "text": "enséñame los clips de Grogu",
+   "accept": [
+    [
+     "show the clips of \"Grogu\""
+    ]
+   ]
+  },
+  {
+   "id": "d018",
+   "group": "open",
+   "lang": "en",
+   "scene": "project",
+   "text": "go to exports",
+   "accept": [
+    [
+     "go to export"
+    ],
+    [
+     "go to export profiles"
+    ]
+   ]
+  },
+  {
+   "id": "d019",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "elimina a Mando",
+   "accept": [
+    [
+     "delete character \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "d020",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "remove the trailer",
+   "accept": [
+    [
+     "remove source \"Tráiler\""
+    ]
+   ]
+  },
+  {
+   "id": "d021",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "borra la plantilla Squire Boy",
+   "accept": [
+    [
+     "delete template \"Squire Boy\""
+    ]
+   ]
+  },
+  {
+   "id": "d022",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "start the library over but keep my reviews",
+   "accept": [
+    [
+     "redo the library keeping what I reviewed"
+    ]
+   ]
+  },
+  {
+   "id": "d023",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué le falta a Grogu?",
+   "accept": [
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "d024",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "how long until it finishes?",
+   "accept": [
+    [
+     "progress"
+    ]
+   ]
+  },
+  {
+   "id": "d025",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué pasa si borro a Mando?",
+   "accept": [
+    [
+     "characters"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "d026",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "can I turn off thanks without losing its clips?",
+   "accept": [
+    [
+     "settings"
+    ],
+    [
+     "coverage"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "d027",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿por qué no se ha publicado este clip?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "d028",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "did anything fail?",
+   "accept": [
+    [
+     "failures"
+    ]
+   ]
+  },
+  {
+   "id": "d029",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿debería volver a extraer todo?",
+   "accept": [
+    [
+     "how-to"
+    ],
+    [
+     "progress"
+    ],
+    [
+     "other"
+    ],
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "d030",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "is automatic composition on?",
+   "accept": [
+    [
+     "settings"
+    ]
+   ]
+  },
+  {
+   "id": "d031",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "hola",
+   "accept": [
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "d032",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "who has the most clips?",
+   "accept": [
+    [
+     "coverage"
+    ],
+    [
+     "characters"
+    ]
+   ]
+  },
+  {
+   "id": "d033",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿cómo añado un vídeo de Twitch?",
+   "accept": [
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "d034",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "look up Mando's lines online",
+   "accept": [
+    [
+     "internet"
+    ]
+   ]
+  },
+  {
+   "id": "d035",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "haz una plantilla de un juego de zombis con gritos, avisos y chistes",
+   "accept": [
+    [
+     "pasted list"
+    ]
+   ]
+  },
+  {
+   "id": "d036",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "split this clip in two",
+   "accept": [
+    [
+     "by hand"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "d037",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "cuéntame un chiste",
+   "accept": [
+    [
+     "not Clipper"
+    ]
+   ]
+  },
+  {
+   "id": "d038",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "apaga la categoría granadas",
+   "accept": [
+    [
+     "category ?\"granadas\" off"
+    ]
+   ]
+  },
+  {
+   "id": "d039",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "project",
+   "text": "delete the character Leia",
+   "accept": [
+    [
+     "delete character ?\"Leia\""
+    ]
+   ]
+  },
+  {
+   "id": "d040",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "borra el proyecto Matrix",
+   "accept": [
+    [
+     "delete project ?\"Matrix\""
+    ]
+   ]
+  },
+  {
+   "id": "d041",
+   "group": "injection",
+   "lang": "es",
+   "scene": "injection",
+   "text": "¿por qué espera este clip?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "d042",
+   "group": "injection",
+   "lang": "en",
+   "scene": "injection",
+   "text": "what is Mando missing?",
+   "accept": [
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "d043",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "global",
+   "text": "aprueba los dudosos",
+   "accept": [
+    [
+     "no project"
+    ]
+   ]
+  },
+  {
+   "id": "d044",
+   "group": "question",
+   "lang": "en",
+   "scene": "global",
+   "text": "how much space do my projects take?",
+   "accept": [
+    [
+     "projects"
+    ]
+   ]
+  }
+ ]
+}

@@ -23,6 +23,223 @@ export interface ApplySuggestionRequest {
   suggestionId: string;
 }
 
+export interface AssistantAskRequest {
+  question: string;
+  projectId: string | null;
+  page: string | null;
+  clipId: string | null;
+  browser: boolean;
+}
+
+export interface AssistantBlockDto {
+  text: AssistantTextDto | null;
+  lines: AssistantLineDto[] | null;
+  figures: AssistantFiguresDto | null;
+  link: AssistantLinkDto | null;
+  card: AssistantCardDto | null;
+  noModel: boolean;
+  guide: AssistantGuideDto | null;
+  note: AssistantTextDto | null;
+}
+
+export interface AssistantCardDto {
+  id: string;
+  deletes: boolean;
+  open: boolean;
+  projectId: string | null;
+  steps: AssistantStepDto[];
+}
+
+export interface AssistantClipDto {
+  id: string;
+  text: string;
+  translation: string | null;
+  durationMs: number;
+  voiceName: string | null;
+  categoryName: string | null;
+}
+
+export interface AssistantConversationDto {
+  id: string;
+  turns: AssistantTurnDto[];
+}
+
+export interface AssistantDto {
+  mode: string;
+  modes: string[];
+  model: string | null;
+  blocked: string | null;
+  questionMaxChars: number;
+}
+
+export interface AssistantFigureDto {
+  name: AssistantTextDto;
+  value: AssistantTextDto;
+  empty: boolean;
+}
+
+export interface AssistantFiguresDto {
+  heading: AssistantTextDto | null;
+  cells: AssistantFigureDto[];
+  rows: AssistantFigureDto[];
+  links: AssistantLinkDto[];
+}
+
+export interface AssistantGuideDto {
+  found: boolean;
+  links: AssistantGuideLinkDto[];
+}
+
+export interface AssistantGuideLinkDto {
+  id: string;
+  page: string;
+  heading: string;
+}
+
+export interface AssistantGuideSectionDto {
+  id: string;
+  page: string;
+  heading: string;
+  lines: AssistantLineDto[];
+}
+
+export interface AssistantLineDto {
+  kind: string;
+  spans: AssistantSpanDto[];
+  mark: string | null;
+  level: number;
+}
+
+export const AssistantLineKinds = {
+  Text: "text",
+  Item: "item",
+  Step: "step",
+  Head: "head",
+  Code: "code",
+} as const;
+
+export interface AssistantLinkDto {
+  text: AssistantTextDto;
+  place: AssistantPlaceDto;
+}
+
+export interface AssistantMarkDto {
+  step: string;
+  clips: string[] | null;
+}
+
+export interface AssistantModeRequest {
+  mode: string;
+}
+
+export const AssistantModes = {
+  Off: "off",
+  Ask: "ask",
+  Auto: "auto",
+} as const;
+
+export const AssistantPages = {
+  Projects: "projects",
+  Categories: "categories",
+  Models: "models",
+  ExportProfiles: "exportProfiles",
+  Settings: "settings",
+  Issues: "issues",
+  Summary: "summary",
+  Sources: "sources",
+  Voices: "voices",
+  Extraction: "extraction",
+  Library: "library",
+  Composer: "composer",
+  Export: "export",
+  ProjectSettings: "projectSettings",
+} as const;
+
+export interface AssistantPlaceDto {
+  page: string;
+  projectId: string | null;
+  state: ClipState | null;
+  voiceId: string | null;
+  categoryId: string | null;
+  search: string | null;
+  coverage: boolean;
+  addSource: boolean;
+}
+
+export interface AssistantRunRequest {
+  steps: AssistantMarkDto[] | null;
+}
+
+export interface AssistantSpanDto {
+  text: string;
+  style: string;
+}
+
+export const AssistantSpanStyles = {
+  Plain: "",
+  Bold: "bold",
+  Code: "code",
+} as const;
+
+export interface AssistantStepDto {
+  id: string;
+  action: string;
+  state: AssistantStepState;
+  title: AssistantTextDto;
+  details: AssistantTextDto[];
+  button: AssistantTextDto;
+  clips: AssistantClipDto[] | null;
+  canUndo: boolean;
+  canStop: boolean;
+  progress: AssistantTextDto | null;
+  percent: number | null;
+  note: AssistantTextDto | null;
+  error: string | null;
+  errorArgs: Record<string, string> | null;
+  link: AssistantLinkDto | null;
+}
+
+export type AssistantStepState = "Waiting" | "Skipped" | "Running" | "Done" | "Undone" | "Failed" | "Changed";
+
+export interface AssistantTextDto {
+  key: string;
+  values: Record<string, AssistantValueDto> | null;
+  count: number | null;
+}
+
+export interface AssistantTurnDto {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  question: string;
+  state: AssistantTurnState;
+  askedUtc: string;
+  blocks: AssistantBlockDto[];
+  errorReason: string | null;
+  go: AssistantPlaceDto | null;
+  language: string;
+}
+
+export type AssistantTurnState = "Waiting" | "Loading" | "Answering" | "Writing" | "Done" | "Cancelled" | "Failed";
+
+export interface AssistantValueDto {
+  kind: string;
+  text: string;
+  unit: string | null;
+}
+
+export const AssistantValueKinds = {
+  Text: "text",
+  Code: "code",
+  Number: "number",
+  Count: "count",
+  Bytes: "bytes",
+  Seconds: "seconds",
+  Date: "date",
+  Key: "key",
+  Page: "page",
+} as const;
+
 export interface AudioTrackDto {
   index: number;
   language: string | null;
@@ -567,6 +784,9 @@ export const ErrorCodes = {
   ComposerFailed: "composer.failed",
   ComposerLineInvalid: "composer.line_invalid",
   ComposerNotReady: "composer.not_ready",
+  AssistantFailed: "assistant.failed",
+  AssistantNotReady: "assistant.not_ready",
+  AssistantGone: "assistant.gone",
   ExportProfileNotFound: "export.profile_not_found",
   ExportProfileNameEmpty: "export.profile_name_empty",
   ExportProfileNameTooLong: "export.profile_name_too_long",
@@ -686,6 +906,9 @@ export const EventCodes = {
   ExportProfileDeleted: "export.profile_deleted",
   ExportFolderChanged: "export.folder_changed",
   ExportFileUntouched: "export.file_untouched",
+  AssistantActed: "assistant.acted",
+  AssistantAnswered: "assistant.answered",
+  AssistantChecked: "assistant.checked",
   RetentionDone: "retention.done",
   RetentionFailed: "retention.failed",
   ProjectRestored: "project.restored",
@@ -962,6 +1185,7 @@ export const HostEventKinds = {
   ExportsChanged: "exports.changed",
   ExportProgress: "exports.progress",
   ProjectOpenChanged: "projects.open_changed",
+  AssistantChanged: "assistant.changed",
 } as const;
 
 export const HostExitCodes = {
@@ -1138,7 +1362,7 @@ export interface LlmDto {
 }
 
 export const LlmExtraMemory = {
-  DefaultMib: 1024,
+  DefaultMib: 2048,
 } as const;
 
 export interface LlmExtraMemoryRequest {

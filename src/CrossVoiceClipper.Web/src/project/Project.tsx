@@ -42,6 +42,7 @@ import { ComposerHeroButtons, ComposerHeroPill, ComposerTab } from '../composer/
 import { useProjectComposer } from '../composer/model';
 import { composing } from '../extraction/text';
 import { ProjectSettings } from './ProjectSettings';
+import { assistant, usePlace } from '../assistant/model';
 
 type Tab = 'summary' | 'sources' | 'voices' | 'extraction' | 'library' | 'composer' | 'export' | 'settings';
 
@@ -88,6 +89,17 @@ export function ProjectPage({ projectId }: { projectId: string }) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [hasDraft]);
+
+  // M8: the assistant is told which tab and which clip I have in front, and shows the tab, the clips or «Añadir fuente» it is asked for.
+  const [addSource, setAddSource] = useState(0);
+  const openClip = tab === 'library' ? library.selectedId : null;
+  useEffect(() => { if (tab !== null) assistant.setWhere({ page: tab === 'settings' ? 'projectSettings' : tab, clipId: openClip }); }, [tab, openClip]);
+  usePlace(projectId, tab !== null, place => {
+    const next = place.page === 'projectSettings' ? 'settings' : place.page as Tab;
+    setTab(next);
+    if (next === 'library') void library.show(place);
+    if (next === 'sources' && place.addSource) setAddSource(n => n + 1);
+  });
 
   const gone = useCallback(() => shell.showProjectsNow(), [shell]);
   const refresh = useCallback(async () => {
@@ -250,7 +262,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
         </div>
       )}
       <div className="tab-body">
-        {tab === 'sources' && <SourcesTab projectId={project.id} workPaused={extraction.data?.workPaused === true} onCountChanged={() => void refresh()} />}
+        {tab === 'sources' && <SourcesTab projectId={project.id} addRequest={addSource} onAddRequest={() => setAddSource(0)} workPaused={extraction.data?.workPaused === true} onCountChanged={() => void refresh()} />}
         {tab === 'voices' && <VoicesTab projectId={project.id} voices={voices} onShowSources={() => setTab('sources')} />}
         {tab === 'extraction' && (
           <ExtractionTab projectId={project.id} projectName={project.name} templateName={template?.name ?? null} extraction={extraction}

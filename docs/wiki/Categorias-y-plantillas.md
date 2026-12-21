@@ -11,7 +11,7 @@ Una plantilla es una lista de categorías con nombre. Cada proyecto usa una plan
 Clipper trae dos plantillas, marcadas **De serie**:
 
 - **Game communication**: 18 avisos y sonidos cortos de juego, como yes, no, help, sorry y laugh, además de cry, scream y effort.
-- **Squire Boy**: 29 categorías, los comandos del Perfil Squire Boy de CrossVoice Overlay (sus comandos Personal, Tactical y Emote, más Battlecry), con Scream y Effort.
+- **Squire Boy**: 29 categorías, los comandos del Profile Squire Boy de CrossVoice Overlay (sus comandos Personal, Tactical y Emote, más Battlecry), con Scream y Effort.
 
 Las plantillas de serie se editan, pero no se renombran ni se eliminan. Para hacer una tuya, pulsa **Nueva plantilla** y empieza **Vacía** o como **Copia de otra plantilla**, o usa **Duplicar** en la plantilla que estás viendo. Tus plantillas se marcan como **Tuya**, y su menú **...** te deja renombrarlas o eliminarlas.
 
@@ -66,7 +66,7 @@ Los clips ya extraídos conservan su categoría. Para buscar las categorías nue
 El nombre de una categoría nunca se traduce, porque es el nombre que llevan los clips fuera de Clipper:
 
 - En los archivos de audio, forma parte del nombre de cada archivo: `Personaje_categoriaN_texto.ext`, con las palabras de un nombre juntas y sin tildes, por ejemplo `SenorNu_FollowMe3_follow_me.wav`.
-- En un Perfil de CrossVoice Overlay (`.cvo`), cada categoría activa del proyecto se convierte en una Voiceline con ese nombre, y sus clips son sus variantes.
+- En un Profile de CrossVoice Overlay (`.cvo`), cada categoría activa del proyecto se convierte en una Voiceline con ese nombre, y sus clips son sus variantes.
 
 Elige nombres que quieras ver en tu soundboard. Consulta [Exportar](Exportar).
 

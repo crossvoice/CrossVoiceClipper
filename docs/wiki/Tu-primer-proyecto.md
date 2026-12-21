@@ -10,7 +10,7 @@ Un proyecto es una biblioteca de clips: sus fuentes, sus personajes y las catego
 2. Escribe un **Nombre**. La portada se genera con sus iniciales; más adelante puedes ponerle una imagen y cambiar el nombre con **Renombrar**.
 3. En **Plantilla de categorías**, elige qué buscará el proyecto:
    - **Game communication** (de serie): avisos cortos de juego como sí, no, ayuda o perdón, además de risas, llantos, gritos y esfuerzos.
-   - **Squire Boy** (de serie): los comandos del Perfil Squire Boy de CrossVoice Overlay.
+   - **Squire Boy** (de serie): los comandos del Profile Squire Boy de CrossVoice Overlay.
    - Cualquier plantilla tuya, marcada como **Tuya**.
 4. Pulsa **Crear proyecto** (o Intro).
 
@@ -68,7 +68,7 @@ En cuanto añades una fuente, Clipper detecta su idioma y la prepara en segundo 
 - **Extracción**: la cola que convierte las fuentes en clips. Consulta [Extracción](Extraccion).
 - **Biblioteca**: todos los clips, para revisarlos y editarlos. Consulta [La Biblioteca](La-Biblioteca).
 - **Compositor**: frases nuevas hechas con lo que dijo cada personaje. Consulta [El Compositor](El-Compositor).
-- **Exportación**: un Perfil de CrossVoice Overlay o archivos de audio. Consulta [Exportar](Exportar).
+- **Exportación**: un Profile de CrossVoice Overlay o archivos de audio. Consulta [Exportar](Exportar).
 - **Ajustes del proyecto**: la plantilla, las categorías activas, la reducción de ruido, el volumen igualado de los clips y la composición automática de este proyecto.
 
 ## Ponle una portada
@@ -95,9 +95,11 @@ La portada también va en los `.cvo` que exportes del proyecto (consulta [Export
 
 El original no cambia, y si estaba trabajando, sigue. En el mismo disco los dos proyectos comparten los archivos de audio, así que la copia ocupa poco; borrar uno no afecta al otro. Las exportaciones no se copian.
 
-## Renombrar o eliminar un proyecto
+## Abrir, renombrar o eliminar un proyecto
 
-En **Proyectos**, el botón **⋯** al final de cada fila, o un clic derecho en la fila, abre **Abrir**, **Renombrar**, **Editar portada…**, **Duplicar…**, **Abrir carpeta en el Explorador** y **Eliminar proyecto…**; la papelera roja de la fila que señalas también lo elimina. La carpeta de un proyecto eliminado va a la Papelera de reciclaje tras una confirmación. **Eliminar proyecto…** dentro de un proyecto lo cierra antes, así que su trabajo se detiene.
+En **Proyectos**, un clic en una fila abre el proyecto, y **Buscar un proyecto** lo encuentra por su nombre. El botón **⋯** al final de cada fila, o un clic derecho en la fila, abre **Abrir**, **Renombrar**, **Editar portada…**, **Duplicar…**, **Abrir carpeta en el Explorador** y **Eliminar proyecto…**; la papelera roja de la fila que señalas también lo elimina. La carpeta de un proyecto eliminado va a la Papelera de reciclaje tras una confirmación. **Eliminar proyecto…** dentro de un proyecto lo cierra antes, así que su trabajo se detiene.
+
+También valen las teclas, con una fila elegida: Intro la abre, F2 la renombra y Supr la elimina, con la misma confirmación.
 
 ## Qué puede fallar
 

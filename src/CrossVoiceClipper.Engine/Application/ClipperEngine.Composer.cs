@@ -42,7 +42,7 @@ public sealed partial class ClipperEngine
     void InitializeComposer(EngineOptions options)
     {
         // D232: the grounded prompt for requests when the loaded context holds it; ClassicComposer is only an escape hatch for checks.
-        _composer = options.Extraction.Composer ?? new LlmPhraseComposer(LlmEndpointAsync, () => _llmContext) { Classic = options.Extraction.ClassicComposer };
+        _composer = options.Extraction.Composer ?? new LlmPhraseComposer(LlmEndpointAsync, () => _llmContext, _llmTurn, () => _userLlm.Value) { Classic = options.Extraction.ClassicComposer };
         _perCategoryOverride = options.Extraction.ComposePerCategory;
     }
 

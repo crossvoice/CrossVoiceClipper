@@ -14,5 +14,6 @@ in this folder.
 - **Publishing:** the wiki is its own repository, `CrossVoiceClipper.wiki.git`. Copy every file here except this README into a
   clone of it, commit as Mateo, run `tools/publish/scan_history.py` over that clone with the private patterns, and push only when it
   finds nothing. A publication is a push of its own.
-- **Keeping it current:** the pages name no version and link to the latest release; a release that changes what a page describes
-  updates that page in the same slice.
+- **Keeping it current:** the pages name no version and link to the latest release. The assistant answers from them, so any change in
+  what Clipper does or shows updates its pages in both languages in the same change (D264). The screenshots and the public wiki follow
+  each release (D207).

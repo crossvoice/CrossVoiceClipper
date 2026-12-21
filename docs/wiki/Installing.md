@@ -4,7 +4,7 @@ Clipper has a setup for Windows and a package for Linux. Both are on the [latest
 
 - **Windows:** Windows 10 (version 1809 or later) or Windows 11, x64.
 - **Linux:** Ubuntu 24.04 or 26.04 (Kubuntu included), x86-64.
-- An NVIDIA graphics card with an up-to-date driver (on Linux, 570.124.06 or later; check it with `nvidia-smi`). See the [FAQ](FAQ) for which cards work.
+- An NVIDIA graphics card with an up-to-date driver (572.61 or later on Windows, 570.124.06 or later on Linux; check it with `nvidia-smi`). See the [FAQ](FAQ) for which cards work.
 - About 40 GB free for the models (on Linux, plan for about 45 GB); about 15 GB (20 on Linux) with the lighter Qwen 3.5 4B.
 
 ## Windows

@@ -164,3 +164,14 @@ checks how the parts follow each other, both menus, the name proposed and the ne
 ```
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\m5\ui --m5
 ```
+
+Slice M8 adds `--m8` (`M8Render.cs`, D255, D256, D261), in Spanish and English: the assistant's tab and panel over M4's Library, its width and the
+narrow window, a plan before and while it runs, the permission, the waits, no model, the clips of a card and what single actions leave. The
+conversations are the sheets', in the Host's contracts. Then it uses the panel against the real Host with a fake model: a card pressed and undone,
+the Library filtered, a page and a project opened, a question cancelled, «+». M7.1 adds the guide's sections while the model loads and without one (199), an answer being written, finished, stopped and
+with something left out (206), and a section unfolded, read from the real Host (205 B). It writes the panel's width in the Desktop's preferences, so it needs a
+data folder of its own. It takes `--es` or `--en`:
+
+```powershell
+$env:CROSSVOICE_CLIPPER_DATA = ".local\m8\render-data"; tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\m8\ui --m8
+```

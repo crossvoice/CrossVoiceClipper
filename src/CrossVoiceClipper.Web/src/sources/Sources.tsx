@@ -168,7 +168,8 @@ function Voices({ items, value = heard(items) }: { items: SourceItemDto[]; value
   );
 }
 
-export function SourcesTab({ projectId, workPaused, onCountChanged }: { projectId: string; workPaused: boolean; onCountChanged: () => void }) {
+export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest = 0, onAddRequest }: { projectId: string; workPaused: boolean; onCountChanged: () => void;
+  /** M8: the assistant asked for the window to add sources. */ addRequest?: number; onAddRequest?: () => void }) {
   useLanguage();
   const shell = useShell();
   const { generation } = useConnection();
@@ -272,6 +273,11 @@ export function SourcesTab({ projectId, workPaused, onCountChanged }: { projectI
     dialogOpen.current = true;
     setAdding(next);
   };
+  useEffect(() => {
+    if (addRequest === 0 || dialogOpen.current) return;
+    showAdding({});
+    onAddRequest?.();
+  }, [addRequest]);
   const closeAdding = () => {
     const next = waiting.current.shift();
     if (next) { setAdding({ pending: next }); return; }

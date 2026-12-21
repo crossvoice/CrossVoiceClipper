@@ -154,7 +154,10 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>178 B «Reanudar»: the sources' work goes on, and an extraction paused goes on with it.</summary>
-    public ExtractionDto ResumeWork(Guid projectId)
+    public ExtractionDto ResumeWork(Guid projectId) => ResumeWork(projectId, extraction: true);
+
+    /// <summary>M8: without <paramref name="extraction"/>, only the sources' work: an extraction paused on its own stays so.</summary>
+    ExtractionDto ResumeWork(Guid projectId, bool extraction)
     {
         // «Reanudar» tries the language model again after it did not load (s8.1), as the extraction's own does.
         _llmFailure = null;
@@ -162,7 +165,7 @@ public sealed partial class ClipperEngine
         {
             var folder = ProjectFolder(projectId);
             ProjectStore.WriteSetting(folder, WorkPausedKey, null);
-            if (ReadRun(folder) == ExtractionRun.Paused) ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
+            if (extraction && ReadRun(folder) == ExtractionRun.Paused) ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
             Log(DiagnosticLevels.Info, EventCodes.ProjectWorkResumed, ClipperException.Arg("project", projectId.ToString("D")));
         }
         _pausedPreparation = null;

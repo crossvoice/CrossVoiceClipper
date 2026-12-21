@@ -24,6 +24,11 @@
     <DataTemplate DataType="{x:Type vm:ExportProfilesPageViewModel}"><views:ExportProfilesView/></DataTemplate>
   </Window.Resources>
 
+  <Window.InputBindings>
+    <!-- M8 (194 A): Ctrl + J opens and closes the assistant on any page. -->
+    <KeyBinding Modifiers="Control" Key="J" Command="{Binding Assistant.ToggleCommand}"/>
+  </Window.InputBindings>
+
   <Border x:Name="Frame" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="*"/><RowDefinition Height="32"/></Grid.RowDefinitions>
@@ -52,8 +57,8 @@
       </Border>
 
       <!-- Sidebar and content -->
-      <Grid Grid.Row="1">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid Grid.Row="1" x:Name="Body" SizeChanged="BodyResized">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,1,0" Padding="14,24,14,16">
           <DockPanel>
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,22">
@@ -136,6 +141,10 @@
           </Border>
           <ContentControl Grid.Row="1" Content="{Binding Page}" Focusable="False"/>
         </Grid>
+
+        <!-- M8 (194 A, 195): the assistant on the right of every page. It takes its width from the page; with no room, it opens over it. -->
+        <Border Grid.Column="2" Width="{Binding Assistant.ReservedWidth}"/>
+        <views:AssistantView Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" DataContext="{Binding Assistant}"/>
       </Grid>
 
       <!-- Footer with tips -->

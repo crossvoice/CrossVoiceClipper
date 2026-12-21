@@ -64,7 +64,7 @@ internal interface IClipClassifier
 /// definition. An answer that does not fit is asked again twice with the error; a batch that still fails is
 /// classified unit by unit, and a unit that still fails is reported failed. <paramref name="retried"/> is told
 /// each time an answer is asked again.</summary>
-internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAddress, string ApiKey)>> server, Action<string>? retried = null) : IClipClassifier
+internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAddress, string ApiKey)>> server, Action<string>? retried = null, LlmTurn? turn = null) : IClipClassifier
 {
     internal static TimeSpan RequestTimeout { get; set; } = TimeSpan.FromMinutes(2);
 
@@ -441,6 +441,8 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
     /// <summary>One chat request: the answer's text and why it stopped («stop», or «length» at the token limit).</summary>
     async Task<(string Content, string? Finish)> ChatAsync(string system, string user, JsonObject schema, (string Answer, string Error)? correction, CancellationToken cancellation)
     {
+        // M8: its turn in front of the model, one request long, so a question waits for one batch at most.
+        using var mine = turn is null ? null : await turn.EnterAsync(LlmTurn.Queue, cancellation).ConfigureAwait(false);
         var (address, key) = await server(cancellation).ConfigureAwait(false);
         var messages = new JsonArray(
             new JsonObject { ["role"] = "system", ["content"] = system },

@@ -92,6 +92,8 @@ public sealed partial class ClipperEngine
             _tabStreams.Remove(tab);
             _tabs.Remove(tab);
         }
+        // M8: a closed tab closes its assistant's panel.
+        CloseAssistant(tab);
     }
 
     /// <summary>A tab's event stream started; <see cref="ForgetTab"/> is called when it ends.</summary>

@@ -17,6 +17,7 @@ import type { ClipChangeDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest } fro
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
+import type { AssistantAskRequest, AssistantConversationDto, AssistantDto, AssistantGuideSectionDto, AssistantRunRequest } from './generated/contracts';
 import type {
   ComposedLineDto, ComposedPieceRef, ComposerConsoleDto, ComposerDto, ComposerMontageRequest, ComposerProgressDto, ComposerProposalsDto, InventoryDto, WordKindsDto,
 } from './generated/contracts';
@@ -388,6 +389,21 @@ export const api = {
     post<ExtractionDto>(`projects/${id}/composition/recompose` + (voiceId ? `?voice=${encodeURIComponent(voiceId)}` : '')),
   setProjectComposition: (id: string, composition: boolean | null) => put<ProjectCategoriesDto>(`projects/${id}/composition`, { composition }),
   dismissComposerNotice: () => post<ProcessingSettingsDto>('settings/composer-notice'),
+
+  // M8: the assistant (D255, D256); this tab's conversation, whose id is its own.
+  assistant: () => get<AssistantDto>('assistant'),
+  setAssistantMode: (mode: string) => put<AssistantDto>('assistant/mode', { mode }),
+  openAssistant: () => post<void>('assistant/open'),
+  closeAssistant: () => post<void>('assistant/close'),
+  assistantConversation: (id: string) => get<AssistantConversationDto>(`assistant/conversations/${id}`),
+  guideSection: (id: string, language: string) => get<AssistantGuideSectionDto>(`assistant/guide/${id}?language=${language}`),
+  forgetAssistant: (id: string) => del<void>(`assistant/conversations/${id}`),
+  askAssistant: (id: string, request: AssistantAskRequest) => post<AssistantConversationDto>(`assistant/conversations/${id}/ask`, request),
+  cancelAssistant: (id: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/cancel`),
+  runAssistantCard: (id: string, card: string, request: AssistantRunRequest) => post<AssistantConversationDto>(`assistant/conversations/${id}/cards/${card}/run`, request),
+  dismissAssistantCard: (id: string, card: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/cards/${card}/dismiss`),
+  undoAssistantStep: (id: string, step: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/steps/${step}/undo`),
+  stopAssistantStep: (id: string, step: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/steps/${step}/stop`),
 };
 
 export type { SourceTrackChoice };

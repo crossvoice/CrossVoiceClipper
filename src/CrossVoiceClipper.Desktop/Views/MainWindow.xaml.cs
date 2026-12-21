@@ -22,6 +22,9 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>M8 (195): the assistant knows how much room there is beside the navigation.</summary>
+    void BodyResized(object sender, SizeChangedEventArgs e) => (DataContext as ViewModels.ShellViewModel)?.Assistant.SetRoom(e.NewSize.Width - 180);
+
     void Minimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     void Maximize(object sender, RoutedEventArgs e) =>

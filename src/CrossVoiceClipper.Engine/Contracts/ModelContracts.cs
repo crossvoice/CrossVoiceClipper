@@ -65,7 +65,8 @@ public sealed record LlmRuntimeDto(LlmRuntimeState State, string? LlmId, long? G
 /// («--cache-ram», in MiB), so it does not read them again. 0 keeps none.</summary>
 public static class LlmExtraMemory
 {
-    public const int DefaultMib = 1024;
+    /// <summary>2 GB (D266): a question to the assistant makes three requests, and what is kept of them needs a little more than 1 GB.</summary>
+    public const int DefaultMib = 2048;
     public static readonly IReadOnlyList<int> ChoicesMib = [0, 1024, 2048, 4096, 8192];
 }
 

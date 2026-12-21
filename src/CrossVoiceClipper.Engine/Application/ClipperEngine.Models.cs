@@ -1049,6 +1049,8 @@ public sealed partial class ClipperEngine
             if (_llmContextOverride <= 0)
                 try { _app.Set((ContextPrefix + id, LlmContext.Store(context, card?.Name, card?.MemoryBytes))); }
                 catch (ClipperException) { }
+            // M8: only the load a question caused is the assistant's to release (one asked for in Modelos meanwhile is not).
+            _questionLoadedLlm = _question.Value;
             lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; _llmContext = context; _llmPartial = margin is not null; }
             // D232: the context chosen and the larger ones that did not fit go to the diagnostics; M1: and the fit margin, when part of
             // the model stays in system memory.
@@ -1088,6 +1090,7 @@ public sealed partial class ClipperEngine
             }
             lock (_modelsSync) { _llmState = LlmRuntimeState.NotLoaded; _llmId = null; _llmError = null; _llmMemory = null; }
             lock (_extractSync) _extractLoadedLlm = false;
+            _questionLoadedLlm = false;
             RaiseModelsChanged();
             return GetModels();
         }
@@ -1140,6 +1143,7 @@ public sealed partial class ClipperEngine
         }
         stop?.Cancel();
         StopDuplicate(null);
+        StopAssistant();
         if (provisioning is not null)
         {
             try { await provisioning.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false); }

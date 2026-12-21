@@ -28,6 +28,8 @@ public sealed class EngineOptions
     public ExportOptions Exports { get; init; } = new();
     /// <summary>Error reports (S10).</summary>
     public ReportsOptions Reports { get; init; } = new();
+    /// <summary>The assistant (M8).</summary>
+    public AssistantOptions Assistant { get; init; } = new();
     /// <summary>The built-in templates of «this Clipper»; tests give later versions (D72).</summary>
     internal IReadOnlyList<Infrastructure.Categories.BuiltInTemplate>? BuiltInTemplates { get; init; }
 }
@@ -74,6 +76,7 @@ public sealed partial class ClipperEngine
         InitializeComposer(options);
         InitializeExports(options);
         InitializeReports(options);
+        InitializeAssistant(options);
     }
 
     /// <summary>Raised for every change and progress step; the Host streams these to clients.</summary>
@@ -160,6 +163,7 @@ public sealed partial class ClipperEngine
     {
         if (kind is HostEventKinds.ProjectsChanged or HostEventKinds.LibraryChanged) _usage = null;
         EventRaised?.Invoke(new HostEventDto(kind, data ?? new Dictionary<string, string>()));
+        FollowEvents(kind);
     }
 
     string? ConfiguredRoot() => _app.Get(AppStore.KeyLibraryRoot);

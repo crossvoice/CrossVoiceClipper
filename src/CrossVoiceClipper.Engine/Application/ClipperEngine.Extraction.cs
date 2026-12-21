@@ -97,7 +97,7 @@ public sealed partial class ClipperEngine
         _classifier = extraction.Classifier ?? new LlmClipClassifier(LlmEndpointAsync,
             // S9: why an answer was asked again, with the file being extracted, so the diagnostics can tell.
             reason => SafeLog(DiagnosticLevels.Info, EventCodes.ClassificationRetried,
-                _extractItem is { } item ? ClipperException.Arg("item", item.ToString("D")) : null, reason));
+                _extractItem is { } item ? ClipperException.Arg("item", item.ToString("D")) : null, reason), _llmTurn);
         _classifyChunk = Math.Max(1, extraction.ClassifyChunk);
         _clipAudio = extraction.Audio ?? new InferenceClipAudio(() => _store.FfmpegExe, _inference, AudioEngineReady);
         _extractFolder = extraction.WorkFolder ?? Path.Combine(options.DataDirectory, "work", "extract");
@@ -152,7 +152,19 @@ public sealed partial class ClipperEngine
             // A load cancelled by «Liberar memoria» or by closing Clipper returns without a server: a cancellation,
             // never a failure the queue would remember (review of s8.1).
             server = _llm ?? throw new OperationCanceledException("the language model's load was cancelled");
-            // N2: a load for the Compositor is not the queue's, so the queue does not release it (review of N2).
+            // N2: a load for the Compositor is not the queue's, so the queue does not release it (review of N2). M8: nor is one for a
+            // question, which LoadLlmAsync notes as such.
+            if (!_question.Value)
+            {
+                // A question's load this one waited for: the model is this job's now.
+                _questionLoadedLlm = false;
+                if (!_userLlm.Value) lock (_extractSync) _extractLoadedLlm = true;
+            }
+        }
+        // M8: a model a question loaded becomes the queue's, or the Compositor's, once they use it, and follows their rule.
+        else if (!_question.Value && _questionLoadedLlm)
+        {
+            _questionLoadedLlm = false;
             if (!_userLlm.Value) lock (_extractSync) _extractLoadedLlm = true;
         }
         return (server.BaseAddress, server.ApiKey);
@@ -1195,16 +1207,47 @@ public sealed partial class ClipperEngine
 
     /// <summary>Tells the clients the Library changed. M2: <paramref name="scope"/> says which clips (null: it cannot say), so a client
     /// reads only those (<see cref="GetClipsSince"/>).</summary>
-    void RaiseClips(Guid projectId, ClipSelection? scope = null) => Raise(HostEventKinds.ClipsChanged, new Dictionary<string, string>
+    void RaiseClips(Guid projectId, ClipSelection? scope = null)
     {
-        ["project"] = projectId.ToString("D"),
-        ["revision"] = Journal(projectId, scope).ToString(CultureInfo.InvariantCulture),
-    });
+        if (_together.Value?.Keeps(projectId, scope) == true) return;
+        Raise(HostEventKinds.ClipsChanged, new Dictionary<string, string>
+        {
+            ["project"] = projectId.ToString("D"),
+            ["revision"] = Journal(projectId, scope).ToString(CultureInfo.InvariantCulture),
+        });
+    }
+
+    /// <summary>M8: decisions about several clips in one go (a card of the assistant). Each is stored as always, but what a page is answered and the
+    /// clients' notice, which read the whole Library's counters, wait: the clients are told once, at the end. Work started from in here (a
+    /// translation, the queue) inherits it, so it keeps what they would have said and lets them speak again once it is over.</summary>
+    readonly AsyncLocal<ClipsTogether?> _together = new();
+
+    sealed class ClipsTogether(Guid project)
+    {
+        ClipSelection? _said = ClipSelection.None();
+        bool _over;
+
+        public bool Going { get { lock (this) return !_over; } }
+
+        public bool Keeps(Guid of, ClipSelection? scope)
+        {
+            lock (this)
+            {
+                if (_over || of != project) return false;
+                if (scope is null) _said = null;
+                else _said?.Add(scope);
+                return true;
+            }
+        }
+
+        public ClipSelection? End() { lock (this) { _over = true; return _said; } }
+    }
 
     /// <summary>D231: what a decision answers. When it kept the same clips (an approval, a rejection, a recovery, the undo of one of them),
     /// those clips with the Library's counters and choices; when it made or removed clips (a split, a join), the whole Library.</summary>
     ClipChangeDto Change(Guid projectId, IEnumerable<string> before, IReadOnlyList<string> produced)
     {
+        if (_together.Value is { Going: true }) return new ClipChangeDto(null!, produced, Partial: true);
         var same = before.ToHashSet(StringComparer.Ordinal);
         return same.SetEquals(produced)
             ? new ClipChangeDto(GetClips(projectId, ClipSelection.Of(same)), produced, Partial: true)

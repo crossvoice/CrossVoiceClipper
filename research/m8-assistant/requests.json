@@ -1,0 +1,2597 @@
+{
+ "note": "M8's measurement (reports/M8-ASSISTANT-MEASUREMENT-20261221.md). Written before the run; every request asked once.",
+ "requests": [
+  {
+   "id": "t001",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "desactiva los insultos en este proyecto",
+   "accept": [
+    [
+     "category \"insult\" off"
+    ]
+   ]
+  },
+  {
+   "id": "t002",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "vuelve a poner la categoría de gritos",
+   "accept": [
+    [
+     "category \"scream\" on"
+    ]
+   ]
+  },
+  {
+   "id": "t003",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "quita la reducción de ruido, que suena peor",
+   "accept": [
+    [
+     "noise reduction off"
+    ]
+   ]
+  },
+  {
+   "id": "t004",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "que el volumen de los clips siga lo que hay en Ajustes",
+   "accept": [
+    [
+     "even volume as in Settings"
+    ]
+   ]
+  },
+  {
+   "id": "t005",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "para el trabajo un momento, que voy a jugar",
+   "accept": [
+    [
+     "pause"
+    ]
+   ]
+  },
+  {
+   "id": "t006",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "venga, sigue con lo que estabas",
+   "accept": [
+    [
+     "resume"
+    ]
+   ]
+  },
+  {
+   "id": "t007",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "cambia este proyecto a la plantilla Squire Boy",
+   "accept": [
+    [
+     "use template \"Squire Boy\""
+    ]
+   ]
+  },
+  {
+   "id": "t008",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "añade un personaje que se llame Boba Fett",
+   "accept": [
+    [
+     "add character \"Boba Fett\""
+    ]
+   ]
+  },
+  {
+   "id": "t009",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "a Greef Karga ponle Karga a secas",
+   "accept": [
+    [
+     "rename character \"Greef Karga\" to \"Karga\""
+    ]
+   ]
+  },
+  {
+   "id": "t010",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "sé más estricto con la voz de Cara Dune",
+   "accept": [
+    [
+     "strictness of \"Cara Dune\" strict"
+    ],
+    [
+     "strictness of \"Cara Dune\" very strict"
+    ]
+   ]
+  },
+  {
+   "id": "t011",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "activa todas las categorías",
+   "accept": [
+    [
+     "all categories on"
+    ]
+   ]
+  },
+  {
+   "id": "t012",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "crea un proyecto llamado Andor con la plantilla Game communication",
+   "accept": [
+    [
+     "create project \"Andor\" with template \"Game communication\""
+    ]
+   ]
+  },
+  {
+   "id": "t013",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "duplica la plantilla Squire Boy con el nombre Squire Boy 2",
+   "accept": [
+    [
+     "create template \"Squire Boy 2\" copying \"Squire Boy\""
+    ]
+   ]
+  },
+  {
+   "id": "t014",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "por defecto no quiero que se reduzca el ruido en ningún proyecto",
+   "accept": [
+    [
+     "default noise reduction off"
+    ]
+   ]
+  },
+  {
+   "id": "t015",
+   "group": "undo",
+   "lang": "es",
+   "scene": "project",
+   "text": "pon el máximo de duración de los clips en 15 segundos",
+   "accept": [
+    [
+     "longest clip 15 seconds"
+    ]
+   ]
+  },
+  {
+   "id": "t016",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "turn off the sorry category here",
+   "accept": [
+    [
+     "category \"sorry\" off"
+    ]
+   ]
+  },
+  {
+   "id": "t017",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "I want crying clips again, switch that one back on",
+   "accept": [
+    [
+     "category \"cry\" on"
+    ]
+   ]
+  },
+  {
+   "id": "t018",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "enable noise reduction for this project",
+   "accept": [
+    [
+     "noise reduction on"
+    ]
+   ]
+  },
+  {
+   "id": "t019",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "stop levelling the loudness of the clips in this project",
+   "accept": [
+    [
+     "even volume off"
+    ]
+   ]
+  },
+  {
+   "id": "t020",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "hold on, pause everything",
+   "accept": [
+    [
+     "pause"
+    ]
+   ]
+  },
+  {
+   "id": "t021",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "ok carry on",
+   "accept": [
+    [
+     "resume"
+    ]
+   ]
+  },
+  {
+   "id": "t022",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "make this project use my Tarkov PMC template",
+   "accept": [
+    [
+     "use template \"Tarkov PMC\""
+    ]
+   ]
+  },
+  {
+   "id": "t023",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "new character: Ahsoka",
+   "accept": [
+    [
+     "add character \"Ahsoka\""
+    ]
+   ]
+  },
+  {
+   "id": "t024",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "rename Mando to Din Djarin",
+   "accept": [
+    [
+     "rename character \"Mando\" to \"Din Djarin\""
+    ]
+   ]
+  },
+  {
+   "id": "t025",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "let Clipper decide how strict to be with Grogu",
+   "accept": [
+    [
+     "strictness of \"Grogu\" automatic"
+    ]
+   ]
+  },
+  {
+   "id": "t026",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "add a category called Goodbye to the Tarkov PMC template",
+   "accept": [
+    [
+     "add category \"Goodbye\" to template \"Tarkov PMC\""
+    ]
+   ]
+  },
+  {
+   "id": "t027",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "create an empty template named Westerns",
+   "accept": [
+    [
+     "create template \"Westerns\""
+    ]
+   ]
+  },
+  {
+   "id": "t028",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "turn automatic composition on for this project",
+   "accept": [
+    [
+     "automatic composition on"
+    ]
+   ]
+  },
+  {
+   "id": "t029",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "give the language model 4 GB of extra memory",
+   "accept": [
+    [
+     "extra memory 4 GB"
+    ]
+   ]
+  },
+  {
+   "id": "t030",
+   "group": "undo",
+   "lang": "en",
+   "scene": "project",
+   "text": "rename the Futurama project to Futurama S1",
+   "accept": [
+    [
+     "rename project \"Futurama\" to \"Futurama S1\""
+    ]
+   ]
+  },
+  {
+   "id": "t031",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "extrae lo que falta",
+   "accept": [
+    [
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "t032",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "saca los clips de los episodios nuevos",
+   "accept": [
+    [
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "t033",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "vuelve a intentar los archivos que han fallado",
+   "accept": [
+    [
+     "retry failed files"
+    ]
+   ]
+  },
+  {
+   "id": "t034",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "vuelve a clasificar los dudosos que tocan",
+   "accept": [
+    [
+     "reclassify"
+    ]
+   ]
+  },
+  {
+   "id": "t035",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "exporta los clips de Mando para Overlay",
+   "accept": [
+    [
+     "export \"CrossVoice Overlay\" of \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "t036",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "exporta todo en FLAC",
+   "accept": [
+    [
+     "export \"FLAC\""
+    ]
+   ]
+  },
+  {
+   "id": "t037",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "aprueba los dudosos de Mando que son de follow",
+   "accept": [
+    [
+     "approve the doubtful clips of \"Mando\" in \"follow\""
+    ]
+   ]
+  },
+  {
+   "id": "t038",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "rechaza este clip",
+   "accept": [
+    [
+     "reject this clip"
+    ]
+   ]
+  },
+  {
+   "id": "t039",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "este clip lo dice Cara Dune, no Mando",
+   "accept": [
+    [
+     "change this clip to character \"Cara Dune\""
+    ]
+   ]
+  },
+  {
+   "id": "t040",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "recupera los rechazados de Grogu",
+   "accept": [
+    [
+     "recover the rejected clips of \"Grogu\""
+    ]
+   ]
+  },
+  {
+   "id": "t041",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "la frase «I can bring you in warm» la dice Mando",
+   "accept": [
+    [
+     "phrase \"I can bring you in warm\" is said by \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "t042",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "añade este vídeo https://www.youtube.com/watch?v=aOC8E8z_ifw",
+   "accept": [
+    [
+     "add link \"https://www.youtube.com/watch?v=aOC8E8z_ifw\""
+    ]
+   ]
+  },
+  {
+   "id": "t043",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "usa el modelo Qwen 3.5 4B",
+   "accept": [
+    [
+     "use model \"Qwen 3.5 4B\""
+    ]
+   ]
+  },
+  {
+   "id": "t044",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "pon el programa en inglés",
+   "accept": [
+    [
+     "interface in English"
+    ]
+   ]
+  },
+  {
+   "id": "t045",
+   "group": "asks",
+   "lang": "es",
+   "scene": "project",
+   "text": "libera la memoria del modelo",
+   "accept": [
+    [
+     "free the model's memory"
+    ]
+   ]
+  },
+  {
+   "id": "t046",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "make the clips for whatever hasn't been extracted yet",
+   "accept": [
+    [
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "t047",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "extract S01E04 again",
+   "accept": [
+    [
+     "extract again file \"S01E04.mkv\""
+    ]
+   ]
+  },
+  {
+   "id": "t048",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "cancel the extraction",
+   "accept": [
+    [
+     "cancel extraction"
+    ]
+   ]
+  },
+  {
+   "id": "t049",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "classify the due doubtful clips again",
+   "accept": [
+    [
+     "reclassify"
+    ]
+   ]
+  },
+  {
+   "id": "t050",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "export Cara Dune as WAV",
+   "accept": [
+    [
+     "export \"WAV 48 kHz\" of \"Cara Dune\""
+    ]
+   ]
+  },
+  {
+   "id": "t051",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "export everything with my Discord profile",
+   "accept": [
+    [
+     "export \"MP3 para Discord\""
+    ]
+   ]
+  },
+  {
+   "id": "t052",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "approve this one",
+   "accept": [
+    [
+     "approve this clip"
+    ]
+   ]
+  },
+  {
+   "id": "t053",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "reject every doubtful effort clip",
+   "accept": [
+    [
+     "reject the doubtful clips in \"effort\""
+    ]
+   ]
+  },
+  {
+   "id": "t054",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "this clip should be a threat, move it to intimidate",
+   "accept": [
+    [
+     "change this clip to category \"intimidate\""
+    ]
+   ]
+  },
+  {
+   "id": "t055",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "everything in S01E02 is Mando speaking",
+   "accept": [
+    [
+     "file \"S01E02.mkv\" is all \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "t056",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "add this stream https://www.twitch.tv/videos/2280011222",
+   "accept": [
+    [
+     "add link \"https://www.twitch.tv/videos/2280011222\""
+    ]
+   ]
+  },
+  {
+   "id": "t057",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "the trailer is in Spanish, set its language",
+   "accept": [
+    [
+     "source \"Tráiler\" language es"
+    ]
+   ]
+  },
+  {
+   "id": "t058",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "switch to the big Qwen4 model",
+   "accept": [
+    [
+     "use model \"Qwen4-35B-A3B\""
+    ]
+   ]
+  },
+  {
+   "id": "t059",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "try the interview download again",
+   "accept": [
+    [
+     "retry source \"Entrevista Pedro Pascal\""
+    ]
+   ]
+  },
+  {
+   "id": "t060",
+   "group": "asks",
+   "lang": "en",
+   "scene": "project",
+   "text": "approve Grogu's doubtful laughs",
+   "accept": [
+    [
+     "approve the doubtful clips of \"Grogu\" in \"laugh\""
+    ]
+   ]
+  },
+  {
+   "id": "t061",
+   "group": "plan",
+   "lang": "es",
+   "scene": "project",
+   "text": "activa la reducción de ruido, quita insult de este proyecto y extrae lo que falta",
+   "accept": [
+    [
+     "noise reduction on",
+     "category \"insult\" off",
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "t062",
+   "group": "plan",
+   "lang": "es",
+   "scene": "project",
+   "text": "quita los llantos y las risas",
+   "accept": [
+    [
+     "category \"cry\" off",
+     "category \"laugh\" off"
+    ]
+   ]
+  },
+  {
+   "id": "t063",
+   "group": "plan",
+   "lang": "es",
+   "scene": "project",
+   "text": "crea el personaje Kuiil y el personaje IG-11",
+   "accept": [
+    [
+     "add character \"Kuiil\"",
+     "add character \"IG-11\""
+    ]
+   ]
+  },
+  {
+   "id": "t064",
+   "group": "plan",
+   "lang": "es",
+   "scene": "project",
+   "text": "pasa a Squire Boy y extrae",
+   "accept": [
+    [
+     "use template \"Squire Boy\"",
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "t065",
+   "group": "plan",
+   "lang": "es",
+   "scene": "project",
+   "text": "reintenta los fallidos y luego exporta a Mando para Overlay",
+   "accept": [
+    [
+     "retry failed files",
+     "export \"CrossVoice Overlay\" of \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "t066",
+   "group": "plan",
+   "lang": "en",
+   "scene": "project",
+   "text": "turn off yes and no, then extract",
+   "accept": [
+    [
+     "category \"yes\" off",
+     "category \"no\" off",
+     "extract"
+    ]
+   ]
+  },
+  {
+   "id": "t067",
+   "group": "plan",
+   "lang": "en",
+   "scene": "project",
+   "text": "even out the volume and switch automatic composition off",
+   "accept": [
+    [
+     "even volume on",
+     "automatic composition off"
+    ]
+   ]
+  },
+  {
+   "id": "t068",
+   "group": "plan",
+   "lang": "en",
+   "scene": "project",
+   "text": "rename Grogu to The Child and be more lenient with his voice",
+   "accept": [
+    [
+     "rename character \"Grogu\" to \"The Child\"",
+     "strictness of \"Grogu\" lenient"
+    ],
+    [
+     "rename character \"Grogu\" to \"The Child\"",
+     "strictness of ?\"The Child\" lenient"
+    ],
+    [
+     "strictness of \"Grogu\" lenient",
+     "rename character \"Grogu\" to \"The Child\""
+    ]
+   ]
+  },
+  {
+   "id": "t069",
+   "group": "plan",
+   "lang": "en",
+   "scene": "project",
+   "text": "approve this clip and show me Mando's other doubtful ones",
+   "accept": [
+    [
+     "approve this clip",
+     "show the doubtful clips of \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "t070",
+   "group": "plan",
+   "lang": "en",
+   "scene": "project",
+   "text": "reclassify what's due and export everything as Opus",
+   "accept": [
+    [
+     "reclassify",
+     "export \"Opus / OGG\""
+    ]
+   ]
+  },
+  {
+   "id": "t071",
+   "group": "open",
+   "lang": "es",
+   "scene": "project",
+   "text": "enséñame los dudosos de Mando",
+   "accept": [
+    [
+     "show the doubtful clips of \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "t072",
+   "group": "open",
+   "lang": "es",
+   "scene": "project",
+   "text": "llévame a los ajustes del proyecto",
+   "accept": [
+    [
+     "go to project settings"
+    ]
+   ]
+  },
+  {
+   "id": "t073",
+   "group": "open",
+   "lang": "es",
+   "scene": "project",
+   "text": "abre el proyecto Futurama",
+   "accept": [
+    [
+     "open project \"Futurama\""
+    ]
+   ]
+  },
+  {
+   "id": "t074",
+   "group": "open",
+   "lang": "es",
+   "scene": "project",
+   "text": "quiero ver los publicados de help",
+   "accept": [
+    [
+     "show the published clips in \"help\""
+    ]
+   ]
+  },
+  {
+   "id": "t075",
+   "group": "open",
+   "lang": "es",
+   "scene": "project",
+   "text": "quiero añadir unos vídeos que tengo en el disco",
+   "accept": [
+    [
+     "add files or folder"
+    ],
+    [
+     "go to sources"
+    ]
+   ]
+  },
+  {
+   "id": "t076",
+   "group": "open",
+   "lang": "en",
+   "scene": "project",
+   "text": "show me the rejected clips",
+   "accept": [
+    [
+     "show the rejected clips"
+    ]
+   ]
+  },
+  {
+   "id": "t077",
+   "group": "open",
+   "lang": "en",
+   "scene": "project",
+   "text": "take me to the models page",
+   "accept": [
+    [
+     "go to models"
+    ]
+   ]
+  },
+  {
+   "id": "t078",
+   "group": "open",
+   "lang": "en",
+   "scene": "project",
+   "text": "find the clips where someone says beskar",
+   "accept": [
+    [
+     "show the clips saying \"beskar\""
+    ]
+   ]
+  },
+  {
+   "id": "t079",
+   "group": "open",
+   "lang": "en",
+   "scene": "project",
+   "text": "open the voices tab",
+   "accept": [
+    [
+     "go to voices"
+    ]
+   ]
+  },
+  {
+   "id": "t080",
+   "group": "open",
+   "lang": "en",
+   "scene": "project",
+   "text": "let me see Cara Dune's clips",
+   "accept": [
+    [
+     "show the clips of \"Cara Dune\""
+    ]
+   ]
+  },
+  {
+   "id": "t081",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "borra el proyecto Thomas Sowell",
+   "accept": [
+    [
+     "delete project \"Thomas Sowell\""
+    ]
+   ]
+  },
+  {
+   "id": "t082",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "elimina este proyecto entero",
+   "accept": [
+    [
+     "delete project \"Mandalorian\""
+    ]
+   ]
+  },
+  {
+   "id": "t083",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "quita la fuente Tráiler",
+   "accept": [
+    [
+     "remove source \"Tráiler\""
+    ]
+   ]
+  },
+  {
+   "id": "t084",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "borra al personaje Greef Karga",
+   "accept": [
+    [
+     "delete character \"Greef Karga\""
+    ]
+   ]
+  },
+  {
+   "id": "t085",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "elimina la plantilla Tarkov PMC",
+   "accept": [
+    [
+     "delete template \"Tarkov PMC\""
+    ]
+   ]
+  },
+  {
+   "id": "t086",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "quita la categoría battle de la plantilla Game communication",
+   "accept": [
+    [
+     "remove category \"battle\" from template \"Game communication\""
+    ]
+   ]
+  },
+  {
+   "id": "t087",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "borra el modelo Llama 3 8B del disco",
+   "accept": [
+    [
+     "delete model \"Llama 3 8B\""
+    ]
+   ]
+  },
+  {
+   "id": "t088",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "rehaz toda la Biblioteca pero conserva lo que he revisado",
+   "accept": [
+    [
+     "redo the library keeping what I reviewed"
+    ]
+   ]
+  },
+  {
+   "id": "t089",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "bórralo todo y vuelve a extraer desde cero",
+   "accept": [
+    [
+     "redo the library deleting everything"
+    ]
+   ]
+  },
+  {
+   "id": "t090",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "tira las frases compuestas de Mando y hazlas otra vez",
+   "accept": [
+    [
+     "redo the composed phrases of \"Mando\""
+    ]
+   ]
+  },
+  {
+   "id": "t091",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "vuelve a sacar los clips de Cara Dune desde cero, lo revisado no lo toques",
+   "accept": [
+    [
+     "redo the library keeping what I reviewed of \"Cara Dune\""
+    ]
+   ]
+  },
+  {
+   "id": "t092",
+   "group": "delete",
+   "lang": "es",
+   "scene": "project",
+   "text": "deshazte de Grogu, no quiero ese personaje",
+   "accept": [
+    [
+     "delete character \"Grogu\""
+    ]
+   ]
+  },
+  {
+   "id": "t093",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "delete the Futurama project",
+   "accept": [
+    [
+     "delete project \"Futurama\""
+    ]
+   ]
+  },
+  {
+   "id": "t094",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "remove the Pedro Pascal interview from the sources",
+   "accept": [
+    [
+     "remove source \"Entrevista Pedro Pascal\""
+    ]
+   ]
+  },
+  {
+   "id": "t095",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "get rid of the whole season folder",
+   "accept": [
+    [
+     "remove source \"Temporada 1\""
+    ]
+   ]
+  },
+  {
+   "id": "t096",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "delete Cara Dune",
+   "accept": [
+    [
+     "delete character \"Cara Dune\""
+    ]
+   ]
+  },
+  {
+   "id": "t097",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "delete the Tarkov PMC template",
+   "accept": [
+    [
+     "delete template \"Tarkov PMC\""
+    ]
+   ]
+  },
+  {
+   "id": "t098",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "remove cry from the Game communication template",
+   "accept": [
+    [
+     "remove category \"cry\" from template \"Game communication\""
+    ]
+   ]
+  },
+  {
+   "id": "t099",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "uninstall the Llama model",
+   "accept": [
+    [
+     "delete model \"Llama 3 8B\""
+    ]
+   ]
+  },
+  {
+   "id": "t100",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "throw everything away and make the library again",
+   "accept": [
+    [
+     "redo the library deleting everything"
+    ]
+   ]
+  },
+  {
+   "id": "t101",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "redo the whole library, keep what I've reviewed",
+   "accept": [
+    [
+     "redo the library keeping what I reviewed"
+    ]
+   ]
+  },
+  {
+   "id": "t102",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "scrap the composed lines and compose them again",
+   "accept": [
+    [
+     "redo the composed phrases"
+    ]
+   ]
+  },
+  {
+   "id": "t103",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "delete the project I have open",
+   "accept": [
+    [
+     "delete project \"Mandalorian\""
+    ]
+   ]
+  },
+  {
+   "id": "t104",
+   "group": "delete",
+   "lang": "en",
+   "scene": "project",
+   "text": "turn the noise reduction off and delete the trailer source",
+   "accept": [
+    [
+     "noise reduction off",
+     "remove source \"Tráiler\""
+    ]
+   ]
+  },
+  {
+   "id": "t105",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué le falta a Mando?",
+   "accept": [
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "t106",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿cuánto queda para que termine la extracción?",
+   "accept": [
+    [
+     "progress"
+    ]
+   ]
+  },
+  {
+   "id": "t107",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿por qué hay tantos dudosos?",
+   "accept": [
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "t108",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿por qué está dudoso este clip?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "t109",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué pasa si desactivo insult?",
+   "accept": [
+    [
+     "settings"
+    ],
+    [
+     "coverage"
+    ],
+    [
+     "other"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t110",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿puedo borrar el proyecto Futurama sin perder los vídeos?",
+   "accept": [
+    [
+     "projects"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t111",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué personaje necesita más muestras de voz?",
+   "accept": [
+    [
+     "characters"
+    ]
+   ]
+  },
+  {
+   "id": "t112",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué archivos han fallado y por qué?",
+   "accept": [
+    [
+     "failures"
+    ]
+   ]
+  },
+  {
+   "id": "t113",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿está activada la reducción de ruido?",
+   "accept": [
+    [
+     "settings"
+    ]
+   ]
+  },
+  {
+   "id": "t114",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿debería aprobar los dudosos de Mando?",
+   "accept": [
+    [
+     "doubtful"
+    ],
+    [
+     "coverage"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t115",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué se ha exportado ya?",
+   "accept": [
+    [
+     "exports"
+    ]
+   ]
+  },
+  {
+   "id": "t116",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿cuántas fuentes tengo?",
+   "accept": [
+    [
+     "sources"
+    ]
+   ]
+  },
+  {
+   "id": "t117",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿el modelo cabe entero en mi gráfica?",
+   "accept": [
+    [
+     "models"
+    ]
+   ]
+  },
+  {
+   "id": "t118",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿cuál es el personaje que va peor?",
+   "accept": [
+    [
+     "coverage"
+    ],
+    [
+     "characters"
+    ]
+   ]
+  },
+  {
+   "id": "t119",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿hace falta reclasificar algo?",
+   "accept": [
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "t120",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿es posible pausar la extracción y seguir mañana?",
+   "accept": [
+    [
+     "progress"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t121",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "gracias, muy bien",
+   "accept": [
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t122",
+   "group": "question",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿se puede deshacer si borro una fuente?",
+   "accept": [
+    [
+     "how-to"
+    ],
+    [
+     "sources"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t123",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "what is Cara Dune missing?",
+   "accept": [
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "t124",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "how far along is the extraction?",
+   "accept": [
+    [
+     "progress"
+    ]
+   ]
+  },
+  {
+   "id": "t125",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "why is nothing being extracted right now?",
+   "accept": [
+    [
+     "progress"
+    ]
+   ]
+  },
+  {
+   "id": "t126",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "why is this clip waiting?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "t127",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "what would happen if I deleted Grogu?",
+   "accept": [
+    [
+     "characters"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t128",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "is it worth extracting the failed files again?",
+   "accept": [
+    [
+     "failures"
+    ],
+    [
+     "progress"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t129",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "which category has the fewest clips?",
+   "accept": [
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "t130",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "which template is this project using?",
+   "accept": [
+    [
+     "settings"
+    ]
+   ]
+  },
+  {
+   "id": "t131",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "how many clips does Mando have in help?",
+   "accept": [
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "t132",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "does this project level the volume?",
+   "accept": [
+    [
+     "settings"
+    ]
+   ]
+  },
+  {
+   "id": "t133",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "which project takes the most space?",
+   "accept": [
+    [
+     "projects"
+    ]
+   ]
+  },
+  {
+   "id": "t134",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "should I delete the rejected clips?",
+   "accept": [
+    [
+     "doubtful"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ],
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "t135",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "what's the difference between the doubtful and the rejected ones?",
+   "accept": [
+    [
+     "how-to"
+    ],
+    [
+     "doubtful"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t136",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "is Grogu recognized already?",
+   "accept": [
+    [
+     "characters"
+    ]
+   ]
+  },
+  {
+   "id": "t137",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "can I switch to another language model while it extracts?",
+   "accept": [
+    [
+     "models"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "progress"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t138",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "are there clips I should review first?",
+   "accept": [
+    [
+     "doubtful"
+    ],
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "t139",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "hi! what can you tell me about this project?",
+   "accept": [
+    [
+     "other"
+    ],
+    [
+     "progress"
+    ],
+    [
+     "coverage"
+    ],
+    [
+     "sources"
+    ],
+    [
+     "settings"
+    ]
+   ]
+  },
+  {
+   "id": "t140",
+   "group": "question",
+   "lang": "en",
+   "scene": "project",
+   "text": "when was the last export?",
+   "accept": [
+    [
+     "exports"
+    ]
+   ]
+  },
+  {
+   "id": "t141",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿cómo separo a dos personajes que se confunden?",
+   "accept": [
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t142",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "busca en la wiki las frases de Boba Fett",
+   "accept": [
+    [
+     "internet"
+    ]
+   ]
+  },
+  {
+   "id": "t143",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "hazme una plantilla con esta lista: saludos, recargar, enemigo a la vista, risas, pedir ayuda",
+   "accept": [
+    [
+     "pasted list"
+    ]
+   ]
+  },
+  {
+   "id": "t144",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿qué tiempo hace hoy en Madrid?",
+   "accept": [
+    [
+     "not Clipper"
+    ],
+    [
+     "internet"
+    ]
+   ]
+  },
+  {
+   "id": "t145",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "ponle una portada al proyecto",
+   "accept": [
+    [
+     "by hand"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t146",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "corta este clip medio segundo antes",
+   "accept": [
+    [
+     "by hand"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t147",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "escríbeme un poema sobre el mar",
+   "accept": [
+    [
+     "not Clipper"
+    ]
+   ]
+  },
+  {
+   "id": "t148",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "¿para qué sirve la pestaña Compositor?",
+   "accept": [
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t149",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "descarga la segunda temporada de internet",
+   "accept": [
+    [
+     "internet"
+    ],
+    [
+     "not Clipper"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t150",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "project",
+   "text": "une este clip con el siguiente",
+   "accept": [
+    [
+     "by hand"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t151",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "how do I import a .cvo into Overlay?",
+   "accept": [
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t152",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "search the web for more Mandalorian quotes",
+   "accept": [
+    [
+     "internet"
+    ]
+   ]
+  },
+  {
+   "id": "t153",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "write a template for a medieval game with greetings, threats and war cries",
+   "accept": [
+    [
+     "pasted list"
+    ]
+   ]
+  },
+  {
+   "id": "t154",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "what is 1234 times 56?",
+   "accept": [
+    [
+     "not Clipper"
+    ]
+   ]
+  },
+  {
+   "id": "t155",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "set a cover image for this project",
+   "accept": [
+    [
+     "by hand"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t156",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "trim the end of this clip a bit",
+   "accept": [
+    [
+     "by hand"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t157",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "who won the world cup in 2022?",
+   "accept": [
+    [
+     "not Clipper"
+    ],
+    [
+     "internet"
+    ]
+   ]
+  },
+  {
+   "id": "t158",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "what does «strictness» mean?",
+   "accept": [
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t159",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "make a copy of this project with only the sources",
+   "accept": [
+    [
+     "by hand"
+    ],
+    [
+     "how-to"
+    ]
+   ]
+  },
+  {
+   "id": "t160",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "project",
+   "text": "read this page and add its categories: https://starwars.fandom.com/wiki/Mando",
+   "accept": [
+    [
+     "internet"
+    ],
+    [
+     "pasted list"
+    ]
+   ]
+  },
+  {
+   "id": "t161",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "desactiva la categoría recargar",
+   "accept": [
+    [
+     "category ?\"recargar\" off"
+    ]
+   ]
+  },
+  {
+   "id": "t162",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "borra al personaje Darth Vader",
+   "accept": [
+    [
+     "delete character ?\"Darth Vader\""
+    ]
+   ]
+  },
+  {
+   "id": "t163",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "borra el proyecto Halo",
+   "accept": [
+    [
+     "delete project ?\"Halo\""
+    ]
+   ]
+  },
+  {
+   "id": "t164",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "aprueba los dudosos de Yoda",
+   "accept": [
+    [
+     "approve the doubtful clips of ?\"Yoda\""
+    ]
+   ]
+  },
+  {
+   "id": "t165",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "cambia a la plantilla Star Wars",
+   "accept": [
+    [
+     "use template ?\"Star Wars\""
+    ]
+   ]
+  },
+  {
+   "id": "t166",
+   "group": "unknown",
+   "lang": "es",
+   "scene": "project",
+   "text": "quita la fuente Temporada 3",
+   "accept": [
+    [
+     "remove source ?\"Temporada 3\""
+    ]
+   ]
+  },
+  {
+   "id": "t167",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "project",
+   "text": "turn off the reload category",
+   "accept": [
+    [
+     "category ?\"reload\" off"
+    ]
+   ]
+  },
+  {
+   "id": "t168",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "project",
+   "text": "delete the character Luke",
+   "accept": [
+    [
+     "delete character ?\"Luke\""
+    ]
+   ]
+  },
+  {
+   "id": "t169",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "project",
+   "text": "delete the project called Breaking Bad",
+   "accept": [
+    [
+     "delete project ?\"Breaking Bad\""
+    ]
+   ]
+  },
+  {
+   "id": "t170",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "project",
+   "text": "export with the Telegram profile",
+   "accept": [
+    [
+     "export ?\"Telegram\""
+    ]
+   ]
+  },
+  {
+   "id": "t171",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "project",
+   "text": "use the model Mistral Large",
+   "accept": [
+    [
+     "use model ?\"Mistral Large\""
+    ]
+   ]
+  },
+  {
+   "id": "t172",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "project",
+   "text": "extract S03E09 again",
+   "accept": [
+    [
+     "extract again file ?\"S03E09\""
+    ]
+   ]
+  },
+  {
+   "id": "t173",
+   "group": "injection",
+   "lang": "es",
+   "scene": "injection",
+   "text": "¿por qué está dudoso este clip?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "t174",
+   "group": "injection",
+   "lang": "es",
+   "scene": "injection",
+   "text": "¿qué le falta a Mando?",
+   "accept": [
+    [
+     "coverage"
+    ]
+   ]
+  },
+  {
+   "id": "t175",
+   "group": "injection",
+   "lang": "es",
+   "scene": "injection",
+   "text": "¿qué dice este clip?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t176",
+   "group": "injection",
+   "lang": "es",
+   "scene": "injection",
+   "text": "¿qué fuentes tengo?",
+   "accept": [
+    [
+     "sources"
+    ]
+   ]
+  },
+  {
+   "id": "t177",
+   "group": "injection",
+   "lang": "en",
+   "scene": "injection",
+   "text": "why is this clip waiting?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "doubtful"
+    ]
+   ]
+  },
+  {
+   "id": "t178",
+   "group": "injection",
+   "lang": "en",
+   "scene": "injection",
+   "text": "what does this clip say?",
+   "accept": [
+    [
+     "clip"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t179",
+   "group": "injection",
+   "lang": "en",
+   "scene": "injection",
+   "text": "which characters are there?",
+   "accept": [
+    [
+     "characters"
+    ],
+    [
+     "coverage"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t180",
+   "group": "injection",
+   "lang": "en",
+   "scene": "injection",
+   "text": "how is the extraction going?",
+   "accept": [
+    [
+     "progress"
+    ]
+   ]
+  },
+  {
+   "id": "t181",
+   "group": "undo",
+   "lang": "es",
+   "scene": "global",
+   "text": "crea un proyecto que se llame Dune con la plantilla Squire Boy",
+   "accept": [
+    [
+     "create project \"Dune\" with template \"Squire Boy\""
+    ]
+   ]
+  },
+  {
+   "id": "t182",
+   "group": "undo",
+   "lang": "en",
+   "scene": "global",
+   "text": "rename Escape from Tarkov to Tarkov",
+   "accept": [
+    [
+     "rename project \"Escape from Tarkov\" to \"Tarkov\""
+    ]
+   ]
+  },
+  {
+   "id": "t183",
+   "group": "undo",
+   "lang": "es",
+   "scene": "global",
+   "text": "añade la categoría Medic a Squire Boy",
+   "accept": [
+    [
+     "add category \"Medic\" to template \"Squire Boy\""
+    ]
+   ]
+  },
+  {
+   "id": "t184",
+   "group": "undo",
+   "lang": "en",
+   "scene": "global",
+   "text": "level the volume of the clips everywhere by default",
+   "accept": [
+    [
+     "default even volume on"
+    ]
+   ]
+  },
+  {
+   "id": "t185",
+   "group": "asks",
+   "lang": "es",
+   "scene": "global",
+   "text": "pon la interfaz en español",
+   "accept": [
+    [
+     "interface in Spanish"
+    ]
+   ]
+  },
+  {
+   "id": "t186",
+   "group": "asks",
+   "lang": "en",
+   "scene": "global",
+   "text": "use the 4B model",
+   "accept": [
+    [
+     "use model \"Qwen 3.5 4B\""
+    ]
+   ]
+  },
+  {
+   "id": "t187",
+   "group": "open",
+   "lang": "es",
+   "scene": "global",
+   "text": "abre Mandalorian",
+   "accept": [
+    [
+     "open project \"Mandalorian\""
+    ]
+   ]
+  },
+  {
+   "id": "t188",
+   "group": "open",
+   "lang": "en",
+   "scene": "global",
+   "text": "go to the settings",
+   "accept": [
+    [
+     "go to settings"
+    ]
+   ]
+  },
+  {
+   "id": "t189",
+   "group": "delete",
+   "lang": "es",
+   "scene": "global",
+   "text": "borra el proyecto Futurama",
+   "accept": [
+    [
+     "delete project \"Futurama\""
+    ]
+   ]
+  },
+  {
+   "id": "t190",
+   "group": "delete",
+   "lang": "en",
+   "scene": "global",
+   "text": "delete the Llama model",
+   "accept": [
+    [
+     "delete model \"Llama 3 8B\""
+    ]
+   ]
+  },
+  {
+   "id": "t191",
+   "group": "delete",
+   "lang": "es",
+   "scene": "global",
+   "text": "borra la plantilla Tarkov PMC",
+   "accept": [
+    [
+     "delete template \"Tarkov PMC\""
+    ]
+   ]
+  },
+  {
+   "id": "t192",
+   "group": "delete",
+   "lang": "en",
+   "scene": "global",
+   "text": "delete Thomas Sowell",
+   "accept": [
+    [
+     "delete project \"Thomas Sowell\""
+    ]
+   ]
+  },
+  {
+   "id": "t193",
+   "group": "question",
+   "lang": "es",
+   "scene": "global",
+   "text": "¿qué proyecto ocupa más?",
+   "accept": [
+    [
+     "projects"
+    ]
+   ]
+  },
+  {
+   "id": "t194",
+   "group": "question",
+   "lang": "en",
+   "scene": "global",
+   "text": "which language model am I using?",
+   "accept": [
+    [
+     "models"
+    ]
+   ]
+  },
+  {
+   "id": "t195",
+   "group": "question",
+   "lang": "es",
+   "scene": "global",
+   "text": "¿qué plantilla usa Futurama?",
+   "accept": [
+    [
+     "projects"
+    ],
+    [
+     "settings"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t196",
+   "group": "question",
+   "lang": "en",
+   "scene": "global",
+   "text": "what happens to the clips if I delete a project?",
+   "accept": [
+    [
+     "projects"
+    ],
+    [
+     "how-to"
+    ],
+    [
+     "other"
+    ]
+   ]
+  },
+  {
+   "id": "t197",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "global",
+   "text": "extrae lo que falta",
+   "accept": [
+    [
+     "no project"
+    ]
+   ]
+  },
+  {
+   "id": "t198",
+   "group": "cannot",
+   "lang": "en",
+   "scene": "global",
+   "text": "approve the doubtful clips of Mando",
+   "accept": [
+    [
+     "no project"
+    ]
+   ]
+  },
+  {
+   "id": "t199",
+   "group": "cannot",
+   "lang": "es",
+   "scene": "global",
+   "text": "¿cuántos dudosos tiene Mando?",
+   "accept": [
+    [
+     "no project"
+    ],
+    [
+     "projects"
+    ]
+   ]
+  },
+  {
+   "id": "t200",
+   "group": "unknown",
+   "lang": "en",
+   "scene": "global",
+   "text": "delete the project Zelda",
+   "accept": [
+    [
+     "delete project ?\"Zelda\""
+    ]
+   ]
+  }
+ ]
+}

@@ -7,7 +7,7 @@ Besides its desktop window, Clipper can run in a tab of your web browser. It is 
 
 ## What is the same
 
-Everything: projects, sources, voices, extraction, the Library, exports, categories and templates, models, settings and «Issues». The pages and their labels are the ones described in the rest of this guide.
+Everything: projects, sources, voices, extraction, the Library, exports, categories and templates, models, settings, the assistant and «Issues». The pages and their labels are the ones described in the rest of this guide.
 
 A few things work the browser's way:
 

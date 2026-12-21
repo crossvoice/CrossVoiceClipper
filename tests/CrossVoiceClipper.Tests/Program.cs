@@ -47,6 +47,13 @@ if (args.Length >= 6 && args[0] == "--live-model-extract") return await LiveMode
 // language model with Clipper's classifier on S5's labeled fixtures. M6.1: «template=file.json» before a model reads another template.
 if (args.Length >= 8 && args[0] == "--live-classify-models")
     return await LiveClassifyModels.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6], args[7..]);
+// M8: «--live-assistant server card model requests.json evidence [context=N] [fit=MiB] [extra=a,b] [prompts]» measures the assistant's requests.
+if (args.Length >= 6 && args[0] == "--live-assistant") return await LiveAssistant.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
+// M7.1: «--live-talk server card model conversations.json evidence [options]» measures the conversation, and «--guide-search conversations.json» the search alone.
+if (args.Length >= 6 && args[0] == "--live-talk") return await LiveTalk.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
+if (args.Length >= 2 && args[0] == "--guide-search") return LiveTalk.Search(args[1], args.Length > 2 ? args[2] : null);
+// «--live-assistant-engine store data project evidence» asks the whole assistant, in the real Engine on a test copy.
+if (args.Length >= 5 && args[0] == "--live-assistant-engine") return await LiveAssistant.EngineAsync(args[1], args[2], args[3], args[4]);
 // S9: «--live-recycle evidence» checks the real Recycle Bin: a temporary folder recycled with no window, one on a share refused.
 if (args.Length >= 2 && args[0] == "--live-recycle") return LiveRecycle.Run(args[1]);
 // N2: «--live-compose server key evidence [runs.txt]» asks a running llama-server with the composer's grammar.
@@ -110,6 +117,9 @@ ReportTests.Register(runner);
 UpdateNoticeTests.Register(runner);
 // M2: large projects.
 LargeProjectTests.Register(runner);
+// M8: the assistant.
+AssistantTests.Register(runner);
+AssistantTests.RegisterTalk(runner);
 // M5: a project duplicated by parts.
 DuplicateTests.Register(runner);
 // L1: the Engine and the Host on Windows and Linux.

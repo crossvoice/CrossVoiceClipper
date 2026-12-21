@@ -1,5 +1,70 @@
 # Project state
 
+## M7.1 · The guide and the conversation · in no candidate yet · 2026-12-21
+
+On M8's tree, from sheets 199, 205 B and 206 (D262, D265), as Technical Architecture §37 describes. The data formats do not change. The next candidate is the whole
+assistant's (D263).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - the guide inside the program, the same as the wiki's, with its search; without a language model the sections found are shown and read in the panel;
+  - the assistant talks in its own words about how Clipper is used and about my projects, following what was said, in the language of the question; the answer is seen while it is written, and «Parar» keeps it;
+  - under it, the guide's sections it used, unfolded in the conversation, and Clipper's figures as until now;
+  - each sentence is checked before it is shown: a number Clipper did not give, a button or a page that does not exist, or something it says that it has done, is left out, and a note says so;
+  - with Qwen 3.5 4B, which does not converse, M8's words over the figures and the guide's sections.
+  - Tests: 23 new C# checks (`AssistantTalkTests`); the suite passes (465, 7 for the other OS) and so do the web client's 128 checks, the assistant's with the new states; the Desktop's panel drawn off
+    screen in both languages (`tools/ui-render --m8`). Going over the code again I found nineteen issues, all fixed ([log](EXPERIMENT_LOG.md), 2026-12-21).
+- **Measured** ([report](reports/M7.1-MEASUREMENT-20261221.md)) on 110 new conversations: Qwen4 IQ2_M is right in 38 of 40 about using Clipper and 20 of 20 about a project, and never says that it has done something.
+  **It missed three bars, by one or two answers each:** two figures Clipper had not given, a «sí» to something that was not so, and four explanations that are not so where three were allowed. The first two are corrected.
+- **The extra memory of 1 GB (D259) is just too little for a conversation:** with 2 GB an answer starts in 1.6 s instead of 2.5 s, and in 13 s instead of 24 s with part of the model in system memory. The default is now 2 GB (D266).
+- **Live-executed** with Qwen4 on the 68,420-clip test copy: an answer in 3 to 5 s, and in 3.6 to 5.8 s while clips are classified again.
+- **The actions' measurement again** (M8's 200 requests): the same results.
+- **Not checked:** by hand; on a project of mine; on a PC at the floor; the Linux build; an imported model, which converses without having been measured.
+- **Limits:** a wrong explanation made of right words passes, and so does a right number said of the wrong thing when no character is named. What the guide does not say, it does not know.
+
+## The assistant answers in my language · in no candidate yet · 2026-12-21
+
+After `m8` (D262), in both clients: a question is answered in the language it is written in, Spanish or English, with its cards, buttons and figures, whatever the
+interface's; «¿me hablas en español?» is answered by Clipper itself and kept for the conversation; and the panel closes with «×». Fixture-tested: 39 checks of
+the assistant's own, the suite (442, 7 for the other OS), the web client's 128 checks and the Desktop's renders. The language is told right in the 244 requests
+of the measurement, whose instructions for the model do not change. Not tried by hand. The next candidate is the whole assistant's (D263).
+
+## M8 with M7.2 · The assistant's first part · candidate `m8`, open · 2026-12-21
+
+On M5's tree (`efee4df`) with the playhead's correction below, from sheets 194–200 and 203–204 (D255, D256, D261), as Technical Architecture §36
+describes. The data formats do not change (project schema 12, application schema 7), so `m5` opens the same projects. Candidate
+`artifacts/candidates/m8` and `m8-linux.tar.gz`, built 2026-12-21.
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - the panel on the right of every page: its tab and Ctrl + J, its width with the mouse, remembered, and over the page in a narrow window;
+  - questions about a project or all of Clipper, with the figures Clipper counts and links to where they come from;
+  - 47 actions: one on its card, several as a plan with a mark for each, clips listed with ▶ and their mark, «Deshacer» and «Parar», and what deletes always
+    alone on its card;
+  - the permission: «Desactivado», «Preguntar cada vez» and «Revisión automática», with what each model may do;
+  - a turn in front of the language model, so a question goes between the extraction's requests, and the model a question loads leaves ten minutes after the last
+    one or when the panel closes.
+  - Tests: 37 new C# checks (`AssistantTests`) and 6 new web checks; the suite passes (440, 7 for the other OS) and so do the web client's 128 checks; the
+    Desktop's panel drawn off screen in both languages and used against a real Host with a fake model (`tools/ui-render --m8`). Going over the code
+    again I found fourteen issues, all fixed ([log](EXPERIMENT_LOG.md), 2026-12-21).
+- **Measured** ([report](reports/M8-MEASUREMENT-20261221.md)): 200 requests in two languages. Qwen4 IQ2_M passes every bar (87 of 88 actions, 27 of 28 deletions, nothing done
+  or proposed that was not asked); Qwen 3.5 4B does not, so it only answers.
+- **Live-executed** on the 68,420-clip test copy with Qwen4, never on a project of mine: answers in 1.1–2.7 s with part of the model in system memory, 1.7–5.1 s while
+  clips are classified again, a plan done and undone, the memory free 0.35 s after the panel closes.
+- **The candidate itself:** the suite passes on its build (440). Its own Host, with Qwen4 and a copy of my Mandalorian project, answered in 0.4 to 0.5 s with the
+  model whole on the card (9 s the first time, with the load), named a category the project does not have instead of taking another, did and undid a plan of two
+  actions, left the deletion of the project waiting on its card, and freed the memory 0.5 s after the panel closed.
+- **Tried:** opened on my «Rick and Mory» project; it answered in English to my Spanish and took «¿me hablas en español?» for a question about how Clipper is used.
+  I want it to talk as in a chat, knowing how Clipper works (D262), which M7.1 brings. M8 stays open until I try the whole assistant in one candidate (D263).
+- **Not checked:** its actions on a project of mine; a question during a real
+  extraction, not a reclassification; the sound of ▶ on a card; the Linux build on the Kubuntu PC; a smaller card.
+- **Limits:** the words are the model's and can miss, the figures are not; asked about somebody who is not in the project, it says that it cannot help. In `m8` it cannot
+  explain how Clipper is used, which M7.1 brings, write a template (M6.1) or use the internet (M6.2), and says so.
+
+## The playhead goes with a trimmed edge · in candidate `m8` · 2026-12-21
+
+A correction after `m5`, in both clients (Technical Architecture §13, [log](EXPERIMENT_LOG.md)): trimming a clip in the Library takes the
+playhead along, «Escuchar» plays from where it is drawn, an end moved while the clip sounds stops it there, and the Desktop's clock follows.
+Fixture-tested; not tried by hand. Candidate `m8` carries it.
+
 ## M5 · Duplicating a project · done (D260), candidate `m5` · 2026-12-21
 
 On M4's tree (`m4`), from screens 185 A and 186 A of its

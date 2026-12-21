@@ -42,7 +42,7 @@ You can also open an issue directly at [github.com/crossvoice/CrossVoiceClipper/
 ## The new-version notice
 
 
-Once per start, Clipper makes an anonymous check for a newer release on GitHub. When there is one, the title bar shows "A new version is available" next to the version, with **Download**, which opens the release's page in your browser. Clipper never downloads or installs anything by itself: install the new version as described in [Installing](Installing). Besides downloading its models and tools at the first start, this check is the only network contact Clipper makes.
+Once per start, Clipper makes an anonymous check for a newer release on GitHub. When there is one, the title bar shows "A new version is available" next to the version, with **Download**, which opens the release's page in your browser. Clipper never downloads or installs anything by itself: install the new version as described in [Installing](Installing). Clipper's other network contacts are listed in [Does anything leave my PC?](FAQ#does-anything-leave-my-pc).
 
 ## Common problems
 
@@ -60,9 +60,9 @@ Other link messages:
 
 ### Your graphics card is below the minimum
 
-Clipper is designed for an NVIDIA GeForce RTX 3070 or better. With an older RTX card it shows this warning: you can still download the models and try, but it may be slower or run out of GPU memory. If something fails, you'll see it in the diagnostics.
+Clipper is designed for an NVIDIA GeForce RTX 3070 or better. With an older card (GeForce GTX 16 or RTX 20) or one with less than 8 GB of memory it shows this warning: you can still download the models and try, but it may be slower or run out of GPU memory. If something fails, you'll see it in the diagnostics.
 
-If Clipper says it needs a compatible graphics card, it found no NVIDIA card it can use, or the driver is too old. Install or update the NVIDIA driver and restart Clipper. This version supports NVIDIA cards only: AMD comes later, and Intel graphics and macOS are not supported.
+If Clipper says it needs a compatible graphics card, it found no NVIDIA card it can use, or the driver is too old. Install or update the NVIDIA driver (572.61 or later on Windows, 570.124.06 or later on Linux) and restart Clipper. This version supports NVIDIA cards only: AMD comes later, and Intel graphics and macOS are not supported.
 
 ### The language model could not be loaded
 

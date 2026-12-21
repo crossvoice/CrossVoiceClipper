@@ -1,0 +1,588 @@
+using System.Globalization;
+using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
+using CrossVoiceClipper.Engine.Infrastructure.Inference;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
+
+namespace CrossVoiceClipper.Engine.Application;
+
+public sealed class AssistantOptions
+{
+    /// <summary>How long a model loaded only for a question stays in memory after the last one; it also goes when the panel closes.</summary>
+    public TimeSpan IdleRelease { get; init; } = TimeSpan.FromMinutes(10);
+    /// <summary>The language model's side of the assistant (tests use a fake).</summary>
+    internal IAssistantModel? Model { get; init; }
+    /// <summary>What the active model may do, in place of what was measured of it (tests).</summary>
+    internal string? Ability { get; init; }
+    /// <summary>Whether the active model converses, in place of what was measured of it (tests).</summary>
+    internal bool? Converses { get; init; }
+}
+
+/// <summary>M8 with M7.2, the assistant (D255, D256; Technical Architecture §36): one conversation per client, kept in memory until «+» or
+/// until Clipper closes. A question goes to the language model with Clipper's own summary of where I am (<see cref="BuildFacts"/>) and comes back
+/// as a topic, commands or a reason it cannot (<see cref="AssistantLanguage"/>). A command becomes an action Clipper checks, words and does
+/// (ClipperEngine.AssistantActions); anything else is answered by a second request, in the model's own words (M7.1, ClipperEngine.AssistantTalk).</summary>
+public sealed partial class ClipperEngine
+{
+    /// <summary>What a language model was measured to be able to do (reports/M8-MEASUREMENT-20261221.md).</summary>
+    internal static class AssistantAbility
+    {
+        /// <summary>It misses the bars for actions, so it only answers.</summary>
+        public const string Answers = "answers";
+        /// <summary>Not measured (an imported model): every action waits on its card.</summary>
+        public const string Asks = "asks";
+        /// <summary>It meets every bar, so what «Deshacer» takes back can go by itself.</summary>
+        public const string Alone = "alone";
+    }
+
+    const string AssistantModeKey = "assistant_mode";
+    /// <summary>Conversations kept at once: one per window or tab, with room for tabs that went away.</summary>
+    const int AssistantConversations = 12;
+    const int AssistantTurns = 60;
+    /// <summary>Earlier exchanges the model is given again, of the same project.</summary>
+    const int AssistantEarlier = 3;
+
+    IAssistantModel _assistant = null!;
+    AssistantOptions _assistantOptions = new();
+    /// <summary>The turn in front of the language model, for its every use.</summary>
+    readonly LlmTurn _llmTurn = new();
+    /// <summary>The request running is a question's: a load it causes is the assistant's.</summary>
+    readonly AsyncLocal<bool> _question = new();
+    /// <summary>The loaded model was loaded for a question and nothing else has used it since.</summary>
+    volatile bool _questionLoadedLlm;
+    long _questionUsed;
+    int _questions;
+    bool AssistantAnswering => Volatile.Read(ref _questions) > 0;
+
+    /// <summary>Guards the conversations; never held while the Engine's lock is taken.</summary>
+    readonly object _assistantSync = new();
+    readonly Dictionary<Guid, AssistantTalk> _talks = [];
+    /// <summary>The windows and tabs with the assistant's panel open.</summary>
+    readonly HashSet<string> _assistantOpen = new(StringComparer.Ordinal);
+    readonly CancellationTokenSource _assistantStop = new();
+    int _assistantFollowing;
+    long _assistantRaised;
+    bool _assistantRaiseLater;
+
+    sealed class AssistantTalk(Guid id)
+    {
+        public readonly Guid Id = id;
+        public readonly List<AssistantAsked> Turns = [];
+        public CancellationTokenSource? Answering;
+        /// <summary>The language I asked to be answered in, if I did; otherwise each question is answered in its own.</summary>
+        public string? Language;
+        public long Used = Environment.TickCount64;
+    }
+
+    /// <summary>A question of a conversation. <see cref="Blocks"/> holds what is shown, in order; a card inside it changes as it is used.</summary>
+    sealed class AssistantAsked(Guid? project, string? projectName, string question, string language, DateTimeOffset utc)
+    {
+        public readonly string Language = language;
+        public readonly Guid Id = Guid.NewGuid();
+        public readonly Guid? Project = project;
+        public readonly string? ProjectName = projectName;
+        public readonly string Question = question;
+        public readonly DateTimeOffset Utc = utc;
+        public AssistantTurnState State = AssistantTurnState.Answering;
+        /// <summary>The model is on this question now: what is left is the answer.</summary>
+        public volatile bool Mine;
+        public List<AssistantPiece> Blocks = [];
+        public string? ErrorReason;
+        public AssistantPlaceDto? Go;
+        /// <summary>What was answered, as the model is told of it in the next question; a card's steps are told as they are then.</summary>
+        public string Told = "";
+        /// <summary>M7.1: what the guide's search found for it, shown while the model loads or waits (199) until there is an answer.</summary>
+        public AssistantGuideDto? Found;
+        public bool FoundShown;
+        /// <summary>How many times its answer has grown; above 0 it is being written.</summary>
+        public volatile int Written;
+    }
+
+    /// <summary>A block, or the card in its place.</summary>
+    sealed record AssistantPiece(AssistantBlockDto? Block, AssistantCard? Card = null);
+
+    void InitializeAssistant(EngineOptions options)
+    {
+        _assistantOptions = options.Assistant;
+        _assistant = options.Assistant.Model ?? new LlmAssistant(LlmEndpointAsync, _llmTurn, () => _llmContext);
+    }
+
+    // ------------------------------------------------------------------ the permission (198)
+
+    /// <summary>What the active model may do: Qwen4 IQ2_M met every bar of the measurement, also as a file imported by hand; the 4B missed the
+    /// ones for actions; any other was not measured.</summary>
+    string AssistantAbilityNow()
+    {
+        if (_assistantOptions.Ability is { } fixedAbility) return fixedAbility;
+        var id = ActiveLlmId();
+        if (id == PreviousRecommendedLlm) return AssistantAbility.Answers;
+        if (id == "qwen4-35b-a3b-ud-iq2_m") return AssistantAbility.Alone;
+        return _app.ListImportedLlms().FirstOrDefault(l => l.Id == id) is { } imported && imported.FileName.StartsWith("Qwen4-35B-A3B-UD-IQ2_M", StringComparison.OrdinalIgnoreCase)
+            ? AssistantAbility.Alone : AssistantAbility.Asks;
+    }
+
+    /// <summary>M7.1: whether the active model writes its own answers. The 4B says too many things that are not so (reports/M7.1-MEASUREMENT-20261221.md): with it, Clipper shows the
+    /// guide's sections and its own figures, over M8's short words.</summary>
+    bool AssistantConverses() => _assistantOptions.Converses ?? ActiveLlmId() != PreviousRecommendedLlm;
+
+    static IReadOnlyList<string> ModesFor(string ability) => ability switch
+    {
+        AssistantAbility.Answers => [AssistantModes.Off],
+        AssistantAbility.Alone => [AssistantModes.Off, AssistantModes.Ask, AssistantModes.Auto],
+        _ => [AssistantModes.Off, AssistantModes.Ask],
+    };
+
+    /// <summary>The permission in force: the one chosen, or the nearest one the active model can have.</summary>
+    string AssistantModeNow(string ability)
+    {
+        var chosen = _app.Get(AssistantModeKey) ?? AssistantModes.Ask;
+        var modes = ModesFor(ability);
+        return modes.Contains(chosen) ? chosen : modes[^1];
+    }
+
+    public AssistantDto GetAssistant()
+    {
+        var ability = AssistantAbilityNow();
+        return new AssistantDto(AssistantModeNow(ability), ModesFor(ability), ActiveModelOrNull(), AssistantBlocked(), AssistantLanguage.QuestionMaxChars);
+    }
+
+    string? AssistantBlocked()
+    {
+        if (_assistant is LlmAssistant && ListLlms().FirstOrDefault(l => l.Active)?.State != PackageState.Ready) return "noModels";
+        return LlmFailureReason is { } reason ? reason switch { "unsupported" => "llmUnsupported", "memory" => "llmMemory", _ => "llmFailed" } : null;
+    }
+
+    public AssistantDto SetAssistantMode(string mode)
+    {
+        if (!ModesFor(AssistantAbilityNow()).Contains(mode)) throw new ClipperException(ErrorCodes.InvalidRequest, "assistant mode " + mode);
+        _app.Set((AssistantModeKey, mode));
+        RaiseAssistant(null);
+        return GetAssistant();
+    }
+
+    // ------------------------------------------------------------------ the panel
+
+    /// <summary>A window or a tab opened the panel; the model a question loads stays while one is open, up to the idle time.</summary>
+    public void OpenAssistant(string holder)
+    {
+        lock (_assistantSync) _assistantOpen.Add(holder);
+    }
+
+    /// <summary>The panel closed: with none open, a model loaded only for questions leaves the memory at once.</summary>
+    public void CloseAssistant(string holder)
+    {
+        lock (_assistantSync) if (!_assistantOpen.Remove(holder) || _assistantOpen.Count > 0) return;
+        _ = Task.Run(() => ReleaseQuestionLlmAsync(closed: true));
+    }
+
+    /// <summary>Releases the model a question loaded, once nobody uses it: at once when the panel is closed, otherwise after the idle time.</summary>
+    async Task ReleaseQuestionLlmAsync(bool closed)
+    {
+        try
+        {
+            if (!_questionLoadedLlm || Volatile.Read(ref _userLlmRequests) > 0 || _llmTurn.Busy) return;
+            if (closed)
+            {
+                lock (_assistantSync) if (_assistantOpen.Count > 0) return;
+            }
+            else if (Environment.TickCount64 - Interlocked.Read(ref _questionUsed) < (long)_assistantOptions.IdleRelease.TotalMilliseconds - 50) return;
+            await ReleaseLlmCoreAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex) { SafeLog(DiagnosticLevels.Warning, ErrorCodes.Unexpected, null, ex.ToString()); }
+    }
+
+    /// <summary>Runs a question's request as mine, not the queue's: the queue does not release the model meanwhile, and a load it causes is
+    /// released some time after the last question.</summary>
+    async Task AsQuestionAsync(Func<Task> body)
+    {
+        Interlocked.Increment(ref _userLlmRequests);
+        (_userLlm.Value, _question.Value) = (true, true);
+        try { await body().ConfigureAwait(false); }
+        finally
+        {
+            (_userLlm.Value, _question.Value) = (false, false);
+            Interlocked.Decrement(ref _userLlmRequests);
+            Interlocked.Exchange(ref _questionUsed, Environment.TickCount64);
+        }
+    }
+
+    /// <summary>What the real model does before it asks, for a test whose model is a fake: its endpoint, loaded for a question.</summary>
+    internal Task LoadLlmForQuestionTests(CancellationToken cancellation) => LlmEndpointAsync(cancellation);
+
+    void StopAssistant()
+    {
+        try { _assistantStop.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
+    // ------------------------------------------------------------------ conversations
+
+    AssistantTalk TalkOf(Guid id)
+    {
+        // Called inside _assistantSync.
+        if (!_talks.TryGetValue(id, out var talk))
+        {
+            foreach (var old in _talks.Values.Where(t => t.Answering is null && !t.Turns.Any(Following)).OrderBy(t => t.Used)
+                         .Take(Math.Max(0, _talks.Count + 1 - AssistantConversations)).ToList())
+                _talks.Remove(old.Id);
+            _talks[id] = talk = new AssistantTalk(id);
+        }
+        talk.Used = Environment.TickCount64;
+        return talk;
+    }
+
+    static bool Following(AssistantAsked turn) => turn.Blocks.Any(b => b.Card is { } card && card.Steps.Any(s => s.State == AssistantStepState.Running));
+
+    public AssistantConversationDto GetAssistantConversation(Guid id)
+    {
+        FollowSteps(id);
+        lock (_assistantSync) return _talks.TryGetValue(id, out var talk) ? ConversationDto(talk) : new AssistantConversationDto(id, []);
+    }
+
+    /// <summary>«+»: the conversation is forgotten; a question being answered leaves the line, and what an action started goes on.</summary>
+    public void ForgetAssistantConversation(Guid id)
+    {
+        CancellationTokenSource? answering = null;
+        lock (_assistantSync)
+            if (_talks.Remove(id, out var talk)) answering = talk.Answering;
+        Cancel(answering);
+        RaiseAssistant(id);
+    }
+
+    static void Cancel(CancellationTokenSource? source)
+    {
+        try { source?.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
+    AssistantConversationDto ConversationDto(AssistantTalk talk) => new(talk.Id, [.. talk.Turns.Select(TurnDto)]);
+
+    // Called inside _assistantSync.
+    AssistantTurnDto TurnDto(AssistantAsked turn)
+    {
+        var state = StateNow(turn);
+        // The guide's sections go first while the model loads or waits, and stay until there is an answer: also when there is none.
+        turn.FoundShown |= state is AssistantTurnState.Loading or AssistantTurnState.Waiting or AssistantTurnState.Failed;
+        var blocks = turn.Blocks.Select(b => b.Card is { } card ? new AssistantBlockDto(Card: CardDto(card)) : b.Block!);
+        if (turn.Blocks.Count == 0 && turn is { FoundShown: true, Found: { } found }) blocks = [new AssistantBlockDto(Guide: found)];
+        return new(turn.Id, turn.Project, turn.ProjectName, turn.Question, state, turn.Utc, [.. blocks], turn.ErrorReason, turn.Go, turn.Language);
+    }
+
+    /// <summary>What a question not answered yet waits for: the model's load, the extraction's request going on, or its own answer.</summary>
+    AssistantTurnState StateNow(AssistantAsked turn)
+    {
+        if (turn.State != AssistantTurnState.Answering) return turn.State;
+        if (turn.Written > 0) return AssistantTurnState.Writing;
+        LlmRuntimeState runtime;
+        lock (_modelsSync) runtime = _llmState;
+        if (runtime == LlmRuntimeState.Loading) return AssistantTurnState.Loading;
+        return !turn.Mine && _llmTurn.QueueWorking ? AssistantTurnState.Waiting : AssistantTurnState.Answering;
+    }
+
+    void RaiseAssistant(Guid? conversation) => Raise(HostEventKinds.AssistantChanged, ClipperException.Arg("conversation", conversation?.ToString("D") ?? ""));
+
+    /// <summary>While a step of a card runs, what moves it (the extraction, an export, the clips) moves the conversation too, once a second.</summary>
+    void FollowEvents(string kind)
+    {
+        if (Volatile.Read(ref _assistantFollowing) == 0 || kind is not (HostEventKinds.ExtractionChanged or HostEventKinds.ExtractionProgress or HostEventKinds.ClipsChanged
+            or HostEventKinds.ExportProgress or HostEventKinds.ExportsChanged)) return;
+        lock (_assistantSync)
+        {
+            if (_assistantRaiseLater) return;
+            _assistantRaiseLater = true;
+        }
+        var wait = Math.Max(30, 1000 - (Environment.TickCount64 - Interlocked.Read(ref _assistantRaised)));
+        _ = Task.Delay(TimeSpan.FromMilliseconds(wait)).ContinueWith(_ =>
+        {
+            lock (_assistantSync) _assistantRaiseLater = false;
+            Interlocked.Exchange(ref _assistantRaised, Environment.TickCount64);
+            RaiseAssistant(null);
+        }, TaskScheduler.Default);
+    }
+
+    // ------------------------------------------------------------------ a question
+
+    /// <summary>Asks: the question joins the conversation at once, and its answer arrives with events. One at a time in each conversation.</summary>
+    public AssistantConversationDto AskAssistant(Guid id, AssistantAskRequest request)
+    {
+        var question = (request.Question ?? "").Trim();
+        if (question.Length == 0) throw AssistantRefused("empty");
+        if (question.Length > AssistantLanguage.QuestionMaxChars) throw AssistantRefused("long");
+        string? name = null;
+        if (request.ProjectId is { } project)
+            lock (_sync) name = Readable(Find(RequireRoot(), project)).Record!.Name;
+        var stop = CancellationTokenSource.CreateLinkedTokenSource(_assistantStop.Token);
+        AssistantTalk talk;
+        AssistantAsked turn;
+        lock (_assistantSync)
+        {
+            talk = TalkOf(id);
+            if (talk.Answering is not null)
+            {
+                stop.Dispose();
+                throw AssistantRefused("busy");
+            }
+            // Its own language (D262); one that does not tell («ok») follows the conversation, and the first one the interface.
+            talk.Language = AssistantTongue.Asked(question, out _) ?? talk.Language;
+            turn = new AssistantAsked(request.ProjectId, name, question, talk.Language ?? AssistantTongue.Of(question) ?? talk.Turns.LastOrDefault()?.Language ?? InterfaceLanguageNow(), _time.GetUtcNow());
+            turn.Found = FoundInGuide(question, talk.Turns.LastOrDefault()?.Question, turn.Language);
+            talk.Turns.Add(turn);
+            if (talk.Turns.Count > AssistantTurns) talk.Turns.RemoveAt(0);
+            talk.Answering = stop;
+        }
+        Interlocked.Increment(ref _questions);
+        _ = Task.Run(() => AnswerAsync(talk, turn, request, stop));
+        RaiseAssistant(id);
+        return GetAssistantConversation(id);
+    }
+
+    static ClipperException AssistantRefused(string reason) => new(ErrorCodes.AssistantNotReady, reason, ClipperException.Arg("reason", reason));
+
+    /// <summary>«Cancelar»: a question that waits leaves the line, and one being answered stops. «Parar» of one
+    /// being written keeps what it had written.</summary>
+    public AssistantConversationDto CancelAssistant(Guid id)
+    {
+        CancellationTokenSource? answering = null;
+        lock (_assistantSync) if (_talks.TryGetValue(id, out var talk)) answering = talk.Answering;
+        Cancel(answering);
+        return GetAssistantConversation(id);
+    }
+
+    async Task AnswerAsync(AssistantTalk talk, AssistantAsked turn, AssistantAskRequest request, CancellationTokenSource stop)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var token = stop.Token;
+        var outcome = "error";
+        var tokens = 0;
+        using var ended = new CancellationTokenSource();
+        try
+        {
+            // Asking again after a load that failed tries it again, as «Extraer» does (s8.1).
+            _llmFailure = null;
+            if (AssistantTongue.Asked(turn.Question, out var only) is { } tongue && only)
+            {
+                AnswerTongue(turn, tongue);
+                outcome = "Language";
+                return;
+            }
+            if (AssistantBlocked() == "noModels")
+            {
+                // Without a model there is still the guide (199).
+                List<AssistantPiece> without = [new(new AssistantBlockDto(NoModel: true))];
+                if (turn.Found is { } guide) without.Insert(0, new(new AssistantBlockDto(Guide: guide)));
+                Finish(turn, without);
+                outcome = "noModels";
+                return;
+            }
+            _ = WatchStateAsync(talk.Id, turn, ended.Token);
+            List<AssistantExchange> earlier, talked;
+            lock (_assistantSync)
+            {
+                // One stopped while it was being written counts for what it had written.
+                var before = talk.Turns.Where(t => t != turn && t.Project == turn.Project && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0)).ToList();
+                earlier = [.. before.Select(t => new AssistantExchange(t.Question, ToldNow(t))).Where(t => t.Answer.Length > 0).TakeLast(AssistantEarlier)];
+                talked = [.. before.Select(t => new AssistantExchange(t.Question, TalkedNow(t))).Where(t => t.Answer.Length > 0).TakeLast(TalkEarlier)];
+            }
+            var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Question, turn.Language, request.Browser);
+            AssistantReply reply = null!;
+            await AsQuestionAsync(async () =>
+            {
+                // Both requests under one turn, so the extraction does not get in between.
+                using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
+                turn.Mine = true;
+                RaiseAssistant(talk.Id);
+                var converses = AssistantConverses();
+                var decided = await _assistant.AskAsync(facts.Scene with { Earlier = earlier }, turn.Question, !converses, token).ConfigureAwait(false);
+                tokens = decided.PromptTokens;
+                reply = AssistantLanguage.Read(decided.Content, facts.Scene.Language)
+                    ?? throw new ClipperException(ErrorCodes.AssistantFailed, "unreadable answer", ClipperException.Arg("reason", "unreadable"));
+                token.ThrowIfCancellationRequested();
+                outcome = reply.Kind.ToString();
+                if (reply.Kind == AssistantReplyKind.Do) return;
+                var asked = AssistantLanguage.AskedIn(decided.Content);
+                if (converses) tokens += (await TalkAsync(turn, facts, reply, asked, talked, token).ConfigureAwait(false)).PromptTokens;
+                else await ShowGuidedAsync(turn, facts, reply, asked, talked.LastOrDefault()?.Question, token).ConfigureAwait(false);
+            }).ConfigureAwait(false);
+            if (reply.Kind == AssistantReplyKind.Do) await ProposeActionsAsync(turn, facts, reply.Commands).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            outcome = "cancelled";
+            lock (_assistantSync) turn.State = AssistantTurnState.Cancelled;
+        }
+        catch (Exception ex)
+        {
+            var typed = ex as ClipperException;
+            if (typed?.Code is ErrorCodes.AssistantFailed or ErrorCodes.ModelsLlmLoadFailed) SafeLog(DiagnosticLevels.Warning, typed.Code, typed.Args, typed.Detail);
+            else SafeLog(DiagnosticLevels.Error, typed?.Code ?? ErrorCodes.Unexpected, typed?.Args, ex.ToString());
+            lock (_assistantSync)
+            {
+                turn.State = AssistantTurnState.Failed;
+                turn.ErrorReason = typed?.Code switch
+                {
+                    ErrorCodes.ModelsLlmLoadFailed => "load",
+                    ErrorCodes.AssistantFailed => typed.Args.GetValueOrDefault("reason") ?? "llm",
+                    ErrorCodes.ProjectNotFound => "project",
+                    _ => "other",
+                };
+            }
+        }
+        finally
+        {
+            ended.Cancel();
+            lock (_assistantSync) talk.Answering = null;
+            stop.Dispose();
+            Interlocked.Decrement(ref _questions);
+            SafeLog(DiagnosticLevels.Info, EventCodes.AssistantAnswered, new Dictionary<string, string>
+            {
+                ["kind"] = outcome, ["seconds"] = watch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture),
+                ["tokens"] = tokens.ToString(CultureInfo.InvariantCulture),
+            });
+            RaiseAssistant(talk.Id);
+            bool open;
+            lock (_assistantSync) open = _assistantOpen.Count > 0;
+            // The queue may have ended while this question held its model: it lets it go now.
+            bool queues;
+            lock (_extractSync) queues = _extractLoadedLlm;
+            if (queues) KickExtraction();
+            // With the panel closed meanwhile, the model does not wait for the idle time.
+            if (!open) _ = ReleaseQuestionLlmAsync(closed: true);
+            _ = Task.Delay(_assistantOptions.IdleRelease).ContinueWith(_ => ReleaseQuestionLlmAsync(closed: false), TaskScheduler.Default);
+        }
+    }
+
+    /// <summary>Tells the clients when what a question waits for changes (the model's load, the extraction's request), and as its answer grows.</summary>
+    async Task WatchStateAsync(Guid conversation, AssistantAsked turn, CancellationToken ended)
+    {
+        (AssistantTurnState, int)? shown = null;
+        try
+        {
+            while (!ended.IsCancellationRequested)
+            {
+                var now = (StateNow(turn), turn.Written);
+                if (now != shown) RaiseAssistant(conversation);
+                shown = now;
+                await Task.Delay(turn.Mine ? 100 : 300, ended).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    void Finish(AssistantAsked turn, List<AssistantPiece> blocks, string told = "", AssistantPlaceDto? go = null)
+    {
+        lock (_assistantSync)
+        {
+            turn.Blocks = blocks;
+            turn.Told = told;
+            turn.Go = go;
+            turn.State = AssistantTurnState.Done;
+        }
+    }
+
+    /// <summary>What the model is told of an earlier question: the answer, and each action with how it ended.</summary>
+    static string ToldNow(AssistantAsked turn) => string.Join("; ", ActedNow(turn).Prepend(turn.Told).Where(t => t.Length > 0));
+
+    /// <summary>The same for the second request, where the earlier answers are its own words: a card is told as what Clipper did, not as something it said.</summary>
+    static string TalkedNow(AssistantAsked turn) => ActedNow(turn).ToList() is { Count: > 0 } acted ? $"(Clipper showed a card: {string.Join("; ", acted)})" : turn.Told;
+
+    static IEnumerable<string> ActedNow(AssistantAsked turn) => turn.Blocks.Where(b => b.Card is not null).SelectMany(b => b.Card!.Steps)
+        .Select(s => s.Action.Written + (s.State switch
+        {
+            AssistantStepState.Done or AssistantStepState.Running => " (done)",
+            AssistantStepState.Undone => " (done, then undone)",
+            AssistantStepState.Waiting => " (proposed, not confirmed yet)",
+            _ => " (not done)",
+        }));
+
+    static AssistantPiece Say(AssistantTextDto text) => new(new AssistantBlockDto(Text: text));
+
+    string InterfaceLanguageNow() => _app.Get(AppStore.KeyLanguage) == Languages.Spanish ? Languages.Spanish : Languages.English;
+
+    /// <summary>«¿Me hablas en español?»: Clipper says so by itself, and where the interface's own language is when it is another one.</summary>
+    void AnswerTongue(AssistantAsked turn, string language)
+    {
+        var blocks = new List<AssistantPiece> { Say(Tx("Assistant.Say.Language")) };
+        if (InterfaceLanguageNow() != language)
+        {
+            var settings = GoTo(new AssistantPlaceDto(AssistantPages.Settings));
+            blocks.Add(Say(Tx("Assistant.Say.Language.Interface", ("page", PageOf(AssistantPages.Settings)))));
+            blocks.Add(new(new AssistantBlockDto(Link: settings)));
+        }
+        Finish(turn, blocks, "said the answers are in that language from now on");
+    }
+
+    static (AssistantTextDto Text, AssistantPlaceDto? Place) Cannot(AssistantFacts facts, AssistantReply reply) => reply.Reason switch
+    {
+        AssistantReasons.HowTo => (Tx("Assistant.Cannot.HowTo"), null),
+        AssistantReasons.Internet => (Tx("Assistant.Cannot.Internet"), null),
+        AssistantReasons.PastedList => (Tx("Assistant.Cannot.PastedList"), new AssistantPlaceDto(AssistantPages.Categories)),
+        AssistantReasons.Project => (Tx("Assistant.Cannot.Project"), new AssistantPlaceDto(AssistantPages.Projects)),
+        AssistantReasons.ByHand when PlaceOf(reply.Page, facts.ProjectId) is { } place => (Tx("Assistant.Cannot.ByHand", ("page", PageOf(place.Page))), place),
+        _ => (Tx("Assistant.Cannot.Other"), null),
+    };
+
+    // ------------------------------------------------------------------ texts
+
+    static AssistantTextDto Tx(string key, params (string Name, AssistantValueDto Value)[] values) =>
+        new(key, values.Length == 0 ? null : values.ToDictionary(v => v.Name, v => v.Value));
+
+    /// <summary>A counted sentence: «key.One» or «key.Other», with {count}.</summary>
+    static AssistantTextDto Tn(string key, int count, params (string Name, AssistantValueDto Value)[] values) =>
+        new(key, values.Length == 0 ? null : values.ToDictionary(v => v.Name, v => v.Value), count);
+
+    static AssistantValueDto TextOf(string text) => new(AssistantValueKinds.Text, text);
+    static AssistantValueDto CodeOf(string text) => new(AssistantValueKinds.Code, text);
+    static AssistantValueDto KeyOf(string key) => new(AssistantValueKinds.Key, key);
+    /// <summary>A page by the name it has on the screen, whatever the language of the answer.</summary>
+    static AssistantValueDto PageOf(string page) => new(AssistantValueKinds.Page, PageKey(page));
+    static AssistantValueDto NumberOf(long value) => new(AssistantValueKinds.Number, value.ToString(CultureInfo.InvariantCulture));
+    static AssistantValueDto CountOf(string unit, int value) => new(AssistantValueKinds.Count, value.ToString(CultureInfo.InvariantCulture), unit);
+    static AssistantValueDto BytesOf(long value) => new(AssistantValueKinds.Bytes, value.ToString(CultureInfo.InvariantCulture));
+    static AssistantValueDto SecondsOf(double value) => new(AssistantValueKinds.Seconds, Math.Round(value).ToString(CultureInfo.InvariantCulture));
+    static AssistantValueDto DateOf(DateTimeOffset value) => new(AssistantValueKinds.Date, value.ToString("O", CultureInfo.InvariantCulture));
+
+    /// <summary>A typed error of the Engine as one of the assistant's sentences: its own title in the catalogs.</summary>
+    static AssistantTextDto ErrorText(ClipperException error) => new($"Error.{error.Code}.Title", error.Args.ToDictionary(a => a.Key, a => TextOf(a.Value)));
+
+    /// <summary>The catalogs' name of a page.</summary>
+    static string PageKey(string page) => page switch
+    {
+        AssistantPages.Projects => "Nav.Projects",
+        AssistantPages.Categories => "Nav.Categories",
+        AssistantPages.Models => "Nav.Models",
+        AssistantPages.ExportProfiles => "Nav.Exports",
+        AssistantPages.Settings => "Nav.Settings",
+        AssistantPages.Issues => "Nav.Issues",
+        AssistantPages.Summary => "Project.Tab.Summary",
+        AssistantPages.Sources => "Project.Tab.Sources",
+        AssistantPages.Voices => "Project.Tab.Voices",
+        AssistantPages.Extraction => "Project.Tab.Extraction",
+        AssistantPages.Library => "Project.Tab.Library",
+        AssistantPages.Composer => "Project.Tab.Composer",
+        AssistantPages.Export => "Project.Tab.Export",
+        _ => "Project.Tab.Settings",
+    };
+
+    /// <summary>The page the model named, in the project it is about.</summary>
+    static AssistantPlaceDto? PlaceOf(string? page, Guid? project) => page switch
+    {
+        "projects" => new(AssistantPages.Projects),
+        "categories" => new(AssistantPages.Categories),
+        "models" => new(AssistantPages.Models),
+        "export profiles" => new(AssistantPages.ExportProfiles),
+        "settings" => new(AssistantPages.Settings),
+        "problems" => new(AssistantPages.Issues),
+        _ when project is null => null,
+        "summary" => new(AssistantPages.Summary, project),
+        "sources" => new(AssistantPages.Sources, project),
+        "voices" => new(AssistantPages.Voices, project),
+        "extraction" => new(AssistantPages.Extraction, project),
+        "library" => new(AssistantPages.Library, project),
+        "compositor" => new(AssistantPages.Composer, project),
+        "export" => new(AssistantPages.Export, project),
+        "project settings" => new(AssistantPages.ProjectSettings, project),
+        _ => null,
+    };
+
+    static AssistantLinkDto GoTo(AssistantPlaceDto place) => new(Tx("Assistant.Go", ("page", PageOf(place.Page))), place);
+}

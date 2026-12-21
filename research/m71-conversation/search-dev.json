@@ -1,0 +1,897 @@
+{
+ "note": "The study's 30 questions (M6-M7 study, 3.1), read by page.",
+ "conversations": [
+  {
+   "id": "s01es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo empiezo? No entiendo qué tengo que hacer primero"
+   ],
+   "sections": [
+    {
+     "page": "Inicio",
+     "heading": "*"
+    },
+    {
+     "page": "Primer-inicio",
+     "heading": "*"
+    },
+    {
+     "page": "Tu-primer-proyecto",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s01en",
+   "lang": "en",
+   "turns": [
+    "How do I start? I don't know what to do first"
+   ],
+   "sections": [
+    {
+     "page": "Home",
+     "heading": "*"
+    },
+    {
+     "page": "First-start",
+     "heading": "*"
+    },
+    {
+     "page": "Your-first-project",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s02es",
+   "lang": "es",
+   "turns": [
+    "¿Por qué hay tantos clips en ámbar sin publicar?"
+   ],
+   "sections": [
+    {
+     "page": "Extraccion",
+     "heading": "*"
+    },
+    {
+     "page": "La-Biblioteca",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s02en",
+   "lang": "en",
+   "turns": [
+    "Why are so many clips amber and not published?"
+   ],
+   "sections": [
+    {
+     "page": "Extraction",
+     "heading": "*"
+    },
+    {
+     "page": "The-Library",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s03es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo le digo a Clipper quién está hablando?"
+   ],
+   "sections": [
+    {
+     "page": "Voces",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s03en",
+   "lang": "en",
+   "turns": [
+    "How do I tell Clipper who is speaking?"
+   ],
+   "sections": [
+    {
+     "page": "Voices",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s04es",
+   "lang": "es",
+   "turns": [
+    "Me confunde a dos actores que suenan parecido"
+   ],
+   "sections": [
+    {
+     "page": "Voces",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s04en",
+   "lang": "en",
+   "turns": [
+    "It mixes up two actors who sound alike"
+   ],
+   "sections": [
+    {
+     "page": "Voices",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s05es",
+   "lang": "es",
+   "turns": [
+    "¿Puedo parar el trabajo y seguir mañana?"
+   ],
+   "sections": [
+    {
+     "page": "Extraccion",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s05en",
+   "lang": "en",
+   "turns": [
+    "Can I stop the work and go on tomorrow?"
+   ],
+   "sections": [
+    {
+     "page": "Extraction",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s06es",
+   "lang": "es",
+   "turns": [
+    "Quiero que busque también risas y gritos"
+   ],
+   "sections": [
+    {
+     "page": "Categorias-y-plantillas",
+     "heading": "*"
+    },
+    {
+     "page": "Tu-primer-proyecto",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s06en",
+   "lang": "en",
+   "turns": [
+    "I also want it to look for laughs and screams"
+   ],
+   "sections": [
+    {
+     "page": "Categories-and-templates",
+     "heading": "*"
+    },
+    {
+     "page": "Your-first-project",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s07es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo creo mis propias categorías?"
+   ],
+   "sections": [
+    {
+     "page": "Categorias-y-plantillas",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s07en",
+   "lang": "en",
+   "turns": [
+    "How do I create my own categories?"
+   ],
+   "sections": [
+    {
+     "page": "Categories-and-templates",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s08es",
+   "lang": "es",
+   "turns": [
+    "Quiero llevar los sonidos a CrossVoice Overlay"
+   ],
+   "sections": [
+    {
+     "page": "Exportar",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s08en",
+   "lang": "en",
+   "turns": [
+    "I want to take the sounds to CrossVoice Overlay"
+   ],
+   "sections": [
+    {
+     "page": "Exporting",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s09es",
+   "lang": "es",
+   "turns": [
+    "¿En qué formato puedo sacar los audios?"
+   ],
+   "sections": [
+    {
+     "page": "Exportar",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s09en",
+   "lang": "en",
+   "turns": [
+    "Which audio formats can I export to?"
+   ],
+   "sections": [
+    {
+     "page": "Exporting",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s10es",
+   "lang": "es",
+   "turns": [
+    "¿Dónde se guardan mis cosas en el disco?"
+   ],
+   "sections": [
+    {
+     "page": "Ajustes",
+     "heading": "*"
+    },
+    {
+     "page": "Instalar",
+     "heading": "*"
+    },
+    {
+     "page": "Preguntas-frecuentes",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s10en",
+   "lang": "en",
+   "turns": [
+    "Where are my things stored on the disk?"
+   ],
+   "sections": [
+    {
+     "page": "Settings",
+     "heading": "*"
+    },
+    {
+     "page": "Installing",
+     "heading": "*"
+    },
+    {
+     "page": "FAQ",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s11es",
+   "lang": "es",
+   "turns": [
+    "Los clips suenan unos más altos que otros"
+   ],
+   "sections": [
+    {
+     "page": "Ajustes",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s11en",
+   "lang": "en",
+   "turns": [
+    "Some clips are louder than others"
+   ],
+   "sections": [
+    {
+     "page": "Settings",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s12es",
+   "lang": "es",
+   "turns": [
+    "He rechazado un clip sin querer, ¿lo recupero?"
+   ],
+   "sections": [
+    {
+     "page": "La-Biblioteca",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s12en",
+   "lang": "en",
+   "turns": [
+    "I rejected a clip by mistake, can I get it back?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s13es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo corto un clip que tiene dos frases?"
+   ],
+   "sections": [
+    {
+     "page": "La-Biblioteca",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s13en",
+   "lang": "en",
+   "turns": [
+    "How do I cut a clip that has two sentences?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s14es",
+   "lang": "es",
+   "turns": [
+    "¿Puedo inventar una frase con la voz del personaje?"
+   ],
+   "sections": [
+    {
+     "page": "El-Compositor",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s14en",
+   "lang": "en",
+   "turns": [
+    "Can I make up a new line with the character's voice?"
+   ],
+   "sections": [
+    {
+     "page": "The-Compositor",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s15es",
+   "lang": "es",
+   "turns": [
+    "El modelo no carga"
+   ],
+   "sections": [
+    {
+     "page": "Primer-inicio",
+     "heading": "*"
+    },
+    {
+     "page": "Problemas-e-informes",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s15en",
+   "lang": "en",
+   "turns": [
+    "The model does not load"
+   ],
+   "sections": [
+    {
+     "page": "First-start",
+     "heading": "*"
+    },
+    {
+     "page": "Troubleshooting-and-reporting",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s16es",
+   "lang": "es",
+   "turns": [
+    "¿Se envía algo mío a internet?"
+   ],
+   "sections": [
+    {
+     "page": "Preguntas-frecuentes",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s16en",
+   "lang": "en",
+   "turns": [
+    "Is anything of mine sent to the internet?"
+   ],
+   "sections": [
+    {
+     "page": "FAQ",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s17es",
+   "lang": "es",
+   "turns": [
+    "¿Funciona con una tarjeta AMD?"
+   ],
+   "sections": [
+    {
+     "page": "Preguntas-frecuentes",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s17en",
+   "lang": "en",
+   "turns": [
+    "Does it work with an AMD card?"
+   ],
+   "sections": [
+    {
+     "page": "FAQ",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s18es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo añado un vídeo de YouTube?"
+   ],
+   "sections": [
+    {
+     "page": "Tu-primer-proyecto",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s18en",
+   "lang": "en",
+   "turns": [
+    "How do I add a YouTube video?"
+   ],
+   "sections": [
+    {
+     "page": "Your-first-project",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s19es",
+   "lang": "es",
+   "turns": [
+    "Un enlace me da error"
+   ],
+   "sections": [
+    {
+     "page": "Problemas-e-informes",
+     "heading": "*"
+    },
+    {
+     "page": "Tu-primer-proyecto",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s19en",
+   "lang": "en",
+   "turns": [
+    "A link gives me an error"
+   ],
+   "sections": [
+    {
+     "page": "Troubleshooting-and-reporting",
+     "heading": "*"
+    },
+    {
+     "page": "Your-first-project",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s20es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo cambio el idioma del programa?"
+   ],
+   "sections": [
+    {
+     "page": "Ajustes",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s20en",
+   "lang": "en",
+   "turns": [
+    "How do I change the program's language?"
+   ],
+   "sections": [
+    {
+     "page": "Settings",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s21es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo desinstalo Clipper sin perder mis clips?"
+   ],
+   "sections": [
+    {
+     "page": "Instalar",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s21en",
+   "lang": "en",
+   "turns": [
+    "How do I uninstall Clipper without losing my clips?"
+   ],
+   "sections": [
+    {
+     "page": "Installing",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s22es",
+   "lang": "es",
+   "turns": [
+    "Ha cambiado el modelo, ¿tengo que extraer todo otra vez?"
+   ],
+   "sections": [
+    {
+     "page": "La-Biblioteca",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s22en",
+   "lang": "en",
+   "turns": [
+    "I changed the model, do I have to extract everything again?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s23es",
+   "lang": "es",
+   "turns": [
+    "¿Puedo usarlo desde Firefox en Linux?"
+   ],
+   "sections": [
+    {
+     "page": "Instalar",
+     "heading": "*"
+    },
+    {
+     "page": "Usarlo-en-el-navegador",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s23en",
+   "lang": "en",
+   "turns": [
+    "Can I use it from Firefox on Linux?"
+   ],
+   "sections": [
+    {
+     "page": "Installing",
+     "heading": "*"
+    },
+    {
+     "page": "Using-it-in-the-browser",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s24es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo aviso de un fallo?"
+   ],
+   "sections": [
+    {
+     "page": "Problemas-e-informes",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s24en",
+   "lang": "en",
+   "turns": [
+    "How do I report a bug?"
+   ],
+   "sections": [
+    {
+     "page": "Troubleshooting-and-reporting",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s25es",
+   "lang": "es",
+   "turns": [
+    "¿Qué quiere decir cobertura?"
+   ],
+   "sections": [
+    {
+     "page": "La-Biblioteca",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s25en",
+   "lang": "en",
+   "turns": [
+    "What does coverage mean?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s26es",
+   "lang": "es",
+   "turns": [
+    "Hay música de fondo en los clips"
+   ],
+   "sections": [
+    {
+     "page": "Ajustes",
+     "heading": "*"
+    },
+    {
+     "page": "Extraccion",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s26en",
+   "lang": "en",
+   "turns": [
+    "There is background music in the clips"
+   ],
+   "sections": [
+    {
+     "page": "Settings",
+     "heading": "*"
+    },
+    {
+     "page": "Extraction",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s27es",
+   "lang": "es",
+   "turns": [
+    "¿Cuánto espacio necesita?"
+   ],
+   "sections": [
+    {
+     "page": "Ajustes",
+     "heading": "*"
+    },
+    {
+     "page": "Inicio",
+     "heading": "*"
+    },
+    {
+     "page": "Instalar",
+     "heading": "*"
+    },
+    {
+     "page": "Primer-inicio",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s27en",
+   "lang": "en",
+   "turns": [
+    "How much disk space does it need?"
+   ],
+   "sections": [
+    {
+     "page": "Settings",
+     "heading": "*"
+    },
+    {
+     "page": "Home",
+     "heading": "*"
+    },
+    {
+     "page": "Installing",
+     "heading": "*"
+    },
+    {
+     "page": "First-start",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s28es",
+   "lang": "es",
+   "turns": [
+    "¿Cómo escucho lo que pasa alrededor del clip?"
+   ],
+   "sections": [
+    {
+     "page": "La-Biblioteca",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s28en",
+   "lang": "en",
+   "turns": [
+    "How do I hear what happens around the clip?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s29es",
+   "lang": "es",
+   "turns": [
+    "¿Puedo borrar un proyecto entero?"
+   ],
+   "sections": [
+    {
+     "page": "Tu-primer-proyecto",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s29en",
+   "lang": "en",
+   "turns": [
+    "Can I delete a whole project?"
+   ],
+   "sections": [
+    {
+     "page": "Your-first-project",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s30es",
+   "lang": "es",
+   "turns": [
+    "¿Qué pasa si pongo un episodio nuevo en la carpeta?"
+   ],
+   "sections": [
+    {
+     "page": "Extraccion",
+     "heading": "*"
+    },
+    {
+     "page": "Tu-primer-proyecto",
+     "heading": "*"
+    }
+   ]
+  },
+  {
+   "id": "s30en",
+   "lang": "en",
+   "turns": [
+    "What happens if I put a new episode in the folder?"
+   ],
+   "sections": [
+    {
+     "page": "Extraction",
+     "heading": "*"
+    },
+    {
+     "page": "Your-first-project",
+     "heading": "*"
+    }
+   ]
+  }
+ ]
+}

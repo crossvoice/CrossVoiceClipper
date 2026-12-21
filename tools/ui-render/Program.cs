@@ -64,6 +64,8 @@ static class Program
         var m4 = args.Contains("--m4");
         // M5 (D253): «--m5» renders 185 A and 186 A, a project duplicated by parts; it takes «--es» or «--en» too.
         var m5 = args.Contains("--m5");
+        // M8 (D255, D256): «--m8» renders the assistant's panel (194 A to 199, 203 A, 204); it takes «--es» or «--en» too.
+        var m8 = args.Contains("--m8");
         string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English] : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
@@ -91,6 +93,7 @@ static class Program
                 else if (m3) code = await new Renderer(output).RunLevelAsync();
                 else if (m4) code = await new Renderer(output).RunGridAndCoversAsync(languages);
                 else if (m5) code = await new Renderer(output).RunDuplicateAsync(languages);
+                else if (m8) code = await new Renderer(output).RunAssistantAsync(languages);
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

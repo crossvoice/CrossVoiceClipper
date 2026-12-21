@@ -26,7 +26,7 @@ public sealed class BannerViewModel(string code, IReadOnlyDictionary<string, str
 public sealed class ShellViewModel : ObservableObject
 {
     // D153: «Tip.1» (double click to open) no longer applies: one click opens a project.
-    static readonly string[] TipKeys = ["Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15", "Tip.16"];
+    static readonly string[] TipKeys = ["Tip.2", "Tip.3", "Tip.4", "Tip.5", "Tip.6", "Tip.7", "Tip.8", "Tip.9", "Tip.10", "Tip.11", "Tip.12", "Tip.13", "Tip.14", "Tip.15", "Tip.16", "Tip.Assistant.Open", "Tip.Assistant.Width"];
     readonly DispatcherTimer _tips;
     readonly DispatcherTimer _diagnosticsRefresh;
     readonly TaskCompletionSource _firstView = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -63,6 +63,7 @@ public sealed class ShellViewModel : ObservableObject
         Settings = new SettingsViewModel(this);
         Categories = new CategoriesPageViewModel(this);
         ExportProfiles = new ExportProfilesPageViewModel(this);
+        Assistant = new AssistantViewModel(this);
         _tips = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         _tips.Tick += (_, _) => { _tip++; Raise(nameof(TipText)); };
         _tips.Start();
@@ -91,6 +92,8 @@ public sealed class ShellViewModel : ObservableObject
     public CategoriesPageViewModel Categories { get; }
     /// <summary>The global export profiles (S8, screen 82 B).</summary>
     public ExportProfilesPageViewModel ExportProfiles { get; }
+    /// <summary>M8: the assistant, a panel on the right of every page.</summary>
+    public AssistantViewModel Assistant { get; }
 
     public ICommand ShowProjectsCommand { get; }
     public ICommand ShowSettingsCommand { get; }
@@ -135,6 +138,7 @@ public sealed class ShellViewModel : ObservableObject
             Raise(nameof(IsExportsSection));
             Raise(nameof(StatusText));
             Raise(nameof(TipText));
+            Assistant.OnPlaceChanged();
         }
     }
 
@@ -161,6 +165,7 @@ public sealed class ShellViewModel : ObservableObject
             CommandManager.InvalidateRequerySuggested();
             Raise(nameof(ShowModelsProgress));
             Raise(nameof(ModelsNavTooltip));
+            Assistant.OnNavigationChanged();
         }
     }
 
@@ -482,6 +487,42 @@ public sealed class ShellViewModel : ObservableObject
     /// <summary>«Abrir la copia» (M5): the copy, once a draft of the open project's Library is let go or kept.</summary>
     public Task OpenCopyAsync(ProjectDto copy) => LeaveThenAsync(() => _ = OpenProjectAsync(copy));
 
+    /// <summary>M8: a place the assistant was asked for: a page, or a project's tab with what it shows there. Leaving a clip's draft asks first.</summary>
+    public async Task GoToAsync(AssistantPlaceDto place)
+    {
+        Action? page = place.Page switch
+        {
+            AssistantPages.Projects => ShowProjects,
+            AssistantPages.Categories => ShowCategories,
+            AssistantPages.Models => ShowModels,
+            AssistantPages.ExportProfiles => ShowExports,
+            AssistantPages.Settings => ShowSettings,
+            _ => null,
+        };
+        if (place.Page == AssistantPages.Issues) Dialogs.ShowDiagnostics(this);
+        else if (page is not null) await LeaveThenAsync(page);
+        else if (place.ProjectId is { } id)
+        {
+            if (Page is ProjectViewModel open && open.Item.Id == id)
+            {
+                await open.ShowAsync(place);
+                return;
+            }
+            await LeaveThenAsync(() => _ = OpenAtAsync(id, place));
+        }
+    }
+
+    async Task OpenAtAsync(Guid id, AssistantPlaceDto place)
+    {
+        try { await OpenProjectAsync(await Client.ProjectAsync(id)); }
+        catch (HostApiException ex)
+        {
+            ShowError(ex);
+            return;
+        }
+        if (Page is ProjectViewModel opened && opened.Item.Id == id) await opened.ShowAsync(place);
+    }
+
     /// <summary>The last close sent to the Host: an open waits for it, so a quick reopen of the same
     /// project is never closed by a late close (review M6).</summary>
     Task? _closing;
@@ -575,6 +616,7 @@ public sealed class ShellViewModel : ObservableObject
         }
         if (Banner is not null && (HostCodes.Contains(Banner.Code) || Banner.RetryCommand == RetryHostCommand)) Banner = null;
         _ = InitializeOrRefreshAsync();
+        Assistant.OnHostBack();
     }
 
     void OnHostEvent(HostEventDto item)
@@ -597,6 +639,9 @@ public sealed class ShellViewModel : ObservableObject
                 if (Page is SettingsViewModel) _ = Settings.RefreshAsync();
                 if (Page is ProjectViewModel withAudio) _ = withAudio.RefreshAsync();
                 break;
+            case HostEventKinds.AssistantChanged:
+                Assistant.OnChanged(item.Data.GetValueOrDefault("conversation"));
+                break;
             case HostEventKinds.DiagnosticsAdded:
                 _diagnosticsRefresh.Stop();
                 _diagnosticsRefresh.Start();
@@ -611,6 +656,7 @@ public sealed class ShellViewModel : ObservableObject
                 break;
             case HostEventKinds.ModelsChanged:
                 _ = Models.RefreshAsync();
+                Assistant.OnModelsChanged();
                 if (Page is ProjectViewModel { IsSourcesTab: true } waiting) _ = waiting.Sources.RefreshAsync();
                 // S4: the audio models decide whether the voices can be prepared (51 sheet, case 2).
                 if (Page is ProjectViewModel { IsVoicesTab: true } voices) voices.Voices.RefreshSoon();

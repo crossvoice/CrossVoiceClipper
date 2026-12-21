@@ -205,11 +205,12 @@ static class ExtractionTests
         public readonly FakeClipAudio Audio = new();
         public readonly World W;
 
-        public Setup(ISoundDetector? sounds = null, int chunk = ExtractionRules.ClassifyChunk, IPhraseComposer? composer = null, int perCategory = 3)
+        public Setup(ISoundDetector? sounds = null, int chunk = ExtractionRules.ClassifyChunk, IPhraseComposer? composer = null, int perCategory = 3,
+            AssistantOptions? assistant = null)
         {
             W = new World(extraction: new ExtractionOptions { Classifier = Classifier, Audio = Audio, RetryDelay = TimeSpan.FromMilliseconds(50), ClassifyChunk = chunk,
                 Composer = composer, ComposePerCategory = perCategory },
-                sounds: sounds);
+                sounds: sounds, assistant: assistant);
         }
 
         public void WaitUntil(Func<bool> done, string what, int seconds = 10)

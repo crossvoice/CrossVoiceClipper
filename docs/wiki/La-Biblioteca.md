@@ -54,7 +54,7 @@ Debajo de las comprobaciones, una frase muestra también las razones del propio 
 
 ### Recortar
 
-Arrastra los bordes azules de la forma de onda para acortar el clip. En **Con contexto** también puedes alargarlo hacia el audio de alrededor, siempre que no pase de la duración máxima que fijas en [Ajustes](Ajustes).
+Arrastra los bordes azules de la forma de onda para acortar el clip. En **Con contexto** también puedes alargarlo hacia el audio de alrededor, siempre que no pase de la duración máxima que fijas en [Ajustes](Ajustes). El cursor de reproducción acompaña al borde, así que **Escuchar** reproduce el clip tal como lo has dejado.
 
 ![Recortar un clip con su contexto](images/72-context-es.png)
 

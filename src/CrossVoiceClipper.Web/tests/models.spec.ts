@@ -52,11 +52,11 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
-  // M1 (202 A, D259): the system memory for what the model has already read.
-  test(`models (${language}): «Memoria extra» is 1 GB, a loaded model keeps its own, and the choice stays`, async ({ page }) => {
+  // M1 (202 A, D259, D266): the system memory for what the model has already read.
+  test(`models (${language}): «Memoria extra» is 2 GB, a loaded model keeps its own, and the choice stays`, async ({ page }) => {
     const text = language === 'es'
-      ? { recommended: 'Recomendado: 1 GB', pending: 'Se aplicará la próxima vez que se cargue el modelo', none: 'Nada' }
-      : { recommended: 'Recommended: 1 GB', pending: 'It will apply the next time the model loads', none: 'None' };
+      ? { recommended: 'Recomendado: 2 GB', pending: 'Se aplicará la próxima vez que se cargue el modelo', none: 'Nada' }
+      : { recommended: 'Recommended: 2 GB', pending: 'It will apply the next time the model loads', none: 'None' };
     const clipper = await startClipper('ready', language);
     try {
       await page.goto(clipper.launch + '');
@@ -65,7 +65,7 @@ for (const language of ['es', 'en'] as const) {
       const step = (mib: number) => page.getByTestId(`ExtraMemory_${mib}`);
       const note = page.getByTestId('ExtraMemoryNote');
       await expect(page.getByTestId('ExtraMemorySteps').getByRole('radio')).toHaveText([text.none, '1 GB', '2 GB', '4 GB', '8 GB']);
-      await expect(step(1024)).toHaveAttribute('aria-checked', 'true');
+      await expect(step(2048)).toHaveAttribute('aria-checked', 'true');
       await expect(note).toHaveText(text.recommended);
       await page.getByTestId('LoadLlm').click();
       await expect(page.getByTestId('ReleaseLlm')).toBeVisible({ timeout: 20_000 });

@@ -1,0 +1,28 @@
+{
+ "note": "M7.1: one long conversation, for the extra memory of the language model (D259).",
+ "conversations": [
+  {
+   "id": "long",
+   "group": "long",
+   "lang": "es",
+   "scene": "project",
+   "turns": [
+    "¿qué le falta a Mando?",
+    "¿y a Cara Dune?",
+    "¿cómo consigo que tenga más de esas?",
+    "vale. y otra cosa, unos clips suenan muy bajos",
+    "¿eso vale también para lo que ya exporté?",
+    "¿cuánto queda por extraer?",
+    "¿y los que han fallado se pueden arreglar?",
+    "¿cómo le digo que un clip no es de Mando sino de otro?",
+    "¿y si me equivoco?",
+    "¿cuántos dudosos tiene Grogu?",
+    "¿por qué no se le reconoce?",
+    "perfecto, ¿y cómo llevo los de Mando a Overlay?"
+   ],
+   "sections": [],
+   "right": "",
+   "wrong": ""
+  }
+ ]
+}

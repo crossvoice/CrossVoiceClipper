@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.36"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259"
+version: "0.37"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266"
 date: "2026-11-18"
 ---
 
@@ -83,7 +83,7 @@ project:
   from a list of recommended models I have tried; the audio models are fixed
   by each Clipper version. Since M1 the recommended one is Qwen4-35B-A3B (26.6 GB), with Qwen 3.5 4B
   as a lighter option, suggested to a PC with less than 32 GB of system memory (D246). «Memoria extra» sets how much
-  system memory the language model may use to avoid reading the same instructions again, 1 GB unless changed (D259).
+  system memory the language model may use to avoid reading the same instructions again, 2 GB unless changed (D259, D266).
 - **Export (D8, D17, D20):** global export profiles that produce either:
   - a CrossVoice Overlay Profile (`.cvo`) ready to import, with its audio in Opus,
     Overlay's default format;
@@ -146,6 +146,20 @@ project:
   («Compuesta» in the Library, `composed` in the catalog, `_compuesta` in the file name); they are new sentences made of real audio, so
   a notice, shown once when the setting is turned on, says what they are and not to present them as real. Video from a composition is
   slice N3.
+- **The assistant (slices M8 and M7.1, D255, D256, D261, D262, D265):** a panel on the right of every page, in both clients, that opens with its tab or Ctrl + J and takes the
+  width I give it. It explains how Clipper is used, answers about my projects with Clipper's own figures and does what I ask of it in Clipper, in Spanish or
+  English, with the same local model as the extraction: nothing leaves the PC.
+  - It answers in the language I write in, whatever the interface's, and talks as in a chat: in its own words, following the conversation, with the text appearing while it writes. It
+    keeps to Clipper; for anything else it says that it is not its subject.
+  - What it says about using Clipper comes from the user's guide, which is inside the program, and each answer links the sections it used, to read them right there. What the guide does not
+    explain, it says that it does not know.
+  - Clipper checks each sentence before showing it. One with a figure nobody counted, a button that does not exist or something it says that it has done is left out.
+  - Without a language model, the panel still searches the guide.
+  - Several actions are one plan, with a mark for each. What can be taken back has «Deshacer»; clips are listed to be heard on the card.
+  - Its permission is «Desactivado», «Preguntar cada vez» (the default) or «Revisión automática», which does by itself only what can be taken back.
+    What deletes always asks, on a card of its own that says what is lost.
+  - Which models may act was measured: the recommended one may, Qwen 3.5 4B only answers, in few words and with the guide's sections, and another imported model always asks.
+  - Not yet: a template from a pasted list (M6.1) and the internet (M6.2, D257). Asked for them, it says it cannot.
 - **Visual identity (D39, D52, D53):** CrossVoice Overlay's visual language (colors,
   typography, components and copy style), with a blue accent instead of Overlay's pink.
   - Color themes follow Overlay's.

@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
@@ -16,6 +19,27 @@ public sealed class Icon : Control
     public Geometry? Data { get => (Geometry?)GetValue(DataProperty); set => SetValue(DataProperty, value); }
     public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
     public double Thickness { get => (double)GetValue(ThicknessProperty); set => SetValue(ThicknessProperty, value); }
+}
+
+/// <summary>A button that unfolds something below it and folds it again, and tells a screen reader which of the two it is.</summary>
+public sealed class FoldButton : Button
+{
+    public static readonly DependencyProperty IsOpenProperty = DependencyProperty.Register(nameof(IsOpen), typeof(bool), typeof(FoldButton), new PropertyMetadata(false, (d, e) =>
+        (UIElementAutomationPeer.FromElement((UIElement)d) as Peer)?.RaisePropertyChangedEvent(ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty, State(!(bool)e.NewValue), State((bool)e.NewValue))));
+
+    public bool IsOpen { get => (bool)GetValue(IsOpenProperty); set => SetValue(IsOpenProperty, value); }
+
+    static ExpandCollapseState State(bool open) => open ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+
+    sealed class Peer(FoldButton owner) : ButtonAutomationPeer(owner), IExpandCollapseProvider
+    {
+        public override object GetPattern(PatternInterface pattern) => pattern == PatternInterface.ExpandCollapse ? this : base.GetPattern(pattern);
+        public ExpandCollapseState ExpandCollapseState => State(owner.IsOpen);
+        public void Expand() { if (!owner.IsOpen) owner.Command?.Execute(null); }
+        public void Collapse() { if (owner.IsOpen) owner.Command?.Execute(null); }
+    }
 }
 
 /// <summary>Project cover: initials over a gradient, like Overlay's Profile covers.</summary>
@@ -120,6 +144,7 @@ public static class FocusWhen
 public static class Converters
 {
     public static readonly IValueConverter NotEmptyToVisible = new Lambda(v => v is string s && s.Length > 0 || v is int i && i > 0 ? Visibility.Visible : Visibility.Collapsed);
+    public static readonly IValueConverter ZeroToVisible = new Lambda(v => v is 0 ? Visibility.Visible : Visibility.Collapsed);
     public static readonly IValueConverter TrueToVisible = new Lambda(v => v is true ? Visibility.Visible : Visibility.Collapsed);
     public static readonly IValueConverter FalseToVisible = new Lambda(v => v is true ? Visibility.Collapsed : Visibility.Visible);
     public static readonly IValueConverter NotNullToVisible = new Lambda(v => v is null ? Visibility.Collapsed : Visibility.Visible);

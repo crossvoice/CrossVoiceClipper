@@ -196,6 +196,9 @@ public static class HostEventKinds
     /// <summary>L3.2 (D156): the project the Engine has open changed (opened, taken by another tab, closed); data: project, empty
     /// when none is open.</summary>
     public const string ProjectOpenChanged = "projects.open_changed";
+    /// <summary>M8: the assistant's conversation moved (an answer, a card, a step) or its permission changed; data: conversation, empty for
+    /// the permission.</summary>
+    public const string AssistantChanged = "assistant.changed";
 }
 
 public static class DiagnosticLevels

@@ -151,6 +151,13 @@ public static class ErrorCodes
     public const string ComposerLineInvalid = "composer.line_invalid";
     /// <summary>The composer cannot ask the model now: "noModels" or "noInventory" in "reason".</summary>
     public const string ComposerNotReady = "composer.not_ready";
+    // M8: the assistant (D255, D256).
+    /// <summary>The language model did not answer the assistant; "llm", "time" or "unreadable" in "reason".</summary>
+    public const string AssistantFailed = "assistant.failed";
+    /// <summary>A question the assistant cannot take: "empty", "long", "busy" (another one is being answered) or "noModels" in "reason".</summary>
+    public const string AssistantNotReady = "assistant.not_ready";
+    /// <summary>A card, a step or a «Deshacer» of the assistant that is not there any more or was already used.</summary>
+    public const string AssistantGone = "assistant.gone";
     // S8: exports (D116–D121).
     public const string ExportProfileNotFound = "export.profile_not_found";
     public const string ExportProfileNameEmpty = "export.profile_name_empty";
@@ -213,7 +220,7 @@ public static class ErrorCodes
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
         PreparationFailed, VoiceVideoNone, VoiceVideoLink, VoiceVideoMissing, VoiceVideoFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipDiskFull, ClipUndoUnavailable,
-        ComposerFailed, ComposerLineInvalid, ComposerNotReady,
+        ComposerFailed, ComposerLineInvalid, ComposerNotReady, AssistantFailed, AssistantNotReady, AssistantGone,
         ExportProfileNotFound, ExportProfileNameEmpty, ExportProfileNameTooLong, ExportProfileNameTaken, ExportProfileReadOnly,
         ExportProfileInvalid, ExportFolderUnavailable, ExportBlocked, ExportNameTaken, ExportDiskFull, ExportFailed,
         ExportProfileNameInvalid, ExportFolderInLibrary, ExportFileInUse, ExportIncomplete, ExportToolsMissing,
@@ -331,6 +338,14 @@ public static class EventCodes
     /// <summary>A file of an earlier export changed outside Clipper, so it was left as it is (D118).</summary>
     public const string ExportFileUntouched = "export.file_untouched";
 
+    /// <summary>M8: an action of the assistant I confirmed, or that went by itself, and how it ended; "action" and "outcome", never the words
+    /// of the request.</summary>
+    public const string AssistantActed = "assistant.acted";
+    /// <summary>M8: a question answered; "kind", "seconds" and "tokens", never its words.</summary>
+    public const string AssistantAnswered = "assistant.answered";
+    /// <summary>M7.1: what became of an answer's sentences: how many were shown, why each other was left out, and the sections of the guide it used; never the words.</summary>
+    public const string AssistantChecked = "assistant.checked";
+
     /// <summary>S9 retention: what a sweep removed (edits past 7 days, files nothing names, a database compacted).</summary>
     public const string RetentionDone = "retention.done";
     /// <summary>S9 retention: a sweep that could not finish; it is tried again at the next open or start.</summary>
@@ -371,7 +386,7 @@ public static class EventCodes
         ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
         CompositionDone, CompositionFailed, ComposedSaved, CompositionRestarted,
         LibraryReextracted, LibraryReextractedVoice, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
-        ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched,
+        ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched, AssistantActed, AssistantAnswered, AssistantChecked,
     ];
 }
 

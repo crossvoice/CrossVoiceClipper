@@ -32,7 +32,7 @@ Para responder a una frase:
 1. Escúchala.
 2. En **¿Quién habla?**, elige el personaje, o bien:
    - **+ Otro personaje** para crear uno nuevo con esa frase;
-   - **No es de la lista** para una voz que no te interesa;
+   - **No es de la lista** para una voz que no te interesa (también ayuda: Clipper aprende a no confundirla);
    - **Varias voces o no se entiende** cuando no lo tienes claro.
 3. Haz clic otra vez en la misma respuesta para quitarla. Las teclas numéricas responden a la muestra.
 

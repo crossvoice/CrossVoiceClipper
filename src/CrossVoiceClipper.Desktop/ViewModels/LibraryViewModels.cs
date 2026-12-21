@@ -274,6 +274,8 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     string? _initialVoice;
     string? _initialCategory;
     long _playedFrom;
+    // The end was moved while it sounds: it stops there (FollowEdges).
+    bool _stopAtEnd;
     ClipLevelDto? _level;
 
     public ClipDetail(LibraryViewModel owner, ClipRow row)
@@ -493,7 +495,9 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
         {
             var start = Math.Clamp(_viewStart + value, 0, _end - MinFragmentMs);
             if (start == _start) return;
+            var before = _start;
             _start = start;
+            FollowEdges(before, _end);
             Rebuild();
         }
     }
@@ -506,7 +510,9 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
             var end = Math.Max(_start + MinFragmentMs, _viewStart + value);
             if (_joined is not null) end = Math.Max(end, _joined.StartMs + MinFragmentMs);
             if (end == _end) return;
+            var before = _end;
             _end = end;
+            FollowEdges(_start, before);
             Rebuild();
         }
     }
@@ -534,7 +540,19 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     public long Position
     {
         get => _position;
-        set => Set(ref _position, Math.Clamp(value, 0, ViewDuration));
+        set { if (Set(ref _position, Math.Clamp(value, 0, ViewDuration))) Raise(nameof(TimeText)); }
+    }
+
+    /// <summary>The playhead goes with the clip's edges, given as they were: at the start it stays at the start, and one that an edge leaves
+    /// outside goes back to it. One put outside on purpose, to hear the context, stays. While it sounds the sound goes on, up to where the
+    /// end is now.</summary>
+    void FollowEdges(long start, long end)
+    {
+        long Follow(long at) => at == start || (at > start && at < _start) || (at < end && at >= _end) ? _start : at;
+        var now = _viewStart + _position;
+        _playedFrom = Follow(_playedFrom);
+        if (!IsPlaying) Position = Follow(now) - _viewStart;
+        else if (_end != end && now < end) _stopAtEnd = true;
     }
 
     /// <summary>«0,8 / 2,9 s»: where the playhead is in the clip, and how long the clip is now.</summary>
@@ -688,6 +706,7 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
 
     void ToggleJoin()
     {
+        var before = _end;
         if (_joined is not null)
         {
             _joined = null;
@@ -699,6 +718,7 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
             _joined = next;
             _end = Math.Max(_end, next.EndMs);
         }
+        FollowEdges(_start, before);
         View();
         Rebuild();
     }
@@ -921,20 +941,28 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
             _owner.Toggle(Row);
             return;
         }
-        // The draft or the context: the audio copy, from the playhead when it was moved, to the end of the clip (or
-        // of what is shown when the playhead is past it).
+        // The draft or the context: the audio copy, from the playhead to the end of the clip (or of what is shown when
+        // the playhead is past it).
         var at = _viewStart + _position;
-        var from = at >= _viewStart && at < _viewEnd && at != Dto.StartMs ? at : _start;
+        var from = at >= _viewStart && at < _viewEnd ? at : _start;
         var to = from < _end ? _end : _viewEnd;
         _playedFrom = from;
         _owner.PlaySource(this, from, to);
     }
 
     /// <summary>The player's position: absolute in the copy for the copy, from the master's start for the master.</summary>
-    public void Playhead(long positionMs, bool fromCopy) => Position = (fromCopy ? positionMs : Dto.StartMs + positionMs) - _viewStart;
+    public void Playhead(long positionMs, bool fromCopy)
+    {
+        Position = (fromCopy ? positionMs : Dto.StartMs + positionMs) - _viewStart;
+        if (_stopAtEnd && _viewStart + _position >= _end) _owner.Stop();
+    }
 
     /// <summary>Playback ended or stopped: the playhead goes back to where it started.</summary>
-    public void Played() => Position = _playedFrom - _viewStart;
+    public void Played()
+    {
+        _stopAtEnd = false;
+        Position = _playedFrom - _viewStart;
+    }
 
     // ------------------------------------------------------------------ refresh
 
@@ -1232,6 +1260,51 @@ public sealed class LibraryViewModel : ObservableObject
         set { if (value) SetState(ClipStateFilter.Composed); }
     }
 
+    AssistantPlaceDto? _place;
+    /// <summary>The character and the category the assistant was asked for: choices even while no clip has them.</summary>
+    string? _askedCharacter, _askedCategory;
+
+    /// <summary>M8: what the assistant was asked to show: the state, character, category and words, or «Cobertura»; the other filters are
+    /// taken off. A place without filters leaves the Library as it is, and one asked before the clips were read waits for them.</summary>
+    public async Task ShowAsync(AssistantPlaceDto place)
+    {
+        if (place.Coverage)
+        {
+            IsCoverage = true;
+            return;
+        }
+        if (place is { State: null, VoiceId: null, CategoryId: null, Search: null }) return;
+        if (Detail is { Dirty: true } detail)
+        {
+            if (!await _shell.Dialogs.ConfirmAsync(_shell, Loc.Text("Clips.Discard.Caption"), Loc.Text("Clips.Discard.Question"), Loc.Text("Clips.Discard.Consequence"),
+                    Loc.Text("Clips.Discard.Action"), true, () => Task.CompletedTask, Loc.Text("Clips.Discard.Keep"))) return;
+            detail.Reset();
+        }
+        _place = place;
+        if (_data is not null) ShowPlace();
+    }
+
+    void ShowPlace()
+    {
+        if (_place is not { } place || _data is not { } data) return;
+        _place = null;
+        IsClipsView = true;
+        (_askedCharacter, _askedCategory) = (place.VoiceId?.ToString("D"), place.CategoryId);
+        RebuildOptions(data);
+        Character = Characters.FirstOrDefault(o => o.Id == _askedCharacter) ?? Characters[0];
+        Category = Categories.FirstOrDefault(o => o.Id == place.CategoryId) ?? Categories[0];
+        Kind = Kinds[0];
+        Reason = Reasons[0];
+        Search = place.Search ?? "";
+        SetState(place.State switch
+        {
+            ClipState.Pending => ClipStateFilter.Pending,
+            ClipState.Published => ClipStateFilter.Published,
+            ClipState.Rejected => ClipStateFilter.Rejected,
+            _ => ClipStateFilter.All,
+        });
+    }
+
     void SetState(ClipStateFilter state)
     {
         if (_state == state) return;
@@ -1252,6 +1325,7 @@ public sealed class LibraryViewModel : ObservableObject
         set
         {
             if (value is null || !Set(ref _character, value)) return;
+            if (value.Id != _askedCharacter) _askedCharacter = null;
             Filter();
             BuildCategoryGrid();
         }
@@ -1263,6 +1337,7 @@ public sealed class LibraryViewModel : ObservableObject
         set
         {
             if (value is null || !Set(ref _category, value)) return;
+            if (value.Id != _askedCategory) _askedCategory = null;
             Filter();
             BuildCategoryGrid();
         }
@@ -1349,6 +1424,8 @@ public sealed class LibraryViewModel : ObservableObject
     void RebuildOptions(ClipLibraryDto data)
     {
         var characters = data.Voices.Select(v => (v.Id, v.Name)).ToList();
+        if (_askedCharacter is not null && characters.All(c => c.Id != _askedCharacter) && data.CharacterChoices?.FirstOrDefault(v => v.Id == _askedCharacter) is { } wanted)
+            characters.Add((wanted.Id, wanted.Name));
         if (!characters.SequenceEqual(Characters.Skip(1).Select(o => (o.Id!, o.Name))))
         {
             var options = new ObservableCollection<FilterOption> { Characters[0] };
@@ -1373,7 +1450,7 @@ public sealed class LibraryViewModel : ObservableObject
         }
         // Categories still in the template by name; every removed one is one choice, «Categoría retirada»
         // (review 2), and «Sin categoría» is for clips without one.
-        var categories = data.Categories.Where(c => c.Name.Length > 0 && named.Contains(c.Id)).Select(c => (c.Id, c.Name)).ToList();
+        var categories = data.Categories.Where(c => c.Name.Length > 0 && (named.Contains(c.Id) || c.Id == _askedCategory)).Select(c => (c.Id, c.Name)).ToList();
         if (retired) categories.Add((RetiredCategory, ""));
         if (none) categories.Add((NoCategory, ""));
         if (!categories.SequenceEqual(Categories.Skip(1).Select(o => (o.Id!, o.Id is NoCategory or RetiredCategory ? "" : o.Name))))
@@ -2389,6 +2466,7 @@ public sealed class LibraryViewModel : ObservableObject
             Raise(name);
         CommandManager.InvalidateRequerySuggested();
         _project.OnLibraryChanged();
+        ShowPlace();
     }
 
     protected override void OnLanguageChanged()

@@ -48,6 +48,8 @@ const paths = {
   music: 'M9,18 V5 l11,-2 v13 M3,18 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M14,16 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0',
   chevronDown: 'M6,9 l6,6 l6,-6',
   chevronRight: 'M9,6 l6,6 l-6,6',
+  // M7.1 (199, 206): the guide.
+  book: 'M5,4 h11 a3,3 0 0 1 3,3 v13 H8 a3,3 0 0 1 -3,-3 z M5,17 a3,3 0 0 1 3,-3 h11',
   chevronLeft: 'M15,6 l-6,6 l6,6',
   home: 'M3,11 l9,-7 l9,7 M5,10 v10 h14 V10',
   doc: 'M6,3 h8 l4,4 v14 H6 z M14,3 v4 h4',
@@ -77,6 +79,12 @@ const paths = {
   skip: 'M6,5 l9,7 l-9,7 z M18,5 v14',
   // M2 (177 A): Clipper's library, books on a shelf, as the mockups draw it.
   library: 'M4,4 h4 v16 H4 z M10,4 h4 v16 h-4 z M16.5,4.6 l3.8,-1 l3.2,15.4 l-3.8,1 z',
+  // M8 (194-200): the assistant, as the mockups draw it.
+  chat: 'M4,5 h16 v11 H11 l-5,4 v-4 H4 z M8,10.5 h0.01 M12,10.5 h0.01 M16,10.5 h0.01',
+  hand: 'M8,12 V5.5 a1.5,1.5 0 0 1 3,0 V11 M11,10.5 v-6 a1.5,1.5 0 0 1 3,0 V11 M14,11 V6 a1.5,1.5 0 0 1 3,0 v8 a6,6 0 0 1 -6,6 c-3,0 -4.4,-1.6 -5.6,-4 L4,13.2 a1.4,1.4 0 0 1 2.4,-1.4 L8,14',
+  ban: 'M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M5.6,5.6 l12.8,12.8',
+  list: 'M9,6 h11 M9,12 h11 M9,18 h11 M4.5,6 h0.01 M4.5,12 h0.01 M4.5,18 h0.01',
+  resize: 'M4,12 h16 M8,8 l-4,4 l4,4 M16,8 l4,4 l-4,4',
 } as const;
 
 export type IconName = keyof typeof paths;

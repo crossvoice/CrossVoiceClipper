@@ -14,7 +14,9 @@ public sealed partial class ClipperEngine
             var templates = TemplatesById();
             var scanned = Scan(RequireRoot());
             RememberUsage(scanned);
-            return scanned.Select(p => ToDto(p, templates)).ToList();
+            // M8: kept for the assistant, which names the largest ones without measuring every folder again.
+            _projectsSeen = scanned.Select(p => ToDto(p, templates)).ToList();
+            return _projectsSeen;
         }
     }
 

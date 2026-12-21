@@ -171,22 +171,22 @@ sealed partial class Renderer
         Shot("173A-primer-inicio-4b-es");
     }
 
-    /// <summary>202 A (D259): «Memoria extra» in the active model strip, 1 GB until a step is chosen; the Host keeps the choice.</summary>
+    /// <summary>202 A (D259, D266): «Memoria extra» in the active model strip, 2 GB until a step is chosen; the Host keeps the choice.</summary>
     async Task ExtraMemoryAsync(ModelsState models, string language)
     {
-        var recommended = Loc.Format("Models.ExtraMemory.Recommended", ("size", "1 GB"));
+        var recommended = Loc.Format("Models.ExtraMemory.Recommended", ("size", "2 GB"));
         var labels = string.Join(" ", models.ExtraMemorySteps.Select(s => s.Label));
         if (labels != Loc.Text("Models.ExtraMemory.None") + " 1 GB 2 GB 4 GB 8 GB") _problems.Add($"202A ({language}): the steps are «{labels}»");
-        if (models.ExtraMemorySteps.Single(s => s.IsChecked).Mib != 1024 || models.ExtraMemoryNote != recommended)
-            _problems.Add($"202A ({language}): not 1 GB at first, «{models.ExtraMemoryNote}»");
+        if (models.ExtraMemorySteps.Single(s => s.IsChecked).Mib != 2048 || models.ExtraMemoryNote != recommended)
+            _problems.Add($"202A ({language}): not 2 GB at first, «{models.ExtraMemoryNote}»");
         models.ExtraMemorySteps[4].IsChecked = true;
         await Settle(800);
         if ((await Client.ModelsAsync()).ExtraMemoryMib != 8192 || models.ExtraMemorySteps.Single(s => s.IsChecked).Mib != 8192)
             _problems.Add($"202A ({language}): 8 GB did not reach the Host");
         await TallShotAsync($"202A-memoria-extra-8-{language}");
-        models.ExtraMemorySteps[1].IsChecked = true;
+        models.ExtraMemorySteps[2].IsChecked = true;
         await Settle(800);
-        if ((await Client.ModelsAsync()).ExtraMemoryMib != 1024) _problems.Add($"202A ({language}): back to 1 GB did not reach the Host");
+        if ((await Client.ModelsAsync()).ExtraMemoryMib != 2048) _problems.Add($"202A ({language}): back to 2 GB did not reach the Host");
     }
 
     // ------------------------------------------------------------------ 16 GiB: 174 B

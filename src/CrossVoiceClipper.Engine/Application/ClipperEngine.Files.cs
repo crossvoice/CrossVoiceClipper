@@ -33,6 +33,7 @@ public sealed partial class ClipperEngine
             lock (_acquisitionSync) if (_working) return true;
             lock (_prepareSync) if (_preparing) return true;
             lock (_extractSync) if (_extracting) return true;
+            if (AssistantAnswering) return true;
             lock (_exportSync) if (_exportRunning is not null) return true;
             lock (_modelsSync) if (_provisioning is { IsCompleted: false }) return true;
             return !_moveRecovery.IsCompleted;

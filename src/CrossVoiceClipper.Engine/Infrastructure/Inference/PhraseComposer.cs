@@ -35,7 +35,8 @@ internal interface IPhraseComposer
 /// <summary>llama-server's chat endpoint with a GBNF grammar (audit §2): the answer can only be lines made of the character's runs.
 /// Thinking off, as for classification; some temperature, so «Otras tres» gives other lines. <paramref name="context"/> is the loaded
 /// server's context in tokens (D232).</summary>
-internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Uri BaseAddress, string ApiKey)>> server, Func<int>? context = null) : IPhraseComposer
+internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Uri BaseAddress, string ApiKey)>> server, Func<int>? context = null, LlmTurn? turn = null,
+    Func<bool>? person = null) : IPhraseComposer
 {
     internal static TimeSpan RequestTimeout { get; set; } = TimeSpan.FromMinutes(2);
     static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
@@ -129,6 +130,10 @@ internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Ur
         return result;
     }
 
+    /// <summary>M8: the request's turn in front of the model: the Compositor's as a person's, the automatic pass's as the queue's.</summary>
+    async Task<IDisposable?> TurnAsync(CancellationToken cancellation) =>
+        turn is null ? null : await turn.EnterAsync(person?.Invoke() ?? LlmTurn.Queue, cancellation).ConfigureAwait(false);
+
     /// <summary>One chat request with a grammar; the answer's text.</summary>
     async Task<string> AskAsync(string system, string user, string grammar, double temperature, int maxTokens, CancellationToken cancellation) =>
         (await AskRawAsync(system, user, grammar, temperature, maxTokens, cancellation).ConfigureAwait(false)).Content;
@@ -136,6 +141,7 @@ internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Ur
     /// <summary>One chat request with a grammar; the answer's text and why it ended («stop», «length»).</summary>
     async Task<(string Content, string? Finish)> AskRawAsync(string system, string user, string grammar, double temperature, int maxTokens, CancellationToken cancellation)
     {
+        using var mine = await TurnAsync(cancellation).ConfigureAwait(false);
         var (address, key) = await server(cancellation).ConfigureAwait(false);
         var body = new JsonObject
         {
@@ -205,6 +211,7 @@ internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Ur
         if (ask.Avoid.Count > 0) user.Append("Do not write these lines again: ").Append(string.Join(" | ", ask.Avoid.TakeLast(20))).Append('\n');
         user.Append("Write ").Append(ask.Lines).Append(" lines.");
 
+        using var mine = await TurnAsync(cancellation).ConfigureAwait(false);
         var (address, key) = await server(cancellation).ConfigureAwait(false);
         var body = new JsonObject
         {

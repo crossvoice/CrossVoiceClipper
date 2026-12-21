@@ -55,7 +55,6 @@ Your clips.</value></data>
   <data name="Nav.Models.Tooltip" xml:space="preserve"><value>Downloading the engine and the models · {done} of {total} · {left}</value></data>
   <data name="Nav.Models.TooltipPaused" xml:space="preserve"><value>Download paused · {done} of {total}</value></data>
   <data name="Footer.Tip" xml:space="preserve"><value>Tip:</value></data>
-  <data name="Tip.1" xml:space="preserve"><value>Double-click a project to open it.</value></data>
   <data name="Tip.2" xml:space="preserve"><value>F2 renames the selected project.</value></data>
   <data name="Tip.3" xml:space="preserve"><value>Deleted projects go to the Windows Recycle Bin.</value></data>
   <data name="Tip.4" xml:space="preserve"><value>Each project is saved in its own subfolder of the library.</value></data>
@@ -124,7 +123,6 @@ Your clips.</value></data>
   <data name="Detail.Open" xml:space="preserve"><value>Open project</value></data>
   <data name="Detail.Rename" xml:space="preserve"><value>Rename</value></data>
   <data name="Detail.Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="Detail.OpenHint" xml:space="preserve"><value>Double-click a row to open it.</value></data>
   <data name="Project.Meta" xml:space="preserve"><value>Created {date} · {folder} · {size}</value></data>
   <data name="Project.More" xml:space="preserve"><value>More actions</value></data>
   <data name="Project.Menu.OpenFolder" xml:space="preserve"><value>Open folder in Explorer</value></data>
@@ -1075,7 +1073,7 @@ Your clips.</value></data>
   <data name="Voices.Waiting.Title" xml:space="preserve"><value>No samples yet</value></data>
   <data name="Voices.Waiting.Text" xml:space="preserve"><value>They show up as soon as the first source is prepared.</value></data>
   <data name="Voices.Done.Title" xml:space="preserve"><value>No samples left to assign</value></data>
-  <data name="Voices.Done.Text" xml:space="preserve"><value>Every sample has an answer or is already recognized. «10 more» brings more when there are any.</value></data>
+  <data name="Voices.Done.Text" xml:space="preserve"><value>Every sample has an answer or is already recognized. If more come, they show up here by themselves.</value></data>
   <data name="Voices.Pool.Subtitle" xml:space="preserve"><value>Varied phrases from the prepared sources. Listen to each one and say who is speaking: only what you confirm is used as a reference.</value></data>
   <data name="Voices.Pool.Assigned" xml:space="preserve"><value>{assigned} of {total} assigned</value></data>
   <data name="Voices.Who" xml:space="preserve"><value>Who is speaking?</value></data>
@@ -2319,4 +2317,515 @@ Your clips.</value></data>
   <data name="Error.project.copy_cancelled.Title" xml:space="preserve"><value>Copy «{name}» cancelled</value></data>
   <data name="Error.project.copy_cancelled.Help" xml:space="preserve"><value>Nothing of the copy is left and the original hasn't changed.</value></data>
   <data name="Event.project.copied" xml:space="preserve"><value>Project «{from}» duplicated as «{name}»</value></data>
+  <data name="Assistant.Title" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Assistant.Open" xml:space="preserve"><value>Open the assistant (Ctrl + J)</value></data>
+  <data name="Assistant.Close" xml:space="preserve"><value>Close the assistant (Ctrl + J)</value></data>
+  <data name="Assistant.New" xml:space="preserve"><value>New conversation</value></data>
+  <data name="Assistant.Scope.All" xml:space="preserve"><value>All of Clipper</value></data>
+  <data name="Assistant.Scope.Tooltip" xml:space="preserve"><value>What the assistant answers about and acts on</value></data>
+  <data name="Assistant.Width" xml:space="preserve"><value>Drag to change the assistant's width. Double click for the usual one.</value></data>
+  <data name="Assistant.Width.Pixels" xml:space="preserve"><value>{width} px</value></data>
+  <data name="Assistant.Placeholder" xml:space="preserve"><value>Ask something or tell it to do it…</value></data>
+  <data name="Assistant.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Assistant.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Assistant.TooLong" xml:space="preserve"><value>{count} characters over the limit</value></data>
+  <data name="Assistant.Model" xml:space="preserve"><value>{model}, on your PC. It can be wrong.</value></data>
+  <data name="Assistant.Model.OnlyAnswers" xml:space="preserve"><value>{model}, on your PC. It only answers.</value></data>
+  <data name="Assistant.Model.None" xml:space="preserve"><value>No language model.</value></data>
+  <data name="Assistant.Empty.Title" xml:space="preserve"><value>What do you need?</value></data>
+  <data name="Assistant.Empty.Project" xml:space="preserve"><value>Ask me how Clipper is used or how “{project}” is going, or tell me to do something in it.</value></data>
+  <data name="Assistant.Empty.All" xml:space="preserve"><value>Ask me how Clipper is used or about your projects, or open one so I can work in it.</value></data>
+  <data name="Assistant.Empty.Example1" xml:space="preserve"><value>What is missing?</value></data>
+  <data name="Assistant.Empty.Example2" xml:space="preserve"><value>Show me the doubtful clips</value></data>
+  <data name="Assistant.Empty.Example3" xml:space="preserve"><value>Extract what is left</value></data>
+  <data name="Assistant.Empty.Example4" xml:space="preserve"><value>Which project takes the most space?</value></data>
+  <data name="Assistant.Empty.Example5" xml:space="preserve"><value>Create a project</value></data>
+  <data name="Assistant.State.Loading" xml:space="preserve"><value>Loading the model… {seconds} s</value></data>
+  <data name="Assistant.State.Waiting" xml:space="preserve"><value>Waiting for the extraction, a few seconds</value></data>
+  <data name="Assistant.State.Answering" xml:space="preserve"><value>Thinking…</value></data>
+  <data name="Assistant.State.Cancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="Assistant.NoModel.Say" xml:space="preserve"><value>Without the language model I can only search the guide.</value></data>
+  <data name="Assistant.NoModel.Title" xml:space="preserve"><value>The model is missing</value></data>
+  <data name="Assistant.NoModel.Text" xml:space="preserve"><value>It is the same one “Extract” uses.</value></data>
+  <data name="Assistant.NoModel.Go" xml:space="preserve"><value>Go to Models</value></data>
+  <data name="Assistant.Failed.Title" xml:space="preserve"><value>The model did not answer</value></data>
+  <data name="Assistant.Failed.time" xml:space="preserve"><value>The time limit passed. Try again.</value></data>
+  <data name="Assistant.Failed.unreadable" xml:space="preserve"><value>Its answer could not be read. Say it another way.</value></data>
+  <data name="Assistant.Failed.load" xml:space="preserve"><value>The language model could not be loaded. Models says why.</value></data>
+  <data name="Assistant.Failed.project" xml:space="preserve"><value>The project is no longer there.</value></data>
+  <data name="Assistant.Failed.other" xml:space="preserve"><value>Something went wrong. The details are in Issues.</value></data>
+  <data name="Assistant.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Assistant.Mode.Title" xml:space="preserve"><value>Actions in Clipper</value></data>
+  <data name="Assistant.Mode.Tooltip" xml:space="preserve"><value>What the assistant may do</value></data>
+  <data name="Assistant.Mode.off" xml:space="preserve"><value>Off</value></data>
+  <data name="Assistant.Mode.off.Text" xml:space="preserve"><value>It only answers</value></data>
+  <data name="Assistant.Mode.ask" xml:space="preserve"><value>Ask every time</value></data>
+  <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>You confirm each action before it is done</value></data>
+  <data name="Assistant.Mode.auto" xml:space="preserve"><value>Automatic review</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>What can be undone goes by itself; it asks about the rest</value></data>
+  <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Not with {model}: it is not right often enough with the actions</value></data>
+  <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Not with {model}: it is only offered with models measured for it</value></data>
+  <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 step</value></data>
+  <data name="Assistant.Card.Steps.Other" xml:space="preserve"><value>{count} steps</value></data>
+  <data name="Assistant.Card.StepsDone" xml:space="preserve"><value>{done} of {total} steps done</value></data>
+  <data name="Assistant.Card.Do" xml:space="preserve"><value>Do it</value></data>
+  <data name="Assistant.Card.DoAll" xml:space="preserve"><value>Do all {count}</value></data>
+  <data name="Assistant.Card.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Assistant.Card.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Assistant.Card.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Assistant.Card.Undone" xml:space="preserve"><value>Undone</value></data>
+  <data name="Assistant.Card.Skipped" xml:space="preserve"><value>Not done</value></data>
+  <data name="Assistant.Card.Dismissed" xml:space="preserve"><value>Cancelled: nothing was done.</value></data>
+  <data name="Assistant.Card.Changed.Title" xml:space="preserve"><value>This has changed</value></data>
+  <data name="Assistant.Card.Changed.Text" xml:space="preserve"><value>It is not as it was when I proposed it, so I did nothing. Ask me again and I will show it as it is now.</value></data>
+  <data name="Assistant.Card.OtherProject" xml:space="preserve"><value>This is for “{project}”. Open it to go on.</value></data>
+  <data name="Assistant.Card.Clips.Play" xml:space="preserve"><value>Listen</value></data>
+  <data name="Assistant.Card.Banner" xml:space="preserve"><value>You can close the assistant: the work goes on in its banner, as always.</value></data>
+  <data name="Assistant.Figures.Note" xml:space="preserve"><value>Counted by Clipper.</value></data>
+  <data name="Assistant.Say.Unknown" xml:space="preserve"><value>I do not know that.</value></data>
+  <data name="Assistant.Say.Plan" xml:space="preserve"><value>This is what I would do. Leave out what you do not want.</value></data>
+  <data name="Assistant.Say.Clips" xml:space="preserve"><value>These are the ones. I have not heard them: you decide.</value></data>
+  <data name="Assistant.Say.Delete" xml:space="preserve"><value>This is what would be deleted.</value></data>
+  <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>This is what would be deleted. I ask about it with “Automatic review” too.</value></data>
+  <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>My actions are off, so I only answer. You can do it in {page}.</value></data>
+  <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>With {model} I only answer: it is not right often enough with the actions. You can do it in {page}.</value></data>
+  <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>The guide does not explain that.</value></data>
+  <data name="Assistant.Cannot.Internet" xml:space="preserve"><value>I cannot look anything up on the internet. I only work with what is on your PC.</value></data>
+  <data name="Assistant.Cannot.PastedList" xml:space="preserve"><value>I cannot write a template from a list or an idea yet. You can create it in Categories, or tell me one category to add.</value></data>
+  <data name="Assistant.Cannot.Project" xml:space="preserve"><value>Open the project first: I only work in the one that is open.</value></data>
+  <data name="Assistant.Cannot.ByHand" xml:space="preserve"><value>That is done by hand, in {page}.</value></data>
+  <data name="Assistant.Cannot.Other" xml:space="preserve"><value>I cannot help with that. I only know Clipper and what is in your projects.</value></data>
+  <data name="Assistant.Go" xml:space="preserve"><value>Go to {page}</value></data>
+  <data name="Assistant.See.Clips" xml:space="preserve"><value>See those clips</value></data>
+  <data name="Assistant.See.Doubtful" xml:space="preserve"><value>See the doubtful clips · {count}</value></data>
+  <data name="Assistant.See.DoubtfulOf" xml:space="preserve"><value>See {name}'s doubtful clips · {count}</value></data>
+  <data name="Assistant.See.Project" xml:space="preserve"><value>Open “{name}”</value></data>
+  <data name="Assistant.Value" xml:space="preserve"><value>{value}</value></data>
+  <data name="Assistant.On" xml:space="preserve"><value>On</value></data>
+  <data name="Assistant.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Assistant.On.Settings" xml:space="preserve"><value>On, as in Settings</value></data>
+  <data name="Assistant.Off.Settings" xml:space="preserve"><value>Off, as in Settings</value></data>
+  <data name="Assistant.Setting.Noise" xml:space="preserve"><value>Noise reduction</value></data>
+  <data name="Assistant.Setting.Level" xml:space="preserve"><value>Even out the clips' volume</value></data>
+  <data name="Assistant.Setting.Compose" xml:space="preserve"><value>Automatic composition</value></data>
+  <data name="Assistant.Setting.ClipLimit" xml:space="preserve"><value>Longest clip</value></data>
+  <data name="Assistant.Setting.ExtraMemory" xml:space="preserve"><value>Extra memory</value></data>
+  <data name="Assistant.Strict.Automatic" xml:space="preserve"><value>automatic</value></data>
+  <data name="Assistant.Strict.VeryLenient" xml:space="preserve"><value>very lenient</value></data>
+  <data name="Assistant.Strict.Lenient" xml:space="preserve"><value>lenient</value></data>
+  <data name="Assistant.Strict.Normal" xml:space="preserve"><value>normal</value></data>
+  <data name="Assistant.Strict.Strict" xml:space="preserve"><value>strict</value></data>
+  <data name="Assistant.Strict.VeryStrict" xml:space="preserve"><value>very strict</value></data>
+  <data name="Assistant.Language.Detected" xml:space="preserve"><value>the detected one</value></data>
+  <data name="Assistant.Unit.Files.One" xml:space="preserve"><value>1 file</value></data>
+  <data name="Assistant.Unit.Files.Other" xml:space="preserve"><value>{count} files</value></data>
+  <data name="Assistant.Unit.Sources.One" xml:space="preserve"><value>1 source</value></data>
+  <data name="Assistant.Unit.Sources.Other" xml:space="preserve"><value>{count} sources</value></data>
+  <data name="Assistant.Unit.Voices.One" xml:space="preserve"><value>1 character with its samples</value></data>
+  <data name="Assistant.Unit.Voices.Other" xml:space="preserve"><value>{count} characters with their samples</value></data>
+  <data name="Assistant.Unit.Clips.One" xml:space="preserve"><value>1 clip</value></data>
+  <data name="Assistant.Unit.Clips.Other" xml:space="preserve"><value>{count} clips</value></data>
+  <data name="Assistant.Unit.PublishedClips.One" xml:space="preserve"><value>1 published clip</value></data>
+  <data name="Assistant.Unit.PublishedClips.Other" xml:space="preserve"><value>{count} published clips</value></data>
+  <data name="Assistant.Unit.Published.One" xml:space="preserve"><value>1 published</value></data>
+  <data name="Assistant.Unit.Published.Other" xml:space="preserve"><value>{count} published</value></data>
+  <data name="Assistant.Unit.Doubtful.One" xml:space="preserve"><value>1 doubtful</value></data>
+  <data name="Assistant.Unit.Doubtful.Other" xml:space="preserve"><value>{count} doubtful</value></data>
+  <data name="Assistant.Unit.Samples.One" xml:space="preserve"><value>1 sample</value></data>
+  <data name="Assistant.Unit.Samples.Other" xml:space="preserve"><value>{count} samples</value></data>
+  <data name="Assistant.Unit.Phrases.One" xml:space="preserve"><value>1 phrase</value></data>
+  <data name="Assistant.Unit.Phrases.Other" xml:space="preserve"><value>{count} phrases</value></data>
+  <data name="Assistant.Unit.Categories.One" xml:space="preserve"><value>1 category</value></data>
+  <data name="Assistant.Unit.Categories.Other" xml:space="preserve"><value>{count} categories</value></data>
+  <data name="Assistant.Run.Paused" xml:space="preserve"><value>The extraction is paused</value></data>
+  <data name="Assistant.Run.Running" xml:space="preserve"><value>The extraction is running</value></data>
+  <data name="Assistant.Run.Finished" xml:space="preserve"><value>The extraction is finished</value></data>
+  <data name="Assistant.Run.Stopped" xml:space="preserve"><value>The extraction is stopped</value></data>
+  <data name="Assistant.Run.NotStarted" xml:space="preserve"><value>The extraction has not started</value></data>
+  <data name="Assistant.Figure.Extracted" xml:space="preserve"><value>Files extracted</value></data>
+  <data name="Assistant.Figure.Left" xml:space="preserve"><value>Left to extract</value></data>
+  <data name="Assistant.Figure.TimeLeft" xml:space="preserve"><value>Time left</value></data>
+  <data name="Assistant.Figure.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Assistant.Figure.Published" xml:space="preserve"><value>Published clips</value></data>
+  <data name="Assistant.Figure.Doubtful" xml:space="preserve"><value>Doubtful clips</value></data>
+  <data name="Assistant.Figure.Due" xml:space="preserve"><value>Can be classified again</value></data>
+  <data name="Assistant.Figure.Of" xml:space="preserve"><value>{done} of {total}</value></data>
+  <data name="Assistant.Figure.About" xml:space="preserve"><value>about {time}</value></data>
+  <data name="Assistant.Figure.Coverage" xml:space="preserve"><value>{name}: {clips} in {covered} of {categories} categories</value></data>
+  <data name="Assistant.Figure.CoverageAll" xml:space="preserve"><value>{clips} in {covered} of {categories} categories</value></data>
+  <data name="Assistant.Figure.VoiceClips" xml:space="preserve"><value>{published} · {doubtful}</value></data>
+  <data name="Assistant.Figure.DoubtfulAll.One" xml:space="preserve"><value>1 doubtful clip</value></data>
+  <data name="Assistant.Figure.DoubtfulAll.Other" xml:space="preserve"><value>{count} doubtful clips</value></data>
+  <data name="Assistant.Figure.DoubtfulOf.One" xml:space="preserve"><value>1 doubtful clip of {name}</value></data>
+  <data name="Assistant.Figure.DoubtfulOf.Other" xml:space="preserve"><value>{count} doubtful clips of {name}</value></data>
+  <data name="Assistant.Figure.Voices.One" xml:space="preserve"><value>1 character</value></data>
+  <data name="Assistant.Figure.Voices.Other" xml:space="preserve"><value>{count} characters</value></data>
+  <data name="Assistant.Figure.VoiceKnown" xml:space="preserve"><value>{samples} · recognized</value></data>
+  <data name="Assistant.Figure.VoiceMore" xml:space="preserve"><value>{samples} · needs more</value></data>
+  <data name="Assistant.Figure.VoiceNone" xml:space="preserve"><value>no samples yet</value></data>
+  <data name="Assistant.Figure.Failures.One" xml:space="preserve"><value>1 failed file</value></data>
+  <data name="Assistant.Figure.Failures.Other" xml:space="preserve"><value>{count} failed files</value></data>
+  <data name="Assistant.Figure.Source" xml:space="preserve"><value>{files} · {time}</value></data>
+  <data name="Assistant.Figure.Sources" xml:space="preserve"><value>{sources}, {files}, {time}</value></data>
+  <data name="Assistant.Figure.Template" xml:space="preserve"><value>Template</value></data>
+  <data name="Assistant.Figure.NoTemplate" xml:space="preserve"><value>none chosen</value></data>
+  <data name="Assistant.Figure.CategoriesOn" xml:space="preserve"><value>Categories on</value></data>
+  <data name="Assistant.Figure.Export" xml:space="preserve"><value>{files} · {date}</value></data>
+  <data name="Assistant.Figure.Exports.One" xml:space="preserve"><value>1 export</value></data>
+  <data name="Assistant.Figure.Exports.Other" xml:space="preserve"><value>{count} exports</value></data>
+  <data name="Assistant.Figure.Project" xml:space="preserve"><value>{size} · {clips}</value></data>
+  <data name="Assistant.Figure.Projects.One" xml:space="preserve"><value>1 project, {size}</value></data>
+  <data name="Assistant.Figure.Projects.Other" xml:space="preserve"><value>{count} projects, {size}</value></data>
+  <data name="Assistant.Figure.ModelLoaded" xml:space="preserve"><value>loaded</value></data>
+  <data name="Assistant.Figure.ModelNotLoaded" xml:space="preserve"><value>not loaded</value></data>
+  <data name="Assistant.Figure.ModelMemory" xml:space="preserve"><value>Graphics memory it uses</value></data>
+  <data name="Assistant.Figure.NoExtraMemory" xml:space="preserve"><value>none</value></data>
+  <data name="Assistant.Figure.Card" xml:space="preserve"><value>Graphics card</value></data>
+  <data name="Assistant.In" xml:space="preserve"><value>In “{project}”.</value></data>
+  <data name="Assistant.Can.Undo" xml:space="preserve"><value>It can be undone.</value></data>
+  <data name="Assistant.Can.Not" xml:space="preserve"><value>It cannot be undone.</value></data>
+  <data name="Assistant.Can.Stop" xml:space="preserve"><value>It can be stopped.</value></data>
+  <data name="Assistant.Note.CannotUndo" xml:space="preserve"><value>It has changed since, so I did not undo it.</value></data>
+  <data name="Assistant.Button.On" xml:space="preserve"><value>Switch on</value></data>
+  <data name="Assistant.Button.Off" xml:space="preserve"><value>Switch off</value></data>
+  <data name="Assistant.Button.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Assistant.Button.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Assistant.Button.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Assistant.Button.Extract" xml:space="preserve"><value>Extract</value></data>
+  <data name="Assistant.Button.Cancel" xml:space="preserve"><value>Cancel the extraction</value></data>
+  <data name="Assistant.Button.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Assistant.Button.Reclassify" xml:space="preserve"><value>Classify again</value></data>
+  <data name="Assistant.Button.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Assistant.Button.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Assistant.Button.Recover" xml:space="preserve"><value>Recover</value></data>
+  <data name="Assistant.Button.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Assistant.Button.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Assistant.Button.AddSource" xml:space="preserve"><value>Add the link</value></data>
+  <data name="Assistant.Button.Rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="Assistant.Button.Export" xml:space="preserve"><value>Export</value></data>
+  <data name="Assistant.Button.Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Assistant.Button.Use" xml:space="preserve"><value>Use it</value></data>
+  <data name="Assistant.Button.Free" xml:space="preserve"><value>Free the memory</value></data>
+  <data name="Assistant.Button.DeleteProject" xml:space="preserve"><value>Delete project</value></data>
+  <data name="Assistant.Button.DeleteSource" xml:space="preserve"><value>Remove source</value></data>
+  <data name="Assistant.Button.DeleteVoice" xml:space="preserve"><value>Delete character</value></data>
+  <data name="Assistant.Button.DeleteTemplate" xml:space="preserve"><value>Delete template</value></data>
+  <data name="Assistant.Button.DeleteCategory" xml:space="preserve"><value>Remove category</value></data>
+  <data name="Assistant.Button.DeleteModel" xml:space="preserve"><value>Remove model</value></data>
+  <data name="Assistant.Button.Redo" xml:space="preserve"><value>Do it again</value></data>
+  <data name="Assistant.Do.CategoryOn.Title" xml:space="preserve"><value>Switch {name} on</value></data>
+  <data name="Assistant.Do.CategoryOn.Detail" xml:space="preserve"><value>The next extractions look for it; the files already extracted do not change.</value></data>
+  <data name="Assistant.Do.CategoryOn.Done" xml:space="preserve"><value>{name} is on</value></data>
+  <data name="Assistant.Do.CategoryOff.Title" xml:space="preserve"><value>Switch {name} off</value></data>
+  <data name="Assistant.Do.CategoryOff.Clips.One" xml:space="preserve"><value>Its published clip stays. The next extractions do not look for it.</value></data>
+  <data name="Assistant.Do.CategoryOff.Clips.Other" xml:space="preserve"><value>Its {count} published clips stay. The next extractions do not look for it.</value></data>
+  <data name="Assistant.Do.CategoryOff.Detail" xml:space="preserve"><value>The next extractions do not look for it.</value></data>
+  <data name="Assistant.Do.CategoryOff.Done" xml:space="preserve"><value>{name} is off</value></data>
+  <data name="Assistant.Do.AllOn.Title" xml:space="preserve"><value>Switch every category on</value></data>
+  <data name="Assistant.Do.AllOn.Detail.One" xml:space="preserve"><value>1 was off. The next extractions look for it.</value></data>
+  <data name="Assistant.Do.AllOn.Detail.Other" xml:space="preserve"><value>{count} were off. The next extractions look for them.</value></data>
+  <data name="Assistant.Do.AllOn.Done" xml:space="preserve"><value>Every category is on</value></data>
+  <data name="Assistant.Do.SettingOn.Title" xml:space="preserve"><value>Switch on: {setting}</value></data>
+  <data name="Assistant.Do.SettingOn.Done" xml:space="preserve"><value>{setting}: on</value></data>
+  <data name="Assistant.Do.SettingOff.Title" xml:space="preserve"><value>Switch off: {setting}</value></data>
+  <data name="Assistant.Do.SettingOff.Done" xml:space="preserve"><value>{setting}: off</value></data>
+  <data name="Assistant.Do.SettingDefault.Title" xml:space="preserve"><value>As in Settings: {setting}</value></data>
+  <data name="Assistant.Do.SettingDefault.Detail" xml:space="preserve"><value>In Settings it is: {value}.</value></data>
+  <data name="Assistant.Do.SettingDefault.Done" xml:space="preserve"><value>{setting}: as in Settings</value></data>
+  <data name="Assistant.Do.Noise.Detail" xml:space="preserve"><value>For the clips extracted from now on.</value></data>
+  <data name="Assistant.Do.Level.Detail" xml:space="preserve"><value>It is heard at once, and the next export writes the files again.</value></data>
+  <data name="Assistant.Do.ComposeOn.Detail" xml:space="preserve"><value>After extracting, Clipper composes new phrases with the characters' words, which wait for you to listen to them.</value></data>
+  <data name="Assistant.Do.ComposeOff.Detail" xml:space="preserve"><value>The phrases already composed stay.</value></data>
+  <data name="Assistant.Do.Default.Detail" xml:space="preserve"><value>In Settings, for every project that has no choice of its own.</value></data>
+  <data name="Assistant.Do.UseTemplate.Title" xml:space="preserve"><value>Use the template “{name}”</value></data>
+  <data name="Assistant.Do.UseTemplate.Detail" xml:space="preserve"><value>“{project}” starts with its {categories} on. The clips made stay as they are.</value></data>
+  <data name="Assistant.Do.UseTemplate.Done" xml:space="preserve"><value>Template changed to “{name}”</value></data>
+  <data name="Assistant.Do.Pause.Title" xml:space="preserve"><value>Pause the work</value></data>
+  <data name="Assistant.Do.Pause.Detail" xml:space="preserve"><value>The preparation of the files and the extraction. Nothing done is lost.</value></data>
+  <data name="Assistant.Do.Pause.Done" xml:space="preserve"><value>Work paused</value></data>
+  <data name="Assistant.Do.Resume.Title" xml:space="preserve"><value>Resume the work</value></data>
+  <data name="Assistant.Do.Resume.Detail" xml:space="preserve"><value>It goes on where it was.</value></data>
+  <data name="Assistant.Do.Resume.Done" xml:space="preserve"><value>Work resumed</value></data>
+  <data name="Assistant.Do.Extract.Title" xml:space="preserve"><value>Extract what is left</value></data>
+  <data name="Assistant.Do.Extract.Time.One" xml:space="preserve"><value>1 file, about {time}.</value></data>
+  <data name="Assistant.Do.Extract.Time.Other" xml:space="preserve"><value>{count} files, about {time}.</value></data>
+  <data name="Assistant.Do.Extract.Files.One" xml:space="preserve"><value>1 file.</value></data>
+  <data name="Assistant.Do.Extract.Files.Other" xml:space="preserve"><value>{count} files.</value></data>
+  <data name="Assistant.Do.Extract.Done" xml:space="preserve"><value>Extraction finished</value></data>
+  <data name="Assistant.Do.Extract.DoneFailed.One" xml:space="preserve"><value>Extraction finished, with 1 failed file</value></data>
+  <data name="Assistant.Do.Extract.DoneFailed.Other" xml:space="preserve"><value>Extraction finished, with {count} failed files</value></data>
+  <data name="Assistant.Do.Cancel.Title" xml:space="preserve"><value>Cancel the extraction</value></data>
+  <data name="Assistant.Do.Cancel.Detail" xml:space="preserve"><value>The files already finished keep their clips. The rest wait until you extract again.</value></data>
+  <data name="Assistant.Do.Cancel.Done" xml:space="preserve"><value>Extraction cancelled</value></data>
+  <data name="Assistant.Do.Retry.Title.One" xml:space="preserve"><value>Try the failed file again</value></data>
+  <data name="Assistant.Do.Retry.Title.Other" xml:space="preserve"><value>Try the {count} failed files again</value></data>
+  <data name="Assistant.Do.Retry.Detail" xml:space="preserve"><value>The others are not touched.</value></data>
+  <data name="Assistant.Do.Retry.Done" xml:space="preserve"><value>Failed files tried again</value></data>
+  <data name="Assistant.Do.Reextract.Title" xml:space="preserve"><value>Extract “{name}” again</value></data>
+  <data name="Assistant.Do.Reextract.Detail.One" xml:space="preserve"><value>Its doubtful clip is made again; the published and the reviewed ones stay.</value></data>
+  <data name="Assistant.Do.Reextract.Detail.Other" xml:space="preserve"><value>Its {count} doubtful clips are made again; the published and the reviewed ones stay.</value></data>
+  <data name="Assistant.Do.Reextract.Done" xml:space="preserve"><value>“{name}” extracted again</value></data>
+  <data name="Assistant.Do.Reclassify.Title.One" xml:space="preserve"><value>Classify 1 doubtful clip again</value></data>
+  <data name="Assistant.Do.Reclassify.Title.Other" xml:space="preserve"><value>Classify {count} doubtful clips again</value></data>
+  <data name="Assistant.Do.Reclassify.Detail" xml:space="preserve"><value>With the model and the categories as they are now. The ones you reviewed do not change.</value></data>
+  <data name="Assistant.Do.Reclassify.Done" xml:space="preserve"><value>Doubtful clips classified again</value></data>
+  <data name="Assistant.Progress.Extracting" xml:space="preserve"><value>{file} · {at} of {total} · about {time} left</value></data>
+  <data name="Assistant.Progress.ExtractingFile" xml:space="preserve"><value>{file} · {at} of {total}</value></data>
+  <data name="Assistant.Progress.Waiting" xml:space="preserve"><value>{done} of {total} files</value></data>
+  <data name="Assistant.Progress.Paused" xml:space="preserve"><value>Paused · {done} of {total} files</value></data>
+  <data name="Assistant.Progress.Cancelled" xml:space="preserve"><value>Extraction cancelled</value></data>
+  <data name="Assistant.Progress.ExportCancelled" xml:space="preserve"><value>Export cancelled</value></data>
+  <data name="Assistant.Progress.Clips" xml:space="preserve"><value>{done} of {total} clips</value></data>
+  <data name="Assistant.Progress.Files" xml:space="preserve"><value>{done} of {total} files</value></data>
+  <data name="Assistant.Progress.Queue" xml:space="preserve"><value>Waiting for its turn</value></data>
+  <data name="Assistant.Do.Approve.Title.One" xml:space="preserve"><value>Approve 1 clip</value></data>
+  <data name="Assistant.Do.Approve.Title.Other" xml:space="preserve"><value>Approve {count} clips</value></data>
+  <data name="Assistant.Do.Approve.Done.One" xml:space="preserve"><value>1 clip approved</value></data>
+  <data name="Assistant.Do.Approve.Done.Other" xml:space="preserve"><value>{count} clips approved</value></data>
+  <data name="Assistant.Do.Reject.Title.One" xml:space="preserve"><value>Reject 1 clip</value></data>
+  <data name="Assistant.Do.Reject.Title.Other" xml:space="preserve"><value>Reject {count} clips</value></data>
+  <data name="Assistant.Do.Reject.Done.One" xml:space="preserve"><value>1 clip rejected</value></data>
+  <data name="Assistant.Do.Reject.Done.Other" xml:space="preserve"><value>{count} clips rejected</value></data>
+  <data name="Assistant.Do.Recover.Title.One" xml:space="preserve"><value>Recover 1 rejected clip</value></data>
+  <data name="Assistant.Do.Recover.Title.Other" xml:space="preserve"><value>Recover {count} rejected clips</value></data>
+  <data name="Assistant.Do.Recover.Done.One" xml:space="preserve"><value>1 clip back to doubtful</value></data>
+  <data name="Assistant.Do.Recover.Done.Other" xml:space="preserve"><value>{count} clips back to doubtful</value></data>
+  <data name="Assistant.Do.Change.Title.One" xml:space="preserve"><value>Change 1 clip</value></data>
+  <data name="Assistant.Do.Change.Title.Other" xml:space="preserve"><value>Change {count} clips</value></data>
+  <data name="Assistant.Do.Change.Done.One" xml:space="preserve"><value>1 clip changed</value></data>
+  <data name="Assistant.Do.Change.Done.Other" xml:space="preserve"><value>{count} clips changed</value></data>
+  <data name="Assistant.Do.Clips.ToVoice" xml:space="preserve"><value>Character: {name}.</value></data>
+  <data name="Assistant.Do.Clips.ToCategory" xml:space="preserve"><value>Category: {name}.</value></data>
+  <data name="Assistant.Do.Clips.Approves" xml:space="preserve"><value>Changing a clip also approves it, as in the Library.</value></data>
+  <data name="Assistant.Do.Clips.RejectDetail" xml:space="preserve"><value>They go to “Rejected”, with their audio.</value></data>
+  <data name="Assistant.Do.Clips.Without.One" xml:space="preserve"><value>1 more is left out: it needs a character and a category first.</value></data>
+  <data name="Assistant.Do.Clips.Without.Other" xml:space="preserve"><value>{count} more are left out: they need a character and a category first.</value></data>
+  <data name="Assistant.Do.Clips.Listen" xml:space="preserve"><value>Listen to them here and leave out the wrong ones.</value></data>
+  <data name="Assistant.Do.Clips.Partly" xml:space="preserve"><value>{done} of {total} clips done</value></data>
+  <data name="Assistant.Do.Speaker.Title" xml:space="preserve"><value>Say that {name} speaks</value></data>
+  <data name="Assistant.Do.Speaker.Phrase" xml:space="preserve"><value>“{phrase}”, in {file}.</value></data>
+  <data name="Assistant.Do.Speaker.Detail" xml:space="preserve"><value>It becomes one of the samples of their voice.</value></data>
+  <data name="Assistant.Do.Speaker.Done" xml:space="preserve"><value>{name} says “{phrase}”</value></data>
+  <data name="Assistant.Do.SpeakerNone.Title" xml:space="preserve"><value>Say that it is nobody on the list</value></data>
+  <data name="Assistant.Do.SpeakerNone.Detail" xml:space="preserve"><value>It teaches Clipper whom not to confuse.</value></data>
+  <data name="Assistant.Do.SpeakerNone.Done" xml:space="preserve"><value>“{phrase}” is nobody on the list</value></data>
+  <data name="Assistant.Do.SpeakerSeveral.Title" xml:space="preserve"><value>Say that several voices speak</value></data>
+  <data name="Assistant.Do.SpeakerSeveral.Detail" xml:space="preserve"><value>It counts for nobody.</value></data>
+  <data name="Assistant.Do.SpeakerSeveral.Done" xml:space="preserve"><value>“{phrase}” has several voices</value></data>
+  <data name="Assistant.Do.FileSpeaker.Title" xml:space="preserve"><value>Say that all of “{file}” is {name}</value></data>
+  <data name="Assistant.Do.FileSpeaker.Detail" xml:space="preserve"><value>Every phrase of the file counts as theirs.</value></data>
+  <data name="Assistant.Do.FileSpeaker.Done" xml:space="preserve"><value>“{file}” is all {name}</value></data>
+  <data name="Assistant.Do.VoiceAdd.Title" xml:space="preserve"><value>Add the character “{name}”</value></data>
+  <data name="Assistant.Do.VoiceAdd.Detail" xml:space="preserve"><value>It is recognized once you confirm some of its phrases in Voices.</value></data>
+  <data name="Assistant.Do.VoiceAdd.Done" xml:space="preserve"><value>Character “{name}” added</value></data>
+  <data name="Assistant.Do.Rename.Title" xml:space="preserve"><value>Rename “{from}” to “{to}”</value></data>
+  <data name="Assistant.Do.Rename.Done" xml:space="preserve"><value>“{from}” is now “{to}”</value></data>
+  <data name="Assistant.Do.VoiceRename.Detail" xml:space="preserve"><value>Its clips and samples stay. The next exports use the new name.</value></data>
+  <data name="Assistant.Do.Strictness.Title" xml:space="preserve"><value>Strictness of {name}: {value}</value></data>
+  <data name="Assistant.Do.Strictness.Detail" xml:space="preserve"><value>It changes which phrases are recognized as theirs. The clips made stay.</value></data>
+  <data name="Assistant.Do.Strictness.Done" xml:space="preserve"><value>Strictness of {name}: {value}</value></data>
+  <data name="Assistant.Do.Export.Title" xml:space="preserve"><value>Export {name} with “{profile}”</value></data>
+  <data name="Assistant.Do.Export.Detail" xml:space="preserve"><value>{files}, in {folder}.</value></data>
+  <data name="Assistant.Do.Export.Sync" xml:space="preserve"><value>New: {added} · written again: {changed} · removed: {removed}.</value></data>
+  <data name="Assistant.Do.Export.Pending.One" xml:space="preserve"><value>1 doubtful clip stays out.</value></data>
+  <data name="Assistant.Do.Export.Pending.Other" xml:space="preserve"><value>{count} doubtful clips stay out.</value></data>
+  <data name="Assistant.Do.Export.Done" xml:space="preserve"><value>{name} exported with “{profile}”</value></data>
+  <data name="Assistant.Do.ExportAll.Title" xml:space="preserve"><value>Export with “{profile}”</value></data>
+  <data name="Assistant.Do.ExportAll.Done" xml:space="preserve"><value>Exported with “{profile}”</value></data>
+  <data name="Assistant.Do.AddLink.Title" xml:space="preserve"><value>Add this link</value></data>
+  <data name="Assistant.Do.AddLink.Address" xml:space="preserve"><value>{url}</value></data>
+  <data name="Assistant.Do.AddLink.Detail" xml:space="preserve"><value>Clipper downloads its audio and prepares it, as when you add it in Sources.</value></data>
+  <data name="Assistant.Do.AddLink.Done" xml:space="preserve"><value>Link added to the sources</value></data>
+  <data name="Assistant.Do.RetrySource.Title" xml:space="preserve"><value>Try “{name}” again</value></data>
+  <data name="Assistant.Do.RetrySource.Detail.One" xml:space="preserve"><value>1 file failed.</value></data>
+  <data name="Assistant.Do.RetrySource.Detail.Other" xml:space="preserve"><value>{count} files failed.</value></data>
+  <data name="Assistant.Do.RetrySource.Done" xml:space="preserve"><value>“{name}” is being tried again</value></data>
+  <data name="Assistant.Do.SourceLanguage.Title" xml:space="preserve"><value>Language of “{name}”: {language}</value></data>
+  <data name="Assistant.Do.SourceLanguage.Detail" xml:space="preserve"><value>Its files are prepared and extracted again, which takes a while.</value></data>
+  <data name="Assistant.Do.SourceLanguage.Done" xml:space="preserve"><value>Language of “{name}”: {language}</value></data>
+  <data name="Assistant.Do.ProjectCreate.Title" xml:space="preserve"><value>Create the project “{name}”</value></data>
+  <data name="Assistant.Do.ProjectCreate.Detail" xml:space="preserve"><value>With the template “{template}”.</value></data>
+  <data name="Assistant.Do.ProjectCreate.Done" xml:space="preserve"><value>Project “{name}” created</value></data>
+  <data name="Assistant.Do.ProjectRename.Detail" xml:space="preserve"><value>Its folder in the library changes too.</value></data>
+  <data name="Assistant.Do.TemplateCreate.Title" xml:space="preserve"><value>Create the template “{name}”</value></data>
+  <data name="Assistant.Do.TemplateCreate.Empty" xml:space="preserve"><value>Empty: its categories are added afterwards.</value></data>
+  <data name="Assistant.Do.TemplateCreate.Copy" xml:space="preserve"><value>With the {categories} of “{template}”.</value></data>
+  <data name="Assistant.Do.TemplateCreate.Done" xml:space="preserve"><value>Template “{name}” created</value></data>
+  <data name="Assistant.Do.TemplateRename.Detail" xml:space="preserve"><value>The projects that use it go on with it.</value></data>
+  <data name="Assistant.Do.Template.NoProjects" xml:space="preserve"><value>No project uses it.</value></data>
+  <data name="Assistant.Do.Template.Projects.One" xml:space="preserve"><value>It reaches 1 project.</value></data>
+  <data name="Assistant.Do.Template.Projects.Other" xml:space="preserve"><value>It reaches {count} projects.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Title" xml:space="preserve"><value>Add {name} to “{template}”</value></data>
+  <data name="Assistant.Do.CategoryAdd.Suggestion" xml:space="preserve"><value>With the definition Clipper suggests.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Empty" xml:space="preserve"><value>Without a definition: until you write it in Categories it is not looked for.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Done" xml:space="preserve"><value>{name} added to “{template}”</value></data>
+  <data name="Assistant.Do.ClipLimit.Title" xml:space="preserve"><value>Longest clip: {time}</value></data>
+  <data name="Assistant.Do.ClipLimit.Detail" xml:space="preserve"><value>It was {before}. For every project, from now on.</value></data>
+  <data name="Assistant.Do.ClipLimit.Done" xml:space="preserve"><value>Longest clip: {time}</value></data>
+  <data name="Assistant.Do.ModelUse.Title" xml:space="preserve"><value>Use {name}</value></data>
+  <data name="Assistant.Do.ModelUse.Download" xml:space="preserve"><value>It is not on your PC: {size} are downloaded first.</value></data>
+  <data name="Assistant.Do.ModelUse.Slower" xml:space="preserve"><value>It does not fit whole on your card, so it will be slower.</value></data>
+  <data name="Assistant.Do.ModelUse.Detail" xml:space="preserve"><value>A running extraction stops, and goes on with it when you extract again.</value></data>
+  <data name="Assistant.Do.ModelUse.Done" xml:space="preserve"><value>{name} is the model in use</value></data>
+  <data name="Assistant.Do.ModelUse.Downloading" xml:space="preserve"><value>{name} chosen: it is being downloaded</value></data>
+  <data name="Assistant.Do.ModelFree.Title" xml:space="preserve"><value>Free the model's memory</value></data>
+  <data name="Assistant.Do.ModelFree.Detail" xml:space="preserve"><value>A running extraction is paused. The model is loaded again when it is needed.</value></data>
+  <data name="Assistant.Do.ModelFree.Done" xml:space="preserve"><value>Memory freed</value></data>
+  <data name="Assistant.Do.ExtraMemory.Title" xml:space="preserve"><value>Extra memory: {size}</value></data>
+  <data name="Assistant.Do.ExtraMemory.Detail" xml:space="preserve"><value>It was {before}. It is used from the model's next load.</value></data>
+  <data name="Assistant.Do.ExtraMemory.Done" xml:space="preserve"><value>Extra memory: {size}</value></data>
+  <data name="Assistant.Do.Language.Title" xml:space="preserve"><value>Clipper in {language}</value></data>
+  <data name="Assistant.Do.Language.Detail" xml:space="preserve"><value>The translations of the clips are made again in that language.</value></data>
+  <data name="Assistant.Do.Language.Done" xml:space="preserve"><value>Clipper in {language}</value></data>
+  <data name="Assistant.Do.Delete.Originals" xml:space="preserve"><value>The original videos are not touched.</value></data>
+  <data name="Assistant.Do.ProjectDelete.Title" xml:space="preserve"><value>Delete “{name}”</value></data>
+  <data name="Assistant.Do.ProjectDelete.Holds" xml:space="preserve"><value>{sources}, {voices} and {clips}, {published}.</value></data>
+  <data name="Assistant.Do.ProjectDelete.Recycled" xml:space="preserve"><value>It takes {size} and goes whole to the Recycle Bin.</value></data>
+  <data name="Assistant.Do.ProjectDelete.Forever" xml:space="preserve"><value>It takes {size} and does not fit in the Recycle Bin: it is deleted for good.</value></data>
+  <data name="Assistant.Do.ProjectDelete.DoneRecycled" xml:space="preserve"><value>“{name}” is in the Recycle Bin</value></data>
+  <data name="Assistant.Do.ProjectDelete.Done" xml:space="preserve"><value>“{name}” deleted</value></data>
+  <data name="Assistant.Do.SourceDelete.Title" xml:space="preserve"><value>Remove the source “{name}”</value></data>
+  <data name="Assistant.Do.SourceDelete.Holds" xml:space="preserve"><value>{files}, {phrases} and {clips}, {published}.</value></data>
+  <data name="Assistant.Do.SourceDelete.Lost" xml:space="preserve"><value>The phrases and the clips are lost. Its audio copy goes to the Recycle Bin; the original video is not touched.</value></data>
+  <data name="Assistant.Do.SourceDelete.Done" xml:space="preserve"><value>Source “{name}” removed</value></data>
+  <data name="Assistant.Do.VoiceDelete.Title" xml:space="preserve"><value>Delete the character “{name}”</value></data>
+  <data name="Assistant.Do.VoiceDelete.Holds" xml:space="preserve"><value>{samples} of its voice are lost.</value></data>
+  <data name="Assistant.Do.VoiceDelete.Files.One" xml:space="preserve"><value>1 file that was all theirs is no longer assigned.</value></data>
+  <data name="Assistant.Do.VoiceDelete.Files.Other" xml:space="preserve"><value>{count} files that were all theirs are no longer assigned.</value></data>
+  <data name="Assistant.Do.VoiceDelete.Clips.One" xml:space="preserve"><value>Its clip stays in the Library, doubtful and without a character.</value></data>
+  <data name="Assistant.Do.VoiceDelete.Clips.Other" xml:space="preserve"><value>Its {count} clips stay in the Library, doubtful and without a character, also the published ones.</value></data>
+  <data name="Assistant.Do.VoiceDelete.Done" xml:space="preserve"><value>Character “{name}” deleted</value></data>
+  <data name="Assistant.Do.TemplateDelete.Title" xml:space="preserve"><value>Delete the template “{name}”</value></data>
+  <data name="Assistant.Do.TemplateDelete.Holds.One" xml:space="preserve"><value>Its category and its definition are lost.</value></data>
+  <data name="Assistant.Do.TemplateDelete.Holds.Other" xml:space="preserve"><value>Its {count} categories and their definitions are lost.</value></data>
+  <data name="Assistant.Do.TemplateDelete.Projects.One" xml:space="preserve"><value>1 project uses it and will have to choose another one.</value></data>
+  <data name="Assistant.Do.TemplateDelete.Projects.Other" xml:space="preserve"><value>{count} projects use it and will have to choose another one.</value></data>
+  <data name="Assistant.Do.TemplateDelete.Done" xml:space="preserve"><value>Template “{name}” deleted</value></data>
+  <data name="Assistant.Do.CategoryDelete.Title" xml:space="preserve"><value>Remove {name} from “{template}”</value></data>
+  <data name="Assistant.Do.CategoryDelete.Lost" xml:space="preserve"><value>Its definition is lost. The clips stay in the Library, without that category's name.</value></data>
+  <data name="Assistant.Do.CategoryDelete.Done" xml:space="preserve"><value>{name} removed from “{template}”</value></data>
+  <data name="Assistant.Do.ModelDelete.Title" xml:space="preserve"><value>Remove the model {name}</value></data>
+  <data name="Assistant.Do.ModelDelete.Catalog" xml:space="preserve"><value>It frees {size}. To use it again it has to be downloaded.</value></data>
+  <data name="Assistant.Do.ModelDelete.Imported" xml:space="preserve"><value>Clipper's copy of {size} is deleted. The file you imported is not touched.</value></data>
+  <data name="Assistant.Do.ModelDelete.Done" xml:space="preserve"><value>Model {name} removed</value></data>
+  <data name="Assistant.Do.Redo.Title" xml:space="preserve"><value>Make the whole Library again</value></data>
+  <data name="Assistant.Do.RedoVoice.Title" xml:space="preserve"><value>Make {name}'s clips again</value></data>
+  <data name="Assistant.Do.Redo.Gone.One" xml:space="preserve"><value>1 clip is discarded.</value></data>
+  <data name="Assistant.Do.Redo.Gone.Other" xml:space="preserve"><value>{count} clips are discarded.</value></data>
+  <data name="Assistant.Do.Redo.Kept.One" xml:space="preserve"><value>The one you reviewed stays.</value></data>
+  <data name="Assistant.Do.Redo.Kept.Other" xml:space="preserve"><value>The {count} you reviewed stay.</value></data>
+  <data name="Assistant.Do.Redo.NoneReviewed" xml:space="preserve"><value>You have not reviewed any.</value></data>
+  <data name="Assistant.Do.Redo.Everything" xml:space="preserve"><value>Also the ones you reviewed, and the history to undo changes.</value></data>
+  <data name="Assistant.Do.Redo.Files.One" xml:space="preserve"><value>1 file is extracted again, which takes a while.</value></data>
+  <data name="Assistant.Do.Redo.Files.Other" xml:space="preserve"><value>{count} files are extracted again, which takes a while.</value></data>
+  <data name="Assistant.Do.RedoComposed.Title" xml:space="preserve"><value>Compose the phrases again</value></data>
+  <data name="Assistant.Do.RedoComposedVoice.Title" xml:space="preserve"><value>Compose {name}'s phrases again</value></data>
+  <data name="Assistant.Do.RedoComposed.Gone.One" xml:space="preserve"><value>1 doubtful composed phrase is discarded and is not proposed again.</value></data>
+  <data name="Assistant.Do.RedoComposed.Gone.Other" xml:space="preserve"><value>{count} doubtful composed phrases are discarded and are not proposed again.</value></data>
+  <data name="Assistant.Do.RedoComposed.Kept" xml:space="preserve"><value>The approved ones and the ones from the Compositor stay.</value></data>
+  <data name="Assistant.Do.RedoComposed.Done" xml:space="preserve"><value>Phrases being composed again</value></data>
+  <data name="Assistant.Refuse.Which.Action" xml:space="preserve"><value>I did not understand what to do. Say it another way.</value></data>
+  <data name="Assistant.Refuse.Which.Category" xml:space="preserve"><value>Which category?</value></data>
+  <data name="Assistant.Refuse.Which.CategoryIn" xml:space="preserve"><value>Which category?</value></data>
+  <data name="Assistant.Refuse.Which.Voice" xml:space="preserve"><value>Which character?</value></data>
+  <data name="Assistant.Refuse.Which.Template" xml:space="preserve"><value>Which template?</value></data>
+  <data name="Assistant.Refuse.Which.Source" xml:space="preserve"><value>Which source?</value></data>
+  <data name="Assistant.Refuse.Which.File" xml:space="preserve"><value>Which file?</value></data>
+  <data name="Assistant.Refuse.Which.Model" xml:space="preserve"><value>Which model?</value></data>
+  <data name="Assistant.Refuse.Which.Project" xml:space="preserve"><value>Which project?</value></data>
+  <data name="Assistant.Refuse.Which.Profile" xml:space="preserve"><value>Which export profile?</value></data>
+  <data name="Assistant.Refuse.Which.Page" xml:space="preserve"><value>Which page?</value></data>
+  <data name="Assistant.Refuse.Which.Phrase" xml:space="preserve"><value>Which phrase? Write its words.</value></data>
+  <data name="Assistant.Refuse.Which.Change" xml:space="preserve"><value>What do I change it to? Tell me a character or a category.</value></data>
+  <data name="Assistant.Refuse.Which.Link" xml:space="preserve"><value>Write the whole address of the video.</value></data>
+  <data name="Assistant.Refuse.Which.ExportVoice" xml:space="preserve"><value>An Overlay file holds one character. Which one?</value></data>
+  <data name="Assistant.Refuse.NotFound.Category" xml:space="preserve"><value>I cannot find “{name}” among this project's categories.</value></data>
+  <data name="Assistant.Refuse.NotFound.CategoryIn" xml:space="preserve"><value>I cannot find “{name}” in that template.</value></data>
+  <data name="Assistant.Refuse.NotFound.Voice" xml:space="preserve"><value>I cannot find the character “{name}” in this project.</value></data>
+  <data name="Assistant.Refuse.NotFound.Template" xml:space="preserve"><value>I cannot find the template “{name}”.</value></data>
+  <data name="Assistant.Refuse.NotFound.Source" xml:space="preserve"><value>I cannot find the source “{name}” in this project.</value></data>
+  <data name="Assistant.Refuse.NotFound.File" xml:space="preserve"><value>I cannot find the file “{name}” in this project.</value></data>
+  <data name="Assistant.Refuse.NotFound.Model" xml:space="preserve"><value>I cannot find the model “{name}”.</value></data>
+  <data name="Assistant.Refuse.NotFound.Project" xml:space="preserve"><value>I cannot find the project “{name}”.</value></data>
+  <data name="Assistant.Refuse.NotFound.Profile" xml:space="preserve"><value>I cannot find the export profile “{name}”.</value></data>
+  <data name="Assistant.Refuse.NotFound.Phrase" xml:space="preserve"><value>I cannot find a phrase that says “{name}”.</value></data>
+  <data name="Assistant.Refuse.Several" xml:space="preserve"><value>There is more than one “{name}”, so I cannot tell which one you mean.</value></data>
+  <data name="Assistant.Refuse.SeveralPhrases.One" xml:space="preserve"><value>1 phrase says that.</value></data>
+  <data name="Assistant.Refuse.SeveralPhrases.Other" xml:space="preserve"><value>{count} phrases say that. Write more of its words, or choose it in Voices.</value></data>
+  <data name="Assistant.Refuse.Already.CategoryOn" xml:space="preserve"><value>{name} is already on.</value></data>
+  <data name="Assistant.Refuse.Already.CategoryOff" xml:space="preserve"><value>{name} is already off.</value></data>
+  <data name="Assistant.Refuse.Already.AllOn" xml:space="preserve"><value>Every category is already on.</value></data>
+  <data name="Assistant.Refuse.Already.On" xml:space="preserve"><value>{setting}: it is already on.</value></data>
+  <data name="Assistant.Refuse.Already.Off" xml:space="preserve"><value>{setting}: it is already off.</value></data>
+  <data name="Assistant.Refuse.Already.Default" xml:space="preserve"><value>{setting}: it already follows Settings.</value></data>
+  <data name="Assistant.Refuse.Already.Template" xml:space="preserve"><value>The project already uses “{name}”.</value></data>
+  <data name="Assistant.Refuse.Already.Paused" xml:space="preserve"><value>The work is already paused.</value></data>
+  <data name="Assistant.Refuse.Already.Extracting" xml:space="preserve"><value>The extraction is already running.</value></data>
+  <data name="Assistant.Refuse.Already.Published" xml:space="preserve"><value>That clip is already published.</value></data>
+  <data name="Assistant.Refuse.Already.Rejected" xml:space="preserve"><value>That clip is rejected. Recover it first.</value></data>
+  <data name="Assistant.Refuse.Already.Speaker" xml:space="preserve"><value>That is already said so.</value></data>
+  <data name="Assistant.Refuse.Already.Strictness" xml:space="preserve"><value>The strictness of {name} is already: {value}.</value></data>
+  <data name="Assistant.Refuse.Already.Language" xml:space="preserve"><value>The language of “{name}” is already that one.</value></data>
+  <data name="Assistant.Refuse.Already.ClipLimit" xml:space="preserve"><value>The longest clip is already {time}.</value></data>
+  <data name="Assistant.Refuse.Already.Model" xml:space="preserve"><value>{name} is already the model in use.</value></data>
+  <data name="Assistant.Refuse.Already.ExtraMemory" xml:space="preserve"><value>The extra memory is already: {size}.</value></data>
+  <data name="Assistant.Refuse.Already.Interface" xml:space="preserve"><value>Clipper is already in {language}.</value></data>
+  <data name="Assistant.Refuse.NotRejected" xml:space="preserve"><value>That clip is not rejected.</value></data>
+  <data name="Assistant.Refuse.NotPaused" xml:space="preserve"><value>Nothing is paused.</value></data>
+  <data name="Assistant.Refuse.NothingRunning" xml:space="preserve"><value>Nothing is running.</value></data>
+  <data name="Assistant.Refuse.NothingLeft" xml:space="preserve"><value>There is nothing left to extract.</value></data>
+  <data name="Assistant.Refuse.NothingLeft.Failed" xml:space="preserve"><value>Only the failed files are left. Ask me to try them again.</value></data>
+  <data name="Assistant.Refuse.NothingFailed" xml:space="preserve"><value>No file has failed.</value></data>
+  <data name="Assistant.Refuse.NothingDue" xml:space="preserve"><value>There are no doubtful clips to classify again.</value></data>
+  <data name="Assistant.Refuse.NothingExtracted" xml:space="preserve"><value>Nothing has been extracted yet.</value></data>
+  <data name="Assistant.Refuse.NothingToExport" xml:space="preserve"><value>There are no published clips to export.</value></data>
+  <data name="Assistant.Refuse.Exporting" xml:space="preserve"><value>Another export is running. Wait for it to end.</value></data>
+  <data name="Assistant.Refuse.PausedFirst" xml:space="preserve"><value>The extraction is paused. Resume it first.</value></data>
+  <data name="Assistant.Refuse.OtherTab" xml:space="preserve"><value>Another tab is working in another project. Press “Work here” first.</value></data>
+  <data name="Assistant.Refuse.NoTemplate" xml:space="preserve"><value>The project has no template yet.</value></data>
+  <data name="Assistant.Refuse.CategoryIsOff" xml:space="preserve"><value>{name} is off in this project. Switch it on first.</value></data>
+  <data name="Assistant.Refuse.NoClipOpen" xml:space="preserve"><value>No clip is open in the Library.</value></data>
+  <data name="Assistant.Refuse.NoClips" xml:space="preserve"><value>No clip is like that.</value></data>
+  <data name="Assistant.Refuse.ClipIncomplete" xml:space="preserve"><value>That clip needs a character and a category first. Tell me which.</value></data>
+  <data name="Assistant.Refuse.ClipsIncomplete" xml:space="preserve"><value>Those clips need a character and a category first.</value></data>
+  <data name="Assistant.Refuse.TooManyClips" xml:space="preserve"><value>They are {count} clips, and a card holds {max}. Tell me a character, a category or some words.</value></data>
+  <data name="Assistant.Refuse.NotExtracted" xml:space="preserve"><value>“{name}” has not been extracted yet.</value></data>
+  <data name="Assistant.Refuse.SourceNotFailed" xml:space="preserve"><value>Nothing has failed in “{name}”.</value></data>
+  <data name="Assistant.Refuse.ModelNotLoaded" xml:space="preserve"><value>The model is not in memory.</value></data>
+  <data name="Assistant.Refuse.ModelNotHere" xml:space="preserve"><value>{name} is not on your PC.</value></data>
+  <data name="Assistant.Refuse.ComposeOff" xml:space="preserve"><value>Automatic composition is off in this project.</value></data>
+  <data name="Assistant.Refuse.Blocked.NoPrepared" xml:space="preserve"><value>There is no file ready to extract yet.</value></data>
+  <data name="Assistant.Refuse.Blocked.NoVoices" xml:space="preserve"><value>No character is recognized yet. Say in Voices who speaks.</value></data>
+  <data name="Assistant.Refuse.Blocked.NoGpu" xml:space="preserve"><value>Your graphics card cannot extract.</value></data>
+  <data name="Assistant.Refuse.Blocked.NoModels" xml:space="preserve"><value>The models are not ready.</value></data>
+  <data name="Error.assistant.failed.Title" xml:space="preserve"><value>The model did not answer</value></data>
+  <data name="Error.assistant.failed.Help" xml:space="preserve"><value>Ask again. If it happens again, free the model's memory in Models and try once more.</value></data>
+  <data name="Error.assistant.not_ready.Title" xml:space="preserve"><value>The assistant cannot take that question</value></data>
+  <data name="Error.assistant.not_ready.Help" xml:space="preserve"><value>Wait for the answer to the last one, or write a shorter one.</value></data>
+  <data name="Error.assistant.gone.Title" xml:space="preserve"><value>That card can no longer be used</value></data>
+  <data name="Error.assistant.gone.Help" xml:space="preserve"><value>Ask for it again and you will get a new one.</value></data>
+  <data name="Event.assistant.acted" xml:space="preserve"><value>An action of the assistant ended</value></data>
+  <data name="Event.assistant.answered" xml:space="preserve"><value>The assistant answered a question</value></data>
+  <data name="Tip.Assistant.Open" xml:space="preserve"><value>Ctrl + J opens and closes the assistant on any page.</value></data>
+  <data name="Tip.Assistant.Width" xml:space="preserve"><value>Drag the assistant's left edge; Clipper remembers its width. Double click goes back to the usual one.</value></data>
+  <data name="Assistant.Do.ProjectDelete.Recycled.Linux" xml:space="preserve"><value>It takes {size} and goes whole to the Trash.</value></data>
+  <data name="Assistant.Do.ProjectDelete.Forever.Linux" xml:space="preserve"><value>It takes {size} and cannot go to the Trash: it is deleted for good.</value></data>
+  <data name="Assistant.Do.ProjectDelete.DoneRecycled.Linux" xml:space="preserve"><value>“{name}” is in the Trash</value></data>
+  <data name="Assistant.Do.SourceDelete.Lost.Linux" xml:space="preserve"><value>The phrases and the clips are lost. Its audio copy goes to the Trash; the original video is not touched.</value></data>
+  <data name="Assistant.Do.Retry.Others.One" xml:space="preserve"><value>The extraction is stopped: with it, the file that was waiting is extracted too.</value></data>
+  <data name="Assistant.Do.Retry.Others.Other" xml:space="preserve"><value>The extraction is stopped: with it, the {count} files that were waiting are extracted too.</value></data>
+  <data name="Assistant.Say.Language" xml:space="preserve"><value>Sure, I will answer in English.</value></data>
+  <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>The language of all of Clipper is changed in {page}.</value></data>
+  <data name="Assistant.Empty.Example6" xml:space="preserve"><value>How do I take it to Overlay?</value></data>
+  <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Where do I start?</value></data>
+  <data name="Assistant.State.Writing" xml:space="preserve"><value>Writing…</value></data>
+  <data name="Assistant.State.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Assistant.State.Stopped" xml:space="preserve"><value>You stopped it here.</value></data>
+  <data name="Assistant.Guide.Title" xml:space="preserve"><value>In the guide</value></data>
+  <data name="Assistant.Guide.Failed" xml:space="preserve"><value>This section could not be opened.</value></data>
+  <data name="Assistant.Note.Left.One" xml:space="preserve"><value>I left out a sentence that I could not check against the guide or your projects.</value></data>
+  <data name="Assistant.Note.Left.Other" xml:space="preserve"><value>I left out {count} sentences that I could not check against the guide or your projects.</value></data>
+  <data name="Assistant.Say.Unchecked" xml:space="preserve"><value>I could not check what I was going to say. This is what the guide has:</value></data>
+  <data name="Assistant.Say.InGuide" xml:space="preserve"><value>The guide explains it here:</value></data>
+  <data name="Event.assistant.checked" xml:space="preserve"><value>The assistant's answer was checked: {shown} sentences shown</value></data>
 </root>

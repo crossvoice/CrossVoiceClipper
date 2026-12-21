@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.65"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253)"
+version: "0.67"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266)"
 date: "2026-11-18"
 ---
 
@@ -380,13 +380,13 @@ What slice S1 built on option B (D63–D67):
       memory is kept only from a whole load. Measured on the RTX 5090 with Qwen4 IQ2_M: whole 13.8 GiB; with all its experts in
       system memory 2.1 GiB of the card, about 20 GB of system memory, and classification about 4 times slower (EXPERIMENT_LOG,
       2026-12-17).
-    - **Extra memory (M1, D259).** llama-server keeps the prompts it swaps out of its slot in system memory, so a prompt that comes
-      back is not read again; its own limit is 8,192 MiB. Clipper always gives it one with `--cache-ram`: 1,024 MiB, or what «Memoria
+    - **Extra memory (M1, D259, D266).** llama-server keeps the prompts it swaps out of its slot in system memory, so a prompt that comes
+      back is not read again; its own limit is 8,192 MiB. Clipper always gives it one with `--cache-ram`: 2,048 MiB, or what «Memoria
       extra» in Modelos says (`LlmExtraMemory`: 0, 1,024, 2,048, 4,096 or 8,192; `llm_extra_memory_mib` in the application's
       database). It is read when a load starts; a loaded model keeps its own (`LlmRuntimeDto.ExtraMemoryMib`), and
       `models.llm_loaded` records it (`extra_memory`). What saves time is the classification's instructions coming back after each
-      chunk of 20 lines is checked; of a check, only the start every check shares (some 120 tokens) does. Measured in EXPERIMENT_LOG,
-      2026-12-21.
+      chunk of 20 lines is checked; of a check, only the start every check shares (some 120 tokens) does. A question to the
+      assistant needs 1.05 GB for its three requests to come back (§37). Measured in EXPERIMENT_LOG, 2026-12-21.
   - **Job object:** both processes belong to a Windows job object that kills them when the
     Host exits for any reason, so no orphan keeps GPU memory.
 - **LLMs (D66).**
@@ -731,7 +731,7 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   phrases an even subset is grouped and the rest join their nearest phrase). Groups merged up to 0.48
   (prototype) choose the samples: the best-supported group first, then the farthest; per group a
   central sample, a short one, then other styles, 12 s apart, 0.6–7 s, no mixed voices, at most three
-  per group and 24 in all; the rest follow longest first for «Otras 10». The order is stored as each
+  per group and 24 in all; the rest follow longest first, ten more when those run out. The order is stored as each
   phrase's sample rank. A group over 600 phrases is sampled evenly for this. «Muestras por asignar»
   shows 24 samples at a time across the files, each file taking its turn in its own order; one file's
   samples alone show when the file asks for voices.
@@ -1114,8 +1114,10 @@ What slice S7 builds (D106, D108–D112), on S5's Library (§12). The behavior i
   clips it returns without waiting for a refresh. Measured through the pipe on my 707 clips: choosing a
   clip about 2 ms, the Library about 33 ms, 13 s of context 38 ms, approving 80 ms, undoing 51 ms. «Escuchar» plays
   the master while the clip is as stored; with a draft or with context it plays the audio copy from the playhead
-  (or the clip's start) to the clip's end, or to the end of what is shown when the playhead is past the clip. The
-  table drops 62 A's source and duration columns, which move to the editor's heading (71 A). Switching tabs keeps a
+  to the clip's end, or to the end of what is shown when the playhead is past the clip. The playhead goes with the
+  edges: at the clip's start it stays at the start when that edge moves, and one that an edge leaves outside goes back
+  to the start; one put outside on purpose, to hear the context, stays. An end moved while the clip sounds is where it
+  stops. The table drops 62 A's source and duration columns, which move to the editor's heading (71 A). Switching tabs keeps a
   draft; leaving the project or closing the Clipper with one asks first. The divider's position is kept in
   `desktop.json` in the data folder. The Extraction list scrolls to keep the running file in view until the user
   scrolls it, and the Projects card counts voices.
@@ -1597,7 +1599,7 @@ since L3.2 (Fuentes' 53 A states, the tab that opens a project takes the work, D
   and no characters) and the hero's «Voces por confirmar»; Resumen gains «Ver las voces». `voices/model.ts` keeps the project's voices
   whatever tab shows, as the Desktop's `VoicesViewModel` does: read again on `voices.changed` and `sources.changed` for the project, and,
   while the tab shows, on `models.changed` and when `preparation.progress` reports a new stage, at most once every 400 ms, with calls
-  that arrive during a read folded into one more; «Otras 10» asks for ten more samples.
+  that arrive during a read folded into one more; when the samples to assign run out, it asks for ten more.
 - **Voices.tsx** ports `VoicesView` and its view models one to one: the left panel (`VoiceEntry`: the characters with their line and
   state, then «Por confirmar» with «Muestras por asignar» and the questions, D250), the default selection and the character to select once it
   exists (one just added or answered for by name), the 51 sheet's banners (the audio models missing, with the download percentage and «Ver
@@ -1624,7 +1626,7 @@ since L3.2 (Fuentes' 53 A states, the tab that opens a project takes the work, D
   media: «Mandalorian» with a season folder of two episodes where three voices take turns and a one-voice interview, prepared before the
   Host starts, «Mando» with five references and answers enough for the meter, «Cara Dune» with one; «Escape from Tarkov» without sources.
   Playwright, in Spanish and English: the tab with its badge and pill, Resumen's button, a chip answered and cleared, «No es de la lista»,
-  «+ Otro personaje» with a refused name and Escape, a new character, a sample played and stopped, «Otras 10»; a character's page (the
+  «+ Otro personaje» with a refused name and Escape, a new character, a sample played and stopped; a character's page (the
   meter, the count, «No» and «Deshacer», «Es X», the references unfolded and one removed, «Fijarla a mano» with a step, «Personalizar»,
   «Es X, con ruido» and «No está claro» with «Deshacer», a slider saved, «Volver a automática», rename with a taken name, remove,
   add); the single-voice question answered, «Cambiar la respuesta», «No, hay más
@@ -2449,3 +2451,173 @@ What slice M5 builds (D253): screens 185 A and 186 A of its [mockups](../../desi
   project from an older Clipper, a copy cut short, and the Host's calls. The web checks go through the dialog in both languages;
   `tools/ui-render --m5` draws the Desktop's. `--live-duplicate` duplicates a project of a test copy of the library and says how long it
   takes, how much disk, how long a trivial call waits meanwhile, and whether recognition, the Library and the original are the same.
+
+## 36. The assistant (slice M8 with M7.2)
+
+What the assistant's first part builds (D255, D256, D261): sheets 194 A, 195, 196 B and 198–200 of its [panel](../../design/assistant-panel-20261221/README.md),
+and 203 A and 204 of its [cards](../../design/assistant-cards-20261221/README.md). The rules of the [study](../../crossvoice-clipper/reports/M6-M7-ASSISTANT-STUDY-20261221.md)
+hold: the model chooses, Clipper checks, words and does. No data format changes, and nothing here uses the network.
+
+### 36.1 The turn in front of the model
+
+llama-server has one slot (§8). `LlmTurn` is the line in front of it, for every request Clipper sends: classification and checks, translations, the Compositor's
+and the assistant's.
+
+- **By request, not by job.** A person's request (a question, the Compositor) goes before the next one of the queue, and each kind in its own order. The
+  extraction goes on around a question.
+- **The two minutes of a request start with its turn,** so waiting is never a failure. «Cancelar» leaves the line at once.
+- **Who loads the model says when it goes.** One the queue loaded leaves with the queue; one loaded in Modelos or by the Compositor stays until «Liberar memoria»;
+  one a question loaded leaves ten minutes after the last question, or as soon as no panel is open. If anything else uses that model meanwhile, or it
+  was already loading for something else, it is not the assistant's to release. A queue that ends during a question releases its model after it.
+
+### 36.2 A question
+
+- `POST /api/assistant/conversations/{id}/ask` takes the question and where I am: project, page and the clip open in the Library. It answers at once with
+  the conversation; the rest arrives as `assistant.changed`, and the client reads the conversation again.
+- **Conversations live in the Host's memory,** one per window or tab, by an id the client makes: 12 at most, 60 questions each. «+» forgets one, and all go
+  when Clipper closes. The first request is told the last three exchanges of the same project, in a line each.
+- **The first request** decides between an action, a topic and a reason; since M7.1 its words are only shown with a model that does not converse, and the answer is another request's (§37).
+  Temperature 0, thinking off, at most 400 tokens, with a grammar (`AssistantLanguage`): a line that says what is asked, then one of
+  - `ABOUT` a topic, a character if it is about one, and at most 360 characters of words;
+  - `DO` and one to eight commands;
+  - `CANNOT` and a reason.
+- **One table of forms** (`AssistantVerbs`) makes the grammar, the instructions and the reader, so the model can only write what Clipper reads. The names it can
+  write are the project's own; one that is not there goes after `?` as it was asked, and Clipper answers that it does not find it.
+- **The answer's language is the question's** (D262), told by its everyday words (`AssistantTongue`); one that does not tell follows the conversation, and the first
+  one the interface. The turn carries it (`AssistantTurnDto.Language`) and the clients say everything of that turn in it, except a page, which keeps the name it
+  has on the screen (`page` values). «¿Me hablas en español?» is answered by the Engine, without the model, and kept for the conversation.
+- Everything fits a context of 4,096 tokens: 3,800 characters of data, 14,000 with the context of 8,192. Of a long list only the names nearest to the
+  question go.
+
+### 36.3 What the model is told, and the figures
+
+- `BuildFacts` reads the project once for each question, with the clips counted in one query (`ProjectStore.CountClipGroups`). It takes about 0.5 s
+  with 68,420 clips.
+- **The first request never sees a figure.** It is told amounts in words and what stands out, in order, and its grammar has no digits outside the names. What it
+  still counts in words is dropped with its sentence (`Clean`).
+- **The figures are the Engine's,** drawn under the words: coverage, doubtful clips and why, progress, characters, sources, failures, settings, exports,
+  projects or models, with links that open the page or filter the Library.
+- **Texts go as catalog keys** with typed values (`AssistantTextDto`): a name, a category, a count, a size, a time. Each client words them from the same
+  catalogs, so both say the same.
+- Transcripts, file names and the model's own reasons are data between marks, and the instructions say so. The grammar is what makes it hold: an order in a
+  transcript can only become an action of the table, on its card, or with «Revisión automática» one that can be taken back.
+
+### 36.4 Actions and cards
+
+- **From command to card.** Each command becomes an `AssistantAction` with its title, details, button, what it saw (`Look`), what it does and how it is taken back. The
+  Engine refuses here what the page's own button would refuse, and says why in the conversation.
+- **One action is a card, several a plan** with a mark for each (196 B). What deletes is always on a card of its own, never a step (D256). At most 60 clips
+  go on a card, each with ▶ and its mark (203 A).
+- **A card works once.** Pressed, every step is looked at again before the first one does anything: one whose subject changed does nothing and says so. What the
+  card's own steps change is expected, so an export takes what was just approved. A step that fails or is cancelled stops the ones after it, and one after
+  an extraction or an export waits for it to end.
+- **Each step has its own clips left marked** (`AssistantMarkDto`), since the same clip can be on two.
+- **Clips decided from a card are told to the clients once,** at the end (`TogetherAsync`): 20 on the 68,420-clip copy take 0.5 s, and 10 s one by one.
+- **Extracting one file again, or the failed ones, while the extraction is stopped** sets the whole queue going, so the card says how many files go with it.
+- **«Deshacer»** first checks that what the action left is still there; if I changed it since, it says that it cannot. A category added stays once a clip has
+  it, a project created stays once it has anything of its own, and an extraction I had paused stays paused. Clips use `clip_edits` (§13); a
+  composed phrase goes back to its whole row.
+- **Actions call the same Engine methods as the pages,** so their locks, limits, events and typed errors are the same.
+- **What only opens** a page, a project, the Library's filters or «Añadir fuente» has no card: the turn carries a place and the client goes there once.
+
+### 36.5 The permission
+
+- `assistant_mode` in the application's settings: `off`, `ask` (the default) or `auto`. With `off` the assistant says in which page the thing is done.
+- `auto` does by itself only what «Deshacer» takes back whole, at most a plan of those; the rest waits on its card, and so does a template chosen where there
+  was none to go back to.
+- **What the active model may do was measured** ([M8-MEASUREMENT](../../crossvoice-clipper/reports/M8-MEASUREMENT-20261221.md)): Qwen4 IQ2_M all three, also
+  when imported by hand; Qwen 3.5 4B only answers; any other imported model asks and has no `auto`. A mode it cannot have is shown off with the reason, and
+  the one chosen comes back with a model that can.
+
+### 36.6 The clients
+
+- **The Desktop** (`AssistantView`, `AssistantViewModel`) and **the web client** (`src/assistant`) draw the same panel on the right of every page: the 46-pixel tab,
+  Ctrl + J, the tag with the project or «Todo Clipper», the conversation, the box with its permission.
+- **Its width** goes from 360 pixels to what leaves the page 1,000, the width a page has in the smallest window; a double click on its edge goes back to 460. The
+  Desktop keeps it in `desktop.json` and the browser in its own storage. With less room than that it opens over the page.
+- A clip's draft in the Library is asked about before the assistant leaves the page or filters it. A page asked for while the panel was closed is not opened
+  later: its link waits in the conversation.
+- `POST /api/assistant/open` and `/close` tell the Host which windows and tabs have the panel open; a tab that goes counts as closed.
+
+### 36.7 Codes and tests
+
+- **Codes.** Errors `assistant.failed`, `assistant.not_ready` and `assistant.gone`; events `assistant.answered` (its kind, seconds and tokens, never the words) and
+  `assistant.acted` (the action and how it ended). Catalog keys `Assistant.*`.
+- **Tests.** `AssistantTests`: the grammar against its reader, every action with its checks and its way back, hidden orders, the turn, the model's release, the
+  permission by model, and that every text exists in both catalogs. The web checks (`assistant.spec.ts`) use the panel in both languages, with a fake model;
+  `tools/ui-render --m8` draws the Desktop's and uses it against a real Host. `--live-assistant` is the measurement and
+  `--live-assistant-engine` asks the whole assistant on a test copy.
+
+## 37. The guide and the conversation (slice M7.1)
+
+What M7.1 adds to the assistant (§36; D262, D265), from its [audit](../../crossvoice-clipper/reports/M7.1-AUDIT-20261221.md) and
+[measurement](../../crossvoice-clipper/reports/M7.1-MEASUREMENT-20261221.md): the guide inside the program, and answers in the model's own words about how Clipper is used and about my
+projects. The panel is that of sheets 199, 205 B and 206. No data format changes, and nothing here uses the network.
+
+### 37.1 The guide
+
+- **Inside the Engine.** The build embeds the text of `docs/wiki/` (`GuideBook`), so the assistant answers from the installed version's guide. Its `_Sidebar.md` gives the pages, their titles and
+  their order.
+- **Both languages run in parallel:** the same sections in the same order, each with the same names in bold. A test holds it. A section keeps one id in both (`Voices/5`), so one found in English is
+  shown in Spanish.
+- **Names as on the screen (D262).** The clients' catalogs are embedded too (`ScreenNames`). With the interface in the other language, a name in bold is changed for its pair in the section's other language
+  when the catalogs say that they are the same button.
+- **Lines, not Markdown.** `RichLines` turns the guide's text and the model's into paragraphs, items, steps, headings and code with bold and code pieces (`AssistantLineDto`), which both clients draw. A
+  table's row becomes an item; images and links' addresses are left out.
+- `GET /api/assistant/guide/{page}/{place}?language=` gives a section to unfold.
+- **Two tests read the whole guide (D264).** Every name in bold or in quotes that starts with a capital has to be in the catalog of its own language, or in the installer's texts; what is not a name of the
+  interface is in a list in the test, which also fails when the guide no longer says one of them. And both languages have the same pages, each one linked to its pair, with every link, section and image
+  leading somewhere.
+
+### 37.2 Which sections
+
+- **The search** (`GuideSearch`) needs no model: BM25 over the sections, the headings counted three times, accents and endings removed, a list of equivalent words («altísimo» for «volumen»), and more weight
+  to a heading whose every word is asked for. It reads the question, what the first request understood of it in English, and a little of the question before.
+- **The model picks from the table of contents.** People do not use the guide's words, and that is what the search misses. A short request with the numbered titles (about 1,700 tokens, always the same, so
+  llama-server keeps them read) gives up to five sections. They go first and the search's after them; when it picks none, only the search's best three.
+
+### 37.3 The requests of a question
+
+All under one turn of the model (`IAssistantModel.EnterAsync`), so the extraction does not get in between:
+
+1. **The first, M8's (§36.2),** byte by byte. It is streamed and stops being read once it has decided a topic or a reason. A command goes to its card, and there is nothing else.
+2. **The pick** of sections, at temperature 0 with a grammar of numbers.
+3. **The answer** (`AssistantChat`), without a grammar: temperature 0.3, thinking off, at most 1,100 tokens (650 in a context of 4,096).
+
+- **What it is told:** its instructions; the earlier questions of the same project as a real conversation, where a card is told as what Clipper did; the sections; the project **with its figures** (`ToldFacts`:
+  the ones the question is about first, the pages by their names on the screen); what the first request said that it cannot do; and last the question and its language.
+- **The sums are Clipper's, not the model's.** The facts say what it gets wrong by itself: how many samples a character still lacks and that its voice is not recognized yet, which categories are sounds, and that
+  nothing has been exported today. When a question, or the one before, names a character, the figures of all of them added up are left out.
+- **An answer that is not read to its end** (the first one's) is closed at once (`ResponseDrainTimeout`), or llama-server would go on writing it in its only slot.
+- **Room.** The question goes whole. In 4,096 tokens the rest is shared: at most two fifths to the project, half of that when the question is about using Clipper, a fifth to the earlier conversation, and the guide takes what is left.
+- **Its first line** names the sections it uses (`[2,5]`). They are linked under the answer, three at most.
+- **A model that does not converse** (Qwen 3.5 4B, by the measurement) stops after the pick: the first request's own words over Clipper's figures, as in M8, and the guide's sections for what is asked about
+  using Clipper. An imported model that was not measured converses.
+
+### 37.4 What is not shown
+
+`AssistantWriter` gives the answer sentence by sentence, and `AssistantCheck` looks at each one before it is shown. One is left out when it has:
+
+- **a number** that was not given: digits or words, with its unit when it has one (5 h 20 min is not 5 h 24 min), a share it worked out («uno de cada tres»), and, about one character, only that character's or
+  what is said of nobody in particular. The numbers of the guide's sections and steps are not figures. One I wrote can be said back to
+  deny it or as my own size or time, never as a count of Clipper's. When only the last clause has it, the rest of the sentence stays;
+- **a name** in bold, or said to be a button, a tab or a page, that is not in the catalogs, the sections, the project or my question; a shortcut or a web address that was not given;
+- **something it says that it has done** or will do. What it would do if I ask is an offer, and stays;
+- letters of another script, or its own instructions.
+
+A step left out leaves no hole in the numbers. A note says how many sentences with a number or a name were left out, and with nothing left Clipper says so and links the nearest sections. The figures under the
+words stay Clipper's (§36.3): a right number in the wrong place can still be said, and the measurement counts how often.
+
+### 37.5 While it is written
+
+- The turn's state is `Writing` and its blocks grow. The Host tells it at most ten times a second as `assistant.changed`, and the client reads the conversation again.
+- «Parar» keeps what was written, with its sections, and it counts as part of the conversation.
+- While the model loads or waits, and if it fails, the turn has the sections the search found (`AssistantGuideDto.Found`). With no model they are the answer, with the card that says so.
+- The question's request says whether it comes from the browser version, which the Host knows, so the answer is about the Clipper I have in front.
+
+### 37.6 Codes and tests
+
+- **Codes.** Event `assistant.checked`: how many sentences were shown, why each other one was left out, and the sections used; never the words.
+- **Tests.** `AssistantTalkTests`: the guide in parallel, its names and links, the search with the study's questions, the lines, what is left out and what must not be, the requests under one turn against a fake
+  llama-server, the limits, stopping halfway, and a model that is missing, fails or does not converse. The web checks and `tools/ui-render --m8` have the new states.
+- **Measurement.** `--live-talk` runs `research/m71-conversation` through the same code with a real model, and `--guide-search` the search alone.

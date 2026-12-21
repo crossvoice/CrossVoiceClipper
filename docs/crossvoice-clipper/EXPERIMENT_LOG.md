@@ -10,6 +10,100 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-21 · The assistant's language, after trying `m8`
+
+With the interface in English I wrote «Hola» and «me hablas en español?» to `m8`. It greeted me in English, since it took the interface's language, and answered that it
+cannot explain how Clipper is used, the nearest of the few answers it can give.
+
+- **The language** is now told by the message's own words: on the measurement's 244 requests, none is taken for the other language. Asking for one is recognized
+  apart from naming it («pon la fuente Tráiler en inglés»).
+- **The conversation** stays as it was: talking freely and knowing how Clipper works go together, in M7.1 (D262).
+- **Limits:** only Spanish and English; a message in another language is answered in the conversation's. Not tried with the model, whose instructions do not change.
+
+## 2026-12-21 · M8: the assistant's first part
+
+On M5's tree (`efee4df` and the playhead's correction below).
+
+- **The measurement** ([report](reports/M8-MEASUREMENT-20261221.md)): 200 requests in two languages about a made-up project, with the bars written
+  before. Qwen4 IQ2_M: 87 of 88 actions, 27 of 28 deletions, no action in 71 requests that must not have one, median 0.28 s. Qwen 3.5 4B: 66 and
+  22, so it only answers.
+- **A model kept from writing figures writes them in another way.** With digits out of the grammar and the counts in its data, Qwen4 wrote Chinese
+  numerals, or left holes where the number went. Told amounts in words instead, and with only Latin letters allowed, it stopped.
+- **The whole assistant on the 68,420-clip copy** (`--live-assistant-engine`, Qwen4 partly in system memory): 0.5 s to read the project for a question,
+  1.1–2.7 s to answer, 1.7–5.1 s while 600 clips are classified again, a plan of two settings done and undone in 0.06 s, and the model out of memory
+  0.35 s after the panel closes.
+- **The checks:** the suite passes (440, 7 for the other OS), 37 of them the assistant's; the web client's 128 checks, 6 of them new; and the
+  Desktop's panel drawn off screen in both languages, used against a real Host with a fake model.
+- **Found on the way:** with the panel's tab the Library's table is 46 pixels narrower and some rows take two lines, so its end, reached the first time
+  in a very long list, was left out of view in the browser. The list now stays at its end while those rows are measured.
+- **Going over the code again** I found fourteen issues, all fixed, with checks for the ones that could do the wrong thing: a plan with two lists of clips shared
+  one set of marks, so a clip left out of «Aprobar» could be approved; extracting a file again set the whole queue going without saying it; «Revisión
+  automática» could change a template with no way back; «Deshacer» could take away a category that already had clips, or start an extraction I had paused;
+  a cancelled step let the next ones go on, and approving before exporting always stopped the export; the model could stay in memory, or a model I loaded be
+  released; and 20 clips decided from a card took 10 s on the large copy, now 0.5 s.
+- **Evidence:** `.local/evidence/m8-assistant-20261221/`, `m8-web-20261221/` and `m8-desktop-20261221/`.
+- **Limits:** no real project of mine was asked; nobody but me wrote the requests.
+
+## 2026-12-21 · M7.1: the guide and the conversation
+
+On M8's tree, in no candidate (D263). [Audit](reports/M7.1-AUDIT-20261221.md), [measurement](reports/M7.1-MEASUREMENT-20261221.md).
+
+- **The measurement:** 110 new conversations in two languages, with the bars written before. Qwen4 IQ2_M: 38 of 40 about using Clipper, 20 of 20 about a project, 14 of 16
+  that follow what was said, 12 of 12 it says that the guide does not answer, nothing said to be done. It missed three bars that ask for none or almost none, by one or two answers.
+  Qwen 3.5 4B says things that are not so in 31 of 68, so it does not converse.
+- **People do not use the guide's words.** The search by words alone found the right section in 32 of 40. A short request where the model picks from the table of contents, 0.5 s, took it to 37.
+- **What the model works out by itself, it gets wrong now and then:** a share, how many samples a character lacks, whether a category is a sound, whether something was exported «today». Each one said by Clipper
+  in the facts, or left out of the answer, stopped it. With one character's figures beside everybody's added up, it once took the second for the first.
+- **With «in this message you only talk» in its instructions, it denied what it can do** («yo solo puedo hablar contigo»). The instructions now say what it can do if I ask, and the check tells an offer from something done.
+- **1 GB of extra memory is just too little for a conversation:** its three requests keep 1.05 GB. With 1.5 GB or more an answer starts in 1.6 s instead of 2.5 s, or 13 s instead of 24 s with part of the model in
+  system memory. The default is 2 GB since then (D266).
+- **The whole assistant on the 68,420-clip copy** (`--live-assistant-engine`, Qwen4): answers in 3.0 to 4.7 s, a follow-up and the language asked for in the same conversation, a plan of two settings done in 0.1 s and undone,
+  3.6 to 5.8 s while clips are classified again, and the memory free 0.3 s after the panel closes. «And is there a time limit?», about recovering a clip, was taken for the longest clip.
+- **Going over the code again** I found nineteen issues, all fixed, with a check for each one of the answers' checks. The ones that let something wrong through: any number up to ten passed, because the guide's
+  sections are numbered; each character could have the others' figures; and «Unir clips» passed for a button. And one cut what is right: «los clips de cada personaje».
+- **The guide's names, one by one (D264).** The check now looks at every name in bold or in quotes, each in its own language's catalog, and at both languages having the same pages. It found «Search projects»,
+  which the screen calls «Search for a project». Three old texts inside Clipper went with it: Voces named a button «Otras 10» that no longer exists, and two texts that nothing used said that a project opens
+  with a double click.
+- **The checks:** the suite passes (465, 7 for the other OS), 23 of them new; so do the web client's 128 checks, the assistant's with the new states; and the Desktop's panel drawn off screen in both
+  languages against a real Host with a fake model.
+- **Evidence:** `.local/evidence/m71-20261221/`, `m71-web-20261221/` and `m71-desktop-20261221/`.
+- **Limits:** I wrote the questions, about a made-up project; no real project of mine was asked. A wrong explanation made of right words is not caught.
+
+## 2026-12-21 · The guide, gone over against the program
+
+All its pages, in Spanish and English (D264): every bold or quoted name looked up in the catalogs, every link and image followed, both languages
+compared line by line, and the limits, times, folders and network contacts read in the code.
+
+- **Right already:** the names, the links, and both languages, which say the same.
+- **Out of date, corrected in both:**
+  - «the only network contact» left out the links I add and yt-dlp's own update, which was in no list;
+  - a language model that does not fit the card, «Sugerido para este PC» and the offer of a new recommended model (M1);
+  - the clips' even volume when exporting (M3), and «EXPORTACIONES ANTERIORES»;
+  - the warned cards, which are also those with less than 8 GB, and the Windows driver, 572.61 or later;
+  - the export folder's name, which follows the language, and how a project is opened, found and handled with the keys;
+  - the Windows uninstaller said 13 GB for the models, which are up to 37 GB since M1.
+- **Limits:** the installer was not compiled again. The screenshots are still those of 1.1.0. Whether each explanation is true was read, not tried on the
+  screen.
+
+## 2026-12-21 · The playhead goes with a trimmed edge
+
+Reviewing clips in the Library, I trimmed one and the playhead stayed where the clip used to start. Both clients had it, since S7 and L3.5:
+
+- **The playhead stayed behind.** It did not move with the start's edge, nor when the end's edge passed it.
+- **«Escuchar» after a second trim** played from the first trim's edge, not from the new one: only the clip's stored start was taken as «not moved».
+- **An end moved while the clip sounded** was ignored until the next time.
+- **In the Desktop the clock** («0,0 / 1,0 s») did not move while a clip played.
+
+Now the playhead goes with the edges (Technical Architecture §13): at the start it stays at the start, one that an edge leaves outside goes back
+to the start, and one put outside on purpose, to hear the context, stays. «Escuchar» always plays from where the playhead is drawn. An end moved
+while the clip sounds is where it stops, and the Desktop's clock follows.
+
+**Checks:** written first, they failed on the code as it was (`ui-render --s7`, and the Library's web check at its trim) and pass with the
+change, in Spanish and English. The Library's six web checks pass in Firefox and in Chromium, and the suite passes
+(403, 7 for the other OS). With several browsers running at once, Firefox
+sometimes fails on closing the check's window (`browserContext.close`, `_maybeDontRestoreTabs`); the code before this change does the same under
+the same load. Not in a candidate yet, and not tried by hand.
+
 ## 2026-12-21 · M5: candidate `m5`
 
 - **Built** for Windows and Linux with `Build-Candidate.ps1 -Name m5 -SkipTests`, on M4's tree with M5 and «Memoria extra» (D259), nothing

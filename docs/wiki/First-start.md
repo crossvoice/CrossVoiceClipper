@@ -35,14 +35,14 @@ Clipper checks your NVIDIA card before it downloads anything. The «Models» pag
 
 - **Compatible:** the card is listed and everything works.
 - **Several cards:** the list lets you choose which one Clipper uses. Cards that cannot run Clipper are not listed, and a line below names them.
-- **Below the minimum:** the card shows «below the minimum» in amber, with the warning «Your graphics card is below the minimum». Clipper is designed for an NVIDIA GeForce RTX 3070 or better; with an older card it may be slower or run out of GPU memory. You can still download the models and try; if something fails, it shows in the diagnostics.
+- **Below the minimum:** the card shows «below the minimum» in amber, with the warning «Your graphics card is below the minimum». Clipper is designed for an NVIDIA GeForce RTX 3070 or better; with an older card, or one with less than 8 GB of memory, it may be slower or run out of GPU memory. You can still download the models and try; if something fails, it shows in the diagnostics.
 - **No compatible card:** Clipper shows «Clipper needs a compatible graphics card» and starts no download. It needs an NVIDIA card from the GeForce GTX 16 or RTX 20 series onward. If you have one, install or update its driver and restart Clipper. You can still create projects meanwhile.
 
 ## What can go wrong
 
 - **«The models' engine did not pass the check»:** update your graphics driver and select «Retry»; the details are in the diagnostics.
 - **«… could not be downloaded»:** the server did not deliver the file. Try again later.
-- **The language model does not load:** it may not fit in your card's memory. Close other applications that use the GPU, such as a game.
+- **The language model does not load:** close other applications that use the GPU, such as a game, or switch to Qwen 3.5 4B in «Models», which needs less memory. When the recommended model doesn't fit entirely on your card it still loads, with part of it in system memory, and extracting is slower.
 
 For anything else, see [Troubleshooting and reporting](Troubleshooting-and-reporting).
 
