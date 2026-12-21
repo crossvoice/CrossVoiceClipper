@@ -10,6 +10,30 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-21 · M7.3: can the model look at my projects by itself? It cannot yet
+
+Before building M7.3 (D268), the real model, outside the program, on copies of four of my projects. [Audit](reports/M7.3-AUDIT-20261221.md), [trial](reports/M7.3-TRIAL-20261221.md),
+the method and the bars in `research/m73-lookups`, written before the first run.
+
+- **Two ways of reading, the same model and limits:** eight fixed lookups with filters, or one read-only SQLite query at a time over nine views of the project; both with a file read by parts, the
+  guide, at most 12 steps, 60 rows and 2,400 characters a result. Qwen4-35B-A3B UD-IQ2_M on Clipper's llama-server, whole on the RTX 5090, a context of 8,192.
+- **60 open questions** with their right answers worked out from the databases, written apart from the instructions and the tools; every answer read whole against its right answer, strictly and leniently.
+- **The first runs were faulty:** the tools' tokens were counted twice, so results left the context before the model read them (396 of 452 with the fixed lookups). Found by going over the work again,
+  corrected, and every run made again with the same questions, instructions and bars.
+- **Result:** with queries, 35 of 60 right (42 leniently), 14 figures that are not so; with fixed lookups, 30 and 17. The bars were 51 and at most 2, and at least 48 to build it. **Not built.**
+- **Where it is good:** what is said in my videos, saying that something is not there (7 of 8), follow-ups (4 of 5), its language (60 of 60), and speed: the first word in 1.2 s, the answer in 1.9 s
+  (medians).
+- **Where it fails:** several steps (6 of 14), my project and Clipper's use mixed (2 of 5), and figures: a query that counts something else (seven answers), a word of Clipper's taken for another (four).
+  Its wrong figures come out of its own queries, so Clipper's check would take them as given.
+- **Levers, the same instructions:** thinking before each step, 34 (48 leniently) and 14 wrong figures; my imported Qwen3.8-27B Q6_K (23 GB of card), 41 (47) and 8; Qwen 3.5 4B, 22 and 25.
+- **Repeated sources:** Clipper's comparison of the runs of five words finds every repeat of The simpsons (16 pairs, 85–100 %) and of Rick and Mory (11 animatics, 86–90 %), and of three files
+  I made from an episode's audio and Clipper transcribed: one at 32 kbps (90 %), one cut at both ends (88 %), a compilation of four (13–28 % with each, «parts in common»). Other episodes share 11 % at most;
+  about 2 s for 956 files. Only the 27B names them all well.
+- **What stays in the tree:** the reports, `research/m73-lookups`, the mockups 211–213 (drawn with made-up data; none picked) and the `--live-transcribe` harness. The Engine code written for it (read-only
+  views, the conversation with tools, «exclude file» for the assistant) is set aside, out of the repository.
+- **Evidence:** `.local/evidence/m73-trial-20261221/` (every run with the scripts that made it, the repeats); the grading in `.local/m73/grade2/`; the questions in `.local/m73/sets/`.
+- **Limits:** four projects; temperature 0.3; nothing measured with part of the model in system memory or through the Engine.
+
 ## 2026-12-21 · M6.1: a template from a pasted list
 
 On M7.1's tree (`7b854cb`), in no candidate (D263). [Audit](reports/M6.1-AUDIT-20261221.md), [measurement](reports/M6.1-MEASUREMENT-20261221.md).
@@ -34,6 +58,16 @@ On M7.1's tree (`7b854cb`), in no candidate (D263). [Audit](reports/M6.1-AUDIT-2
 - **The checks:** the suite passes (495, 7 for the other OS), 30 of them new; so do the web client's 132 checks, 4 of them new; and the Desktop's panel drawn off screen in both languages.
 - **Evidence:** `.local/evidence/m61-20261221/`, `m61-web-20261221/` and `m61-desktop-20261221/`.
 - **Limits:** nobody has yet read whether the categories of the lines are right, nor whether the Spanish reads well; no real project of mine was touched.
+
+## 2026-12-21 · Repeated sources: a first look at comparing their text (D268)
+
+Two sources can be the same episode under different names, and Clipper only recognizes the very same audio. For M7.3 I looked at whether the transcriptions it already keeps tell different episodes apart.
+
+- **Data:** the 2026-12-12 copy of my Futurama project (`.local/futurama-perf/pristine`), read without changing it: 158 files transcribed, with no repeats that I know of.
+- **How:** the runs of five words that two files share, over the runs of the shorter one. A run that appears in more than 8 files (openings, set phrases) is not counted.
+- **Result:** every pair is far apart. The two closest share 1.0 % (21 and 19 runs), and the next one 0.7 %. Comparing all of them takes 0.3 s, and reading the text 0.2 to 2 s.
+- **Not measured:** what two copies of the same episode share, which is the half that decides the bar; compilations; recaps and clip shows. That is one of M7.3's tests (ROADMAP).
+- **Evidence:** `.local/evidence/m73-repeated-20261221/`, the script and its output.
 
 ## 2026-12-21 · The assistant's language, after trying `m8`
 

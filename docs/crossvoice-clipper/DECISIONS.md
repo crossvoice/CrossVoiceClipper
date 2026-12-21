@@ -3143,3 +3143,33 @@ From the [mockups](../design/assistant-template-20261221/README.md) of what shee
   from what I write. And creating and discarding are always my own press, even when I say it in words.
 
 Alternatives considered: 208 B, one category at a time in the list's place, with arrows; 209 B, a strip above the box with the draft always one press away.
+
+## D268 · 2026-12-21 · The assistant works on my projects by itself, as the model does with tools (M7.3)
+
+I want to ask it anything about my projects, as I would ask the same model in a chat program that gives it tools. «Look at all my sources and tell me which are repeated» showed that it cannot: Clipper hands it a fixed
+summary, chosen from a list of topics, and it answers from that alone. Adding that question to the list, and then the next one, keeps it limited.
+
+- **It looks things up by itself.** Clipper gives the model ways to read the project: its sources and files, what is said in them, the clips, the characters, the categories, the settings, the exports, the guide. The model decides
+  what to look at, looks again if it needs to, and answers. No list of questions decides what may be asked.
+- **Clipper counts and compares when the model asks for it.** A project's text does not fit in the model's context (about half a million tokens in my Futurama project, against 8,192 to 32,768), so it searches, reads by parts and
+  asks for sums. A figure is still one that Clipper worked out (D255).
+- **Reading needs no permission; changing does.** Whatever it finds, an action stays on its card, with the permission I chose (D256), and the internet has its own (D257).
+- **Repeated sources are the first test, not a function apart.** I have sources with different names that are the same episode, and Clipper only recognizes the very same audio (D80). The model asks Clipper to compare what is
+  said in the files and proposes excluding the ones left over, which can be undone.
+- **Its place is after M6.1 and before M6.2,** with the rules of D263. M6.2's searches then become one more way to look things up.
+
+It goes further than D262, which gave it a free conversation but not a free look, and changes the study's choice of a grammar over tool calls (§4.3), made when no request needed several steps.
+
+Alternatives considered: a topic for repeated sources and others as they come up; putting the whole project in the context, which does not fit.
+
+## D269 · 2026-12-21 · M7.3 waits, and M6.2 goes next
+
+The [trial](reports/M7.3-TRIAL-20261221.md) of an assistant that looks at my projects by itself (D268) did not reach the bars written before it: with read-only queries, Qwen4 IQ2_M answered 35 of 60
+open questions right where 51 were asked, and showed 14 figures that are not so where 2 were allowed. Thinking, Qwen 3.5 4B and a 27B model did not get there either.
+
+- **M7.3 is left for later,** not dropped: D268 stays what I want. The assistant stays as M6.1 left it.
+- **M6.2 goes next,** from M6.1's code, and then the whole assistant's candidate (D263).
+- **A later attempt** makes sense once a model that fits Clipper's PCs chains steps well enough. It starts from the code set aside, and is measured through the Engine on the 64 questions kept unread for it.
+- **Comparing what is said in my sources,** which finds every repeat, stays inside the plan of M7.3: it does not become a function of its own now.
+
+Alternatives considered: making that comparison a function of its own in Fuentes now.

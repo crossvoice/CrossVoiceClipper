@@ -1,5 +1,18 @@
 # Project state
 
+## M7.3 · The assistant looks for itself · not built: the trial said no · 2026-12-21
+
+D268 asked for an assistant that looks at my projects by itself, as a chat program with tools does. Before building it, the real model was tried outside the program ([trial](reports/M7.3-TRIAL-20261221.md)).
+
+- **Measured, on copies of four of my projects:** with read-only queries over views of the project, Qwen4 IQ2_M answers 35 of 60 open questions right (42 leniently) and shows 14 figures that are not so;
+  the bars written before were 51, at most 2, and 48 to build it. Fixed lookups did worse (30), and so did thinking before each step (34) and Qwen 3.5 4B (22); my imported Qwen3.8-27B, which does not fit
+  the PCs Clipper is for, did best and still missed (41, with 8 wrong figures).
+- **It is good at** what is said in my videos, saying that something is not there and following up, and fast (1.9 s); **it fails** questions of several steps and mixed ones, with figures out of its own
+  wrong queries that Clipper's check cannot catch.
+- **Repeated sources:** comparing what is said finds every real repeat and three I made (re-encoded, cut, a compilation), and nothing that only looks alike.
+- **Not built:** the assistant stays as M6.1 left it. The audit, the trial, its method and the mockups 211–213 are in the repository; the Engine code written meanwhile is set aside, out of it.
+- **Left for later (D269):** M6.2 goes next. A later attempt starts from the code set aside and the 64 questions kept unread.
+
 ## M6.1 · A template from a pasted list · in no candidate yet · 2026-12-21
 
 On M7.1's tree (`7b854cb`), from sheets 197 A, 207, 208 A, 209 A and 210 (D255, D267), as Technical Architecture §38 describes. The data formats do not change. The next candidate is the whole

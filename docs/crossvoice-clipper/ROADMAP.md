@@ -664,11 +664,12 @@ right of every page (D255), that may do everything I can do in Clipper with my p
 | 1 | M8 with M7.2 | The panel (194 A, 195), a turn in front of the model, the questions about the project with Clipper's own figures, the actions with their plan (196 B), their permission and «Deshacer» |
 | 2 | M7.1 | The guide inside the program, its search, answers with their source, and the assistant's free conversation about Clipper (D262) |
 | 3 | M6.1 | A template from a pasted list, asked for and reviewed in the panel (197 A) |
-| 4 | M6.2 | Wiki pages and searches for a template, with their own permission (D257) |
+| 4 | M7.3 | The assistant looks at my projects by itself to answer whatever I ask, repeated sources included (D268). Tried and not built: its trial did not reach the bars |
+| 5 | M6.2 | Wiki pages and searches for a template, with their own permission (D257) |
 
 Each part opens with its own audit. M1 to M5 come first.
 
-**One candidate, at the end (D263).** After `m8`, M7.1, M6.1 and M6.2 are built one after another with no candidate of their own; each one ends with its
+**One candidate, at the end (D263).** After `m8`, M7.1, M6.1 and M6.2 are built one after another with no candidate of their own (M7.3 was tried and not built); each one ends with its
 checks, its measurement and its pages of the guide in both languages (D264), and what only I can judge waits for «The whole assistant», below.
 
 **Before the first part:** a measured `--cache-ram` (study §1.6, in M1's scope; done, D259: 1 GB, to measure again with a chat), and the study's 60 requests (§4.4), widened to the actions D256 adds.
@@ -776,9 +777,40 @@ still change after them.
 - **The definitions hold on lines of other characters:** 400 lines of two series, 48 to 63 published against 55 for the hand-written template, the same category in 148 of the 152 that both publish.
 - **On a copy of one of my projects,** a list of its game became a template of 23 categories, and the clips published went from 33 to 59.
 
+#### M7.3 · The assistant looks for itself
+
+Baseline: M6.1's code. Opens with its own audit.
+
+**Result (2026-12-21): not built.** Its [trial](../crossvoice-clipper/reports/M7.3-TRIAL-20261221.md) did not reach the bars written before it: with read-only queries Qwen4 IQ2_M answered 35 of 60 open
+questions right, where 51 were asked, and showed 14 figures that are not so. Thinking, Qwen 3.5 4B and a 27B model did not get there either. It waits, and M6.2 goes next (D269); the plan below stays for a later attempt.
+
+**What it gives (D268):** I ask anything about my projects and the model works out what to look at, as it does in a chat program with tools: it reads, searches, counts and compares through Clipper, as many times as it needs, and
+answers in its own words, with a card when something has to change.
+
+**Points to start from:**
+
+- **Today** the first request picks one of 12 topics and Clipper writes a summary for it; the second answers from that and the guide. The model cannot ask for anything else.
+- **The pinned llama.cpp takes tool calls** with Qwen4's own template and no new argument (study §4.3). It refuses tools together with a grammar, so the measured choice of actions has to be measured again if it becomes a tool.
+- **Two ways to let it read, to compare first:** a few general lookups (files, text said, clips by any filter, sums by any field, comparing texts, the guide), or read-only queries on views of the project's database, which
+  leave out nothing that I may ask. Either way with a limit of rows and time, and nothing that can write.
+- **Room:** an episode is about 3,000 tokens (estimated) and a project does not fit, so results are short, and what was read and used is left out of the next step. The least context is 4,096 tokens.
+- **Time:** each step is one more request. The panel shows what it is looking at, and «Parar» keeps what there is.
+- **What stays:** the panel, the cards and their permission, the check of figures, now against what it looked up, the guide and M6.1's draft. The 12 topics stay for a model that cannot do this, such as Qwen 3.5 4B if the
+  measurement says so.
+- **Repeated sources, the first test:** comparing the runs of five words that two files share. In a copy of my Futurama project, with 158 different episodes and films, no pair shares more than 1.0 % of the shorter one, and
+  comparing them all takes 0.3 s (EXPERIMENT_LOG). What two copies of one episode share is not measured yet (since measured in the trial: 85 to 100 %).
+
+**Before building it:** the real model with both ways of reading, outside the program, on copies of my projects: open questions that nobody wrote a topic for, of one step and of several, with their right answers worked out from
+the database; how many it gets right, how long it takes and what it does when there is no answer. For the repeats, a copy of the project where I have found them, and episodes that only look alike.
+
+**Candidate:** none of its own (D263).
+
+**It ends with** the inherited suite and web checks passing with the new ones, the measurement inside the bars written before it, and the guide's pages in both languages (D264). For the whole assistant: I ask it whatever
+comes to mind about my projects.
+
 #### M6.2 · Wiki pages and searches for a template
 
-Baseline: M6.1's code. The draft of M6.1 takes its text from one wiki page or from a search, with the internet's own permission (D257) and the rules of the
+Baseline: M6.1's code (M7.3 was not built). The draft of M6.1 takes its text from one wiki page or from a search, with the internet's own permission (D257) and the rules of the
 [study](reports/M6-M7-ASSISTANT-STUDY-20261221.md) (§2.4 to §2.8).
 
 **What it gives:** the permission's three modes, apart from the actions' one; a card for each request with its site and its exact words; the sections of a page
@@ -797,7 +829,7 @@ search, with «Preguntar cada vez» and with «Revisión automática».
 
 Baseline: M6.2's code.
 
-**Candidate:** one local candidate with both clients, for Windows and Linux, once the four parts are built.
+**Candidate:** one local candidate with both clients, for Windows and Linux, once the parts are built.
 
 **Acceptance:** the inherited suite and web checks pass on its build, and I try, in both clients:
 
@@ -808,4 +840,5 @@ Baseline: M6.2's code.
 - a template from a list of one of my games, corrected in its rows and in words, created, and used in a project: whether the draft saves me work, and whether its Spanish reads well (M6.1);
 - 100 lines with the category that the hand-written template or one written by the model gives them, mixed: whether each category is right (M6.1; the sheet is ready, apart from the repository);
 - a template from a search (M6.2);
+- whatever comes to mind about my projects, with no list of questions, and among them which sources are repeated, excluding one with «Deshacer» (M7.3, only if it is built after all);
 - the playhead that goes with a trimmed edge, in the Library.

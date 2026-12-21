@@ -90,6 +90,7 @@ if (args.Length >= 4 && args[0] == "--live-voice-a2")return LiveVoiceReplay.RunA
 if (args.Length >= 4 && args[0] == "--live-voice-replay-export-ab")return LiveVoiceReplay.ExportAb(args[1], args[2], args[3]);
 if (args.Length >= 4 && args[0] == "--live-voice-replay-export")return LiveVoiceReplay.Export(args[1], args[2], args[3]);
 if (args.Length >= 4 && args[0] == "--live-voice-replay")return await LiveVoiceReplay.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : null);
+if (args.Length >= 5 && args[0] == "--live-transcribe") return await LiveLook.TranscribeAsync(args[1], args[2], args[3], args[4..]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();

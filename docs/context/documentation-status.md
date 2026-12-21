@@ -290,4 +290,7 @@ as proposals.
 | Audit | [M6.1 a template from a pasted list](../crossvoice-clipper/reports/M6.1-AUDIT-20261221.md) | 2026-12-21 | Opening audit; applied in M6.1 |
 | Mockups | [A template's draft in the assistant](../design/assistant-template-20261221/README.md) | 2026-12-21 | 208 A and 209 A chosen, 207 and 210 as drawn (D267) |
 | Measurement | [M6.1 the drafts](../crossvoice-clipper/reports/M6.1-MEASUREMENT-20261221.md) | 2026-12-21 | Qwen4 IQ2_M writes and corrects the draft; Qwen 3.5 4B writes it, without choosing suggestions |
+| Audit | [M7.3 the assistant looks for itself](../crossvoice-clipper/reports/M7.3-AUDIT-20261221.md) | 2026-12-21 | Opening audit: what a question travels and what the model can know |
+| Measurement | [M7.3 the trial](../crossvoice-clipper/reports/M7.3-TRIAL-20261221.md) | 2026-12-21 | Neither way of reading reaches the bars with Qwen4 IQ2_M: M7.3 is not built |
+| Mockups | [The assistant looks for itself](../design/assistant-looks-20261221/README.md) | 2026-12-21 | 211–213 drawn; none picked, since M7.3 was not built |
 | Mockups | [M1 the language model's extra memory](../design/m1-prompt-cache-20261221/README.md) | 2026-12-21 | 202 A chosen (D259) |
