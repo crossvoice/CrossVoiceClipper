@@ -1,5 +1,33 @@
 # Project state
 
+## Voces · What my answers already say · in no candidate yet · 2026-12-22
+
+Built on M6.2's tree (`815fbbf`) and carried onto M7.3's (`68e75a8`), from my report while confirming «The simpsons»: «Muestras por asignar» kept offering the characters I had settled and
+the voices I had said «No» to, and Zoiberg's suggestions in «Futurama» kept proposing Nixon's head. D278 orders the samples and the suggestions by
+what my answers already say; D279 offers a voice I keep turning down as a possible new character (225 A2, 226), as Technical Architecture §11
+describes. The data formats do not change (a project setting holds what «No me interesa» set aside). It goes in the whole assistant's candidate
+(D263).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - «Muestras por asignar»: the voices my answers do not know yet first, then those my nearest answers name a recognized character or a «No»;
+    never one voice twice in a row while another can come between; the 24 cards (and each «Otras 10») are samples still to answer;
+  - a character's suggestions leave out what my nearest answers name a «No» against it or another character;
+  - «Una voz que sigues rechazando» under «Por confirmar» from 3 «No» in 2 files: its phrases with the moment's video, «Crear personaje con
+    estas N frases» with «Deshacer», «No me interesa»;
+  - the guide's Voces page in both languages.
+  - Tests: 5 new C# checks and one changed (the pool's turns now let a sample wait rather than follow its own voice), 2 new web checks; the
+    suite passes (521, 7 for the other OS) and the web checks too (142 with Firefox); on M7.3's commit the suite passes again (530, 7 for
+    the other OS) with the Voces web checks; the Desktop's screens drawn off screen in both languages (`tools/ui-render --s4`, no problems).
+- **Measured on copies of my two projects** ([report](reports/VOICES-SUGGESTIONS-20261222.md)), with bars written before: the next 10 cards
+  went from 3.4 to 6.9 voices not known yet in «The simpsons» and from 0.2 to 8.6 in «Futurama»; voices already turned down from 2.4 to 0.3 and
+  9.8 to 0.8; Zoiberg's suggestions that are him from 48 % to 65 %; 18 ms more a read. Not met: the characters already confirmed fell from 3.6
+  to 2.3 (the bar was half), not known yet in «The simpsons» stayed just under 7, the stand-in's repeats, and Zoiberg's suggestions of a
+  voice turned down (46 % → 34 %, the bar was half).
+- **Not checked:** by hand in a real Clipper, with my own answers; whether the groups of «No» are one voice when I hear them; a live-action
+  project; the Linux build.
+- **Limits:** a character I am missing who sounds like one I have (Barney beside Homer) comes last among the samples; it shows in the other
+  character's suggestions, and three «No» there offer it under «Por confirmar».
+
 ## M7.3 · The assistant looks for itself · built as a trial, below its bars · in no candidate yet · 2026-12-22
 
 On `815fbbf` with M7.3's uncommitted work, as Technical Architecture §41 describes, from sheet 222 A (D276). It goes into the whole assistant's candidate as a trial although

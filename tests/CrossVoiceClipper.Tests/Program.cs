@@ -18,6 +18,9 @@ if (args.Length >= 4 && args[0] == "--live-recognition") return LiveRecognition.
 if (args.Length >= 4 && args[0] == "--live-recognition-compare") return LiveRecognition.Compare(args[1], args[2], args[3]);
 if (args.Length >= 2 && args[0] == "--live-fix-copy-identities") return LiveRecognition.FixCopyIdentities(args[1]);
 if (args.Length >= 1 && args[0] == "--live-kernel") return LiveRecognition.Kernel();
+// D278: «--live-voice-pool pristine.db work evidence project [step]» replays a copied project's answers and reads Voces before each.
+if (args.Length >= 5 && args[0] == "--live-voice-pool")
+    return LiveVoicePool.Run(args[1], args[2], args[3], args[4], args.Length > 5 ? int.Parse(args[5], System.Globalization.CultureInfo.InvariantCulture) : 1);
 // M7.4: «--live-repeats data evidence expected.json project…» measures the comparison of what is said in the files on a test copy (research/m74-repeats).
 if (args.Length >= 5 && args[0] == "--live-repeats") return LiveRepeats.Run(args[1], args[2], args[3], args[4..]);
 // M5: «--live-duplicate data evidence project [clips]» duplicates a copied project and compares the two.
@@ -107,6 +110,8 @@ CategoryTests.Register(runner);
 AcquisitionTests.Register(runner);
 SourceTests.Register(runner);
 VoiceTests.Register(runner);
+// D278: what my answers already say, in «Muestras por asignar» and in the suggestions.
+VoiceTests.RegisterAnswers(runner);
 // D234: the phrases' style and the per-project classifier.
 VoiceStyleTests.Register(runner);
 // N2 (163 A): «Vídeo del momento».

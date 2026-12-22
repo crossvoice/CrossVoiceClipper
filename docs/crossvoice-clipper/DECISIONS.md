@@ -3328,3 +3328,43 @@ Clipper's check of each sentence, 47 (51), with 6 and 1. Set E outside the progr
 - **A change still goes to the first request's cards (M8),** as until now. On set E those cards missed all four, and that is part of what I judge.
 
 Alternatives considered: parking M7.3 as D269 did; keeping Clipper's check on its answers; another run of set E before deciding.
+
+## D278 · 2026-12-22 · Voces brings first what my answers do not know yet
+
+Confirming voices in «The simpsons», «Muestras por asignar» kept offering the characters I had settled and the voices I had said «No» to,
+and Zoiberg's suggestions in «Futurama» kept proposing Nixon's head. Replaying my answers on copies of both projects
+([measurement](reports/VOICES-SUGGESTIONS-20261222.md)), recognition's own doubt about a character named my next answer only 31–64 % of the
+time, while my nearest answers named it about 91 % of the time. So:
+
+- **What my answers know of a phrase:** the nearest answer (a reference, «con ruido» or any «No») when at least 0.5 alike; otherwise, the
+  nearest at 0.35 or more, 4 of the 5 nearest that agree. A character still learning (fewer than 3 references) counts as not known.
+- **«Muestras por asignar»:** each file's first 24 varied samples, in the files' turns, come first when my answers do not know their voice,
+  then those they name a recognized character or a «No»; then the rest of the phrases, as before. Never two of one voice in a row while
+  another can come between. «Otras 10» goes on where the first read stopped.
+- **The cards are samples still to answer:** answered samples are listed with them but no longer count among the 24 (or each «Otras 10»).
+- **A character's suggestions** leave out a doubtful phrase my nearest answers name a «No» that counts against it (D237) or another
+  character.
+
+On the replays, the next 10 cards went from 3.4 to 6.9 of 10 not known yet in «The simpsons» and from 0.2 to 8.6 in «Futurama»; the
+voices already turned down from 2.4 to 0.3 and from 9.8 to 0.8; Zoiberg's suggestions that are him from 48 % to 65 %. The characters already
+confirmed among the next cards fell from 3.6 to 2.3, not by the half I wanted. A read costs 18 ms more.
+
+Alternatives considered: the confirmed characters' doubtful phrases at the end (they held other characters: 15 of 52 voices new to me);
+the nearest answer at 0.5 alone; 4 of 5 agreeing at 0.30.
+
+## D279 · 2026-12-22 · A voice I keep saying «No» to, offered once as a possible new character (225 A2, 226)
+
+One actor plays several characters, so a character I am still missing can sound like one I have, and D278 puts its samples last. The «No»
+I give it sit together: grouped, they are Lisa and the news reader in «The simpsons», Nixon's head and the Professor in «Futurama». So:
+
+- **Offered:** 3 «No» or more («No es de la lista», or «No» on a character's suggestions), in 2 files or more, whose fingerprints are 0.5 alike
+  on average, appear under «Por confirmar» as «Una voz que sigues rechazando»; when every «No» was on one character's suggestions, its page
+  says «Has dicho N veces que no era X».
+- **225 A2:** its page shows its «No» phrases with the moment's video, as the deck does (D224); ▶ takes the video to a phrase. Then the name:
+  «Crear personaje con estas N frases» makes its «No» the new character's references (a name that is already a character's adds them to
+  that character), or «No me interesa».
+- **226:** after naming, «X creado con sus N frases como referencias · Deshacer» gives the «No» back and removes a character the naming
+  created; «No me interesa» is kept with the project (and with its voices when the project is duplicated) and the voice is offered again
+  only when three more «No» of it come.
+
+Alternatives considered: 225 A without the video; a card in the deck (225 B); a strip above the samples (225 C); no «Deshacer».

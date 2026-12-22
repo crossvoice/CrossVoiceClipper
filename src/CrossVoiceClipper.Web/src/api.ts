@@ -306,6 +306,11 @@ export const api = {
   answerSource: (id: string, itemId: string, voiceId: string | null, newVoiceName: string | null) =>
     put<void>(`projects/${id}/sources/items/${itemId}/answer`, { voiceId, newVoiceName }),
   declineSingleVoice: (id: string, itemId: string) => post<void>(`projects/${id}/sources/items/${itemId}/decline-single`),
+  // D278 (225 A2): a voice I keep saying «No» to, named, undone or set aside.
+  nameNewVoice: (id: string, phraseIds: string[], voiceId: string | null, newVoiceName: string | null) =>
+    post<VoiceDto>(`projects/${id}/voices/new/name`, { phraseIds, voiceId, newVoiceName }),
+  undoNewVoice: (id: string, voiceId: string) => post<void>(`projects/${id}/voices/${voiceId}/new/undo`),
+  setAsideNewVoice: (id: string, phraseIds: string[]) => post<void>(`projects/${id}/voices/new/aside`, { phraseIds }),
   // N2 (163 A): «Vídeo del momento»: the phrase's moment cut from its original, the address of its MP4, and the original opened.
   momentVideo: (id: string, itemId: string, start: number, end: number) =>
     get<MomentVideoDto>(`projects/${id}/sources/items/${itemId}/moment?start=${Math.round(start)}&end=${Math.round(end)}`),

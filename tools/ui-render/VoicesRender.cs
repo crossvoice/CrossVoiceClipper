@@ -104,6 +104,7 @@ sealed partial class Renderer
             await Client.SetLanguageAsync(Languages.Spanish);
             await CheckActionsAsync(mandalorian, squire);
             await CheckMomentAnswersAsync(fakes, originals);
+            await ShootNewVoiceAsync(fakes, originals);
 
             // Sheet case 2: no audio models. The preparer is not ready, so the files wait.
             fakes.Ready = false;
@@ -424,6 +425,62 @@ sealed partial class Renderer
         }
     }
 
+    /// <summary>D278 (225 A2): three «No» to one voice in two files offer it as a possible new character, under «Muestras por asignar»;
+    /// its page shows its phrases with the moment's video; named, its «No» become references with «Deshacer»; undone, it is offered
+    /// again; «No me interesa» sets it aside. In both languages.</summary>
+    async Task ShootNewVoiceAsync(VoiceFakes fakes, string originals)
+    {
+        var project = (await Client.CreateProjectAsync("Patrulla Galáctica", "game-communication")).Id;
+        var first = fakes.File(originals, "Patrulla.S01E02.mkv", "pg1", VoiceFakes.Script(30, 6, ("Mando", 2), ("Brax", 1), ("Cara Dune", 1)));
+        fakes.File(originals, "Patrulla.S01E05.mkv", "pg2", VoiceFakes.Script(30, 6, ("Mando", 2), ("Brax", 1), ("Cara Dune", 1)));
+        await Client.OpenProjectAsync(project);
+        await Client.AddSourcesAsync(project, new SourceAddRequest(SourceKind.File, [first, Path.Combine(originals, "Patrulla.S01E05.mkv")], null));
+        await WaitItemsAsync(project, "Patrulla Galáctica", items => items.Count(i => i.Preparation == PreparationState.Prepared) == 2);
+        var brax = (await Client.VoicesAsync(project, 200)).Pool.Where(p => VoiceFakes.Speaker(p.Text) == "Brax").ToList();
+        foreach (var phrase in brax.GroupBy(p => p.ItemId).SelectMany(g => g.Take(4)))
+            await Client.SetPhraseLabelAsync(project, phrase.Id, new PhraseLabelRequest(PhraseLabelKind.Other, null, null));
+        foreach (var language in new[] { Languages.Spanish, Languages.English })
+        {
+            Loc.Instance.SetLanguage(language);
+            await Client.SetLanguageAsync(language);
+            var view = await VoicesTabAsync(project);
+            var entry = view.Voices.Pending.FirstOrDefault(e => e.Kind == VoiceEntryKind.NewVoice);
+            if (entry is null) { _problems.Add("225A2: no possible new character under «Por confirmar»"); return; }
+            view.Voices.Select(entry);
+            await Settle(1500);
+            if (view.Voices.Panel is not NewVoicePanel panel) { _problems.Add($"225A2: the panel is {view.Voices.Panel?.GetType().Name}"); return; }
+            // The renders' files are audio only, so the video shows why there is none, as the deck does.
+            if (panel.Rows.Count < 3 || !(panel.Video.HasMoment || panel.Video.HasFailure) || !panel.Rows[0].IsInVideo)
+                _problems.Add($"225A2: {panel.Rows.Count} phrases, moment {panel.Video.HasMoment}, failure {panel.Video.HasFailure}, the first in the video {panel.Rows.FirstOrDefault()?.IsInVideo}");
+            Shot($"225A2-voz-nueva-{language}");
+            if (language != Languages.Spanish) continue;
+            panel.Rows[1].PlayCommand.Execute(null);
+            await Settle(1200);
+            if (!panel.Rows[1].IsInVideo) _problems.Add("225A2: ▶ on a phrase did not take the video to it");
+            panel.Name = "Brax";
+            panel.CreateCommand.Execute(null);
+            await Settle(1500);
+            if (view.Voices.Panel is not CharacterPanel { } named || view.Voices.Notice is null) { _problems.Add("225A2: naming did not show the character and «Deshacer»"); continue; }
+            Shot("226-voz-nueva-creada-es");
+            view.Voices.Notice.UndoCommand.Execute(null);
+            await Settle(1500);
+            if (view.Voices.Characters.Any(e => e.Title == "Brax") || !view.Voices.Pending.Any(e => e.Kind == VoiceEntryKind.NewVoice))
+                _problems.Add("226: «Deshacer» did not give the «No» back");
+        }
+        Loc.Instance.SetLanguage(Languages.Spanish);
+        await Client.SetLanguageAsync(Languages.Spanish);
+        var again = await VoicesTabAsync(project);
+        again.Voices.Select(again.Voices.Pending.First(e => e.Kind == VoiceEntryKind.NewVoice));
+        await Settle(1200);
+        if (again.Voices.Panel is NewVoicePanel aside)
+        {
+            aside.AsideCommand.Execute(null);
+            await Settle(1500);
+            if (again.Voices.Pending.Any(e => e.Kind == VoiceEntryKind.NewVoice)) _problems.Add("226: «No me interesa» did not set it aside");
+        }
+        await Client.CloseProjectAsync(project);
+    }
+
     async Task<ProjectViewModel> VoicesTabAsync(Guid id)
     {
         await _shell.OpenProjectAsync(await Client.ProjectAsync(id));
@@ -566,6 +623,9 @@ sealed class VoiceFakes
             "Cover the left side.", "I've seen worse."],
         ["Kuiil"] = ["I have spoken.", "Help is coming, be patient.", "The blurrgs will carry us.", "I will not join you.", "It is a long way to the village."],
         ["Stranger"] = ["Hold the line! Hold it!", "Who goes there?", "You're not welcome here.", "Move along, nothing to see.", "Pay the toll or turn back.", "This road is closed."],
+        // D278 (225 A2): a voice turned down in two files.
+        ["Brax"] = ["The engine won't hold, I told you.", "Nobody touches my tools.", "Red light again?", "I'll fix it in a minute.", "Back to your posts, now.",
+            "Something is wrong with the hull."],
         ["Squire"] = ["For the king!", "To arms, to arms!", "Victory is ours!", "Charge!", "Hold your ground!", "Onward, brave knights!", "For glory!"],
     };
 

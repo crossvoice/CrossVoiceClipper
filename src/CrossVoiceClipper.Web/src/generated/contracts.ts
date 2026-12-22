@@ -1003,6 +1003,8 @@ export const EventCodes = {
   VoiceStrictnessChanged: "voice.strictness_changed",
   VoiceMomentCut: "voice.moment_cut",
   SourceAnswered: "voice.source_answered",
+  NewVoiceNamed: "voice.new_named",
+  NewVoiceSetAside: "voice.new_set_aside",
   GpuChosen: "models.gpu_chosen",
   ExtractionStarted: "extraction.started",
   ExtractionPaused: "extraction.paused",
@@ -1601,6 +1603,25 @@ export interface MomentVideoDto {
   originalPath: string;
 }
 
+export interface NewVoiceDto {
+  id: string;
+  phraseIds: string[];
+  items: number;
+  phrases: PhraseDto[];
+  notOf: string[];
+  listed: number;
+}
+
+export interface NewVoiceNameRequest {
+  phraseIds: string[];
+  voiceId: string | null;
+  newVoiceName: string | null;
+}
+
+export interface NewVoiceSetAsideRequest {
+  phraseIds: string[];
+}
+
 export interface OpenProjectDto {
   projectId: string | null;
   name: string | null;
@@ -1817,6 +1838,7 @@ export interface ProjectVoicesDto {
   modelsReady: boolean;
   minReferences: number;
   restartedItem: string | null;
+  newVoices: NewVoiceDto[] | null;
 }
 
 export interface ProvisioningDto {

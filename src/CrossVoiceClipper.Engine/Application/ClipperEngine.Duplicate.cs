@@ -325,6 +325,7 @@ public sealed partial class ClipperEngine
         WorkPausedKey or RateKey => parts.Sources,
         _ when key.StartsWith("export_", StringComparison.Ordinal) => false,
         _ when key.StartsWith(WordKindsPrefix, StringComparison.Ordinal) => parts.Voices,
+        NewVoicesAsideKey => parts.Voices,
         _ => parts.Clips,
     };
 

@@ -124,6 +124,32 @@ public sealed partial class ClipperEngine
 
         public PreparationRecord? Preparation(Guid itemId) => Preparations.GetValueOrDefault(itemId);
 
+        /// <summary>D278: whose voice my answers say a phrase nobody answered is: a recognized character's, «No» (a voice I turned
+        /// away: <c>Known</c> with no character), or nothing known yet (a character still learning counts as not known yet, since it
+        /// needs more references). Worked out once per phrase for this recognition.</summary>
+        public (bool Known, Guid? Voice) Standing(PhraseRecord phrase)
+        {
+            lock (_standings)
+            {
+                if (_standings.TryGetValue(phrase.Id, out var known)) return known;
+                _nearest ??= new NearestAnswers(Data.Labels);
+                var standing = (false, (Guid?)null);
+                if (phrase.Vector is not null && _nearest.Nearest(phrase.Vector) is (true, var voice) && (voice is null || Recognizes(voice.Value)))
+                    standing = (true, voice);
+                _standings[phrase.Id] = standing;
+                return standing;
+            }
+        }
+        readonly Dictionary<string, (bool, Guid?)> _standings = new(StringComparer.Ordinal);
+        NearestAnswers? _nearest;
+
+        /// <summary>D279: the groups of my «No» answers, worked out once for this recognition.</summary>
+        public List<List<LabelRecord>> RejectionGroups
+        {
+            get { lock (_standings) return _rejectionGroups ??= NewVoiceGroups.Group(Data.Labels); }
+        }
+        List<List<LabelRecord>>? _rejectionGroups;
+
         public int References(Guid voiceId) => Models.TryGetValue(voiceId, out var model) ? model.References.Count : 0;
 
         public bool Recognizes(Guid voiceId) => References(voiceId) >= VoiceRules.MinReferences;
@@ -540,8 +566,12 @@ public sealed partial class ClipperEngine
             var interleaved = new List<PhraseRecord>();
             for (var round = 0; byItem.Any(l => l.Count > round); round++)
                 foreach (var list in byItem.Where(l => l.Count > round)) interleaved.Add(list[round]);
+            // D278: the answered samples, then pool samples still to answer, in the order of PoolOrder; a tab opened again after many
+            // answers still has its cards.
+            var answered = interleaved.Where(p => r.Labels.ContainsKey(p.Id)).ToList();
             var take = Math.Clamp(pool, 1, 500);
-            var shown = interleaved.Take(take).Select(p => Phrase(folder, r, p)).ToList();
+            var open = PoolOrder(r, interleaved.Where(p => !r.Labels.ContainsKey(p.Id))).Take(take).ToList();
+            var shown = answered.Concat(open).Select(p => Phrase(folder, r, p)).ToList();
             var voices = r.Data.Voices.Select(v => VoiceDtoOf(r, v)).ToList();
             var prepared = visible.Count(i => r.Current.Contains(i.Id));
             var modelsReady = _preparer.Ready;
@@ -555,8 +585,36 @@ public sealed partial class ClipperEngine
             return new ProjectVoicesDto(projectId, voices, shown, shown.Count(p => p.Label is not null), Math.Max(0, interleaved.Count - shown.Count),
                 byItem.Count, questions.Select(id => Question(folder, r, id)).ToList(),
                 r.Data.Answers.Where(a => r.Sources.Items.Any(i => i.Id == a.ItemId)).Select(a => AnsweredOf(r, a)).ToList(),
-                prepared, visible.Count, preparing, modelsReady, VoiceRules.MinReferences, restarted);
+                prepared, visible.Count, preparing, modelsReady, VoiceRules.MinReferences, restarted, NewVoices(folder, r));
         }
+    }
+
+    /// <summary>D278: the order of the pool samples still to answer, from the files' turns (<paramref name="open"/>): first the varied
+    /// samples (each file's first <see cref="VoiceRules.SampleLimit"/>) whose voice my answers do not know yet; then those my nearest
+    /// answers name as a recognized character's (its suggestions show them anyway) or a voice I said «No» to; then the rest of the
+    /// files' phrases, as before. Never the same voice twice in a row when another sample can come between. The order of a sample
+    /// depends only on the samples before it, so «Otras 10» goes on where the first read stopped.</summary>
+    static IEnumerable<PhraseRecord> PoolOrder(Recognition r, IEnumerable<PhraseRecord> open)
+    {
+        var later = new List<PhraseRecord>();
+        var rest = new List<PhraseRecord>();
+        IEnumerable<PhraseRecord> Unknown()
+        {
+            foreach (var phrase in open)
+            {
+                if (phrase.SampleRank >= VoiceRules.SampleLimit || phrase.Vector is null) rest.Add(phrase);
+                else if (r.Standing(phrase).Known) later.Add(phrase);
+                else yield return phrase;
+            }
+        }
+        bool Same(PhraseRecord a, PhraseRecord b)
+        {
+            if (r.Standing(a) is (true, { } va) && r.Standing(b) is (true, { } vb) && va == vb) return true;
+            return a.Vector is not null && b.Vector is not null && VoiceMath.Dot(a.Vector, b.Vector) >= VoiceRules.SameVoice;
+        }
+        foreach (var phrase in VoiceSpread.Spread(Unknown(), Same)) yield return phrase;
+        foreach (var phrase in VoiceSpread.Spread(later, Same)) yield return phrase;
+        foreach (var phrase in rest) yield return phrase;
     }
 
     /// <summary>A character's detail (51, shared): its references, suggestions that look like it, and
@@ -722,7 +780,9 @@ public sealed partial class ClipperEngine
     /// answered for; never a phrase confirmed for a character. A phrase marked «No es de la lista» from
     /// this character's suggestions is not suggested to it again, but may be to another character; one
     /// marked in «Muestras por asignar» is suggested only to a character added after it was marked: a new
-    /// character starts its confirmations from zero.</summary>
+    /// character starts its confirmations from zero. D278: a doubtful phrase my nearest answers name as a «No» that
+    /// counts against this character, or another character's reference, is not suggested either, so after a few
+    /// «No» to one other voice the suggestions go on to different phrases (the Nixon case).</summary>
     static List<PhraseDto> Suggestions(string folder, Recognition r, Guid voiceId)
     {
         if (!r.Models.TryGetValue(voiceId, out var model) || model.References.Count == 0) return [];
@@ -735,9 +795,14 @@ public sealed partial class ClipperEngine
                     && (label.VoiceId is { } from ? from != voiceId : label.LabeledUtc < created)))
             .Select(p => (Phrase: p, Score: VoiceMath.Dot(p.Vector!, model.Centroid)))
             .ToList();
+        // The answers that tell this character's phrases from others: every reference, and the «No» that count against it (on its
+        // suggestions, or in «Muestras por asignar» once it existed).
+        var nearest = new NearestAnswers(r.Data.Labels.Where(l => l.Kind != PhraseLabelKind.Other
+            || (l.VoiceId is { } against ? against == voiceId : l.LabeledUtc >= created)));
+        bool Elsewhere(PhraseRecord phrase) => nearest.Nearest(phrase.Vector!) is (true, var voice) && voice != voiceId;
         var doubtful = candidates
             .Where(x => r.PhraseVoice.GetValueOrDefault(x.Phrase.Id) is null && x.Score >= min - VoiceRules.DoubtfulBand)
-            .OrderByDescending(x => x.Score).Take(VoiceRules.SuggestionLimit)
+            .OrderByDescending(x => x.Score).Where(x => !Elsewhere(x.Phrase)).Take(VoiceRules.SuggestionLimit)
             .Select(x => Phrase(folder, r, x.Phrase) with { Similarity = Math.Round(x.Score, 3) });
         var attributed = candidates
             .Where(x => !r.Labels.ContainsKey(x.Phrase.Id) && r.PhraseVoice.GetValueOrDefault(x.Phrase.Id) == voiceId)

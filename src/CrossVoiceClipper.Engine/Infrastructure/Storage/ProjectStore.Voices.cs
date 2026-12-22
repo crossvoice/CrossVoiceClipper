@@ -297,6 +297,28 @@ internal static partial class ProjectStore
                 ("$style", label.Style is null ? null : VoiceMath.ToBytes(label.Style)));
         });
 
+    /// <summary>D278: several labels in one transaction, each replacing the one its phrase had, with <paramref name="newVoice"/>
+    /// created first (a possible new character named).</summary>
+    public static void SetLabels(string projectFolder, IReadOnlyList<LabelRecord> labels, VoiceRecord? newVoice = null) =>
+        Write(projectFolder, "labels write", (connection, transaction) =>
+        {
+            if (newVoice is { } voice)
+                Run(connection, transaction, """
+                    INSERT INTO voices (id, name, position, created_utc, min_similarity, margin) VALUES ($id, $name, $position, $utc, NULL, NULL);
+                    """, ("$id", Id(voice.Id)), ("$name", voice.Name), ("$position", voice.Position), ("$utc", Text(voice.CreatedUtc)));
+            foreach (var label in labels)
+            {
+                Run(connection, transaction, "DELETE FROM phrase_labels WHERE phrase_id = $id;", ("$id", label.PhraseId));
+                Run(connection, transaction, """
+                    INSERT INTO phrase_labels (phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc, style)
+                    VALUES ($phrase, $item, $kind, $voice, $start, $end, $text, $vector, $utc, $style);
+                    """, ("$phrase", label.PhraseId), ("$item", Id(label.ItemId)), ("$kind", label.Kind.ToString()),
+                    ("$voice", label.VoiceId is { } v ? Id(v) : null), ("$start", label.StartMs), ("$end", label.EndMs), ("$text", label.Text),
+                    ("$vector", label.Vector is null ? null : VoiceMath.ToBytes(label.Vector)), ("$utc", Text(label.LabeledUtc)),
+                    ("$style", label.Style is null ? null : VoiceMath.ToBytes(label.Style)));
+            }
+        });
+
     /// <summary>D234: the spans whose style is still missing, by file: phrases with a fingerprint, and labels (but «Varias
     /// voces») whose own phrase is gone. Read without migrating; before the style column, every phrase with a fingerprint.</summary>
     public static IReadOnlyDictionary<Guid, List<(string Id, long StartMs, long EndMs)>> ReadMissingStyles(string projectFolder) => SqliteStore.Guard("styles read", () =>

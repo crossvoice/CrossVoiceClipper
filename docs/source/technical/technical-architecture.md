@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.72"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277)"
+version: "0.73"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279)"
 date: "2026-11-18"
 ---
 
@@ -733,8 +733,9 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   central sample, a short one, then other styles, 12 s apart, 0.6–7 s, no mixed voices, at most three
   per group and 24 in all; the rest follow longest first, ten more when those run out. The order is stored as each
   phrase's sample rank. A group over 600 phrases is sampled evenly for this. «Muestras por asignar»
-  shows 24 samples at a time across the files, each file taking its turn in its own order; one file's
-  samples alone show when the file asks for voices.
+  shows 24 samples still to answer at a time across the files (the answered ones are listed with them, outside that count, D278), each
+  file taking its turn in its own order, then reordered by what my answers know (below); one file's samples alone show when the file
+  asks for voices.
 - **Single-voice question (D85, D87 point 6).** The share of the speech held by the largest group,
   with groups merged up to 0.80, is stored with the preparation: measured 0.90–1.00 for single-voice
   files and 0.34–0.75 for mixed ones, where groups at 0.48 split one voice into 14–56. A file asks when
@@ -768,8 +769,27 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   It exists only with two recognizing characters with 8 answers each and 8 «No es de la lista» from at least two files. A phrase
   recognition leaves doubtful for its likeliest character becomes the classifier's character when the classifier is sure of one;
   nothing else changes (its «none» never rejects). The last four classifiers are kept by what they were trained on.
+- **What my answers know (D278).** `NearestAnswers` compares a phrase nobody answered with my answers (references, «con ruido» and
+  every «No», never «Varias voces»): the nearest names its voice when at least 0.5 alike; otherwise, when the nearest is at least 0.35
+  alike, 4 of the 5 nearest that name the same voice. Measured on copies of two projects against each next answer: about 91 % right,
+  where recognition's own doubt was right 31–64 % of the time. In «Muestras por asignar» (`PoolOrder`) each file's first 24 varied samples
+  come first when my answers name no voice for them or a character with fewer than 3 references; then those they name a recognized
+  character or a «No»; then the files' other phrases, as before. `VoiceSpread` keeps one voice from coming twice in a row (fingerprints
+  0.5 alike, or one character named for both) while another can come between, holding at most 8 back. The answer for each sample is
+  kept with the recognition; the order depends only on the samples before, so a longer read begins as a shorter one.
+- **A voice I keep turning down (D279).** `NewVoiceGroups` groups every «No» with a fingerprint by average linkage at 0.5 on cosine
+  (`VoiceGrouping`); a group with 3 «No» not set aside, in 2 files or more, is offered in `ProjectVoicesDto.NewVoices` (`NewVoiceDto`:
+  an id from its first «No», all its «No», its files, its 6 most central phrases to hear, the characters on whose suggestions «No» was
+  said, how many were «No es de la lista»). `NameNewVoice` turns those «No» into references of a new character (or of the one named) in
+  one transaction (`ProjectStore.SetLabels`); `UndoNewVoice` puts them back as they were, and removes a character the naming created
+  when nothing else is its (the last naming per character is kept in memory while Clipper runs); `SetAsideNewVoice` adds their phrase
+  ids to the project setting `voices_new_aside`, kept with the voices when a project is duplicated. Routes:
+  `POST /api/projects/{id}/voices/new/name`, `POST …/voices/{voiceId}/new/undo`, `POST …/voices/new/aside`. Both clients show the group
+  under «Por confirmar» and its page (225 A2) with the moment's video of the phrase chosen (the Desktop's `MomentVideo`, the web's
+  `NewVoicePanel`).
 - **Suggestions (D90, D91).** A character's page suggests, first, up to 3 phrases nobody holds that come
-  within 0.10 of its minimum, most alike first; then 1 phrase already attributed to it, the least alike
+  within 0.10 of its minimum, most alike first, leaving out a phrase my nearest answers name a «No» that counts against that character
+  (on its suggestions, or in «Muestras por asignar» once it existed) or another character (D278); then 1 phrase already attributed to it, the least alike
   of a file, marked «Ya es de X». Never a labeled phrase, an unstable one or one of an
   answered file, except a «No es de la lista» phrase: it is suggested to a character unless it was
   rejected from that character's own suggestions, or, when marked in «Muestras por asignar», unless the

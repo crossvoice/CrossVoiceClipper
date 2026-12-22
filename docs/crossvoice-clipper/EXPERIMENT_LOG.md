@@ -10,6 +10,29 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-22 · Voces: what my answers already say (D278, D279)
+
+- **What was tested:** the order of «Muestras por asignar» and of a character's suggestions, on copies of «The simpsons» (956 files, 241
+  answers) and «Futurama» (158 files, 491 answers), my answers replayed in their order through an Engine on each copy (`--live-voice-pool`),
+  the Voces tab read before each answer, the build of `815fbbf` against the change; bars written before, two amendments kept with their
+  reasons ([report](reports/VOICES-SUGGESTIONS-20261222.md)).
+- **Before:** «The simpsons»' next 10 cards held 3.6 characters I had confirmed, 2.4 voices I had turned down and 3.4 not known yet; over the
+  session the confirmed went 2.8 → 5.2 and the not known 5.3 → 2.1. «Futurama»'s were 9.8 voices turned down, and its first 24 samples all
+  answered from answer 100 on (a tab opened again said «No quedan muestras por contestar»). Zoiberg's suggestions after his 5th «No» were
+  him 48 % of the time.
+- **What decided the rule:** judged against each next answer, recognition's doubt about a confirmed character named it 64 % («The
+  simpsons») and 31 % («Futurama») of the time, and moving those phrases last would have hidden 15 of 52 voices new to me; my nearest
+  answers (0.5, or 4 of 5 agreeing from 0.35) named 71 % and 86 % of the answers, 90.4 % and 91.6 % right, and took 5 of 63 and 4 of 107 new
+  voices for known characters. Replayed whole on «The simpsons» (confirmed / not known yet of the next 10): the nearest answer at 0.5
+  alone, 4.6 / 4.4; with 4 of the 5 nearest agreeing, each at 0.35 or more, 3.4 / 5.9; 4 of the 5 nearest agreeing when the nearest is at
+  0.35 or more, 2.3 / 6.9 (kept); the same from 0.30, 2.3 / 6.4 with more voices turned down (0.8 against 0.3).
+- **After:** 2.3 confirmed, 0.3 turned down, 6.9 not known yet («The simpsons»); 0.6, 0.8 and 8.6 («Futurama»); Zoiberg's suggestions him
+  65 %; a read 18 ms slower with recognition kept, the same with it built again. B1 (confirmed by half), B3 on «The simpsons», B4 by the
+  stand-in and S1 not met.
+- **Evidence:** the measurement's evidence folder, outside the repository (`MEASURE.md`, the scripts, every replay, `timing.txt`).
+- **Limits:** real answers replayed, not new answers to the cards the change brings up; the stand-in knows every answer; two cartoon
+  projects.
+
 ## 2026-12-22 · M7.3 into the candidate as a trial (D277)
 
 D277: M7.3 goes into the whole assistant's candidate as a trial, below D276's bars, which I judge by hand. On `815fbbf` with M7.3's uncommitted work, nothing committed.

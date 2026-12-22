@@ -404,6 +404,18 @@ public static class HostApp
             engine.DeclineSingleVoice(id, itemId);
             return Results.NoContent();
         });
+        // D278 (225 A2): a voice I keep saying «No» to, named, undone or set aside.
+        api.MapPost("/projects/{id:guid}/voices/new/name", (Guid id, NewVoiceNameRequest request) => engine.NameNewVoice(id, request));
+        api.MapPost("/projects/{id:guid}/voices/{voiceId:guid}/new/undo", (Guid id, Guid voiceId) =>
+        {
+            engine.UndoNewVoice(id, voiceId);
+            return Results.NoContent();
+        });
+        api.MapPost("/projects/{id:guid}/voices/new/aside", (Guid id, NewVoiceSetAsideRequest request) =>
+        {
+            engine.SetAsideNewVoice(id, request);
+            return Results.NoContent();
+        });
 
         // S5: extraction and the Library.
         api.MapGet("/projects/{id:guid}/extraction", (Guid id) => engine.GetExtraction(id));

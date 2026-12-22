@@ -12,7 +12,7 @@ import { useConfirm } from '../confirm';
 import { initials, percent as percentText } from '../display';
 import {
   ErrorCodes, ProcessingLimits, VoiceStrictnessSteps, type AnsweredItemDto, type MomentVideoDto, type PhraseDto, type PhraseLabelKind,
-  type MomentPhrasesDto, type ProjectVoicesDto, type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto,
+  type MomentPhrasesDto, type NewVoiceDto, type ProjectVoicesDto, type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto,
 } from '../generated/contracts';
 import { errorHelp, errorTitle, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
@@ -23,7 +23,7 @@ import type { ProjectVoices } from './model';
 import { duration, matchStep, nameError, seconds, stepLabel, stepLower, voiceError, isNameError, type Step } from './text';
 import { VoiceNameDialog } from './VoiceNameDialog';
 
-type Kind = 'pool' | 'character' | 'question';
+type Kind = 'pool' | 'character' | 'question' | 'newVoice';
 type Selection = { kind: Kind; id: string };
 
 const PoolId = '';
@@ -50,6 +50,7 @@ type Context = {
 function exists(data: ProjectVoicesDto, selection: Selection): boolean {
   if (selection.kind === 'character') return data.voices.some(v => v.id === selection.id);
   if (selection.kind === 'question') return data.questions.some(q => q.itemId === selection.id);
+  if (selection.kind === 'newVoice') return (data.newVoices ?? []).some(n => n.id === selection.id);
   return true;
 }
 
@@ -73,6 +74,8 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   const [dialog, setDialog] = useState<{ rename: VoiceDto | null } | null>(null);
   const [confirmDialog, ask] = useConfirm();
   const [origins, setOrigins] = useState<Record<string, string>>({});
+  // D278 (226): a possible new character just named, with «Deshacer».
+  const [notice, setNotice] = useState<{ voiceId: string; text: string } | null>(null);
 
   // ------------------------------------------------------------------ playback (D89, D94)
   const player = useRef<PcmPlayer | null>(null);
@@ -186,6 +189,28 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
     setSelection(null);
     await refresh();
   };
+  // D278 (225 A2): a voice I keep saying «No» to, named (its «No» become references), undone or set aside.
+  const nameNewVoice = async (offer: NewVoiceDto, voiceId: string | null, newName: string | null) => {
+    const named = await api.nameNewVoice(projectId, offer.phraseIds, voiceId, newName);
+    setNotice({
+      voiceId: named.id,
+      text: voiceId === null ? plural('Voices.NewVoice.Created', offer.phraseIds.length, { name: named.name })
+        : plural('Voices.NewVoice.Added', offer.phraseIds.length, { name: named.name }),
+    });
+    wanted.current = { kind: 'character', id: named.id };
+    await refresh();
+  };
+  const undoNewVoice = async (voiceId: string) => {
+    try { await api.undoNewVoice(projectId, voiceId); } catch (failure) { shell.showError(failure); }
+    setNotice(null);
+    setSelection(null);
+    await refresh();
+  };
+  const setAsideNewVoice = async (offer: NewVoiceDto) => {
+    await api.setAsideNewVoice(projectId, offer.phraseIds);
+    setSelection(null);
+    await refresh();
+  };
 
   // ------------------------------------------------------------------ the left panel's entries
   const entryLine = (s: Selection): string => {
@@ -202,11 +227,16 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
       const question = data.questions.find(q => q.itemId === s.id);
       return question ? tf('Voices.Question.Line', { kind: kindText(question) }) : '';
     }
+    if (s.kind === 'newVoice') {
+      const offer = (data.newVoices ?? []).find(n => n.id === s.id);
+      return offer ? tf('Voices.NewVoice.Line', { answers: plural('Voices.NewVoice.Answers', offer.phraseIds.length), files: plural('Voices.NewVoice.Files', offer.items) }) : '';
+    }
     const files = plural('Voices.Pool.Files', data.itemsPrepared);
     return data.pool.length === 0 ? files : tf('Voices.Pool.Entry', { assigned: data.poolAssigned, total: data.pool.length, files });
   };
   const entryState = (s: Selection): [string, string] => {
     if (s.kind === 'question') return [t('Voices.Question.State'), 'var(--warning)'];
+    if (s.kind === 'newVoice') return [t('Voices.NewVoice.State'), 'var(--warning)'];
     if (s.kind === 'pool') return ['', 'var(--warning)'];
     const voice = data.voices.find(v => v.id === s.id);
     switch (voice?.state) {
@@ -222,10 +252,11 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
     const [state, color] = entryState(s);
     return (
       <button type="button" key={s.kind + s.id} className={'voice-entry' + (on ? ' on' : '')} aria-pressed={on} onClick={() => choose(s)}
-        data-testid={s.kind === 'character' ? 'VoiceEntry' : s.kind === 'question' ? 'QuestionEntry' : 'PoolEntry'}>
+        data-testid={s.kind === 'character' ? 'VoiceEntry' : s.kind === 'question' ? 'QuestionEntry' : s.kind === 'newVoice' ? 'NewVoiceEntry' : 'PoolEntry'}>
         {s.kind === 'character'
           ? <span className="voice-avatar">{initials(title)}</span>
-          : <span className="voice-avatar dashed"><Icon name={s.kind === 'question' ? 'mic' : 'wave'} size={16} color="var(--accent)" /></span>}
+          : <span className="voice-avatar dashed"><Icon name={s.kind === 'question' ? 'mic' : s.kind === 'newVoice' ? 'voiceQuestion' : 'wave'} size={16}
+            color={s.kind === 'newVoice' ? 'var(--warning)' : 'var(--accent)'} /></span>}
         <span className="grow">
           <span className="strong ellipsis" style={{ display: 'block', fontSize: 15 }}>{title}</span>
           <span className="secondary" style={{ display: 'block', fontSize: 13, marginTop: 2 }}>{entryLine(s)}</span>
@@ -235,7 +266,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
     );
   };
 
-  const isQuestion = current.kind === 'question';
+  const isQuestion = current.kind === 'question' || current.kind === 'newVoice';
   return (
     <div className="voices" data-testid="VoicesTab">
       <div className="panel voices-list" data-testid="VoicesList">
@@ -253,14 +284,24 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
           <div className="voices-eyebrow">{t('Voices.Pending')}</div>
           <div data-testid="VoicesPending">
             {entry({ kind: 'pool', id: PoolId }, t('Voices.Pool.Title'))}
+            {(data.newVoices ?? []).map(n => entry({ kind: 'newVoice', id: n.id }, t('Voices.NewVoice.EntryTitle')))}
             {data.questions.map(q => entry({ kind: 'question', id: q.itemId }, q.itemName))}
           </div>
         </div>
       </div>
 
       <div className={'panel voices-panel' + (isQuestion ? ' question' : '')} data-testid="VoicesPanel">
-        {(!data.modelsReady || data.restartedItem !== null) && (
+        {(!data.modelsReady || data.restartedItem !== null || notice !== null) && (
           <div className="stack" style={{ gap: 4, padding: '18px 24px 0 22px' }}>
+            {notice !== null && (
+              <div className="banner info" data-testid="NewVoiceNotice">
+                <Icon name="check" size={16} color="var(--active)" />
+                <div className="grow">
+                  <span className="strong">{notice.text}</span>
+                  {' · '}<Button kind="link" onClick={() => void undoNewVoice(notice.voiceId)} testId="NewVoiceUndo">{t('Voices.Deck.Undo')}</Button>
+                </div>
+              </div>
+            )}
             {!data.modelsReady && (
               <div className="banner warn" data-testid="VoicesModelsMissing">
                 <Icon name="alert" size={18} color="var(--warning)" />
@@ -292,6 +333,10 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
         {current.kind === 'question' && (() => {
           const question = data.questions.find(q => q.itemId === current.id)!;
           return <QuestionPanel key={current.id} ctx={ctx} question={question} onAnswer={answer} onDecline={decline} />;
+        })()}
+        {current.kind === 'newVoice' && (() => {
+          const offer = (data.newVoices ?? []).find(n => n.id === current.id)!;
+          return <NewVoicePanel key={current.id} ctx={ctx} offer={offer} onName={nameNewVoice} onSetAside={setAsideNewVoice} />;
         })()}
       </div>
       {dialog && (
@@ -1249,6 +1294,212 @@ function QuestionPanel({ ctx, question, onAnswer, onDecline }: {
       </div>
       {message && <div className="error-text" role="alert" style={{ marginTop: 8 }} data-testid="QuestionError">{message}</div>}
       <div className="small muted" style={{ fontSize: 13, marginTop: 14 }}>{t('Voices.Question.Hint')}</div>
+    </div>
+  );
+}
+
+// ==================================================================== a voice I keep saying «No» to (D278, 225 A2)
+
+/** «Posible personaje nuevo»: a voice I said «No» to at least three times in two files. Its phrases with the moment's video, as the deck
+ * shows a card (163 A, D224): ▶ on one shows it in the video. Then a name for it («Crear personaje con estas N frases», or a character's
+ * name to add them to it) or «No me interesa». The Desktop's NewVoicePanel one to one. */
+function NewVoicePanel({ ctx, offer, onName, onSetAside }: {
+  ctx: Context; offer: NewVoiceDto;
+  onName: (offer: NewVoiceDto, voiceId: string | null, newName: string | null) => Promise<void>; onSetAside: (offer: NewVoiceDto) => Promise<void>;
+}) {
+  const { projectId, data } = ctx;
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [shown, setShown] = useState<PhraseDto | null>(offer.phrases[0] ?? null);
+  const [moment, setMoment] = useState<Moment | null>(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const pendingPlay = useRef<number | null>(null);
+  const run = useRef(0);
+
+  // The shown phrase's moment, cut (or found) and paused at its start.
+  const shownId = shown?.id ?? null;
+  useEffect(() => {
+    videoRef.current?.pause();
+    setOpenError(null);
+    if (!shown) return;
+    const at = ++run.current;
+    setMoment({ phrase: shown, info: null, loading: true, failure: null, playerFailed: false, positionMs: 0 });
+    api.momentVideo(projectId, shown.itemId, shown.startMs, shown.endMs).then(info => {
+      if (at === run.current) setMoment({ phrase: shown, info, loading: false, failure: null, playerFailed: false, positionMs: 0 });
+    }, failure => {
+      if (at === run.current) setMoment({ phrase: shown, info: null, loading: false, failure, playerFailed: false, positionMs: 0 });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownId, projectId]);
+  useEffect(() => () => { run.current++; videoRef.current?.pause(); }, []);
+
+  const info = moment?.info ?? null;
+  const showVideo = info !== null && !moment!.playerFailed;
+  const src = info ? api.momentVideoUrl(projectId, info.itemId, info.phraseStartMs, info.phraseEndMs) : null;
+  const windowMs = info ? Math.max(1, info.windowEndMs - info.windowStartMs) : 1;
+  const pct = (ms: number) => `${Math.min(100, Math.max(0, (100 * ms) / windowMs))}%`;
+  const playFrom = (ms: number) => {
+    const element = videoRef.current;
+    if (!element) return;
+    element.currentTime = Math.min(windowMs, Math.max(0, ms)) / 1000;
+    void element.play().catch(() => {});
+  };
+  // ▶ on a phrase: it goes to the video and plays from its start (its audio when there is no video).
+  const playPhrase = (phrase: PhraseDto) => {
+    if (phrase.id !== shownId) { pendingPlay.current = 0; setShown(phrase); return; }
+    if (showVideo && info) playFrom(phrase.startMs - info.windowStartMs);
+    else if (!moment?.loading) ctx.toggle(phrase);
+  };
+  // A phrase chosen with ▶ plays once its moment is ready.
+  useEffect(() => {
+    if (pendingPlay.current === null || !moment || moment.loading || !shown) return;
+    pendingPlay.current = null;
+    if (showVideo && info) window.setTimeout(() => playFrom(shown.startMs - info.windowStartMs), 0);
+    else ctx.toggle(shown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moment]);
+  const playPause = () => {
+    const element = videoRef.current;
+    if (!showVideo || !element) { if (shown) ctx.toggle(shown); return; }
+    if (!element.paused) { element.pause(); return; }
+    playFrom(element.ended || element.currentTime * 1000 >= windowMs - 50 ? 0 : element.currentTime * 1000);
+  };
+  const failure = moment?.failure ?? null;
+  const code = failure instanceof ApiError ? failure.code : ErrorCodes.Unexpected;
+  const args = failure instanceof ApiError ? failure.args : {};
+  const canOpen = info !== null || code === ErrorCodes.VoiceVideoNone && failure !== null;
+  const open = async () => {
+    if (!shown) return;
+    setOpenError(null);
+    try { await api.openOriginal(projectId, shown.itemId); } catch (problem) { setOpenError(voiceError(problem)); }
+  };
+
+  // Every «No» was said on one character's suggestions: the title names that character.
+  const notOf = offer.listed === 0 && offer.notOf.length === 1 ? data.voices.find(v => v.id === offer.notOf[0]) ?? null : null;
+  const count = offer.phraseIds.length;
+  const files = plural('Voices.NewVoice.Files', offer.items);
+  const more = Math.max(0, count - offer.phrases.length);
+  const trimmed = name.trim();
+  const existing = data.voices.find(v => v.name.toLowerCase() === trimmed.toLowerCase()) ?? null;
+  const create = async () => {
+    if (busy || trimmed.length === 0) return;
+    setBusy(true);
+    setError(null);
+    try { await onName(offer, existing?.id ?? null, existing ? null : trimmed); } catch (problem) { setError(problem); } finally { setBusy(false); }
+  };
+  const aside = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try { await onSetAside(offer); } catch (problem) { setError(problem); } finally { setBusy(false); }
+  };
+  const message = error === null ? null : isNameError(error) ? nameError(error) : voiceError(error);
+  return (
+    <div className="voices-scroll" data-testid="VoicesNewVoice">
+      <div className="row" style={{ gap: 10 }}>
+        <Icon name="voiceQuestion" size={18} color="var(--accent)" />
+        <span className="eyebrow accent">{t('Voices.NewVoice.Eyebrow')}</span>
+      </div>
+      <div className="section-title" style={{ fontSize: 26, marginTop: 14 }} data-testid="VoicesPanelTitle">
+        {notOf ? plural('Voices.NewVoice.TitleNotOf', count, { name: notOf.name }) : plural('Voices.NewVoice.Title', count)}
+      </div>
+      <div className="secondary" style={{ fontSize: 13, margin: '6px 0 16px' }}>
+        {notOf ? tf('Voices.NewVoice.TextNotOf', { files, name: notOf.name }) : tf('Voices.NewVoice.Text', { files })}
+      </div>
+      <div className="deck-body" style={{ marginTop: 0 }}>
+        <div className="deck-left">
+          <div className="moment-frame">
+            {src && (
+              <video ref={videoRef} src={src} preload="auto" playsInline data-testid="NewVoiceVideo" style={{ display: showVideo ? 'block' : 'none' }}
+                onPlay={() => { ctx.stopAudio(); setVideoPlaying(true); }} onPause={() => setVideoPlaying(false)} onEnded={() => setVideoPlaying(false)}
+                onTimeUpdate={e => { const ms = e.currentTarget.currentTime * 1000; setMoment(m => m ? { ...m, positionMs: ms } : m); }}
+                onError={() => { setVideoPlaying(false); setMoment(m => m ? { ...m, playerFailed: true } : m); }} />
+            )}
+            {showVideo && shown && <div className="moment-subtitle">{tf('Voices.Quote', { text: shown.text.trim() })}</div>}
+            {!showVideo && (
+              <div className="moment-note">
+                <Icon name="film" size={28} color="var(--muted)" />
+                {moment?.loading && <div className="small secondary">{t('Voices.Moment.Loading')}</div>}
+                {moment?.playerFailed && <div className="strong">{t('Voices.Moment.PlayerFailed')}</div>}
+                {failure !== null && (
+                  <div>
+                    <div className="strong">{errorTitle(code, args)}</div>
+                    <div className="small secondary" style={{ marginTop: 4 }}>{errorHelp(code, args)}</div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          {info && (
+            <div className="moment-bar" style={{ marginTop: 10 }}>
+              <i className="moment-phrase" style={{ left: pct(info.phraseStartMs - info.windowStartMs), width: pct(info.phraseEndMs - info.phraseStartMs) }} />
+              <i className="moment-played" style={{ width: pct(moment!.positionMs) }} />
+            </div>
+          )}
+          <div className="row" style={{ gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+            <Button kind="primary" icon={videoPlaying ? 'pause' : 'play'} onClick={playPause} disabled={!shown} testId="NewVoicePlayPause">
+              {t(videoPlaying ? 'Voices.Moment.Pause' : 'Voices.Moment.Play')}
+            </Button>
+            <Button icon="undo" onClick={() => shown && playPhrase(shown)} disabled={!shown} testId="NewVoiceRepeat">{t('Voices.NewVoice.Repeat')}</Button>
+            <Button icon="external" disabled={!canOpen} title={shown ? tf('Voices.Moment.OpenHint', { time: clock(shown.startMs) }) : undefined} testId="NewVoiceOpen"
+              onClick={() => void open()}>{t('Voices.Moment.Open')}</Button>
+          </div>
+          {shown && (
+            <div className="secondary ellipsis" style={{ fontSize: 13, marginTop: 10 }}>{tf('Voices.Moment.Where', { item: shown.itemName, time: clock(shown.startMs) })}</div>
+          )}
+          {openError && <div className="error-text" role="alert" style={{ marginTop: 6 }}>{openError}</div>}
+        </div>
+        <div className="deck-right" data-testid="NewVoicePhrases">
+          <div className="spread" style={{ marginBottom: 10 }}>
+            <span className="strong">{t('Voices.NewVoice.Phrases')}</span>
+            <span className="small secondary">{t('Voices.NewVoice.PhrasesHint')}</span>
+          </div>
+          {offer.phrases.map(phrase => {
+            const on = phrase.id === shownId;
+            return (
+              <div key={phrase.id} className={'phrase-row' + (on ? ' deck-card' : ' surface')} data-testid="NewVoicePhrase" data-phrase={phrase.id}>
+                <div className="phrase-head">
+                  <button type="button" className="phrase-play" onClick={() => playPhrase(phrase)} title={t('Voices.Moment.Phrases.Play')}
+                    aria-label={t('Voices.Moment.Phrases.Play')} data-testid="PhrasePlay">
+                    <Icon name="play" size={12} />
+                  </button>
+                  <div className="grow">
+                    <div className="spread" style={{ alignItems: 'flex-start', gap: 10 }}>
+                      <div className="strong" style={{ fontSize: 15 }} data-testid="PhraseText">{tf('Voices.Quote', { text: phrase.text.trim() })}</div>
+                      {on && <span className="small" style={{ color: 'var(--accent)', flex: 'none' }}>{t('Voices.NewVoice.InVideo')}</span>}
+                    </div>
+                    <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>
+                      {tf('Voices.Meta', { item: phrase.itemName, time: clock(phrase.startMs), length: seconds(phrase.endMs - phrase.startMs) })}
+                    </div>
+                  </div>
+                </div>
+                <PlayError ctx={ctx} phrase={phrase} />
+              </div>
+            );
+          })}
+          {more > 0 && <div className="small secondary" style={{ fontSize: 13, margin: '0 4px' }}>{plural('Voices.NewVoice.More', more)}</div>}
+          <div className="section-title" style={{ margin: '16px 0 10px' }}>{t('Voices.NewVoice.Ask')}</div>
+          <input className={'field' + (isNameError(error) ? ' invalid' : '')} style={{ width: '100%' }} value={name} maxLength={40}
+            list={data.voices.length > 0 ? 'new-voice-names' : undefined} placeholder={t('Voices.NameDialog.Name')} aria-label={t('Voices.NameDialog.Name')}
+            onChange={e => { setName(e.target.value); setError(null); }}
+            onKeyDown={e => {
+              if (e.key === 'Enter') { e.preventDefault(); void create(); }
+              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); }
+            }} data-testid="NewVoiceName" />
+          {data.voices.length > 0 && <datalist id="new-voice-names">{data.voices.map(v => <option key={v.id} value={v.name} />)}</datalist>}
+          <div className="row" style={{ gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
+            <Button kind="primary" icon="check" onClick={() => void create()} disabled={busy || trimmed.length === 0} testId="NewVoiceCreate">
+              {existing ? plural('Voices.NewVoice.AddTo', count, { name: existing.name }) : plural('Voices.NewVoice.Create', count)}
+            </Button>
+            <Button onClick={() => void aside()} disabled={busy} testId="NewVoiceAside">{t('Voices.NewVoice.Aside')}</Button>
+          </div>
+          {message && <div className="error-text" role="alert" style={{ marginTop: 8 }} data-testid="NewVoiceError">{message}</div>}
+          <div className="small muted" style={{ fontSize: 13, marginTop: 10 }}>{t('Voices.NewVoice.Hint')}</div>
+        </div>
+      </div>
     </div>
   );
 }

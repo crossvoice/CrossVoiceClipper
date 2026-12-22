@@ -17,7 +17,7 @@ namespace CrossVoiceClipper.Tests;
 /// references, the single-voice question and files nobody recognizes; characters and their strictness;
 /// the migrations; the inference supervisor against a fake process that crashes; the API; and the
 /// graphics card choice.</summary>
-static class VoiceTests
+static partial class VoiceTests
 {
     // ------------------------------------------------------------------ fakes
 
@@ -93,9 +93,20 @@ static class VoiceTests
             return Task.FromResult(vectors);
         }
 
-        /// <summary>A voice's fingerprint: a fixed direction per voice plus a little noise per phrase.</summary>
+        /// <summary>A voice's fingerprint: a fixed direction per voice plus a little noise per phrase. D278: «A*B» is one actor's other
+        /// voice, A's direction blended with B's, so it resembles A without being A.</summary>
         public static float[] Voice(string voice, int seed, double noise = 0.45)
         {
+            if (voice.Split('*') is [var first, var second])
+            {
+                var a = Voice(first, 0, 0);
+                var b = Voice(second, 0, 0);
+                var noiseRandom = new Random(seed * 7919 + voice.Length);
+                var blend = new float[a.Length];
+                for (var i = 0; i < blend.Length; i++)
+                    blend[i] = (float)((0.35 * a[i] + 0.94 * b[i]) * Math.Sqrt(a.Length) + noise * Gaussian(noiseRandom));
+                return VoiceMath.Normalize(blend);
+            }
             var baseRandom = new Random(voice.Aggregate(17, (h, c) => h * 31 + c));
             var phraseRandom = new Random(seed * 7919 + voice.Length);
             var vector = new float[192];
@@ -213,6 +224,13 @@ static class VoiceTests
             Engine.ShutdownAsync().Wait(TimeSpan.FromSeconds(10));
             Temp.Dispose();
         }
+    }
+
+    /// <summary>Who says a scripted phrase («line 3 said by Cara.» → Cara).</summary>
+    internal static string Speaker(PhraseDto phrase)
+    {
+        var text = phrase.Text.TrimEnd('.');
+        return text[(text.LastIndexOf("said by ", StringComparison.Ordinal) + "said by ".Length)..];
     }
 
     /// <summary>Confirms the first <paramref name="count"/> unlabeled pool samples of <paramref name="voice"/>
@@ -552,7 +570,10 @@ static class VoiceTests
             w.WaitPrepared(2);
             var voices = w.Voices();
             Assert.Equal(24, voices.Pool.Count, "24 samples");
-            Assert.True(voices.Pool.Take(2).Select(p => p.SourceId).Distinct().Count() == 2, "the files take turns");
+            // D278: the files take turns, but a sample waits rather than follow its own voice (Mando opens both files).
+            Assert.True(voices.Pool.Take(3).Select(p => p.SourceId).Distinct().Count() == 2, "the files take turns");
+            Assert.True(voices.Pool.Zip(voices.Pool.Skip(1)).All(x => Speaker(x.First) != Speaker(x.Second)),
+                "never the same voice twice in a row: " + string.Join(", ", voices.Pool.Select(Speaker)));
             Assert.True(voices.PoolMore > 0 && voices.PoolItems == 2, "more to bring");
             Assert.Equal(34, w.Voices(34).Pool.Count, "«Otras 10»");
             w.Preparer.Gate = new TaskCompletionSource();

@@ -251,7 +251,7 @@ public sealed class PhrasePlayer
     public void Close() => Stop();
 }
 
-public enum VoiceEntryKind { Character, Pool, Question }
+public enum VoiceEntryKind { Character, Pool, Question, NewVoice }
 
 /// <summary>What is selected in the Voices tab's left panel.</summary>
 public readonly record struct VoiceSelection(VoiceEntryKind Kind, Guid Id);
@@ -266,19 +266,21 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
     ProjectVoicesDto? Data => owner.Data;
     VoiceDto? Voice => Data?.Voices.FirstOrDefault(v => v.Id == id);
     SingleVoiceQuestionDto? Question => Data?.Questions.FirstOrDefault(q => q.ItemId == id);
+    NewVoiceDto? NewVoice => Data?.NewVoices?.FirstOrDefault(n => n.Id == id);
     int Min => Data?.MinReferences ?? 3;
 
     public bool IsCharacter => kind == VoiceEntryKind.Character;
     public string Initials => Voice is { } voice ? Display.Initials(voice.Name) : "";
 
-    public Geometry Icon => kind == VoiceEntryKind.Question ? Icons.Mic : Icons.Wave;
+    public Geometry Icon => kind switch { VoiceEntryKind.Question => Icons.Mic, VoiceEntryKind.NewVoice => Icons.VoiceQuestion, _ => Icons.Wave };
 
-    public Brush IconBrush => VoiceText.BrushOf("Clipper.Accent");
+    public Brush IconBrush => VoiceText.BrushOf(kind == VoiceEntryKind.NewVoice ? "Clipper.Warning" : "Clipper.Accent");
 
     public string Title => kind switch
     {
         VoiceEntryKind.Character => Voice?.Name ?? "",
         VoiceEntryKind.Question => Question?.ItemName ?? "",
+        VoiceEntryKind.NewVoice => Loc.Text("Voices.NewVoice.EntryTitle"),
         _ => Loc.Text("Voices.Pool.Title"),
     };
 
@@ -297,6 +299,9 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
                     return Loc.Format("Voices.Join", ("first", count), ("second", second));
                 case VoiceEntryKind.Question when Question is { } question:
                     return Loc.Format("Voices.Question.Line", ("kind", owner.KindText(question)));
+                case VoiceEntryKind.NewVoice when NewVoice is { } voice:
+                    return Loc.Format("Voices.NewVoice.Line", ("answers", Loc.Plural("Voices.NewVoice.Answers", voice.PhraseIds.Count)),
+                        ("files", Loc.Plural("Voices.NewVoice.Files", voice.Items)));
                 case VoiceEntryKind.Pool when Data is { } data:
                     var files = Loc.Plural("Voices.Pool.Files", data.ItemsPrepared);
                     return data.Pool.Count == 0 ? files
@@ -319,6 +324,7 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
             _ => "",
         },
         VoiceEntryKind.Question => Loc.Text("Voices.Question.State"),
+        VoiceEntryKind.NewVoice => Loc.Text("Voices.NewVoice.State"),
         _ => "",
     };
 
@@ -1139,16 +1145,19 @@ public sealed class VoicesViewModel : ObservableObject
         private set
         {
             var old = Deck;
+            var oldVoice = _panel as NewVoicePanel;
             if (!Set(ref _panel, value)) return;
             Player.Stop();
             old?.Close();
+            oldVoice?.Close();
             Raise(nameof(IsQuestion));
             Raise(nameof(MeterPanel));
             Raise(nameof(HasMeter));
         }
     }
 
-    public bool IsQuestion => Panel is QuestionPanel;
+    /// <summary>The question's card fills the panel (52 A), and so does a possible new character's (225 A2).</summary>
+    public bool IsQuestion => Panel is QuestionPanel or NewVoicePanel;
     public bool Loaded => _data is not null;
     public bool HasCharacters => _data is { Voices.Count: > 0 };
     public string NoCharactersText => Loc.Text(_data is { Questions.Count: > 0 } ? "Voices.NoCharactersQuestion" : "Voices.NoCharacters");
@@ -1210,6 +1219,7 @@ public sealed class VoicesViewModel : ObservableObject
     {
         VoiceEntryKind.Character => data.Voices.Any(v => v.Id == selection.Id),
         VoiceEntryKind.Question => data.Questions.Any(q => q.ItemId == selection.Id),
+        VoiceEntryKind.NewVoice => data.NewVoices?.Any(n => n.Id == selection.Id) == true,
         _ => true,
     };
 
@@ -1282,6 +1292,8 @@ public sealed class VoicesViewModel : ObservableObject
         if (_data is null) return;
         ListSync.Sync(Characters, _data.Voices, e => e.Id, v => v.Id, v => new VoiceEntry(this, VoiceEntryKind.Character, v.Id), (e, _) => e.Refresh());
         var pending = new List<VoiceSelection> { new(VoiceEntryKind.Pool, Guid.Empty) };
+        // D278 (225 A2): the voices I keep saying «No» to, under «Muestras por asignar».
+        pending.AddRange((_data.NewVoices ?? []).Select(n => new VoiceSelection(VoiceEntryKind.NewVoice, n.Id)));
         pending.AddRange(_data.Questions.Select(q => new VoiceSelection(VoiceEntryKind.Question, q.ItemId)));
         ListSync.Sync(Pending, pending, e => new VoiceSelection(e.Kind, e.Id), p => p, p => new VoiceEntry(this, p.Kind, p.Id), (e, _) => e.Refresh());
         if (_wantedName is { } name && _data.Voices.FirstOrDefault(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase)) is { } named)
@@ -1317,6 +1329,11 @@ public sealed class VoicesViewModel : ObservableObject
                 if (Panel is QuestionPanel asking && asking.ItemId == selection.Id) asking.Update(question);
                 else Panel = new QuestionPanel(this, question);
                 break;
+            case VoiceEntryKind.NewVoice:
+                var voice = _data.NewVoices!.First(n => n.Id == selection.Id);
+                if (Panel is NewVoicePanel offered && offered.Id == selection.Id) offered.Update(voice);
+                else Panel = new NewVoicePanel(this, voice);
+                break;
             default:
                 if (Panel is PoolPanel pool) pool.Update();
                 else Panel = new PoolPanel(this);
@@ -1340,6 +1357,8 @@ public sealed class VoicesViewModel : ObservableObject
     {
         Player.Close();
         Deck?.Close();
+        (Panel as NewVoicePanel)?.Close();
+        Notice = null;
     }
 
     /// <summary>▶ on a row: its audio; ■ stops it.</summary>
@@ -1418,6 +1437,48 @@ public sealed class VoicesViewModel : ObservableObject
     public async Task DeclineAsync(Guid itemId)
     {
         await _shell.Client.DeclineSingleVoiceAsync(ProjectId, itemId);
+        _selection = null;
+        await RefreshAsync();
+    }
+
+    // ------------------------------------------------------------------ D278: a voice I keep saying «No» to (225 A2, 226)
+
+    NewVoiceNotice? _notice;
+
+    /// <summary>«X creado con sus N frases como referencias · Deshacer», after a possible new character was named.</summary>
+    public NewVoiceNotice? Notice
+    {
+        get => _notice;
+        private set { Set(ref _notice, value); Raise(nameof(HasNotice)); }
+    }
+
+    public bool HasNotice => _notice is not null;
+
+    /// <summary>Its «No» become the references of a new character, or of the one named; that character is shown next.</summary>
+    public async Task NameNewVoiceAsync(NewVoiceDto voice, Guid? voiceId, string? newName)
+    {
+        var named = await _shell.Client.NameNewVoiceAsync(ProjectId, new NewVoiceNameRequest(voice.PhraseIds, voiceId, newName));
+        Notice = new NewVoiceNotice(this, named.Id, voiceId is null
+            ? Loc.Plural("Voices.NewVoice.Created", voice.PhraseIds.Count, ("name", named.Name))
+            : Loc.Plural("Voices.NewVoice.Added", voice.PhraseIds.Count, ("name", named.Name)));
+        _wanted = new VoiceSelection(VoiceEntryKind.Character, named.Id);
+        await RefreshAsync();
+    }
+
+    /// <summary>«Deshacer»: its «No» come back, and the character goes when the naming created it.</summary>
+    public async Task UndoNewVoiceAsync(Guid voiceId)
+    {
+        try { await _shell.Client.UndoNewVoiceAsync(ProjectId, voiceId); }
+        catch (HostApiException ex) { _shell.ShowError(ex); }
+        Notice = null;
+        _selection = null;
+        await RefreshAsync();
+    }
+
+    /// <summary>«No me interesa»: the voice is not offered again with these «No».</summary>
+    public async Task SetAsideNewVoiceAsync(NewVoiceDto voice)
+    {
+        await _shell.Client.SetAsideNewVoiceAsync(ProjectId, voice.PhraseIds);
         _selection = null;
         await RefreshAsync();
     }

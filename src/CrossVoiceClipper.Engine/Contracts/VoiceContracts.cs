@@ -117,7 +117,15 @@ public sealed record ProjectVoicesDto(
     bool ModelsReady,
     int MinReferences,
     // The file being prepared again because the audio engine closed during its first attempt (sheet case 3).
-    string? RestartedItem = null);
+    string? RestartedItem = null,
+    // D278: voices I said «No» to several times, offered as possible new characters.
+    IReadOnlyList<NewVoiceDto>? NewVoices = null);
+
+/// <summary>D278: a voice I said «No» to at least three times, in at least two files, offered once as a possible new character.
+/// <c>Id</c> names it while its first «No» stays one of it; <c>PhraseIds</c> are all its «No» answers; <c>Phrases</c> the few to listen to,
+/// the most typical first; <c>NotOf</c> the characters on whose suggestions some of those «No» were given; <c>Listed</c> how many were
+/// «No es de la lista» in «Muestras por asignar».</summary>
+public sealed record NewVoiceDto(Guid Id, IReadOnlyList<string> PhraseIds, int Items, IReadOnlyList<PhraseDto> Phrases, IReadOnlyList<Guid> NotOf, int Listed);
 
 /// <summary>How much of the project a strictness recognizes for one character (D87 point 8).</summary>
 public sealed record VoiceCountDto(int Phrases, long SpeechMs, int Items, int Doubtful);
@@ -141,6 +149,10 @@ public sealed record VoiceStrictnessRequest(double? MinSimilarity, double? Margi
 public sealed record PhraseLabelRequest(PhraseLabelKind? Kind, Guid? VoiceId, string? NewVoiceName);
 /// <summary>«Sí, todo es de X» (D85), with an existing character or a new name; both null remove the answer.</summary>
 public sealed record SourceAnswerRequest(Guid? VoiceId, string? NewVoiceName);
+/// <summary>D278: a possible new character named (a new name, or an existing character): its «No» answers become its references.</summary>
+public sealed record NewVoiceNameRequest(IReadOnlyList<string> PhraseIds, Guid? VoiceId, string? NewVoiceName);
+/// <summary>D278: «No me interesa» on a possible new character: those «No» answers are not offered again.</summary>
+public sealed record NewVoiceSetAsideRequest(IReadOnlyList<string> PhraseIds);
 
 /// <summary>N2 (163 A): «Vídeo del momento», a phrase from <see cref="MomentRules.ContextMs"/> before to as much after, cut from the
 /// original file into a small MP4 the Voices tab plays. <c>VideoPath</c> is that MP4 on this PC; the web client plays it from the Host's

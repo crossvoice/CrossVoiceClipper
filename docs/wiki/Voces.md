@@ -38,9 +38,21 @@ Para responder a una frase:
 
 Responder nunca cambia la tarjeta. **Confirmar y siguiente** (o Intro) pasa a la muestra siguiente, con su vídeo ya preparado. **Saltar** y **Anterior** se mueven sin responder, y **Deshacer** revierte tu última respuesta.
 
+Las muestras llegan en un orden que aprende de tus respuestas: primero, las voces que tus respuestas aún no conocen; después, las que se parecen a frases que ya contestaste, de un personaje que ya se reconoce o a las que dijiste **No es de la lista**. Nunca salen dos seguidas de la misma voz si otra puede ir en medio. Así encuentras antes los personajes que te faltan.
+
 Cada frase que confirmas se convierte en una **referencia** de ese personaje. Un personaje se reconoce a partir de **3 referencias**; con 5 variadas o más, mejor. Mientras le falten, sus frases no se reconocen ni se extraen como suyas.
 
 Las voces confirmadas se reconocen en todas las fuentes del proyecto, también en las que añadas después. Las voces no se comparten entre proyectos.
+
+## Una voz que sigues rechazando
+
+Cuando dices **No es de la lista**, o **No** en las sugerencias de un personaje, al menos tres veces y en dos archivos o más a frases que suenan a la misma voz, Clipper te la ofrece una vez en **POR CONFIRMAR** como **Una voz que sigues rechazando**. Suele ser un personaje que aún no has creado, o el mismo actor poniendo voz a otro personaje.
+
+1. Escucha sus frases: ▶ en una la muestra en el vídeo del momento, como en las muestras.
+2. Si es un personaje que quieres, escribe su nombre en **Nombre del personaje** y pulsa **Crear personaje con estas 7 frases**: esas frases pasan a ser sus referencias y el personaje ya se reconoce. Con el nombre de un personaje que ya existe, sus frases se añaden a ese personaje.
+3. Si no te interesa, pulsa **No me interesa**: sus frases siguen como **No es de la lista** y no te la vuelve a ofrecer, salvo que le digas **No** tres veces más.
+
+Después de crear el personaje, **Deshacer** devuelve sus frases a como estaban.
 
 ## Añadir un personaje
 
@@ -61,6 +73,8 @@ En cuanto un personaje se reconoce, su página te va sugiriendo frases que puede
 
 Después pulsa **Confirmar y siguiente**. **Deshacer** revierte tu última respuesta. Clipper aprende de cada respuesta, así que unos minutos aquí son más clips que luego se publican solos.
 
+Cuando dices **No** a una sugerencia, las frases que suenan igual dejan de sugerirse a ese personaje, para que no te proponga una y otra vez la misma voz (pasa cuando un actor pone voz a varios personajes).
+
 ## La exigencia y el medidor
 
 La exigencia decide cuánto tiene que parecerse una frase a un personaje para contar como suya. Más estricta: menos frases de otra persona, pero se escapan más suyas.
@@ -80,5 +94,6 @@ Usa **Es *nombre*, con ruido** para una frase que claramente es del personaje pe
 - **Un personaje dice «Faltan muestras»**: confírmale más frases en **Muestras por asignar** hasta que tenga 3 referencias.
 - **Se reconoce a la persona equivocada**: responde **No** a sus sugerencias o fija a mano una exigencia más estricta.
 - **Se reconocen muy pocas frases**: confirma referencias más variadas (distintos tonos, frases fuertes y suaves).
+- **Te falta un personaje que suena como otro que ya tienes**: sus frases salen al final de las muestras y en las sugerencias del otro. Respóndeles **No** allí; con tres, Clipper te lo ofrece en **POR CONFIRMAR** para que le pongas nombre.
 
 *[English](Voices)*

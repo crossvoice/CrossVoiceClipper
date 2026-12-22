@@ -291,6 +291,13 @@ public sealed class HostClient : IDisposable
         Send<object>(HttpMethod.Put, $"api/projects/{id:D}/sources/items/{itemId:D}/answer", request, ct);
     public Task DeclineSingleVoiceAsync(Guid id, Guid itemId, CancellationToken ct = default) =>
         Send<object>(HttpMethod.Post, $"api/projects/{id:D}/sources/items/{itemId:D}/decline-single", null, ct);
+    /// <summary>D278 (225 A2): a voice I keep saying «No» to, named, undone or set aside.</summary>
+    public Task<VoiceDto> NameNewVoiceAsync(Guid id, NewVoiceNameRequest request, CancellationToken ct = default) =>
+        Send<VoiceDto>(HttpMethod.Post, $"api/projects/{id:D}/voices/new/name", request, ct);
+    public Task UndoNewVoiceAsync(Guid id, Guid voiceId, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Post, $"api/projects/{id:D}/voices/{voiceId:D}/new/undo", null, ct);
+    public Task SetAsideNewVoiceAsync(Guid id, IReadOnlyList<string> phraseIds, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Post, $"api/projects/{id:D}/voices/new/aside", new NewVoiceSetAsideRequest(phraseIds), ct);
     /// <summary>N2 (163 A): «Vídeo del momento», the phrase's moment cut from its original (the MP4 is on this PC).</summary>
     public Task<MomentVideoDto> MomentVideoAsync(Guid id, Guid itemId, long phraseStartMs, long phraseEndMs, CancellationToken ct = default) =>
         Get<MomentVideoDto>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/moment?start={phraseStartMs}&end={phraseEndMs}"), ct);

@@ -63,6 +63,24 @@ internal static class VoiceRules
     /// phrases, then phrases already attributed to it.</summary>
     public const int SuggestionLimit = 3;
     public const int AttributedLimit = 1;
+    /// <summary>D278 (<see cref="Domain.NearestAnswers"/>): my nearest answer names the voice of a phrase nobody answered when the two
+    /// fingerprints are at least <see cref="NearAnswer"/> alike; otherwise, the nearest at least <see cref="AgreeSimilarity"/> alike,
+    /// <see cref="AgreeAnswers"/> of the <see cref="NearestCount"/> nearest that agree (measured on copies of «The simpsons» and
+    /// «Futurama», 2026-12-22).</summary>
+    public const double NearAnswer = 0.5;
+    public const int NearestCount = 5;
+    public const int AgreeAnswers = 4;
+    public const double AgreeSimilarity = 0.35;
+    /// <summary>D278: two samples whose fingerprints are at least this alike count as the same voice, which never comes twice in a row
+    /// when another sample can come between.</summary>
+    public const double SameVoice = 0.5;
+    /// <summary>D278: «No» answers are one voice while their fingerprints are this alike on average (average linkage), and that voice
+    /// is offered as a possible new character from this many «No» in this many files.</summary>
+    public const double NewVoiceSimilarity = 0.5;
+    public const int NewVoiceAnswers = 3;
+    public const int NewVoiceItems = 2;
+    /// <summary>D278: a possible new character lets me hear this many of its «No», the most typical first.</summary>
+    public const int NewVoicePhrases = 6;
     /// <summary>The meter (D93) compares recognition now with recognition before the project's last answers.</summary>
     public const int LearningAnswers = 5;
     /// <summary>A sample plays a little before its start and after its end (D94, measured: speech goes on past
@@ -143,6 +161,21 @@ internal static class VoiceMath
         double sum = 0;
         for (var i = 0; i < a.Length && i < b.Length; i++) sum += a[i] * (double)b[i];
         return sum;
+    }
+
+    /// <summary>D278: <see cref="Dot"/> in single precision, several values at once: for comparing a phrase with many answers, where
+    /// the last digits never decide.</summary>
+    public static double DotFast(float[] a, float[] b)
+    {
+        var length = Math.Min(a.Length, b.Length);
+        var width = System.Numerics.Vector<float>.Count;
+        var sum = System.Numerics.Vector<float>.Zero;
+        var i = 0;
+        for (; i + width <= length; i += width)
+            sum += new System.Numerics.Vector<float>(a, i) * new System.Numerics.Vector<float>(b, i);
+        double total = System.Numerics.Vector.Sum(sum);
+        for (; i < length; i++) total += a[i] * (double)b[i];
+        return total;
     }
 
     public static float[] Normalize(float[] vector)

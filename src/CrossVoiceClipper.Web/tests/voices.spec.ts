@@ -327,6 +327,62 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
+  test(`voices (${language}): a voice I keep saying «No» to (225 A2): offered with its moment's video, named, undone, set aside`, async ({ page }) => {
+    const clipper = await startClipper('voices', language);
+    try {
+      await page.goto(clipper.launch);
+      await openVoices(page);
+      await expect(page.getByTestId('NewVoiceEntry')).toHaveCount(0);
+      // D278: three or more «No» to Greef in both episodes (the scenario gave two).
+      await page.evaluate(async () => {
+        const projects = await (await fetch('/api/projects')).json() as { id: string; name: string }[];
+        const id = projects.find(p => p.name === 'Mandalorian')!.id;
+        const voices = await (await fetch(`/api/projects/${id}/voices?pool=200`)).json() as { pool: { id: string; text: string; label: string | null }[] };
+        for (const phrase of voices.pool.filter(p => p.label === null && /Good to see you|Half up front|Take the puck/.test(p.text)))
+          await fetch(`/api/projects/${id}/phrases/${phrase.id}/label`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'Other', voiceId: null, newVoiceName: null }),
+          });
+      });
+      const entry = page.getByTestId('NewVoiceEntry');
+      await expect(entry).toHaveCount(1, { timeout: 10_000 });
+      await expect(entry).toContainText(es ? 'Una voz que sigues rechazando' : 'A voice you keep turning down');
+      await expect(entry.getByTestId('VoiceEntryState')).toHaveText(es ? '● ¿Es un personaje?' : '● Is it a character?');
+      await entry.click();
+      await expect(page.getByTestId('VoicesNewVoice')).toBeVisible();
+      await expect(page.getByTestId('VoicesPanelTitle')).toContainText(es ? 'Has dicho «No»' : 'You said «No»');
+      // Its phrases with the moment's video, as the deck has it: the first one in the video, ▶ on another takes the video to it.
+      const phrases = page.getByTestId('NewVoicePhrase');
+      expect(await phrases.count()).toBeGreaterThanOrEqual(3);
+      await expect(page.getByTestId('NewVoiceVideo')).toHaveAttribute('src', /\/moment\/video\?start=\d+&end=\d+$/);
+      await expect(phrases.first()).toContainText(es ? 'en el vídeo' : 'in the video');
+      const second = await phrases.nth(1).getAttribute('data-phrase');
+      await phrases.nth(1).getByTestId('PhrasePlay').click();
+      await expect(page.locator(`[data-testid="NewVoicePhrase"][data-phrase="${second}"]`)).toContainText(es ? 'en el vídeo' : 'in the video');
+      await expect(page.getByTestId('NewVoiceCreate')).toBeDisabled();
+      await shot(page, `225A2-new-voice-${language}`);
+
+      // Named: a new character with its «No» as references, its page shown, and «Deshacer».
+      await page.getByTestId('NewVoiceName').fill('Greef');
+      await expect(page.getByTestId('NewVoiceCreate')).toContainText(es ? 'Crear personaje con estas' : 'Create the character with these');
+      await page.getByTestId('NewVoiceCreate').click();
+      await expect(page.getByTestId('VoicesPanelTitle')).toHaveText('Greef');
+      await expect(page.getByTestId('NewVoiceNotice')).toContainText(es ? '«Greef» creado con sus' : '«Greef» created with its');
+      await expect(page.getByTestId('NewVoiceEntry')).toHaveCount(0);
+      await page.getByTestId('NewVoiceUndo').click();
+      await expect(page.getByTestId('NewVoiceNotice')).toHaveCount(0);
+      await expect(page.getByTestId('VoiceEntry').filter({ hasText: 'Greef' })).toHaveCount(0);
+      await expect(page.getByTestId('NewVoiceEntry')).toHaveCount(1);
+
+      // «No me interesa»: it leaves «Por confirmar».
+      await page.getByTestId('NewVoiceEntry').click();
+      await page.getByTestId('NewVoiceAside').click();
+      await expect(page.getByTestId('NewVoiceEntry')).toHaveCount(0);
+      await expect(page.getByTestId('PoolEntry')).toHaveAttribute('aria-pressed', 'true');
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`voices (${language}): the audio models missing (51 sheet, case 2)`, async ({ page }) => {
     const clipper = await startClipper('sources', language);
     try {

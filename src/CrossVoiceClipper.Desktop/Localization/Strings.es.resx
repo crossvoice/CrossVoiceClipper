@@ -1024,6 +1024,8 @@ Tus clips.</value></data>
   <data name="Event.voice.removed" xml:space="preserve"><value>Personaje quitado: {name}</value></data>
   <data name="Event.voice.strictness_changed" xml:space="preserve"><value>Exigencia de {name}: {value}</value></data>
   <data name="Event.voice.source_answered" xml:space="preserve"><value>Todo el audio de «{name}» es de {voice}</value></data>
+  <data name="Event.voice.new_named" xml:space="preserve"><value>Una voz que tenía «No» pasa a ser {name} ({count} frases)</value></data>
+  <data name="Event.voice.new_set_aside" xml:space="preserve"><value>«No me interesa» para una voz con {count} «No»</value></data>
   <data name="Event.models.gpu_chosen" xml:space="preserve"><value>Tarjeta gráfica elegida: {name}</value></data>
   <data name="Voices.Hero.Attention" xml:space="preserve"><value>● Voces por confirmar</value></data>
   <data name="Project.Voices.Show" xml:space="preserve"><value>Ver las voces</value></data>
@@ -1162,6 +1164,37 @@ Tus clips.</value></data>
   <data name="Voices.Question.YesEmpty" xml:space="preserve"><value>Sí, todo es de…</value></data>
   <data name="Voices.Question.No" xml:space="preserve"><value>No, hay más voces</value></data>
   <data name="Voices.Question.Hint" xml:space="preserve"><value>Puedes cambiar la respuesta cuando quieras.</value></data>
+  <data name="Voices.NewVoice.EntryTitle" xml:space="preserve"><value>Una voz que sigues rechazando</value></data>
+  <data name="Voices.NewVoice.Line" xml:space="preserve"><value>{answers} en {files}</value></data>
+  <data name="Voices.NewVoice.Answers.One" xml:space="preserve"><value>{count} «No»</value></data>
+  <data name="Voices.NewVoice.Answers.Other" xml:space="preserve"><value>{count} «No»</value></data>
+  <data name="Voices.NewVoice.Files.One" xml:space="preserve"><value>{count} archivo</value></data>
+  <data name="Voices.NewVoice.Files.Other" xml:space="preserve"><value>{count} archivos</value></data>
+  <data name="Voices.NewVoice.State" xml:space="preserve"><value>● ¿Es un personaje?</value></data>
+  <data name="Voices.NewVoice.Eyebrow" xml:space="preserve"><value>POSIBLE PERSONAJE NUEVO</value></data>
+  <data name="Voices.NewVoice.Title.One" xml:space="preserve"><value>Has dicho «No» {count} vez a una voz que suena igual</value></data>
+  <data name="Voices.NewVoice.Title.Other" xml:space="preserve"><value>Has dicho «No» {count} veces a una voz que suena igual</value></data>
+  <data name="Voices.NewVoice.TitleNotOf.One" xml:space="preserve"><value>Has dicho {count} vez que no era {name} a una voz que suena igual</value></data>
+  <data name="Voices.NewVoice.TitleNotOf.Other" xml:space="preserve"><value>Has dicho {count} veces que no era {name} a una voz que suena igual</value></data>
+  <data name="Voices.NewVoice.Text" xml:space="preserve"><value>En {files}. Escúchala: si es un personaje que quieres, ponle nombre y sus frases serán sus referencias. Mientras no contestes, las muestras que se le parecen van al final de «Muestras por asignar».</value></data>
+  <data name="Voices.NewVoice.TextNotOf" xml:space="preserve"><value>En {files}. Pasa cuando un actor pone voz a varios personajes. Si es uno que quieres, ponle nombre y sus frases serán sus referencias; mientras tanto, las sugerencias de {name} ya no la proponen.</value></data>
+  <data name="Voices.NewVoice.Phrases" xml:space="preserve"><value>Sus frases</value></data>
+  <data name="Voices.NewVoice.PhrasesHint" xml:space="preserve"><value>▶ la pone en el vídeo</value></data>
+  <data name="Voices.NewVoice.InVideo" xml:space="preserve"><value>en el vídeo</value></data>
+  <data name="Voices.NewVoice.More.One" xml:space="preserve"><value>y {count} frase más con esa voz, que también dijiste que no</value></data>
+  <data name="Voices.NewVoice.More.Other" xml:space="preserve"><value>y {count} frases más con esa voz, que también dijiste que no</value></data>
+  <data name="Voices.NewVoice.Ask" xml:space="preserve"><value>¿Es un personaje que quieres?</value></data>
+  <data name="Voices.NewVoice.Create.One" xml:space="preserve"><value>Crear personaje con esta frase</value></data>
+  <data name="Voices.NewVoice.Create.Other" xml:space="preserve"><value>Crear personaje con estas {count} frases</value></data>
+  <data name="Voices.NewVoice.AddTo.One" xml:space="preserve"><value>Añadir su frase a {name}</value></data>
+  <data name="Voices.NewVoice.AddTo.Other" xml:space="preserve"><value>Añadir sus {count} frases a {name}</value></data>
+  <data name="Voices.NewVoice.Aside" xml:space="preserve"><value>No me interesa</value></data>
+  <data name="Voices.NewVoice.Hint" xml:space="preserve"><value>«No me interesa» deja sus frases como «No es de la lista» y no te la vuelve a ofrecer, salvo que le digas «No» tres veces más.</value></data>
+  <data name="Voices.NewVoice.Repeat" xml:space="preserve"><value>Repetir la frase</value></data>
+  <data name="Voices.NewVoice.Created.One" xml:space="preserve"><value>«{name}» creado con su frase como referencia</value></data>
+  <data name="Voices.NewVoice.Created.Other" xml:space="preserve"><value>«{name}» creado con sus {count} frases como referencias</value></data>
+  <data name="Voices.NewVoice.Added.One" xml:space="preserve"><value>Su frase es ahora una referencia de {name}</value></data>
+  <data name="Voices.NewVoice.Added.Other" xml:space="preserve"><value>Sus {count} frases son ahora referencias de {name}</value></data>
   <data name="Sources.Column.Preparation" xml:space="preserve"><value>Preparación</value></data>
   <data name="Sources.Column.Voices" xml:space="preserve"><value>Voces que se oyen</value></data>
   <data name="Sources.Prep.WaitingModels" xml:space="preserve"><value>Esperando los modelos</value></data>

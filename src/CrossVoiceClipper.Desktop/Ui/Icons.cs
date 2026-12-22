@@ -81,6 +81,8 @@ public static class Icons
     // Slice S5 (docs/design/s5-extraction-20261119/build.py): extraction, the Library and noise reduction.
     /// <summary>Two strokes, for «Pausar» inside a button (the filled <see cref="Pause"/> is for fills).</summary>
     public static readonly Geometry PauseLine = G("M8,5 v14 M16,5 v14");
+    /// <summary>D278: a person and a question mark, a voice I keep saying «No» to.</summary>
+    public static readonly Geometry VoiceQuestion = G("M6,8 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 M3,21 c1.3,-4 4,-6 7,-6 c1.4,0 2.7,0.4 3.8,1.1 M17,15.5 a2,2 0 1 1 2.6,1.9 c-0.4,0.2 -0.6,0.5 -0.6,0.9 V19 M19,21.5 v0.1");
     public static readonly Geometry Users = G("M5.5,8 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 M2.5,20 a6.5,6.5 0 0 1 13,0 M16,4.5 a3.5,3.5 0 0 1 0,7 M18,14 a6.5,6.5 0 0 1 3.5,6");
     /// <summary>Noise reduction: a voice's bars with a spark of cleaning.</summary>
     public static readonly Geometry Denoise = G("M3,12 h2 M7,9 v6 M11,6 v12 M15,10 v4 M18.5,3 l0.9,2.1 l2.1,0.9 l-2.1,0.9 l-0.9,2.1 l-0.9,-2.1 l-2.1,-0.9 l2.1,-0.9 z");

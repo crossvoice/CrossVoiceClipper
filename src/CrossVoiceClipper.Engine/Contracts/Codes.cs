@@ -302,6 +302,9 @@ public static class EventCodes
     /// <summary>N2 (163 A): a moment of a phrase cut from its original for «Vídeo del momento».</summary>
     public const string VoiceMomentCut = "voice.moment_cut";
     public const string SourceAnswered = "voice.source_answered";
+    /// <summary>D278: a voice I said «No» to several times, named as a character, or set aside («No me interesa»).</summary>
+    public const string NewVoiceNamed = "voice.new_named";
+    public const string NewVoiceSetAside = "voice.new_set_aside";
     public const string GpuChosen = "models.gpu_chosen";
     public const string ExtractionStarted = "extraction.started";
     public const string ExtractionPaused = "extraction.paused";
@@ -389,7 +392,7 @@ public static class EventCodes
         SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, SourceItemsGone, SourceItemsKept, SourceItemsExcluded,
         SourceItemsIncluded, SourceItemsRemoved, SourceRepeatsCompared, LinkToolUpdated,
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged, VoiceMomentCut,
-        SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ProjectWorkPaused, ProjectWorkResumed, ExtractionDone,
+        SourceAnswered, NewVoiceNamed, NewVoiceSetAside, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ProjectWorkPaused, ProjectWorkResumed, ExtractionDone,
         ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
         CompositionDone, CompositionFailed, ComposedSaved, CompositionRestarted,
         LibraryReextracted, LibraryReextractedVoice, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,

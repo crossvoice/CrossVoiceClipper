@@ -38,9 +38,21 @@ To answer a phrase:
 
 Answering never changes the card. **Confirm and next** (or Enter) moves to the next sample, and its video is prepared. **Skip** and **Previous** move without answering, and **Undo** reverses your last answer.
 
+The samples come in an order that learns from your answers: first, the voices your answers don't know yet; then those that sound like phrases you already answered, of a character already recognized or ones you marked **Not on the list**. Two samples of the same voice never come in a row while another can come between. That way you find the characters you are missing sooner.
+
 Each phrase you confirm becomes a **reference** for that character. A character is recognized from **3 references**; 5 or more varied ones work better. Until then, its phrases are not recognized or extracted as theirs.
 
 Confirmed voices are recognized in every source of the project, including sources you add later. Voices are not shared between projects.
+
+## A voice you keep turning down
+
+When you answer **Not on the list**, or **No** on a character's suggestions, at least three times and in two files or more to phrases that sound like the same voice, Clipper offers it once under **TO CONFIRM** as **A voice you keep turning down**. It is often a character you haven't created yet, or the same actor voicing another character.
+
+1. Listen to its phrases: ▶ on one shows it in the moment's video, as with the samples.
+2. If it is a character you want, type its name in **Character's name** and press **Create the character with these 7 phrases**: those phrases become its references and the character is recognized at once. With the name of a character that already exists, its phrases are added to that character.
+3. If you don't want it, press **Not interested**: its phrases stay **Not on the list** and it is not offered again unless you say **No** to it three more times.
+
+After you create the character, **Undo** puts its phrases back as they were.
 
 ## Adding a character
 
@@ -61,6 +73,8 @@ Once a character is recognized, its page keeps suggesting phrases that may be th
 
 Then press **Confirm and next**. **Undo** reverses your last answer. Every answer teaches Clipper, so a few minutes here mean more clips that publish by themselves later.
 
+When you answer **No** to a suggestion, the phrases that sound the same are no longer suggested to that character, so it doesn't propose the same voice again and again (it happens when one actor voices several characters).
+
 ## Strictness and the meter
 
 The strictness decides how closely a phrase must resemble a character to count as theirs. Stricter means fewer phrases of another person, but more of the character's own slip through.
@@ -80,5 +94,6 @@ Use **It's *name*, noisy** for a phrase that is clearly the character but has lo
 - **A character says "Needs more samples"**: confirm more phrases for them in **Samples to assign** until they have 3 references.
 - **The wrong person is recognized**: answer **No** to their suggestions, or set a stricter value by hand.
 - **Too few phrases are recognized**: confirm more varied references (different moods, loud and quiet lines).
+- **You are missing a character who sounds like one you have**: their phrases come last among the samples and show in the other character's suggestions. Answer **No** to them there; after three, Clipper offers the voice under **TO CONFIRM** so you can name it.
 
 *[Español](Voces)*
