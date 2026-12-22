@@ -102,7 +102,8 @@ public sealed partial class ClipperEngine
         if (ActiveLlmId() == PreviousRecommendedLlm && (left > 0 || draft.Categories.Any(c => c.From == DraftFrom.Model)))
             notes.Add(Tx("Assistant.Draft.Note.Model", ("model", TextOf(ActiveModelOrNull() ?? "")), ("better", TextOf(_catalog.RecommendedLlm.Name))));
         return new AssistantDraftDto(draft.Id, draft.Name, draft.Language, _draftWork is not null, _draftWork?.Done ?? 0, _draftWork is { } work ? work.Done + work.Left.Count + (draft.Categories.Any(c => c.State == DraftState.Writing) ? 1 : 0) : 0, left, draft.Chosen.Count,
-            [.. draft.Categories.Select(c => DraftCategoryDto(draft, c))], notes, _draftWork is null ? _draftError : null);
+            [.. draft.Categories.Select(c => DraftCategoryDto(draft, c))], notes, _draftWork is null ? _draftError : null,
+            draft.Pages?.Select(p => new AssistantDraftPageDto(p.Title, p.Address, p.Wiki, p.Licence, p.LicenceAddress)).ToList());
     }
 
     static AssistantDraftCategoryDto DraftCategoryDto(TemplateDraft draft, DraftCategory category)
@@ -136,17 +137,21 @@ public sealed partial class ClipperEngine
     /// <summary>The question brought a list: its categories, the suggestion that covers each one, and a draft with them. Under the question's own turn of the model.</summary>
     async Task ListAsync(AssistantAsked turn, CancellationToken token)
     {
+        turn.Listing = true;
+        var (message, source) = turn.Pasted is { } pasted ? (turn.Question, pasted) : ("", turn.Question);
+        var (blocks, told) = await DraftFromAsync(turn, message, source, null, token).ConfigureAwait(false);
+        Finish(turn, blocks, told);
+    }
+
+    /// <summary>A draft from a text: what the answer shows, and how the conversation is told of it. Under a turn of the model that the caller holds.</summary>
+    async Task<(List<AssistantPiece> Blocks, string Told)> DraftFromAsync(AssistantAsked turn, string message, string source, IReadOnlyList<DraftPage>? pages, CancellationToken token)
+    {
         lock (_assistantSync)
             if (_draft is { } there)
-            {
-                ShowTheOne(turn, there);
-                return;
-            }
-        turn.Listing = true;
+                return ShowTheOne(there);
         HoldForDraft();
         try
         {
-            var (message, source) = turn.Pasted is { } pasted ? (turn.Question, pasted) : ("", turn.Question);
             var items = new List<ListedCategory>();
             var more = false;
             foreach (var part in TemplateWriter.Parts(source, _assistant.Context))
@@ -157,58 +162,60 @@ public sealed partial class ClipperEngine
             }
             // The same name twice is the same category, whatever its signs and accents.
             items = [.. items.DistinctBy(i => AssistantLanguage.Key(i.Name) is { Length: > 0 } key ? key : i.Name)];
-            if (items.Count > DraftRules.MaxCategories) (items, more) = (items[..DraftRules.MaxCategories], true);
-            if (items.Count == 0)
-            {
-                Finish(turn, [Say(Tx("Assistant.Draft.None"))], "found no categories in the text for a template");
-                return;
-            }
-            var suggestions = CategorySuggestions.All.Suggestions;
-            var (name, matches) = ("", TemplateWriter.Named(source, items, SuggestionNamed));
-            try
-            {
-                var answer = await _assistant.FillAsync(TemplateWriter.MatchForm(turn.Question, turn.Language, items, suggestions), token).ConfigureAwait(false);
-                var read = TemplateWriter.ReadMatch(answer.Content, items, suggestions, matches);
-                name = read.Name;
-                if (AssistantWritesFreely()) matches = read.Matches;
-            }
-            catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantFailed)
-            {
-                // Without it more categories are written, which only takes longer.
-                SafeLog(DiagnosticLevels.Warning, ex.Code, ex.Args, ex.Detail);
-            }
-            IReadOnlyCollection<string> templates;
-            lock (_sync) templates = [.. _app.ListTemplates().Select(t => t.Name)];
-            if (name.Length == 0) name = ScreenNames.Current.Text(turn.Language, "Assistant.Draft.Name");
-            var draft = new TemplateDraft(Guid.NewGuid(), DraftRules.Unique(name, templates, CategoryNames.TemplateMaxLength), turn.Language, source, _time.GetUtcNow(), Listed(items, matches), more ? items.Count : 0);
-            lock (_assistantSync)
-            {
-                // «Deshacer» of one created or discarded brought it back while this list was read: it has what I corrected in it.
-                if (_draft is { } back)
-                {
-                    ShowTheOne(turn, back);
-                    return;
-                }
-                KeepDraft(draft);
-                _draftError = null;
-            }
-            // It waits for this question's turn of the model to end, and the answer already shows it as being written.
-            WriteCategories([.. draft.ToWrite.Select(c => c.Id)]);
-            var covered = matches.Count(m => m is not null);
-            Finish(turn, [Say(covered == 0 ? Tn("Assistant.Draft.Found.New", items.Count) : covered == items.Count ? Tn("Assistant.Draft.Found.Known", items.Count)
-                : Tn("Assistant.Draft.Found", items.Count - covered, ("categories", NumberOf(items.Count)), ("known", NumberOf(covered)))), DraftPiece(draft)],
-                $"wrote the draft of a template, {Quoted(draft.Name)}, with {items.Count} categories, for them to review in the panel");
+            return await DraftOfAsync(turn, items, more, source, pages, null, token).ConfigureAwait(false);
         }
         finally { ReleaseForDraft(); }
     }
 
-    /// <summary>A list with a draft already there: there is one at a time. Called inside _assistantSync.</summary>
-    static void ShowTheOne(AssistantAsked turn, TemplateDraft there)
+    /// <summary>A draft of these categories (M6.1's list, or what the model read on wiki pages, M6.2): the suggestion that covers each one, a name, and the draft, whose texts are
+    /// written afterwards. <paramref name="source"/> is what the examples are checked against; <paramref name="named"/>, a name already given. Under a turn of the model that the caller
+    /// holds, with the extraction held.</summary>
+    async Task<(List<AssistantPiece> Blocks, string Told)> DraftOfAsync(AssistantAsked turn, List<ListedCategory> items, bool more, string source, IReadOnlyList<DraftPage>? pages, string? named,
+        CancellationToken token)
     {
-        turn.Blocks = [Say(Tx("Assistant.Draft.Already", ("name", TextOf(there.Name)))), DraftPiece(there)];
-        turn.Told = "said there is already a draft of a template, and showed it";
-        turn.State = AssistantTurnState.Done;
+        lock (_assistantSync)
+            if (_draft is { } there)
+                return ShowTheOne(there);
+        if (items.Count > DraftRules.MaxCategories) (items, more) = (items[..DraftRules.MaxCategories], true);
+        if (items.Count == 0) return ([Say(Tx("Assistant.Draft.None"))], "found no categories in the text for a template");
+        var suggestions = CategorySuggestions.All.Suggestions;
+        var (name, matches) = ("", TemplateWriter.Named(source, items, SuggestionNamed));
+        try
+        {
+            var answer = await _assistant.FillAsync(TemplateWriter.MatchForm(turn.Question, turn.Language, items, suggestions), token).ConfigureAwait(false);
+            var read = TemplateWriter.ReadMatch(answer.Content, items, suggestions, matches);
+            name = read.Name;
+            if (AssistantWritesFreely()) matches = read.Matches;
+        }
+        catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantFailed)
+        {
+            // Without it more categories are written, which only takes longer.
+            SafeLog(DiagnosticLevels.Warning, ex.Code, ex.Args, ex.Detail);
+        }
+        IReadOnlyCollection<string> templates;
+        lock (_sync) templates = [.. _app.ListTemplates().Select(t => t.Name)];
+        if (named is { Length: > 0 }) name = named;
+        if (name.Length == 0) name = ScreenNames.Current.Text(turn.Language, "Assistant.Draft.Name");
+        var draft = new TemplateDraft(Guid.NewGuid(), DraftRules.Unique(name, templates, CategoryNames.TemplateMaxLength), turn.Language, source, _time.GetUtcNow(), Listed(items, matches), more ? items.Count : 0,
+            pages is { Count: > 0 } ? pages : null);
+        lock (_assistantSync)
+        {
+            // «Deshacer» of one created or discarded brought it back while this list was read: it has what I corrected in it.
+            if (_draft is { } back) return ShowTheOne(back);
+            KeepDraft(draft);
+            _draftError = null;
+        }
+        // It waits for this question's turn of the model to end, and the answer already shows it as being written.
+        WriteCategories([.. draft.ToWrite.Select(c => c.Id)]);
+        var covered = matches.Count(m => m is not null);
+        return ([Say(covered == 0 ? Tn("Assistant.Draft.Found.New", items.Count) : covered == items.Count ? Tn("Assistant.Draft.Found.Known", items.Count)
+            : Tn("Assistant.Draft.Found", items.Count - covered, ("categories", NumberOf(items.Count)), ("known", NumberOf(covered)))), DraftPiece(draft)],
+            $"wrote the draft of a template, {Quoted(draft.Name)}, with {items.Count} categories, for them to review in the panel");
     }
+
+    /// <summary>A list with a draft already there: there is one at a time.</summary>
+    static (List<AssistantPiece> Blocks, string Told) ShowTheOne(TemplateDraft there) =>
+        ([Say(Tx("Assistant.Draft.Already", ("name", TextOf(there.Name)))), DraftPiece(there)], "said there is already a draft of a template, and showed it");
 
     /// <summary>The categories of a text, and whether the answer got to its end.</summary>
     async Task<(IReadOnlyList<ListedCategory> List, bool Whole)> AskListAsync(AssistantForm form, CancellationToken token)

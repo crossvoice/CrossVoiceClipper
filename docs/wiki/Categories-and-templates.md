@@ -13,7 +13,7 @@ Two templates come with Clipper, marked **Built-in**:
 - **Game communication**: 18 short game calls and sounds, such as yes, no, help, sorry and laugh, plus cry, scream and effort.
 - **Squire Boy**: 29 categories, the commands of CrossVoice Overlay's Squire Boy Profile (its Personal, Tactical and Emote commands, plus Battlecry), with Scream and Effort.
 
-You can edit the built-in templates, but not rename or delete them. To make your own, press **New template** and start **Empty** or as a **Copy of another template**, or use **Duplicate** on the template you are viewing. You can also give a list to [the assistant](The-assistant), which drafts the whole template for you. Your templates are marked **Yours**, and their **...** menu lets you rename or delete them.
+You can edit the built-in templates, but not rename or delete them. To make your own, press **New template** and start **Empty** or as a **Copy of another template**, or use **Duplicate** on the template you are viewing. You can also give a list to [the assistant](The-assistant), which drafts the whole template for you, or ask it to [look for it in a wiki](The-assistant#a-template-from-a-wiki). Your templates are marked **Yours**, and their **...** menu lets you rename or delete them.
 
 If a later version of Clipper brings a new version of a built-in template you edited, you choose **Use Clipper's** (it replaces your changes, also in the projects that use it) or **Keep mine**.
 

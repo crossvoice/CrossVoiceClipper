@@ -5,7 +5,7 @@ import { useContext, useEffect, useReducer, useRef, useState, type ReactNode } f
 import type { ApiError } from '../api';
 import { AllSoundGroups, soundName } from '../categories/display';
 import { Bar, Button } from '../components';
-import { CategoryKinds, ErrorCodes, type AssistantDraftCategoryDto, type AssistantDraftDto, type CategoryUpdateRequest } from '../generated/contracts';
+import { CategoryKinds, ErrorCodes, type AssistantDraftCategoryDto, type AssistantDraftDto, type AssistantDraftPageDto, type CategoryUpdateRequest } from '../generated/contracts';
 import { errorHelp, errorTitle, has, number, plural, t, tf } from '../i18n';
 import { Icon } from '../icons';
 import type { AssistantModel, Typing } from './model';
@@ -48,6 +48,7 @@ export const Draft = spoken(({ model, draft }: { model: AssistantModel; draft: A
         ))}
       </div>
       {draft.notes.map((note, i) => <div key={i} className="cn" data-testid="AssistantDraftNote">{say(note)}</div>)}
+      {draft.pages && draft.pages.length > 0 && <Pages pages={draft.pages} />}
       <div className="buttons">
         <Button kind="compact" onClick={() => void model.discardDraft(draft.id)} testId="AssistantDraftDiscard">{t('Assistant.Draft.Discard')}</Button>
         <Button kind={left ? 'compact' : 'compact primary'} disabled={draft.writing || draft.ready === 0} onClick={() => void model.createFromDraft(draft.id)} testId="AssistantDraftCreate">
@@ -281,3 +282,19 @@ const Editor = spoken(({ model, draft, category }: { model: AssistantModel; draf
     </div>
   );
 });
+
+/** M6.2 (220): the wiki pages the draft comes from, each a link, with the wiki and its licence. */
+function Pages({ pages }: { pages: AssistantDraftPageDto[] }) {
+  const wikis = [...new Set(pages.map(p => p.wiki))].join(', ');
+  const licences = [...new Set(pages.map(p => p.licence))].join(', ');
+  // The sentence is the catalogs'; the pages' links go where it names them.
+  const [before = '', after = ''] = tf('Assistant.Draft.Pages', { pages: '\u0000', wiki: wikis, licence: licences }).split('\u0000');
+  const links = pages.map((p, i) => (
+    <span key={p.address}>{i > 0 && ', '}<a href={p.address.startsWith('https://') ? p.address : undefined} target="_blank" rel="noopener noreferrer" data-testid="AssistantDraftPage">{p.title}</a></span>
+  ));
+  return (
+    <div className="wk-from" data-testid="AssistantDraftPages"><Icon name="doc" size={13} />
+      <span>{before}{links}{after}</span>
+    </div>
+  );
+}

@@ -167,9 +167,9 @@ export class AssistantModel {
     return true;
   }
 
-  setPasted(text: string | null) { this.pasted = text; this.error = null; this.changed(); }
+  setPasted(text: string | null) { this.pasted = text; this.error = null; this.pasteHint = false; this.changed(); }
 
-  setText(text: string) { this.text = text; this.error = null; this.changed(); }
+  setText(text: string) { this.text = text; this.error = null; this.pasteHint = false; this.changed(); }
 
   /** An example of the empty panel: it is asked at once. */
   async example(text: string) { this.text = text; await this.send(); }
@@ -219,6 +219,22 @@ export class AssistantModel {
     try { this.info = await api.setAssistantMode(mode); this.error = null; } catch (failure) { this.error = failure instanceof ApiError ? failure : null; }
     this.changed();
   }
+
+  /** M6.2 (D272): the internet's own permission. */
+  async setInternet(mode: string) {
+    try { this.info = await api.setAssistantInternet(mode); this.error = null; } catch (failure) { this.error = failure instanceof ApiError ? failure : null; }
+    this.changed();
+  }
+
+  // ------------------------------------------------------------------ a template's requests to wikis (M6.2, D273)
+
+  goWeb(web: string) { return this.act(() => api.goWeb(this.id, web)); }
+  skipWeb(web: string) { return this.act(() => api.skipWeb(this.id, web)); }
+  stopWeb(web: string) { return this.act(() => api.stopWeb(this.id, web)); }
+  /** «Pegar el texto»: the box, ready for the page's text, with a line that says so. */
+  pasteHere() { this.pasteHint = true; this.focusRequests++; this.changed(); }
+  /** The hint of «Pegar el texto», until something is written or pasted. */
+  pasteHint = false;
 
   // ------------------------------------------------------------------ cards
 

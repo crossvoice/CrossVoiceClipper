@@ -412,6 +412,11 @@ export const api = {
   stopDraft: (id: string, draft: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/stop`),
   createFromDraft: (id: string, draft: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/create`),
   discardDraft: (id: string, draft: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/draft/${draft}/discard`),
+  // M6.2 (D272, D273): the internet's permission, and a template's requests to wikis.
+  setAssistantInternet: (mode: string) => put<AssistantDto>('assistant/internet', { mode }),
+  goWeb: (id: string, web: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/go`),
+  skipWeb: (id: string, web: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/skip`),
+  stopWeb: (id: string, web: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/stop`),
 };
 
 export type { SourceTrackChoice };

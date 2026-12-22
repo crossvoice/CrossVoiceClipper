@@ -70,6 +70,8 @@ static class Program
         var m61 = args.Contains("--m61");
         // M7.4 (D270, D271): «--m74» renders Fuentes' repeated files (214 A) and the assistant's card of them (215 A, 216); it takes «--es» or «--en» too.
         var m74 = args.Contains("--m74");
+        // M6.2 (D272, D273): «--m62» renders the assistant's requests to wikis (217 as chosen, 218 A, 219 A, 220) and the internet's permission; it takes «--es» or «--en» too.
+        var m62 = args.Contains("--m62");
         string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English] : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
@@ -98,6 +100,7 @@ static class Program
                 else if (m4) code = await new Renderer(output).RunGridAndCoversAsync(languages);
                 else if (m5) code = await new Renderer(output).RunDuplicateAsync(languages);
                 else if (m8 || m61) code = await new Renderer(output).RunAssistantAsync(languages, drafts: m61);
+                else if (m62) code = await new Renderer(output).RunAssistantAsync(languages, web: true);
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();

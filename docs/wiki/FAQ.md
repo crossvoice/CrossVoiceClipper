@@ -23,7 +23,8 @@ No audio, transcripts, voice profiles or clips ever leave it. Clipper sends no e
 - the download of the engine, the models and the tools at the [first start](First-start), and of another language model if you choose one later, from their public hosts;
 - an anonymous check for a newer release on GitHub, once per start;
 - the YouTube or Twitch links you add yourself, which it downloads to your PC;
-- the update of the tool that downloads those links (yt-dlp): only when you use a link, and at most once a day, or once an hour if a link fails.
+- the update of the tool that downloads those links (yt-dlp): only when you use a link, and at most once a day, or once an hour if a link fails;
+- the wiki pages and searches for an [assistant's template](The-assistant#a-template-from-a-wiki), with the permission of **Internet, to search wikis** you choose: only Wikipedia and the wikis of wiki.gg, with the search's words or the page's title and nothing of your projects.
 
 The language model that classifies the clips, proposes lines and runs [the assistant](The-assistant) works on your PC: what you write to it does not leave it.
 
@@ -43,7 +44,7 @@ No. Clipper exports [CrossVoice Overlay](https://over9th.com/crossvoice/) Profil
 
 ## Can I use it offline?
 
-Yes, once the first start has downloaded and checked the engine and the models. After that, files and folders on your PC are processed without a connection. You only need the internet to add YouTube or Twitch links, to download a different language model, and for the release check.
+Yes, once the first start has downloaded and checked the engine and the models. After that, files and folders on your PC are processed without a connection. You only need the internet to add YouTube or Twitch links, to download a different language model, for the release check, and for the assistant to look for a template in a wiki; offline, you paste the text to it.
 
 ## Where are my clips?
 

@@ -13,7 +13,7 @@ Clipper trae dos plantillas, marcadas **De serie**:
 - **Game communication**: 18 avisos y sonidos cortos de juego, como yes, no, help, sorry y laugh, además de cry, scream y effort.
 - **Squire Boy**: 29 categorías, los comandos del Profile Squire Boy de CrossVoice Overlay (sus comandos Personal, Tactical y Emote, más Battlecry), con Scream y Effort.
 
-Las plantillas de serie se editan, pero no se renombran ni se eliminan. Para hacer una tuya, pulsa **Nueva plantilla** y empieza **Vacía** o como **Copia de otra plantilla**, o usa **Duplicar** en la plantilla que estás viendo. También puedes darle una lista a [el asistente](El-asistente), que te hace el borrador de la plantilla entera. Tus plantillas se marcan como **Tuya**, y su menú **...** te deja renombrarlas o eliminarlas.
+Las plantillas de serie se editan, pero no se renombran ni se eliminan. Para hacer una tuya, pulsa **Nueva plantilla** y empieza **Vacía** o como **Copia de otra plantilla**, o usa **Duplicar** en la plantilla que estás viendo. También puedes darle una lista a [el asistente](El-asistente), que te hace el borrador de la plantilla entera, o pedirle que la [busque en una wiki](El-asistente#una-plantilla-desde-una-wiki). Tus plantillas se marcan como **Tuya**, y su menú **...** te deja renombrarlas o eliminarlas.
 
 Si una versión posterior de Clipper trae una versión nueva de una plantilla de serie que has editado, eliges **Usar la de Clipper** (sustituye tus cambios, también en los proyectos que la usan) o **Mantener la mía**.
 

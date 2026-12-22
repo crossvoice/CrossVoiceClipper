@@ -536,6 +536,12 @@ public static class HostApp
         draft.MapPost("/stop", (Guid id, Guid draft) => engine.StopDraft(id, draft));
         draft.MapPost("/create", (Guid id, Guid draft) => engine.CreateFromDraft(id, draft));
         draft.MapPost("/discard", (Guid id, Guid draft) => engine.DiscardDraft(id, draft));
+        // M6.2 (D272–D274): the internet's permission, and a template's searches in the wikis: its question («Buscar», «No buscar») and «Parar».
+        api.MapPut("/assistant/internet", (AssistantModeRequest request) => engine.SetAssistantInternet(request.Mode));
+        var web = api.MapGroup("/assistant/conversations/{id:guid}/web/{web:guid}");
+        web.MapPost("/go", (Guid id, Guid web) => engine.GoWeb(id, web));
+        web.MapPost("/skip", (Guid id, Guid web) => engine.SkipWeb(id, web));
+        web.MapPost("/stop", (Guid id, Guid web) => engine.StopWeb(id, web));
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));

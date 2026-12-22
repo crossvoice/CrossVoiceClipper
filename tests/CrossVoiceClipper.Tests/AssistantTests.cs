@@ -86,6 +86,19 @@ static partial class AssistantTests
             return new AssistantAnswer(Within(form, Fills(form)), 100, 0, 20, !Cut(form));
         }
 
+        /// <summary>M6.2 (D274): what it does with its tools in each step, the steps it was asked (with the conversation as it was then), and what holds a step until it is let go.</summary>
+        public Func<AssistantToolsPrompt, AssistantToolAnswer> Tools { get; set; } = _ => new AssistantToolAnswer("{\"nothing\": \"No page.\"}", [], true);
+        public readonly List<AssistantToolsPrompt> Tooled = [];
+        public Func<AssistantToolsPrompt, Task?>? ToolsGate { get; set; }
+
+        public async Task<AssistantToolAnswer> ToolsAsync(AssistantToolsPrompt prompt, CancellationToken cancellation)
+        {
+            lock (Tooled) Tooled.Add(prompt with { Messages = [.. prompt.Messages.Select(m => (System.Text.Json.Nodes.JsonObject)m.DeepClone())] });
+            if (ToolsGate?.Invoke(prompt) is { } gate) await gate.WaitAsync(cancellation);
+            cancellation.ThrowIfCancellationRequested();
+            return Tools(prompt);
+        }
+
         /// <summary>The sections it picks for a question, by their numbers.</summary>
         public Func<string, string> Picks { get; set; } = _ => "0";
 
@@ -113,9 +126,13 @@ static partial class AssistantTests
         public Guid Mando;
         public Guid Item;
 
-        public Talk(bool extracted = true, string ability = "alone", string mode = AssistantModes.Ask, bool converses = true)
+        /// <param name="wiki">M6.2: the fake wiki on this PC, the only one Clipper may read.</param>
+        public Talk(bool extracted = true, string ability = "alone", string mode = AssistantModes.Ask, bool converses = true, WikiTests.FakeWiki? wiki = null)
         {
-            S = new Setup(assistant: new AssistantOptions { Model = Model, Ability = ability, Converses = converses });
+            S = new Setup(assistant: new AssistantOptions
+            {
+                Model = Model, Ability = ability, Converses = converses, Wikis = wiki?.Sites, WikiLoopback = wiki is not null, WikiTimeout = wiki is null ? null : TimeSpan.FromSeconds(3),
+            });
             S.English();
             if (extracted)
             {

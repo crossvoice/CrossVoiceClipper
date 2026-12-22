@@ -10,7 +10,9 @@ Clips are exported as a [CrossVoice Overlay](https://over9th.com/crossvoice/) Pr
 JSON and CSV catalog for other applications.
 
 **Everything runs on your PC.** Audio, transcripts, voice profiles and clips never leave it. Clipper sends no error reports: besides
-downloading its models and tools at the first start, its only network contact is an anonymous check for a newer release on GitHub.
+downloading its models and tools at the first start and the links you add as sources, its network contacts are an anonymous check for a
+newer release on GitHub and, only when you ask the assistant for a template from a wiki and with the permission you choose, a few requests
+to Wikipedia or a wiki of wiki.gg that carry only the search's words or the page's title.
 «Informar en GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a
 GitHub issue yourself.
 

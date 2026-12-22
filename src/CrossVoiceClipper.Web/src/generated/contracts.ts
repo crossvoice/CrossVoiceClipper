@@ -43,6 +43,8 @@ export interface AssistantBlockDto {
   guide: AssistantGuideDto | null;
   note: AssistantTextDto | null;
   draft: AssistantDraftDto | null;
+  web: AssistantWebDto | null;
+  paste: boolean;
 }
 
 export interface AssistantCardDto {
@@ -96,6 +98,15 @@ export interface AssistantDraftDto {
   categories: AssistantDraftCategoryDto[];
   notes: AssistantTextDto[];
   errorReason: string | null;
+  pages: AssistantDraftPageDto[] | null;
+}
+
+export interface AssistantDraftPageDto {
+  title: string;
+  address: string;
+  wiki: string;
+  licence: string;
+  licenceAddress: string | null;
 }
 
 export type AssistantDraftState = "Waiting" | "Writing" | "Ready" | "Failed";
@@ -112,6 +123,8 @@ export interface AssistantDto {
   blocked: string | null;
   questionMaxChars: number;
   pastedMaxChars: number;
+  internet: string;
+  internetModes: string[] | null;
 }
 
 export interface AssistantFigureDto {
@@ -295,6 +308,37 @@ export const AssistantValueKinds = {
   Key: "key",
   Page: "page",
 } as const;
+
+export interface AssistantWebDto {
+  id: string;
+  auto: boolean;
+  asks: boolean;
+  thinking: boolean;
+  writing: boolean;
+  ended: boolean;
+  used: number;
+  mostRequests: number;
+  requests: AssistantWebRequestDto[];
+}
+
+export const AssistantWebKinds = {
+  Search: "search",
+  Page: "page",
+} as const;
+
+export interface AssistantWebRequestDto {
+  id: string;
+  kind: string;
+  site: string;
+  wiki: string;
+  licence: string;
+  words: string;
+  state: AssistantWebState;
+  note: AssistantTextDto | null;
+  address: string | null;
+}
+
+export type AssistantWebState = "Going" | "Read" | "Refused" | "Missing" | "Failed" | "Stopped";
 
 export interface AudioTrackDto {
   index: number;
@@ -967,6 +1011,7 @@ export const EventCodes = {
   AssistantAnswered: "assistant.answered",
   AssistantChecked: "assistant.checked",
   AssistantDrafted: "assistant.drafted",
+  AssistantWeb: "assistant.web",
   RetentionDone: "retention.done",
   RetentionFailed: "retention.failed",
   ProjectRestored: "project.restored",

@@ -858,6 +858,19 @@ every read by a program, so it stays paste only unless its terms, read in a brow
 chooses are useful; and the documents that list Clipper's network contacts changed with it (study §2.8). For the whole assistant: I make a template from a
 search, with «Preguntar cada vez» and with «Revisión automática».
 
+**Progress (2026-12-22): built,** as Technical Architecture §40 describes, from its [audit](reports/M6.2-AUDIT-20261222.md) and the [mockups](../design/m62-wikis-20261222/README.md): the
+network decision (D272) and my choices (D273). What changed from the points above:
+
+- **«Preguntar cada vez» asks once for the template,** not for each request; then its requests go as in «Revisión automática», with the same rules, and what falls outside them asks.
+- **The list of wikis** is Wikipedia in English and Spanish, seven wikis of wiki.gg checked one by one, and any other wiki of wiki.gg by its address. Their rules for programs let Clipper read
+  them; Fandom's and the others' read do not.
+- **The first request did not change:** a message goes to the wikis by the reason M8 already had (`internet`, `pasted list`) and its own words; of M8's 244 requests only four go there.
+- **The ten real games** are written with their bars in `research/m62-wikis`. Their first run did not pass ([measurement](reports/M6.2-MEASUREMENT-20261222.md)): three of them
+  never reached the wikis, and the reading missed lines written as `{{Quote|…}}`. On set B ([report](reports/M6.2-TOOLS-20261222.md)) the same model free to search and read made
+  8 of 9 templates right, and Clipper's way none.
+- **Rebuilt with the model's tools (D274):** it searches and reads by itself, each page whole, with Clipper's rules on every request (its list and wiki.gg, 30 requests); the
+  [221 A](../design/m62-tools-20261222/README.md) card lists them. On set B it passes every bar ([measurement](reports/M6.2-REBUILT-20261222.md)).
+
 #### The whole assistant · its candidate (D263)
 
 Baseline: M6.2's code.
@@ -872,7 +885,7 @@ Baseline: M6.2's code.
 - a plan with «Deshacer», clips approved from a card, a deletion on a copy, and a question while it extracts (M8);
 - a template from a list of one of my games, corrected in its rows and in words, created, and used in a project: whether the draft saves me work, and whether its Spanish reads well (M6.1);
 - 100 lines with the category that the hand-written template or one written by the model gives them, mixed: whether each category is right (M6.1; the sheet is ready, apart from the repository);
-- a template from a search (M6.2);
+- a template from a wiki, with «Preguntar cada vez» (one question) and with «Revisión automática»: whether the pages it reads are the right ones, and whether the draft saves me work (M6.2);
 - my repeated sources, as Fuentes marks them and as the assistant tells them, excluding the ones left over from its card and taking one back with «Deshacer»: whether it finds what I know
   is repeated, and whether the copy it proposes to keep is the one I would keep (M7.4);
 - whatever comes to mind about my projects, with no list of questions (M7.3, only if it is built after all);

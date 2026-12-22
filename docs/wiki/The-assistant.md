@@ -52,6 +52,18 @@ Paste into the box the list of what you want to find in a game or a series, and 
 
 The draft is kept: if you close Clipper, it waits for you in the assistant. There is one at a time. While the model writes, the extraction stays paused, and then it goes on by itself.
 
+## A template from a wiki
+
+Ask it for a character's or a game's template: “make me a template with Octane's lines, from Apex Legends”. You do not need to tell it where to look, and you can also give it a page's address. The assistant searches the wikis Clipper may read, reads the whole page that has the lines and drafts the template with the situations in which they are said.
+
+1. With **Ask every time** it asks you once for that template. Press **Search**, or **Don't search** and nothing goes.
+2. Then it searches and reads by itself. Each search and each page shows in a list with its wiki, its words or its title and what came back, with one more row while it thinks or writes. **Stop** stops it, and it makes no draft.
+3. You get the usual draft, above the list, and you review and create it as one from a list. At its foot it says which pages it comes from, with their wiki and licence. The game's lines are not copied: the examples are written new.
+
+Clipper only reads Wikipedia, in English and Spanish, and the wikis of wiki.gg. Each request carries only the search's words or the page's title, and Clipper's name with its public page; never anything of your projects. It makes at most 30 requests for a template; reading another part of a page it has already read does not count. If the model asks for anything outside those wikis, it does not go, and the list says so.
+
+If a wiki does not let a program read it, as Fandom's do, or says no, it tells you and does not try another way: **Open in the browser** takes you to the page and **Paste the text** leaves the box ready for you to paste it. If no page has the lines, or your internet is off, it also offers **Paste the text**: it does not make the categories up.
+
 ## Repeated sources
 
 Ask it "look at my sources and tell me which are repeated" or "do I have any episode twice?". What is repeated is not the model's to decide: it is Clipper's comparison of what is said in each file, the same one you see in **Sources** (see [Your first project](Your-first-project#repeated-sources)). The assistant tells it and shows you a card with the files left over:
@@ -74,15 +86,23 @@ The button with the hand, under the box where you write, opens **Actions in Clip
 
 If you paste a text with what you ask for, it always asks you, even with **Automatic review**: what that text says was not written by you.
 
+Below, in the same menu, is **Internet, to search wikis**, chosen apart:
+
+| Option | What it does |
+| --- | --- |
+| **Off** | Nothing leaves your PC: for a template, you paste the text |
+| **Ask every time** | It asks you once for each template before it searches. This is the initial option |
+| **Automatic review** | It searches without asking, with Clipper's rules, and it ends with the draft: the next template asks again. While it lasts, a blue tag beside the hand button says so |
+
 It also depends on the language model you use:
 
-- **Qwen4-35B-A3B**, the recommended one, has all three options.
+- **Qwen4-35B-A3B**, the recommended one, has all three options, the internet's too.
 - **Qwen 3.5 4B** only answers, and in fewer words: it shows you the figures and the sections of the guide. It is not right often enough to converse or to act. It also writes drafts of templates, but worse, above all in Spanish, and you make the changes yourself in each row.
-- **Any other imported model** always asks.
+- **Any other imported model** always asks. With it, and with Qwen 3.5 4B, the internet can only ask.
 
 ## What it does not do
 
-- It does not search the internet.
+- It only searches the internet for a template, and only in the wikis Clipper may read.
 - Cutting and joining clips, the cover, duplicating a project or asking the Compositor for lines are done by hand. It tells you and opens the page.
 
 *[Español](El-asistente)*

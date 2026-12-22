@@ -29,7 +29,7 @@ sealed partial class Renderer
 
     static object Answered(string text) => EngineTypes.New("Infrastructure.Inference.AssistantAnswer", text, 1, 0, 1, true);
 
-    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages, bool drafts = false)
+    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages, bool drafts = false, bool web = false)
     {
         Directory.CreateDirectory(output);
         var bindings = new BindingErrors();
@@ -86,7 +86,8 @@ sealed partial class Renderer
                 await Client.SetLanguageAsync(language);
                 Loc.Instance.SetLanguage(language);
                 await Settle(800);
-                if (drafts) await ShootDraftAsync(language);
+                if (web) await ShootWebAsync(language);
+                else if (drafts) await ShootDraftAsync(language);
                 else await ShootAssistantAsync(language, id);
             }
         }

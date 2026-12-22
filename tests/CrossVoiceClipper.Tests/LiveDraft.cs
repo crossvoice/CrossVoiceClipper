@@ -25,6 +25,7 @@ static class LiveDraft
         public Task<AssistantAnswer> AskAsync(AssistantScene scene, string question, bool whole, CancellationToken cancellation) => model.AskAsync(scene, question, whole, cancellation);
         public Task<AssistantAnswer> PickAsync(IReadOnlyList<AssistantMessage> messages, CancellationToken cancellation) => model.PickAsync(messages, cancellation);
         public Task<AssistantAnswer> TalkAsync(AssistantChatPrompt prompt, Action<string> wrote, CancellationToken cancellation) => model.TalkAsync(prompt, wrote, cancellation);
+        public Task<AssistantToolAnswer> ToolsAsync(AssistantToolsPrompt prompt, CancellationToken cancellation) => model.ToolsAsync(prompt, cancellation);
         public async Task<AssistantAnswer> FillAsync(AssistantForm form, CancellationToken cancellation)
         {
             var watch = Stopwatch.StartNew();

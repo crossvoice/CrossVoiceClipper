@@ -27,9 +27,14 @@ internal sealed record DraftCategory(CategoryDto Category, string About, DraftSt
     public string Given => Listed ?? Name;
 }
 
+/// <summary>M6.2: a wiki page a draft was written from: its title and address, its wiki and the licence the wiki states.</summary>
+internal sealed record DraftPage(string Title, string Address, string Wiki, string Licence, string? LicenceAddress);
+
 /// <summary>A template being drafted (M6.1, D255): it lives outside the templates, where a saved edit would reach every project at once (D83), until I create it
-/// or discard it. There is one at a time. <see cref="Source"/> is the text it comes from, which its examples must not copy; <see cref="Cut"/> how many of its first categories came in when it had more.</summary>
-internal sealed record TemplateDraft(Guid Id, string Name, string Language, string Source, DateTimeOffset CreatedUtc, IReadOnlyList<DraftCategory> Categories, int Cut = 0)
+/// or discard it. There is one at a time. <see cref="Source"/> is the text it comes from, which its examples must not copy; <see cref="Cut"/> how many of its first categories came in when it had more;
+/// <see cref="Pages"/> the wiki pages that text came from (M6.2), null for a pasted one.</summary>
+internal sealed record TemplateDraft(Guid Id, string Name, string Language, string Source, DateTimeOffset CreatedUtc, IReadOnlyList<DraftCategory> Categories, int Cut = 0,
+    IReadOnlyList<DraftPage>? Pages = null)
 {
     public IEnumerable<DraftCategory> ToWrite => Categories.Where(c => c.On && c.State == DraftState.Waiting);
     /// <summary>What «Crear plantilla» saves: the ones left marked that have their texts.</summary>

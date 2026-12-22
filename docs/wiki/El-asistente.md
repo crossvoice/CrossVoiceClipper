@@ -52,6 +52,18 @@ Pega en el cuadro la lista de lo que quieres encontrar en un juego o en una seri
 
 El borrador se guarda: si cierras Clipper, te espera en el asistente. Hay uno a la vez. Mientras el modelo escribe, la extracción se queda en pausa y luego sigue sola.
 
+## Una plantilla desde una wiki
+
+Pídele la plantilla de un personaje o de un juego: «hazme una plantilla con las frases de Octane, de Apex Legends». No hace falta que le digas dónde buscar, y también puedes darle la dirección de una página. El asistente busca en las wikis que Clipper puede leer, lee entera la página que tiene las frases y escribe el borrador con las situaciones en que se dicen.
+
+1. Con **Preguntar cada vez** te pregunta una vez para esa plantilla. Pulsa **Buscar**, o **No buscar** y no sale nada.
+2. Luego busca y lee solo. Cada búsqueda y cada página salen en una lista con su wiki, sus palabras o su título y lo que ha devuelto, con una fila más mientras piensa o escribe. **Parar** lo detiene, y no hace borrador.
+3. Sale el borrador de siempre, encima de la lista, y lo revisas y lo creas como el de una lista. Al pie dice de qué páginas viene, con su wiki y su licencia. Las frases del juego no se copian: los ejemplos se escriben nuevos.
+
+Clipper solo lee Wikipedia, en español e inglés, y las wikis de wiki.gg. Cada petición lleva solo las palabras de la búsqueda o el título de la página, y el nombre de Clipper con su página; nunca nada de tus proyectos. Hace 30 peticiones como mucho para una plantilla; leer otra parte de una página que ya ha leído no cuenta. Si el modelo pide algo fuera de esas wikis, no sale, y la lista lo dice.
+
+Si una wiki no deja que un programa la lea, como las de Fandom, o dice que no, te lo dice y no lo intenta de otra forma: **Abrir en el navegador** te lleva a la página y **Pegar el texto** te deja el cuadro listo para pegarla. Si ninguna página tiene las frases, o tienes internet desactivado, también te ofrece **Pegar el texto**: no se inventa las categorías.
+
 ## Fuentes repetidas
 
 Pregúntale «mírame las fuentes y dime cuáles están repetidas» o «¿tengo algún capítulo dos veces?». Lo que se repite no lo decide el modelo: es la comparación de Clipper de lo que se dice en cada archivo, la misma que ves en **Fuentes** (consulta [Tu primer proyecto](Tu-primer-proyecto#fuentes-repetidas)). El asistente te la cuenta y te enseña una tarjeta con los archivos que sobran:
@@ -74,15 +86,23 @@ El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clip
 
 Si pegas un texto con lo que le pides, te pregunta siempre, aunque esté en **Revisión automática**: lo que diga ese texto no lo has escrito tú.
 
+Debajo, en el mismo menú, está **Internet, para buscar en wikis**, que se elige aparte:
+
+| Opción | Qué hace |
+| --- | --- |
+| **Desactivado** | Nada sale de tu equipo: para una plantilla, pegas el texto |
+| **Preguntar cada vez** | Te pregunta una vez para cada plantilla antes de buscar. Es la opción inicial |
+| **Revisión automática** | Busca sin preguntar, con las reglas de Clipper, y acaba con el borrador: la siguiente plantilla vuelve a preguntar. Mientras dura, una etiqueta azul lo dice junto al botón de la mano |
+
 Depende también del modelo de lenguaje que uses:
 
-- **Qwen4-35B-A3B**, el recomendado, tiene las tres opciones.
+- **Qwen4-35B-A3B**, el recomendado, tiene las tres opciones, también las de internet.
 - **Qwen 3.5 4B** solo responde, y con menos palabras: te enseña las cifras y las secciones de la guía. No acierta lo bastante para conversar ni para actuar. También escribe borradores de plantillas, pero peor, sobre todo en español, y los cambios los haces tú en cada fila.
-- **Otro modelo importado** siempre pregunta.
+- **Otro modelo importado** siempre pregunta. Con él, y con Qwen 3.5 4B, internet solo puede preguntar.
 
 ## Lo que no hace
 
-- No busca en internet.
+- No busca en internet más que para una plantilla, y solo en las wikis que Clipper puede leer.
 - Cortar y unir clips, la portada, duplicar un proyecto o pedir frases al Compositor se hacen a mano. Te lo dice y te abre la página.
 
 *[English](The-assistant)*

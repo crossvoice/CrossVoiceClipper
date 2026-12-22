@@ -130,6 +130,19 @@ public sealed class AssistantDraft : ObservableObject
     public double Percent => Dto.Total == 0 ? 0 : 100.0 * Dto.Done / Dto.Total;
     public string ErrorText => Dto.ErrorReason is not { } reason ? "" : Words[Loc.Has("Assistant.Draft.Stopped." + reason) ? "Assistant.Draft.Stopped." + reason : "Assistant.Draft.Stopped.other"];
     public string NotesText => string.Join("\n", Dto.Notes.Select(Words.Plain));
+    /// <summary>M6.2 (220): the wiki pages it comes from, with the wiki and its licence; each page opens in the browser.</summary>
+    public bool HasPages => Dto.Pages is { Count: > 0 };
+    public IReadOnlyList<AssistantDraftPage> Pages => Dto.Pages?.Select(p => new AssistantDraftPage(_owner, p)).ToList() ?? [];
+    public string PagesBefore => PagesSentence().Before;
+    public string PagesAfter => PagesSentence().After;
+
+    (string Before, string After) PagesSentence()
+    {
+        if (Dto.Pages is not { Count: > 0 } pages) return ("", "");
+        var text = Words.Format("Assistant.Draft.Pages", ("pages", "\u0000"), ("wiki", string.Join(", ", pages.Select(p => p.Wiki).Distinct())), ("licence", string.Join(", ", pages.Select(p => p.Licence).Distinct())));
+        var at = text.IndexOf('\u0000');
+        return at < 0 ? (text, "") : (text[..at], text[(at + 1)..]);
+    }
 
     /// <summary>With some still to write, writing them comes before creating the template.</summary>
     public bool ShowWriteLeft => !Dto.Writing && Dto.Left > 0;
@@ -428,4 +441,11 @@ public sealed class AssistantDraftRow : ObservableObject
         _loading = false;
         Raise(string.Empty);
     }
+}
+
+/// <summary>M6.2: a wiki page a draft comes from, opened in the browser.</summary>
+public sealed class AssistantDraftPage(AssistantViewModel owner, AssistantDraftPageDto dto)
+{
+    public string Title => dto.Title;
+    public ICommand OpenCommand { get; } = new RelayCommand(() => owner.OpenPage(dto.Address));
 }

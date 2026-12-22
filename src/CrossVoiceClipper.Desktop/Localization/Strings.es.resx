@@ -2933,4 +2933,66 @@ Tus clips.</value></data>
   <data name="Sources.ExcludeFile.Question" xml:space="preserve"><value>¿Excluir «{name}» del proyecto?</value></data>
   <data name="Sources.ExcludeFile.Text" xml:space="preserve"><value>Clipper deja de usarlo: no se prepara ni se extrae, y su voz no cuenta. Sus frases y sus clips se quedan. «Incluir de nuevo», en su «⋯», lo devuelve.</value></data>
   <data name="Assistant.Card.Marked" xml:space="preserve"><value>{marked} de {total} marcados</value></data>
+  <data name="Event.assistant.web" xml:space="preserve"><value>Una petición a una wiki: {kind} en {site}, {outcome}</value></data>
+  <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internet está desactivado en el menú del asistente.</value></data>
+  <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Espera a que esté escrito.</value></data>
+  <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Todavía no hay nada marcado para que entre.</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, para buscar en wikis</value></data>
+  <data name="Assistant.Internet.off" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Nada sale de tu equipo</value></data>
+  <data name="Assistant.Internet.ask" xml:space="preserve"><value>Preguntar cada vez</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Te pregunta una vez para cada plantilla antes de buscar</value></data>
+  <data name="Assistant.Internet.auto" xml:space="preserve"><value>Revisión automática</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper comprueba cada petición; acaba con el borrador</value></data>
+  <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: automática</value></data>
+  <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>La revisión automática de internet dura una plantilla, hasta su borrador</value></data>
+  <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet está desactivado, así que no sale nada de tu equipo. Puedes pegar el texto de la página, o cambiar el permiso de Internet en el menú de abajo.</value></data>
+  <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Puedo buscarlo en las wikis que Clipper puede leer.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Lo busco en las wikis y te dejo el borrador para revisar. Solo salen las palabras de las búsquedas y los nombres de las páginas; nada de tus proyectos.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>No he encontrado en las wikis una página con sus frases. Puedes pegar el texto de una página.</value></data>
+  <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>No se pudo cargar el modelo de lenguaje, así que el borrador no se ha escrito.</value></data>
+  <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 página</value></data>
+  <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} páginas</value></data>
+  <data name="Assistant.Web.Refused" xml:space="preserve"><value>{site} no deja que un programa la lea: ha dicho que no. No se vuelve a intentar con esta plantilla.</value></data>
+  <data name="Assistant.Web.Refused.Before" xml:space="preserve"><value>{site} ya ha dicho que no a esta plantilla, así que no se le pregunta otra vez.</value></data>
+  <data name="Assistant.Web.NotListed" xml:space="preserve"><value>{site} no está en la lista de wikis que Clipper puede leer: sus normas no dejan que un programa la lea. Ábrela en tu navegador, copia el texto y pégalo aquí.</value></data>
+  <data name="Assistant.Web.Local" xml:space="preserve"><value>{site} apuntaba a una dirección de tu equipo o de tu red, así que Clipper no se ha conectado.</value></data>
+  <data name="Assistant.Web.OffSite" xml:space="preserve"><value>{site} mandaba la petición a otro sitio, así que Clipper no la ha seguido.</value></data>
+  <data name="Assistant.Web.NotHttps" xml:space="preserve"><value>{site} no respondía con una conexión segura, así que no se ha enviado nada.</value></data>
+  <data name="Assistant.Web.Missing.Wiki" xml:space="preserve"><value>La wiki no lo ha encontrado.</value></data>
+  <data name="Assistant.Web.Missing.Page" xml:space="preserve"><value>Esa página no está en la wiki.</value></data>
+  <data name="Assistant.Web.Timeout" xml:space="preserve"><value>La wiki no ha respondido en 10 segundos.</value></data>
+  <data name="Assistant.Web.TooLarge" xml:space="preserve"><value>La página ocupa más de 2 MB, así que no se ha leído.</value></data>
+  <data name="Assistant.Web.Failed" xml:space="preserve"><value>No se ha podido leer la wiki ahora.</value></data>
+  <data name="Assistant.Web.Card.Licence" xml:space="preserve"><value>texto {licence}</value></data>
+  <data name="Assistant.Web.Button.Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Assistant.Web.Button.Skip" xml:space="preserve"><value>No buscar</value></data>
+  <data name="Assistant.Web.Button.Stop" xml:space="preserve"><value>Parar</value></data>
+  <data name="Assistant.Web.Button.Paste" xml:space="preserve"><value>Pegar el texto</value></data>
+  <data name="Assistant.Web.Button.Open" xml:space="preserve"><value>Abrir en el navegador</value></data>
+  <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Pega el texto de la página en el cuadro (Ctrl + V) y di qué quieres.</value></data>
+  <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Buscando en wikis</value></data>
+  <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Búsqueda en wikis</value></data>
+  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} de {most} peticiones</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Lee cada página entera y elige él las situaciones. Clipper comprueba cada petición: solo wikis de su lista y de wiki.gg, {most} por plantilla.</value></data>
+  <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Búsqueda</value></data>
+  <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Página</value></data>
+  <data name="Assistant.Web.Going.search" xml:space="preserve"><value>buscando…</value></data>
+  <data name="Assistant.Web.Going.page" xml:space="preserve"><value>leyendo…</value></data>
+  <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>parada</value></data>
+  <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Esta wiki no deja que un programa la lea</value></data>
+  <data name="Assistant.Draft.Pages" xml:space="preserve"><value>De {pages} · {wiki} · {licence}</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>¿Lo busco en las wikis para esta plantilla?</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Solo saldrían las palabras de las búsquedas y los nombres de las páginas, con el nombre de Clipper y su página; nada de tus proyectos ni de tu equipo.</value></data>
+  <data name="Assistant.Web.Skipped" xml:space="preserve"><value>No ha salido nada. Puedes pegar el texto de la página.</value></data>
+  <data name="Assistant.Web.Unread" xml:space="preserve"><value>El modelo no ha escrito las categorías que ha leído, así que no hay borrador. Puedes pedirlo otra vez o pegar el texto de una página.</value></data>
+  <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>leída entera</value></data>
+  <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read} de {parts} partes leídas</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>no está en la lista de Clipper: no se ha enviado nada</value></data>
+  <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Piensa</value></data>
+  <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>qué buscar o leer</value></data>
+  <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Escribe</value></data>
+  <data name="Assistant.Web.Row.Write.Text" xml:space="preserve"><value>el borrador con lo que ha leído</value></data>
+  <data name="Assistant.Web.Going.think" xml:space="preserve"><value>pensando…</value></data>
+  <data name="Assistant.Web.Going.write" xml:space="preserve"><value>escribiendo…</value></data>
 </root>

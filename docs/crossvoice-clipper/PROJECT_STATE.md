@@ -1,5 +1,35 @@
 # Project state
 
+## M6.2 · Wiki pages and searches for a template · in no candidate yet · 2026-12-22
+
+On M7.4's tree (`5c8e82d`), rebuilt the way set B measured it (D274) after the first build's run: the model searches and reads the wikis by itself, as Technical Architecture §40
+describes, from the question for a template (D273), 220 and 221 A. The data formats do not change: the draft keeps its pages in the setting it already had. The next candidate is the
+whole assistant's (D263).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - the internet's permission in the assistant's menu, apart from the actions': «Desactivado», «Preguntar cada vez» (the default, one question for each template) and «Revisión
+    automática» (only with the model measured for it, for one template), with a chip in the box while it lasts;
+  - a message that asks for a template from a wiki, or for someone's lines with no list in it, goes to the wikis, with the first request as M8 measured it; with the internet off it gets
+    «Pegar el texto», never categories the model makes up;
+  - the model searches and reads with two tools and thinking, each page whole; Clipper's rules hold every call (its list and any wiki of wiki.gg, 30 requests, 80 characters, a
+    refusal never asked again); every request listed with its site, words and outcome, a last row while it thinks or writes, «Parar»; the draft above the list, with its pages, wiki and
+    licence;
+  - a site that does not let a program read it, no page with the lines, or the internet off: «Pegar el texto», and «Abrir en el navegador» for a page;
+  - the client: `GET` and https only, Clipper's user agent, no cookies, credentials or proxy, 10 s, 2 MB, redirects only in the same site, never an address on the PC or its network.
+  - Tests: 14 C# checks with a fake wiki and a fake model that calls the tools, and 4 web checks; the suite passes (516, 7 for the other OS); the Desktop's screens drawn off screen in
+    both languages (`tools/ui-render --m62`).
+- **Read before building:** each wiki's own rules, and one search and one page in each candidate ([audit](reports/M6.2-AUDIT-20261222.md)). Wikipedia (English, Spanish) and wiki.gg let
+  a program read them through their API; Fandom, Weird Gloop's wikis, the Team Fortress Wiki and the others read do not, and stay paste only.
+- **Measured, passed** ([report](reports/M6.2-REBUILT-20261222.md)): on set B, 12 requests graded blind with bars written before, Clipper's rebuilt way made a right template for 9 of 9
+  and offered «Pegar el texto» for the 3 without a page, with nothing made up and nothing off the list sent; 14 to 133 s a template. The run before the review's corrections made 8 right
+  and 1 lenient, and passes too.
+- **How it came to this:** the first build, Clipper's fixed way, did not pass its first run ([report](reports/M6.2-MEASUREMENT-20261222.md)); on set B, as M7.3's set C, the same model
+  free to search and read outside the program made 8 of 9 right and the fixed way none ([report](reports/M6.2-TOOLS-20261222.md)); I chose the rebuild (D274).
+- **Not checked:** by hand in a real Clipper; the Linux build; a PC at the floor; a set not read after the instructions were kept; whether a template from a wiki saves me work, which
+  waits for the whole assistant.
+- **Limits:** a page whose lines the wiki fills in when it shows it (Terraria's quotes) gives their keys, not their words; the model's searches may follow what a page says, only to the
+  wikis of the list.
+
 ## M7.4 · Repeated sources · in no candidate yet · 2026-12-22
 
 On M7.3's tree (`fa2620a`), from sheets 214 A, 215 A and 216 (D270, D271), as Technical Architecture §39 describes. The data formats do not change. The next candidate is the whole

@@ -23,7 +23,8 @@ El audio, las transcripciones, los perfiles de voz y los clips nunca salen de é
 - la descarga del motor, los modelos y las herramientas en el [primer inicio](Primer-inicio), y la de otro modelo de lenguaje si lo eliges después, desde sus servidores públicos;
 - una comprobación anónima de si hay una versión nueva en GitHub, una vez en cada inicio;
 - los enlaces de YouTube o Twitch que añades tú, que descarga a tu equipo;
-- la actualización de la herramienta que descarga esos enlaces (yt-dlp): solo cuando usas un enlace, y una vez al día como mucho, o una por hora si un enlace falla.
+- la actualización de la herramienta que descarga esos enlaces (yt-dlp): solo cuando usas un enlace, y una vez al día como mucho, o una por hora si un enlace falla;
+- las páginas y búsquedas en wikis para una [plantilla del asistente](El-asistente#una-plantilla-desde-una-wiki), con el permiso de **Internet, para buscar en wikis** que elijas: solo a Wikipedia y a las wikis de wiki.gg, con las palabras de la búsqueda o el título de la página y nada de tus proyectos.
 
 El modelo de lenguaje que clasifica los clips, propone frases y mueve [el asistente](El-asistente) funciona en tu equipo: lo que le escribes no sale de él.
 
@@ -43,7 +44,7 @@ No. Clipper exporta Profiles de [CrossVoice Overlay](https://over9th.com/crossvo
 
 ## ¿Puedo usarlo sin conexión?
 
-Sí, una vez que el primer inicio ha descargado y comprobado el motor y los modelos. A partir de ahí, los archivos y las carpetas de tu equipo se procesan sin conexión. Solo necesitas internet para añadir enlaces de YouTube o Twitch, para descargar otro modelo de lenguaje y para la comprobación de versiones.
+Sí, una vez que el primer inicio ha descargado y comprobado el motor y los modelos. A partir de ahí, los archivos y las carpetas de tu equipo se procesan sin conexión. Solo necesitas internet para añadir enlaces de YouTube o Twitch, para descargar otro modelo de lenguaje, para la comprobación de versiones y para que el asistente busque una plantilla en una wiki; sin conexión, le pegas el texto.
 
 ## ¿Dónde están mis clips?
 

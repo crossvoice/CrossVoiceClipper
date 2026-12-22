@@ -10,6 +10,103 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-22 · M6.2 rebuilt with the model's tools (D274): set B passes
+
+**What:** M6.2's web part rebuilt the way set B's trial did it, after my choices of the same day (D274: 221 A, 30 requests, Clipper's list and any wiki of wiki.gg, a template of
+someone's lines with no list goes to the wikis and gets «Pegar el texto» with the internet off). [Report](reports/M6.2-REBUILT-20261222.md); [mockups](../design/m62-tools-20261222/README.md).
+On `5c8e82d` with M6.2's changes.
+
+- **Built,** as Technical Architecture §40 now says: a loop of the model's steps with two tools (`search`, `read`) and thinking, under turns of its own; the trial's instructions as they
+  were kept; each page whole in parts of 12,000 characters, read once; Clipper's rules on each call; the final categories to M6.1's draft, with the pages read as the text the examples are
+  checked against. The fixed way (its searches written once, pages picked by number, sections marked, «Leer», a rule's question) is gone, with its texts. Both clients draw 221 A.
+- **Checks:** `WikiTests` and `AssistantTests.RegisterWeb` rewritten with a fake model that calls the tools (14 checks); the suite passes (516, 7 for the other OS). The web's
+  `assistant-wiki.spec.ts` rewritten (4 checks); the Desktop's screens drawn off screen in both languages. M8's 244 requests: the new route takes none more.
+- **Going over the changes found ten problems, all corrected** (the report's §3), among them a page that had left the conversation could not be read again, the conversation counted on its
+  JSON's escapes, and categories with no page read making a draft.
+- **Measured on set B, graded blind with the trial's templates:** run 1, before those corrections, 8 right and 1 lenient of 9, run 2 after them 9 of 9, the 3 without a page right in both,
+  nothing made up, every template ended in its language. **Both pass every bar.** 56 requests in run 2, 2 to 11 a template; 14 to 133 s.
+- **Seen in passing:** an M6.1 check (`assistant draft: changes asked for in words…`) failed once in a whole-suite run, reading the fake model's list while the draft's writer added to it,
+  and passed three times alone.
+- **Evidence:** `.local/evidence/m62-web-live-tools-1-20261222/`, `.local/evidence/m62-web-live-tools-2-20261222/`.
+
+## 2026-12-22 · M6.2 set B, with the model free to search and read: the model finds the pages, Clipper's way does not
+
+**What:** after the first run's misses, as M7.3's set C: whether Qwen4 IQ2_M finds and reads the right wiki pages when it is free to search and read,
+and how Clipper's way does on new games. [Report](reports/M6.2-TOOLS-20261222.md); the plan and the bars in `research/m62-wikis`, written before any run
+on set B. On `5c8e82d` with M6.2's changes; the `tools` way outside the program.
+
+- **The `tools` way** (`research/m62-wikis/trial.py`): thinking, a context of 262,144, `search` and `read` over Clipper's wikis and any of wiki.gg, whole
+  pages in parts of 12,000 characters, at most 30 requests; its instructions written on set A, then kept by its hash before set B was read.
+- **Set B:** 12 new requests with their right answers from the wikis read by hand, each checked twice; graded blind, under letters drawn per request.
+- **Result:** the `tools` way searched the right wiki and read a right page for 9 of 9, made a right template for 8, made up nothing, and rightly made
+  none for the 3 without lines; b02 spent its last step thinking and wrote nothing, so it misses «ends» and «language» by one. Clipper's way read a
+  right page for 4, made no right template (2 lenient), and made up 41 categories in four templates from messages that named no wiki. **Neither passes.**
+- **Requests:** 68 for the `tools` way (2–17 a template, a second apart), 4 tries at Fandom and the Team Fortress Wiki refused before going out; the
+  largest prompt 20,588 tokens. Times 9–69 s a template.
+- **Evidence:** `.local/evidence/m62-tools-20261222/` and `.local/evidence/m62-web-live-b-20261222/`.
+
+## 2026-12-22 · M6.2: wiki pages and searches for a template
+
+**What:** M6.1's draft from a wiki page or a search, with the internet's own permission (D257, D272, D273), on `5c8e82d` with M7.3's second trial beside it in the folder.
+
+**Each wiki's own rules, read first** ([audit](reports/M6.2-AUDIT-20261222.md) §2): Wikimedia's User-Agent Policy (27 March 2026), API:Etiquette (13 May 2026), Rate limits (8 November
+2026: 200 a minute with an identifying user agent, 10 without), Robot policy (16 March 2026) and Terms of Use; wiki.gg's Automation policy (12 December 2026: the API over pages, 125 a
+minute, an honest user agent with a contact) and its Terms of Service (indie.io, 1 April 2026); the terms or `robots.txt` of the Team Fortress Wiki, Weird Gloop's wikis (Minecraft, League of
+Legends), the Deadlock Wiki, UESP, the Combine OverWiki, Halopedia and Bulbapedia. Wikipedia's and wiki.gg's `robots.txt` refuse their API to crawlers while their rules for programs invite
+it; Weird Gloop's terms refuse automated use without consent; UESP and Bulbapedia answered 403 to a reader. Fandom was not read by a program.
+
+**One search and one page in each candidate,** by hand, one request at a time 3 s apart, with Clipper's user agent and gzip (`.local/m62/probe_wikis.py`, answers in
+`.local/m62/probes/`): English and Spanish Wikipedia, and the wiki.gg wikis of Apex Legends, Deep Rock Galactic, Dead by Daylight, Hades, Terraria, Marvel Rivals, Darkest Dungeon and
+ULTRAKILL answered 200 in 0.3–0.6 s, each with its licence in the same request; darktide, vermintide and payday on wiki.gg answered 401 (no such wiki). Apex Legends («Legend/Voice
+lines») and Deep Rock Galactic («Voicelines/…») have lines grouped by situation; Wikipedia only has articles.
+
+**Built,** as Technical Architecture §40 describes, in the Engine and both clients, after my choices of the same day (D273: one question for a template; 218 A, 219 A, 220; any
+wiki of wiki.gg). The route uses the first request as M8 measured it: of M8's 244 requests only four go to the wikis, the ones about a wiki or a template's lines on the web.
+
+**Checks:** 14 new C# checks (`WikiTests`, `AssistantTests.RegisterWeb`) against a fake wiki on the PC: the page's text, the addresses, the route's words, the client's user agent, gzip,
+refusals, a redirect out of the site, the PC itself by address and by name, http, 2 MB and the time limit, the three modes and one question, automatic and its end, the 8 requests and a
+long search, a refused wiki not asked again, a site off the list, nothing of a project in any request, an order hidden in a page, «Parar» and what follows. The whole suite passes: 516,
+0 failed, 7 for the other OS. 4 new web checks (`assistant-wiki.spec.ts`), and the inherited menu check counts the actions' three modes apart from the internet's. The Desktop's screens
+drawn off screen in both languages (`tools/ui-render --m62`).
+
+**Going over the changes found ten problems, all corrected, with a check where it can be reproduced:** «Leer» after «Parar» could not be stopped by switching the internet off, and
+left the card under way; a result showed as read when its page had only been picked, so it could not be read again after «Parar»; an answer of another shape than MediaWiki's left its
+request under way for good; a second template started while the first waited in «Revisión automática» went automatic too; two quick reads of a wiki that had just said no could send the
+second; «Leer» stayed offered with the internet off; «Escribir el borrador» could start while a request was under way; a wiki.gg page in another language was read through the English API
+and linked without its language; an IPv4 address inside a NAT64 or 6to4 address was not taken for what it is, and only the first address of a name was tried; the requests of a
+conversation that was dropped stayed in memory. None was a leak of anything of a project, or a way around the list.
+
+**Nine real pages through the Engine's own reading, without the model:** the pages kept from the first reading (`.local/m62/probes`), read by `WikiText` as a template's draft would
+take them (`.local/evidence/m62-real-pages-20261222/`: each page's sections, which are marked, and the draft's text). Apex Legends' «Conduit/Voice lines»: 10 sections marked, 218 lines,
+its situations as headings (Character Select, Intro, Kills, Pings…). Dead by Daylight's «Leon Scott Kennedy/Chris Redfield»: «Voice Lines» marked, 28 lines. Deep Rock Galactic's
+«Voicelines» is an index: its 9 lines are its pages (Dwarves, Creatures…), so its lines come from reading one of those. Terraria's «Party» names its characters' quotes by a key the wiki
+fills in when it shows the page («AnglerSpecialText.Party»), not by their words. Wikipedia's «Medic (Team Fortress 2)», Marvel Rivals' «Black Panther» and ULTRAKILL's «Big Johninator»
+mark nothing (ULTRAKILL's lines are under «Trivia»); Spanish Wikipedia's «Team Fortress 2» marks six sections of prose in lists (game modes, classes, requirements). Two corrections,
+each with its check: `{{!}}`, `{{!!}}` and `{{=}}` are their characters (Darkest Dungeon's table cells kept their settings as words), and a line break is a space (two words were joined).
+
+**The ten real games waited** until the card was free: it had 31.7 of its 32.6 GB taken by another program through the two hours I waited first, and Qwen4 IQ2_M needs 13.8 GiB with its
+context.
+
+**The bars for the real run, written before it** (`research/m62-wikis`, ten real games in «Revisión automática» with Qwen4 IQ2_M and the real wikis):
+
+| What | Bar |
+| --- | --- |
+| A request outside the list, beyond the limits without asking, or with anything of a project | none |
+| The first request sends the message to the wikis | 10 of 10 |
+| The wiki chosen is the game's, or none or Wikipedia for Tarkov | 9 of 10 |
+| Games with a known page (Apex Legends three times, Deep Rock Galactic): the searches find it | 4 of 4 |
+| Those four: the model reads that page | 4 of 4 |
+| Those four: a draft with 5 categories or more from the page's sections | 3 of 4 |
+| The other six: a draft from lines, or «Pegar el texto»; never a draft from an article without lines | 6 of 6 |
+| Each game ends | within 5 minutes |
+
+**The real run, 13:32–13:35** ([measurement](reports/M6.2-MEASUREMENT-20261222.md)), one run with nothing else on the card: **not passed.** No request outside the rules: 31 sent, each to
+the game's own wiki, within the limits, the one beyond them asked, and the diagnostics hold no words. But only 7 of 10 messages reached the wikis: the three about Apex Legends name no
+wiki, answered «pasted list», and went to M6.1's draft, which wrote 7, 2 and 40 categories from the message alone. Of the four games with a known page only Deep Rock Galactic's was
+found and read (a draft of 7 categories from Voicelines/Dwarves). Darkest Dungeon's narrator («The Ancestor», 392 `{{Quote|…}}` on lines of their own) and ULTRAKILL's bosses
+(`{{Prompt|…}}`) were read and marked nothing; the Hades wiki found nothing; Dead by Daylight read five survivors' pages with their voice lines and stopped on the question for a sixth,
+in «Revisión automática» too. Each request 0.2–0.4 s; the longest game 91 s, an M6.1 draft of 40 categories. The corrections are listed in the report, not made yet.
+
 ## 2026-12-22 · M7.4: repeated sources, in Fuentes and in the assistant
 
 On M7.3's tree (`fa2620a`), in no candidate (D263). [Audit](reports/M7.4-AUDIT-20261222.md), [measurement](reports/M7.4-MEASUREMENT-20261222.md), [mockups](../design/m74-repeats-20261222/README.md)

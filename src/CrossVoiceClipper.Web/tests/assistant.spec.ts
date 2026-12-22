@@ -291,7 +291,9 @@ for (const language of ['es', 'en'] as const) {
       const mode = page.getByTestId('AssistantMode');
       await expect(mode).toHaveAttribute('data-mode', 'ask');
       await mode.click();
-      await expect(page.getByTestId('AssistantModeMenu').getByRole('menuitemradio')).toHaveCount(3);
+      await expect(page.getByTestId('AssistantModeMenu').locator('[role=menuitemradio][data-testid^="AssistantMode-"]')).toHaveCount(3);
+      // M6.2 (D272): the internet's three modes, apart, below the actions' (198).
+      await expect(page.getByTestId('AssistantModeMenu').locator('[role=menuitemradio][data-testid^="AssistantInternet-"]')).toHaveCount(3);
       await shot(page, `198-permission-${language}`);
       await page.getByTestId('AssistantMode-auto').click();
       await expect(mode).toHaveAttribute('data-mode', 'auto');

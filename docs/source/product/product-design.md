@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.39"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271"
+version: "0.41"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274"
 date: "2026-11-18"
 ---
 
@@ -45,7 +45,9 @@ project:
 1. **Local:** audio, transcripts and voice profiles never leave the PC. The network is
    only used for:
    - downloading sources and models;
-   - reading the latest release of Clipper's GitHub repository once per start (D41, D136).
+   - reading the latest release of Clipper's GitHub repository once per start (D41, D136);
+   - wiki pages and searches for an assistant's template, with the permission I choose for them, only in the wikis of Clipper's list
+     and with only the search's words or the page's title (D272–D274).
 
    Clipper sends no error report: the user posts one on GitHub (D197).
 2. **Explicit human confirmation:** no automatic assignment becomes a voice reference
@@ -169,7 +171,10 @@ project:
     where none does. It is a draft in the conversation, which I correct row by row or in words; it survives closing Clipper, and no project can use it until I press «Crear plantilla».
   - Asked which sources are repeated, it tells Clipper's comparison, never its own guess, with a card of the files left over, each with its mark, which waits for my
     press; told to exclude them, it shows the same card with the permission I chose.
-  - Not yet: the internet (M6.2, D257). Asked for it, it says it cannot.
+  - It makes a template from a wiki too (D272–D274): the model searches Wikipedia and the wikis of wiki.gg by itself, reads the whole page with the lines and drafts the template from
+    the situations it read. The internet has its own permission: «Desactivado», «Preguntar cada vez» (the default, one question for each template) or «Revisión automática» for one
+    template. Clipper's rules hold every request (only those wikis, at most 30 requests, nothing of my projects). A wiki that does not let a program read it, no page with the lines or the
+    internet off offers «Pegar el texto»; it never makes the categories up.
 - **Visual identity (D39, D52, D53):** CrossVoice Overlay's visual language (colors,
   typography, components and copy style), with a blue accent instead of Overlay's pink.
   - Color themes follow Overlay's.

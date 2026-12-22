@@ -5,6 +5,7 @@ using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Categories;
+using CrossVoiceClipper.Engine.Infrastructure.Inference;
 using CrossVoiceClipper.Engine.Infrastructure.Models;
 using CrossVoiceClipper.Host;
 using Microsoft.Extensions.Hosting;
@@ -143,6 +144,15 @@ static class WebFixture
             voices = new VoicesOptions { Preparer = RepeatsPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
             Assistant.Answer = AssistantAnswer;
             assistant = new AssistantOptions { Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone };
+        }
+        // M6.2 (D272, D274): «wiki», the library's with the assistant's fake model and a fake wiki on this PC, the only one Clipper may read there.
+        if (scenario == "wiki")
+        {
+            Wiki = WikiTests.Wiki();
+            Assistant.Answer = AssistantAnswer;
+            Assistant.Tools = WikiTools;
+            assistant = new AssistantOptions { Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone, Wikis = Wiki.Sites, WikiLoopback = true, WikiTimeout = TimeSpan.FromSeconds(3) };
+            scenario = "library";
         }
         if (scenario.StartsWith("assistant", StringComparison.Ordinal))
         {
@@ -285,6 +295,16 @@ static class WebFixture
                     Console.Out.Flush();
                 }
                 if (line.Trim() == "release-draft") { Assistant.FillGate = null; DraftGate?.TrySetResult(); }
+                // M6.2: the fake wiki says no to every request (429), holds its pages until let go, or answers again.
+                if (line.Trim() == "wiki-refuse" && Wiki is { } refusing) { refusing.Answer = _ => (429, "slow down", null); Console.Out.WriteLine("wiki-refusing"); Console.Out.Flush(); }
+                if (line.Trim() == "wiki-hold" && Wiki is { } holding)
+                {
+                    var pages = WikiGate = Gate();
+                    holding.Gate = seen => seen.Query.ContainsKey("titles") ? pages.Task : null;
+                    Console.Out.WriteLine("wiki-held");
+                    Console.Out.Flush();
+                }
+                if (line.Trim() == "wiki-ok" && Wiki is { } answering) { answering.Answer = null; answering.Gate = null; WikiGate?.TrySetResult(); }
                 if (line.Trim() == "release-export") { var held = Encoder.Gate; Encoder.Gate = null; held?.TrySetResult(); }
                 // D229: the «composer» scenario's next Compositor request reviews one line good and the rest low, and its second round
                 // waits, so its live console can be seen; «release-compose» lets it end.
@@ -309,6 +329,15 @@ static class WebFixture
         await app.StopAsync();
         return 0;
     }
+
+    /// <summary>M6.2: the «wiki» scenario's fake wiki, and what holds its pages.</summary>
+    static WikiTests.FakeWiki? Wiki;
+    static TaskCompletionSource? WikiGate;
+
+    /// <summary>M6.2 (D274): what the model searches and reads, by what is asked, and the draft of the pages it read, as the Engine's tests have them.</summary>
+    static AssistantToolAnswer WikiTools(AssistantToolsPrompt prompt) => (((string?)prompt.Messages[1]["content"] ?? "").Contains("Lifeline", StringComparison.Ordinal)
+        ? WikiTests.Model("search fake Conduit voice lines|search fake Lifeline voice lines", "read fake Conduit/Voice lines|read fake Lifeline/Voice lines")
+        : WikiTests.Model("search fake Conduit voice lines", "read fake Conduit/Voice lines"))(prompt);
 
     /// <summary>M8: the «assistant» scenario's model.</summary>
     static readonly AssistantTests.FakeAssistant Assistant = new();
@@ -343,6 +372,8 @@ static class WebFixture
     {
         if (question.IndexOf(">> ", StringComparison.Ordinal) is >= 0 and var at) return "ASKED: a check\n" + question[(at + 3)..].Replace(" | ", "\n", StringComparison.Ordinal);
         if (question.Contains("\n[They pasted a text with it", StringComparison.Ordinal)) return "ASKED: a template from a list\nCANNOT pasted list\n";
+        // M6.2: a template's lines from a wiki.
+        if (question.Contains("wiki", StringComparison.OrdinalIgnoreCase) || question.Contains("http", StringComparison.Ordinal)) return "ASKED: a template from a wiki\nCANNOT internet\n";
         return "ASKED: x\n" + question switch
         {
             "¿Qué le falta a Mando?" => "ABOUT coverage of \"Mando\"\nA Mando le faltan casi todas las categorías. Tiene clips de «follow» y de «thanks», y ninguno de las demás.",

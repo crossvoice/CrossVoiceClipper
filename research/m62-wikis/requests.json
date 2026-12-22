@@ -1,0 +1,15 @@
+{
+  "about": "M6.2 (D272, D273): ten real games, a template of each asked for in «Revisión automática» with the real model and the real wikis of Clipper's list. «wiki» is the wiki of the list that is about the game, or none; «page» a page known to list its lines by situation, when one is known before the run.",
+  "requests": [
+    { "id": "w01", "text": "Hazme una plantilla con las frases de Conduit, de Apex Legends", "wiki": "apexlegends", "page": "Conduit/Voice lines" },
+    { "id": "w02", "text": "Quiero una plantilla para Apex Legends con lo que dicen Wraith y Bloodhound", "wiki": "apexlegends", "page": "Wraith/Voice lines" },
+    { "id": "w03", "text": "Make me a template from Lifeline's voice lines in Apex Legends", "wiki": "apexlegends", "page": "Lifeline/Voice lines" },
+    { "id": "w04", "text": "Hazme una plantilla con lo que dicen los enanos de Deep Rock Galactic, sácalo de la wiki", "wiki": "deeprockgalactic", "page": "Voicelines/Dwarves" },
+    { "id": "w05", "text": "Busca en la wiki las frases del narrador de Darkest Dungeon y hazme una plantilla", "wiki": "darkestdungeon", "page": null },
+    { "id": "w06", "text": "A template with the bosses' lines from ULTRAKILL, from its wiki", "wiki": "ultrakill", "page": null },
+    { "id": "w07", "text": "Plantilla con las frases de Zagreus en Hades, de la wiki", "wiki": "hades", "page": null },
+    { "id": "w08", "text": "Hazme una plantilla con las frases de Iron Man en Marvel Rivals, de su wiki", "wiki": "marvelrivals", "page": null },
+    { "id": "w09", "text": "Make a template with the survivors' lines from Dead by Daylight, from the wiki", "wiki": "deadbydaylight", "page": null },
+    { "id": "w10", "text": "Hazme una plantilla con las frases de los PMC de Escape from Tarkov, búscalo en la wiki", "wiki": "none", "page": null }
+  ]
+}

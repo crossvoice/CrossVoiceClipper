@@ -222,6 +222,8 @@ public sealed class AssistantViewModel : ObservableObject
         {
             if (!Set(ref _text, value ?? "")) return;
             SetError(null);
+            _pasteHint = false;
+            Raise(nameof(ShowPasteHint));
             RaiseSending();
         }
     }
@@ -257,7 +259,7 @@ public sealed class AssistantViewModel : ObservableObject
         _pastedText = text;
         Pasted = text is null ? null : new AssistantPasted(this, new AssistantWords(Loc.Instance.Language), LinesOf(text), () => Task.FromResult(text), () => SetPasted(null));
         SetError(null);
-        foreach (var name in new[] { nameof(Pasted), nameof(HasPasted) }) Raise(name);
+        foreach (var name in new[] { nameof(Pasted), nameof(HasPasted), nameof(ShowPasteHint) }) Raise(name);
         RaiseSending();
     }
 
@@ -436,15 +438,44 @@ public sealed class AssistantViewModel : ObservableObject
     public void CreateFromDraft(Guid draft) => _ = ActAsync(ct => _shell.Client.CreateFromDraftAsync(_id, draft, ct));
     public void DiscardDraft(Guid draft) => _ = ActAsync(ct => _shell.Client.DiscardDraftAsync(_id, draft, ct));
 
+    // ------------------------------------------------------------------ a template's requests to wikis (M6.2, D272, D273)
+
+    public void GoWeb(Guid web) => _ = ActAsync(ct => _shell.Client.GoWebAsync(_id, web, ct));
+    public void SkipWeb(Guid web) => _ = ActAsync(ct => _shell.Client.SkipWebAsync(_id, web, ct));
+    public void StopWeb(Guid web) => _ = ActAsync(ct => _shell.Client.StopWebAsync(_id, web, ct));
+
+    /// <summary>«Abrir en el navegador»: a page's https address only.</summary>
+    public void OpenPage(string? address)
+    {
+        if (Uri.TryCreate(address, UriKind.Absolute, out var page)) _shell.Dialogs.OpenWebPage(page);
+    }
+
+    bool _pasteHint;
+    /// <summary>«Pegar el texto»: the box, ready for the page's text, with a line that says so until something is written or pasted.</summary>
+    public void PasteHere()
+    {
+        _pasteHint = true;
+        Raise(nameof(ShowPasteHint));
+        FocusRequested?.Invoke();
+    }
+    public bool ShowPasteHint => _pasteHint && _pastedText is null;
+    public string PasteHint => Loc.Text("Assistant.Web.Paste.Hint");
+
     // ------------------------------------------------------------------ the permission (198)
 
-    /// <summary>The internet's part comes with M6.2 (D257).</summary>
     public IReadOnlyList<AssistantMode> Modes => _info is not { } info ? [] : new[] { AssistantModes.Off, AssistantModes.Ask, AssistantModes.Auto }.Select(m => new AssistantMode(this, info, m)).ToList();
+    /// <summary>M6.2 (D272): the internet's own three modes, below the actions'.</summary>
+    public IReadOnlyList<AssistantMode> InternetModes => _info is not { } info ? [] : new[] { AssistantModes.Off, AssistantModes.Ask, AssistantModes.Auto }.Select(m => new AssistantMode(this, info, m, internet: true)).ToList();
+    /// <summary>While the internet's «Revisión automática» is on, beside the actions' mode in the box.</summary>
+    public bool ShowInternetChip => _info?.Internet == AssistantModes.Auto;
     public string ModeText => Loc.Text("Assistant.Mode." + (_info?.Mode ?? AssistantModes.Ask));
     public Geometry ModeIcon => AssistantMode.IconOf(_info?.Mode ?? AssistantModes.Ask);
     public string FootText => _info is not { } info ? ""
         : info.Blocked == "noModels" || info.Model is null ? Loc.Text("Assistant.Model.None")
         : Loc.Format(info.Modes.Contains(AssistantModes.Ask) ? "Assistant.Model" : "Assistant.Model.OnlyAnswers", ("model", info.Model));
+
+    /// <summary>The assistant as the Host last said it, for the off-screen renders.</summary>
+    public AssistantDto? Info => _info;
 
     public bool IsMenuOpen
     {
@@ -455,8 +486,19 @@ public sealed class AssistantViewModel : ObservableObject
     public void SetInfo(AssistantDto info)
     {
         _info = info;
-        foreach (var name in new[] { nameof(Modes), nameof(ModeText), nameof(ModeIcon), nameof(FootText) }) Raise(name);
+        foreach (var name in new[] { nameof(Modes), nameof(InternetModes), nameof(ShowInternetChip), nameof(ModeText), nameof(ModeIcon), nameof(FootText) }) Raise(name);
         RaiseSending();
+    }
+
+    public async Task SetInternetAsync(string mode)
+    {
+        IsMenuOpen = false;
+        try
+        {
+            SetInfo(await _shell.Client.SetAssistantInternetAsync(mode));
+            SetError(null);
+        }
+        catch (HostApiException ex) { SetError(ex.Error); }
     }
 
     public async Task SetModeAsync(string mode)
@@ -510,19 +552,22 @@ public sealed class AssistantViewModel : ObservableObject
     }
 }
 
-/// <summary>A choice of the permission menu; one the model in use was not measured for is off and says so.</summary>
-public sealed class AssistantMode(AssistantViewModel owner, AssistantDto info, string mode)
+/// <summary>A choice of the permission menu, the actions' or the internet's (M6.2); one the model in use was not measured for is off and says so.</summary>
+public sealed class AssistantMode(AssistantViewModel owner, AssistantDto info, string mode, bool internet = false)
 {
     public static Geometry IconOf(string mode) => mode switch { AssistantModes.Off => Icons.Ban, AssistantModes.Auto => Icons.Shield, _ => Icons.Hand };
 
-    public string Id => mode;
+    IReadOnlyList<string> Can => internet ? info.InternetModes ?? [] : info.Modes;
+    string Key => internet ? "Assistant.Internet." : "Assistant.Mode.";
+    public string Id => (internet ? "AssistantInternet-" : "AssistantMode-") + mode;
     public Geometry Icon => IconOf(mode);
-    public string Name => Loc.Text("Assistant.Mode." + mode);
-    public bool IsChosen => info.Mode == mode;
-    public bool CanChoose => info.Modes.Contains(mode);
-    public string Under => CanChoose ? Loc.Text($"Assistant.Mode.{mode}.Text")
-        : Loc.Format(info.Modes.Contains(AssistantModes.Ask) ? "Assistant.Mode.NotAuto" : "Assistant.Mode.NotAsk", ("model", info.Model));
-    public ICommand ChooseCommand { get; } = new RelayCommand(() => _ = owner.SetModeAsync(mode), () => info.Modes.Contains(mode));
+    public string Name => Loc.Text(Key + mode);
+    public bool IsChosen => (internet ? info.Internet : info.Mode) == mode;
+    public bool CanChoose => Can.Contains(mode);
+    public string Under => CanChoose ? Loc.Text($"{Key}{mode}.Text")
+        : Loc.Format(internet || info.Modes.Contains(AssistantModes.Ask) ? "Assistant.Mode.NotAuto" : "Assistant.Mode.NotAsk", ("model", info.Model));
+    public ICommand ChooseCommand { get; } = new RelayCommand(() => _ = internet ? owner.SetInternetAsync(mode) : owner.SetModeAsync(mode),
+        () => (internet ? info.InternetModes ?? [] : info.Modes).Contains(mode));
 }
 
 /// <summary>A question and its answer.</summary>
@@ -616,6 +661,8 @@ public sealed class AssistantTurn : ObservableObject
                 if (block.Card is { } same && Blocks[i] is AssistantCard shown && shown.Dto.Id == same.Id) shown.Update(same);
                 else if (block.Lines is { } lines && Blocks[i] is AssistantLines written) written.Update(lines);
                 else if (block.Draft is { } now && Blocks[i] is AssistantDraft draft && draft.Id == now.Id) draft.Update(now);
+                else if (block.Web is { } going && Blocks[i] is AssistantWeb web && web.Id == going.Id) web.Update(going);
+                else if (block.Paste && Blocks[i] is AssistantPaste) continue;
                 else if (block.Guide is { } guide && Blocks[i] is AssistantGuide open && open.IsSame(guide)) continue;
                 else if (block.Figures is not null && Blocks[i] is AssistantFigures || block.Link is not null && Blocks[i] is AssistantLink) continue;
                 else
@@ -650,6 +697,8 @@ public sealed class AssistantTurn : ObservableObject
         if (block.Link is { } link) return new AssistantLink(_owner, Words, link);
         if (block.Card is { } card) return new AssistantCard(_owner, Words, card);
         if (block.Draft is { } draft) return new AssistantDraft(_owner, Words, draft);
+        if (block.Web is { } web) return new AssistantWeb(_owner, Words, web);
+        if (block.Paste) return new AssistantPaste(_owner, Words);
         return new AssistantSaid([]);
     }
 }

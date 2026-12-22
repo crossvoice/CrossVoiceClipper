@@ -204,6 +204,14 @@ public sealed class HostClient : IDisposable
     public Task<AssistantConversationDto> StopDraftAsync(Guid id, Guid draft, CancellationToken ct = default) => Draft(HttpMethod.Post, id, draft, "/stop", null, ct);
     public Task<AssistantConversationDto> CreateFromDraftAsync(Guid id, Guid draft, CancellationToken ct = default) => Draft(HttpMethod.Post, id, draft, "/create", null, ct);
     public Task<AssistantConversationDto> DiscardDraftAsync(Guid id, Guid draft, CancellationToken ct = default) => Draft(HttpMethod.Post, id, draft, "/discard", null, ct);
+    // M6.2: the internet's permission, and a template's requests to wikis.
+    public Task<AssistantDto> SetAssistantInternetAsync(string mode, CancellationToken ct = default) =>
+        Send<AssistantDto>(HttpMethod.Put, "api/assistant/internet", new AssistantModeRequest(mode), ct);
+    Task<AssistantConversationDto> Web(HttpMethod method, Guid id, Guid web, string path, object? body, CancellationToken ct) =>
+        Send<AssistantConversationDto>(method, $"api/assistant/conversations/{id:D}/web/{web:D}{path}", body, ct);
+    public Task<AssistantConversationDto> GoWebAsync(Guid id, Guid web, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, "/go", null, ct);
+    public Task<AssistantConversationDto> SkipWebAsync(Guid id, Guid web, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, "/skip", null, ct);
+    public Task<AssistantConversationDto> StopWebAsync(Guid id, Guid web, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, "/stop", null, ct);
     public Task<AssistantConversationDto> CancelAssistantAsync(Guid id, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cancel", null, ct);
     public Task<AssistantConversationDto> RunAssistantCardAsync(Guid id, Guid card, AssistantRunRequest request, CancellationToken ct = default) =>

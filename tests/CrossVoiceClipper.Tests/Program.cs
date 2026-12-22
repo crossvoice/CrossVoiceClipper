@@ -58,6 +58,8 @@ if (args.Length >= 6 && args[0] == "--live-draft") return await LiveDraft.RunAsy
 // «--live-draft-engine data models project list evidence» makes a template from a real list on a test copy, uses it and classifies its clips again.
 if (args.Length >= 6 && args[0] == "--live-draft-engine") return await LiveDraft.RunEngineAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 2 && args[0] == "--guide-search") return LiveTalk.Search(args[1], args.Length > 2 ? args[2] : null);
+// M6.2: «--live-web data store requests.json evidence» asks for a template of each game of research/m62-wikis in «Revisión automática», with the real model and the real wikis.
+if (args.Length >= 5 && args[0] == "--live-web") return await LiveWeb.RunAsync(args[1], args[2], args[3], args[4]);
 // «--live-assistant-engine store data project evidence» asks the whole assistant, in the real Engine on a test copy.
 if (args.Length >= 5 && args[0] == "--live-assistant-engine") return await LiveAssistant.EngineAsync(args[1], args[2], args[3], args[4]);
 // S9: «--live-recycle evidence» checks the real Recycle Bin: a temporary folder recycled with no window, one on a share refused.
@@ -128,6 +130,9 @@ LargeProjectTests.Register(runner);
 AssistantTests.Register(runner);
 AssistantTests.RegisterTalk(runner);
 AssistantTests.RegisterDraft(runner);
+// M6.2: wiki pages and searches for a template, against a fake wiki.
+WikiTests.Register(runner);
+AssistantTests.RegisterWeb(runner);
 // M5: a project duplicated by parts.
 DuplicateTests.Register(runner);
 RepeatsTests.Register(runner);

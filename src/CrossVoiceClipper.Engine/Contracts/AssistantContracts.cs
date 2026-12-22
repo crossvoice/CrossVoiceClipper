@@ -152,7 +152,10 @@ public sealed record AssistantDraftCategoryDto(string Id, string Name, string Ki
 /// marked and not written yet, <see cref="Done"/> of <see cref="Total"/> the ones written since it started, while <see cref="Writing"/>. <see cref="Notes"/> are small notes: the extraction
 /// that waits, or which model writes better.</summary>
 public sealed record AssistantDraftDto(Guid Id, string Name, string Language, bool Writing, int Done, int Total, int Left, int Ready, IReadOnlyList<AssistantDraftCategoryDto> Categories,
-    IReadOnlyList<AssistantTextDto> Notes, string? ErrorReason = null);
+    IReadOnlyList<AssistantTextDto> Notes, string? ErrorReason = null, IReadOnlyList<AssistantDraftPageDto>? Pages = null);
+
+/// <summary>M6.2: a wiki page a draft was written from, with its wiki and the licence the wiki states.</summary>
+public sealed record AssistantDraftPageDto(string Title, string Address, string Wiki, string Licence, string? LicenceAddress);
 
 /// <summary>A change of a draft's category: its mark, or what Categorías changes of one.</summary>
 public sealed record AssistantDraftCategoryRequest(bool? On = null, CategoryUpdateRequest? Change = null);
@@ -163,7 +166,29 @@ public sealed record AssistantDraftWriteRequest(string? Category = null, string?
 /// <summary>A piece of an answer, one of: Clipper's sentence, the model's words as lines, the figures, a link, a card, the notice that there is no language
 /// model, sections of the guide, a small note of Clipper's about the answer, or a template's draft.</summary>
 public sealed record AssistantBlockDto(AssistantTextDto? Text = null, IReadOnlyList<AssistantLineDto>? Lines = null, AssistantFiguresDto? Figures = null,
-    AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null, AssistantDraftDto? Draft = null);
+    AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null, AssistantDraftDto? Draft = null,
+    AssistantWebDto? Web = null, bool Paste = false);
+
+// ------------------------------------------------------------------ M6.2: wiki pages and searches for a template (D272)
+
+/// <summary>The kinds of request to a wiki: a search, or reading one page.</summary>
+public static class AssistantWebKinds
+{
+    public const string Search = "search";
+    public const string Page = "page";
+}
+
+/// <summary>Where a request to a wiki is: going, read, refused (by the wiki, or never sent because Clipper's rules do not let it go), not there, failed, or stopped.</summary>
+public enum AssistantWebState { Going, Read, Refused, Missing, Failed, Stopped }
+
+/// <summary>A request to a wiki (221 A, D274): its site (the address's host) and wiki, the licence the wiki states, and its exact words or the page's title. <see cref="Note"/> says
+/// how it ended: how many pages a search found, how much of a page was read, or why nothing went. <see cref="Address"/> is the page to open in the browser, https only.</summary>
+public sealed record AssistantWebRequestDto(Guid Id, string Kind, string Site, string Wiki, string Licence, string Words, AssistantWebState State, AssistantTextDto? Note, string? Address);
+
+/// <summary>The wiki requests of one template (D273, D274): in order, with how many went against Clipper's limit. <see cref="Auto"/>: it started in «Revisión automática»;
+/// <see cref="Asks"/>: «Preguntar cada vez» waits for my press on the template's one question; <see cref="Thinking"/>: the model is choosing what to search or read, or writing the
+/// categories; <see cref="Writing"/>: the draft is being made; <see cref="Ended"/>: it made its draft, found nothing, or was stopped.</summary>
+public sealed record AssistantWebDto(Guid Id, bool Auto, bool Asks, bool Thinking, bool Writing, bool Ended, int Used, int MostRequests, IReadOnlyList<AssistantWebRequestDto> Requests);
 
 public enum AssistantTurnState
 {
@@ -195,8 +220,9 @@ public sealed record AssistantPastedDto(string Text);
 public sealed record AssistantConversationDto(Guid Id, IReadOnlyList<AssistantTurnDto> Turns);
 
 /// <summary>The assistant before any question: its permission, the ones the active model can have, and the model, or why it cannot be asked
-/// ("noModels", "llmUnsupported", "llmMemory", "llmFailed").</summary>
-public sealed record AssistantDto(string Mode, IReadOnlyList<string> Modes, string? Model, string? Blocked, int QuestionMaxChars, int PastedMaxChars);
+/// ("noModels", "llmUnsupported", "llmMemory", "llmFailed"). M6.2: the internet's permission apart (D272), and the ones the active model can have.</summary>
+public sealed record AssistantDto(string Mode, IReadOnlyList<string> Modes, string? Model, string? Blocked, int QuestionMaxChars, int PastedMaxChars,
+    string Internet = AssistantModes.Off, IReadOnlyList<string>? InternetModes = null);
 
 /// <summary>A question, with where I am: the project shown, the page (<see cref="AssistantPages"/>) and the clip open in the Library. <see cref="Browser"/> is the
 /// Host's own word: whether it came from a tab. <see cref="Pasted"/> is a longer text that goes with the question, apart from it (197 A); <see cref="PastedOf"/> takes the one of an

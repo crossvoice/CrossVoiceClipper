@@ -350,6 +350,8 @@ public static class EventCodes
     public const string AssistantChecked = "assistant.checked";
     /// <summary>M6.1: the categories of a template's draft were written; "written", "failed" and "seconds", never their names.</summary>
     public const string AssistantDrafted = "assistant.drafted";
+    /// <summary>M6.2: a request to a wiki; "site" (the host), "kind" (search or page), "outcome", "status" and "seconds", never its words or its page.</summary>
+    public const string AssistantWeb = "assistant.web";
 
     /// <summary>S9 retention: what a sweep removed (edits past 7 days, files nothing names, a database compacted).</summary>
     public const string RetentionDone = "retention.done";
@@ -391,7 +393,7 @@ public static class EventCodes
         ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
         CompositionDone, CompositionFailed, ComposedSaved, CompositionRestarted,
         LibraryReextracted, LibraryReextractedVoice, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
-        ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched, AssistantActed, AssistantAnswered, AssistantChecked, AssistantDrafted,
+        ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched, AssistantActed, AssistantAnswered, AssistantChecked, AssistantDrafted, AssistantWeb,
     ];
 }
 

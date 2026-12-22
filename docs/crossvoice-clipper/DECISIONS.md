@@ -3210,3 +3210,64 @@ From the [mockups](../design/m74-repeats-20261222/README.md) of M7.4 (D270):
 
 Alternatives considered: 214 B, a strip above the table; 214 C, the pairs in a panel beside it; 215 B, the pairs as figures and a card without marks; 215 C, a step for each file;
 keeping the copy that says the most without looking at my clips, or always the first in Fuentes; excluding only a folder's files.
+
+## D272 · 2026-12-22 · Clipper goes to a wiki only for a template, with the permission I choose
+
+This is the network decision that D257 left for M6.2, from the study's §2.8 draft and the wikis' own rules read before building it ([audit](reports/M6.2-AUDIT-20261222.md) §2).
+
+- **What for.** To write a template with the local model, Clipper can read wiki pages and run searches in wikis. No other part of Clipper uses it.
+- **The permission,** in the assistant's menu and chosen apart from the actions': «Desactivado» (nothing goes), «Preguntar cada vez» (the default) and «Revisión automática», which lasts for one
+  template and ends with its draft, or without one; the next template asks again. Only a model measured for it may have «Revisión automática»; any other asks.
+- **Clipper's fixed rules,** not the model's: only wikis of Clipper's list; a wiki that says no (402, 403, 429) is not asked again for that template, and never another way; at most
+  8 requests for a template (3 searches and 5 pages); searches of 80 characters at most. What falls outside them asks, in every mode.
+- **What goes out:** the search's words or the page's title, and Clipper's name with its public page (`CrossVoiceClipper/<version> (https://github.com/CrossVoice/CrossVoiceClipper)`).
+  The model writes the searches from my message alone and picks pages by their numbers: it never sees a project, and a page it reads never reaches the words that go next. Never audio,
+  transcripts, clips, voice profiles, the names of my projects or characters, or anything about the PC.
+- **How:** from the Host, `GET` and https only, no cookies or credentials, 10 s and 2 MB, gzip, one request at a time; a redirect only inside the same site; never an address on the PC
+  or its local network, checked when it connects. The diagnostics record the site and the outcome, never the words.
+- **Where:** Wikipedia in English and Spanish and the wikis of wiki.gg, whose rules for programs let Clipper read them through their API; their `robots.txt` is for crawlers, and
+  Clipper only sends the few requests I asked for or allowed. Fandom, and the wikis whose rules refuse a program, are not on the list: their text is pasted.
+- **What comes back** is text for the local model: the page's sections, the marked ones going to the draft as a pasted text does, which keeps the pages' addresses, the wiki and its
+  licence. The game's lines are never copied into the examples.
+
+Clipper's network contacts are now the downloads of its models and tools, the links I add as sources, the anonymous check for a new release, and these requests. D197 stands: Clipper
+sends no reports.
+
+Alternatives considered: only pasted text; asking for every request with no other mode; an automatic mode that stays on for every template; a fourth mode that allows everything.
+
+## D273 · 2026-12-22 · M6.2's screens: one question for a template, and any wiki of wiki.gg
+
+From the [mockups](../design/m62-wikis-20261222/README.md) of M6.2:
+
+- **«Preguntar cada vez» asks once for the template,** not for each request: «¿Busco en Apex Legends Wiki para esta plantilla?» with «Buscar» and «No buscar», and a line with
+  what would go out. After the press its requests go as in «Revisión automática», with the same rules, and what falls outside them asks again. What I care about is the answer, not
+  each request. This changes D257's «Preguntar cada vez», where each request waited on its own card.
+- **219 A:** one card lists the requests as they go, each with its kind, words or page, site and result, how many of the 8 have gone, and «Parar».
+- **218 A:** in that same card, a search's results unfold with «Leer», and each page read shows its sections, the ones with lines marked; they go to the draft.
+- **220, as drawn:** a wiki that does not let a program read it says so, with «Abrir en el navegador» and «Pegar el texto»; with the internet off nothing goes and the answer
+  offers «Pegar el texto»; the draft keeps its pages with their wiki and licence.
+- **The list of wikis** is Wikipedia in English and Spanish and seven wikis of wiki.gg checked one by one, for searching, plus the address of any other wiki of wiki.gg that I
+  give it, since wiki.gg's Automation policy holds for all its wikis; its licence is the one the wiki states when its page is read.
+
+Alternatives considered: 217 A, a card for each request with its words to change; 217 B, the request written out letter by letter; 218 B, a card for each step; 219 B, the
+requests as the steps of a plan; a closed list of wikis; Wikipedia alone.
+
+## D274 · 2026-12-22 · The model searches and reads the wikis by itself, with tools (221 A)
+
+After M6.2's two measurements ([first run](reports/M6.2-MEASUREMENT-20261222.md), [set B](reports/M6.2-TOOLS-20261222.md)): with Clipper's fixed way no template of set B was
+right, and the same model, searching and reading by itself with tools, made 8 of 9 right with nothing made up. M6.2's web part is rebuilt that way:
+
+- **The model searches and reads by itself:** two tools, a search and a page read, with thinking; it reads each page whole, in parts, and writes the draft from the situations it
+  read. There are no sections to mark and no «Leer». The question for the template (D273), «Parar», «Pegar el texto» and the draft with its pages stay.
+- **30 requests at most for a template;** the parts of a page already read are not requests. Beyond them, the model answers with what it read. A request outside Clipper's rules is
+  not sent and the model is told so, without asking me.
+- **The wikis it may search:** Clipper's list and any wiki of wiki.gg, whose Automation policy holds for all its wikis. Fandom and the wikis whose rules refuse a program stay out.
+- **221 A:** the card lists each search and page as it goes, how many of the 30 are used, and «Parar»; when it ends, the draft with its pages and the list under it.
+- **A template of a game's or a character's lines with no list in the message** goes to the wikis when the internet's permission lets it, and offers «Pegar el texto» when it is
+  off, in place of categories the model makes up from the message alone.
+
+This changes D272's limits (8 requests, 3 searches, 5 pages, a request outside them asked) and D273's 218 A and 219 A. Only the words the model writes and the pages' names go
+out, never anything of a project, as D272 says.
+
+Alternatives considered: the five corrections of the first run to Clipper's fixed way; 221 B, one line of what it does with the requests folded; 20 or 12 requests; Clipper's list
+alone; the model's own categories when the internet is off.

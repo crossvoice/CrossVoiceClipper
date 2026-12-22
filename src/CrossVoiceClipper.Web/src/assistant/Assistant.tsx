@@ -12,6 +12,7 @@ import { errorHelp, errorTitle, has, inLanguage, number, plural, t, tf } from '.
 import { Icon, type IconName } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { Draft } from './Draft';
+import { PasteText, Web } from './Web';
 import { MinWidth, PageMinWidth, RailWidth, SideWidth, UsualWidth, assistant, clipMark, linesOf, useAssistant, waiting, type AssistantModel } from './model';
 import { Spoken, Stay, spoken } from './spoken';
 import { Lines, say, span } from './text';
@@ -246,6 +247,8 @@ const Block = spoken(({ model, block }: { model: AssistantModel; block: Assistan
   if (block.link) return <PlaceLink model={model} link={block.link} />;
   if (block.card) return <Card model={model} card={block.card} />;
   if (block.draft) return <Draft model={model} draft={block.draft} />;
+  if (block.web) return <Web model={model} web={block.web} />;
+  if (block.paste) return <PasteText model={model} />;
   return null;
 });
 
@@ -516,6 +519,7 @@ function Composer({ model }: { model: AssistantModel }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const [menu, setMenu] = useState(false);
   const mode = model.info?.mode ?? AssistantModes.Ask;
+  const internet = model.info?.internet ?? AssistantModes.Off;
   useEffect(() => { area.current?.focus(); }, [model.focusRequests]);
   useLayoutEffect(() => {
     const el = area.current;
@@ -539,6 +543,7 @@ function Composer({ model }: { model: AssistantModel }) {
           <div className="cn" data-testid="AssistantPastedHint">{model.overPasted > 0 ? <span className="warn-text">{tf('Assistant.Pasted.TooLong', { count: number(model.overPasted) })}</span> : t('Assistant.Pasted.Hint')}</div>
         </>
       )}
+      {model.pasteHint && model.pasted === null && <div className="cn" data-testid="AssistantPasteHint">{t('Assistant.Web.Paste.Hint')}</div>}
       <div className="box" onClick={e => { if (e.target === e.currentTarget) area.current?.focus(); }}>
         <textarea ref={area} rows={1} value={model.text} placeholder={t('Assistant.Placeholder')} aria-label={t('Assistant.Placeholder')} onChange={e => model.setText(e.currentTarget.value)} onKeyDown={key}
           onPaste={e => { if (model.paste(e.clipboardData.getData('text/plain'))) e.preventDefault(); }} data-testid="AssistantInput" />
@@ -546,6 +551,11 @@ function Composer({ model }: { model: AssistantModel }) {
           <button type="button" className="mode" onClick={() => setMenu(!menu)} title={t('Assistant.Mode.Tooltip')} aria-haspopup="menu" aria-expanded={menu} data-testid="AssistantMode" data-mode={mode}>
             <Icon name={ModeIcons[mode] ?? 'hand'} size={14} color="var(--accent)" /><span>{t(`Assistant.Mode.${mode}`)}</span><Icon name="chevronDown" size={12} />
           </button>
+          {internet === AssistantModes.Auto && (
+            <button type="button" className="mode web" onClick={() => setMenu(!menu)} title={t('Assistant.Internet.Chip.Tooltip')} aria-haspopup="menu" aria-expanded={menu} data-testid="AssistantInternetChip">
+              <Icon name="globe" size={13} color="var(--accent)" /><span>{t('Assistant.Internet.Chip')}</span>
+            </button>
+          )}
           <span className="grow small warn-text" data-testid="AssistantOver">{model.over > 0 ? tf('Assistant.TooLong', { count: number(model.over) }) : ''}</span>
           {model.busy
             ? <button type="button" className="send stop" onClick={() => void model.cancel()} title={t('Assistant.Cancel')} aria-label={t('Assistant.Cancel')} data-testid="AssistantStopAsking"><Icon name="close" size={14} /></button>
@@ -559,13 +569,13 @@ function Composer({ model }: { model: AssistantModel }) {
   );
 }
 
-/** 198: what the assistant may do; a mode the model in use was not measured for says so. The internet's part comes with M6.2 (D257). */
+/** 198: what the assistant may do; a mode the model in use was not measured for says so. Below, the internet's own (M6.2, D272). */
 function ModeMenu({ model, onClose }: { model: AssistantModel; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const info = model.info!;
   useEffect(() => {
     box.current?.querySelector<HTMLElement>('[aria-checked=true]')?.focus();
-    const out = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node) && !(e.target as HTMLElement).closest('[data-testid=AssistantMode]')) onClose(); };
+    const out = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node) && !(e.target as HTMLElement).closest('[data-testid=AssistantMode],[data-testid=AssistantInternetChip]')) onClose(); };
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -590,6 +600,22 @@ function ModeMenu({ model, onClose }: { model: AssistantModel; onClose: () => vo
             <span><b>{t(`Assistant.Mode.${mode}`)}</b>
               <span className="cs">{can ? t(`Assistant.Mode.${mode}.Text`) : tf(info.modes.includes(AssistantModes.Ask) ? 'Assistant.Mode.NotAuto' : 'Assistant.Mode.NotAsk', { model: info.model ?? '' })}</span></span>
             {info.mode === mode ? <Icon name="check" size={15} color="var(--accent)" /> : <span />}
+          </button>
+        );
+      })}
+      <div className="sep" />
+      <div className="cap">{t('Assistant.Internet.Title')}</div>
+      {[AssistantModes.Off, AssistantModes.Ask, AssistantModes.Auto].map(mode => {
+        const modes = info.internetModes ?? [];
+        const can = modes.includes(mode);
+        const on = info.internet === mode;
+        return (
+          <button key={mode} type="button" role="menuitemradio" aria-checked={on} disabled={!can} className={on ? 'on' : ''}
+            onClick={() => { void model.setInternet(mode); onClose(); }} data-testid={`AssistantInternet-${mode}`}>
+            <Icon name={ModeIcons[mode]!} size={17} color={on ? 'var(--accent)' : undefined} />
+            <span><b>{t(`Assistant.Internet.${mode}`)}</b>
+              <span className="cs">{can ? t(`Assistant.Internet.${mode}.Text`) : tf('Assistant.Mode.NotAuto', { model: info.model ?? '' })}</span></span>
+            {on ? <Icon name="check" size={15} color="var(--accent)" /> : <span />}
           </button>
         );
       })}

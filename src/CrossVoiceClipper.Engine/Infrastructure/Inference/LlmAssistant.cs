@@ -11,6 +11,16 @@ namespace CrossVoiceClipper.Engine.Infrastructure.Inference;
 /// written. <see cref="Whole"/>: it ended by itself, not at the limit.</summary>
 internal sealed record AssistantAnswer(string Content, int PromptTokens = 0, int CachedTokens = 0, int AnswerTokens = 0, bool Whole = true);
 
+/// <summary>A step of a model that uses tools (M6.2, D274): the conversation so far, the tools it may call (none for its last step), whether it thinks first, and what it may
+/// think and write.</summary>
+internal sealed record AssistantToolsPrompt(IReadOnlyList<JsonObject> Messages, JsonArray? Tools, bool Think, int MaxTokens, double Temperature, double TopP, int TopK);
+
+/// <summary>A tool the model called, with its arguments as it wrote them.</summary>
+internal sealed record AssistantToolCall(string Id, string Name, string Arguments);
+
+/// <summary>What a step of a model with tools wrote: its words (without its thinking) and the tools it called. <see cref="Whole"/>: it ended by itself, not at the limit.</summary>
+internal sealed record AssistantToolAnswer(string Content, IReadOnlyList<AssistantToolCall> Calls, bool Whole, int PromptTokens = 0, int AnswerTokens = 0);
+
 /// <summary>The language model's side of the assistant (M8, M7.1). The real one talks to llama-server; tests use a fake that writes the same text.</summary>
 internal interface IAssistantModel
 {
@@ -29,6 +39,9 @@ internal interface IAssistantModel
 
     /// <summary>A request of a template's draft (M6.1), its answer held by a schema or a grammar.</summary>
     Task<AssistantAnswer> FillAsync(AssistantForm form, CancellationToken cancellation);
+
+    /// <summary>A step of the model that searches and reads the wikis by itself (M6.2, D274), with tools and thinking.</summary>
+    Task<AssistantToolAnswer> ToolsAsync(AssistantToolsPrompt prompt, CancellationToken cancellation);
 
     /// <summary>The context the model was loaded with, in tokens.</summary>
     int Context { get; }
@@ -109,6 +122,74 @@ internal sealed class LlmAssistant(Func<CancellationToken, Task<(Uri BaseAddress
         if (form.Grammar is { } grammar) body["grammar"] = grammar;
         if (Seed is { } seed) body["seed"] = seed;
         return SendAsync(body, null, null, cancellation, form.Kind == AssistantForm.List ? ListTimeout : null);
+    }
+
+    /// <summary>A step with tools may think for a while before it writes: 8,192 tokens with part of the model in system memory.</summary>
+    static readonly TimeSpan ToolsTimeout = TimeSpan.FromMinutes(6);
+
+    public async Task<AssistantToolAnswer> ToolsAsync(AssistantToolsPrompt prompt, CancellationToken cancellation)
+    {
+        var (address, key) = await server(cancellation).ConfigureAwait(false);
+        var body = new JsonObject
+        {
+            ["messages"] = new JsonArray([.. prompt.Messages.Select(m => m.DeepClone())]),
+            ["temperature"] = prompt.Temperature, ["top_p"] = prompt.TopP, ["top_k"] = prompt.TopK, ["max_tokens"] = prompt.MaxTokens,
+            ["chat_template_kwargs"] = new JsonObject { ["enable_thinking"] = prompt.Think },
+            ["stream"] = true, ["timings_per_token"] = true,
+        };
+        if (prompt.Tools is { Count: > 0 } tools) body["tools"] = tools.DeepClone();
+        if (Seed is { } seed) body["seed"] = seed;
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(address, "v1/chat/completions"))
+        {
+            Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        limit.CancelAfter(ToolsTimeout);
+        try
+        {
+            using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var said = await response.Content.ReadAsStringAsync(limit.Token).ConfigureAwait(false);
+                // Too long for the context: the caller leaves out what it read first and asks again.
+                throw Failed($"llama-server answered {(int)response.StatusCode}: {said}", said.Contains("context", StringComparison.OrdinalIgnoreCase) ? "context" : "llm");
+            }
+            using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(limit.Token).ConfigureAwait(false), Encoding.UTF8);
+            var content = new StringBuilder();
+            var calls = new SortedDictionary<int, (string Id, StringBuilder Name, StringBuilder Arguments)>();
+            var (read, written, whole) = (0, 0, true);
+            while (await reader.ReadLineAsync(limit.Token).ConfigureAwait(false) is { } line)
+            {
+                if (!line.StartsWith("data: ", StringComparison.Ordinal))
+                {
+                    if (line.StartsWith("error", StringComparison.Ordinal)) throw Failed("llama-server: " + line, "llm");
+                    continue;
+                }
+                if (line == "data: [DONE]") break;
+                var piece = JsonNode.Parse(line[6..]);
+                if (piece?["error"] is { } error) throw Failed("llama-server: " + error.ToJsonString(), "llm");
+                if (piece?["timings"] is { } timings) (read, written) = (((int?)timings["prompt_n"] ?? 0) + ((int?)timings["cache_n"] ?? 0), (int?)timings["predicted_n"] ?? written);
+                if (piece?["choices"] is not JsonArray { Count: > 0 } choices) continue;
+                if ((string?)choices[0]?["finish_reason"] == "length") whole = false;
+                var delta = choices[0]?["delta"];
+                if ((string?)delta?["content"] is { Length: > 0 } text) content.Append(text);
+                if (delta?["tool_calls"] is JsonArray pieces)
+                    foreach (var call in pieces.OfType<JsonObject>())
+                    {
+                        var index = (int?)call["index"] ?? 0;
+                        if (!calls.TryGetValue(index, out var one)) calls[index] = one = ("", new StringBuilder(), new StringBuilder());
+                        if ((string?)call["id"] is { Length: > 0 } id) calls[index] = one = (id, one.Name, one.Arguments);
+                        one.Name.Append((string?)call["function"]?["name"]);
+                        one.Arguments.Append((string?)call["function"]?["arguments"]);
+                    }
+            }
+            return new AssistantToolAnswer(content.ToString(), [.. calls.Select(c => new AssistantToolCall(c.Value.Id.Length > 0 ? c.Value.Id : $"call{c.Key}", c.Value.Name.ToString(), c.Value.Arguments.ToString()))],
+                whole, read, written);
+        }
+        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested) { throw Failed("llama-server did not answer in time", "time"); }
+        catch (Exception ex) when (ex is HttpRequestException or IOException) { throw Failed(ex.Message, "llm", ex); }
+        catch (JsonException ex) { throw Failed($"llama-server's answer is not JSON: {ex.Message}", "llm", ex); }
     }
 
     async Task<AssistantAnswer> SendAsync(JsonObject body, Action<string>? wrote, Func<string, bool>? enough, CancellationToken cancellation, TimeSpan? timeout = null)

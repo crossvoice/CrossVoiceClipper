@@ -2933,4 +2933,66 @@ Your clips.</value></data>
   <data name="Sources.ExcludeFile.Question" xml:space="preserve"><value>Exclude “{name}” from the project?</value></data>
   <data name="Sources.ExcludeFile.Text" xml:space="preserve"><value>Clipper stops using it: it is not prepared or extracted, and its voice does not count. Its phrases and clips are kept. “Include again”, in its “⋯”, brings it back.</value></data>
   <data name="Assistant.Card.Marked" xml:space="preserve"><value>{marked} of {total} marked</value></data>
+  <data name="Event.assistant.web" xml:space="preserve"><value>A request to a wiki: {kind} at {site}, {outcome}</value></data>
+  <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>The internet is switched off in the assistant's menu.</value></data>
+  <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Wait until it is written.</value></data>
+  <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Nothing is marked to go in it yet.</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, to search wikis</value></data>
+  <data name="Assistant.Internet.off" xml:space="preserve"><value>Off</value></data>
+  <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Nothing leaves your PC</value></data>
+  <data name="Assistant.Internet.ask" xml:space="preserve"><value>Ask every time</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>It asks you once for each template before it searches</value></data>
+  <data name="Assistant.Internet.auto" xml:space="preserve"><value>Automatic review</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper checks each request; it ends with the draft</value></data>
+  <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: automatic</value></data>
+  <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Automatic review of the internet lasts for one template, until its draft</value></data>
+  <data name="Assistant.Web.Off" xml:space="preserve"><value>The internet is switched off, so nothing leaves your PC. You can paste the page's text, or change the internet's permission in the menu below.</value></data>
+  <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>I can look for it in the wikis Clipper may read.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>I'll look for it in the wikis and leave you the draft to review. Only the searches' words and the pages' names go out; nothing of your projects.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>I found no page with their lines in the wikis. You can paste a page's text.</value></data>
+  <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>The language model could not be loaded, so the draft was not written.</value></data>
+  <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 page</value></data>
+  <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} pages</value></data>
+  <data name="Assistant.Web.Refused" xml:space="preserve"><value>{site} does not let a program read it: it said no. It is not tried again for this template.</value></data>
+  <data name="Assistant.Web.Refused.Before" xml:space="preserve"><value>{site} already said no to this template, so it is not asked again.</value></data>
+  <data name="Assistant.Web.NotListed" xml:space="preserve"><value>{site} is not on the list of wikis Clipper may read: its rules do not let a program read it. Open it in your browser, copy its text and paste it here.</value></data>
+  <data name="Assistant.Web.Local" xml:space="preserve"><value>{site} pointed to an address on your PC or your network, so Clipper did not connect.</value></data>
+  <data name="Assistant.Web.OffSite" xml:space="preserve"><value>{site} sent the request to another site, so Clipper did not follow it.</value></data>
+  <data name="Assistant.Web.NotHttps" xml:space="preserve"><value>{site} did not answer over a secure connection, so nothing was sent.</value></data>
+  <data name="Assistant.Web.Missing.Wiki" xml:space="preserve"><value>The wiki did not find it.</value></data>
+  <data name="Assistant.Web.Missing.Page" xml:space="preserve"><value>That page is not on the wiki.</value></data>
+  <data name="Assistant.Web.Timeout" xml:space="preserve"><value>The wiki did not answer within 10 seconds.</value></data>
+  <data name="Assistant.Web.TooLarge" xml:space="preserve"><value>The page is larger than 2 MB, so it was not read.</value></data>
+  <data name="Assistant.Web.Failed" xml:space="preserve"><value>The wiki could not be read now.</value></data>
+  <data name="Assistant.Web.Card.Licence" xml:space="preserve"><value>text {licence}</value></data>
+  <data name="Assistant.Web.Button.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Assistant.Web.Button.Skip" xml:space="preserve"><value>Don't search</value></data>
+  <data name="Assistant.Web.Button.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Assistant.Web.Button.Paste" xml:space="preserve"><value>Paste the text</value></data>
+  <data name="Assistant.Web.Button.Open" xml:space="preserve"><value>Open in the browser</value></data>
+  <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Paste the page's text in the box (Ctrl + V) and say what you want.</value></data>
+  <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Searching wikis</value></data>
+  <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Searched wikis</value></data>
+  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} of {most} requests</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>It reads each page whole and chooses the situations itself. Clipper checks each request: only wikis of its list and of wiki.gg, {most} for a template.</value></data>
+  <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Search</value></data>
+  <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Page</value></data>
+  <data name="Assistant.Web.Going.search" xml:space="preserve"><value>searching…</value></data>
+  <data name="Assistant.Web.Going.page" xml:space="preserve"><value>reading…</value></data>
+  <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>stopped</value></data>
+  <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>This wiki does not let a program read it</value></data>
+  <data name="Assistant.Draft.Pages" xml:space="preserve"><value>From {pages} · {wiki} · {licence}</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Do I search the wikis for this template?</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Only the searches' words and the pages' names would leave your PC, with Clipper's name and its public page; nothing of your projects or your PC.</value></data>
+  <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Nothing went out. You can paste the page's text.</value></data>
+  <data name="Assistant.Web.Unread" xml:space="preserve"><value>The model did not write the categories it read, so there is no draft. You can ask again, or paste a page's text.</value></data>
+  <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>read whole</value></data>
+  <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read} of {parts} parts read</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>not on Clipper's list: nothing was sent</value></data>
+  <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Thinks</value></data>
+  <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>what to search or read</value></data>
+  <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Writes</value></data>
+  <data name="Assistant.Web.Row.Write.Text" xml:space="preserve"><value>the draft with what it read</value></data>
+  <data name="Assistant.Web.Going.think" xml:space="preserve"><value>thinking…</value></data>
+  <data name="Assistant.Web.Going.write" xml:space="preserve"><value>writing…</value></data>
 </root>

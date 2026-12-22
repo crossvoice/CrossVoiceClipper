@@ -16,6 +16,12 @@ public sealed class AssistantOptions
     internal string? Ability { get; init; }
     /// <summary>Whether the active model converses, in place of what was measured of it (tests).</summary>
     internal bool? Converses { get; init; }
+    /// <summary>M6.2: the wikis Clipper may read, in place of the ones it ships with (tests: a fake wiki on this PC).</summary>
+    internal IReadOnlyList<WikiSite>? Wikis { get; init; }
+    /// <summary>M6.2, tests only: the fake wiki on this PC may be read, over http.</summary>
+    internal bool WikiLoopback { get; init; }
+    /// <summary>M6.2, tests only: a shorter wait for a wiki than 10 s.</summary>
+    internal TimeSpan? WikiTimeout { get; init; }
 }
 
 /// <summary>M8 with M7.2, the assistant (D255, D256; Technical Architecture §36): one conversation per client, kept in memory until «+» or
@@ -125,13 +131,14 @@ public sealed partial class ClipperEngine
         return room < 40 ? question : head + (pasted.Length <= room ? pasted : pasted[..(room - 1)].TrimEnd() + "…");
     }
 
-    /// <summary>A block, or the card or the draft in its place. A draft is shown as it is now, and only in the last answer that has it.</summary>
-    sealed record AssistantPiece(AssistantBlockDto? Block, AssistantCard? Card = null, Guid? Draft = null);
+    /// <summary>A block, or the card, the draft or the wiki requests in its place. A draft is shown as it is now, and only in the last answer that has it.</summary>
+    sealed record AssistantPiece(AssistantBlockDto? Block, AssistantCard? Card = null, Guid? Draft = null, Guid? Web = null);
 
     void InitializeAssistant(EngineOptions options)
     {
         _assistantOptions = options.Assistant;
         _assistant = options.Assistant.Model ?? new LlmAssistant(LlmEndpointAsync, _llmTurn, () => _llmContext);
+        InitializeWeb(options.Assistant);
         ReadDraft();
     }
 
@@ -171,7 +178,8 @@ public sealed partial class ClipperEngine
     public AssistantDto GetAssistant()
     {
         var ability = AssistantAbilityNow();
-        return new AssistantDto(AssistantModeNow(ability), ModesFor(ability), ActiveModelOrNull(), AssistantBlocked(), AssistantLanguage.QuestionMaxChars, DraftRules.SourceMaxChars);
+        return new AssistantDto(AssistantModeNow(ability), ModesFor(ability), ActiveModelOrNull(), AssistantBlocked(), AssistantLanguage.QuestionMaxChars, DraftRules.SourceMaxChars,
+            AssistantInternetNow(ability), InternetModesFor(ability));
     }
 
     string? AssistantBlocked()
@@ -274,6 +282,7 @@ public sealed partial class ClipperEngine
         lock (_assistantSync)
             if (_talks.Remove(id, out var talk)) answering = talk.Answering;
         Cancel(answering);
+        ForgetWebs(id);
         RaiseAssistant(id);
     }
 
@@ -305,8 +314,9 @@ public sealed partial class ClipperEngine
         var state = StateNow(turn);
         // The guide's sections go first while the model loads or waits, and stay until there is an answer: also when there is none.
         turn.FoundShown |= state is AssistantTurnState.Loading or AssistantTurnState.Waiting or AssistantTurnState.Failed;
-        var blocks = turn.Blocks.Where(b => b.Draft is not { } id || draft?.Id == id)
-            .Select(b => b.Card is { } card ? new AssistantBlockDto(Card: CardDto(card)) : b.Draft is not null ? new AssistantBlockDto(Draft: DraftDto(draft!)) : b.Block!);
+        var blocks = turn.Blocks.Where(b => (b.Draft is not { } id || draft?.Id == id) && (b.Web is not { } web || _webs.ContainsKey(web)))
+            .Select(b => b.Card is { } card ? new AssistantBlockDto(Card: CardDto(card)) : b.Draft is not null ? new AssistantBlockDto(Draft: DraftDto(draft!))
+                : b.Web is { } web ? new AssistantBlockDto(Web: WebDto(_webs[web])) : b.Block!);
         if (turn.Blocks.Count == 0 && turn is { FoundShown: true, Found: { } found } && state != AssistantTurnState.Listing) blocks = [new AssistantBlockDto(Guide: found)];
         return new(turn.Id, turn.Project, turn.ProjectName, turn.Question, state, turn.Utc, [.. blocks], turn.ErrorReason, turn.Go, turn.Language, turn.PastedLines);
     }
@@ -380,6 +390,8 @@ public sealed partial class ClipperEngine
         }
         Interlocked.Increment(ref _questions);
         _ = Task.Run(() => AnswerAsync(talk, turn, request, stop));
+        // M6.2: what wiki requests a conversation left behind, or a turn too old, go.
+        PruneWebs();
         RaiseAssistant(id);
         return GetAssistantConversation(id);
     }
@@ -472,6 +484,13 @@ public sealed partial class ClipperEngine
                 token.ThrowIfCancellationRequested();
                 outcome = reply.Kind.ToString();
                 if (reply.Kind == AssistantReplyKind.Do) return;
+                // M6.2 (D272): a template's lines from a wiki, told by the message's words; the weather or a download keep their answer.
+                if (turn.Pasted is null && reply.Kind == AssistantReplyKind.Cannot && AssistantWebWords.Of(turn.Question, reply.Reason))
+                {
+                    outcome = "Web";
+                    await WebAsync(talk, turn, token).ConfigureAwait(false);
+                    return;
+                }
                 if (reply.Reason == AssistantReasons.PastedList)
                 {
                     outcome = "List";
