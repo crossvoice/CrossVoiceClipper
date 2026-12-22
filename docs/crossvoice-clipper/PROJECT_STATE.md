@@ -1,5 +1,27 @@
 # Project state
 
+## The Library ordered by a header (227 A) · in no candidate yet · 2026-12-22
+
+On M6.2's tree (`815fbbf`), carried onto the Library's player's (`a431f6d`), from sheets 227 A and 228 of the
+[mockups](../design/library-order-20261222/README.md) (D282), as Technical Architecture §42 describes. No schema change: the order is one more setting of the project. It goes
+in the next candidate, the whole assistant's (D263).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - Clip, Personaje, Categoría and Estado can be clicked: from A to Z, from Z to A, then «Más recientes primero»; the column that orders has its arrow, a header
+    under the pointer shows ↕, and its tooltip says what the next click gives;
+  - Clip by its words without case, accents or what opens them, sounds without words after; Personaje and Categoría by name, a clip without one last; Estado with
+    the doubtful clips first, together by their reason; ties as without a click;
+  - the order applies after the filters and the search and stays when they change; each project keeps it, so a reload, the other client and a restart show it;
+  - «Aprobar y siguiente» and «Rechazar» in an order the decision changes go to the clip that was below the decided one.
+  - Tests: 7 new C# checks (`LibraryOrderTests`) and 3 new web checks (`library-order.spec.ts`); the suite passes (539 on the player's tree, 7 for
+    the other OS), and so do the web client's 143 checks on M6.2's tree and the Library's 31 on the player's; the Desktop's table checked off screen
+    on 70,000 clips (`tools/ui-render --library-order`). The guide's Library page says how, in both languages.
+- **Measured on 70,000 synthetic clips:** a click orders the Desktop's table in 83–222 ms plus 27–72 ms of layout, and the browser's in 29–119 ms to the next
+  painted frame (Firefox); a whole read applied while ordered takes 47–58 ms on the Desktop ([log](EXPERIMENT_LOG.md), 2026-12-22).
+- **Not checked:** by hand in a real Clipper; on a large project of mine; the Linux build.
+- **Limits:** a tab or client that already shows the Library takes a new order only with its next whole read of it (the tab shown, the project opened); text is
+  compared letter by letter after folding, so «ñ» sorts with «n».
+
 ## The Library's player: a click, a cleaned context and a quicker save · in no candidate yet · 2026-12-22
 
 Three notes from my review of clips, in both clients, built on M6.2's tree (`815fbbf`) and carried onto Voces' (`ab6f1b9`), as Technical

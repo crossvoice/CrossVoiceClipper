@@ -13,7 +13,7 @@ import type {
 } from './generated/contracts';
 import type { MomentPhrasesDto, MomentVideoDto, PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
-import type { ClipChangeDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest } from './generated/contracts';
+import type { ClipChangeDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest, LibraryOrderDto } from './generated/contracts';
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
@@ -340,6 +340,8 @@ export const api = {
   clips: (id: string) => get<ClipLibraryDto>(`projects/${id}/clips`),
   // M2: only what changed after a revision this tab shows, when the Engine still remembers it (partial); otherwise the whole Library.
   clipsSince: (id: string, since: number) => get<ClipLibraryDto>(`projects/${id}/clips?since=${since}`),
+  // 227 A: the project's order of the Library's table; no column is «Más recientes primero».
+  setLibraryOrder: (id: string, order: LibraryOrderDto) => put<LibraryOrderDto>(`projects/${id}/library/order`, order),
   clipAudio: (id: string, clipId: string, start: number, length: number, signal?: AbortSignal) =>
     bytesOf('GET', `projects/${id}/clips/${esc(clipId)}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
   // D251: the gain a clip plays and exports with.

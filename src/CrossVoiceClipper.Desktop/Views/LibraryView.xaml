@@ -86,6 +86,43 @@
       <Setter Property="TextWrapping" Value="NoWrap"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
+    <!-- 227 A: a header that orders the table: its arrow while it orders, ↕ under the pointer, and what the next click does as its tooltip. -->
+    <Style x:Key="OrderHead" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="-7,-3,0,-3"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+      <Setter Property="Command" Value="{Binding ClickCommand}"/>
+      <Setter Property="ToolTip" Value="{Binding Tip}"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+      <Setter Property="AutomationProperties.AutomationId" Value="{Binding AutomationId}"/>
+      <EventSetter Event="Click" Handler="Reordered"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="7,3">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="Label" Text="{Binding Label}" Style="{StaticResource Head}"/>
+            <ui:Icon x:Name="Arrow" Data="{Binding Icon}" Size="13" Thickness="2.2" Margin="5,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Clipper.Secondary}" Visibility="Hidden"/>
+          </StackPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Clipper.Hover}"/>
+            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+            <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+          </Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True">
+            <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+          </Trigger>
+          <DataTrigger Binding="{Binding IsOrdering}" Value="True">
+            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+            <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+            <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+            <Setter TargetName="Arrow" Property="Foreground" Value="{DynamicResource Clipper.Accent}"/>
+          </DataTrigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
     <Style x:Key="Under" TargetType="TextBlock" BasedOn="{StaticResource Clipper.SecondaryText}">
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Margin" Value="0,2,0,0"/>
@@ -421,7 +458,7 @@
         <ColumnDefinition x:Name="EditorColumn" Width="600" MinWidth="460"/>
       </Grid.ColumnDefinitions>
 
-      <!-- Filters, the reclassification notice and the table (62 A; 71 A drops its source and duration columns). -->
+      <!-- Filters, the reclassification notice and the table (62 A; 71 A drops its source and duration columns; 227 A orders it by a header). -->
       <Border Style="{StaticResource Clipper.Panel}" Padding="14,12" AutomationProperties.AutomationId="LibraryTable">
         <Grid>
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -481,10 +518,11 @@
           </Border>
           <Grid Grid.Row="3" Margin="12,0,8,6">
             <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition MinWidth="160"/><ColumnDefinition Width="110"/><ColumnDefinition Width="120"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="1" Text="{l:Loc Clips.Column.Clip}" Style="{StaticResource Head}"/>
-            <TextBlock Grid.Column="2" Text="{l:Loc Clips.Column.Character}" Style="{StaticResource Head}"/>
-            <TextBlock Grid.Column="3" Text="{l:Loc Clips.Column.Category}" Style="{StaticResource Head}"/>
-            <TextBlock Grid.Column="4" Text="{l:Loc Clips.Column.State}" Style="{StaticResource Head}"/>
+            <!-- 227 A: a click orders by the column from A to Z, another from Z to A, a third goes back to «Más recientes primero». -->
+            <Button Grid.Column="1" Style="{StaticResource OrderHead}" DataContext="{Binding ClipHeader}"/>
+            <Button Grid.Column="2" Style="{StaticResource OrderHead}" DataContext="{Binding CharacterHeader}"/>
+            <Button Grid.Column="3" Style="{StaticResource OrderHead}" DataContext="{Binding CategoryHeader}"/>
+            <Button Grid.Column="4" Style="{StaticResource OrderHead}" DataContext="{Binding StateHeader}"/>
           </Grid>
           <Grid Grid.Row="4">
             <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,1,0,0" VerticalAlignment="Top"/>
@@ -493,7 +531,7 @@
               <Button Style="{StaticResource Clipper.Compact}" Command="{Binding SearchAllCommand}" Content="{l:Loc Clips.SearchAll}" HorizontalAlignment="Left" Margin="0,8,0,0"
                       Visibility="{Binding ShowSearchAll, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="LibrarySearchAll"/>
             </StackPanel>
-            <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource ClipItem}" Margin="0,1,0,0" SelectionChanged="ShowChosen"
+            <ListBox x:Name="ClipList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource ClipItem}" Margin="0,1,0,0" SelectionChanged="ShowChosen"
                      VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.AutomationId="LibraryClips">
               <ListBox.ItemTemplate>
                 <DataTemplate>

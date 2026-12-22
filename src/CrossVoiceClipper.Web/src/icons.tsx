@@ -87,6 +87,9 @@ const paths = {
   ban: 'M3,12 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M5.6,5.6 l12.8,12.8',
   list: 'M9,6 h11 M9,12 h11 M9,18 h11 M4.5,6 h0.01 M4.5,12 h0.01 M4.5,18 h0.01',
   resize: 'M4,12 h16 M8,8 l-4,4 l4,4 M16,8 l4,4 l-4,4',
+  // 227 A (docs/design/library-order-20261222/build.py): the Library's headers that order it.
+  down: 'M12,5 v14 M6,13 l6,6 l6,-6',
+  upDown: 'M8,9 l4,-4 l4,4 M8,15 l4,4 l4,-4',
 } as const;
 
 export type IconName = keyof typeof paths;

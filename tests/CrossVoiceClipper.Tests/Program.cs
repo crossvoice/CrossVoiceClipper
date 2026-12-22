@@ -135,6 +135,8 @@ ReportTests.Register(runner);
 UpdateNoticeTests.Register(runner);
 // M2: large projects.
 LargeProjectTests.Register(runner);
+// 227 A: the Library ordered by a header.
+LibraryOrderTests.Register(runner);
 // M8: the assistant.
 AssistantTests.Register(runner);
 AssistantTests.RegisterTalk(runner);

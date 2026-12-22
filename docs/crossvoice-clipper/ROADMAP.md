@@ -918,4 +918,17 @@ Baseline: M6.2's code.
   save still makes me wait (D281);
 - Voces in my «The simpsons» project (D278, D279): whether «Muestras por asignar» now brings the characters I am missing instead of the ones I
   have, whether a voice I said «No» to still comes back, a voice I keep turning down named from «Por confirmar» and taken back with «Deshacer»,
-  and whether its phrases are one voice when I hear them.
+  and whether its phrases are one voice when I hear them;
+- the Library ordered by a click on a header, on one of my large projects, in both clients: whether each column orders as I expect, whether «Aprobar y siguiente» goes
+  where I expect while it is ordered, and whether the order is still there when I open the project again (227 A).
+
+### The Library ordered by a header (227 A)
+
+Baseline: M6.2's code, carried onto the Library's player (`a431f6d`). Not a part of the assistant, but in its candidate (D263).
+
+**Scope:** a click on the header of Clip, Personaje, Categoría or Estado orders the Library's table by it, from A to Z, then from Z to A, then back to «Más recientes
+primero», in both clients, from the [mockups](../design/library-order-20261222/README.md) (D282). Each project keeps its order. The clients order the
+clips they already hold; the Engine only keeps the column and its direction.
+
+**Acceptance:** the inherited suite and web checks pass; a Library of 70,000 clips is ordered by each column without the table waiting, in both clients; I try it in the
+candidate.

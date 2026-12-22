@@ -567,6 +567,14 @@ table.sources-table tr.window-spacer td { padding: 0; border: 0; }
   border-radius: 8px; font-size: 13px; }
 .clip-grid, .clip-row { display: grid; grid-template-columns: 46px minmax(160px, 1fr) 110px 120px 170px; align-items: center; }
 .clip-head { padding: 0 8px 6px 12px; font-size: 13px; color: var(--secondary); white-space: nowrap; border-bottom: 1px solid var(--row-line); }
+/* 227 A: a header that orders the table: ↕ under the pointer, ↑ or ↓ in the accent while it orders. */
+.order-head { display: inline-flex; align-items: center; gap: 5px; justify-self: start; padding: 3px 7px; margin: -3px 0 -3px -7px; border: 0; border-radius: 5px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+.order-head .ico { visibility: hidden; }
+.order-head:hover, .order-head:focus-visible { background: var(--hover); color: var(--text); }
+.order-head:hover .ico, .order-head:focus-visible .ico { visibility: visible; }
+.order-head.on { color: var(--text); font-weight: 600; }
+.order-head.on .ico { visibility: visible; color: var(--accent); }
 .clip-list { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
 .clip-row { min-height: 40px; padding: 8px 8px 8px 9px; border-left: 3px solid transparent; border-bottom: 1px solid var(--row-line); cursor: pointer; font-size: 14px; }
 .clip-row:hover { background: var(--row-hover); }

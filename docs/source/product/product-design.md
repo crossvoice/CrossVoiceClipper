@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.43"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281"
+version: "0.44"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282"
 date: "2026-11-18"
 ---
 
@@ -227,6 +227,8 @@ project:
    - A divider between the clips table and the editor drags both ways (D113).
    - Under the editor, a grid counts the published clips of each category, what a `.cvo` would hold, for the character filter; a click on
      a category filters the Library by it (D254).
+   - A click on a column's header orders the clips by it, from A to Z, then from Z to A, then back to the newest first; each project keeps
+     its order (D282).
 5. **Library and export:** search and listen to clips; export with an export profile,
    either as an Overlay Profile or as audio files with their catalog.
 

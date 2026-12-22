@@ -26,6 +26,16 @@ Debajo del editor, **Publicados por categoría** muestra cuántos clips publicad
 
 El separador entre la tabla y el editor se arrastra hacia los dos lados, para ensanchar uno u otro. Su posición se guarda.
 
+## Ordenar la tabla
+
+Haz clic en la cabecera de una columna (**Clip**, **Personaje**, **Categoría** o **Estado**) para ordenar la tabla por ella: un clic la ordena de la A a la Z, otro de la Z a la A, y un tercero vuelve a **Más recientes primero**, el orden de siempre, con lo último que se extrajo arriba. La columna que ordena lleva una flecha, y al pasar el ratón por una cabecera se ve qué hará el siguiente clic.
+
+- **Clip** ordena por las palabras del clip, sin importar mayúsculas, tildes ni los signos del principio, como «¡» o «¿». Los sonidos sin palabras van detrás.
+- **Personaje** y **Categoría** ordenan por el nombre. Los clips sin personaje o sin categoría van siempre al final.
+- **Estado** pone primero los dudosos, juntos por su motivo, y luego los publicados; el segundo clic pone primero los publicados.
+
+El orden se aplica a lo que muestran los filtros y se queda al cambiarlos o al buscar. Cada proyecto guarda el suyo, también al cerrar Clipper, y en el navegador se ve el mismo. Si un cambio mueve un clip, por ejemplo al aprobarlo con la tabla ordenada por **Estado**, el clip pasa a su sitio y **Aprobar y siguiente** sigue con el que estaba debajo.
+
 ## Clips y Cobertura
 
 **Clips**, arriba a la izquierda, es la tabla que describe esta página. **Cobertura** muestra en cambio qué categorías tiene cada personaje.

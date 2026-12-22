@@ -10,6 +10,30 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-22 · The Library ordered by a header (227 A): 70,000 clips in both clients
+
+**What:** the Library's table ordered by a click on a column's header, from the [mockups](../design/library-order-20261222/README.md) I chose (227 A, each project
+keeping its order, D282), built as Technical Architecture §42 says, on `815fbbf`.
+
+- **Where to order it:** both clients already read the Library whole and filter it themselves (§13, §23, §32: the reads since a revision merge into the same whole
+  list), so the order is one more step there; ordering in the Engine's read would only have moved the same work and sent the whole Library again for each click.
+- **The rule alone** (`LibraryOrderTests`, 70,000 synthetic clips with six characters, eight categories, a quarter doubtful and a ninth sounds without words):
+  4–42 ms to work out the keys (Clip the slowest, its texts folded) and 25–36 ms to order them, in either direction.
+- **The Desktop, off screen** (`tools/ui-render --library-order`, its real view models and views, two runs, the second while the web checks ran): each header's
+  three clicks over 70,000 clips: 83–222 ms to filter, order and replace the rows (the first click on Clip works out its keys) and 27–72 ms of layout; back to
+  «Más recientes primero» 18–33 ms. The rows are in the order with ties as without a click, the chosen clip stays chosen, the table still lays out under 60 rows.
+  A whole read applied while ordered by Categoría: 47–58 ms. The project keeps the order through the Host.
+- **The web client in Firefox** (`library-order.spec.ts`, the «library» scenario's clips repeated as 70,000): from the click to the next painted frame 49–119 ms
+  from A to Z, 46–98 ms from Z to A and 29–52 ms back, with under 100 rows drawn.
+- **Checks:** the suite passes (523, 7 for the other OS), and the web client's 143 checks; the Desktop's check has no problems. Two web checks need
+  care in a fresh checkout: the voices check plays `Fixtures/moment-video.webm`, which Git does not keep (`make-moment-video.sh` makes it), and the first
+  M6.1 draft check once waited out its 150 s for the first page while the whole run was busy, and passed alone. Carried onto the player's tree
+  (`a431f6d`): the suite passes again (539, 7 for the other OS), and so do the Library's 31 web checks (`library`, `library-order`, `library-grid`,
+  `large-projects`; 70,000 clips ordered in 32–115 ms a click) and `tools/ui-render --s7`.
+- **Evidence:** the runs' output in this entry; the shots `227A-biblioteca-orden-personaje-{es,en}.png` (off screen) and `227A-library-order-{es,en}.png`
+  (browser), not kept.
+- **Limits:** synthetic clips on this PC only; no window was opened for the Desktop; Linux not run.
+
 ## 2026-12-22 · The Library's player: a click, a cleaned context and the save's seconds
 
 Reviewing clips in the Library, I found three things in the editor: with «Con contexto», «Escuchar» did not sound with the noise reduction; saving a

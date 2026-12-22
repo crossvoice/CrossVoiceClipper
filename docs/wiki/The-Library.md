@@ -26,6 +26,16 @@ Below the editor, **Published by category** shows how many published clips each 
 
 The divider between the table and the editor drags both ways, so you can make either side wider. Its position is kept.
 
+## Sorting the table
+
+Click a column's header (**Clip**, **Character**, **Category** or **State**) to sort the table by it: one click sorts it from A to Z, another from Z to A, and a third goes back to **Newest first**, the usual order, with the latest extracted at the top. The column that sorts has an arrow, and hovering over a header shows what the next click will do.
+
+- **Clip** sorts by the clip's words, ignoring capitals, accents and the marks at the start, such as "¡" or "¿". Sounds without words go after them.
+- **Character** and **Category** sort by name. Clips without a character or a category always go last.
+- **State** puts the doubtful clips first, together by their reason, and then the published ones; the second click puts the published ones first.
+
+The order applies to what the filters show and stays when they change or when you search. Each project keeps its own, also when Clipper closes, and the browser shows the same. If a change moves a clip, for example approving it while the table is sorted by **State**, the clip goes to its place and **Approve and next** goes on with the one that was below it.
+
 ## Clips and Coverage
 
 **Clips**, at the top left, is the table this page describes. **Coverage** shows instead which categories each character has.

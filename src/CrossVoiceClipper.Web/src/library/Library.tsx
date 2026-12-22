@@ -8,7 +8,7 @@
 // panel of its own under the editor. M2 (D248): the table draws only the rows in view and a margin around them (ClipList), so a Library of 70,000 clips stays usable.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button, ErrorText, Pill, type PillKind } from '../components';
-import type { ClipDto } from '../generated/contracts';
+import { LibraryColumns, type ClipDto } from '../generated/contracts';
 import { ComposedMark, ComposedWave, PieceRow } from '../composer/parts';
 import { composedMeta, piecesChip } from '../composer/text';
 import { locale, t, tf, number, useLanguage } from '../i18n';
@@ -270,16 +270,45 @@ function ClipList({ model }: { model: LibraryModel }) {
   );
 }
 
+const OrderBy: Record<string, string> = {
+  [LibraryColumns.Clip]: 'Clips.Order.ByClip',
+  [LibraryColumns.Character]: 'Clips.Order.ByCharacter',
+  [LibraryColumns.Category]: 'Clips.Order.ByCategory',
+  [LibraryColumns.State]: 'Clips.Order.ByState',
+};
+
+/** 227 A: a header that orders the table. While it orders, its title is white with ↑ or ↓; under the pointer it shows ↕; its tooltip says
+ * what the next click does, and a screen reader hears how it orders now. */
+function OrderHead({ model, column, label, testId }: { model: LibraryModel; column: string; label: string; testId: string }) {
+  const ordering = model.order.column === column;
+  const descending = ordering && model.order.descending;
+  const state = column === LibraryColumns.State;
+  const tip = !ordering ? t(OrderBy[column]!)
+    : !descending ? t(state ? 'Clips.Order.Next.PublishedFirst' : 'Clips.Order.Next.Descending')
+    : t('Clips.Order.Next.Newest');
+  const name = !ordering ? label
+    : tf(state ? (descending ? 'Clips.Order.Now.PublishedFirst' : 'Clips.Order.Now.DoubtfulFirst')
+      : descending ? 'Clips.Order.Now.Descending' : 'Clips.Order.Now.Ascending', { column: label });
+  return (
+    <button type="button" className={'order-head' + (ordering ? ' on' : '')} title={tip} aria-label={name} data-testid={testId}
+      data-order={ordering ? (descending ? 'descending' : 'ascending') : undefined} onClick={() => model.orderBy(column)}>
+      <span>{label}</span>
+      <Icon name={!ordering ? 'upDown' : descending ? 'down' : 'up'} size={13} />
+    </button>
+  );
+}
+
 function Table({ model }: { model: LibraryModel }) {
   return (
     <div className="panel library-table" data-testid="LibraryTable">
       <Filters model={model} />
+      {/* 227 A: a click orders by the column from A to Z, another from Z to A, a third goes back to «Más recientes primero». */}
       <div className="clip-grid clip-head">
         <span />
-        <span>{t('Clips.Column.Clip')}</span>
-        <span>{t('Clips.Column.Character')}</span>
-        <span>{t('Clips.Column.Category')}</span>
-        <span>{t('Clips.Column.State')}</span>
+        <OrderHead model={model} column={LibraryColumns.Clip} label={t('Clips.Column.Clip')} testId="LibraryOrderClip" />
+        <OrderHead model={model} column={LibraryColumns.Character} label={t('Clips.Column.Character')} testId="LibraryOrderCharacter" />
+        <OrderHead model={model} column={LibraryColumns.Category} label={t('Clips.Column.Category')} testId="LibraryOrderCategory" />
+        <OrderHead model={model} column={LibraryColumns.State} label={t('Clips.Column.State')} testId="LibraryOrderState" />
       </div>
       <ClipList model={model} />
       {model.notice && (

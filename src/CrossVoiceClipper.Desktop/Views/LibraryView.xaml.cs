@@ -7,7 +7,7 @@ using CrossVoiceClipper.Desktop.ViewModels;
 namespace CrossVoiceClipper.Desktop.Views;
 
 /// <summary>The «Biblioteca» tab (62 A, 71 A). Its view model does the work; this keeps the chosen clip in sight when
-/// it is chosen from outside the list (a filter, a refresh, playing another clip) and remembers where the divider
+/// it is chosen from outside the list (a filter, a refresh, playing another clip) or the list is ordered again (227 A), and remembers where the divider
 /// between the table and the editor was left (D113).</summary>
 public partial class LibraryView : UserControl
 {
@@ -24,6 +24,13 @@ public partial class LibraryView : UserControl
     {
         if (sender is ListBox list && list.SelectedItem is { } chosen) list.ScrollIntoView(chosen);
     }
+
+    /// <summary>227 A: after a header orders the table, the chosen clip is brought into sight in its new place.</summary>
+    void Reordered(object sender, RoutedEventArgs e) =>
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () =>
+        {
+            if (ClipList.SelectedItem is { } chosen) ClipList.ScrollIntoView(chosen);
+        });
 
     /// <summary>D254: another clip opens at its top, wherever the last one was left on the way to its decision.</summary>
     void ShowAnotherClip(object sender, DependencyPropertyChangedEventArgs e)

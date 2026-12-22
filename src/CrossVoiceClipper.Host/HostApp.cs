@@ -431,6 +431,8 @@ public static class HostApp
         api.MapGet("/projects/{id:guid}/extraction/items/{iid:guid}/console", (Guid id, Guid iid) => engine.GetExtractionConsole(id, iid));
         // M2: «since» a revision the client shows, only what changed after it, when the Engine still remembers it.
         api.MapGet("/projects/{id:guid}/clips", (Guid id, long? since) => since is { } revision ? engine.GetClipsSince(id, revision) : engine.GetClips(id));
+        // 227 A: the project's order of the Library's table.
+        api.MapPut("/projects/{id:guid}/library/order", (Guid id, LibraryOrderDto order) => engine.SetLibraryOrder(id, order));
         // A piece of a clip's master: 48 kHz mono 16-bit samples, at most 30 s.
         api.MapGet("/projects/{id:guid}/clips/{clipId}/audio", (Guid id, string clipId, long start, long length) =>
             Results.Bytes(engine.ReadClipAudio(id, clipId, start, length), "application/octet-stream"));

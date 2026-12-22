@@ -348,6 +348,9 @@ public sealed class HostClient : IDisposable
     /// otherwise the whole Library (<see cref="ClipLibraryDto.Partial"/> says which).</summary>
     public Task<ClipLibraryDto> ClipsSinceAsync(Guid id, long since, CancellationToken ct = default) =>
         Get<ClipLibraryDto>(FormattableString.Invariant($"api/projects/{id:D}/clips?since={since}"), ct);
+    /// <summary>227 A: keeps the project's order of the Library's table; no column is «Más recientes primero».</summary>
+    public Task<LibraryOrderDto> SetLibraryOrderAsync(Guid id, LibraryOrderDto order, CancellationToken ct = default) =>
+        Send<LibraryOrderDto>(HttpMethod.Put, $"api/projects/{id:D}/library/order", order, ct);
     /// <summary>A piece of a clip's master: 48 kHz mono 16-bit samples, at most 30 s, empty past its end.</summary>
     public Task<byte[]> ClipAudioAsync(Guid id, string clipId, long startMs, long lengthMs, CancellationToken ct = default) =>
         Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/audio?start={startMs}&length={lengthMs}"), ct);

@@ -3407,3 +3407,24 @@ PC's memory. In both clients (Technical Architecture §13):
 
 Alternatives considered: cleaning only the clip and leaving its context as it is; cleaning in the player's 4 and 15 s pieces, with a seam at each; going on to
 the next clip while the save finishes behind; keeping the cleaning model loaded the whole time Clipper is open.
+
+## D282 · 2026-12-22 · The Library is ordered by a click on a column's header (227 A)
+
+I want to order the Library by a column, as any list of files, by clicking its header. From the [mockups](../design/library-order-20261222/README.md):
+
+- **227 A: an arrow, three clicks.** Clip, Personaje, Categoría and Estado can be clicked: the first click orders from A to Z (Estado: the doubtful clips first), the second
+  from Z to A (Estado: the published ones first), the third goes back to «Más recientes primero», the order without a click (the newest extraction first, each file's clips in
+  the order they are said, the composed lines last). The column that orders has its title in white with ↑ or ↓; a header under the pointer shows ↕, and its tooltip says what the
+  next click gives.
+- **228, as drawn:** what has no value goes last in both directions (no character, no category or one retired from the template), and sounds without words go after the clips with
+  words, by their name; clips with the same value keep the order they had without a click; the order applies to what the filters and the search show and stays when they change;
+  in an order that a decision changes, «Aprobar y siguiente» goes to the clip that was below the approved one when I pressed.
+- **Clip** is ordered by its words without case, accents or what opens them («¡», «¿», quotes); **Estado** puts the doubtful clips together by the reason the table shows, in the
+  order of «Todos los motivos».
+- **Each project keeps its order,** in the project, so the Desktop and the browser show the same and it stays after Clipper closes. A tab or client that already shows the Library
+  takes a new order with its next whole read of it.
+- **Where:** each client orders the clips it already holds, after its filters. The Library is read whole (§32), so the Engine reads nothing new for it and only keeps the column
+  and its direction.
+
+Alternatives considered: 227 B, two clicks and a line that says the order, with «×»; 227 C, a short menu under each header with orders of its own («Como en la plantilla», «Como
+en Voces», «Por fuente y tiempo»); the order lasting only while the project is open, as the filters; one order for every project, kept by each client; ordering in the Engine's read.

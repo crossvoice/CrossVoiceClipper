@@ -532,6 +532,7 @@ export interface ClipLibraryDto {
   changedItems: string[] | null;
   changedClips: string[] | null;
   changedComposed: boolean;
+  order: LibraryOrderDto | null;
 }
 
 export interface ClipOptionDto {
@@ -1410,6 +1411,13 @@ export interface LibraryCheckRequest {
   path: string;
 }
 
+export const LibraryColumns = {
+  Clip: "clip",
+  Character: "character",
+  Category: "category",
+  State: "state",
+} as const;
+
 export interface LibraryDto {
   root: string | null;
   configured: boolean;
@@ -1420,6 +1428,11 @@ export interface LibraryDto {
   freeBytes: number | null;
   totalBytes: number | null;
   recovery: LibraryRecoveryDto | null;
+}
+
+export interface LibraryOrderDto {
+  column: string | null;
+  descending: boolean;
 }
 
 export interface LibraryRecoveryDto {

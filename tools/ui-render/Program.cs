@@ -70,6 +70,8 @@ static class Program
         var m61 = args.Contains("--m61");
         // M7.4 (D270, D271): «--m74» renders Fuentes' repeated files (214 A) and the assistant's card of them (215 A, 216); it takes «--es» or «--en» too.
         var m74 = args.Contains("--m74");
+        // 227 A: «--library-order» orders the Library of 70.000 clips by each header, times it and renders it ordered by Personaje.
+        var libraryOrder = args.Contains("--library-order");
         // M6.2 (D272, D273): «--m62» renders the assistant's requests to wikis (217 as chosen, 218 A, 219 A, 220) and the internet's permission; it takes «--es» or «--en» too.
         var m62 = args.Contains("--m62");
         // M7.3 (D276, D277): «--m73» renders 222 A, the assistant looking at my project by itself; it takes «--es» or «--en» too.
@@ -105,6 +107,7 @@ static class Program
                 else if (m62) code = await new Renderer(output).RunAssistantAsync(languages, web: true);
                 else if (m73) code = await new Renderer(output).RunAssistantAsync(languages, looks: true);
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);
+                else if (libraryOrder) code = await new Renderer(output).RunLibraryOrderAsync();
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

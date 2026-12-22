@@ -181,6 +181,18 @@ public sealed class ClipRow : ObservableObject
     /// <summary>The words the search looks in: the text and the translation (71 A).</summary>
     public string Searchable { get; private set; } = "";
 
+    // 227 A: the row's key for the column that orders the table, worked out once while the clip and the language stay the same.
+    string? _keyColumn;
+    LibraryOrdering.Key _key;
+
+    public LibraryOrdering.Key OrderKey(string column)
+    {
+        if (_keyColumn == column) return _key;
+        _key = LibraryOrdering.KeyOf(Dto, column, ClipText.SoundName(Dto.SoundGroup));
+        _keyColumn = column;
+        return _key;
+    }
+
     public void Update(ClipDto dto)
     {
         // M2: a clip a read since a revision did not touch comes back as the same object.
@@ -189,10 +201,15 @@ public sealed class ClipRow : ObservableObject
         if (dto with { Reasons = Dto.Reasons } == Dto && dto.Reasons.SequenceEqual(Dto.Reasons) && Searchable.Length > 0) return;
         Dto = dto;
         Searchable = ClipText.Plain($"{dto.Text} {dto.Translation}");
+        _keyColumn = null;
         Raise(string.Empty);
     }
 
-    public void Relocalize() => Raise(string.Empty);
+    public void Relocalize()
+    {
+        _keyColumn = null;
+        Raise(string.Empty);
+    }
 
     public void RefreshPlaying()
     {
@@ -1091,7 +1108,7 @@ public enum ClipStateFilter { All, Published, Pending, Rejected, Composed }
 
 /// <summary>The project's Library (S5, screen 62 A; S7, screen 71 A): its clips filtered by state, character,
 /// category, kind and a search, played from their masters, and the chosen clip in the editor (D106, D108–D113).</summary>
-public sealed class LibraryViewModel : ObservableObject
+public sealed partial class LibraryViewModel : ObservableObject
 {
     const string NoCategory = "\u0000none";
     const string RetiredCategory = "\u0000retired";
@@ -1415,6 +1432,8 @@ public sealed class LibraryViewModel : ObservableObject
             shown.Add(row);
             if (ReferenceEquals(row, _selected)) chosenShown = true;
         }
+        // 227 A: the project's order, over what the filters show.
+        shown = Ordered(shown);
         var reset = false;
         NotifyCollectionChangedEventHandler watch = (_, e) => reset |= e.Action == NotifyCollectionChangedAction.Reset;
         Rows.CollectionChanged += watch;
@@ -2311,6 +2330,8 @@ public sealed class LibraryViewModel : ObservableObject
         _choosing = true;
         try
         {
+            // 227 A: in an order the decision can change, the clip that was below the decided one is the next, wherever it goes.
+            var below = advanceFrom >= 0 && stayed ? RowBelow(from?.Row) : null;
             if (stayed && Detail is { } current) current.Reset();
             Apply(Merged(change));
             if (!stayed) return;
@@ -2319,7 +2340,8 @@ public sealed class LibraryViewModel : ObservableObject
             {
                 var produced = change.Produced.ToHashSet();
                 var still = Rows.Where(r => produced.Contains(r.Id)).ToList();
-                target = still.Count > 0
+                target = below is not null && !produced.Contains(below.Id) && Rows.Contains(below) ? below
+                    : still.Count > 0
                     ? Rows.ElementAtOrDefault(Rows.IndexOf(still[^1]) + 1) ?? still[^1]
                     : Rows.ElementAtOrDefault(Math.Min(advanceFrom, Rows.Count - 1));
             }
@@ -2412,7 +2434,11 @@ public sealed class LibraryViewModel : ObservableObject
                 if (_wantWhole || _data is null)
                 {
                     _wantWhole = false;
-                    Apply(await _shell.Client.ClipsAsync(ProjectId));
+                    var clicks = _orderClicks;
+                    var read = await _shell.Client.ClipsAsync(ProjectId);
+                    // 227 A: the project's order comes with a whole read (the tab shown, the project opened).
+                    TakeOrder(read.Order, clicks);
+                    Apply(read);
                     continue;
                 }
                 if (_awaited <= _revision) continue;
@@ -2510,6 +2536,9 @@ public sealed class LibraryViewModel : ObservableObject
         Detail?.Relocalize();
         foreach (var cell in CoverageRows.SelectMany(r => r.Cells)) cell.Relocalize();
         foreach (var cell in CategoryGrid) cell.Relocalize();
+        foreach (var header in Headers) header.Refresh();
+        // Sounds without words are ordered by their name, which the language changes.
+        if (_order.Column == LibraryColumns.Clip) Filter();
         base.OnLanguageChanged();
     }
 }

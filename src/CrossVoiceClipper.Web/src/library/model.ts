@@ -8,18 +8,22 @@
 // M2 (D248): a «clips.changed» newer than the shown Library reads only what changed since the shown revision (`?since=`), merged in place
 // in one pass over the rows; any other reason to refresh (the tab shown, other events, a reconnection) reads the whole Library as before.
 // With a Library of 70,000 clips the table draws only the rows in view (Library.tsx).
+// 227 A: a click on a header orders the rows by that column after the filters (order.ts); the order is the project's, kept by the Engine and
+// taken from each whole read that no click came after.
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
 import type { ConfirmRequest } from '../confirm';
 import {
   ClipReasons, ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto, type ComposedPieceDto, type ComposedPieceRef, type AssistantPlaceDto,
+  type LibraryOrderDto,
 } from '../generated/contracts';
-import { errorHelp, errorTitle, number, t, tf } from '../i18n';
+import { errorHelp, errorTitle, language, number, t, tf } from '../i18n';
 import { useConnection, useHostEvents } from '../live';
 import { voiceError } from '../voices/text';
 import { ClipDraft, type JoinCheck } from './editor';
 import { plain, retired } from './text';
+import { keyOf, known, next, sorted, Unordered, type OrderKey } from './order';
 import { MontageMaxMs, montageSource, refOf, takeOf, withinReach, type EdgePanelState, type Edges } from '../composer/text';
 
 export type StateFilter = 'all' | 'published' | 'pending' | 'rejected' | 'composed';
@@ -105,8 +109,16 @@ export class LibraryModel {
   /** The page's question (useConfirm), set by the project's page. */
   ask: ((request: ConfirmRequest) => Promise<boolean>) | null = null;
   showError: (error: unknown) => void = () => {};
-  /** A row chosen from outside the list (a filter, a refresh, a decision) is scrolled into view. */
+  /** A row chosen from outside the list (a filter, a refresh, a decision, a new order) is scrolled into view. */
   reveal = 0;
+  /** 227 A: the project's order of the table; no column is «Más recientes primero». */
+  order: LibraryOrderDto = Unordered;
+  /** A click since a whole read began: that read's order is older than the one shown, so it is not taken. */
+  private orderClicks = 0;
+  /** The orders go to the project one after another, so quick clicks reach it in their order. */
+  private keeping: Promise<void> = Promise.resolve();
+  /** Each clip's key for the column that orders, worked out once while the clip, the column and the language stay the same. */
+  private orderKeys = new WeakMap<ClipDto, { column: string; language: string; key: OrderKey }>();
   version = 0;
   private choosing = false;
   private refreshing = false;
@@ -259,11 +271,48 @@ export class LibraryModel {
 
   private filter() {
     this.countCategories();
-    this.rows = this.all.filter(c => this.matches(c));
+    this.rows = this.ordered(this.all.filter(c => this.matches(c)));
     // A draft stays in the editor even when a filter, the search or a refresh takes its clip out of the list (D112 point 11, the
     // Desktop's review 2); a save then says what changed.
     if ((this.selectedId === null || !this.rows.some(r => r.id === this.selectedId)) && !this.hasDraft) this.choose(this.rows[0]?.id ?? null);
     this.changed();
+  }
+
+  // ------------------------------------------------------------------ the order (227 A)
+
+  /** A click on a header: from A to Z, from Z to A, then «Más recientes primero». The project keeps it; the chosen clip is brought into
+   * view in its new place. */
+  orderBy(column: string) {
+    this.order = next(this.order, column);
+    this.orderClicks++;
+    this.reveal++;
+    this.filter();
+    const order = this.order;
+    this.keeping = this.keeping.then(() => api.setLibraryOrder(this.projectId, order)).then(() => {}, failure => {
+      if (!(failure instanceof ApiError && (failure.code === ErrorCodes.ProjectNotFound || failure.code === ErrorCodes.LibraryRootUnavailable))) this.showError(failure);
+    });
+  }
+
+  /** The rows in the project's order; without one, as they are (the Engine's «Más recientes primero»). */
+  private ordered(rows: ClipDto[]): ClipDto[] {
+    const column = this.order.column;
+    if (column === null || rows.length < 2) return rows;
+    const now = language();
+    const keys = rows.map(clip => {
+      const kept = this.orderKeys.get(clip);
+      if (kept && kept.column === column && kept.language === now) return kept.key;
+      const key = keyOf(clip, column);
+      this.orderKeys.set(clip, { column, language: now, key });
+      return key;
+    });
+    return sorted(rows, keys, this.order.descending);
+  }
+
+  /** The row below the clip `id` as the table shows it, before a decision moves it to its place in the order. */
+  private rowBelow(id: string): string | null {
+    if (this.order.column === null) return null;
+    const index = this.rows.findIndex(r => r.id === id);
+    return index >= 0 ? this.rows[index + 1]?.id ?? null : null;
   }
 
   /** The character and category choices follow the clips; a choice that still exists stays. One pass over the clips (M2). */
@@ -666,6 +715,8 @@ export class LibraryModel {
   private applyChange(change: ClipChangeDto, advanceFrom: number, from: ClipDraft | null) {
     // The user moved to another clip while it was stored: that editor and its draft stay (the Desktop's review 2).
     const stayed = this.draft === from;
+    // 227 A: in an order the decision can change, the clip that was below the decided one is the next, wherever it goes.
+    const below = advanceFrom >= 0 && stayed && from ? this.rowBelow(from.id) : null;
     this.choosing = true;
     try {
       if (stayed && this.draft) this.draft.reset(false);
@@ -675,7 +726,8 @@ export class LibraryModel {
       if (advanceFrom >= 0) {
         const produced = new Set(change.produced);
         const still = this.rows.filter(r => produced.has(r.id));
-        if (still.length > 0) {
+        if (below !== null && !produced.has(below) && this.rows.some(r => r.id === below)) target = below;
+        else if (still.length > 0) {
           const last = this.rows.indexOf(still[still.length - 1]!);
           target = (this.rows[last + 1] ?? still[still.length - 1]!).id;
         } else target = this.rows[Math.min(advanceFrom, this.rows.length - 1)]?.id ?? null;
@@ -1021,9 +1073,12 @@ export class LibraryModel {
         const since = !wholeRead && this.data !== null ? this.revision : null;
         // A «clips.changed» already shown (a decision's own answer) needs no read.
         if (since === null || this.awaited > since) {
-          const next = since === null ? await api.clips(this.projectId) : await api.clipsSince(this.projectId, since);
+          const clicks = this.orderClicks;
+          const read = since === null ? await api.clips(this.projectId) : await api.clipsSince(this.projectId, since);
           if (!this.alive) return;
-          if (next.partial) this.applySince(next); else this.apply(next);
+          // 227 A: the project's order comes with a whole read (the tab shown, the project opened, a reconnection).
+          if (since === null && clicks === this.orderClicks) this.order = known(read.order);
+          if (read.partial) this.applySince(read); else this.apply(read);
         }
         if (!this.refreshAgain) break;
         wholeRead = this.wholeAgain;

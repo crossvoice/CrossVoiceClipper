@@ -1620,7 +1620,7 @@ public sealed partial class ClipperEngine
                 every.Count(c => c.State == ClipState.Pending), list, voiceOptions, categoryOptions, every.Count(c => c.State == ClipState.Rejected),
                 dueClips.Count, running is { } r && r.ProjectId == projectId ? new ReclassifyProgressDto(r.Done, r.Total) : null,
                 characterChoices, categoryChoices, activeModel, dueModels, dueCategories, ReadProcessing().ClipMaxSeconds * 1000L,
-                composedClips.Count(c => c.State != ClipState.Rejected), revision);
+                composedClips.Count(c => c.State != ClipState.Rejected), revision, Order: LibraryOrderOf(folder));
         }
     }
 

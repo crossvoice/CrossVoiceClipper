@@ -225,7 +225,28 @@ public sealed record ClipLibraryDto(Guid ProjectId, int Total, int Published, in
     bool Partial = false,
     IReadOnlyList<Guid>? ChangedItems = null,
     IReadOnlyList<string>? ChangedClips = null,
-    bool ChangedComposed = false);
+    bool ChangedComposed = false,
+    // 227 A: the project's order of the Library's table; null (or no column) is «Más recientes primero», the order of Clips.
+    LibraryOrderDto? Order = null);
+
+/// <summary>227 A: the columns of the Library's table that order it.</summary>
+public static class LibraryColumns
+{
+    /// <summary>By the clip's words; sounds without words go after them, by their group's name.</summary>
+    public const string Clip = "clip";
+    /// <summary>By the character's name.</summary>
+    public const string Character = "character";
+    /// <summary>By the category's name.</summary>
+    public const string Category = "category";
+    /// <summary>Doubtful clips first, together by their first reason, then the published ones, then the rejected ones.</summary>
+    public const string State = "state";
+
+    public static readonly IReadOnlyList<string> All = [Clip, Character, Category, State];
+}
+
+/// <summary>227 A: how a project orders its Library: a column of <see cref="LibraryColumns"/> and its direction, or no column for
+/// «Más recientes primero». Kept in the project, so both clients show the same order and it stays after Clipper closes.</summary>
+public sealed record LibraryOrderDto(string? Column = null, bool Descending = false);
 
 public sealed record ClipOptionDto(string Id, string Name, int Count);
 
