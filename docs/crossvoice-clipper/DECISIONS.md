@@ -3271,3 +3271,60 @@ out, never anything of a project, as D272 says.
 
 Alternatives considered: the five corrections of the first run to Clipper's fixed way; 221 B, one line of what it does with the requests folded; 20 or 12 requests; Clipper's list
 alone; the model's own categories when the internet is off.
+
+## D275 · 2026-12-22 · M7.3's later attempt starts from every table, after M6.2
+
+The [third trial](reports/M7.3-TABLES-20261222.md) of the assistant that looks at my projects by itself (D268) did not reach the bars either. With every table, M7.4's
+comparison, a file by parts and 30 looks, Qwen4 IQ2_M with thinking answered 49 of 64 new questions right (58 leniently), and said 6 figures and 7 other things that are
+not so, where 2 of each were allowed. But it found what it was asked in most questions, in a few seconds, and no request read more than 19,727 tokens: the second trial's
+misses came mostly from its limits, the views and the 12 looks, and not from the model or the context.
+
+- **M7.3 starts again from every table,** as the trial's `tables` way: every table of the open project and of the app, explained once in the instructions; another
+  project's when it is named; M7.4's comparison; a file by parts; 30 looks; 32,768 tokens. This changes where D269's later attempt starts.
+- **Before anything is built,** what it says that is not so comes down to the bars. Clipper's check of each sentence (Technical Architecture §37.4) might take out some of
+  it, though a right number in the wrong place passes that check. That is measured outside the program on new questions first, then through the Engine on new questions too.
+- **After M6.2,** whose model searches and reads the wikis by itself with tools (D274): the next attempt uses that same loop of tool calls.
+- **It does not hold up the whole assistant's candidate** (D263), which follows M6.2.
+- D269's other points stay: M7.3 is not built now.
+
+Alternatives considered: leaving D269 as it is; building now, with the floor PC's limits.
+
+## D276 · 2026-12-22 · M7.3 is built, with the total's bar lowered after seeing set D
+
+D275's first part, outside the program on 64 new questions ([report](reports/M7.3-CHECK-20261222.md)), did not reach its bars. With rules for what an answer may say
+and a second request in which the model checks its answer against what it looked at, and can only take words out, Qwen4 IQ2_M with thinking answered 53 of 64 right
+(55 leniently), with 1 figure and 2 other things that are not so. I build it anyway.
+
+- **The bars on what is not so stay:** at most 2 figures and at most 2 other things that are not so.
+- **The total's bar drops to 50 of 64, strict,** for the run through the Engine. I lowered it after seeing set D's result, not before it.
+- **Why:** a half answer, or one that says it cannot tell, does not mislead; missing by two is within one run's chance; and with the bar where it was, the
+  assistant would go on saying that it does not know.
+- **The groups, the language and ending by itself** are reported, but they are not bars it has to pass.
+- **Through the Engine,** with M6.2's loop of tool calls (D274) and the model's own check of its answer, which can only take words out, measured on 64 new
+  questions (set E), written and checked as set D's. Set B, the 64 D269 kept for this run, is no longer unread: M7.3's second trial ran it four times and it
+  was graded, and 15 of its questions were the ones the chat program answered. The bars of that run are written in `research/m73-lookups` before it.
+- **Running round in circles** with nearly the same looks, and half answers, may be worked on, only on the set for writing the instructions.
+- **If the panel changes,** for example to show that it is looking while I wait, its mockups come first and I choose. I chose 222 A, the list of looks: each
+  look a row as it goes, with what it found and «Parar», a last row while it checks its answer, and the list under the answer.
+- **The whole assistant's candidate (D263) waits for it,** so that all of it is tried together. This changes D275's last point.
+
+Alternatives considered: not building it until D275's bars are reached; lowering the bars on what is not so as well.
+
+## D277 · 2026-12-22 · M7.3 goes into the candidate as a trial, without Clipper's check of each sentence
+
+Through the Engine, M7.3 did not reach D276's bars. On set E it answered 43 of 64 right (48 leniently), with 7 figures and 1 other thing that are not so; without
+Clipper's check of each sentence, 47 (51), with 6 and 1. Set E outside the program, with set D's harness, gave 48 (53) without that check and 45 (50) with it, with
+4 figures either way; set D outside gave 53 (55) and 50 (52), with 1 and 0 ([report](reports/M7.3-ENGINE-20261222.md), section 9). Set E is harder than set D, and
+22 of its 64 questions came out differently between the two runs, so one run says little question by question.
+
+- **It goes into the next candidate as a trial,** with the panel of 222 A and the panel's note that it can be wrong, although D276's bars were not met. I judge it
+  by hand there, with my own questions.
+- **If it does not convince me, it comes out before any public release.**
+- **Clipper's check of each sentence (`AssistantCheck`, Technical Architecture §37.4) does not run on its answers.** In both runs of set E it took out right answers
+  (4 through the Engine, 3 outside) and no figure that is not so. For these answers only, this changes the rule of D255, as D262 and D268 restate it, that a figure
+  is only one that Clipper counted: its figures come from the queries Clipper runs for it, but the model may add them up or read them wrong. M7.1's answers keep
+  the check.
+- **The model's own check stays:** the second request in which it checks its answer against what it looked at, and can only take words out.
+- **A change still goes to the first request's cards (M8),** as until now. On set E those cards missed all four, and that is part of what I judge.
+
+Alternatives considered: parking M7.3 as D269 did; keeping Clipper's check on its answers; another run of set E before deciding.

@@ -1,5 +1,26 @@
 # Project state
 
+## M7.3 · The assistant looks for itself · built as a trial, below its bars · in no candidate yet · 2026-12-22
+
+On `815fbbf` with M7.3's uncommitted work, as Technical Architecture §41 describes, from sheet 222 A (D276). It goes into the whole assistant's candidate as a trial although
+D276's bars were not met; I try it by hand there, and it comes out before any public release if it does not convince me (D277). The data formats do not change.
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - a question that the first request does not take as an action goes to the model that looks for itself, when it converses and has 32,768 tokens or more; a smaller context answers as M7.1;
+  - its tools only read: every table of the open project and of the app, another project by its name, a file by minutes, M7.4's comparison and the guide, 30 looks;
+  - the model checks its answer against what it looked at and can only take words out; Clipper's check of each sentence does not run on these answers (D277);
+  - 222 A: each look as it goes in Clipper's words, how many of the 30, «Parar», a last row while it thinks or checks, and the list under the answer; «Parar» keeps what it looked at;
+  - the guide's new section in both languages (D264).
+  - Tests: 9 C# checks of M7.3 and 4 web checks; the Engine suite passes (525, 7 for the other OS), and the web's 144; the Desktop's screens drawn off screen in both languages
+    (`tools/ui-render --m73`).
+- **Measured, not passed:** on set E through the Engine, 43 of 64 right (48 leniently) with 7 figures and 1 other thing that are not so; 47 (51), 6 and 1 without Clipper's check of
+  each sentence. Set E outside the program gave 45 and 48 with 4 figures, set D 50 and 53 with 0 and 1 ([report](reports/M7.3-ENGINE-20261222.md)).
+- **Live-executed:** a smoke run of six questions of the set for writing the instructions through the Engine with the real model: every one answered, with its looks, and a change went
+  to M8's card. No bars.
+- **Not checked:** by hand in a real Clipper; the four changes of set E, which the first request's cards missed; the Linux build; a PC at the floor; a context under 32,768 with M7.3
+  off in a real Clipper.
+- **Limits:** its figures are the model's reading of Clipper's queries, with no check of each sentence; it says more that is not so than D276's bars allow.
+
 ## M6.2 · Wiki pages and searches for a template · in no candidate yet · 2026-12-22
 
 On M7.4's tree (`5c8e82d`), rebuilt the way set B measured it (D274) after the first build's run: the model searches and reads the wikis by itself, as Technical Architecture §40
@@ -54,7 +75,7 @@ assistant's (D263).
 - **Limits:** a file with fewer than 40 runs of five words (music, a short clip) is not compared; another dubbing says other words; the comparison is kept in memory and worked out again
   after starting.
 
-## M7.3 · The assistant looks for itself · not built: the trial said no · 2026-12-21
+## M7.3 · The assistant looks for itself · its trials before it was built · 2026-12-22
 
 D268 asked for an assistant that looks at my projects by itself, as a chat program with tools does. Before building it, the real model was tried outside the program ([trial](reports/M7.3-TRIAL-20261221.md)).
 
@@ -66,6 +87,21 @@ D268 asked for an assistant that looks at my projects by itself, as a chat progr
 - **Repeated sources:** comparing what is said finds every real repeat and three I made (re-encoded, cut, a compilation), and nothing that only looks alike.
 - **Not built:** the assistant stays as M6.1 left it. The audit, the trial, its method and the mockups 211–213 are in the repository; the Engine code written meanwhile is set aside, out of it.
 - **Left for later (D269):** M6.2 goes next. A later attempt starts from the code set aside and the 64 questions kept unread.
+- **Tried again on 2026-12-22, not built:** a less compressed Qwen4, UD-Q4_K_XL, did no better than IQ2_M on 64 new questions ([report](reports/M7.3-Q4-20261222.md)).
+  With every table of the project and the app, M7.4's comparison, a file by parts and 30 looks, as a chat program with tools reads them, IQ2_M with thinking answered
+  49 of 64 new questions right (58 leniently), with 6 figures and 7 other things that are not so, against 55 and 2 ([report](reports/M7.3-TABLES-20261222.md)). It found
+  what it was asked in most questions, in a median 3.8 s; what fails is what it adds. No request read more than 19,727 tokens, so 32,768 hold them all.
+- **Next (D275), replacing where D269's later attempt starts:** after M6.2, from every table, with M6.2's loop of tool calls (D274). What it says that is not so comes
+  down to the bars first, measured outside the program on new questions and then through the Engine. It does not hold up the whole assistant's candidate (D263).
+- **D275's first part, 2026-12-22, not passed, nothing built:** with rules for what an answer says and a second request in which the model checks its answer against
+  what it looked at and can only take words out, IQ2_M answered 53 of 64 new questions right (55 leniently) with 1 figure and 2 other things that are not so: what it
+  says that is not so is down to the bars. The total (55), `several`, `repeated` and `mixed` each miss by one or two, and 3 questions went round in circles until
+  the 30 looks ran out ([report](reports/M7.3-CHECK-20261222.md)). Clipper's check of each sentence on top takes out the last wrong figure and three right answers.
+  An answer is shown when its check ends, a median of 7.5 s. The Engine part was not started.
+- **D276's run through the Engine, 2026-12-22, not passed, nothing committed:** built inside the Engine with M6.2's loop and both checks, on 64 new questions it
+  answered 43 right (48 leniently), with 7 figures and 1 other thing that are not so, against 50, 2 and 2 ([report](reports/M7.3-ENGINE-20261222.md)). The changes
+  all missed through the first request's cards, and Clipper's check took out four right answers. The code is left uncommitted in the working folder; of the panel's
+  mockups I chose 222 A, the list of looks, and the panel is not built.
 
 ## M6.1 · A template from a pasted list · in no candidate yet · 2026-12-21
 

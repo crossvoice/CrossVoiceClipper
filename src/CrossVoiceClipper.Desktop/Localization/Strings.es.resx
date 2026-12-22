@@ -2995,4 +2995,56 @@ Tus clips.</value></data>
   <data name="Assistant.Web.Row.Write.Text" xml:space="preserve"><value>el borrador con lo que ha leído</value></data>
   <data name="Assistant.Web.Going.think" xml:space="preserve"><value>pensando…</value></data>
   <data name="Assistant.Web.Going.write" xml:space="preserve"><value>escribiendo…</value></data>
+  <data name="Assistant.Looks.Title" xml:space="preserve"><value>Mirando tu proyecto</value></data>
+  <data name="Assistant.Looks.Title.All" xml:space="preserve"><value>Mirando tus proyectos</value></data>
+  <data name="Assistant.Looks.Done.One" xml:space="preserve"><value>Lo que ha mirado · 1 consulta</value></data>
+  <data name="Assistant.Looks.Done.Other" xml:space="preserve"><value>Lo que ha mirado · {count} consultas</value></data>
+  <data name="Assistant.Looks.Count" xml:space="preserve"><value>{used} de {most} consultas</value></data>
+  <data name="Assistant.Looks.Rules" xml:space="preserve"><value>Solo lee: no cambia nada de tu proyecto. Antes de enseñarte la respuesta la comprueba con lo que ha mirado y quita lo que no sale de ahí.</value></data>
+  <data name="Assistant.Looks.Kind.query" xml:space="preserve"><value>Consulta</value></data>
+  <data name="Assistant.Looks.Kind.read" xml:space="preserve"><value>Lectura</value></data>
+  <data name="Assistant.Looks.Kind.compare" xml:space="preserve"><value>Comparación</value></data>
+  <data name="Assistant.Looks.Kind.guide" xml:space="preserve"><value>Guía</value></data>
+  <data name="Assistant.Looks.Row.Think" xml:space="preserve"><value>Piensa</value></data>
+  <data name="Assistant.Looks.Row.Think.Text" xml:space="preserve"><value>qué mirar o qué responder</value></data>
+  <data name="Assistant.Looks.Row.Check" xml:space="preserve"><value>Comprueba</value></data>
+  <data name="Assistant.Looks.Row.Check.Text" xml:space="preserve"><value>lo que ha escrito, con lo que ha mirado</value></data>
+  <data name="Assistant.Looks.Thinking" xml:space="preserve"><value>pensando…</value></data>
+  <data name="Assistant.Looks.Going" xml:space="preserve"><value>mirando…</value></data>
+  <data name="Assistant.Looks.Failed" xml:space="preserve"><value>no ha servido</value></data>
+  <data name="Assistant.Looks.Rows.One" xml:space="preserve"><value>1 fila</value></data>
+  <data name="Assistant.Looks.Rows.Other" xml:space="preserve"><value>{count} filas</value></data>
+  <data name="Assistant.Looks.Phrases.One" xml:space="preserve"><value>1 frase</value></data>
+  <data name="Assistant.Looks.Phrases.Other" xml:space="preserve"><value>{count} frases</value></data>
+  <data name="Assistant.Looks.Matches.One" xml:space="preserve"><value>1 coincidencia</value></data>
+  <data name="Assistant.Looks.Matches.Other" xml:space="preserve"><value>{count} coincidencias</value></data>
+  <data name="Assistant.Looks.Sections.One" xml:space="preserve"><value>1 sección</value></data>
+  <data name="Assistant.Looks.Sections.Other" xml:space="preserve"><value>{count} secciones</value></data>
+  <data name="Assistant.Looks.Compare.Text" xml:space="preserve"><value>lo que se dice en los archivos</value></data>
+  <data name="Assistant.Looks.Stopped" xml:space="preserve"><value>La has parado antes de que respondiera.</value></data>
+  <data name="Assistant.Looks.And" xml:space="preserve"><value>y</value></data>
+  <data name="Assistant.Looks.Table.none" xml:space="preserve"><value>la base de datos</value></data>
+  <data name="Assistant.Looks.Table.project" xml:space="preserve"><value>datos del proyecto</value></data>
+  <data name="Assistant.Looks.Table.sources" xml:space="preserve"><value>fuentes</value></data>
+  <data name="Assistant.Looks.Table.source_items" xml:space="preserve"><value>archivos</value></data>
+  <data name="Assistant.Looks.Table.item_flags" xml:space="preserve"><value>marcas de archivos</value></data>
+  <data name="Assistant.Looks.Table.preparations" xml:space="preserve"><value>preparaciones</value></data>
+  <data name="Assistant.Looks.Table.extractions" xml:space="preserve"><value>extracciones</value></data>
+  <data name="Assistant.Looks.Table.phrases" xml:space="preserve"><value>frases</value></data>
+  <data name="Assistant.Looks.Table.voices" xml:space="preserve"><value>personajes</value></data>
+  <data name="Assistant.Looks.Table.phrase_labels" xml:space="preserve"><value>marcas de Voces</value></data>
+  <data name="Assistant.Looks.Table.source_answers" xml:space="preserve"><value>archivos de un solo personaje</value></data>
+  <data name="Assistant.Looks.Table.clips" xml:space="preserve"><value>clips</value></data>
+  <data name="Assistant.Looks.Table.composed_clips" xml:space="preserve"><value>frases compuestas</value></data>
+  <data name="Assistant.Looks.Table.clip_edits" xml:space="preserve"><value>cambios en clips</value></data>
+  <data name="Assistant.Looks.Table.category_switches" xml:space="preserve"><value>categorías encendidas o apagadas</value></data>
+  <data name="Assistant.Looks.Table.project_template" xml:space="preserve"><value>plantilla del proyecto</value></data>
+  <data name="Assistant.Looks.Table.project_settings" xml:space="preserve"><value>ajustes del proyecto</value></data>
+  <data name="Assistant.Looks.Table.exports" xml:space="preserve"><value>exportaciones</value></data>
+  <data name="Assistant.Looks.Table.export_files" xml:space="preserve"><value>archivos exportados</value></data>
+  <data name="Assistant.Looks.Table.settings" xml:space="preserve"><value>ajustes</value></data>
+  <data name="Assistant.Looks.Table.templates" xml:space="preserve"><value>plantillas</value></data>
+  <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>perfiles de exportación</value></data>
+  <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>modelos importados</value></data>
+  <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>traducciones de categorías</value></data>
 </root>

@@ -743,6 +743,73 @@
       </DataTemplate.Triggers>
     </DataTemplate>
 
+    <!-- M7.3 (D276, D277): the assistant looks at my projects by itself. 222 A: each look a row as it goes, in Clipper's words, with what it found, how many of its 30 it has
+         used, «Parar», and a last row while it thinks or checks its answer; once it has answered, the list stays under the answer. -->
+    <DataTemplate x:Key="LookMark" DataType="{x:Type vm:AssistantLook}">
+      <Grid Width="16" VerticalAlignment="Center">
+        <ContentControl Style="{StaticResource Spinner}" Visibility="{Binding IsGoing, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.Active}" Size="15" Visibility="{Binding IsDone, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        <ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{DynamicResource Clipper.Warning}" Size="15" Visibility="{Binding IsFailed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Look" DataType="{x:Type vm:AssistantLook}">
+      <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="11,7" AutomationProperties.AutomationId="AssistantLook">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LookMark}" Focusable="False"/>
+          <TextBlock Grid.Column="1" Text="{Binding Kind}" Style="{StaticResource Clipper.SmallSecondary}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="2" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding About}">
+            <Run Text="{Binding About, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Other, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12"/>
+          </TextBlock>
+          <TextBlock Grid.Column="3" Text="{Binding Found}" Style="{StaticResource Clipper.SmallMuted}" Margin="10,0,0,0" VerticalAlignment="Center" AutomationProperties.AutomationId="AssistantLookFound"/>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AssistantLooks}">
+      <Border x:Name="Frame" Style="{StaticResource CardFrame}" Visibility="{Binding IsShown, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooks">
+        <StackPanel>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding StopCommand}" VerticalAlignment="Center" Visibility="{Binding IsGoing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksStop">
+              <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Stop}" Size="12" Margin="0,1,5,0"/><TextBlock Text="{Binding StopText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+            </Button>
+            <ui:Icon x:Name="Mark" Data="{x:Static ui:Icons.Search}" Foreground="{DynamicResource Clipper.Accent}" Size="17" Margin="0,0,9,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Title" Text="{Binding Title}" Style="{StaticResource Clipper.Strong}" VerticalAlignment="Center" AutomationProperties.AutomationId="AssistantLooksTitle"/>
+          </DockPanel>
+          <Grid Margin="0,9,0,0" Visibility="{Binding IsGoing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksMeter">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Count}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
+            <ProgressBar Grid.Column="1" Style="{StaticResource CardBar}" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="10,0,0,0" VerticalAlignment="Center"/>
+          </Grid>
+          <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Margin="0,9,0,0"
+                  Visibility="{Binding HasList, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksList">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding Looks}" ItemTemplate="{StaticResource Look}" Focusable="False"/>
+              <Border Padding="11,7" Visibility="{Binding ShowWorking, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksWorking">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="90"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <ContentControl Style="{StaticResource Spinner}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding WorkingKind}" Style="{StaticResource Clipper.SmallSecondary}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="2" Text="{Binding WorkingText}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="3" Text="{Binding WorkingState}" Style="{StaticResource Clipper.SmallMuted}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{Binding Rules}" Style="{StaticResource Note}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding IsGoing, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+        </StackPanel>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsGoing}" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.AccentBorder}"/></DataTrigger>
+        <DataTrigger Binding="{Binding IsEnded}" Value="True">
+          <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource Clipper.Secondary}"/>
+          <Setter TargetName="Mark" Property="Size" Value="15"/>
+          <Setter TargetName="Title" Property="Style" Value="{StaticResource Clipper.SecondaryText}"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
     <!-- 220: «Pegar el texto». -->
     <DataTemplate DataType="{x:Type vm:AssistantPaste}">
       <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" HorizontalAlignment="Right" Command="{Binding PasteCommand}" AutomationProperties.AutomationId="AssistantWebPaste">
@@ -792,7 +859,7 @@
           <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Margin" Value="0,13,0,0"/></Style></ItemsControl.ItemContainerStyle>
         </ItemsControl>
         <!-- 199: the model loading, the extraction's request going on, or the answer itself. -->
-        <DockPanel Margin="0,13,0,0" Visibility="{Binding IsWaiting, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantWaiting">
+        <DockPanel Margin="0,13,0,0" Visibility="{Binding ShowWaiting, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantWaiting">
           <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" VerticalAlignment="Center" Content="{Binding CancelText}" AutomationProperties.AutomationId="AssistantCancelQuestion"
                   Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
           <ContentControl DockPanel.Dock="Left" Style="{StaticResource Spinner}" Margin="0,0,10,0"/>

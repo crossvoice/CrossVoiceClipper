@@ -18,6 +18,9 @@ internal static partial class RichLines
     private static partial Regex Head();
     [GeneratedRegex(@"^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-*:?\s*$")]
     private static partial Regex TableRule();
+
+    /// <summary>Whether a line is the rule under a table's titles («|---|---|»).</summary>
+    internal static bool IsTableRule(string line) => TableRule().IsMatch(line);
     [GeneratedRegex(@"!\[[^\]]*\]\([^)]*\)")]
     private static partial Regex Image();
     [GeneratedRegex(@"\[([^\]]+)\]\([^)]*\)")]

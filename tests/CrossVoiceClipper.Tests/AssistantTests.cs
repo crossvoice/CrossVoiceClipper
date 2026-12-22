@@ -118,7 +118,7 @@ static partial class AssistantTests
         }
     }
 
-    sealed class Talk : IDisposable
+    internal sealed class Talk : IDisposable
     {
         public readonly FakeAssistant Model = new();
         public readonly Setup S;

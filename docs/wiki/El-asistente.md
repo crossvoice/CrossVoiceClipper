@@ -30,6 +30,17 @@ La primera pregunta puede tardar, porque carga el modelo; las siguientes respond
 
 Si la guía no explica algo, te lo dice. De lo que no es Clipper ni tus proyectos no habla. Sin ningún modelo de lenguaje, el panel sigue buscando en la guía.
 
+La tarjeta de cifras y **En la guía** no salen cuando mira tus proyectos por sí mismo: consulta la sección siguiente.
+
+## Mirar tus proyectos (en prueba)
+
+Con **Qwen4-35B-A3B**, cuando Clipper puede darle 32.768 tokens de contexto o más (lo decide al cargarlo, según la memoria de tu tarjeta gráfica), el asistente mira tus proyectos él mismo antes de responder, como el mismo modelo en un programa de chat que le da herramientas. Está en prueba: todavía se equivoca más de lo que debería.
+
+- Consulta las tablas de tus proyectos y de Clipper, lee lo que se dice en un archivo, pide a Clipper la comparación de lo que se dice en los archivos y busca en esta guía. Todo eso solo lee; para cambiar algo, te enseña su tarjeta como siempre.
+- Mientras mira, el panel dice **Mirando tu proyecto** y enseña cada consulta en una fila: lo que ha mirado y lo que ha encontrado («14 filas», «212 frases»), cuántas lleva de las 30 que puede hacer y una última fila mientras piensa o comprueba la respuesta. **Parar** lo detiene entre dos consultas: lo que ha mirado se queda, pero no responde.
+- Antes de enseñarte la respuesta, la comprueba con lo que ha mirado, y solo puede quitarle palabras. Por eso la respuesta sale entera, no mientras la escribe. La comprobación de cada frase de Clipper no se aplica aquí: las cifras son las que ha encontrado el modelo, que puede sumarlas o leerlas mal. Si algo importa, míralo en su página.
+- Debajo de la respuesta queda la lista de lo que ha mirado.
+
 ## Pedirle cosas
 
 Puede hacer casi todo lo que haces tú: activar o quitar categorías, extraer, aprobar o rechazar clips, exportar, añadir personajes, cambiar ajustes, crear proyectos… Antes de hacer algo te enseña una tarjeta con lo que va a cambiar.

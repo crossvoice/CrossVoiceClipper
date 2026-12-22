@@ -115,6 +115,10 @@ public sealed partial class ClipperEngine
         public bool AboutRepeats;
         /// <summary>M7.4: what is added to the answer before it is shown whole, so it never shows without it (Clipper's card of repeated files).</summary>
         public Func<List<AssistantPiece>, List<AssistantPiece>>? Finishing;
+        /// <summary>M7.3: the model's answer before its check, and as its check left it; for the measurement and the tests.</summary>
+        public string? LookDraft, LookShown;
+        /// <summary>M7.3: each tool it called, with the start of what it read; for the measurement.</summary>
+        public IReadOnlyList<string>? LookCalls;
     }
 
     static List<AssistantPiece> Finishing(AssistantAsked turn, List<AssistantPiece> blocks) => turn.Finishing?.Invoke(blocks) ?? blocks;
@@ -498,7 +502,13 @@ public sealed partial class ClipperEngine
                     return;
                 }
                 var asked = AssistantLanguage.AskedIn(decided.Content);
-                if (converses) tokens += (await TalkAsync(turn, facts, reply, asked, talked, token).ConfigureAwait(false)).PromptTokens;
+                // M7.3 (D276): a model that converses, with the context set D's questions needed, looks at the project by itself.
+                if (converses && LooksFor())
+                {
+                    outcome = "Looked";
+                    tokens += await LookAsync(talk, turn, facts, talked, token).ConfigureAwait(false);
+                }
+                else if (converses) tokens += (await TalkAsync(turn, facts, reply, asked, talked, token).ConfigureAwait(false)).PromptTokens;
                 else await ShowGuidedAsync(turn, facts, reply, asked, talked.LastOrDefault()?.Question, token).ConfigureAwait(false);
             }).ConfigureAwait(false);
             if (reply?.Kind == AssistantReplyKind.Do) await ProposeActionsAsync(turn, facts, reply.Commands).ConfigureAwait(false);

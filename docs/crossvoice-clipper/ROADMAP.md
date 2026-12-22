@@ -664,13 +664,13 @@ right of every page (D255), that may do everything I can do in Clipper with my p
 | 1 | M8 with M7.2 | The panel (194 A, 195), a turn in front of the model, the questions about the project with Clipper's own figures, the actions with their plan (196 B), their permission and «Deshacer» |
 | 2 | M7.1 | The guide inside the program, its search, answers with their source, and the assistant's free conversation about Clipper (D262) |
 | 3 | M6.1 | A template from a pasted list, asked for and reviewed in the panel (197 A) |
-| 4 | M7.3 | The assistant looks at my projects by itself to answer whatever I ask, repeated sources included (D268). Tried and not built: its trial did not reach the bars |
+| 4 | M7.3 | The assistant looks at my projects by itself to answer whatever I ask, repeated sources included (D268). Tried and not built: its trials did not reach the bars, the last one on 2026-12-22 with a check of each answer. It starts again from every table after M6.2, without holding up the candidate (D275). Built through the Engine (D276), below its bars; it goes into the whole assistant's candidate as a trial, without Clipper's check of each sentence, which I judge by hand, and comes out before any public release if it does not convince me (D277) |
 | 5 | M7.4 | Clipper finds the sources that repeat another by what is said in them, shows them in Fuentes, and the assistant answers about them with a card to exclude what is left over (D270) |
 | 6 | M6.2 | Wiki pages and searches for a template, with their own permission (D257) |
 
 Each part opens with its own audit. M1 to M5 come first.
 
-**One candidate, at the end (D263).** After `m8`, M7.1, M6.1, M7.4 and M6.2 are built one after another with no candidate of their own (M7.3 was tried and not built); each one ends with its
+**One candidate, at the end (D263).** After `m8`, M7.1, M6.1, M7.4 and M6.2 are built one after another with no candidate of their own, and M7.3 after them as a trial (D277); each one ends with its
 checks, its measurement and its pages of the guide in both languages (D264), and what only I can judge waits for «The whole assistant», below.
 
 **Before the first part:** a measured `--cache-ram` (study §1.6, in M1's scope; done, D259: 1 GB, to measure again with a chat), and the study's 60 requests (§4.4), widened to the actions D256 adds.
@@ -785,6 +785,27 @@ Baseline: M6.1's code. Opens with its own audit.
 **Result (2026-12-21): not built.** Its [trial](../crossvoice-clipper/reports/M7.3-TRIAL-20261221.md) did not reach the bars written before it: with read-only queries Qwen4 IQ2_M answered 35 of 60 open
 questions right, where 51 were asked, and showed 14 figures that are not so. Thinking, Qwen 3.5 4B and a 27B model did not get there either. It waits, and M6.2 goes next (D269); the plan below stays for a later attempt.
 
+**Tried again (2026-12-22): not built.** A less compressed Qwen4 did no better ([report](../crossvoice-clipper/reports/M7.3-Q4-20261222.md)). With every table, M7.4's comparison, a file by parts
+and 30 looks ([report](../crossvoice-clipper/reports/M7.3-TABLES-20261222.md)), the same IQ2_M with thinking answered 49 of 64 new questions right and said 6 figures and 7 other things that are not so,
+where 55 and 2 were asked; no request read more than 19,727 tokens.
+
+**Next (D275):** after M6.2, from every table, with M6.2's loop of tool calls (D274). What it says that is not so comes down to the bars first, measured outside the program on new
+questions and then through the Engine. It does not hold up the whole assistant's candidate (D263), which follows M6.2.
+
+**D275's first part (2026-12-22): not passed, not built.** With rules for what an answer says and a second request that checks each answer against what was looked at
+([report](../crossvoice-clipper/reports/M7.3-CHECK-20261222.md)), what it says that is not so came down to the bars (1 figure and 2 other things in 64 answers), but it answered 53 right
+where 55 were asked and 3 questions went round in circles until the 30 looks ran out. The Engine part was not started.
+
+**Through the Engine (2026-12-22, D276): not passed, not committed.** Built inside the Engine with M6.2's loop and both checks, and the total's bar lowered to 50,
+it answered 43 of 64 new questions right, with 7 figures and 1 other thing that are not so ([report](../crossvoice-clipper/reports/M7.3-ENGINE-20261222.md)).
+
+**Set E outside the program (2026-12-22):** with set D's harness, 48 right before Clipper's check of each sentence and 45 after it, with 4 figures that are not so: set E is
+harder than set D, and what the Engine's path clearly costs is the four changes, which the first request's cards missed (the report's section 9).
+
+**Into the candidate as a trial (D277):** below its bars, without Clipper's check of each sentence, which in both runs took out right answers and no figure that is not so;
+the model's own check stays, changes still go to the first request's cards, and the panel is 222 A. I judge it by hand in the whole assistant's candidate, and it comes out
+before any public release if it does not convince me.
+
 **What it gives (D268):** I ask anything about my projects and the model works out what to look at, as it does in a chat program with tools: it reads, searches, counts and compares through Clipper, as many times as it needs, and
 answers in its own words, with a card when something has to change.
 
@@ -888,5 +909,7 @@ Baseline: M6.2's code.
 - a template from a wiki, with «Preguntar cada vez» (one question) and with «Revisión automática»: whether the pages it reads are the right ones, and whether the draft saves me work (M6.2);
 - my repeated sources, as Fuentes marks them and as the assistant tells them, excluding the ones left over from its card and taking one back with «Deshacer»: whether it finds what I know
   is repeated, and whether the copy it proposes to keep is the one I would keep (M7.4);
-- whatever comes to mind about my projects, with no list of questions (M7.3, only if it is built after all);
+- whatever comes to mind about my projects, with no list of questions, and whether its answers can be trusted without Clipper's check of each sentence (M7.3, a trial, D277);
+- asking it to duplicate a project, such as «duplícame el proyecto más antiguo»: today it is not one of its actions, so it explains the steps and opens Proyectos, and it is not told when each
+  project was made, so «the oldest» may be a guess. Whether duplicating becomes an action, with each project's date among Clipper's figures, is decided then (M8, M5);
 - the playhead that goes with a trimmed edge, in the Library.

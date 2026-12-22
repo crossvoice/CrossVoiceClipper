@@ -154,6 +154,18 @@ static class WebFixture
             assistant = new AssistantOptions { Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone, Wikis = Wiki.Sites, WikiLoopback = true, WikiTimeout = TimeSpan.FromSeconds(3) };
             scenario = "library";
         }
+        // M7.3 (D276, D277): «look», the library's with the assistant's fake model at 32,768 tokens, which looks at the project with its tools (222 A).
+        if (scenario == "look")
+        {
+            Assistant.Answer = AssistantAnswer;
+            Assistant.Context = AssistantTables.LeastContext;
+            Assistant.Tools = LookTools;
+            Assistant.ToolsGate = p => p.Tools is null
+                ? (((string?)p.Messages[^1]["content"])?.StartsWith("(Before your answer is shown", StringComparison.Ordinal) == true ? CheckGate?.Task : null)
+                : p.Messages.Count(m => m["tool_calls"] is not null) == 1 ? LookGate?.Task : null;
+            assistant = new AssistantOptions { Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone };
+            scenario = "library";
+        }
         if (scenario.StartsWith("assistant", StringComparison.Ordinal))
         {
             Assistant.Answer = AssistantAnswer;
@@ -295,6 +307,11 @@ static class WebFixture
                     Console.Out.Flush();
                 }
                 if (line.Trim() == "release-draft") { Assistant.FillGate = null; DraftGate?.TrySetResult(); }
+                // M7.3: the model that looks waits after its first look, or before it checks its answer, or goes on.
+                if (line.Trim() == "hold-look") { LookGate = Gate(); Console.Out.WriteLine("held-look"); Console.Out.Flush(); }
+                if (line.Trim() == "hold-check") { CheckGate = Gate(); Console.Out.WriteLine("held-check"); Console.Out.Flush(); }
+                if (line.Trim() == "release-look") { var held = LookGate; LookGate = null; held?.TrySetResult(); }
+                if (line.Trim() == "release-check") { var held = CheckGate; CheckGate = null; held?.TrySetResult(); }
                 // M6.2: the fake wiki says no to every request (429), holds its pages until let go, or answers again.
                 if (line.Trim() == "wiki-refuse" && Wiki is { } refusing) { refusing.Answer = _ => (429, "slow down", null); Console.Out.WriteLine("wiki-refusing"); Console.Out.Flush(); }
                 if (line.Trim() == "wiki-hold" && Wiki is { } holding)
@@ -338,6 +355,21 @@ static class WebFixture
     static AssistantToolAnswer WikiTools(AssistantToolsPrompt prompt) => (((string?)prompt.Messages[1]["content"] ?? "").Contains("Lifeline", StringComparison.Ordinal)
         ? WikiTests.Model("search fake Conduit voice lines|search fake Lifeline voice lines", "read fake Conduit/Voice lines|read fake Lifeline/Voice lines")
         : WikiTests.Model("search fake Conduit voice lines", "read fake Conduit/Voice lines"))(prompt);
+
+    /// <summary>M7.3: what holds the «look» scenario's model after its first look, and before it checks its answer.</summary>
+    static TaskCompletionSource? LookGate, CheckGate;
+
+    /// <summary>M7.3 (D276): three looks at the open project (its clips, its characters, the guide), then the answer in the question's language; its own check changes nothing.</summary>
+    static AssistantToolAnswer LookTools(AssistantToolsPrompt prompt)
+    {
+        if (prompt.Tools is null && ((string?)prompt.Messages[^1]["content"])?.StartsWith("(Before your answer is shown", StringComparison.Ordinal) == true) return new AssistantToolAnswer("none", [], true, 100, 5);
+        (string Name, string Arguments)[] steps = [(AssistantTables.Query, "{\"sql\": \"SELECT count(*) AS n FROM clips\"}"), (AssistantTables.Query, "{\"sql\": \"SELECT name FROM voices\"}"),
+            (AssistantTables.Guide, "{\"search\": \"exportar\"}")];
+        var done = prompt.Messages.Count(m => m["tool_calls"] is not null);
+        if (prompt.Tools is not null && done < steps.Length) return new AssistantToolAnswer("", [new AssistantToolCall($"c{done}", steps[done].Name, steps[done].Arguments)], true, 100, 10);
+        var spanish = prompt.Messages.Any(m => ((string?)m["content"])?.Contains("(ANSWER IN SPANISH", StringComparison.Ordinal) == true);
+        return new AssistantToolAnswer(spanish ? "Casi todos los clips son de **Mando**." : "Nearly all the clips are **Mando**'s.", [], true, 100, 20);
+    }
 
     /// <summary>M8: the «assistant» scenario's model.</summary>
     static readonly AssistantTests.FakeAssistant Assistant = new();

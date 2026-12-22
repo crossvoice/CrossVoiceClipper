@@ -35,6 +35,9 @@ internal sealed partial class AssistantCheck
     readonly Func<string, bool> _onScreen;
     readonly Dictionary<string, string> _words;
 
+    [GeneratedRegex(@"^(?<minutes>\d{1,2}:\d{2}):\d{2}(?:\.\d+)?$")]
+    private static partial Regex Clock();
+
     // «[3] Voces», «2. Pulsa…»: where a section or a step goes, not a figure.
     [GeneratedRegex(@"^[ \t]*(?:\[\d+\]|\d{1,3}[.)])[ \t]+", RegexOptions.Multiline)]
     private static partial Regex Places();
@@ -49,6 +52,8 @@ internal sealed partial class AssistantCheck
         var known = given + "\n" + earlier;
         _changed = [.. names.Where(n => n.Length >= 6 && n.All(char.IsLetter) && char.IsUpper(n[0])).Distinct(StringComparer.Ordinal).Select(n => (n, new Regex($@"\b{n}\p{{Ll}}{{1,2}}\b", RegexOptions.CultureInvariant)))];
         _numbers = [.. Numbered(known)];
+        // A time can be said without its seconds: «11:39» for 11:39:12.
+        _numbers.UnionWith([.. _numbers.Select(n => Clock().Match(n)).Where(m => m.Success).Select(m => m.Groups["minutes"].Value)]);
         _measures = [.. Measures(known).Select(m => (m.Number, m.Unit))];
         _people = People(given, earlier, [.. (people ?? []).Where(p => AssistantLanguage.Key(p).Length > 0).DistinctBy(AssistantLanguage.Key)]);
         _asked = [.. Figures(question), .. AssistantLanguage.Key(question).Split(' ').Where(_words.ContainsKey).Select(w => _words[w])];
@@ -126,7 +131,8 @@ internal sealed partial class AssistantCheck
     {
         if (Thousands().IsMatch(figure)) return figure.Replace(".", "").Replace(",", "");
         figure = figure.Replace(',', '.');
-        if (figure.EndsWith(".0", StringComparison.Ordinal) && figure.IndexOf('.') == figure.Length - 2) figure = figure[..^2];
+        // «8,0» is 8 and «1,40» is 1,4: the zeros at the end of a decimal say nothing.
+        if (figure.Contains('.', StringComparison.Ordinal) && !figure.Contains(':', StringComparison.Ordinal)) figure = figure.TrimEnd('0').TrimEnd('.');
         return figure.TrimStart('0') is { Length: > 0 } rest && char.IsDigit(rest[0]) ? rest : "0" + figure.TrimStart('0');
     }
 
@@ -443,6 +449,12 @@ internal sealed partial class AssistantWriter(AssistantCheck check, IReadOnlyCol
         else if (_line.Length == 0 && _mark.Length == 0 && _kept.Length > 0 && piece.StartsWith("  ", StringComparison.Ordinal) && piece.Trim().Length > 0) _mark = piece[..^piece.TrimStart(' ', '\t').Length];
         // «Pulsa **Exportar** [2].»: the sections go in the first line and under the answer.
         piece = Named().Replace(piece, "").Trim();
+        // A table's rule under its titles («|---|---|») says nothing to check, but the table needs it: without it, its titles become a row.
+        if (_line.Length == 0 && RichLines.IsTableRule(piece))
+        {
+            _line = piece.Trim();
+            return;
+        }
         if (piece.Length == 0 || !piece.Any(char.IsLetterOrDigit) && _line.Length == 0) return;
         if (check.Wrong(piece) is { } why)
         {

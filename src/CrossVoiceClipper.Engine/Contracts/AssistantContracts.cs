@@ -167,7 +167,28 @@ public sealed record AssistantDraftWriteRequest(string? Category = null, string?
 /// model, sections of the guide, a small note of Clipper's about the answer, or a template's draft.</summary>
 public sealed record AssistantBlockDto(AssistantTextDto? Text = null, IReadOnlyList<AssistantLineDto>? Lines = null, AssistantFiguresDto? Figures = null,
     AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null, AssistantDraftDto? Draft = null,
-    AssistantWebDto? Web = null, bool Paste = false);
+    AssistantWebDto? Web = null, bool Paste = false, AssistantLooksDto? Looks = null);
+
+// ------------------------------------------------------------------ M7.3: the assistant looks for itself (D276)
+
+/// <summary>What a look of the model's is: a query of the tables, a file read, the comparison of what is said, or a search of the guide.</summary>
+public static class AssistantLookKinds
+{
+    public const string Query = "query";
+    public const string Read = "read";
+    public const string Compare = "compare";
+    public const string Guide = "guide";
+}
+
+public enum AssistantLookState { Going, Done, Failed }
+
+/// <summary>A look, in Clipper's words, never the query itself: the tables it read (their names in the databases), the file, comparison or search it was about, and what it
+/// found by Clipper's count (rows, lines read, pairs, sections).</summary>
+public sealed record AssistantLookDto(string Kind, IReadOnlyList<string> Tables, string? Words, int? Found, AssistantLookState State);
+
+/// <summary>The looks of one answer (D276): in order, with how many it may take. <see cref="Looking"/>: it is looking; <see cref="Checking"/>: it is checking its answer against
+/// what it looked at; <see cref="Ended"/>: it has answered.</summary>
+public sealed record AssistantLooksDto(bool Looking, bool Checking, bool Ended, int Used, int MostLooks, IReadOnlyList<AssistantLookDto> Looks);
 
 // ------------------------------------------------------------------ M6.2: wiki pages and searches for a template (D272)
 

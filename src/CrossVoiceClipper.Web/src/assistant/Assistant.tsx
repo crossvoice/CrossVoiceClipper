@@ -12,6 +12,7 @@ import { errorHelp, errorTitle, has, inLanguage, number, plural, t, tf } from '.
 import { Icon, type IconName } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { Draft } from './Draft';
+import { Looks, looking } from './Looks';
 import { PasteText, Web } from './Web';
 import { MinWidth, PageMinWidth, RailWidth, SideWidth, UsualWidth, assistant, clipMark, linesOf, useAssistant, waiting, type AssistantModel } from './model';
 import { Spoken, Stay, spoken } from './spoken';
@@ -169,9 +170,9 @@ const Turn = spoken(({ model, turn, last }: { model: AssistantModel; turn: Assis
           {turn.pastedLines > 0 && <Pasted lines={turn.pastedLines} read={() => model.pastedOf(turn.id)} />}
         </div>
       )}
-      {turn.blocks.map((block, i) => <Block key={i} model={model} block={block} />)}
-      {waiting(turn) && <Waiting model={model} turn={turn} />}
-      {turn.state === 'Cancelled' && <div className="muted small" data-testid="AssistantCancelled">{t(turn.blocks.some(b => b.lines) ? 'Assistant.State.Stopped' : 'Assistant.State.Cancelled')}</div>}
+      {turn.blocks.map((block, i) => <Block key={i} model={model} block={block} project={turn.projectId !== null} />)}
+      {waiting(turn) && !looking(turn.blocks) && <Waiting model={model} turn={turn} />}
+      {turn.state === 'Cancelled' && <div className="muted small" data-testid="AssistantCancelled">{t(turn.blocks.some(b => b.lines) ? 'Assistant.State.Stopped' : turn.blocks.some(b => b.looks) ? 'Assistant.Looks.Stopped' : 'Assistant.State.Cancelled')}</div>}
       {turn.state === 'Failed' && (
         <div className="assistant-card failed" role="alert" data-testid="AssistantFailed">
           <div className="ct"><Icon name="alert" size={17} color="var(--error)" /><b>{t('Assistant.Failed.Title')}</b></div>
@@ -228,7 +229,7 @@ const Waiting = spoken(({ model, turn }: { model: AssistantModel; turn: Assistan
   );
 });
 
-const Block = spoken(({ model, block }: { model: AssistantModel; block: AssistantBlockDto }): ReactNode => {
+const Block = spoken(({ model, block, project = true }: { model: AssistantModel; block: AssistantBlockDto; project?: boolean }): ReactNode => {
   if (block.noModel) return (
     <>
       <div data-testid="AssistantText">{t('Assistant.NoModel.Say')}</div>
@@ -248,6 +249,7 @@ const Block = spoken(({ model, block }: { model: AssistantModel; block: Assistan
   if (block.card) return <Card model={model} card={block.card} />;
   if (block.draft) return <Draft model={model} draft={block.draft} />;
   if (block.web) return <Web model={model} web={block.web} />;
+  if (block.looks) return <Looks model={model} looks={block.looks} project={project} />;
   if (block.paste) return <PasteText model={model} />;
   return null;
 });

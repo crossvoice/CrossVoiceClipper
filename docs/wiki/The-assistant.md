@@ -30,6 +30,17 @@ The first question can take a while, because it loads the model; the next ones t
 
 If the guide does not explain something, it says so. It does not talk about anything other than Clipper and your projects. With no language model at all, the panel still searches the guide.
 
+The card with the figures and **In the guide** do not come when it looks at your projects itself: see the next section.
+
+## Looking at your projects (a trial)
+
+With **Qwen4-35B-A3B**, when Clipper can give it a context of 32,768 tokens or more (it decides when it loads it, by your graphics card's memory), the assistant looks at your projects itself before it answers, as the same model does in a chat program that gives it tools. It is a trial: it is still wrong more often than it should be.
+
+- It queries the tables of your projects and of Clipper, reads what is said in a file, asks Clipper for its comparison of what is said in the files and searches this guide. All of that only reads; to change something, it shows you its card as always.
+- While it looks, the panel says **Looking at your project** and shows each lookup in a row: what it looked at and what it found (“14 rows”, “212 phrases”), how many of the 30 it may make it has used, and one last row while it thinks or checks its answer. **Stop** stops it between two lookups: what it looked at stays, but it does not answer.
+- Before it shows you the answer, it checks it against what it looked at, and it can only take words out. That is why the answer comes whole, not while it is written. Clipper's check of each sentence does not apply here: the figures are the ones the model found, and it may add them up or read them wrong. If something matters, look at it on its page.
+- Under the answer stays the list of what it looked at.
+
 ## Telling it to do things
 
 It can do almost everything you do: switch categories on or off, extract, approve or reject clips, export, add characters, change settings, create projects… Before doing something it shows you a card with what will change.

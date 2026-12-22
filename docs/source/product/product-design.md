@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.41"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274"
+version: "0.42"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277"
 date: "2026-11-18"
 ---
 
@@ -162,6 +162,10 @@ project:
   - What it says about using Clipper comes from the user's guide, which is inside the program, and each answer links the sections it used, to read them right there. What the guide does not
     explain, it says that it does not know.
   - Clipper checks each sentence before showing it. One with a figure nobody counted, a button that does not exist or something it says that it has done is left out.
+  - With the recommended model and 32,768 tokens or more, it looks at my projects by itself before it answers (M7.3, D276, D277): it reads every table of the
+    project and of Clipper with queries that only read, what is said in a file, Clipper's comparison of the files and the guide, up to 30 looks, each one listed in the panel as it goes,
+    with «Parar». It checks its answer against what it looked at and can only take words out of it; Clipper's check of each sentence does not run on these answers. It goes into the
+    candidate as a trial, below its bars, which I judge by hand, and comes out before any public release if it does not convince me.
   - Without a language model, the panel still searches the guide.
   - Several actions are one plan, with a mark for each. What can be taken back has «Deshacer»; clips are listed to be heard on the card.
   - Its permission is «Desactivado», «Preguntar cada vez» (the default) or «Revisión automática», which does by itself only what can be taken back.

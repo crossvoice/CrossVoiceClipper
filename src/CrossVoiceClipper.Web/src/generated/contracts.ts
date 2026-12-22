@@ -45,6 +45,7 @@ export interface AssistantBlockDto {
   draft: AssistantDraftDto | null;
   web: AssistantWebDto | null;
   paste: boolean;
+  looks: AssistantLooksDto | null;
 }
 
 export interface AssistantCardDto {
@@ -182,6 +183,32 @@ export const AssistantLineKinds = {
 export interface AssistantLinkDto {
   text: AssistantTextDto;
   place: AssistantPlaceDto;
+}
+
+export interface AssistantLookDto {
+  kind: string;
+  tables: string[];
+  words: string | null;
+  found: number | null;
+  state: AssistantLookState;
+}
+
+export const AssistantLookKinds = {
+  Query: "query",
+  Read: "read",
+  Compare: "compare",
+  Guide: "guide",
+} as const;
+
+export type AssistantLookState = "Going" | "Done" | "Failed";
+
+export interface AssistantLooksDto {
+  looking: boolean;
+  checking: boolean;
+  ended: boolean;
+  used: number;
+  mostLooks: number;
+  looks: AssistantLookDto[];
 }
 
 export interface AssistantMarkDto {

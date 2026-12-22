@@ -1,11 +1,14 @@
 """M7.3's trial, outside the program: the model looks at a copy of a project by itself, with tools, and answers (D268).
 
-python trial.py <server url> <data folder> <questions.json> <evidence folder> way=lookups|queries [context=8192] [only=id,id] [think=1] [steps=12]
+python trial.py <server url> <data folder> <questions.json> <evidence folder> way=lookups|queries|tables [context=8192] [only=id,id] [think=1] [steps=12] [rules=1] [check=1]
+way=tables (2026-12-22): every table of the project's and the app's databases, any other project's, M7.4's comparison and the reading of a file.
+rules=1 and check=1 (set D, 2026-12-22): what the answer may say, and a second request that checks the answer against what was looked at before it is shown.
 The data folder holds copies: clipper.db and one folder a project with its clipper-project.db. Nothing is written there."""
 import json, math, os, re, shutil, sys, time, unicodedata, urllib.request, urllib.error
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from project_data import Project, table, plain, WHY
+from project_tables import Tables, SCHEMA, table as table_all
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIKI = os.path.join(HERE, "..", "..", "docs", "wiki")
@@ -89,6 +92,16 @@ LOOKUPS = [
 ]
 
 
+TABLES = [
+    fn("query", "Run one read-only SQLite SELECT over Clipper's data: the open project's tables and the app's (app.…), as described in your instructions; or another project's, naming it.",
+       {"sql": S("One SELECT"), "project": S("Another project's name, to read its database instead of the open one's")}, ["sql"]),
+    READ,
+    fn("compare", "Compare what is said in the open project's files, as Clipper does to find repeated sources: files that say the same (the same episode under another name), a file inside another, "
+       "or parts in common, with the share; and which files Clipper would leave over.", {"file": S("Only the pairs of files whose name has this")}),
+    GUIDE,
+]
+
+
 def run_lookup(p: Project, name, a):
     limit = max(1, min(60, int(a.get("limit") or 20)))
     w, args = [], []
@@ -167,8 +180,14 @@ def read(p, a, chars):
     return f"{r[0][0]}, from {out[0].split()[0]}:\n" + "\n".join(out) + (f"\n(it goes on: read from minute {int(rows[len(out)][1] // 60)})" if more else "\n(end of what was asked)")
 
 
-def run_tool(p: Project, way, name, a, chars):
+def run_tool(p, way, name, a, chars):
     if name == "guide": return guide(a.get("search", ""))[:chars]
+    if way == "tables":
+        if name == "read": return p.read(a, chars * 2)
+        if name == "compare": return p.compare_text(a, chars)
+        if name != "query": return "There is no such tool."
+        c, r, total, e = p.rows(a.get("sql", ""), guarded=True, project=a.get("project") or None)
+        return "Error: " + e if e else table_all(c, r, total, chars)
     if name == "read": return read(p, a, chars * 2)
     if way == "queries":
         if name != "query": return "There is no such tool."
@@ -201,7 +220,103 @@ How you answer:
 - Anything that is not Clipper, voice clips or their projects is not your subject: say so in one friendly sentence."""
 
 
-def first_facts(p: Project):
+# Set D (2026-12-22): what the answer may say, and a second request that checks it before it is shown. Both are general: written on the set for writing the
+# instructions, from the kinds of things set C's answers said that were not so, never from a question.
+RULES = """What you say, and what you do not:
+- Answer all of what was asked, and only that, with what your looks showed; then stop. Add no figure, share, quote, reason, guess or comparison that was not asked for: what is added is what is most often not so.
+- Every figure you give must be about exactly what was asked: the same character, category, state, file and project, not the whole project's or another one's. If a look gave it for something wider, look again for what was asked.
+- Let the database convert too: ask it for seconds, minutes, hours or local time (datetime(utc, 'localtime')) rather than working them out, and say them as it gives them.
+- To find words said in the files, try their other spellings as well: joined or apart, singular or plural.
+- How something is done: the guide's steps that fit the state of the project's things (already extracted, added, turned off), with the guide's names."""
+
+CHECK = """(Before your answer is shown, it is checked against what your looks returned above. Here it is, in numbered pieces:
+
+{pieces}
+
+For each piece: does a result above (its rows and figures, the phrases read, the comparison, the guide's text) show what it says, about the very same thing (the same character, category, state, file and project)? A piece that only introduces the answer, or says what you did not find, stays. What no result shows, or what is about something else, goes: a figure, share, quote, name, reason or guess.
+Reply with one line for each piece that changes: its number, a colon, and the piece with what goes taken out, only taking words out, never adding or changing one; or a dash when nothing of it can stay. For example:
+4: the piece, shorter
+7: -
+If every piece stays, reply only none.)"""
+
+# A piece is a sentence, or a row of a table: what can be left out alone, as Clipper's writer leaves out a sentence.
+PIECE_END = re.compile(r"[.!?…]+[\"»”')\]*]*(?=\s)")
+NO_END = re.compile(r"(?:^|[\s(])(?:p|ej|vs|e\.g|i\.e|aprox|approx|etc|mr|mrs|ms|dr|sr|sra|srta|st|jr|no|vol|núm|n)\.$|(?:^|[.:;])\s*\d{1,3}\.$", re.I)
+MARK = re.compile(r"^(\s*(?:[-*•+]|\d{1,3}[.)]|#{1,6}|>)\s+)")
+
+
+def pieces(answer):
+    """[(line index, mark, [sentences])]: every line of the answer, its list mark, and its sentences."""
+    out = []
+    for i, line in enumerate(answer.split("\n")):
+        mark = MARK.match(line)
+        mark = mark.group(1) if mark else ""
+        body = line[len(mark):]
+        if not any(c.isalnum() for c in body) or body.lstrip().startswith("|"):
+            out.append((i, mark, [body]))
+            continue
+        said, at = [], 0
+        for m in PIECE_END.finditer(body):
+            # A full stop inside bold, or after a step's number, ends nothing.
+            piece = body[at:m.end()]
+            if piece.count("**") % 2 == 1 or piece.count("(") > piece.count(")") or NO_END.search(piece.rstrip()): continue
+            said.append(body[at:m.end()].strip()); at = m.end()
+        if body[at:].strip(): said.append(body[at:].strip())
+        out.append((i, mark, said))
+    return out
+
+
+def numbered(lines):
+    n, shown, where = 0, [], {}
+    for i, mark, said in lines:
+        for j, piece in enumerate(said):
+            if not any(c.isalnum() for c in piece): continue
+            n += 1
+            where[n] = (i, j)
+            shown.append(f"[{n}] {piece}")
+    return "\n".join(shown), where
+
+
+def words(text):
+    return re.findall(r"\w+", text.lower())
+
+
+def shortened(old, new):
+    """The new piece when it only takes words out of the old one, else None."""
+    o, n = words(old), words(new)
+    if not n or n == o: return None
+    it = iter(o)
+    return new.strip() if all(w in it for w in n) else None
+
+
+def changes(said, where, listed):
+    """{piece number: its new text, or None to leave it out}: from the check's reply; a piece that is not only shorter goes whole."""
+    out = {}
+    pieces_ = {int(m.group(1)): m.group(2) for m in re.finditer(r"^\s*\[(\d+)\]\s(.*)$", listed, re.M)}
+    for m in re.finditer(r"^\s*\[?(\d+)\]?\s*[:.)]\s*(.*)$", said, re.M):
+        n, new = int(m.group(1)), m.group(2).strip()
+        if n not in where: continue
+        out[n] = None if new in ("", "-", "—", "–") else shortened(pieces_[n], new)
+    return out
+
+
+def without(lines, where, change):
+    gone = {where[n]: t for n, t in change.items() if n in where}
+    out = []
+    for i, mark, said in lines:
+        if not any((i, j) in gone for j in range(len(said))):
+            out.append(mark + " ".join(said))
+            continue
+        kept = [p for p in (gone[(i, j)] if (i, j) in gone else p for j, p in enumerate(said)) if p]
+        if not kept: continue
+        out.append(mark + " ".join(kept) if kept else mark)
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
+    return text
+
+
+def first_facts(p):
+    if isinstance(p, Tables): return p.first_facts() + f" Today is {time.strftime('%Y-%m-%d')}; local time is UTC{time.strftime('%z')[:3]}."
+    if p.name is None: return "No project is open: of the views, only projects and settings can be read."
     one = lambda sql: p.rows(sql)[1]
     files = one("select count(*), round(sum(minutes) / 60.0, 1) from files")[0]
     states = dict(one("select state, count(*) from clips group by state"))
@@ -246,18 +361,24 @@ def prompt_tokens(url, body):
     return len(post(url, "/tokenize", {"content": post(url, "/apply-template", sent)["prompt"]})["tokens"])
 
 
-def ask(url, p, way, turns_before, question, language, context, steps, think, log):
-    tools = QUERIES if way == "queries" else LOOKUPS
+def ask(url, p, way, turns_before, question, language, context, steps, think, log, rules=False, check=False):
+    tools = {"queries": QUERIES, "tables": TABLES}.get(way, LOOKUPS)
     tools_tokens = len(json.dumps(tools)) / 3.2
     answer_room = (2600 if think else 1100) if context >= 8192 else 650
     chars = 2400 if context >= 8192 else 1200
+    if way == "tables":
+        # A large context: more room to think and to answer, and longer results.
+        answer_room, chars = (8192 if think else 2048), 12000
     lang = "SPANISH (español, de tú)" if language == "es" else "ENGLISH"
     words = "\n\nClipper's words in Spanish: doubtful = dudoso, published = publicado, rejected = rechazado, source = fuente, file = archivo, character = personaje, voice sample = muestra de voz, template = plantilla, category = categoría, Library = Biblioteca. Names of files, characters and categories stay as they are." if language == "es" else ""
-    messages = [{"role": "system", "content": SYSTEM + words + "\n\n" + first_facts(p)}]
+    facts = first_facts(p)
+    messages = [{"role": "system", "content": SYSTEM + ("\n\n" + RULES if rules else "") + words + ("\n\n" + SCHEMA if way == "tables" else "") + "\n\n" + facts}]
     for q, a in turns_before:
         messages += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
     messages.append({"role": "user", "content": f"{question}\n\n(ANSWER IN {lang}.)"})
     record = {"steps": [], "ms_first": None, "retries": 0}
+    # Everything the answer was given, whole, as Clipper's check of each sentence reads it.
+    given = [facts]
     seen = set()
     started = time.time()
     step, last = -1, False
@@ -321,7 +442,34 @@ def ask(url, p, way, turns_before, question, language, context, steps, think, lo
             else: out = run_tool(p, way, c["name"], a, chars)
             seen.add(key)
             record["steps"][-1].setdefault("results", []).append(out[:600])
+            given.append(out)
             messages.append({"role": "tool", "tool_call_id": c["id"] or f"c{step}{i}", "content": out, "_key": key})
+    if check and record.get("answer"):
+        # The second request: the same conversation, its answer in numbered pieces, and the check; no tools. It can only leave pieces out, never write.
+        lines = pieces(record["answer"])
+        listed, where = numbered(lines)
+        ask_check = CHECK.format(pieces=listed)
+        check_messages = [{k: v for k, v in m.items() if not k.startswith("_")} for m in messages] + [{"role": "assistant", "content": record["answer"]}, {"role": "user", "content": ask_check}]
+        if prompt_tokens(url, {"messages": check_messages}) + answer_room > context:
+            # No room left for the check: the answer is shown as it is.
+            record["check"] = {"no_room": True}
+        else:
+            body = {"messages": check_messages, "temperature": 0.3, "top_p": 0.8, "top_k": 20, "max_tokens": answer_room, "stream": True, "timings_per_token": True,
+                    "chat_template_kwargs": {"enable_thinking": think}}
+            content, calls, timings, first, seconds, finish = stream(url, body)
+            said = re.sub(r"<think>.*?</think>", "", content, flags=re.S).strip()
+            record["check"] = {"read": timings.get("prompt_n", 0) + timings.get("cache_n", 0), "cached": timings.get("cache_n", 0), "written": timings.get("predicted_n", 0), "s": round(seconds, 2),
+                               "said": said[:200], "pieces": len(where)}
+            # A check cut off by its room, or that says none, leaves the answer as it was.
+            change = changes(said, where, listed) if finish != "length" and not re.fullmatch(r"\W*(none|ninguna?)\W*", said, re.I) else {}
+            record["check"]["changed"] = {str(n): t for n, t in sorted(change.items())}
+            record["draft"] = record["answer"]
+            if change:
+                record["answer"] = without(lines, where, change)
+                record["check"]["left_text"] = [listed.split("\n")[n - 1] for n in sorted(change)]
+            # The answer is shown once it is checked: its first word comes then.
+            record["ms_first_draft"], record["ms_first"] = record["ms_first"], round((time.time() - started) * 1000)
+    record["given"] = "\n\n".join(given)
     record["ms"] = round((time.time() - started) * 1000)
     record["looks"] = sum(len(s["calls"]) for s in record["steps"])
     return record
@@ -332,13 +480,14 @@ def main():
     url, data, questions, evidence = sys.argv[1:5]
     options = dict(o.split("=", 1) for o in sys.argv[5:])
     way, context, steps, think = options.get("way", "queries"), int(options.get("context", 8192)), int(options.get("steps", 12)), options.get("think") == "1"
+    rules, check = options.get("rules") == "1", options.get("check") == "1"
     only = set(options["only"].split(",")) if "only" in options else None
     os.makedirs(evidence, exist_ok=True)
     # The scripts that ran, with the answers.
-    for f in ("trial.py", "project_data.py"):
+    for f in ("trial.py", "project_data.py", "project_tables.py"):
         shutil.copyfile(os.path.join(HERE, f), os.path.join(evidence, f))
     qs = [q for q in json.load(open(questions, encoding="utf-8"))["questions"] if not only or q["id"] in only]
-    projects, out, md = {}, [], [f"# {way}, context {context}, think {think}\n"]
+    projects, out, md = {}, [], [f"# {way}, context {context}, think {think}, rules {rules}, check {check}\n"]
     # A run that stopped goes on where it was: the questions answered stay.
     done_path = os.path.join(evidence, "answers.json")
     if os.path.exists(done_path):
@@ -347,10 +496,10 @@ def main():
     done = {a["id"] for a in out}
     for q in qs:
         if q["id"] in done: continue
-        p = projects.get(q["project"]) or projects.setdefault(q["project"], Project(data, q["project"]))
+        p = projects.get(q["project"]) or projects.setdefault(q["project"], (Tables if way == "tables" else Project)(data, q["project"]))
         before, rows = [], []
         for turn in q["turns"]:
-            r = ask(url, p, way, before, turn, q["lang"], context, steps, think, md)
+            r = ask(url, p, way, before, turn, q["lang"], context, steps, think, md, rules, check)
             before.append((turn, r.get("answer", "")))
             rows.append(r)
         out.append({"id": q["id"], "group": q["group"], "lang": q["lang"], "project": q["project"], "turns": rows})
@@ -359,6 +508,7 @@ def main():
         for r in rows:
             for s in r["steps"]:
                 for c, res in zip(s["calls"], s.get("results", [])): md.append(f"- `{c['name']} {c['arguments']}` → {res[:300]!r}\n")
+            if "draft" in r: md.append(f"\n*Before the check:*\n\n{r['draft']}\n\n*After it:*\n")
             md.append(f"\n{r.get('answer', '(no answer)')}\n\n_{r['looks']} looks, first word {r['ms_first']} ms, {r['ms']} ms_\n")
         if "truth" in q: md.append(f"\n> Truth: {q['truth']}\n")
         print(q["id"], last["looks"], last["ms"], (last.get("answer") or "")[:140].replace("\n", " "), flush=True)

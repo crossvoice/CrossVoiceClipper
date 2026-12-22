@@ -605,6 +605,8 @@ public sealed class AssistantTurn : ObservableObject
 
     public static bool Waits(AssistantTurnState state) => state is AssistantTurnState.Waiting or AssistantTurnState.Loading or AssistantTurnState.Answering or AssistantTurnState.Listing or AssistantTurnState.Writing;
     public bool IsWaiting => Waits(_dto.State);
+    /// <summary>222 A: while it looks or checks, the list has its own «Parar», and the waiting line is not shown.</summary>
+    public bool ShowWaiting => IsWaiting && !_dto.Blocks.Any(b => b.Looks is { Ended: false });
     public bool IsCancelled => _dto.State == AssistantTurnState.Cancelled;
     public bool IsFailed => _dto.State == AssistantTurnState.Failed;
     public string WaitingText => _dto.State switch
@@ -617,7 +619,7 @@ public sealed class AssistantTurn : ObservableObject
     };
     /// <summary>206: one being written is stopped, and what it had written stays.</summary>
     public string CancelText => Words[_dto.State == AssistantTurnState.Writing ? "Assistant.State.Stop" : "Assistant.Cancel"];
-    public string CancelledText => Words[_dto.Blocks.Any(b => b.Lines is not null) ? "Assistant.State.Stopped" : "Assistant.State.Cancelled"];
+    public string CancelledText => Words[_dto.Blocks.Any(b => b.Lines is not null) ? "Assistant.State.Stopped" : _dto.Blocks.Any(b => b.Looks is not null) ? "Assistant.Looks.Stopped" : "Assistant.State.Cancelled"];
     public string FailedText => Words[Loc.Has("Assistant.Failed." + _dto.ErrorReason) ? "Assistant.Failed." + _dto.ErrorReason : "Assistant.Failed.other"];
     public bool ShowGoModels => IsFailed && _dto.ErrorReason == "load";
     public bool ShowRetry => IsFailed && _last && _dto.ErrorReason != "project";
@@ -662,6 +664,7 @@ public sealed class AssistantTurn : ObservableObject
                 else if (block.Lines is { } lines && Blocks[i] is AssistantLines written) written.Update(lines);
                 else if (block.Draft is { } now && Blocks[i] is AssistantDraft draft && draft.Id == now.Id) draft.Update(now);
                 else if (block.Web is { } going && Blocks[i] is AssistantWeb web && web.Id == going.Id) web.Update(going);
+                else if (block.Looks is { } looking && Blocks[i] is AssistantLooks looks) looks.Update(looking);
                 else if (block.Paste && Blocks[i] is AssistantPaste) continue;
                 else if (block.Guide is { } guide && Blocks[i] is AssistantGuide open && open.IsSame(guide)) continue;
                 else if (block.Figures is not null && Blocks[i] is AssistantFigures || block.Link is not null && Blocks[i] is AssistantLink) continue;
@@ -698,6 +701,7 @@ public sealed class AssistantTurn : ObservableObject
         if (block.Card is { } card) return new AssistantCard(_owner, Words, card);
         if (block.Draft is { } draft) return new AssistantDraft(_owner, Words, draft);
         if (block.Web is { } web) return new AssistantWeb(_owner, Words, web);
+        if (block.Looks is { } looks) return new AssistantLooks(Words, looks, _dto.ProjectId is not null, _owner.CancelCommand);
         if (block.Paste) return new AssistantPaste(_owner, Words);
         return new AssistantSaid([]);
     }

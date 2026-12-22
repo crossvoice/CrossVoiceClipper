@@ -10,6 +10,76 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-22 · M7.3 into the candidate as a trial (D277)
+
+D277: M7.3 goes into the whole assistant's candidate as a trial, below D276's bars, which I judge by hand. On `815fbbf` with M7.3's uncommitted work, nothing committed.
+
+- **What changed:** Clipper's check of each sentence comes off M7.3's answers, since in both runs of set E it took out right answers and no figure that is not so; the
+  model's own check stays, and changes still go to the first request's cards. The panel of 222 A in both clients, with both catalogs, and the guide's section in both
+  languages. Technical Architecture §41 and §37.4, Product Design.
+- **Checks:** the Engine's suite, 525 passed, none failed, 7 for the other system, with nine checks of M7.3's own; the web's 144, four of them 222 A's; the Desktop's
+  screens drawn off screen in both languages; the web client's types.
+- **Smoke run:** six questions of the set for writing the instructions through the Engine with the real model on the test copy: all answered, a median of 3.3 s and the longest 30 s, with their
+  looks listed and no sentence left out by Clipper, and a change on M8's card. No bars.
+- **Evidence:** `.local/evidence/m73-panel-20261222/` (the Desktop's and the web's screens), `.local/evidence/m73-s2-20261222/smoke-d277/`.
+- **Limits:** not tried by hand; fixture tests and one smoke run.
+
+## 2026-12-22 · M7.3 set E outside the program: the questions, more than the Engine
+
+A diagnostic after the Engine's run: set E's 64 questions with set D's harness, as kept by its hash, outside the program, to tell harder questions from the
+Engine's path. [Report](reports/M7.3-ENGINE-20261222.md), section 9; what it compares and how each outcome reads in `research/m73-lookups` («Set E outside
+the program»), written before the run. On `815fbbf` with M7.3's uncommitted work, nothing committed.
+
+- **Result:** right in 48 of 64 before Clipper's check of each sentence and 45 after (53 leniently, then 50), with 4 figures and 1 other thing that are not so.
+  Through the Engine: 47 and 43, with 6 and 7 figures; set D outside: 53 and 50, with 1 and 0.
+- **Reading:** set E is harder than set D, and that is most of the drop. The Engine's path clearly costs the four changes (none through the first request's
+  cards, 3 of 4 in words outside); its other differences, in both directions, are within what one run to another changes (22 questions differ).
+- **Times:** a median of 7.9 s an answer, 74.0 s the longest; 63 of 64 within 30 looks.
+- **Evidence:** `.local/evidence/m73-d-20261222/e-outside/`; the grades in `.local/m73/grade7/`; the comparison in `.local/m73/d/side-e.md`.
+- **Limits:** one run each, graded by different readings; Clipper's frozen check was given set E's wording through a wrapper, the check unchanged.
+
+## 2026-12-22 · M7.3 through the Engine (D276): it does not pass
+
+D276's run: M7.3 built inside the Engine and measured there on 64 new questions. [Report](reports/M7.3-ENGINE-20261222.md); the plan, the changes and the bars in
+`research/m73-lookups` («Through the Engine, on set E»), written before the run. On `815fbbf` with M7.3's uncommitted work, nothing committed.
+
+- **What runs:** M6.2's loop of tool calls with set D's tools, instructions and limits, the model's check that only takes words out, and Clipper's check of each
+  sentence; a question goes there when the first request does not take it as an action and the context is 32,768 tokens or more. Tuned through the Engine on
+  the set for writing the instructions only: nearly the same look a fourth time is told to answer, a step that only thought is asked again, and three
+  fixes in Clipper's check (a table's rule, «1,40» and «1,4», a time without its seconds). Kept by its hash before set E was read.
+- **Set E:** 64 new questions, written and checked as set D's; set B, which D269 had kept, was answered and read in the second trial.
+- **Result, as shown:** right in 43 of 64 (48 leniently), against 50; 7 figures and 1 other thing that are not so, against 2 each. Before Clipper's check: 47,
+  6 and 1. The four changes all missed, through the first request's cards; Clipper's check took out the answering sentence of 4 right answers. **Not passed;**
+  nothing committed, the code left uncommitted in the working folder.
+- **Times:** a median of 7.7 s an answer, 22.8 s at the 90th percentile, 67.2 s the longest; 66 of 69 answers through M7.3's loop.
+- **Checks:** the Engine's suite, 523 passed, none failed, 7 for the other system, with seven checks of M7.3's own. The web checks and the panel were not
+  built: the mockups 222 wait for a choice.
+- **Evidence:** `.local/evidence/m73-s2-20261222/`; set E in `.local/m73/sets/e/`; the grades in `.local/m73/grade6/`.
+- **Limits:** one run; set E is not set D; the two versions graded by different readings.
+
+## 2026-12-22 · M7.3 with a check of each answer (D275): what is not so is down to the bars, the rest is not
+
+D275's first part: whether what M7.3 says that is not so comes down to the bars, outside the program, on new questions. [Report](reports/M7.3-CHECK-20261222.md); the plan,
+the method and the bars in `research/m73-lookups` (set D), written before the run. On M6.2's commit (`815fbbf`) with M7.3's uncommitted trials beside it, outside the program,
+nothing built.
+
+- **What changed, all general:** rules for what an answer may say (all of what was asked and only that, figures about exactly what was asked, the database converts); two lines in
+  the tables' explanation (films are files, not sources; a word that is not Clipper's may be in the names); results with lengths also in seconds or minutes, times also local and
+  units by a column's name; and a second request, after the answer, in which the model checks it piece by piece against what it looked at and can only leave pieces out or shorten
+  them. Context 32,768. Written on the set for writing the instructions, 18 questions and 16 more, in six rounds, then kept by its hash before set D was read.
+- **Set D:** 64 new questions about copies of ten of my projects, 8 with no project open, written in two halves apart and checked a second time (every main answer agreed; 16
+  widened or put right, none in a main answer). One run of Qwen4 IQ2_M with thinking on the RTX 5090; graded blind, the answers as shown and before the check read apart.
+- **Result, as shown:** right in 53 of 64 (55 leniently), against 55; 1 figure and 2 other things that are not so, against 2 each. Passed `one` (13), `text` (9), `none` (7),
+  `follow` (5), `change` (3), the language (64); not `several` (10), `repeated` (3), `mixed` (3), and 61 ended within 30 looks, against 62. **Not passed;** nothing built.
+- **Before the check:** 46 right, 4 figures and 5 other things. The check changed 26 of 69 answers and made none wrong. **With Clipper's check of each sentence too:** 50 right,
+  0 figures, 2 other things: it took the last wrong figure out and three right main answers.
+- **Misses as shown:** 3 went round in circles until the 30 looks ran out, 4 answered half of what was asked, 3 said something that is not so, 1 was right leniently.
+- **Times:** an answer is shown when its check ends: a median of 7.5 s, 25.1 s at the 90th percentile, the longest 71.4 s; the 64 in 12.9 minutes. The check took a median of 2.7 s
+  and read its conversation again in 56 of 69 answers. At a floor PC, estimated from the tokens: a median of 33 s an answer without the check and 59 s with it.
+- **Evidence:** `.local/evidence/m73-d-20261222/` (`before/` with hashes, the rounds for the instructions, `set-d/` with its scripts and Clipper's check of each answer, the server's
+  logs); set D and its second reading in `.local/m73/sets/d/`; the grades in `.local/m73/grade5/`.
+- **Limits:** one run at temperature 0.3, with three bars missed by one; the two versions graded by different readings; the floor PC and the 4B not run; nothing through the Engine.
+
 ## 2026-12-22 · M6.2 rebuilt with the model's tools (D274): set B passes
 
 **What:** M6.2's web part rebuilt the way set B's trial did it, after my choices of the same day (D274: 221 A, 30 requests, Clipper's list and any wiki of wiki.gg, a template of
@@ -106,6 +176,50 @@ wiki, answered «pasted list», and went to M6.1's draft, which wrote 7, 2 and 4
 found and read (a draft of 7 categories from Voicelines/Dwarves). Darkest Dungeon's narrator («The Ancestor», 392 `{{Quote|…}}` on lines of their own) and ULTRAKILL's bosses
 (`{{Prompt|…}}`) were read and marked nothing; the Hades wiki found nothing; Dead by Daylight read five survivors' pages with their voice lines and stopped on the question for a sixth,
 in «Revisión automática» too. Each request 0.2–0.4 s; the longest game 91 s, an M6.1 draft of 40 categories. The corrections are listed in the report, not made yet.
+
+## 2026-12-22 · M7.3 with every table, as a chat program with tools: much closer, not there
+
+Whether M7.3's misses come from the trial's limits. A chat program on this PC that gives a model tools, with the same Qwen4 IQ2_M and thinking, every table, no limit on looks and a
+context that filled the card, answered 13 of 15 of set B's questions, where set B's runs got 2 to 11. [Report](reports/M7.3-TABLES-20261222.md); the plan, the rules and the bars in
+`research/m73-lookups` (set C), written before the run. On M7.4's tree (`5c8e82d`) with M6.2 beside it in the folder, outside the program, nothing built.
+
+- **A third way of reading, `tables`:** one read-only SELECT at a time over every table of the open project's database and of the app's, or another project's named in the tool, the tables
+  explained once in the instructions; M7.4's comparison; a file by parts; the guide. At most 30 looks, 200 rows and 12,000 characters a result. Tried on 12 questions of the set for writing
+  the instructions (three general changes), then kept by its hash before set C was read.
+- **Set C:** 64 new questions about copies of ten of my projects and, in 8, with no project open, every one answerable from the data; their right answers checked a second time (all 64
+  agreed; 9 widened or put in other words, none in a main answer). One run of Qwen4 IQ2_M with thinking, whole on the RTX 5090, context 262,144; graded blind, strictly and leniently.
+- **Result:** right in 49 of 64 (58 leniently), against 55. 6 figures and 7 other things that are not so, against 2 each. Passed `one` (14 of 14), `none` (7 of 8), `follow` (5 of 5),
+  the language (64) and the looks (64 ended within 30); not `several` (10), `text` (7), `repeated` (1), `mixed` (3), `change` (2). 9 of the 15 misses are right in the main answer and
+  wrong in an aside. **Not passed;** D269 stands.
+- **Context:** no request read more than 19,727 tokens; 62 of 69 answers fit in 8,192, so 32,768 holds them all. The card's memory, over Windows' own: IQ2_M 13.8 GiB at 8,192, 14.4 at
+  32,768, 16.9 at 131,072, 20.3 at 262,144; Qwen 3.5 4B 2.8, 3.6, 6.9 and 10.9 GiB.
+- **Times:** first word 2.8 s and whole answer 3.8 s (medians), 9.6 s at the 90th percentile, the longest 24.5 s; the 64 in 5.9 minutes. At a floor PC (experts in system memory, the
+  speeds of 2026-12-17) the same tokens would take a median of about 23 s and up to about 2.5 minutes: an estimate.
+- **Evidence:** `.local/evidence/m73-tables-20261222/` (`before/` with hashes, `fit/`, the two trials for the instructions, `set-c/` with its scripts and counts, the server's logs);
+  set C and its second reading in `.local/m73/sets/c/`; the grades in `.local/m73/grade4/`.
+- **Limits:** one run at temperature 0.3; set C, set B and the chat program's 15 are different questions; the 4B and the floor PC were not run; nothing through the Engine.
+- **Then (D275):** M7.3 starts again from every table after M6.2, with M6.2's loop of tool calls, once what it says that is not so is down to the bars; it does not
+  hold up the whole assistant's candidate, which follows M6.2.
+
+## 2026-12-22 · M7.3 again, with a less compressed Qwen4: the compression is not the reason
+
+Whether M7.3's misses come from the IQ2_M's compression. [Report](reports/M7.3-Q4-20261222.md); the plan, the rules and the bars in `research/m73-lookups` (set B), written before the first run.
+On M7.4's tree (`5c8e82d`), outside the program, nothing built.
+
+- **Four runs, the `queries` way unchanged:** Qwen4-35B-A3B UD-IQ2_M and UD-Q4_K_XL (same pinned commit as the catalog), each whole on the RTX 5090, without and with thinking, context 8,192.
+- **Set B:** 64 questions no model had answered, about six of my projects and, in 7, all 13 with no project open; their right answers checked a second time before the runs (8 corrections, none to
+  a main answer). 15 ask what no view has, and are right when they say so. Every answer read whole, the four runs side by side and labelled only by letters, strictly and leniently.
+- **Fixed in the trial first:** the read-only guard refused `characters` and `exports` (in set A, one question of the `queries` run and three of Qwen 3.5 4B's met it); `Escape from tarkov`'s
+  older clips showed none. Questions with no project open read only `projects` and `settings`.
+- **Result:** Q4_K_XL right in 35 of 64 (41 leniently) and with thinking 45 (53); IQ2_M 42 (45) and 45 (51). The bar was 55. Wrong figures 8 to 11 in every run, against at most 2.
+  With thinking the two sizes are right as often, each in 9 the other misses. **Not passed.**
+- **Thinking** helps Q4_K_XL clearly (16 questions right only with it, 6 only without; leniently 12 and none) and IQ2_M less; about a second more before the first word.
+- **What both miss, in all four runs:** a word of mine read as Clipper's («escenas eliminadas» as rejected clips), figures it cannot see (voice samples by episode or film), a line written
+  as «100» and searched as «one hundred», and **Excluir del proyecto** never found. 25 questions right in all four, 9 wrong in all four.
+- **Times and memory:** first word 1.0–1.2 s without thinking and 2.3–2.4 s with it, whole answers 1.6–3.5 s (medians), the longest 24.5 s; about 120–133 tokens a second for both.
+  IQ2_M 13.8 GiB on the card with the context, Q4_K_XL 22.7 GiB.
+- **Evidence:** `.local/evidence/m73-q4-20261222/` (`before/` with hashes, the four runs and their scripts, memory and server logs, counts); the grading and its key in `.local/m73/grade3/`.
+- **Limits:** one run of each at temperature 0.3, so a few answers either way are chance; the model only whole on the card; nothing through the Engine.
 
 ## 2026-12-22 · M7.4: repeated sources, in Fuentes and in the assistant
 

@@ -94,6 +94,8 @@ if (args.Length >= 4 && args[0] == "--live-voice-a2")return LiveVoiceReplay.RunA
 if (args.Length >= 4 && args[0] == "--live-voice-replay-export-ab")return LiveVoiceReplay.ExportAb(args[1], args[2], args[3]);
 if (args.Length >= 4 && args[0] == "--live-voice-replay-export")return LiveVoiceReplay.Export(args[1], args[2], args[3]);
 if (args.Length >= 4 && args[0] == "--live-voice-replay")return await LiveVoiceReplay.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : null);
+// M7.3 (D276): «--live-look data store questions.json evidence [only=id,id]» asks each question through the Engine with the real model (research/m73-lookups).
+if (args.Length >= 5 && args[0] == "--live-look") return await LiveLook.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
 if (args.Length >= 5 && args[0] == "--live-transcribe") return await LiveLook.TranscribeAsync(args[1], args[2], args[3], args[4..]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
@@ -133,6 +135,7 @@ AssistantTests.RegisterDraft(runner);
 // M6.2: wiki pages and searches for a template, against a fake wiki.
 WikiTests.Register(runner);
 AssistantTests.RegisterWeb(runner);
+AssistantLookTests.Register(runner);
 // M5: a project duplicated by parts.
 DuplicateTests.Register(runner);
 RepeatsTests.Register(runner);

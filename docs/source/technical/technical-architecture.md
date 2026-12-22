@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.71"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274)"
+version: "0.72"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277)"
 date: "2026-11-18"
 ---
 
@@ -2609,6 +2609,9 @@ All under one turn of the model (`IAssistantModel.EnterAsync`), so the extractio
 A step left out leaves no hole in the numbers. A note says how many sentences with a number or a name were left out, and with nothing left Clipper says so and links the nearest sections. The figures under the
 words stay Clipper's (§36.3): a right number in the wrong place can still be said, and the measurement counts how often.
 
+**M7.3's answers do not go through this check (D277, §41.4).** On set E it took out right answers and no figure that was not so, through the Engine and outside the program; those answers have
+the model's own check instead, which can only take words out.
+
 ### 37.5 While it is written
 
 - The turn's state is `Writing` and its blocks grow. The Host tells it at most ten times a second as `assistant.changed`, and the client reads the conversation again.
@@ -2848,3 +2851,59 @@ draft already there, it is shown, as for a list.
   the diagnostics). The web's `assistant-wiki.spec.ts` against the «wiki» scenario, and `tools/ui-render --m62`.
 - **Measurement.** `--live-web` asks the real model for each request of a set against the real wikis (`research/m62-wikis`); `research/m62-wikis/trial.py` is the trial outside the
   program that set B measured.
+
+## 41. The assistant looks at my projects by itself (slice M7.3)
+
+What M7.3 adds to the assistant (§36, §37, §40; D268, D275–D277): a question about my projects or about using Clipper is answered by the model after it looks things up by itself, with tools that
+only read, as in a chat program that gives a model tools. Measured outside the program on set D ([report](../../crossvoice-clipper/reports/M7.3-CHECK-20261222.md)) and through the Engine on
+set E ([report](../../crossvoice-clipper/reports/M7.3-ENGINE-20261222.md)); it did not reach D276's bars, and goes into the candidate as a trial (D277). The panel is
+[222 A](../../design/m73-tools-20261222/README.md). No data format changes, and nothing here uses the network.
+
+### 41.1 The route
+
+The first request is M8's, byte by byte (§36.2). An action still goes to its card, a pasted list to its draft (§38), a wiki to its searches (§40) and an order about repeated files to Clipper's
+card (§39). Any other question goes to M7.3's loop when the model converses and its context is 32,768 tokens or more (`LooksFor`); with a smaller context it is answered as M7.1 does
+(§37.3), and a model that does not converse as M8 does. The loop runs inside the question's own turn of the model, so the extraction does not get in between.
+
+### 41.2 The tools
+
+- **`query(sql, project)`** (`ProjectTables`): one SQLite `SELECT` over every table of the open project's database, with the application's as `app` (attached by its path, then
+  `PRAGMA query_only = 1`), or over another project's when it names it. Every connection is opened read-only, SQLite's authorizer lets a statement only read (and the pragmas that
+  describe the tables), and a query stops after 10 seconds. Two functions help it: `says(text, words)`, those whole words in that order whatever the case, accents or punctuation, and
+  `clock(ms)`, a time as minutes and seconds.
+- **`read(file, from_minute, to_minute)`:** what is said in a file, in order, by minutes.
+- **`compare(file)`:** M7.4's comparison of what is said in the project's files (§39), the pairs with their share and what Clipper would leave over.
+- **`guide(search)`:** the guide's three sections nearest the words (§37.2), in the question's language or the other one.
+- **What it reads:** at most 200 rows, 300 characters a cell and 12,000 characters a result, with how many rows there were. Lengths in milliseconds and times in UTC are said for it
+  (`2 min 20 s`, `local 2026-12-11 17:22`), and a column's unit only where its name says one.
+- **What it is told** (`AssistantTables.Instructions`): set D's instructions, rules and description of the tables, word for word, with the first facts (the open project with its files, hours,
+  characters and clips by state, every project's name, today and the local time), the earlier questions of the same project as a conversation, and the question with its language.
+
+### 41.3 The loop
+
+- The model's steps (`IAssistantModel.ToolsAsync`, `ToolConversation`), as M6.2's (§40.3): thinking on, temperature 0.3, top-p 0.8, top-k 20, 8,192 tokens a step, at most 30 steps, then one
+  without tools. What was read first leaves the conversation first when it outgrows the context, and again if llama-server says it does not fit.
+- **The same look again** gets «you already looked at exactly this»; **nearly the same look a fourth time** (the same query but for its words and figures, `AssistantTables.Shape`) is told to
+  answer with what it has, and the second time its tools are taken away. A step whose thinking fills its room with nothing written is asked once more without thinking; a call llama-server
+  cannot read is told once.
+- **The model's check:** a second request gives it its answer in numbered pieces, against what it looked at. It may leave a piece out or take words out of it; anything else it writes is
+  ignored (`AssistantTables.Changes`), so the check can never add a word.
+
+### 41.4 What is shown
+
+- **The answer as the model's check left it,** whole, as lines (`RichLines`, §37.1). Clipper's check of each sentence (§37.4) does not run on it (D277); with nothing left, Clipper says that it did not
+  find an answer.
+- **The looks (222 A, `AssistantBlockDto.Looks`):** each look in Clipper's words, never the query itself: the tables a query read, the file, the comparison or the guide's words, and what it found by
+  Clipper's count (rows, phrases, pairs, sections); how many of the 30 it has used; `Looking`, `Checking` and `Ended`. While it looks or checks, the list has its own «Parar» and the turn's
+  waiting line is not shown; once it has answered, the list goes under the answer.
+- **«Parar»** cancels the question between two looks: what it looked at stays as an ended list, and the turn says that it did not get to answer.
+- **Both clients** draw it: `src/assistant/Looks.tsx` and `AssistantLooks*` in the Desktop.
+
+### 41.5 Codes and tests
+
+- **Codes.** Event `assistant.answered` with `kind` `Looked`; event `assistant.checked` with how many lines were shown, how many pieces the model's check changed, the looks and the seconds;
+  never the words or the queries.
+- **Tests.** `AssistantLookTests`: the pieces and the check that only takes words out, a result as the model reads it, nearly the same look, and the whole question through the Engine with a fake
+  model (the tools read only, writing refused, another project by its name, the comparison and the guide, no check of each sentence, «Parar», circling, and the smaller context). The web's
+  `assistant-look.spec.ts` against the «look» scenario, and `tools/ui-render --m73`.
+- **Measurement.** `--live-look` runs a set of questions through the Engine with the real model on a test copy; `research/m73-lookups/trial.py` is the trial outside the program.
