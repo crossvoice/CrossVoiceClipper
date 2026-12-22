@@ -33,7 +33,7 @@ Good to know:
 - Clipper copies only the audio into the project. Your original files are never touched, also when you remove a source.
 - Playlists, live streams and protected videos can't be added.
 - If a file has several audio tracks (for example, several languages), Clipper asks which one has the voices you want.
-- A file whose audio is the same as a source already in the project is not added again.
+- A file whose audio is the same as a source already in the project is not added again. The same episode under another name or in another quality does come in: see [Repeated sources](#repeated-sources).
 - **Preview and range**, in a source's **...** menu, lets you listen to it and use only a part of it.
 - A folder can hold up to 1,000 audio and video files, more than a whole series. With more, **Add source** says so: choose a subfolder, or add its files in parts with **Files**.
 - A folder of Clipper's own library, such as another project's clips folder, can't be a source: Clipper would treat every clip as a new episode. Choose the folder with the original videos or audio.
@@ -46,6 +46,20 @@ The project keeps its own copy of each file's audio, so a file you move out of a
 - **Keep and stop telling me**: they stay as they are, without the notice.
 - **Exclude from the project…**: they are no longer prepared or extracted, their voices don't count, and they are not copied again if they come back. Their phrases and clips are kept, and **Include again** undoes it.
 - **Remove from the project…**: their audio copy, phrases and clips, published ones too, are deleted, with the composed lines that use their pieces. This can't be undone.
+
+### Repeated sources
+
+Clipper recognizes a repeated file by its audio only when it is exactly the same. The same episode can come in under another name, in another quality, cut, or inside another video, and then it would be prepared and extracted twice. So, once the files are prepared, Clipper compares what is said in them:
+
+- Under a file's name you see what it repeats and how much: the same as another file (the same episode), inside another one (a scene or a short that is already whole in an episode), or holding another one. The share is the part of what the shorter one says that the other says too.
+- The copy Clipper would leave out has **Left over**, and the one that stays says so. The one that stays is the one with the most published clips; if none has any, the one that says the most (the whole one, the one heard best); and if they are still even, the first in the list.
+- The folder's row counts how many are left over. Unfold it: the **Repeated** filter shows the files that repeat another, and the box above it checks only the ones left over; then **Exclude from the project…**.
+- A file or a link you added on its own is excluded from its **...** menu with **Exclude from the project…**, and comes back with **Include again**.
+- Excluding deletes nothing: the clips that file already gave stay in the Library and are exported as before. If you want them gone too, use **Remove from the project…**.
+- Recaps, clip shows and trailers, which only share parts with other episodes, are not marked: they are not left over.
+- A file with nothing transcribed yet is not compared, nor one where hardly anything is said, such as a song. Another dubbing of the same episode is not found either, since it says other words.
+
+You can also ask the assistant: see [The assistant](The-assistant#repeated-sources).
 
 ## Preparation starts on its own
 

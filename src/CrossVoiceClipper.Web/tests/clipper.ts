@@ -13,7 +13,9 @@ export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'r
   // M1 (D244–D247): an RTX 3070 with 8 GB at Clipper's floor (WebFixture.cs).
   | 'm1-floor-first-start' | 'm1-floor' | 'm1-low-memory-first-start' | 'm1-low-memory' | 'm1-updated'
   // M8: the library's projects with a fake model behind the assistant.
-  | 'assistant' | 'assistant-answers';
+  | 'assistant' | 'assistant-answers'
+  // M7.4: a project whose files repeat each other, with the assistant's fake model.
+  | 'repeats';
 export type Clipper = { launch: string; web: string; key: string; library: string; data: string; process: ChildProcess; stop: () => Promise<void> };
 
 const windows = process.platform === 'win32';

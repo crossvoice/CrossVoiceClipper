@@ -2893,4 +2893,44 @@ Your clips.</value></data>
   <data name="Assistant.Draft.Note.Model" xml:space="preserve"><value>{model} writes them. {better} writes better, above all in Spanish.</value></data>
   <data name="Event.assistant.drafted" xml:space="preserve"><value>A template's draft: {written} categories written, {failed} not</value></data>
   <data name="Tip.Assistant.Template" xml:space="preserve"><value>Paste a list in the assistant and ask it for a template: it drafts it and you review it.</value></data>
+  <data name="Event.source.repeats_compared" xml:space="preserve"><value>What is said in {files} files compared: {pairs} pairs repeat</value></data>
+  <data name="Assistant.Figure.Repeats" xml:space="preserve"><value>{files} repeat another · {left} left over</value></data>
+  <data name="Assistant.Figure.Repeats.None" xml:space="preserve"><value>None of the {files} compared repeats another</value></data>
+  <data name="Assistant.Figure.Repeat.Pair" xml:space="preserve"><value>“{a}” and “{b}”</value></data>
+  <data name="Assistant.Figure.Repeat.In" xml:space="preserve"><value>“{a}” in “{b}”</value></data>
+  <data name="Assistant.Figure.Repeat.Same" xml:space="preserve"><value>{percent} % · the same</value></data>
+  <data name="Assistant.Figure.Repeat.Inside" xml:space="preserve"><value>{percent} % · inside</value></data>
+  <data name="Assistant.Figure.Repeat.Parts" xml:space="preserve"><value>{percent} % · parts</value></data>
+  <data name="Assistant.Figure.NotCompared" xml:space="preserve"><value>Not compared: nothing transcribed yet</value></data>
+  <data name="Assistant.See.Repeats" xml:space="preserve"><value>See the repeated files in Sources</value></data>
+  <data name="Assistant.Do.Exclude.Detail" xml:space="preserve"><value>An excluded file is no longer prepared or extracted; its phrases and its clips stay, in the Library and in exports.</value></data>
+  <data name="Assistant.Button.Exclude" xml:space="preserve"><value>Exclude</value></data>
+  <data name="Assistant.Do.ExcludeRepeats.Title.One" xml:space="preserve"><value>Exclude 1 file from the project</value></data>
+  <data name="Assistant.Do.ExcludeRepeats.Title.Other" xml:space="preserve"><value>Exclude {count} files from the project</value></data>
+  <data name="Assistant.Do.ExcludeRepeats.Detail" xml:space="preserve"><value>Clipper chose which copy stays: the one with the most published clips, or else the one that says the most.</value></data>
+  <data name="Assistant.Do.ExcludeRepeats.Same" xml:space="preserve"><value>the same as “{name}” · {percent} %</value></data>
+  <data name="Assistant.Do.ExcludeRepeats.Inside" xml:space="preserve"><value>inside “{name}” · {percent} %</value></data>
+  <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>1 file excluded from the project: {names}. Its clips stay in the Library</value></data>
+  <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} files excluded from the project: {names}. Their clips stay in the Library</value></data>
+  <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>No file is left over: none repeats another, or the ones that do are already excluded.</value></data>
+  <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>I cannot compare the files yet: none is transcribed.</value></data>
+  <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>I could not compare 1 file: nothing in it is transcribed yet. Another dubbing of the same episode is not found either, since it says other words.</value></data>
+  <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>I could not compare {count} files: nothing in them is transcribed yet. Another dubbing of the same episode is not found either, since it says other words.</value></data>
+  <data name="Assistant.Repeats.Dubbing" xml:space="preserve"><value>Another dubbing of the same episode is not found: it says other words.</value></data>
+  <data name="Sources.Filter.Repeats" xml:space="preserve"><value>Repeated {count}</value></data>
+  <data name="Sources.Select.LeftOver" xml:space="preserve"><value>Select the ones left over</value></data>
+  <data name="Sources.Repeats.Notice.One" xml:space="preserve"><value>● {count} left over: it repeats what another file says</value></data>
+  <data name="Sources.Repeats.Notice.Other" xml:space="preserve"><value>● {count} left over: they repeat what other files say</value></data>
+  <data name="Sources.Repeat.Same" xml:space="preserve"><value>The same as “{name}” · {percent} %</value></data>
+  <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Inside “{name}” · {percent} %</value></data>
+  <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Holds “{name}”</value></data>
+  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>this one stays</value></data>
+  <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Left over</value></data>
+  <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>It says what “{name}” says, and that one stays. Excluding it deletes nothing.</value></data>
+  <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Comparing what is said in the files…</value></data>
+  <data name="Sources.Menu.Exclude" xml:space="preserve"><value>Exclude from the project…</value></data>
+  <data name="Sources.Menu.Include" xml:space="preserve"><value>Include again</value></data>
+  <data name="Sources.ExcludeFile.Question" xml:space="preserve"><value>Exclude “{name}” from the project?</value></data>
+  <data name="Sources.ExcludeFile.Text" xml:space="preserve"><value>Clipper stops using it: it is not prepared or extracted, and its voice does not count. Its phrases and clips are kept. “Include again”, in its “⋯”, brings it back.</value></data>
+  <data name="Assistant.Card.Marked" xml:space="preserve"><value>{marked} of {total} marked</value></data>
 </root>

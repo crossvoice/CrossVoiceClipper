@@ -52,6 +52,16 @@ Paste into the box the list of what you want to find in a game or a series, and 
 
 The draft is kept: if you close Clipper, it waits for you in the assistant. There is one at a time. While the model writes, the extraction stays paused, and then it goes on by itself.
 
+## Repeated sources
+
+Ask it "look at my sources and tell me which are repeated" or "do I have any episode twice?". What is repeated is not the model's to decide: it is Clipper's comparison of what is said in each file, the same one you see in **Sources** (see [Your first project](Your-first-project#repeated-sources)). The assistant tells it and shows you a card with the files left over:
+
+- Each file has its mark, what it repeats and how much. Uncheck the ones you want to keep and press **Exclude**.
+- The card of a question always waits for you to press it, even with **Automatic review**: you only asked.
+- If you tell it to ("exclude the repeated files", or "exclude them" after the list), the same card comes, and with **Automatic review** it goes by itself, since it can be undone; it then says which files it excluded. If you only ask what excluding them would do, it answers and the card waits.
+- **Undo** includes them again. Excluding deletes nothing: their clips stay in the Library.
+- It also says what it could not compare: the files with nothing transcribed yet. Another dubbing of the same episode is not found, since it says other words.
+
 ## What it can do without asking
 
 The button with the hand, under the box where you write, opens **Actions in Clipper**:

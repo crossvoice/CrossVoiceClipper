@@ -149,17 +149,23 @@ public sealed partial class ClipperEngine
         var recognition = RecognitionFor(projectId, folder, data);
         var modelsReady = _preparer.Ready;
         var paused = WorkPaused(folder);
-        var sources = data.Sources.Select(s => SourceDto(projectId, folder, s, Shown(data, s.Id).ToList(), progress, recognition, modelsReady, paused)).ToList();
+        var repeats = RepeatsFor(projectId, folder, data, recognition);
+        var sources = data.Sources.Select(s => SourceDto(projectId, folder, s, Shown(data, s.Id).ToList(), progress, recognition, modelsReady, paused, repeats)).ToList();
         var durations = sources.SelectMany(s => s.Items).Where(i => i.DurationMs is not null).Select(i => i.DurationMs!.Value).ToList();
         return new ProjectSourcesDto(projectId, sources, sources.Sum(s => s.AudioBytes), durations.Count == 0 ? null : durations.Sum(),
-            _media.Ready && _links.Ready, _language.Ready, blocking?.Code, blocking?.Args ?? new Dictionary<string, string>());
+            _media.Ready && _links.Ready, _language.Ready, blocking?.Code, blocking?.Args ?? new Dictionary<string, string>(), repeats?.Summary);
     }
 
     SourceDto SourceDto(Guid projectId, string folder, SourceRecord source, IReadOnlyList<SourceItemRecord> items, IReadOnlyDictionary<Guid, int> progress,
-        Recognition recognition, bool modelsReady, bool paused)
+        Recognition recognition, bool modelsReady, bool paused, RepeatsView? repeats)
     {
         var itemDtos = items.Select(i => WithPreparation(projectId, ItemDto(folder, source, i, progress), source, i, recognition, modelsReady)
-            with { Paused = PausedItem(projectId, i, paused) }).ToList();
+            with
+            {
+                Paused = PausedItem(projectId, i, paused),
+                Repeats = repeats?.Of.GetValueOrDefault(i.Id),
+                LeftOverFor = repeats is not null && repeats.LeftOver.TryGetValue(i.Id, out var kept) ? kept : null,
+            }).ToList();
         var known = itemDtos.Select(i => i.Language.Code).Where(c => c is not null).Distinct().ToList();
         var language = source.ManualLanguage ?? (known.Count == 1 ? known[0] : null);
         var range = source.RangeStartMs is { } start && source.RangeEndMs is { } end ? new SourceRangeDto(start, end) : null;

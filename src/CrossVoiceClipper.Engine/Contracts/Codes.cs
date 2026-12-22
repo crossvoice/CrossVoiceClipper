@@ -289,6 +289,8 @@ public static class EventCodes
     public const string SourceItemsExcluded = "source.items_excluded";
     public const string SourceItemsIncluded = "source.items_included";
     public const string SourceItemsRemoved = "source.items_removed";
+    // M7.4 (D270): the comparison of what is said in a project's files found another number of repeats.
+    public const string SourceRepeatsCompared = "source.repeats_compared";
     public const string LinkToolUpdated = "link.tool_updated";
     public const string LinkToolUpdateFailed = "link.tool_update_failed";
     public const string PreparationDone = "voice.prepared";
@@ -383,7 +385,7 @@ public static class EventCodes
         BuiltInTemplateUpdated, ProjectTemplateChosen, ProjectTemplateChanged, BuiltInTemplateUpdateAvailable,
         BuiltInTemplateUpdateAccepted, BuiltInTemplateUpdateKept, SourceAdded, SourceRemoved, SourceItemReady, SourceItemWatched,
         SourceDuplicateSkipped, SourceLanguageDetected, SourceLanguageChosen, SourceOriginLost, SourceOriginBack, SourceItemsGone, SourceItemsKept, SourceItemsExcluded,
-        SourceItemsIncluded, SourceItemsRemoved, LinkToolUpdated,
+        SourceItemsIncluded, SourceItemsRemoved, SourceRepeatsCompared, LinkToolUpdated,
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged, VoiceMomentCut,
         SourceAnswered, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ProjectWorkPaused, ProjectWorkResumed, ExtractionDone,
         ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,

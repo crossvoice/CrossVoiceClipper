@@ -137,6 +137,13 @@ static class WebFixture
         }
         // M8: the assistant's scenarios are the library's with a fake model behind the panel.
         var assistant = new AssistantOptions();
+        // M7.4 (D270): «repeats», a project whose files repeat each other, with the assistant's fake model.
+        if (scenario == "repeats")
+        {
+            voices = new VoicesOptions { Preparer = RepeatsPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
+            Assistant.Answer = AssistantAnswer;
+            assistant = new AssistantOptions { Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone };
+        }
         if (scenario.StartsWith("assistant", StringComparison.Ordinal))
         {
             Assistant.Answer = AssistantAnswer;
@@ -153,7 +160,7 @@ static class WebFixture
             voices = new VoicesOptions { Preparer = LibraryPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
             extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
         }
-        if (scenario is "sources" or "voices" or "extraction" or "library" or "exports" or "composer")
+        if (scenario is "sources" or "voices" or "extraction" or "library" or "exports" or "composer" or "repeats")
         {
             var language_ = new AcquisitionTests.FakeLanguage();
             // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
@@ -189,7 +196,7 @@ static class WebFixture
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports" or "composer"
+        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports" or "composer" or "repeats"
             or "m1-floor-first-start" or "m1-low-memory-first-start"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
@@ -207,6 +214,7 @@ static class WebFixture
         if (scenario == "library") SeedLibrary(engine, data, language, library);
         if (scenario == "exports") SeedExports(engine, data, language, library);
         if (scenario == "composer") SeedComposer(engine, data, language, library);
+        if (scenario == "repeats") SeedRepeats(engine, data, language, library);
         if (scenario == "reports") SeedReports(engine, data, library);
         if (scenario is "empty" or "projects" or "ready" or "below-floor" or "m1-floor" or "m1-low-memory" or "m1-updated") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
@@ -532,6 +540,47 @@ static class WebFixture
             new(19, 21, "Thanks again", "mando"),
         ];
         return preparer;
+    }
+
+    /// <summary>M7.4: made-up episodes of a made-up series: the second season's first episode in two qualities (the 720p one says a little less), a deleted scene
+    /// whose lines are all in the second episode, a third episode, and a Christmas special that is the third episode again.</summary>
+    static VoiceTests.FakePreparer RepeatsPreparer()
+    {
+        var preparer = new VoiceTests.FakePreparer();
+        List<VoiceTests.Line> Lines(IEnumerable<string> said) => [.. said.Select((text, i) => new VoiceTests.Line(2 + i * 4, 5 + i * 4, text, "kara"))];
+        var (first, second, third) = (RepeatsTests.Said(70, 120), RepeatsTests.Said(71, 120), RepeatsTests.Said(72, 120));
+        preparer.Scripts["rep1"] = Lines(first);
+        preparer.Scripts["rep1b"] = Lines(first.Take(114).Select((l, i) => i % 12 == 5 ? string.Join(' ', RepeatsTests.Said(700 + i, 1)) : l));
+        preparer.Scripts["rep2"] = Lines(second);
+        preparer.Scripts["rep2s"] = Lines(second.Skip(40).Take(25));
+        preparer.Scripts["rep3"] = Lines(third);
+        preparer.Scripts["rep3x"] = Lines(third);
+        return preparer;
+    }
+
+    /// <summary>M7.4: «Patrulla Galáctica», its files prepared and compared before the Host starts.</summary>
+    static void SeedRepeats(ClipperEngine engine, string data, string language, string library)
+    {
+        engine.CompleteFirstStart(new FirstStartRequest(language, library));
+        var media = Path.Combine(data, "media");
+        var season = Path.Combine(media, "Temporada 2");
+        Directory.CreateDirectory(season);
+        foreach (var (name, id) in new[] { ("Patrulla.Galactica.S02E01.1080p.mkv", "rep1"), ("Patrulla Galáctica T2x01 720p.mp4", "rep1b"), ("Patrulla.Galactica.S02E02.1080p.mkv", "rep2"),
+                     ("Escena eliminada - El hangar.mkv", "rep2s"), ("Patrulla.Galactica.S02E03.1080p.mkv", "rep3") })
+            File.WriteAllText(Path.Combine(season, name), AcquisitionTests.FakeMedia.Content(id, 600_000));
+        var special = Path.Combine(media, "Especial de Navidad.mkv");
+        File.WriteAllText(special, AcquisitionTests.FakeMedia.Content("rep3x", 600_000));
+        var project = engine.CreateProject("Patrulla Galáctica", BuiltInTemplates.GameCommunication).Id;
+        engine.AddSources(project, new SourceAddRequest(SourceKind.Folder, [season], null));
+        engine.AddSources(project, new SourceAddRequest(SourceKind.File, [special], null));
+        engine.OpenProject(project);
+        var until = DateTime.UtcNow.AddSeconds(30);
+        while (engine.GetSources(project) is not { Repeats: { Comparing: false, LeftOver: 3 } } sources
+               || sources.Sources.SelectMany(s => s.Items).Count(i => i.Preparation == PreparationState.Prepared) < 6)
+        {
+            if (DateTime.UtcNow > until) throw new TimeoutException("the repeats scenario: not prepared and compared");
+            Thread.Sleep(50);
+        }
     }
 
     /// <summary>L3.5: the «library» scenario, extracted and partly reviewed before the Host starts.</summary>

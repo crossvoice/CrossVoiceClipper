@@ -44,6 +44,11 @@ public sealed partial class ClipperEngine
         public IReadOnlyList<ProjectDto> Seen { get; init; } = [];
         public required ModelsDto ModelsNow { get; init; }
         public required DateTimeOffset Now { get; init; }
+        /// <summary>M7.4 (D270): the comparison of what is said in the project's files, as Fuentes tells it; null without files.</summary>
+        public RepeatsView? Repeats { get; set; }
+
+        /// <summary>A file of the project by its id, excluded ones included.</summary>
+        public SourceItemRecord? Item(Guid id) => Sources.Items.FirstOrDefault(i => i.Id == id);
 
         /// <summary>The active categories, which are the ones a clip can have and an export takes.</summary>
         public IReadOnlyList<CategoryDto> Active => Settings?.Categories.Where(c => c.Enabled).Select(c => c.Category).ToList() ?? [];
@@ -65,6 +70,27 @@ public sealed partial class ClipperEngine
     IReadOnlyList<ProjectDto> _projectsSeen = [];
 
     internal AssistantFacts BuildFacts(Guid? projectId, string? page, string? clipId, string question, string language, bool browser = false)
+    {
+        var (facts, compared) = ReadFacts(projectId, page, clipId, question, language, browser);
+        if (compared is not { } c) return facts;
+        // M7.4: the comparison of what is said in the files, worked out outside the Engine's lock when Fuentes has not done it yet. A failure leaves it unknown and
+        // the answer goes on without it.
+        RepeatsFound? found = null;
+        try { found = c.Files.Count == 0 ? null : RepeatsFoundNow(facts.ProjectId!.Value, c.Files); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            SafeLog(DiagnosticLevels.Error, ErrorCodes.Unexpected, ClipperException.Arg("operation", "source repeats"), ex.ToString());
+        }
+        lock (_sync)
+        {
+            facts.Repeats = ViewRepeats(c.Folder, facts.Sources, c.Recognition, found, false);
+            facts.Scene = facts.Scene with { Summary = [.. ProjectLines(facts), .. c.Common] };
+        }
+        return facts;
+    }
+
+    (AssistantFacts Facts, (string Folder, Recognition Recognition, List<FileVoices> Files, List<string> Common)? Compared) ReadFacts(Guid? projectId, string? page, string? clipId,
+        string question, string language, bool browser)
     {
         // Outside the Engine's lock: it can ask nvidia-smi.
         var models = GetModels();
@@ -92,12 +118,12 @@ public sealed partial class ClipperEngine
             {
                 var lines = _projectsSeen.Where(p => p.ProblemCode is null).Take(20)
                     .Select(p => $"Project {Quoted(p.Name)}: template {Quoted(p.Template?.Name ?? "none")}, {(p.PendingCount > 0 ? "doubtful clips waiting" : "no doubtful clips")}").ToList();
-                return new AssistantFacts
+                return (new AssistantFacts
                 {
                     Question = question, Defaults = defaults, Templates = templates, Projects = projects, Models = models.Llms, Page = page, Browser = browser, Draft = ToldDraft(), Seen = _projectsSeen, ModelsNow = models, Now = _time.GetUtcNow(),
                     Scene = new AssistantScene(language, null, PageName(page), [.. lines, .. common], [], [], [.. templates.Select(t => t.Name)],
                         Few(projects.Select(p => p.Name)), [], [], [.. models.Llms.Select(l => l.Name)], []),
-                };
+                }, null);
             }
             var project = Readable(Find(scanned, id));
             var folder = project.Folder;
@@ -113,7 +139,8 @@ public sealed partial class ClipperEngine
                 && (active is not null && g.Model != active || g.CategoryId is { } k && g.CategoryHash is { } stored && hashes.TryGetValue(k, out var now) && now != stored)).Sum(g => g.Count);
             var profiles = _app.ListExportProfiles().Select(ToDto).ToList();
             var categories = settings.Categories.Select(c => c.Category).ToList();
-            var files = data.Sources.SelectMany(s => Visible(data, s.Id)).ToList();
+            // M7.4: excluded files are named too, so one can be included again.
+            var files = data.Sources.SelectMany(s => Shown(data, s.Id)).ToList();
             var clip = clipId is null ? null : ClipLines(folder, clipId, voices, categories);
             var facts = new AssistantFacts
             {
@@ -126,7 +153,8 @@ public sealed partial class ClipperEngine
                     [.. models.Llms.Select(l => l.Name)], [.. profiles.Select(p => p.Name)], clip),
             };
             facts.Scene = facts.Scene with { Summary = [.. ProjectLines(facts), .. common] };
-            return facts;
+            var recognition = RecognitionFor(id, folder, data);
+            return (facts, (folder, recognition, Comparable(recognition), common));
         }
     }
 
@@ -267,6 +295,22 @@ public sealed partial class ClipperEngine
         }
         if (failed.Count + broken.Count > 0)
             yield return "Failed: " + string.Join("; ", failed.Select(f => (f.Name, f.Error)).Concat(broken.Select(b => (b.Name, Error: b.ErrorCode))).Take(6).Select(f => $"{Quoted(f.Name)} ({FailureWords(f.Error)})"));
+        if (facts.Repeats is { } repeats)
+        {
+            string Name(Guid id) => Quoted(facts.Item(id)?.Name ?? "");
+            var pairs = repeats.Pairs.Where(p => p.Kind != TextRepeats.Kind.Parts).ToList();
+            if (pairs.Count > 0)
+                // A few, so a large project's summary keeps its other lines: the whole list is told under the topic of repeats.
+                yield return "Repeated files, by what is said in them: " + string.Join("; ", pairs.Take(3).Select(p => p.Kind == TextRepeats.Kind.Same
+                        ? $"{Name(p.Shorter)} is the same episode as {Name(p.Longer)}" : $"{Name(p.Shorter)} is inside {Name(p.Longer)}"))
+                    + (pairs.Count > 3 ? "; and more" : "") + (repeats.LeftOver.Count > 0 ? "; Clipper would leave out " + string.Join(", ", repeats.LeftOver.Keys.Take(4).Select(Name))
+                        + (repeats.LeftOver.Count > 4 ? ", and more" : "") : "");
+            else if (repeats.Summary.Compared > 0)
+                yield return "Repeated files: none, by what is said in them" + (repeats.Summary.NotTranscribed > 0 ? "; some files are not transcribed yet, so they are not compared" : "");
+            else if (repeats.Summary.NotTranscribed > 0) yield return "Repeated files: not known yet, no file is transcribed";
+        }
+        var excluded = facts.Sources.Items.Where(i => i.Excluded && i.State != SourceItemState.Duplicate).Select(i => Quoted(i.Name)).ToList();
+        if (excluded.Count > 0) yield return "Excluded from the project: " + string.Join(", ", excluded.Take(5)) + (excluded.Count > 5 ? ", and more" : "");
         var history = facts.History;
         yield return history.Count == 0 ? "Exports: none yet" : "Exports, latest first: " + string.Join("; ", history.Take(3).Select(h => $"{Quoted(h.ProfileName)}, {(h.VoiceName is { } v ? Quoted(v) : "every character")}, {When(facts.Now, h.Utc)}"));
     }
@@ -390,6 +434,8 @@ public sealed partial class ClipperEngine
                 return new AssistantFiguresDto(Tx("Assistant.Figure.Sources", ("sources", CountOf("Assistant.Unit.Sources", files.Count)), ("files", CountOf("Assistant.Unit.Files", files.Sum(f => f.Items.Count))),
                     ("time", SecondsOf(files.Sum(f => f.Items.Sum(i => i.DurationMs ?? 0)) / 1000.0))), [], rows, [GoTo(At(AssistantPages.Sources))]);
             }
+            case AssistantTopics.Repeats when facts.Repeats is { } repeats:
+                return RepeatsFigures(facts, repeats, At(AssistantPages.Sources));
             case AssistantTopics.Settings:
             {
                 var settings = facts.Settings!;

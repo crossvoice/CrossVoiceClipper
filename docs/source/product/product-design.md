@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.38"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267"
+version: "0.39"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271"
 date: "2026-11-18"
 ---
 
@@ -66,6 +66,12 @@ project:
   Twitch links downloaded locally. Playlists, live streams and DRM content are excluded.
   A folder holds at most 1,000 audio and video files, more than a whole series of episodes, and a folder of Clipper's own
   library (its root, or any project's folder, such as another project's clips) is never a source (D249: 176 D, 177 A).
+- **Repeated sources (slice M7.4, D270, D271):** a file whose audio is the very same as another's is not added twice (D80), but the
+  same episode under another name, in another quality, cut, or inside another video comes in as new. Once prepared, Clipper compares
+  what is said in the files and Fuentes marks the ones that are the same as another or inside another, with how much, and «Sobra» on
+  the copy it would leave out: the one with fewer published clips, then the one that says less. «Excluir del proyecto» leaves it out,
+  for a file of its own too, and can be undone; its clips stay. Recaps and clip shows, which share only parts, are never left over. A
+  file not transcribed yet is not compared, and another dubbing is never found, since it says other words.
 - **Multi-voice sources:** several characters in the same source, identified from
   references the user confirms.
 - **Publication (D24):** clips that pass every control are published automatically;
@@ -146,7 +152,7 @@ project:
   («Compuesta» in the Library, `composed` in the catalog, `_compuesta` in the file name); they are new sentences made of real audio, so
   a notice, shown once when the setting is turned on, says what they are and not to present them as real. Video from a composition is
   slice N3.
-- **The assistant (slices M8, M7.1 and M6.1, D255, D256, D261, D262, D265, D267):** a panel on the right of every page, in both clients, that opens with its tab or Ctrl + J and takes the
+- **The assistant (slices M8, M7.1, M6.1 and M7.4, D255, D256, D261, D262, D265, D267, D270, D271):** a panel on the right of every page, in both clients, that opens with its tab or Ctrl + J and takes the
   width I give it. It explains how Clipper is used, answers about my projects with Clipper's own figures and does what I ask of it in Clipper, in Spanish or
   English, with the same local model as the extraction: nothing leaves the PC.
   - It answers in the language I write in, whatever the interface's, and talks as in a chat: in its own words, following the conversation, with the text appearing while it writes. It
@@ -161,6 +167,8 @@ project:
   - Which models may act was measured: the recommended one may, Qwen 3.5 4B only answers, in few words and with the guide's sections, and another imported model always asks.
   - It makes a template from a list I paste, such as a game's callouts: up to 40 categories, with the texts of Clipper's suggestions where one covers it and written by the model
     where none does. It is a draft in the conversation, which I correct row by row or in words; it survives closing Clipper, and no project can use it until I press «Crear plantilla».
+  - Asked which sources are repeated, it tells Clipper's comparison, never its own guess, with a card of the files left over, each with its mark, which waits for my
+    press; told to exclude them, it shows the same card with the permission I chose.
   - Not yet: the internet (M6.2, D257). Asked for it, it says it cannot.
 - **Visual identity (D39, D52, D53):** CrossVoice Overlay's visual language (colors,
   typography, components and copy style), with a blue accent instead of Overlay's pink.

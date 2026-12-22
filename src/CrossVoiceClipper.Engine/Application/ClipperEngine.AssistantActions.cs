@@ -131,6 +131,7 @@ public sealed partial class ClipperEngine
         AssistantVerbs.AddLink => AddLink(facts, command),
         AssistantVerbs.RetrySource => RetryTheSource(facts, command),
         AssistantVerbs.SourceLanguage => LanguageOfSource(facts, command),
+        AssistantVerbs.ExcludeRepeats => ExcludeTheRepeats(facts),
         AssistantVerbs.VoiceAdd => AddTheVoice(facts, command),
         AssistantVerbs.VoiceRename => RenameTheVoice(facts, command),
         AssistantVerbs.VoiceStrictness => StrictnessOfVoice(facts, command),

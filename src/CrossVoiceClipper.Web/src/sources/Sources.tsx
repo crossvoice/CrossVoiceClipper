@@ -8,14 +8,14 @@
 // M2 (D248, 178 B): a folder of more than 200 files opens folded, and unfolded it draws only the files in view (windowing.ts), with the
 // same filter, check boxes, select-all and Shift+click; while the project's work is paused a file stopped or not copied yet says «En pausa»
 // with an amber dot, and a folder not fully prepared says «En pausa · N de M».
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, upload } from '../api';
 import { useShell } from '../App';
 import { Bar, Button, Pill } from '../components';
 import { useConfirm } from '../confirm';
 import { bytes } from '../display';
 import {
-  ErrorCodes, HostEventKinds, type PreparationState, type ProjectSourcesDto, type SourceDto, type SourceItemDto, type SourceItemsImpactDto, type SourcesAddedDto,
+  ErrorCodes, HostEventKinds, type PreparationState, type ProjectSourcesDto, type SourceDto, type SourceItemDto, type SourceItemsImpactDto, type SourceRepeatDto, type SourcesAddedDto,
 } from '../generated/contracts';
 import { errorHelp, errorTitle, number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
@@ -33,7 +33,7 @@ import {
 
 type Live = { progress?: number; stage?: PreparationState; stagePercent?: number };
 /** D235: what an unfolded folder lists. */
-type Filter = 'all' | 'inFolder' | 'gone' | 'excluded';
+type Filter = 'all' | 'inFolder' | 'repeats' | 'gone' | 'excluded';
 
 /** M2: a folder with more files than this opens folded, and its list is drawn only around what is in view. */
 const FoldAbove = 200;
@@ -45,14 +45,18 @@ const FileRowEstimatePx = 46;
 type Summary = {
   hasFailures: boolean; anyPreparation: boolean; prepared: number; ready: number; duration: number | null; hasLanguage: boolean;
   anyDoubtful: boolean; counts: Record<Filter, number>; voices: { names: string; unrecognizedMs: number };
+  /** M7.4 (214 A): its files Clipper would leave out, since they repeat what another one says. */
+  leftOver: number;
 };
 
 function summarize(source: SourceDto): Summary {
   let hasFailures = false, anyPreparation = false, prepared = 0, ready = 0, anyDuration = false, duration = 0, anyAudio = false, anyDoubtful = false;
-  const counts: Record<Filter, number> = { all: 0, inFolder: 0, gone: 0, excluded: 0 };
+  const counts: Record<Filter, number> = { all: 0, inFolder: 0, repeats: 0, gone: 0, excluded: 0 };
+  let leftOver = 0;
   for (const i of source.items) {
     const preparing = inPreparation(i);
-    if (i.state === 'Failed' || (preparing && i.preparation === 'Failed')) hasFailures = true;
+    // An excluded file is not retried, so its failure asks for nothing.
+    if (!i.excluded && (i.state === 'Failed' || (preparing && i.preparation === 'Failed'))) hasFailures = true;
     if (preparing) { anyPreparation = true; if (i.preparation === 'Prepared') prepared++; }
     if (i.state === 'Ready') ready++;
     if (i.durationMs !== null) { anyDuration = true; duration += i.durationMs; }
@@ -60,17 +64,47 @@ function summarize(source: SourceDto): Summary {
     if (i.language.doubtful) anyDoubtful = true;
     counts.all++;
     if (shows('inFolder', i)) counts.inFolder++;
+    if (shows('repeats', i)) counts.repeats++;
+    if (i.leftOverFor !== null && !i.excluded) leftOver++;
     if (shows('gone', i)) counts.gone++;
     if (shows('excluded', i)) counts.excluded++;
   }
   return {
     hasFailures, anyPreparation, prepared, ready, duration: anyDuration ? duration : null, hasLanguage: anyAudio || source.language !== null,
-    anyDoubtful, counts, voices: heard(source.items),
+    anyDoubtful, counts, voices: heard(source.items), leftOver,
   };
+}
+
+/** M7.4 (214 A): what a file says that another one says too, the same episode or inside it; parts in common are not marked in Fuentes. */
+function repeatsOf(item: SourceItemDto): SourceRepeatDto[] { return (item.repeats ?? []).filter(r => r.kind !== 'Parts'); }
+
+/** A text of the catalogs with a name in bold where its {name} goes. */
+function named(key: string, name: string, values: Record<string, string> = {}): ReactNode {
+  const [before, after] = tf(key, { ...values, name: '\u0000' }).split('\u0000');
+  return <>{before}<b className="repeat-name">{name}</b>{after}</>;
+}
+
+/** Under a file's name: what it repeats and how much, and on the copy that stays, that it stays. */
+function RepeatLine({ item, stays }: { item: SourceItemDto; stays: ReadonlySet<string> }) {
+  const first = repeatsOf(item)[0];
+  if (!first) return null;
+  const key = first.kind === 'Same' ? 'Sources.Repeat.Same' : first.kind === 'Inside' ? 'Sources.Repeat.Inside' : 'Sources.Repeat.Holds';
+  return (
+    <span className="small secondary ellipsis repeat-line" data-testid="SourceRepeat" data-kind={first.kind}>
+      {named(key, first.name, { percent: number(first.percent) })}{first.kind === 'Same' && stays.has(item.id) ? ' · ' + t('Sources.Repeat.Stays') : ''}
+    </span>
+  );
+}
+
+/** «Sobra»: the copy Clipper would leave out, with the file that stays in its place. */
+function LeftOver({ item, names }: { item: SourceItemDto; names: ReadonlyMap<string, string> }) {
+  if (item.leftOverFor === null || item.excluded) return null;
+  return <span title={tf('Sources.Repeat.LeftOver.Tooltip', { name: names.get(item.leftOverFor) ?? '' })}><Pill kind="info" testId="SourceLeftOver">{t('Sources.Repeat.LeftOver')}</Pill></span>;
 }
 
 function shows(filter: Filter, item: SourceItemDto): boolean {
   if (filter === 'inFolder') return !item.gone && !item.excluded;
+  if (filter === 'repeats') return !item.excluded && repeatsOf(item).length > 0;
   if (filter === 'gone') return item.gone && !item.excluded;
   if (filter === 'excluded') return item.excluded;
   return true;
@@ -349,8 +383,13 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
     anchors.current[source.id] = item.id;
     setSelected(all => ({ ...all, [source.id]: [...current] }));
   };
-  const toggleAll = (source: SourceDto) => {
+  /** M7.4 (214 A): with «Repetidos», the select-all picks the ones left over. */
+  const pickable = (source: SourceDto) => {
     const shown = source.items.filter(i => shows(filterOf(source), i));
+    return filterOf(source) === 'repeats' ? shown.filter(i => i.leftOverFor !== null) : shown;
+  };
+  const toggleAll = (source: SourceDto) => {
+    const shown = pickable(source);
     const chosen = new Set(selected[source.id] ?? []);
     const all = shown.length > 0 && shown.every(i => chosen.has(i.id));
     setSelected(current => ({ ...current, [source.id]: all ? [] : shown.map(i => i.id) }));
@@ -362,6 +401,18 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
   };
   const includeItems = async (source: SourceDto) => {
     try { accept(await api.setItemsExcluded(projectId, source.id, selectedOf(source).map(i => i.id), false)); }
+    catch (failed) { setError(failure(failed)); }
+  };
+  // D271: a file or a link added on its own is excluded from its «⋯».
+  const excludeFile = async (source: SourceDto, item: SourceItemDto) => {
+    await ask({
+      caption: t('Sources.Exclude.Caption'), question: tf('Sources.ExcludeFile.Question', { name: item.name }), consequence: t('Sources.ExcludeFile.Text'),
+      action: t('Sources.Exclude.Action'), danger: false,
+      run: async () => accept(await api.setItemsExcluded(projectId, source.id, [item.id], true)),
+    });
+  };
+  const includeFile = async (source: SourceDto, item: SourceItemDto) => {
+    try { accept(await api.setItemsExcluded(projectId, source.id, [item.id], false)); }
     catch (failed) { setError(failure(failed)); }
   };
   const excludeItems = async (source: SourceDto) => {
@@ -444,6 +495,16 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
   }, []);
 
   const summaries = useMemo(() => new Map((data?.sources ?? []).map(source => [source.id, summarize(source)])), [data]);
+  // M7.4: every file's name, and the files that stay in place of one left over.
+  const { names, stays } = useMemo(() => {
+    const names = new Map<string, string>();
+    const stays = new Set<string>();
+    for (const source of data?.sources ?? []) for (const item of source.items) {
+      names.set(item.id, item.name);
+      if (item.leftOverFor !== null && !item.excluded) stays.add(item.leftOverFor);
+    }
+    return { names, stays };
+  }, [data]);
   // Each unfolded folder's files as its filter shows them, kept between drawings.
   const shownLists = useMemo(() => {
     const lists = new Map<string, SourceItemDto[]>();
@@ -567,10 +628,13 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
               : <span style={{ width: 22 }} />}
             <Icon name={icon} size={17} color={folder ? 'var(--accent)' : 'var(--secondary)'} />
             <b className="ellipsis" style={{ fontWeight: 600 }}>{source.name}</b>
+            {single && <LeftOver item={single} names={names} />}
             {folder && !source.originUnavailable && <span className="watch" title={t('Sources.Watched.Tooltip')} data-testid="SourceWatched"><Icon name="eye" size={12} color="var(--active)" />{t('Sources.Watched')}</span>}
             {folder && source.originUnavailable && <span className="watch off" title={t('Sources.Unavailable.Tooltip')} data-testid="SourceUnavailable"><Icon name="eye" size={12} color="var(--warning)" />{t('Sources.Unavailable')}</span>}
           </span>
           {folder && source.goneNotice > 0 && <div className="warn-text" style={{ paddingLeft: 52, marginTop: 3 }} data-testid="SourceGoneNotice">{plural('Sources.Gone.Notice', source.goneNotice)}</div>}
+          {folder && summary.leftOver > 0 && <div className="accent-text" style={{ paddingLeft: 52, marginTop: 3 }} data-testid="SourceRepeatsNotice">{plural('Sources.Repeats.Notice', summary.leftOver)}</div>}
+          {single && repeatsOf(single).length > 0 && <div style={{ paddingLeft: 52, marginTop: 2 }}><RepeatLine item={single} stays={stays} /></div>}
         </td>
         <td className="tnum">{total(duration)}</td>
         <td>
@@ -592,12 +656,15 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
           ? folderPaused
             ? <Pill kind="warn" testId="SourceFolderPaused"><span className="pill-dot" />{tf('Sources.Folder.Paused', { prepared: number(count), total: number(source.items.length) })}</Pill>
             : <Pill kind={folderKind}>{anyPreparation ? tf('Sources.Folder.Prepared', { prepared: number(prepared), total: number(source.items.length) }) : tf('Sources.Folder.Ready', { ready: number(ready), total: number(source.items.length) })}</Pill>
-          : single && <StateCell item={single} live={live[single.id]} toolsReady={toolsReady} />}</td>
+          : single && (single.excluded ? <Pill testId="SourceItemExcluded">{t('Sources.Item.Excluded')}</Pill> : <StateCell item={single} live={live[single.id]} toolsReady={toolsReady} />)}</td>
         <td style={{ maxWidth: 260 }}><Voices items={source.items} value={summary.voices} /></td>
         <td style={{ width: 40 }}>
           <MoreMenu title={t('Sources.Menu.More')} testId="SourceMenu" items={[
             ...(canPreview ? [{ label: t('Sources.Menu.Preview'), icon: 'wave' as const, onClick: () => setDetail(source.id), testId: 'SourceMenuPreview' }] : []),
             ...(hasFailures ? [{ label: t('Sources.Menu.Retry'), icon: 'refresh' as const, onClick: () => void retry(source), testId: 'SourceMenuRetry' }] : []),
+            ...(single ? [single.excluded
+              ? { label: t('Sources.Menu.Include'), icon: 'undo' as const, onClick: () => void includeFile(source, single), testId: 'SourceMenuInclude' }
+              : { label: t('Sources.Menu.Exclude'), icon: 'ban' as const, onClick: () => void excludeFile(source, single), testId: 'SourceMenuExclude' }] : []),
             ...(source.kind !== 'Link' && !source.uploaded ? [{ label: t('Sources.Menu.OpenOrigin'), icon: 'external' as const, onClick: () => void openOrigin(source), testId: 'SourceMenuOpenOrigin' }] : []),
             'separator' as const,
             { label: t('Sources.Menu.Remove'), icon: 'trash', danger: true, onClick: () => void remove(source), testId: 'SourceMenuRemove' },
@@ -614,16 +681,19 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
       const segments: [Filter, string, string][] = [
         ['all', tf('Sources.Filter.All', { count: count('all') }), 'SourceFilterAll'],
         ['inFolder', tf('Sources.Filter.InFolder', { count: count('inFolder') }), 'SourceFilterInFolder'],
+        // M7.4 (214 A): only while some file repeats another, or while it is chosen.
+        ...(summary.counts.repeats > 0 || filter === 'repeats' ? [['repeats', tf('Sources.Filter.Repeats', { count: count('repeats') }), 'SourceFilterRepeats'] as [Filter, string, string]] : []),
         ['gone', tf('Sources.Filter.Gone', { count: count('gone') }), 'SourceFilterGone'],
         ['excluded', tf('Sources.Filter.Excluded', { count: count('excluded') }), 'SourceFilterExcluded'],
       ];
-      const all = shown.length > 0 && shown.every(i => chosenIds.has(i.id));
+      const picks = filter === 'repeats' ? shown.filter(i => i.leftOverFor !== null) : shown;
+      const all = picks.length > 0 && picks.every(i => chosenIds.has(i.id));
       rows.push(
         <tr key={source.id + '#tools'} className="child tools" data-testid="SourceItemsTools">
           <td colSpan={6}>
             <span className="row" style={{ gap: 12, paddingLeft: 26 }}>
               <input type="checkbox" className="pick" checked={all} ref={e => { if (e) e.indeterminate = !all && chosen.length > 0; }} onChange={() => toggleAll(source)}
-                title={t('Sources.Select.All')} aria-label={t('Sources.Select.All')} data-testid="SourceSelectAll" />
+                title={t(filter === 'repeats' ? 'Sources.Select.LeftOver' : 'Sources.Select.All')} aria-label={t(filter === 'repeats' ? 'Sources.Select.LeftOver' : 'Sources.Select.All')} data-testid="SourceSelectAll" />
               <span className="segment" role="group" aria-label={t('Sources.Filter.Label')}>
                 {segments.map(([value, text, testId]) => (
                   <button key={value} type="button" className={filter === value ? 'on' : ''} aria-pressed={filter === value} onClick={() => setFilter(source, value)} data-testid={testId}>{text}</button>
@@ -657,8 +727,14 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
             <span className="row" style={{ gap: 8, paddingLeft: 26 }}>
               <input type="checkbox" className="pick" checked={chosenIds.has(item.id)} onChange={() => undefined}
                 onClick={e => toggleItem(source, item, e.shiftKey)} aria-label={tf('Sources.Select.Item', { name: item.name })} data-testid="SourceItemSelect" />
-              <span className="ellipsis">{item.name}</span>
-              {item.addedByWatch && item.state !== 'Ready' && <span className="tag new">{t('Sources.New')}</span>}
+              <span className="stack" style={{ gap: 1, minWidth: 0 }}>
+                <span className="row" style={{ gap: 8, minWidth: 0 }}>
+                  <span className="ellipsis">{item.name}</span>
+                  {item.addedByWatch && item.state !== 'Ready' && <span className="tag new">{t('Sources.New')}</span>}
+                  <LeftOver item={item} names={names} />
+                </span>
+                <RepeatLine item={item} stays={stays} />
+              </span>
             </span>
           </td>
           <td className="tnum secondary">{clock(item.durationMs)}</td>
@@ -726,6 +802,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
           <div className="row" style={{ gap: 14 }}>
             <div className="subhead nowrap" data-testid="SourcesCount">{plural('Sources.Header.Count', data.sources.length)}</div>
             {data.durationMs !== null && <span className="small secondary nowrap">{tf('Sources.Header.Meta', { duration: total(data.durationMs), size: bytes(data.audioBytes) })}</span>}
+            {data.repeats?.comparing && data.repeats.compared === 0 && <span className="small muted nowrap row" style={{ gap: 6 }} data-testid="SourcesComparing"><span className="spinner small" />{t('Sources.Repeats.Comparing')}</span>}
           </div>
           <div className="row" style={{ gap: 12 }}>
             <span className="small muted drop-hint">{t('Web.Sources.Header.Drop')}</span>

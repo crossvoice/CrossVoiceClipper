@@ -79,6 +79,9 @@ public enum AssistantStepState
 /// <summary>A clip on a card (203 A): marked at first, with what it says.</summary>
 public sealed record AssistantClipDto(string Id, string Text, string? Translation, long DurationMs, string? VoiceName, string? CategoryName);
 
+/// <summary>M7.4 (215 A): a file on a card, to leave marked or not: its name and, in Clipper's words, why it is there (what it repeats and how much).</summary>
+public sealed record AssistantFileDto(Guid Id, string Name, AssistantTextDto Note);
+
 /// <summary>An action on a card: Clipper's own words for what it would do (<see cref="Title"/>, <see cref="Details"/>), its button, and
 /// once done what it did. <see cref="Percent"/> and <see cref="Progress"/> while it runs; <see cref="Note"/> says why «Deshacer» could not;
 /// <see cref="Error"/> is a typed error code.</summary>
@@ -97,7 +100,9 @@ public sealed record AssistantStepDto(
     AssistantTextDto? Note,
     string? Error,
     IReadOnlyDictionary<string, string>? ErrorArgs,
-    AssistantLinkDto? Link);
+    AssistantLinkDto? Link,
+    // M7.4 (215 A): the files of an action about files, each with its mark; null for any other.
+    IReadOnlyList<AssistantFileDto>? Files = null);
 
 /// <summary>A card (196 B, 203 A, 204): one action, a plan of several, or a deletion, which is always alone. <see cref="Open"/> until it is
 /// used or dismissed: it works once.</summary>
@@ -200,8 +205,8 @@ public sealed record AssistantAskRequest(string Question, Guid? ProjectId = null
 
 public sealed record AssistantModeRequest(string Mode);
 
-/// <summary>A step left marked, and the clips left marked on it (null for all of them, or when it lists none).</summary>
-public sealed record AssistantMarkDto(Guid Step, IReadOnlyList<string>? Clips = null);
+/// <summary>A step left marked, and the clips or the files left marked on it (null for all of them, or when it lists none).</summary>
+public sealed record AssistantMarkDto(Guid Step, IReadOnlyList<string>? Clips = null, IReadOnlyList<Guid>? Files = null);
 
 /// <summary>A card's button: the steps left marked, each with its own clips; null for the whole card.</summary>
 public sealed record AssistantRunRequest(IReadOnlyList<AssistantMarkDto>? Steps = null);

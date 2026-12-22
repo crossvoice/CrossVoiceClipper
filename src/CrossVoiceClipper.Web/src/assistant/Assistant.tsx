@@ -6,7 +6,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, 
 import { api } from '../api';
 import { PcmPlayer } from '../audio';
 import { Bar, Button } from '../components';
-import { AssistantModes, HostEventKinds, type AssistantBlockDto, type AssistantCardDto, type AssistantClipDto, type AssistantFiguresDto, type AssistantGuideDto, type AssistantGuideLinkDto, type AssistantGuideSectionDto, type AssistantLinkDto, type AssistantStepDto,
+import { AssistantModes, HostEventKinds, type AssistantBlockDto, type AssistantCardDto, type AssistantClipDto, type AssistantFileDto, type AssistantFiguresDto, type AssistantGuideDto, type AssistantGuideLinkDto, type AssistantGuideSectionDto, type AssistantLinkDto, type AssistantStepDto,
   type AssistantTurnDto } from '../generated/contracts';
 import { errorHelp, errorTitle, has, inLanguage, number, plural, t, tf } from '../i18n';
 import { Icon, type IconName } from '../icons';
@@ -330,14 +330,18 @@ const Card = spoken(({ model, card }: { model: AssistantModel; card: AssistantCa
   const ready = marked.length > 0 && !elsewhere;
   if (single) return (
     <div className={'assistant-card ' + (card.deletes ? 'delete' : 'ask')} data-testid="AssistantCard" data-action={single.action} data-deletes={card.deletes}>
-      <div className="ct"><Icon name={card.deletes ? 'trash' : 'hand'} size={17} color={card.deletes ? 'var(--error)' : 'var(--accent)'} /><b data-testid="AssistantStepTitle">{say(single.title)}</b></div>
+      <div className="ct"><Icon name={card.deletes ? 'trash' : 'hand'} size={17} color={card.deletes ? 'var(--error)' : 'var(--accent)'} /><b data-testid="AssistantStepTitle">{say(single.title)}</b>
+        {single.files && single.files.length > 1 && <span className="grow small secondary" style={{ textAlign: 'right' }} data-testid="AssistantFilesMarked">
+          {tf('Assistant.Card.Marked', { marked: number(marked[0]?.files?.length ?? 0), total: number(single.files.length) })}</span>}</div>
       <Details step={single} />
       {single.clips && <Clips model={model} card={card} step={single.id} clips={single.clips} />}
+      {single.files && <Files model={model} card={card} step={single.id} files={single.files} />}
       <Elsewhere show={elsewhere} />
       <div className="buttons">
         <Button kind="compact" onClick={() => void model.dismiss(card)} testId="AssistantCardCancel">{t('Assistant.Card.Cancel')}</Button>
         <Button kind={card.deletes ? 'compact danger' : 'compact primary'} icon={card.deletes ? 'trash' : undefined} disabled={!ready} onClick={() => void model.run(card)} testId="AssistantCardRun">
           {say(single.button)}{single.clips !== null && single.clips.length > 1 ? ' ' + number(marked[0]?.clips?.length ?? 0) : ''}
+          {single.files !== null && single.files.length > 1 ? ' ' + number(marked[0]?.files?.length ?? 0) : ''}
         </Button>
       </div>
     </div>
@@ -388,6 +392,7 @@ const PlanStep = spoken(({ model, card, step }: { model: AssistantModel; card: A
         <b data-testid="AssistantStepTitle">{say(step.title)}</b>
         {step.state === 'Waiting' && <div className="cs">{step.details.map((d, i) => <span key={i}>{i > 0 && ' '}{say(d)}</span>)}</div>}
         {step.state === 'Waiting' && step.clips && <Clips model={model} card={card} step={step.id} clips={step.clips} />}
+        {step.state === 'Waiting' && step.files && <Files model={model} card={card} step={step.id} files={step.files} />}
         <Outcome step={step} />
       </div>
       <StepButtons model={model} step={step} />
@@ -450,6 +455,22 @@ const DoneStep = spoken(({ model, step }: { model: AssistantModel; step: Assista
       </div>
       <GoesOn steps={[step]} />
     </>
+  );
+});
+
+// ------------------------------------------------------------------ the files of a card (M7.4, 215 A)
+
+const Files = spoken(({ model, card, step, files }: { model: AssistantModel; card: AssistantCardDto; step: string; files: AssistantFileDto[] }): ReactNode => {
+  return (
+    <div className="clips files" data-testid="AssistantFiles">
+      {files.map(file => (
+        <div key={file.id} className="clip" data-testid="AssistantFile">
+          {files.length > 1 ? <input type="checkbox" checked={model.isMarked(card, clipMark(step, file.id))} onChange={e => model.mark(card, clipMark(step, file.id), e.currentTarget.checked)}
+            aria-label={file.name} data-testid="AssistantFileMark" /> : <span />}
+          <span className="t"><span className="ellipsis">{file.name}</span><em className="ellipsis">{say(file.note)}</em></span>
+        </div>
+      ))}
+    </div>
   );
 });
 

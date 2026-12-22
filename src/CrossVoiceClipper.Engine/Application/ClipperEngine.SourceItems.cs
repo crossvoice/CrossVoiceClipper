@@ -45,11 +45,12 @@ public sealed partial class ClipperEngine
         RaiseSources(projectId);
     }
 
-    /// <summary>The files of a folder source that a request names; every one must be listed in the source.</summary>
-    static (SourceRecord Source, List<SourceItemRecord> Items) FolderItems(ProjectSources data, Guid sourceId, IReadOnlyList<Guid>? ids)
+    /// <summary>The files of a folder source that a request names; every one must be listed in the source. D271: <paramref name="anyKind"/> takes the file of a
+    /// file or link source too, for «Excluir del proyecto».</summary>
+    static (SourceRecord Source, List<SourceItemRecord> Items) FolderItems(ProjectSources data, Guid sourceId, IReadOnlyList<Guid>? ids, bool anyKind = false)
     {
         var source = data.Sources.FirstOrDefault(s => s.Id == sourceId) ?? throw new ClipperException(ErrorCodes.SourceNotFound, sourceId.ToString("D"));
-        if (source.Kind != SourceKind.Folder) throw new ClipperException(ErrorCodes.InvalidRequest, $"{source.Name} is not a folder");
+        if (source.Kind != SourceKind.Folder && !anyKind) throw new ClipperException(ErrorCodes.InvalidRequest, $"{source.Name} is not a folder");
         if (ids is null || ids.Count == 0) throw new ClipperException(ErrorCodes.InvalidRequest, "no file given");
         var shown = Shown(data, sourceId).ToDictionary(i => i.Id);
         var items = new List<SourceItemRecord>();
@@ -85,7 +86,8 @@ public sealed partial class ClipperEngine
 
     /// <summary>«Excluir del proyecto» or «Incluir de nuevo». An excluded file is not acquired, prepared, extracted or recognized, its
     /// phrases are no piece of a composed line, and it is not copied again when it comes back to the folder (its row stays, so the
-    /// folder's scan knows it); its audio copy, phrases, clips and composed lines stay. Its running work stops first.</summary>
+    /// folder's scan knows it); its audio copy, phrases, clips and composed lines stay. Its running work stops first. D271: a file or a link
+    /// added on its own can be excluded too, so Clipper's choice of a repeated file to leave out can always be carried out.</summary>
     public ProjectSourcesDto SetItemsExcluded(Guid projectId, Guid sourceId, SourceItemsExcludeRequest request)
     {
         var ids = (request.ItemIds ?? []).ToHashSet();
@@ -95,7 +97,7 @@ public sealed partial class ClipperEngine
         {
             var folder = ProjectFolder(projectId);
             var data = ProjectStore.ReadSources(folder);
-            var (source, items) = FolderItems(data, sourceId, request.ItemIds);
+            var (source, items) = FolderItems(data, sourceId, request.ItemIds, anyKind: true);
             var changed = items.Where(i => i.Excluded != request.Excluded).Select(i => i.Id).ToList();
             if (changed.Count > 0)
             {

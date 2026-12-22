@@ -3173,3 +3173,40 @@ open questions right where 51 were asked, and showed 14 figures that are not so 
 - **Comparing what is said in my sources,** which finds every repeat, stays inside the plan of M7.3: it does not become a function of its own now.
 
 Alternatives considered: making that comparison a function of its own in Fuentes now.
+
+## D270 · 2026-12-21 · Clipper finds my repeated sources by itself, before M6.2 (M7.4)
+
+Once M7.3 was left for later, I still had the problem that started it: sources with different names that are the same episode, which Clipper takes as new because it only
+recognizes the very same audio (D80), so they are prepared and extracted again and give the same clips twice. The comparison of what is said in them works without the model
+([trial](reports/M7.3-TRIAL-20261221.md) §5), so I want it now, as a function of Clipper's, before M6.2. **This replaces the last point of D269;** its other points stand: M7.3
+waits for a model that chains steps well enough, and M6.2 comes after this part.
+
+- **What it finds:** the files of a project that are the same episode under another name, or that hold part of another, by the runs of five words their transcriptions share.
+- **The rule is Clipper's:** fixed thresholds, set from the trial's figures and checked on copies of my projects, say which pairs are the same, and which copy is proposed to keep.
+  The model never decides it; it only tells Clipper's result.
+- **Where it shows:** Fuentes marks those files and how much they repeat, and the assistant answers about them with Clipper's own list, and proposes on a card excluding the
+  ones left over.
+- **Excluding** is «Excluir del proyecto» (D235): it can be undone and keeps phrases and clips. Clipper never removes a source by itself, and through the assistant it goes on its
+  card with the permission I chose (D256).
+- **What it cannot compare is said:** files not transcribed yet, and another dubbing, whose words are other.
+- **Its place:** M7.4, after M6.1 and before M6.2, with the rules of D263: no candidate of its own, and what only I can judge waits for «The whole assistant».
+
+Alternatives considered: keeping the comparison inside M7.3's plan, as D269 said.
+
+## D271 · 2026-12-22 · Repeated sources in Fuentes and in the assistant (214 A, 215 A)
+
+From the [mockups](../design/m74-repeats-20261222/README.md) of M7.4 (D270):
+
+- **214 A: each file says what it repeats, in its row.** Under its name, «Lo mismo que «…» · 91 %», «Está dentro de «…» · 96 %» or «Contiene «…»»; the copy Clipper would leave out
+  has «Sobra», and the one that stays says so. The folder's row says how many are left over, and its filter gets «Repetidos», where the select-all and «Excluir del proyecto…» do the rest.
+  Parts in common are not marked there.
+- **215 A: the assistant's card lists the files,** each with its mark, what it repeats and how much, as the clips of 203 A, and says what could not be compared.
+- **216, as drawn:** the done card with «Deshacer» says that the clips stay in the Library and in exports; an order goes by itself with «Revisión automática», a question always
+  waits for my press; nothing repeated and files not transcribed are said.
+- **Which copy stays:** the one with the most published clips, then the most clips, then the one that says the most, then the first in Fuentes. A file inside another is left
+  over while the longer one stays.
+- **A file of its own can be excluded too,** from its «⋯» in Fuentes, so Clipper's choice can always be carried out. This widens D235, which only excluded a folder's files;
+  «Mantener y no avisar más» and «Quitar del proyecto…» stay a folder's.
+
+Alternatives considered: 214 B, a strip above the table; 214 C, the pairs in a panel beside it; 215 B, the pairs as figures and a card without marks; 215 C, a step for each file;
+keeping the copy that says the most without looking at my clips, or always the first in Fuentes; excluding only a folder's files.

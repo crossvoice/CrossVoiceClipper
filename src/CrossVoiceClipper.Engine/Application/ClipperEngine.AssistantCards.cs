@@ -34,6 +34,8 @@ public sealed partial class ClipperEngine
         public string Seen { get; set; } = "";
         public required Func<IReadOnlySet<string>?, CancellationToken, Task<AssistantResult>> Do { get; init; }
         public IReadOnlyList<AssistantClipDto>? Clips { get; init; }
+        /// <summary>M7.4: the files it is about, each to leave marked or not; its <see cref="Do"/> gets the ids of the ones left marked, as text.</summary>
+        public IReadOnlyList<AssistantFileDto>? Files { get; init; }
         public AssistantLinkDto? Link { get; init; }
         /// <summary>For an action that goes on by itself after it starts (an extraction, an export): how it is going.</summary>
         public Func<AssistantFollow>? Follow { get; init; }
@@ -79,7 +81,7 @@ public sealed partial class ClipperEngine
         s.State is AssistantStepState.Done or AssistantStepState.Undone ? s.Done ?? s.Action.Done : s.Action.Title,
         s.Action.Details, s.Action.Button, card.Open ? s.Action.Clips : null, s.State == AssistantStepState.Done && s.Undo is not null,
         s.State == AssistantStepState.Running && s.Action.Stop is not null && s.Going is { CanStop: true }, s.State == AssistantStepState.Running ? s.Going?.Progress : null,
-        s.State == AssistantStepState.Running ? s.Going?.Percent : null, s.Note, s.Error, s.ErrorArgs, s.Link))]);
+        s.State == AssistantStepState.Running ? s.Going?.Percent : null, s.Note, s.Error, s.ErrorArgs, s.Link, card.Open ? s.Action.Files : null))]);
 
     // ------------------------------------------------------------------ from commands to cards
 
@@ -188,7 +190,9 @@ public sealed partial class ClipperEngine
     {
         AssistantCard card;
         var clips = new Dictionary<Guid, IReadOnlySet<string>>();
-        foreach (var mark in request.Steps ?? []) if (mark.Clips is { } left) clips[mark.Step] = left.ToHashSet(StringComparer.Ordinal);
+        foreach (var mark in request.Steps ?? [])
+            if (mark.Clips is { } left) clips[mark.Step] = left.ToHashSet(StringComparer.Ordinal);
+            else if (mark.Files is { } files) clips[mark.Step] = files.Select(f => f.ToString("D")).ToHashSet(StringComparer.Ordinal);
         lock (_assistantSync)
         {
             (_, card) = CardOf(conversation, cardId);

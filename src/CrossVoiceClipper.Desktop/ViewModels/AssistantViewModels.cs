@@ -818,6 +818,23 @@ public sealed class AssistantClip(AssistantViewModel owner, AssistantCard card, 
     }
 }
 
+/// <summary>M7.4 (215 A): a file on a card, with its mark, its name and why it is there.</summary>
+public sealed class AssistantFile(AssistantCard card, AssistantFileDto dto, bool alone) : ObservableObject
+{
+    bool _marked = true;
+
+    public Guid Id => dto.Id;
+    public string Name => dto.Name;
+    public IReadOnlyList<TextPiece> Note { get; } = card.Words.Say(dto.Note);
+    public bool HasMark => !alone;
+
+    public bool IsMarked
+    {
+        get => _marked;
+        set { if (Set(ref _marked, value)) card.OnMarks(); }
+    }
+}
+
 /// <summary>An action on a card: what it would do, and then what it did.</summary>
 public sealed class AssistantStep : ObservableObject
 {
@@ -830,6 +847,7 @@ public sealed class AssistantStep : ObservableObject
     {
         (_owner, _card, _dto) = (owner, card, dto);
         Clips = dto.Clips?.Select(c => new AssistantClip(owner, card, c, dto.Clips.Count == 1).Ready()).ToList() ?? [];
+        Files = dto.Files?.Select(f => new AssistantFile(card, f, dto.Files.Count == 1)).ToList() ?? [];
         UndoCommand = new RelayCommand(() => _owner.Undo(_dto.Id));
         StopCommand = new RelayCommand(() => _owner.Stop(_dto.Id));
         GoCommand = new RelayCommand(() => { if (_dto.Link is { } link) _ = _owner.GoAsync(link.Place); });
@@ -840,6 +858,11 @@ public sealed class AssistantStep : ObservableObject
     public Guid Id => _dto.Id;
     public IReadOnlyList<AssistantClip> Clips { get; }
     public bool ShowClips => IsWaiting && Clips.Count > 0;
+    public IReadOnlyList<AssistantFile> Files { get; }
+    public bool ShowFiles => IsWaiting && Files.Count > 0;
+    /// <summary>«3 de 3 marcados», over a list of files.</summary>
+    public string FilesMarked => Words.Format("Assistant.Card.Marked", ("marked", Files.Count(f => f.IsMarked)), ("total", Files.Count));
+    public bool ShowFilesMarked => ShowFiles && Files.Count > 1;
     public ICommand UndoCommand { get; }
     public ICommand StopCommand { get; }
     public ICommand GoCommand { get; }
@@ -907,6 +930,8 @@ public sealed class AssistantStep : ObservableObject
         _dto = dto;
         Raise(string.Empty);
     }
+
+    internal void RaiseMarks() => Raise(nameof(FilesMarked));
 }
 
 /// <summary>A card (196 B, 203 A, 204): one action, a plan of several with a mark for each, or a deletion, always alone.</summary>
@@ -948,14 +973,16 @@ public sealed class AssistantCard : ObservableObject
         : Words.Format("Assistant.Card.StepsDone", ("done", Steps.Count(s => s.Dto.State is AssistantStepState.Done or AssistantStepState.Undone)), ("total", Steps.Count));
 
     /// <summary>The steps left marked. One whose clips are all left out is not done.</summary>
-    IReadOnlyList<AssistantStep> Marked => Steps.Where(s => (Single || s.IsMarked) && (s.Clips.Count == 0 || s.Clips.Any(c => c.IsMarked))).ToList();
+    IReadOnlyList<AssistantStep> Marked => Steps.Where(s => (Single || s.IsMarked) && (s.Clips.Count == 0 || s.Clips.Any(c => c.IsMarked))
+        && (s.Files.Count == 0 || s.Files.Any(f => f.IsMarked))).ToList();
 
     public string RunText
     {
         get
         {
             var marked = Marked;
-            if (Single) return First.Clips.Count > 1 ? First.Button + " " + Words.Whole(First.Clips.Count(c => c.IsMarked)) : First.Button;
+            if (Single) return First.Clips.Count > 1 ? First.Button + " " + Words.Whole(First.Clips.Count(c => c.IsMarked))
+                : First.Files.Count > 1 ? First.Button + " " + Words.Whole(First.Files.Count(f => f.IsMarked)) : First.Button;
             return marked.Count > 1 ? Words.Format("Assistant.Card.DoAll", ("count", marked.Count)) : Words["Assistant.Card.Do"];
         }
     }
@@ -965,11 +992,13 @@ public sealed class AssistantCard : ObservableObject
     public bool CanRun => Dto.Open && !IsElsewhere && Marked.Count > 0;
 
     /// <summary>Each step with its own clips left: the same clip can be on two of them.</summary>
-    AssistantRunRequest Request() => new(Marked.Select(s => new AssistantMarkDto(s.Id, s.Clips.Count == 0 ? null : s.Clips.Where(c => c.IsMarked).Select(c => c.Id).ToList())).ToList());
+    AssistantRunRequest Request() => new(Marked.Select(s => new AssistantMarkDto(s.Id, s.Clips.Count == 0 ? null : s.Clips.Where(c => c.IsMarked).Select(c => c.Id).ToList(),
+        s.Files.Count == 0 ? null : s.Files.Where(f => f.IsMarked).Select(f => f.Id).ToList())).ToList());
 
     public void OnMarks()
     {
         Raise(nameof(RunText));
+        foreach (var step in Steps) step.RaiseMarks();
         CommandManager.InvalidateRequerySuggested();
     }
 

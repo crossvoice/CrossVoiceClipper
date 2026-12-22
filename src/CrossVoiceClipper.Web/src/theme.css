@@ -910,6 +910,10 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 .assistant .clip:first-child { border-top: 0; }
 .assistant .clip input { margin: 0; }
 .assistant .clip .t { display: grid; }
+/* M7.4 (215 A): a card's files, each with its mark and why it is there. */
+.assistant .clips.files .clip { grid-template-columns: 18px minmax(0, 1fr); }
+/* M7.4 (214 A): what a file repeats, under its name. */
+.repeat-line .repeat-name { font-weight: 500; color: var(--text); }
 .assistant .clip em { font-style: normal; font-size: 12px; color: var(--muted); }
 .assistant .clip .s { font-size: 12px; color: var(--muted); }
 .assistant .clip .play { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #45444c; background: transparent; color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }

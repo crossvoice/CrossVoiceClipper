@@ -84,11 +84,12 @@ public sealed partial class ClipperEngine
                 turn.Written++;
             }
         }
-        void End(bool whole)
+        void End(bool whole, bool stopped = false)
         {
             writer.Finish(whole);
             Show();
             var blocks = Answered(turn, facts, reply, talking);
+            if (!stopped) blocks = Finishing(turn, blocks);
             lock (_assistantSync)
             {
                 turn.Blocks = blocks;
@@ -101,7 +102,7 @@ public sealed partial class ClipperEngine
         catch (Exception) when (writer.Shown > 0)
         {
             // Stopped, or failed on the way: what was shown stays, with the sections it named.
-            End(whole: false);
+            End(whole: false, stopped: true);
             throw;
         }
         End(answer.Whole);
@@ -196,6 +197,7 @@ public sealed partial class ClipperEngine
             + $"Tabs of a project: {string.Join(", ", new[] { AssistantPages.Summary, AssistantPages.Sources, AssistantPages.Voices, AssistantPages.Extraction, AssistantPages.Library, AssistantPages.Composer, AssistantPages.Export, AssistantPages.ProjectSettings }.Select(Page))}");
         if (facts.Draft is { } draft) Add("", draft);
         if (facts.ProjectId is not null) ToldProject(facts, before, N, Time, Add);
+        if (facts.Repeats is { } repeats) ToldRepeats(facts, repeats, N, Page, screen, Add);
         Add(AssistantTopics.Settings, $"Settings of every project: noise reduction {OnOff(facts.Defaults.NoiseReduction)}; even volume {OnOff(facts.Defaults.LevelVolume)}; automatic composition {OnOff(facts.Defaults.Composition)}; longest clip {facts.Defaults.ClipMaxSeconds} s");
         var projects = facts.Seen.Where(p => p.ProblemCode is null).OrderByDescending(p => p.SizeBytes).ToList();
         if (projects.Count > 0)
@@ -272,6 +274,31 @@ public sealed partial class ClipperEngine
             + string.Join("; ", facts.History.Take(4).Select(h => $"{Quoted(h.ProfileName)}, {(h.VoiceName is { } v ? Quoted(v) : "every character")}, {When(facts.Now, h.Utc)}, {N(h.Files)} files"))
             + (When(facts.Now, facts.History[0].Utc) == "today" ? "" : ". Nothing has been exported today"));
         if (facts.Scene.Clip is { Count: > 0 } clip) Add(AssistantTopics.Clip, "The clip open now: " + string.Join("; ", clip));
+    }
+
+    /// <summary>M7.4 (D270): Clipper's comparison of what is said in the files, with its figures, for a question about repeated files. Which files repeat and which copy
+    /// stays is Clipper's: the model only tells it.</summary>
+    static void ToldRepeats(AssistantFacts facts, RepeatsView repeats, Func<long, string> N, Func<string, string> Page, string screen, Action<string, string> Add)
+    {
+        string Name(Guid id) => Quoted(facts.Item(id)?.Name ?? "");
+        var s = repeats.Summary;
+        Add(AssistantTopics.Repeats, $"Repeated files: Clipper compares what is said in each file (runs of five words), never by its name or its audio; {N(s.Compared)} files compared"
+            + (s.NotTranscribed > 0 ? $", {N(s.NotTranscribed)} not transcribed yet, so not compared" : "") + (s.LittleSaid > 0 ? $", {N(s.LittleSaid)} with too little said to compare (music, a short clip)" : "")
+            + ". Another dubbing of an episode is never found, since its words are other" + (s.Languages.Count > 1 ? $"; this project has files in {N(s.Languages.Count)} languages" : ""));
+        var pairs = repeats.Pairs.Where(p => p.Kind != TextRepeats.Kind.Parts).ToList();
+        string Left(Guid file, Guid other) => repeats.LeftOver.TryGetValue(file, out var kept) && kept == other ? $", Clipper would leave out {Name(file)} and keep {Name(other)}" : "";
+        Add(AssistantTopics.Repeats, pairs.Count == 0 ? "No file says the same as another." : $"{N(s.Repeated)} files repeat another, and Clipper would leave out {N(s.LeftOver)}: " + string.Join("; ", pairs.Take(12).Select(p =>
+            p.Kind == TextRepeats.Kind.Same
+                ? $"{Name(p.Shorter)} is the same episode as {Name(p.Longer)} ({N(p.Percent)} % of what one says, the other says too){Left(p.Shorter, p.Longer)}{Left(p.Longer, p.Shorter)}"
+                : $"{Name(p.Shorter)} is inside {Name(p.Longer)} ({N(p.Percent)} % of it){Left(p.Shorter, p.Longer)}")) + (pairs.Count > 12 ? $"; and {N(pairs.Count - 12)} more pairs" : ""));
+        var parts = repeats.Pairs.Where(p => p.Kind == TextRepeats.Kind.Parts).ToList();
+        if (parts.Count > 0)
+            Add(AssistantTopics.Repeats, "Files that only share some parts, such as a recap, a clip show or a trailer; they are never left over: "
+                + string.Join("; ", parts.Take(6).Select(p => $"{Name(p.Shorter)} with {Name(p.Longer)} ({N(p.Percent)} %)")) + (parts.Count > 6 ? $"; and {N(parts.Count - 6)} more" : ""));
+        var excluded = facts.Sources.Items.Where(i => i.Excluded && i.State != SourceItemState.Duplicate).ToList();
+        if (excluded.Count > 0) Add(AssistantTopics.Repeats, $"Excluded from the project already: {N(excluded.Count)}: " + string.Join(", ", excluded.Take(8).Select(i => Quoted(i.Name))));
+        Add(AssistantTopics.Repeats, $"Excluding a file is undone by including it again. It keeps its phrases and its clips: the clips it already gave stay in {Page(AssistantPages.Library)} and are exported as before; "
+            + $"«{ScreenNames.Current.Text(screen, "Sources.Bulk.Remove")}» in {Page(AssistantPages.Sources)} is what removes them");
     }
 
     static string RunsOn => OperatingSystem.IsWindows() ? "Windows" : "Linux";

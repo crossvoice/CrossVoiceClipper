@@ -53,6 +53,8 @@ internal static class AssistantVerbs
         Reclassify = "clips.reclassify", Approve = "clips.approve", Reject = "clips.reject", Recover = "clips.recover", Change = "clips.change",
         Speaker = "voices.speaker", FileSpeaker = "voices.file", Export = "export.start",
         AddLink = "sources.link", AddFiles = "sources.files", RetrySource = "sources.retry", SourceLanguage = "sources.language",
+        // M7.4 (D270): Clipper's own, never the model's: it is not in the first request's table (see AssistantRepeatWords).
+        ExcludeRepeats = "sources.exclude_repeats",
         VoiceAdd = "voices.add", VoiceRename = "voices.rename", VoiceStrictness = "voices.strictness",
         ProjectCreate = "projects.create", ProjectRename = "projects.rename", ProjectOpen = "projects.open",
         TemplateCreate = "templates.create", TemplateRename = "templates.rename", TemplateAddCategory = "templates.add_category",
@@ -130,7 +132,7 @@ internal static class AssistantVerbs
     /// <summary>The verbs «Deshacer» takes back whole, which «Revisión automática» does by itself (sheet 200, first column).</summary>
     public static readonly IReadOnlySet<string> Undoable = new HashSet<string>
     {
-        CategorySwitch, CategoriesAllOn, Noise, Level, Compose, UseTemplate, Pause, Resume, VoiceAdd, VoiceRename, VoiceStrictness, ProjectCreate,
+        CategorySwitch, CategoriesAllOn, Noise, Level, Compose, UseTemplate, Pause, Resume, ExcludeRepeats, VoiceAdd, VoiceRename, VoiceStrictness, ProjectCreate,
         ProjectRename, TemplateCreate, TemplateRename, TemplateAddCategory, DefaultNoise, DefaultLevel, DefaultCompose, ClipLimit, ModelMemory,
     };
 }
@@ -140,6 +142,8 @@ internal static class AssistantTopics
 {
     public const string Progress = "progress", Coverage = "coverage", Doubtful = "doubtful", Clip = "clip", Voices = "characters", Failures = "failures",
         Sources = "sources", Settings = "settings", Exports = "exports", Projects = "projects", Models = "models", Other = "other";
+    /// <summary>M7.4 (D270): repeated files. Not one the model picks: Clipper tells it from the question's words (<see cref="AssistantRepeatWords"/>).</summary>
+    public const string Repeats = "repeats";
 
     public static readonly IReadOnlyList<(string Id, string Meaning, bool Global)> All =
     [
@@ -663,6 +667,8 @@ internal static partial class AssistantLanguage
     /// <summary>A command back into its line, as the next question's context tells it.</summary>
     public static string Write(AssistantCommand command)
     {
+        // Clipper's own command (M7.4) has no form in the table.
+        if (command.Verb == AssistantVerbs.ExcludeRepeats) return "exclude the repeated files";
         string Value(string slot) => slot == "clips"
             ? command["set"] + (command["voice"] is { } v ? $" of \"{v}\"" : "") + (command["category"] is { } c ? $" in \"{c}\"" : "") + (command["saying"] is { } t ? $" saying \"{t}\"" : "")
             : Fixed.ContainsKey(slot) || slot is "page" or "spoken" ? command[slot] ?? "" : $"\"{command[slot]}\"";

@@ -124,6 +124,32 @@
       </Border>
     </DataTemplate>
 
+    <!-- M7.4 (215 A): the files of a card: a mark, its name and why it is there. -->
+    <DataTemplate x:Key="FilesList">
+      <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Margin="0,9,0,0"
+              AutomationProperties.AutomationId="AssistantFiles">
+        <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <ItemsControl ItemsSource="{Binding Files}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:AssistantFile}">
+                <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="11,6" AutomationProperties.AutomationId="AssistantFile">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding IsMarked}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="AssistantFileMark"
+                              Visibility="{Binding HasMark, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock ui:RichText.Pieces="{Binding Note}" Style="{StaticResource Clipper.SmallMuted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+    </DataTemplate>
+
     <!-- What became of a step that is not simply done. -->
     <DataTemplate x:Key="Outcome">
       <StackPanel>
@@ -162,6 +188,7 @@
             <TextBlock ui:RichText.Pieces="{Binding Title}" Style="{StaticResource Clipper.Strong}" FontSize="13.5" AutomationProperties.AutomationId="AssistantStepTitle"/>
             <TextBlock ui:RichText.Pieces="{Binding AllDetails}" Style="{StaticResource Under}" Visibility="{Binding IsWaiting, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ClipsList}" Focusable="False" Visibility="{Binding ShowClips, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FilesList}" Focusable="False" Visibility="{Binding ShowFiles, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Outcome}" Focusable="False"/>
           </StackPanel>
           <ContentControl Grid.Column="2" Content="{Binding}" ContentTemplate="{StaticResource StepButtons}" Focusable="False" Margin="10,2,0,0"/>
@@ -319,11 +346,14 @@
           <StackPanel>
             <DockPanel>
               <ui:Icon x:Name="Mark" Data="{x:Static ui:Icons.Hand}" Foreground="{DynamicResource Clipper.Accent}" Size="17" Margin="0,2,9,0" VerticalAlignment="Top"/>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding First.FilesMarked}" Style="{StaticResource Clipper.SmallSecondary}" Margin="10,2,0,0" VerticalAlignment="Top"
+                         Visibility="{Binding First.ShowFilesMarked, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantFilesMarked"/>
               <TextBlock ui:RichText.Pieces="{Binding First.Title}" Style="{StaticResource Clipper.Strong}" AutomationProperties.AutomationId="AssistantStepTitle"/>
             </DockPanel>
             <TextBlock ui:RichText.Pieces="{Binding First.Details}" Style="{StaticResource Under}" Margin="0,8,0,0" Visibility="{Binding First.HasDetails, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantDetails"/>
             <TextBlock ui:RichText.Pieces="{Binding First.Notes}" Style="{StaticResource Note}" Margin="0,8,0,0" Visibility="{Binding First.HasNotes, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding First}" ContentTemplate="{StaticResource ClipsList}" Focusable="False" Visibility="{Binding First.ShowClips, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <ContentControl Content="{Binding First}" ContentTemplate="{StaticResource FilesList}" Focusable="False" Visibility="{Binding First.ShowFiles, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <TextBlock Text="{Binding Words[Assistant.Cannot.Project], Mode=OneWay}" Style="{StaticResource Under}" Foreground="{DynamicResource Clipper.Warning}" Margin="0,8,0,0" Visibility="{Binding IsElsewhere, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <WrapPanel HorizontalAlignment="Right" Margin="0,11,0,0">
               <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DismissCommand}" Content="{Binding Words[Assistant.Card.Cancel], Mode=OneWay}" AutomationProperties.AutomationId="AssistantCardCancel"/>

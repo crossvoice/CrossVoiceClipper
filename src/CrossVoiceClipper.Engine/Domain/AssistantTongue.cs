@@ -18,6 +18,7 @@ internal static partial class AssistantTongue
         falta faltan tiene tienen va van queda quedan sigue para reanuda pausa cancela busca usa sube baja escribe deja vuelve
         proyecto proyectos personaje personajes plantilla plantillas dudoso dudosos ajustes fuente fuentes archivo archivos biblioteca voz voces categoria categorias
         ruido idioma modelo clave frase frases video videos hasta ahora hoy vez bien mal ser fue
+        excluye excluir incluye incluir repetido repetidos repetida repetidas duplicado duplicados capitulo capitulos episodio episodios mismo misma
         """);
     static readonly HashSet<string> English = Words("""
         the an of to is are was were it its this that these those and or for with without my you your i we they he she him her his
@@ -26,6 +27,7 @@ internal static partial class AssistantTongue
         tell list get put bring take keep go goes going missing left again back off on out up down from by at as be been has have had there here now today
         project projects character characters template templates doubtful settings source sources file files library voice voices category categories
         noise language model phrase phrases ones one speak talk free pause resume stop start run lower raise
+        exclude include repeated duplicate duplicates episode episodes same twice
         """);
 
     [GeneratedRegex("[\"«“][^\"»”]*[\"»”]")]

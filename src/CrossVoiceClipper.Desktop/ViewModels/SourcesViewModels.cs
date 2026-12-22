@@ -23,6 +23,9 @@ public sealed class LanguageChoice(string code)
 /// <summary>Durations, states and type names of sources, shared by the table and the panel.</summary>
 public static class SourceText
 {
+    /// <summary>M7.4 (214 A): what a file says that another one says too, the same episode or inside it; parts in common are not marked in Fuentes.</summary>
+    public static IReadOnlyList<SourceRepeatDto> Repeats(SourceItemDto item) => item.Repeats?.Where(r => r.Kind != SourceRepeatKind.Parts).ToList() ?? [];
+
     // ISO 639-2 bibliographic codes that differ from the terminology ones .NET knows (S9, D129).
     static readonly Dictionary<string, string> Bibliographic = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -275,6 +278,31 @@ public sealed class SourceFileRow : ObservableObject
     public string Name => _dto.Name;
     public string DurationText => SourceText.Clock(_dto.DurationMs);
     public bool IsNew => _dto.AddedByWatch && _dto.State != SourceItemState.Ready;
+
+    // ------------------------------------------------------------------ M7.4 (214 A)
+
+    SourceRepeatDto? FirstRepeat => SourceText.Repeats(_dto) is [var first, ..] ? first : null;
+    /// <summary>Under its name: what it repeats and how much.</summary>
+    public bool HasRepeat => FirstRepeat is not null;
+    (string Before, string After) RepeatText
+    {
+        get
+        {
+            if (FirstRepeat is not { } r) return ("", "");
+            var key = r.Kind switch { SourceRepeatKind.Same => "Sources.Repeat.Same", SourceRepeatKind.Inside => "Sources.Repeat.Inside", _ => "Sources.Repeat.Holds" };
+            var text = Loc.Format(key, ("name", "\u0000"), ("percent", r.Percent.ToString("N0", Loc.Instance.Culture))).Split('\u0000');
+            var stays = r.Kind == SourceRepeatKind.Same && _owner.Stays(Id) ? " · " + Loc.Text("Sources.Repeat.Stays") : "";
+            return (text[0], (text.Length > 1 ? text[1] : "") + stays);
+        }
+    }
+    public string RepeatBefore => RepeatText.Before;
+    public string RepeatName => FirstRepeat?.Name ?? "";
+    public string RepeatAfter => RepeatText.After;
+    /// <summary>The whole line, for its tooltip when the column cuts it.</summary>
+    public string RepeatWhole => RepeatBefore + RepeatName + RepeatAfter;
+    /// <summary>«Sobra»: the copy Clipper would leave out, with the file that stays in its place.</summary>
+    public bool IsLeftOver => _dto.LeftOverFor is not null && !_dto.Excluded;
+    public string LeftOverTooltip => _dto.LeftOverFor is { } kept ? Loc.Format("Sources.Repeat.LeftOver.Tooltip", ("name", _owner.NameOf(kept))) : "";
     /// <summary>Once its acquisition is done, the state column shows its preparation (S4, 53 A).</summary>
     bool InPreparation => _dto.State == SourceItemState.Ready && _preparation != PreparationState.NotReady;
     /// <summary>M2 (178 B): the project's work is paused and this file had not been copied yet, or its preparation was the one stopped:
@@ -408,6 +436,8 @@ public sealed class SourceRow : ObservableObject
         ExcludeCommand = new RelayCommand(async () => await owner.ExcludeAsync(this, true));
         IncludeCommand = new RelayCommand(async () => await owner.ExcludeAsync(this, false));
         RemoveItemsCommand = new RelayCommand(async () => await owner.RemoveItemsAsync(this));
+        ExcludeFileCommand = new RelayCommand(async () => await owner.ExcludeFileAsync(this, true), () => CanExcludeFile);
+        IncludeFileCommand = new RelayCommand(async () => await owner.ExcludeFileAsync(this, false), () => CanIncludeFile);
     }
 
     /// <summary>A row per file, built the first time the folder unfolds.</summary>
@@ -569,6 +599,7 @@ public sealed class SourceRow : ObservableObject
     bool Shows(SourceItemDto item) => _filter switch
     {
         SourceItemFilter.InFolder => !item.Gone && !item.Excluded,
+        SourceItemFilter.Repeats => !item.Excluded && SourceText.Repeats(item).Count > 0,
         SourceItemFilter.Gone => item.Gone && !item.Excluded,
         SourceItemFilter.Excluded => item.Excluded,
         _ => true,
@@ -587,6 +618,23 @@ public sealed class SourceRow : ObservableObject
     public ICommand FilterCommand { get; }
     public bool FilterAll => _filter == SourceItemFilter.All;
     public bool FilterInFolder => _filter == SourceItemFilter.InFolder;
+    public bool FilterRepeats => _filter == SourceItemFilter.Repeats;
+    public string FilterRepeatsText => Loc.Format("Sources.Filter.Repeats", ("count", N(_counts.Repeats)));
+    /// <summary>M7.4: «Repetidos» shows while some file repeats another, or while it is chosen.</summary>
+    public bool ShowRepeatsFilter => _counts.Repeats > 0 || _filter == SourceItemFilter.Repeats;
+    /// <summary>«● N sobran: repiten lo que se dice en otro archivo» on the folder's row.</summary>
+    public bool HasRepeatsNotice => IsFolder && _counts.LeftOver > 0;
+    public string RepeatsNoticeText => _counts.LeftOver > 0 ? Loc.Plural("Sources.Repeats.Notice", _counts.LeftOver) : "";
+    /// <summary>With «Repetidos», the select-all takes the ones left over.</summary>
+    IEnumerable<SourceFileRow> Pickable => _filter == SourceItemFilter.Repeats ? ShownFiles.Where(f => f.IsLeftOver) : ShownFiles;
+    public string SelectAllText => Loc.Text(_filter == SourceItemFilter.Repeats ? "Sources.Select.LeftOver" : "Sources.Select.All");
+    // D271: a file or a link added on its own is excluded, or included again, from its «⋯».
+    public bool CanExcludeFile => !IsFolder && Single is { IsExcluded: false };
+    public bool CanIncludeFile => !IsFolder && Single is { IsExcluded: true };
+    public bool ShowSingleState => !IsFolder && Single is { IsExcluded: false };
+    public bool SingleExcluded => !IsFolder && Single is { IsExcluded: true };
+    public ICommand ExcludeFileCommand { get; }
+    public ICommand IncludeFileCommand { get; }
     public bool FilterGone => _filter == SourceItemFilter.Gone;
     public bool FilterExcluded => _filter == SourceItemFilter.Excluded;
     public string FilterAllText => Loc.Format("Sources.Filter.All", ("count", N(_counts.Total)));
@@ -619,8 +667,9 @@ public sealed class SourceRow : ObservableObject
     {
         get
         {
-            var selected = ShownFiles.Count(f => f.IsSelected);
-            return selected == 0 ? false : selected == ShownFiles.Count ? true : null;
+            var pickable = Pickable.ToList();
+            var selected = pickable.Count(f => f.IsSelected);
+            return selected == 0 ? false : selected == pickable.Count ? true : null;
         }
     }
 
@@ -632,8 +681,9 @@ public sealed class SourceRow : ObservableObject
 
     void SelectAll()
     {
-        var select = ShownFiles.Any(f => !f.IsSelected);
-        foreach (var file in ShownFiles) file.IsSelected = select;
+        var pickable = Pickable.ToList();
+        var select = pickable.Any(f => !f.IsSelected);
+        foreach (var file in ShownFiles) file.IsSelected = select && pickable.Contains(file);
         _anchor = null;
         SelectionChanged();
     }
@@ -682,11 +732,11 @@ public sealed class SourceRow : ObservableObject
 /// <summary>M2: what a folder's row shows of its files, counted in one pass when its data arrives (a folder may hold thousands of
 /// files, and its row reads these on every refresh).</summary>
 readonly record struct FolderCounts(int Total, int Ready, int Prepared, bool AnyPreparation, int Failures, long DurationMs, bool AnyDuration,
-    int InFolder, int Gone, int Excluded, bool AnyDoubtful, bool AnyAudio, int Paused, (string Names, long UnrecognizedMs) Heard)
+    int InFolder, int Gone, int Excluded, bool AnyDoubtful, bool AnyAudio, int Paused, (string Names, long UnrecognizedMs) Heard, int Repeats = 0, int LeftOver = 0)
 {
     public static FolderCounts Of(IReadOnlyList<SourceItemDto> items)
     {
-        int ready = 0, prepared = 0, failures = 0, inFolder = 0, gone = 0, excluded = 0, paused = 0;
+        int ready = 0, prepared = 0, failures = 0, inFolder = 0, gone = 0, excluded = 0, paused = 0, repeats = 0, leftOver = 0;
         bool anyPreparation = false, anyDuration = false, anyDoubtful = false, anyAudio = false;
         long duration = 0;
         foreach (var item in items)
@@ -695,7 +745,8 @@ readonly record struct FolderCounts(int Total, int Ready, int Prepared, bool Any
             if (item.State == SourceItemState.Ready) ready++;
             if (preparing) anyPreparation = true;
             if (preparing && item.Preparation == PreparationState.Prepared) prepared++;
-            if (item.State == SourceItemState.Failed || preparing && item.Preparation == PreparationState.Failed) failures++;
+            // An excluded file is not retried, so its failure asks for nothing.
+            if (!item.Excluded && (item.State == SourceItemState.Failed || preparing && item.Preparation == PreparationState.Failed)) failures++;
             if (item.DurationMs is { } ms) { duration += ms; anyDuration = true; }
             if (item.Excluded) excluded++;
             else if (item.Gone) gone++;
@@ -703,14 +754,17 @@ readonly record struct FolderCounts(int Total, int Ready, int Prepared, bool Any
             if (item.Language.Doubtful) anyDoubtful = true;
             if (item.AudioPath is not null) anyAudio = true;
             if (item.Paused) paused++;
+            // M7.4 (214 A).
+            if (!item.Excluded && SourceText.Repeats(item).Count > 0) repeats++;
+            if (!item.Excluded && item.LeftOverFor is not null) leftOver++;
         }
         return new FolderCounts(items.Count, ready, prepared, anyPreparation, failures, duration, anyDuration, inFolder, gone, excluded, anyDoubtful,
-            anyAudio, paused, SourceText.Heard(items));
+            anyAudio, paused, SourceText.Heard(items), repeats, leftOver);
     }
 }
 
-/// <summary>D235 (170 C): what a folder's episode list shows.</summary>
-public enum SourceItemFilter { All, InFolder, Gone, Excluded }
+/// <summary>D235 (170 C): what a folder's episode list shows. M7.4 (214 A): «Repetidos», the files that repeat another.</summary>
+public enum SourceItemFilter { All, InFolder, Repeats, Gone, Excluded }
 
 /// <summary>The «Fuentes» tab (screen 41 B, D80): the project's sources in one table, the add dialog
 /// (42 A), the empty project (42 C), the preview panel (43 A) and the page conditions of the 41 sheet.</summary>
@@ -811,7 +865,7 @@ public sealed class SourcesViewModel : ObservableObject
     /// <summary>The page's own texts and conditions, without touching the rows.</summary>
     void RaisePage()
     {
-        foreach (var name in new[] { nameof(Loaded), nameof(IsEmpty), nameof(HasSources), nameof(HeaderTitle), nameof(HeaderMeta), nameof(ToolsMissing),
+        foreach (var name in new[] { nameof(Loaded), nameof(IsEmpty), nameof(HasSources), nameof(HeaderTitle), nameof(HeaderMeta), nameof(Comparing), nameof(ToolsMissing),
                      nameof(HasBlocking), nameof(BlockingTitle), nameof(BlockingText), nameof(ModelsMissing), nameof(HasGoneNotice) })
             Raise(name);
         // D235: the footer's tip follows the folder's notice.
@@ -884,6 +938,9 @@ public sealed class SourcesViewModel : ObservableObject
     void Rebuild()
     {
         if (_data is null) return;
+        // M7.4: every file's name, and the files that stay in place of one left over, for the rows' lines.
+        _names = _data.Sources.SelectMany(s => s.Items).ToDictionary(i => i.Id, i => i.Name);
+        _stays = [.. _data.Sources.SelectMany(s => s.Items).Where(i => i.LeftOverFor is not null && !i.Excluded).Select(i => i.LeftOverFor!.Value)];
         var same = Rows.Count == _data.Sources.Count && Rows.Zip(_data.Sources).All(p => p.First.SameShape(p.Second));
         if (same)
         {
@@ -903,6 +960,39 @@ public sealed class SourcesViewModel : ObservableObject
             if (source is null || source.Items.FirstOrDefault()?.AudioPath is null) Detail = null;
             else detail.Update(source);
         }
+    }
+
+    Dictionary<Guid, string> _names = [];
+    HashSet<Guid> _stays = [];
+    internal string NameOf(Guid id) => _names.GetValueOrDefault(id) ?? "";
+    internal bool Stays(Guid id) => _stays.Contains(id);
+    /// <summary>M7.4: the project's first comparison of what is said in its files is being worked out.</summary>
+    public bool Comparing => _data?.Repeats is { Comparing: true, Compared: 0 };
+
+    /// <summary>D271: «Excluir del proyecto…» of a file or a link added on its own asks first; «Incluir de nuevo» does not.</summary>
+    public async Task ExcludeFileAsync(SourceRow row, bool exclude)
+    {
+        if (row.Single is not { } file) return;
+        var ids = new List<Guid> { file.Id };
+        if (!exclude)
+        {
+            try
+            {
+                _data = await _shell.Client.SetItemsExcludedAsync(ProjectId, row.Id, new SourceItemsExcludeRequest(ids, false));
+                Rebuild();
+                RaisePage();
+            }
+            catch (HostApiException ex) { ShowError(ex); }
+            return;
+        }
+        var done = await _shell.Dialogs.ConfirmAsync(_shell, Loc.Text("Sources.Exclude.Caption"), Loc.Format("Sources.ExcludeFile.Question", ("name", file.Name)),
+            Loc.Text("Sources.ExcludeFile.Text"), Loc.Text("Sources.Exclude.Action"), danger: false, async () =>
+            {
+                _data = await _shell.Client.SetItemsExcludedAsync(ProjectId, row.Id, new SourceItemsExcludeRequest(ids, true));
+            });
+        if (!done) return;
+        Rebuild();
+        RaisePage();
     }
 
     /// <summary>A source's file rows, once built, so progress events find them.</summary>

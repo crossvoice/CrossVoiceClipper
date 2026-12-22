@@ -197,6 +197,23 @@ internal static partial class ProjectStore
         return new ItemsImpact(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3));
     });
 
+    /// <summary>M7.4: the clips of these files, all and published, for Clipper's choice of which copy of a repeated episode stays. Read without migrating.</summary>
+    public static IReadOnlyDictionary<Guid, (int Clips, int Published)> CountClipsOf(string projectFolder, IReadOnlyCollection<Guid> itemIds) => SqliteStore.Guard("clips by file read", () =>
+    {
+        var counts = new Dictionary<Guid, (int, int)>();
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < 6 || itemIds.Count == 0) return counts;
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            WITH sel(id) AS (SELECT value FROM json_each($ids))
+            SELECT item_id, COUNT(*), SUM(state = 'Published') FROM clips WHERE item_id IN (SELECT id FROM sel) GROUP BY item_id;
+            """;
+        command.Parameters.AddWithValue("$ids", JsonSerializer.Serialize(itemIds.Select(Id)));
+        using var reader = command.ExecuteReader();
+        while (reader.Read()) counts[Guid.Parse(reader.GetString(0))] = (reader.GetInt32(1), reader.GetInt32(2));
+        return counts;
+    });
+
     /// <summary>The composed lines with a piece cut from a file of «sel».</summary>
     const string ComposedUsingSelection = """
         (SELECT COUNT(*) FROM composed_clips c WHERE EXISTS (SELECT 1 FROM json_each(c.pieces) j WHERE json_extract(j.value, '$.itemId') IN (SELECT id FROM sel)))

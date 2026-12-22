@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.68"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267)"
+version: "0.69"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271)"
 date: "2026-11-18"
 ---
 
@@ -2688,3 +2688,79 @@ What M6.1 adds to the assistant (§36, §37; D255, D267), from its [audit](../..
 - **Tests.** `AssistantDraftTests` (30): the text apart, the names, the suggestions, the texts and what is asked again, «Parar», one written again, edits, changes in words, creating and discarding with their
   «Deshacer», the draft after closing Clipper, the extraction that waits, and the 4B's limits, against a fake model. The web's `assistant-draft.spec.ts`, and `tools/ui-render --m61`.
 - **Measurement.** `--live-draft` runs `research/m61-templates` through the Engine with a real model, and `--live-draft-engine` makes a template on a test copy of a project and classifies its clips again.
+
+## 39. Repeated sources (slice M7.4)
+
+What M7.4 adds (D270, D271), from its [audit](../../crossvoice-clipper/reports/M7.4-AUDIT-20261222.md) and [measurement](../../crossvoice-clipper/reports/M7.4-MEASUREMENT-20261222.md):
+Clipper finds the files of a project that say what another one says, by their transcriptions, and shows them in Fuentes (214 A) and in the assistant (215 A, 216) of the
+[mockups](../../design/m74-repeats-20261222/README.md). Identity by content (§10) is unchanged: this finds what the decoded audio cannot. No data format changes, and nothing here uses the
+network.
+
+### 39.1 The comparison
+
+- **`TextRepeats`** (Domain). A file's words, without case, accents or punctuation, make runs of five in a row that go on from one phrase into the next, each a 64-bit hash, kept
+  sorted and without repeats. Two files share a run when both say it; a run that more than eight files say (an opening, a song) counts for none, and a file with fewer than 40 runs
+  is not compared. All the runs are sorted once together, so the pairs come from one pass.
+- **The share** is of the shorter file's runs that the longer one says too. From 60 %, **the same** when the shorter has at least 60 % of the longer's runs, **inside** below that;
+  from 10 % to 60 %, **parts**; under 10 %, nothing.
+- **Clipper's choice** (`Decide`): copies of one episode, joined when there are three or more, keep the one with the most published clips, then the most clips, then the most runs,
+  then the first in Fuentes; a file inside another is left over while the longer one stays, the longest first; parts leave nothing over; a file already excluded is never proposed
+  nor kept in place of one that is not. The file that stays in a file's place is never itself left over: two copies of a short that is inside an episode both go with the episode.
+
+### 39.2 Where it runs
+
+- **From what recognition keeps.** The voices' recognition keeps each prepared file's phrases (`FileVoices`, §32); the comparison takes them, and each file's runs are worked out
+  once for its preparation. It compares the prepared files, excluded ones included.
+- **Behind Fuentes** (`ClipperEngine.Repeats.cs`). A read of Fuentes looks at a signature of the prepared files and their preparations; when it is not the last comparison's, the
+  comparison runs in a task of its own, outside the Engine's lock, and `sources.changed` tells the clients when it is kept. Meanwhile Fuentes shows the last one, with
+  `SourceRepeatsDto.Comparing`. One runs at a time; the latest asked for meanwhile in each project follows. A failure is kept for those files, so it is not tried again until
+  they change.
+- **Kept in memory, per project,** and worked out again after starting, or when a file is prepared, removed, excluded or included. The assistant works it out at once when it is
+  not kept (`RepeatsFoundNow`); if that fails, the answer goes on without it, as «not known yet».
+- **What a read adds:** the clips of the files that have a copy or are inside another, counted in one query (`ProjectStore.CountClipsOf`), and the view. Measured on 959 files:
+  the comparison 0.2–0.6 s, a read of Fuentes 1–7 ms more.
+- **Contracts.** `SourceItemDto.Repeats` (each other file, its kind `Same`, `Inside`, `Holds` or `Parts`, and the share) and `LeftOverFor` (the file that stays in its place);
+  `ProjectSourcesDto.Repeats` (comparing, compared, not transcribed, too little said, repeating, left over, and the languages when there are several). Event
+  `source.repeats_compared` when the number of pairs changes.
+
+### 39.3 Excluding
+
+- **«Excluir del proyecto»** (§10, D235) is how a file is left out: it can be undone and keeps phrases and clips, whose clips stay in the Library and in exports. D271 lets it take
+  the file of a file or link source too (`SetItemsExcluded`); «Mantener y no avisar más» and «Quitar del proyecto…» stay a folder's. An excluded file that failed no longer
+  offers «Reintentar» nor marks its row as a problem: it is not retried.
+
+### 39.4 Fuentes
+
+- **214 A, both clients:** under a file's name, its first repeat that is not parts («Lo mismo que «…» · 91 %», «Está dentro de…», «Contiene…»), and on the copy that stays,
+  «se queda este»; «Sobra» on a file left over, with the file that stays in its tooltip. The folder's row counts its files left over. Its filter gets «Repetidos» while some file
+  repeats another (or while it is chosen), and there the select-all takes only the ones left over. A file of its own has its line and «Sobra» on its row, and «Excluir del
+  proyecto…» or «Incluir de nuevo» in its «⋯». The page's header says when the project's first comparison is being worked out.
+
+### 39.5 The assistant
+
+- **The first request is unchanged** (§36.2). A topic and three commands of their own were tried and measured with M8's requests and both models: Qwen4 then proposed a deletion
+  nobody asked for and took «extraer» for «reanudar» in three requests, against M8's bars, and still chose the topic `sources` for the question it was for. So Clipper tells a
+  question or an order about repeated files by its words (`AssistantRepeatWords`), as it tells the language: words of repeats («repetidos», «duplicados», «dos veces», «el mismo
+  capítulo»…), of excluding («excluye», «deja fuera»…), of what is left over («los que sobran»), and «exclúyelos» right after an answer about them, with nothing else named.
+  Repeated clips, characters or categories, a copy of the project, and «pulsé Extraer dos veces» are other things; asking what excluding does («¿qué pasa si…?», «should I…»)
+  is a question, and «no los excluyas» is neither. A test holds the words against written questions and orders, those other things, and every one of M8's 244 requests, which
+  none of them is. Its instructions, commands and topics are M8's; what
+  changes is the project it is told about (`ProjectLines`), which names the repeated files and what Clipper would leave out when there are some, and the files excluded, as it names
+  the failed ones, and whose file names include the excluded ones, so one can be included again.
+- **A question:** the model answers as always (§37), with the topic `repeats` whatever its first request chose, also when it said it cannot (M8's table knows nothing of
+  repeated files; an action it proposes is left as it is), so the second request is told Clipper's list first, with its figures
+  (`ToldRepeats`): what was compared and what could not be, the pairs and what Clipper would leave out, the parts in common, the files already excluded, and what excluding keeps.
+  Under the answer, the card of the files left over (`ExcludeRepeats`, 215 A), which always waits for a press, and a note of what could not be compared; without a card (nothing
+  left over, a model that only answers), the figures of the pairs. The card is added before the answer shows whole (`AssistantAsked.Finishing`), so no client sees it without.
+- **An order** (`AssistantRepeatWords.Ask.Order`) needs no model: it is the same card, with the permission chosen; with «Revisión automática» it goes by itself, since «Deshacer»
+  takes it back whole, and what it did names the files. With nothing left over Clipper says so.
+- **The card** lists the files (`AssistantStepDto.Files`, `AssistantFileDto`), each with its mark and why it is there; the marks go back as `AssistantMarkDto.Files`. What it looks at
+  is the files it lists; one excluded, included or gone meanwhile makes it do nothing. «Deshacer» includes again the files it excluded. It excludes source by source; if one
+  fails, the ones already excluded are included again.
+
+### 39.6 Codes and tests
+
+- **Tests.** `RepeatsTests`: the words and runs; the same episode, a copy cut at both ends, one inside another, a recap and a different episode; a set phrase many files say, a file
+  with too little said and under a tenth; Clipper's choice; Fuentes with real preparations, what could not be compared and excluding; the assistant's question, order, marks,
+  «Deshacer» and nothing left over; and the words of `AssistantRepeatWords`. The web's `repeats.spec.ts` against the «repeats» scenario, and `tools/ui-render --m74`.
+- **Measurement.** `--live-repeats` runs `research/m74-repeats` on a test copy of real projects.

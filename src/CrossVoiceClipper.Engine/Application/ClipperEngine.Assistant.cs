@@ -105,7 +105,13 @@ public sealed partial class ClipperEngine
         public volatile int Written;
         /// <summary>M6.1: a list is being read into categories.</summary>
         public volatile bool Listing;
+        /// <summary>M7.4: it was about repeated files, so «exclúyelos» after it means them.</summary>
+        public bool AboutRepeats;
+        /// <summary>M7.4: what is added to the answer before it is shown whole, so it never shows without it (Clipper's card of repeated files).</summary>
+        public Func<List<AssistantPiece>, List<AssistantPiece>>? Finishing;
     }
+
+    static List<AssistantPiece> Finishing(AssistantAsked turn, List<AssistantPiece> blocks) => turn.Finishing?.Invoke(blocks) ?? blocks;
 
     static int LinesOf(string? pasted) => pasted?.Split('\n').Count(l => l.Trim().Length > 0) ?? 0;
 
@@ -418,14 +424,25 @@ public sealed partial class ClipperEngine
             }
             _ = WatchStateAsync(talk.Id, turn, ended.Token);
             List<AssistantExchange> earlier, talked;
+            bool afterRepeats;
             lock (_assistantSync)
             {
+                afterRepeats = talk.Turns.LastOrDefault(t => t != turn && t.Project == turn.Project && t.State == AssistantTurnState.Done)?.AboutRepeats == true;
                 // One stopped while it was being written counts for what it had written.
                 var before = talk.Turns.Where(t => t != turn && t.Question.Length > 0 && t.Project == turn.Project && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0)).ToList();
                 earlier = [.. before.Select(t => new AssistantExchange(t.Question, ToldNow(t))).Where(t => t.Answer.Length > 0).TakeLast(AssistantEarlier)];
                 talked = [.. before.Select(t => new AssistantExchange(t.Question, TalkedNow(t))).Where(t => t.Answer.Length > 0).TakeLast(TalkEarlier)];
             }
             var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Asked, turn.Language, request.Browser);
+            // M7.4 (D270): repeated files are told by the message's words, not by the model. An order to exclude them is Clipper's card at once, without the model.
+            var repeats = turn.Pasted is null && turn.Project is not null ? AssistantRepeatWords.Of(turn.Question, afterRepeats) : AssistantRepeatWords.Ask.None;
+            if (repeats == AssistantRepeatWords.Ask.Order)
+            {
+                outcome = "Repeats";
+                turn.AboutRepeats = true;
+                await ProposeActionsAsync(turn, facts, [new AssistantCommand(AssistantVerbs.ExcludeRepeats, new Dictionary<string, string>(), new HashSet<string>())]).ConfigureAwait(false);
+                return;
+            }
             AssistantReply? reply = null;
             await AsQuestionAsync(async () =>
             {
@@ -443,6 +460,15 @@ public sealed partial class ClipperEngine
                 tokens = decided.PromptTokens;
                 reply = AssistantLanguage.Read(decided.Content, facts.Scene.Language)
                     ?? throw new ClipperException(ErrorCodes.AssistantFailed, "unreadable answer", ClipperException.Arg("reason", "unreadable"));
+                // A question about repeated files is answered from Clipper's comparison, whatever topic the first request chose, and also when it said it cannot:
+                // M8's table knows nothing of repeated files. An action it proposes is left as it is.
+                if (repeats == AssistantRepeatWords.Ask.Question && reply.Kind != AssistantReplyKind.Do)
+                {
+                    reply = reply with { Kind = AssistantReplyKind.About, Topic = AssistantTopics.Repeats, Reason = null, Page = null };
+                    turn.AboutRepeats = true;
+                    // M7.4 (215 A): the answer comes with Clipper's card to exclude what is left over.
+                    turn.Finishing = blocks => WithRepeats(blocks, facts);
+                }
                 token.ThrowIfCancellationRequested();
                 outcome = reply.Kind.ToString();
                 if (reply.Kind == AssistantReplyKind.Do) return;
@@ -529,6 +555,7 @@ public sealed partial class ClipperEngine
 
     void Finish(AssistantAsked turn, List<AssistantPiece> blocks, string told = "", AssistantPlaceDto? go = null)
     {
+        blocks = Finishing(turn, blocks);
         lock (_assistantSync)
         {
             turn.Blocks = blocks;

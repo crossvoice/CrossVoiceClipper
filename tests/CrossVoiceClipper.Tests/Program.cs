@@ -18,6 +18,8 @@ if (args.Length >= 4 && args[0] == "--live-recognition") return LiveRecognition.
 if (args.Length >= 4 && args[0] == "--live-recognition-compare") return LiveRecognition.Compare(args[1], args[2], args[3]);
 if (args.Length >= 2 && args[0] == "--live-fix-copy-identities") return LiveRecognition.FixCopyIdentities(args[1]);
 if (args.Length >= 1 && args[0] == "--live-kernel") return LiveRecognition.Kernel();
+// M7.4: «--live-repeats data evidence expected.json project…» measures the comparison of what is said in the files on a test copy (research/m74-repeats).
+if (args.Length >= 5 && args[0] == "--live-repeats") return LiveRepeats.Run(args[1], args[2], args[3], args[4..]);
 // M5: «--live-duplicate data evidence project [clips]» duplicates a copied project and compares the two.
 if (args.Length >= 4 && args[0] == "--live-duplicate") return LiveDuplicate.Run(args[1], args[2], args[3], args.Contains("clips"));
 // Live qualification of S1's real chain (network, GPU), never part of the normal run.
@@ -128,6 +130,7 @@ AssistantTests.RegisterTalk(runner);
 AssistantTests.RegisterDraft(runner);
 // M5: a project duplicated by parts.
 DuplicateTests.Register(runner);
+RepeatsTests.Register(runner);
 // L1: the Engine and the Host on Windows and Linux.
 PlatformTests.Register(runner);
 // L2: what the Host adds for the web client.

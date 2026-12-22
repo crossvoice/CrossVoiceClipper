@@ -665,11 +665,12 @@ right of every page (D255), that may do everything I can do in Clipper with my p
 | 2 | M7.1 | The guide inside the program, its search, answers with their source, and the assistant's free conversation about Clipper (D262) |
 | 3 | M6.1 | A template from a pasted list, asked for and reviewed in the panel (197 A) |
 | 4 | M7.3 | The assistant looks at my projects by itself to answer whatever I ask, repeated sources included (D268). Tried and not built: its trial did not reach the bars |
-| 5 | M6.2 | Wiki pages and searches for a template, with their own permission (D257) |
+| 5 | M7.4 | Clipper finds the sources that repeat another by what is said in them, shows them in Fuentes, and the assistant answers about them with a card to exclude what is left over (D270) |
+| 6 | M6.2 | Wiki pages and searches for a template, with their own permission (D257) |
 
 Each part opens with its own audit. M1 to M5 come first.
 
-**One candidate, at the end (D263).** After `m8`, M7.1, M6.1 and M6.2 are built one after another with no candidate of their own (M7.3 was tried and not built); each one ends with its
+**One candidate, at the end (D263).** After `m8`, M7.1, M6.1, M7.4 and M6.2 are built one after another with no candidate of their own (M7.3 was tried and not built); each one ends with its
 checks, its measurement and its pages of the guide in both languages (D264), and what only I can judge waits for «The whole assistant», below.
 
 **Before the first part:** a measured `--cache-ram` (study §1.6, in M1's scope; done, D259: 1 GB, to measure again with a chat), and the study's 60 requests (§4.4), widened to the actions D256 adds.
@@ -808,9 +809,41 @@ the database; how many it gets right, how long it takes and what it does when th
 **It ends with** the inherited suite and web checks passing with the new ones, the measurement inside the bars written before it, and the guide's pages in both languages (D264). For the whole assistant: I ask it whatever
 comes to mind about my projects.
 
+#### M7.4 · Repeated sources
+
+Baseline: M6.1's code with M7.3's documents (`fa2620a`). Opens with its own audit. Comes before M6.2 (D270, which replaces D269's last point).
+
+**What it gives:** Clipper finds the files of a project that are the same episode under another name, or hold part of another, by what is said in them, and says how much. Fuentes marks
+them; the assistant answers «which sources are repeated» with Clipper's own list, and proposes on a card excluding the ones left over, with «Deshacer».
+
+**Points to start from:**
+
+- **The comparison of the trial** (`research/m73-lookups`, `compare`; the set-aside `TextRepeats`): runs of five words two files share, over the shorter one's runs; a run more than eight files
+  share counts for none; a file with fewer than 40 runs is not compared. On copies of my projects, copies of one episode share 85–100 %, a short inside an episode 67–99 %, recaps, clip shows
+  and trailers 10–53 %, other episodes 7 % at most.
+- **The rule is Clipper's (D270):** fixed thresholds say «the same» or «inside», set from those figures and checked again on copies, and a fixed rule says which copy is proposed to keep. The
+  model never decides it.
+- **Excluding** is «Excluir del proyecto» (D235), which can be undone and keeps phrases and clips. Never removing a source.
+- **What it cannot compare** is said: files not transcribed yet, and another dubbing.
+- **The assistant** says Clipper's list. If its first request changes (a topic, a verb), M8's 200 requests are run again with both models.
+- **Mockups** only for what no sheet shows: how Fuentes marks a repeat, and the assistant's answer with its card.
+
+**Candidate:** none of its own (D263).
+
+**It ends with** the inherited suite and web checks passing with the new ones, a measurement on copies of The simpsons and Rick and Mory with bars written before it (every real pair found,
+none that is not, and the time), and the guide's pages in both languages (D264). For the whole assistant: I look at my repeated sources in Fuentes and ask the assistant about them.
+
+**Progress (2026-12-22): built,** as Technical Architecture §39 describes, from its [audit](reports/M7.4-AUDIT-20261222.md) and sheets 214 A, 215 A and 216 (D271). What changed from the points above, by the
+[measurement](reports/M7.4-MEASUREMENT-20261222.md):
+
+- **The first request stays as M8 measured it.** A topic and three commands of their own moved its other answers against M8's bars with Qwen4 (a deletion nobody asked for, «resume» for «extract»),
+  and the question they were for still went to «sources». Clipper tells a question or an order about repeated files by its words instead, as it tells the language.
+- **An order to exclude them needs no model:** it is Clipper's card at once.
+- **«Excluir del proyecto» takes a file of its own too** (D271).
+
 #### M6.2 · Wiki pages and searches for a template
 
-Baseline: M6.1's code (M7.3 was not built). The draft of M6.1 takes its text from one wiki page or from a search, with the internet's own permission (D257) and the rules of the
+Baseline: M7.4's code (M7.3 was not built). The draft of M6.1 takes its text from one wiki page or from a search, with the internet's own permission (D257) and the rules of the
 [study](reports/M6-M7-ASSISTANT-STUDY-20261221.md) (§2.4 to §2.8).
 
 **What it gives:** the permission's three modes, apart from the actions' one; a card for each request with its site and its exact words; the sections of a page
@@ -840,5 +873,7 @@ Baseline: M6.2's code.
 - a template from a list of one of my games, corrected in its rows and in words, created, and used in a project: whether the draft saves me work, and whether its Spanish reads well (M6.1);
 - 100 lines with the category that the hand-written template or one written by the model gives them, mixed: whether each category is right (M6.1; the sheet is ready, apart from the repository);
 - a template from a search (M6.2);
-- whatever comes to mind about my projects, with no list of questions, and among them which sources are repeated, excluding one with «Deshacer» (M7.3, only if it is built after all);
+- my repeated sources, as Fuentes marks them and as the assistant tells them, excluding the ones left over from its card and taking one back with «Deshacer»: whether it finds what I know
+  is repeated, and whether the copy it proposes to keep is the one I would keep (M7.4);
+- whatever comes to mind about my projects, with no list of questions (M7.3, only if it is built after all);
 - the playhead that goes with a trimmed edge, in the Library.

@@ -52,6 +52,16 @@ Pega en el cuadro la lista de lo que quieres encontrar en un juego o en una seri
 
 El borrador se guarda: si cierras Clipper, te espera en el asistente. Hay uno a la vez. Mientras el modelo escribe, la extracción se queda en pausa y luego sigue sola.
 
+## Fuentes repetidas
+
+Pregúntale «mírame las fuentes y dime cuáles están repetidas» o «¿tengo algún capítulo dos veces?». Lo que se repite no lo decide el modelo: es la comparación de Clipper de lo que se dice en cada archivo, la misma que ves en **Fuentes** (consulta [Tu primer proyecto](Tu-primer-proyecto#fuentes-repetidas)). El asistente te la cuenta y te enseña una tarjeta con los archivos que sobran:
+
+- Cada archivo lleva su marca, lo que repite y cuánto. Quita la marca de los que quieras conservar y pulsa **Excluir**.
+- La tarjeta de una pregunta siempre espera a que la pulses, aunque esté en **Revisión automática**: solo has preguntado.
+- Si se lo pides («excluye los repetidos», o «exclúyelos» después de la lista), sale la misma tarjeta, y en **Revisión automática** se hace sola, porque se puede deshacer; entonces te dice qué archivos ha excluido. Si solo preguntas qué pasaría al excluirlos, te contesta y la tarjeta espera.
+- **Deshacer** los vuelve a incluir. Excluir no borra nada: sus clips se quedan en la Biblioteca.
+- Te dice también lo que no ha podido comparar: los archivos que aún no tienen nada transcrito. Otro doblaje del mismo capítulo no lo encuentra, porque dice otras palabras.
+
 ## Qué puede hacer sin preguntarte
 
 El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clipper**:

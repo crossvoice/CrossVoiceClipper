@@ -231,11 +231,15 @@ export class AssistantModel {
     this.changed();
   }
 
-  /** The steps left marked, each with its own clips left: the same clip can be on two of them. One with none left is not done. */
+  /** The steps left marked, each with its own clips or files left (M7.4): the same clip can be on two of them. One with none left is not done. */
   marked(card: AssistantCardDto) {
     return card.steps.filter(s => this.isMarked(card, s.id))
-      .map(s => ({ step: s.id, clips: s.clips?.filter(c => this.isMarked(card, clipMark(s.id, c.id))).map(c => c.id) ?? null }))
-      .filter(s => s.clips === null || s.clips.length > 0);
+      .map(s => ({
+        step: s.id,
+        clips: s.clips?.filter(c => this.isMarked(card, clipMark(s.id, c.id))).map(c => c.id) ?? null,
+        files: s.files?.filter(f => this.isMarked(card, clipMark(s.id, f.id))).map(f => f.id) ?? null,
+      }))
+      .filter(s => (s.clips === null || s.clips.length > 0) && (s.files === null || s.files.length > 0));
   }
 
   run(card: AssistantCardDto) { return this.act(() => api.runAssistantCard(this.id, card.id, { steps: this.marked(card) })); }

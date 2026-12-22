@@ -33,7 +33,7 @@ Conviene saber:
 - Clipper copia solo el audio al proyecto. Tus archivos originales nunca se tocan, tampoco al quitar una fuente.
 - Las listas de reproducción, los directos y los vídeos protegidos no se pueden añadir.
 - Si un archivo trae varias pistas de audio (por ejemplo, varios idiomas), Clipper te pregunta cuál tiene las voces que quieres.
-- Un archivo cuyo audio es el mismo que el de una fuente que ya está en el proyecto no se añade otra vez.
+- Un archivo cuyo audio es el mismo que el de una fuente que ya está en el proyecto no se añade otra vez. El mismo capítulo con otro nombre o en otra calidad sí entra: consulta [Fuentes repetidas](#fuentes-repetidas).
 - **Vista previa y tramo**, en el menú **...** de una fuente, te deja escucharla y usar solo una parte.
 - Una carpeta puede tener hasta 1.000 archivos de audio y vídeo, más que una serie entera. Si tiene más, **Añadir fuente** te lo dice: elige una subcarpeta, o añade sus archivos por partes con **Archivos**.
 - Una carpeta de la propia biblioteca de Clipper, como la carpeta de clips de otro proyecto, no puede ser una fuente: Clipper trataría cada clip como un episodio nuevo. Elige la carpeta con los vídeos o audios originales.
@@ -46,6 +46,20 @@ El proyecto guarda su propia copia del audio de cada archivo, así que un archiv
 - **Mantener y no avisar más**: siguen como hasta ahora, sin el aviso.
 - **Excluir del proyecto…**: dejan de prepararse y extraerse, sus voces no cuentan y no se vuelven a copiar si vuelven a la carpeta. Sus frases y clips se guardan, e **Incluir de nuevo** lo deshace.
 - **Quitar del proyecto…**: se borran su copia de audio, sus frases y sus clips, también los publicados, junto con las frases compuestas que usan sus piezas. No se puede deshacer.
+
+### Fuentes repetidas
+
+Clipper reconoce un archivo repetido por su audio solo si es exactamente el mismo. El mismo capítulo puede llegar con otro nombre, en otra calidad, recortado o dentro de otro vídeo, y entonces se prepararía y se extraería dos veces. Por eso, una vez preparados, Clipper compara lo que se dice en los archivos del proyecto:
+
+- Debajo del nombre de un archivo ves lo que repite y cuánto: lo mismo que otro archivo (el mismo capítulo), dentro de otro (una escena o un corto que ya está entero en un capítulo) o que contiene a otro. El porcentaje es la parte de lo que dice el más corto que también dice el otro.
+- La copia que Clipper dejaría fuera lleva **Sobra**, y la que se queda lo dice. Se queda la que tiene más clips publicados; si ninguna tiene, la que dice más (la entera, la que se entiende mejor); y si siguen igual, la primera de la lista.
+- La fila de la carpeta cuenta cuántos sobran. Al desplegarla, el filtro **Repetidos** muestra los archivos que repiten a otro, y la casilla de arriba marca solo los que sobran: luego, **Excluir del proyecto…**.
+- Un archivo o un enlace que añadiste suelto se excluye desde su menú **...** con **Excluir del proyecto…**, y vuelve con **Incluir de nuevo**.
+- Excluir no borra nada: los clips que ese archivo ya dio se quedan en la Biblioteca y se exportan como hasta ahora. Si también quieres quitarlos, usa **Quitar del proyecto…**.
+- Los resúmenes, los recopilatorios y los avances, que solo comparten partes con otros capítulos, no se marcan: no sobran.
+- No se compara un archivo que aún no tiene nada transcrito, ni uno en el que casi no se habla, como una canción. Otro doblaje del mismo capítulo tampoco se encuentra, porque dice otras palabras.
+
+También puedes preguntárselo al asistente: consulta [El asistente](El-asistente#fuentes-repetidas).
 
 ## La preparación empieza sola
 

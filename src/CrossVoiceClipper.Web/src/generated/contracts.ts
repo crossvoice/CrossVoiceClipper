@@ -127,6 +127,12 @@ export interface AssistantFiguresDto {
   links: AssistantLinkDto[];
 }
 
+export interface AssistantFileDto {
+  id: string;
+  name: string;
+  note: AssistantTextDto;
+}
+
 export interface AssistantGuideDto {
   found: boolean;
   links: AssistantGuideLinkDto[];
@@ -168,6 +174,7 @@ export interface AssistantLinkDto {
 export interface AssistantMarkDto {
   step: string;
   clips: string[] | null;
+  files: string[] | null;
 }
 
 export interface AssistantModeRequest {
@@ -244,6 +251,7 @@ export interface AssistantStepDto {
   error: string | null;
   errorArgs: Record<string, string> | null;
   link: AssistantLinkDto | null;
+  files: AssistantFileDto[] | null;
 }
 
 export type AssistantStepState = "Waiting" | "Skipped" | "Running" | "Done" | "Undone" | "Failed" | "Changed";
@@ -913,6 +921,7 @@ export const EventCodes = {
   SourceItemsExcluded: "source.items_excluded",
   SourceItemsIncluded: "source.items_included",
   SourceItemsRemoved: "source.items_removed",
+  SourceRepeatsCompared: "source.repeats_compared",
   LinkToolUpdated: "link.tool_updated",
   LinkToolUpdateFailed: "link.tool_update_failed",
   PreparationDone: "voice.prepared",
@@ -1706,6 +1715,7 @@ export interface ProjectSourcesDto {
   languageModelsReady: boolean;
   blockingCode: string | null;
   blockingArgs: Record<string, string>;
+  repeats: SourceRepeatsDto | null;
 }
 
 export interface ProjectTemplateDto {
@@ -1882,6 +1892,8 @@ export interface SourceItemDto {
   goneKept: boolean;
   excluded: boolean;
   paused: boolean;
+  repeats: SourceRepeatDto[] | null;
+  leftOverFor: string | null;
 }
 
 export type SourceItemState = "Waiting" | "Downloading" | "Copying" | "DetectingLanguage" | "WaitingForModels" | "Ready" | "Failed" | "Duplicate";
@@ -1928,6 +1940,26 @@ export interface SourceRangeDto {
 export interface SourceRangeRequest {
   startMs: number | null;
   endMs: number | null;
+}
+
+export interface SourceRepeatDto {
+  itemId: string;
+  sourceId: string;
+  name: string;
+  kind: SourceRepeatKind;
+  percent: number;
+}
+
+export type SourceRepeatKind = "Same" | "Inside" | "Holds" | "Parts";
+
+export interface SourceRepeatsDto {
+  comparing: boolean;
+  compared: number;
+  notTranscribed: number;
+  littleSaid: number;
+  repeated: number;
+  leftOver: number;
+  languages: string[];
 }
 
 export interface SourceTrackChoice {

@@ -200,6 +200,10 @@ public sealed partial class ClipperEngine
         public string Stamp { get; } = stamp;
         public IReadOnlyList<PhraseRecord> Phrases { get; } = phrases;
         readonly List<(string Key, VoiceMatch?[] Matches)> _matches = [];
+        ulong[]? _runs;
+
+        /// <summary>M7.4: the runs of five words said in the file, worked out once for its phrases (two threads at once work out the same).</summary>
+        public ulong[] Runs => _runs ??= TextRepeats.Runs(Phrases.OrderBy(p => p.StartMs).Select(p => p.Text));
 
         public VoiceMatch?[]? MatchesFor(string key)
         {

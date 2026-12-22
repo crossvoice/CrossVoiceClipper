@@ -58,7 +58,23 @@ public sealed record SourceItemDto(
     // D235: excluded from the project: not prepared, extracted or recognized again, not copied again; its phrases and clips stay.
     bool Excluded = false,
     // M2 (178 B): the project's work is paused and this file was stopped or had not been copied yet («En pausa»).
-    bool Paused = false);
+    bool Paused = false,
+    // M7.4 (D270): the files that say what this one says, the most first, and, when Clipper proposes leaving this one out, the file that stays in its place.
+    IReadOnlyList<SourceRepeatDto>? Repeats = null,
+    Guid? LeftOverFor = null);
+
+/// <summary>M7.4 (D270): what another file is to this one, by what is said in both: the same episode, this one inside the other, the other inside this
+/// one, or some parts in common.</summary>
+public enum SourceRepeatKind { Same, Inside, Holds, Parts }
+
+/// <summary>M7.4: another file that says what this one says. <see cref="Percent"/> is the share of the shorter file's runs of five words that the
+/// longer one says too.</summary>
+public sealed record SourceRepeatDto(Guid ItemId, Guid SourceId, string Name, SourceRepeatKind Kind, int Percent);
+
+/// <summary>M7.4: the comparison of a project's files: whether it is being worked out, how many files were compared, how many could not be (not
+/// transcribed yet, or too little said in them), how many repeat another and how many Clipper proposes to leave out, and the languages of the
+/// compared files when there are several, since another dubbing of the same episode is never found.</summary>
+public sealed record SourceRepeatsDto(bool Comparing, int Compared, int NotTranscribed, int LittleSaid, int Repeated, int LeftOver, IReadOnlyList<string> Languages);
 
 /// <summary>S9 (D129, D131): an audio track of a file as ffprobe reads it. <see cref="Index"/> counts the file's audio tracks
 /// from 0; <see cref="Language"/> is the file's tag (ISO 639-2, such as «eng» or «spa»), null when it names none;
@@ -144,7 +160,9 @@ public sealed record ProjectSourcesDto(
     bool LanguageModelsReady,
     // A page condition (sheet case 7), such as a full disk; null when there is none.
     string? BlockingCode,
-    IReadOnlyDictionary<string, string> BlockingArgs);
+    IReadOnlyDictionary<string, string> BlockingArgs,
+    // M7.4 (D270): the comparison of what is said in the files; null while there is no file to compare.
+    SourceRepeatsDto? Repeats = null);
 
 public sealed record SourceAddRequest(SourceKind Kind, IReadOnlyList<string>? Paths, string? Url, SourceTrackChoice? Track = null);
 

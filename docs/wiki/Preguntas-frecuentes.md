@@ -52,6 +52,10 @@ Sí, una vez que el primer inicio ha descargado y comprobado el motor y los mode
 
 Desinstalar Clipper nunca borra la biblioteca.
 
+## ¿Tengo el mismo capítulo dos veces?
+
+Clipper lo comprueba por ti: compara lo que se dice en los archivos de cada proyecto y marca en **Fuentes** los que son el mismo capítulo con otro nombre o en otra calidad, o los que ya están dentro de otro, con **Sobra** en la copia que conviene dejar fuera. Consulta [Fuentes repetidas](Tu-primer-proyecto#fuentes-repetidas). Otro doblaje del mismo capítulo no lo encuentra: dice otras palabras.
+
 ## ¿Qué licencia tiene?
 
 Clipper es gratuito y de código abierto, con la licencia Apache 2.0: puedes usarlo, copiarlo y modificarlo. Su código fuente está en [GitHub](https://github.com/crossvoice/CrossVoiceClipper). El nombre y el logotipo de CrossVoice no están cubiertos por la licencia. Las licencias de los componentes que incluye o descarga están en «Ajustes» › «Licencias».

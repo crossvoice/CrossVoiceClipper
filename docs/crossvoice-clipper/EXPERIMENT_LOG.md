@@ -10,6 +10,33 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-22 · M7.4: repeated sources, in Fuentes and in the assistant
+
+On M7.3's tree (`fa2620a`), in no candidate (D263). [Audit](reports/M7.4-AUDIT-20261222.md), [measurement](reports/M7.4-MEASUREMENT-20261222.md), [mockups](../design/m74-repeats-20261222/README.md)
+(214 A, 215 A and 216, D271), the method and the bars in `research/m74-repeats`, written before the first run.
+
+- **Built:** the comparison of the runs of five words of every prepared file, behind Fuentes and outside the Engine's lock; Fuentes' rows, «Sobra» and «Repetidos»; excluding a file of
+  its own; the assistant's answer with Clipper's list and its card of the files left over; an order to exclude them without the model.
+- **The comparison on copies of four of my projects:** 29 of 29 copies and 8 of 8 files inside another found, nothing that only looks alike; four more «inside 100 %» pairs in Rick and
+  Mory (a sample and a deleted scene of just over 40 runs, under the trial's 50) that my list lacked and that are real when read; The simpsons' 959 files in 0.55 s behind Fuentes,
+  0.21 s worked out again, a read of Fuentes 1–7 ms more. Two runs, the same result.
+- **The first request:** given a topic and commands of their own, with M8's 200 requests and 17 new ones, Qwen4 took «extraer» for «reanudar» in three requests (3 that would go by
+  themselves, against at most 1) and, in one of two runs, proposed «Volver a extraer toda la Biblioteca» for switching a category back on; the question it was for still went to
+  `sources`. Short runs showed that the choice moves with any change in what it reads, M8's instructions with two more files in the scene included. So the first request is left as M8
+  measured it, and Clipper tells repeats by the message's words.
+- **Going over the changes found ten problems, all corrected:** questions about excluding («what happens if I exclude…», «should I…») and «don't exclude them» taken for orders;
+  ordinary messages («I pressed Extract twice», a duplicated project, repeated characters) taken for questions about repeated files; the card could fail with three copies, and named a
+  file that was itself left over; a question the model said it could not answer got no list; a failed comparison failed the whole answer; one waiting comparison for all projects;
+  an exclusion that failed halfway left no «Deshacer»; an order done by itself did not name the files; an excluded file that failed still offered «Reintentar»; and the card reached the
+  answer a moment after it showed whole. Left as they are: the assistant may work out a comparison while Fuentes' is under way, and a read of Fuentes with repeats opens one more
+  database connection.
+- **Tests:** 7 new C# checks (`RepeatsTests`) and 4 web checks; the suite (502, 7 for the other OS) and the web client's 136 checks pass; the Desktop drawn off screen (`--m74`, and
+  `--d235`, `--m2`, `--m8`, `--m61` again). Under load, the first web check of two parts outlived its one-minute launch address; both pass alone.
+- **Evidence:** `.local/evidence/m74-repeats-20261222/` (run1, run2), `.local/evidence/m74-m8-20261222/` (the first request's runs), `.local/evidence/m74-web-20261221/`,
+  `.local/evidence/m74-desktop-20261221/`.
+- **Limits:** synthetic and copied data only; not tried by hand in a real Clipper, on a project of mine, on a PC at the floor or on Linux; the assistant end to end with the real model
+  not run; the first request's data with repeated files not measured.
+
 ## 2026-12-21 · M7.3: can the model look at my projects by itself? It cannot yet
 
 Before building M7.3 (D268), the real model, outside the program, on copies of four of my projects. [Audit](reports/M7.3-AUDIT-20261221.md), [trial](reports/M7.3-TRIAL-20261221.md),

@@ -52,6 +52,10 @@ Yes, once the first start has downloaded and checked the engine and the models. 
 
 Uninstalling Clipper never deletes the library.
 
+## Do I have the same episode twice?
+
+Clipper checks it for you: it compares what is said in each project's files and marks in **Sources** the ones that are the same episode under another name or in another quality, or that are already inside another, with **Left over** on the copy worth leaving out. See [Repeated sources](Your-first-project#repeated-sources). Another dubbing of the same episode is not found: it says other words.
+
 ## What is the license?
 
 Clipper is free and open source under the Apache License 2.0: you can use, copy and modify it. Its source code is on [GitHub](https://github.com/crossvoice/CrossVoiceClipper). The CrossVoice name and logo are not covered by the license. The licenses of the components it includes or downloads are in «Settings» › «Licenses».

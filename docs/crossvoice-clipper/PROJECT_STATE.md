@@ -1,5 +1,29 @@
 # Project state
 
+## M7.4 · Repeated sources · in no candidate yet · 2026-12-22
+
+On M7.3's tree (`fa2620a`), from sheets 214 A, 215 A and 216 (D270, D271), as Technical Architecture §39 describes. The data formats do not change. The next candidate is the whole
+assistant's (D263).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - Clipper compares what is said in the prepared files of a project, by runs of five words, in the background; a file is «the same» as another or «inside» it, and Clipper chooses
+    which copy stays: the most published clips, then the most clips, then what says the most, then the first in Fuentes (D271);
+  - Fuentes says under each file what it repeats and how much, «Sobra» on the ones left over, «Repetidos» in a folder's filter to pick them, and a file of its own can be excluded too;
+  - the assistant answers a question about them with Clipper's list and a card of the files left over, which waits; an order to exclude them is that card without the model, with
+    «Deshacer»; it says what it could not compare (nothing transcribed yet, another dubbing).
+  - Tests: 7 new C# checks (`RepeatsTests`) and 4 new web checks; the suite passes (502, 7 for the other OS) and so do the web client's 136 checks; the Desktop's screens drawn off
+    screen in both languages (`tools/ui-render --m74`). Going over the changes found ten problems (questions about excluding taken for orders, ordinary questions taken for repeats,
+    a card that could fail with three copies, among them), all corrected ([log](EXPERIMENT_LOG.md), 2026-12-22).
+- **Measured** ([report](reports/M7.4-MEASUREMENT-20261222.md)) on copies of four of my projects: every copy of an episode (29) and every file inside another (8) that I
+  expected, and nothing that only looks alike; four more pairs in Rick and Mory, which my list lacked and are real (a sample and a deleted scene inside their episodes), so one bar is
+  missed by the letter. The comparison of The simpsons' 959 files takes 0.55 s behind Fuentes, and a read of Fuentes 1–7 ms more. Clipper keeps the copy with the most published
+  clips, which in Rick and Mory is the animatic in 10 of 11 episodes.
+- **The first request stays as M8 measured it:** a topic and commands of their own moved Qwen4's other answers against M8's bars, so Clipper tells repeats by the message's words.
+- **Not checked:** by hand in a real Clipper; on a project of mine; on a PC at the floor; the Linux build; the assistant end to end with the real model; whether the copy Clipper keeps is
+  the one I would keep, which waits for the whole assistant.
+- **Limits:** a file with fewer than 40 runs of five words (music, a short clip) is not compared; another dubbing says other words; the comparison is kept in memory and worked out again
+  after starting.
+
 ## M7.3 · The assistant looks for itself · not built: the trial said no · 2026-12-21
 
 D268 asked for an assistant that looks at my projects by itself, as a chat program with tools does. Before building it, the real model was tried outside the program ([trial](reports/M7.3-TRIAL-20261221.md)).
