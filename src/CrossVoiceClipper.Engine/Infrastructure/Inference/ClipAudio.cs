@@ -57,6 +57,9 @@ internal interface IClipAudio
     /// <summary>MossFormer2_SE_48K over a 48 kHz WAV (D103).</summary>
     Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation);
 
+    /// <summary>Loads the cleaning model ahead of a save or a cleaned listen, unless the process is busy with another request.</summary>
+    Task ReadyCleaningAsync(CancellationToken cancellation);
+
     /// <summary>A master from part of a cleaned piece, with fades.</summary>
     Task TrimAsync(string inputWav, long startMs, long lengthMs, string outputWav, long fadeMs, CancellationToken cancellation);
 
@@ -111,6 +114,9 @@ internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host
         await host.RequestAsync(request, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(3), cancellation).ConfigureAwait(false);
         if (!File.Exists(outputWav)) throw new ClipperException(ErrorCodes.ExtractionFailed, $"no cleaned audio at {outputWav}", ClipperException.Arg("reason", "denoise"));
     }
+
+    public Task ReadyCleaningAsync(CancellationToken cancellation) =>
+        host.RequestIfIdleAsync(new JsonObject { ["op"] = "warm", ["model"] = "denoise" }, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(3), cancellation);
 
     public async Task<IReadOnlyList<float[]?>> FingerprintsAsync(IReadOnlyList<string> wavs, CancellationToken cancellation)
     {

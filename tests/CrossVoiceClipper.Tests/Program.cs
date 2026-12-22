@@ -39,6 +39,8 @@ if (args.Length >= 5 && args[0] == "--live-audio") return await LiveAudio.RunAsy
 // s7.1: «--live-reextract store data evidence project» extracts a copied project again, without and with D114.
 if (args.Length >= 5 && args[0] == "--live-reextract") return await LiveReextract.RunAsync(args[1], args[2], args[3], args[4]);
 if (args.Length >= 4 && args[0] == "--live-editing") return await LiveEditing.RunAsync(args[1], args[2], args[3]);
+// «--live-save store data evidence project» measures where a cleaned clip's save spends its time, on a copied project.
+if (args.Length >= 5 && args[0] == "--live-save") return await LiveSave.RunAsync(args[1], args[2], args[3], args[4]);
 // S8: «--live-export store data evidence project» exports a copied project with every profile and the real FFmpeg; with a PNG at the
 // end, its .cvo alone with that cover (D254).
 if (args.Length >= 5 && args[0] == "--live-export") return await LiveExport.RunAsync(args[1], args[2], args[3], args[4], args.Length > 5 ? args[5] : null);

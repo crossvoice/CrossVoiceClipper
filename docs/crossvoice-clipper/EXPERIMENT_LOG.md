@@ -10,6 +10,56 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-22 · The Library's player: a click, a cleaned context and the save's seconds
+
+Reviewing clips in the Library, I found three things in the editor: with «Con contexto», «Escuchar» did not sound with the noise reduction; saving a
+trimmed clip took several seconds; and after a click on the waveform, «Escuchar» played from the clip's start.
+
+- **The build I reviewed with** already had the playhead correction of 2026-12-21: by the assistant's answers in the same diagnostics, it was `m8`. On the tree
+  at `815fbbf` both clients still played the clip as it is from its start after a click (its master whole: the playhead counted only with a draft or with
+  context), and after any play the playhead went back to where that play had started.
+- **Why the context sounded with its noise:** with a draft or with context the editor played the audio copy as it is; only the save cleaned.
+- **Where the save's seconds went** (`--live-save`, on a copy of one of my projects with 40 cleaned clips and a model store of its own, the RTX 5090 idle):
+  the first save 11.0 s, the inference process starting with PyTorch's files not yet in the PC's memory and the cleaning model loading; 2.5 s after the
+  process had been released (3 minutes without a request); 0.29 s with it running: the cut 44 ms, the cleaning about 100 ms, the trim 50 ms, the database
+  about 25 ms. Cleaning by length with the model loaded: 5 s in 86 ms, 20 s in 105 ms, 70 s in 345 ms.
+- **What changed:** D280 and D281 (Technical Architecture §13). In the inference process, `denoise` cleans up to 32 s in
+  one pass, as before, and longer audio in overlapping windows; `warm` loads a model and runs it once on a second of test audio. A first `warm` that only
+  loaded the model left the first real cleaning about 2 s slower than the next ones (2.6 s for the first save after it), so it runs the model once too.
+- **Checks, written first, failed on the code as it was:** the Desktop's off-screen check (`ui-render --s7`) found 10 problems, 5 in each language: the clip
+  as it is played from 0 after a click at 500 ms, the playhead back at the click instead of the trim's start (twice), the next «Escuchar» from the click,
+  and a cleaned clip's context asked from the copy as it is. The new web check failed in both languages at its first step, no request to ready the cleaning;
+  with that step left out, it failed at the click (the master asked from 0 after a click at 1,161 ms). The Engine's two new checks could not build: the calls
+  they test did not exist yet. With the change: the Desktop's check finds nothing in either language, the Library's 8 web checks pass (the earlier ones with a
+  cleaned clip in their scenario now), and so do the Engine's 19 editing checks. The whole suite passes (518, 7 for the other OS), and so do the web client's
+  142 checks; two of Voces first failed because the moment's video, which Git does not keep, was missing in this folder, and pass with it.
+- **Before and after, paired:** the code as it was and as it is, one after the other on the same copy, twice, with the card shared with another measurement's
+  language model (78–99 % busy, so slower than idle):
+
+  | Save of a trimmed cleaned clip | Before | After |
+  | --- | --- | --- |
+  | With the model loaded | 0.34 s, 0.31 s | 0.25 s, 0.34 s |
+  | Nothing ready, after the process was released | 2.65 s, 2.66 s | 2.43 s, 2.58 s (unchanged: what the editor now avoids) |
+  | The editor shows the clip, the save comes after its cleaning is ready | — | 0.39 s, 0.34 s (the readying took 2.7 s, 2.6 s, while I look) |
+  | Saved 3 s after the clip was shown, the process released | — | 0.65 s, 0.33 s |
+  | Saved 1 s after the clip was shown, the process released | — | 2.32 s, 1.56 s |
+
+  Hearing a cleaned clip with its context (5 s before it to 5 s after it), from «Escuchar» to the sound: 0.33 s and 0.29 s (medians of 5) with the model
+  loaded, 3.1 s and 2.4 s with nothing ready.
+- **After, with the card idle** (the processor busy with the suite meanwhile): the save after its cleaning was ready 0.27 s (the first readying 5.3 s, while I
+  look); saved 3 s after the clip was shown, the process released, 0.41 s, and 1 s after, 1.43 s; a cleaned context sounding 0.25 s after «Escuchar»
+  (median of 5); cleaning 70 s, in three windows now, 389 ms against 345 ms in one pass before.
+- **Heard is saved:** the clip's own span heard cleaned and the master its save wrote: 347,952 samples, none different.
+- **A click by the trim's start took the edge:** putting the playhead at the trim's start was hard, since any press within 9 px of an edge or a cut mark
+  started a drag of it, even with no movement, in both clients (the Desktop's `Waveform`, the web client's `ClipWave`). Now a press there drags only from
+  4 px, and a press let go before that puts the playhead on the edge or mark. Checks written first: the Desktop's off-screen check found 8 problems, 4 in
+  each language (a click 3 px inside the start edge, the same with 2 px of movement, the end edge, a cut mark), and the web check failed in both languages
+  (the playhead left at 1,070 ms after a click on the start edge at 0); with the change the Desktop's checks find nothing, the Library's 10 web checks pass,
+  and so do the Compositor's, Fuentes' and the grid's 22 and the Desktop's `--s4` and `--player` renders, which draw the same waveform.
+- **Evidence:** `.local/evidence/library-player-20261222/` (the measurements, the off-screen checks before and after, the web runs).
+- **Limits:** not tried by hand; the Linux build not run; a PC at the floor, with its 8 GB card, not tried with the cleaning model kept loaded while
+  reviewing; the 11 s first start could not be made again on purpose; the paired runs were on a busy card.
+
 ## 2026-12-22 · Voces: what my answers already say (D278, D279)
 
 - **What was tested:** the order of «Muestras por asignar» and of a character's suggestions, on copies of «The simpsons» (956 files, 241

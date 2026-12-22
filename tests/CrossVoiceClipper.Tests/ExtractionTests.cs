@@ -116,6 +116,10 @@ static class ExtractionTests
         public bool Ready { get; set; } = true;
         public int Denoised;
         public float[]? CleanedVoice { get; set; }
+        /// <summary>Each raw cut asked for, as (start, length) in milliseconds.</summary>
+        public readonly List<(long StartMs, long LengthMs)> RawCuts = [];
+        /// <summary>How many times the cleaning was made ready ahead of a save or a cleaned listen.</summary>
+        public int Readied;
 
         public static void WriteWav(string path, long lengthMs, double amplitude = 1000)
         {
@@ -148,7 +152,14 @@ static class ExtractionTests
 
         public Task CutRawAsync(string flac, long startMs, long lengthMs, string outputWav, CancellationToken cancellation)
         {
+            lock (RawCuts) RawCuts.Add((startMs, lengthMs));
             WriteWav(outputWav, lengthMs);
+            return Task.CompletedTask;
+        }
+
+        public Task ReadyCleaningAsync(CancellationToken cancellation)
+        {
+            Interlocked.Increment(ref Readied);
             return Task.CompletedTask;
         }
 

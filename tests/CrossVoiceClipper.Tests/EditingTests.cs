@@ -88,6 +88,53 @@ static class EditingTests
             Assert.True(grown.Library.Clips.Single(c => c.Id == grown.Produced.Single()).DurationMs == follow.EndMs - Math.Max(0, follow.StartMs - 3000), "lengthened");
         });
 
+        t.Add("editing: a cleaned clip is heard with its context cleaned as its save cleans it, in one piece; a clip not cleaned is heard as the copy is", () =>
+        {
+            using var s = new Setup(new ExtractionTests.FakeSounds((4, 8, "music", 0.6f)));
+            s.MandoWithReferences("ep1", [new Line(5, 7, "Follow me now", "Mando")]);
+            s.Audio.CleanedVoice = VoiceTests.FakePreparer.Voice("Mando", 50);
+            s.Engine.StartExtraction(s.Project);
+            s.WaitDone();
+            var clips = s.Engine.GetClips(s.Project).Clips;
+            var follow = clips.Single(c => c.CategoryId == "follow");
+            Assert.True(follow.Cleaned, "cleaned at extraction");
+            var denoised = s.Audio.Denoised;
+            // From 3 s before the clip, 40 s: more than a raw piece of the copy (30 s), and still one piece.
+            var from = follow.StartMs - 3000;
+            var pcm = s.Engine.GetAudioAsync(s.Project, follow.ItemId, from, 40_000, CancellationToken.None, clean: true).GetAwaiter().GetResult();
+            Assert.Equal(denoised + 1, s.Audio.Denoised, "cleaned once");
+            Assert.Equal(40_000 * 96, pcm.Length, "the whole stretch in one piece");
+            Assert.True(s.Audio.RawCuts[^1] == (from - ExtractionRules.CleanContextMs, 40_000 + 2 * ExtractionRules.CleanContextMs),
+                $"cut with the save's half second on each side: {s.Audio.RawCuts[^1]}");
+            var copy = s.Engine.GetAudioAsync(s.Project, follow.ItemId, from, 10_000, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.True(copy.Length == 10_000 * 96 && !copy.AsSpan().SequenceEqual(pcm.AsSpan(0, copy.Length)), "the cleaned audio, not the copy as it is");
+            Assert.Equal(denoised + 1, s.Audio.Denoised, "the copy as it is is not cleaned");
+            // At the start of the file there is no half second before it.
+            s.Engine.GetAudioAsync(s.Project, follow.ItemId, 200, 3000, CancellationToken.None, clean: true).GetAwaiter().GetResult();
+            Assert.True(s.Audio.RawCuts[^1] == (0, 3000 + 200 + ExtractionRules.CleanContextMs), $"from the file's start: {s.Audio.RawCuts[^1]}");
+            // Without the audio work it says so, as a save does.
+            s.Audio.Ready = false;
+            ExpectCode(() => s.Engine.GetAudioAsync(s.Project, follow.ItemId, from, 5000, CancellationToken.None, clean: true).GetAwaiter().GetResult(),
+                ErrorCodes.ModelsNotReady, "cleaning without the audio work");
+            Assert.Equal(denoised + 2, s.Audio.Denoised, "nothing cleaned without it");
+        });
+
+        t.Add("editing: the cleaning is made ready while a cleaned clip is shown, so its save does not wait for it to start; never without the audio work", () =>
+        {
+            var (s, _, _) = Extracted();
+            using var _s = s;
+            // Not while the queue still works (it keeps the process busy): once it has finished.
+            s.WaitUntil(() =>
+            {
+                s.Engine.ReadyCleaningAsync(CancellationToken.None).GetAwaiter().GetResult();
+                return s.Audio.Readied > 0;
+            }, "made ready once the queue is idle");
+            Assert.Equal(1, s.Audio.Readied, "made ready once");
+            s.Audio.Ready = false;
+            s.Engine.ReadyCleaningAsync(CancellationToken.None).GetAwaiter().GetResult();
+            Assert.Equal(1, s.Audio.Readied, "not without the audio work");
+        });
+
         t.Add("editing: splitting gives fragments with their own words, character and category, and undo joins them again", () =>
         {
             var (s, _, mando) = Extracted();

@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.42"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277"
+version: "0.43"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281"
 date: "2026-11-18"
 ---
 
@@ -210,7 +210,10 @@ project:
    clip is edited there, as in the prototype, with no separate review screen (D37, D106):
    listen with context, approve, reject, trim, split, join, re-categorize and undo.
    - Listening with context opens 5 s on each side, and 5 s more at a time up to 30 s; a clip can be
-     lengthened into it within the duration limit (D112).
+     lengthened into it within the duration limit (D112). A cleaned clip is heard cleaned with its context
+     and its draft, as it will be saved (D281).
+   - «Escuchar» starts where I click on the waveform, and the time after that at the trim's start
+     (D280).
    - A rejected clip waits in «Rechazados», can be recovered, is never exported and never comes back
      with an extraction (D108). What the user approved, edited or rejected is never changed by an
      extraction or a reclassification (D112).

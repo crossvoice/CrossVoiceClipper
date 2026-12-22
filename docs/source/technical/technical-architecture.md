@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.73"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279)"
+version: "0.74"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281)"
 date: "2026-11-18"
 ---
 
@@ -1054,15 +1054,23 @@ What slice S7 builds (D106, D108–D112), on S5's Library (§12). The behavior i
   `recover` and `undo` are their own calls; «Rechazar» rejects the clip as it is stored, so a draft is dropped.
 - **Audio.** A save that changes the audio cuts each fragment again from the project's audio copy (D76) with
   the 10 ms fades (§12); a clip that was cleaned is cut with 0.5 s of context, cleaned by `denoise` and
-  trimmed, as at extraction (D103), so a trim or split of a cleaned clip takes a few seconds on the graphics
-  card. Its id comes from its new span (`ExtractionRules.ClipId`), so the master file is new. Texts come from
+  trimmed, as at extraction (D103), on the graphics card. Its id comes from its new span (`ExtractionRules.ClipId`), so the master file is new. Texts come from
   the words of the file that fall inside each fragment (`phrases.words`, so a clip lengthened into its context
   gains the words there); a special sound keeps no text. A text that did not change keeps its translation and a
   join puts both translations together; any other translation is cleared and made by the queue's idle
   translation (§12) the next time the queue runs, so an edit never loads the language model by itself. The audio
   work must be ready, as for extraction (`models.not_ready` otherwise). Measured on a copy of my project
   (707 clips): a trim of an uncleaned clip about 130 ms; of a cleaned one 3.3 s the first time (the inference
-  process starts) and about 0.2 s afterwards.
+  process starts) and about 0.2 s afterwards. Measured again on 2026-12-22 on a copy of another project (40 cleaned
+  clips): the cut, the cleaning and the trim take about 0.3 s together, and the seconds before them are the inference
+  process starting with PyTorch and the cleaning model (2.5 s, 11 s when PyTorch's files are not in the PC's memory).
+  So the cleaning is made ready while I look at a cleaned clip (D281): when the editor shows one
+  (not rejected, not composed), the client calls `POST /clips/cleaning`, and the Engine loads the cleaning model and
+  runs it once on a second of test audio (`warm` in the inference process; that first pass also sets up the card's
+  kernels), unless the queue or a preparation is running or another request holds the process
+  (`InferenceHost.RequestIfIdleAsync`), so it never waits behind nor interrupts their work. Each clip shown puts off
+  the process's release (§12) while I review; the model holds about 0.25 GB of the card (its peak in the engine
+  check) besides PyTorch's own. A failure is left for the save to report.
 - **History and undo (D112 point 10).** Each stored decision is one row of `clip_edits` (per file, cascading
   with it): its kind, the full rows it replaced (JSON) and the ids it produced. Replaced masters move to
   `clips\history\<edit>\`. «Deshacer» on a clip undoes the latest edit that produced it: its products go
@@ -1132,12 +1140,29 @@ What slice S7 builds (D106, D108–D112), on S5's Library (§12). The behavior i
   (D109's dialog). Moving between clips stays fast: the master's waveform is read straight from its WAV and
   cached, the next clips' waveforms are read ahead, context is decoded only when shown, and a save applies the
   clips it returns without waiting for a refresh. Measured through the pipe on my 707 clips: choosing a
-  clip about 2 ms, the Library about 33 ms, 13 s of context 38 ms, approving 80 ms, undoing 51 ms. «Escuchar» plays
-  the master while the clip is as stored; with a draft or with context it plays the audio copy from the playhead
-  to the clip's end, or to the end of what is shown when the playhead is past the clip. The playhead goes with the
-  edges: at the clip's start it stays at the start when that edge moves, and one that an edge leaves outside goes back
-  to the start; one put outside on purpose, to hear the context, stays. An end moved while the clip sounds is where it
-  stops. The table drops 62 A's source and duration columns, which move to the editor's heading (71 A). Switching tabs keeps a
+  clip about 2 ms, the Library about 33 ms, 13 s of context 38 ms, approving 80 ms, undoing 51 ms. «Escuchar» starts
+  where the playhead is drawn: where a click on the waveform put it, or the trim's start (D280). It
+  plays the master while the clip is as stored, from the playhead; with a draft or with context it plays the audio
+  copy from the playhead to the clip's end, or to the end of what is shown when the playhead is past the clip. When
+  it ends or is stopped, the playhead goes back to the trim's start, where the next «Escuchar» starts unless a click
+  puts it elsewhere; «Dividir aquí» cuts at the playhead, so a cut after listening needs a click again. A press on a trim
+  edge or a cut mark (within 9 px of it) moves it only once the pointer has moved 4 px, Windows' own drag distance, in
+  both clients; let go before that, it is a click that puts the playhead on that edge or mark, so a click on the start
+  edge puts it exactly at the trim's start, and nothing is trimmed. The playhead
+  goes with the edges: at the clip's start it stays at the start when that edge moves, and one that an edge leaves
+  outside goes back to the start; one put outside on purpose, to hear the context, stays until it is played. An end
+  moved while the clip sounds is where it stops. A cleaned clip's draft and context are heard as its save will clean
+  them (D281; a clip is cleaned when it or the clip joined to it was): the client asks once for the
+  whole stretch from the playhead, `GET …/sources/items/{iid}/audio?clean=true`, up to two minutes in one piece, and
+  plays it in the player's pieces, so no seam between two cleanings is heard; the Engine cuts and cleans it with the
+  save's own steps (`CutMasterAsync`: 0.5 s more on each side, `denoise`, the stretch trimmed with the master's 10 ms
+  fades). Heard from the trim's start, where the playhead goes after each play, the clip is the master its save writes,
+  sample for sample (measured); from elsewhere its cleaning starts half a second before that point, so it is nearly the
+  same, and a split is saved as fragments cleaned one by one. `denoise` cleans up
+  to 32 s in one pass, as before, so every clip is cleaned as at extraction; longer audio in 32 s windows that
+  overlap by 1 s, crossfaded there. A clip that was not cleaned is heard from the copy as it is, as it is saved; the
+  waveform still shows the copy as it is. The Composer's «Con contexto» only draws its waveform, and its ▶ plays the
+  montage, cleaned as it is stored (D222). The table drops 62 A's source and duration columns, which move to the editor's heading (71 A). Switching tabs keeps a
   draft; leaving the project or closing the Clipper with one asks first. The divider's position is kept in
   `desktop.json` in the data folder. The Extraction list scrolls to keep the running file in view until the user
   scrolls it, and the Projects card counts voices.
@@ -1721,7 +1746,8 @@ What slice L3.5 builds (D164), from the [L3.5 audit](../../crossvoice-clipper/re
   the pointer captured while dragging; a right click on a cut mark removes it, and the browser's menu is kept from that spot only. Peaks come
   from the master while the view is the clip as it was, otherwise from the audio copy in pieces of at most 30 s; they are cached by key and
   the next two clips' masters are read ahead. One clip plays at a time with L3.2's player: a master from the table, the copy for a draft or
-  with context.
+  with context, from the playhead and cleaned for a cleaned clip, as §13 says. A press on an edge or a mark drags it from 4 px; less is a
+  click that puts the playhead on it (§13).
 - **Decisions** are the Desktop's: one call each; a pending clip approved or rejected moves on to the next clip of the list, any other
   decision shows the first clip it produced; a failure stays at the action with «Reintentar» (a rejection or an undo repeats itself) and
   «Descartar los cambios». **Another tab** of the same project follows through `clips.changed`; since the Engine only refuses a clip that

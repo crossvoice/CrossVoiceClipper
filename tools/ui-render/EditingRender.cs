@@ -62,22 +62,79 @@ sealed partial class Renderer
     async Task CheckPlayheadAsync(LibraryViewModel library, ClipDetail detail, string language)
     {
         void Check(bool right, string what) { if (!right) _problems.Add($"playhead ({language}): {what}"); }
+        // The copy as it is, and the copy cleaned as a save cleans the clip: where each was asked from.
         var asked = new List<long>();
+        var cleaned = new List<(long Start, long Length)>();
         var copy = library.CopyAudio;
+        var clean = library.CleanAudio;
         library.CopyAudio = (_, start, length, _) =>
         {
             lock (asked) asked.Add(start);
             return Task.FromResult(new byte[length * PcmPlayer.Rate / 1000 * 2]);
         };
+        library.CleanAudio = (_, start, length, _) =>
+        {
+            lock (asked) cleaned.Add((start, length));
+            return Task.FromResult(new byte[length * PcmPlayer.Rate / 1000 * 2]);
+        };
         async Task<long> ListenAsync()
         {
-            lock (asked) asked.Clear();
+            lock (asked)
+            {
+                asked.Clear();
+                cleaned.Clear();
+            }
+            var at = detail.Position;
             detail.PlayCommand.Execute(null);
-            for (var i = 0; i < 40 && detail.Position <= detail.RangeStart; i++) await Settle(25);
-            lock (asked) return asked.Count > 0 ? asked[0] : -1;
+            // Until it was asked for and the playhead moved (a short stretch may end first: then a second at most).
+            for (var i = 0; i < 40; i++)
+            {
+                bool any;
+                lock (asked) any = asked.Count > 0 || cleaned.Count > 0;
+                if (any && detail.Position > at) break;
+                await Settle(25);
+            }
+            lock (asked) return cleaned.Count > 0 ? cleaned[0].Start : asked.Count > 0 ? asked[0] : -1;
+        }
+        async Task StopAsync()
+        {
+            if (detail.IsPlaying) detail.StopCommand.Execute(null);
+            for (var i = 0; i < 40 && detail.IsPlaying; i++) await Settle(25);
         }
         detail.IsClipView = true;
         await Settle(300);
+        Check(detail.Row.Dto.Cleaned, "the clip of this check is not a cleaned one");
+
+        // The clip as it is: a click is where «Escuchar» starts its master, and once it has played the playhead is back at the trim's
+        // start, where the next one starts (my rule of 2026-12-22).
+        var heard = new List<long>();
+        var master = library.AudioSource;
+        library.AudioSource = (_, start, length, _) =>
+        {
+            lock (heard) heard.Add(start);
+            return Task.FromResult(new byte[length * PcmPlayer.Rate / 1000 * 2]);
+        };
+        async Task<long> MasterAsync()
+        {
+            lock (heard) heard.Clear();
+            detail.PlayCommand.Execute(null);
+            for (var i = 0; i < 40; i++)
+            {
+                lock (heard) if (heard.Count > 0) break;
+                await Settle(25);
+            }
+            lock (heard) return heard.Count > 0 ? heard[0] : -1;
+        }
+        detail.Position = 500;
+        var started = await MasterAsync();
+        Check(started == 500, $"the clip as it is, clicked at 500, was played from {started}");
+        await StopAsync();
+        Check(detail.Position == detail.RangeStart, $"at {detail.Position} after playing from a click, not back at the trim's start {detail.RangeStart}");
+        started = await MasterAsync();
+        Check(started == 0, $"the next «Escuchar» played the clip from {started}, not from its start");
+        await StopAsync();
+        library.AudioSource = master;
+
         detail.RangeStart = 200;
         Check(detail.Position == 200, $"at {detail.Position} after the start moved to 200");
         detail.Position = 500;
@@ -112,17 +169,90 @@ sealed partial class Renderer
         Check(left > 700 && watch.ElapsedMilliseconds < left - 200, $"the end moved while it sounds stopped it after {watch.ElapsedMilliseconds} ms of {left}");
         Check(detail.Position == 800, $"at {detail.Position} after the moved end, not back at 800");
 
-        // Put outside on purpose, to hear the context before the clip, it stays.
+        // A click inside the trimmed clip: «Escuchar» starts there; once it has played, the playhead is back at the trim's start.
+        var inside = detail.RangeStart + (detail.RangeEnd - detail.RangeStart) / 2;
+        detail.Position = inside;
+        from = await ListenAsync();
+        Check(from == detail.ViewStart + inside, $"clicked at {inside}, «Escuchar» asked for {from - detail.ViewStart}");
+        await StopAsync();
+        Check(detail.Position == detail.RangeStart, $"at {detail.Position} after playing from a click, not back at the trim's start {detail.RangeStart}");
+        from = await ListenAsync();
+        Check(from == detail.ViewStart + detail.RangeStart, $"the next «Escuchar» asked for {from - detail.ViewStart}, not for the trim's start {detail.RangeStart}");
+        await StopAsync();
+
+        // Put outside on purpose, to hear the context before the clip, it stays; «Escuchar» starts there, the clip cleaned with its context
+        // as its save cleans it, never the copy as it is; then the playhead is back at the trim's start.
         detail.IsContextView = true;
         await Settle(300);
         detail.Position = 100;
         detail.RangeStart += 100;
         Check(detail.Position == 100, $"at {detail.Position}, put at 100 in the context");
+        from = await ListenAsync();
+        List<long> raw;
+        List<(long Start, long Length)> pieces;
+        lock (asked) (raw, pieces) = ([.. asked], [.. cleaned]);
+        Check(from == detail.ViewStart + 100, $"put at 100 in the context, «Escuchar» asked for {from - detail.ViewStart}");
+        await StopAsync();
+        Check(detail.Position == detail.RangeStart, $"at {detail.Position} after playing the context, not back at the trim's start {detail.RangeStart}");
+        Check(raw.Count == 0, $"a cleaned clip with its context played the copy as it is from {string.Join(", ", raw.Select(r => r - detail.ViewStart))}");
+        Check(pieces.Count == 1 && pieces[0].Length == detail.RangeEnd - 100,
+            $"the cleaned context was asked as {string.Join(", ", pieces.Select(p => $"{p.Start - detail.ViewStart}+{p.Length}"))}, not once from 100 to the clip's end {detail.RangeEnd}");
         detail.IsClipView = true;
         detail.DiscardCommand.Execute(null);
         library.CopyAudio = copy;
+        library.CleanAudio = clean;
         await Settle(300);
         Check(detail.Position == 0, $"at {detail.Position} after «Descartar los cambios»");
+    }
+
+    /// <summary>A press on a trim edge or a cut mark let go without dragging is a click: the playhead goes onto that edge or mark and nothing is
+    /// trimmed; a drag of 4 px or more moves it (2026-12-22: the playhead could hardly be put at the trim's start, a click there took the edge).</summary>
+    async Task CheckEdgeClickAsync(ClipDetail detail, string language)
+    {
+        void Check(bool right, string what) { if (!right) _problems.Add($"edge click ({language}): {what}"); }
+        detail.IsClipView = true;
+        await Settle(300);
+        var wave = Find<CrossVoiceClipper.Desktop.Ui.Waveform>(_host, w => w.IsVisible && System.Windows.Automation.AutomationProperties.GetAutomationId(w) == "EditorWaveform");
+        if (wave is null || wave.ActualWidth <= 0 || wave.Duration <= 0)
+        {
+            Check(false, "no editor waveform laid out");
+            return;
+        }
+        double X(long ms) => wave.ActualWidth * ms / wave.Duration;
+        void Press(double x, double moved = 0)
+        {
+            wave.PointerPressed(x);
+            if (moved != 0) wave.PointerMoved(x + moved);
+            wave.PointerReleased();
+        }
+        var middle = (detail.RangeStart + detail.RangeEnd) / 2;
+        Press(X(middle));
+        Check(Math.Abs(detail.Position - middle) <= 5, $"a click in the middle put the playhead at {detail.Position}, not at {middle}");
+        var start = detail.RangeStart;
+        Press(X(start) + 3);
+        Check(detail.Position == start && detail.RangeStart == start && !detail.Dirty,
+            $"a click 3 px inside the start edge left the playhead at {detail.Position} and the start at {detail.RangeStart}, not both at {start}");
+        Press(X(middle));
+        Press(X(start) + 3, moved: 2);
+        Check(detail.Position == start && detail.RangeStart == start && !detail.Dirty,
+            $"a press on the start edge moved 2 px left the playhead at {detail.Position} and the start at {detail.RangeStart}");
+        Press(X(detail.RangeEnd) - 3);
+        Check(detail.Position == detail.RangeEnd && !detail.Dirty, $"a click 3 px inside the end edge left the playhead at {detail.Position}, not at {detail.RangeEnd}");
+        Press(X(start) + 3, moved: 30);
+        Check(detail.RangeStart > start && detail.Dirty, $"dragging the start edge 30 px left it at {detail.RangeStart}");
+        detail.DiscardCommand.Execute(null);
+        await Settle(200);
+        // A cut mark: a click on it puts the playhead there; it stays where it is.
+        detail.Position = middle;
+        detail.SplitCommand.Execute(null);
+        await Settle(200);
+        var cut = detail.CutMarks.FirstOrDefault(-1);
+        Press(X(start) + 40);
+        Press(X(cut) + 2);
+        Check(cut > 0 && detail.Position == cut && detail.CutMarks.SequenceEqual([cut]),
+            $"a click on the cut mark at {cut} left the playhead at {detail.Position} and the marks at {string.Join(",", detail.CutMarks)}");
+        detail.DiscardCommand.Execute(null);
+        await Settle(200);
     }
 
     async Task ShootEditorAsync(string language, Guid id)
@@ -194,6 +324,7 @@ sealed partial class Renderer
         await Settle(300);
 
         await CheckPlayheadAsync(library, drafted, language);
+        await CheckEdgeClickAsync(drafted, language);
 
         // Review 3: a laugh whose character is only proposed asks for it before approving (D102).
         library.Selected = library.Rows.First(r => r.Dto.Kind == ClipKind.Sound && r.Dto.VoiceProposed);

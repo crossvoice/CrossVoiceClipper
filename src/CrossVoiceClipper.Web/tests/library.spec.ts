@@ -307,6 +307,127 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
+  test(`library (${language}): «Escuchar» from a click, then from the trim's start; a cleaned clip heard cleaned with its context`, async ({ page }) => {
+    const clipper = await startClipper('library', language);
+    try {
+      // A cleaned clip in the editor has its cleaning made ready at once, so its save does not wait for it to start.
+      const ready = page.waitForRequest(r => r.method() === 'POST' && /\/clips\/cleaning$/.test(new URL(r.url()).pathname));
+      await page.goto(clipper.launch);
+      await openLibrary(page);
+      await choose(page, 'Follow me now');
+      await ready;
+      const wave = page.getByTestId('EditorWaveform');
+      const at = async (name: 'position' | 'start' | 'end') => Math.round(Number(await wave.getAttribute(`data-${name}`)));
+      const asked = (pattern: RegExp) => page.waitForRequest(r => pattern.test(r.url()));
+      const ended = () => expect(page.getByTestId('ClipDetailPlay')).not.toHaveClass(/on/, { timeout: 15_000 });
+
+      // The clip as it is: a click on the waveform is where «Escuchar» starts the clip...
+      const point = await waveX(page, (await at('end')) * 0.6);
+      await page.mouse.click(point.x, point.y);
+      const clicked = await at('position');
+      expect(clicked).toBeGreaterThan(300);
+      const master = asked(/\/clips\/[^/]+\/audio\?start=/);
+      await page.getByTestId('EditorListen').click();
+      expect(Math.abs(Number(new URL((await master).url()).searchParams.get('start')) - clicked)).toBeLessThanOrEqual(1);
+      // ...and once it has played, the playhead is back at the trim's start, where the next «Escuchar» starts.
+      await ended();
+      expect(await at('position')).toBe(await at('start'));
+      const again = asked(/\/clips\/[^/]+\/audio\?start=/);
+      await page.getByTestId('EditorListen').click();
+      expect(Number(new URL((await again).url()).searchParams.get('start'))).toBe(0);
+      await ended();
+
+      // With context: a click before the clip starts there, and the clip is cleaned with its context as its save cleans it, in one
+      // piece up to the clip's end; then the playhead is back at the trim's start.
+      const clipLength = Number(await wave.getAttribute('data-duration'));
+      await page.getByTestId('EditorContextView').click();
+      await expect.poll(async () => Number(await wave.getAttribute('data-duration'))).toBeGreaterThan(clipLength + 5000);
+      const before = await waveX(page, (await at('start')) / 2);
+      await page.mouse.click(before.x, before.y);
+      const put = await at('position');
+      expect(put).toBeLessThan(await at('start'));
+      const context = asked(/\/sources\/items\/[^/]+\/audio\?start=/);
+      await page.getByTestId('EditorListen').click();
+      const cleaned = new URL((await context).url());
+      expect(cleaned.searchParams.get('clean')).toBe('true');
+      expect(Math.abs(Number(cleaned.searchParams.get('length')) - ((await at('end')) - put))).toBeLessThanOrEqual(1);
+      await page.getByTestId('EditorListen').click();
+      await ended();
+      expect(await at('position')).toBe(await at('start'));
+
+      // A clip that was not cleaned is heard from the copy as it is.
+      await choose(page, 'Thanks for the help friend');
+      await page.getByTestId('EditorContextView').click();
+      await expect.poll(async () => Number(await wave.getAttribute('data-duration'))).toBeGreaterThan(5000);
+      const raw = asked(/\/sources\/items\/[^/]+\/audio\?start=/);
+      await page.getByTestId('EditorListen').click();
+      expect(new URL((await raw).url()).searchParams.get('clean')).toBeNull();
+      await page.getByTestId('EditorListen').click();
+    } finally {
+      await clipper.stop();
+    }
+  });
+
+  test(`library (${language}): a click on a trim edge or a cut mark puts the playhead on it; only a drag of 4 px or more trims`, async ({ page }) => {
+    const clipper = await startClipper('library', language);
+    try {
+      await page.goto(clipper.launch);
+      await openLibrary(page);
+      await choose(page, 'Thanks for the help friend');
+      const wave = page.getByTestId('EditorWaveform');
+      const at = async (name: 'position' | 'start' | 'end') => Math.round(Number(await wave.getAttribute(`data-${name}`)));
+      await expect(wave).not.toHaveAttribute('data-peaks', '0');
+      const press = async (point: { x: number; y: number }, moved = 0) => {
+        await page.mouse.move(point.x, point.y);
+        await page.mouse.down();
+        if (moved !== 0) await page.mouse.move(point.x + moved, point.y);
+        await page.mouse.up();
+      };
+      const start = await at('start');
+      const end = await at('end');
+      const middle = Math.round((start + end) / 2);
+      const edge = await waveX(page, 'start');
+
+      // A click 3 px inside the start edge puts the playhead on the trim's start, and trims nothing.
+      await press(await waveX(page, middle));
+      expect(Math.abs(await at('position') - middle)).toBeLessThanOrEqual(20);
+      await press({ x: edge.x + 3, y: edge.y });
+      expect(await at('position')).toBe(start);
+      expect(await at('start')).toBe(start);
+      await expect(page.getByTestId('EditorMain')).toBeDisabled();
+      // A hand that moves 2 px while it presses is still a click.
+      await press(await waveX(page, middle));
+      await press({ x: edge.x + 3, y: edge.y }, 2);
+      expect(await at('position')).toBe(start);
+      expect(await at('start')).toBe(start);
+      // The end edge too.
+      const tail = await waveX(page, 'end');
+      await press({ x: tail.x - 3, y: tail.y });
+      expect(await at('position')).toBe(end);
+      await expect(page.getByTestId('EditorMain')).toBeDisabled();
+      // Only a drag trims.
+      await press({ x: edge.x + 3, y: edge.y }, 40);
+      expect(await at('start')).toBeGreaterThan(start);
+      await expect(page.getByTestId('EditorMain')).toBeEnabled();
+      await page.getByTestId('EditorUndo').click();
+      await expect(wave).toHaveAttribute('data-start', String(start));
+
+      // A cut mark: a click on it puts the playhead there and leaves it where it is.
+      await press(await waveX(page, middle));
+      await page.getByTestId('EditorSplit').click();
+      const cut = Number((await wave.getAttribute('data-cuts'))!.split(',')[0]);
+      expect(cut).toBeGreaterThan(start);
+      await press(await waveX(page, start + 300));
+      const mark = await waveX(page, cut);
+      await press({ x: mark.x + 2, y: mark.y });
+      expect(await at('position')).toBe(cut);
+      await expect(wave).toHaveAttribute('data-cuts', String(cut));
+      await page.getByTestId('EditorUndo').click();
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`library (${language}): two tabs on one project, a changed clip, the whole Library again, the empty Library, leaving with a draft`, async ({ page, context }) => {
     const clipper = await startClipper('library', language);
     try {

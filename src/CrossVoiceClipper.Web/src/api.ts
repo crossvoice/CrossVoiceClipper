@@ -286,6 +286,9 @@ export const api = {
   waveform: (id: string, itemId: string, bins: number) => get<WaveformDto>(`projects/${id}/sources/items/${itemId}/waveform?bins=${bins}`),
   sourceAudio: (id: string, itemId: string, start: number, length: number, signal?: AbortSignal) =>
     bytesOf('GET', `projects/${id}/sources/items/${itemId}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
+  // A piece of the copy cleaned as a save cleans a clip, in one piece up to two minutes (Technical Architecture §13).
+  cleanAudio: (id: string, itemId: string, start: number, length: number, signal?: AbortSignal) =>
+    bytesOf('GET', `projects/${id}/sources/items/${itemId}/audio?start=${Math.round(start)}&length=${Math.round(length)}&clean=true`, undefined, signal),
   checkLink: (url: string, signal?: AbortSignal) => call<LinkCheckDto>('POST', 'links/check', { url }, signal),
   // M2 (176 D, 177 A): a folder counted before it is added, and why it would be refused.
   checkSourceFolder: (id: string, path: string) => post<SourceFolderCheckDto>(`projects/${id}/sources/folder-check`, { path }),
@@ -341,6 +344,8 @@ export const api = {
     bytesOf('GET', `projects/${id}/clips/${esc(clipId)}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
   // D251: the gain a clip plays and exports with.
   clipLevel: (id: string, clipId: string) => get<ClipLevelDto>(`projects/${id}/clips/${esc(clipId)}/level`),
+  // The editor shows a cleaned clip: its cleaning is made ready ahead of the save (§13).
+  readyCleaning: (id: string) => post<void>(`projects/${id}/clips/cleaning`),
   saveClip: (id: string, clipId: string, request: ClipSaveRequest) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/save`, request),
   rejectClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/reject`),
   recoverClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/recover`),

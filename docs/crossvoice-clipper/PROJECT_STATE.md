@@ -1,5 +1,25 @@
 # Project state
 
+## The Library's player: a click, a cleaned context and a quicker save · in no candidate yet · 2026-12-22
+
+Three notes from my review of clips, in both clients, built on M6.2's tree (`815fbbf`) and carried onto Voces' (`ab6f1b9`), as Technical
+Architecture §13 describes (D280, D281, [log](EXPERIMENT_LOG.md)). The data formats do not change. It goes in the whole assistant's candidate (D263).
+
+- **Implemented and fixture-tested:**
+  - a click on the waveform is where «Escuchar» starts, also with the clip as it is; when it ends or I stop it, the playhead goes back to the trim's start;
+  - a click on a trim edge or a cut mark puts the playhead on it, and only a drag of 4 px or more moves it, so the playhead can be put at the trim's start;
+  - a cleaned clip's context and draft are heard cleaned as its save cleans them, in one piece; heard from the trim's start, the clip is the master its save
+    writes, sample for sample;
+  - when the editor shows a cleaned clip, its cleaning is made ready, so the save does not wait for the inference process to start.
+  - Checks written first that failed on the code as it was: the Desktop's off-screen checks (`ui-render --s7`), two new web checks in both languages, and two
+    Engine checks; they pass now, with the suite (518, 7 for the other OS) and the web client's 142 checks. On Voces' commit the suite passes
+    again (532, 7 for the other OS), and so do the Library's, the Compositor's and Fuentes' 32 web checks and `ui-render --s7`.
+- **Measured** on a copy of one of my projects: the save itself takes about 0.3 s; before, the first one took 11 s and one after 3 minutes without the
+  inference process 2.5 s. Now a save after the clip was shown takes 0.3–0.4 s, and one within a second of the first cleaned clip shown after the process
+  was released still waits 1.5–2.3 s; a cleaned context starts sounding 0.3 s after «Escuchar» (on a card shared with another model).
+- **Not checked:** by hand in a real Clipper; the Linux build; a PC at the floor with the cleaning model kept loaded while I review.
+- **«Dividir aquí» after listening:** the playhead is back at the trim's start, so a cut needs a click again where it goes.
+
 ## Voces · What my answers already say · in no candidate yet · 2026-12-22
 
 Built on M6.2's tree (`815fbbf`) and carried onto M7.3's (`68e75a8`), from my report while confirming «The simpsons»: «Muestras por asignar» kept offering the characters I had settled and

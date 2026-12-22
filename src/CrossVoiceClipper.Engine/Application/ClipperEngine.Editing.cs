@@ -183,6 +183,52 @@ public sealed partial class ClipperEngine
         return (string.Concat(inside.Select(x => x.Word.Text)).Trim(), inside.Select(x => x.Phrase).Distinct().ToList());
     }
 
+    /// <summary>A stretch of the copy cleaned as a save cleans a clip, by the same steps, as 48 kHz mono 16-bit samples: what the
+    /// Library's editor plays for a cleaned clip's context or draft (2026-12-22: it played the copy as it is, so a cleaned clip
+    /// did not sound as it would be saved).</summary>
+    async Task<byte[]> CleanedPieceAsync(string flac, long startMs, long lengthMs, CancellationToken cancellation)
+    {
+        var work = Path.Combine(_extractFolder, "listen-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(work);
+        try
+        {
+            var output = Path.Combine(work, "piece.wav");
+            await CutMasterAsync(flac, startMs, startMs + lengthMs, clean: true, work, output, cancellation).ConfigureAwait(false);
+            using var stream = File.OpenRead(output);
+            var (start, length) = WavData(stream);
+            var bytes = new byte[length - length % 2];
+            stream.Position = start;
+            stream.ReadExactly(bytes);
+            return bytes;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or EndOfStreamException)
+        {
+            throw new ClipperException(ErrorCodes.SourceAudioFailed, $"cleaning {flac} at {startMs} ms: {ex.Message}", null, ex);
+        }
+        finally
+        {
+            try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>The Library's editor shows a cleaned clip: the cleaning model is loaded while I look at it, so a save, or a cleaned
+    /// listen, does not wait for the inference process and the model to start (2.5 s, 11 s after the PC started; measured
+    /// 2026-12-22; the save itself then takes about 0.3 s). Not while the queue or a preparation keeps the process busy, nor without
+    /// the audio work; a failure is left for the save to report. Each call puts off the process's release (§12) while clips are reviewed.</summary>
+    public async Task ReadyCleaningAsync(CancellationToken cancellation)
+    {
+        if (!_clipAudio.Ready) return;
+        lock (_extractSync) if (_extracting) return;
+        lock (_prepareSync) if (_preparing) return;
+        try
+        {
+            await _clipAudio.ReadyCleaningAsync(cancellation).ConfigureAwait(false);
+        }
+        catch (ClipperException) { }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+    }
+
     /// <summary>A master cut from the project's audio copy; a cleaned clip is cut with context, cleaned and trimmed, as
     /// extraction does (D103).</summary>
     async Task CutMasterAsync(string flac, long start, long end, bool clean, string work, string output, CancellationToken cancellation)

@@ -349,9 +349,9 @@ public static class HostApp
             engine.SetSourceRange(id, sourceId, request));
         api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/waveform", (Guid id, Guid itemId, int? bins) =>
             engine.GetWaveform(id, itemId, bins ?? 1000));
-        // A piece of the copy to listen to, decoded exactly: 48 kHz mono 16-bit samples.
-        api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/audio", async (Guid id, Guid itemId, long start, long length, CancellationToken cancellation) =>
-            Results.Bytes(await engine.GetAudioAsync(id, itemId, start, length, cancellation), "application/octet-stream"));
+        // A piece of the copy to listen to, decoded exactly: 48 kHz mono 16-bit samples; «clean=true» cleans it as a save cleans a clip (§13).
+        api.MapGet("/projects/{id:guid}/sources/items/{itemId:guid}/audio", async (Guid id, Guid itemId, long start, long length, bool? clean, CancellationToken cancellation) =>
+            Results.Bytes(await engine.GetAudioAsync(id, itemId, start, length, cancellation, clean == true), "application/octet-stream"));
         api.MapPost("/links/check", (LinkCheckRequest request, CancellationToken cancellation) => engine.CheckLinkAsync(request.Url, cancellation));
         // M2 (176 D, 177 A): a folder counted before it is added, outside the Engine's lock.
         api.MapPost("/projects/{id:guid}/sources/folder-check", (Guid id, SourceFolderCheckRequest request) => engine.CheckSourceFolder(id, request.Path));
@@ -436,6 +436,13 @@ public static class HostApp
             Results.Bytes(engine.ReadClipAudio(id, clipId, start, length), "application/octet-stream"));
         // D251: the gain a clip is played and exported with.
         api.MapGet("/projects/{id:guid}/clips/{clipId}/level", (Guid id, string clipId) => engine.ReadClipLevel(id, clipId));
+        // The editor shows a cleaned clip: its cleaning is made ready, so the save does not wait for it to start. Not cancelled with the
+        // request: a load stopped halfway would stop the inference process.
+        api.MapPost("/projects/{id:guid}/clips/cleaning", async (Guid id) =>
+        {
+            await engine.ReadyCleaningAsync(CancellationToken.None);
+            return Results.NoContent();
+        });
 
         // S7: editing in the Library (D106, D108–D112).
         api.MapPost("/projects/{id:guid}/clips/{clipId}/save", (Guid id, string clipId, ClipSaveRequest request, CancellationToken cancellation) =>

@@ -34,6 +34,9 @@ type Props = {
 
 const RulerHeight = 18;
 const HandleGrab = 9;
+/** How far the pointer moves, pressed on an edge or a mark, before that is a drag; less is a click that puts the playhead on it (the
+ * Desktop's, which is Windows' own drag distance). */
+const DragStart = 4;
 
 type Drag = 'start' | 'end' | 'cut' | null;
 
@@ -46,7 +49,8 @@ export function ClipWave(props: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   const [cursor, setCursor] = useState('pointer');
-  const drag = useRef<{ kind: Drag; cut: number }>({ kind: null, cut: -1 });
+  // What the press holds, where it was pressed, and whether it has moved enough to be a drag.
+  const drag = useRef<{ kind: Drag; cut: number; x: number; moving: boolean }>({ kind: null, cut: -1, x: 0, moving: false });
   const latest = useRef(props);
   latest.current = props;
 
@@ -158,7 +162,7 @@ export function ClipWave(props: Props) {
     const px = localX(e.clientX);
     const cut = cutAt(px);
     const kind: Drag = nearEdge(px) ?? (cut >= 0 ? 'cut' : null);
-    drag.current = { kind, cut };
+    drag.current = { kind, cut, x: px, moving: false };
     box.current?.focus();
     if (kind === null) props.onSeek(msAt(e.clientX));
     else { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); }
@@ -171,6 +175,10 @@ export function ClipWave(props: Props) {
       const px = localX(e.clientX);
       setCursor(nearEdge(px) !== null || cutAt(px) >= 0 ? 'ew-resize' : 'pointer');
       return;
+    }
+    if (!drag.current.moving) {
+      if (Math.abs(localX(e.clientX) - drag.current.x) < DragStart) return;
+      drag.current.moving = true;
     }
     const ms = msAt(e.clientX);
     const gap = Math.max(0, p.minRange);
@@ -193,10 +201,14 @@ export function ClipWave(props: Props) {
     }
   };
 
-  const up = () => {
-    const dragging = drag.current.kind !== null;
-    drag.current = { kind: null, cut: -1 };
-    if (dragging) latest.current.onDragEnd?.();
+  // Let go: a press on an edge or a mark that was not dragged puts the playhead on it (2026-12-22: a click by the trim's start took the
+  // edge, and the playhead could hardly be put there). A cancelled pointer only ends the drag.
+  const up = (click: boolean) => {
+    const { kind, cut, moving } = drag.current;
+    drag.current = { kind: null, cut: -1, x: 0, moving: false };
+    const p = latest.current;
+    if (moving) p.onDragEnd?.();
+    else if (click && kind !== null) p.onSeek(kind === 'start' ? p.rangeStart : kind === 'end' ? p.rangeEnd : p.cuts[cut] ?? p.position);
   };
 
   // A right click on a cut mark removes it; the browser's own menu is kept from that spot only.
@@ -209,7 +221,8 @@ export function ClipWave(props: Props) {
 
   return (
     <div ref={box} className="waveform clip-wave" style={{ height: Height, cursor }} tabIndex={0} role="img" aria-label={props.label}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onContextMenu={context}
+      onPointerDown={down} onPointerMove={move} onPointerUp={() => up(true)} onPointerCancel={() => up(false)} onLostPointerCapture={() => up(false)}
+      onContextMenu={context}
       onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } }}
       data-testid={props.testId ?? 'EditorWaveform'} data-duration={duration} data-start={rangeStart} data-end={rangeEnd} data-position={Math.round(position)}
       data-cuts={cuts.join(',')} data-peaks={peaks ? peaks.length : 0} lang={locale()}>

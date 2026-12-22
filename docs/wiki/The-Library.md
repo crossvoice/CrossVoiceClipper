@@ -48,20 +48,20 @@ Under the checks, a phrase also shows the local model's own reasons, in English 
 
 ### Listen with context
 
-1. Select **Listen** to hear the clip.
-2. Select **With context** to see and hear what comes before and after it: 5 s on each side.
+1. Select **Listen** to hear the clip. If you click on the waveform first, it starts at that point. When it ends or you stop it, the playhead goes back to the start of the trim, and the next time it starts from there.
+2. Select **With context** to see and hear what comes before and after it: 5 s on each side. If the clip's background noise was cleaned, you hear it cleaned with its context too, as it will be saved.
 3. Use **‹** and **›** (**Add 5 s before** / **Add 5 s after**) to see more, up to 30 s around the clip.
 
 ### Trim
 
-Drag the blue edges of the waveform to make the clip shorter. In **With context** you can also make it longer, into the audio around it, as long as it stays within the maximum clip length set in [Settings](Settings). The playhead goes with the edge, so **Listen** plays the clip as you left it.
+Drag the blue edges of the waveform to make the clip shorter. In **With context** you can also make it longer, into the audio around it, as long as it stays within the maximum clip length set in [Settings](Settings). The playhead goes with the edge, so **Listen** plays the clip as you left it, and cleaned if its noise was cleaned. A click on an edge, without dragging it, puts the playhead there and trims nothing: that is how you put it right at the start of the trim. The edge only moves when you drag it.
 
 ![Trimming a clip with its context](images/72-context-en.png)
 
 ### Split
 
-1. Place the playhead where you want the cut and select **Split here**. A cut mark appears.
-2. Drag a mark to move it, or right-click it to remove it. **Remove the cuts** removes them all.
+1. Place the playhead where you want the cut and select **Split here**. A cut mark appears. If you listen before cutting, the playhead goes back to the start of the trim: click again where you want the cut.
+2. Drag a mark to move it, or right-click it to remove it. A click on a mark, without dragging it, puts the playhead there. **Remove the cuts** removes them all.
 3. Each fragment gets its own row with its character and category.
 4. Select **Approve the N fragments** to save them as separate clips.
 
@@ -84,7 +84,7 @@ The buttons are just below the character and the category:
 
 Your edits to a doubtful clip are a draft until you approve it. If you leave a clip, the project or Clipper with a draft, Clipper asks whether to discard it. If a save fails, your changes stay with **Retry** and **Discard the changes**.
 
-Saving a trim or split of a clip whose background noise was cleaned can take a few seconds, because the noise is cleaned again on the graphics card.
+When you save a trim or split of a clip whose background noise was cleaned, the noise is cleaned again on the graphics card. Clipper gets the cleaning ready as soon as you show a cleaned clip, so saving usually takes less than half a second; only right after Clipper opens can it take a few seconds more.
 
 ### Undo
 

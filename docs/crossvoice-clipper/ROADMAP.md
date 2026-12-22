@@ -912,7 +912,10 @@ Baseline: M6.2's code.
 - whatever comes to mind about my projects, with no list of questions, and whether its answers can be trusted without Clipper's check of each sentence (M7.3, a trial, D277);
 - asking it to duplicate a project, such as «duplícame el proyecto más antiguo»: today it is not one of its actions, so it explains the steps and opens Proyectos, and it is not told when each
   project was made, so «the oldest» may be a guess. Whether duplicating becomes an action, with each project's date among Clipper's figures, is decided then (M8, M5);
-- the playhead that goes with a trimmed edge, in the Library.
+- the playhead that goes with a trimmed edge, in the Library;
+- in the Library too, a click on the waveform and «Escuchar», the next «Escuchar» from the trim's start, and a click on the start edge that puts the playhead
+  there without trimming (D280); a cleaned clip heard with its context and after a trim, and saved: whether it sounds as the saved clip and whether the
+  save still makes me wait (D281);
 - Voces in my «The simpsons» project (D278, D279): whether «Muestras por asignar» now brings the characters I am missing instead of the ones I
   have, whether a voice I said «No» to still comes back, a voice I keep turning down named from «Por confirmar» and taken back with «Deshacer»,
   and whether its phrases are one voice when I hear them.

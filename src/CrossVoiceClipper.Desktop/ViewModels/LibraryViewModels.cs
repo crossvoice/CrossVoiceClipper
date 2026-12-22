@@ -273,7 +273,6 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     long? _fileEnd;
     string? _initialVoice;
     string? _initialCategory;
-    long _playedFrom;
     // The end was moved while it sounds: it stops there (FollowEdges).
     bool _stopAtEnd;
     ClipLevelDto? _level;
@@ -550,7 +549,6 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     {
         long Follow(long at) => at == start || (at > start && at < _start) || (at < end && at >= _end) ? _start : at;
         var now = _viewStart + _position;
-        _playedFrom = Follow(_playedFrom);
         if (!IsPlaying) Position = Follow(now) - _viewStart;
         else if (_end != end && now < end) _stopAtEnd = true;
     }
@@ -826,7 +824,6 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
         _retry = null;
         View();
         Rebuild();
-        _playedFrom = Dto.StartMs;
         Position = Origin;
     }
 
@@ -926,6 +923,11 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
 
     // ------------------------------------------------------------------ playback
 
+    /// <summary>The draft or the context of a cleaned clip is heard cleaned, as its save will clean it (the save cleans when the clip or the
+    /// joined one was cleaned).</summary>
+    public bool HearsCleaned => Dto.Cleaned || _joined?.Cleaned == true;
+
+    /// <summary>«Escuchar» starts where the playhead is drawn: where a click put it, or the trim's start (my rule of 2026-12-22).</summary>
     void Play()
     {
         if (IsPlaying)
@@ -934,19 +936,17 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
             return;
         }
         Error = null;
+        var at = _viewStart + _position;
         if (!_context && !AudioChanged)
         {
-            // The clip as it is: its master, as the table plays it.
-            _playedFrom = _viewStart;
-            _owner.Toggle(Row);
+            // The clip as it is: its master, as the table plays it, from the playhead.
+            _owner.PlayMaster(this, at > Dto.StartMs && at < Dto.EndMs ? at - Dto.StartMs : 0);
             return;
         }
         // The draft or the context: the audio copy, from the playhead to the end of the clip (or of what is shown when
         // the playhead is past it).
-        var at = _viewStart + _position;
         var from = at >= _viewStart && at < _viewEnd ? at : _start;
         var to = from < _end ? _end : _viewEnd;
-        _playedFrom = from;
         _owner.PlaySource(this, from, to);
     }
 
@@ -957,11 +957,12 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
         if (_stopAtEnd && _viewStart + _position >= _end) _owner.Stop();
     }
 
-    /// <summary>Playback ended or stopped: the playhead goes back to where it started.</summary>
+    /// <summary>Playback ended or stopped: the playhead goes back to the trim's start, where the next «Escuchar» starts unless a click puts
+    /// it elsewhere (my rule of 2026-12-22).</summary>
     public void Played()
     {
         _stopAtEnd = false;
-        Position = _playedFrom - _viewStart;
+        Position = _start - _viewStart;
     }
 
     // ------------------------------------------------------------------ refresh
@@ -1137,6 +1138,8 @@ public sealed class LibraryViewModel : ObservableObject
         _project = project;
         AudioSource = (clip, start, length, stop) => shell.Client.ClipAudioAsync(project.Item.Id, clip, start, length, stop);
         CopyAudio = (item, start, length, stop) => shell.Client.AudioAsync(project.Item.Id, item, start, length, stop);
+        CleanAudio = (item, start, length, stop) => shell.Client.CleanAudioAsync(project.Item.Id, item, start, length, stop);
+        ReadyCleaning = () => shell.Client.ReadyCleaningAsync(project.Item.Id);
         LevelSource = (clip, stop) => shell.Client.ClipLevelAsync(project.Item.Id, clip, stop);
         ComposedSource = request => shell.Client.ComposedAudioAsync(project.Item.Id, request);
         _character = new FilterOption(null, "Clips.Filter.AllCharacters", null);
@@ -1196,6 +1199,12 @@ public sealed class LibraryViewModel : ObservableObject
 
     /// <summary>Where the audio copy's samples come from (context, a draft, D112 point 2): S4's exact pieces.</summary>
     public Func<Guid, long, long, CancellationToken, Task<byte[]>> CopyAudio { get; set; }
+
+    /// <summary>A cleaned clip's context and draft: the copy cleaned as its save cleans it, in one piece (§13).</summary>
+    public Func<Guid, long, long, CancellationToken, Task<byte[]>> CleanAudio { get; set; }
+
+    /// <summary>A cleaned clip is shown: its cleaning is made ready, so its save does not wait for it to start (§13).</summary>
+    public Func<Task> ReadyCleaning { get; set; }
 
     /// <summary>N2: where a composed line's single piece is montaged (▶ of a piece, 156 A).</summary>
     public Func<ComposerMontageRequest, Task<byte[]>> ComposedSource { get; set; }
@@ -1590,6 +1599,14 @@ public sealed class LibraryViewModel : ObservableObject
         Raise(nameof(Selected));
         if (PlayingId is not null && PlayingId != value?.Id) Stop();
         Detail = value is null ? null : new ClipDetail(this, value);
+        if (Detail is { IsComposed: false, IsRejected: false, Row.Dto.Cleaned: true }) _ = ReadyCleaningAsync();
+    }
+
+    async Task ReadyCleaningAsync()
+    {
+        // Ready or not, the save says what fails.
+        try { await ReadyCleaning(); }
+        catch (HostApiException) { }
     }
 
     async Task AskDiscardAsync(ClipDetail detail, ClipRow target)
@@ -1791,7 +1808,18 @@ public sealed class LibraryViewModel : ObservableObject
         _player.Play((start, length, stop) => AudioSource(id, start, length, stop), 0, row.Dto.DurationMs);
     }
 
-    /// <summary>The editor plays the audio copy: the draft, or from the playhead with context (D112 point 2).</summary>
+    /// <summary>«Escuchar» on the clip as it is: its master, as the table plays it, from where the playhead is.</summary>
+    public void PlayMaster(ClipDetail detail, long fromMs)
+    {
+        Stop();
+        var row = detail.Row;
+        var id = row.Id;
+        SetPlaying(id);
+        _player.Play((start, length, stop) => AudioSource(id, start, length, stop), fromMs, row.Dto.DurationMs);
+    }
+
+    /// <summary>The editor plays the audio copy: the draft, or from the playhead with context (D112 point 2); a cleaned clip's cleaned as its
+    /// save cleans it, asked once for the whole stretch, so no seam between two cleanings is heard.</summary>
     public void PlaySource(ClipDetail detail, long from, long to)
     {
         Stop();
@@ -1799,6 +1827,12 @@ public sealed class LibraryViewModel : ObservableObject
         // D251: with the clip's own gain, so it sounds as loud with its context as alone.
         var gain = detail.PlayGainDb;
         SetPlaying(detail.EditorKey);
+        if (detail.HearsCleaned)
+        {
+            Task<byte[]>? whole = null;
+            _player.Play(async (start, length, stop) => Levelled(ComposedAudio.Slice(await (whole ??= CleanAudio(item, from, to - from, stop)), start - from, length), gain), from, to);
+            return;
+        }
         _player.Play(async (start, length, stop) => Levelled(await CopyAudio(item, start, length, stop), gain), from, to);
     }
 

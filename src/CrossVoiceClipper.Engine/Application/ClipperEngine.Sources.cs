@@ -667,11 +667,16 @@ public sealed partial class ClipperEngine
     /// <summary>The longest piece of audio one request decodes; a longer preview asks for the next.</summary>
     public const long AudioPieceMaxMs = 30_000;
 
+    /// <summary>The longest cleaned piece one request gives: a cleaned clip's context and draft are heard in one piece, so no seam
+    /// between two cleanings is heard (the clip with 30 s of context on each side fits).</summary>
+    public const long CleanPieceMaxMs = 120_000;
+
     /// <summary>A piece of a copied file to listen to: <paramref name="lengthMs"/> from
     /// <paramref name="startMs"/>, decoded exactly by FFmpeg as 48 kHz mono 16-bit samples (empty at the
     /// end of the file). The S3 preview and the S4 samples play these, so what is heard is what the
-    /// times say; no audio file is written (D87 point 12).</summary>
-    public async Task<byte[]> GetAudioAsync(Guid projectId, Guid itemId, long startMs, long lengthMs, CancellationToken cancellation)
+    /// times say; no audio file is written (D87 point 12). With <paramref name="clean"/>, the piece is cleaned as a save cleans a
+    /// clip (§13): the Library's editor hears a cleaned clip's context and draft as the clip will be saved.</summary>
+    public async Task<byte[]> GetAudioAsync(Guid projectId, Guid itemId, long startMs, long lengthMs, CancellationToken cancellation, bool clean = false)
     {
         if (startMs < 0 || lengthMs <= 0) throw new ClipperException(ErrorCodes.InvalidRequest, $"piece {startMs} + {lengthMs} ms");
         string flac;
@@ -684,15 +689,18 @@ public sealed partial class ClipperEngine
             if (item.AudioFile is null || item.DurationMs is null) throw new ClipperException(ErrorCodes.SourceNotFound, $"{itemId:D} is not copied yet");
             if (!_media.Ready) throw new ClipperException(ErrorCodes.SourceToolsMissing, "FFmpeg is not installed");
             flac = AudioPath(folder, item.AudioFile);
-            length = Math.Min(Math.Min(lengthMs, AudioPieceMaxMs), item.DurationMs.Value - startMs);
+            length = Math.Min(Math.Min(lengthMs, clean ? CleanPieceMaxMs : AudioPieceMaxMs), item.DurationMs.Value - startMs);
             if (length <= 0) return [];
+            // The same audio work a save needs (models.not_ready otherwise, as a save says).
+            if (clean && !_clipAudio.Ready) throw new ClipperException(ErrorCodes.ModelsNotReady, "the audio work is not ready");
             // Counted inside the lock, so a removal, rename, delete or library move, which waits for the
             // running pieces inside it, never meets a piece starting after its wait (review 3).
             lock (_decodeSync) _decodes++;
         }
         try
         {
-            return await _media.DecodeAsync(flac, startMs, length, cancellation).ConfigureAwait(false);
+            return clean ? await CleanedPieceAsync(flac, startMs, length, cancellation).ConfigureAwait(false)
+                : await _media.DecodeAsync(flac, startMs, length, cancellation).ConfigureAwait(false);
         }
         finally
         {

@@ -266,6 +266,9 @@ public sealed class HostClient : IDisposable
 
     public Task<byte[]> AudioAsync(Guid id, Guid itemId, long startMs, long lengthMs, CancellationToken ct = default) =>
         Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/audio?start={startMs}&length={lengthMs}"), ct);
+    /// <summary>A piece of the copy cleaned as a save cleans a clip, in one piece up to two minutes (§13).</summary>
+    public Task<byte[]> CleanAudioAsync(Guid id, Guid itemId, long startMs, long lengthMs, CancellationToken ct = default) =>
+        Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/audio?start={startMs}&length={lengthMs}&clean=true"), ct);
     /// <summary>No time limit: reading a link can wait for yt-dlp to update itself first (D77).</summary>
     public Task<LinkCheckDto> CheckLinkAsync(string url, CancellationToken ct = default) =>
         Send<LinkCheckDto>(HttpMethod.Post, "api/links/check", new LinkCheckRequest(url), ct, _stream);
@@ -354,6 +357,9 @@ public sealed class HostClient : IDisposable
         Get<ClipLevelDto>($"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/level", ct);
 
     // S7: editing in the Library.
+    /// <summary>The editor shows a cleaned clip: its cleaning is made ready ahead of the save (§13).</summary>
+    public Task ReadyCleaningAsync(Guid id, CancellationToken ct = default) =>
+        Send<object>(HttpMethod.Post, $"api/projects/{id:D}/clips/cleaning", null, ct);
     public Task<ClipChangeDto> SaveClipAsync(Guid id, string clipId, ClipSaveRequest request, CancellationToken ct = default) =>
         Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/save", request, ct);
     public Task<ClipChangeDto> RejectClipAsync(Guid id, string clipId, CancellationToken ct = default) =>

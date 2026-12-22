@@ -3368,3 +3368,42 @@ I give it sit together: grouped, they are Lisa and the news reader in «The simp
   only when three more «No» of it come.
 
 Alternatives considered: 225 A without the video; a card in the deck (225 B); a strip above the samples (225 C); no «Deshacer».
+
+## D280 · 2026-12-22 · «Escuchar» starts where I clicked, and the next time at the trim's start
+
+Reviewing clips, I clicked on the waveform and «Escuchar» played the clip from its start: with the clip as it is, it played the master whole, and the playhead
+counted only with a draft or with context. And after a play the playhead went back to where that play had started, so a click held for every play after it.
+Now, in both clients (Technical Architecture §13):
+
+- **A click on the waveform** is where the next «Escuchar» starts, with the clip as it is too (its master from there).
+- **When it ends or I stop it,** the playhead goes back to the trim's start, and the next «Escuchar» starts there unless I click again.
+- **The playhead's other rules stay:** it goes with a trimmed edge; one put outside on purpose, to hear the context, stays when an edge moves, until it is played;
+  an end moved while the clip sounds is where it stops.
+- **«Dividir aquí» cuts at the playhead,** so a cut after listening needs a click again where it goes.
+- **A click on an edge is a click:** any press within 9 px of a trim edge or a cut mark took it, even with no movement, so the playhead could hardly be put
+  at the trim's start. Now a press there moves the edge or the mark only once the pointer has moved 4 px (Windows' own drag distance), in both clients; let
+  go before that, the playhead goes onto that edge or mark and nothing is trimmed. A click on the start edge is how I put it at the trim's start.
+
+Alternatives considered: the playhead staying where the sound stopped, as in an audio editor; going back to where the play started, as before, which kept a
+click for «Dividir aquí»; a click that starts the sound at once; a click by an edge putting the playhead where the pointer was rather than on the edge; a
+smaller grab zone around the edges.
+
+## D281 · 2026-12-22 · A cleaned clip is heard cleaned with its context, and its cleaning is ready before I save
+
+With «Con contexto», or with a trimmed draft, a cleaned clip sounded with its background noise: the editor played the audio copy as it is, while its save cleans
+it. And saving a trim of a cleaned clip took seconds. Measured on a copy of one of my projects ([log](EXPERIMENT_LOG.md), 2026-12-22): the save itself takes
+about 0.3 s; the seconds were the inference process starting with PyTorch and the cleaning model, 2.5 s, and 11 s when PyTorch's files were not yet in the
+PC's memory. In both clients (Technical Architecture §13):
+
+- **Heard as it will be saved:** a cleaned clip's draft and its context go through the save's own cleaning, from the playhead to where the sound stops, asked
+  for in one piece (up to two minutes, so no seam between two cleanings is heard). Heard from the trim's start, the clip is the master its save writes, sample
+  for sample; from another point, nearly the same. A
+  clip that was not cleaned is heard from the copy as it is, as it is saved. The waveform still shows the copy as it is.
+- **The cleaning ready before the save:** when the editor shows a cleaned clip, Clipper loads the cleaning model and runs it once, unless an extraction or a
+  preparation is using the inference process. Each clip shown puts off the process's release while I review, so the model keeps about 0.25 GB of the card
+  meanwhile. A save then takes about 0.3 s; only one within the first seconds after the first cleaned clip is shown, while the process starts, waits for
+  the rest of that start.
+- **The screen is not freed during the save:** at about 0.3 s it was not needed.
+
+Alternatives considered: cleaning only the clip and leaving its context as it is; cleaning in the player's 4 and 15 s pieces, with a seam at each; going on to
+the next clip while the save finishes behind; keeping the cleaning model loaded the whole time Clipper is open.

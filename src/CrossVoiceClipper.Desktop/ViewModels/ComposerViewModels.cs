@@ -18,7 +18,8 @@ public static class ComposedAudio
     public static void Play(PcmPlayer player, byte[] pcm) =>
         player.Play((start, length, _) => Task.FromResult(Slice(pcm, start, length)), 0, pcm.Length / BytesPerMs);
 
-    static byte[] Slice(byte[] pcm, long startMs, long lengthMs)
+    /// <summary>The samples of (start, length) in milliseconds of a piece held whole; empty past its end.</summary>
+    public static byte[] Slice(byte[] pcm, long startMs, long lengthMs)
     {
         var from = (int)Math.Clamp(startMs * BytesPerMs, 0, pcm.Length);
         var to = (int)Math.Clamp((startMs + lengthMs) * BytesPerMs, from, pcm.Length);

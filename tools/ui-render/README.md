@@ -58,7 +58,10 @@ Slice S7 adds `--s7`: the Library with the clip editor (71 A: a pending clip; 72
 two cut marks, a failed save, a join; 73: a sound nobody holds, a reviewed clip, «Rechazados», the search
 and «Buscar en todos», the reclassification notice) and the dialogs of 74 (reclassifying, extracting the
 whole Library again), in Spanish and English, with S5's data and S7's fields (`EditingRender.cs`). It
-checks the main action per state, the draft, the fragments and their hint, the join and the search.
+checks the main action per state, the draft, the fragments and their hint, the join and the search, and the
+playhead: where «Escuchar» starts after a click and after a play, that a cleaned clip's context is asked for
+cleaned, once, and that a press on an edge or a cut mark let go without a 4 px drag puts the playhead on it
+(Technical Architecture §13).
 
 ```powershell
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s7-20261119\render --s7

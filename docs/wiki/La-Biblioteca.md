@@ -48,20 +48,20 @@ Debajo de las comprobaciones, una frase muestra también las razones del propio 
 
 ### Escuchar con contexto
 
-1. Pulsa **Escuchar** para oír el clip.
-2. Pulsa **Con contexto** para ver y oír lo que hay antes y después: 5 s a cada lado.
+1. Pulsa **Escuchar** para oír el clip. Si antes haces clic en la forma de onda, empieza en ese punto. Cuando termina o lo paras, el cursor vuelve al inicio del recorte, y la vez siguiente empieza desde ahí.
+2. Pulsa **Con contexto** para ver y oír lo que hay antes y después: 5 s a cada lado. Si al clip se le limpió el ruido de fondo, lo oyes limpio también con su contexto, igual que se guardará.
 3. Usa **‹** y **›** (**Añadir 5 s antes** / **Añadir 5 s después**) para ver más, hasta 30 s alrededor del clip.
 
 ### Recortar
 
-Arrastra los bordes azules de la forma de onda para acortar el clip. En **Con contexto** también puedes alargarlo hacia el audio de alrededor, siempre que no pase de la duración máxima que fijas en [Ajustes](Ajustes). El cursor de reproducción acompaña al borde, así que **Escuchar** reproduce el clip tal como lo has dejado.
+Arrastra los bordes azules de la forma de onda para acortar el clip. En **Con contexto** también puedes alargarlo hacia el audio de alrededor, siempre que no pase de la duración máxima que fijas en [Ajustes](Ajustes). El cursor de reproducción acompaña al borde, así que **Escuchar** reproduce el clip tal como lo has dejado, y limpio si se le limpió el ruido. Un clic sobre un borde, sin arrastrarlo, pone ahí el cursor sin recortar nada: así lo llevas justo al inicio del recorte. El borde solo se mueve cuando arrastras.
 
 ![Recortar un clip con su contexto](images/72-context-es.png)
 
 ### Dividir
 
-1. Pon el cursor donde quieras el corte y pulsa **Dividir aquí**. Aparece una marca de corte.
-2. Arrastra una marca para moverla o haz clic derecho sobre ella para quitarla. **Quitar los cortes** las quita todas.
+1. Pon el cursor donde quieras el corte y pulsa **Dividir aquí**. Aparece una marca de corte. Si escuchas antes de cortar, el cursor vuelve al inicio del recorte: haz clic otra vez donde quieras el corte.
+2. Arrastra una marca para moverla o haz clic derecho sobre ella para quitarla. Un clic sobre una marca, sin arrastrarla, pone ahí el cursor. **Quitar los cortes** las quita todas.
 3. Cada fragmento tiene su propia fila con su personaje y su categoría.
 4. Pulsa **Aprobar los N fragmentos** para guardarlos como clips separados.
 
@@ -84,7 +84,7 @@ Los botones están justo debajo del personaje y la categoría:
 
 Lo que editas en un clip dudoso es un borrador hasta que lo apruebas. Si sales del clip, del proyecto o de Clipper con un borrador, Clipper te pregunta si quieres descartarlo. Si falla al guardar, tus cambios se quedan, con **Reintentar** y **Descartar los cambios**.
 
-Guardar un recorte o una división de un clip al que se le limpió el ruido de fondo puede tardar unos segundos, porque el ruido se vuelve a limpiar en la tarjeta gráfica.
+Al guardar un recorte o una división de un clip al que se le limpió el ruido de fondo, el ruido se vuelve a limpiar en la tarjeta gráfica. Clipper prepara la limpieza en cuanto muestras un clip limpio, así que guardar suele tardar menos de medio segundo; solo justo después de abrir Clipper puede tardar unos segundos más.
 
 ### Deshacer
 

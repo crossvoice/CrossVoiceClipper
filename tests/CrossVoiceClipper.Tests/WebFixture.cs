@@ -673,6 +673,10 @@ static class WebFixture
         engine.AddVoice(mando, new VoiceCreateRequest("Cara Dune"));
         foreach (var item in engine.GetSources(mando).Sources.SelectMany(s => s.Items))
             engine.AnswerSource(mando, item.Id, new SourceAnswerRequest(voice, null));
+        // «Follow me now» is Mando's with noise: its clip is cleaned (D99), so the editor hears its context cleaned as its save cleans it.
+        var noisy = CrossVoiceClipper.Engine.Infrastructure.Storage.ProjectStore.ReadVoices(engine.GetProject(mando).FolderPath).Phrases
+            .Single(p => p.Text.StartsWith("Follow me now", StringComparison.Ordinal));
+        engine.SetPhraseLabel(mando, noisy.Id, new PhraseLabelRequest(PhraseLabelKind.Noisy, voice, null));
         engine.StartExtraction(mando);
         Until(() => engine.GetExtraction(mando).Items is { Count: 2 } items && items.All(i => i.Stage == ExtractionStage.Done), "not extracted");
         var clips = engine.GetClips(mando).Clips;
@@ -685,7 +689,8 @@ static class WebFixture
         engine.UpdateCategory(BuiltInTemplates.GameCommunication, "thanks", new CategoryUpdateRequest(Definition: "Thanks someone for help or a gift.", Language: "en"));
         var seeded = engine.GetClips(mando);
         if (seeded.Due == 0 || seeded.Rejected != 1 || seeded.Pending != 2 || seeded.Published != 5 || seeded.Total != 7
-            || seeded.Clips.Count(c => c.Reviewed && c.State == ClipState.Published) != 1) throw new InvalidOperationException(
+            || seeded.Clips.Count(c => c.Reviewed && c.State == ClipState.Published) != 1
+            || seeded.Clips.Count(c => c.Cleaned) != 1 || !seeded.Clips.Single(c => c.Cleaned).Text.StartsWith("Follow me now", StringComparison.Ordinal)) throw new InvalidOperationException(
             $"the library scenario: {seeded.Published} published, {seeded.Pending} pending, {seeded.Rejected} rejected, {seeded.Due} due");
         engine.CloseProject(mando);
     }

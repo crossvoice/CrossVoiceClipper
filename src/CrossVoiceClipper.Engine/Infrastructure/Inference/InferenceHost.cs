@@ -37,44 +37,66 @@ internal sealed class InferenceHost(Func<InferencePaths> paths)
         await _gate.WaitAsync(cancellation).ConfigureAwait(false);
         try
         {
-            _idle?.Cancel();
-            var where = paths();
-            if (_process is not null && (_process.HasExited || _processGpu != where.Gpu))
-            {
-                if (_process.HasExited) _process.Kill();
-                else await _process.DisposeAsync().ConfigureAwait(false);
-                _process = null;
-            }
-            if (_process is null)
-            {
-                try
-                {
-                    _process = await InferenceProcess.StartAsync(where.Python, where.Script, where.Models, where.Log, cancellation, where.Gpu).ConfigureAwait(false);
-                    _processGpu = where.Gpu;
-                    Starts++;
-                }
-                catch (ClipperException ex) when (ex.Code == ErrorCodes.ModelsEngineCheckFailed && failureCode != ErrorCodes.ModelsEngineCheckFailed)
-                {
-                    throw new ClipperException(failureCode, ex.Detail, ClipperException.Arg("reason", "start"), ex);
-                }
-            }
-            request["id"] = Guid.NewGuid().ToString("N");
-            try
-            {
-                var reply = await _process.RequestAsync(request, failureCode, timeout, cancellation, progress).ConfigureAwait(false);
-                ScheduleRelease();
-                return reply;
-            }
-            catch
-            {
-                _process?.Kill();
-                _process = null;
-                throw;
-            }
+            return await HeldRequestAsync(request, failureCode, timeout, cancellation, progress).ConfigureAwait(false);
         }
         finally
         {
             _gate.Release();
+        }
+    }
+
+    /// <summary>The request only when no other request holds the process; null otherwise. For work ahead of time (the Library's
+    /// cleaning made ready), which must not wait behind a transcription nor take the process from it.</summary>
+    public async Task<JsonObject?> RequestIfIdleAsync(JsonObject request, string failureCode, TimeSpan timeout, CancellationToken cancellation)
+    {
+        if (!await _gate.WaitAsync(0, cancellation).ConfigureAwait(false)) return null;
+        try
+        {
+            return await HeldRequestAsync(request, failureCode, timeout, cancellation, null).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>One request, with the gate held: the process is started when none runs (or the card changed), and stopped when the
+    /// request fails, so a late reply is never taken for the next one.</summary>
+    async Task<JsonObject> HeldRequestAsync(JsonObject request, string failureCode, TimeSpan timeout, CancellationToken cancellation, Action<double>? progress)
+    {
+        _idle?.Cancel();
+        var where = paths();
+        if (_process is not null && (_process.HasExited || _processGpu != where.Gpu))
+        {
+            if (_process.HasExited) _process.Kill();
+            else await _process.DisposeAsync().ConfigureAwait(false);
+            _process = null;
+        }
+        if (_process is null)
+        {
+            try
+            {
+                _process = await InferenceProcess.StartAsync(where.Python, where.Script, where.Models, where.Log, cancellation, where.Gpu).ConfigureAwait(false);
+                _processGpu = where.Gpu;
+                Starts++;
+            }
+            catch (ClipperException ex) when (ex.Code == ErrorCodes.ModelsEngineCheckFailed && failureCode != ErrorCodes.ModelsEngineCheckFailed)
+            {
+                throw new ClipperException(failureCode, ex.Detail, ClipperException.Arg("reason", "start"), ex);
+            }
+        }
+        request["id"] = Guid.NewGuid().ToString("N");
+        try
+        {
+            var reply = await _process.RequestAsync(request, failureCode, timeout, cancellation, progress).ConfigureAwait(false);
+            ScheduleRelease();
+            return reply;
+        }
+        catch
+        {
+            _process?.Kill();
+            _process = null;
+            throw;
         }
     }
 

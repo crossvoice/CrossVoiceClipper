@@ -53,7 +53,6 @@ export class ClipDraft {
   fragments: Fragment[] = [];
   private initialVoice: string | null = null;
   private initialCategory: string | null = null;
-  private playedFrom = 0;
   /** The end was moved while it sounds: it stops there (followEdges). */
   private stopAtEnd = false;
 
@@ -152,7 +151,6 @@ export class ClipDraft {
   private followEdges(start: number, end: number) {
     const follow = (at: number) => (at === start || (at > start && at < this.start) || (at < end && at >= this.end) ? this.start : at);
     const now = this.viewStart + this.position;
-    this.playedFrom = follow(this.playedFrom);
     if (!this.host.playing()) this.position = Math.min(Math.max(follow(now) - this.viewStart, 0), this.viewDuration);
     else if (this.end !== end && now < end) this.stopAtEnd = true;
   }
@@ -303,7 +301,6 @@ export class ClipDraft {
     // The Desktop's Reset calls View, which reads the waveform again when what is shown changed (review of L3.5).
     this.view(notify);
     this.rebuild(false);
-    this.playedFrom = this.clip.startMs;
     this.position = Math.min(Math.max(this.origin, 0), this.viewDuration);
     if (notify) this.host.changed();
   }
@@ -384,22 +381,21 @@ export class ClipDraft {
 
   // ------------------------------------------------------------------ playback
 
-  /** What «Escuchar» plays: the master while nothing changed and no context shows; otherwise the audio copy from the playhead to
-   * the end of the clip (or of what is shown when the playhead is past it). */
-  playRange(): { master: true } | { master: false; from: number; to: number } {
-    if (!this.context && !this.audioChanged) {
-      this.playedFrom = this.viewStart;
-      return { master: true };
-    }
+  /** The draft or the context of a cleaned clip is heard cleaned, as its save will clean it (the save cleans when the clip or the joined
+   * one was cleaned). */
+  get hearsCleaned() { return this.clip.cleaned || this.joined?.cleaned === true; }
+
+  /** What «Escuchar» plays, from where the playhead is drawn (where a click put it, or the trim's start; my rule of 2026-12-22): the
+   * master while nothing changed and no context shows, from the playhead; otherwise the audio copy from the playhead to the end of the
+   * clip (or of what is shown when the playhead is past it). */
+  playRange(): { master: true; from: number } | { master: false; from: number; to: number } {
     const at = this.viewStart + this.position;
+    if (!this.context && !this.audioChanged)
+      return { master: true, from: at > this.clip.startMs && at < this.clip.endMs ? Math.round(at - this.clip.startMs) : 0 };
     const from = at >= this.viewStart && at < this.viewEnd ? at : this.start;
     const to = from < this.end ? this.end : this.viewEnd;
-    this.playedFrom = from;
     return { master: false, from, to };
   }
-
-  /** The table plays the master: the playhead starts at the clip's start. */
-  masterPlayed() { this.playedFrom = this.clip.startMs; }
 
   /** The player's position: absolute in the copy for the copy, from the master's start for the master. */
   playhead(positionMs: number, fromCopy: boolean) {
@@ -407,10 +403,11 @@ export class ClipDraft {
     if (this.stopAtEnd && this.viewStart + this.position >= this.end) this.host.stop();
   }
 
-  /** Playback ended or stopped: the playhead goes back to where it started. */
+  /** Playback ended or stopped: the playhead goes back to the trim's start, where the next «Escuchar» starts unless a click puts it
+   * elsewhere (my rule of 2026-12-22). */
   played() {
     this.stopAtEnd = false;
-    this.setPosition(this.playedFrom - this.viewStart);
+    this.setPosition(this.start - this.viewStart);
   }
 
   // ------------------------------------------------------------------ refresh

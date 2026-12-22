@@ -368,6 +368,8 @@ export class LibraryModel {
       void this.loadPeaks(this.draft);
       void this.loadLevel(this.draft.id);
       this.prefetch();
+      // A cleaned clip: its cleaning is made ready, so its save does not wait for it to start; ready or not, the save says what fails.
+      if (clip && clip.cleaned && !clip.composed && clip.state !== 'Rejected') void api.readyCleaning(this.projectId).catch(() => {});
     }
     this.changed();
   }
@@ -497,25 +499,41 @@ export class LibraryModel {
     if (!clip) return;
     this.stop();
     const draft = this.draft;
-    if (draft && draft.id === id) { draft.setError(null); draft.masterPlayed(); }
+    if (draft && draft.id === id) draft.setError(null);
     this.setPlaying(id);
     this.player.play((start, length, signal) => api.clipAudio(this.projectId, id, start, length, signal), 0, clip.durationMs);
   }
 
-  /** «Escuchar» in the editor: the master as it is, or the audio copy for a draft or with context (D112 point 2). */
+  /** «Escuchar» in the editor, from the playhead: the master as it is, or the audio copy for a draft or with context (D112 point 2); a
+   * cleaned clip's copy cleaned as its save cleans it, asked once for the whole stretch, so no seam between two cleanings is heard. */
   playEditor() {
     const draft = this.draft;
     if (!draft) return;
     if (this.playingId === draft.id || this.playingId === draft.editorKey) { this.stop(); return; }
     draft.setError(null);
     const range = draft.playRange();
-    if (range.master) { void this.toggle(draft.id); return; }
     this.stop();
+    if (range.master) {
+      const id = draft.id;
+      this.setPlaying(id);
+      this.player.play((start, length, signal) => api.clipAudio(this.projectId, id, start, length, signal), range.from, draft.clip.durationMs);
+      return;
+    }
     const item = draft.itemId;
+    const { from, to } = range;
     // D251: with the clip's own gain, so it sounds as loud with its context as alone.
     const gain = this.levelOf(draft.id) ?? 0;
     this.setPlaying(draft.editorKey);
-    this.player.play(async (start, length, signal) => levelled(await api.sourceAudio(this.projectId, item, start, length, signal), gain), range.from, range.to);
+    if (draft.hearsCleaned) {
+      let whole: Promise<ArrayBuffer> | null = null;
+      this.player.play(async (start, length, signal) => {
+        whole ??= api.cleanAudio(this.projectId, item, from, to - from, signal);
+        const offset = Math.round((start - from) * 48) * 2;
+        return levelled((await whole).slice(offset, offset + Math.round(length * 48) * 2), gain);
+      }, from, to);
+      return;
+    }
+    this.player.play(async (start, length, signal) => levelled(await api.sourceAudio(this.projectId, item, start, length, signal), gain), from, to);
   }
 
   isPlaying(id: string) { return this.playingId === id; }

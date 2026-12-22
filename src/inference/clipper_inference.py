@@ -11,7 +11,9 @@ synthetic audio, and release it. Slice S3 adds «detect_language» (D18). Slice 
 (words with their times) and «embed» (voice fingerprints), with one model in GPU memory at a time
 and progress lines for long requests. Slice S5 adds «sounds» (AST over a file in sliding windows: the
 special-sound groups, speech, music and effects, D96) and «denoise» (MossFormer2_SE_48K on a 48 kHz
-clip, D99, D103; its model code is vendored in mossformer2_se/ under Apache-2.0).
+clip, D99, D103; its model code is vendored in mossformer2_se/ under Apache-2.0). The Library's editor adds «warm»
+(a model loaded ahead of its first request) and hears a cleaned clip's context through «denoise», cleaned in windows
+when it is longer than a clip can be.
 """
 
 import gc
@@ -369,6 +371,37 @@ def sounds(request):
     return {"window": window, "hop": hop, "columns": SOUND_COLUMNS, "scores": rows}
 
 
+# A clip is at most 30 s with its cleaning context; the Library's editor hears up to two minutes of a cleaned clip's context.
+# Longer audio is cleaned in windows of this length that overlap by a second and are crossfaded there, so the card never holds
+# more than a clip's worth and nothing in a clip's length changes.
+DENOISE_WINDOW = 32 * 48000
+DENOISE_OVERLAP = 48000
+
+
+def enhance_long(model, audio):
+    """One pass up to a clip's length, as extraction and a save clean; longer audio in overlapping windows with a linear
+    crossfade over each overlap."""
+    import numpy as np
+
+    if len(audio) <= DENOISE_WINDOW:
+        return enhance_48k(model, audio)
+    out = np.zeros(len(audio), dtype="float32")
+    step = DENOISE_WINDOW - DENOISE_OVERLAP
+    start = 0
+    while True:
+        end = min(start + DENOISE_WINDOW, len(audio))
+        piece = enhance_48k(model, audio[start:end])
+        if start == 0:
+            out[:end] = piece
+        else:
+            fade = np.linspace(0.0, 1.0, DENOISE_OVERLAP, dtype="float32")
+            out[start:start + DENOISE_OVERLAP] = out[start:start + DENOISE_OVERLAP] * (1.0 - fade) + piece[:DENOISE_OVERLAP] * fade
+            out[start + DENOISE_OVERLAP:end] = piece[DENOISE_OVERLAP:]
+        if end == len(audio):
+            return out
+        start += step
+
+
 def denoise(request):
     """S5 (D99, D103): cleans a 48 kHz mono WAV with MossFormer2_SE_48K into another WAV."""
     import soundfile
@@ -376,9 +409,23 @@ def denoise(request):
     audio, rate = soundfile.read(request["input"], dtype="float32", always_2d=True)
     if rate != 48000:
         raise ValueError(f"{request['input']}: {rate} Hz, expected 48000")
-    out = enhance_48k(use_model("denoise"), audio[:, 0] if audio.shape[1] == 1 else audio.mean(axis=1))
+    out = enhance_long(use_model("denoise"), audio[:, 0] if audio.shape[1] == 1 else audio.mean(axis=1))
     soundfile.write(request["output"], out, 48000, subtype="FLOAT")
     return {"samples": int(len(out))}
+
+
+def warm(request):
+    """The Library's editor shows a cleaned clip: its model is loaded now and run once on a second of test audio, so a save or a
+    cleaned listen does not wait for it (the first pass after a load also sets up the card's kernels: about 2 s more, measured
+    2026-12-22). A model already loaded is left as it is."""
+    name = request["model"]
+    if name not in MODEL_LOADERS:
+        raise ValueError(f"unknown model {name}")
+    fresh = name not in _loaded
+    handle = use_model(name)
+    if fresh:
+        MODEL_LOADERS[name][1](handle)
+    return {"loaded": fresh}
 
 
 _protocol = None
@@ -391,7 +438,7 @@ def progress(request, fraction):
 
 
 OPERATIONS = {"verify": verify, "detect_language": detect_language, "transcribe": transcribe, "embed": embed,
-              "sounds": sounds, "denoise": denoise, "ping": lambda _r: {"pid": os.getpid()}}
+              "sounds": sounds, "denoise": denoise, "warm": warm, "ping": lambda _r: {"pid": os.getpid()}}
 
 
 def protocol_stream():

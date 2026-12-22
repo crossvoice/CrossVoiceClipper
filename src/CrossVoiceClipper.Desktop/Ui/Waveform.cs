@@ -13,6 +13,9 @@ namespace CrossVoiceClipper.Desktop.Ui;
 public sealed class Waveform : FrameworkElement
 {
     const double HandleGrab = 9;
+    /// <summary>How far the pointer moves, pressed on an edge or a mark, before that is a drag; less is a click that puts the playhead on it
+    /// (Windows' own drag distance, and the web client's).</summary>
+    public const double DragStart = 4;
     const double RulerHeight = 18;
 
     public static readonly DependencyProperty PeaksProperty = DependencyProperty.Register(nameof(Peaks), typeof(IReadOnlyList<float>), typeof(Waveform),
@@ -73,8 +76,11 @@ public sealed class Waveform : FrameworkElement
     public ICommand? RangeCommittedCommand { get => (ICommand?)GetValue(RangeCommittedCommandProperty); set => SetValue(RangeCommittedCommandProperty, value); }
 
     enum Drag { None, Start, End, Cut }
+    // What the press holds, and what is being dragged once the pointer has moved DragStart from where it was pressed.
+    Drag _held;
     Drag _drag;
     int _cut;
+    double _pressX;
 
     public Waveform()
     {
@@ -219,15 +225,24 @@ public sealed class Waveform : FrameworkElement
     {
         base.OnMouseLeftButtonDown(e);
         Focus();
-        var x = e.GetPosition(this).X;
+        if (PointerPressed(e.GetPosition(this).X)) CaptureMouse();
+        e.Handled = true;
+    }
+
+    /// <summary>The left button pressed at <paramref name="x"/> (device-independent pixels from the left): true when it holds an edge or a
+    /// mark, which follows the pointer once it has moved <see cref="DragStart"/>; let go before that, it is a click that puts the playhead
+    /// on the edge or mark. Public so the off-screen checks can drive the waveform as the mouse does.</summary>
+    public bool PointerPressed(double x)
+    {
         _cut = CutAt(x);
-        _drag = ShowRange && Math.Abs(x - X(RangeStart)) <= HandleGrab ? Drag.Start
+        _held = ShowRange && Math.Abs(x - X(RangeStart)) <= HandleGrab ? Drag.Start
             : ShowRange && Math.Abs(x - X(RangeEnd)) <= HandleGrab ? Drag.End
             : _cut >= 0 ? Drag.Cut
             : Drag.None;
-        if (_drag == Drag.None) Position = Ms(x);
-        else CaptureMouse();
-        e.Handled = true;
+        _drag = Drag.None;
+        _pressX = x;
+        if (_held == Drag.None) Position = Ms(x);
+        return _held != Drag.None;
     }
 
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
@@ -243,11 +258,23 @@ public sealed class Waveform : FrameworkElement
     {
         base.OnMouseMove(e);
         var x = e.GetPosition(this).X;
-        if (_drag == Drag.None)
+        if (_held == Drag.None)
         {
             var near = ShowRange && (Math.Abs(x - X(RangeStart)) <= HandleGrab || Math.Abs(x - X(RangeEnd)) <= HandleGrab) || CutAt(x) >= 0;
             Cursor = near ? Cursors.SizeWE : Cursors.Hand;
             return;
+        }
+        PointerMoved(x);
+    }
+
+    /// <summary>The pointer at <paramref name="x"/> while the button is held: the edge or mark it holds follows it, from the moment it has
+    /// moved <see cref="DragStart"/>.</summary>
+    public void PointerMoved(double x)
+    {
+        if (_drag == Drag.None)
+        {
+            if (_held == Drag.None || Math.Abs(x - _pressX) < DragStart) return;
+            _drag = _held;
         }
         var ms = Ms(x);
         var cuts = Cuts ?? [];
@@ -281,18 +308,32 @@ public sealed class Waveform : FrameworkElement
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
-        var ended = _drag;
-        _drag = Drag.None;
+        PointerReleased();
         ReleaseMouseCapture();
+    }
+
+    /// <summary>The left button let go: a press on an edge or a mark that was not dragged puts the playhead on it (2026-12-22: a click by
+    /// the trim's start took the edge, and the playhead could hardly be put there).</summary>
+    public void PointerReleased()
+    {
+        var ended = _drag;
+        if (ended == Drag.None && _held != Drag.None)
+            Position = _held switch
+            {
+                Drag.Start => RangeStart,
+                Drag.End => RangeEnd,
+                _ => Cuts is { } cuts && _cut >= 0 && _cut < cuts.Count ? cuts[_cut] : Ms(_pressX),
+            };
+        _held = _drag = Drag.None;
         Commit(ended);
     }
 
-    /// <summary>Alt+Tab or a dialog takes the mouse away: the drag ends there.</summary>
+    /// <summary>Alt+Tab or a dialog takes the mouse away: the drag ends there, and a press not dragged is no click.</summary>
     protected override void OnLostMouseCapture(MouseEventArgs e)
     {
         base.OnLostMouseCapture(e);
         var ended = _drag;
-        _drag = Drag.None;
+        _held = _drag = Drag.None;
         Commit(ended);
     }
 
