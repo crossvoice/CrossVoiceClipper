@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using CrossVoiceClipper.Desktop.Localization;
 using CrossVoiceClipper.Desktop.Services;
 using CrossVoiceClipper.Desktop.ViewModels;
 using CrossVoiceClipper.Desktop.Views;
+using CrossVoiceClipper.Engine.Client;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Host;
 
@@ -255,6 +257,53 @@ sealed partial class Renderer
         await Settle(200);
     }
 
+    /// <summary>«Guardar cambios» on a published clip whose end moved: the Host answers with the clip under a new id, in its place as the
+    /// list's second clip, and the editor shows it with its waveform; with its new master unreadable, the editor says why it has none.
+    /// 2026-12-22: the frame stayed empty and said nothing (the list's first clip is chosen for a moment while the answer is shown, and
+    /// its read-ahead of the next two took the new clip's waveform from the editor). The Host of these renders holds no clips, so the
+    /// check gives the editor the Host's answer as SaveAsync does.</summary>
+    async Task CheckSavedWaveformAsync(LibraryViewModel library, ClipLibraryDto data, string language)
+    {
+        void Check(bool right, string what) { if (!right) _problems.Add($"saved waveform ({language}): {what}"); }
+        var applyChange = typeof(LibraryViewModel).GetMethod("ApplyChange", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var master = library.AudioSource;
+        foreach (var unreadable in new[] { false, true })
+        {
+            library.IsAll = true;
+            await Settle(300);
+            var row = library.Rows.ElementAtOrDefault(1);
+            if (row?.Dto is not { State: ClipState.Published, Kind: ClipKind.Speech, Composed: false } dto)
+            {
+                Check(false, $"the list's second clip is {row?.Id ?? "missing"}, not a published speech clip");
+                return;
+            }
+            library.Selected = row;
+            await Settle(600);
+            var detail = library.Detail!;
+            detail.RangeEnd -= 200;
+            var saved = dto with
+            {
+                Id = $"{dto.Id}-saved-{language}{(unreadable ? "-unreadable" : "")}", EndMs = dto.EndMs - 200, DurationMs = dto.DurationMs - 200, Reviewed = true,
+                UndoSteps = dto.UndoSteps + 1,
+            };
+            if (unreadable)
+                library.AudioSource = (clip, start, length, stop) => clip == saved.Id
+                    ? Task.FromException<byte[]>(new HostApiException(new ApiErrorDto(ErrorCodes.ClipAudioFailed, new Dictionary<string, string> { ["id"] = clip }, "render: unreadable master")))
+                    : master(clip, start, length, stop);
+            var change = new ClipChangeDto(data with { Clips = data.Clips.Select(c => c.Id == dto.Id ? saved : c).ToList() }, [saved.Id]);
+            applyChange.Invoke(library, [change, -1, detail]);
+            await Settle(900);
+            var shown = library.Detail;
+            Check(shown?.Id == saved.Id && ReferenceEquals(library.Selected, library.Rows.ElementAtOrDefault(1)),
+                $"the editor shows {shown?.Id}, not the saved clip as the list's second");
+            if (unreadable) Check(shown is { HasError: true, Peaks: null }, "with its new master unreadable, the saved clip's editor does not say why it has no waveform");
+            else Check(shown is { Peaks.Count: > 0, Dirty: false }, "the saved clip's editor has no waveform");
+            library.AudioSource = master;
+            library.Apply(data);
+            await Settle(300);
+        }
+    }
+
     async Task ShootEditorAsync(string language, Guid id)
     {
         var project = await ProjectTabAsync(id, p => p.IsLibraryTab = true);
@@ -356,6 +405,8 @@ sealed partial class Renderer
         if (library.Detail is not { } reviewed || !reviewed.Lines.Any(l => l.Text == Loc.Text("Clips.Edit.ReviewedByYou")) || reviewed.UndoText != Loc.Format("Clips.Edit.UndoCount", ("count", "1")))
             _problems.Add($"73 ({language}): the reviewed clip is not shown as such");
         Shot($"73-publicado-revisado-{language}");
+
+        await CheckSavedWaveformAsync(library, data, language);
 
         // 73 case 2: «Rechazados».
         library.IsRejected = true;

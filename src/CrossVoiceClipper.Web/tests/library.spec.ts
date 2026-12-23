@@ -428,6 +428,48 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
+  test(`library (${language}): a published clip saved with new edges comes back with its waveform, also as the list's second clip`, async ({ page }) => {
+    // 2026-12-22, on the Desktop: the saved clip came back under a new id, the list's first clip was chosen for a moment, its read-ahead
+    // of the next two took the new clip's waveform from the editor, and the frame stayed empty without a word.
+    const clipper = await startClipper('library', language);
+    try {
+      await page.goto(clipper.launch);
+      await openLibrary(page);
+      await page.getByTestId('LibraryPublished').click();
+      await expect(page.getByTestId('ClipRow').first()).toHaveAttribute('aria-selected', 'true');
+      const second = page.getByTestId('ClipRow').nth(1);
+      const before = await second.getAttribute('data-clip');
+      await second.locator('.clip-title').click();
+      await expect(second).toHaveAttribute('aria-selected', 'true');
+      const wave = page.getByTestId('EditorWaveform');
+      await expect(wave).not.toHaveAttribute('data-peaks', '0');
+      const end = Number(await wave.getAttribute('data-end'));
+      const head = await waveX(page, 'start');
+      const tail = await waveX(page, 'end');
+      await page.mouse.move(tail.x - 1, tail.y);
+      await page.mouse.down();
+      await page.mouse.move(tail.x - (tail.x - head.x) * 0.2, tail.y, { steps: 5 });
+      await page.mouse.up();
+      await expect.poll(async () => Number(await wave.getAttribute('data-end'))).toBeLessThan(end - 100);
+      await expect(page.getByTestId('EditorMain')).toHaveText(es ? 'Guardar cambios' : 'Save changes');
+      // The masters read slowly, as from a busy disk: the new clip's waveform comes when its read ends, whoever asked for it, and not
+      // from the Library read again meanwhile.
+      await page.route(url => /\/clips\/[^/]+\/audio$/.test(url.pathname), async route => {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        await route.continue();
+      });
+      await page.getByTestId('EditorMain').click();
+      await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Cambios guardados.' : 'Changes saved.');
+      // Its new id, in its place and chosen, with its waveform.
+      await expect(second).not.toHaveAttribute('data-clip', before!);
+      await expect(second).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('EditorMain')).toBeDisabled();
+      await expect(wave).not.toHaveAttribute('data-peaks', '0');
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`library (${language}): two tabs on one project, a changed clip, the whole Library again, the empty Library, leaving with a draft`, async ({ page, context }) => {
     const clipper = await startClipper('library', language);
     try {

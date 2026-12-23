@@ -10,6 +10,29 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-22 · A saved clip back without its waveform in the Desktop's editor
+
+In the assistant's candidate (`ad0c41d`), «Guardar cambios» on a published clip I had reviewed («Actually, yeah.», 1.0 s, the clip's own view, not «Con
+contexto») left the editor on the same clip with «Deshacer (1)» and an empty frame: the ruler, no waveform, no error.
+
+- **Why:** a save that changes the audio gives the clip a new id. While the Library shows the answer, the old row leaves the list and, with no draft left,
+  the list's first clip is chosen for a moment; its editor reads the next two clips' waveforms ahead, the new clip among them when it is the second or
+  third of the list. The new clip's editor, chosen right after, found its waveform already being read and gave way, and on the Desktop a read ahead only
+  keeps what it reads for later, so the frame stayed empty; with the master unreadable it said nothing either. The web client has given a waveform read
+  ahead to the editor that waits for it since L3.5's review, which found this there. Neither the read ahead nor the first clip chosen for a moment is new;
+  the order of 227 A only decides which clips are second and third.
+- **The change:** on the Desktop, when any read of a waveform ends, an editor that shows it still without it takes it then, or reads it itself and says
+  why not (`LibraryViewModel.PeaksRead`). The web client is unchanged.
+- **The master:** what failed was the drawing, not the save: the editor never asked for the new clip's audio. The save's cut is the same as before D281
+  (cleaning up to 32 s in one pass), and the Engine's editing check still finds the trimmed master with its length. I did not open that project's masters.
+- **Checks, written first, failed on the code as it was:** `ui-render --s7` gives the editor the Host's answer to such a save with the clip as the list's
+  second: 4 problems, 2 in each language (no waveform; with the new master unreadable, no waveform and no error). With the change it finds nothing. A new
+  web check saves the list's second published clip with its end trimmed: it passed on the web client as it is, since a whole read right after the save
+  also brought the waveform; with the masters read 1.5 s late it still passes, and with the web client's hand-over taken out it then fails in both
+  languages, as the Desktop did. The Library's 12 web checks pass, and the suite passes (539, 7 for the other OS).
+- **Evidence:** `.local/fix-waveform/` (the off-screen checks before and after, the web runs, the suite's output).
+- **Limits:** synthetic clips; not tried by hand in a candidate; Linux not run.
+
 ## 2026-12-22 · The Library ordered by a header (227 A): 70,000 clips in both clients
 
 **What:** the Library's table ordered by a click on a column's header, from the [mockups](../design/library-order-20261222/README.md) I chose (227 A, each project

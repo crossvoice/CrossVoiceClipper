@@ -1739,8 +1739,18 @@ public sealed partial class LibraryViewModel : ObservableObject
         }
         finally
         {
-            _loading.Remove(key);
+            PeaksRead(key, detail);
         }
+    }
+
+    /// <summary>A read of the waveform <paramref name="key"/> ended. An editor that shows it still without it gave way to that read when
+    /// it was chosen, so it takes it now, or reads it itself and says why not (2026-12-22: after «Guardar cambios» a clip that comes back
+    /// under a new id as the list's second or third clip was read ahead while the first was chosen for a moment, and its frame stayed
+    /// empty without a word).</summary>
+    void PeaksRead(string key, ClipDetail? reader)
+    {
+        _loading.Remove(key);
+        if (Visible && Detail is { Peaks: null } shown && !ReferenceEquals(shown, reader) && shown.PeaksKey == key) _ = LoadPeaksAsync(shown);
     }
 
     /// <summary>D251 (180 A3): the chosen clip's level, for its chip and for context audio. A failure only leaves the chip out.</summary>
@@ -1776,7 +1786,7 @@ public sealed partial class LibraryViewModel : ObservableObject
                     Application.Current?.Dispatcher.BeginInvoke(() => { if (_peaks.Count <= 500) _peaks[id] = peaks; });
                 }
                 catch (HostApiException) { }
-                finally { Application.Current?.Dispatcher.BeginInvoke(() => _loading.Remove(id)); }
+                finally { Application.Current?.Dispatcher.BeginInvoke(() => PeaksRead(id, null)); }
             });
         }
     }
