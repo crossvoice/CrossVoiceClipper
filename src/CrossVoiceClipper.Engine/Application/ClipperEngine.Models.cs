@@ -862,6 +862,8 @@ public sealed partial class ClipperEngine
             CancelExtraction();
             ReleaseLlmCoreAsync().GetAwaiter().GetResult();
         }
+        // D296: the clips the model before left without a translation are translated with this one, once nothing else waits.
+        if (!download) KickExtraction();
         RaiseModelsChanged();
         return download ? StartModels() : GetModels();
     }

@@ -590,6 +590,7 @@
   "Assistant.Say.InGuide": "คู่มืออธิบายไว้ที่นี่:",
   "Assistant.Say.Language": "ได้เลย ฉันจะตอบเป็นภาษาไทย",
   "Assistant.Say.Language.Interface": "เปลี่ยนภาษาของ Clipper ทั้งหมดได้ใน {page}",
+  "Assistant.Say.LanguageModel": "ภาษา{language}: เมื่อใช้ {model} ฉันจะตอบเป็นภาษาอังกฤษ ส่วน {recommended} ตอบเป็นภาษานั้นได้",
   "Assistant.Say.LanguageNotYet": "ภาษา{language}: ฉันจะตอบเป็นภาษานั้นเมื่อคุณขอ หรือเมื่อเป็นภาษาของ Clipper ตอนนี้ขอตอบเป็นภาษาอังกฤษไปก่อน",
   "Assistant.Say.LanguageOther": "ภาษา{language}: ได้เลย ฉันจะตอบเป็นภาษานั้น ปุ่มและการ์ดจะยังเป็นภาษาของ Clipper",
   "Assistant.Say.OnlyAnswers": "การดำเนินการของฉันปิดอยู่ ฉันจึงตอบได้อย่างเดียว คุณทำสิ่งนี้ได้ใน {page}",

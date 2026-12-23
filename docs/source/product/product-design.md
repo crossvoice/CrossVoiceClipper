@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.46"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D292–D295"
+version: "0.47"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D296"
 date: "2026-11-18"
 ---
 
@@ -126,8 +126,10 @@ project:
     - CrossVoice Overlay (`.cvo`) and Opus / OGG, both with Overlay's Opus parameters;
     - WAV 48 kHz and FLAC, both lossless and mono.
 - **Translation (D32):** each clip's text is translated with the local model into the
-  interface language. A failed translation never stops an extraction.
-- **Interface:** Spanish and English, with resource catalogs ready for more languages (D10).
+  interface language. A failed translation never stops an extraction. With Qwen 3.5 4B, only into the languages it does well
+  enough; in the others the clip keeps its text until a model that does it is the active one (D296).
+- **Interface:** CrossVoice Overlay's 30 languages, Spanish and English written by hand and the others translated by a
+  language model, which Clipper says (D10, D286, D287).
 - **Data:** starts from scratch; nothing is migrated from the prototype (D6).
 - **Hardware (D61, D62, D64):** processing on the GPU only. Without a compatible GPU,
   Clipper says so instead of running on the processor.
@@ -156,9 +158,9 @@ project:
   a notice, shown once when the setting is turned on, says what they are and not to present them as real. Video from a composition is
   slice N3.
 - **The assistant (slices M8, M7.1, M6.1 and M7.4, D255, D256, D261, D262, D265, D267, D270, D271):** a panel on the right of every page, in both clients, that opens with its tab or Ctrl + J and takes the
-  width I give it. It explains how Clipper is used, answers about my projects with Clipper's own figures and does what I ask of it in Clipper, in Spanish or
-  English, with the same local model as the extraction: nothing leaves the PC.
-  - It answers in the language I write in, whatever the interface's, and talks as in a chat: in its own words, following the conversation, with the text appearing while it writes. It
+  width I give it. It explains how Clipper is used, answers about my projects with Clipper's own figures and does what I ask of it in Clipper, in any of
+  Clipper's languages, with the same local model as the extraction: nothing leaves the PC.
+  - It answers in the language I write in, whatever the interface's (Qwen 3.5 4B only in Spanish and English, and it says so; D296), and talks as in a chat: in its own words, following the conversation, with the text appearing while it writes. It
     keeps to Clipper; for anything else it says that it is not its subject.
   - What it says about using Clipper comes from the user's guide, which is inside the program, and each answer links the sections it used, to read them right there. What the guide does not
     explain, it says that it does not know.
@@ -173,7 +175,8 @@ project:
     with images always asks. It goes into the candidate as a trial, below its bars.
   - Without a language model, the panel still searches the guide.
   - Several actions are one plan, with a mark for each. What can be taken back has «Deshacer»; clips are listed to be heard on the card.
-  - Its permission is «Desactivado», «Preguntar cada vez» (the default) or «Revisión automática», which does by itself only what can be taken back.
+  - Its permission is «Desactivado», «Preguntar cada vez» (the default) or «Revisión automática», which does by itself only what can be taken back,
+    and asks first in the eight languages where it did worse than in Spanish at doing only what was asked (D296).
     What deletes always asks, on a card of its own that says what is lost.
   - Which models may act was measured: the recommended one may, Qwen 3.5 4B only answers, in few words and with the guide's sections, and another imported model always asks.
   - It makes a template from a list I paste, such as a game's callouts: up to 40 categories, with the texts of Clipper's suggestions where one covers it and written by the model

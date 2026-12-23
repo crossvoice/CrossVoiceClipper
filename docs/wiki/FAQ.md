@@ -36,7 +36,7 @@ Yes to both. A composed line is built only from runs of words the character real
 
 ## Which languages does the interface have?
 
-Spanish and English, written by hand, and German, translated by a language model, which says so under the list. The first start takes the first of your system's languages that Clipper has (or of your browser's) and you can change it at any time in [Settings](Settings). Each clip's text is translated into that same language.
+In 30: Spanish and English, written by hand, and 28 more translated by a language model, which say so under the list. The first start takes the first of your system's languages that Clipper has (or of your browser's) and you can change it at any time in [Settings](Settings). Each clip's text is translated into that same language.
 
 ## What happens in a narrow window or on a vertical screen?
 

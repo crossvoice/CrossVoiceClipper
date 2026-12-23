@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "Opas selittää sen tässä:",
   "Assistant.Say.Language": "Selvä, vastaan suomeksi.",
   "Assistant.Say.Language.Interface": "Koko Clipperin kielen voi vaihtaa kohdassa {page}.",
+  "Assistant.Say.LanguageModel": "{language}: mallilla {model} vastaan englanniksi. {recommended} vastaa sillä kielellä.",
   "Assistant.Say.LanguageNotYet": "{language}: vastaan sillä kielellä, jos pyydät tai jos se on Clipperin kieli. Toistaiseksi englanniksi.",
   "Assistant.Say.LanguageOther": "{language}: selvä, vastaan sillä kielellä. Painikkeet ja kortit pysyvät Clipperin kielellä.",
   "Assistant.Say.OnlyAnswers": "Toimintoni eivät ole käytössä, joten vain vastaan. Voit tehdä sen sivulla {page}.",

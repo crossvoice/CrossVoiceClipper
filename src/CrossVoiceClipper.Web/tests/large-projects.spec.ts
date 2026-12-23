@@ -411,6 +411,8 @@ for (const language of ['es', 'en'] as const) {
       await openProject(page, 'Mandalorian');
       await page.getByTestId('ProjectTabLibrary').click();
       const list = page.getByTestId('LibraryClips');
+      // How many rows to expect is known once the route has answered.
+      await expect.poll(() => total, { timeout: 30_000 }).toBeGreaterThan(0);
       await expect(list).toHaveAttribute('data-rows', String(total), { timeout: 30_000 });
       const drawn = await page.getByTestId('ClipRow').count();
       expect(drawn).toBeGreaterThan(5);

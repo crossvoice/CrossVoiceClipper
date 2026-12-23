@@ -61,16 +61,20 @@ change.
 - **Not checked:** by hand in a window, in either client; by native speakers; the installer run in each language (it compiles); the Linux scripts
   on a desktop in each locale (their functions were run with the real `messages.txt`).
 
-## I4 · The assistant in the other languages, before its measurement · in no candidate yet · 2026-12-23
+## I4 · The assistant in the other languages, measured · in no candidate yet · 2026-12-23
 
-I4's code written ahead on I1's tree (D288 and its note of 2026-12-23), as Technical Architecture §45 describes. No schema change.
+I4's code, written ahead on I1's tree (D288), measured, corrected, and with what each model does in each language as I decided it from the measurement (D296), as Technical
+Architecture §45 describes. On `f549fca`, the images with a question included. No schema change.
 
 - **Implemented:**
   - a message's language told among the 30 by its script, its letters, its words and its own screen's, the screen's language between two a line cannot
     tell apart;
-  - before any measurement, the assistant answers in Spanish, English, the language chosen for Clipper (German) and any of the 30 asked for in the
-    chat, kept by the conversation; a message in another language not asked for gets an English answer with a line, once, that says how to have its
-    own; one without a catalog has its buttons and cards in Clipper's language;
+  - with Qwen4 the assistant answers in the message's language, any of the 30, and keeps one asked for in the chat; Qwen 3.5 4B answers in Spanish and
+    English only and says so in the others, with Clipper's own texts in the screen's language; an imported model answers in Spanish, English,
+    Clipper's language and one asked for; a question with images goes the same way, and its words for the wikis are read in its language;
+  - «Revisión automática» asks first when the message is in French, Dutch, Polish, Czech, Slovak, Finnish, Greek or Arabic;
+  - with the 4B the clips are translated into twelve languages and English; in the other 17 they keep their text, and are translated when another
+    model becomes the active one; «Extracción» says that they are translated only when they are;
   - every request names the answer's language with its own name and register; the first request's and the others' Spanish and English lines keep
     their bytes, another language adds Clipper's words from its catalog;
   - the screen's names in any shipped language from its catalog, the guide's names in bold shown as a German screen has them;
@@ -79,13 +83,22 @@ I4's code written ahead on I1's tree (D288 and its note of 2026-12-23), as Techn
   - names compared by their script, the sentence check with the answer's own script and German's number words;
   - a drafted category also written in German when the answer is in German, German's words in the repeated files' and the wikis' routes;
   - the web client draws an answer's cards in its language.
-- **Fixture-tested:** `AssistantLanguageTests` (13 checks), and the earlier assistant tests unchanged; the suite and the web client's checks as in I2.
+- **Fixture-tested:** `AssistantLanguageTests` (17 checks), three more of the clips' translation, one of images by language, one of the extraction page in the web client, and the earlier assistant tests
+  unchanged. The first request's bytes in the 30 languages are held by a hash, the same in the build that was measured.
 - **Measured without a model:** the detector on M8's 200 requests in the other 28 languages reads 5,580 of 5,600 in their language with Clipper in it, and
   5,516 with nothing to help, where Portuguese stays under its bar of 190 (184 and 186) ([log](EXPERIMENT_LOG.md), 2026-12-23).
-- **Not measured:** the model's answers. The grammar every first request shares now has the 30 languages among the language action's
-  values (its instructions still say «Spanish|English», as measured, to stay within 4,096 tokens), so M8 is measured again with both models, Spanish
-  and English included; then each language's bars and runs (M8, the answer's language, a conversation set, the clips' translation).
-- **Not checked:** by hand in either client.
+- **Measured with both models** ([report](reports/I4-MEASUREMENT-20261223.md)): Qwen4 picks the right action in 5,395 of 5,600 requests in the 28 languages (96.3 %; 96.5 % in Spanish and
+  English, whose answers the 30 languages in the grammar leave the same) and is right in 526 of 560 conversations. The 4B gets 70.7 % of the actions, and a third of its answers
+  come in English. By the letter of the bars, five languages pass the actions and the conversation with Qwen4 and none with the 4B. The clips' translation passes in 10 of 29 languages
+  with Qwen4 and in none with the 4B.
+- **Corrected after it:** the sentence check in the other languages, screen names with a value in them, a translation with marks of the answer's format or in another script, and the
+  guide's sentence on strictness in English.
+- **Run on this tree,** on Windows: the suite in four parts at once, 587 passed, none failed and 7 for the other OS; the web client's 194 checks in Firefox, in three parts at once, all
+  passed. Two of the web client's that had failed with the PC busy, in the large projects' and the Library's order, counted the rows before they came: they wait for them now. One of the
+  Engine's, of a draft written while another is asked for, failed once in an earlier run in four parts and has passed since: a race of its own, left as it is.
+- **Corrected in the screen's texts:** the two English ones on strictness said it the wrong way round («slip through»); the 29 others said it right.
+- **Not checked:** by hand in either client; by native speakers; D296 with a model, above all the 4B answering in English a message in another language, and Qwen4
+  answering about images in the 28, which were measured in Spanish and English only.
 
 ## I1 · Overlay's languages: the foundation and the German pilot · in no candidate yet · 2026-12-23
 
@@ -113,7 +126,7 @@ change: the saved language is any code Clipper ships.
   measuring until it is built again from the sources as they are now (LF).
 - **Not checked:** by hand in a window, in either client; the Linux build and the Kubuntu PC's fonts; the German by a native speaker.
 - **Not done in I1:** the installer and the Linux scripts stay in English and Spanish (any other language goes as English) until I2; the assistant
-  answers in Spanish or English until I4.
+  answers in Spanish or English until I4 (above).
 
 ## A vertical or narrow window (D284, D285) · in no candidate yet · 2026-12-23
 

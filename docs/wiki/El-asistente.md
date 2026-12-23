@@ -16,7 +16,9 @@ Pregúntale como en un chat, sobre cómo se usa Clipper o sobre tus proyectos:
 - «¿Qué le falta a Mando?»
 - «¿Por qué hay tantos dudosos?»
 
-Sigue el hilo, así que puedes preguntarle después «¿y si no me deja?». Te contesta en el idioma en que le escribes, español o inglés, aunque Clipper esté en el otro; los botones los nombra como los ves en la pantalla. También te contesta en el idioma que hayas elegido para Clipper, y en cualquier otro si se lo pides («contéstame en francés»); en esos idiomas sus respuestas aún no están medidas. Si le escribes en otro idioma sin pedírselo, te contesta en inglés y te dice cómo pedirlo.
+Sigue el hilo, así que puedes preguntarle después «¿y si no me deja?». Con Qwen4-35B-A3B te contesta en el idioma en que le escribes, cualquiera de los 30 que tiene Clipper, aunque Clipper esté en otro; los botones los nombra como los ves en la pantalla. Si le pides un idioma («contéstame en francés»), sigue en él hasta que le pidas otro. En todos acierta con lo que le pides casi tanto como en español e inglés.
+
+Qwen 3.5 4B solo contesta en español e inglés. Si le escribes en otro idioma, o se lo pides, te contesta en inglés y te lo dice; los botones, las tarjetas y los demás textos de Clipper siguen en el idioma de tu pantalla. Otro modelo que importes contesta en español, en inglés, en el idioma que hayas elegido para Clipper y en cualquiera que le pidas.
 
 La respuesta aparece mientras la escribe. **Parar** la corta, y lo que ya había escrito se queda.
 
@@ -112,7 +114,7 @@ El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clip
 | **Preguntar cada vez** | Confirmas cada acción antes de que se haga. Es la opción inicial |
 | **Revisión automática** | Lo que se puede deshacer va solo; el resto te lo pregunta |
 
-Si pegas un texto con lo que le pides, te pregunta siempre, aunque esté en **Revisión automática**: lo que diga ese texto no lo has escrito tú.
+Si pegas un texto con lo que le pides, te pregunta siempre, aunque esté en **Revisión automática**: lo que diga ese texto no lo has escrito tú. También te pregunta antes si le escribes en francés, neerlandés, polaco, checo, eslovaco, finés, griego o árabe: en esos idiomas hace algo distinto de lo que le pides más a menudo que en español o, si la categoría que nombras no existe, toma otra por ella.
 
 Debajo, en el mismo menú, está **Internet, para buscar en wikis y páginas**, que se elige aparte:
 

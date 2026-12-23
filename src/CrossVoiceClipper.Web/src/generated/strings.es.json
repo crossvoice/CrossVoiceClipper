@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "La guía lo explica aquí:",
   "Assistant.Say.Language": "Claro, te contesto en español.",
   "Assistant.Say.Language.Interface": "El idioma de todo Clipper se cambia en {page}.",
+  "Assistant.Say.LanguageModel": "{language}: con {model} contesto en inglés. {recommended} sí contesta en ese idioma.",
   "Assistant.Say.LanguageNotYet": "{language}: te contesto en ese idioma si me lo pides o si es el idioma de Clipper. De momento, en inglés.",
   "Assistant.Say.LanguageOther": "{language}: claro, te contesto en ese idioma. Los botones y las tarjetas siguen en el idioma de Clipper.",
   "Assistant.Say.OnlyAnswers": "Tengo las acciones desactivadas, así que solo respondo. Puedes hacerlo en {page}.",

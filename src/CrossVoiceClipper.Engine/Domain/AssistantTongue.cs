@@ -120,10 +120,6 @@ internal static partial class AssistantTongue
     const string Simplified = "这个们说时为来会么对发开关后过还没吗进动现话问题样点头删项声音图书载选择剧语简体";
     const string Traditional = "這個們說時為來會麼對發開關後過還沒嗎進動現話問題樣點頭刪項聲音圖書載選擇劇語簡體";
 
-    /// <summary>The languages measured for the assistant: Spanish and English (M8 with both models, M7.1 with the recommended one). Another one joins when
-    /// its measurement meets its bars (D288); until then it is answered in when it is Clipper's language or asked for in the chat.</summary>
-    public static readonly IReadOnlySet<string> Measured = new HashSet<string> { Languages.Spanish, Languages.English };
-
     // German quotes („…“) are another alternative, so Spanish and English quotes are read as before.
     [GeneratedRegex("[\"«“][^\"»”]*[\"»”]|„[^“”\"]*[“”]")]
     private static partial Regex Quoted();
@@ -277,10 +273,11 @@ internal static partial class AssistantTongue
         ["de"] = "informal «du»", ["fr"] = "formal «vous»",
     };
 
-    /// <summary>The language a question is answered in. One of the 30 asked for in the chat (<paramref name="asked"/>), even without a catalog of Clipper's;
-    /// else the one it is written in when Clipper ships its catalog and it is <see cref="Measured"/>, or the language chosen for Clipper
-    /// (<paramref name="screen"/>), or <paramref name="unmeasured"/> allows the others for a measurement; English otherwise, with a line that says so.</summary>
-    public static string Answerable(string language, bool unmeasured, string? screen = null, bool asked = false) =>
-        asked && Languages.Find(language) is not null
-        || Languages.IsSupported(language) && (Measured.Contains(language) || language == screen || unmeasured) ? language : Languages.English;
+    /// <summary>The language a question is answered in with the active model (D296). Spanish and English always. Another one, the one it is written in or the one asked for
+    /// in the chat (<paramref name="asked"/>): with the recommended model when Clipper ships its catalog, or when asked for even without it; with an imported model when it
+    /// is asked for or is the language chosen for Clipper (<paramref name="screen"/>); with Qwen 3.5 4B never. English otherwise, with a line that says so.</summary>
+    public static string Answerable(string language, AssistantSpeech speech, string? screen = null, bool asked = false) =>
+        language is Languages.Spanish or Languages.English
+        || speech != AssistantSpeech.Two && (asked && Languages.Find(language) is not null || Languages.IsSupported(language) && (speech == AssistantSpeech.Every || language == screen))
+            ? language : Languages.English;
 }

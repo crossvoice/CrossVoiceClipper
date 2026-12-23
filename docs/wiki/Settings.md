@@ -8,7 +8,7 @@ Open **Settings** in the side menu.
 
 ### Language
 
-The interface language, and also the language clips are translated into. Open the list and type to find a language by its own name, by its name in the interface's language or in English; a click or Enter chooses it, and the change applies at once. Clipper has the 30 languages CrossVoice Overlay has, and in Arabic its windows read right to left. Spanish and English are written by hand; the other languages are translated by a language model and say so in a line under the list until a native speaker has read them. The assistant answers in the language chosen here too, though its answers in a language other than Spanish and English are not measured yet. Clips extracted before the change get their new translation the next time the extraction queue has nothing else to do.
+The interface language, and also the language clips are translated into. Open the list and type to find a language by its own name, by its name in the interface's language or in English; a click or Enter chooses it, and the change applies at once. Clipper has the 30 languages CrossVoice Overlay has, and in Arabic its windows read right to left. Spanish and English are written by hand; the other languages are translated by a language model and say so in a line under the list until a native speaker has read them. With Qwen4-35B-A3B, the assistant answers in the language you write to it in, whatever you choose here; with Qwen 3.5 4B, only in Spanish and English. Clips extracted before the change get their new translation the next time the extraction queue has nothing else to do. Qwen 3.5 4B translates them only into English, Spanish, French, Italian, both Portuguese, Romanian, Russian, Thai, Vietnamese, Indonesian and both Chinese: in the other languages each clip keeps its original text until you use Qwen4-35B-A3B.
 
 ### Background noise reduction
 
@@ -30,7 +30,7 @@ The most composed lines for each character and category, while the model keeps f
 
 ### Strictness when recognizing a voice
 
-The starting point for each new voice you create: **Very lenient**, **Lenient**, **Normal**, **Strict** or **Very strict**. A stricter setting lets fewer clips of another person in, but more of the character's own lines slip through. A more lenient one finds more of the character's phrases but sends more clips to review.
+The starting point for each new voice you create: **Very lenient**, **Lenient**, **Normal**, **Strict** or **Very strict**. A stricter setting lets fewer clips of another person in, but misses more of the character's own lines. A more lenient one finds more of the character's phrases but sends more clips to review.
 
 Select **Customize** to set **Minimum similarity** and **Lead over other voices** yourself. Each voice then adjusts its own strictness from your answers in [Voices](Voices).
 

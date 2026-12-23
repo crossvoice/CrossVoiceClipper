@@ -98,6 +98,8 @@ public sealed partial class ClipperEngine
         if (turn.Pasted is not null && mode == AssistantModes.Auto) mode = AssistantModes.Ask;
         // D292: nor because of an image, which the request that chose the action did not see.
         if (turn.Images.Count > 0 && mode == AssistantModes.Auto) mode = AssistantModes.Ask;
+        // D296: in some languages more went by itself without being asked for than in Spanish: there everything waits on its card.
+        if (mode == AssistantModes.Auto && ModelLanguages.AsksFirst(turn.WrittenIn)) mode = AssistantModes.Ask;
         var refused = new List<string>();
         foreach (var command in commands)
         {

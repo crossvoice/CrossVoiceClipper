@@ -16,7 +16,9 @@ Ask it as in a chat, about how Clipper is used or about your projects:
 - “What is Mando missing?”
 - “Why are there so many doubtful clips?”
 
-It follows the conversation, so you can go on with “and if it won't let me?”. It answers in the language you write in, Spanish or English, even when Clipper is in the other one; it names the buttons as you see them on the screen. It also answers in the language you chose for Clipper, and in any other one you ask it for (“answer in French”); in those its answers are not measured yet. If you write in another language without asking, it answers in English and tells you how to ask.
+It follows the conversation, so you can go on with “and if it won't let me?”. With Qwen4-35B-A3B it answers in the language you write in, any of the 30 Clipper has, even when Clipper is in another one; it names the buttons as you see them on the screen. If you ask it for a language (“answer in French”), it keeps to it until you ask for another. In all of them it gets what you ask for right about as often as in Spanish and English.
+
+Qwen 3.5 4B answers only in Spanish and English. If you write to it in another language, or ask it for one, it answers in English and tells you so; the buttons, the cards and the rest of Clipper's own texts stay in the language of your screen. Another model that you import answers in Spanish, in English, in the language you chose for Clipper and in any one you ask it for.
 
 The answer appears while it is written. **Stop** cuts it, and what was already written stays.
 
@@ -112,7 +114,7 @@ The button with the hand, under the box where you write, opens **Actions in Clip
 | **Ask every time** | You confirm each action before it is done. This is the initial option |
 | **Automatic review** | What can be undone goes by itself; it asks you about the rest |
 
-If you paste a text with what you ask for, it always asks you, even with **Automatic review**: what that text says was not written by you.
+If you paste a text with what you ask for, it always asks you, even with **Automatic review**: what that text says was not written by you. It also asks you first when you write in French, Dutch, Polish, Czech, Slovak, Finnish, Greek or Arabic: in those languages it does something other than what you asked for more often than in Spanish, or, when the category you name does not exist, it takes another one for it.
 
 Below, in the same menu, is **Internet, to search wikis and pages**, chosen apart:
 

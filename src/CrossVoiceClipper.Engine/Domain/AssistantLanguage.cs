@@ -758,9 +758,10 @@ internal static partial class AssistantLanguage
         var sentences = SentenceEnd().Split(text).Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
         // A last sentence without its end was cut at the limit; it stays only when it is the only one.
         if (sentences.Count > 1 && !".!?…»)。！？」』।؟".Contains(sentences[^1][^1])) sentences.RemoveAt(sentences.Count - 1);
-        // I2: another language's number words, from its own table.
-        var numbers = NumberWords.GetValueOrDefault(language) ?? AssistantLanguages.Of(language)?.Numbers.Keys.ToHashSet() ?? [];
-        return string.Join(" ", sentences.Where(s => !Blank().IsMatch(s) && !Key(s).Split(' ').Any(numbers.Contains)));
+        // I2: another language's number words, from its own table, as it spells them.
+        var spells = Spells(language);
+        var numbers = spells ? AssistantLanguages.Of(language)!.Spelled.Keys.ToHashSet() : NumberWords.GetValueOrDefault(language) ?? AssistantLanguages.Of(language)?.Numbers.Keys.ToHashSet() ?? [];
+        return string.Join(" ", sentences.Where(s => !Blank().IsMatch(s) && !(spells ? Spelled(s) : Key(s)).Split(' ').Any(numbers.Contains)));
     }
 
     // I4: Chinese, Japanese, Hindi and Arabic end a sentence with a mark of their own, the first two without a space after it.
@@ -777,6 +778,18 @@ internal static partial class AssistantLanguage
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
+
+    /// <summary>I4: whether a language's number words are compared as it spells them: the Latin-script ones with a table of their own. German's are written
+    /// as Key leaves them, as Spanish's and English's.</summary>
+    internal static bool Spells(string language) => AssistantLanguages.Of(language) is not null && language is not ("el" or "ru" or "uk" or "ar" or "hi" or "th" or "ko" or "ja" or "zh-Hans" or "zh-Hant");
+
+    /// <summary>A text's words in lower case with their marks, single spaces between them.</summary>
+    internal static string Spelled(string text)
+    {
+        var s = new StringBuilder(text.Length);
+        foreach (var c in text.Normalize(NormalizationForm.FormC)) s.Append(char.IsLetterOrDigit(c) || CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark ? char.ToLowerInvariant(c) : ' ');
+        return Spaces().Replace(s.ToString(), " ").Trim();
+    }
 
     /// <summary>A text to compare names by: lowercase, without accents or punctuation, single spaces. I4: only Latin, Greek, Cyrillic and Arabic letters lose
     /// their marks; Devanagari's and Thai's vowel signs and Japanese voiced kana keep them, and Chinese, Japanese and Thai, written without spaces, count each

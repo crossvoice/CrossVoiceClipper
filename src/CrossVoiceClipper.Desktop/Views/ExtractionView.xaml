@@ -462,7 +462,8 @@
             <TextBlock Text="{l:Loc Extraction.Composition.Footnote}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="4,0,0,8" TextWrapping="Wrap"/>
           </StackPanel>
           <!-- Translation (D32) has no stage of its own. -->
-          <TextBlock Text="{l:Loc Extraction.Translation}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="4,0,0,0"/>
+          <TextBlock Text="{l:Loc Extraction.Translation}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="4,0,0,0"
+                     Visibility="{Binding ShowTranslation, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ExtractionTranslation"/>
         </StackPanel>
       </ScrollViewer>
     </Grid>

@@ -2926,6 +2926,7 @@
   <data name="Assistant.Say.Language" xml:space="preserve"><value>ज़रूर, मैं हिन्दी में जवाब दूँगा।</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>पूरे Clipper की भाषा {page} में बदली जाती है।</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: जब आप कहें, या जब वह Clipper की भाषा हो, तब मैं उस भाषा में जवाब देता हूँ। अभी के लिए, अंग्रेज़ी में।</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: {model} के साथ मैं अंग्रेज़ी में जवाब देता हूँ। {recommended} उस भाषा में जवाब देता है।</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: ज़रूर, मैं उस भाषा में जवाब दूँगा। बटन और कार्ड Clipper की भाषा में ही रहेंगे।</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>इसे Overlay में कैसे ले जाऊँ?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>मैं कहाँ से शुरू करूँ?</value></data>

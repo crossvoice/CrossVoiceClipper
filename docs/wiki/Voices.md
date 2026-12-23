@@ -77,7 +77,7 @@ When you answer **No** to a suggestion, the phrases that sound the same are no l
 
 ## Strictness and the meter
 
-The strictness decides how closely a phrase must resemble a character to count as theirs. Stricter means fewer phrases of another person, but more of the character's own slip through.
+The strictness decides how closely a phrase must resemble a character to count as theirs. Stricter means fewer phrases of another person, but it misses more of the character's own.
 
 - By default the strictness is **automatic**: it adjusts itself from your answers.
 - **Set it by hand** fixes it yourself; **Back to automatic** returns it to automatic. The starting point for new voices is in [Settings](Settings).

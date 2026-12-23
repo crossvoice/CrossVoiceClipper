@@ -986,7 +986,9 @@ bars, written before its run.
 **Progress (2026-12-22):** the [audit](reports/LANGUAGES-AUDIT-20261222.md); I chose its preferred options (D286, D287,
 D288, D289). From I1's [mockups](../design/i1-languages-20261222/README.md) I chose 229 A and
 230 A, with German as the pilot (D290); I1 is built and German translated, in candidate `i1`, to try. I4's code is written ahead
-on the same tree (Technical Architecture §45), with nothing measured: the assistant answers in the language chosen for Clipper and in any one asked
+on the same tree (Technical Architecture §45), then with nothing measured: the assistant answers in the language chosen for Clipper and in any one asked
 for in the chat. **2026-12-23:** I2 and I3 are written on the same tree (§46, §47): the other 27 catalogs, Arabic's included, the built-in templates and
 suggestions, the installer and the Linux scripts in every language, and Arabic drawn right to left in both clients, without mockups of its own,
-mirrored as Overlay mirrors itself (D291). The candidate is built once, with every pending slice (I1 to I4).
+mirrored as Overlay mirrors itself (D291). The candidate is built once, with every pending slice (I1 to I4). I4 is measured in the 28 languages with both
+models ([report](reports/I4-MEASUREMENT-20261223.md)): Qwen4 acts in them as in Spanish and English, the 4B does not. What each model does in each
+language is decided and built (D296): Qwen4 answers in the message's language, the 4B in Spanish and English only.

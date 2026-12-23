@@ -590,6 +590,7 @@
   "Assistant.Say.InGuide": "Panduan menjelaskannya di sini:",
   "Assistant.Say.Language": "Tentu, saya akan menjawab dalam bahasa Indonesia.",
   "Assistant.Say.Language.Interface": "Bahasa seluruh Clipper diubah di {page}.",
+  "Assistant.Say.LanguageModel": "{language}: dengan {model}, saya menjawab dalam bahasa Inggris. {recommended} menjawab dalam bahasa itu.",
   "Assistant.Say.LanguageNotYet": "{language}: saya menjawab dalam bahasa itu jika Anda memintanya, atau jika itu bahasa Clipper. Untuk saat ini, dalam bahasa Inggris.",
   "Assistant.Say.LanguageOther": "{language}: tentu, saya akan menjawab dalam bahasa itu. Tombol dan kartu tetap dalam bahasa Clipper.",
   "Assistant.Say.OnlyAnswers": "Tindakan saya dinonaktifkan, jadi saya hanya menjawab. Anda dapat melakukannya di {page}.",

@@ -14,6 +14,8 @@ internal sealed class AssistantLanguageWords
     public required string Code { get; init; }
     public required string Register { get; init; }
     public required IReadOnlyDictionary<string, string> Numbers { get; init; }
+    /// <summary>The same words as the language spells them, in lower case: without its marks «fél», half, is «fel», up, and «sáu», six, is «sau», after.</summary>
+    public required IReadOnlyDictionary<string, string> Spelled { get; init; }
     public required IReadOnlySet<string> Around { get; init; }
     public required Regex VerbFirst { get; init; }
     public required Regex NameFirst { get; init; }
@@ -86,6 +88,7 @@ internal static class AssistantLanguages
         {
             Code = code,
             Register = s.Register,
+            Spelled = s.Numbers.GroupBy(p => AssistantLanguage.Spelled(p.Key)).ToDictionary(g => g.Key, g => g.First().Value),
             Numbers = s.Numbers.Where(p => Keyed(p.Key).Length > 0).GroupBy(p => Keyed(p.Key)).ToDictionary(g => g.Key, g => g.First().Value),
             Around = s.Around.Concat(s.Between).SelectMany(w => Keyed(w).Split(' ')).Where(w => w.Length > 0).ToHashSet(StringComparer.Ordinal),
             VerbFirst = new Regex(@"(?<![\w])" + verbs + "(?: " + between + ")* " + named + @"(?![\w])", Options),

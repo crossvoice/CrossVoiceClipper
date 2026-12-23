@@ -3442,6 +3442,7 @@
   <data name="Assistant.Say.Language" xml:space="preserve"><value>بالتأكيد، سأجيبك بالعربية.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>تُغيَّر لغة Clipper بالكامل في {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: أجيب بهذه اللغة إذا طلبت مني ذلك، أو إذا كانت لغة Clipper. في الوقت الحالي، بالإنجليزية.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: مع {model} أجيب بالإنجليزية. أما {recommended} فيجيب بهذه اللغة.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: بالتأكيد، سأجيبك بهذه اللغة. تبقى الأزرار والبطاقات بلغة Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>كيف أنقله إلى Overlay؟</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>من أين أبدأ؟</value></data>

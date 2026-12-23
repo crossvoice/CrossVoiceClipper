@@ -134,6 +134,8 @@ test('library order: a Library of 70,000 clips is ordered by each header without
     await page.getByTestId('ProjectRow').filter({ hasText: 'Mandalorian' }).click();
     await page.getByTestId('ProjectTabLibrary').click();
     const list = page.getByTestId('LibraryClips');
+    // How many rows to expect is known once the route has answered.
+    await expect.poll(() => total, { timeout: 30_000 }).toBeGreaterThan(0);
     await expect(list).toHaveAttribute('data-rows', String(total), { timeout: 30_000 });
     // From the click to the next painted frame, measured in the page.
     const click = (testId: string) => page.evaluate(id => new Promise<number>(resolve => {

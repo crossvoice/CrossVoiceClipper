@@ -2797,6 +2797,7 @@
   <data name="Assistant.Say.Language" xml:space="preserve"><value>好的，我會用繁體中文回答你。</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>整個 Clipper 的語言要在{page}中變更。</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}：當你要求時，或當它是 Clipper 的語言時，我會用該語言回答。目前先用英文。</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}：使用 {model} 時我用英文回答。{recommended} 則會用該語言回答。</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}：好的，我會用該語言回答。按鈕和卡片仍會使用 Clipper 的語言。</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>要怎麼把它送到 Overlay？</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>我該從哪裡開始？</value></data>

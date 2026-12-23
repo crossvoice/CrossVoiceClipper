@@ -194,3 +194,27 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 }
+
+// D296: Qwen 3.5 4B translates the clips into some languages only; the Engine says whether the model in use does.
+test('extraction: the line on the translation only when the model in use translates into Clipper\'s language', async ({ page }) => {
+  const clipper = await startClipper('extraction', 'en');
+  try {
+    let translates = true;
+    await page.route(url => /\/api\/projects\/[^/]+\/extraction$/.test(url.pathname), async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), translates } });
+    });
+    await page.goto(clipper.launch);
+    await openExtraction(page);
+    await page.getByTestId('StartExtraction').click();
+    await expect(page.getByTestId('ExtractionRow')).toHaveCount(3);
+    await expect(page.getByTestId('ExtractionTranslation')).toHaveText('The clips are translated into English afterwards, without stopping the extraction.');
+    translates = false;
+    await page.getByTestId('BackToProjects').click();
+    await openExtraction(page);
+    await expect(page.getByTestId('ExtractionRow')).toHaveCount(3);
+    await expect(page.getByTestId('ExtractionTranslation')).toHaveCount(0);
+  } finally {
+    await clipper.stop();
+  }
+});

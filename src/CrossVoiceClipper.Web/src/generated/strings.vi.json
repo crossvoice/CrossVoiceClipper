@@ -590,6 +590,7 @@
   "Assistant.Say.InGuide": "Hướng dẫn giải thích điều này ở đây:",
   "Assistant.Say.Language": "Được thôi, tôi sẽ trả lời bằng tiếng Việt.",
   "Assistant.Say.Language.Interface": "Ngôn ngữ của toàn bộ Clipper được đổi trong {page}.",
+  "Assistant.Say.LanguageModel": "{language}: với {model}, tôi trả lời bằng tiếng Anh. Còn {recommended} thì trả lời bằng ngôn ngữ đó.",
   "Assistant.Say.LanguageNotYet": "{language}: tôi trả lời bằng ngôn ngữ đó khi bạn yêu cầu, hoặc khi đó là ngôn ngữ của Clipper. Hiện tại, tôi trả lời bằng tiếng Anh.",
   "Assistant.Say.LanguageOther": "{language}: được thôi, tôi sẽ trả lời bằng ngôn ngữ đó. Các nút và thẻ vẫn dùng ngôn ngữ của Clipper.",
   "Assistant.Say.OnlyAnswers": "Các thao tác của tôi đang tắt, nên tôi chỉ trả lời. Bạn có thể tự làm trong {page}.",

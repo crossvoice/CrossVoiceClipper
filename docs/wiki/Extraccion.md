@@ -65,7 +65,7 @@ Con ella desactivada, esos clips quedan como dudosos. La reducción de ruido est
 
 ![Una extracción terminada](images/61A-finished-es.png)
 
-Después de extraer una fuente, el texto de cada clip se traduce con el modelo local al idioma de la interfaz (cuando la fuente está en otro idioma). Se hace después y nunca para la extracción. Si una traducción falla, se queda el texto original.
+Después de extraer una fuente, el texto de cada clip se traduce con el modelo local al idioma de la interfaz (cuando la fuente está en otro idioma). Se hace después y nunca para la extracción. Si una traducción falla, se queda el texto original. Qwen 3.5 4B no traduce a todos los idiomas: en [Ajustes](Ajustes) tienes a cuáles, y en los demás los clips se quedan con su texto original.
 
 ## Clips seguros y clips dudosos
 

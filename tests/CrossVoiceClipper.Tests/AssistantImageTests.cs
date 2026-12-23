@@ -195,6 +195,44 @@ static class AssistantImageTests
             Assert.Equal($"(No words: only the images.)\n\n[Answer in {AssistantTongue.AnswerIn("de")}.]", said ?? "", "by its name, its own and its register");
         });
 
+        t.Add("images: Qwen4 answers a question with images in the question's language too, reads its words for the wikis, and an order with one asks in any language (D292, D296)", () =>
+        {
+            using var a = new AssistantTests.Talk(ability: null, converses: null, mode: AssistantModes.Ask, images: AssistantImageStates.Ready);
+            a.Use("qwen4-35b-a3b-ud-iq2_m");
+            a.Engine.SetAssistantMode(AssistantModes.Auto);
+            a.Engine.SetLanguage("es");
+            a.Model.Context = AssistantTables.LeastContext;
+            a.Model.Tools = Zooms("La Bibliothèque.");
+            a.Model.Answer = (_, _) => "ASKED: x\nABOUT other\n...";
+            AssistantTurnDto Ask(string question)
+            {
+                a.Engine.AskAssistant(a.Id, new AssistantAskRequest(question, a.Project, AssistantPages.Library, Images: [Add(a).Id]));
+                return a.Wait();
+            }
+            string Said() => (string?)((JsonArray)a.Model.Tooled[^1].Messages.Last(m => m["content"] is JsonArray)["content"]!)[^1]!["text"] ?? "";
+            foreach (var (question, language) in new[] { ("Qu'est-ce qu'on voit sur cette page ?", "fr"), ("Was sieht man auf dieser Seite?", "de"), ("このページには何がありますか？", "ja") })
+            {
+                var turn = Ask(question);
+                Assert.True(turn is { State: AssistantTurnState.Done } && turn.Language == language && turn.Blocks[0].Lines is not null, $"«{question}»: {turn.State} {turn.Language}, with no line before the answer");
+                Assert.Equal($"{question}\n\n[Answer in {AssistantTongue.AnswerIn(language)}.]", Said(), "asked for in its language");
+            }
+            // One asked for in the chat is kept with images too.
+            Assert.Equal("it", Ask("answer in Italian: what is on this page?").Language, "asked for");
+            Assert.Equal("it", Ask("¿qué se ve en esta página?").Language, "and kept");
+            a.Engine.ForgetAssistantConversation(a.Id);
+
+            a.Model.Answer = (_, _) => "ASKED: x\nCANNOT internet\n";
+            var web = Ask("Cherche les répliques de ce personnage");
+            Assert.True(web.Language == "fr" && web.Blocks.Any(b => b.Note?.Key == "Assistant.Image.NoWeb"), "French words for a character's lines: a search goes without images, and it says so");
+
+            // German goes by itself in «Revisión automática» without an image, and asks with one.
+            var tools = a.Model.Tooled.Count;
+            a.Model.Answer = (_, _) => "ASKED: x\nDO\nnoise reduction off";
+            var card = a.Card(Ask("Schalte die Rauschunterdrückung in diesem Projekt aus"));
+            Assert.True(card.Open && card.Steps[0].State == AssistantStepState.Waiting && a.Model.Tooled.Count == tools, "with an image it waits for my press");
+            Assert.True(a.Ended(a.Card(a.Ask("DO\nnoise reduction off", "Schalte die Rauschunterdrückung in diesem Projekt aus")).Id) is { Open: false }, "without one it goes by itself");
+        });
+
         t.Add("images: with words the first request reads them alone; an order becomes its card, which asks also in «Revisión automática»; the wikis' words are answered with the images", () =>
         {
             using var a = new AssistantTests.Talk(images: AssistantImageStates.Ready, mode: AssistantModes.Auto);

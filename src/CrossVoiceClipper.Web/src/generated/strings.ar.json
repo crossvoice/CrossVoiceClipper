@@ -870,6 +870,7 @@
   "Assistant.Say.InGuide": "يشرحه الدليل هنا:",
   "Assistant.Say.Language": "بالتأكيد، سأجيبك بالعربية.",
   "Assistant.Say.Language.Interface": "تُغيَّر لغة Clipper بالكامل في {page}.",
+  "Assistant.Say.LanguageModel": "{language}: مع {model} أجيب بالإنجليزية. أما {recommended} فيجيب بهذه اللغة.",
   "Assistant.Say.LanguageNotYet": "{language}: أجيب بهذه اللغة إذا طلبت مني ذلك، أو إذا كانت لغة Clipper. في الوقت الحالي، بالإنجليزية.",
   "Assistant.Say.LanguageOther": "{language}: بالتأكيد، سأجيبك بهذه اللغة. تبقى الأزرار والبطاقات بلغة Clipper.",
   "Assistant.Say.OnlyAnswers": "إجراءاتي معطّلة، لذا أجيب فقط. يمكنك فعل ذلك في {page}.",

@@ -702,6 +702,7 @@
   "Assistant.Say.InGuide": "Příručka to vysvětluje zde:",
   "Assistant.Say.Language": "Jistě, budu odpovídat česky.",
   "Assistant.Say.Language.Interface": "Jazyk celého Clipperu změníte v {page}.",
+  "Assistant.Say.LanguageModel": "{language}: s modelem {model} odpovídám anglicky. {recommended} v tomto jazyce odpovídá.",
   "Assistant.Say.LanguageNotYet": "{language}: v tomto jazyce odpovídám, když mě o to požádáte nebo když je to jazyk Clipperu. Zatím odpovídám anglicky.",
   "Assistant.Say.LanguageOther": "{language}: jistě, budu odpovídat v tomto jazyce. Tlačítka a karty zůstanou v jazyce Clipperu.",
   "Assistant.Say.OnlyAnswers": "Mám vypnuté akce, takže jen odpovídám. Můžete to udělat v části {page}.",

@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "Kılavuz bunu burada açıklıyor:",
   "Assistant.Say.Language": "Elbette, size Türkçe yanıt vereceğim.",
   "Assistant.Say.Language.Interface": "Clipper'ın tamamının dili {page} sayfasında değiştirilir.",
+  "Assistant.Say.LanguageModel": "{language}: {model} ile İngilizce yanıt veriyorum. {recommended} ise o dilde yanıt veriyor.",
   "Assistant.Say.LanguageNotYet": "{language}: benden istediğinizde veya Clipper'ın dili olduğunda o dilde yanıt veririm. Şimdilik İngilizce.",
   "Assistant.Say.LanguageOther": "{language}: elbette, o dilde yanıt vereceğim. Düğmeler ve kartlar Clipper'ın dilinde kalır.",
   "Assistant.Say.OnlyAnswers": "İşlemlerim kapalı, bu yüzden yalnızca yanıt veriyorum. Bunu {page} sayfasında yapabilirsiniz.",

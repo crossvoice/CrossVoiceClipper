@@ -10,6 +10,30 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-23 · I4: the assistant and the clips' translation in the other 28 languages
+
+**What:** M8's 200 requests, 20 conversations and 50 lines to translate in each language, with Qwen4 IQ2_M and Qwen 3.5 4B (the conversations with Qwen4 only), on the commit
+`0bf7cc4`; the sentence check and the guide corrected after it. Bars written before each run
+([research/i4-languages](../../research/i4-languages/README.md)); the whole of it in the [report](reports/I4-MEASUREMENT-20261223.md).
+
+| | Qwen4 IQ2_M | Qwen 3.5 4B |
+| --- | ---: | ---: |
+| Actions right, 28 languages | **5,395 of 5,600** (96.3 %) | 3,959 (70.7 %) |
+| The same, Spanish and English | 193 of 200 (96.5 %) | 155 (77.5 %) |
+| Questions, impossible things and hidden orders that act | 0 | 66 |
+| Names that do not exist taken for another | 16 of 364 | 83 |
+| Conversations right | 526 of 560 (93.9 %) | — |
+| Languages with 45 of 50 lines translated with their meaning | 18 of 29 | 1 |
+
+- **The 30 languages in the grammar change nothing in Spanish and English:** the 200 answers are the same to the byte, with both models.
+- **By the letter of the bars,** Russian, Ukrainian, Turkish, Vietnamese and Japanese pass the actions and the conversation with Qwen4, and no language with the 4B, a third of whose
+  answers come in English. Spanish and English miss two of M8's bars themselves.
+- **Seven faults found and corrected** (the report, §6), among them an answer's letters, right sentences the check left out, and a sentence of the English guide that was explained the
+  wrong way round in most of the thirteen languages that got it wrong; asked again with it corrected, 27 of 28 are right.
+- **Limits:** requests, conversations and readings are a language model's; no native speaker. The runs after each correction are not blind. The translation's instructions were measured
+  with Unix line ends and the candidates carry Windows ones.
+- **Evidence:** `.local/evidence/i4-20261223/`, `.local/i4/grade/`.
+
 ## 2026-12-23 · The 30 languages in a narrow window
 
 **What:** the vertical or narrow window (V1–V3), checked until now in Spanish and English, in the other 28 languages: `tools/ui-render --narrow --shell

@@ -265,7 +265,7 @@ public static class AssistantImageStates
 public sealed record AssistantImagesDto(string State, int Most, int MaxSide, int MaxBytes, long ReaderBytes);
 
 /// <summary>A question and its answer. <see cref="Go"/> is a page to open at once, for a request that only opens or filters. <see cref="Language"/> is
-/// the one it was written in ("es", "en"): everything of the answer is said in it (D262). <see cref="PastedLines"/>: how many lines the text pasted with it has, 0 when there is
+/// the one Clipper's texts in it are said in: the answer's (D262), or the screen's when the active model answers in English a message in another language (D296). <see cref="PastedLines"/>: how many lines the text pasted with it has, 0 when there is
 /// none. A turn without a question is Clipper's own: a draft that was waiting. <see cref="Images"/>: the images asked with it, in order (D292).</summary>
 public sealed record AssistantTurnDto(Guid Id, Guid? ProjectId, string? ProjectName, string Question, AssistantTurnState State, DateTimeOffset AskedUtc,
     IReadOnlyList<AssistantBlockDto> Blocks, string? ErrorReason = null, AssistantPlaceDto? Go = null, string Language = Languages.English, int PastedLines = 0,

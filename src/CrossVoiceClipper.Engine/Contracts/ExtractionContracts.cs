@@ -151,7 +151,9 @@ public sealed record ExtractionDto(
     // the files the project uses (shown, not excluded) and whether any of them is still to be copied or prepared.
     bool WorkPaused = false,
     int Files = 0,
-    bool SourcesBusy = false);
+    bool SourcesBusy = false,
+    // D296: whether the active language model translates the clips into Clipper's language; the page says that it is done only then.
+    bool Translates = true);
 
 public sealed record ExtractionVoiceDto(Guid Id, string Name, int References, double? Learning, bool Recognized,
     // D228: the character's published clips, for the «Clips publicados» tile (166 A).

@@ -3184,6 +3184,7 @@
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Конечно, буду отвечать по-русски.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Язык всего Clipper меняется здесь: {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: я отвечаю на этом языке, если вы меня попросите или если это язык Clipper. Пока что — на английском.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: с моделью {model} я отвечаю на английском. А {recommended} отвечает на этом языке.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: конечно, буду отвечать на этом языке. Кнопки и карточки останутся на языке Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Как перенести это в Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>С чего начать?</value></data>

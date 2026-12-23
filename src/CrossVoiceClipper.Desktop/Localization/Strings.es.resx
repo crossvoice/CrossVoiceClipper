@@ -2930,6 +2930,7 @@ Tus clips.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Claro, te contesto en español.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>El idioma de todo Clipper se cambia en {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: te contesto en ese idioma si me lo pides o si es el idioma de Clipper. De momento, en inglés.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: con {model} contesto en inglés. {recommended} sí contesta en ese idioma.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: claro, te contesto en ese idioma. Los botones y las tarjetas siguen en el idioma de Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>¿Cómo lo llevo a Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>¿Por dónde empiezo?</value></data>

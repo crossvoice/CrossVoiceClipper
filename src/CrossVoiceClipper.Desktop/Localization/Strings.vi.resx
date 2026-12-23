@@ -2797,6 +2797,7 @@ Clip của bạn.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Được thôi, tôi sẽ trả lời bằng tiếng Việt.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Ngôn ngữ của toàn bộ Clipper được đổi trong {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: tôi trả lời bằng ngôn ngữ đó khi bạn yêu cầu, hoặc khi đó là ngôn ngữ của Clipper. Hiện tại, tôi trả lời bằng tiếng Anh.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: với {model}, tôi trả lời bằng tiếng Anh. Còn {recommended} thì trả lời bằng ngôn ngữ đó.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: được thôi, tôi sẽ trả lời bằng ngôn ngữ đó. Các nút và thẻ vẫn dùng ngôn ngữ của Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Làm sao để đưa sang Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Tôi nên bắt đầu từ đâu?</value></data>

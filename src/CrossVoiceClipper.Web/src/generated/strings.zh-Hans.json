@@ -590,6 +590,7 @@
   "Assistant.Say.InGuide": "指南在这里有说明：",
   "Assistant.Say.Language": "好的，我会用中文回答你。",
   "Assistant.Say.Language.Interface": "整个 Clipper 的语言在“{page}”中更改。",
+  "Assistant.Say.LanguageModel": "{language}：使用 {model} 时我用英语回答。{recommended} 则会用这种语言回答。",
   "Assistant.Say.LanguageNotYet": "{language}：当你要求时，或当它是 Clipper 的界面语言时，我会用这种语言回答。目前先用英语。",
   "Assistant.Say.LanguageOther": "{language}：好的，我会用这种语言回答。按钮和卡片仍使用 Clipper 的语言。",
   "Assistant.Say.OnlyAnswers": "我的操作已关闭，所以我只回答问题。你可以在 {page} 中完成。",

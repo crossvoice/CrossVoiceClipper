@@ -469,8 +469,8 @@ function Queue({ projectId, extraction, nav }: { projectId: string; extraction: 
         {data.items.map(item => <Row key={item.itemId} projectId={projectId} item={item} extraction={extraction} />)}
         {composition && <CompositionRow projectId={projectId} composition={composition} extraction={extraction} />}
         {composition && composition.characters.length > 0 && <CompositionBox composition={composition} />}
-        {/* Translation (D32) has no stage of its own. */}
-        <div className="small secondary" style={{ marginInlineStart: 4 }}>{t('Extraction.Translation')}</div>
+        {/* Translation (D32) has no stage of its own; D296: said only when the active model translates into Clipper's language. */}
+        {data.translates && <div className="small secondary" style={{ marginInlineStart: 4 }} data-testid="ExtractionTranslation">{t('Extraction.Translation')}</div>}
       </div>
     </div>
   );

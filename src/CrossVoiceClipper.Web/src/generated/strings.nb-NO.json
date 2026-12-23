@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "Veiledningen forklarer det her:",
   "Assistant.Say.Language": "Klart, jeg svarer på norsk.",
   "Assistant.Say.Language.Interface": "Språket for hele Clipper endres i {page}.",
+  "Assistant.Say.LanguageModel": "{language}: med {model} svarer jeg på engelsk. {recommended} svarer derimot på det språket.",
   "Assistant.Say.LanguageNotYet": "{language}: jeg svarer på det språket når du ber meg om det, eller når det er språket til Clipper. Foreløpig på engelsk.",
   "Assistant.Say.LanguageOther": "{language}: klart, jeg svarer på det språket. Knapper og kort forblir på språket til Clipper.",
   "Assistant.Say.OnlyAnswers": "Handlingene mine er slått av, så jeg svarer bare. Du kan gjøre det i {page}.",

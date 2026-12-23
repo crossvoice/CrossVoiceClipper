@@ -76,7 +76,8 @@ static class LiveTalk
 
     sealed record Conversation(string Id, string Group, string Lang, string Scene, IReadOnlyList<string> Turns, IReadOnlyList<(string Page, string Heading)> Sections, string Right, string Wrong);
 
-    /// <summary>«--live-talk server card model conversations.json evidence [context=N] [fit=MiB] [memory=MiB] [extra=a,b] [screen=other] [acts=no] [only=id,id] [part=i/n] [prompts]».</summary>
+    /// <summary>«--live-talk server card model conversations.json evidence [context=N] [fit=MiB] [memory=MiB] [extra=a,b] [screen=other] [acts=no] [only=id,id] [part=i/n] [prompts]
+    /// [replay=an earlier evidence folder]». A replay loads no model: what it wrote in that run goes through the guide, the facts and the checks of now.</summary>
     public static async Task<int> RunAsync(string serverExe, string card, string model, string file, string evidence, IReadOnlyList<string> options)
     {
         Directory.CreateDirectory(evidence);
@@ -93,8 +94,9 @@ static class LiveTalk
             [.. c["turns"]!.AsArray().Select(t => (string)t!)], [.. (c["sections"]?.AsArray() ?? []).Select(s => ((string)s!["page"]!, (string)s["heading"]!))], (string?)c["right"] ?? "", (string?)c["wrong"] ?? ""))
             .Where(c => only is null || only.Contains(c.Id)).Where((_, i) => i % parts == part - 1).ToList();
         var launcher = new LlamaServerLauncher(() => new ChosenCard(card, 0), () => Text("memory=") is { } mib ? int.Parse(mib) : LlmExtraMemory.DefaultMib) { ExtraArguments = Text("extra=")?.Split(',') ?? [] };
-        await using var server = await launcher.StartAsync(serverExe, model, context, fit, Path.Combine(evidence, "llama-server.log"), CancellationToken.None);
-        var assistant = new LlmAssistant(_ => Task.FromResult((server.BaseAddress, server.ApiKey)), null, () => context);
+        var replay = Text("replay=") is { } before ? JsonNode.Parse(File.ReadAllText(Path.Combine(before, "answers.json")))!.AsArray().ToDictionary(c => (string)c!["id"]!, c => c!["turns"]!.AsArray()) : null;
+        await using var server = replay is null ? await launcher.StartAsync(serverExe, model, context, fit, Path.Combine(evidence, "llama-server.log"), CancellationToken.None) : null;
+        var assistant = new LlmAssistant(_ => Task.FromResult((server!.BaseAddress, server.ApiKey)), null, () => context);
         var rows = new JsonArray();
         var read = new StringBuilder($"# {Path.GetFileName(model)}, context {context}\n");
         foreach (var c in conversations)
@@ -106,12 +108,13 @@ static class LiveTalk
             foreach (var question in c.Turns)
             {
                 var row = new JsonObject { ["question"] = question };
+                var said = replay?[c.Id][turns.Count];
                 var facts = Facts(c.Scene, c.Lang, question);
                 var watch = Stopwatch.StartNew();
                 read.Append($"\n**{question}**\n");
                 try
                 {
-                    var decided = await assistant.AskAsync(facts.Scene with { Earlier = [.. earlier.TakeLast(3)] }, question, false, CancellationToken.None);
+                    var decided = said is not null ? new AssistantAnswer((string)said["decided"]!) : await assistant.AskAsync(facts.Scene with { Earlier = [.. earlier.TakeLast(3)] }, question, false, CancellationToken.None);
                     var first = watch.ElapsedMilliseconds;
                     var reply = AssistantLanguage.Read(decided.Content, c.Lang) ?? throw new InvalidOperationException("unreadable: " + decided.Content);
                     row["decided"] = decided.Content.TrimEnd();
@@ -126,8 +129,9 @@ static class LiveTalk
                         continue;
                     }
                     var asked = AssistantLanguage.AskedIn(decided.Content);
-                    var pick = await assistant.PickAsync(AssistantChat.PickPrompt(GuideBook.Current.Contents(c.Lang), question, earlier.LastOrDefault()?.Question, asked), CancellationToken.None);
-                    var picked = AssistantChat.Picked(pick.Content);
+                    var pick = said is not null ? new AssistantAnswer("") : await assistant.PickAsync(AssistantChat.PickPrompt(GuideBook.Current.Contents(c.Lang), question, earlier.LastOrDefault()?.Question, asked), CancellationToken.None);
+                    var guide = GuideBook.Current.In(c.Lang).Select(g => g.Path).ToList();
+                    var picked = said is not null ? [.. said["picked"]!.AsArray().Select(p => guide.IndexOf((string)p!))] : AssistantChat.Picked(pick.Content);
                     row["ms_pick"] = watch.ElapsedMilliseconds - first;
                     (row["read_pick"], row["cached_pick"]) = (pick.PromptTokens, pick.CachedTokens);
                     row["picked"] = new JsonArray([.. picked.Where(p => p < GuideBook.Current.In(c.Lang).Count).Select(p => (JsonNode)GuideBook.Current.In(c.Lang)[p].Path)]);
@@ -143,7 +147,8 @@ static class LiveTalk
                     var talking = ClipperEngine.ReadyToTalk(facts, reply, asked, picked, c.Lang, screen, [.. earlier.TakeLast(8)], acts, context);
                     if (options.Contains("prompts")) File.WriteAllText(Path.Combine(evidence, $"prompt-{c.Id}-{turns.Count + 1}.txt"), string.Join("\n=====\n", talking.Prompt.Messages.Select(m => m.Role + "\n" + m.Content)));
                     long? shown = null;
-                    var answer = await assistant.TalkAsync(talking.Prompt, text => { if (talking.Writer.Add(text) && talking.Writer.Shown > 0) shown ??= watch.ElapsedMilliseconds; }, CancellationToken.None);
+                    var answer = said is not null ? new AssistantAnswer((string)said["raw"]!, Whole: (bool)said["whole"]!) : await assistant.TalkAsync(talking.Prompt, text => { if (talking.Writer.Add(text) && talking.Writer.Shown > 0) shown ??= watch.ElapsedMilliseconds; }, CancellationToken.None);
+                    if (said is not null) talking.Writer.Add(answer.Content);
                     talking.Writer.Finish(answer.Whole);
                     var plain = RichLines.Plain(talking.Writer.Lines);
                     earlier.Add(new(question, talking.Writer.Text));
@@ -174,8 +179,11 @@ static class LiveTalk
         File.WriteAllText(Path.Combine(evidence, "answers.json"), rows.ToJsonString(json));
         File.WriteAllText(Path.Combine(evidence, "answers.md"), read.ToString());
         var summary = Count(conversations, rows);
-        using (var process = Process.GetProcessById(server.ProcessId))
+        if (server is not null)
+        {
+            using var process = Process.GetProcessById(server.ProcessId);
             (summary["memory_private_mib"], summary["memory_peak_mib"]) = (process.PrivateMemorySize64 / 1048576, process.PeakWorkingSet64 / 1048576);
+        }
         File.WriteAllText(Path.Combine(evidence, "summary.json"), summary.ToJsonString(json));
         Console.WriteLine(summary.ToJsonString(json));
         return 0;

@@ -515,6 +515,9 @@ public sealed class ExtractionViewModel : ObservableObject
     /// <summary>«Pausar» in the banner holds the project's work (its sources and the extraction) until «Reanudar».</summary>
     public bool WorkPaused => _data is { WorkPaused: true };
 
+    /// <summary>D296: the line that says that the clips are translated afterwards, only when the active model translates into Clipper's language.</summary>
+    public bool ShowTranslation => _data is not { Translates: false };
+
     /// <summary>Before «Extraer», while some file is still to be copied or prepared, or the work is paused: the banner shows
     /// «● Preparando 1.234 de 70.412» or «● En pausa · 1.234 de 70.412» and one «Pausar» or «Reanudar», on every tab.</summary>
     public bool ShowsWork => !Held && !IsActive && _data is { } data && (data.SourcesBusy || data.WorkPaused);

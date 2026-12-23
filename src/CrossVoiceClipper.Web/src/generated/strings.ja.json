@@ -590,6 +590,7 @@
   "Assistant.Say.InGuide": "ガイドのこちらで説明しています：",
   "Assistant.Say.Language": "はい、日本語でお答えします。",
   "Assistant.Say.Language.Interface": "Clipper 全体の言語は {page} で変更できます。",
+  "Assistant.Say.LanguageModel": "{language}：{model} では英語でお答えします。{recommended} ならその言語でお答えします。",
   "Assistant.Say.LanguageNotYet": "{language}：ご依頼があった場合、または Clipper の表示言語である場合に、その言語でお答えします。現時点では英語でお答えします。",
   "Assistant.Say.LanguageOther": "{language}：はい、その言語でお答えします。ボタンとカードは Clipper の表示言語のままです。",
   "Assistant.Say.OnlyAnswers": "操作がオフになっているため、回答のみ行います。{page} で実行できます。",

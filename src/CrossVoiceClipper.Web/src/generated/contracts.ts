@@ -1253,6 +1253,7 @@ export interface ExtractionDto {
   workPaused: boolean;
   files: number;
   sourcesBusy: boolean;
+  translates: boolean;
 }
 
 export interface ExtractionItemDto {

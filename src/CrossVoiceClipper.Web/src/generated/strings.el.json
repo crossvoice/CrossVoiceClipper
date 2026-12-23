@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "Ο οδηγός το εξηγεί εδώ:",
   "Assistant.Say.Language": "Βεβαίως, θα σας απαντώ στα ελληνικά.",
   "Assistant.Say.Language.Interface": "Η γλώσσα όλου του Clipper αλλάζει από τη σελίδα {page}.",
+  "Assistant.Say.LanguageModel": "{language}: με το {model} απαντώ στα αγγλικά. Το {recommended} απαντά σε αυτή τη γλώσσα.",
   "Assistant.Say.LanguageNotYet": "{language}: σας απαντώ σε αυτή τη γλώσσα όταν μου το ζητήσετε ή όταν είναι η γλώσσα του Clipper. Προς το παρόν, στα αγγλικά.",
   "Assistant.Say.LanguageOther": "{language}: βεβαίως, θα σας απαντώ σε αυτή τη γλώσσα. Τα κουμπιά και οι κάρτες παραμένουν στη γλώσσα του Clipper.",
   "Assistant.Say.OnlyAnswers": "Οι ενέργειές μου είναι απενεργοποιημένες, οπότε μόνο απαντώ. Μπορείτε να το κάνετε στη σελίδα {page}.",

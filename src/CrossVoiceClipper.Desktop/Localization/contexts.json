@@ -10242,6 +10242,9 @@
  "Assistant.Say.LanguageNotYet": [
   "ClipperEngine.Assistant.cs"
  ],
+ "Assistant.Say.LanguageModel": [
+  "ClipperEngine.Assistant.cs"
+ ],
  "Assistant.Say.LanguageOther": [
   "ClipperEngine.Assistant.cs"
  ],

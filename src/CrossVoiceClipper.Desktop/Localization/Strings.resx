@@ -685,7 +685,7 @@ Your clips.</value></data>
   <data name="Settings.Level.On" xml:space="preserve"><value>On</value></data>
   <data name="Settings.Level.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Settings.Voices.Title" xml:space="preserve"><value>Strictness when recognizing a voice</value></data>
-  <data name="Settings.Voices.Text" xml:space="preserve"><value>Starting point for each new voice. Stricter: fewer clips of another person, but more of the character slip through.</value></data>
+  <data name="Settings.Voices.Text" xml:space="preserve"><value>Starting point for each new voice. Stricter: fewer clips of another person, but more of the character's are missed.</value></data>
   <data name="Settings.Voices.VeryLenient" xml:space="preserve"><value>Very lenient</value></data>
   <data name="Settings.Voices.Lenient" xml:space="preserve"><value>Lenient</value></data>
   <data name="Settings.Voices.Normal" xml:space="preserve"><value>Normal</value></data>
@@ -1203,7 +1203,7 @@ Your clips.</value></data>
   <data name="Voices.Answered.Title" xml:space="preserve"><value>All the audio of «{name}» is theirs</value></data>
   <data name="Voices.Answered.Text" xml:space="preserve"><value>You confirmed it. This source needs no references.</value></data>
   <data name="Voices.Answered.Change" xml:space="preserve"><value>Change the answer</value></data>
-  <data name="Voices.Strictness.Hint" xml:space="preserve"><value>Stricter: fewer phrases of another person, but more of theirs slip through.</value></data>
+  <data name="Voices.Strictness.Hint" xml:space="preserve"><value>Stricter: fewer phrases of another person, but more of theirs are missed.</value></data>
   <data name="Voices.Count.Title" xml:space="preserve"><value>With this strictness, in the whole project</value></data>
   <data name="Voices.Count.Phrases.One" xml:space="preserve"><value>{count} phrase</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} phrases</value></data>
@@ -2930,6 +2930,7 @@ Your clips.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Sure, I will answer in English.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>The language of all of Clipper is changed in {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: I answer in that language when you ask me to, or when it is Clipper's language. For now, in English.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: with {model} I answer in English. {recommended} does answer in that language.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: sure, I'll answer in that language. Buttons and cards stay in Clipper's language.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>How do I take it to Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Where do I start?</value></data>

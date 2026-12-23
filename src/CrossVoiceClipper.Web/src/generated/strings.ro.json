@@ -702,6 +702,7 @@
   "Assistant.Say.InGuide": "Ghidul explică aici:",
   "Assistant.Say.Language": "Sigur, îți răspund în română.",
   "Assistant.Say.Language.Interface": "Limba întregului Clipper se schimbă în {page}.",
+  "Assistant.Say.LanguageModel": "{language}: cu {model} răspund în engleză. {recommended} răspunde însă în această limbă.",
   "Assistant.Say.LanguageNotYet": "{language}: îți răspund în această limbă când mi-o ceri sau când este limba Clipper. Deocamdată, în engleză.",
   "Assistant.Say.LanguageOther": "{language}: sigur, îți răspund în această limbă. Butoanele și cardurile rămân în limba Clipper.",
   "Assistant.Say.OnlyAnswers": "Acțiunile mele sunt dezactivate, așa că doar răspund. Poți face asta în {page}.",

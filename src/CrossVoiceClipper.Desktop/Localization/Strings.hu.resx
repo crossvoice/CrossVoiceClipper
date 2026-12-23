@@ -2926,6 +2926,7 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Persze, magyarul válaszolok.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Az egész Clipper nyelvét itt lehet módosítani: {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: akkor válaszolok ezen a nyelven, ha megkérsz rá, vagy ha ez a Clipper nyelve. Egyelőre angolul.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: a(z) {model} modellel angolul válaszolok. A(z) {recommended} viszont ezen a nyelven válaszol.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: persze, ezen a nyelven válaszolok. A gombok és a kártyák a Clipper nyelvén maradnak.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Hogyan vigyem át az Overlaybe?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Hol kezdjem?</value></data>

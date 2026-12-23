@@ -1,7 +1,11 @@
 # I4 · The assistant in the other languages · measurement
 
-Whether the assistant written ahead in I4 (Technical Architecture §44, D288) still does what M8 measured in Spanish and English, and
+Whether the assistant written ahead in I4 (Technical Architecture §45, D288) still does what M8 measured in Spanish and English, and
 how it does in each of the other 28 languages. Written before the first run; each later run's bars are written before it.
+
+**Results:** [the report](../../docs/crossvoice-clipper/reports/I4-MEASUREMENT-20261223.md). In the runs, build `b` is the one named `g`, the 11 languages first run with the answer's
+letters still Western Europe's ran again on it, and L14's key was corrected after the first reading: the app tells the model the project's reasons for the doubtful clips, never one
+character's.
 
 ## Run 1 · M8 in Spanish and English, with the grammar of 30 languages
 
@@ -45,7 +49,7 @@ Pairs a line cannot tell apart (Brazil and Portugal, Danish and Norwegian, Czech
 pair's other one: Clipper decides between them by the interface's language (§7.1 of the audit).
 
 **What follows from it (D288):** a language that misses a bar with a model is answered in English with a line that says so, with that model,
-until it meets them.
+until it meets them. After the runs I decided it otherwise, model by model (D296, the report's §7).
 
 ## Run 3 · The conversation in each language, Qwen4 only
 

@@ -2926,6 +2926,7 @@ Klipleriniz.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Elbette, size Türkçe yanıt vereceğim.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Clipper'ın tamamının dili {page} sayfasında değiştirilir.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: benden istediğinizde veya Clipper'ın dili olduğunda o dilde yanıt veririm. Şimdilik İngilizce.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: {model} ile İngilizce yanıt veriyorum. {recommended} ise o dilde yanıt veriyor.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: elbette, o dilde yanıt vereceğim. Düğmeler ve kartlar Clipper'ın dilinde kalır.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Bunu Overlay'e nasıl aktarırım?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Nereden başlayayım?</value></data>

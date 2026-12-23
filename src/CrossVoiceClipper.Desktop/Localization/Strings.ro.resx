@@ -3055,6 +3055,7 @@ Clipurile tale.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Sigur, îți răspund în română.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Limba întregului Clipper se schimbă în {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: îți răspund în această limbă când mi-o ceri sau când este limba Clipper. Deocamdată, în engleză.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: cu {model} răspund în engleză. {recommended} răspunde însă în această limbă.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: sigur, îți răspund în această limbă. Butoanele și cardurile rămân în limba Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Cum îl duc în Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>De unde încep?</value></data>

@@ -2926,6 +2926,7 @@ Leikkeesi.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Selvä, vastaan suomeksi.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Koko Clipperin kielen voi vaihtaa kohdassa {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: vastaan sillä kielellä, jos pyydät tai jos se on Clipperin kieli. Toistaiseksi englanniksi.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: mallilla {model} vastaan englanniksi. {recommended} vastaa sillä kielellä.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: selvä, vastaan sillä kielellä. Painikkeet ja kortit pysyvät Clipperin kielellä.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Miten saan sen Overlayhin?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Mistä aloitan?</value></data>

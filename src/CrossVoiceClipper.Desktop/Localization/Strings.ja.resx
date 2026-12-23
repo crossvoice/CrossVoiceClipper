@@ -2797,6 +2797,7 @@
   <data name="Assistant.Say.Language" xml:space="preserve"><value>はい、日本語でお答えします。</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Clipper 全体の言語は {page} で変更できます。</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}：ご依頼があった場合、または Clipper の表示言語である場合に、その言語でお答えします。現時点では英語でお答えします。</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}：{model} では英語でお答えします。{recommended} ならその言語でお答えします。</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}：はい、その言語でお答えします。ボタンとカードは Clipper の表示言語のままです。</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>どうやって Overlay に取り込めばいいですか？</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>何から始めればいいですか？</value></data>

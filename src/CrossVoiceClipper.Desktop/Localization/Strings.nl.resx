@@ -2926,6 +2926,7 @@ Jouw clips.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Natuurlijk, ik antwoord in het Nederlands.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>De taal van heel Clipper wijzig je in {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: ik antwoord in die taal als je me dat vraagt, of als het de taal van Clipper is. Voorlopig in het Engels.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: met {model} antwoord ik in het Engels. {recommended} antwoordt wel in die taal.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: natuurlijk, ik antwoord in die taal. Knoppen en kaarten blijven in de taal van Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Hoe krijg ik het in Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Waar begin ik?</value></data>

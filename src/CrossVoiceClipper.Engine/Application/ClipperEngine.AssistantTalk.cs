@@ -134,7 +134,7 @@ public sealed partial class ClipperEngine
         else
         {
             var found = reply.Reason is AssistantReasons.HowTo or AssistantReasons.ByHand
-                ? GuideLinks(true, Near(turn.Asked, before, asked, await PickSectionsAsync(turn.Asked, before, asked, turn.Language, token).ConfigureAwait(false), turn.Language, GuideShown)) : null;
+                ? GuideLinks(true, Near(turn.Asked, before, asked, await PickSectionsAsync(turn.Asked, before, asked, turn.Shown, token).ConfigureAwait(false), turn.Shown, GuideShown)) : null;
             var (text, place) = Cannot(facts, reply);
             blocks.Add(Say(found is not null && reply.Reason == AssistantReasons.HowTo ? Tx("Assistant.Say.InGuide") : text));
             if (place is not null) blocks.Add(new(new AssistantBlockDto(Link: GoTo(place))));

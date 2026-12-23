@@ -1,6 +1,6 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.79"
+version: "0.80"
 status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), and images with a question (§48, D292–D295)"
 date: "2026-11-18"
 ---
@@ -998,7 +998,7 @@ What slice S5 builds (D96–D106). The numbers marked «measured» come from the
   by the LLM in batches, when the source's language differs; a failed translation leaves the original and
   never stops the queue. Clips still without a translation in the interface language (a pause or failure
   during their translation, or another interface language since) are translated when the running queue has
-  nothing else to do, each tried once per session; the Library shows only translations in the interface
+  nothing else to do, each tried once per session and model; with Qwen 3.5 4B only into some languages (D296, §45); the Library shows only translations in the interface
   language.
 - **Storage.** Project schema 6: `phrases.words`, `sound_windows`, `extractions` (identity, state, counts,
   error) and `clips` (span, kind, text, translation and its language, character, category, state, reasons,
@@ -3176,19 +3176,29 @@ and the [mockups](../../design/i1-languages-20261222/README.md) (229 A, 230 A, 2
 - **What follows the interface's language elsewhere.** The clips' translation names the language in English in its prompt («German»), and a source's
   language counts as the interface's by its base (`Languages.Same`: Whisper's «pt», «zh», «no»). The CSV separates columns with «;» where the language
   writes a decimal comma. A category or suggestion without the interface's text shows its English, then any. The installer keeps English and Spanish
-  until I2 (any other language goes as English), and the Linux scripts too. The assistant still answers in Spanish or English (I4).
+  until I2 (any other language goes as English), and the Linux scripts too. The assistant's languages are I4's (§45).
 - **Tests.** `LanguageTests`: the roster, resolving, cultures and plural forms, the CSV per language, the shipped languages and their names and flags,
   and what a translated catalog keeps of the English one (placeholders, plural forms, protected names, script). `PlatformTests`: the launch page by the
   browser's languages. The web's `languages.spec.ts`: the search, Enter and Escape, German at once with its line, a reload, and a browser that prefers
   Swiss German. `tools/ui-render` draws the main screens in German too and lists in `cut.txt` the texts wider than their place.
 
-## 45. The assistant in the other languages: the code before its measurement (slice I4)
+## 45. The assistant in the other languages (slice I4)
 
-What I4's code does (D288 and its note of 2026-12-23), on I1's tree, before any of its measurements: the assistant answers in
-Spanish, in English, in the language chosen for Clipper and in any of the 30 asked for in the chat; a message in another language without asking gets
-an English answer with a line that says how to have its own. The option `AssistantOptions.AnswerUnmeasured` lets the measurement itself, and the tests,
-answer in every language Clipper ships whatever the screen's.
+What I4's code does (D288), written on I1's tree before its measurement, corrected after it, and with each language's behaviour as I decided it from the
+measurement (D296): with the recommended model the assistant answers in the message's language, any of the 30.
 
+- **What each model does in each language** is in one place, `ModelLanguages` (Domain), and follows what the model may do (`AssistantAbilityNow`, §36):
+  - **the language of an answer** (`AssistantSpeech`): the recommended model, also as a file imported by hand, `Every`: the message's; an imported one nobody measured,
+    `Asked`: Spanish, English, the screen's and one asked for in the chat; Qwen 3.5 4B, `Two`: Spanish and English;
+  - **«Revisión automática»** becomes «Preguntar cada vez» for a message written in one of eight languages (`AsksFirst`), in `ProposeActionsAsync`, as with a pasted text.
+    `AssistantAsked.WrittenIn` keeps the message's own language, or the earlier message's when its words do not tell, apart from the one it is answered in;
+  - **the clips' translation** (`Translates`): with the 4B, into twelve languages and English. The extraction, the queue's idle translation and the Compositor's pass ask
+    `TranslatesClips` before the model; a clip not asked for is not marked as tried. The mark of a clip tried carries the model, and `ActivateLlm` starts the queue, so the clips one
+    model left are translated by the next. `ExtractionDto.Translates` tells both clients whether to say that the clips are translated.
+- **An answer in two languages.** With the 4B, the requests, the sentence check and a template's draft are in the answer's language (`AssistantAsked.Language`, English), and Clipper's
+  texts in the screen's (`Shown`, which is the turn's language for the clients). In every other case both are the same.
+- **A question with images** (§48) is answered in the turn's language, chosen as above; one of images alone goes by the message before, or the screen. Its words are read as the wikis'
+  (`AssistantWebWords`) in the message's language, as without images. An order with images asks in every language, whatever `AsksFirst` says.
 - **The message's language.** `AssistantTongue.Of` decides by the script first (Greek, Cyrillic with Ukrainian's own letters, Arabic, Devanagari, Thai,
   Hangul, kana for Japanese, simplified or traditional Han by their common forms): one letter in nine is enough, a Han, kana or Hangul character counting
   as three, since a short message can hold more Latin letters in its names («Game communication») than of its own. Otherwise Spanish's and English's words
@@ -3204,10 +3214,11 @@ answer in every language Clipper ships whatever the screen's.
   Spanish and English add none, and their instructions, data and grammar keep their bytes.
 - **Asking for a language.** `AssistantTongue.Asked` takes the 30 by their English, Spanish and own names, with German's verbs («antworte auf Deutsch»,
   «sprichst du Deutsch?») and a few of French's, Italian's, Portuguese's and Dutch's. `AssistantTongue.Answerable` gives the language the turn is answered
-  in: one of the 30 asked for in the chat, which the conversation keeps until another is asked for; else the one written in when Clipper ships it and it
-  is measured (`Measured`: Spanish and English) or is the screen's; English otherwise. The first turn in English for another language starts with
-  `Assistant.Say.LanguageNotYet` («German: I answer in that language when you ask me to, or when it is Clipper's language. For now, in English.»). Asked
-  for alone, a language Clipper ships gets `Assistant.Say.Language` as before, and one without a catalog `Assistant.Say.LanguageOther` («French: sure,
+  in with the active model: one of the 30 asked for in the chat, which the conversation keeps until another is asked for, or the one written in, as far as the model's
+  `AssistantSpeech` goes; English otherwise. One asked for that the model does not answer in is kept without effect until a model that does is the active one. The first turn in
+  English for another language, and the first after the model changes, starts with a line: with the 4B, `Assistant.Say.LanguageModel` («German: with Qwen 3.5 4B I answer in English.
+  Qwen4 35B A3B does answer in that language.»); with an imported model, `Assistant.Say.LanguageNotYet` («German: I answer in that language when you ask me to, or when it is Clipper's
+  language. For now, in English.»). Asked for alone, a language Clipper ships gets `Assistant.Say.Language` as before, and one without a catalog `Assistant.Say.LanguageOther` («French: sure,
   I'll answer in that language. Buttons and cards stay in Clipper's language.»). A language without a catalog has no words of Clipper's in the requests.
 - **How each request names the answer's language.** `AssistantTongue.AnswerIn` writes the second request's, a look's and a wiki's line: Spanish's and
   English's as M7.1 measured them, another one by its English name, its own name and the register of Overlay's website from the glossary
@@ -3227,18 +3238,30 @@ answer in every language Clipper ships whatever the screen's.
   marks); Devanagari's and Thai's vowel signs and Japanese's voiced kana keep theirs, and Chinese, Japanese and Thai, written without spaces, count each
   character as a word, a Thai sign with its letter.
 - **The sentence check per language.** A letter above Latin's is a slip into another script unless it is the answer's own (`AssistantCheck`). German
-  has its number words in the check and in the request's numbers; a language without them has none, rather than English's.
+  has its number words in the check and in the request's numbers; a language without them has none, rather than English's. Since the measurement:
+  - a Latin-script language other than Spanish, English and German compares its number words as it spells them (`AssistantLanguage.Spelled`), since without its marks Hungarian's «fél»,
+    half, is «fel», up;
+  - a figure is told from the counter or the word written against it in Chinese, Japanese, Korean and Thai («87件»), and from an ending after a hyphen, a colon or an apostrophe
+    («61-gyel», «25:llä»);
+  - the words that announce a name on the screen («the … menu», «press …») are looked for in Spanish and English only; in the others a name is checked by its marks;
+  - a name of the screen with a value in it («Approuver les {count} clips», which the guide writes with N) is known in every language (`ScreenNames`).
 - **Templates and the word routes.** A drafted category is written in English, then in Spanish, and in the draft's language (the answer's) when it is
   another one Clipper has the form for (German: instructions and two samples, checked as the Spanish one); without it, the category shows its English,
   and so does a suggestion's name. A draft's name goes in its language. The repeated files' and the wikis' routes read German's words too. A clip's translation goes into the interface's language,
-  whichever it is.
+  whichever it is, when the model translates into it (D296).
 - **The clients.** The web client loads an answer's catalog when it is not the screen's, and draws its cards in that language; the Desktop's
   `AssistantWords` already reads any culture. An answer in a language without a catalog has its cards in the screen's language in both.
-- **Tests.** `AssistantLanguageTests`: the language of a message in 18 languages and two by the screen, asking for one, the gate, every answer line,
-  Clipper's German words and the guide on a German screen, names by script, the check's script and number words, the line said once and on a Spanish
-  screen, German answered on a German screen and when asked for on a Spanish one, French asked for and kept, the measurement's option, a template
-  drafted in German, and the action with German. The earlier assistant tests pass unchanged.
-- **Not measured.** Nothing of this has run with a model: not M8 again, not a conversation set, not the clips' translation, in any language.
+- **Tests.** `AssistantLanguageTests`: the language of a message in 18 languages and two by the screen, asking for one, every answer line,
+  Clipper's German words and the guide on a German screen, names by script, the check's script and number words, a template
+  drafted in German, and the action with German. Of D296: which language each kind of model answers in; Qwen4 in the message's without asking; an imported model with I4's rule and
+  its line, once; the 4B in English with its line, Clipper's texts on a German screen, what it does not keep, and the change of model; «Revisión automática» in the eight languages,
+  and by the message's language rather than the answer's. The first request's bytes in the 30 languages are held by their SHA-256, which the measured build gives too. `ExtractionTests`
+  and `ComposerTests`: what the 4B translates and what waits, the saved ones left alone, and a clip translated when the model changes. The earlier assistant tests pass unchanged.
+- **A clip's translation** loses the marks of the answer's format left after it («Lataan!},{»); one that repeats itself up to the limit of 600 characters, or has letters of a script
+  that is neither its language's nor the line's, is left out, and the clip keeps its own words (`LlmClipClassifier.Readable`). The classifier's instructions keep their bytes.
+- **Measured** in the 28 languages with both models, and Spanish and English again with the 30 languages in the grammar, whose answers do not change
+  ([report](../../crossvoice-clipper/reports/I4-MEASUREMENT-20261223.md)); D296 comes from it. The 4B answering in English a message in another language was not measured apart.
+  `--live-talk … replay=<folder>` passes the words of an earlier run through the guide, the facts and the checks of now, without a model.
 
 ## 46. Overlay's other languages: the catalogs, the installer and the assistant's words (slice I2)
 

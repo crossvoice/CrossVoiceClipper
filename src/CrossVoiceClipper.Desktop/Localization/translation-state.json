@@ -6097,6 +6097,13 @@
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "c8043c21f9904cdc7c047a5928a84ac9a5e053ae592acd063c721c67d67c436f",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
+  },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
    "translationHash": "446941f79bace1fc3784657d75acd1adad84457f52b78c94d91230103842b42c",
@@ -21568,11 +21575,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "eec91399f3eeee2c202603205fb82d20545688e91098dcd5c33c9d170daec374",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -26314,11 +26321,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "84a50bac9e4a7aede03430a3cb460bc3e6291d3f2885777f89d87aa9b28f0f6a",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -31774,6 +31781,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "77db11b8132e80b3135dc6859579b068e7ae7d5a3174d75c537d7669b3df5fa2",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -46091,11 +46105,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "f5d8a85c5588ef91c4111b60229aaf897c4d4c3eb164c0583cb43b3d9e4cf3c6",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -50018,11 +50032,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "cac1a7b628ea1d3921b478bfff0e3e9962fd05a646235ad063f5c9e11f96b0ac",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -55044,6 +55058,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "87ad04064fe546d00c64d25366fe8a4d6d93f4f9f5ab2666bdb9532ad045593c",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -68976,11 +68997,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "ecd7ce1cefa46619913bb37b797ea21251923acecf2010b1e2f14ae159708acd",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -72630,11 +72651,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "0f9a644c2825ad3e4d4b98cd0cc91bd8068c1cd38bc574a3995f9c4140bf24fe",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -77642,6 +77663,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "f400ce206bf4793546a619474a842a8ac20f428471be8273952b125ba675f8f6",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -91574,11 +91602,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "072304036956aee57868041d8a3ff235d392930d83eb8499a96d6477eb5e2d7f",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -95228,11 +95256,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "410fbe430c2a5407fb2eebc8f979e60ed4bf4e8c7e2c7a85794f28660e7168fd",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -100240,6 +100268,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "1e4a6fe80cfa26b9680cc561daafbc7266f9819b78d1c6e95f4a7f86078febf8",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -114172,11 +114207,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "5eb1011aaea52875d72bb122d74bf88668043952d12d8bb53dc6deab13c9bbdd",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -117826,11 +117861,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "251ae1af02a98af55e4640251e1886235bc32579c9d0a693044dc9b9f48dbe44",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -122838,6 +122873,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "adce7175bfb437ffd76bed5277e1c89e31391d2c5d3ee58b95059653be9aaaae",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -136770,11 +136812,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "c2f90f2c96e19a5d011b0815791a22675c162a1211b2d8a12fc6c9baa1c6bd05",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -140424,11 +140466,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "6f496483b34898be222adc42007841b4d88876e3097d528e82a52a2a6a41a2b7",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -145828,6 +145870,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "1bbd0ff44e5ec19336a7040d2feb852b64be83ecf98acc97e236d9936928160a",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -160145,11 +160194,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "67e88a5b9b9cb4459cd6e2fbce4eb5e67d66c7a25d5beb488971b13332062e90",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -164072,11 +164121,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "d60aa04c17e0a7666256401de1959c521f55fa528bd7e34cd4b5f0a35cd3a63c",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -169098,6 +169147,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "8282136f8f20c4250a08542a357ca173a2cbe0e5b7f5b8e239be3adbf19f1831",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -183030,11 +183086,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "2c2553ef32e8e7eeb64a23fc76249a84d49aa380bb91711ff5a859a352438e7f",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -186684,11 +186740,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "0a44bad351079a20f2f697662ccedf4cd03347e07383810ca17668fd1e3d34e3",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -191696,6 +191752,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "bfa52c28d232221bb83bbc29847291d0088dc746777568c384f1895cf422dd57",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -205628,11 +205691,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "4c0751447fc91caddb4c5f9ee739bd37c35d6159f1f8acdd7ee1505e0de80e86",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -209282,11 +209345,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "2f7833348e4f230edc88f643548458e637ae2e24d451ea989dee4d375f3a7bde",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -213902,6 +213965,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "6ccd2b4468621889e1d02de514a0547c66ed18e12e378a574b463c0559c38a2c",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -227449,11 +227519,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "a1b0979723943b53a1a33e4ea3af6ee791e5ae3d38a17727852a2f291fc9e0a2",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -230830,11 +230900,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "d799cd360c444d82dd02ed8f2402a50247caf5ecdfd55c37355e0525c527a4aa",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -236220,6 +236290,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "68d7c1fb84b9137a504590fa69e54befd369535079c29e5c588c93625d411e2a",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -250537,11 +250614,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "24f718d02fe3c4755ff65b4d824e6774879ec945efe579e1b7598dfee89dc49c",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -254464,11 +254541,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "968047cc2888dff99519032ad77e313ac32933f8c69cc81de5eec380ea51a90d",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -259098,6 +259175,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "9d4c342a84d3466cc3a912f9b5626bde4f412a32393efb5eb44d00f907d72fde",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -272645,11 +272729,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "922b45da71adb171f46dd078f32eb06e754526dc6e483e5e1a36d03c3cc0f71b",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -276026,11 +276110,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "cba7ba1986ca879381b9f4b16af3fdffbb9d468be4927add31942f324f3d0ad1",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -280632,6 +280716,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "df8c6e077d7e8c5c4b91a454c5f6c6c359d6cbc3f3397c9d30a754eba70ba081",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -294179,11 +294270,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "56be600f798c4049cafd3de2c1c48519f42c0695de859155a4426c2bfc532106",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -297560,11 +297651,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "86b50533e98185a9ae983293d95cea5f66c62b4554f356b3eee216751ee80188",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -302558,6 +302649,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "330758d6b562ded61b31925e715f6afe69df831ca66ee59c6ca08ddcd1d3573e",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -316490,11 +316588,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "6c5f424143d7421cc975eda12054a783958e22ee1736bf77791d8469fc5727cb",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -320144,11 +320242,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "c9b1cf188a529b6c30f3b3229ac426cd00c8d5c590ed098588a15d3aed32760e",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -325156,6 +325254,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "575b4c3fd2528718e5afe5ba588f34f1e822ee275ec5807f0d49fed50cb4a16f",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -339088,11 +339193,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "297e340a911fe1dbfb20e7b585eeb6d3df3ca0f2c00b8da22eb5159e989e94a9",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -342742,11 +342847,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "2145596bfeb1ff13abaeb71108017949fda68ec2a62ee107b1d8c66c1449010d",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -348538,6 +348643,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "c0225e82cc3953ed4b90e8f7a0fd11a1f4b4c4efaa4e07eb2bca4bfb4d7d1bf5",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -363240,11 +363352,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "cfdb36940342d5626e155a70bf48afe65d96ed56a8293586a63c18e1c9aca3a1",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -367440,11 +367552,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "cf517b00e583ca30e9bcb60c015ab680eccd7de31d1b50ca87e2ecb0af657a8a",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -372872,6 +372984,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "120b22e907ca59fc158ed52a71c4bf84cc4910dbecc2ba592bba6beba6a55da3",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -387189,11 +387308,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "f2c59d7c5dfd0a8d55e63f9e948bf4628ce23a0c849b4edf47feec0a5f89bb37",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -391116,11 +391235,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "9ced1ce6135174f7ff26b3a3aac53da026a089043bd388fe22c95e547a369070",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -396534,6 +396653,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "674cf9435a3932b432cc7325080ed757b1cf50264b3d2ef7a4d82bcb9efa1bfb",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -410851,11 +410977,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "7488d326aade4a56b7f0632eb2a27011844b68ecb13f99c1c4b35c4829c75898",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -414778,11 +414904,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "3a9cad5d6e1abff8ec3079b5509494340ec9a8d6c359dcac08bed6426e09b46e",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -420196,6 +420322,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "023f2ce5f723106b694770732f2bd41a0a9c18a1080a03f51865af78e4d0dd76",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -434513,11 +434646,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "b0405223f2e1c12b10bc995006bc924f7074b5d97dac0da89eae6f44e9d8d99f",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -438440,11 +438573,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "27e4ea2a682b7dafa6d28086fd4ae341fd689ac503e93b36742c9a4f70ba5687",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -444250,6 +444383,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "5353f5a09a68393079e0677b4f2588276b43aeea9849f56c2aa14fffd973b949",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -458952,11 +459092,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "a2d310bb6c006fc322e07ddcc3b64c4acf5062a9d4ee649d5a7ae7b76adc9cfd",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -463152,11 +463292,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "321f555cd1a5ba78a928ec966ea39c48221e8b5d8bb693247fefce7359824596",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -468584,6 +468724,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "43c560363697872e73ed7d6504ca07062c994a73fd34fa93fd05083e8c2c924a",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -482901,11 +483048,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "d602f6324676efd848f4d4b80bdf1f445e41321d5125816f092c73ca8526150f",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -486828,11 +486975,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "84deb379cc1decf135bdc8d3e31910bfb6c036dee04f99cecd7350befac86bd0",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -491854,6 +492001,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "d3e860e748cc67a9f3e3302c82e3398c31300a6454c3152531844a6c532b10f8",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -505786,11 +505940,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "459bc6175bcb6c2639663fd5892bd2b3b85a5ce0571180164a4b8d9ed3bb875e",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -509440,11 +509594,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "818ae158e24ba0d3db8579dfc56d9e606cc33ee2ef0152cb890f5a0455fdd55c",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -514060,6 +514214,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "49a11facd4c4dcdc017e696aac7b077fd3051b6cd2744b5b39f11e388e4c6756",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -527607,11 +527768,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "368ecf528ee225af88ce747da962194cc1ee98800be72c871cc45435857e7c90",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -530988,11 +531149,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "6dfebc539d59bc7ab1222906364da90c3cade437acf03027ef170516a7427f5e",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -535986,6 +536147,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "44e80a4dc25eceb6f9a09b15bb69e8dc6cb9c7cbb0887d08cae49a9a3f5e4415",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -549918,11 +550086,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "8c56185a0b7822a36e02c2946371ec3de8fc0923911d87ca76f25f8654d970b8",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -553572,11 +553740,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "630f36a031a4a80379f3cb5169713fa07a46b86d02e1604a37136120e8b29631",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -559368,6 +559536,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "8559bdeb6e66d1a7b11090bab1797bbe235a72d418281286424fa4559ecc2ce8",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -574070,11 +574245,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "b804835f3515751e5dbff760bc26c197d38a80fa6b34b3e61fe1419ece27161b",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -578270,11 +578445,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "04f6b786b3733063b15841cf05b67b1f083fc74baaef2605f752bbf21c8f68e8",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -582918,6 +583093,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "902cc3b528d68cb3d8f3c5b3d4040d6be4c0d7fe51cc30561335a57906d4b8f6",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -596465,11 +596647,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "6d47ddba27b7b4e1b346d5ff973d5b36cde07a4454380c9ca74f2a37cc0a69b4",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -599846,11 +600028,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "f516ef14101a687b22ad1e59a6bff4e9a6d4133054165cc919ba2da9299d8eb4",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -604452,6 +604634,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "da47952e01b90f88c93223a88cbb73b6438c8866472bf94041ac9731720ba71b",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -617999,11 +618188,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "682d1ae2f39ca1e0be319f9f50bf178187c61f73aa0a3ff0519bb6d2f8bbbc39",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -621380,11 +621569,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "67530af9ac135a11a56d41d2b56f8d368198435dfeabd0036c777c0855171602",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",
@@ -625986,6 +626175,13 @@
    "status": "ai-reviewed",
    "by": "language model, during development",
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+  },
+  "Assistant.Say.LanguageModel": {
+   "sourceHash": "65511a1deb1955039df3e17c99df2c0b5899e21e731710722310ca0eb86f7fb5",
+   "translationHash": "2e8f48fd692648139f907dffd61817e4bab8a6a71b0e6347880315c6e57c2546",
+   "status": "ai-reviewed",
+   "by": "language model, during development",
+   "check": "read against the English and the Spanish, with the wording and the register of Assistant.Say.LanguageNotYet (D296)"
   },
   "Assistant.Say.LanguageNotYet": {
    "sourceHash": "6d48007c30bf8b6a91c237e1ea3c4749de29645d5a6c080a1465829294dcdb25",
@@ -639533,11 +639729,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Settings.Voices.Text": {
-   "sourceHash": "c20f80383310e3bf034d14049bb575da8761a8cb770c2656e7761bb6e595da18",
+   "sourceHash": "09ab1eb4382e11b29569f302c3435776a19387f013ce34ddebac330f2c0a7cbf",
    "translationHash": "c64f66691ad7906e43297e983e5eeb3ee32fad4d54ebbfe87da81b0fe8e4dfbc",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Settings.Voices.Title": {
    "sourceHash": "bf0fdbeceb8b324c9e8e7d4e8549e81314c705e427a7f98f03c213259819f8b2",
@@ -642914,11 +643110,11 @@
    "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
   },
   "Voices.Strictness.Hint": {
-   "sourceHash": "26875edc125a1a5ea33572d23785d1c089b9c99f07df126868d87d90aee2510e",
+   "sourceHash": "e9098ad30d21832d228efbd485e6b501860666f81a17470dd393ba0330a92ced",
    "translationHash": "5402ac51a01371d2a46b99f15ec5cd66aa9439b0902575b5f6ec26fb6120c929",
    "status": "ai-reviewed",
    "by": "language model, during development",
-   "check": "Written from the English and the Spanish with the key's places and Clipper's glossary; each entry read again against both for meaning, negations, numbers and the names of the screen; placeholders, protected names, line breaks and script checked by script."
+   "check": "read again when the English was corrected («slip through» said the opposite): it already said that more of the character's are missed (D296)"
   },
   "Voices.Suggestion.Attributed": {
    "sourceHash": "66e50bf3de4766cfcd4dc0b8519b2a2f7e3c0150f1890c61742f0df7073428ed",

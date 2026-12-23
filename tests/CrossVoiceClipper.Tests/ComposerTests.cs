@@ -450,6 +450,22 @@ static class ComposerTests
             Assert.Equal(calls, c.Composer.Calls, "every character and category tried with this inventory");
         });
 
+        t.Add("composer pass: with Qwen 3.5 4B its lines are translated only into the languages it does well (D296)", () =>
+        {
+            using var c = new Composing();
+            new AppStore(c.S.W.Data).Set((AppStore.KeyActiveLlm, ClipperEngine.PreviousRecommendedLlm));
+            c.Engine.SetLanguage("de");
+            c.Engine.StartExtraction(c.Project);
+            c.S.WaitDone();
+            c.WaitComposed();
+            IReadOnlyList<ClipDto> Lines() => [.. c.Engine.GetClips(c.Project).Clips.Where(x => x.Composed)];
+            Thread.Sleep(400);
+            Assert.True(c.S.Classifier.Translations == 0 && Lines() is { Count: > 0 } german && german.All(x => x.Translation is null), $"into German the model is not asked: {c.S.Classifier.Translations}");
+            c.Engine.SetLanguage("it");
+            c.Engine.OpenProject(c.Project);
+            c.S.WaitUntil(() => Lines().All(x => x.Translation == $"IT: {x.Text}"), "into Italian it is");
+        });
+
         t.Add("composer pass: a rejected line is never proposed again; a word said only in fluent speech is never a piece", () =>
         {
             using var c = new Composing(true, "Talking all at once");

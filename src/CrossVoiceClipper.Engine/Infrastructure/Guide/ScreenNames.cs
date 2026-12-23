@@ -78,7 +78,15 @@ internal sealed partial class ScreenNames
             if (_exact.TryGetValue(language, out var known)) return known;
             var names = new HashSet<string>(StringComparer.Ordinal);
             foreach (var text in Catalog(language).Values)
-                if (text.Length is > 0 and <= NameMaxChars && !Value().IsMatch(text) && AssistantLanguage.Key(text) is { Length: > 0 } name) names.Add(name);
+            {
+                if (text.Length is 0 or > NameMaxChars) continue;
+                var name = AssistantLanguage.Key(Value().Replace(text, " "));
+                if (name.Length == 0) continue;
+                if (!Value().IsMatch(text)) names.Add(name);
+                // A name with a value in it («Approva i {count} frammenti»), which the guide writes N, as at the start for Spanish and English.
+                else if (text[0] == '{') names.Add("n " + name);
+                else if (name.Length >= 2) _forms.Add((language, new Regex("^" + string.Join("(?:.+)", Value().Split(text).Select(p => AssistantLanguage.Key(p)).Select(p => p.Length == 0 ? "" : " " + Regex.Escape(p).Replace("\\ ", " ") + " ")) + "$", RegexOptions.CultureInvariant)));
+            }
             return _exact[language] = names;
         }
     }
@@ -128,7 +136,7 @@ internal sealed partial class ScreenNames
         var key = AssistantLanguage.Key(name);
         if (key.Length == 0 || Exact(language).Contains(key)) return true;
         var padded = " " + key + " ";
-        return _forms.Any(f => f.Language == language && f.Form.IsMatch(padded));
+        lock (_exact) return _forms.Any(f => f.Language == language && f.Form.IsMatch(padded));
     }
 
     /// <summary>Whether a name of a language and <paramref name="there"/> are the same button or page in the two catalogs.</summary>

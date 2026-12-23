@@ -61,8 +61,8 @@ public sealed partial class ClipperEngine
     /// <summary>What the language model already answered for a file's units, by the units' content, while the
     /// Clipper runs: a paused or interrupted file goes on from it (README point 2, review 2).</summary>
     readonly Dictionary<Guid, (string Key, Dictionary<string, ClassifyMatch> Units)> _classifyMemo = [];
-    /// <summary>Clips whose translation was tried in this session, by project, clip and language (review 16): a copy's clips have the ids of
-    /// its original's (M5).</summary>
+    /// <summary>Clips whose translation was tried in this session, by project, clip, language and model (review 16): a copy's clips have the ids of
+    /// its original's (M5), and one a model could not translate is tried again with another (D296).</summary>
     readonly HashSet<string> _translateTried = [];
 
     /// <summary>A file's «Modelo local» box (the prototype's model console): what the model is doing for it and
@@ -729,7 +729,7 @@ public sealed partial class ClipperEngine
             // Translation (D32): afterwards, never stopping the queue.
             var sourceLanguage = preparation.Language;
             var texts = stored.Where(r => r.Kind == ClipKind.Speech && r.Text.Length > 0).Select(r => (r.Id, r.Text)).ToList();
-            if (texts.Count > 0 && sourceLanguage is not null && !Languages.Same(sourceLanguage, language))
+            if (texts.Count > 0 && sourceLanguage is not null && !Languages.Same(sourceLanguage, language) && TranslatesClips(language))
             {
                 SetActivity(job.ProjectId, job.ItemId, ModelActivity.Translating);
                 try
@@ -1055,6 +1055,12 @@ public sealed partial class ClipperEngine
     static string UnitKey(ClassifyUnit unit) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
         $"{string.Join('\u0001', unit.Words)}\u0002{unit.Previous}\u0002{unit.Next}")))[..32];
 
+    /// <summary>D296: whether the active model translates the clips into a language; when it does not, it is not asked and the clip keeps its own words, until a model that does
+    /// is the active one.</summary>
+    bool TranslatesClips(string language) => ModelLanguages.Translates(ActiveLlmId() == PreviousRecommendedLlm, language);
+
+    static string TranslateKey(Guid projectId, string clipId, string language, string llm) => $"{projectId:N}|{clipId}|{language}|{llm}";
+
     /// <summary>Translates speech clips of the open project still without a translation in the interface language
     /// (a pause or failure during their file's translation, or another interface language since), each tried once
     /// per session (review 16). True when it asked the model.</summary>
@@ -1065,6 +1071,7 @@ public sealed partial class ClipperEngine
         if (project is not { } projectId) return false;
         var texts = new List<(string Id, string Text)>();
         string language, name;
+        var llm = ActiveLlmId();
         try
         {
             lock (_sync)
@@ -1073,6 +1080,7 @@ public sealed partial class ClipperEngine
                 if (ReadRun(folder) != ExtractionRun.Running) return false;
                 name = Path.GetFileName(folder);
                 language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
+                if (!TranslatesClips(language)) return false;
                 var spoken = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId, p => p.Language);
                 lock (_extractSync)
                     foreach (var c in ProjectStore.ReadClips(folder))
@@ -1080,7 +1088,7 @@ public sealed partial class ClipperEngine
                         if (texts.Count >= 50) break;
                         if (c.Kind != ClipKind.Speech || c.Text.Length == 0 || c.TranslationLanguage == language) continue;
                         if (spoken.GetValueOrDefault(c.ItemId) is not { } from || Languages.Same(from, language)) continue;
-                        if (_translateTried.Add($"{projectId:N}|{c.Id}|{language}")) texts.Add((c.Id, c.Text));
+                        if (_translateTried.Add(TranslateKey(projectId, c.Id, language, llm))) texts.Add((c.Id, c.Text));
                     }
                 // N2: composed lines too, from their first piece's file (review of N2).
                 lock (_extractSync)
@@ -1089,7 +1097,7 @@ public sealed partial class ClipperEngine
                         if (texts.Count >= 50) break;
                         if (c.TranslationLanguage == language || c.Pieces.Count == 0) continue;
                         if (spoken.GetValueOrDefault(c.Pieces[0].ItemId) is not { } from || Languages.Same(from, language)) continue;
-                        if (_translateTried.Add($"{projectId:N}|{c.Id}|{language}")) texts.Add((c.Id, c.Text));
+                        if (_translateTried.Add(TranslateKey(projectId, c.Id, language, llm))) texts.Add((c.Id, c.Text));
                     }
             }
         }
@@ -1122,7 +1130,7 @@ public sealed partial class ClipperEngine
             || ex is ClipperException { Code: ErrorCodes.ModelsLlmLoadFailed })
         {
             // Paused or cancelled, or the language model did not load (s8.1): they are tried again later.
-            lock (_extractSync) foreach (var (id, _) in texts) _translateTried.Remove($"{projectId:N}|{id}|{language}");
+            lock (_extractSync) foreach (var (id, _) in texts) _translateTried.Remove(TranslateKey(projectId, id, language, llm));
         }
         catch (Exception ex) when (ex is ClipperException or IOException)
         {
@@ -1383,7 +1391,7 @@ public sealed partial class ClipperEngine
             return new ExtractionDto(projectId, run, canStart, blocked, prepared, extracted, published, pending, left, voices,
                 active.Count, NoiseReductionFor(folder), items, composition,
                 long.TryParse(ProjectStore.ReadSetting(folder, WorkedKey), NumberStyles.Integer, CultureInfo.InvariantCulture, out var worked) ? worked / 1000.0 : 0,
-                WorkPaused(folder), files, sourcesBusy);
+                WorkPaused(folder), files, sourcesBusy, TranslatesClips(_app.Get(AppStore.KeyLanguage) ?? Languages.English));
         }
     }
 

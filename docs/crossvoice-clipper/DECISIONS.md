@@ -3709,3 +3709,38 @@ Alternatives considered: 251 B, the images at the message's width two by two.
 
 Alternatives considered: 250 B, a package of its own fetched the first time I paste an image; loading it always with the model; keeping it in system memory on the floor (9.5 s an
 image there against 2.6 s on the card).
+
+## D296 · 2026-12-23 · What each language model does in each language
+
+From I4's [measurement](reports/I4-MEASUREMENT-20261223.md) I decided the four points its §7 left open:
+
+- **Qwen4 answers in the message's language,** any of the 30, without being asked for it and whatever Clipper's language is. One asked for in the chat is
+  kept until another is asked for, as before. English with a line that says so is left for a language Clipper does not have. A question with images (D292) goes the same way,
+  though those answers were measured in Spanish and English only.
+- **«Revisión automática» asks first when the message is in French, Dutch, Polish, Czech, Slovak, Finnish, Greek or Arabic.** With Qwen4, more actions than
+  in Spanish would have gone by themselves there without being asked for, in all or on something else when what I name does not exist. It goes by the language the message is written in, not
+  the one it is answered in; one that does not tell («ok») goes by the message before. The eight are the same for every model. In the other languages it goes
+  as before, and the permission stays the one I chose. An order with images asks in every language (D292). The internet's permission is another one and does not change.
+- **Qwen 3.5 4B answers in Spanish and English only.** A message in another language gets an English answer and a line that says so and which model does
+  answer in it, also when it is Clipper's language or the message asks for it: one in three of its answers there came in English anyway. Clipper's own
+  texts in the answer (cards, buttons, notes, figures, the guide's sections) stay in the screen's language. A language it was asked for and does not answer in
+  does not hold the conversation: the next message in Spanish is answered in Spanish, and the request counts again with a model that answers in it. A
+  template drafted from such a message is written in English.
+- **A clip's translation:** with Qwen4 into every language, as before. With the 4B only into the ones where it got 40 lines of 50 or more with their
+  meaning: Spanish, French, Italian, both Portuguese, Romanian, Russian, Thai, Vietnamese, Indonesian and both Chinese. In the other 17 the model is not asked
+  and the clip keeps its own words. Translations already saved are not touched. A clip left without one is translated when a model that does it becomes the
+  active one: at once in the open project, if its extraction is not paused or cancelled, and in another when I open it. «Extracción» says that the clips are
+  translated only when they are.
+
+What stays as it was, because nothing was measured of it:
+
+- **English as the target of a translation:** every model translates into it.
+- **An imported model that is not the recommended one's file:** it answers in Spanish, in English, in Clipper's language and in any asked for in the chat, and in
+  English with I4's line otherwise; it always asks before acting; it translates into every language. The recommended model's own file, imported by hand,
+  counts as the recommended one.
+- **A category's own texts,** which are translated into English to classify and never shown, are not a clip's translation: every model translates them.
+
+This replaces, for the assistant, D288's rule on a language that does not meet its bars and its note of 2026-12-23; for the 4B, D32 holds in the languages above.
+
+Alternatives considered: Qwen4 only in the five languages that meet every bar to the letter; asking first in the 14 where an action went by itself more than once
+or on something else than what was named; the 4B answering in Clipper's language or in the one asked for, as before; the clips' translation only where every bar is met.

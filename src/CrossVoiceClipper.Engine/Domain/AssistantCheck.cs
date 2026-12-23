@@ -35,6 +35,8 @@ internal sealed partial class AssistantCheck
     readonly Func<string, bool> _onScreen;
     readonly Dictionary<string, string> _words;
     readonly string _language;
+    /// <summary>I4: its number words are compared as it spells them.</summary>
+    readonly bool _spells;
 
     [GeneratedRegex(@"^(?<minutes>\d{1,2}:\d{2}):\d{2}(?:\.\d+)?$")]
     private static partial Regex Clock();
@@ -49,7 +51,8 @@ internal sealed partial class AssistantCheck
         (given, earlier) = (Places().Replace(given, ""), Places().Replace(earlier, ""));
         _given = given + "\n" + question + "\n" + earlier;
         // I4: another language's own number words when Clipper has them; none, rather than English's, when it has not.
-        _words = NumberWords.GetValueOrDefault(language) ?? AssistantLanguages.Of(language)?.Numbers.ToDictionary()
+        _spells = AssistantLanguage.Spells(language);
+        _words = NumberWords.GetValueOrDefault(language) ?? (_spells ? AssistantLanguages.Of(language)!.Spelled : AssistantLanguages.Of(language)?.Numbers)?.ToDictionary()
             ?? (language is Languages.Spanish or Languages.English || Languages.Find(language) is null ? NumberWords[Languages.English] : []);
         _language = language;
         _names = [.. names.Where(n => n.Any(char.IsDigit)).Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(n => n.Length)];
@@ -60,7 +63,7 @@ internal sealed partial class AssistantCheck
         _numbers.UnionWith([.. _numbers.Select(n => Clock().Match(n)).Where(m => m.Success).Select(m => m.Groups["minutes"].Value)]);
         _measures = [.. Measures(known).Select(m => (m.Number, m.Unit))];
         _people = People(given, earlier, [.. (people ?? []).Where(p => AssistantLanguage.Key(p).Length > 0).DistinctBy(AssistantLanguage.Key)]);
-        _asked = [.. Figures(question), .. AssistantLanguage.Key(question).Split(' ').Where(_words.ContainsKey).Select(w => _words[w])];
+        _asked = [.. Figures(question), .. (_spells ? AssistantLanguage.Spelled(question) : AssistantLanguage.Key(question)).Split(' ').Where(_words.ContainsKey).Select(w => _words[w])];
         _tokens = [.. Token().Matches(_given).Select(m => m.Value.TrimEnd('.', ',', ':').ToLowerInvariant())];
         _text = " " + AssistantLanguage.Key(_given + "\n" + string.Join('\n', names)) + " ";
     }
@@ -121,6 +124,11 @@ internal sealed partial class AssistantCheck
     private static partial Regex Thousands();
     [GeneratedRegex(@"^(?<number>\d+(?:[.,:]\d+)*)(?<rest>\p{L}[\p{L}\p{N}.-]*)?$")]
     private static partial Regex Joined();
+    [GeneratedRegex(@"^(?<number>\d+(?:[.,]\d+)*)[-:’']\p{L}+$")]
+    private static partial Regex Ending();
+    // Han, kana, Hangul and Thai beside a digit.
+    [GeneratedRegex(@"(?<=[\u0E00-\u0E4E\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF])(?=[0-9])|(?<=[0-9])(?=[\u0E00-\u0E4E\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF])")]
+    private static partial Regex Against();
     [GeneratedRegex(@"\b(?:no|ni|sino|nunca|tampoco|not|never|isn t|aren t|don t|doesn t|can t|instead|rather|en vez|en lugar)\b")]
     private static partial Regex Denies();
     // «dos maneras», «three steps»: it counts what it says itself, not my clips.
@@ -188,6 +196,8 @@ internal sealed partial class AssistantCheck
     {
         // A name with a number in it («S01E07.mkv», «WAV 48 kHz») is a name.
         foreach (var name in _names) sentence = sentence.Replace(name, " ", StringComparison.OrdinalIgnoreCase);
+        // I4: «87件», «กว่า 41»: a script without spaces writes a figure against its words.
+        sentence = Against().Replace(sentence, " ");
         var key = " " + AssistantLanguage.Key(sentence) + " ";
         // Numbers I wrote can be said back when they are mine (a size, a time), not as a count of Clipper's.
         bool Mine(string number, string after) => _asked.Contains(number) && (Denies().IsMatch(said) || !Counted().IsMatch(after));
@@ -206,11 +216,14 @@ internal sealed partial class AssistantCheck
             bool Right(string number) => numbers.Contains(number) || Mine(number, after);
             if (_tokens.Contains(value.ToLowerInvariant())) { if (!char.IsAsciiDigit(value[0]) || value.Any(char.IsLetter)) continue; }
             if (Joined().Match(value) is { Success: true } joined) { if (!Right(Normal(joined.Groups["number"].Value))) return false; }
+            // I4: Hungarian's and Finnish's endings after a figure («61-gyel», «25:llä»).
+            else if (_language is not (Languages.Spanish or Languages.English) && Ending().Match(value) is { Success: true } ended) { if (!Right(Normal(ended.Groups["number"].Value))) return false; }
             else if (value.Split('-', ':') is { Length: > 1 } parts && parts.All(p => Joined().Match(p) is { Success: true } j && Right(Normal(j.Groups["number"].Value)))) continue;
             else if (!_tokens.Contains(value.ToLowerInvariant())) return false;
         }
         // «Uno de cada tres», «two out of five»: a share it worked out, even when both numbers are somewhere.
         if (Share().Matches(said).Any(m => !_text.Contains(" " + m.Value + " ", StringComparison.Ordinal))) return false;
+        if (_spells) said = AssistantLanguage.Spelled(sentence);
         foreach (Match word in Word().Matches(said))
         {
             if (!_words.TryGetValue(word.Value, out var number) || numbers.Contains(number) || Mine(number, said[(word.Index + word.Length)..].TrimStart())) continue;
@@ -316,6 +329,8 @@ internal sealed partial class AssistantCheck
             if (!Exists(name)) return false;
         }
         var plain = RichLines.Bare(sentence);
+        // I4: the words that say that a name is on the screen are Spanish's and English's, and «menu» is many languages' («Impostazioni dal menu»): the others go by their marks.
+        if (_language is not (Languages.Spanish or Languages.English)) return Written(plain);
         foreach (Match m in Pressed().Matches(plain)) if (!Exists(m.Groups["name"].Value)) return false;
         // Without a mark nobody says where the name ends: some first words of it have to be one.
         foreach (Match m in NamedAfter().Matches(plain))
@@ -331,6 +346,12 @@ internal sealed partial class AssistantCheck
             var names = Enumerable.Range(first, Math.Max(0, words.Length - first)).Where(n => char.IsUpper(words[n][0]) && words[n].Split('\'', '’')[0] != "I").ToList();
             if (names.Count > 0 && !names.Any(n => Exists(string.Join(' ', words[n..])))) return false;
         }
+        return Written(plain);
+    }
+
+    /// <summary>Whether every shortcut and address of a sentence was given.</summary>
+    bool Written(string plain)
+    {
         var given = Spaceless(_given);
         return Shortcut().Matches(plain).All(m => given.Contains(Spaceless(m.Value), StringComparison.OrdinalIgnoreCase)) && Address().Matches(plain).All(m => given.Contains(m.Value.TrimEnd('.'), StringComparison.OrdinalIgnoreCase));
     }

@@ -36,7 +36,7 @@ Sí a las dos cosas. Una frase compuesta se monta solo con tramos de palabras qu
 
 ## ¿En qué idiomas está la interfaz?
 
-En español e inglés, escritos a mano, y en alemán, traducido por un modelo de lenguaje, que lo dice bajo la lista. El primer inicio toma el primero de los idiomas de tu sistema que Clipper tiene (o de los de tu navegador) y puedes cambiarlo cuando quieras en [Ajustes](Ajustes). El texto de cada clip se traduce a ese mismo idioma.
+En 30: español e inglés, escritos a mano, y otros 28 traducidos por un modelo de lenguaje, que lo dicen bajo la lista. El primer inicio toma el primero de los idiomas de tu sistema que Clipper tiene (o de los de tu navegador) y puedes cambiarlo cuando quieras en [Ajustes](Ajustes). El texto de cada clip se traduce a ese mismo idioma.
 
 ## ¿Qué pasa en una ventana estrecha o en una pantalla vertical?
 

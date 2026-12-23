@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "गाइड में इसे यहाँ समझाया गया है:",
   "Assistant.Say.Language": "ज़रूर, मैं हिन्दी में जवाब दूँगा।",
   "Assistant.Say.Language.Interface": "पूरे Clipper की भाषा {page} में बदली जाती है।",
+  "Assistant.Say.LanguageModel": "{language}: {model} के साथ मैं अंग्रेज़ी में जवाब देता हूँ। {recommended} उस भाषा में जवाब देता है।",
   "Assistant.Say.LanguageNotYet": "{language}: जब आप कहें, या जब वह Clipper की भाषा हो, तब मैं उस भाषा में जवाब देता हूँ। अभी के लिए, अंग्रेज़ी में।",
   "Assistant.Say.LanguageOther": "{language}: ज़रूर, मैं उस भाषा में जवाब दूँगा। बटन और कार्ड Clipper की भाषा में ही रहेंगे।",
   "Assistant.Say.OnlyAnswers": "मेरी कार्रवाइयाँ बंद हैं, इसलिए मैं केवल जवाब देता हूँ। आप इसे {page} में कर सकते हैं।",

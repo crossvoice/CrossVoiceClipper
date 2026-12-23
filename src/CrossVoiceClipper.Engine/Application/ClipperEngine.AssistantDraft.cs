@@ -195,7 +195,7 @@ public sealed partial class ClipperEngine
         IReadOnlyCollection<string> templates;
         lock (_sync) templates = [.. _app.ListTemplates().Select(t => t.Name)];
         if (named is { Length: > 0 }) name = named;
-        if (name.Length == 0) name = ScreenNames.Current.Text(turn.Language, "Assistant.Draft.Name");
+        if (name.Length == 0) name = ScreenNames.Current.Text(turn.Shown, "Assistant.Draft.Name");
         var draft = new TemplateDraft(Guid.NewGuid(), DraftRules.Unique(name, templates, CategoryNames.TemplateMaxLength), turn.Language, source, _time.GetUtcNow(), Listed(items, matches), more ? items.Count : 0,
             pages is { Count: > 0 } ? pages : null);
         lock (_assistantSync)

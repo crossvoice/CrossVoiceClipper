@@ -758,6 +758,7 @@
   "Assistant.Say.InGuide": "Przewodnik wyjaśnia to tutaj:",
   "Assistant.Say.Language": "Jasne, będę odpowiadać po polsku.",
   "Assistant.Say.Language.Interface": "Język całego programu Clipper zmienia się na stronie {page}.",
+  "Assistant.Say.LanguageModel": "{language}: z modelem {model} odpowiadam po angielsku. {recommended} odpowiada w tym języku.",
   "Assistant.Say.LanguageNotYet": "{language}: odpowiadam w tym języku, gdy mnie o to poprosisz albo gdy jest to język programu Clipper. Na razie po angielsku.",
   "Assistant.Say.LanguageOther": "{language}: jasne, będę odpowiadać w tym języku. Przyciski i karty pozostaną w języku programu Clipper.",
   "Assistant.Say.OnlyAnswers": "Moje działania są wyłączone, więc tylko odpowiadam. Możesz to zrobić na stronie {page}.",

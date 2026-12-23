@@ -702,6 +702,7 @@
   "Assistant.Say.InGuide": "Le guide l’explique ici\u00A0:",
   "Assistant.Say.Language": "Bien sûr, je vous réponds en français.",
   "Assistant.Say.Language.Interface": "La langue de l’ensemble de Clipper se règle dans {page}.",
+  "Assistant.Say.LanguageModel": "{language}\u00A0: avec {model}, je réponds en anglais. {recommended}, lui, répond dans cette langue.",
   "Assistant.Say.LanguageNotYet": "{language}\u00A0: je réponds dans cette langue si vous me le demandez, ou si c’est la langue de Clipper. Pour l’instant, en anglais.",
   "Assistant.Say.LanguageOther": "{language}\u00A0: bien sûr, je vous réponds dans cette langue. Les boutons et les cartes restent dans la langue de Clipper.",
   "Assistant.Say.OnlyAnswers": "Mes actions sont désactivées, donc je ne fais que répondre. Vous pouvez le faire dans {page}.",

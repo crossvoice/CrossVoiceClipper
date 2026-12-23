@@ -128,8 +128,8 @@ static partial class AssistantTests
 
         /// <param name="wiki">M6.2: the fake wiki on this PC, the only one Clipper may read.</param>
         /// <param name="images">D292: whether the model reads images (<see cref="AssistantImageStates"/>), in place of its reader on disk.</param>
-        /// <param name="unmeasured">I4: answers in a language Clipper ships though its measurement is not done, as the measurement itself does.</param>
-        public Talk(bool extracted = true, string ability = "alone", string mode = AssistantModes.Ask, bool converses = true, WikiTests.FakeWiki? wiki = null, bool unmeasured = false, string? images = null)
+        /// <param name="ability">Null for what the active model may do, by its file, as in Clipper (D296's tests choose the model with <see cref="Use"/>).</param>
+        public Talk(bool extracted = true, string? ability = "alone", string mode = AssistantModes.Ask, bool? converses = true, WikiTests.FakeWiki? wiki = null, string? images = null)
         {
             S = new Setup(assistant: new AssistantOptions
             {
@@ -139,7 +139,6 @@ static partial class AssistantTests
                 WikidataApi = wiki is null ? "https://www.wikidata.org/w/api.php" : $"http://127.0.0.1:{wiki.Port}/wikidata/w/api.php",
                 SteamStore = wiki is null ? "https://store.steampowered.com" : $"http://127.0.0.1:{wiki.Port}/steamstore",
                 SteamCommunity = wiki is null ? "https://steamcommunity.com" : $"http://127.0.0.1:{wiki.Port}/steamcommunity",
-                AnswerUnmeasured = unmeasured,
             });
             S.English();
             if (extracted)
@@ -153,6 +152,10 @@ static partial class AssistantTests
 
         public ClipperEngine Engine => S.Engine;
         public Guid Project => S.Project;
+
+        /// <summary>Another language model of the catalog is the active one, whether its file is on this PC or not.</summary>
+        public void Use(string llm) => new CrossVoiceClipper.Engine.Infrastructure.Storage.AppStore(S.W.Data)
+            .Set((CrossVoiceClipper.Engine.Infrastructure.Storage.AppStore.KeyActiveLlm, llm));
 
         public AssistantTurnDto Wait(int seconds = 10)
         {

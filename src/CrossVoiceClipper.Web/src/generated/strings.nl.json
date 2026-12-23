@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "De handleiding legt het hier uit:",
   "Assistant.Say.Language": "Natuurlijk, ik antwoord in het Nederlands.",
   "Assistant.Say.Language.Interface": "De taal van heel Clipper wijzig je in {page}.",
+  "Assistant.Say.LanguageModel": "{language}: met {model} antwoord ik in het Engels. {recommended} antwoordt wel in die taal.",
   "Assistant.Say.LanguageNotYet": "{language}: ik antwoord in die taal als je me dat vraagt, of als het de taal van Clipper is. Voorlopig in het Engels.",
   "Assistant.Say.LanguageOther": "{language}: natuurlijk, ik antwoord in die taal. Knoppen en kaarten blijven in de taal van Clipper.",
   "Assistant.Say.OnlyAnswers": "Mijn acties staan uit, dus ik antwoord alleen. Je kunt het doen in {page}.",

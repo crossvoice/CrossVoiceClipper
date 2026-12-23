@@ -646,6 +646,7 @@
   "Assistant.Say.InGuide": "Az útmutató itt magyarázza el:",
   "Assistant.Say.Language": "Persze, magyarul válaszolok.",
   "Assistant.Say.Language.Interface": "Az egész Clipper nyelvét itt lehet módosítani: {page}.",
+  "Assistant.Say.LanguageModel": "{language}: a(z) {model} modellel angolul válaszolok. A(z) {recommended} viszont ezen a nyelven válaszol.",
   "Assistant.Say.LanguageNotYet": "{language}: akkor válaszolok ezen a nyelven, ha megkérsz rá, vagy ha ez a Clipper nyelve. Egyelőre angolul.",
   "Assistant.Say.LanguageOther": "{language}: persze, ezen a nyelven válaszolok. A gombok és a kártyák a Clipper nyelvén maradnak.",
   "Assistant.Say.OnlyAnswers": "A műveleteim ki vannak kapcsolva, ezért csak válaszolok. Megteheted itt: {page}.",

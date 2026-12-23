@@ -1,14 +1,19 @@
+using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Guide;
+using CrossVoiceClipper.Engine.Infrastructure.Inference;
 
 namespace CrossVoiceClipper.Tests;
 
 /// <summary>I4 (D288): the assistant in the other languages Clipper ships. How a message's language is told, how each request names
-/// the answer's language, the names compared by their script, the sentence check per language, Clipper's words from the catalogs, and the line that
-/// says a language is not answered in yet. Nothing here runs a model: whether the answers are good in a language is its measurement's.</summary>
+/// the answer's language, the names compared by their script, the sentence check per language, Clipper's words from the catalogs, and what each model
+/// does in each language (D296): which one it answers in, what goes by itself, and the line that says it answers in English. Nothing here runs a model:
+/// whether the answers are good in a language is its measurement's.</summary>
 static class AssistantLanguageTests
 {
+    const string Qwen4 = "qwen4-35b-a3b-ud-iq2_m";
+
     public static void Register(TestRunner t)
     {
         t.Add("assistant languages: a message's language is told by its script, its letters and its words; Spanish and English as before (I4)", () =>
@@ -68,7 +73,35 @@ static class AssistantLanguageTests
             Assert.Equal("この声は確かではありません。", AssistantLanguage.Clean("この声は確かではありません。クリップは七つあります。", "ja"), "sentences without a space between them");
         });
 
-        t.Add("assistant languages: asking for a language takes the 30; the measured ones, Clipper's own and one asked for are answered in (I4)", () =>
+        t.Add("assistant languages: the sentence check reads a figure against its words, number words as they are spelled, and the names of each screen (I4's measurement)", () =>
+        {
+            const string facts = "Clips: 214 published, 87 doubtful. \"Mando\": 128 published. \"Cara Dune\": 61 published.";
+            string? Wrong(string language, string sentence) =>
+                new AssistantCheck(facts, ["Mando", "Cara Dune"], "", "", language, n => ScreenNames.Current.Knows(n, language), ["Mando", "Cara Dune"]).Wrong(sentence);
+            foreach (var (language, sentence, wrong) in new (string, string, string?)[]
+                     {
+                         // The figure against a counter or an ending, right and wrong.
+                         ("ja", "要確認のクリップは87件あります。", null), ("ja", "要確認のクリップは88件あります。", AssistantWrong.Number), ("th", "มี87คลิปที่ต้องตรวจ", null),
+                         ("hu", "A Cara Dune 61-gyel a második.", null), ("hu", "A Cara Dune 62-vel a második.", AssistantWrong.Number), ("fi", "Cara Dune on toinen 61:llä.", null),
+                         // «fel» is up and «fél» half; «sau» after and «sáu» six.
+                         ("hu", "A hangot nem ismeri fel.", null), ("hu", "A klipek fél része kész.", AssistantWrong.Number), ("vi", "Sau đó chọn nhân vật.", null), ("vi", "Có sáu nhân vật.", AssistantWrong.Number),
+                         // «menu» after a name is English's only in English; a name with a value in it is on the screen.
+                         ("it", "Apri **Impostazioni** dal menu laterale.", null), ("fr", "Cliquez ensuite sur **Approuver les N fragments** pour les garder.", null), ("it", "Apri **Preferenze** dal menu laterale.", AssistantWrong.Name),
+                     })
+                Assert.True(Wrong(language, sentence) == wrong, $"{language} «{sentence}»: {Wrong(language, sentence) ?? "shown"}");
+        });
+
+        t.Add("translations: marks of the answer's format are taken off; one that loops or slips into another script keeps the clip's words (I4's measurement)", () =>
+        {
+            foreach (var (language, source, translation, shown) in new (string, string, string, string?)[]
+                     {
+                         ("fi", "Move!", "Liikettä!},{", "Liikettä!"), ("es", "Move!", "¡Moveos!", "¡Moveos!"), ("es", "Press [E]", "Pulsa [E]", "Pulsa [E]"), ("ja", "Move!", "動け！", "動け！"), ("uk", "Move!", "Рухайтеся!", "Рухайтеся!"),
+                         ("th", "Move!", "ไป" + new string('a', 600), null), ("th", "Move!", "ไป动", null), ("es", "Привет, Mando", "«Привет», dice Mando", "«Привет», dice Mando"),
+                     })
+                Assert.True(LlmClipClassifier.Readable(translation, source, language) == shown, $"{language} «{translation[..Math.Min(20, translation.Length)]}»: {LlmClipClassifier.Readable(translation, source, language) ?? "none"}");
+        });
+
+        t.Add("assistant languages: asking for a language takes the 30; which one is answered in goes by the model (I4, D296)", () =>
         {
             foreach (var (text, language, only) in new[]
                      {
@@ -78,11 +111,26 @@ static class AssistantLanguageTests
                 Assert.True(AssistantTongue.Asked(text, out var alone) == language && alone == only, $"«{text}»: {AssistantTongue.Asked(text, out _)} {alone}");
             foreach (var text in new[] { "pon la fuente Tráiler en inglés", "does Mando speak German?", "the source Trailer is in German", "what is missing?" })
                 Assert.True(AssistantTongue.Asked(text, out _) is null, $"«{text}» asks for something else");
-            Assert.True(AssistantTongue.Answerable("es", false) == "es" && AssistantTongue.Answerable("en", false) == "en", "the measured two");
-            Assert.True(AssistantTongue.Answerable("de", false, "de") == "de" && AssistantTongue.Answerable("de", false, "es") == "en", "German before its measurement when it is Clipper's language");
-            Assert.True(AssistantTongue.Answerable("de", false) == "en" && AssistantTongue.Answerable("de", true, "es") == "de", "and for a measurement");
-            Assert.True(AssistantTongue.Answerable("fr", true, "fr") == "fr" && AssistantTongue.Answerable("fr", false, "es") == "en" && AssistantTongue.Answerable("fr", false, "es", asked: true) == "fr", "another one Clipper ships: as Clipper's, or asked for");
-            Assert.True(AssistantTongue.Answerable("de", false, "es", asked: true) == "de" && AssistantTongue.Answerable("xx", true, "xx", asked: true) == "en", "asked for, any of the 30");
+            static string In(string language, AssistantSpeech speech, string? screen = null, bool asked = false) => AssistantTongue.Answerable(language, speech, screen, asked);
+            foreach (var speech in Enum.GetValues<AssistantSpeech>())
+                Assert.True(In("es", speech, "de") == "es" && In("en", speech, "de") == "en" && In("xx", speech, "xx", asked: true) == "en", $"Spanish and English with every model, and none that does not exist: {speech}");
+            Assert.True(Languages.Supported.All(l => In(l, AssistantSpeech.Every, "es") == l), "the recommended model: the message's, every one Clipper ships, unasked");
+            Assert.True(In("de", AssistantSpeech.Asked, "de") == "de" && In("de", AssistantSpeech.Asked, "es") == "en" && In("de", AssistantSpeech.Asked, "es", asked: true) == "de", "one that was not measured: Clipper's, or asked for");
+            Assert.True(Languages.Supported.Where(l => l is not ("es" or "en")).All(l => In(l, AssistantSpeech.Two, l, asked: true) == "en"), "the 4B: English, also as Clipper's language and asked for");
+        });
+
+        t.Add("assistant languages: the first request keeps the bytes it was measured with, in the 30 languages (D296)", () =>
+        {
+            // Its instructions, its data and its grammar over the measurement's made-up project. The catalogs' words are left out: correcting one is not a change here.
+            // Line ends apart: they are those of the source's files where it is built.
+            var bytes = string.Join("\n=====\n", new[] { "project", "global" }.SelectMany(kind => Languages.Roster.Select(l => l.Code).Order(StringComparer.Ordinal).SelectMany(language =>
+            {
+                var scene = LiveAssistant.Scene(kind, language);
+                if (scene.Words is not null) scene = scene with { Words = "Clipper's words" };
+                return new[] { AssistantLanguage.System(scene), AssistantLanguage.User(scene, "q", AssistantLanguage.SmallData), AssistantLanguage.User(scene, "q", AssistantLanguage.LargeData), AssistantLanguage.Grammar(scene) };
+            }))).Replace("\r\n", "\n", StringComparison.Ordinal);
+            Assert.Equal("a4506745fd2aca5e434f2797730c294d4d747b81fb77861a5c902c20bc878795", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(bytes))),
+                "the 200 requests of each language were measured with these bytes: a change here has to be measured again (research/i4-languages)");
         });
 
         t.Add("assistant languages: every request names the answer's language; Spanish's and English's keep their bytes (I4)", () =>
@@ -138,15 +186,15 @@ static class AssistantLanguageTests
             Assert.Equal(AssistantWrong.Number, Check("de").Wrong("Mando hat sieben Clips.") ?? "?", "one that is not");
         });
 
-        t.Add("assistant languages: Clipper's language and one asked for in the chat are answered in; another one gets English with a line, once (I4)", () =>
+        t.Add("assistant languages: with a model that was not measured, Clipper's language and one asked for in the chat; another one gets English with a line, once (I4, D296)", () =>
         {
-            using var a = new AssistantTests.Talk();
+            using var a = new AssistantTests.Talk(ability: "asks");
             a.Model.Answer = (scene, _) => "ASKED: x\nABOUT other\n" + scene.Language switch { "de" => "Hallo.", "es" => "Hola.", "fr" => "Bonjour.", _ => "Hello." };
             AssistantTurnDto Ask(string question) { a.Engine.AskAssistant(a.Id, new AssistantAskRequest(question, a.Project)); return a.Wait(); }
             static bool Said(AssistantTurnDto turn, string key, string language = "de") =>
                 turn.Blocks.FirstOrDefault()?.Text is { } text && text.Key == key && text.Values!["language"].Text == "Settings.Language.Name." + language;
             static bool NotYet(AssistantTurnDto turn, string language = "de") => Said(turn, "Assistant.Say.LanguageNotYet", language);
-            // Clipper in German: German is answered in German, before its measurement.
+            // Clipper in German: German is answered in German.
             a.Engine.SetLanguage("de");
             var german = Ask("Was fehlt Mando noch?");
             Assert.True(german.Language == "de" && !NotYet(german) && AssistantTests.Words(german) == "Hallo.", $"in German: {german.Language} {AssistantTests.Words(german)}");
@@ -177,14 +225,91 @@ static class AssistantLanguageTests
             Assert.Equal("es", Ask("¿y qué le falta?").Language, "and Spanish as before");
         });
 
-        t.Add("assistant languages: a measurement answers in every language Clipper ships, whatever Clipper's (I4)", () =>
+        t.Add("assistant languages: the recommended model answers in the message's language without being asked for it, whatever Clipper's (D296)", () =>
         {
-            using var a = new AssistantTests.Talk(unmeasured: true);
-            a.Model.Answer = (scene, _) => "ASKED: x\nABOUT other\n" + scene.Language switch { "de" => "Hallo.", "es" => "Hola.", _ => "Hello." };
+            using var a = new AssistantTests.Talk(ability: null, converses: null);
+            a.Use(Qwen4);
+            a.Model.Answer = (scene, _) => "ASKED: x\nABOUT other\n" + scene.Language switch { "de" => "Hallo.", "es" => "Hola.", "fr" => "Bonjour.", "ja" => "こんにちは。", _ => "Hello." };
+            AssistantTurnDto Ask(string question) { a.Engine.AskAssistant(a.Id, new AssistantAskRequest(question, a.Project)); return a.Wait(); }
             a.Engine.SetLanguage("es");
-            a.Engine.AskAssistant(a.Id, new AssistantAskRequest("Was fehlt Mando noch?", a.Project));
-            var turn = a.Wait();
-            Assert.True(turn.Language == "de" && AssistantTests.Words(turn) == "Hallo." && turn.Blocks[0].Text?.Key != "Assistant.Say.LanguageNotYet", $"{turn.Language} {AssistantTests.Words(turn)}");
+            foreach (var (question, language, answer) in new[] { ("Was fehlt Mando noch?", "de", "Hallo."), ("Qu'est-ce qui manque à Mando ?", "fr", "Bonjour."), ("ライブラリはどうやって書き出しますか？", "ja", "こんにちは。"), ("¿qué le falta a Mando?", "es", "Hola."), ("what is missing?", "en", "Hello.") })
+            {
+                var turn = Ask(question);
+                Assert.True(turn.Language == language && AssistantTests.Words(turn) == answer && !turn.Blocks.Any(b => b.Text?.Key.StartsWith("Assistant.Say.Language", StringComparison.Ordinal) == true), $"«{question}»: {turn.Language} {AssistantTests.Words(turn)}");
+                Assert.Equal(language, a.Model.Asked[^1].Scene.Language, "what the model is asked for");
+            }
+            Assert.Equal("en", Ask("ok").Language, "one that does not tell follows the conversation");
+            // One asked for is kept, as before.
+            Assert.Equal("Assistant.Say.Language", Ask("antworte auf Deutsch").Blocks[0].Text?.Key ?? "?", "said by Clipper");
+            Assert.Equal("de", Ask("¿qué le falta a Mando?").Language, "until another one is asked for");
+        });
+
+        t.Add("assistant languages: Qwen 3.5 4B answers in English outside Spanish and English, says so with the model that does, and Clipper's texts stay in the screen's language (D296)", () =>
+        {
+            using var a = new AssistantTests.Talk(ability: null, converses: null);
+            a.Use(ClipperEngine.PreviousRecommendedLlm);
+            a.Model.Answer = (scene, _) => "ASKED: x\nABOUT other\n" + scene.Language switch { "es" => "Hola.", "en" => "Hello.", _ => "?" };
+            AssistantTurnDto Ask(string question) { a.Engine.AskAssistant(a.Id, new AssistantAskRequest(question, a.Project)); return a.Wait(); }
+            static bool Line(AssistantTurnDto turn, string language) => turn.Blocks.FirstOrDefault()?.Text is { Key: "Assistant.Say.LanguageModel", Values: { } values }
+                && values["language"].Text == "Settings.Language.Name." + language && values["model"].Text == "Qwen 3.5 4B" && values["recommended"].Text!.StartsWith("Qwen4", StringComparison.Ordinal);
+            // Clipper in German: its language does not change the answer's, only Clipper's own texts.
+            a.Engine.SetLanguage("de");
+            var german = Ask("Was fehlt Mando noch?");
+            Assert.True(Line(german, "de") && AssistantTests.Words(german) == "Hello." && a.Model.Asked[^1].Scene.Language == "en", $"English, said so: {german.Blocks[0].Text?.Key} {AssistantTests.Words(german)}");
+            Assert.Equal("de", german.Language, "Clipper's own texts, on the German screen");
+            Assert.True(!Line(Ask("Und wie viele Clips hat Mando?"), "de"), "said once");
+            // The guide's sections and the text over them are Clipper's.
+            a.Model.Picks = _ => "1";
+            var how = a.Ask("CANNOT how-to", "Wie exportiere ich die Bibliothek?");
+            Assert.True(how.Language == "de" && how.Blocks[0].Text?.Key == "Assistant.Say.InGuide" && how.Blocks.Any(b => b.Guide is { Found: true, Links.Count: > 0 }), "the guide, on the German screen");
+            a.Model.Answer = (scene, _) => "ASKED: x\nABOUT other\n" + scene.Language switch { "es" => "Hola.", "en" => "Hello.", _ => "?" };
+            // Asked for, it says the same, without a way to Settings: changing Clipper's language would not help.
+            var asked = Ask("réponds en français");
+            Assert.True(asked.Blocks.Count == 1 && Line(asked, "fr") && asked.Language == "de", "asked for alone");
+            var both = Ask("answer in Italian: what is missing?");
+            Assert.True(Line(both, "it") && AssistantTests.Words(both) == "Hello.", "asked for with something else");
+            // What it cannot do does not stay in the conversation: Spanish is still answered in Spanish.
+            var spanish = Ask("¿qué le falta a Mando?");
+            Assert.True(spanish.Language == "es" && AssistantTests.Words(spanish) == "Hola." && !Line(spanish, "it"), $"Spanish: {spanish.Language} {AssistantTests.Words(spanish)}");
+            var english = Ask("what is missing?");
+            Assert.True(english.Language == "en" && AssistantTests.Words(english) == "Hello." && !Line(english, "it"), "and English");
+            Assert.True(Ask("contéstame en español").Blocks[0].Text?.Key == "Assistant.Say.Language" && Ask("what is missing?").Language == "es", "one it does answer in is kept, as before");
+            // With the recommended one again, the same conversation is answered in the message's language; back with the 4B, it is said again.
+            a.Engine.ForgetAssistantConversation(a.Id);
+            Assert.True(Line(Ask("Was fehlt Mando noch?"), "de"), "a new conversation");
+            a.Use(Qwen4);
+            a.Model.Answer = (scene, _) => "ASKED: x\nABOUT other\n" + (scene.Language == "de" ? "Hallo." : "?");
+            Assert.Equal("Hallo.", AssistantTests.Words(Ask("Was fehlt Mando noch?")), "Qwen4 answers in German");
+            a.Use(ClipperEngine.PreviousRecommendedLlm);
+            a.Model.Answer = (_, _) => "ASKED: x\nABOUT other\nHello.";
+            Assert.True(Line(Ask("Was fehlt Mando noch?"), "de"), "the model changed: said again");
+        });
+
+        t.Add("assistant languages: «Revisión automática» asks first in the eight languages that do worse, by the message's own language (D296)", () =>
+        {
+            Assert.Equal("ar cs el fi fr nl pl sk", string.Join(" ", Languages.Roster.Select(l => l.Code).Where(ModelLanguages.AsksFirst).Order(StringComparer.Ordinal)), "the eight");
+            using var a = new AssistantTests.Talk(mode: AssistantModes.Auto);
+            string[] off = ["noise reduction off"], on = ["noise reduction on"];
+            AssistantCardDto Card(string question, string[] commands) => a.Card(a.Ask("DO\n" + string.Join("\n", commands), question));
+            foreach (var (question, language) in new[]
+                     {
+                         ("Désactive la réduction du bruit dans ce projet", "fr"), ("Kun je de ruisonderdrukking uitzetten voor dit project?", "nl"), ("Wyłącz redukcję szumów w tym projekcie, proszę", "pl"),
+                         ("Můžeš v tomto projektu vypnout potlačení šumu? Děkuji", "cs"), ("Môžeš v tomto projekte vypnúť potlačenie šumu? Ďakujem", "sk"), ("Voitko poistaa kohinanvaimennuksen käytöstä tässä projektissa?", "fi"),
+                         ("Απενεργοποίησε τη μείωση θορύβου", "el"), ("أوقف تقليل الضوضاء في هذا المشروع", "ar"),
+                     })
+            {
+                Assert.Equal(language, AssistantTongue.Of(question, "es") ?? "?", question);
+                Assert.True(Card(question, off) is { Open: true } card && card.Steps[0].State == AssistantStepState.Waiting && a.Settings.NoiseReductionOverride is null, $"{language}: on its card, nothing done");
+            }
+            Assert.True(Card("ok", off) is { Open: true }, "one that does not tell goes by the message before");
+            Assert.True(a.Ask("DO\ndelete character \"Mando\"", "Supprime le personnage Mando").Blocks.Any(b => b.Text?.Key == "Assistant.Say.Delete"), "a deletion says what it says when everything asks");
+            // The others, as before.
+            Assert.True(a.Ended(Card("Schalte die Rauschunterdrückung in diesem Projekt aus", off).Id) is { Open: false } german && german.Steps[0].State == AssistantStepState.Done, "German goes by itself");
+            Assert.True(a.Ended(Card("ok", on).Id) is { Open: false }, "and what follows it");
+            Assert.True(a.Ended(Card("quita la reducción de ruido", off).Id) is { Open: false }, "Spanish");
+            // The message's language, not the answer's.
+            Assert.True(a.Ended(Card("contéstame en francés y pon la reducción de ruido", on).Id) is { Open: false }, "Spanish answered in French");
+            Assert.True(Card("Désactive la réduction du bruit dans ce projet", off) is { Open: true }, "French, whatever it is answered in");
         });
 
         t.Add("assistant languages: a template drafted in German writes its categories in German too, a suggestion shows its German (I4, I2)", () =>

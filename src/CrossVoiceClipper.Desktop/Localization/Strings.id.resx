@@ -2797,6 +2797,7 @@ Klip Anda.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Tentu, saya akan menjawab dalam bahasa Indonesia.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Bahasa seluruh Clipper diubah di {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: saya menjawab dalam bahasa itu jika Anda memintanya, atau jika itu bahasa Clipper. Untuk saat ini, dalam bahasa Inggris.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: dengan {model}, saya menjawab dalam bahasa Inggris. {recommended} menjawab dalam bahasa itu.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: tentu, saya akan menjawab dalam bahasa itu. Tombol dan kartu tetap dalam bahasa Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Bagaimana cara memindahkannya ke Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Saya mulai dari mana?</value></data>

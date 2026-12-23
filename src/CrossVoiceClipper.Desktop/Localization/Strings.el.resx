@@ -2926,6 +2926,7 @@
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Βεβαίως, θα σας απαντώ στα ελληνικά.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Η γλώσσα όλου του Clipper αλλάζει από τη σελίδα {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: σας απαντώ σε αυτή τη γλώσσα όταν μου το ζητήσετε ή όταν είναι η γλώσσα του Clipper. Προς το παρόν, στα αγγλικά.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: με το {model} απαντώ στα αγγλικά. Το {recommended} απαντά σε αυτή τη γλώσσα.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: βεβαίως, θα σας απαντώ σε αυτή τη γλώσσα. Τα κουμπιά και οι κάρτες παραμένουν στη γλώσσα του Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Πώς το μεταφέρω στο Overlay;</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Από πού ξεκινάω;</value></data>

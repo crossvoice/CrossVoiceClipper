@@ -3184,6 +3184,7 @@
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Звісно, відповідатиму українською.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Мову всього Clipper змінюють тут: {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: я відповідаю цією мовою, якщо ви попросите або якщо це мова Clipper. Поки що — англійською.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: з {model} я відповідаю англійською. А {recommended} відповідає цією мовою.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: звісно, відповідатиму цією мовою. Кнопки й картки залишаться мовою Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Як перенести це в Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>З чого почати?</value></data>

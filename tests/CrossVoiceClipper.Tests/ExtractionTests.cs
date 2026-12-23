@@ -610,6 +610,60 @@ static class ExtractionTests
             Assert.True(s.Classifier.Categories[0].All(c => c.Id is not "laugh" and not "cry" and not "scream" and not "effort"), "sound categories are not offered to the model");
         });
 
+        t.Add("extraction: Qwen 3.5 4B translates the clips only into the languages it does well; in the others they wait for a model that does (D296)", () =>
+        {
+            Assert.Equal("en es fr id it pt-BR pt-PT ro ru th vi zh-Hans zh-Hant", string.Join(" ", Languages.Roster.Select(l => l.Code).Where(l => ModelLanguages.Translates(true, l)).Order(StringComparer.Ordinal)),
+                "the twelve, and English as it was");
+            Assert.True(Languages.Roster.All(l => ModelLanguages.Translates(false, l.Code)), "every other model, every language");
+            using var s = new Setup();
+            new AppStore(s.W.Data).Set((AppStore.KeyActiveLlm, ClipperEngine.PreviousRecommendedLlm));
+            s.Engine.SetLanguage("de");
+            s.English();
+            s.MandoFile("ep1", MandoLines());
+            s.Engine.StartExtraction(s.Project);
+            s.WaitDone();
+            IReadOnlyList<ClipDto> Speech() => [.. s.Engine.GetClips(s.Project).Clips.Where(c => c.Kind == ClipKind.Speech)];
+            void Open() { s.Engine.OpenProject(s.Project); Thread.Sleep(400); }
+            Open();
+            Assert.True(s.Classifier.Translations == 0 && Speech() is { Count: > 0 } german && german.All(c => c.Translation is null), $"into German the model is not asked, and the clips keep their words: {s.Classifier.Translations}");
+            Assert.True(!s.Engine.GetExtraction(s.Project).Translates, "and the page does not say that they are translated");
+            // One it does well, with the same model.
+            s.Engine.SetLanguage("fr");
+            Open();
+            s.WaitUntil(() => Speech().All(c => c.Translation == $"FR: {c.Text}"), "French, with the 4B");
+            Assert.True(s.Engine.GetExtraction(s.Project).Translates, "said");
+            var asked = s.Classifier.Translations;
+            // The ones saved are not touched while German waits.
+            s.Engine.SetLanguage("de");
+            Open();
+            Assert.True(s.Classifier.Translations == asked && Speech().All(c => c.Translation is null), "German still waits");
+            s.Engine.SetLanguage("fr");
+            Assert.True(Speech().All(c => c.Translation == $"FR: {c.Text}"), "the French ones are still there");
+            // The recommended model, here from a file of mine, becomes the active one: the ones left are translated without anything else being done.
+            s.Engine.SetLanguage("de");
+            var file = s.W.Temp.Sub("Qwen4-35B-A3B-UD-IQ2_M.gguf");
+            File.WriteAllBytes(file, [.. "GGUF"u8.ToArray(), .. new byte[10_000]]);
+            s.Engine.ActivateLlm(s.Engine.ImportLlm(file).Llms.Single(l => l.Source == LlmSource.Imported).Id);
+            s.WaitUntil(() => Speech().All(c => c.Translation == $"DE: {c.Text}"), "German, with Qwen4");
+            Assert.True(s.Engine.GetExtraction(s.Project).Translates, "and said again");
+        });
+
+        t.Add("extraction: a clip one model could not translate is tried again when another becomes the active one (D296)", () =>
+        {
+            using var s = new Setup();
+            s.Classifier.FailTranslation = true;
+            s.English();
+            s.MandoFile("ep1", MandoLines());
+            s.Engine.StartExtraction(s.Project);
+            s.WaitDone();
+            s.WaitUntil(() => s.Classifier.Translations >= 2, "tried with its file and once more");
+            s.Classifier.FailTranslation = false;
+            var file = s.W.Temp.Sub("Other-Q5_K_M.gguf");
+            File.WriteAllBytes(file, [.. "GGUF"u8.ToArray(), .. new byte[10_000]]);
+            s.Engine.ActivateLlm(s.Engine.ImportLlm(file).Llms.Single(l => l.Source == LlmSource.Imported).Id);
+            s.WaitUntil(() => s.Engine.GetClips(s.Project).Clips.Where(c => c.Kind == ClipKind.Speech).All(c => c.Translation == $"ES: {c.Text}"), "translated with the other");
+        });
+
         t.Add("extraction: a user's category is translated into English once and kept; a failed translation is asked again (D104)", () =>
         {
             void Run(bool fail, int expected)

@@ -329,14 +329,26 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
             var batch = texts.Skip(at).Take(10).ToList();
             var ids = batch.Select(t => t.Id).ToList();
             var user = new JsonArray([.. batch.Select(t => (JsonNode)new JsonObject { ["id"] = t.Id, ["text"] = t.Text })]).ToJsonString();
-            var schema = ResultsSchema(ids, new JsonObject { ["translation"] = new JsonObject { ["type"] = "string", ["maxLength"] = 600 } }, ["id", "translation"]);
+            var schema = ResultsSchema(ids, new JsonObject { ["translation"] = new JsonObject { ["type"] = "string", ["maxLength"] = TranslationMaxChars } }, ["id", "translation"]);
             var (parsed, _) = await AskAsync(string.Format(TranslateSystem, name), user, schema,
                 results => results.ToDictionary(n => (string)n!["id"]!, n => ((string?)n!["translation"] ?? "").Trim()), null, cancellation).ConfigureAwait(false);
             if (parsed is null) continue;
             foreach (var (id, text) in parsed)
-                if (text.Length > 0) result[id] = text;
+                if (Readable(text, batch.First(t => t.Id == id).Text, language) is { Length: > 0 } clean) result[id] = clean;
         }
         return result;
+    }
+
+    const int TranslationMaxChars = 600;
+
+    /// <summary>I4 (the measurement of 2026-12-23): a translation as it can be shown, or null, and the clip keeps its own words: marks of the answer's
+    /// format after it («Lataan!},{») are taken off; one that repeats itself up to the limit, or slips into another script, is not a translation.</summary>
+    internal static string? Readable(string translation, string source, string language)
+    {
+        var text = translation.Trim();
+        if (text.Length > 0 && text[^1] is '{' or '}' or '[' or ']' && source.IndexOfAny(['{', '}', '[', ']']) < 0) text = text.TrimEnd('{', '}', '[', ']', ',', '"', ' ');
+        if (text.Length >= TranslationMaxChars && source.Length * 3 < TranslationMaxChars) return null;
+        return text.Any(c => char.IsLetter(c) && c > '\u024F' && !AssistantCheck.InScript(c, language) && !source.Contains(c)) ? null : text;
     }
 
     public async Task<CategoryTextDto?> TranslateCategoryAsync(CategoryTextDto own, CancellationToken cancellation)

@@ -2926,6 +2926,7 @@ Dina klipp.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Visst, jag svarar på svenska.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Språket för hela Clipper ändras under {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: jag svarar på det språket när du ber mig om det, eller när det är Clippers språk. Tills vidare på engelska.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: med {model} svarar jag på engelska. {recommended} svarar däremot på det språket.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: visst, jag svarar på det språket. Knappar och kort förblir på Clippers språk.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Hur får jag in det i Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Var börjar jag?</value></data>

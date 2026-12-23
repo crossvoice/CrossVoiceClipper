@@ -3055,6 +3055,7 @@ Vaše klipy.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Jasné, budem odpovedať po slovensky.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>Jazyk celého Clippera sa mení na stránke {page}.</value></data>
   <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: v tomto jazyku odpovedám, keď ma o to požiadate alebo keď je to jazyk Clippera. Zatiaľ po anglicky.</value></data>
+  <data name="Assistant.Say.LanguageModel" xml:space="preserve"><value>{language}: s modelom {model} odpovedám po anglicky. {recommended} v tomto jazyku odpovedá.</value></data>
   <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: jasné, budem odpovedať v tomto jazyku. Tlačidlá a karty zostanú v jazyku Clippera.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>Ako to dostanem do Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>Kde mám začať?</value></data>
