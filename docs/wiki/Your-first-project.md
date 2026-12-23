@@ -85,6 +85,8 @@ As soon as a source is added, Clipper detects its language and prepares it in th
 - **Export**: a CrossVoice Overlay Profile or audio files. See [Exporting](Exporting).
 - **Project settings**: the template, the categories that are on, the noise reduction, the evened-out volume of clips and the automatic composition for this project.
 
+In a narrow window, the tabs that do not fit go under **More**, which shows the open tab's name when it is one of them.
+
 ## Give it a cover
 
 A project shows its initials until you give it an image. Point at the open project's cover and click the pencil, or choose **Edit cover…** in its **⋯** button or in its row's in **Projects**.

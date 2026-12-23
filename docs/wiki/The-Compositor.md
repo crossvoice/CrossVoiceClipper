@@ -80,7 +80,7 @@ Composing and extracting take turns on the graphics card. While **Propose** work
 
 ![The inventory with its Lines and Words tabs](images/169A-inventory-en.png)
 
-The panel on the right is the character's inventory: only what can be montaged, as whole lines and runs.
+The panel on the right, or the one below in a narrow window (**Layout** changes it), is the character's inventory: only what can be montaged, as whole lines and runs.
 
 - **Lines** lists every run, with ▶ and **+** to add it to the line at the cursor. Sort it **shortest first**, **longest** or **A–Z**.
 - **Words** lists the words cut between pauses; a click adds one to the line.

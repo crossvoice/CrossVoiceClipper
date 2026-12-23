@@ -180,7 +180,8 @@ sealed partial class Renderer
         Check(assistant.ReservedWidth == 618 && DesktopPreferences.ReadNumber("assistantWidth") == 618, "the width is not kept");
         Shot($"195-ancho-{language}");
         assistant.SetWidth(5000, keep: false);
-        Check(assistant.PanelWidth is > 800 and < 900, $"the widest panel is {assistant.PanelWidth}");
+        // Beside the Library, which keeps 1190 since the vertical window's V1 (D284): 2048 - 180 - 1190.
+        Check(assistant.PanelWidth is > 670 and < 690, $"the widest panel is {assistant.PanelWidth}");
         assistant.SetWidth(10, keep: false);
         Check(assistant.PanelWidth == 360, $"the narrowest panel is {assistant.PanelWidth}");
         assistant.ResetWidth();

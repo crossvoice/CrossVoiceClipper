@@ -233,6 +233,7 @@ public sealed class ProjectViewModel : ObservableObject
         if (tab == ProjectTab.Composer) _ = Composer.RefreshAsync();
         else Composer.Leave();
         _shell.RefreshTip();
+        _shell.RefreshPageMinimum();
     }
 
     /// <summary>M8: the tab the assistant was asked for, with the Library's filters or «Añadir fuente».</summary>

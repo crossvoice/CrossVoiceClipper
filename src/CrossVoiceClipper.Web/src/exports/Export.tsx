@@ -6,6 +6,7 @@
 // export runs in the Host, so every tab of the project shows the same one and leaving the tab does not stop it (D166 point 5). It needs
 // no working project: a tab whose project waits for another tab (D156) exports as usual.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { layoutFor, useArrangement, useRoom } from '../arrange';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { Bar, Button, Cover, ErrorText } from '../components';
@@ -27,6 +28,9 @@ type Chosen = { id: string | null } | null;
 
 const errorLine = (code: string, args?: Record<string, string> | null) => errorTitle(code, args ?? undefined) + '. ' + errorHelp(code, args ?? undefined);
 
+/** The choices' column, the gap, what the preview needs beside it, and the one column's width from which profiles go two by two. */
+const ChoicesWidth = 400, Gap = 16, PreviewNeed = 720, TwoByTwo = 640;
+
 export function ExportTab({ project }: { project: ProjectDto }) {
   const projectId = project.id;
   useLanguage();
@@ -40,6 +44,11 @@ export function ExportTab({ project }: { project: ProjectDto }) {
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [starting, setStarting] = useState(false);
+  // The vertical window (245 B): one column in the order things are chosen (profile, character, destination, what will be generated, the
+  // action), then what will be generated, each panel as tall as what it holds; side by side while both fit, or as «Colocación» says.
+  const box = useRef<HTMLDivElement>(null);
+  const arrange = useArrangement('export');
+  const room = useRoom(box, [state !== null]);
   // The latest values for the timers' callbacks.
   const current = useRef({ state, data, profileId, chosen });
   current.current = { state, data, profileId, chosen };
@@ -254,9 +263,56 @@ export function ExportTab({ project }: { project: ProjectDto }) {
   const progress = run && run.total > 0 ? (100 * run.done) / run.total : 0;
   const sync = data?.sync ?? null;
 
+  const layout = room.width === 0 ? 'beside' : layoutFor(arrange, room.width, room.height, room.width >= ChoicesWidth + Gap + PreviewNeed);
+  const beside = layout === 'beside';
+  const wide = !beside && room.width >= TwoByTwo;
+  const swap = arrange.secondFirst;
+  const summaryBlock = (
+            <div className="export-summary" data-testid="ExportSummary">
+              <div className="panel raised">
+                <div className="small secondary">{t('Export.Generated')}</div>
+                <div className="export-generated" data-testid="ExportGenerated">{generatedTitle}</div>
+                <div className="small secondary" style={{ marginTop: 4 }}>{generatedText}</div>
+              </div>
+              {/* D254 (184 A): the project's cover goes in the .cvo, and how the Profile's card will look in Overlay. */}
+              {isCvo && project.cover !== null && (
+                <div style={{ marginTop: 12 }} data-testid="ExportCover">
+                  <div className="row small secondary" style={{ gap: 8, alignItems: 'flex-start' }}><Icon name="image" size={15} color="var(--accent)" /><span>{t('Export.Cover.Note')}</span></div>
+                  <div className="small secondary" style={{ margin: '12px 0 6px' }}>{t('Export.Cover.Looks')}</div>
+                  <div className="export-cover-card">
+                    <Cover name={project.name} size="lg" project={project} />
+                    <span className="export-cover-name" data-testid="ExportProfileName">{data?.profileName ?? ''}</span>
+                  </div>
+                </div>
+              )}
+              {leftOut.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <div className="label">{t('Export.Out.Title')}</div>
+                  <div data-testid="ExportLeftOut">
+                    {leftOut.map(line => (
+                      <div key={line} className="row small secondary" style={{ gap: 7, alignItems: 'flex-start', marginBottom: 6 }}>
+                        <span style={{ marginTop: 2 }}><Icon name="info" size={13} color="var(--muted)" /></span><span>{line}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+  );
+  // The action, with why it cannot run or what it replaces.
+  const actionsBlock = (
+        <div className="export-actions" data-testid="ExportActions">
+          <Button kind="primary" icon="export" onClick={() => void startExport()} disabled={!canExport} testId="ExportStart">{exportText}</Button>
+          <Button icon="folder" onClick={() => void openFolder()} disabled={!openable} testId="ExportOpenFolder">{t('Export.OpenFolder')}</Button>
+          {blocked !== null
+            ? <span className="warn-text export-note" data-testid="ExportBlocked">{blocked}</span>
+            : <span className="small secondary export-note" data-testid="ExportReplaces">{replaceNote}</span>}
+        </div>
+  );
+
   return (
-    <div className="export" data-testid="ExportTab">
-      <div className="panel export-left">
+    <div ref={box} className={'export ' + layout + (wide ? ' wide' : '') + (swap ? ' swap' : '')} data-testid="ExportTab" data-layout={layout}>
+      <div className="panel export-left" data-testid="ExportChoices">
         <div className="label">{t('Export.Profile')}</div>
         <div className="export-profiles" role="radiogroup" aria-label={t('Export.Profile')} data-testid="ExportProfiles">
           {state.profiles.map(p => (
@@ -272,14 +328,17 @@ export function ExportTab({ project }: { project: ProjectDto }) {
             </button>
           ))}
         </div>
-        <div>
+        <div className="export-fields">
+          <div>
           <div className="label" style={{ marginTop: 10 }}>{t(isCvo ? 'Export.Character' : 'Export.Characters')}</div>
           <select className="field" value={chosen?.id ?? ''} onChange={e => chooseCharacter(e.target.value)} disabled={!data} onKeyDown={keepEscape}
             aria-label={t(isCvo ? 'Export.Character' : 'Export.Characters')} data-testid="ExportCharacter">
             {data?.target === 'AudioFolder' && <option value="">{tf('Export.AllCharacters.Count', { n: number(characters.reduce((a, c) => a + c.published, 0)) })}</option>}
             {characters.map(c => <option key={c.id} value={c.id}>{tf('Export.CharacterOption', { name: c.name, n: number(c.published) })}</option>)}
           </select>
-          <div className="label" style={{ marginTop: 14 }}>{t('Export.Destination')}</div>
+          </div>
+          <div data-testid="ExportDestinationField">
+          <div className="label export-destination-label">{t('Export.Destination')}</div>
           <div className="row" style={{ gap: 8 }}>
             <div className="export-destination grow" title={destination}>
               <Icon name="folder" color="var(--secondary)" />
@@ -288,10 +347,13 @@ export function ExportTab({ project }: { project: ProjectDto }) {
             <Button onClick={() => setPicking(true)} testId="ExportChangeFolder">{t('Export.Folder.Change')}</Button>
           </div>
           <div className="small muted" style={{ marginTop: 6 }}>{t('Export.FolderNote')}</div>
+          </div>
         </div>
+        {!beside && summaryBlock}
+        {!beside && actionsBlock}
       </div>
 
-      <div className="panel export-right">
+      <div className="panel export-right" data-testid="ExportPreview">
         <div className="subhead" style={{ marginBottom: 12 }}>{t('Export.Preview.Title')}</div>
         <div className="export-scroll">
           <div className="export-preview">
@@ -329,36 +391,7 @@ export function ExportTab({ project }: { project: ProjectDto }) {
                 </div>
               ) : <div className="small secondary" data-testid="ExportFirst">{t('Export.Folder.First')}</div>)}
             </div>
-            <div>
-              <div className="panel raised">
-                <div className="small secondary">{t('Export.Generated')}</div>
-                <div className="export-generated" data-testid="ExportGenerated">{generatedTitle}</div>
-                <div className="small secondary" style={{ marginTop: 4 }}>{generatedText}</div>
-              </div>
-              {/* D254 (184 A): the project's cover goes in the .cvo, and how the Profile's card will look in Overlay. */}
-              {isCvo && project.cover !== null && (
-                <div style={{ marginTop: 12 }} data-testid="ExportCover">
-                  <div className="row small secondary" style={{ gap: 8, alignItems: 'flex-start' }}><Icon name="image" size={15} color="var(--accent)" /><span>{t('Export.Cover.Note')}</span></div>
-                  <div className="small secondary" style={{ margin: '12px 0 6px' }}>{t('Export.Cover.Looks')}</div>
-                  <div className="export-cover-card">
-                    <Cover name={project.name} size="lg" project={project} />
-                    <span className="export-cover-name" data-testid="ExportProfileName">{data?.profileName ?? ''}</span>
-                  </div>
-                </div>
-              )}
-              {leftOut.length > 0 && (
-                <div style={{ marginTop: 14 }}>
-                  <div className="label">{t('Export.Out.Title')}</div>
-                  <div data-testid="ExportLeftOut">
-                    {leftOut.map(line => (
-                      <div key={line} className="row small secondary" style={{ gap: 7, alignItems: 'flex-start', marginBottom: 6 }}>
-                        <span style={{ marginTop: 2 }}><Icon name="info" size={13} color="var(--muted)" /></span><span>{line}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            {beside && summaryBlock}
           </div>
 
           {/* The export running or just ended (sheet 83). */}
@@ -422,14 +455,7 @@ export function ExportTab({ project }: { project: ProjectDto }) {
           )}
         </div>
 
-        {/* The action, with why it cannot run or what it replaces. */}
-        <div className="export-actions">
-          <Button kind="primary" icon="export" onClick={() => void startExport()} disabled={!canExport} testId="ExportStart">{exportText}</Button>
-          <Button icon="folder" onClick={() => void openFolder()} disabled={!openable} testId="ExportOpenFolder">{t('Export.OpenFolder')}</Button>
-          {blocked !== null
-            ? <span className="warn-text export-note" data-testid="ExportBlocked">{blocked}</span>
-            : <span className="small secondary export-note" data-testid="ExportReplaces">{replaceNote}</span>}
-        </div>
+        {beside && actionsBlock}
       </div>
       {picking && (
         <FolderBrowser title={t('Export.Folder.Pick')} initial={state.folder.folder} action={t('Web.Files.Choose')}

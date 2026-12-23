@@ -85,6 +85,8 @@ En cuanto añades una fuente, Clipper detecta su idioma y la prepara en segundo 
 - **Exportación**: un Profile de CrossVoice Overlay o archivos de audio. Consulta [Exportar](Exportar).
 - **Ajustes del proyecto**: la plantilla, las categorías activas, la reducción de ruido, el volumen igualado de los clips y la composición automática de este proyecto.
 
+En una ventana estrecha, las pestañas que no caben van a **Más**, que muestra el nombre de la pestaña abierta cuando es una de ellas.
+
 ## Ponle una portada
 
 Un proyecto muestra sus iniciales hasta que le pones una imagen. Pasa el ratón por la portada del proyecto abierto y haz clic en el lápiz, o elige **Editar portada…** en su botón **⋯** o en el de su fila en **Proyectos**.

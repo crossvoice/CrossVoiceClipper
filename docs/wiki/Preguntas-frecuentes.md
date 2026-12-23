@@ -38,6 +38,12 @@ Sí a las dos cosas. Una frase compuesta se monta solo con tramos de palabras qu
 
 En español e inglés. El primer inicio toma el idioma de tu sistema (o el de tu navegador) y puedes cambiarlo cuando quieras en [Ajustes](Ajustes). El texto de cada clip se traduce a ese mismo idioma.
 
+## ¿Qué pasa en una ventana estrecha o en una pantalla vertical?
+
+Por debajo de 1150 píxeles de ancho, la barra de la izquierda muestra solo sus iconos, y el nombre de cada sección aparece al dejar el ratón encima; las pestañas del proyecto que no caben van a **Más**. La ventana puede estrecharse hasta 720 × 600. El programa de escritorio vuelve a abrirse con el tamaño, la posición y el monitor que tenía, y maximizado si no cabe.
+
+Las páginas con dos paneles (Resumen, Fuentes con un archivo abierto, Voces, Extracción antes de empezar, la Biblioteca, el Compositor, Exportación y Categorías) los ponen uno encima del otro cuando no caben al lado; con **Colocación**, al final de la fila de pestañas o junto a **Nueva plantilla**, eliges cómo van y cuál va primero. Las tablas pasan a filas, cada control de **Ajustes** va bajo su texto y ningún diálogo es más ancho que la ventana. En una ventana baja, la página del proyecto entera se desplaza. Consulta [La Biblioteca](La-Biblioteca), [Voces](Voces) y [Exportar](Exportar).
+
 ## ¿Necesito CrossVoice Overlay?
 
 No. Clipper exporta Profiles de [CrossVoice Overlay](https://over9th.com/crossvoice/) (`.cvo`) si usas Overlay, pero también exporta archivos de audio normales (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) con un catálogo JSON y CSV que puede usar cualquier otra aplicación. Consulta [Exportar](Exportar).

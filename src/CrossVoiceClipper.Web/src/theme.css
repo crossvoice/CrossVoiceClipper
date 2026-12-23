@@ -49,7 +49,7 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
 body { background: var(--window); color: var(--text); font-family: "Noto Sans", "Segoe UI", sans-serif; font-size: var(--body); line-height: 1.35;
-  min-width: 1180px; min-height: 640px; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  min-width: 720px; min-height: 600px; overflow: auto; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -198,7 +198,7 @@ table.list tbody tr.on td:first-child { box-shadow: inset 2px 0 0 var(--accent);
 /* Dialogs: the app is darkened behind them */
 .scrim { position: absolute; inset: 0 0 32px 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 20; }
 .dialog { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); display: flex; flex-direction: column;
-  max-height: calc(100% - 40px); }
+  max-height: calc(100% - 40px); max-width: calc(100% - 32px); container-type: inline-size; }
 .dialog .dialog-body { padding: 26px 28px; overflow: auto; min-height: 0; }
 .dialog .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
 .dialog .dialog-title { font-size: 26px; font-weight: 700; line-height: 1.2; }
@@ -1030,3 +1030,187 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 .assistant .wk-from { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12px; color: var(--muted); border-top: 1px solid #2c2c31; padding-top: 8px; }
 .assistant .wk-from a { color: var(--accent); }
 .assistant-menu button:disabled { opacity: .55; cursor: default; }
+
+/* The vertical window (D284, 242): the shell's steps by the window's width, as the Desktop's WindowSteps and Overlay's own:
+   from 1400 as always; from 1150 a sidebar of 156 and smaller margins; under 1150 a bar of icons, each name in its tooltip, the project's
+   cover at 64 and its tabs closer together; under 1000 the footer keeps its status only. The window's minimum is 720 × 600; below it the
+   page scrolls sideways. */
+.footer-tip { display: inline-flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hero-row { flex-wrap: wrap; row-gap: 12px; }
+.hero-identity { flex: 1 1 320px; }
+.hero-actions { flex: none; }
+.tabs { position: relative; }
+.tab { white-space: nowrap; }
+.tab-more { margin-left: auto; }
+.tab-ruler { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; display: flex; gap: inherit; pointer-events: none; }
+.tab-ruler > * { flex: none; }
+.menu-item.on { font-weight: 600; }
+@media (max-width: 1399.98px) {
+  .main { grid-template-columns: 156px minmax(0, 1fr) auto; }
+  .sidebar { padding: 24px 8px 16px; }
+  .content { padding: 26px 24px 18px 30px; }
+}
+@media (max-width: 1149.98px) {
+  .main { grid-template-columns: 64px minmax(0, 1fr) auto; }
+  .sidebar { padding: 24px 6px 16px; }
+  .brand { margin: 0 0 22px 8px; }
+  .brand .word, .sidebar .tagline, .sidebar .version, .update-notice .t { display: none; }
+  .nav button { grid-template-columns: 1fr; justify-items: center; padding: 10px 0; }
+  .nav button > span:not(.nav-count):not(.nav-bar) { display: none; }
+  .nav .nav-count { position: absolute; top: 1px; right: 3px; min-width: 18px; height: 16px; font-size: 10px; }
+  .update-notice .btn { font-size: 0; width: 40px; min-height: 30px; padding: 0; justify-content: center; }
+  .update-notice .btn::before { content: "↓"; font-size: 15px; }
+  .content { padding: 16px 24px 16px 24px; }
+  .hero .cover.lg { width: 64px; height: 64px; font-size: 22px; padding: 6px 7px; }
+  .tab { padding: 11px 11px; }
+}
+@media (max-width: 999.98px) {
+  .footer { justify-content: flex-end; }
+  .footer .footer-tip { display: none; }
+  .footer .right { position: static; margin-right: 18px; }
+}
+/* 244 B: «Colocación» at the tabs' right end, its name only from 1000 of tabs. */
+.tab-arrange { margin-left: auto; align-self: center; flex: none; }
+.tab-more + .tab-arrange { margin-left: 0; }
+.tab-arrange .btn { gap: 8px; }
+.tabs { container-type: inline-size; }
+@container (max-width: 999.98px) { .tab-arrange-text { display: none; } }
+.menu-caption { font-size: 11px; color: var(--muted); letter-spacing: .05em; font-weight: 600; padding: 6px 12px 4px; text-transform: uppercase; }
+.menu-check { width: 16px; display: inline-flex; flex: none; }
+/* 240 A with B: the Library one above the other or one at a time; a narrow table puts each clip's state under its words, and its filters' lists
+   under the search. */
+.library-turn { display: contents; }
+.library-turn[hidden], .library-side[hidden], .library-divider[hidden] { display: none; }
+.library-divider.rows { cursor: ns-resize; }
+.library-divider.rows i { left: 8px; right: 8px; top: 7px; bottom: auto; width: auto; height: 2px; }
+.library-side.with-bar { grid-template-rows: auto minmax(0, 1fr) auto; }
+.library-deck-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; min-width: 0; }
+.library-table { container-type: inline-size; }
+.library-table .segment { flex-wrap: wrap; }
+.clip-state-under { display: none; margin-top: 2px; }
+/* The five columns need 606 and the row's 20, with room for the list's scroll bar. */
+@container (max-width: 639.98px) {
+  .clip-grid, .clip-row { grid-template-columns: 46px minmax(160px, 1fr) 110px 120px; }
+  .clip-grid > :nth-child(5), .clip-row > :nth-child(5) { display: none; }
+  .clip-state-under { display: block; }
+}
+@container (max-width: 999.98px) {
+  .library-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .library-filters > :first-child { grid-column: 1 / -1; }
+}
+/* 244 B: Voces one above the other: the characters side by side, as many as fit, up to four. */
+.voices > [hidden] { display: none; }
+.voices.stacked [data-testid="VoicesCharacters"], .voices.stacked [data-testid="VoicesPending"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 4px; align-items: start; }
+/* 245 B: Exportación in one column, in the order things are chosen; nothing stretched, the page scrolls when it is longer than the window. */
+.export-destination-label { margin-top: 14px; }
+.export-summary { min-width: 0; }
+.export.swap.beside { grid-template-columns: minmax(0, 1fr) 400px; }
+.export.swap > .export-left { order: 2; }
+.export.stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; overflow-y: auto; }
+.export.stacked > .panel { grid-template-rows: auto; }
+.export.stacked .export-scroll { overflow: visible; }
+.export.stacked .export-preview { grid-template-columns: minmax(0, 1fr); }
+.export.stacked .export-left .export-summary { margin-top: 16px; }
+.export.stacked .export-left .export-actions { margin-top: 14px; }
+.export.wide .export-profiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.export.wide .export-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; align-items: start; }
+.export.wide .export-destination-label { margin-top: 10px; }
+/* Voces' samples in a narrow panel: the video above the phrases. */
+.voices-panel { container-type: inline-size; }
+@container (max-width: 699.98px) { .deck-body { grid-template-columns: minmax(0, 1fr); } }
+/* V3 (243): Ajustes without a set width; in a narrow panel each control goes under its text. */
+.settings-panel { container-type: inline-size; min-width: 0; }
+@container (max-width: 699.98px) {
+  .setting-row:not(.wide) { grid-template-columns: 42px minmax(0, 1fr); }
+  .setting-row:not(.wide) > :nth-child(3) { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 10px; max-width: 100%; }
+}
+@container (max-width: 899.98px) {
+  .setting-row.wide { grid-template-columns: 42px minmax(0, 1fr); }
+  .setting-row.wide > :nth-child(3) { grid-column: 2; grid-row: 2; width: 100%; max-width: 540px; margin-top: 10px; }
+}
+.setting-row > :nth-child(2) { min-width: 0; }
+/* V3 (243): in a narrow page a project is a row: its name, its figures in words under it, its state on the right. */
+.projects-panel { container-type: inline-size; }
+.project-figures { display: none; }
+@container (max-width: 759.98px) {
+  table.list.projects th:nth-child(n+2):nth-child(-n+5), table.list.projects td:nth-child(n+2):nth-child(-n+5),
+  table.list.projects th:nth-child(7), table.list.projects td:nth-child(7) { display: none; }
+  .project-figures { display: block; margin-top: 2px; }
+}
+/* V3 (243): in a narrow page each export profile is a row: its name and its buttons, then the target, format and last use. */
+.export-table { container-type: inline-size; }
+@container (max-width: 959.98px) {
+  .export-table-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 3px; }
+  .export-table-row::before { content: ''; order: 1; flex-basis: 100%; height: 0; }
+  .export-table-row > :nth-child(1) { order: 0; flex: 1 1 0; min-width: 0; }
+  .export-table-row > :nth-child(5) { order: 0; flex: none; }
+  .export-table-row > :nth-child(2), .export-table-row > :nth-child(3), .export-table-row > :nth-child(4) { order: 2; flex: none; max-width: 100%; }
+  .export-table-row.head > :nth-child(n+2) { display: none; }
+}
+/* V3 (243): Categorías with the templates above the category, in a short list; the page scrolls when it is low. */
+.cat-grid.stacked { min-height: 560px; }
+.cat-grid.stacked .cat-templates { max-height: 230px; }
+.cat-grid.swap > .cat-templates { order: 2; }
+.cat-right { container-type: inline-size; }
+.cat-right .spread { flex-wrap: wrap; row-gap: 8px; }
+@container (max-width: 579.98px) { .cat-editor-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+/* V3 (246): Fuentes with a file open: the detail below the table at the whole width when they do not fit side by side; the table's other
+   columns in a second line under each source's name when it is narrow. */
+.sources.with-detail.stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(260px, 1fr) auto; min-height: 820px; }
+.sources.with-detail.swap.beside { grid-template-columns: 600px minmax(0, 1fr); }
+.sources.with-detail.swap > .source-detail { order: -1; }
+.sources-main { container-type: inline-size; }
+@container (max-width: 819.98px) {
+  table.sources-table thead th:nth-child(n+2):not(:last-child) { display: none; }
+  table.sources-table, table.sources-table thead, table.sources-table tbody { display: block; width: 100%; }
+  table.sources-table tr { display: flex; flex-wrap: wrap; align-items: center; }
+  table.sources-table tr::before { content: ''; order: 1; flex-basis: 100%; height: 0; }
+  table.sources-table thead tr::before { display: none; }
+  table.sources-table tr > :first-child { order: 0; flex: 1 1 0; min-width: 0; }
+  table.sources-table tr > :last-child:not(:first-child) { order: 0; flex: none; width: auto !important; }
+  table.sources-table tr > :not(:first-child):not(:last-child) { order: 2; flex: none; max-width: 100%; border-bottom: 0; padding-top: 0; }
+  table.sources-table tr > :first-child { border-bottom: 0; }
+  table.sources-table tbody tr { border-bottom: 1px solid var(--row-line); }
+  table.sources-table tr > :not(:first-child):not(:last-child):nth-child(2) { padding-left: 52px; }
+}
+/* V3 (246): Extracción before it starts, «Antes de empezar» below the sources when they do not fit side by side; running, each file in two
+   lines, its stages under its name, and the figures two by two in a narrow page. */
+.extraction-before.stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; overflow-y: auto; }
+.extraction-before.stacked > .panel { overflow: visible; }
+.extraction-before.swap.beside { grid-template-columns: 520px minmax(0, 1fr); }
+.extraction-before.swap > .extraction-before-side { order: -1; }
+.extraction-queue { container-type: inline-size; }
+@container (max-width: 999.98px) {
+  .extraction-row-grid { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+  .extraction-row-grid > .extraction-stages { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .extraction-row-grid > .extraction-right { grid-column: 2; grid-row: 1; }
+}
+@container (max-width: 699.98px) {
+  .extraction-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+/* V3 (243): the first start's block takes the window's width up to 1000; its two columns one above the other in a narrow one. */
+.fs-panel { container-type: inline-size; }
+@container (max-width: 699.98px) {
+  .fs-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .fs-grid > .divider { grid-column: 1 / -1 !important; }
+}
+.fs-cards { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+/* V3 (247): a dialog is never wider than the window less a margin; what sits side by side in it goes one below the other when it is narrow. */
+@container (max-width: 899.98px) { .licenses-columns { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 639.98px) {
+  .fb-body { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr); }
+  .fb-body > .fb-places { flex-direction: row; flex-wrap: wrap; gap: 4px; border-right: 0; border-bottom: 1px solid var(--border); max-height: 120px; }
+  .fb-body > .fb-places .g { display: none; }
+  .fb-r { grid-template-columns: 22px minmax(0, 1fr) 110px; }
+  .fb-r > :nth-child(3) { display: none; }
+  .add-tiles, .dialog-pair { grid-template-columns: minmax(0, 1fr) !important; }
+  .cover-edit { grid-template-columns: minmax(0, 1fr); }
+}
+/* V3 (247): the report's text wraps in a narrow dialog; the folder's path wraps instead of being cut. */
+@container (max-width: 699.98px) {
+  .report-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+/* V3 (247): the folder's path wraps instead of being cut. */
+.fb-crumbs { flex-wrap: wrap; overflow: visible; }
+/* V3 (246): a figure's value takes two lines in a narrow tile instead of leaving it. */
+.extraction-tiles .tile-value { white-space: normal; overflow-wrap: anywhere; }

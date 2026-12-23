@@ -202,7 +202,7 @@ export function DuplicateProjectDialog({ project, open, onDone, onOpen, onClose 
   return (
     <Dialog key="choose" onClose={onClose} width={700} label={t('Duplicate.Eyebrow')} testId="DuplicateProjectDialog">
       <DialogHead eyebrow={t('Duplicate.Eyebrow')} title={tf('Duplicate.Title', { name: project.name })} onClose={onClose} />
-      <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 16, marginTop: 18 }}>
+      <div className="dialog-pair" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 16, marginTop: 18 }}>
         <div style={{ marginTop: 20 }}>{cover}</div>
         <div>
           <label className="label" htmlFor="duplicate-name">{t('NameDialog.Name')}</label>
@@ -239,7 +239,7 @@ export function DuplicateProjectDialog({ project, open, onDone, onOpen, onClose 
           meta={info === null ? '' : info.clips === 0 ? t('Duplicate.ClipsPart.None') : plural('Duplicate.Clips', info.clips) + ' · ' + bytes(info.clipBytes)}
           text={t(!clipsAllowed ? 'Duplicate.ClipsPart.Needs' : clips ? 'Duplicate.ClipsPart.On' : 'Duplicate.ClipsPart.Off')} />
       </div>
-      <div className="panel raised" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
+      <div className="panel raised dialog-pair" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
         <div style={{ minWidth: 0 }}>
           <div className="label">{t('NameDialog.SavedIn')}</div>
           <div className="row" style={{ gap: 8 }}>

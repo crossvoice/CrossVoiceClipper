@@ -3467,3 +3467,63 @@ my own (Brave Search API, with a card) or a free one that trains on what it gets
 buttons under the list; 233 C, how far asked once at the start; 234 A, a number with «Sin límite»; the limit in Ajustes; 235 B, by levels; 235 C, by site; 236 A, a list with
 a button for each template;
 going further by itself in «Revisión automática».
+
+## D284 · 2026-12-23 · Clipper fits a vertical or narrow window, as Overlay does
+
+On my vertical monitor (2560 × 1080 turned, a maximized window of 1080 × 2512) Clipper hangs off the screen and every page is cut, while
+CrossVoice Overlay fits it. From the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md), which lists every screen, panel and dialog of both
+clients (§3), and its choices 5 to 9:
+
+- **The window's minimum is 720 × 600,** as Overlay's 725 × 640, in both clients. Below it the web page scrolls sideways instead of hiding
+  its right side.
+- **The Desktop remembers its window:** its size, position, monitor and whether it is maximized, adapted to the monitors present; the first
+  start opens maximized when 1600 × 900 does not fit. As Overlay's window placement.
+- **Overlay's steps:** from 1400 as today; from 1150 to 1400 the sidebar at 156 with smaller margins; under 1150 a 64-pixel bar of icons with
+  each name in its tooltip, margins of 24 and 16, the project's buttons under its name when they do not fit beside it, and the footer with
+  its status only under 1000.
+- **The project's tabs** come closer together, and the ones that do not fit go into «Más».
+- **The same rules everywhere,** decided only by the window's size and shape: what sits side by side goes one above the other when it does
+  not fit; tables put their secondary columns in a second line; a panel is as tall as its content and what has a fixed shape keeps it; a
+  dialog is never wider than its window (web) or its monitor (Desktop) less a margin, and its body scrolls; the Library's «Cobertura» table
+  is the one thing that scrolls sideways, inside its panel. Nothing is cut: the page scrolls down. The assistant stays beside a page while
+  the page keeps its own minimum, and goes over it otherwise.
+- **Three slices,** each in both clients: V1 the window and the shell; V2 the three screens I showed, the Library, Voces and Exportación,
+  with the way panels are arranged; V3 everything else, the first start and every dialog. V1 with V2 first, then V3. They go into the
+  whole assistant's candidate (D263), as 227 A did.
+- **A check renders every page** at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600, in Spanish and English, and fails on anything cut:
+  `tools/ui-render --narrow` for the Desktop, a Playwright pass for the web.
+
+Alternatives considered: a minimum of 900 × 640; keeping 1180 × 720 and fixing only what is cut at that width; steps of Clipper's own; the
+Desktop opening at 1600 × 900 every time; the tabs scrolling sideways with arrows, or in two rows; all three slices at once.
+
+## D285 · 2026-12-23 · The Library, the navigation, Voces and Exportación in a tall window (240 A, 241 A, 244 B, 245 B)
+
+From the [mockups](../design/vertical-window-20261223/README.md) (choices 1 to 4 of the audit):
+
+- **240 A, with 240 B in a narrow window wider than tall.** In a window taller than wide, the Library's table goes on top at the whole
+  width with its four columns and its filters in two rows; the editor below, its waveform as wide as the page; «Publicados por categoría»
+  below the editor. The line between the table and the editor is dragged up and down and kept. In a window too narrow for the editor
+  beside the table but wider than tall, the table and the clip are shown one at a time: a click opens the clip in the whole page, with
+  «Volver a la lista», where it is in the list and «Anterior» / «Siguiente»; «Aprobar y siguiente» opens the next clip. As Overlay keeps its
+  portrait arrangement and its compact deck apart.
+- **241 A.** Under 1150 the sidebar is Overlay's bar of icons; the assistant's tab stays on the right and, open, goes over the page from
+  the right at its whole height when the page would keep less than its minimum.
+- **244 B: the panels arrange themselves, and I can choose.** In a window taller than wide, two panels that sit side by side go one above
+  the other by themselves, in Voces the voices on top and the samples below. Every page with two panels also has «Colocación»: by the
+  window, side by side, one above the other, and which goes first; Clipper keeps the choice for that page. It holds for the Library, Voces,
+  Fuentes with a file open, Extracción before starting, the Compositor, Exportación, Resumen and Categorías.
+- **245 B.** Exportación in one column, in the order things are chosen: the profile, the character and the destination, what will be
+  generated, then «Exportar» and «Abrir la carpeta», and the Overlay page's preview below them with its cells at their own height.
+- **242, 243, 246 and 247 as drawn:** the window's steps, the global pages and the first start, the other project tabs, the dialogs and the
+  assistant's parts.
+- **A low window.** Where the page under the project's tabs would be lower than the least it is used at (380; the Library in a narrow page
+  480; Voces one above the other 600), the project's page scrolls as a whole and its header goes up out of sight, instead of squeezing the
+  page until its list shows no row (found while building V2).
+- **Found while building V3.** A file opened in Fuentes sits beside the table at 600 (the web's width) instead of over the table's right
+  side, so «Colocación» can put it beside or below; Proyectos as rows keeps each project's state on the right and says its voices, clips
+  and clips to review in words under its name and sources; Categorías' «Colocación» sits beside «Nueva plantilla»; a dialog is never wider
+  or taller than its window's monitor less 48 (the web's than the window less 32).
+
+Alternatives considered: 240 B alone; 240 C, side by side with the list in two lines; 241 B, the assistant below the page; 241 C, a bar on
+top with a menu; 244 A, the arrangement by the window only; 244 C, dragging a panel by its handle; 245 A, the buttons at the end; 245 C, two
+columns, nothing stretched.

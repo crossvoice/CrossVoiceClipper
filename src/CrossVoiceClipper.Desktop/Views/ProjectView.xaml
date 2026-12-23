@@ -4,6 +4,7 @@
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
              xmlns:views="clr-namespace:CrossVoiceClipper.Desktop.Views"
+             xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels"
              x:Name="ProjectRoot">
   <!-- Screen 17 B: an open project with every tab in work order, S3's «Fuentes» (screen 41 B),
        S4's «Voces» (screen 51 A), S5's «Extracción» and «Biblioteca» (screens 61 A and 62 A; the
@@ -30,23 +31,28 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
   </UserControl.Resources>
-  <Grid>
+  <!-- The vertical window (V2): in a window too low for the page under the tabs, the project's page scrolls as a whole and the page keeps the
+       least height it is used at; ProjectView.MeasureOverride decides. -->
+  <ScrollViewer x:Name="ProjectScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+  <Grid x:Name="ProjectGrid">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <Button Style="{StaticResource Clipper.Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.AutomationId="BackToProjects">
+    <Button x:Name="BackButton" Style="{StaticResource Clipper.Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left" Margin="0,0,0,12" AutomationProperties.AutomationId="BackToProjects">
       <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Back}" Size="14" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Nav.Projects}" FontSize="13"/></StackPanel>
     </Button>
 
-    <Border Grid.Row="1" Style="{StaticResource Clipper.Hero}">
+    <!-- The vertical window (242): the buttons go under the name when they do not fit beside it, and the cover is smaller in a narrow page. -->
+    <Border Grid.Row="1" Style="{StaticResource Clipper.Hero}" x:Name="Hero" SizeChanged="HeaderResized">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Button Style="{StaticResource CoverButton}" Command="{Binding EditCoverCommand}" ToolTip="{l:Loc Project.Cover.Edit}" AutomationProperties.Name="{l:Loc Project.Cover.Edit}"
                 VerticalAlignment="Center" AutomationProperties.AutomationId="ProjectCover">
-          <ui:Cover Size="96" Initials="{Binding Item.Initials}" Background="{Binding Item.CoverBrush}" Image="{Binding Item.CoverImage}"/>
+          <ui:Cover x:Name="HeroCover" Size="96" Initials="{Binding Item.Initials}" Background="{Binding Item.CoverBrush}" Image="{Binding Item.CoverImage}"/>
         </Button>
         <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Item.Name}" FontSize="{DynamicResource Clipper.ProjectTitleSize}" FontWeight="SemiBold" AutomationProperties.AutomationId="ProjectTitle"/>
-          <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,8"/>
-          <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding Item.Name}" FontSize="{DynamicResource Clipper.ProjectTitleSize}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="ProjectTitle"/>
+          <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,8" TextWrapping="Wrap"/>
+          <WrapPanel Orientation="Horizontal">
             <ui:Pill Text="{Binding Item.StateText}" Kind="{Binding Item.StateKind}"/>
             <!-- S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada». -->
             <ui:Pill Text="{Binding Extraction.PillText}" Kind="{Binding Extraction.PillKind}" Margin="8,0,0,0" Visibility="{Binding Extraction.HasPill, Converter={x:Static ui:Converters.TrueToVisible}}"
@@ -60,9 +66,9 @@
             <!-- S4 (51 A): the voices need the user. -->
             <ui:Pill Text="{l:Loc Voices.Hero.Attention}" Kind="Warn" Margin="8,0,0,0" Visibility="{Binding VoicesAttention, Converter={x:Static ui:Converters.TrueToVisible}}"
                      AutomationProperties.AutomationId="VoicesAttention"/>
-          </StackPanel>
+          </WrapPanel>
         </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel x:Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" AutomationProperties.AutomationId="ProjectActions">
           <!-- S5 (61 A, 61 sheet cases 2, 3 and 7): the extraction's buttons take «Renombrar»'s place; a Compositor request's, the same way. -->
           <Button Command="{Binding Composer.PauseRequestCommand}" Margin="0,0,10,0" Visibility="{Binding Composer.ShowRequestPause, Converter={x:Static ui:Converters.TrueToVisible}}"
                   AutomationProperties.AutomationId="PauseComposerRequest">
@@ -148,8 +154,23 @@
       </Grid>
     </Border>
 
-    <Border Grid.Row="2" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Margin="0,16,0,18">
-      <StackPanel Orientation="Horizontal">
+    <!-- The vertical window (242): the tabs come closer together in a narrow page, and the ones that do not fit go into «Más». -->
+    <Border Grid.Row="2" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Margin="0,16,0,18" x:Name="TabsFrame" SizeChanged="TabsResized">
+      <DockPanel LastChildFill="False">
+      <!-- 244 B: «Colocación», on the pages with two panels: by the window, side by side or one above the other, and which goes first. -->
+      <Button x:Name="ArrangeButton" DockPanel.Dock="Right" Style="{StaticResource Clipper.Compact}" Click="ShowArrange" Visibility="Collapsed" VerticalAlignment="Center"
+              Margin="8,0,0,0" ToolTip="{l:Loc Arrange.Title}" AutomationProperties.Name="{l:Loc Arrange.Title}" AutomationProperties.AutomationId="ProjectArrange">
+        <StackPanel Orientation="Horizontal">
+          <ui:Icon Data="{x:Static ui:Icons.Panels}"/>
+          <TextBlock x:Name="ArrangeText" Text="{l:Loc Arrange.Button}" Margin="8,0,0,0"/>
+        </StackPanel>
+        <Button.ContextMenu><ContextMenu Placement="Bottom"/></Button.ContextMenu>
+      </Button>
+      <RadioButton x:Name="MoreTabs" DockPanel.Dock="Right" Style="{StaticResource Clipper.Tab}" GroupName="ProjectTabsMore" Visibility="Collapsed" Click="ShowMoreTabs"
+                   AutomationProperties.AutomationId="ProjectTabMore">
+        <RadioButton.ContextMenu><ContextMenu Placement="Bottom"/></RadioButton.ContextMenu>
+      </RadioButton>
+      <StackPanel x:Name="Tabs" Orientation="Horizontal">
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Summary}" IsChecked="{Binding IsSummaryTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSummary"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Sources}" IsChecked="{Binding IsSourcesTab}" GroupName="ProjectTabs"
                      ui:TabBadge.Text="{Binding SourcesBadge}" AutomationProperties.AutomationId="ProjectTabSources"/>
@@ -165,6 +186,7 @@
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Export}" IsChecked="{Binding IsExportTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabExport"/>
         <RadioButton Style="{StaticResource Clipper.Tab}" Content="{l:Loc Project.Tab.Settings}" IsChecked="{Binding IsSettingsTab}" GroupName="ProjectTabs" AutomationProperties.AutomationId="ProjectTabSettings"/>
       </StackPanel>
+      </DockPanel>
     </Border>
 
     <views:ProjectSettingsView Grid.Row="3" DataContext="{Binding Settings}" Visibility="{Binding DataContext.IsSettingsTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
@@ -174,10 +196,12 @@
     <views:LibraryView Grid.Row="3" DataContext="{Binding Library}" Visibility="{Binding DataContext.IsLibraryTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <views:ComposerView Grid.Row="3" DataContext="{Binding Composer}" Visibility="{Binding DataContext.IsComposerTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
     <views:ExportView Grid.Row="3" DataContext="{Binding Export}" Visibility="{Binding DataContext.IsExportTab, ElementName=ProjectRoot, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-    <Grid Grid.Row="3" Visibility="{Binding IsSummaryTab, Converter={x:Static ui:Converters.TrueToVisible}}">
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
-      <Border Style="{StaticResource Clipper.Panel}" Margin="0,0,18,0">
-        <StackPanel Width="620" VerticalAlignment="Center" HorizontalAlignment="Center">
+    <!-- V3 (246): «Detalles» beside the project's block while both fit, below it otherwise or as «Colocación» says. -->
+    <ScrollViewer Grid.Row="3" Visibility="{Binding IsSummaryTab, Converter={x:Static ui:Converters.TrueToVisible}}" VerticalScrollBarVisibility="Disabled"
+                  HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <ui:PanelSplit Arrangement="{x:Static vm:PanelArrangement.Summary}" SecondWidth="380" RestLeast="600" Gap="18" AutomationProperties.AutomationId="SummarySplit">
+      <Border Style="{StaticResource Clipper.Panel}">
+        <StackPanel MaxWidth="620" VerticalAlignment="Center" HorizontalAlignment="Center">
           <Border Style="{StaticResource Clipper.EmptyIcon}" HorizontalAlignment="Center">
             <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Accent}" Size="30"/>
           </Border>
@@ -226,6 +250,8 @@
           </Button>
         </StackPanel>
       </Border>
-    </Grid>
+    </ui:PanelSplit>
+    </ScrollViewer>
   </Grid>
+  </ScrollViewer>
 </UserControl>

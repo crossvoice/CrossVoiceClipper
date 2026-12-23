@@ -102,6 +102,10 @@ Files Clipper didn't write are never touched, and a file you changed outside Cli
 
 **PREVIOUS EXPORTS**, in the project's **Export** tab, shows what you have already exported from it. The table of profiles says when each one was used under **Last use**.
 
+## In a narrow or vertical window
+
+In a narrow window or one taller than wide, the **Export** tab goes in one column, in the order things are chosen: the profile, the character and the destination, what will be generated, and the buttons to export and to open the folder; below them, the Overlay page or the changes to the folder, each at its own height. In **Layout**, at the end of the row of tabs, **What will be generated first** puts the preview on top.
+
 ## What can go wrong
 
 - **A file is in use**: a catalog open in a spreadsheet or a clip open in a player stops the export before anything changes. Close it and select **Retry**.

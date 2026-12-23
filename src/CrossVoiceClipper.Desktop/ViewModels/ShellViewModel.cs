@@ -139,6 +139,7 @@ public sealed class ShellViewModel : ObservableObject
             Raise(nameof(StatusText));
             Raise(nameof(TipText));
             Assistant.OnPlaceChanged();
+            RefreshPageMinimum();
         }
     }
 
@@ -152,7 +153,29 @@ public sealed class ShellViewModel : ObservableObject
     /// <summary>The «Modelos» entry shows the download's percentage and bar (22 B2), but not
     /// during the first start, whose navigation is grey.</summary>
     public bool ShowModelsProgress => NavigationEnabled && Models.Downloading;
-    public string? ModelsNavTooltip => ShowModelsProgress ? Models.NavTooltip : null;
+    /// <summary>In the bar of icons the percentage gives its place to the icon; the bar under it stays.</summary>
+    public bool ShowModelsPercent => ShowModelsProgress && !_compactNav;
+    /// <summary>The section's name, as in the bar of icons, or the download's progress.</summary>
+    public string ModelsNavTooltip => ShowModelsProgress && Models.NavTooltip is { } progress ? progress : Loc.Text("Nav.Models");
+
+    bool _compactNav;
+    /// <summary>The vertical window (242): under 1150 the sidebar is a bar of icons, each name in its tooltip.</summary>
+    public bool IsCompactNav
+    {
+        get => _compactNav;
+        set
+        {
+            if (!Set(ref _compactNav, value)) return;
+            Raise(nameof(ShowModelsPercent));
+        }
+    }
+
+    /// <summary>The vertical window: how wide the page shown has to stay for the assistant to sit beside it. The Library's table and
+    /// editor need 1190 until they can go one above the other (V2); every other page keeps the assistant's own 1000.</summary>
+    public void RefreshPageMinimum() =>
+        Assistant.SetPageMinimum(Page is ProjectViewModel { IsLibraryTab: true } ? LibraryPageMinimum : AssistantViewModel.PageMinWidth);
+
+    const double LibraryPageMinimum = 1190;
 
     public bool NavigationEnabled
     {
@@ -164,6 +187,7 @@ public sealed class ShellViewModel : ObservableObject
             if (!Set(ref _navigationEnabled, value)) return;
             CommandManager.InvalidateRequerySuggested();
             Raise(nameof(ShowModelsProgress));
+            Raise(nameof(ShowModelsPercent));
             Raise(nameof(ModelsNavTooltip));
             Assistant.OnNavigationChanged();
         }
@@ -353,6 +377,7 @@ public sealed class ShellViewModel : ObservableObject
     public void OnModelsChanged()
     {
         Raise(nameof(ShowModelsProgress));
+        Raise(nameof(ShowModelsPercent));
         Raise(nameof(ModelsNavTooltip));
         Raise(nameof(StatusText));
         if (Page is ProjectViewModel project) project.Voices.OnModelsProgress();

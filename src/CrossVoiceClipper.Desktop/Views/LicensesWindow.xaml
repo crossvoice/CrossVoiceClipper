@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
         xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
-        Width="1100" Height="720" ResizeMode="NoResize"
+        Width="1100" Height="720" ResizeMode="NoResize" MinWidth="400"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner" FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True"
         AutomationProperties.AutomationId="LicensesWindow">
@@ -49,8 +49,8 @@
       </Grid>
       <Grid Margin="24,14,24,0">
         <!-- The list. -->
-        <Grid x:Name="ListView">
-          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <!-- V3 (247): the two lists one above the other in a window narrower than both side by side. -->
+        <ui:PanelSplit x:Name="ListView" RestLeast="920" Gap="18" StackedFill="3">
           <DockPanel>
             <TextBlock DockPanel.Dock="Top" Text="{l:Loc Licenses.Included}" Style="{StaticResource Group}"/>
             <Border Style="{StaticResource Clipper.Panel}" Padding="0">
@@ -63,7 +63,7 @@
               <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl x:Name="Downloaded" ItemTemplate="{StaticResource Row}" AutomationProperties.AutomationId="LicensesDownloaded"/></ScrollViewer>
             </Border>
           </DockPanel>
-        </Grid>
+        </ui:PanelSplit>
         <!-- One component's text, «aquí mismo». -->
         <DockPanel x:Name="TextView" Visibility="Collapsed">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">

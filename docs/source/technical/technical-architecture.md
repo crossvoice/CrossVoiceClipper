@@ -3031,3 +3031,109 @@ column's header, in both clients.
 - **Codes and tests.** Catalog keys `Clips.Order.*`. `LibraryOrderTests`: the clicks' order and the kept format, each column's rule with ties and what has no
   value, 70,000 clips, the project's order through the Engine with a restart and through the Host. The web's `library-order.spec.ts`: three clicks on a header
   with its arrow, tooltip and name, Estado and «Aprobar y siguiente», a reload and another tab, and 70,000 clips.
+
+## 43. A vertical or narrow window (slices V1–V3)
+
+My vertical monitor maximizes a window at 1080 × 2512; Clipper needed 1180 at least and its pages 1100 to 1590
+([audit](../../crossvoice-clipper/reports/VERTICAL-WINDOW-AUDIT-20261223.md), D284, D285). V1, the window and the
+shell, V2, the Library, Voces and Exportación, and V3, every other page, the first start and the dialogs, are built.
+
+### 43.1 The steps
+
+Only the window's width decides, in both clients, with Overlay's own steps: from 1400 as before; from 1150 the sidebar at 156 and margins of 30
+and 24; under 1150 a 64-pixel bar of icons, the names hidden and kept in each entry's tooltip, the brand and the tagline hidden, margins of 24 and
+16; under 1000 the footer keeps its status only. The Desktop's rule is `Ui/WindowSteps.cs`, applied by `MainWindow.BodyResized` from the body's
+width (so the off-screen renders get it too) and through `ShellViewModel.IsCompactNav` for what the XAML hides; the web's is the same in
+`theme.css`, as media queries on the window's width. The window's minimum is 720 × 600: the Desktop's `MinWidth` and `MinHeight`, the web's
+body, which scrolls sideways below it instead of hiding its right side.
+
+### 43.2 The Desktop's window
+
+`Services/WindowPlacement.cs` keeps Windows' own placement of the window (its normal position, in its monitor's pixels, and whether it is
+maximized) in `desktop.json`, half a second after each move, resize or change of state, since Clipper can end by `Application.Shutdown` without
+the window saving on closing. At `SourceInitialized` it puts the window back when that place is on a monitor now; otherwise, and at the first
+start, the window keeps its 1600 × 900 and is maximized when that does not fit its monitor's work area.
+
+### 43.3 The project's header and tabs
+
+The header's buttons sit beside the project's name while the name keeps 320 beside the cover; otherwise they go under it, and under 1000 of
+page the cover is 64 (`ProjectView.HeaderResized`; the web's `.hero-row` wraps). The tabs come closer together under 1000 of page and the ones
+that do not fit go into «Más», a tab at the right end whose menu lists them; when the chosen tab is one of them, «Más» shows its name and is
+marked (`ProjectView.LayoutTabs`, which measures each tab afresh, since WPF would answer with the size kept from before its padding changed; the
+web's `ProjectTabs`, which measures a hidden row of the same tabs).
+
+### 43.4 The assistant beside a page
+
+The assistant sits beside a page while the page keeps its own minimum, and goes over it otherwise. Every page keeps 1000 as before; the
+Library keeps 1190, what its table and editor need side by side, so the clip the assistant talks about stays beside its list
+(`ShellViewModel.RefreshPageMinimum` and
+`AssistantViewModel.SetPageMinimum`, called when the page or the project's tab changes; the web's `pageMinWidth` from the place the assistant
+already follows, and `sideWidth` for the sidebar's step).
+
+### 43.5 Pages with two panels (V2)
+
+The Library, Voces and Exportación each place their two panels by one rule, the Desktop's `ViewModels/PanelArrangement.cs` and the web's
+`arrange.ts`: side by side while both keep their minimum; otherwise one above the other in a page taller than wide (Voces and Exportación in
+any page); otherwise, in the Library only, one at a time. Each page decides from the room it is given, not from what its grid measures, since a
+grid grows to what its content asks for: the Desktop's views keep the constraint of their `MeasureOverride`, the web's the page element's size
+(`useRoom`). Side by side needs the table's five columns (724 with the Desktop's panel, 640 of the web's content), the divider and the editor's 460 in the Library; the characters' 330, 18 and the
+samples' 640 in Voces; the choices' 400, 16 and the preview's 720 in Exportación.
+
+- **The Library.** One above the other, the table goes on top and the line between them is dragged up and down; its height is kept
+  (`libraryTableHeight`, the web's `clipper.libraryTableHeight`), else 55 % of the page, the editor keeping 320. One at a time, a click on a row
+  (not on its ▶) or Enter opens the clip in the whole page, with a bar of «Volver a la lista», where it is in the list and «Anterior» /
+  «Siguiente» (the model's own `step`). Side by side, the line still makes the editor wider until the table keeps 480 (D113). A table
+  narrower than its five columns hides its state column and shows each clip's state and reason under its words (the Desktop's inherited
+  `NarrowTable`, the web's container query); filters under 1000 put their lists under the search.
+- **Voces.** One above the other, the characters go on top, as many to a row as fit up to four; their height is kept
+  (`voicesListHeight`), else what their rows need up to 45 % of the page, the samples keeping 420. The video goes above the phrases when the
+  samples' panel is under 700.
+- **Exportación.** One column in the order things are chosen: «Se generará» and the buttons move under the choices; from 640 the profiles go
+  two by two and the character sits beside the destination; each panel is as tall as what it holds, and the page scrolls when it is longer.
+- **«Colocación».** A button at the end of the tabs' row on these three pages (only its icon under 1000) chooses by the window, side by side
+  or one above the other, and which panel goes first. Side by side where both do not fit stays one above the other. The Desktop keeps it in
+  `desktop.json` (`arrange.{page}`, `arrange.{page}.order`), the web in the browser (`clipper.arrange.{page}`).
+
+### 43.6 A low window
+
+When the page under the project's tabs would be lower than the least it is used at, the project's page scrolls as a whole and its header
+goes up out of sight, instead of squeezing the page: 380 for every tab, 480 for the Library in a page under 1000 (its filters take two rows),
+600 for Voces one above the other (150 for the characters, 18 and 420 for the samples). The Desktop's `ProjectView.MeasureOverride` measures
+the header and switches `ProjectScroll`; the web gives `.tab-body` that least as its `min-height` (`pageLeast`) and `.content` scrolls.
+
+### 43.7 The other pages, the first start and the dialogs (V3)
+
+Four pieces do it in the Desktop, each deciding from the room it is given; the web does the same with container queries on the panel that
+holds each part.
+
+- **`Ui/PanelSplit.cs`**, a grid of two panels with a «Colocación» (`PanelArrangement`): side by side while the fixed panel and the rest's
+  least fit, else one above the other, and a scroll viewer around it scrolls down then. The first panel may have alternatives (the
+  Compositor's proposals or editor); a hidden second panel leaves the whole page to the first. Resumen («Detalles», 380), Fuentes with a file
+  open (the file at 600, beside the table instead of over it as before), Extracción before it starts («Antes de empezar», 520), the
+  Compositor (the inventory, 470) and Categorías (the templates, 250, above in a short list) have «Colocación»; the category's two halves,
+  the Compositor's request and the licences' two lists use the same piece without it. The web's pages read the same choice from
+  `arrange.ts`, and Fuentes and Extracción say when they have two panels (`useOffer`) for the tabs' button.
+- **`Ui/FoldingRow.cs`**, a table's row that keeps its first and last columns and puts the ones between them in a second line when the
+  table does not fit (export profiles, Fuentes, the first start's models, Modelos' strip and folder, Extracción's files with their stages
+  under the name); a heading row hides those titles, and Proyectos keeps its state and says its figures in words under the name instead.
+- **`Ui/ReflowRow.cs`**, a text and its control, the control under the text when the text would keep less than 300 (Ajustes, which loses its
+  fixed 980; Modelos' extra memory; the first start's language and library; the headers of Categorías and Fuentes).
+- **`Ui/FitGrid.cs`**, as many columns as fit (Modelos' cards and components, the first start's templates).
+
+Centered blocks keep their width at most (`MaxWidth`) instead of exactly, and a scale's steps wrap their words. A dialog is never wider or
+taller than the main window's monitor less 48 (`Dialogs.Fit`, from `WindowPlacement.WorkArea`); the web's is never wider than the window less
+32, and what sits side by side in it goes one below the other under its own width (the licences' lists, choosing a folder, adding a source,
+the cover, duplicating).
+
+### 43.8 Checks
+
+`tools/ui-render --narrow --shell` checks V1, V2 and V3 at 1600 × 900, 1280 × 900, 1080 × 2512, 800 × 900 and 720 × 600 in Spanish and
+English: the sidebar's step, the names in tooltips, the footer, nothing cut in the sidebar, the header or the tabs, every tab shown or in
+«Más», the assistant beside Voces and over the Library at 1600; then the Library, Voces and Exportación in each arrangement, the Library's
+clip opened, stepped and closed, «Colocación»'s choices and order, the page that scrolls as a whole in a low window, and nothing cut in any
+of them; then every other page, tab and state at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600 with nothing cut that is not already cut
+at 1600, and the licences at a monitor turned upright's width with their lists one above the other. `narrow-shell.spec.ts`,
+`narrow-panels.spec.ts` and `narrow-pages.spec.ts` check the same in the browser, with a tab chosen from «Más», the page that scrolls
+sideways below 720, the arrangement kept after the page is opened again, and every page and dialog with nothing cut, nothing past the
+window's edges and nothing but «Cobertura» scrolling sideways. `--narrow` without `--shell` also measures, page by page, the narrowest
+window with nothing cut, as the audit did.

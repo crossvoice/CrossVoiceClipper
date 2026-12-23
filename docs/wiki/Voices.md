@@ -89,6 +89,10 @@ At the bottom of the page, **How settled *name*'s recognition is** shows a bar f
 
 Use **It's *name*, noisy** for a phrase that is clearly the character but has loud music, effects or other noise behind it. It stays theirs, but it doesn't teach their voice, so it never makes recognition worse. When noise reduction is on, these phrases are cleaned at extraction (see [Extraction](Extraction)).
 
+## In a narrow or vertical window
+
+In a window taller than wide, the characters go on top, several to a row, and the samples below; drag the line between them to give the list more height, and Clipper remembers it. In **Layout**, at the end of the row of tabs, you can choose **Side by side** or **One above the other**, and **The samples first**. In a low window, the whole project page scrolls so the samples have room.
+
 ## What can go wrong
 
 - **A character says "Needs more samples"**: confirm more phrases for them in **Samples to assign** until they have 3 references.

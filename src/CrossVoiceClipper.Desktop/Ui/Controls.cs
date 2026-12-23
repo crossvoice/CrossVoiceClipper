@@ -108,6 +108,17 @@ public static class Nav
 
 /// <summary>A project tab's count badge (S4: «Fuentes 2», «Voces 4»), in the warning color when
 /// the tab needs attention. An empty text hides it.</summary>
+/// <summary>The vertical window (240 B): a narrow table, whose rows put their state under their words instead of in a column of their own.
+/// Inherited by everything inside the element it is set on.</summary>
+public static class NarrowTable
+{
+    public static readonly DependencyProperty OnProperty = DependencyProperty.RegisterAttached("On", typeof(bool), typeof(NarrowTable),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetOn(DependencyObject d) => (bool)d.GetValue(OnProperty);
+    public static void SetOn(DependencyObject d, bool value) => d.SetValue(OnProperty, value);
+}
+
 public static class TabBadge
 {
     public static readonly DependencyProperty TextProperty = DependencyProperty.RegisterAttached("Text", typeof(string), typeof(TabBadge), new FrameworkPropertyMetadata(null));

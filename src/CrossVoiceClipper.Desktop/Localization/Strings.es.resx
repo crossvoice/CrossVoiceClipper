@@ -583,6 +583,32 @@ Tus clips.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Categorías</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Todavía sin plantilla</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Creado {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Colocación</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Colocación de esta página</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Según la ventana</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Una al lado de otra</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Una encima de otra</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>La lista primero</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>El clip primero</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Voces primero</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Las muestras primero</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>El proyecto primero</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Los detalles primero</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>La lista primero</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>El archivo primero</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Las fuentes primero</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>«Antes de empezar» primero</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Las propuestas primero</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>El inventario primero</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Las plantillas primero</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>La categoría primero</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Lo que eliges primero</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Lo que se generará primero</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Volver a la lista</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Clip {n} de {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Más</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Ajustes del proyecto</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>PLANTILLA</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>CATEGORÍAS</value></data>
@@ -867,6 +893,12 @@ Tus clips.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Este audio no se puede reproducir en este equipo.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} fuente</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} fuentes</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} voz</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} voces</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} clip</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} clips</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} por revisar</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} por revisar</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper prepara tus fuentes solo: las transcribe y toma la huella de cada voz. En «Voces» dices quién habla.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Ver las fuentes</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Herramientas</value></data>
@@ -1033,6 +1065,7 @@ Tus clips.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Preparar es transcribir y tomar la huella de cada voz. Se hace una vez por archivo; mover la biblioteca no lo repite.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Una exigencia más baja encuentra más frases del personaje, pero manda más clips a revisión.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Voces</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Arrastra para dar más alto a los personajes</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Añadir personaje</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>PERSONAJES</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>POR CONFIRMAR</value></data>
@@ -1469,6 +1502,7 @@ Tus clips.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Buscar en el texto o la traducción</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Buscar en todos</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Arrastra para ensanchar la tabla o el editor</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Arrastra para dar más alto a la tabla o al editor</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Ordenar por clip</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Ordenar por personaje</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Ordenar por categoría</value></data>

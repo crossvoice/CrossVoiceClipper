@@ -13,6 +13,13 @@ export const UsualWidth = 460;
 export const PageMinWidth = 1000;
 export const SideWidth = 180;
 export const RailWidth = 46;
+/** The vertical window (242): the Library's table and editor need this much until they can go one above the other (V2). */
+export const LibraryPageMinWidth = 1190;
+
+/** The sidebar's width at a window's width, the Desktop's WindowSteps: 180, 156 from 1150 to 1400, a bar of icons under 1150. */
+export const sideWidth = (window: number) => window < 1150 ? 64 : window < 1400 ? 156 : SideWidth;
+/** What the page shown keeps beside the panel, or the panel goes over it. */
+export const pageMinWidth = (page: string) => page === 'library' ? LibraryPageMinWidth : PageMinWidth;
 
 const WidthKey = 'clipper.assistant.width';
 const OpenKey = 'clipper.assistant.open';

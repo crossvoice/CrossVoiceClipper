@@ -14,27 +14,27 @@ import { useConnection, useHostEvents } from '../live';
 import { Draft } from './Draft';
 import { Looks, looking } from './Looks';
 import { PasteText, Sources, Web } from './Web';
-import { MinWidth, PageMinWidth, RailWidth, SideWidth, UsualWidth, assistant, clipMark, linesOf, useAssistant, waiting, type AssistantModel } from './model';
+import { MinWidth, RailWidth, UsualWidth, assistant, clipMark, linesOf, pageMinWidth, sideWidth, useAssistant, waiting, type AssistantModel } from './model';
 import { Spoken, Stay, spoken } from './spoken';
 import { Lines, say, span } from './text';
 
 const ModeIcons: Record<string, IconName> = { off: 'ban', ask: 'hand', auto: 'shield' };
 
 /** The widest the panel can be while the page keeps its own minimum; under the panel's smallest width it opens over the page. */
-function useRoom(): number {
+function useRoom(page: string): number {
   const [window_, setWindow] = useState(window.innerWidth);
   useEffect(() => {
     const resized = () => setWindow(window.innerWidth);
     window.addEventListener('resize', resized);
     return () => window.removeEventListener('resize', resized);
   }, []);
-  return window_ - SideWidth - PageMinWidth;
+  return window_ - sideWidth(window_) - pageMinWidth(page);
 }
 
 export function Assistant() {
   const model = useAssistant();
   const { state, generation } = useConnection();
-  const room = useRoom();
+  const room = useRoom(model.where.page);
   useEffect(() => {
     if (state !== 'online' || !assistant.open) return;
     void assistant.tell();
@@ -62,7 +62,7 @@ export function Assistant() {
     </aside>
   );
   const over = room < MinWidth;
-  const widest = over ? Math.max(MinWidth, window.innerWidth - SideWidth - RailWidth) : room;
+  const widest = over ? Math.max(MinWidth, window.innerWidth - sideWidth(window.innerWidth) - RailWidth) : room;
   const width = Math.min(Math.max(MinWidth, model.width), widest);
   return (
     <aside className={'assistant' + (over ? ' over' : '')} style={{ width }} aria-label={t('Assistant.Title')} data-testid="AssistantPanel" data-over={over}>

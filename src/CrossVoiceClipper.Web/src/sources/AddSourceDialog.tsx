@@ -206,7 +206,7 @@ export function AddSourceDialog({ projectId, start = null, link: initialLink = n
     <>
       <Dialog onClose={onClose} busy={busy} width={760} label={t('Sources.Add.Title')} testId="AddSourceDialog">
         <DialogHead title={t('Sources.Add.Title')} onClose={onClose} busy={busy} />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginTop: 16 }}>
+        <div className="add-tiles" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12, marginTop: 16 }}>
           <button type="button" className={'addtile' + (tile === 'files' ? ' on' : '')} onClick={() => pickTile('files')} disabled={busy} data-testid="AddFiles">
             <Icon name="film" size={22} color={tile === 'files' ? 'var(--accent)' : 'var(--secondary)'} />
             <span className="t">{t('Sources.Add.FilesTitle')}</span><span className="s">{t('Sources.Add.FilesText')}</span>

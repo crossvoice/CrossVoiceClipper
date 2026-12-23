@@ -14,7 +14,7 @@
 // M4 (183 A, D254): the hero's cover is the project's image or its initials, and opens «Editar portada» with its pencil; so does the «⋯» menu.
 // N2 (157 C, D212) adds «Compositor» between Biblioteca and Exportación, with the characters that have an inventory as its badge; the
 // Library's «Ajustar en el Compositor» opens it with that clip in the editor, and the hero says «Componiendo frases» while the pass works.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { Button, Cover, Pill, type PillKind } from '../components';
@@ -25,7 +25,9 @@ import { errorTitle, libraryFolder, number, plural, t, tf, useLanguage } from '.
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { useConfirm } from '../confirm';
-import { MoreMenu } from '../menu';
+import { MoreMenu, useDismiss } from '../menu';
+import { pageLeast, useArrangement, useOffered, useRoom, type ArrangedPage } from '../arrange';
+import { ArrangeMenu } from '../arrangeMenu';
 import { DeleteProjectDialog } from '../pages/DeleteProjectDialog';
 import { DuplicateProjectDialog } from '../pages/DuplicateProjectDialog';
 import { ProjectNameDialog } from '../pages/ProjectNameDialog';
@@ -129,6 +131,10 @@ export function ProjectPage({ projectId }: { projectId: string }) {
   }, [projectId, generation, shell]);
   // Only the latest answer is shown, so two quick changes never leave the banner on the older one (review of L3.2).
   const workingTicket = useRef(0);
+  // The vertical window (V2): the page under the tabs keeps the least height it is used at.
+  const body = useRef<HTMLDivElement>(null);
+  const bodyRoom = useRoom(body, [project !== null && tab !== null]);
+  const voicesArrangement = useArrangement('voices');
   const readWorking = useCallback(() => {
     const ticket = ++workingTicket.current;
     api.openProjectNow().then(next => { if (ticket === workingTicket.current) setWorking(next); }, () => {});
@@ -177,9 +183,10 @@ export function ProjectPage({ projectId }: { projectId: string }) {
       <div style={{ marginBottom: 12 }}>
         <button type="button" className="back-link" onClick={shell.showProjects} data-testid="BackToProjects"><Icon name="back" size={14} /><span>{t('Nav.Projects')}</span></button>
       </div>
+      {/* The vertical window (242): the buttons go under the name when they do not fit beside it. */}
       <div className="panel hero">
-        <div className="spread">
-          <div className="row" style={{ gap: 18, minWidth: 0 }}>
+        <div className="spread hero-row">
+          <div className="row hero-identity" style={{ gap: 18, minWidth: 0 }}>
             {/* D254 (183 A1): the cover opens «Editar portada»; the pencil shows under the pointer or with the focus. */}
             {project.problemCode === null ? (
               <button type="button" className="cover-button" onClick={() => setDialog('cover')} title={t('Project.Cover.Edit')} aria-label={t('Project.Cover.Edit')} data-testid="ProjectCover">
@@ -190,7 +197,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
             <div style={{ minWidth: 0 }}>
               <div className="project-title ellipsis" data-testid="ProjectTitle">{project.name}</div>
               <div className="small secondary" style={{ margin: '3px 0 8px' }} data-testid="ProjectMeta">{meta}</div>
-              <div className="row" style={{ gap: 8 }}>
+              <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
                 <Pill kind={stateKind}>{project.problemCode !== null ? errorTitle(project.problemCode) : stateText}</Pill>
                 {/* S5 (61 A): «Extrayendo 4 de 9», «En pausa · 3 de 9», «Extracción terminada»; «En espera» while another tab works. */}
                 {/* While «Proponer» runs the banner is the request's: the extraction waits paused (the GPU does one thing at a time). */}
@@ -203,7 +210,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
               </div>
             </div>
           </div>
-          <div className="row">
+          <div className="row hero-actions" data-testid="ProjectActions">
             {composer.proposing
               ? <ComposerHeroButtons model={composer} />
               : <ExtractionHeroButtons projectId={project.id} extraction={extraction} onShowLibrary={() => setTab('library')} />}
@@ -225,32 +232,16 @@ export function ProjectPage({ projectId }: { projectId: string }) {
           </div>
         </div>
       </div>
-      <div className="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'summary'} className={'tab' + (tab === 'summary' ? ' on' : '')} onClick={() => setTab('summary')} data-testid="ProjectTabSummary">
-          {t('Project.Tab.Summary')}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'sources'} className={'tab' + (tab === 'sources' ? ' on' : '')} onClick={() => setTab('sources')} data-testid="ProjectTabSources">
-          {t('Project.Tab.Sources')}{project.sourceCount > 0 && <span className="count">{project.sourceCount}</span>}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'voices'} className={'tab' + (tab === 'voices' ? ' on' : '')} onClick={() => setTab('voices')} data-testid="ProjectTabVoices">
-          {t('Project.Tab.Voices')}{characters > 0 && <span className={'count' + (attention ? ' warn' : '')} data-testid="VoicesBadge">{characters}</span>}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'extraction'} className={'tab' + (tab === 'extraction' ? ' on' : '')} onClick={() => setTab('extraction')} data-testid="ProjectTabExtraction">
-          {t('Project.Tab.Extraction')}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'library'} className={'tab' + (tab === 'library' ? ' on' : '')} onClick={() => setTab('library')} data-testid="ProjectTabLibrary">
-          {t('Project.Tab.Library')}{library.total > 0 && <span className="count" data-testid="LibraryBadge">{number(library.total)}</span>}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'composer'} className={'tab' + (tab === 'composer' ? ' on' : '')} onClick={() => setTab('composer')} data-testid="ProjectTabComposer">
-          {t('Project.Tab.Composer')}{composer.count > 0 && <span className="count" data-testid="ComposerBadge">{number(composer.count)}</span>}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'export'} className={'tab' + (tab === 'export' ? ' on' : '')} onClick={() => setTab('export')} data-testid="ProjectTabExport">
-          {t('Project.Tab.Export')}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'settings'} className={'tab' + (tab === 'settings' ? ' on' : '')} onClick={() => setTab('settings')} data-testid="ProjectTabSettings">
-          {t('Project.Tab.Settings')}
-        </button>
-      </div>
+      <ProjectTabs tab={tab} setTab={setTab} tabs={[
+        { key: 'summary', label: t('Project.Tab.Summary'), testId: 'ProjectTabSummary' },
+        { key: 'sources', label: t('Project.Tab.Sources'), testId: 'ProjectTabSources', count: project.sourceCount > 0 ? number(project.sourceCount) : undefined },
+        { key: 'voices', label: t('Project.Tab.Voices'), testId: 'ProjectTabVoices', count: characters > 0 ? number(characters) : undefined, warn: attention, countTestId: 'VoicesBadge' },
+        { key: 'extraction', label: t('Project.Tab.Extraction'), testId: 'ProjectTabExtraction' },
+        { key: 'library', label: t('Project.Tab.Library'), testId: 'ProjectTabLibrary', count: library.total > 0 ? number(library.total) : undefined, countTestId: 'LibraryBadge' },
+        { key: 'composer', label: t('Project.Tab.Composer'), testId: 'ProjectTabComposer', count: composer.count > 0 ? number(composer.count) : undefined, countTestId: 'ComposerBadge' },
+        { key: 'export', label: t('Project.Tab.Export'), testId: 'ProjectTabExport' },
+        { key: 'settings', label: t('Project.Tab.Settings'), testId: 'ProjectTabSettings' },
+      ]} />
       {opened && working && working.projectId !== project.id && (
         <div className="work-banner" role="status" data-testid="WorkingElsewhere">
           <Icon name="info" size={20} color="var(--accent)" />
@@ -261,7 +252,9 @@ export function ProjectPage({ projectId }: { projectId: string }) {
           <Button kind="primary" onClick={() => void workHere()} testId="WorkHere">{t('Web.Project.WorkHere')}</Button>
         </div>
       )}
-      <div className="tab-body">
+      {/* The vertical window (V2): in a window too low for the page under the tabs, the project's page scrolls as a whole and the page keeps
+          the least height it is used at, Voces' characters and samples one above the other. */}
+      <div className="tab-body" ref={body} style={{ minHeight: pageLeast(tab, bodyRoom.width, voicesArrangement) }}>
         {tab === 'sources' && <SourcesTab projectId={project.id} addRequest={addSource} onAddRequest={() => setAddSource(0)} workPaused={extraction.data?.workPaused === true} onCountChanged={() => void refresh()} />}
         {tab === 'voices' && <VoicesTab projectId={project.id} voices={voices} onShowSources={() => setTab('sources')} />}
         {tab === 'extraction' && (
@@ -322,6 +315,83 @@ export function ProjectPage({ projectId }: { projectId: string }) {
           onDone={result => { setDialog(null); library.reextracted(result); setTab('extraction'); extraction.restarted(); }} />
       )}
       {confirm}
+    </div>
+  );
+}
+
+type TabSpec = { key: Tab; label: string; testId: string; count?: string; warn?: boolean; countTestId?: string };
+
+/** The vertical window (242): the project's tabs that fit, in their order; the rest in «Más», which says the chosen tab's name when it holds
+ * it, as the Desktop's. A hidden row of the same tabs gives their widths, so nothing is drawn twice where it shows. */
+function ProjectTabs({ tabs, tab, setTab }: { tabs: TabSpec[]; tab: Tab | null; setTab: (tab: Tab) => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  const ruler = useRef<HTMLDivElement>(null);
+  const more = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(tabs.length);
+  const [open, setOpen] = useState(false);
+  useDismiss(open, node => more.current?.contains(node) === true, () => setOpen(false));
+  const chosen = tabs.find(spec => spec.key === tab);
+  // «Colocación» on the tabs with two panels now: Fuentes only with a file open, Extracción only before it starts.
+  const sometimes = useOffered(tab === 'sources' || tab === 'extraction' ? tab : null);
+  const arranged: ArrangedPage | null = tab === 'library' || tab === 'voices' || tab === 'export' || tab === 'summary' || tab === 'composer'
+    || ((tab === 'sources' || tab === 'extraction') && sometimes) ? tab : null;
+  const signature = tabs.map(spec => `${spec.label}|${spec.count ?? ''}`).join('/') + `/${chosen?.key ?? ''}/${arranged ?? ''}`;
+  useLayoutEffect(() => {
+    const box = row.current, measure = ruler.current;
+    if (!box || !measure) return;
+    const fit = () => {
+      const width = (e: Element) => e.getBoundingClientRect().width;
+      const widths = [...measure.querySelectorAll('[data-tab]')].map(width);
+      const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+      // 244 B: «Colocación» keeps its place at the row's end.
+      const arrange = box.querySelector<HTMLElement>('.tab-arrange');
+      const available = box.clientWidth - (arrange ? arrange.offsetWidth + gap : 0);
+      if (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1) <= available) { setShown(widths.length); return; }
+      const reserve = Math.max(...[...measure.querySelectorAll('[data-more]')].map(width));
+      let used = reserve, count = 0;
+      for (const w of widths) { if (used + w + gap > available) break; used += w + gap; count++; }
+      setShown(count);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [signature]);
+  const button = (spec: TabSpec, ruled: boolean) => (
+    <button key={spec.key} type="button" role={ruled ? undefined : 'tab'} aria-selected={ruled ? undefined : tab === spec.key} tabIndex={ruled ? -1 : undefined}
+      className={'tab' + (tab === spec.key ? ' on' : '')} onClick={ruled ? undefined : () => setTab(spec.key)} data-testid={ruled ? undefined : spec.testId} data-tab={ruled ? '' : undefined}>
+      {spec.label}{spec.count !== undefined && <span className={'count' + (spec.warn ? ' warn' : '')} data-testid={ruled ? undefined : spec.countTestId}>{spec.count}</span>}
+    </button>
+  );
+  const hidden = tabs.slice(shown);
+  const chosenHidden = chosen !== undefined && hidden.includes(chosen);
+  return (
+    <div className="tabs" role="tablist" ref={row}>
+      {tabs.slice(0, shown).map(spec => button(spec, false))}
+      {hidden.length > 0 && (
+        <div className="tab-more menu-anchor" ref={more}>
+          <button type="button" role="tab" aria-selected={chosenHidden} aria-haspopup="menu" aria-expanded={open} className={'tab' + (chosenHidden ? ' on' : '')}
+            onClick={() => setOpen(o => !o)} data-testid="ProjectTabMore">
+            {chosenHidden ? chosen.label : t('Project.Tab.More')} ▾
+          </button>
+          {open && (
+            <div className="menu" role="menu">
+              {hidden.map(spec => (
+                <button key={spec.key} type="button" role="menuitem" className={'menu-item' + (tab === spec.key ? ' on' : '')} onClick={() => { setOpen(false); setTab(spec.key); }}
+                  data-testid={'More' + spec.testId}>
+                  <span className="grow">{spec.label}</span>{spec.count !== undefined && <span className="small muted">{spec.count}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {arranged && <ArrangeMenu page={arranged} />}
+      <div className="tab-ruler" ref={ruler} aria-hidden="true">
+        {tabs.map(spec => button(spec, true))}
+        <span className="tab" data-more="">{t('Project.Tab.More')} ▾</span>
+        {chosen && <span className="tab on" data-more="">{chosen.label} ▾</span>}
+      </div>
     </div>
   );
 }

@@ -8,7 +8,7 @@ export type MenuItem = { label: string; icon: IconName; onClick: () => void; dan
 
 /** Closes a menu on Escape (kept from the browser: Firefox's own Escape could stop the page's live connection, L3.2) and on a press
  * outside it (<inside> says what counts as inside). */
-function useDismiss(open: boolean, inside: (node: Node) => boolean, close: () => void) {
+export function useDismiss(open: boolean, inside: (node: Node) => boolean, close: () => void) {
   const latest = useRef({ inside, close });
   latest.current = { inside, close };
   useEffect(() => {

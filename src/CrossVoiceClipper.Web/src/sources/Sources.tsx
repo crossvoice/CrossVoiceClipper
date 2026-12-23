@@ -9,6 +9,7 @@
 // same filter, check boxes, select-all and Shift+click; while the project's work is paused a file stopped or not copied yet says «En pausa»
 // with an amber dot, and a folder not fully prepared says «En pausa · N de M».
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { layoutFor, useArrangement, useOffer, useRoom } from '../arrange';
 import { api, ApiError, upload } from '../api';
 import { useShell } from '../App';
 import { Bar, Button, Pill } from '../components';
@@ -552,6 +553,11 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
     return source && source.kind !== 'Folder' && source.items[0]?.audioPath ? source : null;
   }, [data, detail]);
   useEffect(() => { if (detail && data && !detailSource) setDetail(null); }, [detail, data, detailSource]);
+  // V3 (246): a file's detail beside the table while both fit; below it, at the whole width, otherwise or as «Colocación» says.
+  const split = useRef<HTMLDivElement>(null);
+  const arrange = useArrangement('sources');
+  const room = useRoom(split, [data !== null]);
+  useOffer('sources', detailSource !== null);
 
   if (!data) return <div className="center-fill"><span className="spinner" /></div>;
   const toolsReady = data.toolsReady;
@@ -771,7 +777,8 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
   }
 
   return (
-    <div className={'sources' + (detailSource ? ' with-detail' : '')} data-testid="SourcesTab">
+    <div ref={split} className={'sources' + (detailSource ? ' with-detail ' + sourcesLayout(arrange, room) : '') + (arrange.secondFirst ? ' swap' : '')} data-testid="SourcesTab"
+      data-layout={detailSource ? sourcesLayout(arrange, room) : undefined}>
       <div className={'panel sources-main' + (dragging ? ' dropping' : '')} {...dropTarget}>
         {!toolsReady && (
           <div className="banner warn" style={{ marginBottom: 12 }} data-testid="SourcesToolsMissing">
@@ -833,4 +840,9 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
       )}
     </div>
   );
+}
+
+/** The file's detail keeps 600 beside a table of at least 600. */
+function sourcesLayout(arrange: ReturnType<typeof useArrangement>, room: { width: number; height: number }) {
+  return room.width === 0 ? 'beside' : layoutFor(arrange, room.width, room.height, room.width >= 600 + 16 + 600);
 }

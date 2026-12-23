@@ -8,6 +8,7 @@
 // with the Library in L3.5 (D164). N2 (155 A, D212): with automatic composition on, a «Compuestas» tile, the «Frases compuestas» row after
 // the files with its four stages, and «Composición por personaje»; with it off the tab is as before.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { layoutFor, useArrangement, useOffer, useRoom } from '../arrange';
 import { api } from '../api';
 import { useShell } from '../App';
 import { Button, ErrorText, Pill } from '../components';
@@ -82,6 +83,12 @@ function Before({ projectId, projectName, templateName, extraction, nav }: {
   const data = extraction.data!;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; at: ExtractionDto | null } | null>(null);
+  // V3 (246): «Antes de empezar» beside the sources while both fit, below them otherwise or as «Colocación» says.
+  const split = useRef<HTMLDivElement>(null);
+  const arrange = useArrangement('extraction');
+  const room = useRoom(split);
+  useOffer('extraction', true);
+  const layout = room.width === 0 ? 'beside' : layoutFor(arrange, room.width, room.height, room.width >= 520 + 18 + 440);
   // A read after the error clears it (the Desktop's review 6).
   useEffect(() => { if (error && error.at !== data) setError(null); }, [data, error]);
   const canStart = data.canStart && data.run === 'Stopped';
@@ -119,7 +126,7 @@ function Before({ projectId, projectName, templateName, extraction, nav }: {
   };
 
   return (
-    <div className="extraction-before" data-testid="ExtractionBefore">
+    <div ref={split} className={'extraction-before ' + layout + (arrange.secondFirst ? ' swap' : '')} data-testid="ExtractionBefore" data-layout={layout}>
       <div className="panel extraction-before-main">
         <div className="eyebrow muted">{t('Extraction.Eyebrow')}</div>
         <div className="section-title" style={{ fontSize: 26, margin: '4px 0 6px' }} data-testid="ExtractionTitle">{tf('Extraction.Title', { name: projectName })}</div>
@@ -436,7 +443,7 @@ function Queue({ projectId, extraction, nav }: { projectId: string; extraction: 
   return (
     <div className="extraction-queue" data-testid="ExtractionQueue">
       {data.blocked !== null && <div style={{ marginBottom: 14 }}><BlockedBanner data={data} nav={nav} /></div>}
-      <div className="extraction-tiles" style={{ gridTemplateColumns: tiles.map(tile => (tile.side ? '1.6fr' : '1fr')).join(' ') }}>
+      <div className="extraction-tiles" style={{ gridTemplateColumns: tiles.map(tile => (tile.side ? 'minmax(0, 1.6fr)' : 'minmax(0, 1fr)')).join(' ') }}>
         {tiles.map(tile => (
           <div key={tile.testId} className={'panel extraction-tile' + (tile.violet ? ' violet' : '') + (tile.side ? ' with-side' : '')}>
             <div style={{ minWidth: 0 }}>

@@ -346,21 +346,21 @@ export function App() {
             </div>
             <nav className="nav" aria-label={t('App.Title')}>
               {/* N1 (D208): a project starts from a template, so Categories comes before Projects. */}
-              <button type="button" className={page === 'categories' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('categories')} data-testid="NavCategories">
+              <button type="button" className={page === 'categories' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('categories')} title={t('Nav.Categories')} data-testid="NavCategories">
                 <Icon name="tag" /><span>{t('Nav.Categories')}</span><span />
               </button>
-              <button type="button" className={page === 'projects' || page === 'project' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('projects')} data-testid="NavProjects">
+              <button type="button" className={page === 'projects' || page === 'project' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('projects')} title={t('Nav.Projects')} data-testid="NavProjects">
                 <Icon name="grid" /><span>{t('Nav.Projects')}</span><span />
               </button>
-              <button type="button" className={page === 'models' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('models')} title={navEnabled && models.downloading ? models.navTooltip ?? undefined : undefined} data-testid="NavModels">
+              <button type="button" className={page === 'models' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('models')} title={navEnabled && models.downloading && models.navTooltip ? models.navTooltip : t('Nav.Models')} data-testid="NavModels">
                 <Icon name="chip" /><span>{t('Nav.Models')}</span>
                 {navEnabled && models.downloading ? <span className="nav-percent" data-testid="NavModelsProgress">{models.navPercentText}</span> : <span />}
                 {navEnabled && models.downloading && <span className="nav-bar"><i style={{ width: `${models.percent}%` }} /></span>}
               </button>
-              <button type="button" className={page === 'exports' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('exports')} data-testid="NavExports">
+              <button type="button" className={page === 'exports' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('exports')} title={t('Nav.Exports')} data-testid="NavExports">
                 <Icon name="export" /><span>{t('Nav.Exports')}</span><span />
               </button>
-              <button type="button" className={page === 'settings' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('settings')} data-testid="NavSettings">
+              <button type="button" className={page === 'settings' ? 'on' : ''} disabled={!navEnabled} onClick={() => go('settings')} title={t('Nav.Settings')} data-testid="NavSettings">
                 <Icon name="sliders" /><span>{t('Nav.Settings')}</span><span />
               </button>
             </nav>
@@ -379,7 +379,7 @@ export function App() {
               {update && (
                 <div className="update-notice" data-testid="UpdateNotice">
                   <span className="t" data-testid="UpdateNoticeText">{tf('Update.Available', { version: update.version })}</span>
-                  <button type="button" className="btn" disabled={!update.page} onClick={() => { if (update.page) window.open(update.page, '_blank', 'noopener,noreferrer'); }}
+                  <button type="button" className="btn" disabled={!update.page} title={tf('Update.Available', { version: update.version })} onClick={() => { if (update.page) window.open(update.page, '_blank', 'noopener,noreferrer'); }}
                     data-testid="UpdateDownload">{t('Update.Download')}</button>
                 </div>
               )}
@@ -407,7 +407,8 @@ export function App() {
             onDone={result => { setOfferAnswered(true); applyModels(result); }} />
         )}
         <footer className="footer">
-          <b>{t('Footer.Tip')}</b><span className="tip-icon"><Icon name="bulb" size={13} /></span><span>{t(TipKeys[tip] === 'Tip.3' && shell.platform === 'linux' ? 'Tip.3.Linux' : TipKeys[tip]!)}</span>
+          {/* The vertical window (242): under 1000 the footer keeps its status only. */}
+          <span className="footer-tip"><b>{t('Footer.Tip')}</b><span className="tip-icon"><Icon name="bulb" size={13} /></span><span>{t(TipKeys[tip] === 'Tip.3' && shell.platform === 'linux' ? 'Tip.3.Linux' : TipKeys[tip]!)}</span></span>
           <span className="right" data-testid="FooterStatus">{statusText}</span>
         </footer>
       </div>

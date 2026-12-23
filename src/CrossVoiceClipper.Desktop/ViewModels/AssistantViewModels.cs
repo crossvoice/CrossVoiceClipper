@@ -34,6 +34,8 @@ public sealed class AssistantViewModel : ObservableObject
     AssistantClip? _playing;
     double _width = Math.Max(MinWidth, DesktopPreferences.ReadNumber(WidthKey) ?? UsualWidth);
     double _room = 1420;
+    /// <summary>The vertical window: the page shown keeps this much beside the panel, or the panel goes over it.</summary>
+    double _pageMin = PageMinWidth;
     bool _open;
     // The panel just opened: a page asked for while it was closed is not opened now, its link is there.
     bool _opened;
@@ -112,9 +114,9 @@ public sealed class AssistantViewModel : ObservableObject
     public bool ShowPanel => IsAvailable && _open;
 
     /// <summary>The widest the panel can be while the page keeps its own minimum.</summary>
-    double Widest => IsOver ? Math.Max(MinWidth, _room - RailWidth) : _room - PageMinWidth;
+    double Widest => IsOver ? Math.Max(MinWidth, _room - RailWidth) : _room - _pageMin;
     /// <summary>195: with no room beside the page, the panel opens over it.</summary>
-    public bool IsOver => _room - PageMinWidth < MinWidth;
+    public bool IsOver => _room - _pageMin < MinWidth;
     public double PanelWidth => Math.Clamp(_width, MinWidth, Math.Max(MinWidth, Widest));
     /// <summary>What the panel or its tab takes from the page.</summary>
     public double ReservedWidth => !IsAvailable ? 0 : !_open ? RailWidth : IsOver ? 0 : PanelWidth;
@@ -126,6 +128,13 @@ public sealed class AssistantViewModel : ObservableObject
     {
         if (room <= 0 || Math.Abs(room - _room) < 0.5) return;
         _room = room;
+        RaisePanel();
+    }
+
+    public void SetPageMinimum(double minimum)
+    {
+        if (Math.Abs(minimum - _pageMin) < 0.5) return;
+        _pageMin = minimum;
         RaisePanel();
     }
 

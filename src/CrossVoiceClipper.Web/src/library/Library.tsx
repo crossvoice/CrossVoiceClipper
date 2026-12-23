@@ -6,7 +6,8 @@
 // «Compuestas» filter and mark, the composed detail with its pieces and takes (and «Categoría» when it came without one), and the «Cobertura»
 // view. M4 (D254, 182 B): the decision sits just below the character and the category, and the grid of published clips by category has a
 // panel of its own under the editor. M2 (D248): the table draws only the rows in view and a margin around them (ClipList), so a Library of 70,000 clips stays usable.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { layoutFor, readSize, useArrangement, useRoom, writeSize } from '../arrange';
 import { Button, ErrorText, Pill, type PillKind } from '../components';
 import { LibraryColumns, type ClipDto } from '../generated/contracts';
 import { ComposedMark, ComposedWave, PieceRow } from '../composer/parts';
@@ -22,6 +23,10 @@ import {
 } from './text';
 
 const EditorWidthKey = 'clipper.libraryEditorWidth';
+const TableHeightKey = 'clipper.libraryTableHeight';
+/** The table's five columns with its padding, which the Library needs beside the editor to sit side by side; dragged narrower (D113), the
+ * table keeps 480 and, under its five columns, shows each clip's state under its words. */
+const TableNeed = 660;
 const TableMin = 480;
 const EditorMin = 460;
 const DividerWidth = 16;
@@ -86,6 +91,8 @@ const ClipRowView = memo(function ClipRowView({ clip, model, selected, playing }
       <div className="clip-cell">
         <div className="strong clip-title">{title(clip)}</div>
         {text && <div className={'small clip-under' + (underMuted(clip) ? ' muted' : ' secondary')}>{text}</div>}
+        {/* 240 B: in a narrow table, the state and its reason under the words. */}
+        <div className="small clip-state-under"><span style={{ color: stateColor(clip) }}>{stateText(clip)}</span>{reason && <span className="secondary"> · {reason}</span>}</div>
         {clip.composed && <div style={{ marginTop: 3 }}><ComposedMark testId="ClipComposedMark" /></div>}
       </div>
       <div className="clip-cell">{who ? <span>{who}</span> : <span className="muted">—</span>}</div>
@@ -713,10 +720,20 @@ function CategoryGrid({ model }: { model: LibraryModel }) {
 export function LibraryTab({ model, onShowExtraction, onAdjust }: { model: LibraryModel; onShowExtraction: () => void; onAdjust: (clip: ClipDto) => void }) {
   useLanguage();
   const [editorWidth, setEditorWidth] = useState(readWidth);
+  const [tableHeight, setTableHeight] = useState(() => readSize(TableHeightKey, null, 120));
+  const [clipOpen, setClipOpen] = useState(false);
   const split = useRef<HTMLDivElement>(null);
-  // The drag's start, and the width its last move gave: the pointer can let go before React draws that move, so what is kept is read here,
-  // not from the width this render saw.
-  const dragging = useRef<{ x: number; width: number; now: number } | null>(null);
+  // The drag's start, and the size its last move gave: the pointer can let go before React draws that move, so what is kept is read here,
+  // not from the size this render saw.
+  const dragging = useRef<{ at: number; size: number; now: number } | null>(null);
+  // The vertical window (240 A with B, 244 B): side by side while both fit, one above the other in a page taller than wide, the list and the
+  // clip one at a time in a page too narrow and wider than tall, or as «Colocación» says.
+  const arrange = useArrangement('library');
+  const room = useRoom(split, [model.hasClips, model.loaded]);
+  const layout = room.width === 0 ? 'beside' : layoutFor(arrange, room.width, room.height, room.width >= TableNeed + DividerWidth + EditorMin, true);
+  const turns = layout === 'turns';
+  // One at a time, the page goes back to the list when no clip is chosen, or when the page is no longer one at a time.
+  useEffect(() => { if (!turns || model.selectedId === null) setClipOpen(false); }, [turns, model.selectedId]);
 
   // The width kept fits the page shown now: the table keeps its minimum.
   useEffect(() => {
@@ -744,33 +761,64 @@ export function LibraryTab({ model, onShowExtraction, onAdjust }: { model: Libra
     </div>
   );
 
-  // D113: drag to make the table or the editor wider; the width is kept for the next time.
+  // D113: drag to make the table or the editor wider, or, one above the other, the table taller; the size is kept for the next time.
+  const rows = layout === 'stacked';
+  const swap = arrange.secondFirst;
+  const tableShown = rows ? Math.min(Math.max(tableHeight ?? room.height * 0.55, 160), Math.max(160, room.height - DividerWidth - 320)) : 0;
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    dragging.current = { x: e.clientX, width: editorWidth, now: editorWidth };
+    dragging.current = rows ? { at: e.clientY, size: tableShown, now: tableShown } : { at: e.clientX, size: editorWidth, now: editorWidth };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
     const start = dragging.current;
     if (!start || !split.current) return;
+    if (rows) {
+      const moved = (e.clientY - start.at) * (swap ? -1 : 1);
+      start.now = Math.round(Math.min(Math.max(start.size + moved, 160), Math.max(160, split.current.clientHeight - DividerWidth - 320)));
+      setTableHeight(start.now);
+      return;
+    }
     const room = split.current.clientWidth - TableMin - DividerWidth;
-    start.now = Math.round(Math.min(Math.max(start.width - (e.clientX - start.x), EditorMin), Math.max(EditorMin, room)));
+    const moved = (e.clientX - start.at) * (swap ? -1 : 1);
+    start.now = Math.round(Math.min(Math.max(start.size - moved, EditorMin), Math.max(EditorMin, room)));
     setEditorWidth(start.now);
   };
   const up = () => {
     const ended = dragging.current;
     if (!ended) return;
     dragging.current = null;
-    writeWidth(ended.now);
+    if (rows) writeSize(TableHeightKey, ended.now); else writeWidth(ended.now);
   };
 
-  return (
-    <div ref={split} className="library" style={{ gridTemplateColumns: `minmax(${TableMin}px, 1fr) ${DividerWidth}px ${editorWidth}px` }} data-testid="Library">
+  const beside = `minmax(${TableMin}px, 1fr) ${DividerWidth}px ${editorWidth}px`;
+  const style = layout === 'beside' ? { gridTemplateColumns: swap ? `${editorWidth}px ${DividerWidth}px minmax(${TableMin}px, 1fr)` : beside }
+    : rows ? { gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: swap ? `minmax(0, 1fr) ${DividerWidth}px ${tableShown}px` : `${tableShown}px ${DividerWidth}px minmax(0, 1fr)` }
+      : { gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: 'minmax(0, 1fr)' };
+  const at = model.rows.findIndex(r => r.id === model.selectedId);
+  // 240 B: a click on a row, not on its ▶, or Enter, opens the clip in the whole page.
+  const open = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (turns && target.closest('[data-testid="ClipRow"]') && !target.closest('button')) setClipOpen(true);
+  };
+  const openByKey = (e: ReactKeyboardEvent<HTMLDivElement>) => { if (turns && e.key === 'Enter' && model.selectedId !== null) setClipOpen(true); };
+  // One at a time, the list is drawn again when it comes back, its chosen clip in sight (its rows are measured only while shown).
+  const table = turns && clipOpen ? null : (
+    <div key="table" className="library-turn" onClick={open} onKeyDown={openByKey}>
       {model.view === 'coverage' ? <Coverage model={model} /> : <Table model={model} />}
-      <div className="library-divider" title={t('Clips.Divider')} aria-label={t('Clips.Divider')} role="separator" aria-orientation="vertical"
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="LibraryDivider" data-width={editorWidth}><i /></div>
-      <div className="library-side">
+    </div>
+  );
+  const side = (
+      <div key="side" className={'library-side' + (turns ? ' with-bar' : '')} hidden={turns && !clipOpen}>
+        {turns && (
+          <div className="library-deck-bar" data-testid="LibraryDeckBar">
+            <Button icon="back" onClick={() => setClipOpen(false)} testId="LibraryDeckBack">{t('Clips.Deck.Back')}</Button>
+            <span className="grow small secondary ellipsis" data-testid="LibraryDeckWhere">{tf('Clips.Deck.Where', { n: number(at + 1), count: number(model.rows.length) })}</span>
+            <Button icon="chevronLeft" onClick={() => model.step(-1)} testId="LibraryDeckPrevious">{t('Clips.Deck.Previous')}</Button>
+            <Button onClick={() => model.step(1)} testId="LibraryDeckNext">{t('Clips.Deck.Next')} ›</Button>
+          </div>
+        )}
         <div className="panel library-detail" data-testid="LibraryDetail">
           {model.view === 'coverage' ? <CoveragePanel model={model} />
             : model.draft ? (model.draft.clip.composed
@@ -780,6 +828,17 @@ export function LibraryTab({ model, onShowExtraction, onAdjust }: { model: Libra
         </div>
         {model.view === 'clips' && <CategoryGrid model={model} />}
       </div>
+  );
+  const divider = (
+    <div key="divider" className={'library-divider' + (rows ? ' rows' : '')} title={t(rows ? 'Clips.Divider.Rows' : 'Clips.Divider')}
+      aria-label={t(rows ? 'Clips.Divider.Rows' : 'Clips.Divider')} role="separator"
+      aria-orientation={rows ? 'horizontal' : 'vertical'} hidden={turns}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="LibraryDivider" data-width={editorWidth}><i /></div>
+  );
+
+  return (
+    <div ref={split} className={'library ' + layout} style={style} data-testid="Library" data-layout={layout}>
+      {swap ? [side, divider, table] : [table, divider, side]}
     </div>
   );
 }

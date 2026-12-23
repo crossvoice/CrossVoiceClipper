@@ -140,6 +140,12 @@ For one character only **Keep what you reviewed** applies: their lines are extra
 
 Select **Extract again** to start. Clipper first loads the language model to check that it works; if it cannot load, it says why and nothing is deleted. Progress shows in the [Extraction](Extraction) tab.
 
+## In a narrow or vertical window
+
+In a window taller than wide, such as a monitor turned upright, the table goes on top at the whole width and the editor below it; drag the line between them to give one or the other more height, and Clipper remembers it. When the window is too narrow for the editor beside the table but wider than tall, the list and the clip are shown one at a time: click a clip to open it in the whole page, and **Back to the list**, **Previous** and **Next** take you back or to the clip beside it. In a narrow table, each clip's state shows under its text, and in a low window the whole project page scrolls so the list still shows clips.
+
+**Layout**, at the end of the row of tabs, chooses how the two panels are placed: **By the window**, **Side by side** or **One above the other**, and whether **The list first** or **The clip first**. Clipper remembers it for this page; where they do not fit side by side, they go one above the other.
+
 ## Tips
 
 - An extraction, a reclassification or a composition never changes what you approved, edited or rejected.

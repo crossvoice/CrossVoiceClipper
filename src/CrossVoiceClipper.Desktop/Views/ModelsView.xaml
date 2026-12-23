@@ -159,13 +159,14 @@
           </Style>
         </Border.Style>
         <StackPanel>
-        <Grid>
+        <!-- V3 (243): in a narrow page the card and its memory go under the model's name, the buttons stay on the right. -->
+        <ui:FoldingRow MainColumn="1" FoldBelow="980" KeepRight="0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="250"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <ui:Icon Data="{Binding Icon}" Foreground="{Binding IconBrush}" Size="28" Margin="0,0,14,0" VerticalAlignment="Center"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
             <TextBlock Text="{l:Loc Models.Active.Label}" Style="{StaticResource Clipper.SmallSecondary}"/>
             <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Subhead}" FontSize="17" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="ActiveModelName"/>
-            <TextBlock Text="{Binding Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,0"/>
+            <TextBlock Text="{Binding Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
           </StackPanel>
           <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,30,0">
             <TextBlock Text="{l:Loc Models.Active.Gpu}" Style="{StaticResource Clipper.SmallSecondary}"/>
@@ -188,7 +189,7 @@
             <ui:ErrorTextBlock Message="{Binding Owner.GpuError}" Style="{StaticResource Clipper.ErrorText}" MaxWidth="330" HorizontalAlignment="Left" Margin="0,5,0,0"
                        Visibility="{Binding Owner.GpuError, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="GpuChoiceError"/>
           </StackPanel>
-          <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,24,0">
+          <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,24,0" MinWidth="250">
             <Grid>
               <TextBlock Text="{l:Loc Models.Active.Memory}" Style="{StaticResource Clipper.SmallSecondary}"/>
               <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="{DynamicResource Clipper.SmallSize}" HorizontalAlignment="Right" TextWrapping="NoWrap" AutomationProperties.AutomationId="ActiveModelState"/>
@@ -208,15 +209,15 @@
               <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Refresh}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Banner.Retry}"/></StackPanel>
             </Button>
           </StackPanel>
-        </Grid>
+        </ui:FoldingRow>
         <!-- M1 (202 A, D259): the system memory for what the model has already read, used from its next load. -->
         <Border Style="{StaticResource Clipper.Divider}" Margin="0,14,0,12"/>
-        <Grid AutomationProperties.AutomationId="ExtraMemory">
+        <ui:ReflowRow AutomationProperties.AutomationId="ExtraMemory">
           <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="446"/></Grid.ColumnDefinitions>
           <ui:Icon Data="{x:Static ui:Icons.Memory}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left" Margin="4,0,0,0" VerticalAlignment="Center"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
-            <TextBlock Text="{l:Loc Models.ExtraMemory.Title}" Style="{StaticResource Clipper.Strong}"/>
-            <TextBlock Text="{l:Loc Models.ExtraMemory.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
+            <TextBlock TextWrapping="Wrap" Text="{l:Loc Models.ExtraMemory.Title}" Style="{StaticResource Clipper.Strong}"/>
+            <TextBlock TextWrapping="Wrap" Text="{l:Loc Models.ExtraMemory.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
           </StackPanel>
           <StackPanel Grid.Column="2" Margin="0,0,-6,0" VerticalAlignment="Center">
             <ItemsControl ItemsSource="{Binding Owner.ExtraMemorySteps}" Focusable="False" AutomationProperties.AutomationId="ExtraMemorySteps">
@@ -227,14 +228,14 @@
             </ItemsControl>
             <TextBlock Text="{Binding Owner.ExtraMemoryNote}" Style="{StaticResource Clipper.SmallMuted}" HorizontalAlignment="Right" Margin="0,6,6,0" AutomationProperties.AutomationId="ExtraMemoryNote"/>
           </StackPanel>
-        </Grid>
+        </ui:ReflowRow>
         <!-- D283 (234 B): the assistant's requests to the internet for a search, with the model's other options. -->
         <Border Style="{StaticResource Clipper.Divider}" Margin="0,14,0,12"/>
-        <Grid AutomationProperties.AutomationId="WebRequests">
+        <ui:ReflowRow AutomationProperties.AutomationId="WebRequests">
           <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="446"/></Grid.ColumnDefinitions>
           <ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left" Margin="4,0,0,0" VerticalAlignment="Center"/>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
-            <TextBlock Text="{l:Loc Models.WebRequests.Title}" Style="{StaticResource Clipper.Strong}"/>
+            <TextBlock TextWrapping="Wrap" Text="{l:Loc Models.WebRequests.Title}" Style="{StaticResource Clipper.Strong}"/>
             <TextBlock Text="{l:Loc Models.WebRequests.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
           </StackPanel>
           <StackPanel Grid.Column="2" Margin="0,0,-6,0" VerticalAlignment="Center">
@@ -246,7 +247,7 @@
             </ItemsControl>
             <TextBlock Text="{Binding Owner.WebRequestsNote}" Style="{StaticResource Clipper.SmallMuted}" HorizontalAlignment="Right" Margin="0,6,6,0" AutomationProperties.AutomationId="WebRequestsNote"/>
           </StackPanel>
-        </Grid>
+        </ui:ReflowRow>
         </StackPanel>
       </Border>
 
@@ -257,7 +258,7 @@
       </Grid>
       <ItemsControl ItemsSource="{Binding LlmItems}" Margin="0,0,-16,0" Focusable="False" AutomationProperties.AutomationId="LlmCards">
         <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+          <ItemsPanelTemplate><ui:FitGrid MinItemWidth="330" MaxColumns="3"/></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
       </ItemsControl>
 
@@ -275,7 +276,7 @@
           </Grid>
           <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,12,-14,0" Focusable="False" AutomationProperties.AutomationId="IncludedModels">
             <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+              <ItemsPanelTemplate><ui:FitGrid MinItemWidth="260" MaxColumns="4"/></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
@@ -312,16 +313,17 @@
 
       <!-- The model folder -->
       <Border Style="{StaticResource Clipper.PanelTight}" Padding="14,9" Margin="0,16,0,0">
-        <Grid>
+        <!-- V3 (243): in a narrow page the space used goes under the folder. -->
+        <ui:FoldingRow MainColumn="2" FoldBelow="700">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Accent}" Margin="0,0,10,0" VerticalAlignment="Center"/>
           <TextBlock Grid.Column="1" Text="{l:Loc Models.Storage.Label}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="0,0,10,0" TextWrapping="NoWrap"/>
           <TextBlock Grid.Column="2" Text="{Binding StorageFolder}" ToolTip="{Binding StorageFolder}" FontSize="13" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="ModelsFolder"/>
-          <TextBlock Grid.Column="3" Text="{Binding StorageText}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="16,0" TextWrapping="NoWrap"/>
+          <TextBlock Grid.Column="3" Text="{Binding StorageText}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center" Margin="16,0" TextWrapping="Wrap"/>
           <Button Grid.Column="4" Style="{StaticResource Clipper.Compact}" Command="{Binding OpenFolderCommand}">
             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Common.OpenInExplorer}"/></StackPanel>
           </Button>
-        </Grid>
+        </ui:FoldingRow>
       </Border>
     </StackPanel>
   </ScrollViewer>

@@ -5,7 +5,7 @@
         xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
         xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels"
         xmlns:views="clr-namespace:CrossVoiceClipper.Desktop.Views"
-        Title="{l:Loc App.Title}" Width="1600" Height="900" MinWidth="1180" MinHeight="720"
+        Title="{l:Loc App.Title}" Width="1600" Height="900" MinWidth="720" MinHeight="600"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Clipper.Window}"
         FontFamily="{DynamicResource Clipper.Font}" UseLayoutRounding="True" SnapsToDevicePixels="True"
         AutomationProperties.AutomationId="ClipperMainWindow">
@@ -22,6 +22,10 @@
     <DataTemplate DataType="{x:Type vm:ModelsPageViewModel}"><views:ModelsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CategoriesPageViewModel}"><views:CategoriesView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ExportProfilesPageViewModel}"><views:ExportProfilesView/></DataTemplate>
+    <!-- The vertical window (242): under 1150 the sidebar is a bar of icons, each name in its tooltip. -->
+    <Style x:Key="ShellNav" TargetType="Button" BasedOn="{StaticResource Clipper.NavItem}">
+      <Style.Triggers><DataTrigger Binding="{Binding IsCompactNav}" Value="True"><Setter Property="Padding" Value="16,10"/></DataTrigger></Style.Triggers>
+    </Style>
   </Window.Resources>
 
   <Window.InputBindings>
@@ -58,65 +62,69 @@
 
       <!-- Sidebar and content -->
       <Grid Grid.Row="1" x:Name="Body" SizeChanged="BodyResized">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,1,0" Padding="14,24,14,16">
+        <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="180"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border x:Name="SidebarFrame" Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,1,0" Padding="14,24,14,16">
           <DockPanel>
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,22">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,22" x:Name="Brand">
               <Canvas Width="36" Height="36">
                 <Rectangle Canvas.Left="2" Canvas.Top="7" Width="22" Height="22" RadiusX="5" RadiusY="5" Stroke="{DynamicResource Clipper.Secondary}" StrokeThickness="2"/>
                 <Rectangle Canvas.Left="11" Canvas.Top="3" Width="23" Height="23" RadiusX="5" RadiusY="5" Fill="{DynamicResource Clipper.Accent}"/>
                 <Path Data="M15,15 h2 M18.5,11 v8 M22,8.5 v13 M25.5,12 v6 M29,14 v2" Stroke="{DynamicResource Clipper.Window}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
               </Canvas>
-              <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+              <StackPanel Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}">
                 <TextBlock FontWeight="Bold" FontSize="15" TextWrapping="NoWrap"><Run Text="Cross"/><Run Text="Voice" Foreground="{DynamicResource Clipper.Accent}"/></TextBlock>
                 <TextBlock Text="Clipper" FontSize="10" Foreground="{DynamicResource Clipper.Secondary}" Margin="0,-2,0,0"/>
               </StackPanel>
             </StackPanel>
             <StackPanel DockPanel.Dock="Bottom">
               <!-- S10 (101 A): «Incidencias» opens the diagnostics window, where a report starts; its count is the errors since it was last opened. -->
-              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowDiagnosticsCommand}" ToolTip="{Binding IssuesTooltip}" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="NavIssues">
+              <Button Style="{StaticResource ShellNav}" Command="{Binding ShowDiagnosticsCommand}" ToolTip="{Binding IssuesTooltip}" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="NavIssues">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Issues}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Alert}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /><TextBlock Margin="10,0,0,0" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}" Text="{l:Loc Nav.Issues}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
                   <Border Grid.Column="1" MinWidth="20" Height="18" Padding="6,0" CornerRadius="9" Background="{DynamicResource Clipper.ErrBackground}" BorderBrush="{DynamicResource Clipper.ErrBorder}" BorderThickness="1"
                           VerticalAlignment="Center" Visibility="{Binding IssuesCount, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="NavIssuesCount">
+                    <!-- In the bar of icons the count sits on the icon's corner. -->
+                    <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding IsCompactNav}" Value="True">
+                      <Setter Property="Grid.Column" Value="0"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="VerticalAlignment" Value="Top"/><Setter Property="Margin" Value="9,-9,0,0"/>
+                    </DataTrigger></Style.Triggers></Style></Border.Style>
                     <TextBlock Text="{Binding IssuesCountText}" Foreground="{DynamicResource Clipper.Error}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                 </Grid>
               </Button>
-              <TextBlock Text="{l:Loc Brand.Tagline}" Style="{StaticResource Clipper.SmallSecondary}" Margin="6,12,0,0" LineHeight="16"/>
+              <TextBlock Text="{l:Loc Brand.Tagline}" Style="{StaticResource Clipper.SmallSecondary}" Margin="6,12,0,0" LineHeight="16" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}"/>
             </StackPanel>
             <StackPanel>
               <!-- N1 (D208): a project starts from a template, so Categories comes before Projects. -->
-              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowCategoriesCommand}" ui:Nav.Selected="{Binding IsCategoriesSection}" AutomationProperties.AutomationId="NavCategories">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Tag}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Categories}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+              <Button Style="{StaticResource ShellNav}" Command="{Binding ShowCategoriesCommand}" ToolTip="{l:Loc Nav.Categories}" ui:Nav.Selected="{Binding IsCategoriesSection}" AutomationProperties.AutomationId="NavCategories">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Tag}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /><TextBlock Margin="10,0,0,0" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}" Text="{l:Loc Nav.Categories}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
-              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowProjectsCommand}" ui:Nav.Selected="{Binding IsProjectsSection}" AutomationProperties.AutomationId="NavProjects">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Grid}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Projects}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+              <Button Style="{StaticResource ShellNav}" Command="{Binding ShowProjectsCommand}" ToolTip="{l:Loc Nav.Projects}" ui:Nav.Selected="{Binding IsProjectsSection}" AutomationProperties.AutomationId="NavProjects">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Grid}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /><TextBlock Margin="10,0,0,0" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}" Text="{l:Loc Nav.Projects}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
               <!-- While the models download: its percentage, a thin bar and a tooltip (22 B2). -->
-              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowModelsCommand}" ui:Nav.Selected="{Binding IsModelsSection}" HorizontalContentAlignment="Stretch"
+              <Button Style="{StaticResource ShellNav}" Command="{Binding ShowModelsCommand}" ui:Nav.Selected="{Binding IsModelsSection}" HorizontalContentAlignment="Stretch"
                       ToolTip="{Binding ModelsNavTooltip}" AutomationProperties.AutomationId="NavModels">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Chip}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Models}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Chip}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /><TextBlock Margin="10,0,0,0" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}" Text="{l:Loc Nav.Models}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
                   <TextBlock Grid.Column="1" Text="{Binding Models.NavPercentText}" Foreground="{DynamicResource Clipper.Accent}" FontSize="{DynamicResource Clipper.SmallSize}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="NoWrap"
-                             Visibility="{Binding ShowModelsProgress, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="NavModelsProgress"/>
+                             Visibility="{Binding ShowModelsPercent, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="NavModelsProgress"/>
                   <ProgressBar Grid.ColumnSpan="2" Style="{StaticResource Clipper.MiniBar}" Value="{Binding Models.Percent, Mode=OneWay}" Maximum="100" VerticalAlignment="Bottom" Margin="0,0,0,-7"
                                Visibility="{Binding ShowModelsProgress, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                 </Grid>
               </Button>
-              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowExportsCommand}" ui:Nav.Selected="{Binding IsExportsSection}" AutomationProperties.AutomationId="NavExports">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Export}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Exports}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+              <Button Style="{StaticResource ShellNav}" Command="{Binding ShowExportsCommand}" ToolTip="{l:Loc Nav.Exports}" ui:Nav.Selected="{Binding IsExportsSection}" AutomationProperties.AutomationId="NavExports">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Export}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /><TextBlock Margin="10,0,0,0" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}" Text="{l:Loc Nav.Exports}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
-              <Button Style="{StaticResource Clipper.NavItem}" Command="{Binding ShowSettingsCommand}" ui:Nav.Selected="{Binding IsSettingsSection}" AutomationProperties.AutomationId="NavSettings">
-                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Sliders}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,10,0"/><TextBlock Text="{l:Loc Nav.Settings}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
+              <Button Style="{StaticResource ShellNav}" Command="{Binding ShowSettingsCommand}" ToolTip="{l:Loc Nav.Settings}" ui:Nav.Selected="{Binding IsSettingsSection}" AutomationProperties.AutomationId="NavSettings">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Sliders}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" /><TextBlock Margin="10,0,0,0" Visibility="{Binding IsCompactNav, Converter={x:Static ui:Converters.FalseToVisible}}" Text="{l:Loc Nav.Settings}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel>
               </Button>
             </StackPanel>
           </DockPanel>
         </Border>
 
-        <Grid Grid.Column="1" Margin="38,26,32,18">
+        <Grid Grid.Column="1" Margin="38,26,32,18" x:Name="PageArea">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <!-- Global banner: the Host is unreachable, or an action outside a dialog failed (16 A). -->
           <Border Style="{StaticResource Clipper.Banner}" Margin="0,0,0,16" DataContext="{Binding Banner}"
@@ -150,7 +158,7 @@
       <!-- Footer with tips -->
       <Border Grid.Row="2" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,1,0,0">
         <Grid>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" x:Name="FooterTip">
             <TextBlock Text="{l:Loc Footer.Tip}" Style="{StaticResource Clipper.Small}" FontWeight="SemiBold" Margin="0,0,6,0"/>
             <ui:Icon Data="{x:Static ui:Icons.Bulb}" Foreground="{DynamicResource Clipper.Active}" Size="13" Margin="0,0,6,0"/>
             <TextBlock Text="{Binding TipText}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="NoWrap"/>

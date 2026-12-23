@@ -98,20 +98,20 @@ export function FirstStart() {
   const facts = result ? libraryFacts(result) : null;
   return (
     <div className="center-fill" data-testid="FirstStart">
-      <div className="panel" style={{ width: 1000, padding: '30px 34px' }}>
+      <div className="panel fs-panel" style={{ width: '100%', maxWidth: 1000, padding: '30px 34px' }}>
         <div className="spread">
           <div className="eyebrow accent">{t('FirstStart.Eyebrow')}</div>
           <div className="progress-steps"><i className="on" /><i /><i /></div>
         </div>
         <h1 className="welcome-title">{t('FirstStart.Title')}</h1>
         <p className="subtitle">{t('FirstStart.Subtitle')}</p>
-        <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '20px 28px', marginTop: 26, alignItems: 'start' }}>
+        <div className="fs-grid" style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '20px 28px', marginTop: 26, alignItems: 'start' }}>
           <div className="row" style={{ alignItems: 'flex-start' }}>
             <Icon name="globe" size={22} color="var(--accent)" />
             <div style={{ width: 240 }}><div className="subhead">{t('Settings.Language.Title')}</div><div className="small secondary" style={{ marginTop: 4 }}>{t('Settings.Language.Text')}</div></div>
           </div>
           <div>
-            <div className="lang" style={{ width: 380 }}>
+            <div className="lang" style={{ width: 380, maxWidth: '100%' }}>
               <img src={`/flags/${Languages.find(l => l.code === choice.language)!.flag}.png`} alt="" />
               <select className="field" value={choice.language} onChange={e => chooseLanguage(e.target.value as Language)} aria-label={t('Settings.Language.Title')} data-testid="FirstStartLanguage">
                 {Languages.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}

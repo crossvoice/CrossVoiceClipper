@@ -140,6 +140,12 @@ Para un solo personaje solo vale **Conservar lo que revisaste**: sus frases se v
 
 Pulsa **Volver a extraer** para empezar. Clipper primero carga el modelo de lenguaje para comprobar que funciona; si no se puede cargar, te dice por qué y no se borra nada. El avance se ve en la pestaña [Extracción](Extraccion).
 
+## En una ventana estrecha o vertical
+
+En una ventana más alta que ancha, como un monitor girado, la tabla va arriba a todo el ancho y el editor debajo; arrastra la línea entre los dos para dar más alto a uno u otro, y Clipper lo recuerda. Si la ventana es demasiado estrecha para tener el editor al lado pero más ancha que alta, la lista y el clip se ven de uno en uno: pulsa un clip para abrirlo en toda la página, y **Volver a la lista**, **Anterior** y **Siguiente** te llevan de vuelta o al clip de al lado. En una tabla estrecha, el estado de cada clip aparece bajo su texto, y en una ventana baja la página del proyecto entera se desplaza para que la lista siga enseñando clips.
+
+**Colocación**, al final de la fila de pestañas, elige cómo se colocan los dos paneles: **Según la ventana**, **Una al lado de otra** o **Una encima de otra**, y si va **La lista primero** o **El clip primero**. Clipper lo recuerda para esta página; donde no caben uno al lado del otro, van uno encima del otro.
+
 ## Consejos
 
 - Una extracción, una reclasificación o una composición nunca cambia lo que aprobaste, editaste o rechazaste.

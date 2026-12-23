@@ -3,7 +3,8 @@
 // selected entry, with the character's meter pinned at the foot outside what scrolls; the 51 sheet's banners. The samples play in the
 // browser from pieces the Host decodes exactly (D89), from a little before to a little after the phrase with a short fade (D94).
 // Rows are kept by key, so an open name field, a focus or a slider being moved stay when another tab answers.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { layoutFor, readSize, useArrangement, useRoom, VoicesBeside, writeSize } from '../arrange';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
 import { PcmPlayer } from '../audio';
@@ -62,6 +63,12 @@ function defaultSelection(data: ProjectVoicesDto): Selection {
   return { kind: 'pool', id: PoolId };
 }
 
+const ListHeightKey = 'clipper.voicesListHeight';
+/** The characters' column, the gap, and what the samples need beside it: the phrases' 320, the video's least and the panel. */
+const ListWidth = 330, Gap = 18, EntryWidth = 230;
+/** The least the characters and the samples are given one above the other; under their sum the page scrolls. */
+const ListLeast = 150, PanelLeast = 420;
+
 export function VoicesTab({ projectId, voices, onShowSources }: { projectId: string; voices: ProjectVoices; onShowSources: () => void }) {
   useLanguage();
   const shell = useShell();
@@ -76,6 +83,13 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   const [origins, setOrigins] = useState<Record<string, string>>({});
   // D278 (226): a possible new character just named, with «Deshacer».
   const [notice, setNotice] = useState<{ voiceId: string; text: string } | null>(null);
+  // The vertical window (244 B): the characters beside the samples while both fit, above them in a page taller than wide, or as «Colocación»
+  // says; one above the other, the line between them is dragged up and down and kept.
+  const box = useRef<HTMLDivElement>(null);
+  const arrange = useArrangement('voices');
+  const room = useRoom(box, [voices.data !== null]);
+  const [listHeight, setListHeight] = useState(() => readSize(ListHeightKey, null, 100));
+  const dragging = useRef<{ at: number; size: number; now: number } | null>(null);
 
   // ------------------------------------------------------------------ playback (D89, D94)
   const player = useRef<PcmPlayer | null>(null);
@@ -267,9 +281,42 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   };
 
   const isQuestion = current.kind === 'question' || current.kind === 'newVoice';
+  const layout = room.width === 0 ? 'beside' : layoutFor(arrange, room.width, room.height, room.width >= VoicesBeside);
+  const swap = arrange.secondFirst;
+  // What the characters need above the samples, at most 45 % of the page, unless the line was left elsewhere.
+  const perRow = Math.min(Math.max(Math.floor((room.width - 16) / EntryWidth), 1), 4);
+  const pending = 1 + (data.newVoices ?? []).length + data.questions.length;
+  const needed = 56 + 2 * 28 + 68 * (Math.ceil(data.voices.length / perRow) + Math.ceil(pending / perRow)) + 12;
+  // A page too low for both scrolls: the characters at what they need up to 300, the samples at the least they are used at.
+  const low = layout === 'stacked' && room.height < ListLeast + Gap + PanelLeast;
+  const list = low ? Math.min(Math.max(listHeight ?? Math.min(needed, 300), ListLeast), 400)
+    : Math.min(Math.max(listHeight ?? Math.min(needed, room.height * 0.45), ListLeast), Math.max(ListLeast, room.height - Gap - PanelLeast));
+  const samples = low ? `${PanelLeast}px` : 'minmax(0, 1fr)';
+  const style = layout === 'beside' ? { gridTemplateColumns: swap ? `minmax(0, 1fr) ${ListWidth}px` : `${ListWidth}px minmax(0, 1fr)` }
+    : { gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: swap ? `${samples} ${Gap}px ${list}px` : `${list}px ${Gap}px ${samples}`, gap: 0, overflowY: low ? 'auto' as const : undefined };
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    dragging.current = { at: e.clientY, size: list, now: list };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const start = dragging.current;
+    if (!start) return;
+    start.now = Math.round(Math.min(Math.max(start.size + (e.clientY - start.at) * (swap ? -1 : 1), ListLeast), low ? 400 : Math.max(ListLeast, room.height - Gap - PanelLeast)));
+    setListHeight(start.now);
+  };
+  const up = () => {
+    const ended = dragging.current;
+    if (!ended) return;
+    dragging.current = null;
+    writeSize(ListHeightKey, ended.now);
+  };
   return (
-    <div className="voices" data-testid="VoicesTab">
-      <div className="panel voices-list" data-testid="VoicesList">
+    <div ref={box} className={'voices ' + layout} style={style} data-testid="VoicesTab" data-layout={layout} data-low={low}>
+      <div className="library-divider rows" title={t('Voices.Divider')} aria-label={t('Voices.Divider')} role="separator" aria-orientation="horizontal" hidden={layout === 'beside'} style={{ order: 1 }}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="VoicesDivider"><i /></div>
+      <div className="panel voices-list" style={{ order: swap ? 2 : 0 }} data-testid="VoicesList">
         <div className="spread" style={{ padding: '16px 16px 4px 20px' }}>
           <div className="section-title">{t('Voices.Title')}</div>
           <Button kind="compact" icon="plus" onClick={() => setDialog({ rename: null })} testId="AddCharacter">{t('Voices.Add')}</Button>
@@ -290,7 +337,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
         </div>
       </div>
 
-      <div className={'panel voices-panel' + (isQuestion ? ' question' : '')} data-testid="VoicesPanel">
+      <div className={'panel voices-panel' + (isQuestion ? ' question' : '')} style={{ order: swap ? 0 : 2 }} data-testid="VoicesPanel">
         {(!data.modelsReady || data.restartedItem !== null || notice !== null) && (
           <div className="stack" style={{ gap: 4, padding: '18px 24px 0 22px' }}>
             {notice !== null && (

@@ -2,7 +2,9 @@
 // selected template's categories as chips across the whole width, in one list (D74), with a search, and below them the selected
 // category's editor, its fields on the left and the suggestions (a category without a definition) or its examples on the right.
 // The logic is model.ts, the Desktop's view models one to one.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { layoutFor, useArrangement, useRoom } from '../arrange';
+import { ArrangeMenu } from '../arrangeMenu';
 import { useShell } from '../App';
 import { Banner, Button, Pill } from '../components';
 import { useConfirm } from '../confirm';
@@ -22,6 +24,9 @@ function templateMeta(x: TemplateSummaryDto) {
   const projects = x.projectCount === 0 ? t('Templates.Meta.NoProjects') : plural('Templates.Meta.Projects', x.projectCount);
   return tf('Templates.Meta', { categories, projects });
 }
+
+/** The templates' column and what the category beside it needs. */
+const TemplatesWidth = 250, CategoryLeast = 560;
 
 export function Categories() {
   const lang = useLanguage();
@@ -50,6 +55,14 @@ export function Categories() {
   const detail = model.detail;
   const editor = model.editor;
   const update = detail?.summary.builtInUpdate ?? null;
+  // V3 (243): the templates beside the category while both fit; above it, in a short list, otherwise or as «Colocación» says.
+  const grid = useRef<HTMLDivElement>(null);
+  const arrange = useArrangement('categories');
+  const room = useRoom(grid);
+  const layout = room.width === 0 ? 'beside' : layoutFor(arrange, room.width, room.height, room.width >= TemplatesWidth + 16 + CategoryLeast);
+  const swap = arrange.secondFirst;
+  const gridStyle = layout === 'beside' ? { gridTemplateColumns: swap ? `minmax(0, 1fr) ${TemplatesWidth}px` : `${TemplatesWidth}px minmax(0, 1fr)` }
+    : { gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: swap ? 'auto auto' : 'auto minmax(0, 1fr)' };
   return (
     <div className="page" data-testid="CategoriesPage">
       <div className="spread" style={{ alignItems: 'flex-start' }}>
@@ -58,7 +71,10 @@ export function Categories() {
           <h1 className="page-title">{t('Templates.Title')}</h1>
           <p className="subtitle">{t('Templates.Subtitle')}</p>
         </div>
-        <div style={{ marginTop: 20 }}><Button kind="primary" icon="plus" onClick={() => setDialog({ kind: 'new', copyFrom: null })} testId="NewTemplate">{t('Templates.New')}</Button></div>
+        <div className="row" style={{ marginTop: 20, gap: 8 }}>
+          <ArrangeMenu page="categories" />
+          <Button kind="primary" icon="plus" onClick={() => setDialog({ kind: 'new', copyFrom: null })} testId="NewTemplate">{t('Templates.New')}</Button>
+        </div>
       </div>
       {/* 131 A (N1, D208): while there is no project (every project uses one template, so none is counted), a strip says to start here
           and leads to the first project with the selected template; it goes away with the first project. */}
@@ -69,8 +85,8 @@ export function Categories() {
           <Button kind="primary" icon="arrow" onClick={() => shell.showProjectsWith(model.selectedId)} testId="CreateFirstProjectFromTemplate">{t('Templates.Welcome.Create')}</Button>
         </div>
       )}
-      <div className="cat-grid">
-        <div className="panel cat-templates">
+      <div ref={grid} className={'cat-grid ' + layout + (swap ? ' swap' : '')} style={gridStyle} data-testid="CategoriesSplit" data-layout={layout}>
+        <div className="panel cat-templates" data-testid="TemplatesPanel">
           <div className="subhead" style={{ margin: '0 0 10px 4px' }}>{t('Templates.List')}</div>
           <div className="stack" style={{ gap: 4, overflow: 'auto', minHeight: 0, flex: 1 }} role="listbox" aria-label={t('Templates.List')} data-testid="TemplateList">
             {model.templates.map(x => (

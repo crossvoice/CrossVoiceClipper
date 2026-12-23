@@ -76,6 +76,8 @@ static class Program
         var m62 = args.Contains("--m62");
         // M7.3 (D276, D277): «--m73» renders 222 A, the assistant looking at my project by itself; it takes «--es» or «--en» too.
         var m73 = args.Contains("--m73");
+        // The vertical-screen audit: «--narrow» lays out every page at decreasing widths and lists what is cut; it takes «--es» or «--en» too.
+        var narrow = args.Contains("--narrow");
         string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English] : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
@@ -108,6 +110,7 @@ static class Program
                 else if (m73) code = await new Renderer(output).RunAssistantAsync(languages, looks: true);
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);
                 else if (libraryOrder) code = await new Renderer(output).RunLibraryOrderAsync();
+                else if (narrow) code = await new Renderer(output).RunNarrowAsync(languages, shellOnly: args.Contains("--shell"));
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output).RunAsync();
             }

@@ -178,3 +178,33 @@ data folder of its own. It takes `--es` or `--en`:
 ```powershell
 $env:CROSSVOICE_CLIPPER_DATA = ".local\m8\render-data"; tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\m8\ui --m8
 ```
+
+The vertical-window audit adds `--narrow` (`NarrowRender.cs`), in Spanish and English: every main page and project tab (S4's sources and voices,
+S5's extraction running, M4's Library) and the assistant open over the Library, laid out from 1600 down to 500 in steps of 10. For each page it
+writes in `narrow.md` the narrowest window in which nothing more is cut than at 1600 (an element laid out narrower than it needs, which WPF clips),
+what is cut first, and what is cut or ends in «…» at 1180 and 870; it shoots each page at 1600 × 900, 1180 × 1900 and 870 × 1900. It changes
+nothing in the Desktop. It takes `--es` or `--en`:
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\vertical-20261222\desktop --narrow
+```
+
+V1 of the vertical window (Technical Architecture §43) checks the shell first, at 1600 × 900, 1280 × 900, 1080 × 2512, 800 × 900 and 720 × 600:
+the sidebar's step, each name in its tooltip, the footer's tip only from 1000, nothing cut in the sidebar, the project's header or its tabs, every
+tab shown or in «Más» (which says the chosen tab's name when it holds it), and the assistant beside Voces but over the Library at 1600. Its
+problems make the run fail. `--shell` runs only those checks, without the page-by-page measure:
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\vertical-20261222\v1-desktop --narrow --shell
+```
+
+V2 adds the pages with two panels at the same sizes: the Library side by side, one above the other or one at a time (a clip opened in the
+whole page, «Siguiente», «Volver a la lista»), its filters in two rows and a narrow table; Voces with the characters above; Exportación in one
+column with what will be generated and the buttons under the choices and the Overlay page's cells at their own height; «Colocación»'s
+choices and order on each; and, at 600 high, the project's page that scrolls as a whole while the Library's list and Voces' samples keep
+their room. It uses a throwaway data folder when `CROSSVOICE_CLIPPER_DATA` is not set.
+
+V3 adds every other page, project tab and state (Categorías, Proyectos, Modelos, the export profiles, Ajustes, Resumen, Fuentes with and
+without a file open, a character in Voces, Extracción before it starts and running, «Cobertura», the Compositor, the project's settings and
+the first start) at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600, each failing on any cut that is not already there at 1600, and the
+licences drawn at a monitor turned upright's width less the dialogs' margin, with their two lists one above the other.

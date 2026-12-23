@@ -45,16 +45,25 @@
   </UserControl.Resources>
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <Grid>
+    <!-- V3 (243): the buttons under the title when they do not fit beside it. -->
+    <ui:ReflowRow TextColumn="0" TextLeast="420" UnderGap="12">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel>
         <TextBlock Text="{l:Loc Templates.Eyebrow}" Style="{StaticResource Clipper.Eyebrow}"/>
         <TextBlock Text="{l:Loc Templates.Title}" Style="{StaticResource Clipper.PageTitle}"/>
         <TextBlock Text="{l:Loc Templates.Subtitle}" Style="{StaticResource Clipper.Subtitle}"/>
       </StackPanel>
-      <Button Style="{StaticResource Clipper.Primary}" Command="{Binding NewTemplateCommand}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,0,0" AutomationProperties.AutomationId="NewTemplate">
+      <!-- V3 (243): «Colocación» beside «Nueva plantilla». -->
+      <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,20,0,0">
+      <Button x:Name="ArrangeButton" Style="{StaticResource Clipper.Compact}" Click="ShowArrange" VerticalAlignment="Center" Margin="0,0,8,0"
+              ToolTip="{l:Loc Arrange.Title}" AutomationProperties.Name="{l:Loc Arrange.Title}" AutomationProperties.AutomationId="CategoriesArrange">
+        <ui:Icon Data="{x:Static ui:Icons.Panels}"/>
+      </Button>
+      <Button x:Name="NewTemplateButton" Style="{StaticResource Clipper.Primary}" Command="{Binding NewTemplateCommand}" AutomationProperties.AutomationId="NewTemplate">
         <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Plus}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Templates.New}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/></StackPanel>
       </Button>
-    </Grid>
+      </StackPanel>
+    </ui:ReflowRow>
 
     <!-- 131 A (N1, D208): while there is no project, a strip says to start here and leads to the first project with the
          selected template; it goes away with the first project. -->
@@ -70,8 +79,8 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="2" Margin="0,18,0,0">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <!-- V3 (243): the templates beside the category while both fit; above it, in a short list, otherwise or as «Colocación» says. -->
+    <ui:PanelSplit Grid.Row="2" Margin="0,18,0,0" Arrangement="{x:Static vm:PanelArrangement.Categories}" FirstWidth="250" RestLeast="560" StackedFill="2" StackedMost="200" AutomationProperties.AutomationId="CategoriesSplit">
 
       <!-- Templates -->
       <Border Style="{StaticResource Clipper.Panel}" Padding="14,16">
@@ -150,7 +159,7 @@
             </Border>
 
             <!-- Search, count and «+ Añadir categoría», as in the prototype. -->
-            <Grid Margin="0,14,0,4">
+            <ui:ReflowRow Margin="0,14,0,4" TextColumn="0" TextLeast="220">
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <Grid>
                 <TextBox Text="{Binding CategoryQuery, UpdateSourceTrigger=PropertyChanged}" ui:Hint.Text="{l:Loc Templates.Categories.Search}" Padding="32,0,34,0" MinHeight="36" BorderBrush="{DynamicResource Clipper.Border}" AutomationProperties.AutomationId="SearchCategories"/>
@@ -164,7 +173,7 @@
               <Button Grid.Column="2" Style="{StaticResource Clipper.Compact}" Command="{Binding AddCategoryCommand}" AutomationProperties.AutomationId="AddCategory">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Plus}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Templates.AddCategory}"/></StackPanel>
               </Button>
-            </Grid>
+            </ui:ReflowRow>
 
             <ScrollViewer MaxHeight="232" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
               <StackPanel>
@@ -215,8 +224,8 @@
                 </StackPanel>
               </Grid>
 
-              <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <!-- V3 (243): the two halves one under the other in a narrow page. -->
+              <ui:PanelSplit RestLeast="660" Gap="28" AutomationProperties.AutomationId="CategoryEditorSplit">
 
                   <!-- Left: what the category is and looks for. -->
                   <StackPanel>
@@ -289,7 +298,7 @@
                     </ScrollViewer>
                     <TextBlock Text="{Binding SuggestionStatus}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,6,0,0"/>
                   </StackPanel>
-              </Grid>
+              </ui:PanelSplit>
             </DockPanel>
           </Grid>
         </Border>
@@ -303,6 +312,6 @@
           </Border>
         </StackPanel>
       </Grid>
-    </Grid>
+    </ui:PanelSplit>
   </Grid>
 </UserControl>

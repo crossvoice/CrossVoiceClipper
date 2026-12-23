@@ -4,8 +4,10 @@
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui">
   <!-- Screen 11 A: first start, step 1 of 3. Step 2 is the model download (22 B, FirstStartModelsView), step 3 the templates (132 B, N1). -->
+  <!-- V3 (243): the block takes the window's width up to 1000; its two columns one above the other in a narrow one; it scrolls in a low one. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
   <Grid>
-    <Border Style="{StaticResource Clipper.Panel}" Width="1000" Padding="34,30" VerticalAlignment="Center" HorizontalAlignment="Center">
+    <Border Style="{StaticResource Clipper.Panel}" MaxWidth="1000" Padding="34,30" VerticalAlignment="Center" HorizontalAlignment="Center">
       <StackPanel>
         <Grid>
           <TextBlock Text="{l:Loc FirstStart.Eyebrow}" Style="{StaticResource Clipper.EyebrowAccent}"/>
@@ -18,9 +20,8 @@
         <TextBlock Text="{l:Loc FirstStart.Title}" FontSize="{DynamicResource Clipper.WelcomeTitleSize}" FontWeight="Bold" Margin="0,8,0,6"/>
         <TextBlock Text="{l:Loc FirstStart.Subtitle}" Style="{StaticResource Clipper.Subtitle}"/>
 
-        <Grid Margin="0,26,0,0">
+        <ui:ReflowRow Margin="0,26,0,0" TextColumn="0" UnderBelow="700">
           <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,28,0">
             <ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.Accent}" Size="22" VerticalAlignment="Top" Margin="0,0,10,0"/>
             <StackPanel Width="240">
@@ -29,20 +30,24 @@
             </StackPanel>
           </StackPanel>
           <StackPanel Grid.Column="1">
-            <ComboBox Width="380" HorizontalAlignment="Left" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ItemTemplate="{StaticResource Clipper.LanguageItem}" AutomationProperties.AutomationId="FirstStartLanguage"/>
+            <ComboBox MaxWidth="380" HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ItemTemplate="{StaticResource Clipper.LanguageItem}" AutomationProperties.AutomationId="FirstStartLanguage"/>
             <TextBlock Text="{l:Loc FirstStart.Language.Hint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,6,0,0"/>
           </StackPanel>
 
-          <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Clipper.Divider}" Margin="0,20"/>
+        </ui:ReflowRow>
 
-          <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,28,0">
+        <Border Style="{StaticResource Clipper.Divider}" Margin="0,20"/>
+
+        <ui:ReflowRow TextColumn="0" UnderBelow="700">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,28,0">
             <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Accent}" Size="22" VerticalAlignment="Top" Margin="0,0,10,0"/>
             <StackPanel Width="240">
               <TextBlock Text="{l:Loc FirstStart.Library.Title}" Style="{StaticResource Clipper.Subhead}"/>
               <TextBlock Text="{l:Loc FirstStart.Library.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,4,0,0"/>
             </StackPanel>
           </StackPanel>
-          <StackPanel Grid.Row="2" Grid.Column="1">
+          <StackPanel Grid.Column="1">
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <TextBox Text="{Binding LibraryPath, UpdateSourceTrigger=PropertyChanged}" PreviewTextInput="PathTyped" Margin="0,0,10,0" AutomationProperties.AutomationId="FirstStartLibrary"/>
@@ -61,7 +66,7 @@
             </Border>
             <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" Margin="0,10,0,0" Visibility="{Binding Error, Converter={x:Static ui:Converters.NotEmptyToVisible}}"/>
           </StackPanel>
-        </Grid>
+        </ui:ReflowRow>
 
         <Grid Margin="0,26,0,0">
           <TextBlock Text="{l:Loc FirstStart.NextStep}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center"/>
@@ -72,4 +77,5 @@
       </StackPanel>
     </Border>
   </Grid>
+  </ScrollViewer>
 </UserControl>

@@ -50,7 +50,7 @@ export function FirstStartTemplates() {
         <h1 className="welcome-title">{t('FirstStart.Templates.Title')}</h1>
         <p className="subtitle">{t('FirstStart.Templates.Subtitle')}</p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 20 }} data-testid="TemplateCards">
+        <div className="fs-cards" style={{ display: 'grid', gap: 12, marginTop: 20 }} data-testid="TemplateCards">
           {cards.map(card => (
             <button type="button" key={card.template.id} className={'radio' + (chosen === card.template.id ? ' on' : '')} onClick={() => setChosen(card.template.id)}
               aria-pressed={chosen === card.template.id} data-testid={'TemplateCard_' + card.template.id}>

@@ -31,6 +31,12 @@ public sealed class ProjectItem(ProjectDto dto, CoverImages? covers = null) : Ob
     public string Clips => Dto.ClipCount.ToString("N0", Loc.Instance.Culture);
     // S5: pending clips wait in the Library, where they are reviewed (D106).
     public string Review => Dto.PendingCount > 0 ? Dto.PendingCount.ToString("N0", Loc.Instance.Culture) : "—";
+    /// <summary>V3 (243): the figures in words, under the name and its sources when the table is a list of rows.</summary>
+    public string Figures => string.Join(" · ", new[]
+    {
+        Loc.Plural("Projects.Row.Voices", Dto.VoiceCount), Loc.Plural("Projects.Row.Clips", Dto.ClipCount),
+        Dto.PendingCount > 0 ? Loc.Plural("Projects.Row.Review", Dto.PendingCount) : null,
+    }.OfType<string>());
     public string Activity => Display.Relative(Dto.OpenedUtc ?? Dto.CreatedUtc);
     public string Created => Display.DateAndTime(Dto.CreatedUtc);
     public string Opened => Dto.OpenedUtc is { } opened ? Display.DateAndTime(opened) : Loc.Text("Detail.NeverOpened");

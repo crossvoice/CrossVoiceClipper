@@ -21,11 +21,14 @@
       <TextBlock Text="{l:Loc Settings.Eyebrow}" Style="{StaticResource Clipper.Eyebrow}"/>
       <TextBlock Text="{l:Loc Settings.Title}" Style="{StaticResource Clipper.PageTitle}"/>
       <TextBlock Text="{l:Loc Settings.Subtitle}" Style="{StaticResource Clipper.Subtitle}"/>
-      <StackPanel MaxWidth="980" HorizontalAlignment="Left" Width="980" Margin="0,6,0,0">
+      <!-- V3 (243): no set width; in a narrow page each control goes under its text. -->
+      <Grid Margin="0,6,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="980"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel>
 
         <TextBlock Text="{l:Loc Settings.Group.General}" Style="{StaticResource Group}"/>
         <Border Style="{StaticResource Clipper.Panel}" Padding="0">
-          <Grid Style="{StaticResource SettingRow}">
+          <ui:ReflowRow Style="{StaticResource SettingRow}">
             <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -33,14 +36,14 @@
               <TextBlock Text="{l:Loc Settings.Language.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
             </StackPanel>
             <ComboBox Grid.Column="2" Width="240" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ItemTemplate="{StaticResource Clipper.LanguageItem}" AutomationProperties.AutomationId="SettingsLanguage"/>
-          </Grid>
+          </ui:ReflowRow>
         </Border>
 
         <!-- S2 (screen 35 B, D69, D70): processing defaults shared by every project. -->
         <TextBlock Text="{l:Loc Settings.Group.Processing}" Style="{StaticResource Group}"/>
         <Border Style="{StaticResource Clipper.Panel}" Padding="0">
           <StackPanel>
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Volume}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -48,10 +51,10 @@
                 <TextBlock Text="{l:Loc Settings.Noise.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
               </StackPanel>
               <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding NoiseReduction}" Content="{Binding NoiseReductionState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsNoiseReduction"/>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
             <!-- D251 (180 A1): one loudness for the clips, next to noise reduction and on by default. -->
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Level}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
@@ -59,10 +62,10 @@
                 <TextBlock Text="{l:Loc Settings.Level.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
               </StackPanel>
               <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding LevelVolume}" Content="{Binding LevelVolumeState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsLevelVolume"/>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
             <!-- N2 (161 A, D212): automatic composition, next to noise reduction and off by default. -->
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Puzzle}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
@@ -70,11 +73,11 @@
                 <TextBlock Text="{l:Loc Settings.Composition.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
               </StackPanel>
               <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding Composition}" Content="{Binding CompositionState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsComposition"/>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
             <!-- D219: how many composed lines at most per character and category (at least 3); dimmed and locked while automatic
                  composition is off. -->
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Tag}" Size="20" HorizontalAlignment="Left">
                 <ui:Icon.Style>
@@ -112,9 +115,9 @@
               </StackPanel>
               <TextBox Grid.Column="2" Width="110" MinHeight="36" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding PerCategoryText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Composition}"
                        ui:Hint.Invalid="{Binding HasPerCategoryError}" AutomationProperties.Name="{l:Loc Settings.CompositionPerCategory.Title}" AutomationProperties.AutomationId="SettingsPerCategory"/>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="540"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Voice}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="0,0,24,0">
@@ -142,9 +145,9 @@
                   <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding MarginText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13" Margin="0,8,0,0"/>
                 </Grid>
               </StackPanel>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="540"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Clock}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
@@ -159,14 +162,14 @@
                 </Grid>
                 <Slider Style="{StaticResource Clipper.Slider}" Minimum="2" Maximum="30" SmallChange="1" LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ClipSeconds}" Margin="0,4,0,0" AutomationProperties.AutomationId="SettingsClipSeconds"/>
               </StackPanel>
-            </Grid>
+            </ui:ReflowRow>
           </StackPanel>
         </Border>
 
         <TextBlock Text="{l:Loc Settings.Group.Library}" Style="{StaticResource Group}"/>
         <Border Style="{StaticResource Clipper.Panel}" Padding="0">
           <StackPanel>
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Folder}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -176,9 +179,9 @@
               <Button Grid.Column="2" Command="{Binding ChangeLibraryCommand}" AutomationProperties.AutomationId="ChangeLibrary">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Folder}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Settings.Library.Change}"/></StackPanel>
               </Button>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Drive}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -188,10 +191,10 @@
               <Button Grid.Column="2" Command="{Binding OpenLibraryCommand}">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Common.OpenInExplorer}"/></StackPanel>
               </Button>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
             <!-- S8 (D117, sheet 83 case 7): the export folder, with a folder per project and per profile inside. -->
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Export}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -207,14 +210,14 @@
                   <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Folder}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Settings.Exports.Change}"/></StackPanel>
                 </Button>
               </StackPanel>
-            </Grid>
+            </ui:ReflowRow>
           </StackPanel>
         </Border>
 
         <TextBlock Text="{l:Loc Settings.Group.Help}" Style="{StaticResource Group}"/>
         <Border Style="{StaticResource Clipper.Panel}" Padding="0">
           <StackPanel>
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Report}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -224,9 +227,9 @@
               <Button Grid.Column="2" Command="{Binding OpenDiagnosticsCommand}" AutomationProperties.AutomationId="OpenDiagnostics">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Settings.Diagnostics.Open}"/></StackPanel>
               </Button>
-            </Grid>
+            </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
-            <Grid Style="{StaticResource SettingRow}">
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <ui:Icon Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -234,10 +237,11 @@
                 <TextBlock Text="{l:Loc Settings.Licenses.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
               </StackPanel>
               <Button Grid.Column="2" Style="{StaticResource Clipper.Link}" Command="{Binding OpenLicensesCommand}" Content="{l:Loc Settings.Licenses.Open}" AutomationProperties.AutomationId="OpenLicenses"/>
-            </Grid>
+            </ui:ReflowRow>
           </StackPanel>
         </Border>
       </StackPanel>
+      </Grid>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

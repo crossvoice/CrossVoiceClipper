@@ -10,6 +10,80 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-23 · A vertical or narrow window, V3: every other page, the first start and the dialogs
+
+**What:** V3 of the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md)'s plan in both clients, as Technical Architecture §43.7 says
+(243, 246, 247; D285).
+
+- **The measure first:** after V2 the Desktop still needed 1220 to 1460 for Categorías, Proyectos, Modelos, Ajustes, Resumen, Fuentes and
+  the Compositor, and the web cut Categorías, Proyectos, the export profiles, Ajustes, Fuentes, Extracción, the first start, and the
+  licences and report dialogs, which went past both edges of the window.
+- **Four pieces instead of a layout per page:** two panels with «Colocación», a table's row that folds, a text whose control goes under it,
+  and a grid of as many columns as fit; the web does the same with container queries.
+- **Found on the way:** the Library's table needs 724 in the Desktop, not 660 (its five columns cut at a 1580 window); a hidden second panel
+  must give its column back (Fuentes' table had 300 with no file open); a scale's steps lost their words when given a text block of their
+  own, so the template wraps them instead; the web's last figure of Extracción, «Menos de 1 min», overflowed its tile; a dialog fixed to the
+  window was not seen by the first web measure, which counted the page behind as clipping it.
+- **Checks:** `ui-render --narrow --shell` has no problems in Spanish and English (V1, V2, V3 and the licences); `narrow-pages.spec.ts`,
+  `narrow-panels.spec.ts` and `narrow-shell.spec.ts` pass in both languages (16); the guide's checks (12) and the web catalogs' (15) pass.
+  The suite passes (539, in four shards), the web client's 169 checks pass in one run, and every render mode that draws a page or dialog
+  V3 changed (`--s4`, `--s5`, `--s7` to `--s10`, `--m1` to `--m5`, `--m61`, `--m62`, `--m73`, `--m74`, `--n1`, `--library-order`, `--d235`)
+  has none, each on its own throwaway data; `--m8` only its guide section about Voces, as before.
+- **Evidence:** `.local/evidence/vertical-20261222/` (`v3-before`, `v3-desktop`, `v3-modes`, `v3-suite`, `v3-web-*`, the web's shots under `l2-web/screens/v3-*`).
+- **Limits:** off screen and headless; not yet on my monitor with my own projects.
+
+## 2026-12-23 · A vertical or narrow window, V2: the Library, Voces and Exportación
+
+**What:** V2 of the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md)'s plan in both clients, as Technical Architecture §43.5 and §43.6 say
+(D285): 240 A with B, 244 B, 245 B and «Colocación».
+
+- **Deciding from the room given:** the Library first stayed side by side in a narrow window, since its grid's width had grown to the 1256 its
+  content asked for. Each page now decides in `MeasureOverride` from its constraint, and the web from the page element's size.
+- **A low window:** at 720 × 600 the project's header left the Library no row and Voces' samples about 80 pixels, in both clients; the
+  project's page now scrolls as a whole under the least each page is used at (380; the Library in a narrow page 480; Voces one above the
+  other 600).
+- **A narrow table:** the table's five columns need 660 with their margins, not 640; under it the state goes under the words. A first
+  version kept the table at 660 beside the editor, so the line no longer made the editor as wide as before (D113) and the web hid the state
+  at 1600: the table keeps 480 again when dragged, and the web's narrow table starts under its content's 640. In the web, the list hidden
+  while a clip was open came back with one row drawn, its rows measured at no height; it is now drawn again when it comes back.
+- **Checks:** `ui-render --narrow --shell` has no problems in Spanish and English (V1 and V2: each arrangement at 1600 × 900, 1280 × 900,
+  1080 × 2512, 800 × 900 and 720 × 600, the clip opened, stepped and closed, «Colocación»'s choices and order, the page that scrolls in a
+  low window); `--s4`, `--s7`, `--s8`, `--m4`, `--library-order` and `--m2` have none, each on its own throwaway data; `--m8` only its guide
+  section about Voces, as before. The suite passes (539, in four shards), with the web catalogs and the guide's checks (12). The web
+  client's 161 checks pass, the four of the Library after the fix above; the first check of a run twice found its launch address already
+  used and passed run again.
+- **Evidence:** `.local/evidence/vertical-20261222/` (`v2-desktop`, the web's shots under `l2-web/screens/v2-*`, the suite's shards).
+- **Limits:** off screen and headless; not yet on my monitor with my own projects. «Colocación» for Fuentes, Extracción, the Compositor,
+  Resumen and Categorías comes with V3.
+
+## 2026-12-23 · A vertical or narrow window: what each page needs, and V1 (the window and the shell)
+
+**What:** why Clipper is cut on my vertical monitor (1080 × 2512 maximized), measured page by page in both clients, on `ad0c41d`; then V1 of the
+[audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md)'s plan, the window and the shell, built as Technical Architecture §43 says
+(D284, D285).
+
+- **The measure** (fixtures only, off screen): `tools/ui-render --narrow` lays out every page and project tab of the Desktop from 1600 down in steps
+  of 10 and finds the narrowest window with nothing cut that is not already cut at 1600; a Playwright pass over the web fixture's «assistant»
+  scenario does the same in Firefox in steps of 20, without the body's minimum, counting a box that hides its overflow or scrolls sideways. The
+  Desktop needs 1160 to 1590 (the Library 1590; in Spanish Modelos 1460, Fuentes 1380), the web 740 to 1560; at 1180, the Desktop's minimum, every
+  page but the export profiles is cut, and the render at 1180 × 1900 is my screenshot exactly. Spanish needs up to 190 more than English.
+- **V1 built:** the window's minimum at 720 × 600 in both clients; the Desktop's window kept by Windows' placement; Overlay's steps (180, 156, a bar
+  of icons under 1150) with the names in tooltips; the footer's tip from 1000; the project's buttons under its name when they do not fit and a
+  smaller cover; the tabs that do not fit in «Más»; the assistant beside a page only while the page keeps its own minimum (the Library 1190).
+- **Checks:** `ui-render --narrow --shell` has no problems in Spanish and English at 1600 × 900, 1280 × 900, 1080 × 2512, 800 × 900 and
+  720 × 600; `narrow-shell.spec.ts` passes in both languages; the suite passes (539, run in four shards; a first whole run without shards stopped
+  for over half an hour after «projects: unreadable and duplicated projects are listed with a problem» and was ended, seen once); the guide's
+  checks pass (12); the web client's 155 checks pass, Voces' four with `Fixtures/moment-video.webm` copied in, as a fresh checkout needs. In
+  `ui-render --m8` the widest panel beside the Library is now 676 (2048 − 180 − 1190), as V1 means; its check of a guide section about
+  Voces fails as it already did since Voces' guide page changed (`ab6f1b9`), not from V1.
+- **Measuring tabs in WPF:** a tab measured again after its padding changed answered with its old width, and «Más» kept one tab too many at 800;
+  each tab is now measured afresh (`ProjectView.Remeasure`).
+- **Evidence:** `.local/evidence/vertical-20261222/` (the measures, the shots at each size, the suite's shards and the web run).
+- **The real window:** with a throwaway data folder, the window opened at 1600 × 900 on the first monitor, moved to the vertical one at
+  900 × 1400, maximized there at its whole height, came back maximized on the vertical monitor, and shrank to 720 × 600; the first start's
+  block of 1000 is cut at 900 and 720 (for V3).
+- **Limits:** off screen and headless except for the window's placement; the pages themselves are still cut in a narrow window until V2 and V3.
+
 ## 2026-12-23 · M6.2 beyond Clipper's wikis (D283): the audit, two small fixes, the build and its run
 
 Trying the candidate, Mordhau's voice lines came out «not found» (the model searched `terraria.wiki.gg`, the example in its instructions; the lines are on its Fandom wiki), and

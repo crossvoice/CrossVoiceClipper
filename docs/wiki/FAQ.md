@@ -38,6 +38,12 @@ Yes to both. A composed line is built only from runs of words the character real
 
 Spanish and English. The first start takes your system's language (or your browser's) and you can change it at any time in [Settings](Settings). Each clip's text is translated into that same language.
 
+## What happens in a narrow window or on a vertical screen?
+
+Below 1150 pixels wide, the bar on the left shows only its icons, and each section's name appears when you rest the mouse on it; the project tabs that do not fit go under **More**. The window can be made as narrow as 720 × 600. The desktop program opens again with the size, position and monitor it had, and maximized when it does not fit.
+
+The pages with two panels (Summary, Sources with a file open, Voices, Extraction before it starts, the Library, the Compositor, Export and Categories) put them one above the other when they do not fit side by side; with **Layout**, at the end of the row of tabs or beside **New template**, you choose how they go and which comes first. Tables become rows, each control in **Settings** goes under its text and no dialog is wider than the window. In a low window, the whole project page scrolls. See [The Library](The-Library), [Voices](Voices) and [Exporting](Exporting).
+
 ## Do I need CrossVoice Overlay?
 
 No. Clipper exports [CrossVoice Overlay](https://over9th.com/crossvoice/) Profiles (`.cvo`) if you use Overlay, but it also exports plain audio files (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) with a JSON and CSV catalog that any other application can use. See [Exporting](Exporting).

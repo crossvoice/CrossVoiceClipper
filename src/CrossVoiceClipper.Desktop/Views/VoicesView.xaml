@@ -223,10 +223,11 @@
                         <Binding Path="DataContext.IsNaming" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
                       </MultiBinding>
                     </Button.Visibility>
-                    <StackPanel Orientation="Horizontal">
-                      <TextBlock Text="{Binding Number}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                      <TextBlock Text="{Binding Text}"/>
-                    </StackPanel>
+                    <!-- The vertical window: a long answer wraps inside its button instead of being cut. -->
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                    </DockPanel>
                   </Button>
                   <TextBox Width="220" MinHeight="34" Padding="10,0" Margin="0,0,8,8" FontSize="14" MaxLength="40"
                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
@@ -321,10 +322,10 @@
                   </StackPanel>
                 </Button>
                 <Button Command="{Binding RepeatCommand}" Margin="0,0,10,8" AutomationProperties.AutomationId="MomentRepeat">
-                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Undo}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{Binding RepeatText}"/></StackPanel>
+                  <DockPanel><ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Undo}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{Binding RepeatText}" TextWrapping="Wrap"/></DockPanel>
                 </Button>
                 <Button Command="{Binding OpenCommand}" Margin="0,0,0,8" ToolTip="{Binding OpenHint}" AutomationProperties.AutomationId="MomentOpen">
-                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Voices.Moment.Open}"/></StackPanel>
+                  <DockPanel><ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.External}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Voices.Moment.Open}" TextWrapping="Wrap"/></DockPanel>
                 </Button>
               </WrapPanel>
               <TextBlock Text="{Binding WhereText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="MomentWhere"/>
@@ -336,10 +337,11 @@
               </WrapPanel>
             </StackPanel>
             <StackPanel Grid.Column="2" AutomationProperties.AutomationId="MomentPhrases">
-              <Grid Margin="0,0,0,10">
-                <TextBlock Text="{Binding MomentTitle}" Style="{StaticResource Clipper.Subhead}"/>
-                <TextBlock Text="{Binding MomentCountText}" Style="{StaticResource Clipper.SmallSecondary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-              </Grid>
+              <!-- The vertical window: the count goes under the title when both do not fit on one line. -->
+              <WrapPanel Margin="0,0,0,10" AutomationProperties.AutomationId="MomentHeader">
+                <TextBlock Text="{Binding MomentTitle}" Style="{StaticResource Clipper.Subhead}" Margin="0,0,12,0"/>
+                <TextBlock Text="{Binding MomentCountText}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
+              </WrapPanel>
               <ItemsControl ItemsSource="{Binding Rows}" Focusable="False"/>
             </StackPanel>
           </Grid>
@@ -727,11 +729,15 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Grid>
-    <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <!-- The vertical window (244 B): the characters beside the samples while both fit, above them in a page taller than wide, or as «Colocación»
+       says; VoicesView.LayoutPanels places them. In a page too low for both, the page scrolls and each keeps a height it can be used at. -->
+  <ScrollViewer x:Name="VoicesScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+  <Grid x:Name="VoicesSplit">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="0"/><RowDefinition Height="0"/></Grid.RowDefinitions>
 
     <!-- The characters and what asks to be confirmed. -->
-    <Border Style="{StaticResource Clipper.Panel}" Padding="0" Margin="0,0,18,0" AutomationProperties.AutomationId="VoicesList">
+    <Border x:Name="VoicesListPanel" Style="{StaticResource Clipper.Panel}" Padding="0" AutomationProperties.AutomationId="VoicesList">
       <Grid>
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <Grid Margin="20,16,16,4">
@@ -746,16 +752,33 @@
             <TextBlock Text="{l:Loc Voices.Characters}" Style="{StaticResource Eyebrow}"/>
             <TextBlock Text="{Binding NoCharactersText}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Margin="12,0,12,8"
                        Visibility="{Binding HasCharacters, Converter={x:Static ui:Converters.FalseToVisible}}"/>
-            <ItemsControl ItemsSource="{Binding Characters}" ItemTemplate="{StaticResource EntryTemplate}" Focusable="False" AutomationProperties.AutomationId="VoicesCharacters"/>
+            <ItemsControl x:Name="CharacterEntries" ItemsSource="{Binding Characters}" ItemTemplate="{StaticResource EntryTemplate}" Focusable="False" AutomationProperties.AutomationId="VoicesCharacters"/>
             <TextBlock Text="{l:Loc Voices.Pending}" Style="{StaticResource Eyebrow}"/>
-            <ItemsControl ItemsSource="{Binding Pending}" ItemTemplate="{StaticResource EntryTemplate}" Focusable="False" AutomationProperties.AutomationId="VoicesPending"/>
+            <ItemsControl x:Name="PendingEntries" ItemsSource="{Binding Pending}" ItemTemplate="{StaticResource EntryTemplate}" Focusable="False" AutomationProperties.AutomationId="VoicesPending"/>
           </StackPanel>
         </ScrollViewer>
       </Grid>
     </Border>
 
+    <!-- One above the other, the line between them is dragged up and down, and kept. -->
+    <GridSplitter x:Name="VoicesDivider" Grid.Row="1" Height="18" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeNS"
+                  ResizeBehavior="PreviousAndNext" ResizeDirection="Rows" DragCompleted="DividerMoved" Visibility="Collapsed" Focusable="False" ToolTip="{l:Loc Voices.Divider}"
+                  AutomationProperties.Name="{l:Loc Voices.Divider}" AutomationProperties.AutomationId="VoicesDivider">
+      <GridSplitter.Template>
+        <ControlTemplate TargetType="GridSplitter">
+          <Grid Background="Transparent">
+            <Border x:Name="Line" Height="2" CornerRadius="1" Background="{DynamicResource Clipper.Border}" VerticalAlignment="Center" Margin="8,0"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Line" Property="Background" Value="{DynamicResource Clipper.Accent}"/></Trigger>
+            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Line" Property="Background" Value="{DynamicResource Clipper.Accent}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </GridSplitter.Template>
+    </GridSplitter>
+
     <!-- The selected entry; the question's card fills the panel (52 A). -->
-    <Border Grid.Column="1" Padding="0" AutomationProperties.AutomationId="VoicesPanel">
+    <Border x:Name="VoicesPanelBorder" Grid.Column="2" Padding="0" AutomationProperties.AutomationId="VoicesPanel">
       <Border.Style>
         <Style TargetType="Border" BasedOn="{StaticResource Clipper.Panel}">
           <Style.Triggers>
@@ -816,4 +839,5 @@
     </Border>
 
   </Grid>
+  </ScrollViewer>
 </UserControl>

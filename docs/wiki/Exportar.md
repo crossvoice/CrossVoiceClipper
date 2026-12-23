@@ -102,6 +102,10 @@ Los archivos que no escribió Clipper no se tocan nunca, y un archivo que cambia
 
 **EXPORTACIONES ANTERIORES**, en la pestaña **Exportación** del proyecto, enseña lo que ya has exportado de él. La tabla de perfiles dice cuándo se usó cada uno en **Último uso**.
 
+## En una ventana estrecha o vertical
+
+En una ventana estrecha o más alta que ancha, la pestaña **Exportación** va en una columna, en el orden en que se elige: el perfil, el personaje y el destino, lo que se generará, y los botones para exportar y abrir la carpeta; debajo, la página de Overlay o los cambios en la carpeta, cada cosa con su propia altura. En **Colocación**, al final de la fila de pestañas, **Lo que se generará primero** pone la vista previa arriba.
+
 ## Qué puede fallar
 
 - **Un archivo está en uso**: un catálogo abierto en una hoja de cálculo o un clip abierto en un reproductor detiene la exportación antes de cambiar nada. Ciérralo y pulsa **Reintentar**.

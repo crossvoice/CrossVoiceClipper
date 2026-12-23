@@ -583,6 +583,32 @@ Your clips.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Categories</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>No template yet</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Created {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Layout</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>This page's layout</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>By the window</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Side by side</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>One above the other</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>The list first</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>The clip first</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Voices first</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>The samples first</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>The project first</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>The details first</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>The list first</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>The file first</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>The sources first</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>«Before you start» first</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>The proposals first</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>The inventory first</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>The templates first</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>The category first</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Your choices first</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>What will be generated first</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Back to the list</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Clip {n} of {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>More</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Project settings</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>TEMPLATE</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>CATEGORIES</value></data>
@@ -867,6 +893,12 @@ Your clips.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>This audio can't be played on this PC.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} source</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} sources</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} voice</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} voices</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} clip</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} clips</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} to review</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} to review</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper prepares your sources on its own: it transcribes them and takes each voice's fingerprint. In «Voices» you say who is speaking.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>See the sources</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Tools</value></data>
@@ -1033,6 +1065,7 @@ Your clips.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Preparing is transcribing and taking each voice's fingerprint. It's done once per file; moving the library doesn't repeat it.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>A lower strictness finds more of a character's phrases, but sends more clips to review.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Voices</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Drag to give the characters more height</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Add character</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>CHARACTERS</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>TO CONFIRM</value></data>
@@ -1469,6 +1502,7 @@ Your clips.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Search the text or the translation</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Search in all</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Drag to make the table or the editor wider</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Drag to give the table or the editor more height</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Sort by clip</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Sort by character</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Sort by category</value></data>

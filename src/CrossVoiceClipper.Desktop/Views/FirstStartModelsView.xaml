@@ -13,7 +13,7 @@
   <!-- Centered like step 1 while it fits; it scrolls in a small window or with a banner. -->
   <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <Grid MinHeight="{Binding ViewportHeight, ElementName=Scroll}">
-      <Border Style="{StaticResource Clipper.Panel}" Width="1000" Padding="34,26" VerticalAlignment="Center" HorizontalAlignment="Center" AutomationProperties.AutomationId="FirstStartModels">
+      <Border Style="{StaticResource Clipper.Panel}" MaxWidth="1000" Padding="34,26" VerticalAlignment="Center" HorizontalAlignment="Center" AutomationProperties.AutomationId="FirstStartModels">
         <StackPanel>
           <Grid>
             <TextBlock Text="{l:Loc FirstStart.Models.Eyebrow}" Style="{StaticResource Clipper.EyebrowAccent}"/>
@@ -45,13 +45,13 @@
 
             <!-- The table: the engine, the three audio models and the recommended language model -->
             <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="12,8">
-              <Grid>
+              <ui:FoldingRow HideFolded="True" FoldBelow="700">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="72"/><ColumnDefinition Width="250"/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions>
                 <TextBlock Text="{l:Loc FirstStart.Models.Column.Download}" Style="{StaticResource Clipper.SmallSecondary}"/>
                 <TextBlock Grid.Column="1" Text="{l:Loc FirstStart.Models.Column.Size}" Style="{StaticResource Clipper.SmallSecondary}"/>
                 <TextBlock Grid.Column="2" Text="{l:Loc FirstStart.Models.Column.Progress}" Style="{StaticResource Clipper.SmallSecondary}"/>
                 <TextBlock Grid.Column="3" Text="{l:Loc FirstStart.Models.Column.State}" Style="{StaticResource Clipper.SmallSecondary}"/>
-              </Grid>
+              </ui:FoldingRow>
             </Border>
             <ItemsControl ItemsSource="{Binding Models.DownloadRows}" Focusable="False" AutomationProperties.AutomationId="FirstStartModelRows">
               <ItemsControl.ItemTemplate>
@@ -66,7 +66,7 @@
                         </Style.Triggers>
                       </Style>
                     </Border.Style>
-                    <Grid>
+                    <ui:FoldingRow FoldBelow="700">
                       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="72"/><ColumnDefinition Width="250"/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions>
                       <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
@@ -115,7 +115,7 @@
                           <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Refresh}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Banner.Retry}"/></StackPanel>
                         </Button>
                       </StackPanel>
-                    </Grid>
+                    </ui:FoldingRow>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

@@ -80,7 +80,7 @@ Componer y extraer se turnan la tarjeta gráfica. Mientras **Proponer** trabaja,
 
 ![El inventario con sus pestañas Frases y Palabras](images/169A-inventory-es.png)
 
-El panel de la derecha es el inventario del personaje: solo lo que se puede montar, en frases enteras y tramos.
+El panel de la derecha, o el de debajo en una ventana estrecha (**Colocación** lo cambia), es el inventario del personaje: solo lo que se puede montar, en frases enteras y tramos.
 
 - **Frases** muestra todos los tramos, con ▶ y **+** para añadirlo a la frase donde está el cursor. Ordénalos por **más cortas primero**, **más largas** o **A–Z**.
 - **Palabras** muestra las palabras cortadas entre pausas; un clic añade una a la frase.

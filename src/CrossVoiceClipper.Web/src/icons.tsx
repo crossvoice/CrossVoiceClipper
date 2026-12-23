@@ -1,6 +1,8 @@
 // The mockups' stroke icons in a 24 × 24 box, the same path data as the Desktop's Ui/Icons.cs.
 const paths = {
   grid: 'M4,4 h7 v7 h-7 z M13,4 h7 v7 h-7 z M4,13 h7 v7 h-7 z M13,13 h7 v7 h-7 z',
+  // The vertical window's «Colocación»: two panels, one beside the other.
+  panels: 'M4,5 h16 v14 h-16 z M12,5 v14',
   tag: 'M3,12 V4 h8 l9,9 l-8,8 z M6,7.5 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0',
   chip: 'M7,7 h10 v10 h-10 z M9,3 v4 M15,3 v4 M9,17 v4 M15,17 v4 M3,9 h4 M3,15 h4 M17,9 h4 M17,15 h4',
   export: 'M12,15 V3 M7,8 l5,-5 l5,5 M4,14 v5 a2,2 0 0 0 2,2 h12 a2,2 0 0 0 2,-2 v-5',

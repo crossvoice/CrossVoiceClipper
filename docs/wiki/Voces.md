@@ -89,6 +89,10 @@ Al pie de la página, **Cuánto se ha asentado el reconocimiento de *nombre*** m
 
 Usa **Es *nombre*, con ruido** para una frase que claramente es del personaje pero lleva detrás música fuerte, efectos u otro ruido. Sigue siendo suya, pero no enseña su voz, así que nunca empeora el reconocimiento. Con la reducción de ruido activada, estas frases se limpian al extraer (consulta [Extracción](Extraccion)).
 
+## En una ventana estrecha o vertical
+
+En una ventana más alta que ancha, los personajes van arriba, varios por fila, y las muestras debajo; arrastra la línea entre los dos para dar más alto a la lista, y Clipper lo recuerda. En **Colocación**, al final de la fila de pestañas, puedes elegir **Una al lado de otra** o **Una encima de otra**, y **Las muestras primero**. En una ventana baja, la página del proyecto entera se desplaza para que las muestras tengan sitio.
+
 ## Qué puede fallar
 
 - **Un personaje dice «Faltan muestras»**: confírmale más frases en **Muestras por asignar** hasta que tenga 3 referencias.

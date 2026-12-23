@@ -25,6 +25,12 @@ type Dialog = { kind: 'create' } | { kind: 'rename'; project: ProjectDto } | { k
 
 function problem(project: ProjectDto) { return project.problemCode !== null; }
 
+/** V3 (243): the figures in words, under the name and its sources when the table is a list of rows. */
+function figures(p: ProjectDto) {
+  return [plural('Projects.Row.Voices', p.voiceCount), plural('Projects.Row.Clips', p.clipCount),
+    p.pendingCount > 0 ? plural('Projects.Row.Review', p.pendingCount) : null].filter(Boolean).join(' · ');
+}
+
 function subtitle(p: ProjectDto) {
   return problem(p) ? errorTitle(p.problemCode!) : p.sourceCount > 0 ? plural('Project.Sources.Count', p.sourceCount) : t('Projects.EmptyProject');
 }
@@ -265,8 +271,8 @@ export function Projects() {
           {downloadNote}
           {/* D153: a click opens the project (its page has rename, open folder and delete); there is no side panel. A project that
               cannot be read does not open: its row offers its folder and delete, and says why on hover. */}
-          <div className="panel" style={{ padding: '6px 8px', flex: 1, minHeight: 0, overflow: 'auto' }}>
-            <table className="list" data-testid="ProjectList">
+          <div className="panel projects-panel" style={{ padding: '6px 8px', flex: 1, minHeight: 0, overflow: 'auto' }}>
+            <table className="list projects" data-testid="ProjectList">
               {tableHead}
               <tbody>
                 {items.map(p => {
@@ -281,7 +287,8 @@ export function Projects() {
                       <td style={{ height: 62 }}>
                         <div className="row">
                           <Cover name={p.name} project={p} />
-                          <div style={{ minWidth: 0 }}><div className="strong ellipsis">{p.name}</div><div className="small secondary ellipsis">{subtitle(p)}</div></div>
+                          <div style={{ minWidth: 0 }}><div className="strong ellipsis">{p.name}</div><div className="small secondary ellipsis">{subtitle(p)}</div>
+                            {!broken && <div className="small secondary project-figures" data-testid="ProjectFigures">{figures(p)}</div>}</div>
                         </div>
                       </td>
                       <td>{number(p.sourceCount)}</td>

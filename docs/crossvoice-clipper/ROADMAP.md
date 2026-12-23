@@ -936,3 +936,23 @@ clips they already hold; the Engine only keeps the column and its direction.
 
 **Acceptance:** the inherited suite and web checks pass; a Library of 70,000 clips is ordered by each column without the table waiting, in both clients; I try it in the
 candidate.
+
+### V1–V3 · Clipper in a vertical or narrow window
+
+Baseline: `ad0c41d` (227 A, D282), with the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md) and the
+[mockups](../design/vertical-window-20261223/README.md) (D284, D285). Not a part of the assistant, but in its
+candidate (D263). Each slice in both clients.
+
+**V1 · The window and the shell.** The window's minimum of 720 × 600; the Desktop's window remembered and maximized when 1600 × 900 does not
+fit; the sidebar at 180, 156 or a bar of icons; the margins; the footer; the project's header and its tabs with «Más»; the web page that
+scrolls sideways below its minimum; the assistant beside a page only while the page keeps its own minimum; the `--narrow` checks. Built.
+
+**V2 · The three screens I showed.** The Library (240 A with B), Voces and Exportación (244 B, 245 B), and «Colocación» for the pages with
+two panels; in a window too low for a page, the project's page scrolls as a whole. Built.
+
+**V3 · Everything else.** The global pages, the first start, the other project tabs and their states (243, 246), every dialog and the
+assistant's parts (247). Built.
+
+**Acceptance:** the inherited suite and web checks pass; at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600, in Spanish and English, the
+slice's screens have nothing cut in either client (V1: the shell; V2: also the Library, Voces and Exportación; V3: every screen and
+dialog); I try it on my vertical monitor in the candidate.

@@ -10,6 +10,9 @@ public partial class CategoriesView : UserControl
 {
     public CategoriesView() => InitializeComponent();
 
+    /// <summary>V3 (243): «Colocación» of the templates and the category.</summary>
+    void ShowArrange(object sender, RoutedEventArgs e) => Ui.ArrangeMenu.Show(ArrangeButton, ViewModels.PanelArrangement.Categories);
+
     /// <summary>The editor takes the height the chips leave, so a tall window shows it whole; a
     /// short one scrolls the page instead of squeezing the editor.</summary>
     void FitEditor(object sender, SizeChangedEventArgs e) =>

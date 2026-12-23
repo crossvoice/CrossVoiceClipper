@@ -23,18 +23,19 @@
     </Grid>
     <Border Grid.Row="1" Style="{StaticResource Clipper.Panel}" VerticalAlignment="Top" Padding="14,8">
       <StackPanel>
-        <Grid Margin="10,6,10,8">
+        <!-- V3 (243): in a narrow page each profile is a row: its name, and the target, format and last use under it. -->
+        <ui:FoldingRow Margin="10,6,10,8" HideFolded="True">
           <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="190"/><ColumnDefinition/><ColumnDefinition Width="170"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
           <TextBlock Text="{l:Loc Export.Profiles.Column.Profile}" Style="{StaticResource Clipper.SmallSecondary}"/>
           <TextBlock Grid.Column="1" Text="{l:Loc Export.Profiles.Column.Target}" Style="{StaticResource Clipper.SmallSecondary}"/>
           <TextBlock Grid.Column="2" Text="{l:Loc Export.Profiles.Column.Format}" Style="{StaticResource Clipper.SmallSecondary}"/>
           <TextBlock Grid.Column="3" Text="{l:Loc Export.Profiles.Column.LastUse}" Style="{StaticResource Clipper.SmallSecondary}"/>
-        </Grid>
+        </ui:FoldingRow>
         <ItemsControl ItemsSource="{Binding Rows}" AutomationProperties.AutomationId="ExportProfileTable">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,1,0,0" Padding="10,9">
-                <Grid>
+                <ui:FoldingRow>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="190"/><ColumnDefinition/><ColumnDefinition Width="170"/><ColumnDefinition Width="140"/></Grid.ColumnDefinitions>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" VerticalAlignment="Center"/>
@@ -55,7 +56,7 @@
                       <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Copy}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Export.Profiles.Duplicate}"/></StackPanel>
                     </Button>
                   </StackPanel>
-                </Grid>
+                </ui:FoldingRow>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

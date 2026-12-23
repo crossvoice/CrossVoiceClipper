@@ -259,7 +259,7 @@ export function FolderBrowser({ title, initial, mode = 'folder', extensions, act
           </div>
           <Button kind="compact" icon="folderPlus" onClick={() => { setCreating(''); setCreateError(null); }} disabled={!listing} testId="NewFolder">{t('ChangeLibrary.NewFolder')}</Button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '210px 1fr', flex: 1, minHeight: 0, borderTop: '1px solid var(--border)' }}>
+        <div className="fb-body" style={{ display: 'grid', gridTemplateColumns: '210px 1fr', flex: 1, minHeight: 0, borderTop: '1px solid var(--border)' }}>
           <div className="fb-places" data-testid="FolderPlaces">
             <div className="g">{t('Web.Files.Places')}</div>
             {(places?.places ?? []).map(place => (

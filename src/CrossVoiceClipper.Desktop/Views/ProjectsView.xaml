@@ -21,7 +21,7 @@
     </DataTemplate>
     <ControlTemplate x:Key="TableHeader" TargetType="ContentControl">
       <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="10,8">
-        <Grid>
+        <ui:FoldingRow HideFolded="True" KeepColumns="5" StarLeast="260">
           <Grid.ColumnDefinitions>
             <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="132"/>
           </Grid.ColumnDefinitions>
@@ -32,7 +32,7 @@
           <TextBlock Grid.Column="4" Text="{l:Loc Projects.Column.Review}" Style="{StaticResource Clipper.SmallSecondary}"/>
           <TextBlock Grid.Column="5" Text="{l:Loc Projects.Column.State}" Style="{StaticResource Clipper.SmallSecondary}"/>
           <TextBlock Grid.Column="6" Text="{l:Loc Projects.Column.Activity}" Style="{StaticResource Clipper.SmallSecondary}"/>
-        </Grid>
+        </ui:FoldingRow>
       </Border>
     </ControlTemplate>
     <!-- M2 (179 A with B): a project's actions, from «⋯» at the end of its row or a right click on it. -->
@@ -165,7 +165,7 @@
       <Border Style="{StaticResource Clipper.Panel}" Padding="8,6" Margin="0,0,18,0">
         <DockPanel>
           <ContentControl DockPanel.Dock="Top" Template="{StaticResource TableHeader}"/>
-          <StackPanel Width="640" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <StackPanel MaxWidth="640" Margin="16,0" VerticalAlignment="Center" HorizontalAlignment="Center">
             <TextBlock Text="{l:Loc Projects.EmptyTitle}" Style="{StaticResource Clipper.Section}" FontSize="24"/>
             <TextBlock Text="{l:Loc Projects.EmptyText}" Style="{StaticResource Clipper.SecondaryText}" Margin="0,10,0,16"/>
             <!-- 32 C (D69): one way to create the first project, now with its template. -->
@@ -244,7 +244,8 @@
                 </ListBox.InputBindings>
                 <ListBox.ItemTemplate>
                   <DataTemplate>
-                    <Grid Height="62" Margin="10,0" Background="Transparent" ToolTip="{Binding ProblemTooltip}">
+                    <!-- V3 (243): in a narrow page a project is a row: its name, its figures in words under it, its state on the right. -->
+                    <ui:FoldingRow MinHeight="62" Margin="10,0" HideFolded="True" KeepColumns="5" StarLeast="260" Background="Transparent" ToolTip="{Binding ProblemTooltip}">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="80"/><ColumnDefinition Width="120"/><ColumnDefinition Width="140"/><ColumnDefinition Width="140"/><ColumnDefinition Width="132"/>
                       </Grid.ColumnDefinitions>
@@ -253,6 +254,8 @@
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                           <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.Strong}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                           <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Figures}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" Margin="0,2,0,0" AutomationProperties.AutomationId="ProjectFigures"
+                                     Visibility="{Binding IsFolded, RelativeSource={RelativeSource AncestorType=ui:FoldingRow}, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                         </StackPanel>
                       </StackPanel>
                       <TextBlock Grid.Column="1" Text="{Binding Sources}" FontSize="13" VerticalAlignment="Center"/>
@@ -284,7 +287,7 @@
                           <ui:Icon Data="{x:Static ui:Icons.Dots}" Thickness="2.6"/>
                         </Button>
                       </StackPanel>
-                    </Grid>
+                    </ui:FoldingRow>
                     <DataTemplate.Triggers>
                       <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                         <Setter TargetName="Bin" Property="Visibility" Value="Visible"/>

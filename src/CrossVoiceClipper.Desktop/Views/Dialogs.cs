@@ -18,6 +18,17 @@ public sealed class Dialogs
 
     static Window Owner => Application.Current.MainWindow;
 
+    /// <summary>V3 (247): a dialog is never wider or taller than the monitor its owner is on, less a margin (the licences' 1100 on a monitor
+    /// turned upright).</summary>
+    static void Fit(Window dialog)
+    {
+        if (dialog.Owner is not { } owner || Services.WindowPlacement.WorkArea(owner) is not { } area) return;
+        dialog.MaxWidth = Math.Max(400, area.Width - 48);
+        dialog.MaxHeight = Math.Max(300, area.Height - 48);
+        if (!double.IsNaN(dialog.Width) && dialog.Width > dialog.MaxWidth) dialog.Width = dialog.MaxWidth;
+        if (!double.IsNaN(dialog.Height) && dialog.Height > dialog.MaxHeight) dialog.Height = dialog.MaxHeight;
+    }
+
     public Task<ProjectDto?> CreateProjectAsync(ShellViewModel shell) => Task.FromResult(ShowName(shell, null));
 
     public Task<ProjectDto?> RenameProjectAsync(ShellViewModel shell, ProjectDto project) => Task.FromResult(ShowName(shell, project));
@@ -170,6 +181,7 @@ public sealed class Dialogs
             return;
         }
         _report = new ReportWindow(shell) { Owner = owner ?? Owner };
+        Fit(_report);
         shell.Dimmed = true;
         try { _report.ShowDialog(); }
         finally
@@ -203,6 +215,7 @@ public sealed class Dialogs
             return;
         }
         _diagnostics = new DiagnosticsWindow(shell) { Owner = Owner };
+        Fit(_diagnostics);
         _diagnostics.Closed += (_, _) =>
         {
             _diagnostics = null;
@@ -246,6 +259,7 @@ public sealed class Dialogs
     static bool? Modal(ShellViewModel shell, Window dialog)
     {
         dialog.Owner = Owner;
+        Fit(dialog);
         shell.Dimmed = true;
         try { return dialog.ShowDialog(); }
         finally { shell.Dimmed = false; }
