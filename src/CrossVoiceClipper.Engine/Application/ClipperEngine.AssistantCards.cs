@@ -96,6 +96,8 @@ public sealed partial class ClipperEngine
         var mode = AssistantModeNow(ability);
         // What came in a pasted text is not something I wrote: nothing goes by itself because of it.
         if (turn.Pasted is not null && mode == AssistantModes.Auto) mode = AssistantModes.Ask;
+        // D292: nor because of an image, which the request that chose the action did not see.
+        if (turn.Images.Count > 0 && mode == AssistantModes.Auto) mode = AssistantModes.Ask;
         var refused = new List<string>();
         foreach (var command in commands)
         {

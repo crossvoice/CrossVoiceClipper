@@ -154,6 +154,8 @@ AssistantTests.RegisterWeb(runner);
 BeyondTests.Register(runner);
 AssistantTests.RegisterBeyond(runner);
 AssistantLookTests.Register(runner);
+// D292: images with a question.
+AssistantImageTests.Register(runner);
 // M5: a project duplicated by parts.
 DuplicateTests.Register(runner);
 RepeatsTests.Register(runner);

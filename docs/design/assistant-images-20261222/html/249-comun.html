@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>249-comun</title><link rel="stylesheet" href="../../visual-system/clipper.css"><link rel="stylesheet" href="../../s0-foundation-20261118/s0.css"><link rel="stylesheet" href="../../s1-models-20261118/s1.css"><link rel="stylesheet" href="../../s2-categories-20261118/s2.css"><link rel="stylesheet" href="../../s3-sources-20261118/s3.css"><link rel="stylesheet" href="../../s4-voices-20261119/s4.css"><link rel="stylesheet" href="../../s5-extraction-20261119/s5.css"><link rel="stylesheet" href="../../s7-library-editing-20261119/s7.css"><link rel="stylesheet" href="../../s8-exports-20261120/s8.css"><link rel="stylesheet" href="../../s9-robustness-20261207/s9.css"><link rel="stylesheet" href="../../s10-reports-20261207/s10.css"></head>
+<body><div class="app">
+<div class="titlebar"><span>CrossVoice Clipper<span class="capver">1.1.0</span></span><div class="controls"><span>Salir de CrossVoice Clipper</span><span>–</span><span>▫</span><span>×</span></div></div>
+<div class="main as-main"><aside class="sidebar"><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="2" y="7" width="22" height="22" rx="5" stroke="#B6B4BD" stroke-width="2"/><rect x="11" y="3" width="23" height="23" rx="5" fill="#58A6FF"/><path d="M15 15h2M18.5 11v8M22 8.5v13M25.5 12v6M29 14v2" stroke="#0A0A08" stroke-width="2" stroke-linecap="round"/></svg><div class="word"><div class="name">Cross<em>Voice</em></div><div class="sub">Clipper</div></div></div><nav class="nav"><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Categorías</a><a class="on"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Proyectos</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Modelos</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Exportación</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes</a></nav><div class="bottom"><nav class="nav"><a><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Incidencias</a></nav><div class="tagline">Tus fuentes.<br>Tus clips.</div></div></aside><main class="content" style="position:relative"><style>
+.menu .mi .k { color:#95939D; font-size:12px; }
+.link { color:#58A6FF; font-size:12px; white-space:nowrap; }
+.pasted { white-space:pre-line; font-size:14px; line-height:1.5; border-color:var(--focus); box-shadow:0 0 0 3px rgba(145,197,255,.16); }
+.counter { display:flex; justify-content:space-between; font-size:12px; color:#B6B4BD; margin-top:7px; }
+.dcard { border:1px solid var(--border); border-radius:8px; background:var(--surface); padding:12px 14px; display:flex; flex-direction:column; gap:7px; font-size:12.5px; line-height:1.42; }
+.dcard.off { opacity:.5; }
+.dcard.warn { border-color:#6b5730; }
+.dcard.now { border-color:var(--accent); background:var(--selected-soft); }
+.dcard.wait { border-style:dashed; background:transparent; color:#95939D; }
+.dcard .nm { font-weight:600; font-size:14.5px; color:#F4F1EB; }
+.dcard .ex { color:#B6B4BD; }
+.dcard .ex::before { content:"“ "; color:#58A6FF; font-weight:700; }
+.dcard .no { color:#95939D; }
+.dcard .ft { display:flex; align-items:center; gap:12px; margin-top:auto; padding-top:7px; border-top:1px solid #232328; font-size:12px; color:#95939D; }
+.org { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#B6B4BD; white-space:nowrap; }
+.warnline { display:flex; gap:7px; align-items:center; font-size:12px; color:#E7BF70; }
+.sk { height:9px; border-radius:4px; background:#26262b; }
+.cgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; grid-auto-rows:max-content; align-content:start; overflow:hidden; flex:1; min-height:0; }
+.dbar { display:flex; align-items:center; gap:14px; padding:11px 14px; border:1px solid var(--border); border-radius:8px; background:var(--raised); margin-top:12px; }
+.dbar.blue { border-color:#2b5a8a; background:var(--selected-soft); margin:0; }
+.lrow { display:grid; grid-template-columns:20px 215px 70px 1fr 180px 20px; gap:12px; align-items:center; min-height:37px; padding:3px 12px; border-bottom:1px solid #1d1d21; font-size:13px; }
+.lrow.head { min-height:0; padding:7px 12px; font-size:12px; color:#B6B4BD; border-bottom:1px solid var(--border); }
+.lrow.open { background:#18181B; border-bottom:0; }
+.lrow .d { color:#B6B4BD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lrow.off { opacity:.5; }
+.lopen { background:#18181B; border-bottom:1px solid #1d1d21; padding:4px 44px 14px; display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; }
+.cchip.off { color:#95939D; border-style:dashed; }
+.cchip.wn { border-color:#6b5730; }
+.cchip.now { border-color:var(--accent); }
+.cchip.wt { color:#95939D; border-style:dashed; background:transparent; }
+.modal { display:flex; flex-direction:column; gap:14px; padding:24px 26px; }
+.ta { min-height:58px; font-size:13px; }
+.fut { border:1.5px dashed #4a5a6e; border-radius:8px; padding:9px 12px; color:#B6B4BD; font-size:12.5px; display:flex; gap:10px; align-items:center; }
+.pm { display:grid; grid-template-columns:22px 1fr 18px; gap:11px; padding:10px 11px; border-radius:7px; align-items:flex-start; }
+.pm.hover { background:var(--hover); }
+.pm .t { font-weight:600; font-size:14px; }
+.pm .s { font-size:12px; color:#B6B4BD; margin-top:1px; line-height:1.4; }
+.num { width:22px; height:22px; border-radius:50%; border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; font-size:12px; flex:none; color:#B6B4BD; }
+ul.tips { margin:0; padding:0 0 0 17px; font-size:13px; line-height:1.5; color:#B6B4BD; }
+ul.tips li { margin-bottom:5px; }
+ul.tips b { color:#F4F1EB; font-weight:600; }
+</style><div style="display:flex;flex-direction:column;height:100%;gap:14px"><div class="page-title"><h1>249 · Común a las tres</h1><span class="secondary">soltar una imagen, la primera espera, un modelo que no lee imágenes y lo que se pide con una imagen</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;flex:1;min-height:0"><div class="as-mini"><h2 class="section-title">Al arrastrar una imagen</h2><aside class="as-panel" style="width:560px"><div class="as-grip"><i></i></div><div class="as-head"><svg class="ico" width="19" height="19" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg><b>Asistente</b><span class="as-ctx"><svg class="ico" width="13" height="13" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Mandalorian</span><span class="grow"></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div class="as-msgs"><div class="as-me">¿Qué le falta a Mando?</div><div class="as-it">Mando tiene 96 clips publicados en 17 de las 18 categorías. No tiene ninguno de <code>cry</code>.</div><div class="im-drop"><svg class="ico" width="34" height="34" style="width:34px;height:34px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Suelta las imágenes para preguntar por ellas</b><span class="cn">PNG o JPG, hasta 16 MB y 8192 píxeles por lado. Hasta 10 por pregunta.</span></div></div><div class="as-comp"><div class="as-box"><div class="as-text"><span style="color:#95939D">Pregunta algo o pide que lo haga…</span></div><div class="row" style="gap:8px"><span class="as-mode"><svg class="ico" width="14" height="14" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-6a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4.4-1.6-5.6-4L4 13.2a1.4 1.4 0 0 1 2.4-1.4L8 14"/></svg>Preguntar cada vez<svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="im-ib" title="Añadir una imagen"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><span class="grow"></span><span class="as-send off"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#0A0A08" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div></div><div class="as-foot"><svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#95939D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Qwen4-35B-A3B, en tu equipo. Puede equivocarse.</div></div></aside></div><div class="as-mini"><h2 class="section-title">Mientras la lee</h2><aside class="as-panel" style="width:560px"><div class="as-grip"><i></i></div><div class="as-head"><svg class="ico" width="19" height="19" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg><b>Asistente</b><span class="as-ctx"><svg class="ico" width="13" height="13" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Mandalorian</span><span class="grow"></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div class="as-msgs"><div class="as-me"><span class="im-shot"><img src="../../m4-library-covers-20261221/png/182-cuadricula-B-compacta-aparte.png"></span>¿Por qué este clip sale como dudoso?</div><div class="as-wait"><span class="as-spin"></span>Preparando el modelo para leer imágenes… 9 s<span class="grow"></span><span class="link">Cancelar</span></div><div class="cn">Solo con la primera imagen: luego sigue listo hasta que se libere la memoria del modelo.</div></div><div class="as-comp"><div class="as-box"><div class="as-text"><span style="color:#95939D">Pregunta algo o pide que lo haga…</span></div><div class="row" style="gap:8px"><span class="as-mode"><svg class="ico" width="14" height="14" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-6a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4.4-1.6-5.6-4L4 13.2a1.4 1.4 0 0 1 2.4-1.4L8 14"/></svg>Preguntar cada vez<svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="im-ib" title="Añadir una imagen"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><span class="grow"></span><span class="as-send stop"><svg class="ico" width="14" height="14" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="#F4F1EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div></div><div class="as-foot"><svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#95939D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Qwen4-35B-A3B, en tu equipo. Puede equivocarse.</div></div></aside></div><div class="as-mini"><h2 class="section-title">Un modelo que no lee imágenes</h2><aside class="as-panel" style="width:560px"><div class="as-grip"><i></i></div><div class="as-head"><svg class="ico" width="19" height="19" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg><b>Asistente</b><span class="as-ctx"><svg class="ico" width="13" height="13" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Mandalorian</span><span class="grow"></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div class="as-msgs"></div><div class="as-comp"><div class="as-box"><div class="im-row"><span class="im-tile dim"><img src="../../m4-library-covers-20261221/png/182-cuadricula-B-compacta-aparte.png"><span class="im-x"><svg class="ico" width="11" height="11" style="width:11px;height:11px" viewBox="0 0 24 24" fill="none" stroke="#F4F1EB" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></span><div class="im-warn"><svg class="ico" width="14" height="14" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="#E7BF70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>Qwen2.5 7B, importado, no lee imágenes. Quita la imagen para preguntar sin ella, o usa Qwen4-35B-A3B en <span class="link" style="display:inline">Modelos</span>.</span></div></div><div class="as-text">¿Por qué este clip sale como dudoso?<span style="color:#58A6FF">|</span></div><div class="row" style="gap:8px"><span class="as-mode"><svg class="ico" width="14" height="14" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-6a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4.4-1.6-5.6-4L4 13.2a1.4 1.4 0 0 1 2.4-1.4L8 14"/></svg>Preguntar cada vez<svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="im-ib" title="Añadir una imagen"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><span class="grow"></span><span class="as-send off"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#0A0A08" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div></div><div class="as-foot"><svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#95939D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Qwen2.5 7B, en tu equipo. Puede equivocarse.</div></div></aside></div><div class="as-mini"><h2 class="section-title">Una orden con una imagen</h2><aside class="as-panel" style="width:560px"><div class="as-grip"><i></i></div><div class="as-head"><svg class="ico" width="19" height="19" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg><b>Asistente</b><span class="as-ctx"><svg class="ico" width="13" height="13" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Mandalorian</span><span class="grow"></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="ib"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><div class="as-msgs"><div class="as-me"><span class="im-shot"><img src="../../m4-library-covers-20261221/png/182-cuadricula-B-compacta-aparte.png"></span>Apruébalo</div><div class="as-it">Te preparo la tarjeta.</div><div class="as-card as-ask"><div class="ct"><svg class="ico" width="17" height="17" style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg><b>Aprobar «Ven conmigo si quieres vivir aquí.»</b></div><div class="cs">De Mando, en <code>follow</code>. Pasa de Dudoso a Publicado.</div><div class="cn">Con una imagen siempre te pregunto antes, también en «Revisión automática». Se puede deshacer.</div><div class="row" style="justify-content:flex-end;gap:8px"><span class="btn compact">Cancelar</span><span class="btn compact primary">Aprobar</span></div></div></div><div class="as-comp"><div class="as-box"><div class="as-text"><span style="color:#95939D">Pregunta algo o pide que lo haga…</span></div><div class="row" style="gap:8px"><span class="as-mode"><svg class="ico" width="14" height="14" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-6a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4.4-1.6-5.6-4L4 13.2a1.4 1.4 0 0 1 2.4-1.4L8 14"/></svg>Preguntar cada vez<svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="im-ib" title="Añadir una imagen"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><span class="grow"></span><span class="as-send off"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#0A0A08" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div></div><div class="as-foot"><svg class="ico" width="12" height="12" style="width:12px;height:12px" viewBox="0 0 24 24" fill="none" stroke="#95939D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Qwen4-35B-A3B, en tu equipo. Puede equivocarse.</div></div></aside></div></div></div></main></div>
+<div class="footer"><b>Consejo:</b><span style="color:#69DA9B;margin-right:6px"><svg class="ico" width="13" height="13" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="#69DA9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>Una imagen que no es PNG ni JPG, o que pasa de 16 MB o de 8192 píxeles por lado, se queda fuera con su motivo debajo de la caja.<span class="right">CrossVoice Clipper · Mandalorian</span></div>
+</div><style>
+html, body, .app { width:2048px; height:1152px; }
+.as-main { grid-template-columns:180px minmax(0,1fr) auto; }
+.link { color:#58A6FF; font-size:12.5px; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.92em; color:#58A6FF; }
+.as-panel { position:relative; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; min-height:0; box-sizing:border-box; }
+.as-grip { position:absolute; left:-4px; top:0; bottom:0; width:7px; display:flex; align-items:center; justify-content:center; }
+.as-grip i { width:4px; height:46px; border-radius:3px; background:#55545c; }
+.as-grip.on { background:linear-gradient(90deg, transparent 2px, var(--accent) 2px, var(--accent) 5px, transparent 5px); }
+.as-grip.on i { background:var(--accent); width:7px; }
+.as-cursor { position:absolute; left:-46px; top:50%; margin-top:34px; z-index:5; display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--raised); border:1px solid var(--accent); border-radius:8px; padding:7px 12px; font-size:12px; }
+.as-rail { width:46px; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; align-items:center; gap:12px; padding-top:16px; }
+.as-tab { width:34px; height:34px; border-radius:8px; border:1px solid var(--accent); background:var(--selected); display:flex; align-items:center; justify-content:center; }
+.as-vert { writing-mode:vertical-rl; font-size:12.5px; color:#B6B4BD; letter-spacing:.03em; }
+.as-title { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--accent); background:var(--selected); border-radius:5px; padding:3px 10px; font-size:12px !important; }
+.as-title em { font-style:normal; color:#B6B4BD; font-size:11px; }
+.as-head { display:flex; align-items:center; gap:10px; padding:14px 14px 12px 18px; border-bottom:1px solid var(--border); font-size:15px; }
+.as-ctx { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#B6B4BD; border:1px solid var(--border); border-radius:12px; padding:2px 9px; }
+.as-head .ib { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; }
+.as-msgs { flex:1; min-height:0; overflow:hidden; padding:16px 18px; display:flex; flex-direction:column; gap:13px; font-size:14px; line-height:1.5; }
+.as-me { align-self:flex-end; max-width:86%; background:var(--selected); border:1px solid #2b5a8a; border-radius:12px 12px 3px 12px; padding:9px 13px; }
+.as-att { display:flex; align-items:center; gap:8px; margin-top:8px; padding:6px 9px; border-radius:7px; background:#0f2438; font-size:12.5px; color:#B6B4BD; }
+.as-card { border:1px solid var(--border); border-radius:9px; background:var(--raised); padding:12px 14px; display:flex; flex-direction:column; gap:9px; }
+.as-card.as-ask { border-color:#2b5a8a; }
+.as-card.as-del { border-color:#6b3434; }
+.as-card .ct { display:flex; align-items:center; gap:9px; font-size:14px; }
+.cs { font-size:12.5px; color:#B6B4BD; line-height:1.45; }
+.cn { font-size:12px; color:#95939D; }
+.as-table { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; }
+.as-table div { display:flex; justify-content:space-between; padding:4px 10px; border-radius:5px; background:var(--surface); font-size:12.5px; }
+.as-done { display:flex; align-items:center; gap:9px; font-size:13px; border:1px solid #2f5e45; background:#101A15; border-radius:8px; padding:8px 12px; }
+.as-next { display:flex; align-items:center; gap:8px; font-size:12.5px; color:#95939D; padding-left:4px; }
+.as-step { display:flex; align-items:flex-start; gap:11px; padding:8px 0; border-top:1px solid #2c2c31; font-size:13.5px; }
+.as-step .check, .as-step > svg, .as-step .as-spin { margin-top:3px; }
+.as-spin { width:14px; height:14px; border-radius:50%; border:2px solid #34506e; border-top-color:var(--accent); flex:none; box-sizing:border-box; display:inline-block; }
+.as-wait { display:flex; align-items:center; gap:10px; font-size:13px; color:#B6B4BD; }
+.as-comp { position:relative; padding:10px 14px 9px 18px; border-top:1px solid var(--border); }
+.as-box { border:1px solid var(--secondary); border-radius:10px; background:var(--window); padding:10px 10px 9px 13px; display:flex; flex-direction:column; gap:10px; }
+.as-text { min-height:38px; font-size:14px; }
+.as-mode { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; border:1px solid var(--border); border-radius:7px; padding:4px 9px; white-space:nowrap; }
+.as-send { width:30px; height:30px; border-radius:8px; background:var(--accent); display:inline-flex; align-items:center; justify-content:center; }
+.as-send.off { opacity:.4; }
+.as-send.stop { background:var(--raised); border:1px solid var(--border); }
+.as-foot { display:flex; align-items:center; gap:6px; font-size:11.5px; color:#95939D; margin:7px 0 0 3px; }
+.as-rows { border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.as-row { display:grid; grid-template-columns:18px 172px minmax(0,1fr) 14px; gap:10px; align-items:center; padding:6px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.as-row b { display:flex; gap:7px; align-items:center; font-weight:600; }
+.as-row .d { color:#B6B4BD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; }
+.as-more { font-size:12px; color:#95939D; padding:6px 11px; }
+.as-menu { position:absolute; left:18px; bottom:82px; width:390px; background:var(--raised); border:1px solid var(--border); border-radius:10px; padding:8px; box-shadow:0 18px 44px rgba(0,0,0,.65); z-index:4; }
+.as-cap { font-size:12px; color:#B6B4BD; padding:5px 10px; display:flex; justify-content:space-between; }
+.as-cap span { color:#95939D; }
+.as-pm { display:grid; grid-template-columns:20px 1fr 16px; gap:11px; padding:8px 10px; border-radius:7px; font-size:13.5px; line-height:1.4; }
+.as-pm.on { background:var(--hover); }
+.as-pm.later { opacity:.45; background:transparent; }
+.as-menu .sep { height:1px; background:var(--border); margin:7px 4px; }
+.as-mini { display:flex; flex-direction:column; gap:10px; min-height:0; }
+.as-mini .as-panel { flex:1; border:1px solid var(--border); border-radius:9px; }
+.as-mini .as-grip { display:none; }
+.as-can { display:flex; flex-direction:column; padding:10px 0; border-top:1px solid #232328; font-size:14px; }
+.as-can span { font-size:12.5px; color:#B6B4BD; margin-top:1px; }
+
+.wk-site { display:flex; align-items:center; gap:7px; font-size:12.5px; color:#B6B4BD; }
+.wk-site b { color:#F4F1EB; font-weight:500; }
+.wk-words { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+.wk-words .field { min-height:34px; padding:6px 11px; font-size:13.5px; background:var(--window); border-color:var(--accent); }
+.wk-words .count { font-size:11.5px; color:#95939D; }
+.wk-raw { font-family:"Cascadia Mono", Consolas, monospace; font-size:11.5px; line-height:1.55; color:#B6B4BD; background:var(--window); border:1px solid var(--border);
+  border-radius:7px; padding:8px 10px; white-space:pre-wrap; word-break:break-all; }
+.wk-raw b { color:#58A6FF; font-weight:400; }
+.wk-out { display:flex; gap:9px; font-size:12px; color:#95939D; line-height:1.45; }
+.wk-list { border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.wk-hit { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:7px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.wk-hit:last-child { border-bottom:0; }
+.wk-hit .t { min-width:0; }
+.wk-hit .t em { display:block; font-style:normal; font-size:12px; color:#95939D; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wk-hit.read { background:#132334; }
+.wk-sec { display:grid; grid-template-columns:18px minmax(0,1fr) auto 14px; gap:10px; align-items:center; padding:6px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.wk-sec:last-child { border-bottom:0; }
+.wk-sec .n { font-size:12px; color:#95939D; white-space:nowrap; }
+.wk-sec.off b { color:#8b8993; font-weight:400; }
+.wk-sec b { font-weight:500; }
+.wk-sec.open { background:#1d2733; border-bottom:0; }
+.wk-lines { padding:2px 13px 10px 39px; background:#1d2733; border-bottom:1px solid #232328; font-size:12.5px; color:#B6B4BD; display:flex; flex-direction:column; gap:3px; }
+.wk-req { display:grid; grid-template-columns:18px 78px minmax(0,1fr) auto; gap:10px; align-items:center; padding:7px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.wk-req:last-child { border-bottom:0; }
+.wk-req .k { font-size:12px; color:#B6B4BD; }
+.wk-req .w { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wk-req .w em { font-style:normal; color:#95939D; font-size:12px; margin-left:6px; }
+.wk-req .r { font-size:12px; color:#95939D; white-space:nowrap; }
+.wk-req.ask { background:#132334; }
+.wk-req.no .r { color:#E7BF70; }
+.wk-meter { display:flex; align-items:center; gap:10px; font-size:12.5px; color:#B6B4BD; }
+.wk-meter .bar { flex:1; height:4px; border-radius:2px; background:var(--border); overflow:hidden; }
+.wk-meter .bar i { display:block; height:100%; background:var(--accent); }
+.as-card.as-warn { border-color:#6b5a2b; background:#1d1a12; }
+.as-card.as-ok { border-color:#2f5e45; background:#101A15; }
+.wk-from { display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:12px; color:#95939D; border-top:1px solid #2c2c31; padding-top:8px; }
+.wk-step { display:grid; grid-template-columns:18px minmax(0,1fr); gap:11px; padding:8px 0; border-top:1px solid #2c2c31; font-size:13.5px; }
+.wk-step .cs { margin-top:1px; }
+.as-row { grid-template-columns:18px 172px minmax(0,1fr) 14px; }
+.page-title { display:flex; align-items:baseline; gap:14px; }
+.as-mini .wk-req { grid-template-columns:18px 50px minmax(0,1fr) auto; gap:8px; }
+.wk-chip { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; border:1px solid #2b5a8a; background:#132334; color:#58A6FF; border-radius:7px; padding:4px 9px; white-space:nowrap; }
+
+.im-row { display:flex; align-items:flex-end; gap:10px; }
+.im-tile { position:relative; width:116px; height:65px; border-radius:7px; overflow:hidden; border:1px solid #3a3a42; flex:none; background:#000; }
+.im-tile img { width:100%; height:100%; object-fit:cover; object-position:left top; display:block; }
+.im-tile.dim img { opacity:.35; }
+.im-x { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:rgba(10,10,8,.85); border:1px solid #6a6972; display:flex; align-items:center; justify-content:center; }
+.im-cap { font-size:11.5px; color:#95939D; line-height:1.45; }
+.im-cap b { color:#B6B4BD; font-weight:500; display:block; }
+.as-me .im-shot { position:relative; display:block; margin:-2px 0 8px; border-radius:7px; overflow:hidden; border:1px solid #2b5a8a; }
+.im-shot img { display:block; width:100%; }
+.im-mark { position:absolute; border:2px solid #58A6FF; border-radius:3px; box-shadow:0 0 0 2000px rgba(0,0,0,.18); }
+.im-mark.draw { border-style:dashed; box-shadow:none; }
+.im-big { position:relative; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:#000; }
+.im-big img { display:block; width:100%; }
+.im-tools { display:flex; align-items:center; gap:8px; margin:8px 0 2px; }
+.im-chipbtn { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; border:1px solid var(--border); border-radius:7px; padding:4px 9px; color:#F4F1EB; white-space:nowrap; }
+.im-chipbtn.on { border-color:#58A6FF; background:var(--selected); }
+.im-ib { width:30px; height:30px; border-radius:8px; border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; }
+.im-note { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#95939D; line-height:1.45; }
+.im-warn { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:#E7BF70; line-height:1.45; }
+.im-view { position:absolute; inset:0; background:var(--surface); z-index:3; display:flex; flex-direction:column; gap:12px; padding:16px 16px; }
+.im-view .im-bar { display:flex; align-items:center; gap:10px; font-size:13px; }
+.im-view .im-big { border-color:#2b5a8a; }
+.im-drop { position:absolute; inset:10px; z-index:3; border:2px dashed #58A6FF; border-radius:12px; background:rgba(19,35,52,.93); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:12px; text-align:center; font-size:15px; }
+.im-drop .cn { font-size:12.5px; }
+.as-msgs { position:relative; }
+.as-panel { position:relative; }
+.as-send.off { opacity:.35; }
+.as-mini .as-panel { width:auto !important; }
+.page-title { flex-direction:column; align-items:flex-start; gap:4px; }
+.page-title h1 { font-size:34px; margin:0; white-space:nowrap; }
+.page-title .secondary { font-size:14px; }
+.dl-row { display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px 0 0; border-top:1px solid #2c2c31; font-size:13px; }
+</style></body></html>

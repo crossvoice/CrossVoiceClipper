@@ -1,8 +1,13 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Ui;
 using CrossVoiceClipper.Desktop.ViewModels;
+using Microsoft.Win32;
 
 namespace CrossVoiceClipper.Desktop.Views;
 
@@ -18,10 +23,17 @@ public partial class AssistantView : UserControl
     public AssistantView()
     {
         InitializeComponent();
-        // M6.1: a list or a longer text pasted goes apart from what I write.
+        // M6.1: a list or a longer text pasted goes apart from what I write. D292: an image pasted goes to the box's images.
         DataObject.AddPastingHandler(Question, (_, e) =>
         {
-            if (e.SourceDataObject.GetData(DataFormats.UnicodeText) is string text && _model?.Paste(text) == true) e.CancelCommand();
+            if (_model is not { } model) return;
+            if (ImagesIn(e.SourceDataObject, pasted: true) is { Count: > 0 } images)
+            {
+                e.CancelCommand();
+                _ = model.AddImagesAsync(images);
+                return;
+            }
+            if (e.SourceDataObject.GetData(DataFormats.UnicodeText) is string text && model.Paste(text)) e.CancelCommand();
         });
         DataContextChanged += (_, _) => Follow(DataContext as AssistantViewModel);
         Loaded += (_, _) =>
@@ -50,6 +62,13 @@ public partial class AssistantView : UserControl
         model.FocusRequested += FocusBox;
         model.QuestionAdded += GoToEnd;
         model.SectionOpened += StayHere;
+        model.PropertyChanged += (_, e) =>
+        {
+            // The viewer takes the keyboard when it opens, for ← → and Esc; closed, the box has it again.
+            if (e.PropertyName != nameof(AssistantViewModel.HasViewer) || !ReferenceEquals(_model, model)) return;
+            if (model.HasViewer) Dispatcher.BeginInvoke(() => Viewer.Focus(), DispatcherPriority.Input);
+            else FocusBox();
+        };
     }
 
     void StayHere() => _atEnd = false;
@@ -83,6 +102,98 @@ public partial class AssistantView : UserControl
     }
 
     void BoxPressed(object sender, MouseButtonEventArgs e) => Question.Focus();
+
+    // ------------------------------------------------------------------ images (D292, 248 A, 251)
+
+    /// <summary>The images in what was pasted or dropped, each read later off the window's thread: files, a PNG (a browser's or an editor's copy), or the clipboard's bitmap
+    /// (a capture with Windows + Shift + S), copied here since it belongs to this thread. None when it holds only text.</summary>
+    static List<Func<byte[]>>? ImagesIn(IDataObject data, bool pasted)
+    {
+        try
+        {
+            if (data.GetDataPresent(DataFormats.FileDrop) && data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files)
+                return [.. files.Select(f => (Func<byte[]>)(() => PastedImaging.FromFile(f)))];
+            if (data.GetDataPresent("PNG") && data.GetData("PNG") is MemoryStream png)
+            {
+                var bytes = png.ToArray();
+                return [() => PastedImaging.FromBytes(bytes)];
+            }
+            // Text copied from a page may come with a picture of itself: the text wins.
+            if (pasted && data.GetDataPresent(DataFormats.UnicodeText)) return null;
+            if (data.GetDataPresent(DataFormats.Bitmap) && data.GetData(DataFormats.Bitmap, autoConvert: true) is BitmapSource bitmap)
+            {
+                BitmapSource copied;
+                try { copied = CoverImaging.FromClipboard(bitmap); }
+                catch (CoverProblemException ex) { return [() => throw new CoverProblemException(ex.Problem, ex)]; }
+                return [() => PastedImaging.Png(copied)];
+            }
+        }
+        // Another program holds what was pasted or dropped, or took it back.
+        catch (System.Runtime.InteropServices.ExternalException) { }
+        return null;
+    }
+
+    static bool HasImages(IDataObject data) => data.GetDataPresent(DataFormats.FileDrop) || data.GetDataPresent("PNG") || data.GetDataPresent(DataFormats.Bitmap);
+
+    void ImagesDragged(object sender, DragEventArgs e)
+    {
+        var takes = _model is { ShowPanel: true } && HasImages(e.Data);
+        e.Effects = takes ? DragDropEffects.Copy : DragDropEffects.None;
+        if (takes)
+        {
+            DropRules.Text = Loc.Format("Assistant.Image.Drop.Rules", ("most", _model!.Info?.Images?.Most ?? 10));
+            DropZone.Visibility = Visibility.Visible;
+        }
+        e.Handled = true;
+    }
+
+    void ImagesLeft(object sender, DragEventArgs e)
+    {
+        // Leaving for one of the panel's own children is not leaving it.
+        if (!Panel.IsMouseOver || e.GetPosition(Panel) is var at && (at.X < 0 || at.Y < 0 || at.X > Panel.ActualWidth || at.Y > Panel.ActualHeight)) DropZone.Visibility = Visibility.Collapsed;
+    }
+
+    void ImagesDropped(object sender, DragEventArgs e)
+    {
+        DropZone.Visibility = Visibility.Collapsed;
+        if (_model is not { } model || ImagesIn(e.Data, pasted: false) is not { Count: > 0 } images) return;
+        e.Handled = true;
+        _ = model.AddImagesAsync(images);
+    }
+
+    /// <summary>The image button: PNG or JPG files, several at once.</summary>
+    void ChooseImages(object sender, RoutedEventArgs e)
+    {
+        if (_model is not { } model) return;
+        var dialog = new OpenFileDialog { Title = Loc.Text("Assistant.Image.Add"), CheckFileExists = true, Multiselect = true, Filter = Loc.Text("Cover.Picker") + "|*.png;*.jpg;*.jpeg" };
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true) _ = model.AddImagesAsync([.. dialog.FileNames.Select(f => (Func<byte[]>)(() => PastedImaging.FromFile(f)))]);
+    }
+
+    /// <summary>The image as tall as leaves its title, «‹ ›» and note in sight, and never under 140: in a very low window the viewer scrolls (D284).</summary>
+    void ViewerResized(object sender, SizeChangedEventArgs e)
+    {
+        static double Taken(FrameworkElement part) => part.IsVisible ? part.ActualHeight + part.Margin.Top + part.Margin.Bottom : 0;
+        ViewerPicture.MaxHeight = Math.Max(140, Viewer.ActualHeight - Taken(ViewerHead) - Taken(ViewerNav) - Taken(ViewerNote) - 2);
+    }
+
+    /// <summary>The box's thumbnails take at most a quarter of the panel's height, and scroll past it: in a low window there is still a conversation above them (D284).</summary>
+    void PanelResized(object sender, SizeChangedEventArgs e) => BoxImages.MaxHeight = Math.Max(76, Math.Min(Panel.ActualHeight / 4, Panel.ActualHeight - 440));
+
+    /// <summary>The viewer: ← and → go from one image to another, Esc closes it.</summary>
+    void ViewerKey(object sender, KeyEventArgs e)
+    {
+        if (_model?.Viewer is not { } viewer) return;
+        // In Arabic the next one is on the left, as «‹ ›» are drawn.
+        var right = FlowDirection == FlowDirection.RightToLeft ? -1 : 1;
+        switch (e.Key)
+        {
+            case Key.Left: viewer.Move(-right); break;
+            case Key.Right: viewer.Move(right); break;
+            case Key.Escape: _model.CloseViewer(); break;
+            default: return;
+        }
+        e.Handled = true;
+    }
 
     // ------------------------------------------------------------------ a template's draft (M6.1)
 

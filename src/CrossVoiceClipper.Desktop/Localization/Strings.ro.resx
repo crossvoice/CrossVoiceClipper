@@ -397,6 +397,7 @@ Clipurile tale.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Se folosește câte unul · echipa CrossVoice le recomandă pe cele pe care le-a testat</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Recomandat</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Fișier</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Fișier, cu cititorul de imagini</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Memorie GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Activ</value></data>
@@ -3345,4 +3346,46 @@ Clipurile tale.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>se consultă…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Nu este o pagină de text, așa că nu a fost citită.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Din {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Adaugă imagini</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 imagine</value></data>
+  <data name="Assistant.Image.Count.Few" xml:space="preserve"><value>{count} imagini</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} de imagini</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>cel mult {most} la o întrebare</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>cel mult {most} la o întrebare pe acest PC</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Sunt deja {most}, câte încap într-o întrebare. Elimină una ca să adaugi alta.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 nu a fost adăugată: într-o întrebare încap {most}.</value></data>
+  <data name="Assistant.Image.Left.Few" xml:space="preserve"><value>{count} nu au fost adăugate: într-o întrebare încap {most}.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} nu au fost adăugate: într-o întrebare încap {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Elimină imaginea</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Imaginea {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Doar modelul de pe PC-ul tău citește imaginile. Nu sunt salvate: sunt uitate când se închide conversația.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Lasă imaginile aici ca să întrebi despre ele</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG sau JPG, cel mult 16 MB și 8192 de pixeli pe latură. Cel mult {most} la o întrebare.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Acea imagine nu poate fi folosită: trebuie să fie PNG sau JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Acea imagine nu poate fi folosită: depășește 16 MB sau 8192 de pixeli pe latură. O captură de ecran încape fără probleme.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Acea imagine nu poate fi citită.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Au înlocuit textul lipit: o întrebare poate conține imagini sau un text lipit, nu ambele.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Readu textul</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Textul lipit a înlocuit imaginile: o întrebare poate conține imagini sau un text lipit, nu ambele.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Readu imaginile</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} nu citește imagini. Elimină-le ca să întrebi fără ele sau schimbă modelul în Modele.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Lipsește cititorul de imagini al modelului {model}. Clipper îl descarcă odată cu modelele; în Modele vezi cât a mai rămas. Între timp, elimină imaginile ca să întrebi fără ele.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Imaginea {number} din {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>← și → trec de la una la alta. Modelul o vede pe fiecare în întregime și, când are nevoie, mărește o parte.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Imaginea anterioară</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Imaginea următoare</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Căutările în wikiuri se fac fără imagini, așa că acest răspuns vine din ce arată imaginile tale. Ca să cauți în wikiuri, întreabă fără imagini.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Se pregătește modelul ca să citească imagini… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Doar la prima imagine: apoi rămâne pregătit până când se eliberează memoria modelului.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Se uită la imagini</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Doar se uită la imagini și la ghid: nu schimbă nimic. Mărește o parte dintr-o imagine ca să citească ce e mic.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>pe imaginea {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Imaginile nu încap în conversația de pe acest PC. Întreabă cu mai puține.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Acea imagine nu a putut fi citită. Încearcă altă captură de ecran.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Prea multe imagini pentru o singură întrebare pe acest PC. Elimină câteva.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>O întrebare poate conține imagini sau un text lipit, nu ambele.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Acest model nu citește imagini. Elimină-le ca să întrebi fără ele sau schimbă modelul în Modele.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Lipsește cititorul de imagini al acestui model. Clipper îl descarcă odată cu modelele: vezi în Modele.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Una dintre imagini nu mai este acolo. Lipește-o din nou.</value></data>
 </root>

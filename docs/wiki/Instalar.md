@@ -33,7 +33,7 @@ Clipper te avisa cuando hay una versión más nueva: en la barra de título de l
 Desinstálalo desde la Configuración de Windows, en las aplicaciones instaladas. Clipper te pide confirmación en su propia ventana:
 
 - **Tu biblioteca nunca se borra**, con tus proyectos y clips.
-- «Borrar también los datos de Clipper» viene sin marcar. Márcalo para quitar también el motor y los modelos (unos 37 GB con el modelo de lenguaje recomendado), los ajustes y el índice de proyectos. Déjalo sin marcar si vas a volver a instalar Clipper.
+- «Borrar también los datos de Clipper» viene sin marcar. Márcalo para quitar también el motor y los modelos (unos 38 GB con el modelo de lenguaje recomendado), los ajustes y el índice de proyectos. Déjalo sin marcar si vas a volver a instalar Clipper.
 
 ## Linux
 

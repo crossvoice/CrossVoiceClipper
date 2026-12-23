@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.78"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291)"
+version: "0.79"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), and images with a question (§48, D292–D295)"
 date: "2026-11-18"
 ---
 
@@ -329,7 +329,7 @@ What slice S1 built on option B (D63–D67):
     `minSystemMemoryBytes` 30 GiB (D246), and Qwen 3.5 4B Q4_K_S as an optional one (D44, D66; the recommended one before M1).
     `build_catalog.py --only llms` resolves the LLMs again and keeps every package.
 
-  The download is 8.35 GB with the 4B, about 32.4 GB with Qwen4 (computed from the catalog), and about 13 GB and 37 GB stay on
+  The download is about 8.7 GB with the 4B and 33.7 GB with Qwen4 and its image reader (§48.5; computed from the catalog), and about 13 GB and 38 GB stay on
   disk once installed. The catalog is versioned data; changing a pinned file changes the package's fingerprint.
 - **Model store.** A fixed folder, «models» under the application data (D66). A package
   counts as installed only when its marker records the catalog fingerprint it was installed
@@ -3302,3 +3302,75 @@ mirrors its own.
   end, and Arabic inside a Latin one right to left.
 - **Not mirrored on purpose:** numbers and Latin names inside one of Clipper's own Arabic sentences follow the Unicode bidirectional algorithm, as
   Windows and the browsers draw them; the installer and the Linux scripts are Inno Setup's and the terminal's own right to left.
+
+## 48. Images with a question (slice «capturas»)
+
+What images add to the assistant (§36, §37, §41; D292–D295): I paste, drop or choose up to 10 images in the box and ask
+about them. Audited in [the audit](../../crossvoice-clipper/reports/ASSISTANT-IMAGES-AUDIT-20261222.md) and measured outside the program in
+[the measurement](../../crossvoice-clipper/reports/ASSISTANT-IMAGES-MEASUREMENT-20261223.md); the screens are [248 A, 249 and 251](../../design/assistant-images-20261222/README.md).
+Nothing of an image is written to disk, and nothing here uses the network.
+
+### 48.1 The images of a conversation
+
+- **Sent one by one** (`POST api/assistant/conversations/{id}/images`, the PNG as the body): the client reads what was pasted, dropped or chosen as a cover is read (PNG or JPEG, 16 MB,
+  8,192 pixels a side, upright, sRGB; `CoverImaging`, `covers/image.ts`), shrinks it within 4,096 pixels a side and writes it as PNG within 16 MiB. The Engine reads it with
+  `CoverPng.Decode` (8-bit RGB or RGBA, not interlaced) and writes it again with only its pixels (`PastedImage`), and gives its id and size (`AssistantImageDto`).
+- **Waiting for a question:** at most 10 a conversation; a question takes the ones it names, in order (`AssistantAskRequest.Images`), and the others go. An id of an earlier question's
+  image of the same conversation is taken too («Reintentar»).
+- **Kept** in the Host's memory with the conversation: the last question with images keeps them whole, the earlier ones at 1,280 pixels (`ShrinkEarlierImages`); `GET …/images/{image}`
+  gives one to show; «+» and Clipper's close forget them. `AssistantTurnDto.Images` lists a question's.
+- **Refused** (`assistant.not_ready`): `image` (not such a PNG), `images` (more than this PC takes), `imageAndText` (with a pasted text), `imagesModel`, `imagesMissing`, `imageGone`.
+
+### 48.2 Whether images go, and how many
+
+`AssistantDto.Images` (`AssistantImagesDto`): `ready` when the active model has an image reader in the catalog and it is on disk whole, `missing` when it is not, `model` when the model
+has none (the 4B, an imported model that is not the catalog's Qwen4 IQ2_M); how many go with a question, `AssistantImages.ForContext` of the context it will have (the loaded model's,
+or before it loads 32,768 when the model and its reader fit the card whole and 8,192 otherwise): `(context − 4,096) / 1,024`, at most 10; and the limits a client writes within.
+
+### 48.3 The route
+
+In `AnswerAsync`: a question with images skips the language-only answer, repeated files and a draft's change. With no words it goes straight to the images' loop. With words, the first
+request (§36.2) reads them alone; a `DO` becomes its cards, and `ProposeActionsAsync` turns «Revisión automática» into asking for them; anything else goes to the images' loop, with
+the note `Assistant.Image.NoWeb` when the words were a wiki's (`AssistantWebWords`). The earlier questions are told to it as M7.3's are, one with images as «[with N images, not shown again]».
+
+### 48.4 The loop
+
+`ImagesAsync` (`AssistantImages`), as `research/assistant-images/trial3.py` with `trial4.py`'s retry: the measured instructions; my question's message with «Image N:» before each image
+(`data:image/png;base64,…`) and «[Answer in Spanish.]» or English after the words, or another language as every other request names it (`AssistantTongue.AnswerIn`, §45); tools `guide(search)` (§41.2's) and `zoom(image, left, top, right, bottom)`, thousandths put in order,
+at least 50 each way and within the image, whose part goes back at its own size in the tool's result (`PastedImage.Crop`); thinking on, temperature 0.3, top-p 0.8, top-k 20, 8,192 tokens
+a step, 10 steps and 6 zooms. A call llama-server cannot read is asked again without thinking, then without tools; an empty last answer or a call written as words gets «Answer the question
+now in words, with what you have seen.» without tools.
+
+A PNG over 4 MiB, an image's or a zoom's, goes as a copy at the size llama-server gives it anyway (`PastedImage.ToSend`, `AssistantImages.Seen`: 1,024 tokens of 32 × 32 pixels at
+most), because llama-server answers 413 to a request over 100 MiB (cpp-httplib's own limit, with no argument to raise it) and base64 adds a third: four captures of 12 MB and their
+zooms were too many. Ten images and six zooms now take 94 MB at most, of the 104.9 it takes. A zoom always cuts the whole image.
+
+More images than the loaded context takes, or llama-server's «context», fail the turn with `imagesContext`. The panel shows each
+zoom and search as M7.3's looks (222 A, kind `zoom`); the answer is shown as lines, with no check after it.
+
+### 48.5 The image reader
+
+`CatalogLlm.Projector` (Qwen4's `mmproj-F16.gguf`; `tools/models/build_catalog.py` reads it from the model's revision). `LlmEndpointAsync` starts llama-server again under the question's
+turn when a question with images finds it without the reader (`_vision`), and `LoadLlmAsync` keeps the reader for every load until the model is released (`_wantVision`); a model the queue
+or the Compositor had stays theirs. `LlamaServerLauncher.Arguments` adds `--mmproj <file> --image-max-tokens 1024`; whether the model fits whole counts 1,400 MiB more for the reader.
+The `models.llm_loaded` event says whether it came with it.
+
+It is part of the model's package (250 A): `CatalogLlm.Package` is the model's files and its reader, which its size, what is downloaded, the disk it takes and its removal count
+(`LlmDto.ReadsImages` gives Modelos its label). It is not in `CatalogLlm.Files`, so the model's fingerprint does not change and `LlmReady` does not ask for it: a PC that has the model
+keeps using it, `AllReady` is false until the reader is there, and the next start's provisioning fetches that file alone, verified as any other (§8). An active model imported by hand
+that is the catalog's own file (§36.5) gets it the same way (`ProjectorOf`), counted apart from the model's size, and loses it when it is removed unless another copy uses it.
+
+### 48.6 In a narrow or low window
+
+The panel's own width decides (§43): under 420 the internet's chip in the box's row keeps only its icon, over it its words are trimmed first and then the permission's name
+(`AssistantViewModel.ModeWidth`, `ShowChipWords`; the web's `.slim`). The box's thumbnails take at most a quarter of the panel's height, less in a low window, and scroll past it, and the viewer's image is as
+tall as leaves its title, «‹ ›» and note in sight, never under 140 (`AssistantView.PanelResized`, `ViewerResized`; the web's `theme.css`).
+
+In Arabic (§47) the panel is mirrored but the images are not, «‹ ›» point the other way, and ← goes to the next image. The images' texts are in the 30 catalogs (D287), and both
+clients' narrow checks take any language (`tools/ui-render --images --languages`, `NARROW_LANGUAGES`).
+
+### 48.7 Codes and tests
+
+`AssistantImageTests` (the zoom's part, the context's images, the PNG written again, the heaviest request, llama-server's arguments, the route through the Engine with a fake model, what is refused and kept,
+the retry, the reader in the model's package, and loaded only with an image); the web client's `assistant-images.spec.ts` against the fixture's `images` scenarios; the Desktop drawn
+off screen with `tools/ui-render --images`. `--live-look` takes a question's images for the runs with the real model. Both clients' checks also lay the box with ten images and the viewer out at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600, with the panel at 460 and 360.

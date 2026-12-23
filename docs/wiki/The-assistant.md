@@ -41,6 +41,17 @@ With **Qwen4-35B-A3B**, when Clipper can give it a context of 32,768 tokens or m
 - Before it shows you the answer, it checks it against what it looked at, and it can only take words out. That is why the answer comes whole, not while it is written. Clipper's check of each sentence does not apply here: the figures are the ones the model found, and it may add them up or read them wrong. If something matters, look at it on its page.
 - Under the answer stays the list of what it looked at.
 
+## Asking with images (a trial)
+
+You can paste a screenshot in the box (Ctrl + V, for example after Windows + Shift + S), drop images on the panel or choose them with the image button, and ask about them: about a screen of Clipper, a notice, or something of your projects they show. It is a trial: it sometimes misreads a small detail, or says of one image something that is in another.
+
+- Up to **10** go with one question, each with its number, and the answer names them by it (“the second image”). With the model shared between the graphics card and system memory, **4** go. PNG or JPG, up to 16 MB and 8192 pixels a side. A question carries images or a pasted text, not both: the last one you paste takes the other's place, and you can bring it back.
+- Only **Qwen4-35B-A3B** reads images, with its image reader, which is downloaded with the model (0.9 GB of its 27.5). If you already had the model, Clipper only downloads the reader, and the model keeps working meanwhile. The first image after the model loads takes a few seconds longer, since Clipper starts it again with the reader; then it stays ready until the model's memory is released.
+- The model sees each image whole and zooms in on a part to read what is small. Meanwhile the panel says **Looking at the images** and shows each zoom and each search of this guide.
+- Only the model on your PC reads the images: they do not go to the internet, to the searches in the wikis or to the diagnostics, and they are not saved on disk. They are forgotten with **+** or when Clipper closes.
+- If you ask it to do something with images, it shows you its card and always asks, in **Automatic review** too. If you ask it to search a wiki, it answers with what the images show: to search, ask without them.
+- A click on an image of your question opens it larger; ← and → go from one to another.
+
 ## Telling it to do things
 
 It can do almost everything you do: switch categories on or off, extract, approve or reject clips, export, add characters, change settings, create projects… Before doing something it shows you a card with what will change.

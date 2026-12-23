@@ -18,9 +18,14 @@ internal sealed record CoverPng(byte[] Bytes, int Width, int Height)
     /// <summary>Reads the PNG a client encoded (8 bits, RGB or RGBA, not interlaced) and writes it again with only its pixels: the name,
     /// place, camera or text an image carries never reaches the project nor a .cvo, and Overlay refuses any chunk it does not
     /// know. Null when the bytes are not such an image.</summary>
-    public static CoverPng? Read(ReadOnlySpan<byte> png)
+    public static CoverPng? Read(ReadOnlySpan<byte> png) =>
+        Decode(png, MaxSide, MaxBytes) is { } image ? new CoverPng(Write(image.Rgba, image.Width, image.Height), image.Width, image.Height) : null;
+
+    /// <summary>The pixels of a PNG a client encoded (8 bits, RGB or RGBA, not interlaced), as RGBA, within <paramref name="maxSide"/> and <paramref name="maxBytes"/>; null when the bytes are
+    /// not such an image. A pasted image is read the same way (D292).</summary>
+    internal static (byte[] Rgba, int Width, int Height)? Decode(ReadOnlySpan<byte> png, int maxSide, int maxBytes)
     {
-        if (png.Length > MaxBytes || !png.StartsWith(Signature)) return null;
+        if (png.Length > maxBytes || !png.StartsWith(Signature)) return null;
         int width = 0, height = 0, channels = 0;
         using var data = new MemoryStream();
         var ended = false;
@@ -37,7 +42,7 @@ internal sealed record CoverPng(byte[] Bytes, int Width, int Height)
             {
                 if (channels != 0 || size != 13 || body[8] != 8 || body[9] is not (2 or 6) || body[10] != 0 || body[11] != 0 || body[12] != 0) return null;
                 var (w, h) = (BinaryPrimitives.ReadUInt32BigEndian(body), BinaryPrimitives.ReadUInt32BigEndian(body[4..]));
-                if (w is 0 or > MaxSide || h is 0 or > MaxSide) return null;
+                if (w is 0 || w > (uint)maxSide || h is 0 || h > (uint)maxSide) return null;
                 (width, height, channels) = ((int)w, (int)h, body[9] == 6 ? 4 : 3);
             }
             else if (channels == 0) return null;
@@ -49,7 +54,7 @@ internal sealed record CoverPng(byte[] Bytes, int Width, int Height)
         }
         data.Position = 0;
         var rgba = Pixels(data, width, height, channels);
-        return rgba is null ? null : new CoverPng(Write(rgba, width, height), width, height);
+        return rgba is null ? null : (rgba, width, height);
     }
 
     /// <summary>The image's pixels as RGBA, with each row's filter undone; null when the data is damaged, short or long.</summary>
@@ -102,11 +107,12 @@ internal sealed record CoverPng(byte[] Bytes, int Width, int Height)
         }
     }
 
-    static byte[] Write(byte[] rgba, int width, int height)
+    /// <summary>RGBA pixels as an 8-bit RGBA PNG with nothing else. <paramref name="level"/>: a pasted image is written fast, a cover small.</summary>
+    internal static byte[] Write(byte[] rgba, int width, int height, CompressionLevel level = CompressionLevel.Optimal)
     {
         var stride = width * 4;
         using var data = new MemoryStream();
-        using (var deflate = new ZLibStream(data, CompressionLevel.Optimal, leaveOpen: true))
+        using (var deflate = new ZLibStream(data, level, leaveOpen: true))
         {
             var above = new byte[stride];
             var (best, tried) = (new byte[stride + 1], new byte[stride + 1]);

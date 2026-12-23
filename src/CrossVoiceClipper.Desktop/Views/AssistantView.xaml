@@ -914,12 +914,55 @@
       </Button>
     </DataTemplate>
 
+    <!-- D292 (251 A): an image in the box, with its number and its «×». -->
+    <DataTemplate x:Key="BoxImage" DataType="{x:Type vm:AssistantBoxImage}">
+      <Grid Width="92" Height="52" Margin="0,0,8,8" AutomationProperties.AutomationId="AssistantImageTile" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Number}">
+        <Border CornerRadius="7" BorderBrush="#3A3A42" BorderThickness="1" Background="Black" ClipToBounds="True">
+          <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" HorizontalAlignment="Left" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Border>
+        <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4" MinWidth="18" Height="18" CornerRadius="9" Background="#D90A0A08" BorderBrush="#6A6972" BorderThickness="1" Padding="4,0">
+          <TextBlock Text="{Binding Number}" FontSize="11" Foreground="{DynamicResource Clipper.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Width="20" Height="20" MinWidth="0" MinHeight="0" Padding="0" Command="{Binding RemoveCommand}" ToolTip="{Binding RemoveText}" AutomationProperties.Name="{Binding RemoveText}"
+                AutomationProperties.AutomationId="AssistantImageRemove" Cursor="Hand" FocusVisualStyle="{StaticResource Clipper.FocusVisual}">
+          <Button.Template><ControlTemplate TargetType="Button">
+            <Border x:Name="Round" CornerRadius="10" Background="#D90A0A08" BorderBrush="#6A6972" BorderThickness="1">
+              <ui:Icon Data="{x:Static ui:Icons.Close}" Size="11" Foreground="{DynamicResource Clipper.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Round" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate></Button.Template>
+        </Button>
+      </Grid>
+    </DataTemplate>
+
+    <!-- 251 A: an image of a question, above its words; a click opens it larger. -->
+    <DataTemplate x:Key="ShownImage" DataType="{x:Type vm:AssistantShownImage}">
+      <Button Command="{Binding OpenCommand}" Margin="0,0,6,6" MinWidth="0" MinHeight="0" Padding="0" Cursor="Hand" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="AssistantQuestionImage"
+              FocusVisualStyle="{StaticResource Clipper.FocusVisual}">
+        <Button.Template><ControlTemplate TargetType="Button">
+          <Grid Width="84" Height="47">
+            <Border x:Name="Frame" CornerRadius="7" BorderBrush="#2B5A8A" BorderThickness="1" Background="Black" ClipToBounds="True">
+              <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" HorizontalAlignment="Left" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Border>
+            <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4" MinWidth="18" Height="18" CornerRadius="9" Background="#D90A0A08" BorderBrush="#6A6972" BorderThickness="1" Padding="4,0">
+              <TextBlock Text="{Binding Number}" FontSize="11" Foreground="{DynamicResource Clipper.Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate></Button.Template>
+      </Button>
+    </DataTemplate>
+
     <!-- A question and its answer. -->
     <DataTemplate DataType="{x:Type vm:AssistantTurn}">
       <StackPanel Margin="0,0,0,22" AutomationProperties.AutomationId="AssistantTurn">
         <Border Background="{DynamicResource Clipper.Selected}" BorderBrush="{DynamicResource Clipper.AccentBorder}" BorderThickness="1" CornerRadius="12,12,3,12" Padding="13,9" HorizontalAlignment="Right"
                 MaxWidth="{Binding DataContext.BubbleWidth, RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding HasQuestion, Converter={x:Static ui:Converters.TrueToVisible}}">
           <StackPanel>
+            <ItemsControl ItemsSource="{Binding Images}" ItemTemplate="{StaticResource ShownImage}" Focusable="False" Margin="0,-2,-6,2" Visibility="{Binding HasImages, Converter={x:Static ui:Converters.TrueToVisible}}"
+                          AutomationProperties.AutomationId="AssistantQuestionImages">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            </ItemsControl>
             <TextBlock ui:ContentDirection.Text="{Binding Question}" Style="{StaticResource Say}" Visibility="{Binding Question, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="AssistantQuestion"/>
             <ContentControl Content="{Binding Pasted}" ContentTemplate="{StaticResource Pasted}" Focusable="False" Margin="0,5,0,0" Visibility="{Binding HasPasted, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           </StackPanel>
@@ -934,6 +977,8 @@
           <ContentControl DockPanel.Dock="Left" Style="{StaticResource Spinner}" Margin="0,0,10,0"/>
           <TextBlock Text="{Binding WaitingText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
         </DockPanel>
+        <TextBlock Text="{Binding WaitingNote}" Style="{StaticResource Note}" Margin="0,4,0,0" TextWrapping="Wrap" Visibility="{Binding ShowWaitingNote, Converter={x:Static ui:Converters.TrueToVisible}}"
+                   AutomationProperties.AutomationId="AssistantWaitingNote"/>
         <TextBlock Text="{Binding CancelledText}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,13,0,0" Visibility="{Binding IsCancelled, Converter={x:Static ui:Converters.TrueToVisible}}"/>
         <Border Style="{StaticResource CardFrame}" BorderBrush="{DynamicResource Clipper.ErrBorder}" Margin="0,13,0,0" Visibility="{Binding IsFailed, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantFailed">
           <StackPanel>
@@ -970,7 +1015,8 @@
       </Button>
     </Border>
 
-    <Grid x:Name="Panel" Width="{Binding PanelWidth}" Visibility="{Binding ShowPanel, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantPanel">
+    <Grid x:Name="Panel" Width="{Binding PanelWidth}" Visibility="{Binding ShowPanel, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantPanel"
+          SizeChanged="PanelResized" AllowDrop="True" DragEnter="ImagesDragged" DragOver="ImagesDragged" DragLeave="ImagesLeft" Drop="ImagesDropped">
       <!-- Over the page, a shade on its left says it is above. -->
       <Rectangle Width="26" HorizontalAlignment="Left" Margin="-26,0,0,0" IsHitTestVisible="False" Visibility="{Binding IsOver, Converter={x:Static ui:Converters.TrueToVisible}}">
         <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#99000000" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
@@ -1015,6 +1061,37 @@
                         Visibility="{Binding HasTurns, Converter={x:Static ui:Converters.TrueToVisible}}">
             <ItemsControl ItemsSource="{Binding Turns}" Focusable="False" Margin="18,16,18,0" AutomationProperties.LiveSetting="Polite"/>
           </ScrollViewer>
+          <!-- 251 A: an image of a question, larger, over the conversation. -->
+          <Grid x:Name="Viewer" Grid.Row="1" Background="{DynamicResource Clipper.Surface}" DataContext="{Binding Viewer}" Focusable="True" KeyDown="ViewerKey" SizeChanged="ViewerResized"
+                Visibility="{Binding DataContext.HasViewer, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantImageViewer">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <DockPanel x:Name="ViewerHead" Margin="18,14,18,12" SizeChanged="ViewerResized">
+              <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding CloseCommand}" VerticalAlignment="Center" AutomationProperties.AutomationId="AssistantImageViewerClose">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Close}" Size="12" Margin="0,1,5,0"/><TextBlock Text="{Binding CloseText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+              </Button>
+              <ui:Icon Data="{x:Static ui:Icons.Image}" Foreground="{DynamicResource Clipper.Accent}" Size="16" Margin="0,0,9,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Strong}" VerticalAlignment="Center" AutomationProperties.AutomationId="AssistantImageViewerTitle"/>
+              <TextBlock Text="{Binding Size}" Style="{StaticResource Clipper.SmallSecondary}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Border Grid.Row="1" Margin="18,0" CornerRadius="8" BorderBrush="#2B5A8A" BorderThickness="1" Background="Black" ClipToBounds="True" HorizontalAlignment="Center">
+              <Image x:Name="ViewerPicture" Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.AutomationId="AssistantImageViewerImage"/>
+            </Border>
+            <StackPanel x:Name="ViewerNav" Grid.Row="2" SizeChanged="ViewerResized" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="{Binding HasMore, Converter={x:Static ui:Converters.TrueToVisible}}">
+              <Button Style="{StaticResource Clipper.Compact}" Width="28" MinHeight="28" Height="28" Padding="0" Command="{Binding PreviousCommand}" ToolTip="{Binding PreviousText}" AutomationProperties.Name="{Binding PreviousText}"
+                      AutomationProperties.AutomationId="AssistantImageViewerPrevious"><ui:Icon Data="{x:Static ui:Icons.ChevronLeft}" Size="15"/></Button>
+              <TextBlock Text="{Binding Counter}" Style="{StaticResource Clipper.SmallSecondary}" Margin="12,0" VerticalAlignment="Center"/>
+              <Button Style="{StaticResource Clipper.Compact}" Width="28" MinHeight="28" Height="28" Padding="0" Command="{Binding NextCommand}" ToolTip="{Binding NextText}" AutomationProperties.Name="{Binding NextText}"
+                      AutomationProperties.AutomationId="AssistantImageViewerNext"><ui:Icon Data="{x:Static ui:Icons.ChevronRight}" Size="15"/></Button>
+            </StackPanel>
+            <DockPanel x:Name="ViewerNote" Grid.Row="3" Margin="18,10,18,10" SizeChanged="ViewerResized">
+              <ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Info}" Foreground="{DynamicResource Clipper.Muted}" Size="13" Margin="0,1,7,0" VerticalAlignment="Top"/>
+              <TextBlock Text="{Binding Note}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" TextWrapping="Wrap"/>
+            </DockPanel>
+            </Grid>
+            </ScrollViewer>
+          </Grid>
 
           <Border Grid.Row="2" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,1,0,0" Padding="18,10,14,9">
             <StackPanel>
@@ -1028,12 +1105,40 @@
                 </TextBlock>
               </StackPanel>
               <TextBlock Text="{Binding PasteHint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,0,0,7" TextWrapping="Wrap" Visibility="{Binding ShowPasteHint, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantPasteHint"/>
+              <DockPanel Margin="0,0,0,8" Visibility="{Binding HasImages, Converter={x:Static ui:Converters.TrueToVisible}}">
+                <ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Shield}" Foreground="{DynamicResource Clipper.Muted}" Size="13" Margin="0,1,7,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding ImagesPrivate}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="AssistantImagesPrivate"/>
+              </DockPanel>
               <Border x:Name="Box" Background="{DynamicResource Clipper.Window}" BorderThickness="1" CornerRadius="10" Padding="13,10,10,9" Cursor="IBeam" MouseLeftButtonDown="BoxPressed">
                 <Border.Style><Style TargetType="Border">
                   <Setter Property="BorderBrush" Value="{DynamicResource Clipper.Secondary}"/>
                   <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Clipper.Focus}"/></Trigger></Style.Triggers>
                 </Style></Border.Style>
                 <StackPanel>
+                  <StackPanel Margin="0,0,0,8" Visibility="{Binding HasImages, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantImages">
+                    <ScrollViewer x:Name="BoxImages" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-8,0">
+                    <ItemsControl ItemsSource="{Binding Images}" ItemTemplate="{StaticResource BoxImage}" Focusable="False">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.Style><Style TargetType="ItemsControl"><Style.Triggers>
+                        <DataTrigger Binding="{Binding IsImagesDim}" Value="True"><Setter Property="Opacity" Value="0.4"/></DataTrigger>
+                      </Style.Triggers></Style></ItemsControl.Style>
+                    </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Margin="0,3,0,0" Style="{StaticResource Clipper.SmallMuted}" FontSize="11.5" AutomationProperties.AutomationId="AssistantImagesCount">
+                      <Run Text="{Binding ImagesCount, Mode=OneWay}" Foreground="{DynamicResource Clipper.Secondary}"/><Run Text=" · "/><Run Text="{Binding ImagesMost, Mode=OneWay}"/>
+                    </TextBlock>
+                  </StackPanel>
+                  <DockPanel Margin="0,0,0,8" Visibility="{Binding ShowImagesNote, Converter={x:Static ui:Converters.TrueToVisible}}">
+                    <ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Info}" Size="13" Margin="0,1,7,0" VerticalAlignment="Top" Foreground="{Binding Foreground, ElementName=ImagesNoteText}"/>
+                    <TextBlock x:Name="ImagesNoteText" TextWrapping="Wrap" FontSize="12" AutomationProperties.AutomationId="AssistantImagesNote">
+                      <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallMuted}"><Style.Triggers>
+                        <DataTrigger Binding="{Binding ImagesNoteWarns}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Clipper.Warning}"/></DataTrigger>
+                      </Style.Triggers></Style></TextBlock.Style>
+                      <Run Text="{Binding ImagesNote, Mode=OneWay}"/>
+                    </TextBlock>
+                  </DockPanel>
+                  <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,-4,0,8" Content="{Binding RestoreText}" Command="{Binding RestoreCommand}"
+                          Visibility="{Binding CanRestore, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantImagesRestore"/>
                   <Grid>
                     <TextBox x:Name="Question" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="160" VerticalScrollBarVisibility="Auto" MinHeight="24"
                              Background="Transparent" BorderThickness="0" Padding="0" Foreground="{DynamicResource Clipper.Text}" CaretBrush="{DynamicResource Clipper.Text}" FontFamily="{DynamicResource Clipper.Font}" FontSize="14" PreviewKeyDown="QuestionKey"
@@ -1045,19 +1150,23 @@
                   <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <Button x:Name="ModeButton" Style="{StaticResource Clipper.Compact}" Background="Transparent" Padding="9,3" MinHeight="28" FontSize="12.5" Command="{Binding MenuCommand}" ToolTip="{l:Loc Assistant.Mode.Tooltip}" AutomationProperties.AutomationId="AssistantMode">
-                      <StackPanel Orientation="Horizontal">
-                        <ui:Icon Data="{Binding ModeIcon}" Foreground="{DynamicResource Clipper.Accent}" Size="14" Margin="0,0,7,0"/>
-                        <TextBlock Text="{Binding ModeText}" Style="{StaticResource Clipper.InheritText}"/>
-                        <ui:Icon Data="{x:Static ui:Icons.ChevronDown}" Size="12" Margin="7,1,0,0"/>
-                      </StackPanel>
+                      <DockPanel MaxWidth="{Binding ModeWidth}">
+                        <ui:Icon DockPanel.Dock="Left" Data="{Binding ModeIcon}" Foreground="{DynamicResource Clipper.Accent}" Size="14" Margin="0,0,7,0"/>
+                        <ui:Icon DockPanel.Dock="Right" Data="{x:Static ui:Icons.ChevronDown}" Size="12" Margin="7,1,0,0"/>
+                        <TextBlock Text="{Binding ModeText}" Style="{StaticResource Clipper.InheritText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                      </DockPanel>
                     </Button>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                      <Button Style="{StaticResource Clipper.Compact}" Background="#132334" BorderBrush="{DynamicResource Clipper.AccentBorder}" Foreground="{DynamicResource Clipper.Accent}" Padding="9,3" MinHeight="28" FontSize="12.5" Margin="8,0,0,0"
-                              Command="{Binding MenuCommand}" ToolTip="{l:Loc Assistant.Internet.Chip.Tooltip}" Visibility="{Binding ShowInternetChip, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantInternetChip">
-                        <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.Accent}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Assistant.Internet.Chip}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+                    <DockPanel Grid.Column="1" VerticalAlignment="Center">
+                      <Button DockPanel.Dock="Left" Style="{StaticResource Clipper.Compact}" Background="Transparent" Width="30" MinHeight="30" Height="30" Padding="0" Margin="8,0,0,0" Click="ChooseImages" IsEnabled="{Binding CanAddImages}"
+                              ToolTip="{Binding ImageAddText}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding ImageAddText}" AutomationProperties.AutomationId="AssistantImageButton">
+                        <ui:Icon Data="{x:Static ui:Icons.Image}" Size="16" Foreground="{DynamicResource Clipper.Secondary}"/>
                       </Button>
-                      <TextBlock Text="{Binding OverText}" Style="{StaticResource Clipper.Warn}" Margin="8,0" VerticalAlignment="Center" AutomationProperties.AutomationId="AssistantOver"/>
-                    </StackPanel>
+                      <Button DockPanel.Dock="Left" Style="{StaticResource Clipper.Compact}" Background="#132334" BorderBrush="{DynamicResource Clipper.AccentBorder}" Foreground="{DynamicResource Clipper.Accent}" Padding="9,3" MinHeight="28" FontSize="12.5" Margin="8,0,0,0"
+                              Command="{Binding MenuCommand}" ToolTip="{l:Loc Assistant.Internet.Chip.Tooltip}" Visibility="{Binding ShowInternetChip, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantInternetChip">
+                        <DockPanel><ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.Accent}" Size="13"/><TextBlock Text="{l:Loc Assistant.Internet.Chip}" Style="{StaticResource Clipper.InheritText}" Margin="6,0,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Visibility="{Binding ShowChipWords, Converter={x:Static ui:Converters.TrueToVisible}}"/></DockPanel>
+                      </Button>
+                      <TextBlock Text="{Binding OverText}" Style="{StaticResource Clipper.Warn}" Margin="8,0" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding OverText}" Visibility="{Binding OverText, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="AssistantOver"/>
+                    </DockPanel>
                     <Button Grid.Column="2" Style="{StaticResource Clipper.Primary}" Width="30" MinHeight="30" Height="30" Padding="0" Command="{Binding SendCommand}" ToolTip="{l:Loc Assistant.Send}" AutomationProperties.Name="{l:Loc Assistant.Send}" AutomationProperties.AutomationId="AssistantSend"
                             Visibility="{Binding IsBusy, Converter={x:Static ui:Converters.FalseToVisible}}">
                       <ui:Icon Data="{x:Static ui:Icons.Up}" Foreground="{DynamicResource Clipper.OnAccent}" Size="16"/>
@@ -1076,6 +1185,16 @@
             </StackPanel>
           </Border>
         </Grid>
+      </Border>
+
+      <!-- D292 (249, 251): images dropped on the panel go to the box. -->
+      <Border x:Name="DropZone" Margin="10" CornerRadius="12" BorderBrush="{DynamicResource Clipper.Accent}" BorderThickness="2" Background="#ED132334" IsHitTestVisible="False" Visibility="Collapsed"
+              AutomationProperties.AutomationId="AssistantImagesDrop">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+          <ui:Icon Data="{x:Static ui:Icons.Download}" Foreground="{DynamicResource Clipper.Accent}" Size="34" HorizontalAlignment="Center"/>
+          <TextBlock Text="{l:Loc Assistant.Image.Drop}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0"/>
+          <TextBlock x:Name="DropRules" Style="{StaticResource Clipper.SmallSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        </StackPanel>
       </Border>
 
       <!-- 198: what the assistant may do. -->

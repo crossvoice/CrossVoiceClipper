@@ -896,6 +896,14 @@ network decision (D272) and my choices (D273). What changed from the points abov
   ([measurement](reports/M6.2-D283-MEASUREMENT-20261223.md)) missed three bars: a search engine's front page read, b03's moved wiki and c07's question. After changes to
   Clipper's rules and to what the model reads, M8's first request among them, its second run passes every bar, and M8's 200 requests stay as M7.4 measured them.
 
+#### Images with a question (D292–D295)
+
+Opened on 2026-12-22: paste screenshots in the assistant and ask about them ([audit](reports/ASSISTANT-IMAGES-AUDIT-20261222.md),
+[mockups](../design/assistant-images-20261222/README.md), 248 A). Measured outside the program ([measurement](reports/ASSISTANT-IMAGES-MEASUREMENT-20261223.md)): one image a
+question passes with the model's own `zoom` (set J); several do not quite (sets K and L), and I build up to 10 as a trial. 2026-12-23: built in the Engine and both clients, not
+committed. The image reader
+comes with the model (250 A) and several images show as numbered thumbnails (251 A). Left: the run through the Engine on 40 new questions; my check by hand in the candidate.
+
 #### The whole assistant · its candidate (D263)
 
 Baseline: M6.2's code.

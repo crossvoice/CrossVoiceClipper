@@ -397,6 +397,7 @@ Vaše klipy.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Naraz sa používa jeden · tím CrossVoice odporúča tie, ktoré vyskúšal</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Odporúčaný</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Súbor</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Súbor s čítačkou obrázkov</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Pamäť GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Aktívny</value></data>
@@ -3345,4 +3346,46 @@ Vaše klipy.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>zisťuje sa…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Nie je to textová stránka, takže sa neprečítala.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Zdroj: {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Pridať obrázky</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 obrázok</value></data>
+  <data name="Assistant.Image.Count.Few" xml:space="preserve"><value>{count} obrázky</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} obrázkov</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>najviac {most} na otázku</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>v tomto počítači najviac {most} na otázku</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Máte už {most}, viac sa ich do jednej otázky nezmestí. Ak chcete pridať iný, jeden odstráňte.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 obrázok sa nepridal: limit je {most} na otázku.</value></data>
+  <data name="Assistant.Image.Left.Few" xml:space="preserve"><value>{count} obrázky sa nepridali: limit je {most} na otázku.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} obrázkov sa nepridalo: limit je {most} na otázku.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Odstrániť obrázok</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Obrázok {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Obrázky číta iba model vo vašom PC. Neukladajú sa: po zavretí konverzácie sa zabudnú.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Pustite obrázky a opýtajte sa na ne</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG alebo JPG, najviac 16 MB a 8192 pixelov na stranu. Najviac {most} na otázku.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Tento obrázok sa nedá použiť: musí byť vo formáte PNG alebo JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Tento obrázok sa nedá použiť: má viac ako 16 MB alebo 8192 pixelov na stranu. Snímka obrazovky sa zmestí bez problémov.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Tento obrázok sa nedá načítať.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Obrázky nahradili vložený text: otázka môže obsahovať buď obrázky, alebo vložený text, nie oboje.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Vrátiť text</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Vložený text nahradil obrázky: otázka môže obsahovať buď obrázky, alebo vložený text, nie oboje.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Vrátiť obrázky</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} nečíta obrázky. Odstráňte ich a opýtajte sa bez nich alebo zmeňte model v Modeloch.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Chýba čítačka obrázkov pre model {model}. Clipper ju sťahuje spolu s modelmi; v Modeloch vidíte, koľko zostáva. Zatiaľ obrázky odstráňte a opýtajte sa bez nich.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Obrázok {number} z {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>Klávesy ← a → prepínajú obrázky. Model vidí každý celý a v prípade potreby si priblíži jeho časť.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Predchádzajúci obrázok</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Ďalší obrázok</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Hľadanie vo wiki prebieha bez obrázkov, takže táto odpoveď vychádza z toho, čo je na nich vidieť. Ak chcete hľadať vo wiki, opýtajte sa bez obrázkov.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Pripravuje sa model na čítanie obrázkov… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Iba pri prvom obrázku: potom model zostane pripravený, kým sa jeho pamäť neuvoľní.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Prezerá obrázky</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Iba si prezerá obrázky a príručku: nič nemení. Časť obrázka si priblíži, aby prečítal, čo je malé.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Priblíženie</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>obrázka {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Obrázky sa do konverzácie v tomto počítači nezmestia. Opýtajte sa s menším počtom.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Tento obrázok sa nepodarilo načítať. Skúste inú snímku obrazovky.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Na jednu otázku je to v tomto počítači priveľa obrázkov. Niektoré odstráňte.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Otázka môže obsahovať buď obrázky, alebo vložený text, nie oboje.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Tento model nečíta obrázky. Odstráňte ich a opýtajte sa bez nich alebo zmeňte model v Modeloch.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Chýba čítačka obrázkov pre tento model. Clipper ju sťahuje spolu s modelmi: pozrite sa do Modelov.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Jeden z obrázkov už nie je k dispozícii. Vložte ho znova.</value></data>
 </root>

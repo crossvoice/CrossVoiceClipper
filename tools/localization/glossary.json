@@ -694,6 +694,39 @@
     "ar": "المساعد"
    }
   },
+  "image reader (lector de imágenes)": {
+   "means": "The part of the language model that reads images: a file of its own, downloaded with the model (D295).",
+   "terms": {
+    "de": "Bildleser",
+    "fr": "lecteur d’images",
+    "it": "lettore di immagini",
+    "pt-BR": "leitor de imagens",
+    "pt-PT": "leitor de imagens",
+    "nl": "afbeeldingslezer",
+    "sv": "bildläsare",
+    "da": "billedlæser",
+    "nb-NO": "bildeleser",
+    "fi": "kuvanlukija",
+    "pl": "czytnik obrazów",
+    "cs": "čtečka obrázků",
+    "sk": "čítačka obrázkov",
+    "hu": "képolvasó",
+    "ro": "cititor de imagini",
+    "tr": "görüntü okuyucu",
+    "el": "αναγνώστης εικόνων",
+    "ru": "модуль чтения изображений",
+    "uk": "модуль читання зображень",
+    "vi": "bộ đọc ảnh",
+    "id": "pembaca gambar",
+    "ja": "画像リーダー",
+    "ko": "이미지 판독기",
+    "zh-Hans": "图片读取器",
+    "zh-Hant": "圖片讀取器",
+    "hi": "इमेज रीडर",
+    "th": "ตัวอ่านรูปภาพ",
+    "ar": "قارئ الصور"
+   }
+  },
   "noise reduction (reducción de ruido)": {
    "means": "Cleaning the music and noise behind a voice.",
    "terms": {

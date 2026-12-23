@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.45"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283"
+version: "0.46"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D292–D295"
 date: "2026-11-18"
 ---
 
@@ -90,7 +90,7 @@ project:
 - **Review (D37, D106, D108–D113):** a full clip-by-clip editor, as in the prototype, inside the Library.
 - **Models (D38, D44, D244):** a guided download on first start. The language model comes
   from a list of recommended models I have tried; the audio models are fixed
-  by each Clipper version. Since M1 the recommended one is Qwen4-35B-A3B (26.6 GB), with Qwen 3.5 4B
+  by each Clipper version. Since M1 the recommended one is Qwen4-35B-A3B (27.5 GB with its image reader, D295), with Qwen 3.5 4B
   as a lighter option, suggested to a PC with less than 32 GB of system memory (D246). «Memoria extra» sets how much
   system memory the language model may use to avoid reading the same instructions again, 2 GB unless changed (D259, D266).
 - **Export (D8, D17, D20):** global export profiles that produce either:
@@ -167,6 +167,10 @@ project:
     project and of Clipper with queries that only read, what is said in a file, Clipper's comparison of the files and the guide, up to 30 looks, each one listed in the panel as it goes,
     with «Parar». It checks its answer against what it looked at and can only take words out of it; Clipper's check of each sentence does not run on these answers. It goes into the
     candidate as a trial, below its bars, which I judge by hand, and comes out before any public release if it does not convince me.
+  - I can paste, drop or choose up to 10 images with a question (4 when the model is shared with system memory), and ask about them: a screen of Clipper, a notice, something of my
+    projects (D292, D294). Only the recommended model reads them, with its image reader, which comes with it and loads only once an image comes (D295); it sees each
+    whole and zooms in on a part to read what is small, and searches the guide (D293). The images stay in Clipper's memory and go only to the model on this PC; an order
+    with images always asks. It goes into the candidate as a trial, below its bars.
   - Without a language model, the panel still searches the guide.
   - Several actions are one plan, with a mark for each. What can be taken back has «Deshacer»; clips are listed to be heard on the card.
   - Its permission is «Desactivado», «Preguntar cada vez» (the default) or «Revisión automática», which does by itself only what can be taken back.

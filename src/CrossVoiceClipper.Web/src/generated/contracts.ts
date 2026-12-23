@@ -31,6 +31,7 @@ export interface AssistantAskRequest {
   browser: boolean;
   pasted: string | null;
   pastedOf: string | null;
+  images: string[] | null;
 }
 
 export interface AssistantBlockDto {
@@ -129,6 +130,7 @@ export interface AssistantDto {
   pastedMaxChars: number;
   internet: string;
   internetModes: string[] | null;
+  images: AssistantImagesDto | null;
 }
 
 export interface AssistantFigureDto {
@@ -168,6 +170,26 @@ export interface AssistantGuideSectionDto {
   lines: AssistantLineDto[];
 }
 
+export interface AssistantImageDto {
+  id: string;
+  width: number;
+  height: number;
+}
+
+export const AssistantImageStates = {
+  Ready: "ready",
+  Missing: "missing",
+  Model: "model",
+} as const;
+
+export interface AssistantImagesDto {
+  state: string;
+  most: number;
+  maxSide: number;
+  maxBytes: number;
+  readerBytes: number;
+}
+
 export interface AssistantLineDto {
   kind: string;
   spans: AssistantSpanDto[];
@@ -201,6 +223,7 @@ export const AssistantLookKinds = {
   Read: "read",
   Compare: "compare",
   Guide: "guide",
+  Zoom: "zoom",
 } as const;
 
 export type AssistantLookState = "Going" | "Done" | "Failed";
@@ -317,6 +340,7 @@ export interface AssistantTurnDto {
   go: AssistantPlaceDto | null;
   language: string;
   pastedLines: number;
+  images: AssistantImageDto[] | null;
 }
 
 export type AssistantTurnState = "Waiting" | "Loading" | "Answering" | "Writing" | "Listing" | "Done" | "Cancelled" | "Failed";
@@ -1522,6 +1546,7 @@ export interface LlmDto {
   suggestedForThisPc: boolean;
   activatesWhenReady: boolean;
   recommended: boolean;
+  readsImages: boolean;
 }
 
 export const LlmExtraMemory = {

@@ -127,12 +127,13 @@ static partial class AssistantTests
         public Guid Item;
 
         /// <param name="wiki">M6.2: the fake wiki on this PC, the only one Clipper may read.</param>
+        /// <param name="images">D292: whether the model reads images (<see cref="AssistantImageStates"/>), in place of its reader on disk.</param>
         /// <param name="unmeasured">I4: answers in a language Clipper ships though its measurement is not done, as the measurement itself does.</param>
-        public Talk(bool extracted = true, string ability = "alone", string mode = AssistantModes.Ask, bool converses = true, WikiTests.FakeWiki? wiki = null, bool unmeasured = false)
+        public Talk(bool extracted = true, string ability = "alone", string mode = AssistantModes.Ask, bool converses = true, WikiTests.FakeWiki? wiki = null, bool unmeasured = false, string? images = null)
         {
             S = new Setup(assistant: new AssistantOptions
             {
-                Model = Model, Ability = ability, Converses = converses, Wikis = wiki?.Sites, WikiLoopback = wiki is not null, WikiTimeout = wiki is null ? null : TimeSpan.FromSeconds(3),
+                Model = Model, Ability = ability, Converses = converses, Wikis = wiki?.Sites, WikiLoopback = wiki is not null, WikiTimeout = wiki is null ? null : TimeSpan.FromSeconds(3), Images = images,
                 // D283: Wikidata, Steam and any wiki by its host, on the same fake server.
                 AnyWiki = wiki is not null,
                 WikidataApi = wiki is null ? "https://www.wikidata.org/w/api.php" : $"http://127.0.0.1:{wiki.Port}/wikidata/w/api.php",

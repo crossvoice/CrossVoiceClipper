@@ -389,6 +389,7 @@
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Χρησιμοποιείται ένα κάθε φορά · η ομάδα του CrossVoice προτείνει όσα έχει δοκιμάσει</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Προτεινόμενο</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Αρχείο</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Αρχείο, με τον αναγνώστη εικόνων</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Μνήμη GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Ενεργό</value></data>
@@ -3195,4 +3196,44 @@
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>αναζήτηση στοιχείων…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Δεν είναι σελίδα κειμένου, οπότε δεν διαβάστηκε.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Από {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Προσθήκη εικόνων</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 εικόνα</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} εικόνες</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>έως {most} ανά ερώτηση</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>έως {most} ανά ερώτηση σε αυτόν τον υπολογιστή</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Υπάρχουν ήδη {most}, όσες χωράει μια ερώτηση. Αφαιρέστε μία για να προσθέσετε άλλη.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 εικόνα δεν προστέθηκε: μια ερώτηση χωράει {most}.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} εικόνες δεν προστέθηκαν: μια ερώτηση χωράει {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Αφαίρεση της εικόνας</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Εικόνα {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Τις εικόνες τις διαβάζει μόνο το μοντέλο στον υπολογιστή σας. Δεν αποθηκεύονται: ξεχνιούνται όταν κλείνει η συνομιλία.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Αφήστε τις εικόνες για να ρωτήσετε σχετικά με αυτές</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG ή JPG, έως 16 MB και 8192 εικονοστοιχεία ανά πλευρά. Έως {most} ανά ερώτηση.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Αυτή η εικόνα δεν μπορεί να χρησιμοποιηθεί: πρέπει να είναι PNG ή JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Αυτή η εικόνα δεν μπορεί να χρησιμοποιηθεί: ξεπερνά τα 16 MB ή τα 8192 εικονοστοιχεία ανά πλευρά. Ένα στιγμιότυπο οθόνης χωράει άνετα.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Δεν είναι δυνατή η ανάγνωση αυτής της εικόνας.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Οι εικόνες αντικατέστησαν το επικολλημένο κείμενο: μια ερώτηση περιέχει εικόνες ή επικολλημένο κείμενο, όχι και τα δύο.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Επαναφορά του κειμένου</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Το επικολλημένο κείμενο αντικατέστησε τις εικόνες: μια ερώτηση περιέχει εικόνες ή επικολλημένο κείμενο, όχι και τα δύο.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Επαναφορά των εικόνων</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>Το {model} δεν διαβάζει εικόνες. Αφαιρέστε τις για να ρωτήσετε χωρίς αυτές ή αλλάξτε μοντέλο στα Μοντέλα.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Λείπει ο αναγνώστης εικόνων του {model}. Το Clipper τον κατεβάζει μαζί με τα μοντέλα· στα Μοντέλα βλέπετε πόσο απομένει. Στο μεταξύ, αφαιρέστε τις εικόνες για να ρωτήσετε χωρίς αυτές.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Εικόνα {number} από {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>Με τα ← και → πηγαίνετε από τη μία στην άλλη. Το μοντέλο βλέπει κάθε εικόνα ολόκληρη και, όταν χρειάζεται, κάνει ζουμ σε ένα μέρος της.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Προηγούμενη εικόνα</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Επόμενη εικόνα</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Οι αναζητήσεις στα βίκι γίνονται χωρίς εικόνες, οπότε αυτή η απάντηση βασίζεται σε όσα δείχνουν οι εικόνες. Για αναζήτηση στα βίκι, ρωτήστε χωρίς εικόνες.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Προετοιμασία του μοντέλου για ανάγνωση εικόνων… {seconds} δευτ.</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Μόνο με την πρώτη εικόνα: μετά παραμένει έτοιμο μέχρι να αποδεσμευτεί η μνήμη του μοντέλου.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Εξετάζει τις εικόνες</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Εξετάζει μόνο τις εικόνες και τον οδηγό: δεν αλλάζει τίποτα. Κάνει ζουμ σε μέρος μιας εικόνας για να διαβάσει ό,τι είναι μικρό.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Ζουμ</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>στην εικόνα {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Οι εικόνες δεν χωράνε στη συνομιλία αυτού του υπολογιστή. Ρωτήστε με λιγότερες.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση αυτής της εικόνας. Δοκιμάστε άλλο στιγμιότυπο οθόνης.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Πάρα πολλές εικόνες για μία ερώτηση σε αυτόν τον υπολογιστή. Αφαιρέστε μερικές.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Μια ερώτηση περιέχει εικόνες ή επικολλημένο κείμενο, όχι και τα δύο.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Αυτό το μοντέλο δεν διαβάζει εικόνες. Αφαιρέστε τις για να ρωτήσετε χωρίς αυτές ή αλλάξτε μοντέλο στα Μοντέλα.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Λείπει ο αναγνώστης εικόνων αυτού του μοντέλου. Το Clipper τον κατεβάζει μαζί με τα μοντέλα: δείτε τα Μοντέλα.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Μία από τις εικόνες δεν υπάρχει πια. Επικολλήστε την ξανά.</value></data>
 </root>

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
@@ -172,6 +173,21 @@ static class WebFixture
             assistant = new AssistantOptions { Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone };
             scenario = "library";
         }
+        // D292: «images», the library's with the assistant's fake model at 32,768 tokens that reads images: it zooms on the second image (or the first), searches the
+        // guide and answers in the question's language. «hold-images» holds it after its zoom. «images-model»: the model reads no images; «images-missing»: its reader is not here.
+        if (scenario is "images" or "images-model" or "images-missing")
+        {
+            Assistant.Answer = AssistantAnswer;
+            Assistant.Context = AssistantTables.LeastContext;
+            Assistant.Tools = ImageTools;
+            Assistant.ToolsGate = p => p.Tools is not null && p.Messages.Count(m => m["tool_calls"] is not null) == 1 ? ImagesGate?.Task : null;
+            assistant = new AssistantOptions
+            {
+                Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone,
+                Images = scenario == "images-model" ? AssistantImageStates.Model : scenario == "images-missing" ? AssistantImageStates.Missing : AssistantImageStates.Ready,
+            };
+            scenario = "library";
+        }
         if (scenario.StartsWith("assistant", StringComparison.Ordinal))
         {
             Assistant.Answer = AssistantAnswer;
@@ -318,6 +334,9 @@ static class WebFixture
                 if (line.Trim() == "hold-check") { CheckGate = Gate(); Console.Out.WriteLine("held-check"); Console.Out.Flush(); }
                 if (line.Trim() == "release-look") { var held = LookGate; LookGate = null; held?.TrySetResult(); }
                 if (line.Trim() == "release-check") { var held = CheckGate; CheckGate = null; held?.TrySetResult(); }
+                // D292: the model that reads images waits after its zoom, or goes on.
+                if (line.Trim() == "hold-images") { ImagesGate = Gate(); Console.Out.WriteLine("held-images"); Console.Out.Flush(); }
+                if (line.Trim() == "release-images") { var held = ImagesGate; ImagesGate = null; held?.TrySetResult(); }
                 // M6.2: the fake wiki says no to every request (429), holds its pages until let go, or answers again.
                 if (line.Trim() == "wiki-refuse" && Wiki is { } refusing) { refusing.Answer = _ => (429, "slow down", null); Console.Out.WriteLine("wiki-refusing"); Console.Out.Flush(); }
                 if (line.Trim() == "wiki-hold" && Wiki is { } holding)
@@ -398,6 +417,25 @@ static class WebFixture
         if (prompt.Tools is not null && done < steps.Length) return new AssistantToolAnswer("", [new AssistantToolCall($"c{done}", steps[done].Name, steps[done].Arguments)], true, 100, 10);
         var spanish = prompt.Messages.Any(m => ((string?)m["content"])?.Contains("(ANSWER IN SPANISH", StringComparison.Ordinal) == true);
         return new AssistantToolAnswer(spanish ? "Casi todos los clips son de **Mando**." : "Nearly all the clips are **Mando**'s.", [], true, 100, 20);
+    }
+
+    /// <summary>D292: what holds the «images» scenario's model after its zoom.</summary>
+    static TaskCompletionSource? ImagesGate;
+
+    /// <summary>D292: a zoom on the second image (the first when there is one), a search of the guide, then the answer in the question's language, naming the image and
+    /// how many there are.</summary>
+    static AssistantToolAnswer ImageTools(AssistantToolsPrompt prompt)
+    {
+        var asking = prompt.Messages.Last(m => (string?)m["role"] == "user" && m["content"] is JsonArray);
+        var parts = (JsonArray)asking["content"]!;
+        var count = parts.Count(p => (string?)p?["type"] == "image_url");
+        var image = Math.Min(2, count);
+        var done = prompt.Messages.Count(m => m["tool_calls"] is not null);
+        if (prompt.Tools is not null && done == 0)
+            return new AssistantToolAnswer("", [new AssistantToolCall("z0", AssistantImages.Zoom, $"{{\"image\": {image}, \"left\": 0, \"top\": 0, \"right\": 500, \"bottom\": 500}}")], true, 100, 10);
+        if (prompt.Tools is not null && done == 1) return new AssistantToolAnswer("", [new AssistantToolCall("g1", AssistantImages.Guide, "{\"search\": \"dudosos\"}")], true, 100, 10);
+        var spanish = ((string?)parts[^1]?["text"])?.Contains("[Answer in Spanish.]", StringComparison.Ordinal) == true;
+        return new AssistantToolAnswer(spanish ? $"En la **imagen {image}** se ve la **Biblioteca**. Me has mandado {count}." : $"**Image {image}** shows the **Library**. You sent {count}.", [], true, 100, 20);
     }
 
     /// <summary>M8: the «assistant» scenario's model.</summary>

@@ -175,6 +175,9 @@ def main():
         # M1 (D246): the system memory a model needs, when it has such a need.
         if "minSystemMemoryBytes" in llm:
             entry["minSystemMemoryBytes"] = llm["minSystemMemoryBytes"]
+        # Images in the assistant: the model's image reader, a file apart at the same revision, for a model that reads images in Clipper.
+        if llm.get("projector"):
+            entry["projector"] = hf_files(llm["repo"], llm["revision"], [llm["projector"]], llm["target"])[0]
         catalog["llms"].append(entry)
         print(f"{llm['id']}: {len(files)} files, {sum(f['size'] for f in files) / 1e9:.2f} GB", flush=True)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

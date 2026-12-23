@@ -126,7 +126,8 @@ public sealed partial class ClipperEngine
     async Task<(Uri BaseAddress, string ApiKey)> LlmEndpointAsync(CancellationToken cancellation)
     {
         var server = _llm;
-        if (server is null || server.HasExited)
+        // D295: a question with images needs the image reader, so the model starts again with it.
+        if (server is null || server.HasExited || _vision.Value && !_llmVision && ProjectorPathNow(ActiveLlmId()) is not null)
         {
             var activeId = ActiveLlmId();
             if (_llmFailure is { } failed && failed.LlmId == activeId)

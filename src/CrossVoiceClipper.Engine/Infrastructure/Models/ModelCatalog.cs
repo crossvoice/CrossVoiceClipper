@@ -21,8 +21,15 @@ internal sealed record CatalogPackage(string Id, string Group, IReadOnlyList<Cat
 
 /// <param name="MinSystemMemoryBytes">M1 (D246): the system memory under which the model is not suggested («Necesita 32 GB»); null
 /// for a model with no such need. A PC sold with 32 GB reports less (31 GiB here), so the figure is 30 GiB.</param>
+/// <param name="Projector">D295: the model's image reader («mmproj», F16) at the model's own revision; null for a model that reads no images in Clipper (the 4B,
+/// by the measurement). It is part of the model's package (250 A): downloaded, counted and removed with it. It is not in <see cref="Files"/>, so the model is used without it
+/// and a PC that already has the model keeps using it while the reader downloads.</param>
 internal sealed record CatalogLlm(string Id, string Name, string? Quantization, long GpuMemoryBytes, int ContextSize, bool Recommended, IReadOnlyList<CatalogFile> Files,
-    long? MinSystemMemoryBytes = null);
+    long? MinSystemMemoryBytes = null, CatalogFile? Projector = null)
+{
+    /// <summary>Every file of the model's package: the model's and its image reader.</summary>
+    public IReadOnlyList<CatalogFile> Package => Projector is null ? Files : [.. Files, Projector];
+}
 
 /// <summary>The model catalog (D38, D44, D63): versioned data built by
 /// tools/models/build_catalog.py and embedded in the Engine.</summary>

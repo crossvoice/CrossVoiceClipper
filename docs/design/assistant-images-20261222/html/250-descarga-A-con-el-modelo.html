@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>250-descarga-A-con-el-modelo</title><link rel="stylesheet" href="../../visual-system/clipper.css"><link rel="stylesheet" href="../../s0-foundation-20261118/s0.css"><link rel="stylesheet" href="../../s1-models-20261118/s1.css"><link rel="stylesheet" href="../../s2-categories-20261118/s2.css"><link rel="stylesheet" href="../../s3-sources-20261118/s3.css"><link rel="stylesheet" href="../../s4-voices-20261119/s4.css"><link rel="stylesheet" href="../../s5-extraction-20261119/s5.css"><link rel="stylesheet" href="../../s7-library-editing-20261119/s7.css"><link rel="stylesheet" href="../../s8-exports-20261120/s8.css"><link rel="stylesheet" href="../../s9-robustness-20261207/s9.css"><link rel="stylesheet" href="../../s10-reports-20261207/s10.css"></head>
+<body><div class="app">
+<div class="titlebar"><span>CrossVoice Clipper<span class="capver">1.1.0</span></span><div class="controls"><span>Salir de CrossVoice Clipper</span><span>–</span><span>▫</span><span>×</span></div></div>
+<div class="main as-main"><aside class="sidebar"><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="2" y="7" width="22" height="22" rx="5" stroke="#B6B4BD" stroke-width="2"/><rect x="11" y="3" width="23" height="23" rx="5" fill="#58A6FF"/><path d="M15 15h2M18.5 11v8M22 8.5v13M25.5 12v6M29 14v2" stroke="#0A0A08" stroke-width="2" stroke-linecap="round"/></svg><div class="word"><div class="name">Cross<em>Voice</em></div><div class="sub">Clipper</div></div></div><nav class="nav"><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Categorías</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Proyectos</a><a class="on"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Modelos</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Exportación</a><a class=""><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes</a></nav><div class="bottom"><nav class="nav"><a><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Incidencias</a></nav><div class="tagline">Tus fuentes.<br>Tus clips.</div></div></aside><main class="content" style="position:relative"><style>
+.nav a .ndot { margin-left:auto; width:8px; height:8px; border-radius:50%; background:#58A6FF; box-shadow:0 0 0 3px rgba(88,166,255,.18); }
+.note { display:flex; gap:10px; align-items:flex-start; padding:9px 11px; border:1px solid #6b5730; border-radius:7px; background:#1C1810; font-size:12px; color:#B6B4BD; line-height:1.45; }
+.note.info { border-color:#2b5a8a; background:var(--selected-soft); }
+.note b { color:#F4F1EB; font-weight:600; }
+.band { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-top:12px; padding-top:12px; border-top:1px solid #2b5a8a; }
+.choice { flex:1; display:flex; gap:12px; padding:13px 15px; border:1px solid var(--border); border-radius:8px; background:var(--surface); align-items:flex-start; min-width:0; }
+.choice.on { border-color:var(--accent); background:linear-gradient(160deg, #10243A, #0F1720); }
+.choice .dot { width:18px; height:18px; border-radius:50%; border:1.5px solid var(--secondary); flex:none; margin-top:2px; position:relative; }
+.choice.on .dot { border-color:var(--accent); }
+.choice.on .dot::after { content:""; position:absolute; inset:3.5px; border-radius:50%; background:var(--accent); }
+.choice .ln { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#B6B4BD; margin-top:6px; line-height:1.4; }
+.choice .ln .ico { margin-top:1px; }
+.dimrow td { color:#95939D; }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:10px 14px; margin-top:10px; }
+.tiles .panel { padding:8px 12px; }
+table.tight td { padding:5px 10px; }
+table.tight th { padding:6px 10px; }
+.banner.side { align-items:center; }
+.banner.side .acts { display:flex; gap:10px; align-items:center; flex:none; }
+.cmp { display:grid; grid-template-columns:150px 1fr; gap:10px 16px; font-size:13px; }
+.cmp .k { color:#B6B4BD; }
+</style><div class="spread" style="align-items:flex-start"><div><div class="eyebrow">GESTIÓN GLOBAL</div><h1>Modelos</h1><p class="subtitle">Con ellos Clipper transcribe, reconoce las voces y clasifica los clips. Valen para todos los proyectos.</p></div><div class="row" style="margin-top:20px"></div></div><div class="panel hero" style="margin:22px 0 20px;padding:14px 18px"><div class="spread">
+<div class="row" style="gap:14px"><svg class="ico" width="28" height="28" style="width:28px;height:28px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="12" r="2.5"/></svg><div><div class="small secondary">MODELO DE LENGUAJE ACTIVO</div><h3 style="font-size:17px">Qwen4 35B A3B · UD-IQ2_M</h3>
+<div class="small secondary" style="margin-top:2px">Clasifica y traduce las frases de todos los proyectos</div></div></div>
+<div class="row" style="gap:30px"><div><div class="small secondary">Tarjeta gráfica</div><div style="white-space:nowrap">NVIDIA GeForce RTX 3070 · 8 GB</div></div>
+<div style="width:250px"><div class="spread small"><span class="secondary">Memoria de GPU</span><span class="state-ok">● Cargado</span></div><div class="bar" style="margin:7px 0 5px"><i style="width:44%"></i></div><div class="small secondary">3,5 GB de 8 GB</div></div><div class="row" style="gap:8px"><span class="btn ">Liberar memoria</span></div></div></div></div><div class="spread" style="margin-bottom:12px"><h2>Modelo de lenguaje</h2><span class="small secondary">Se usa uno a la vez · el equipo de CrossVoice recomienda los que ha probado</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><div class="card on" style="flex-direction:column;gap:9px;position:relative">
+<div class="spread"><div class="row"><svg class="ico" width="22" height="22" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><h3 style="font-size:17px">Qwen4 35B A3B</h3></div><span class="pill info">Recomendado</span></div>
+<div class="small secondary">Preciso para clasificar frases cortas y traducirlas.</div>
+<div class="spread small"><span class="secondary">Archivo, con el lector de imágenes</span><span>27,5 GB</span></div>
+<div class="spread small"><span class="secondary">Memoria de GPU</span><span>≈ 14,7 GB</span></div>
+<div class="note"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#E7BF70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>En esta tarjeta no cabe entero: parte del modelo irá a la memoria del sistema y extraer será unas 4 veces más lento.</span></div><div class="row" style="margin-top:auto;min-height:32px;padding-top:2px"><span class="pill ok">✓ Activo</span><span class="small secondary">Comprobado</span></div></div><div class="card" style="flex-direction:column;gap:9px;position:relative">
+<div class="spread"><div class="row"><svg class="ico" width="22" height="22" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg><h3 style="font-size:17px">Qwen 3.5 4B</h3></div></div>
+<div class="small secondary">Más ligero y más rápido, a cambio de clips menos precisos.</div>
+<div class="spread small"><span class="secondary">Archivo, con el lector de imágenes</span><span>3,3 GB</span></div>
+<div class="spread small"><span class="secondary">Memoria de GPU</span><span>≈ 2,9 GB</span></div>
+<div class="row" style="margin-top:auto;min-height:32px;padding-top:2px"><span class="btn compact accent-outline"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg>Usar</span><span class="btn compact danger"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#FF7772" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>Quitar</span></div></div><div class="tile-dashed"><div class="row"><svg class="ico" width="22" height="22" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="#B6B4BD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 11v6M10 14h6"/></svg><h3 style="font-size:17px">¿Ya tienes otro modelo?</h3></div>
+<div class="small secondary">Usa un modelo de lenguaje que ya esté en tu equipo. El equipo de CrossVoice no lo ha probado, así que los resultados pueden variar.</div>
+<div style="margin-top:4px"><span class="btn compact"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 11v6M10 14h6"/></svg>Importar modelo…</span></div></div></div><div class="panel" style="margin-top:16px;padding:12px 18px"><div class="spread"><div><h3 style="font-size:17px">Incluido con esta versión de Clipper</h3>
+<div class="small secondary" style="margin-top:2px">El motor y los modelos de audio llegan y se actualizan con cada versión de CrossVoice Clipper; no hace falta elegirlos. Tamaños de descarga.</div></div><span class="pill ok">✓ 6 verificados</span></div>
+<div class="tiles"><div class="panel raised"><div class="spread"><div class="row" style="gap:8px"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><b style="font-weight:600;white-space:nowrap">Motor de los modelos</b></div><span class="small">3,7 GB</span></div><div class="small secondary" style="margin-top:3px">Ejecuta los modelos en tu tarjeta gráfica</div><div class="small state-ok" style="margin-top:5px">✓ Verificado</div></div><div class="panel raised"><div class="spread"><div class="row" style="gap:8px"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg><b style="font-weight:600;white-space:nowrap">Herramientas</b></div><span class="small">0,2 GB</span></div><div class="small secondary" style="margin-top:3px">Copian el audio y descargan enlaces</div><div class="small state-ok" style="margin-top:5px">✓ Verificado</div></div><div class="panel raised"><div class="spread"><div class="row" style="gap:8px"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg><b style="font-weight:600;white-space:nowrap">Transcripción</b></div><span class="small">1,6 GB</span></div><div class="small secondary" style="margin-top:3px">Convierte el habla en texto con sus tiempos</div><div class="small state-ok" style="margin-top:5px">✓ Verificado</div></div><div class="panel raised"><div class="spread"><div class="row" style="gap:8px"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><b style="font-weight:600;white-space:nowrap">Reconocimiento de voces</b></div><span class="small">0,1 GB</span></div><div class="small secondary" style="margin-top:3px">Distingue quién habla</div><div class="small state-ok" style="margin-top:5px">✓ Verificado</div></div><div class="panel raised"><div class="spread"><div class="row" style="gap:8px"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><b style="font-weight:600;white-space:nowrap">Sonidos especiales</b></div><span class="small">0,3 GB</span></div><div class="small secondary" style="margin-top:3px">Risas, gritos, llantos y esfuerzos</div><div class="small state-ok" style="margin-top:5px">✓ Verificado</div></div><div class="panel raised"><div class="spread"><div class="row" style="gap:8px"><svg class="ico" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#58A6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2M7 9v6M11 6v12M15 10v4"/><path d="M18.5 3l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><b style="font-weight:600;white-space:nowrap">Reducción de ruido</b></div><span class="small">0,2 GB</span></div><div class="small secondary" style="margin-top:3px">Limpia la música y el ruido detrás de la voz</div><div class="small state-ok" style="margin-top:5px">✓ Verificado</div></div></div></div></main><aside class="as-rail"><span class="as-tab"><svg class="ico" width="19" height="19" style="width:19px;height:19px" viewBox="0 0 24 24" fill="none" stroke="#F4F1EB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg></span><span class="as-vert">Asistente</span></aside></div>
+<div class="footer"><b>Consejo:</b><span style="color:#69DA9B;margin-right:6px"><svg class="ico" width="13" height="13" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="#69DA9B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span>El lector de imágenes viene con el modelo: 0,9 GB más en la descarga, y cada equipo que ya tiene el modelo lo comprueba y descarga esa parte.<span class="right">CrossVoice Clipper · Gestión global</span></div>
+</div><style>
+html, body, .app { width:2048px; height:1152px; }
+.as-main { grid-template-columns:180px minmax(0,1fr) auto; }
+.link { color:#58A6FF; font-size:12.5px; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; }
+code { font-family:"Cascadia Mono", Consolas, monospace; font-size:.92em; color:#58A6FF; }
+.as-panel { position:relative; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; min-height:0; box-sizing:border-box; }
+.as-grip { position:absolute; left:-4px; top:0; bottom:0; width:7px; display:flex; align-items:center; justify-content:center; }
+.as-grip i { width:4px; height:46px; border-radius:3px; background:#55545c; }
+.as-grip.on { background:linear-gradient(90deg, transparent 2px, var(--accent) 2px, var(--accent) 5px, transparent 5px); }
+.as-grip.on i { background:var(--accent); width:7px; }
+.as-cursor { position:absolute; left:-46px; top:50%; margin-top:34px; z-index:5; display:flex; flex-direction:column; align-items:center; gap:4px; background:var(--raised); border:1px solid var(--accent); border-radius:8px; padding:7px 12px; font-size:12px; }
+.as-rail { width:46px; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; align-items:center; gap:12px; padding-top:16px; }
+.as-tab { width:34px; height:34px; border-radius:8px; border:1px solid var(--accent); background:var(--selected); display:flex; align-items:center; justify-content:center; }
+.as-vert { writing-mode:vertical-rl; font-size:12.5px; color:#B6B4BD; letter-spacing:.03em; }
+.as-title { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--accent); background:var(--selected); border-radius:5px; padding:3px 10px; font-size:12px !important; }
+.as-title em { font-style:normal; color:#B6B4BD; font-size:11px; }
+.as-head { display:flex; align-items:center; gap:10px; padding:14px 14px 12px 18px; border-bottom:1px solid var(--border); font-size:15px; }
+.as-ctx { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#B6B4BD; border:1px solid var(--border); border-radius:12px; padding:2px 9px; }
+.as-head .ib { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; }
+.as-msgs { flex:1; min-height:0; overflow:hidden; padding:16px 18px; display:flex; flex-direction:column; gap:13px; font-size:14px; line-height:1.5; }
+.as-me { align-self:flex-end; max-width:86%; background:var(--selected); border:1px solid #2b5a8a; border-radius:12px 12px 3px 12px; padding:9px 13px; }
+.as-att { display:flex; align-items:center; gap:8px; margin-top:8px; padding:6px 9px; border-radius:7px; background:#0f2438; font-size:12.5px; color:#B6B4BD; }
+.as-card { border:1px solid var(--border); border-radius:9px; background:var(--raised); padding:12px 14px; display:flex; flex-direction:column; gap:9px; }
+.as-card.as-ask { border-color:#2b5a8a; }
+.as-card.as-del { border-color:#6b3434; }
+.as-card .ct { display:flex; align-items:center; gap:9px; font-size:14px; }
+.cs { font-size:12.5px; color:#B6B4BD; line-height:1.45; }
+.cn { font-size:12px; color:#95939D; }
+.as-table { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; }
+.as-table div { display:flex; justify-content:space-between; padding:4px 10px; border-radius:5px; background:var(--surface); font-size:12.5px; }
+.as-done { display:flex; align-items:center; gap:9px; font-size:13px; border:1px solid #2f5e45; background:#101A15; border-radius:8px; padding:8px 12px; }
+.as-next { display:flex; align-items:center; gap:8px; font-size:12.5px; color:#95939D; padding-left:4px; }
+.as-step { display:flex; align-items:flex-start; gap:11px; padding:8px 0; border-top:1px solid #2c2c31; font-size:13.5px; }
+.as-step .check, .as-step > svg, .as-step .as-spin { margin-top:3px; }
+.as-spin { width:14px; height:14px; border-radius:50%; border:2px solid #34506e; border-top-color:var(--accent); flex:none; box-sizing:border-box; display:inline-block; }
+.as-wait { display:flex; align-items:center; gap:10px; font-size:13px; color:#B6B4BD; }
+.as-comp { position:relative; padding:10px 14px 9px 18px; border-top:1px solid var(--border); }
+.as-box { border:1px solid var(--secondary); border-radius:10px; background:var(--window); padding:10px 10px 9px 13px; display:flex; flex-direction:column; gap:10px; }
+.as-text { min-height:38px; font-size:14px; }
+.as-mode { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; border:1px solid var(--border); border-radius:7px; padding:4px 9px; white-space:nowrap; }
+.as-send { width:30px; height:30px; border-radius:8px; background:var(--accent); display:inline-flex; align-items:center; justify-content:center; }
+.as-send.off { opacity:.4; }
+.as-send.stop { background:var(--raised); border:1px solid var(--border); }
+.as-foot { display:flex; align-items:center; gap:6px; font-size:11.5px; color:#95939D; margin:7px 0 0 3px; }
+.as-rows { border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.as-row { display:grid; grid-template-columns:18px 172px minmax(0,1fr) 14px; gap:10px; align-items:center; padding:6px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.as-row b { display:flex; gap:7px; align-items:center; font-weight:600; }
+.as-row .d { color:#B6B4BD; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; }
+.as-more { font-size:12px; color:#95939D; padding:6px 11px; }
+.as-menu { position:absolute; left:18px; bottom:82px; width:390px; background:var(--raised); border:1px solid var(--border); border-radius:10px; padding:8px; box-shadow:0 18px 44px rgba(0,0,0,.65); z-index:4; }
+.as-cap { font-size:12px; color:#B6B4BD; padding:5px 10px; display:flex; justify-content:space-between; }
+.as-cap span { color:#95939D; }
+.as-pm { display:grid; grid-template-columns:20px 1fr 16px; gap:11px; padding:8px 10px; border-radius:7px; font-size:13.5px; line-height:1.4; }
+.as-pm.on { background:var(--hover); }
+.as-pm.later { opacity:.45; background:transparent; }
+.as-menu .sep { height:1px; background:var(--border); margin:7px 4px; }
+.as-mini { display:flex; flex-direction:column; gap:10px; min-height:0; }
+.as-mini .as-panel { flex:1; border:1px solid var(--border); border-radius:9px; }
+.as-mini .as-grip { display:none; }
+.as-can { display:flex; flex-direction:column; padding:10px 0; border-top:1px solid #232328; font-size:14px; }
+.as-can span { font-size:12.5px; color:#B6B4BD; margin-top:1px; }
+
+.wk-site { display:flex; align-items:center; gap:7px; font-size:12.5px; color:#B6B4BD; }
+.wk-site b { color:#F4F1EB; font-weight:500; }
+.wk-words { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+.wk-words .field { min-height:34px; padding:6px 11px; font-size:13.5px; background:var(--window); border-color:var(--accent); }
+.wk-words .count { font-size:11.5px; color:#95939D; }
+.wk-raw { font-family:"Cascadia Mono", Consolas, monospace; font-size:11.5px; line-height:1.55; color:#B6B4BD; background:var(--window); border:1px solid var(--border);
+  border-radius:7px; padding:8px 10px; white-space:pre-wrap; word-break:break-all; }
+.wk-raw b { color:#58A6FF; font-weight:400; }
+.wk-out { display:flex; gap:9px; font-size:12px; color:#95939D; line-height:1.45; }
+.wk-list { border:1px solid var(--border); border-radius:7px; background:var(--surface); }
+.wk-hit { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; padding:7px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.wk-hit:last-child { border-bottom:0; }
+.wk-hit .t { min-width:0; }
+.wk-hit .t em { display:block; font-style:normal; font-size:12px; color:#95939D; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wk-hit.read { background:#132334; }
+.wk-sec { display:grid; grid-template-columns:18px minmax(0,1fr) auto 14px; gap:10px; align-items:center; padding:6px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.wk-sec:last-child { border-bottom:0; }
+.wk-sec .n { font-size:12px; color:#95939D; white-space:nowrap; }
+.wk-sec.off b { color:#8b8993; font-weight:400; }
+.wk-sec b { font-weight:500; }
+.wk-sec.open { background:#1d2733; border-bottom:0; }
+.wk-lines { padding:2px 13px 10px 39px; background:#1d2733; border-bottom:1px solid #232328; font-size:12.5px; color:#B6B4BD; display:flex; flex-direction:column; gap:3px; }
+.wk-req { display:grid; grid-template-columns:18px 78px minmax(0,1fr) auto; gap:10px; align-items:center; padding:7px 11px; border-bottom:1px solid #232328; font-size:13px; }
+.wk-req:last-child { border-bottom:0; }
+.wk-req .k { font-size:12px; color:#B6B4BD; }
+.wk-req .w { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wk-req .w em { font-style:normal; color:#95939D; font-size:12px; margin-left:6px; }
+.wk-req .r { font-size:12px; color:#95939D; white-space:nowrap; }
+.wk-req.ask { background:#132334; }
+.wk-req.no .r { color:#E7BF70; }
+.wk-meter { display:flex; align-items:center; gap:10px; font-size:12.5px; color:#B6B4BD; }
+.wk-meter .bar { flex:1; height:4px; border-radius:2px; background:var(--border); overflow:hidden; }
+.wk-meter .bar i { display:block; height:100%; background:var(--accent); }
+.as-card.as-warn { border-color:#6b5a2b; background:#1d1a12; }
+.as-card.as-ok { border-color:#2f5e45; background:#101A15; }
+.wk-from { display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:12px; color:#95939D; border-top:1px solid #2c2c31; padding-top:8px; }
+.wk-step { display:grid; grid-template-columns:18px minmax(0,1fr); gap:11px; padding:8px 0; border-top:1px solid #2c2c31; font-size:13.5px; }
+.wk-step .cs { margin-top:1px; }
+.as-row { grid-template-columns:18px 172px minmax(0,1fr) 14px; }
+.page-title { display:flex; align-items:baseline; gap:14px; }
+.as-mini .wk-req { grid-template-columns:18px 50px minmax(0,1fr) auto; gap:8px; }
+.wk-chip { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; border:1px solid #2b5a8a; background:#132334; color:#58A6FF; border-radius:7px; padding:4px 9px; white-space:nowrap; }
+
+.im-row { display:flex; align-items:flex-end; gap:10px; }
+.im-tile { position:relative; width:116px; height:65px; border-radius:7px; overflow:hidden; border:1px solid #3a3a42; flex:none; background:#000; }
+.im-tile img { width:100%; height:100%; object-fit:cover; object-position:left top; display:block; }
+.im-tile.dim img { opacity:.35; }
+.im-x { position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; background:rgba(10,10,8,.85); border:1px solid #6a6972; display:flex; align-items:center; justify-content:center; }
+.im-cap { font-size:11.5px; color:#95939D; line-height:1.45; }
+.im-cap b { color:#B6B4BD; font-weight:500; display:block; }
+.as-me .im-shot { position:relative; display:block; margin:-2px 0 8px; border-radius:7px; overflow:hidden; border:1px solid #2b5a8a; }
+.im-shot img { display:block; width:100%; }
+.im-mark { position:absolute; border:2px solid #58A6FF; border-radius:3px; box-shadow:0 0 0 2000px rgba(0,0,0,.18); }
+.im-mark.draw { border-style:dashed; box-shadow:none; }
+.im-big { position:relative; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:#000; }
+.im-big img { display:block; width:100%; }
+.im-tools { display:flex; align-items:center; gap:8px; margin:8px 0 2px; }
+.im-chipbtn { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; border:1px solid var(--border); border-radius:7px; padding:4px 9px; color:#F4F1EB; white-space:nowrap; }
+.im-chipbtn.on { border-color:#58A6FF; background:var(--selected); }
+.im-ib { width:30px; height:30px; border-radius:8px; border:1px solid var(--border); display:inline-flex; align-items:center; justify-content:center; }
+.im-note { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#95939D; line-height:1.45; }
+.im-warn { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:#E7BF70; line-height:1.45; }
+.im-view { position:absolute; inset:0; background:var(--surface); z-index:3; display:flex; flex-direction:column; gap:12px; padding:16px 16px; }
+.im-view .im-bar { display:flex; align-items:center; gap:10px; font-size:13px; }
+.im-view .im-big { border-color:#2b5a8a; }
+.im-drop { position:absolute; inset:10px; z-index:3; border:2px dashed #58A6FF; border-radius:12px; background:rgba(19,35,52,.93); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:12px; text-align:center; font-size:15px; }
+.im-drop .cn { font-size:12.5px; }
+.as-msgs { position:relative; }
+.as-panel { position:relative; }
+.as-send.off { opacity:.35; }
+.as-mini .as-panel { width:auto !important; }
+.page-title { flex-direction:column; align-items:flex-start; gap:4px; }
+.page-title h1 { font-size:34px; margin:0; white-space:nowrap; }
+.page-title .secondary { font-size:14px; }
+.dl-row { display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px 0 0; border-top:1px solid #2c2c31; font-size:13px; }
+</style></body></html>

@@ -389,6 +389,7 @@ Dine klipp.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Én brukes om gangen · CrossVoice-teamet anbefaler dem det har testet</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Anbefalt</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Fil</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Fil, med bildeleseren</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU-minne</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Aktiv</value></data>
@@ -3195,4 +3196,44 @@ Dine klipp.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>slår opp…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Det er ikke en tekstside, så den ble ikke lest.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Fra {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Legg til bilder</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 bilde</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} bilder</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>opptil {most} per spørsmål</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>opptil {most} per spørsmål på denne PC-en</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Det er allerede {most}, så mange som et spørsmål har plass til. Fjern ett for å legge til et annet.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 ble ikke lagt til: et spørsmål har plass til {most}.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} ble ikke lagt til: et spørsmål har plass til {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Fjern bildet</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Bilde {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Bare modellen på PC-en din leser bildene. De lagres ikke: de glemmes når samtalen lukkes.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Slipp bildene for å spørre om dem</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG eller JPG, opptil 16 MB og 8192 piksler per side. Opptil {most} per spørsmål.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Det bildet kan ikke brukes: det må være PNG eller JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Det bildet kan ikke brukes: det er over 16 MB eller 8192 piksler per side. Et skjermbilde er det god plass til.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Det bildet kan ikke leses.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>De erstattet den innlimte teksten: et spørsmål kan ha bilder eller en innlimt tekst, ikke begge deler.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Hent tilbake teksten</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Den innlimte teksten erstattet bildene: et spørsmål kan ha bilder eller en innlimt tekst, ikke begge deler.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Hent tilbake bildene</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} leser ikke bilder. Fjern dem for å spørre uten dem, eller bytt modell i Modeller.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Bildeleseren til {model} mangler. Clipper laster den ned sammen med modellene; i Modeller ser du hvor mye som gjenstår. Fjern bildene i mellomtiden for å spørre uten dem.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Bilde {number} av {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>Med ← og → blar du mellom bildene. Modellen ser hvert bilde i sin helhet og zoomer inn på en del når den trenger det.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Forrige bilde</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Neste bilde</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Wikisøk gjøres uten bilder, så dette kommer fra det bildene viser. Spør uten bilder for å søke på wikiene.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Gjør modellen klar til å lese bilder… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Bare ved det første bildet: deretter er den klar helt til modellens minne frigjøres.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Ser på bildene</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Den ser bare på bildene og veiledningen: den endrer ingenting. Den zoomer inn på en del av et bilde for å lese det som er smått.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Zoomer inn</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>på bilde {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Bildene får ikke plass i samtalen på denne PC-en. Spør med færre.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Det bildet kunne ikke leses. Prøv med et annet skjermbilde.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>For mange bilder for ett spørsmål på denne PC-en. Fjern noen.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Et spørsmål kan ha bilder eller en innlimt tekst, ikke begge deler.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Denne modellen leser ikke bilder. Fjern dem for å spørre uten dem, eller bytt modell i Modeller.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Bildeleseren til denne modellen mangler. Clipper laster den ned sammen med modellene: se Modeller.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Et av bildene er ikke der lenger. Lim det inn på nytt.</value></data>
 </root>

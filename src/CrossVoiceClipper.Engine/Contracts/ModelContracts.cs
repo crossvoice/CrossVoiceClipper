@@ -50,7 +50,9 @@ public sealed record LlmDto(
     // M1 (D247): it becomes active when its download ends; the active model keeps working meanwhile.
     bool ActivatesWhenReady = false,
     // M1 (D244): the catalog's recommended model; since M1 the catalog also holds an optional one, so Source alone no longer says it.
-    bool Recommended = false);
+    bool Recommended = false,
+    // D295 (250 A): its package brings the image reader, counted in its size.
+    bool ReadsImages = false);
 
 public enum LlmRuntimeState { NotLoaded, Loading, Loaded, Failed }
 

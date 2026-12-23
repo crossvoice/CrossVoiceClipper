@@ -421,6 +421,7 @@
   <data name="Models.Llm.Hint" xml:space="preserve"><value>يُستخدم نموذج واحد في كل مرة · يوصي فريق CrossVoice بالنماذج التي جرّبها</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>موصى به</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>الملف</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>الملف، مع قارئ الصور</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>ذاكرة الرسومات</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ نشط</value></data>
@@ -3795,4 +3796,52 @@
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>جارٍ الاستعلام…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>ليست صفحة نصية، لذا لم تُقرأ.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>من {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>إضافة صور</value></data>
+  <data name="Assistant.Image.Count.Zero" xml:space="preserve"><value>{count} صورة</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>صورة واحدة</value></data>
+  <data name="Assistant.Image.Count.Two" xml:space="preserve"><value>صورتان ({count})</value></data>
+  <data name="Assistant.Image.Count.Few" xml:space="preserve"><value>{count} صور</value></data>
+  <data name="Assistant.Image.Count.Many" xml:space="preserve"><value>{count} صورة</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} صورة</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>حتى {most} لكل سؤال</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>حتى {most} لكل سؤال على هذا الجهاز</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>هناك {most} بالفعل، وهو أقصى ما يتسع له السؤال. أزِل واحدة لإضافة أخرى.</value></data>
+  <data name="Assistant.Image.Left.Zero" xml:space="preserve"><value>بقيت {count} صورة دون إضافة: لا يتسع السؤال لأكثر من {most}.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>بقيت صورة واحدة دون إضافة: لا يتسع السؤال لأكثر من {most}.</value></data>
+  <data name="Assistant.Image.Left.Two" xml:space="preserve"><value>بقيت صورتان ({count}) دون إضافة: لا يتسع السؤال لأكثر من {most}.</value></data>
+  <data name="Assistant.Image.Left.Few" xml:space="preserve"><value>بقيت {count} صور دون إضافة: لا يتسع السؤال لأكثر من {most}.</value></data>
+  <data name="Assistant.Image.Left.Many" xml:space="preserve"><value>بقيت {count} صورة دون إضافة: لا يتسع السؤال لأكثر من {most}.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>بقيت {count} صورة دون إضافة: لا يتسع السؤال لأكثر من {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>إزالة الصورة</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>الصورة {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>لا يقرأ الصور إلا النموذج الموجود على جهازك. لا تُحفظ الصور: تُنسى عند إغلاق المحادثة.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>أفلِت الصور للسؤال عنها</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG أو JPG، حتى 16 MB و8192 بكسل لكل ضلع. حتى {most} لكل سؤال.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>لا يمكن استخدام هذه الصورة: يجب أن تكون PNG أو JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>لا يمكن استخدام هذه الصورة: تتجاوز 16 MB أو 8192 بكسل لكل ضلع. وتبقى لقطة الشاشة ضمن هذا الحد بسهولة.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>لا يمكن قراءة هذه الصورة.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>حلّت الصور محل النص الملصق: يحمل السؤال صورًا أو نصًا ملصقًا، لا كليهما.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>استعادة النص</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>حلّ النص الملصق محل الصور: يحمل السؤال صورًا أو نصًا ملصقًا، لا كليهما.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>استعادة الصور</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} لا يقرأ الصور. أزِلها لتسأل من دونها، أو غيّر النموذج في صفحة النماذج.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>قارئ الصور الخاص بـ{model} غير متوفر بعد. ينزّله Clipper مع النماذج؛ وتعرض صفحة النماذج مقدار ما تبقّى. في هذه الأثناء، أزِل الصور لتسأل من دونها.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>الصورة {number} من {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>← و→ للانتقال من صورة إلى أخرى. يرى النموذج كل صورة كاملةً، ويكبّر جزءًا منها عند الحاجة.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>الصورة السابقة</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>الصورة التالية</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>تجري عمليات البحث في مواقع الويكي من دون صور، لذا تستند هذه الإجابة إلى ما يظهر في الصور. للبحث في مواقع الويكي، اسأل من دون صور.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>جارٍ تجهيز النموذج لقراءة الصور… {seconds} ث</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>مع الصورة الأولى فقط: بعدها يبقى جاهزًا إلى أن تُحرَّر ذاكرة النموذج.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>يطّلع على الصور</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>يطّلع على الصور والدليل فقط: لا يغيّر شيئًا. يكبّر جزءًا من الصورة لقراءة ما هو صغير.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>تكبير</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>الصورة {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>لا تتسع المحادثة على هذا الجهاز لهذه الصور. اسأل بعدد أقل منها.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>تعذّرت قراءة هذه الصورة. جرّب لقطة شاشة أخرى.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>عدد الصور كبير جدًا لسؤال واحد على هذا الجهاز. أزِل بعضها.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>يحمل السؤال صورًا أو نصًا ملصقًا، لا كليهما.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>هذا النموذج لا يقرأ الصور. أزِلها لتسأل من دونها، أو غيّر النموذج في صفحة النماذج.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>قارئ الصور الخاص بهذا النموذج غير متوفر بعد. ينزّله Clipper مع النماذج: راجع صفحة النماذج.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>لم تعد إحدى الصور موجودة. الصقها مجددًا.</value></data>
 </root>

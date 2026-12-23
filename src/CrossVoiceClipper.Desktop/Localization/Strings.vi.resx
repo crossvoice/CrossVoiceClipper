@@ -381,6 +381,7 @@ Clip của bạn.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Mỗi lần chỉ dùng một mô hình · nhóm CrossVoice đề xuất những mô hình đã thử nghiệm</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Đề xuất</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Tệp</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Tệp, kèm bộ đọc ảnh</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Bộ nhớ GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Đang dùng</value></data>
@@ -3045,4 +3046,42 @@ Clip của bạn.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>đang tra cứu…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Đây không phải là trang văn bản, nên không được đọc.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Từ {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Thêm ảnh</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} ảnh</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>tối đa {most} mỗi câu hỏi</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>tối đa {most} mỗi câu hỏi trên máy tính này</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Đã có {most} ảnh, mức tối đa cho một câu hỏi. Hãy gỡ một ảnh để thêm ảnh khác.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} ảnh chưa được thêm: mỗi câu hỏi chỉ nhận tối đa {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Gỡ ảnh</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Ảnh {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Chỉ mô hình trên máy tính của bạn đọc các ảnh. Ảnh không được lưu lại: chúng bị quên khi cuộc trò chuyện đóng.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Thả ảnh vào đây để hỏi về chúng</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG hoặc JPG, tối đa 16 MB và 8192 pixel mỗi cạnh. Tối đa {most} ảnh mỗi câu hỏi.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Không thể dùng ảnh đó: ảnh phải là PNG hoặc JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Không thể dùng ảnh đó: ảnh vượt quá 16 MB hoặc 8192 pixel mỗi cạnh. Ảnh chụp màn hình thì vừa thoải mái.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Không thể đọc ảnh đó.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Ảnh đã thay thế văn bản đã dán: mỗi câu hỏi chỉ kèm ảnh hoặc văn bản đã dán, không kèm cả hai.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Khôi phục văn bản</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Văn bản đã dán đã thay thế ảnh: mỗi câu hỏi chỉ kèm ảnh hoặc văn bản đã dán, không kèm cả hai.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Khôi phục ảnh</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} không đọc được ảnh. Hãy gỡ ảnh để hỏi không kèm ảnh, hoặc đổi mô hình trong trang Mô hình.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Thiếu bộ đọc ảnh của {model}. Clipper tải bộ đọc ảnh cùng với các mô hình; trang Mô hình cho biết còn lại bao nhiêu. Trong lúc chờ, hãy gỡ ảnh để hỏi không kèm ảnh.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Ảnh {number}/{total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>← và → chuyển từ ảnh này sang ảnh khác. Mô hình xem toàn bộ từng ảnh và khi cần thì phóng to một phần.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Ảnh trước</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Ảnh tiếp theo</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Việc tìm kiếm trên các wiki không kèm ảnh, nên câu trả lời này dựa trên những gì ảnh cho thấy. Để tìm trên các wiki, hãy hỏi không kèm ảnh.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Đang chuẩn bị mô hình để đọc ảnh… {seconds} giây</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Chỉ với ảnh đầu tiên: sau đó mô hình vẫn sẵn sàng cho đến khi bộ nhớ của nó được giải phóng.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Đang xem ảnh</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Mô hình chỉ xem ảnh và hướng dẫn: không thay đổi gì. Mô hình phóng to một phần của ảnh để đọc những gì nhỏ.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Phóng to</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>ảnh {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Các ảnh không vừa với cuộc trò chuyện trên máy tính này. Hãy hỏi với ít ảnh hơn.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Không đọc được ảnh đó. Hãy thử ảnh chụp màn hình khác.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Quá nhiều ảnh cho một câu hỏi trên máy tính này. Hãy gỡ bớt.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Mỗi câu hỏi chỉ kèm ảnh hoặc văn bản đã dán, không kèm cả hai.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Mô hình này không đọc được ảnh. Hãy gỡ ảnh để hỏi không kèm ảnh, hoặc đổi mô hình trong trang Mô hình.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Thiếu bộ đọc ảnh của mô hình này. Clipper tải bộ đọc ảnh cùng với các mô hình: hãy xem trang Mô hình.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Một trong các ảnh không còn nữa. Hãy dán lại ảnh đó.</value></data>
 </root>

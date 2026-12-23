@@ -16,7 +16,7 @@ namespace CrossVoiceClipper.Desktop.ViewModels;
 /// opens and closes it. 195: it pushes the page, its left edge is dragged with the mouse, a double click goes back to 460 pixels, and in a
 /// narrow window it opens over the page. One conversation, kept by the Host until «+» or until Clipper closes; what a question says about
 /// where I am comes from the page shown, and a request that only opens or filters comes back as a place.</summary>
-public sealed class AssistantViewModel : ObservableObject
+public sealed partial class AssistantViewModel : ObservableObject
 {
     /// <summary>195: its smallest width, the usual one a double click goes back to, and what the page keeps for itself, which is what it has
     /// in the smallest window (1180 pixels with the 180 of the navigation).</summary>
@@ -49,6 +49,7 @@ public sealed class AssistantViewModel : ObservableObject
     {
         _shell = shell;
         AudioSource = (project, clip, start, length, stop) => shell.Client.ClipAudioAsync(project, clip, start, length, stop);
+        ImageSource = (talk, image, stop) => shell.Client.GetAssistantImageAsync(talk, image, stop);
         ToggleCommand = new RelayCommand(() => IsOpen = !IsOpen, () => IsAvailable);
         NewCommand = new RelayCommand(StartNew);
         SendCommand = new RelayCommand(() => _ = SendAsync(null), () => CanSend);
@@ -121,6 +122,10 @@ public sealed class AssistantViewModel : ObservableObject
     /// <summary>What the panel or its tab takes from the page.</summary>
     public double ReservedWidth => !IsAvailable ? 0 : !_open ? RailWidth : IsOver ? 0 : PanelWidth;
     public double BubbleWidth => (PanelWidth - 36) * 0.86;
+    /// <summary>The internet's chip keeps only its icon in a slim panel, or when the box says that the question is too long, so the box's row fits; otherwise its words are trimmed.</summary>
+    public bool ShowChipWords => PanelWidth >= 420 && Over == 0;
+    /// <summary>What the box's row leaves for the permission's name: the panel less its margins, the image button, the internet's chip and «Enviar».</summary>
+    public double ModeWidth => Math.Max(60, PanelWidth - 176 - (ShowInternetChip ? 42 : 0));
     public string WidthText => Loc.Format("Assistant.Width.Pixels", ("width", Math.Round(PanelWidth).ToString("N0", Loc.Instance.Culture)));
 
     /// <summary>The width beside the navigation, for the page and the panel.</summary>
@@ -155,7 +160,7 @@ public sealed class AssistantViewModel : ObservableObject
 
     void RaisePanel()
     {
-        foreach (var name in new[] { nameof(ShowTab), nameof(ShowPanel), nameof(IsOver), nameof(PanelWidth), nameof(ReservedWidth), nameof(BubbleWidth), nameof(WidthText) }) Raise(name);
+        foreach (var name in new[] { nameof(ShowTab), nameof(ShowPanel), nameof(IsOver), nameof(PanelWidth), nameof(ReservedWidth), nameof(BubbleWidth), nameof(WidthText), nameof(ShowChipWords), nameof(ModeWidth) }) Raise(name);
     }
 
     /// <summary>The first start began or ended.</summary>
@@ -240,7 +245,8 @@ public sealed class AssistantViewModel : ObservableObject
     int Over => Math.Max(0, _text.Trim().Length - (_info?.QuestionMaxChars ?? 1200));
     public string OverText => Over > 0 ? Loc.Format("Assistant.TooLong", ("count", Over.ToString("N0", Loc.Instance.Culture))) : "";
     public bool IsBusy => _sending || Turns.LastOrDefault()?.IsWaiting == true;
-    public bool CanSend => !IsBusy && (_text.Trim().Length > 0 || _pastedText is not null) && Over == 0 && OverPasted == 0;
+    /// <summary>Images go with words or alone, once each has reached the Engine and the model reads them.</summary>
+    public bool CanSend => !IsBusy && (_text.Trim().Length > 0 || _pastedText is not null || Images.Count > 0) && Over == 0 && OverPasted == 0 && _adding == 0 && (Images.Count == 0 || ImagesRead);
 
     /// <summary>M6.1: from so many lines on, what is pasted goes apart from the question (197 A), and is shown with its lines counted.</summary>
     const int PastedLines = 5;
@@ -259,6 +265,8 @@ public sealed class AssistantViewModel : ObservableObject
     {
         var clean = text.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
         if (LinesOf(clean) < PastedLines && _text.Length + clean.Length <= (_info?.QuestionMaxChars ?? 1200)) return false;
+        // D292: it takes the place of the images in the box, which can be brought back.
+        SetImagesAside();
         SetPasted(_pastedText is null ? clean : _pastedText + "\n" + clean);
         return true;
     }
@@ -274,7 +282,7 @@ public sealed class AssistantViewModel : ObservableObject
 
     void RaiseSending()
     {
-        foreach (var name in new[] { nameof(OverText), nameof(IsBusy), nameof(CanSend), nameof(PastedHint), nameof(IsPastedTooLong) }) Raise(name);
+        foreach (var name in new[] { nameof(OverText), nameof(ShowChipWords), nameof(IsBusy), nameof(CanSend), nameof(PastedHint), nameof(IsPastedTooLong) }) Raise(name);
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -348,19 +356,24 @@ public sealed class AssistantViewModel : ObservableObject
     {
         var question = (again ?? _text).Trim();
         var pasted = again is null ? _pastedText : null;
-        if (question.Length == 0 && pasted is null && turn is not { PastedLines: > 0 } || IsBusy || again is null && !CanSend) return;
+        // D292: the box's images, or «Reintentar»'s, which the Engine still has.
+        List<AssistantBoxImage> boxed = again is null ? [.. Images] : [];
+        IReadOnlyList<Guid> images = again is null ? [.. boxed.Select(i => i.Dto.Id)] : turn?.Images?.Select(i => i.Id).ToList() ?? [];
+        if (question.Length == 0 && pasted is null && images.Count == 0 && turn is not { PastedLines: > 0 } || IsBusy || again is null && !CanSend) return;
         _sending = true;
         SetError(null);
         if (again is null)
         {
             Text = "";
             SetPasted(null);
+            ClearImages();
         }
         RaiseSending();
         try
         {
             var ticket = ++_ticket;
-            var talk = await _shell.Client.AskAssistantAsync(_id, new AssistantAskRequest(question, ProjectId, PageName, ClipId, Pasted: pasted, PastedOf: turn is { PastedLines: > 0 } ? turn.Id : null));
+            var talk = await _shell.Client.AskAssistantAsync(_id, new AssistantAskRequest(question, ProjectId, PageName, ClipId, Pasted: pasted, PastedOf: turn is { PastedLines: > 0 } ? turn.Id : null,
+                Images: images.Count == 0 ? null : images));
             if (ticket == _ticket) Apply(talk);
         }
         catch (HostApiException ex)
@@ -368,6 +381,11 @@ public sealed class AssistantViewModel : ObservableObject
             // What I wrote is not lost.
             if (again is null && _text.Length == 0) Text = question;
             if (again is null && _pastedText is null) SetPasted(pasted);
+            if (again is null && Images.Count == 0)
+            {
+                foreach (var image in boxed) Images.Add(image);
+                RaiseImages();
+            }
             SetError(ex.Error);
         }
         finally
@@ -385,6 +403,9 @@ public sealed class AssistantViewModel : ObservableObject
         _went.Clear();
         StopClip();
         SetError(null);
+        // The images were the old conversation's, which the Engine forgets.
+        ClearImages();
+        CloseViewer();
         Apply(new AssistantConversationDto(_id, []));
         FocusRequested?.Invoke();
         _ = ForgetAsync(old);
@@ -497,8 +518,8 @@ public sealed class AssistantViewModel : ObservableObject
     public void SetInfo(AssistantDto info)
     {
         _info = info;
-        foreach (var name in new[] { nameof(Modes), nameof(InternetModes), nameof(ShowInternetChip), nameof(ModeText), nameof(ModeIcon), nameof(FootText) }) Raise(name);
-        RaiseSending();
+        foreach (var name in new[] { nameof(Modes), nameof(InternetModes), nameof(ShowInternetChip), nameof(ModeWidth), nameof(ModeText), nameof(ModeIcon), nameof(FootText) }) Raise(name);
+        RaiseImages();
     }
 
     public async Task SetInternetAsync(string mode)
@@ -559,6 +580,7 @@ public sealed class AssistantViewModel : ObservableObject
             Apply(talk);
         }
         if (_pastedText is { } pasted) SetPasted(pasted);
+        CloseViewer();
         base.OnLanguageChanged();
     }
 }
@@ -600,6 +622,9 @@ public sealed class AssistantTurn : ObservableObject
         if (dto.State == AssistantTurnState.Loading) _loadingSince = Environment.TickCount64;
         RetryCommand = new RelayCommand(() => _ = _owner.SendAsync(_dto.Question, _dto), () => !_owner.IsBusy);
         Pasted = dto.PastedLines == 0 ? null : new AssistantPasted(owner, Words, dto.PastedLines, () => owner.PastedOfAsync(dto.Id));
+        var images = new List<AssistantShownImage>();
+        images.AddRange((dto.Images ?? []).Select((image, i) => new AssistantShownImage(owner, Words, image, i + 1, () => images)));
+        Images = images;
         SyncBlocks();
     }
 
@@ -608,8 +633,11 @@ public sealed class AssistantTurn : ObservableObject
     /// <summary>197 A: the text pasted with it.</summary>
     public AssistantPasted? Pasted { get; }
     public bool HasPasted => Pasted is not null;
+    /// <summary>251 A: the images asked with it, above the words.</summary>
+    public IReadOnlyList<AssistantShownImage> Images { get; }
+    public bool HasImages => Images.Count > 0;
     /// <summary>One without a question is Clipper's own: a draft that was waiting (209 A).</summary>
-    public bool HasQuestion => _dto.Question.Length > 0 || HasPasted;
+    public bool HasQuestion => _dto.Question.Length > 0 || HasPasted || HasImages;
     /// <summary>D262: everything of the answer, its cards included, is said in the question's language.</summary>
     public AssistantWords Words { get; }
     public ObservableCollection<object> Blocks { get; } = [];
@@ -623,12 +651,15 @@ public sealed class AssistantTurn : ObservableObject
     public bool IsFailed => _dto.State == AssistantTurnState.Failed;
     public string WaitingText => _dto.State switch
     {
-        AssistantTurnState.Loading => Words.Format("Assistant.State.Loading", ("seconds", Words.Whole(_loadingSince == 0 ? 0 : (Environment.TickCount64 - _loadingSince) / 1000))),
+        // 249: the first image after the model loads waits while it starts again with its image reader.
+        AssistantTurnState.Loading => Words.Format(HasImages ? "Assistant.State.Loading.Images" : "Assistant.State.Loading", ("seconds", Words.Whole(_loadingSince == 0 ? 0 : (Environment.TickCount64 - _loadingSince) / 1000))),
         AssistantTurnState.Waiting => Words["Assistant.State.Waiting"],
         AssistantTurnState.Writing => Words["Assistant.State.Writing"],
         AssistantTurnState.Listing => Words["Assistant.State.Listing"],
         _ => Words["Assistant.State.Answering"],
     };
+    public bool ShowWaitingNote => HasImages && _dto.State == AssistantTurnState.Loading;
+    public string WaitingNote => Words["Assistant.State.Loading.Images.Note"];
     /// <summary>206: one being written is stopped, and what it had written stays.</summary>
     public string CancelText => Words[_dto.State == AssistantTurnState.Writing ? "Assistant.State.Stop" : "Assistant.Cancel"];
     public string CancelledText => Words[_dto.Blocks.Any(b => b.Lines is not null) ? "Assistant.State.Stopped" : _dto.Blocks.Any(b => b.Looks is not null) ? "Assistant.Looks.Stopped" : "Assistant.State.Cancelled"];
@@ -713,7 +744,7 @@ public sealed class AssistantTurn : ObservableObject
         if (block.Card is { } card) return new AssistantCard(_owner, Words, card);
         if (block.Draft is { } draft) return new AssistantDraft(_owner, Words, draft);
         if (block.Web is { } web) return new AssistantWeb(_owner, Words, web);
-        if (block.Looks is { } looks) return new AssistantLooks(Words, looks, _dto.ProjectId is not null, _owner.CancelCommand);
+        if (block.Looks is { } looks) return new AssistantLooks(Words, looks, _dto.ProjectId is not null, _owner.CancelCommand, HasImages);
         if (block.Paste) return new AssistantPaste(_owner, Words, block.Open, block.Search);
         if (block.Sources is { Count: > 0 } sources) return new AssistantSources(_owner, Words, sources);
         return new AssistantSaid([]);

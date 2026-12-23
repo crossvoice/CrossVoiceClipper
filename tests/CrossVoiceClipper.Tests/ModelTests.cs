@@ -695,8 +695,9 @@ static class ModelTests
         public long? SystemMemory = 34_000_000_000;
 
         /// <param name="withQwen4">M1: the catalog as since M1, Qwen4 recommended before the 4B, which is not.</param>
+        /// <param name="withProjector">D295: Qwen4 with its image reader in the catalog.</param>
         public Fixture(GpuStatus gpu = GpuStatus.Compatible, long? freeSpace = null, long cardBytes = 34_000_000_000, long llmGpuBytes = 3_500_000_000,
-            bool withQwen4 = false, AssistantOptions? assistant = null)
+            bool withQwen4 = false, AssistantOptions? assistant = null, bool withProjector = false)
         {
             _assistant = assistant ?? new AssistantOptions();
             _gpu = gpu;
@@ -714,7 +715,8 @@ static class ModelTests
             ],
             withQwen4
                 ? [new CatalogLlm("qwen4-35b-a3b-ud-iq2_m", "Qwen4 35B A3B", "UD-IQ2_M", 15_600_000_000, 4096, true,
-                        [MakeFile("llm/qwen4/q-00001-of-00002.gguf", 60_000), MakeFile("llm/qwen4/q-00002-of-00002.gguf", 40_000)], 30L << 30),
+                        [MakeFile("llm/qwen4/q-00001-of-00002.gguf", 60_000), MakeFile("llm/qwen4/q-00002-of-00002.gguf", 40_000)], 30L << 30,
+                        withProjector ? MakeFile("llm/qwen4/mmproj-F16.gguf", 7_000) : null),
                     new CatalogLlm("qwen3.5-4b-q4_k_s", "Qwen 3.5 4B", "Q4_K_S", 3_510_000_000, 4096, false, [MakeFile("llm/qwen/qwen.gguf", 50_000)])]
                 : [new CatalogLlm("qwen3.5-4b-q4_k_s", "Qwen 3.5 4B", "Q4_K_S", llmGpuBytes, 4096, true, [MakeFile("llm/qwen/qwen.gguf", 50_000)])]);
             NewEngine(resume: false);
@@ -855,11 +857,14 @@ static class ModelTests
         /// <summary>M1: the fit margin of every start (null: the whole model on the card), and whole loads that run out of memory.</summary>
         public readonly List<long?> Margins = [];
         public bool WholeFails;
+        /// <summary>D295: the image reader of every start (null: none).</summary>
+        public readonly List<string?> Projectors = [];
 
-        public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation)
+        public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation,
+            string? projectorPath = null)
         {
             Interlocked.Increment(ref Starts);
-            lock (Contexts) { Contexts.Add(contextSize); Margins.Add(fitMarginBytes); }
+            lock (Contexts) { Contexts.Add(contextSize); Margins.Add(fitMarginBytes); Projectors.Add(projectorPath); }
             if (Fail || contextSize > FailAbove || (WholeFails && fitMarginBytes is null))
                 throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "out of memory", ClipperException.Arg("reason", "memory"));
             LastModel = modelPath;

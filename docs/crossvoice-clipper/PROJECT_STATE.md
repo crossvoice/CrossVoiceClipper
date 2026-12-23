@@ -1,5 +1,25 @@
 # Project state
 
+## Images with a question (D292–D295) · in no candidate yet, a trial below its bars · 2026-12-23
+
+On `0bf7cc4`, as Technical Architecture §48 describes, from 248 A and the [audit](reports/ASSISTANT-IMAGES-AUDIT-20261222.md). I paste, drop or choose up to 10
+images with a question (4 on the floor's context); Qwen4 answers with them, zooming in on a part when it needs to, and the guide. Several images were measured below their bars
+([measurement](reports/ASSISTANT-IMAGES-MEASUREMENT-20261223.md), sets K and L); they go into the candidate as a trial (D293). The data formats do not change.
+
+- **Implemented and fixture-tested**, both clients and the 30 catalogs (D287; the texts on privacy and limits read a second time, no native reader yet), the guide in Spanish and
+  English: the images sent one by one and kept in memory only; the route (no first request for an image alone, orders that always ask, the wikis' words answered with the images); the measured loop with `zoom` and the guide, without the map of the screens; the image
+  reader in Qwen4's package (250 A) and loaded only once an image comes; 251 A's thumbnails in the box and in the question, the viewer, the limits and the notes of 249; and all of
+  it in the narrow and low windows of D284.
+  - Tests: 13 C# checks of images (`AssistantImageTests`) and 16 web checks (`assistant-images.spec.ts`); on `0bf7cc4` the Engine suite passes (578, 7 for the other OS) and so do
+    the web client's 193 checks; the Desktop drawn off screen (`tools/ui-render --images`, `--m1`, `--m62`, `--m73`, `--narrow --shell`).
+  - In the 30 languages, Arabic right to left included, the box, the notes, the question, the answer and the viewer at the narrow sizes in both clients: nothing cut. Three things it
+    found are fixed: ten thumbnails left 52 px of conversation in German at 720 × 600, a Russian word broken in two and a Turkish one trimmed.
+- **Live-executed:** ten questions through the Engine with the real model ([report](reports/ASSISTANT-IMAGES-MEASUREMENT-20261223.md), §12): every one answered, or on its card, with
+  two details that are not so. No bars. Two of them, ten and four captures of 12 MB, failed first: llama-server takes 100 MiB in a request, so a PNG over 4 MiB now goes as a copy at
+  the size the model sees.
+- **Not checked:** the measured run through the Engine (40 new questions, `project` and `order` among them); whether it zooms there as often as in the trials; how well a real capture over 4 MiB is read as a copy; by hand
+  in a real Clipper; the Linux build; a PC at the floor.
+
 ## I3 · Arabic, right to left · in no candidate yet · 2026-12-23
 
 On I2's tree, as Technical Architecture §47 describes (D286, D291). No schema change. Without mockups of its own: the layout is

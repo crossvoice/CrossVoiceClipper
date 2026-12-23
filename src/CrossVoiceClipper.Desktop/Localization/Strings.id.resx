@@ -381,6 +381,7 @@ Klip Anda.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Hanya satu yang dipakai dalam satu waktu · tim CrossVoice menyarankan model yang sudah diujinya</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Disarankan</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>File</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>File, dengan pembaca gambar</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Memori GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Aktif</value></data>
@@ -3045,4 +3046,42 @@ Klip Anda.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>memeriksa…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Ini bukan halaman teks, jadi tidak dibaca.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Dari {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Tambah gambar</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} gambar</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>hingga {most} per pertanyaan</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>hingga {most} per pertanyaan di PC ini</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Sudah ada {most}, sebanyak yang muat dalam satu pertanyaan. Hapus satu untuk menambah yang lain.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} tidak ditambahkan: satu pertanyaan memuat hingga {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Hapus gambar</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Gambar {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Hanya model di PC Anda yang membaca gambar. Gambar tidak disimpan: semuanya dilupakan saat percakapan ditutup.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Letakkan gambar untuk bertanya tentangnya</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG atau JPG, hingga 16 MB dan 8192 piksel per sisi. Hingga {most} per pertanyaan.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Gambar itu tidak dapat digunakan: harus PNG atau JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Gambar itu tidak dapat digunakan: melebihi 16 MB atau 8192 piksel per sisi. Tangkapan layar muat dengan mudah.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Gambar itu tidak dapat dibaca.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Gambar menggantikan teks tempelan: satu pertanyaan memuat gambar atau teks tempelan, bukan keduanya.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Kembalikan teks</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Teks tempelan menggantikan gambar: satu pertanyaan memuat gambar atau teks tempelan, bukan keduanya.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Kembalikan gambar</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} tidak membaca gambar. Hapus gambar untuk bertanya tanpanya, atau ganti model di halaman Model.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Pembaca gambar {model} belum ada. Clipper mengunduhnya bersama model; halaman Model menunjukkan berapa yang tersisa. Sementara itu, hapus gambar untuk bertanya tanpanya.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Gambar {number} dari {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>← dan → berpindah dari satu gambar ke gambar lain. Model melihat setiap gambar secara utuh dan, bila perlu, memperbesar salah satu bagiannya.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Gambar sebelumnya</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Gambar berikutnya</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Pencarian di wiki dilakukan tanpa gambar, jadi jawaban ini berasal dari apa yang tampak di gambar. Untuk mencari di wiki, bertanyalah tanpa gambar.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Menyiapkan model untuk membaca gambar… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Hanya untuk gambar pertama: setelah itu model tetap siap sampai memorinya dibebaskan.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Melihat gambar</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Hanya melihat gambar dan panduan: tidak mengubah apa pun. Model memperbesar bagian gambar untuk membaca yang kecil.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Memperbesar</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>gambar {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Gambar tidak muat dalam percakapan di PC ini. Bertanyalah dengan lebih sedikit gambar.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Gambar itu tidak dapat dibaca. Coba tangkapan layar lain.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Terlalu banyak gambar untuk satu pertanyaan di PC ini. Hapus beberapa.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Satu pertanyaan memuat gambar atau teks tempelan, bukan keduanya.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Model ini tidak membaca gambar. Hapus gambar untuk bertanya tanpanya, atau ganti model di halaman Model.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Pembaca gambar model ini belum ada. Clipper mengunduhnya bersama model: lihat halaman Model.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Salah satu gambar sudah tidak ada. Tempel lagi.</value></data>
 </root>

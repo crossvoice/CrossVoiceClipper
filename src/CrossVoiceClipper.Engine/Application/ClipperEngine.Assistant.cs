@@ -28,6 +28,8 @@ public sealed class AssistantOptions
     internal bool AnyWiki { get; init; }
     /// <summary>D283: Wikidata's API, Steam's store and Steam's Community (tests: the fake server on this PC).</summary>
     internal string WikidataApi { get; init; } = "https://www.wikidata.org/w/api.php";
+    /// <summary>D292, tests only: whether the active model reads images (<see cref="AssistantImageStates"/>), in place of its catalog and its image reader on disk.</summary>
+    internal string? Images { get; init; }
     internal string SteamStore { get; init; } = "https://store.steampowered.com";
     internal string SteamCommunity { get; init; } = "https://steamcommunity.com";
 }
@@ -91,7 +93,7 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>A question of a conversation. <see cref="Blocks"/> holds what is shown, in order; a card inside it changes as it is used.</summary>
-    sealed class AssistantAsked(Guid? project, string? projectName, string question, string? pasted, string language, DateTimeOffset utc)
+    sealed class AssistantAsked(Guid? project, string? projectName, string question, string? pasted, string language, DateTimeOffset utc, IReadOnlyList<KeptImage>? images = null)
     {
         public readonly string Language = language;
         /// <summary>I4: the language the message asked for or was written in when the answer goes in another one, since the assistant does not answer in it
@@ -99,6 +101,10 @@ public sealed partial class ClipperEngine
         public string? NotYet;
         /// <summary>I4: the language the message asked for or was written in, before the assistant's own (<see cref="Language"/>).</summary>
         public string? Wanted;
+        /// <summary>The images asked with it, in order (D292); none for most questions.</summary>
+        public readonly IReadOnlyList<KeptImage> Images = images ?? [];
+        /// <summary>The model's zooms on them, for the diagnostics.</summary>
+        public int Zooms;
         /// <summary>The longer text that goes with the question (M6.1), or null.</summary>
         public readonly string? Pasted = pasted;
         public readonly int PastedLines = LinesOf(pasted);
@@ -135,6 +141,10 @@ public sealed partial class ClipperEngine
     }
 
     static List<AssistantPiece> Finishing(AssistantAsked turn, List<AssistantPiece> blocks) => turn.Finishing?.Invoke(blocks) ?? blocks;
+
+    /// <summary>An earlier question as a later answer is told of it: one with images says how many, which are not shown again.</summary>
+    static string AskedLater(AssistantAsked turn) => turn.Images.Count == 0 ? turn.Question
+        : $"{(turn.Question.Length > 0 ? turn.Question + " " : "")}[with {turn.Images.Count} image{(turn.Images.Count == 1 ? "" : "s")}, not shown again]";
 
     static int LinesOf(string? pasted) => pasted?.Split('\n').Count(l => l.Trim().Length > 0) ?? 0;
 
@@ -196,7 +206,7 @@ public sealed partial class ClipperEngine
     {
         var ability = AssistantAbilityNow();
         return new AssistantDto(AssistantModeNow(ability), ModesFor(ability), ActiveModelOrNull(), AssistantBlocked(), AssistantLanguage.QuestionMaxChars, DraftRules.SourceMaxChars,
-            AssistantInternetNow(ability), InternetModesFor(ability));
+            AssistantInternetNow(ability), InternetModesFor(ability), ImagesNow());
     }
 
     string? AssistantBlocked()
@@ -297,7 +307,10 @@ public sealed partial class ClipperEngine
     {
         CancellationTokenSource? answering = null;
         lock (_assistantSync)
+        {
             if (_talks.Remove(id, out var talk)) answering = talk.Answering;
+            _pendingImages.Remove(id);
+        }
         Cancel(answering);
         ForgetWebs(id);
         RaiseAssistant(id);
@@ -337,7 +350,8 @@ public sealed partial class ClipperEngine
         if (turn.Blocks.Count == 0 && turn is { FoundShown: true, Found: { } found } && state != AssistantTurnState.Listing) blocks = [new AssistantBlockDto(Guide: found)];
         // I4: a language it does not answer in yet is said first, in the answer's language.
         if (turn.NotYet is { } notYet && blocks.Any()) blocks = blocks.Prepend(new AssistantBlockDto(Text: NotYetText(notYet)));
-        return new(turn.Id, turn.Project, turn.ProjectName, turn.Question, state, turn.Utc, [.. blocks], turn.ErrorReason, turn.Go, turn.Language, turn.PastedLines);
+        return new(turn.Id, turn.Project, turn.ProjectName, turn.Question, state, turn.Utc, [.. blocks], turn.ErrorReason, turn.Go, turn.Language, turn.PastedLines,
+            turn.Images.Count == 0 ? null : [.. turn.Images.Select(i => i.Dto())]);
     }
 
     /// <summary>What a question not answered yet waits for: the model's load, the extraction's request going on, or its own answer.</summary>
@@ -382,7 +396,9 @@ public sealed partial class ClipperEngine
         var pasted = request.Pasted?.Replace("\r\n", "\n").Trim();
         if (request.PastedOf is { } earlier) lock (_assistantSync) pasted ??= PastedIn(id, earlier);
         if (string.IsNullOrEmpty(pasted)) pasted = null;
-        if (question.Length == 0 && pasted is null) throw AssistantRefused("empty");
+        var imageIds = request.Images ?? [];
+        if (question.Length == 0 && pasted is null && imageIds.Count == 0) throw AssistantRefused("empty");
+        CheckImages(imageIds.Count, pasted);
         if (question.Length > AssistantLanguage.QuestionMaxChars) throw AssistantRefused("long");
         if (pasted?.Length > DraftRules.SourceMaxChars) throw AssistantRefused("pasted");
         string? name = null;
@@ -399,13 +415,20 @@ public sealed partial class ClipperEngine
                 stop.Dispose();
                 throw AssistantRefused("busy");
             }
+            List<KeptImage> images;
+            try { images = TakeImages(id, imageIds); }
+            catch (ClipperException)
+            {
+                stop.Dispose();
+                throw;
+            }
             // Its own language (D262); one that does not tell («ok») follows the conversation, and the first one the interface. I4: among the 30, answered in
             // Spanish, English, the language chosen for Clipper and any asked for in the chat; in English with a line that says so otherwise.
             var screen = ScreenLanguageNow();
             talk.Language = AssistantTongue.Asked(question, out _, screen) ?? talk.Language;
             var wanted = talk.Language ?? AssistantTongue.Of(question, screen) ?? talk.Turns.LastOrDefault()?.Wanted ?? screen;
             var spoken = AssistantTongue.Answerable(wanted, _assistantOptions.AnswerUnmeasured, screen, asked: talk.Language is not null);
-            turn = new AssistantAsked(request.ProjectId, name, question, pasted, spoken, _time.GetUtcNow())
+            turn = new AssistantAsked(request.ProjectId, name, question, pasted, spoken, _time.GetUtcNow(), images)
             {
                 Wanted = wanted,
                 NotYet = spoken != wanted && talk.Turns.LastOrDefault()?.Wanted != wanted ? wanted : null,
@@ -416,6 +439,7 @@ public sealed partial class ClipperEngine
             talk.Answering = stop;
         }
         Interlocked.Increment(ref _questions);
+        if (turn.Images.Count > 0) _ = Task.Run(() => ShrinkEarlierImages(id, turn));
         _ = Task.Run(() => AnswerAsync(talk, turn, request, stop));
         // M6.2: what wiki requests a conversation left behind, or a turn too old, go.
         PruneWebs();
@@ -446,7 +470,8 @@ public sealed partial class ClipperEngine
         {
             // Asking again after a load that failed tries it again, as «Extraer» does (s8.1).
             _llmFailure = null;
-            if (turn.Pasted is null && AssistantTongue.Asked(turn.Question, out var only, ScreenLanguageNow()) is { } tongue && only)
+            var withImages = turn.Images.Count > 0;
+            if (turn.Pasted is null && !withImages && AssistantTongue.Asked(turn.Question, out var only, ScreenLanguageNow()) is { } tongue && only)
             {
                 AnswerTongue(turn, turn.Language);
                 outcome = "Language";
@@ -468,13 +493,14 @@ public sealed partial class ClipperEngine
             {
                 afterRepeats = talk.Turns.LastOrDefault(t => t != turn && t.Project == turn.Project && t.State == AssistantTurnState.Done)?.AboutRepeats == true;
                 // One stopped while it was being written counts for what it had written.
-                var before = talk.Turns.Where(t => t != turn && t.Question.Length > 0 && t.Project == turn.Project && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0)).ToList();
-                earlier = [.. before.Select(t => new AssistantExchange(t.Question, ToldNow(t))).Where(t => t.Answer.Length > 0).TakeLast(AssistantEarlier)];
-                talked = [.. before.Select(t => new AssistantExchange(t.Question, TalkedNow(t))).Where(t => t.Answer.Length > 0).TakeLast(TalkEarlier)];
+                var before = talk.Turns.Where(t => t != turn && (t.Question.Length > 0 || t.Images.Count > 0) && t.Project == turn.Project && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0)).ToList();
+                // The first request reads questions in words, as measured: one of images alone is not told to it.
+                earlier = [.. before.Where(t => t.Question.Length > 0).Select(t => new AssistantExchange(t.Question, ToldNow(t))).Where(t => t.Answer.Length > 0).TakeLast(AssistantEarlier)];
+                talked = [.. before.Select(t => new AssistantExchange(AskedLater(t), TalkedNow(t))).Where(t => t.Answer.Length > 0).TakeLast(TalkEarlier)];
             }
             var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Asked, turn.Language, request.Browser);
             // M7.4 (D270): repeated files are told by the message's words, not by the model. An order to exclude them is Clipper's card at once, without the model.
-            var repeats = turn.Pasted is null && turn.Project is not null ? AssistantRepeatWords.Of(turn.Question, afterRepeats, AssistantTongue.Of(turn.Question, turn.Language)) : AssistantRepeatWords.Ask.None;
+            var repeats = turn.Pasted is null && !withImages && turn.Project is not null ? AssistantRepeatWords.Of(turn.Question, afterRepeats, AssistantTongue.Of(turn.Question, turn.Language)) : AssistantRepeatWords.Ask.None;
             if (repeats == AssistantRepeatWords.Ask.Order)
             {
                 outcome = "Repeats";
@@ -485,11 +511,20 @@ public sealed partial class ClipperEngine
             AssistantReply? reply = null;
             await AsQuestionAsync(async () =>
             {
+                // D295: the model's load, or its start again, brings the image reader.
+                _vision.Value = withImages;
                 // Both requests under one turn, so the extraction does not get in between.
                 using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
                 turn.Mine = true;
                 RaiseAssistant(talk.Id);
-                if (await ChangeInWordsAsync(talk, turn, token).ConfigureAwait(false))
+                // D292: an image alone is a question, never an action, and never a draft's change.
+                if (withImages && turn.Question.Length == 0)
+                {
+                    outcome = "Images";
+                    tokens += await ImagesAsync(talk, turn, facts, talked, false, token).ConfigureAwait(false);
+                    return;
+                }
+                if (!withImages && await ChangeInWordsAsync(talk, turn, token).ConfigureAwait(false))
                 {
                     outcome = "Draft";
                     return;
@@ -511,6 +546,15 @@ public sealed partial class ClipperEngine
                 token.ThrowIfCancellationRequested();
                 outcome = reply.Kind.ToString();
                 if (reply.Kind == AssistantReplyKind.Do) return;
+                // D292: anything else is answered with the images; what the words would search in the wikis is answered with them too, and says that searches go
+                // without images.
+                if (withImages)
+                {
+                    outcome = "Images";
+                    var web = reply.Kind == AssistantReplyKind.Cannot && AssistantWebWords.Of(turn.Question, reply.Reason);
+                    tokens += await ImagesAsync(talk, turn, facts, talked, web, token).ConfigureAwait(false);
+                    return;
+                }
                 // M6.2 (D272): a template's lines from a wiki, told by the message's words; the weather or a download keep their answer.
                 if (turn.Pasted is null && reply.Kind == AssistantReplyKind.Cannot && AssistantWebWords.Of(turn.Question, reply.Reason, AssistantTongue.Of(turn.Question, turn.Language)))
                 {
@@ -564,11 +608,19 @@ public sealed partial class ClipperEngine
             lock (_assistantSync) talk.Answering = null;
             stop.Dispose();
             Interlocked.Decrement(ref _questions);
-            SafeLog(DiagnosticLevels.Info, EventCodes.AssistantAnswered, new Dictionary<string, string>
+            var answered = new Dictionary<string, string>
             {
                 ["kind"] = outcome, ["seconds"] = watch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture),
                 ["tokens"] = tokens.ToString(CultureInfo.InvariantCulture),
-            });
+            };
+            // D292: that it had images, their size in pixels and the zooms; never what they show.
+            if (turn.Images.Count > 0)
+            {
+                answered["images"] = turn.Images.Count.ToString(CultureInfo.InvariantCulture);
+                answered["pixels"] = string.Join(',', turn.Images.Select(i => FormattableString.Invariant($"{i.Width}x{i.Height}")));
+                answered["zooms"] = turn.Zooms.ToString(CultureInfo.InvariantCulture);
+            }
+            SafeLog(DiagnosticLevels.Info, EventCodes.AssistantAnswered, answered);
             RaiseAssistant(talk.Id);
             LetQuestionLlmGo();
         }

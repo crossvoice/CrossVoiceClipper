@@ -392,6 +392,7 @@ Your clips.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>One is used at a time · the CrossVoice team recommends the ones it has tried</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>File</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>File, with the image reader</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU memory</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Active</value></data>
@@ -3199,4 +3200,44 @@ Your clips.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>looking it up…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>It is not a page of text, so it was not read.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>From {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Add images</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 image</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} images</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>up to {most} a question</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>up to {most} a question on this PC</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>There are {most} already, as many as a question takes. Remove one to add another.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 was not added: a question takes {most}.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} were not added: a question takes {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Remove the image</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Image {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Only the model on your PC reads the images. They are not saved: they are forgotten when the conversation closes.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Drop the images to ask about them</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG or JPG, up to 16 MB and 8192 pixels a side. Up to {most} a question.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>That image cannot be used: it must be PNG or JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>That image cannot be used: it is over 16 MB or 8192 pixels a side. A screenshot fits easily.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>That image cannot be read.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>They replaced the pasted text: a question carries images or a pasted text, not both.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Bring the text back</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>The pasted text replaced the images: a question carries images or a pasted text, not both.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Bring the images back</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} does not read images. Remove them to ask without them, or change the model in Models.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>{model}'s image reader is missing. Clipper downloads it with the models; Models says how much is left. Meanwhile, remove the images to ask without them.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Image {number} of {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>← and → go from one to another. The model sees each one whole and, when it needs to, zooms in on a part.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Previous image</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Next image</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Searches in the wikis go without images, so this comes from what they show. To search the wikis, ask without images.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Getting the model ready to read images… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Only with the first image: then it stays ready until the model's memory is released.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Looking at the images</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>It only looks at the images and the guide: it changes nothing. It zooms in on part of an image to read what is small.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Zooms in</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>on image {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>The images do not fit this PC's conversation. Ask with fewer.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>That image could not be read. Try another screenshot.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Too many images for one question on this PC. Remove some.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>A question carries images or a pasted text, not both.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>This model does not read images. Remove them to ask without them, or change the model in Models.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>This model's image reader is missing. Clipper downloads it with the models: see Models.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>One of the images is no longer there. Paste it again.</value></data>
 </root>

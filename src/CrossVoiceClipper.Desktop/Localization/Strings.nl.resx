@@ -389,6 +389,7 @@ Jouw clips.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Er wordt telkens één gebruikt · het CrossVoice-team raadt de modellen aan die het heeft getest</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Aanbevolen</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Bestand</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Bestand, met de afbeeldingslezer</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU-geheugen</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Actief</value></data>
@@ -3195,4 +3196,44 @@ Jouw clips.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>opzoeken…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Het is geen tekstpagina, dus die is niet gelezen.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Uit {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Afbeeldingen toevoegen</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 afbeelding</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} afbeeldingen</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>maximaal {most} per vraag</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>maximaal {most} per vraag op deze pc</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Het zijn er al {most}, meer passen er niet in een vraag. Haal er een weg om een andere toe te voegen.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 is niet toegevoegd: in een vraag passen er {most}.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} zijn niet toegevoegd: in een vraag passen er {most}.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Afbeelding weghalen</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Afbeelding {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Alleen het model op je pc leest de afbeeldingen. Ze worden niet opgeslagen: ze worden vergeten wanneer het gesprek wordt gesloten.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Laat de afbeeldingen los om er vragen over te stellen</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG of JPG, maximaal 16 MB en 8192 pixels per zijde. Maximaal {most} per vraag.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Die afbeelding kan niet worden gebruikt: het moet een PNG of JPG zijn.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Die afbeelding kan niet worden gebruikt: ze is groter dan 16 MB of 8192 pixels per zijde. Een schermafbeelding past ruimschoots.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Die afbeelding kan niet worden gelezen.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Ze hebben de geplakte tekst vervangen: een vraag kan afbeeldingen of een geplakte tekst bevatten, niet allebei.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Tekst terughalen</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>De geplakte tekst heeft de afbeeldingen vervangen: een vraag kan afbeeldingen of een geplakte tekst bevatten, niet allebei.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Afbeeldingen terughalen</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} leest geen afbeeldingen. Haal ze weg om je vraag zonder te stellen, of kies een ander model in Modellen.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>De afbeeldingslezer van {model} ontbreekt. Clipper downloadt hem met de modellen; in Modellen zie je hoeveel er nog te downloaden is. Haal intussen de afbeeldingen weg om je vraag zonder te stellen.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Afbeelding {number} van {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>Met ← en → ga je van de ene naar de andere. Het model ziet elke afbeelding in haar geheel en zoomt zo nodig in op een deel.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Vorige afbeelding</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Volgende afbeelding</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Zoeken in de wiki's gaat zonder afbeeldingen, dus dit antwoord komt uit wat jouw afbeeldingen laten zien. Wil je in de wiki's zoeken, stel je vraag dan zonder afbeeldingen.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Model klaarmaken om afbeeldingen te lezen… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Alleen bij de eerste afbeelding: daarna blijft het klaarstaan tot het geheugen van het model wordt vrijgegeven.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>De afbeeldingen bekijken</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Hij bekijkt alleen de afbeeldingen en de handleiding: hij verandert niets. Hij zoomt in op een deel van een afbeelding om te lezen wat klein is.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Inzoomen</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>op afbeelding {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>De afbeeldingen passen niet in het gesprek op deze pc. Stel je vraag met minder afbeeldingen.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Die afbeelding kon niet worden gelezen. Probeer een andere schermafbeelding.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Te veel afbeeldingen voor één vraag op deze pc. Haal er een paar weg.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Een vraag kan afbeeldingen of een geplakte tekst bevatten, niet allebei.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Dit model leest geen afbeeldingen. Haal ze weg om je vraag zonder te stellen, of kies een ander model in Modellen.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>De afbeeldingslezer van dit model ontbreekt. Clipper downloadt hem met de modellen: kijk in Modellen.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Een van de afbeeldingen is er niet meer. Plak haar opnieuw.</value></data>
 </root>

@@ -220,7 +220,7 @@ function LlmCard({ card, view, report, onRemove }: { card: CardView; view: Model
       {card.description && <div className="small secondary" style={{ marginTop: 9 }}>{card.description}</div>}
       {card.imported && <div style={{ marginTop: 9 }}><Pill kind="warn">{t('Models.Llm.Untested')}</Pill></div>}
       <div className="md-kv">
-        <span className="secondary">{t('Models.Llm.File')}</span>
+        <span className="secondary">{t(card.readsImages ? 'Models.Llm.File.Images' : 'Models.Llm.File')}</span>
         <span className="nowrap">{card.sizeText}</span>
         <span className="secondary">{t('Models.Llm.Memory')}</span>
         <span className="nowrap">{card.memoryText}</span>

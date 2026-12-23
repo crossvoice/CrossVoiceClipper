@@ -2,7 +2,8 @@
 // 195: it pushes the page, its left edge is dragged with the mouse, a double click goes back to 460 pixels, and in a narrow window it opens over the
 // page. 196 B: several actions are a plan, one card with a mark for each. 203 A: the clips to decide are listed on their card. 198, 199, 204: the
 // permission, the states and the single actions.
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type ClipboardEvent as ReactClipboardEvent, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent } from 'react';
 import { api } from '../api';
 import { PcmPlayer } from '../audio';
 import { Bar, Button } from '../components';
@@ -12,9 +13,10 @@ import { errorHelp, errorTitle, has, inLanguage, number, plural, prepare, suppor
 import { Icon, type IconName } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { Draft } from './Draft';
+import { BoxImages, DropImages, ImageButton, ImageProblem, ImageViewer, PrivateImages, QuestionImages, ReplacedImages } from './Images';
 import { Looks, looking } from './Looks';
 import { PasteText, Sources, Web } from './Web';
-import { MinWidth, RailWidth, UsualWidth, assistant, clipMark, linesOf, pageMinWidth, sideWidth, useAssistant, waiting, type AssistantModel } from './model';
+import { MinWidth, RailWidth, UsualWidth, assistant, clipMark, imagesIn, linesOf, pageMinWidth, sideWidth, useAssistant, waiting, type AssistantModel } from './model';
 import { Spoken, Stay, spoken } from './spoken';
 import { Lines, plainText, say, span } from './text';
 
@@ -31,10 +33,24 @@ function useRoom(page: string): number {
   return window_ - sideWidth(window_) - pageMinWidth(page);
 }
 
+/** Files, not text, are being dragged. */
+const draggingFiles = (e: ReactDragEvent) => [...(e.dataTransfer?.types ?? [])].includes('Files');
+
+/** 248 A: an image pasted with Ctrl + V goes to the box, wherever the panel has the focus; a paste of text alone is left as it is. */
+function pasteImages(e: ReactClipboardEvent, model: AssistantModel): boolean {
+  if (e.defaultPrevented) return false;
+  const files = imagesIn(e.clipboardData);
+  if (files.length === 0) return false;
+  e.preventDefault();
+  void model.addImages(files);
+  return true;
+}
+
 export function Assistant() {
   const model = useAssistant();
   const { state, generation } = useConnection();
   const room = useRoom(model.where.page);
+  const [dropping, setDropping] = useState(false);
   useEffect(() => {
     if (state !== 'online' || !assistant.open) return;
     void assistant.tell();
@@ -64,11 +80,33 @@ export function Assistant() {
   const over = room < MinWidth;
   const widest = over ? Math.max(MinWidth, window.innerWidth - sideWidth(window.innerWidth) - RailWidth) : room;
   const width = Math.min(Math.max(MinWidth, model.width), widest);
+  // 249, 251: files dragged over the panel show where they go; dropped, the images join the box.
+  const dragOver = (e: ReactDragEvent) => {
+    if (!draggingFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'copy';
+    setDropping(true);
+  };
+  const drop = (e: ReactDragEvent) => {
+    setDropping(false);
+    if (!draggingFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void model.addImages([...e.dataTransfer.files]);
+  };
   return (
-    <aside className={'assistant' + (over ? ' over' : '')} style={{ width }} aria-label={t('Assistant.Title')} data-testid="AssistantPanel" data-over={over}>
+    <aside className={'assistant' + (over ? ' over' : '') + (width < 420 ? ' slim' : '')} style={{ width }} aria-label={t('Assistant.Title')} data-testid="AssistantPanel" data-over={over}
+      onDragEnter={dragOver} onDragOver={dragOver} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false); }} onDrop={drop}
+      onPaste={e => pasteImages(e, model)}>
       <Grip model={model} width={width} widest={widest} />
       <Head model={model} />
-      <Messages model={model} />
+      <div className="assistant-middle">
+        <Messages model={model} />
+        <PrivateImages model={model} />
+        <ImageViewer model={model} />
+        {dropping && <DropImages model={model} />}
+      </div>
       <Composer model={model} />
     </aside>
   );
@@ -168,15 +206,17 @@ function Empty({ model }: { model: AssistantModel }) {
 }
 
 const Turn = spoken(({ model, turn, last }: { model: AssistantModel; turn: AssistantTurnDto; last: boolean }): ReactNode => {
+  const images = (turn.images?.length ?? 0) > 0;
   return (
     <div className="assistant-turn" data-testid="AssistantTurn" data-state={turn.state}>
-      {(turn.question.length > 0 || turn.pastedLines > 0) && (
+      {(turn.question.length > 0 || turn.pastedLines > 0 || images) && (
         <div className="me" data-testid="AssistantQuestion" dir={textDirection(turn.question)}>
+          {images && <QuestionImages model={model} turn={turn} />}
           {turn.question}
           {turn.pastedLines > 0 && <Pasted lines={turn.pastedLines} read={() => model.pastedOf(turn.id)} />}
         </div>
       )}
-      {turn.blocks.map((block, i) => <Block key={i} model={model} block={block} project={turn.projectId !== null} />)}
+      {turn.blocks.map((block, i) => <Block key={i} model={model} block={block} project={turn.projectId !== null} images={images} />)}
       {waiting(turn) && !looking(turn.blocks) && <Waiting model={model} turn={turn} />}
       {turn.state === 'Cancelled' && <div className="muted small" data-testid="AssistantCancelled">{t(turn.blocks.some(b => b.lines) ? 'Assistant.State.Stopped' : turn.blocks.some(b => b.looks) ? 'Assistant.Looks.Stopped' : 'Assistant.State.Cancelled')}</div>}
       {turn.state === 'Failed' && (
@@ -226,16 +266,21 @@ const Waiting = spoken(({ model, turn }: { model: AssistantModel; turn: Assistan
     return () => window.clearInterval(timer);
   }, []);
   const seconds = Math.floor((Date.now() - (model.loadingSince.get(turn.id) ?? Date.now())) / 1000);
+  // 249: a question with images loads the model with its image reader, once.
+  const images = turn.state === 'Loading' && (turn.images?.length ?? 0) > 0;
   return (
-    <div className="assistant-wait" role="status" data-testid="AssistantWaiting">
-      <span className="spinner" />
-      <span className="grow">{turn.state === 'Loading' ? tf('Assistant.State.Loading', { seconds: number(seconds) }) : t(`Assistant.State.${turn.state}`)}</span>
-      <button type="button" className="link-button" onClick={() => void model.cancel()} data-testid="AssistantCancelQuestion">{t(turn.state === 'Writing' ? 'Assistant.State.Stop' : 'Assistant.Cancel')}</button>
-    </div>
+    <>
+      <div className="assistant-wait" role="status" data-testid="AssistantWaiting">
+        <span className="spinner" />
+        <span className="grow">{turn.state === 'Loading' ? tf(images ? 'Assistant.State.Loading.Images' : 'Assistant.State.Loading', { seconds: number(seconds) }) : t(`Assistant.State.${turn.state}`)}</span>
+        <button type="button" className="link-button" onClick={() => void model.cancel()} data-testid="AssistantCancelQuestion">{t(turn.state === 'Writing' ? 'Assistant.State.Stop' : 'Assistant.Cancel')}</button>
+      </div>
+      {images && <div className="cs" data-testid="AssistantWaitingNote">{t('Assistant.State.Loading.Images.Note')}</div>}
+    </>
   );
 });
 
-const Block = spoken(({ model, block, project = true }: { model: AssistantModel; block: AssistantBlockDto; project?: boolean }): ReactNode => {
+const Block = spoken(({ model, block, project = true, images = false }: { model: AssistantModel; block: AssistantBlockDto; project?: boolean; images?: boolean }): ReactNode => {
   if (block.noModel) return (
     <>
       <div data-testid="AssistantText">{t('Assistant.NoModel.Say')}</div>
@@ -255,7 +300,7 @@ const Block = spoken(({ model, block, project = true }: { model: AssistantModel;
   if (block.card) return <Card model={model} card={block.card} />;
   if (block.draft) return <Draft model={model} draft={block.draft} />;
   if (block.web) return <Web model={model} web={block.web} />;
-  if (block.looks) return <Looks model={model} looks={block.looks} project={project} />;
+  if (block.looks) return <Looks model={model} looks={block.looks} project={project} images={images} />;
   if (block.paste) return <PasteText model={model} address={block.open ?? null} search={block.search ?? null} />;
   if (block.sources && block.sources.length > 0) return <Sources pages={block.sources} />;
   return null;
@@ -552,16 +597,20 @@ function Composer({ model }: { model: AssistantModel }) {
           <div className="cn" data-testid="AssistantPastedHint">{model.overPasted > 0 ? <span className="warn-text">{tf('Assistant.Pasted.TooLong', { count: number(model.overPasted) })}</span> : t('Assistant.Pasted.Hint')}</div>
         </>
       )}
+      <ReplacedImages model={model} />
       {model.pasteHint && model.pasted === null && <div className="cn" data-testid="AssistantPasteHint">{t('Assistant.Web.Paste.Hint')}</div>}
+      <ImageProblem model={model} />
       <div className="box" onClick={e => { if (e.target === e.currentTarget) area.current?.focus(); }}>
+        <BoxImages model={model} />
         <textarea ref={area} rows={1} value={model.text} placeholder={t('Assistant.Placeholder')} aria-label={t('Assistant.Placeholder')} onChange={e => model.setText(e.currentTarget.value)} onKeyDown={key}
-          onPaste={e => { if (model.paste(e.clipboardData.getData('text/plain'))) e.preventDefault(); }} data-testid="AssistantInput" />
+          onPaste={e => { if (!pasteImages(e, model) && model.paste(e.clipboardData.getData('text/plain'))) e.preventDefault(); }} data-testid="AssistantInput" />
         <div className="row" style={{ gap: 8 }}>
-          <button type="button" className="mode" onClick={() => setMenu(!menu)} title={t('Assistant.Mode.Tooltip')} aria-haspopup="menu" aria-expanded={menu} data-testid="AssistantMode" data-mode={mode}>
+          <button type="button" className="mode kind" onClick={() => setMenu(!menu)} title={t('Assistant.Mode.Tooltip')} aria-haspopup="menu" aria-expanded={menu} data-testid="AssistantMode" data-mode={mode}>
             <Icon name={ModeIcons[mode] ?? 'hand'} size={14} color="var(--accent)" /><span>{t(`Assistant.Mode.${mode}`)}</span><Icon name="chevronDown" size={12} />
           </button>
+          <ImageButton model={model} />
           {internet === AssistantModes.Auto && (
-            <button type="button" className="mode web" onClick={() => setMenu(!menu)} title={t('Assistant.Internet.Chip.Tooltip')} aria-haspopup="menu" aria-expanded={menu} data-testid="AssistantInternetChip">
+            <button type="button" className={'mode web' + (model.over > 0 ? ' alone' : '')} onClick={() => setMenu(!menu)} title={t('Assistant.Internet.Chip.Tooltip')} aria-haspopup="menu" aria-expanded={menu} data-testid="AssistantInternetChip">
               <Icon name="globe" size={13} color="var(--accent)" /><span>{t('Assistant.Internet.Chip')}</span>
             </button>
           )}

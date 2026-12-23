@@ -208,6 +208,8 @@ public sealed class LlmCard(ModelsState owner, LlmDto dto, ModelRow? download) :
     /// <summary>M1 (D247): downloading while the active model keeps working; it becomes active when its download ends.</summary>
     public bool ActivatesWhenReady => dto.ActivatesWhenReady;
     public string SizeText => Display.Gigabytes(dto.SizeBytes);
+    /// <summary>250 A: the size of a model whose package brings its image reader says so.</summary>
+    public string SizeLabel => Loc.Text(dto.ReadsImages ? "Models.Llm.File.Images" : "Models.Llm.File");
     public string MemoryText => dto.GpuMemoryBytes is long memory
         ? Loc.Format(dto.GpuMemoryMeasured ? "Models.Llm.MemoryMeasured" : "Models.Llm.MemoryValue", ("size", Display.Bytes(memory))) : "—";
     public Brush IconBrush => (Brush)Application.Current.FindResource(IsImported ? "Clipper.Secondary" : "Clipper.Accent");

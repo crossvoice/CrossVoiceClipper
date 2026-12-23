@@ -389,6 +389,7 @@ Saját klipjeid.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Egyszerre egy van használatban · a CrossVoice csapata a kipróbáltakat ajánlja</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Ajánlott</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Fájl</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Fájl, a képolvasóval együtt</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU-memória</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Aktív</value></data>
@@ -3195,4 +3196,44 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>lekérdezés…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Ez nem szöveges oldal, ezért nem került beolvasásra.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Forrás: {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Képek hozzáadása</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 kép</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} kép</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>kérdésenként legfeljebb {most}</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>ezen a gépen kérdésenként legfeljebb {most}</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Már {most} kép van itt, egy kérdésbe ennyi fér. Távolíts el egyet, ha másikat szeretnél hozzáadni.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 kép kimaradt: egy kérdésbe {most} fér.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} kép kimaradt: egy kérdésbe {most} fér.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>A kép eltávolítása</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>{number}. kép</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>A képeket csak a gépeden lévő modell olvassa. Nem kerülnek mentésre: a beszélgetés bezárásakor elfelejtődnek.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Engedd el a képeket, hogy kérdezhess róluk</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG vagy JPG, legfeljebb 16 MB és oldalanként 8192 képpont. Kérdésenként legfeljebb {most}.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Ez a kép nem használható: PNG vagy JPG formátumúnak kell lennie.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Ez a kép nem használható: nagyobb, mint 16 MB vagy oldalanként 8192 képpont. Egy képernyőkép bőven belefér.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Ez a kép nem olvasható be.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>A képek a beillesztett szöveg helyére kerültek: egy kérdésben képek vagy beillesztett szöveg lehet, a kettő együtt nem.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>A szöveg visszaállítása</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>A beillesztett szöveg a képek helyére került: egy kérdésben képek vagy beillesztett szöveg lehet, a kettő együtt nem.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>A képek visszaállítása</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>A(z) {model} nem olvas képeket. Távolítsd el őket, hogy nélkülük kérdezhess, vagy válts modellt a Modellekben.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Hiányzik a(z) {model} képolvasója. A Clipper a modellekkel együtt tölti le; a Modellekben látod, mennyi van hátra. Addig távolítsd el a képeket, hogy nélkülük kérdezhess.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Kép: {number} / {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>A ← és a → billentyűvel válthatsz a képek között. A modell mindegyiket egészben látja, és ha kell, kinagyítja egy részét.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Előző kép</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Következő kép</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>A wikikben való keresés képek nélkül történik, ezért ez a válasz arra épül, ami a képeken látszik. Ha a wikikben keresnél, kérdezz képek nélkül.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>A modell felkészítése a képek olvasására… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Csak az első képnél: utána készen áll, amíg fel nem szabadul a modell memóriája.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>A képek átnézése</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Csak a képeket és az útmutatót nézi meg: semmit sem módosít. Kinagyítja a kép egy részét, hogy elolvassa, ami apró.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Nagyítás</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>a(z) {number}. képen</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>A képek nem férnek bele a beszélgetésbe ezen a gépen. Kérdezz kevesebb képpel.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Ezt a képet nem sikerült beolvasni. Próbáld egy másik képernyőképpel.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Túl sok a kép egy kérdéshez ezen a gépen. Távolíts el néhányat.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Egy kérdésben képek vagy beillesztett szöveg lehet, a kettő együtt nem.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Ez a modell nem olvas képeket. Távolítsd el őket, hogy nélkülük kérdezhess, vagy válts modellt a Modellekben.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Hiányzik ennek a modellnek a képolvasója. A Clipper a modellekkel együtt tölti le: nézd meg a Modellekben.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Az egyik kép már nincs meg. Illeszd be újra.</value></data>
 </root>

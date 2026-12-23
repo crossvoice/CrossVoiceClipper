@@ -405,6 +405,7 @@
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Одночасно використовується одна модель · команда CrossVoice рекомендує ті, які перевірила</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Рекомендована</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Файл</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Файл із модулем читання зображень</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Пам’ять GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Активна</value></data>
@@ -3495,4 +3496,48 @@
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>шукає відомості…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Це не текстова сторінка, тож її не прочитано.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Джерело: {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Додати зображення</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>{count} зображення</value></data>
+  <data name="Assistant.Image.Count.Few" xml:space="preserve"><value>{count} зображення</value></data>
+  <data name="Assistant.Image.Count.Many" xml:space="preserve"><value>{count} зображень</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} зображення</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>до {most} на запитання</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>на цьому ПК до {most} на запитання</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Уже додано {most} — більше в одне запитання не вміщується. Приберіть одне, щоб додати інше.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>Не додано {count} зображення: обмеження — {most} на запитання.</value></data>
+  <data name="Assistant.Image.Left.Few" xml:space="preserve"><value>Не додано {count} зображення: обмеження — {most} на запитання.</value></data>
+  <data name="Assistant.Image.Left.Many" xml:space="preserve"><value>Не додано {count} зображень: обмеження — {most} на запитання.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>Не додано {count} зображення: обмеження — {most} на запитання.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Прибрати зображення</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Зображення {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Зображення читає лише модель на вашому ПК. Вони не зберігаються: після закриття розмови їх буде забуто.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Відпустіть зображення, щоб запитати про них</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG або JPG, до 16 MB і 8192 пікселів на сторону. До {most} на запитання.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Це зображення не можна використати: потрібен формат PNG або JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Це зображення не можна використати: воно перевищує 16 MB або 8192 пікселі на сторону. Знімок екрана вміститься легко.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Це зображення не вдається прочитати.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Зображення замінили собою вставлений текст: запитання може містити або зображення, або вставлений текст, але не те й інше разом.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Повернути текст</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Вставлений текст замінив собою зображення: запитання може містити або зображення, або вставлений текст, але не те й інше разом.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Повернути зображення</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} не читає зображень. Приберіть їх, щоб запитати без них, або змініть модель у Моделях.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Бракує модуля читання зображень для моделі {model}. Clipper завантажує його разом із моделями; у Моделях видно, скільки залишилося. А поки приберіть зображення, щоб запитати без них.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Зображення {number} з {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>Клавіші ← і → перемикають зображення. Модель бачить кожне повністю, а за потреби наближає його частину.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Попереднє зображення</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Наступне зображення</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Пошук у вікі відбувається без зображень, тож ця відповідь спирається на те, що на них видно. Щоб шукати у вікі, запитайте без зображень.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Підготовка моделі до читання зображень… {seconds} с</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Лише з першим зображенням: далі модель залишається готовою, доки її пам’ять не буде звільнено.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Переглядає зображення</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Асистент лише переглядає зображення й посібник: нічого не змінює. Він наближає частину зображення, щоб прочитати дрібне.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Наближення</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>зображення {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Зображення не вміщуються в розмову на цьому ПК. Запитайте з меншою кількістю.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Не вдалося прочитати це зображення. Спробуйте інший знімок екрана.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Забагато зображень для одного запитання на цьому ПК. Приберіть частину.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Запитання може містити або зображення, або вставлений текст, але не те й інше разом.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Ця модель не читає зображень. Приберіть їх, щоб запитати без них, або змініть модель у Моделях.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Бракує модуля читання зображень для цієї моделі. Clipper завантажує його разом із моделями: перевірте в Моделях.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Одного із зображень уже немає. Вставте його ще раз.</value></data>
 </root>

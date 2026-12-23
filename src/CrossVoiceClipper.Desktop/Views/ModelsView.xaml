@@ -82,7 +82,7 @@
             <Grid Margin="0,10,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
               <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-              <TextBlock Text="{l:Loc Models.Llm.File}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,0,8"/>
+              <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,0,8,8" TextWrapping="Wrap"/>
               <TextBlock Grid.Column="1" Text="{Binding SizeText}" Style="{StaticResource KeyValue}"/>
               <TextBlock Grid.Row="1" Text="{l:Loc Models.Llm.Memory}" Style="{StaticResource Clipper.SmallSecondary}"/>
               <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding MemoryText}" Style="{StaticResource KeyValue}"/>

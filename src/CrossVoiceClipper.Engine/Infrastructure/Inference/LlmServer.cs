@@ -23,8 +23,8 @@ internal interface ILlmServerLauncher
 {
     /// <summary>Starts llama-server. M1: <paramref name="fitMarginBytes"/> null puts the whole model on the card («-ngl 99»); a
     /// margin lets llama.cpp's fit keep that much of the card free and put the rest of the model (a MoE model's experts first) in
-    /// system memory.</summary>
-    Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation);
+    /// system memory. D295: <paramref name="projectorPath"/> loads the model's image reader beside it, only once a question has images.</summary>
+    Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation, string? projectorPath = null);
 }
 
 /// <summary>llama.cpp's llama-server as a long-lived child of the Host (D63), on a free
@@ -95,7 +95,8 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null, Func
         return card.SameNameIndex < same.Count ? same[card.SameNameIndex].Device : null;
     }
 
-    public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation)
+    public async Task<ILlmServer> StartAsync(string serverExe, string modelPath, int contextSize, long? fitMarginBytes, string logPath, CancellationToken cancellation,
+        string? projectorPath = null)
     {
         VcRuntime.PlaceNextTo(serverExe);
         var port = FreePort();
@@ -105,7 +106,7 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null, Func
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
             WorkingDirectory = Path.GetDirectoryName(serverExe)!,
         };
-        foreach (var a in Arguments(modelPath, contextSize, port, fitMarginBytes, extraMemoryMib?.Invoke() ?? LlmExtraMemory.DefaultMib)) start.ArgumentList.Add(a);
+        foreach (var a in Arguments(modelPath, contextSize, port, fitMarginBytes, extraMemoryMib?.Invoke() ?? LlmExtraMemory.DefaultMib, projectorPath)) start.ArgumentList.Add(a);
         foreach (var a in ExtraArguments) start.ArgumentList.Add(a);
         if (OperatingSystem.IsWindows())
         {
@@ -198,8 +199,9 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null, Func
     /// <summary>llama-server's arguments. M1: with a fit margin «-ngl» is left out, since llama.cpp's fit refuses to adjust a model
     /// whose layer count was given («n_gpu_layers already set by user»), and «--fit-target» is the margin in MiB. «--cache-ram» is always
     /// given (D259): llama-server's own 8,192 MiB fill up, mostly with checks that save next to nothing, and on a 32 GB PC they compete with
-    /// the part of the model in system memory (measured on 2026-12-21, EXPERIMENT_LOG).</summary>
-    internal static IReadOnlyList<string> Arguments(string modelPath, int contextSize, int port, long? fitMarginBytes, int extraMemoryMib)
+    /// the part of the model in system memory (measured on 2026-12-21, EXPERIMENT_LOG). D295: with the image reader, «--mmproj» and an image's tokens at most,
+    /// as measured; the reader goes on the card, and llama.cpp's fit counts it (reports/ASSISTANT-IMAGES-MEASUREMENT-20261223.md §5).</summary>
+    internal static IReadOnlyList<string> Arguments(string modelPath, int contextSize, int port, long? fitMarginBytes, int extraMemoryMib, string? projectorPath = null)
     {
         var list = new List<string> { "-m", modelPath };
         if (fitMarginBytes is long margin)
@@ -209,6 +211,8 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null, Func
         list.AddRange(["-c", contextSize.ToString(System.Globalization.CultureInfo.InvariantCulture), "--host", "127.0.0.1",
             "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "-np", "1", "--no-webui",
             "--cache-ram", extraMemoryMib.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+        if (projectorPath is not null)
+            list.AddRange(["--mmproj", projectorPath, "--image-max-tokens", AssistantImages.Tokens.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
         return list;
     }
 

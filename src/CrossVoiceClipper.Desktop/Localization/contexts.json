@@ -251,12 +251,12 @@
  "Common.Close": [
   "AddCategoryDialog.xaml",
   "AddSourceDialog.xaml",
+  "AssistantImagesViewModels.cs",
   "ChangeLibraryDialog.xaml",
   "ChangeTemplateDialog.xaml",
   "ConfirmDialog.xaml",
   "DeleteProjectDialog.xaml",
-  "Detail.tsx",
-  "DiagnosticsWindow.xaml"
+  "Detail.tsx"
  ],
  "Common.Cancel": [
   "AddCategoryDialog.xaml",
@@ -576,6 +576,7 @@
   "ProjectCoverDialog.xaml"
  ],
  "Cover.Picker": [
+  "AssistantView.xaml.cs",
   "ProjectCoverDialog.xaml.cs"
  ],
  "Cover.Problem.NotImage": [
@@ -1685,7 +1686,11 @@
  ],
  "Models.Llm.File": [
   "Models.tsx",
-  "ModelsView.xaml"
+  "ModelsViewModels.cs"
+ ],
+ "Models.Llm.File.Images": [
+  "Models.tsx",
+  "ModelsViewModels.cs"
  ],
  "Models.Llm.Memory": [
   "Models.tsx",
@@ -9011,6 +9016,7 @@
  ],
  "Assistant.Say.Unknown": [
   "ClipperEngine.AssistantCards.cs",
+  "ClipperEngine.AssistantImages.cs",
   "ClipperEngine.AssistantLook.cs",
   "ClipperEngine.AssistantTalk.cs"
  ],
@@ -9233,7 +9239,9 @@
   "ClipperEngine.AssistantFacts.cs"
  ],
  "Assistant.Figure.Of": [
-  "ClipperEngine.AssistantFacts.cs"
+  "AssistantImagesViewModels.cs",
+  "ClipperEngine.AssistantFacts.cs",
+  "Images.tsx"
  ],
  "Assistant.Figure.About": [
   "ClipperEngine.AssistantFacts.cs"
@@ -11187,5 +11195,148 @@
  "Assistant.Draft.Pages.NoLicence": [
   "AssistantDraftViewModels.cs",
   "Draft.tsx"
- ]
+ ],
+ "Assistant.Image.Add": [
+  "AssistantImagesViewModels.cs",
+  "AssistantView.xaml.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Count.One": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Count.Other": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Most": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Most.Here": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Full": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Left.One": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Left.Other": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Remove": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Number": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Private": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Drop": [
+  "AssistantView.xaml",
+  "AssistantView.xaml.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Drop.Rules": [
+  "AssistantView.xaml.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Unusable.Type": [
+  "PastedImaging.cs",
+  "model.ts"
+ ],
+ "Assistant.Image.Unusable.Big": [
+  "PastedImaging.cs",
+  "model.ts"
+ ],
+ "Assistant.Image.Unusable.Read": [
+  "PastedImaging.cs",
+  "model.ts"
+ ],
+ "Assistant.Image.Replaced": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Replaced.Restore": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.ReplacedBy": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.ReplacedBy.Restore": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Model": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Missing": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Viewer": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Viewer.Note": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Viewer.Previous": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.Viewer.Next": [
+  "AssistantImagesViewModels.cs",
+  "Images.tsx"
+ ],
+ "Assistant.Image.NoWeb": [
+  "ClipperEngine.AssistantImages.cs"
+ ],
+ "Assistant.State.Loading.Images": [
+  "Assistant.tsx",
+  "AssistantViewModels.cs"
+ ],
+ "Assistant.State.Loading.Images.Note": [
+  "Assistant.tsx",
+  "AssistantViewModels.cs"
+ ],
+ "Assistant.Looks.Title.Images": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Rules.Images": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Kind.zoom": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Zoom.Text": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Failed.imagesContext": [
+  "Assistant.tsx",
+  "AssistantViewModels.cs"
+ ],
+ "Error.assistant.not_ready.image.Help": [],
+ "Error.assistant.not_ready.images.Help": [],
+ "Error.assistant.not_ready.imageAndText.Help": [],
+ "Error.assistant.not_ready.imagesModel.Help": [],
+ "Error.assistant.not_ready.imagesMissing.Help": [],
+ "Error.assistant.not_ready.imageGone.Help": []
 }

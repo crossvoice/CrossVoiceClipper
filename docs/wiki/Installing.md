@@ -33,7 +33,7 @@ Clipper tells you when a newer version exists: «A new version is available» ap
 Uninstall it from Windows' Settings, under installed apps. Clipper asks for confirmation in its own window:
 
 - **Your library is never deleted**, with your projects and clips.
-- «Also delete Clipper's data» is unticked by default. Tick it to also remove the engine and the models (about 37 GB with the recommended language model), the settings and the project index. Leave it unticked if you will install Clipper again.
+- «Also delete Clipper's data» is unticked by default. Tick it to also remove the engine and the models (about 38 GB with the recommended language model), the settings and the project index. Leave it unticked if you will install Clipper again.
 
 ## Linux
 

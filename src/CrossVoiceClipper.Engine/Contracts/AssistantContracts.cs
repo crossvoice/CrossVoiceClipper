@@ -180,6 +180,8 @@ public static class AssistantLookKinds
     public const string Read = "read";
     public const string Compare = "compare";
     public const string Guide = "guide";
+    /// <summary>D293: the model looked again at a part of one of the question's images; its words are the image's number.</summary>
+    public const string Zoom = "zoom";
 }
 
 public enum AssistantLookState { Going, Done, Failed }
@@ -245,11 +247,29 @@ public enum AssistantTurnState
     Failed,
 }
 
+// ------------------------------------------------------------------ images with a question (D292)
+
+/// <summary>An image pasted in the assistant, kept in the Engine's memory only: its id, to ask with it and to show it again, and its size in pixels.</summary>
+public sealed record AssistantImageDto(Guid Id, int Width, int Height);
+
+/// <summary>Whether the active model reads images: it does and its image reader is on this PC; it does but the reader is not downloaded; or this model reads none.</summary>
+public static class AssistantImageStates
+{
+    public const string Ready = "ready";
+    public const string Missing = "missing";
+    public const string Model = "model";
+}
+
+/// <summary>What the panel needs before an image is pasted (248 A, 251): whether images can go (<see cref="AssistantImageStates"/>), how many go with one question on this PC (10,
+/// fewer with a smaller context), what a pasted image may be once the client has written it as PNG, and the image reader's size.</summary>
+public sealed record AssistantImagesDto(string State, int Most, int MaxSide, int MaxBytes, long ReaderBytes);
+
 /// <summary>A question and its answer. <see cref="Go"/> is a page to open at once, for a request that only opens or filters. <see cref="Language"/> is
 /// the one it was written in ("es", "en"): everything of the answer is said in it (D262). <see cref="PastedLines"/>: how many lines the text pasted with it has, 0 when there is
-/// none. A turn without a question is Clipper's own: a draft that was waiting.</summary>
+/// none. A turn without a question is Clipper's own: a draft that was waiting. <see cref="Images"/>: the images asked with it, in order (D292).</summary>
 public sealed record AssistantTurnDto(Guid Id, Guid? ProjectId, string? ProjectName, string Question, AssistantTurnState State, DateTimeOffset AskedUtc,
-    IReadOnlyList<AssistantBlockDto> Blocks, string? ErrorReason = null, AssistantPlaceDto? Go = null, string Language = Languages.English, int PastedLines = 0);
+    IReadOnlyList<AssistantBlockDto> Blocks, string? ErrorReason = null, AssistantPlaceDto? Go = null, string Language = Languages.English, int PastedLines = 0,
+    IReadOnlyList<AssistantImageDto>? Images = null);
 
 /// <summary>The text pasted with a question, to read it again («Ver»).</summary>
 public sealed record AssistantPastedDto(string Text);
@@ -257,14 +277,16 @@ public sealed record AssistantPastedDto(string Text);
 public sealed record AssistantConversationDto(Guid Id, IReadOnlyList<AssistantTurnDto> Turns);
 
 /// <summary>The assistant before any question: its permission, the ones the active model can have, and the model, or why it cannot be asked
-/// ("noModels", "llmUnsupported", "llmMemory", "llmFailed"). M6.2: the internet's permission apart (D272), and the ones the active model can have.</summary>
+/// ("noModels", "llmUnsupported", "llmMemory", "llmFailed"). M6.2: the internet's permission apart (D272), and the ones the active model can have. <see cref="Images"/>: whether
+/// and how many images go with a question (D292).</summary>
 public sealed record AssistantDto(string Mode, IReadOnlyList<string> Modes, string? Model, string? Blocked, int QuestionMaxChars, int PastedMaxChars,
-    string Internet = AssistantModes.Off, IReadOnlyList<string>? InternetModes = null);
+    string Internet = AssistantModes.Off, IReadOnlyList<string>? InternetModes = null, AssistantImagesDto? Images = null);
 
 /// <summary>A question, with where I am: the project shown, the page (<see cref="AssistantPages"/>) and the clip open in the Library. <see cref="Browser"/> is the
 /// Host's own word: whether it came from a tab. <see cref="Pasted"/> is a longer text that goes with the question, apart from it (197 A); <see cref="PastedOf"/> takes the one of an
-/// earlier question, which is asked again.</summary>
-public sealed record AssistantAskRequest(string Question, Guid? ProjectId = null, string? Page = null, string? ClipId = null, bool Browser = false, string? Pasted = null, Guid? PastedOf = null);
+/// earlier question, which is asked again. <see cref="Images"/>: the images sent before it (<c>POST …/images</c>), in the order the panel shows them (D292).</summary>
+public sealed record AssistantAskRequest(string Question, Guid? ProjectId = null, string? Page = null, string? ClipId = null, bool Browser = false, string? Pasted = null, Guid? PastedOf = null,
+    IReadOnlyList<Guid>? Images = null);
 
 public sealed record AssistantModeRequest(string Mode);
 

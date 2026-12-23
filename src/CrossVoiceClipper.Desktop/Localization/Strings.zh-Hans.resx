@@ -381,6 +381,7 @@
   <data name="Models.Llm.Hint" xml:space="preserve"><value>一次只使用一个 · CrossVoice 团队推荐其测试过的模型</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>推荐</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>文件</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>文件（含图片读取器）</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>显存</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ 使用中</value></data>
@@ -3045,4 +3046,42 @@
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>查询中…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>这不是文本页面，因此没有读取。</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>来自 {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>添加图片</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} 张图片</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>每个问题最多 {most} 张</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>在这台电脑上每个问题最多 {most} 张</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>已有 {most} 张，这是一个问题的上限。移除一张才能再添加。</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>有 {count} 张未添加：一个问题最多 {most} 张。</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>移除图片</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>图片 {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>只有你电脑上的模型会读取这些图片。图片不会被保存：对话关闭后即清除。</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>放下图片，即可针对图片提问</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG 或 JPG，最大 16 MB，每边最多 8192 像素。每个问题最多 {most} 张。</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>无法使用该图片：必须是 PNG 或 JPG。</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>无法使用该图片：超过 16 MB，或单边超过 8192 像素。屏幕截图可轻松满足此限制。</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>无法读取该图片。</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>图片已取代粘贴的文本：一个问题只能带图片或粘贴的文本，不能两者都带。</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>恢复文本</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>粘贴的文本已取代图片：一个问题只能带图片或粘贴的文本，不能两者都带。</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>恢复图片</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} 不能读取图片。请移除图片，不带图片提问，或在“模型”中更换模型。</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>缺少 {model} 的图片读取器。Clipper 会将它与模型一起下载；可在“模型”中查看还剩多少。在此期间，请移除图片，不带图片提问。</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>图片 {number}/{total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>按 ← 和 → 切换图片。模型会查看每张图片的全貌，并在需要时放大局部。</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>上一张图片</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>下一张图片</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>在维基中搜索时不带图片，因此这个回答来自图片中显示的内容。要搜索维基，请不带图片提问。</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>正在准备模型以读取图片… {seconds} 秒</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>仅第一张图片需要：之后会一直保持就绪，直到模型的内存被释放。</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>正在查看图片</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>它只查看图片和指南：不会更改任何内容。它会放大图片的局部，以读取细小的内容。</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>放大</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>图片 {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>这台电脑的对话容纳不下这些图片。请减少图片后再提问。</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>未能读取该图片。请换一张截图试试。</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>在这台电脑上，一个问题带的图片太多了。请移除几张。</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>一个问题只能带图片或粘贴的文本，不能两者都带。</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>此模型不能读取图片。请移除图片，不带图片提问，或在“模型”中更换模型。</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>缺少此模型的图片读取器。Clipper 会将它与模型一起下载：请在“模型”中查看。</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>其中一张图片已不在了。请重新粘贴。</value></data>
 </root>

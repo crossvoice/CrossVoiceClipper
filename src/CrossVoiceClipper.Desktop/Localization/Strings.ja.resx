@@ -381,6 +381,7 @@
   <data name="Models.Llm.Hint" xml:space="preserve"><value>一度に使用できるのは 1 つだけ · CrossVoice チームは動作確認済みのモデルを推奨しています</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>推奨</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>ファイル（画像リーダーを含む）</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU メモリ</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ 使用中</value></data>
@@ -3045,4 +3046,42 @@
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>照会中…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>テキストのページではないため、読み取りませんでした。</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>出典：{pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>画像を追加</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>画像 {count} 枚</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>質問ごとに最大 {most} 枚</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>この PC では質問ごとに最大 {most} 枚</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>すでに {most} 枚あり、1 つの質問に添付できる上限です。別の画像を追加するには、1 枚削除してください。</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} 枚は追加されませんでした。1 つの質問に添付できるのは {most} 枚までです。</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>画像を削除</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>画像 {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>画像を読み取るのは、お使いの PC 上のモデルだけです。画像は保存されず、会話を閉じると破棄されます。</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>画像をドロップして内容について質問</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG または JPG、16 MB まで、1 辺 8192 ピクセルまで。質問ごとに最大 {most} 枚。</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>この画像は使用できません。PNG または JPG である必要があります。</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>この画像は使用できません。16 MB または 1 辺 8192 ピクセルを超えています。スクリーンショットなら余裕で収まります。</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>この画像は読み取れません。</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>貼り付けたテキストは画像に置き換えられました。1 つの質問に添付できるのは、画像か貼り付けたテキストのどちらか一方です。</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>テキストを元に戻す</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>画像は貼り付けたテキストに置き換えられました。1 つの質問に添付できるのは、画像か貼り付けたテキストのどちらか一方です。</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>画像を元に戻す</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} は画像を読み取れません。画像を削除して画像なしで質問するか、「モデル」でモデルを変更してください。</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>{model} の画像リーダーがありません。Clipper がモデルと一緒にダウンロードします。残りの量は「モデル」で確認できます。それまでは、画像を削除して画像なしで質問してください。</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>画像 {number}/{total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>← と → で画像を切り替えます。モデルは各画像の全体を見て、必要に応じて一部を拡大します。</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>前の画像</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>次の画像</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>ウィキの検索は画像なしで行われるため、この回答は画像に写っている内容に基づいています。ウィキを検索するには、画像なしで質問してください。</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>画像を読み取れるようにモデルを準備中… {seconds} 秒</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>最初の画像のときだけです。その後は、モデルのメモリが解放されるまで準備済みのままです。</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>画像を確認中</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>画像とガイドを見るだけで、何も変更しません。小さい部分を読み取るために、画像の一部を拡大します。</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>拡大</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>画像 {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>画像がこの PC の会話に収まりません。枚数を減らして質問してください。</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>この画像を読み取れませんでした。別のスクリーンショットをお試しください。</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>この PC では、1 つの質問に対して画像が多すぎます。何枚か削除してください。</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>1 つの質問に添付できるのは、画像か貼り付けたテキストのどちらか一方です。</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>このモデルは画像を読み取れません。画像を削除して画像なしで質問するか、「モデル」でモデルを変更してください。</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>このモデルの画像リーダーがありません。Clipper がモデルと一緒にダウンロードします。「モデル」で確認してください。</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>画像のうち 1 枚がなくなっています。もう一度貼り付けてください。</value></data>
 </root>

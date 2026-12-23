@@ -206,6 +206,7 @@
         "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf"
       ],
       "target": "llm/qwen4-35b-a3b-ud-iq2_m",
+      "projector": "mmproj-F16.gguf",
       "gpuMemoryBytes": 16200000000,
       "contextSize": 4096,
       "recommended": true,

@@ -17,7 +17,9 @@ export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'r
   // M7.4: a project whose files repeat each other, with the assistant's fake model.
   | 'repeats'
   // M6.2: the assistant with a fake wiki on this PC.
-  | 'wiki';
+  | 'wiki'
+  // D292: the assistant's fake model that reads images; one that does not; one whose image reader is missing.
+  | 'images' | 'images-model' | 'images-missing';
 export type Clipper = { launch: string; web: string; key: string; library: string; data: string; process: ChildProcess; stop: () => Promise<void> };
 
 const windows = process.platform === 'win32';

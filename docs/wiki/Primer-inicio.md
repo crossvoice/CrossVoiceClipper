@@ -13,7 +13,7 @@ Puedes cambiar las dos cosas más tarde en [Ajustes](Ajustes).
 Clipper trabaja sin conexión: el motor y los modelos se descargan una vez, se comprueban y se guardan en tu equipo. La tabla muestra cada descarga con su tamaño, su progreso y su estado.
 
 - **No hace falta esperar.** La descarga sigue mientras usas Clipper, y puedes seguirla en «Modelos», en el menú lateral, que muestra su porcentaje. Ya puedes crear proyectos y añadirles fuentes; para extraer clips hacen falta el motor y los cuatro modelos de audio.
-- **Espacio en disco.** Con el modelo de lenguaje recomendado, la descarga es de unos 32 GB y ocupa unos 37 GB una vez instalada; deja unos 40 GB libres en el disco de la carpeta de datos de Clipper (consulta [Instalar](Instalar)). Con Qwen 3.5 4B, el más ligero, que Clipper sugiere a un PC con menos de 32 GB de memoria, son unos 8 GB y 13 GB. Si no cabe, Clipper muestra «No hay espacio suficiente en el disco …» con cuánto liberar; libéralo y pulsa «Reintentar».
+- **Espacio en disco.** Con el modelo de lenguaje recomendado, la descarga es de unos 34 GB y ocupa unos 38 GB una vez instalada; deja unos 40 GB libres en el disco de la carpeta de datos de Clipper (consulta [Instalar](Instalar)). Con Qwen 3.5 4B, el más ligero, que Clipper sugiere a un PC con menos de 32 GB de memoria, son unos 8 GB y 13 GB. Si no cabe, Clipper muestra «No hay espacio suficiente en el disco …» con cuánto liberar; libéralo y pulsa «Reintentar».
 - **Si se corta la conexión.** La descarga se detiene y continúa sola donde se quedó cuando vuelve la conexión, también después de cerrar Clipper.
 - **Cada archivo se comprueba** al descargarse; uno incorrecto se borra y se descarga otra vez. Cuando todo está instalado, Clipper comprueba el motor en tu tarjeta gráfica.
 

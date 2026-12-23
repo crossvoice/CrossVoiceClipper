@@ -195,6 +195,11 @@ public sealed class HostClient : IDisposable
     // M6.1: the text pasted with a question, and a template's draft.
     public Task<AssistantPastedDto> GetAssistantPastedAsync(Guid id, Guid turn, CancellationToken ct = default) =>
         Send<AssistantPastedDto>(HttpMethod.Get, $"api/assistant/conversations/{id:D}/turns/{turn:D}/pasted", null, ct);
+    /// <summary>D292: an image pasted in the box, as PNG, before the question that names it; and an image of the conversation, to show it again.</summary>
+    public Task<AssistantImageDto> AddAssistantImageAsync(Guid id, byte[] png, CancellationToken ct = default) =>
+        Send<AssistantImageDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/images", png, ct);
+    public Task<byte[]> GetAssistantImageAsync(Guid id, Guid image, CancellationToken ct = default) => Get<byte[]>($"api/assistant/conversations/{id:D}/images/{image:D}", ct);
+    public Task RemoveAssistantImageAsync(Guid id, Guid image, CancellationToken ct = default) => Send<object?>(HttpMethod.Delete, $"api/assistant/conversations/{id:D}/images/{image:D}", null, ct);
     Task<AssistantConversationDto> Draft(HttpMethod method, Guid id, Guid draft, string path, object? body, CancellationToken ct) =>
         Send<AssistantConversationDto>(method, $"api/assistant/conversations/{id:D}/draft/{draft:D}{path}", body, ct);
     public Task<AssistantConversationDto> RenameDraftAsync(Guid id, Guid draft, string name, CancellationToken ct = default) => Draft(HttpMethod.Put, id, draft, "", new TemplateNameRequest(name), ct);

@@ -10,13 +10,14 @@ namespace CrossVoiceClipper.Desktop.ViewModels;
 /// Clipper's count, how many of its 30 it has used, «Parar», and a last row while it thinks or checks its answer; once it has answered, the list stays under the answer.</summary>
 public sealed class AssistantLooks : ObservableObject
 {
-    public AssistantLooks(AssistantWords words, AssistantLooksDto dto, bool project, ICommand stop)
+    /// <param name="images">D293: the looks of a question with images, at them and at the guide.</param>
+    public AssistantLooks(AssistantWords words, AssistantLooksDto dto, bool project, ICommand stop, bool images = false)
     {
-        (Words, Dto, _project, StopCommand) = (words, dto, project, stop);
+        (Words, Dto, _project, StopCommand, _images) = (words, dto, project, stop, images);
         Update(dto);
     }
 
-    readonly bool _project;
+    readonly bool _project, _images;
     public AssistantLooksDto Dto { get; private set; }
     public AssistantWords Words { get; }
     public ObservableCollection<AssistantLook> Looks { get; } = [];
@@ -27,10 +28,10 @@ public sealed class AssistantLooks : ObservableObject
     public bool IsEnded => Dto.Ended;
     /// <summary>Nothing for one that was stopped before its first look.</summary>
     public bool IsShown => !Dto.Ended || Dto.Looks.Count > 0;
-    public string Title => Dto.Ended ? Words.Plural("Assistant.Looks.Done", Dto.Used) : Words[_project ? "Assistant.Looks.Title" : "Assistant.Looks.Title.All"];
+    public string Title => Dto.Ended ? Words.Plural("Assistant.Looks.Done", Dto.Used) : Words[_images ? "Assistant.Looks.Title.Images" : _project ? "Assistant.Looks.Title" : "Assistant.Looks.Title.All"];
     public string Count => Words.Format("Assistant.Looks.Count", ("used", Words.Whole(Dto.Used)), ("most", Words.Whole(Dto.MostLooks)));
     public double Percent => Dto.MostLooks == 0 ? 0 : Math.Min(100, 100.0 * Dto.Used / Dto.MostLooks);
-    public string Rules => Words["Assistant.Looks.Rules"];
+    public string Rules => Words[_images ? "Assistant.Looks.Rules.Images" : "Assistant.Looks.Rules"];
     public string StopText => Words["Assistant.State.Stop"];
     /// <summary>The last row: while it checks its answer, or while it thinks what to look at next.</summary>
     public bool ShowWorking => !Dto.Ended && (Dto.Checking || Dto.Looks.All(l => l.State != AssistantLookState.Going));
@@ -85,6 +86,7 @@ public sealed class AssistantLook : ObservableObject
         AssistantLookKinds.Query => AssistantLooks.TablesSaid(Words, Dto.Tables),
         AssistantLookKinds.Compare => Dto.Words ?? Words["Assistant.Looks.Compare.Text"],
         AssistantLookKinds.Guide => Words.Format("Voices.Quote", ("text", Dto.Words ?? "")),
+        AssistantLookKinds.Zoom => Words.Format("Assistant.Looks.Zoom.Text", ("number", Dto.Words ?? "")),
         _ => Dto.Words ?? "",
     };
     /// <summary>A query of another project names it, as a request names its wiki.</summary>

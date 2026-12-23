@@ -405,6 +405,7 @@ Twoje klipy.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Używany jest jeden naraz · zespół CrossVoice poleca te, które przetestował</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Zalecany</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Plik</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Plik z czytnikiem obrazów</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>Pamięć GPU</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Aktywny</value></data>
@@ -3495,4 +3496,48 @@ Twoje klipy.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>sprawdza…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>To nie jest strona z tekstem, więc nie została odczytana.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Na podstawie: {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Dodaj obrazy</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 obraz</value></data>
+  <data name="Assistant.Image.Count.Few" xml:space="preserve"><value>{count} obrazy</value></data>
+  <data name="Assistant.Image.Count.Many" xml:space="preserve"><value>{count} obrazów</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} obrazu</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>do {most} na pytanie</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>na tym komputerze do {most} na pytanie</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Masz już {most}, czyli tyle, ile mieści jedno pytanie. Usuń jeden, aby dodać inny.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>Nie dodano 1 obrazu: limit to {most} na pytanie.</value></data>
+  <data name="Assistant.Image.Left.Few" xml:space="preserve"><value>Nie dodano {count} obrazów: limit to {most} na pytanie.</value></data>
+  <data name="Assistant.Image.Left.Many" xml:space="preserve"><value>Nie dodano {count} obrazów: limit to {most} na pytanie.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>Nie dodano {count} obrazu: limit to {most} na pytanie.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Usuń obraz</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Obraz {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Obrazy odczytuje tylko model na Twoim komputerze. Nie są zapisywane: po zamknięciu rozmowy są zapominane.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Upuść obrazy, aby o nie zapytać</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG lub JPG, do 16 MB i 8192 pikseli na bok. Do {most} na pytanie.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Tego obrazu nie można użyć: musi być w formacie PNG lub JPG.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Tego obrazu nie można użyć: przekracza 16 MB lub 8192 piksele na bok. Zrzut ekranu zmieści się bez problemu.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Nie można odczytać tego obrazu.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Obrazy zastąpiły wklejony tekst: pytanie może zawierać obrazy albo wklejony tekst, nie jedno i drugie.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Przywróć tekst</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Wklejony tekst zastąpił obrazy: pytanie może zawierać obrazy albo wklejony tekst, nie jedno i drugie.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Przywróć obrazy</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} nie odczytuje obrazów. Usuń je, aby zapytać bez nich, albo zmień model w zakładce Modele.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>Brakuje czytnika obrazów dla modelu {model}. Clipper pobiera go razem z modelami; w zakładce Modele widać, ile zostało. Na razie usuń obrazy, aby zapytać bez nich.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Obraz {number} z {total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>Klawisze ← i → przełączają obrazy. Model widzi każdy w całości, a w razie potrzeby przybliża jego fragment.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Poprzedni obraz</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Następny obraz</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Wyszukiwanie w wiki odbywa się bez obrazów, więc ta odpowiedź opiera się na tym, co na nich widać. Aby przeszukać wiki, zapytaj bez obrazów.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Przygotowywanie modelu do odczytu obrazów… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Tylko przy pierwszym obrazie: potem model pozostaje gotowy, dopóki jego pamięć nie zostanie zwolniona.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Przeglądanie obrazów</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Tylko przegląda obrazy i przewodnik: niczego nie zmienia. Przybliża fragment obrazu, aby odczytać to, co małe.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Zbliżenie</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>na obraz {number}</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Obrazy nie mieszczą się w rozmowie na tym komputerze. Zapytaj z mniejszą liczbą obrazów.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Nie udało się odczytać tego obrazu. Spróbuj z innym zrzutem ekranu.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Za dużo obrazów jak na jedno pytanie na tym komputerze. Usuń część z nich.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Pytanie może zawierać obrazy albo wklejony tekst, nie jedno i drugie.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Ten model nie odczytuje obrazów. Usuń je, aby zapytać bez nich, albo zmień model w zakładce Modele.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Brakuje czytnika obrazów dla tego modelu. Clipper pobiera go razem z modelami: sprawdź w zakładce Modele.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Jednego z obrazów już nie ma. Wklej go ponownie.</value></data>
 </root>

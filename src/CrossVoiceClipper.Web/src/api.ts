@@ -17,7 +17,9 @@ import type { ClipChangeDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest, Libr
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
-import type { AssistantAskRequest, AssistantConversationDto, AssistantDraftCategoryRequest, AssistantDraftWriteRequest, AssistantDto, AssistantGuideSectionDto, AssistantPastedDto, AssistantRunRequest } from './generated/contracts';
+import type {
+  AssistantAskRequest, AssistantConversationDto, AssistantDraftCategoryRequest, AssistantDraftWriteRequest, AssistantDto, AssistantGuideSectionDto, AssistantImageDto, AssistantPastedDto, AssistantRunRequest,
+} from './generated/contracts';
 import type {
   ComposedLineDto, ComposedPieceRef, ComposerConsoleDto, ComposerDto, ComposerMontageRequest, ComposerProgressDto, ComposerProposalsDto, InventoryDto, WordKindsDto,
 } from './generated/contracts';
@@ -433,6 +435,10 @@ export const api = {
   // D283 (233 A): beyond the wikis, or not; on after the limit, or write with what was read.
   widenWeb: (id: string, web: string, widen: boolean) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/${widen ? 'widen' : 'keep'}`),
   moreWeb: (id: string, web: string, more: boolean) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/${more ? 'more' : 'enough'}`),
+  // D292 (248 A, 251 A): an image of the box as PNG, kept in the Engine's memory until a question names it, and its address to show it again.
+  addAssistantImage: (id: string, png: Blob) => sendBlob<AssistantImageDto>('POST', `assistant/conversations/${id}/images`, png),
+  assistantImageUrl: (id: string, image: string) => `/api/assistant/conversations/${id}/images/${image}`,
+  removeAssistantImage: (id: string, image: string) => del<void>(`assistant/conversations/${id}/images/${image}`),
 };
 
 export type { SourceTrackChoice };

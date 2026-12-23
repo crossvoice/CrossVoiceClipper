@@ -41,6 +41,17 @@ Con **Qwen4-35B-A3B**, cuando Clipper puede darle 32.768 tokens de contexto o m�
 - Antes de enseñarte la respuesta, la comprueba con lo que ha mirado, y solo puede quitarle palabras. Por eso la respuesta sale entera, no mientras la escribe. La comprobación de cada frase de Clipper no se aplica aquí: las cifras son las que ha encontrado el modelo, que puede sumarlas o leerlas mal. Si algo importa, míralo en su página.
 - Debajo de la respuesta queda la lista de lo que ha mirado.
 
+## Preguntar con imágenes (en prueba)
+
+Puedes pegar una captura en la caja (Ctrl + V, por ejemplo después de Windows + Mayús + S), soltar imágenes encima del panel o elegirlas con el botón de imagen, y preguntar por ellas: por una pantalla de Clipper, un aviso, o algo de tus proyectos que se ve en ellas. Está en prueba: a veces lee mal un detalle pequeño o dice de una imagen algo que está en otra.
+
+- Caben hasta **10** en una pregunta, cada una con su número, y la respuesta las nombra por él («la segunda imagen»). Con el modelo repartido entre la tarjeta gráfica y la memoria del sistema, caben **4**. PNG o JPG, de hasta 16 MB y 8192 píxeles por lado. Una pregunta lleva imágenes o un texto pegado, no los dos: lo último que pegas ocupa el sitio de lo otro, que puedes recuperar.
+- Solo **Qwen4-35B-A3B** lee imágenes, con su lector de imágenes, que se descarga con el modelo (0,9 GB de los 27,5). Si ya tenías el modelo, Clipper descarga solo el lector, y mientras tanto el modelo sigue funcionando. La primera imagen después de cargar el modelo tarda unos segundos más, porque Clipper lo arranca otra vez con el lector; luego sigue listo hasta que se libera la memoria del modelo.
+- El modelo ve cada imagen entera y se acerca a una parte para leer lo que es pequeño. Mientras tanto el panel dice **Mirando las imágenes** y enseña cada vez que se acerca y cada búsqueda en esta guía.
+- Las imágenes solo las lee el modelo de tu equipo: no salen a internet ni van a las búsquedas en las wikis ni al diagnóstico, y no se guardan en el disco. Se olvidan con **+** o al cerrar Clipper.
+- Si con imágenes le pides hacer algo, te enseña su tarjeta y siempre te pregunta, también en **Revisión automática**. Si le pides buscar en una wiki, responde con lo que muestran las imágenes: para buscar, pregúntale sin ellas.
+- Un clic en una imagen de tu pregunta la abre más grande; ← y → pasan de una a otra.
+
 ## Pedirle cosas
 
 Puede hacer casi todo lo que haces tú: activar o quitar categorías, extraer, aprobar o rechazar clips, exportar, añadir personajes, cambiar ajustes, crear proyectos… Antes de hacer algo te enseña una tarjeta con lo que va a cambiar.

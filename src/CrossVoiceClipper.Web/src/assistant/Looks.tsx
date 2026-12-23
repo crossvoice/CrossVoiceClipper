@@ -1,5 +1,6 @@
 // M7.3 (D276, D277): the assistant looks at my projects by itself. 222 A: each look a row as it goes, in Clipper's words (never the query itself), with what it found by Clipper's
-// count, how many of its 30 it has used, «Parar», and a last row while it thinks or checks its answer; once it has answered, the list stays under the answer.
+// count, how many of its 30 it has used, «Parar», and a last row while it thinks or checks its answer; once it has answered, the list stays under the answer. With images
+// (D292, 251 A) the same list says where it zoomed in and what it read in the guide.
 import type { ReactNode } from 'react';
 import type { AssistantLookDto, AssistantLooksDto } from '../generated/contracts';
 import { has, number, plural, t, tf } from '../i18n';
@@ -21,6 +22,7 @@ function about(look: AssistantLookDto) {
     case 'query': return tablesSaid(look.tables);
     case 'compare': return look.words ?? t('Assistant.Looks.Compare.Text');
     case 'guide': return tf('Voices.Quote', { text: look.words ?? '' });
+    case 'zoom': return tf('Assistant.Looks.Zoom.Text', { number: look.words ? number(Number(look.words)) : '' });
     default: return look.words ?? '';
   }
 }
@@ -34,7 +36,7 @@ function found(look: AssistantLookDto) {
   return counted ? plural(`Assistant.Looks.${counted}`, look.found) : '';
 }
 
-export const Looks = spoken(({ model, looks, project }: { model: AssistantModel; looks: AssistantLooksDto; project: boolean }): ReactNode => {
+export const Looks = spoken(({ model, looks, project, images = false }: { model: AssistantModel; looks: AssistantLooksDto; project: boolean; images?: boolean }): ReactNode => {
   if (looks.ended && looks.looks.length === 0) return null;
   const going = !looks.ended;
   // The last row: while it checks its answer, or while it thinks what to look at next.
@@ -44,7 +46,7 @@ export const Looks = spoken(({ model, looks, project }: { model: AssistantModel;
       <div className="ct">
         <Icon name="search" size={going ? 17 : 15} color={going ? 'var(--accent)' : 'var(--secondary)'} />
         {going
-          ? <b className="grow" data-testid="AssistantLooksTitle">{t(project ? 'Assistant.Looks.Title' : 'Assistant.Looks.Title.All')}</b>
+          ? <b className="grow" data-testid="AssistantLooksTitle">{t(images ? 'Assistant.Looks.Title.Images' : project ? 'Assistant.Looks.Title' : 'Assistant.Looks.Title.All')}</b>
           : <span className="grow secondary" data-testid="AssistantLooksTitle">{plural('Assistant.Looks.Done', looks.used)}</span>}
         {going && <button type="button" className="link-button" onClick={() => void model.cancel()} data-testid="AssistantLooksStop"><Icon name="stop" size={12} />{t('Assistant.State.Stop')}</button>}
       </div>
@@ -69,7 +71,7 @@ export const Looks = spoken(({ model, looks, project }: { model: AssistantModel;
           )}
         </div>
       )}
-      {going && <div className="cn">{t('Assistant.Looks.Rules')}</div>}
+      {going && <div className="cn" data-testid="AssistantLooksRules">{t(images ? 'Assistant.Looks.Rules.Images' : 'Assistant.Looks.Rules')}</div>}
     </div>
   );
 });

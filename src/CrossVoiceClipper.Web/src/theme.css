@@ -1260,3 +1260,56 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 [dir="rtl"] .assistant-turn .me { border-radius: 12px 12px 12px 3px; }
 [dir="rtl"] .assistant-grip.on { background: linear-gradient(270deg, transparent 2px, var(--accent) 2px, var(--accent) 5px, transparent 5px); }
 [dir="rtl"] .waveform, [dir="rtl"] .composed-wave, [dir="rtl"] .moment-bar, [dir="rtl"] .moment-frame, [dir="rtl"] .gauge { direction: ltr; }
+
+/* D292 (248 A, 249, 251 A): images with a question: numbered thumbnails in the box and in my question, the viewer over the conversation, and where dropped files go. */
+.assistant-middle { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.assistant-private { display: flex; align-items: flex-start; gap: 8px; padding: 0 18px 12px; font-size: 12px; line-height: 1.45; color: var(--muted); flex: none; }
+.assistant-private .ico, .assistant-replaced .ico, .assistant .note .ico { margin-top: 2px; flex: none; }
+.assistant-replaced { display: flex; align-items: flex-start; gap: 7px; line-height: 1.45; }
+.assistant-replaced .link-button, .assistant .note .link-button { display: inline; font-size: inherit; }
+.assistant-images { display: flex; flex-direction: column; gap: 7px; cursor: default; }
+/* In a low window the thumbnails scroll, so there is still a conversation above them (D284). */
+.assistant-images .tiles { display: flex; flex-wrap: wrap; gap: 8px; max-height: max(76px, min(24vh, 100vh - 510px)); overflow-y: auto; }
+.assistant-images .tiles.dim img { opacity: .35; }
+.assistant-images .count { display: flex; flex-direction: column; font-size: 12.5px; line-height: 1.4; }
+.assistant .note { display: flex; align-items: flex-start; gap: 7px; line-height: 1.45; }
+.assistant .note.warn-text { color: var(--warning); font-size: 12.5px; }
+.assistant .img-tile { position: relative; width: 92px; height: 52px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; flex: none; padding: 0; }
+.assistant .img-tile img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; }
+.assistant .img-tile .n { position: absolute; inset-inline-start: 4px; bottom: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; border: 1px solid var(--text); background: rgba(10, 10, 8, .82); color: var(--text);
+  font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.assistant .img-tile .x { position: absolute; inset-inline-end: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--text); background: rgba(10, 10, 8, .82); color: var(--text); padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.assistant .img-tile .x:hover { background: var(--hover); }
+.assistant .img-tile.adding { display: flex; align-items: center; justify-content: center; border-style: dashed; }
+.assistant-composer .mode.img { padding: 4px 7px; color: var(--secondary); }
+.assistant-composer .mode.img:hover:not(:disabled) { color: var(--text); }
+/* The box's row always fits: the internet's chip trims its words first, and keeps only its icon in a slim panel or beside «too long»; then the permission's name. */
+.assistant-composer .box .mode { flex: none; }
+.assistant-composer .box .mode.kind { flex: 0 1 auto; min-width: 60px; }
+.assistant-composer .box .mode.kind > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.assistant-composer .box .mode.web { flex: 0 1000 auto; min-width: 32px; }
+.assistant-composer .box .mode.web > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.assistant-composer .box .mode .ico { flex: none; }
+.assistant.slim .mode.web > span, .mode.web.alone > span { display: none; }
+.assistant-composer .mode:disabled { opacity: .45; cursor: default; }
+.assistant-composer .mode:disabled:hover { background: transparent; }
+.assistant-turn .me .q-images { display: flex; flex-wrap: wrap; gap: 6px; margin: 1px 0 8px; }
+.assistant-turn .me .q-images:last-child { margin-bottom: 1px; }
+.assistant .q-images .img-tile { width: 84px; height: 47px; cursor: zoom-in; border-color: var(--accent-border); }
+.assistant .q-images .img-tile:hover, .assistant .q-images .img-tile:focus-visible { border-color: var(--accent); }
+.assistant-viewer { position: absolute; inset: 0; z-index: 2; background: var(--surface); overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; outline: none; }
+.assistant-viewer .vh { display: flex; align-items: center; gap: 9px; font-size: 14px; }
+.assistant-viewer .vh .link-button { align-self: center; font-size: 13px; }
+/* The image leaves its title, «‹ ›» and note in sight, and never goes under 140: then the viewer scrolls. */
+.assistant-viewer > * { flex: none; }
+.assistant-viewer img { flex: 0 1 auto; width: 100%; height: auto; min-height: 140px; object-fit: contain; border: 1px solid var(--accent-border); border-radius: 8px; background: var(--window); display: block; }
+.assistant-viewer .viewer-nav { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; }
+.assistant-viewer .viewer-nav button { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text); padding: 0; display: inline-flex; align-items: center;
+  justify-content: center; cursor: pointer; }
+[dir="rtl"] .assistant-viewer .viewer-nav .ico { transform: scaleX(-1); }
+.assistant-viewer .viewer-nav button:hover:not(:disabled) { background: var(--hover); }
+.assistant-viewer .viewer-nav button:disabled { opacity: .4; cursor: default; }
+.assistant-drop { position: absolute; inset: 12px; z-index: 3; border: 2px dashed var(--accent); border-radius: 10px; background: rgba(18, 48, 79, .9); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; padding: 24px; text-align: center; pointer-events: none; }
+.assistant-drop b { font-size: 15px; }

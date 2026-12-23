@@ -76,6 +76,8 @@ export type CardView = {
   title: string;
   description: string;
   sizeText: string;
+  /** 250 A: its package brings the image reader, which its size says. */
+  readsImages: boolean;
   memoryText: string;
   /** The active model's download while it is not there yet, shown as the rows show it. */
   download: RowView | null;
@@ -428,6 +430,7 @@ function card(models: ModelsDto, dto: LlmDto, download: RowView | null): CardVie
     title: imported ? tf('Models.Llm.ImportedName', { name: dto.name }) : dto.name,
     description: description(dto),
     sizeText: gigabytes(dto.sizeBytes),
+    readsImages: dto.readsImages,
     memoryText: memory === null ? '—' : dto.gpuMemoryMeasured ? tf('Models.Llm.MemoryMeasured', { size: bytes(memory) }) : tf('Models.Llm.MemoryValue', { size: bytes(memory) }),
     download,
     showRetry: download?.failed === true,

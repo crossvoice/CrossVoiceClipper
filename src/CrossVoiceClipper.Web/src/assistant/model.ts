@@ -4,7 +4,9 @@
 // a place (onGo).
 import { useEffect, useSyncExternalStore } from 'react';
 import { api, ApiError, sendKeepalive } from '../api';
-import { AssistantPages, type AssistantCardDto, type AssistantConversationDto, type AssistantDraftCategoryRequest, type AssistantDto, type AssistantPlaceDto, type AssistantTurnDto } from '../generated/contracts';
+import { CoverError, readImage } from '../covers/image';
+import { AssistantImageStates, AssistantPages, ErrorCodes, type AssistantCardDto, type AssistantConversationDto, type AssistantDraftCategoryRequest, type AssistantDto, type AssistantPlaceDto,
+  type AssistantTurnDto } from '../generated/contracts';
 
 /** 195: the panel's width: its smallest, the usual one a double click goes back to, and what the page keeps for itself, which is what it has in
  * the smallest window (1180 pixels with the 180 of the navigation). */
@@ -47,6 +49,60 @@ const PastedLines = 5;
 /** Fields saved a moment after the last key: «flush» saves them now and says whether everything was stored; «leave» sends them as the page goes. */
 export interface Typing { flush(): Promise<boolean>; leave?(): void }
 
+/** D292 (248 A, 251 A): an image in the box: its id in the Engine's memory, its size as pasted, and its thumbnail, made here. */
+export type BoxImage = { id: string; width: number; height: number; thumbnail: string };
+
+/** A question's images on any PC (the Engine's AssistantImages.Most); a PC whose conversation is shorter takes fewer, and the box says so. */
+export const MostImages = 10;
+
+/** The image files a paste or a drop carries, in their order; a paste of text alone has none. */
+export function imagesIn(data: DataTransfer | null | undefined): File[] {
+  const items = [...(data?.items ?? [])].filter(item => item.kind === 'file' && item.type.startsWith('image/')).map(item => item.getAsFile()).filter((file): file is File => file !== null);
+  return items.length > 0 ? items : [...(data?.files ?? [])].filter(file => file.type.startsWith('image/'));
+}
+
+/** The box's thumbnail, twice its 92 × 52 for a sharp screen. */
+const ThumbnailWidth = 184;
+const ThumbnailHeight = 104;
+
+function drawn(image: ImageBitmap, scale: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext('2d');
+  if (!context) throw new CoverError('Damaged');
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/** The image as the PNG the Engine keeps: its longest side within «maxSide», smaller by a quarter each time while it is over «maxBytes». Drawn again,
+ * so nothing of the file but its pixels goes (a photo's place and camera stay here). With it, a small copy written in its own address for the
+ * thumbnail: the page shows images of its own origin or written so, never an object URL (the Host's img-src). */
+async function pngOf(file: Blob, maxSide: number, maxBytes: number): Promise<{ png: Blob; thumbnail: string }> {
+  const image = await readImage(file);
+  try {
+    const thumbnail = drawn(image, Math.min(1, Math.max(ThumbnailWidth / image.width, ThumbnailHeight / image.height))).toDataURL('image/png');
+    let scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+    for (;;) {
+      const canvas = drawn(image, scale);
+      const png = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
+      if (!png) throw new CoverError('Damaged');
+      if (png.size <= maxBytes || (canvas.width === 1 && canvas.height === 1)) return { png, thumbnail };
+      scale *= 0.75;
+    }
+  } finally {
+    image.close();
+  }
+}
+
+/** Why an image did not join the box, as the line over it says it. */
+function unusable(failure: unknown): string {
+  const problem = failure instanceof CoverError ? failure.problem : null;
+  return problem === 'NotImage' ? 'Assistant.Image.Unusable.Type' : problem === 'TooLarge' ? 'Assistant.Image.Unusable.Big' : 'Assistant.Image.Unusable.Read';
+}
+
 export class AssistantModel {
   open = stored(window.sessionStorage, OpenKey) === '1';
   width = Math.max(MinWidth, Number(stored(window.localStorage, WidthKey)) || UsualWidth);
@@ -55,6 +111,19 @@ export class AssistantModel {
   text = '';
   /** M6.1 (197 A): the longer text pasted, which goes with the question apart from it. */
   pasted: string | null = null;
+  /** 251 A: the images in the box, numbered in the order I added them. */
+  images: BoxImage[] = [];
+  /** Images still being read or sent; they join the box one after another. */
+  adding = 0;
+  /** How many of the last images added did not fit a question (251). */
+  left = 0;
+  /** Why the last image added could not be used: one line over the box (249). */
+  imageProblem: string | null = null;
+  /** 249: a question carries images or a pasted text: the pasted text the images replaced, or the images a pasted text replaced, kept to bring back. */
+  replacedText: string | null = null;
+  replacedImages: BoxImage[] | null = null;
+  /** 251 A: the image of my question open over the conversation, by turn and place. */
+  viewing: { turn: string; index: number } | null = null;
   /** Why the last button or question could not go, as its typed error. */
   error: ApiError | null = null;
   sending = false;
@@ -74,6 +143,8 @@ export class AssistantModel {
   private opened = false;
   private version = 0;
   private ticket = 0;
+  /** The images added go to the Engine one after another, so the box keeps their order. */
+  private adds: Promise<void> = Promise.resolve();
   private readonly listeners = new Set<() => void>();
 
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -93,7 +164,15 @@ export class AssistantModel {
   get project(): string | null { return this.where.projectId; }
   get over(): number { return Math.max(0, this.text.trim().length - (this.info?.questionMaxChars ?? 1200)); }
   get overPasted(): number { return Math.max(0, (this.pasted?.trim().length ?? 0) - (this.info?.pastedMaxChars ?? 12000)); }
-  get canSend(): boolean { return !this.busy && (this.text.trim().length > 0 || this.pasted !== null) && this.over === 0 && this.overPasted === 0; }
+  get canSend(): boolean {
+    return !this.busy && (this.text.trim().length > 0 || this.pasted !== null || this.images.length > 0) && this.over === 0 && this.overPasted === 0 && this.adding === 0 && !this.imagesBlocked;
+  }
+  /** How many images a question takes on this PC now. */
+  get mostImages(): number { return this.info?.images?.most ?? 0; }
+  /** The images in the box cannot go: the model does not read them, its reader is missing, or they are more than fit now (249, 251). */
+  get imagesBlocked(): boolean {
+    return this.images.length > 0 && ((this.info?.images?.state ?? AssistantImageStates.Ready) !== AssistantImageStates.Ready || this.images.length > this.mostImages);
+  }
 
   // ------------------------------------------------------------------ the panel
 
@@ -170,9 +249,113 @@ export class AssistantModel {
   paste(text: string): boolean {
     const clean = text.replace(/\r\n?/g, '\n').trim();
     if (linesOf(clean) < PastedLines && this.text.length + clean.length <= (this.info?.questionMaxChars ?? 1200)) return false;
+    // 249: it replaces the images in the box, which can come back.
+    if (this.images.length > 0) {
+      this.replacedImages = this.images;
+      this.images = [];
+      this.left = 0;
+    }
+    this.replacedText = null;
     this.setPasted(this.pasted === null ? clean : this.pasted + '\n' + clean);
     return true;
   }
+
+  // ------------------------------------------------------------------ images in the box (D292, 248 A, 249, 251 A)
+
+  /** Pasted, dropped or chosen: each one read, made the PNG the Engine takes and sent, in the order given; the ones beyond what a question takes are not. */
+  addImages(files: readonly File[]): Promise<void> {
+    if (files.length === 0) return this.adds;
+    const id = this.id;
+    this.adding += files.length;
+    this.left = 0;
+    this.imageProblem = null;
+    this.changed();
+    const batch = async () => {
+      let left = 0;
+      let problem: string | null = null;
+      for (const file of files) {
+        try {
+          const rules = this.info?.images;
+          if (this.id !== id) continue;
+          if (!rules || this.images.length >= rules.most) { left++; continue; }
+          let made: { png: Blob; thumbnail: string };
+          try { made = await pngOf(file, rules.maxSide, rules.maxBytes); } catch (failure) { problem = unusable(failure); continue; }
+          let image;
+          try { image = await api.addAssistantImage(id, made.png); } catch (failure) {
+            if (failure instanceof ApiError && failure.code === ErrorCodes.AssistantNotReady && failure.args.reason === 'image') problem = 'Assistant.Image.Unusable.Read';
+            else if (failure instanceof ApiError && this.id === id) this.error = failure;
+            continue;
+          }
+          if (this.id === id) this.keep({ ...image, thumbnail: made.thumbnail });
+        } finally {
+          this.adding--;
+          this.changed();
+        }
+      }
+      if (this.id !== id) return;
+      this.left = left;
+      this.imageProblem = problem;
+      this.changed();
+    };
+    this.adds = this.adds.then(batch, batch);
+    return this.adds;
+  }
+
+  /** An image joins the box: a pasted text there goes, kept to bring back, and images a pasted text replaced are gone for good. */
+  private keep(image: BoxImage) {
+    if (this.pasted !== null) {
+      this.replacedText = this.pasted;
+      this.pasted = null;
+    }
+    this.drop(this.replacedImages);
+    this.replacedImages = null;
+    this.images = [...this.images, image];
+    this.error = null;
+    this.pasteHint = false;
+  }
+
+  /** Images that are gone from the box leave the Engine's memory too, so a later one never takes the place of one still there. */
+  private drop(images: readonly { id: string }[] | null) {
+    const id = this.id;
+    images?.forEach(image => { void api.removeAssistantImage(id, image.id).catch(() => {}); });
+  }
+
+  removeImage(id: string) {
+    this.drop(this.images.filter(image => image.id === id));
+    this.images = this.images.filter(image => image.id !== id);
+    this.left = 0;
+    this.imageProblem = null;
+    this.error = null;
+    this.changed();
+  }
+
+  /** «Recuperar el texto»: the pasted text the images replaced comes back, and the images go. */
+  restoreText() {
+    if (this.replacedText === null) return;
+    this.drop(this.images);
+    this.images = [];
+    this.left = 0;
+    this.pasted = this.replacedText;
+    this.replacedText = null;
+    this.error = null;
+    this.changed();
+  }
+
+  /** «Recuperar las imágenes»: the images the pasted text replaced come back, and the text goes. */
+  restoreImages() {
+    if (this.replacedImages === null) return;
+    this.images = this.replacedImages;
+    this.replacedImages = null;
+    this.pasted = null;
+    this.error = null;
+    this.changed();
+  }
+
+  /** 251 A: one of my question's images, larger over the conversation; null closes it. */
+  view(at: { turn: string; index: number } | null) { this.viewing = at; this.changed(); }
+
+  /** Where an image of this conversation is shown from. */
+  imageAddress(image: string) { return api.assistantImageUrl(this.id, image); }
 
   setPasted(text: string | null) { this.pasted = text; this.error = null; this.pasteHint = false; this.changed(); }
 
@@ -181,24 +364,40 @@ export class AssistantModel {
   /** An example of the empty panel: it is asked at once. */
   async example(text: string) { this.text = text; await this.send(); }
 
-  /** Sends what I wrote with what I pasted, or a question again, with the text that went with it. */
+  /** Sends what I wrote with what I pasted and the images in the box, or a question again, with the text or the images that went with it. */
   async send(again?: string, turn?: AssistantTurnDto) {
     const question = (again ?? this.text).trim();
     const pasted = again === undefined ? this.pasted : null;
-    if ((question.length === 0 && pasted === null && !turn?.pastedLines) || this.busy || (again === undefined && !this.canSend)) return;
+    const images = again === undefined ? this.images : [];
+    const ids = again === undefined ? images.map(image => image.id) : (turn?.images ?? []).map(image => image.id);
+    if ((question.length === 0 && pasted === null && !turn?.pastedLines && ids.length === 0) || this.busy || (again === undefined && !this.canSend)) return;
+    const replaced = again === undefined ? { text: this.replacedText, images: this.replacedImages } : { text: null, images: null };
     this.sending = true;
     this.error = null;
-    if (again === undefined) { this.text = ''; this.pasted = null; }
+    if (again === undefined) {
+      this.text = '';
+      this.pasted = null;
+      this.images = [];
+      this.replacedText = null;
+      this.replacedImages = null;
+      this.left = 0;
+      this.imageProblem = null;
+    }
     this.changed();
     try {
       const ticket = ++this.ticket;
       const talk = await api.askAssistant(this.id, { question, projectId: this.where.projectId, page: this.where.page, clipId: this.where.clipId, browser: true, pasted,
-        pastedOf: turn?.pastedLines ? turn.id : null });
+        pastedOf: turn?.pastedLines ? turn.id : null, images: ids.length > 0 ? ids : null });
       if (ticket === this.ticket) this.apply(talk);
     } catch (failure) {
-      // What I wrote is not lost.
+      // What I wrote is not lost, nor the images I added.
       if (again === undefined && this.text.length === 0) this.text = question;
       if (again === undefined && this.pasted === null) this.pasted = pasted;
+      if (again === undefined) {
+        this.images = [...images, ...this.images];
+        this.replacedText ??= replaced.text;
+        this.replacedImages ??= replaced.images;
+      }
       this.error = failure instanceof ApiError ? failure : null;
     } finally {
       this.sending = false;
@@ -216,6 +415,13 @@ export class AssistantModel {
     this.went.clear();
     this.unmarked.clear();
     this.error = null;
+    // The images wait in the old conversation's memory, which goes with it.
+    this.images = [];
+    this.replacedImages = null;
+    this.replacedText = null;
+    this.left = 0;
+    this.imageProblem = null;
+    this.viewing = null;
     this.focusRequests++;
     this.changed();
     // A template's draft is not the conversation's: it is the first thing of the new one.

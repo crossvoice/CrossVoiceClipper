@@ -551,6 +551,14 @@ public static class HostApp
         api.MapPost("/assistant/conversations/{id:guid}/steps/{step:guid}/stop", (Guid id, Guid step) => engine.StopAssistantStep(id, step));
         // M6.1: the text pasted with a question, and a template's draft: its name, its categories, its writing, and what becomes of it.
         api.MapGet("/assistant/conversations/{id:guid}/turns/{turn:guid}/pasted", (Guid id, Guid turn) => engine.GetAssistantPasted(id, turn));
+        // D292: an image pasted in the box, its PNG as the body (16 MiB at most), kept in the Engine's memory only; and an image of the conversation to show again.
+        api.MapPost("/assistant/conversations/{id:guid}/images", (HttpContext context, Guid id) => engine.AddAssistantImageAsync(id, context.Request.Body, context.RequestAborted));
+        api.MapGet("/assistant/conversations/{id:guid}/images/{image:guid}", (HttpContext context, Guid id, Guid image) =>
+        {
+            context.Response.Headers.CacheControl = "private, max-age=3600";
+            return Results.Bytes(engine.GetAssistantImage(id, image), "image/png");
+        });
+        api.MapDelete("/assistant/conversations/{id:guid}/images/{image:guid}", (Guid id, Guid image) => { engine.RemoveAssistantImage(id, image); return Results.NoContent(); });
         var draft = api.MapGroup("/assistant/conversations/{id:guid}/draft/{draft:guid}");
         draft.MapPut("", (Guid id, Guid draft, TemplateNameRequest request) => engine.RenameDraft(id, draft, request.Name));
         draft.MapPut("/categories/{category}", (Guid id, Guid draft, string category, AssistantDraftCategoryRequest request) => engine.ChangeDraftCategory(id, draft, category, request));

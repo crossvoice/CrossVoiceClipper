@@ -29,7 +29,7 @@ sealed partial class Renderer
 
     static object Answered(string text) => EngineTypes.New("Infrastructure.Inference.AssistantAnswer", text, 1, 0, 1, true);
 
-    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages, bool drafts = false, bool web = false, bool looks = false)
+    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages, bool drafts = false, bool web = false, bool looks = false, bool images = false)
     {
         Directory.CreateDirectory(output);
         var bindings = new BindingErrors();
@@ -40,9 +40,12 @@ sealed partial class Renderer
         _connection = new HostConnection(data);
         var assistant = new AssistantOptions();
         EngineTypes.SetInternal(assistant, "Ability", "alone");
+        // D292: the model reads images, with the context that holds ten.
+        if (images) EngineTypes.SetInternal(assistant, "Images", AssistantImageStates.Ready);
+        var context = images ? 32_768 : 8192;
         EngineTypes.SetInternal(assistant, "Model", EngineFake.Create("Infrastructure.Inference.IAssistantModel", (method, args) => method.Name switch
         {
-            "get_Context" => 8192,
+            "get_Context" => context,
             "EnterAsync" => Task.FromResult<IDisposable>(new MemoryStream()),
             // The first request decides, and the second writes the words under its topic, half of them before the rest when it is held.
             "AskAsync" => EngineTypes.Later(EngineTypes.Get("Infrastructure.Inference.AssistantAnswer"), Task.Run<object>(async () =>
@@ -88,6 +91,7 @@ sealed partial class Renderer
                 await Settle(800);
                 if (web) await ShootWebAsync(language);
                 else if (looks) await ShootLooksAsync(language, id);
+                else if (images) await ShootImagesAsync(language, id);
                 else if (drafts) await ShootDraftAsync(language);
                 else await ShootAssistantAsync(language, id);
             }

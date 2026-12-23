@@ -3644,3 +3644,68 @@ What I settled while writing I2 and I3 (Technical Architecture §46 and §47), w
 
 Alternatives considered: the installer in Inno Setup's languages only; the Linux scripts with every language written inside; the templates'
 new languages without a new version; English time units everywhere; mirroring the waveforms too.
+
+## D292 · 2026-12-23 · I paste screenshots in the assistant and ask about them
+
+I want to paste a screenshot into the assistant, or drop an image on it, and ask about Clipper or about one of my projects. From the
+[audit](reports/ASSISTANT-IMAGES-AUDIT-20261222.md), with the box of 248 A ([mockups](../design/assistant-images-20261222/README.md)):
+
+- **The route:** the first request reads the question's words alone, as M8 measured it; an image alone is a question, never an action, and makes no first request. An order still becomes its
+  cards, and with images they always ask, also in «Revisión automática»: the request that chose the action did not see the images. Anything else is answered with the images
+  (D293). What the words would search in the wikis is answered with the images too, and says that a search in the wikis goes without them.
+- **Never to:** the wikis or their searches, a template's draft, the first request, the diagnostics, the events, «Informar en GitHub», a project or any file. llama-server
+  only gets them as `data:` addresses Clipper writes, never an address or a path. The events say how many, their size in pixels and the zooms.
+- **Kept in memory only:** each image goes to the Engine as I add it, written again as a PNG with only its pixels, within 4,096 pixels a side and 16 MiB; the question names them.
+  The images of the conversation's last question with images stay whole, so «Reintentar» can ask with them again; earlier ones are kept at 1,280 pixels, for the panel only.
+  «+» and closing Clipper forget them.
+- **A pasted text and images do not go together:** the last one takes the other's place, which can be brought back.
+- **A question about an earlier image needs it pasted again:** a later question hears that the earlier one had images, not the images themselves, since that is what was
+  measured.
+
+Alternatives considered: an image turn that never acts; giving the first request the images; keeping every image whole for the next questions.
+
+## D293 · 2026-12-23 · Up to 10 images, answered with `zoom` and the guide, as a trial below their bars
+
+The [measurement](reports/ASSISTANT-IMAGES-MEASUREMENT-20261223.md) passed one image a question with the model's own tool to look again (set J: 56 of 60, 2 and 2, at
+the limits), and not several: set K 31 of 40 with 5 and 3, set L 34 with 4 and 3 with a map of the screens and 35 with 2 and 3 without it, where 2 and 2 were allowed. I build
+several from the start, as M7.3 went into the candidate (D276, D277).
+
+- **The loop as measured** (`trial3.py`, with `trial4.py`'s retry): the images numbered in my question's own message at 1,024 tokens each, the turn's language by name,
+  and two tools, `zoom(image, left, top, right, bottom)` in thousandths, which shows that part at its own size, and the guide's search; thinking on, temperature 0.3, 8,192
+  tokens a step, 10 steps and 6 zooms at most. A call llama-server cannot read is asked again without thinking, then without tools; a last answer that is empty or a call is
+  asked once more in words. It runs on any context, also where M7.3's loop does not.
+- **Without the map of Clipper's screens:** it did not bring down what is said of the wrong place (4 with it, 2 without, on the same questions), the other mistakes were the same
+  (3 and 3) and so was the median time (11.3 s and 11.6 s), and it costs about 2,000 tokens a question: two images on the floor's 8,192. The one answer of 87 s without it came
+  from a run without the retry, which Clipper's loop has.
+- **No check after it:** neither Clipper's check of each sentence nor the model's own, as measured; D277's reasons hold.
+- **It goes into the candidate as a trial,** with the panel's note that it can be wrong. I judge it there by hand; if it does not convince me, several images come down to one
+  before any public release.
+- **Through the Engine,** 40 new questions with `project` and `order` among them, kept unread, with the same bars, before it leaves the trial.
+
+Alternatives considered: one image a question first, which passed; the map of the screens.
+
+## D294 · 2026-12-23 · Ten a question, fewer on a smaller context
+
+- **10 a question** at 32,768 tokens, where 10 images took 10,063 tokens; with a smaller context, what fits after 4,096 tokens for the rest of the question, at 1,024 an
+  image: 4 at the floor's 8,192, where 5 fitted and 8 were refused. The panel knows it before the model loads (the card says whether the model and its reader fit whole).
+- **251 A:** a numbered thumbnail for each image, in the box with its «×» and in my question in a row above the words; a click opens the one clicked over the conversation, with
+  «‹ ›». In a low window the box's thumbnails scroll past a quarter of the panel, and the viewer's image is as tall as leaves its buttons and note in sight (D284).
+
+Alternatives considered: 251 B, the images at the message's width two by two.
+
+## D295 · 2026-12-23 · Qwen4's image reader comes with the model, and loads only when an image comes (250 A)
+
+- **Only Qwen4-35B-A3B reads images,** with its F16 image reader (`mmproj-F16.gguf`, 899,283,200 bytes) at the model's own revision; a file
+  imported by hand that is the catalog's Qwen4 IQ2_M gets it and uses it too. Qwen 3.5 4B and any other imported model read none, and the box says so.
+- **It comes in the model's package (250 A):** Modelos says «Archivo, con el lector de imágenes» and its size, 27.5 GB where it was 26.6; it is downloaded, counted and removed
+  with the model. A PC that already has the model fetches only the 0.9 GB.
+- **The model does not wait for it:** while the reader is missing or on its way, or the PC has no network, the model extracts and answers as before, and only questions with images
+  wait. So the reader has no part in what says that the model is ready.
+- **Qwen 3.5 4B's package does not change.** 250 A drew it with a reader too (3.3 GB instead of 2.6), before the measurement: it does not read images well enough (45 and 41 of 60),
+  so its reader would be 0.67 GB nobody uses.
+- **Loaded only when an image comes:** llama-server starts again with `--mmproj` and `--image-max-tokens 1024` under the question's own turn, so the extraction waits, and keeps
+  it until the model is released. llama.cpp's fit counts it, and Clipper adds its 1.4 GiB to what the model needs on the card to decide whether it fits whole.
+- **M8's first request does not change with it loaded:** its 200 requests gave the same 200 answers, byte for byte.
+
+Alternatives considered: 250 B, a package of its own fetched the first time I paste an image; loading it always with the model; keeping it in system memory on the floor (9.5 s an
+image there against 2.6 s on the card).

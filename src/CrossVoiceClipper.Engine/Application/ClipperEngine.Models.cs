@@ -203,6 +203,7 @@ public sealed partial class ClipperEngine
         var llms = ListLlms(gpu.MemoryBytes);
         long done = packages.Sum(p => p.DoneBytes) + llms.Where(l => l.Source == LlmSource.Recommended && (l.Active || l.ActivatesWhenReady)).Sum(l => l.DoneBytes);
         long total = packages.Sum(p => p.DownloadBytes) + llms.Where(l => l.Source == LlmSource.Recommended && (l.Active || l.ActivatesWhenReady)).Sum(l => l.SizeBytes);
+        if (ImportedProjector() is { } reader) (done, total) = (done + ProjectorDone(reader), total + reader.Size);
         var storage = Storage(total - done);
         var ready = AllReady();
         // M1 (D245, D246): read outside the lock, as the settings are.
@@ -291,7 +292,20 @@ public sealed partial class ClipperEngine
 
     static string LlmFingerprint(CatalogLlm llm) => string.Join("", llm.Files.Select(f => f.Sha256));
 
-    bool AllReady() => PackageOrder().All(PackageReady) && EngineChecked() && ActiveLlmReady();
+    bool AllReady() => PackageOrder().All(PackageReady) && EngineChecked() && ActiveLlmReady() && ProjectorReady(ProjectorOf(ActiveLlmId()));
+
+    /// <summary>D295 (250 A): a model's image reader is on the PC whole, or it has none.</summary>
+    bool ProjectorReady(CatalogFile? projector) => projector is null || ProjectorPath(projector) is not null;
+
+    long ProjectorDone(CatalogFile? projector) => projector is null ? 0 : ProjectorReady(projector) ? projector.Size : Downloader.BytesPresent(_store.FilePath(projector), projector.Size);
+
+    /// <summary>The image reader of an active model imported by hand that is the catalog's own file (§36.5): it is fetched as the catalog's model's is, and counted apart, since the
+    /// model's size is its file's.</summary>
+    CatalogFile? ImportedProjector() => _catalog.Llms.Any(l => l.Id == ActiveLlmId()) ? null : ProjectorOf(ActiveLlmId());
+
+    /// <summary>What of a model's package is on the PC: its files, counted whole once it is ready, and its image reader.</summary>
+    long PackageDone(CatalogLlm llm, bool ready) => (ready ? llm.Files.Sum(f => f.Size) : llm.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size)))
+        + ProjectorDone(llm.Projector);
 
     bool ActiveLlmReady()
     {
@@ -353,7 +367,7 @@ public sealed partial class ClipperEngine
         }
         var installed = InstallBytes.Values.Sum()
             + _catalog.Packages.Where(p => p.Group == ModelGroups.Audio).Sum(p => p.DownloadBytes)
-            + (_catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId())?.Files.Sum(f => f.Size) ?? 0);
+            + (_catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId())?.Package.Sum(f => f.Size) ?? 0);
         return new ModelStorageDto(_store.Root, used, drive, free, Math.Max(0, remainingDownload) + installPending, installed);
     }
 
@@ -467,6 +481,15 @@ public sealed partial class ClipperEngine
                 SetPackageState(llm.Id, PackageState.Ready);
                 Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", llm.Id));
             }
+            // D295 (250 A): the image reader comes with its model; a PC that already has the model fetches it while the model works.
+            var active = ActiveLlmId();
+            if (ProjectorOf(active) is { } projector && !ProjectorReady(projector))
+            {
+                current = active;
+                await DownloadFilesAsync(active, [projector], stop).ConfigureAwait(false);
+                SetPackageState(active, PackageState.Ready);
+                Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, new Dictionary<string, string> { ["package"] = active, ["part"] = "projector" });
+            }
             // M1 (D247): a model to use once downloaded comes after the active one, which keeps working, and becomes active.
             if (PendingLlm() is { } pending)
             {
@@ -477,6 +500,12 @@ public sealed partial class ClipperEngine
                     _store.MarkInstalled(pending.Id, LlmFingerprint(pending));
                     SetPackageState(pending.Id, PackageState.Ready);
                     Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", pending.Id));
+                }
+                if (pending.Projector is { } reader && !ProjectorReady(reader))
+                {
+                    current = pending.Id;
+                    await DownloadFilesAsync(pending.Id, [reader], stop).ConfigureAwait(false);
+                    SetPackageState(pending.Id, PackageState.Ready);
                 }
                 ActivateLlm(pending.Id);
             }
@@ -666,10 +695,10 @@ public sealed partial class ClipperEngine
         // M1 (D247): the model to use once downloaded counts with the active one.
         foreach (var llm in new[] { _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId()), PendingLlm() }.OfType<CatalogLlm>())
         {
-            var size = llm.Files.Sum(f => f.Size);
-            total += size;
-            done += LlmReady(llm) ? size : llm.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size));
+            total += llm.Package.Sum(f => f.Size);
+            done += PackageDone(llm, LlmReady(llm));
         }
+        if (ImportedProjector() is { } reader) (done, total) = (done + ProjectorDone(reader), total + reader.Size);
         return (done, total);
     }
 
@@ -747,8 +776,9 @@ public sealed partial class ClipperEngine
         foreach (var llm in _catalog.Llms)
         {
             var ready = LlmReady(llm);
-            var size = llm.Files.Sum(f => f.Size);
-            var done = ready ? size : llm.Files.Sum(f => Downloader.BytesPresent(_store.FilePath(f), f.Size));
+            // D295 (250 A): its size and what is here count its image reader; the model is ready, and used, without it.
+            var size = llm.Package.Sum(f => f.Size);
+            var done = PackageDone(llm, ready);
             (PackageState State, string? Error) state;
             lock (_modelsSync) state = _packageState.GetValueOrDefault(llm.Id, (PackageState.Missing, null));
             var current = ready ? PackageState.Ready : state.State == PackageState.Ready ? PackageState.Missing : state.State;
@@ -757,7 +787,7 @@ public sealed partial class ClipperEngine
             result.Add(new LlmDto(llm.Id, llm.Name, llm.Quantization, LlmSource.Recommended, size, llm.GpuMemoryBytes,
                 current, done, llm.Id == active, ready ? null : state.Error, SlowerOnThisCard: !LlmContext.FitsWhole(cardBytes, llm.GpuMemoryBytes),
                 MinSystemMemoryBytes: llm.MinSystemMemoryBytes, SystemMemoryShort: SystemMemoryShort(llm), SuggestedForThisPc: llm.Id == suggested,
-                ActivatesWhenReady: llm.Id == pending, Recommended: llm.Recommended));
+                ActivatesWhenReady: llm.Id == pending, Recommended: llm.Recommended, ReadsImages: llm.Projector is not null));
         }
         foreach (var llm in _app.ListImportedLlms())
         {
@@ -936,8 +966,14 @@ public sealed partial class ClipperEngine
             throw new ClipperException(ErrorCodes.ModelsLlmInUse, $"{id}: the download is running", ClipperException.Arg("name", llm.Name));
         if (llm.Source == LlmSource.Imported)
         {
+            var reader = ProjectorOf(id);
             DeleteFolder(_store.ImportedFolder(id));
             _app.RemoveImportedLlm(id);
+            // Its image reader goes with it, unless another copy of the model on this PC uses it.
+            if (reader is not null && !_catalog.Llms.Any(l => l.Projector == reader && LlmReady(l)) && !_app.ListImportedLlms().Any(l => ProjectorOf(l.Id) == reader))
+                foreach (var file in new[] { _store.FilePath(reader), _store.FilePath(reader) + Downloader.PartSuffix, _store.FilePath(reader) + VerifiedSuffix })
+                    try { File.Delete(file); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             _app.Delete(MeasuredPrefix + id);
         }
         else
@@ -946,7 +982,8 @@ public sealed partial class ClipperEngine
             _store.ClearMarker(id);
             try
             {
-                foreach (var file in catalog.Files)
+                // Its image reader stays while a copy of the model imported by hand uses it.
+                foreach (var file in catalog.Projector is { } kept && _app.ListImportedLlms().Any(l => ProjectorOf(l.Id) == kept) ? catalog.Files : catalog.Package)
                 {
                     var target = _store.FilePath(file);
                     if (File.Exists(target)) File.Delete(target);
@@ -978,9 +1015,14 @@ public sealed partial class ClipperEngine
         try
         {
             var id = ActiveLlmId();
-            if (_llm is { HasExited: false } && _llmId == id) return GetModels();
+            // D295: a question with images wants the image reader, and the model keeps it until it is released.
+            if (_vision.Value) _wantVision = true;
+            if (_llm is { HasExited: false } && _llmId == id && (_llmVision || !_wantVision)) return GetModels();
+            // A model the queue or the Compositor had, started again for an image, stays theirs.
+            var (restarted, questions) = (_llm is { HasExited: false } && _llmId == id, _questionLoadedLlm);
             if (_llm is not null) await StopLlmAsync().ConfigureAwait(false);
             var model = ActiveLlmPath(id);
+            var projector = _wantVision ? ProjectorPathNow(id) : null;
             if (!PackageReady(_catalog.Package(ModelCatalog.LlamaPackage)) || model is null)
                 throw new ClipperException(ErrorCodes.ModelsNotReady, id, ClipperException.Arg("id", id));
             var modelContext = _catalog.Llms.FirstOrDefault(l => l.Id == id)?.ContextSize ?? 4096;
@@ -996,7 +1038,7 @@ public sealed partial class ClipperEngine
             var tried = new List<string>();
             var context = contexts[0];
             // M1 (D244): a model that does not fit whole on the card with the reserve left keeps part of itself in system memory.
-            long? margin = LlmContext.FitsWhole(card?.MemoryBytes, LlmGpuNeed(id)) ? null : FitMarginNow();
+            long? margin = LlmContext.FitsWhole(card?.MemoryBytes, LlmGpuNeed(id) + (projector is null ? 0 : ProjectorGpuBytes)) ? null : FitMarginNow();
             if (margin is not null) contexts = LlmContext.FitContexts(contexts);
             // Not tied to the request: «Liberar memoria» and shutdown cancel a load in progress.
             using var loading = new CancellationTokenSource();
@@ -1011,7 +1053,7 @@ public sealed partial class ClipperEngine
                     var last = i == contexts.Count - 1;
                     try
                     {
-                        _llm = await _llmLauncher.StartAsync(_store.LlamaServerExe, model, context, margin, Path.Combine(_logsFolder, "llama-server.log"), loading.Token)
+                        _llm = await _llmLauncher.StartAsync(_store.LlamaServerExe, model, context, margin, Path.Combine(_logsFolder, "llama-server.log"), loading.Token, projector)
                             .ConfigureAwait(false);
                     }
                     catch (ClipperException error) when (error.Args.GetValueOrDefault("reason") == "memory" && (!last || margin is null))
@@ -1064,7 +1106,8 @@ public sealed partial class ClipperEngine
                 try { _app.Set((ContextPrefix + id, LlmContext.Store(context, card?.Name, card?.MemoryBytes))); }
                 catch (ClipperException) { }
             // M8: only the load a question caused is the assistant's to release (one asked for in Modelos meanwhile is not).
-            _questionLoadedLlm = _question.Value;
+            _questionLoadedLlm = restarted ? questions : _question.Value;
+            _llmVision = projector is not null;
             lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; _llmContext = context; _llmPartial = margin is not null; }
             // D232: the context chosen and the larger ones that did not fit go to the diagnostics; M1: and the fit margin, when part of
             // the model stays in system memory.
@@ -1073,6 +1116,7 @@ public sealed partial class ClipperEngine
                 ["id"] = id, ["context"] = context.ToString(System.Globalization.CultureInfo.InvariantCulture), ["tried"] = string.Join(',', tried),
                 ["fit_margin"] = margin?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "",
                 ["extra_memory"] = _llmExtraMemory.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["images"] = projector is null ? "0" : "1",
             });
             RaiseModelsChanged();
             return GetModels();
@@ -1106,6 +1150,8 @@ public sealed partial class ClipperEngine
             lock (_modelsSync) { _llmState = LlmRuntimeState.NotLoaded; _llmId = null; _llmError = null; _llmMemory = null; }
             lock (_extractSync) _extractLoadedLlm = false;
             _questionLoadedLlm = false;
+            // D295: the image reader goes with the model; the next load is without it until an image comes.
+            _wantVision = false;
             RaiseModelsChanged();
             return GetModels();
         }
@@ -1125,6 +1171,7 @@ public sealed partial class ClipperEngine
     {
         var server = _llm;
         _llm = null;
+        _llmVision = false;
         if (server is not null) await server.DisposeAsync().ConfigureAwait(false);
     }
 

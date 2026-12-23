@@ -389,6 +389,7 @@ Klipleriniz.</value></data>
   <data name="Models.Llm.Hint" xml:space="preserve"><value>Aynı anda bir model kullanılır · CrossVoice ekibi denediği modelleri önerir</value></data>
   <data name="Models.Llm.Recommended" xml:space="preserve"><value>Önerilen</value></data>
   <data name="Models.Llm.File" xml:space="preserve"><value>Dosya</value></data>
+  <data name="Models.Llm.File.Images" xml:space="preserve"><value>Dosya, görüntü okuyucu dahil</value></data>
   <data name="Models.Llm.Memory" xml:space="preserve"><value>GPU belleği</value></data>
   <data name="Models.Llm.MemoryValue" xml:space="preserve"><value>≈ {size}</value></data>
   <data name="Models.Llm.Active" xml:space="preserve"><value>✓ Etkin</value></data>
@@ -3195,4 +3196,44 @@ Klipleriniz.</value></data>
   <data name="Assistant.Web.Going.card" xml:space="preserve"><value>bakılıyor…</value></data>
   <data name="Assistant.Web.NotText" xml:space="preserve"><value>Bu bir metin sayfası değil, bu yüzden okunmadı.</value></data>
   <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Kaynak: {pages} · {wiki}</value></data>
+  <data name="Assistant.Image.Add" xml:space="preserve"><value>Görüntü ekle</value></data>
+  <data name="Assistant.Image.Count.One" xml:space="preserve"><value>1 görüntü</value></data>
+  <data name="Assistant.Image.Count.Other" xml:space="preserve"><value>{count} görüntü</value></data>
+  <data name="Assistant.Image.Most" xml:space="preserve"><value>soru başına en fazla {most}</value></data>
+  <data name="Assistant.Image.Most.Here" xml:space="preserve"><value>bu bilgisayarda soru başına en fazla {most}</value></data>
+  <data name="Assistant.Image.Full" xml:space="preserve"><value>Zaten {most} görüntü var, bir soruya en fazla bu kadarı sığar. Başka bir tane eklemek için birini kaldırın.</value></data>
+  <data name="Assistant.Image.Left.One" xml:space="preserve"><value>1 görüntü eklenmedi: bir soruya en fazla {most} görüntü sığar.</value></data>
+  <data name="Assistant.Image.Left.Other" xml:space="preserve"><value>{count} görüntü eklenmedi: bir soruya en fazla {most} görüntü sığar.</value></data>
+  <data name="Assistant.Image.Remove" xml:space="preserve"><value>Görüntüyü kaldır</value></data>
+  <data name="Assistant.Image.Number" xml:space="preserve"><value>Görüntü {number}</value></data>
+  <data name="Assistant.Image.Private" xml:space="preserve"><value>Görüntüleri yalnızca bilgisayarınızdaki model okur. Kaydedilmezler: konuşma kapandığında unutulurlar.</value></data>
+  <data name="Assistant.Image.Drop" xml:space="preserve"><value>Haklarında soru sormak için görüntüleri bırakın</value></data>
+  <data name="Assistant.Image.Drop.Rules" xml:space="preserve"><value>PNG veya JPG, en fazla 16 MB ve kenar başına 8192 piksel. Soru başına en fazla {most}.</value></data>
+  <data name="Assistant.Image.Unusable.Type" xml:space="preserve"><value>Bu görüntü kullanılamaz: PNG veya JPG olmalıdır.</value></data>
+  <data name="Assistant.Image.Unusable.Big" xml:space="preserve"><value>Bu görüntü kullanılamaz: 16 MB veya kenar başına 8192 piksel sınırını aşıyor. Bir ekran görüntüsü rahatça sığar.</value></data>
+  <data name="Assistant.Image.Unusable.Read" xml:space="preserve"><value>Bu görüntü okunamıyor.</value></data>
+  <data name="Assistant.Image.Replaced" xml:space="preserve"><value>Yapıştırılan metnin yerini aldılar: bir soruda ya görüntüler ya da yapıştırılan bir metin olur, ikisi birden olmaz.</value></data>
+  <data name="Assistant.Image.Replaced.Restore" xml:space="preserve"><value>Metni geri getir</value></data>
+  <data name="Assistant.Image.ReplacedBy" xml:space="preserve"><value>Yapıştırılan metin görüntülerin yerini aldı: bir soruda ya görüntüler ya da yapıştırılan bir metin olur, ikisi birden olmaz.</value></data>
+  <data name="Assistant.Image.ReplacedBy.Restore" xml:space="preserve"><value>Görüntüleri geri getir</value></data>
+  <data name="Assistant.Image.Model" xml:space="preserve"><value>{model} görüntü okumaz. Görüntüsüz sormak için görüntüleri kaldırın veya Modeller'den modeli değiştirin.</value></data>
+  <data name="Assistant.Image.Missing" xml:space="preserve"><value>{model} modelinin görüntü okuyucusu eksik. Clipper onu modellerle birlikte indirir; ne kadar kaldığını Modeller'de görürsünüz. Bu arada, görüntüsüz sormak için görüntüleri kaldırın.</value></data>
+  <data name="Assistant.Image.Viewer" xml:space="preserve"><value>Görüntü {number}/{total}</value></data>
+  <data name="Assistant.Image.Viewer.Note" xml:space="preserve"><value>← ve → ile görüntüler arasında geçiş yaparsınız. Model her birini bütün olarak görür ve gerektiğinde bir bölümüne yakınlaşır.</value></data>
+  <data name="Assistant.Image.Viewer.Previous" xml:space="preserve"><value>Önceki görüntü</value></data>
+  <data name="Assistant.Image.Viewer.Next" xml:space="preserve"><value>Sonraki görüntü</value></data>
+  <data name="Assistant.Image.NoWeb" xml:space="preserve"><value>Wiki aramaları görüntüsüz yapılır, bu nedenle bu yanıt görüntülerde görünenlere dayanır. Wikilerde arama yapmak için görüntüsüz sorun.</value></data>
+  <data name="Assistant.State.Loading.Images" xml:space="preserve"><value>Model görüntü okumaya hazırlanıyor… {seconds} s</value></data>
+  <data name="Assistant.State.Loading.Images.Note" xml:space="preserve"><value>Yalnızca ilk görüntüde: ardından, modelin belleği boşaltılana kadar hazır kalır.</value></data>
+  <data name="Assistant.Looks.Title.Images" xml:space="preserve"><value>Görüntülere bakıyor</value></data>
+  <data name="Assistant.Looks.Rules.Images" xml:space="preserve"><value>Yalnızca görüntülere ve kılavuza bakar: hiçbir şeyi değiştirmez. Küçük olanları okumak için görüntünün bir bölümüne yakınlaşır.</value></data>
+  <data name="Assistant.Looks.Kind.zoom" xml:space="preserve"><value>Yakınlaşma</value></data>
+  <data name="Assistant.Looks.Zoom.Text" xml:space="preserve"><value>{number}. görüntüye</value></data>
+  <data name="Assistant.Failed.imagesContext" xml:space="preserve"><value>Görüntüler bu bilgisayardaki konuşmaya sığmıyor. Daha az görüntüyle sorun.</value></data>
+  <data name="Error.assistant.not_ready.image.Help" xml:space="preserve"><value>Bu görüntü okunamadı. Başka bir ekran görüntüsü deneyin.</value></data>
+  <data name="Error.assistant.not_ready.images.Help" xml:space="preserve"><value>Bu kadar görüntü, bu bilgisayarda tek bir soru için çok fazla. Bazılarını kaldırın.</value></data>
+  <data name="Error.assistant.not_ready.imageAndText.Help" xml:space="preserve"><value>Bir soruda ya görüntüler ya da yapıştırılan bir metin olur, ikisi birden olmaz.</value></data>
+  <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Bu model görüntü okumaz. Görüntüsüz sormak için görüntüleri kaldırın veya Modeller'den modeli değiştirin.</value></data>
+  <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Bu modelin görüntü okuyucusu eksik. Clipper onu modellerle birlikte indirir: Modeller'e bakın.</value></data>
+  <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Görüntülerden biri artık yok. Yeniden yapıştırın.</value></data>
 </root>
