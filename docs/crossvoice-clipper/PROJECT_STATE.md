@@ -10,17 +10,21 @@ M7.1 to M7.4, M6.1, M6.2, Voces, the Library's order and player, and the wavefor
   Host starts with an empty data folder of its own.
 - **Line ends:** every text the language model gets as instructions has Unix line ends, as Git keeps them and as I4 was measured. The earlier candidates had Windows ones in the
   classifier's and most of the templates'; whether that changes a classification is not measured.
-- **Found trying it (2026-12-23):** the search on the internet does not know what was said before (D272); changed by D297, below.
+- **Found trying it (2026-12-23):** Ctrl + V of a capture does nothing in the Windows client: a WPF text box takes only text, so the image never reached the assistant, and the
+  checks added images without the paste command. Corrected in the code, in no candidate yet: `--images` in `tools/ui-render` now pastes a capture, a browser's image and a copied
+  file with that command (it fails without the correction), in Spanish and English. The search on the internet does not know what was said before (D272); changed by D297, below.
 - **Not checked:** the rest by hand; the Linux build on the Kubuntu PC; D296 with a model.
 
 ## Files removed one by one in Fuentes, and the repeated ones in groups (D299) · in no candidate · 2026-12-23
 
-On `6524db8` with uncommitted work, as Technical Architecture §10 and §39.4 describe. The database's structure does not change.
+In `4d239f9`, as Technical Architecture §10 and §39.4 describe. The database's structure does not change.
 
 - **Implemented and fixture-tested,** both clients, the 30 catalogs (D287; no native reader) and the guide: each file's bin, «⋯» and right click; the selection's actions and «Quitar la
   carpeta entera…» in the folder's «⋯»; «Repetidos» in groups; a file removed from a watched folder stays out.
-- **Checks,** on D297 and D299 together: the Engine suite, 599 passed, none failed and 7 for the other OS. The web client's, 196 of 197: «library order (es)» failed once, and then passed
-  34 times of 34. Its picture shows the approved clip still chosen, which the code explains when the Library is read again before the approval's answer arrives; it comes from D282, not from
+- **Checks,** on D297, D298 and D299 as they are in `4d239f9`, with the pasting of captures: the web client's 199 of 199. The Engine suite, 616 passed, 7 for the other OS and one that failed with another
+  run of the suite on the PC at the same time, «one asked for while the writing stops…», known to be unstable: its part of
+  the suite passed whole when repeated, the check 12 times of 12 alone, and the other run had 617 of 617.
+- **A fault of before, seen once:** the web client's «library order (es)» failed in an earlier run, on D297 and D299 alone, and then passed 34 times of 34. Its picture shows the approved clip still chosen, which the code explains when the Library is read again before the approval's answer arrives; it comes from D282, not from
   this change, and is not corrected. The Windows client is drawn off screen by `tools/ui-render --m74` and `--d235`, its two menus included.
 - **A second read of the code** found four faults, corrected before those checks: with three copies, one that became the one that stays could remain ticked; a folded folder's menu acted on files out
   of sight; the whole folder's question counted composed lines that stay; «Mantener los seleccionados» could mark more files than it said.
@@ -28,7 +32,7 @@ On `6524db8` with uncommitted work, as Technical Architecture §10 and §39.4 de
 
 ## The assistant removes and excludes files by name or by a rule (D298) · in no candidate, corrected after its measurement and measured again, its bars met · 2026-12-23
 
-On `6524db8` with uncommitted work, as Technical Architecture §50 describes. The data formats do not change.
+In `4d239f9`, as Technical Architecture §50 describes. The data formats do not change.
 
 - **Implemented and fixture-tested,** the Engine, both clients, the 30 catalogs (D287; no native reader) and the guide: files of the sources removed, excluded or included again by name or by how their names
   start, end or what they hold; the deletion card with each file's clips and whether a copy of it stays; the composed phrases that go too; no ids in an answer, and what Clipper can do said to the model also when
@@ -68,7 +72,7 @@ On `6524db8` with uncommitted work, as Technical Architecture §50 describes. Th
 
 ## The assistant remembers its whole conversation (D297) · in no candidate, measured, one bar not met · 2026-12-23
 
-On `6524db8` with uncommitted work, as Technical Architecture §49 describes. The data formats do not change, and neither does the screen but for three texts.
+In `4d239f9`, as Technical Architecture §49 describes. The data formats do not change, and neither does the screen but for three texts.
 
 - **Implemented and fixture-tested:** every question's answer is given the whole conversation that fits, also after a change of project, with the project each earlier answer was about; a
   search is told what I wrote and what the earlier searches found, never what was said about my projects; when it does not know the game it asks me, and my reply goes on with the same

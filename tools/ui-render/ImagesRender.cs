@@ -31,6 +31,45 @@ sealed partial class Renderer
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Lazy<byte[]>> SmallCaptures = new();
 
+    /// <summary>The command of Ctrl + V on the box and on a button of the panel, with what a capture, a browser and the Explorer copy. The clipboard is not touched.</summary>
+    async Task PasteAsync(AssistantViewModel assistant, byte[] png)
+    {
+        var box = InPanel<TextBox>("AssistantInput")!;
+        DependencyObject at = box;
+        while (at is not Desktop.Views.AssistantView) at = VisualTreeHelper.GetParent(at);
+        var view = (Desktop.Views.AssistantView)at;
+        var clipboard = view.Copied;
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.StreamSource = new MemoryStream(png);
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.EndInit();
+        async Task Paste(string what, IInputElement target, Action<DataObject> copy)
+        {
+            var data = new DataObject();
+            copy(data);
+            view.Copied = () => data;
+            var can = System.Windows.Input.ApplicationCommands.Paste.CanExecute(null, target);
+            Check(can, $"{what}: nothing can be pasted");
+            if (!can) return;
+            System.Windows.Input.ApplicationCommands.Paste.Execute(null, target);
+            await Until(() => assistant.Images.Count == 1, $"{what}: pasted");
+            assistant.Images[0].RemoveCommand.Execute(null);
+            await Settle(200);
+        }
+        try
+        {
+            await Paste("a capture", box, d => d.SetImage(bitmap));
+            await Paste("a browser's image", box, d => d.SetData("PNG", new MemoryStream(png)));
+            await Paste("a copied file", box, d => d.SetData(DataFormats.FileDrop, new[] { Sheet(Captures[0]) }));
+            var button = InPanel<Button>("AssistantImageButton")!;
+            await Paste("a capture, on a button", button, d => d.SetImage(bitmap));
+            view.Copied = () => new DataObject(DataFormats.UnicodeText, "text");
+            Check(!System.Windows.Input.ApplicationCommands.Paste.CanExecute(null, button), "a text is pasted on a button");
+        }
+        finally { view.Copied = clipboard; }
+    }
+
     async Task ShootImagesAsync(string language, Guid project)
     {
         var es = language == "es";
@@ -58,6 +97,8 @@ sealed partial class Renderer
             png.Save(written);
             return written.ToArray();
         })).Value;
+
+        await PasteAsync(assistant, Capture(0)());
 
         // 251 A: three in the box, numbered, with the question.
         await assistant.AddImagesAsync([Capture(0), Capture(1), Capture(2)]);

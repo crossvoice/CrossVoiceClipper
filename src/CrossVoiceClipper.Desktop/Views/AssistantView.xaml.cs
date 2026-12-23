@@ -35,6 +35,11 @@ public partial class AssistantView : UserControl
             }
             if (e.SourceDataObject.GetData(DataFormats.UnicodeText) is string text && model.Paste(text)) e.CancelCommand();
         });
+        // A text box takes only text: with a capture alone in the clipboard it says that nothing can be pasted, and the handler above is never called.
+        CommandManager.AddPreviewCanExecuteHandler(Question, CanPasteImages);
+        CommandManager.AddPreviewExecutedHandler(Question, PasteImages);
+        // With the keyboard on a button of the panel, as in the browser.
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Paste, PasteImages, CanPasteImages));
         DataContextChanged += (_, _) => Follow(DataContext as AssistantViewModel);
         Loaded += (_, _) =>
         {
@@ -131,6 +136,31 @@ public partial class AssistantView : UserControl
         // Another program holds what was pasted or dropped, or took it back.
         catch (System.Runtime.InteropServices.ExternalException) { }
         return null;
+    }
+
+    /// <summary>What is copied: the clipboard's, or what a check puts here so that it leaves mine alone.</summary>
+    public Func<IDataObject?> Copied { get; set; } = Clipboard.GetDataObject;
+
+    IDataObject? CopiedNow()
+    {
+        try { return Copied(); }
+        // Another program holds the clipboard.
+        catch (System.Runtime.InteropServices.ExternalException) { return null; }
+    }
+
+    void CanPasteImages(object sender, CanExecuteRoutedEventArgs e)
+    {
+        if (e.Command != ApplicationCommands.Paste || _model is null || CopiedNow() is not { } data || !HasImages(data)) return;
+        e.CanExecute = true;
+        e.Handled = true;
+    }
+
+    /// <summary>Ctrl + V, Shift + Insert or the menu's «Paste»: images go to the box's images; anything else is left to the text box.</summary>
+    void PasteImages(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (e.Command != ApplicationCommands.Paste || _model is not { } model || CopiedNow() is not { } data || ImagesIn(data, pasted: true) is not { Count: > 0 } images) return;
+        e.Handled = true;
+        _ = model.AddImagesAsync(images);
     }
 
     static bool HasImages(IDataObject data) => data.GetDataPresent(DataFormats.FileDrop) || data.GetDataPresent("PNG") || data.GetDataPresent(DataFormats.Bitmap);
