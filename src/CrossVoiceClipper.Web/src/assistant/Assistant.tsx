@@ -13,7 +13,7 @@ import { Icon, type IconName } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { Draft } from './Draft';
 import { Looks, looking } from './Looks';
-import { PasteText, Web } from './Web';
+import { PasteText, Sources, Web } from './Web';
 import { MinWidth, PageMinWidth, RailWidth, SideWidth, UsualWidth, assistant, clipMark, linesOf, useAssistant, waiting, type AssistantModel } from './model';
 import { Spoken, Stay, spoken } from './spoken';
 import { Lines, say, span } from './text';
@@ -250,7 +250,8 @@ const Block = spoken(({ model, block, project = true }: { model: AssistantModel;
   if (block.draft) return <Draft model={model} draft={block.draft} />;
   if (block.web) return <Web model={model} web={block.web} />;
   if (block.looks) return <Looks model={model} looks={block.looks} project={project} />;
-  if (block.paste) return <PasteText model={model} />;
+  if (block.paste) return <PasteText model={model} address={block.open ?? null} search={block.search ?? null} />;
+  if (block.sources && block.sources.length > 0) return <Sources pages={block.sources} />;
   return null;
 });
 

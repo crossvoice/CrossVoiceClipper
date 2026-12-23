@@ -91,6 +91,25 @@ D276's bars were not met; I try it by hand there, and it comes out before any pu
   off in a real Clipper.
 - **Limits:** its figures are the model's reading of Clipper's queries, with no check of each sentence; it says more that is not so than D276's bars allow.
 
+## M6.2 beyond Clipper's wikis (D283) · built, not committed, its second run passed · 2026-12-23
+
+On `ad0c41d`, not committed. D283 replaces D272 and D273's network scope: a template's search goes first to the wikis, through their API and Wikidata, then, each time I let it,
+to Steam's guides and other pages, all without keys or accounts; never to a site whose rules refuse a program, one that refuses, or a search engine's page. Technical Architecture
+§40.7 describes it; the audit is [its report](reports/M6.2-WEB-AUDIT-20261223.md).
+
+- **Implemented and fixture-tested**, both clients and both catalogs, the guide in both languages: `wikis()` on Wikidata; any wiki by its host, through its `robots.txt`; the question
+  to go further (233 A); the request limit with the language model in Modelos, 30, 50, 100, 200 or none, and its question at the limit (234 B); each row's source (235 A); a question
+  answered with its pages (236 B); where the lines are, with «Abrir en el navegador» and «Buscar en el navegador». The engine suite passes (546 passed, 7 for the other OS); the web client's wiki
+  spec 6 of 6 (its whole suite, 154, before the last corrections); the Desktop's screens drawn off screen (`tools/ui-render --m62`, `--m1`).
+- **Live-executed** ([report](reports/M6.2-D283-MEASUREMENT-20261223.md)). Run 1 missed three bars: a search engine's front page was read, b03 never tried warcraft.wiki.gg,
+  and c07's question about games was taken as one about my projects. After it: a search's results are never read whatever the host; a `robots.txt` rule refuses its own paths,
+  not the site; «no puede leer» only for a site Clipper cannot read; `wikis()` says that many wikis moved to wiki.gg under another name; and the first request's reason
+  `internet` covers which games or characters have voice lines out there, the first change to M8's first request since M7.4. **Run 2 passes every bar:** set B 9, 9, 9 of 9 and
+  3 of 3, Mordhau a template from Steam's guide of its lines, set C 5 of 6 templates and both questions answered with links it found, nothing read from a search engine or a
+  refusing site; M8's 200 requests 193 right (M7.4: 194 and 192), none newly to the web.
+- **Not checked:** by hand in a real Clipper; the Linux build; whether c04's Steam guide is found by a model that searches with other words; c07's answer says more of some games
+  than the pages it read show.
+
 ## M6.2 · Wiki pages and searches for a template · in no candidate yet · 2026-12-22
 
 On M7.4's tree (`5c8e82d`), rebuilt the way set B measured it (D274) after the first build's run: the model searches and reads the wikis by itself, as Technical Architecture §40

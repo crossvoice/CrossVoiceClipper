@@ -65,15 +65,21 @@ El borrador se guarda: si cierras Clipper, te espera en el asistente. Hay uno a 
 
 ## Una plantilla desde una wiki
 
-Pídele la plantilla de un personaje o de un juego: «hazme una plantilla con las frases de Octane, de Apex Legends». No hace falta que le digas dónde buscar, y también puedes darle la dirección de una página. El asistente busca en las wikis que Clipper puede leer, lee entera la página que tiene las frases y escribe el borrador con las situaciones en que se dicen.
+Pídele la plantilla de un personaje o de un juego: «hazme una plantilla con las frases de Octane, de Apex Legends». No hace falta que le digas dónde buscar, y también puedes darle la dirección de una página. El asistente busca primero en las wikis: mira en Wikidata cuáles son las de ese juego, lee entera la página que tiene las frases y escribe el borrador con las situaciones en que se dicen.
 
-1. Con **Preguntar cada vez** te pregunta una vez para esa plantilla. Pulsa **Buscar**, o **No buscar** y no sale nada.
-2. Luego busca y lee solo. Cada búsqueda y cada página salen en una lista con su wiki, sus palabras o su título y lo que ha devuelto, con una fila más mientras piensa o escribe. **Parar** lo detiene, y no hace borrador.
-3. Sale el borrador de siempre, encima de la lista, y lo revisas y lo creas como el de una lista. Al pie dice de qué páginas viene, con su wiki y su licencia. Las frases del juego no se copian: los ejemplos se escriben nuevos.
+1. Con **Preguntar cada vez** te pregunta una vez antes de buscar. Pulsa **Buscar**, o **No buscar** y no sale nada.
+2. Luego busca y lee solo. Cada petición sale en una lista con una marca de adónde ha ido (**Wiki**, **Steam** o **Web**), sus palabras o su título y lo que ha devuelto, con una fila más mientras piensa o escribe. **Parar** lo detiene, y no hace borrador.
+3. Sale el borrador de siempre, encima de la lista, y lo revisas y lo creas como el de una lista. Al pie dice de qué páginas viene, con su sitio y su licencia. Las frases del juego no se copian: los ejemplos se escriben nuevos.
 
-Clipper solo lee Wikipedia, en español e inglés, y las wikis de wiki.gg. Cada petición lleva solo las palabras de la búsqueda o el título de la página, y el nombre de Clipper con su página; nunca nada de tus proyectos. Hace 30 peticiones como mucho para una plantilla; leer otra parte de una página que ya ha leído no cuenta. Si el modelo pide algo fuera de esas wikis, no sale, y la lista lo dice.
+Si las wikis no tienen sus frases, la lista se para con una pregunta: **Buscar en otras páginas** busca en las guías de Steam del juego y en las páginas que nombran las wikis, y **No, pegaré el texto** acaba ahí. Lo pregunta siempre, también en **Revisión automática**.
 
-Si una wiki no deja que un programa la lea, como las de Fandom, o dice que no, te lo dice y no lo intenta de otra forma: **Abrir en el navegador** te lleva a la página y **Pegar el texto** te deja el cuadro listo para pegarla. Si ninguna página tiene las frases, o tienes internet desactivado, también te ofrece **Pegar el texto**: no se inventa las categorías.
+Lee cualquier wiki, también una que no conoce, si sus normas dejan que un programa la lea, y de cualquier otra página mira antes su robots.txt. Nunca lee Fandom, Reddit ni 101soundboards, cuyas normas no lo permiten, ni las páginas de un buscador. No necesita claves ni cuentas, y no cuesta nada. Cada petición lleva solo las palabras de la búsqueda, el título o la dirección de la página, y el nombre de Clipper con su página; nunca nada de tus proyectos.
+
+Hace 30 peticiones como mucho antes de preguntarte si sigue: **Sigue, 30 más**, o **Escribe con lo leído**. Ese número se cambia en la página **Modelos**, en **Peticiones a internet**: 30, 50, 100, 200 o **Sin límite**. Sin límite no repite una búsqueda y para cuando busca casi lo mismo una y otra vez; **Parar** lo detiene siempre. Leer otra parte de una página que ya ha leído no cuenta.
+
+Si una página no deja que un programa la lea, o dice que no, te lo dice y no lo intenta de otra forma: **Abrir en el navegador** te lleva a ella y **Pegar el texto** te deja el cuadro listo para pegarla. Si las frases están en una wiki que Clipper no puede leer, te dice cuál y **Abrir en el navegador** te lleva a su búsqueda. Si no las encuentra en ningún sitio, **Buscar en el navegador** abre tu navegador con la búsqueda ya escrita, para que elijas tú la página. Con internet desactivado te ofrece **Pegar el texto**. No se inventa las categorías.
+
+También puedes preguntarle qué hay en las wikis: «¿qué juegos tienen líneas de voz que podamos utilizar?». Te responde con lo que ha encontrado, con enlaces a sus páginas, y te ofrece hacer la plantilla de uno.
 
 ## Fuentes repetidas
 
@@ -97,13 +103,13 @@ El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clip
 
 Si pegas un texto con lo que le pides, te pregunta siempre, aunque esté en **Revisión automática**: lo que diga ese texto no lo has escrito tú.
 
-Debajo, en el mismo menú, está **Internet, para buscar en wikis**, que se elige aparte:
+Debajo, en el mismo menú, está **Internet, para buscar en wikis y páginas**, que se elige aparte:
 
 | Opción | Qué hace |
 | --- | --- |
 | **Desactivado** | Nada sale de tu equipo: para una plantilla, pegas el texto |
-| **Preguntar cada vez** | Te pregunta una vez para cada plantilla antes de buscar. Es la opción inicial |
-| **Revisión automática** | Busca sin preguntar, con las reglas de Clipper, y acaba con el borrador: la siguiente plantilla vuelve a preguntar. Mientras dura, una etiqueta azul lo dice junto al botón de la mano |
+| **Preguntar cada vez** | Te pregunta una vez antes de buscar. Es la opción inicial |
+| **Revisión automática** | Busca sin preguntar, con las reglas de Clipper, y acaba con el borrador: la siguiente plantilla vuelve a preguntar. Antes de ir más allá de las wikis, o de pasar del límite de peticiones, pregunta igual. Mientras dura, una etiqueta azul lo dice junto al botón de la mano |
 
 Depende también del modelo de lenguaje que uses:
 
@@ -113,7 +119,7 @@ Depende también del modelo de lenguaje que uses:
 
 ## Lo que no hace
 
-- No busca en internet más que para una plantilla, y solo en las wikis que Clipper puede leer.
+- No busca en internet más que para una plantilla o una pregunta sobre frases, y solo donde las normas de cada sitio dejan leer a un programa. Nunca lee las páginas de un buscador.
 - Cortar y unir clips, la portada, duplicar un proyecto o pedir frases al Compositor se hacen a mano. Te lo dice y te abre la página.
 
 *[English](The-assistant)*

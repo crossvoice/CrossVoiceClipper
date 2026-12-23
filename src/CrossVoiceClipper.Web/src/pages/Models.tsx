@@ -14,7 +14,7 @@ import { t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { BusyBar, ModelNote, ModelsBanner, RemoveModelDialog, ToneBar, toneColor } from '../models/parts';
 import {
-  activateLlm, chooseExtraMemory, chooseGpu, importLlm, loadLlm, refreshModels, releaseLlm, retryModels, startModelsIfNeeded, useModels, type Report,
+  activateLlm, chooseExtraMemory, chooseGpu, chooseWebRequests, importLlm, loadLlm, refreshModels, releaseLlm, retryModels, startModelsIfNeeded, useModels, type Report,
 } from '../models/state';
 import { modelsView, type CardView, type ModelsView, type RowView, type StripView } from '../models/view';
 
@@ -178,6 +178,25 @@ function ActiveStrip({ view, strip, report }: { view: ModelsView; strip: StripVi
               ))}
             </div>
             <div className="small muted" style={{ textAlign: 'right', marginTop: 6 }} data-testid="ExtraMemoryNote">{view.extraMemory.note}</div>
+          </div>
+        </div>
+      )}
+      {/* D283 (234 B): the assistant's requests to the internet for a search, with the model's other options. */}
+      {view.webRequests && (
+        <div className="md-strip-extra" data-testid="WebRequests">
+          <Icon name="globe" size={20} color="var(--accent)" />
+          <div className="md-strip-extra-text">
+            <div className="strong">{t('Models.WebRequests.Title')}</div>
+            <div className="small secondary" style={{ marginTop: 3 }}>{t('Models.WebRequests.Text')}</div>
+          </div>
+          <div>
+            <div className="scale" role="radiogroup" aria-label={t('Models.WebRequests.Title')} data-testid="WebRequestsSteps">
+              {view.webRequests.steps.map(s => (
+                <button type="button" key={s.requests} role="radio" aria-checked={s.chosen} className={s.chosen ? 'on' : ''} data-testid={'WebRequests_' + s.requests}
+                  onClick={() => { void chooseWebRequests(s.requests, report); }}>{s.label}</button>
+              ))}
+            </div>
+            <div className="small muted" style={{ textAlign: 'right', marginTop: 6 }} data-testid="WebRequestsNote">{view.webRequests.note}</div>
           </div>
         </div>
       )}

@@ -46,6 +46,9 @@ export interface AssistantBlockDto {
   web: AssistantWebDto | null;
   paste: boolean;
   looks: AssistantLooksDto | null;
+  open: string | null;
+  search: string | null;
+  sources: AssistantDraftPageDto[] | null;
 }
 
 export interface AssistantCardDto {
@@ -346,11 +349,16 @@ export interface AssistantWebDto {
   used: number;
   mostRequests: number;
   requests: AssistantWebRequestDto[];
+  widen: boolean;
+  more: boolean;
+  level: number;
+  next: number;
 }
 
 export const AssistantWebKinds = {
   Search: "search",
   Page: "page",
+  Card: "card",
 } as const;
 
 export interface AssistantWebRequestDto {
@@ -363,7 +371,14 @@ export interface AssistantWebRequestDto {
   state: AssistantWebState;
   note: AssistantTextDto | null;
   address: string | null;
+  source: string;
 }
+
+export const AssistantWebSources = {
+  Wiki: "wiki",
+  Steam: "steam",
+  Web: "web",
+} as const;
 
 export type AssistantWebState = "Going" | "Read" | "Refused" | "Missing" | "Failed" | "Stopped";
 
@@ -1532,6 +1547,14 @@ export type LlmRuntimeState = "NotLoaded" | "Loading" | "Loaded" | "Failed";
 
 export type LlmSource = "Recommended" | "Imported";
 
+export const LlmWebRequests = {
+  Default: 30,
+} as const;
+
+export interface LlmWebRequestsRequest {
+  requests: number;
+}
+
 export const MediaExtensionsVideo = ["mp4","mkv","avi","mov","webm","m4v","wmv","flv","ts","mts","m2ts","mpg","mpeg","3gp","ogv"] as const;
 
 export const MediaExtensionsAudio = ["mp3","wav","flac","m4a","aac","ogg","oga","opus","wma","aif","aiff","mka","ac3","eac3"] as const;
@@ -1596,6 +1619,8 @@ export interface ModelsDto {
   offerRecommended: boolean;
   extraMemoryMib: number;
   extraMemoryChoicesMib: number[] | null;
+  webRequests: number;
+  webRequestsChoices: number[] | null;
 }
 
 export interface MomentPhrasesDto {

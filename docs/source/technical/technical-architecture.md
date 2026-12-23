@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.75"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282)"
+version: "0.76"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283)"
 date: "2026-11-18"
 ---
 
@@ -2627,7 +2627,7 @@ projects. The panel is that of sheets 199, 205 B and 206. No data format changes
 
 All under one turn of the model (`IAssistantModel.EnterAsync`), so the extraction does not get in between:
 
-1. **The first, M8's (§36.2),** byte by byte. It is streamed and stops being read once it has decided a topic or a reason. A command goes to its card, and there is nothing else.
+1. **The first, M8's (§36.2),** byte by byte but for the words of its reason `internet` (D283, §40.7). It is streamed and stops being read once it has decided a topic or a reason. A command goes to its card, and there is nothing else.
 2. **The pick** of sections, at temperature 0 with a grammar of numbers.
 3. **The answer** (`AssistantChat`), without a grammar: temperature 0.3, thinking off, at most 1,100 tokens (650 in a context of 4,096).
 
@@ -2682,7 +2682,7 @@ What M6.1 adds to the assistant (§36, §37; D255, D267), from its [audit](../..
 
 - **It goes apart from the question.** What is pasted with five lines or more, or does not fit in a question, becomes `AssistantAskRequest.Pasted`, up to 12,000 characters (`DraftRules.SourceMaxChars`), and the box
   shows it as «Texto pegado · N líneas» with «Ver». What I write keeps its 1,200.
-- **The first request (§36.2) keeps its instructions, byte by byte.** It is told the question and the start of the text inside the same 1,200 characters. When it answers `pasted list`, which until now
+- **The first request (§36.2) keeps its instructions, byte by byte** (D283 later changed only the words of its reason `internet`, §40.7). It is told the question and the start of the text inside the same 1,200 characters. When it answers `pasted list`, which until now
   was a reason to say no, the list is read (`ListAsync`). The permission of the actions does not count: nothing outside the draft changes until I press «Crear plantilla».
 - **A pasted text is not something I wrote.** When a question that brings one is taken for an action, the action waits on its card, also with «Revisión automática».
 
@@ -2833,7 +2833,7 @@ From the [audit](../../crossvoice-clipper/reports/M6.2-AUDIT-20261222.md), the [
 
 ### 40.2 The route
 
-The first request is M8's, byte by byte (§36.2). A message it answers `CANNOT internet` or `CANNOT pasted list`, without a pasted text, goes to the wikis when its words say so
+The first request is M8's (§36.2), byte by byte but for the words of its reason `internet` (D283, §40.7). A message it answers `CANNOT internet` or `CANNOT pasted list`, without a pasted text, goes to the wikis when its words say so
 (`AssistantWebWords`): with `internet`, a template, its lines or a wiki, or a page's address; with `pasted list`, a wiki or the web named, or someone's lines asked for with no list in the
 message (D274: three lines or more, or three items or more in a line, are a list, and make the template as M6.1). M8's 244 requests are checked: only the four about a wiki or a template's
 lines on the web go there. The weather, a download or a list keep their answer. With the internet `off`, a template of someone's lines gets «Pegar el texto», never a draft the model makes
@@ -2846,14 +2846,19 @@ draft already there, it is shown, as for a list.
   8,192 tokens to think and write (`IAssistantModel.ToolsAsync`); each under a turn of the model of its own, outside the question's turn, so a question goes in between. At most 30 steps,
   and one more without thinking when a step ends at its limit with nothing written or with a call cut off, or with a call llama-server cannot read.
 - **What it is told** (`WebTools.Start`): the instructions of the trial, written on set A and kept by their hash before set B was read, with Clipper's wikis and what each holds, and «any other
-  wiki of wiki.gg»; and my message alone, with the language of the names and definitions. Never the project, the conversation or Clipper's facts.
+  wiki of wiki.gg» by its host «<game>.wiki.gg» (D283: no real wiki as the example, which the model copied); and my message alone, with the language of the names and definitions.
+  Never the project, the conversation or Clipper's facts.
 - **Two tools:** `search(wiki, words)`, up to ten pages with a snippet each; `read(wiki, title, part)`, a page's source text without comments, references, galleries and files
   (`WebTools.Cleaned`), in parts of 12,000 characters, with its title and licence. A page is read once: its other parts come from what Clipper kept and are not requests. The same call
   twice gets «you already did exactly this», unless its result has left the conversation.
 - **Clipper's rules** (`ToolAsync`): a wiki is an id or a host of Clipper's list, or any wiki of wiki.gg (`WikiAddresses.Site`); anything else is never sent, its row says so
   (`Assistant.Web.NotListed.Model`) and the model is told. A site that refused is not asked again for that template. Searches of 80 characters at most. At most 30 requests a template
   (D274); then its tools are taken away and it answers with what it read. Nothing asks me after the template's one question.
-- **Its answer** (`WebTools.ReadResult`): `{"name", "categories": [{"name", "definition"}], "pages"}`, or `{"nothing"}`. Nothing, categories with no page read (the model's own idea,
+- **Its answer** (`WebTools.ReadResult`): `{"name", "categories": [{"name", "definition"}], "pages"}`, or `{"nothing", "where"}`. `where` (D283) is the address of a page or wiki
+  with the lines that the tools cannot read: only the address itself is taken, https, a name on the internet with no port or password, not the local network, at most 300 characters
+  (`WikiAddresses.Elsewhere`), and only on a site Clipper does not read; the answer says where (`Assistant.Web.Elsewhere`) with «Abrir en el navegador» beside «Pegar el texto»
+  (`AssistantBlockDto.Open`), which opens a wiki's page as that wiki's search for its title (`WikiAddresses.Opened`), so a guessed title is never a page that is not there. Nothing is
+  sent to that site. Nothing, categories with no page read (the model's own idea,
   not a template from a wiki), an answer that is not that JSON, or the model failing, end with «Pegar el texto» (`Assistant.Web.Nothing`, `Assistant.Web.Unread`). An argument that is
   not text is refused to the model, not to me.
 - **The context:** what was read first leaves the conversation first when it outgrows the model's context (about three characters of text a token, counted on the text, not on its
@@ -2889,12 +2894,52 @@ draft already there, it is shown, as for a list.
   a line that says what to do.
 - **Both clients** draw the question, 221 A, 220, the internet's part of the menu (198) and its chip while it is automatic: `src/assistant/Web.tsx` and `AssistantWeb*` in the Desktop.
 
-### 40.7 Codes and tests
+### 40.7 Beyond Clipper's wikis (D283; 233 A, 234 B, 235 A, 236 B)
+
+From the [audit](../../crossvoice-clipper/reports/M6.2-WEB-AUDIT-20261223.md) and the [mockups](../../design/m62-web-20261223/README.md). No key, account or charge.
+
+- **Level 1, the wikis,** within the template's permission: a tool `wikis(game)` asks Wikidata (`wbsearchentities`, then the item's statements: two requests) for a game's
+  wikis (Fandom's `P4073` and Gamepedia's `P6867`, now Fandom's; wiki.gg's `P11994`), its Steam application (`P1733`) and its website, and tells the model which ones Clipper
+  may read. `search` and `read` take, besides an id of the list or a host of wiki.gg, any other wiki by its host (`FindWikiAsync`): its `robots.txt` must let a program read
+  `/api.php` or `/w/api.php` (not for the hosts whose API rules govern: Wikimedia's, wiki.gg's, Miraheze's), and one `meta=siteinfo` finds it there; once per template.
+- **Never asked** (`WebSources.Never`): the hosts whose rules refuse a program (Fandom, Reddit, 101soundboards, Weird Gloop's wikis, the Team Fortress Wiki, Liquipedia, UESP,
+  Bulbapedia) and search engines' pages: by name, a host named `search.…` or with `searx` in it, and any address that is a search's results, a path part `search` or a `q`,
+  `query` or `search` in its query (`WebSources.NeverPage`). Their row says why, nothing goes, and the model is told to say where the lines are. A refusal of any other site
+  (401, 402, 403, 429, `cf-mitigated`, a page that asks to prove a person reads) is final for the template, as in §40.4; a `robots.txt` rule refuses its own paths only.
+  «No puede leer» is said of a site never asked, one that refused, or, before going further, one that is not a wiki Clipper found; after it, a page it could read is not one.
+- **Going further asks** (233 A): when the model ends with nothing in the wikis, the loop stops and the list asks «¿Busco en las guías de Steam y otras páginas?», in every
+  mode (`AssistantWebDto.Widen`, `POST …/web/{web}/widen` or `…/keep`). «No, pegaré el texto» ends with what the wikis gave. With «Buscar en otras páginas» the model learns that it
+  may go further and gets two more tools: `steam(game, words)`, the store's search for the application when Wikidata gave none (`/api/storesearch`) and the Community's guide
+  search (`/app/{id}/guides/?searchText=`), each with its address; and `page(address, part)`, any https page, its `robots.txt` read first (RFC 9309, for Clipper's group or `*`;
+  4xx none, 5xx or no answer all refused; `Content-Signal: ai-input=no` refuses too), as text (`WebSources.Text`: no script, style, frame, drawing, form, navigation or hidden
+  text; blocks as lines), in parts of 12,000 characters as a wiki's page. Clipper follows no link of a page by itself.
+- **The limit** (234 B): `assistant_web_requests` in the application's settings, 30 by default, 30, 50, 100, 200 or 0 (none), with the language model in Modelos
+  (`ModelsDto.WebRequests`, `POST /api/models/web-requests`). Every request counts, a `robots.txt` and a wiki's `siteinfo` with the request that needed them; one refused before
+  its own went counts only what went. At the limit the loop stops and asks «He hecho N peticiones sin terminar. ¿Sigo?» (`More`, with `Next`): «Sigue» allows as many again
+  (none: no limit), «Escribe con lo leído» takes its tools away. The model's steps are the requests plus ten. With no limit: nearly the same look (its tool, site and words
+  without case, accents, order or repeats) more than three times is told to answer and, the second time, its tools are taken away (M7.3); three steps in a row that send
+  nothing new end it too; «Parar» always.
+- **While it waits** for either press, nothing runs: the model's conversation and Clipper's counts are kept with the template (`WebLoop`), the model is not held, and the press
+  starts the loop again from there. «Parar», the internet switched off or the conversation forgotten ends it.
+- **A question** gets a third way to end, `{"answer", "pages"}` (236 B): the answer as the model's words, and its pages, only those Clipper's own requests read or found, as
+  links (`AssistantBlockDto.Sources`).
+- **The first request's reason `internet`** reads «it needs the web: search, read a wiki or a page, or which games or characters have voice lines out there»: with no project open,
+  «¿qué juegos tienen líneas de voz que podamos utilizar?» had been answered from the projects. As the first request moves with any change in what it reads (M7.4), M8's 200
+  requests were measured again with it ([report](../../crossvoice-clipper/reports/M6.2-D283-MEASUREMENT-20261223.md), run 2): 193 right, none to the web that was not before.
+- **`wikis()` with no wiki of wiki.gg named** says that many moved there from Fandom and Gamepedia under another name (`WebSources.Told`): for World of Warcraft Wikidata names
+  only Fandom's wikis, and the one Clipper can read is warcraft.wiki.gg.
+- **The rows** (235 A) carry where each went, `AssistantWebRequestDto.Source`: `wiki` (Wikidata's card among them), `steam` or `web`; a card is `Kind` `card`. The list's title
+  says «Búsqueda en internet» once beyond the wikis; the meter shows no bar with no limit.
+- **The end with nothing** offers, besides «Pegar el texto» and where the lines seem to be, «Buscar en el navegador» (`AssistantBlockDto.Search`): DuckDuckGo with the words the
+  model gave for my own search, or its first search's, opened by my browser, never read by Clipper.
+- **The draft's foot** keeps a page of Steam or the web with its site and no licence of a wiki.
+
+### 40.8 Codes and tests
 
 - **Tests.** `WikiTests` (what a tool gives the model, the addresses, the words of the route against M8's requests, the client against a fake wiki: user agent, gzip, refusals, redirects,
   the PC itself, http, size and time) and `AssistantTests.RegisterWeb` with a fake model that calls the tools (the modes, one question, a page in parts, a step asked again without
   thinking, Clipper's rules and the 30 requests, automatic and «Parar», the internet off, nothing of a project, an order hidden in a page, the route without a list, an answer not read,
-  the diagnostics). The web's `assistant-wiki.spec.ts` against the «wiki» scenario, and `tools/ui-render --m62`.
+  the diagnostics), and `BeyondTests` with `AssistantTests.RegisterBeyond` for D283 (the hosts never asked, `robots.txt`, a page as text, Wikidata and Steam against the fake server, going further with my press, the limit and its question, no limit's guard, a question's answer). The web's `assistant-wiki.spec.ts` against the «wiki» scenario, and `tools/ui-render --m62` (and `--m1` for 234 B).
 - **Measurement.** `--live-web` asks the real model for each request of a set against the real wikis (`research/m62-wikis`); `research/m62-wikis/trial.py` is the trial outside the
   program that set B measured.
 
@@ -2907,7 +2952,7 @@ set E ([report](../../crossvoice-clipper/reports/M7.3-ENGINE-20261222.md)); it d
 
 ### 41.1 The route
 
-The first request is M8's, byte by byte (§36.2). An action still goes to its card, a pasted list to its draft (§38), a wiki to its searches (§40) and an order about repeated files to Clipper's
+The first request is M8's (§36.2), byte by byte but for the words of its reason `internet` (D283, §40.7). An action still goes to its card, a pasted list to its draft (§38), a wiki to its searches (§40) and an order about repeated files to Clipper's
 card (§39). Any other question goes to M7.3's loop when the model converses and its context is 32,768 tokens or more (`LooksFor`); with a smaller context it is answered as M7.1 does
 (§37.3), and a model that does not converse as M8 does. The loop runs inside the question's own turn of the model, so the extraction does not get in between.
 

@@ -24,7 +24,7 @@ El audio, las transcripciones, los perfiles de voz y los clips nunca salen de é
 - una comprobación anónima de si hay una versión nueva en GitHub, una vez en cada inicio;
 - los enlaces de YouTube o Twitch que añades tú, que descarga a tu equipo;
 - la actualización de la herramienta que descarga esos enlaces (yt-dlp): solo cuando usas un enlace, y una vez al día como mucho, o una por hora si un enlace falla;
-- las páginas y búsquedas en wikis para una [plantilla del asistente](El-asistente#una-plantilla-desde-una-wiki), con el permiso de **Internet, para buscar en wikis** que elijas: solo a Wikipedia y a las wikis de wiki.gg, con las palabras de la búsqueda o el título de la página y nada de tus proyectos.
+- las páginas y búsquedas para una [plantilla del asistente](El-asistente#una-plantilla-desde-una-wiki) o una pregunta sobre frases, con el permiso de **Internet, para buscar en wikis y páginas** que elijas: primero en wikis, y en las guías de Steam y otras páginas solo si se lo dejas; nunca en sitios cuyas normas no dejan leer a un programa, sin claves ni cuentas, con las palabras de la búsqueda, el título o la dirección de la página y nada de tus proyectos.
 
 El modelo de lenguaje que clasifica los clips, propone frases y mueve [el asistente](El-asistente) funciona en tu equipo: lo que le escribes no sale de él.
 

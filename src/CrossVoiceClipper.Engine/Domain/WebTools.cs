@@ -8,18 +8,24 @@ namespace CrossVoiceClipper.Engine.Domain;
 /// <summary>A category the model wrote from the pages it read: its name and what is said in it.</summary>
 internal sealed record WebCategory(string Name, string Definition);
 
-/// <summary>How the model ended a template's searches: a template with the pages it comes from, or nothing, with its reason.</summary>
-internal sealed record WebResult(string? Name, IReadOnlyList<WebCategory> Categories, IReadOnlyList<string> Pages, string? Nothing);
+/// <summary>How the model ended a template's searches: a template with the pages it comes from, or nothing, with its reason.
+/// <see cref="Where"/>: with nothing, the address the model gives of a page or wiki with the lines that its tools cannot read, for me to open and paste (D283);
+/// <see cref="Search"/>, a few words for my own search in my browser. <see cref="Answer"/>: a question's answer, from what it read, with its <see cref="Pages"/> (236 B).</summary>
+internal sealed record WebResult(string? Name, IReadOnlyList<WebCategory> Categories, IReadOnlyList<string> Pages, string? Nothing, string? Where = null, string? Answer = null,
+    string? Search = null);
 
 /// <summary>M6.2 (D274; Technical Architecture §40): the model searches and reads the wikis by itself, with two tools, and writes the template from the situations it read, as
 /// set B measured it (reports/M6.2-TOOLS-20261222.md). Its instructions are the trial's, written on set A and kept by their hash before set B was read. Only my message goes
 /// to the model, never the project, the conversation or Clipper's facts; only the words it writes and the pages' names go to the wikis, and Clipper's rules hold every request.</summary>
 internal static partial class WebTools
 {
-    /// <summary>Requests to wikis for a template (D274); the parts of a page already read are not requests.</summary>
-    public const int MostRequests = 30;
-    /// <summary>The model's steps for a template, each one a request to it.</summary>
-    public const int MostSteps = 30;
+    /// <summary>Requests to the internet for a template, by default (D274); D283 makes it a setting of the language model (<see cref="LlmWebRequests"/>), and asks when it is
+    /// reached. The parts of a page already read are not requests.</summary>
+    public const int MostRequests = LlmWebRequests.Default;
+    /// <summary>The model's steps beyond the requests allowed: a step may send nothing new.</summary>
+    public const int MoreSteps = 10;
+    /// <summary>With no limit: nearly the same look more than this many times is told to answer (M7.3's guard), and steps in a row that send nothing new.</summary>
+    public const int CirclingAfter = 3, IdleSteps = 3;
     public const int WordsMaxChars = 80;
     /// <summary>A page's text comes in parts of this many characters.</summary>
     public const int PartChars = 12_000;
@@ -30,13 +36,14 @@ internal static partial class WebTools
     /// <summary>The most kept of the pages read, as the draft's source text: what the examples are checked against.</summary>
     public const int SourceMaxChars = 400_000;
 
-    public const string Search = "search", Read = "read";
+    public const string Search = "search", Read = "read", Wikis = "wikis", Steam = "steam", Page = "page";
 
     const string SystemText = """
         You make templates for CrossVoice Clipper, an app that cuts a character's lines out of videos and sorts them into categories.
         A template is a list of categories: the situations in which a character speaks (or a sound is heard), each with a one-sentence definition
         of what is said in it. The user asks for a template of a game's or a character's lines. Find, on the wikis below, a page that lists those
-        lines grouped by situation; read it; and write the template from it.
+        lines grouped by situation; read it; and write the template from it. To know which are a game's wikis, call wikis(game) first: Wikidata
+        names them, and says which ones Clipper may read.
 
         - One category for each situation under which the page lists lines; join very small ones; leave out what is not lines (trivia, gallery,
           history, patch notes, cosmetics, lore). At most 40 categories.
@@ -44,27 +51,38 @@ internal static partial class WebTools
           Never copy more than five words in a row of a line.
         - Names and definitions in the language of the user's message.
         - Never write a category you did not read on a page. If no page of these wikis lists the lines, say so: the user will paste a text.
+          When you know they are on a wiki you cannot read, give its page's address too: the user will open it and paste its text.
         - Search with few words: a character's name with «voice lines» or «quotes». A page's text is the wiki's source (wikitext): lines are often
           in list items, in tables, or in templates such as {{Quote|…}} on lines of their own. A long page comes in parts: read the rest with part=2, 3…
         - For a group of characters («the survivors», «the bosses»), the lines may be on each one's own page: read several of them and make the
           categories from the situations they share.
         - Never repeat a search: change its words, or another wiki. When several searches find no page with the lines, they are not there: say so.
+        - If the user asks a question rather than for a template (which games have lines, whether a wiki has someone's lines…), answer it from
+          what you found, without a template.
 
         Wikis you can search and read:
         WIKIS
 
         When you have read enough, answer with only this JSON, nothing else:
         {"name": "the template's name", "categories": [{"name": "…", "definition": "…"}], "pages": ["wiki: page title", …]}
-        or, when no page has the lines: {"nothing": "what you found, in one sentence"}
+        or, when no page has the lines: {"nothing": "what you found, in one sentence", "where": "https://… (only when you know the wiki that has them)",
+        "search": "a few words the user can search for in their own browser"}
+        or, for a question: {"answer": "a few sentences in the user's language, naming what you found, and offering to make a template of one",
+        "pages": ["wiki: page title", …]}
         """;
 
-    const string AnyWikiGg = "- any other wiki of wiki.gg, by its host, as «terraria.wiki.gg»; an unknown one answers that it does not exist.";
+    const string AnyWiki = "- any other wiki, by its host: «<game>.wiki.gg», a wiki's own host, or one that wikis() names; one whose rules refuse a program, or that does not exist, says so.";
+
+    /// <summary>D283: what the model is told when I let it go beyond the wikis, with its two more tools.</summary>
+    public const string WidenText = "(The user lets you look beyond the wikis now. Two more tools: steam(game, words) searches the Steam Community's guides of a game; "
+        + "page(address, part) reads any page by its https address, as text, in parts. A guide that lists the lines grouped by situation is as good as a wiki's page. "
+        + "Sites whose rules refuse a program, as Fandom and Reddit, are never read.)";
 
     public const string NowText = "(No more looking: answer now, only the JSON, with what you read.)";
 
     /// <summary>The instructions, with Clipper's wikis and what each is about.</summary>
-    public static string System(IReadOnlyList<WikiSite> sites, bool anyWikiGg) =>
-        SystemText.Replace("WIKIS", string.Join('\n', sites.Select(s => $"- {s.Id}: {s.Name}: {s.About}")) + (anyWikiGg ? "\n" + AnyWikiGg : ""), StringComparison.Ordinal);
+    public static string System(IReadOnlyList<WikiSite> sites, bool anyWiki) =>
+        SystemText.Replace("WIKIS", string.Join('\n', sites.Select(s => $"- {s.Id}: {s.Name}: {s.About}")) + (anyWiki ? "\n" + AnyWiki : ""), StringComparison.Ordinal);
 
     static JsonObject Function(string name, string description, JsonObject properties, params string[] required) => new()
     {
@@ -76,26 +94,58 @@ internal static partial class WebTools
         },
     };
 
-    /// <summary>The two tools: a search, and a page read in parts.</summary>
-    public static JsonArray Tools()
+    /// <summary>The tools: a game's wikis, a wiki's search and a page read in parts; beyond the wikis (D283), Steam's guides and any page.</summary>
+    public static JsonArray Tools(bool beyond = false)
     {
-        JsonObject Wiki() => new() { ["type"] = "string", ["description"] = "A wiki's id from the list, or a wiki.gg host as «terraria.wiki.gg»" };
-        return
+        JsonObject Wiki() => new() { ["type"] = "string", ["description"] = "A wiki's id from the list, or a wiki's host («<game>.wiki.gg», or one that wikis() names)" };
+        JsonObject Part() => new() { ["type"] = "integer", ["description"] = "1 for the start, then 2, 3…" };
+        JsonObject Text(string? description = null) => description is null ? new() { ["type"] = "string" } : new() { ["type"] = "string", ["description"] = description };
+        JsonArray tools =
         [
-            Function(Search, "Search one wiki; up to 10 pages with a snippet each.", new JsonObject { ["wiki"] = Wiki(), ["words"] = new JsonObject { ["type"] = "string", ["description"] = "a few words" } }, "wiki", "words"),
-            Function(Read, "Read one page of a wiki: its source text, in parts of 12,000 characters.",
-                new JsonObject { ["wiki"] = Wiki(), ["title"] = new JsonObject { ["type"] = "string" }, ["part"] = new JsonObject { ["type"] = "integer", ["description"] = "1 for the start, then 2, 3…" } }, "wiki", "title"),
+            Function(Wikis, "Which are a game's wikis, as Wikidata names them, and which ones Clipper may read; and its Steam application.", new JsonObject { ["game"] = Text("the game's name") }, "game"),
+            Function(Search, "Search one wiki; up to 10 pages with a snippet each.", new JsonObject { ["wiki"] = Wiki(), ["words"] = Text("a few words") }, "wiki", "words"),
+            Function(Read, "Read one page of a wiki: its source text, in parts of 12,000 characters.", new JsonObject { ["wiki"] = Wiki(), ["title"] = Text(), ["part"] = Part() }, "wiki", "title"),
         ];
+        if (beyond)
+        {
+            tools.Add(Function(Steam, "Search the Steam Community's guides of a game; up to 10 guides, each with its address.",
+                new JsonObject { ["game"] = Text("the game's name"), ["words"] = Text("a few words, as «voice lines»") }, "game", "words"));
+            tools.Add(Function(Page, "Read any page by its https address, as text, in parts of 12,000 characters.", new JsonObject { ["address"] = Text("https://…"), ["part"] = Part() }, "address"));
+        }
+        return tools;
     }
 
     /// <summary>The conversation's start: the instructions and my message alone, with the language its names and definitions are written in.</summary>
-    public static List<JsonObject> Start(string message, string language, IReadOnlyList<WikiSite> sites, bool anyWikiGg) =>
+    public static List<JsonObject> Start(string message, string language, IReadOnlyList<WikiSite> sites, bool anyWiki) =>
     [
-        new() { ["role"] = "system", ["content"] = System(sites, anyWikiGg) },
+        new() { ["role"] = "system", ["content"] = System(sites, anyWiki) },
         new() { ["role"] = "user", ["content"] = $"{message}\n\n(NAMES AND DEFINITIONS IN {(language == Languages.Spanish ? "SPANISH (español, de tú)" : "ENGLISH")}.)" },
     ];
 
     public static JsonObject Now() => ToolConversation.Now(NowText);
+
+    /// <summary>What makes two looks nearly the same (M7.3's guard): the tool, its site, and its words without case, accents, order or repeats.</summary>
+    public static string Shape(string name, string arguments)
+    {
+        var args = ToolConversation.Arguments(arguments);
+        var site = ToolConversation.Text(args?["wiki"]) ?? ToolConversation.Text(args?["game"]) ?? "";
+        var words = ToolConversation.Text(args?["words"]) ?? ToolConversation.Text(args?["title"]) ?? ToolConversation.Text(args?["address"]) ?? "";
+        var key = AssistantLanguage.Key(words);
+        // Each part of a page is a look of its own.
+        var part = args?["part"] is JsonValue p && p.TryGetValue<int>(out var n) ? n : 1;
+        return name + "\n" + site.Trim().ToLowerInvariant() + "\n" + string.Join(' ', key.Split(' ', StringSplitOptions.RemoveEmptyEntries).Distinct().Order(StringComparer.Ordinal)) + "\n" + part;
+    }
+
+    /// <summary>D283: I let it go beyond the wikis; it goes on from what it read.</summary>
+    public static JsonObject Widened() => ToolConversation.Now(WidenText);
+
+    /// <summary>What a call refused only for now begins with: at the limit, or a tool not given yet. Once I let it, the same call can be made again.</summary>
+    public const string NotNow = "Not now: ";
+
+    public const string ResumeText = "(The user lets you make more requests: go on with what you were doing, or answer with what you read.)";
+
+    /// <summary>D283: «Sigue» at the limit.</summary>
+    public static JsonObject Resumed() => ToolConversation.Now(ResumeText);
 
     /// <summary>The model's answer, when it is the JSON asked for: a template with at least one category, or nothing with its reason.</summary>
     public static WebResult? ReadResult(string content)
@@ -108,14 +158,17 @@ internal static partial class WebTools
         try
         {
             if (JsonNode.Parse(text[start..(end + 1)]) is not JsonObject json) return null;
+            var pages = json["pages"] is JsonArray named ? named.Select(p => p is JsonValue v && v.TryGetValue<string>(out var s) ? s.Trim() : "").Where(s => s.Length > 0).ToList() : [];
+            if (json["answer"] is JsonValue said && said.TryGetValue<string>(out var answer) && answer.Trim().Length > 0)
+                return new WebResult(null, [], pages, null, Answer: answer.Trim());
             if (json["nothing"] is JsonValue nothing && nothing.TryGetValue<string>(out var why))
-                return new WebResult(null, [], [], why.Trim().Length > 0 ? why.Trim() : "-");
+                return new WebResult(null, [], [], why.Trim().Length > 0 ? why.Trim() : "-", WikiAddresses.Elsewhere(ToolConversation.Text(json["where"])),
+                    Search: ToolConversation.Text(json["search"]) is { } words && words.Trim().Length is > 0 and <= WordsMaxChars ? words.Trim() : null);
             if (json["categories"] is not JsonArray items) return null;
             var categories = items.OfType<JsonObject>()
                 .Select(c => new WebCategory(((string?)c["name"] ?? "").Trim(), ((string?)c["definition"] ?? "").Trim()))
                 .Where(c => c.Name.Length > 0).ToList();
             if (categories.Count == 0) return null;
-            var pages = json["pages"] is JsonArray named ? named.Select(p => p is JsonValue v && v.TryGetValue<string>(out var s) ? s.Trim() : "").Where(s => s.Length > 0).ToList() : [];
             return new WebResult(((string?)json["name"])?.Trim(), categories, pages, null);
         }
         catch (JsonException) { return null; }

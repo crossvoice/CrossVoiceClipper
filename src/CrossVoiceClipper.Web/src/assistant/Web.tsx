@@ -3,7 +3,7 @@
 // el texto».
 import type { ReactNode } from 'react';
 import { Button } from '../components';
-import type { AssistantWebDto, AssistantWebRequestDto } from '../generated/contracts';
+import type { AssistantDraftPageDto, AssistantWebDto, AssistantWebRequestDto } from '../generated/contracts';
 import { number, t, tf } from '../i18n';
 import { Icon } from '../icons';
 import type { AssistantModel } from './model';
@@ -48,15 +48,16 @@ export const Web = spoken(({ model, web }: { model: AssistantModel; web: Assista
   // Nothing at all for one that ended with no request (not searched, or switched off while it asked).
   if (web.ended && web.requests.length === 0) return null;
   const working = !web.ended && (web.thinking || web.writing);
+  const beyond = web.level >= 2;
   return (
-    <div className={'assistant-card' + (web.ended ? '' : ' ask')} data-testid="AssistantWeb" data-ended={web.ended} data-thinking={web.thinking}>
+    <div className={'assistant-card' + (web.ended ? '' : ' ask')} data-testid="AssistantWeb" data-ended={web.ended} data-thinking={web.thinking} data-level={web.level}>
       <div className="ct"><Icon name={web.auto ? 'shield' : 'globe'} size={17} color="var(--accent)" />
-        <b className="grow">{t(web.ended ? 'Assistant.Web.Auto.Done' : 'Assistant.Web.Auto.Title')}</b>
+        <b className="grow">{t(beyond ? (web.ended ? 'Assistant.Web.Beyond.Done' : 'Assistant.Web.Beyond.Title') : web.ended ? 'Assistant.Web.Auto.Done' : 'Assistant.Web.Auto.Title')}</b>
         {!web.ended && <button type="button" className="link-button" onClick={() => void model.stopWeb(web.id)} data-testid="AssistantWebStop"><Icon name="stop" size={12} />{t('Assistant.Web.Button.Stop')}</button>}
       </div>
       <div className="wk-meter" data-testid="AssistantWebMeter">
-        <span>{tf('Assistant.Web.Auto.Count', { used: number(web.used), most: number(web.mostRequests) })}</span>
-        <span className="bar"><i style={{ width: `${Math.min(100, 100 * web.used / web.mostRequests)}%` }} /></span>
+        <span>{web.mostRequests === 0 ? tf('Assistant.Web.Auto.Count.NoLimit', { used: number(web.used) }) : tf('Assistant.Web.Auto.Count', { used: number(web.used), most: number(web.mostRequests) })}</span>
+        {web.mostRequests > 0 && <span className="bar"><i style={{ width: `${Math.min(100, 100 * web.used / web.mostRequests)}%` }} /></span>}
       </div>
       {(web.requests.length > 0 || working) && (
         <div className="wk-list" data-testid="AssistantWebRequests">
@@ -73,7 +74,31 @@ export const Web = spoken(({ model, web }: { model: AssistantModel; web: Assista
           )}
         </div>
       )}
-      {!web.ended && <div className="cn">{tf('Assistant.Web.Auto.Rules', { most: number(web.mostRequests) })}</div>}
+      {!web.ended && !web.widen && !web.more && <div className="cn">{tf('Assistant.Web.Auto.Rules', { most: number(web.mostRequests) })}</div>}
+      {/* D283 (233 A): the list stops on the question to go beyond the wikis; nothing goes until I answer. */}
+      {web.widen && !web.ended && (
+        <div className="wk-q" data-testid="AssistantWebWiden">
+          <b>{t('Assistant.Web.Widen.Ask')}</b>
+          <div className="cn">{t('Assistant.Web.Widen.Out')}</div>
+          <div className="buttons">
+            <Button kind="compact" onClick={() => void model.widenWeb(web.id, false)} testId="AssistantWebKeep">{t('Assistant.Web.Button.Keep')}</Button>
+            <Button kind="compact primary" icon="globe" onClick={() => void model.widenWeb(web.id, true)} testId="AssistantWebWidenGo">{t('Assistant.Web.Button.Widen')}</Button>
+          </div>
+        </div>
+      )}
+      {/* D283 (233 A): at the limit it asks whether to go on, in every mode. */}
+      {web.more && !web.ended && (
+        <div className="wk-q" data-testid="AssistantWebMore">
+          <b>{tf('Assistant.Web.More.Ask', { count: number(web.used) })}</b>
+          <div className="cn">{web.next === 0 ? t('Assistant.Web.More.Text.NoLimit') : tf('Assistant.Web.More.Text', { more: number(web.next) })}</div>
+          <div className="buttons">
+            <Button kind="compact" onClick={() => void model.moreWeb(web.id, false)} testId="AssistantWebEnough">{t('Assistant.Web.Button.Enough')}</Button>
+            <Button kind="compact primary" icon="arrow" onClick={() => void model.moreWeb(web.id, true)} testId="AssistantWebMoreGo">
+              {web.next === 0 ? t('Assistant.Web.Button.More.NoLimit') : tf('Assistant.Web.Button.More', { more: number(web.next) })}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 });
@@ -91,7 +116,7 @@ const Request = spoken(({ request }: { request: AssistantWebRequestDto }): React
     <div className="wk-req" data-testid="AssistantWebRequest" data-kind={request.kind} data-state={request.state}>
       <div className="wk-row">
         {mark}
-        <span className="k">{t(`Assistant.Web.Kind.${request.kind}`)}</span>
+        <span className="k"><span className={'wk-badge ' + request.source} data-testid="AssistantWebSource">{t(`Assistant.Web.Source.${request.source}`)}</span>{t(`Assistant.Web.Kind.${request.kind}`)}</span>
         <span className="w ellipsis" title={request.words}>{words(request)}<em>{request.site}</em></span>
         <span className="r" data-testid="AssistantWebResult">{result}</span>
       </div>
@@ -100,11 +125,25 @@ const Request = spoken(({ request }: { request: AssistantWebRequestDto }): React
   );
 });
 
-/** 220: «Pegar el texto», where a page could not be read or nothing could go. */
-export const PasteText = spoken(({ model }: { model: AssistantModel }): ReactNode => {
+/** 220: «Pegar el texto», where a page could not be read or nothing could go; with where the lines are, on a site Clipper does not read, «Abrir en el navegador»
+ *  beside it, as in 220's card (D283). */
+export const PasteText = spoken(({ model, address, search }: { model: AssistantModel; address: string | null; search: string | null }): ReactNode => {
   return (
-    <div className="buttons" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+    <div className="buttons" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+      {address?.startsWith('https://') && <Button kind="compact" icon="external" onClick={() => open(address)} title={address} testId="AssistantWebOpen">{t('Assistant.Web.Button.Open')}</Button>}
+      {/* D283: my browser with the search written; Clipper never reads a search engine. */}
+      {search?.startsWith('https://') && <Button kind="compact" icon="search" onClick={() => open(search)} title={search} testId="AssistantWebBrowser">{t('Assistant.Web.Button.Browser')}</Button>}
       <Button kind="compact primary" icon="doc" onClick={() => model.pasteHere()} testId="AssistantWebPaste">{t('Assistant.Web.Button.Paste')}</Button>
     </div>
   );
 });
+
+/** D283 (236 B): the pages a question's answer comes from, each a link to open in my browser. */
+export const Sources = spoken(({ pages }: { pages: AssistantDraftPageDto[] }): ReactNode => (
+  <div className="wk-from" data-testid="AssistantSources">
+    <span>{t('Assistant.Web.Sources')}</span>
+    {pages.map((p, i) => (
+      <span key={p.address}>{i > 0 && ', '}<a href={p.address.startsWith('https://') ? p.address : undefined} target="_blank" rel="noopener noreferrer" title={p.address} data-testid="AssistantSource">{p.title}</a><em> · {p.wiki}</em></span>
+    ))}
+  </div>
+));

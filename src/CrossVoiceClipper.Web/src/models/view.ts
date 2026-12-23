@@ -2,7 +2,7 @@
 // ModelsState: pure functions of the store's snapshot, computed again on every change and in the current language.
 import { bytes, gigabytes, gpuMemory, percent, systemMemory } from '../display';
 import { ErrorCodes, LlmExtraMemory, ModelGroups, type LlmDto, type ModelsDto, type PackageState } from '../generated/contracts';
-import { errorHelp, errorTitle, plural, t, tf } from '../i18n';
+import { errorHelp, errorTitle, number, plural, t, tf } from '../i18n';
 import type { IconName } from '../icons';
 import type { ActionError, ModelsSnapshot } from './state';
 
@@ -146,6 +146,16 @@ export type GpuChoiceView = { uuid: string; name: string };
 /** M1 (D259, 202 A): the active model strip's second line. The note gives the recommended value, or says that a loaded model keeps
  * the memory it was loaded with. */
 export type ExtraMemoryView = { steps: { mib: number; label: string; chosen: boolean }[]; note: string };
+
+/** D283 (234 B): the assistant's requests to the internet for a search, under the extra memory; 0 is no limit. */
+export type WebRequestsView = { steps: { requests: number; label: string; chosen: boolean }[]; note: string };
+
+function webRequests(dto: ModelsDto, chosen: number): WebRequestsView {
+  return {
+    steps: (dto.webRequestsChoices ?? []).map(n => ({ requests: n, label: n === 0 ? t('Models.WebRequests.NoLimit') : number(n), chosen: n === chosen })),
+    note: t(chosen === 0 ? 'Models.WebRequests.Note.NoLimit' : 'Models.WebRequests.Note'),
+  };
+}
 
 function extraMemory(dto: ModelsDto, chosen: number): ExtraMemoryView {
   const label = (mib: number) => mib === 0 ? t('Models.ExtraMemory.None') : tf('Models.ExtraMemory.Gigabytes', { n: mib / 1024 });
@@ -661,6 +671,7 @@ export type ModelsView = Progress & {
   cards: CardView[];
   strip: StripView | null;
   extraMemory: ExtraMemoryView | null;
+  webRequests: WebRequestsView | null;
   banner: BannerView | null;
   gpuName: string;
   gpuStateText: string;
@@ -758,6 +769,7 @@ export function modelsView(s: ModelsSnapshot): ModelsView {
     cards,
     strip: dto && active ? strip(dto, active) : null,
     extraMemory: dto ? extraMemory(dto, s.chosenExtraMemory ?? dto.extraMemoryMib) : null,
+    webRequests: dto ? webRequests(dto, s.chosenWebRequests ?? dto.webRequests) : null,
     banner: shownBanner,
     gpuName: gpuName(dto),
     gpuStateText: gpuStateText(dto),

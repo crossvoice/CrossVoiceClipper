@@ -160,6 +160,7 @@ sealed partial class Renderer
                 _problems.Add($"172A ({language}): descriptions «{qwen4?.Description}» «{small?.Description}»");
             await TallShotAsync($"172A-modelos-{language}");
             await ExtraMemoryAsync(models, language);
+            await WebRequestsAsync(models, language);
         }
 
         // «Descargar Qwen 3.5 4B en su lugar» (173 A) switches the download to the 4B.
@@ -172,6 +173,21 @@ sealed partial class Renderer
     }
 
     /// <summary>202 A (D259, D266): «Memoria extra» in the active model strip, 2 GB until a step is chosen; the Host keeps the choice.</summary>
+    /// <summary>D283 (234 B): «Peticiones a internet» under the extra memory, 30 until a step is chosen; the Host keeps the choice.</summary>
+    async Task WebRequestsAsync(ModelsState models, string language)
+    {
+        var labels = string.Join(" ", models.WebRequestsSteps.Select(s => s.Label));
+        if (labels != "30 50 100 200 " + Loc.Text("Models.WebRequests.NoLimit")) _problems.Add($"234B ({language}): the steps are «{labels}»");
+        if (models.WebRequestsSteps.Single(s => s.IsChecked).Requests != 30 || models.WebRequestsNote != Loc.Text("Models.WebRequests.Note")) _problems.Add($"234B ({language}): not 30 at first");
+        models.WebRequestsSteps[4].IsChecked = true;
+        await Settle(800);
+        if ((await Client.ModelsAsync()).WebRequests != 0 || models.WebRequestsNote != Loc.Text("Models.WebRequests.Note.NoLimit")) _problems.Add($"234B ({language}): «Sin límite» did not reach the Host");
+        await TallShotAsync($"234B-peticiones-{language}");
+        models.WebRequestsSteps[0].IsChecked = true;
+        await Settle(800);
+        if ((await Client.ModelsAsync()).WebRequests != 30) _problems.Add($"234B ({language}): back to 30 did not reach the Host");
+    }
+
     async Task ExtraMemoryAsync(ModelsState models, string language)
     {
         var recommended = Loc.Format("Models.ExtraMemory.Recommended", ("size", "2 GB"));

@@ -33,6 +33,8 @@ internal sealed class AppStore(string dataDirectory)
     public const string KeyGpu = "gpu_uuid";
     /// <summary>M1 (D259): the language model's extra memory in MiB; none saved means <see cref="LlmExtraMemory.DefaultMib"/>.</summary>
     public const string KeyLlmExtraMemory = "llm_extra_memory_mib";
+    /// <summary>D283: the assistant's requests to the internet for a search; none saved means <see cref="LlmWebRequests.Default"/>, 0 no limit.</summary>
+    public const string KeyWebRequests = "assistant_web_requests";
     public const string KeyLastTemplate = "last_template";
     /// <summary>When yt-dlp's update was last tried (D77), as a round-trip UTC time.</summary>
     public const string KeyLinkToolChecked = "link_tool_checked_utc";

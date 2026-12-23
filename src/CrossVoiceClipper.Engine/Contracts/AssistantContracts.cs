@@ -164,10 +164,12 @@ public sealed record AssistantDraftCategoryRequest(bool? On = null, CategoryUpda
 public sealed record AssistantDraftWriteRequest(string? Category = null, string? Words = null);
 
 /// <summary>A piece of an answer, one of: Clipper's sentence, the model's words as lines, the figures, a link, a card, the notice that there is no language
-/// model, sections of the guide, a small note of Clipper's about the answer, or a template's draft.</summary>
+/// model, sections of the guide, a small note of Clipper's about the answer, or a template's draft. With <see cref="Paste"/>, <see cref="Open"/> is the https address
+/// «Abrir en el navegador» opens beside «Pegar el texto»: where a template's lines are, on a site Clipper does not read (D283); <see cref="Search"/>, what «Buscar en el navegador»
+/// opens, a search engine's page with the search written, for me to search myself. <see cref="Sources"/>: the pages an answer to a question comes from (236 B).</summary>
 public sealed record AssistantBlockDto(AssistantTextDto? Text = null, IReadOnlyList<AssistantLineDto>? Lines = null, AssistantFiguresDto? Figures = null,
     AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null, AssistantDraftDto? Draft = null,
-    AssistantWebDto? Web = null, bool Paste = false, AssistantLooksDto? Looks = null);
+    AssistantWebDto? Web = null, bool Paste = false, AssistantLooksDto? Looks = null, string? Open = null, string? Search = null, IReadOnlyList<AssistantDraftPageDto>? Sources = null);
 
 // ------------------------------------------------------------------ M7.3: the assistant looks for itself (D276)
 
@@ -197,6 +199,16 @@ public static class AssistantWebKinds
 {
     public const string Search = "search";
     public const string Page = "page";
+    /// <summary>D283: a card of a game: Wikidata's (its wikis and its Steam application) or Steam's store (its application).</summary>
+    public const string Card = "card";
+}
+
+/// <summary>D283 (235 A): where a request went, as its row's mark says: a wiki (Wikidata's card among them), Steam, or a page of the web.</summary>
+public static class AssistantWebSources
+{
+    public const string Wiki = "wiki";
+    public const string Steam = "steam";
+    public const string Web = "web";
 }
 
 /// <summary>Where a request to a wiki is: going, read, refused (by the wiki, or never sent because Clipper's rules do not let it go), not there, failed, or stopped.</summary>
@@ -204,12 +216,16 @@ public enum AssistantWebState { Going, Read, Refused, Missing, Failed, Stopped }
 
 /// <summary>A request to a wiki (221 A, D274): its site (the address's host) and wiki, the licence the wiki states, and its exact words or the page's title. <see cref="Note"/> says
 /// how it ended: how many pages a search found, how much of a page was read, or why nothing went. <see cref="Address"/> is the page to open in the browser, https only.</summary>
-public sealed record AssistantWebRequestDto(Guid Id, string Kind, string Site, string Wiki, string Licence, string Words, AssistantWebState State, AssistantTextDto? Note, string? Address);
+public sealed record AssistantWebRequestDto(Guid Id, string Kind, string Site, string Wiki, string Licence, string Words, AssistantWebState State, AssistantTextDto? Note, string? Address,
+    string Source = AssistantWebSources.Wiki);
 
 /// <summary>The wiki requests of one template (D273, D274): in order, with how many went against Clipper's limit. <see cref="Auto"/>: it started in «Revisión automática»;
 /// <see cref="Asks"/>: «Preguntar cada vez» waits for my press on the template's one question; <see cref="Thinking"/>: the model is choosing what to search or read, or writing the
-/// categories; <see cref="Writing"/>: the draft is being made; <see cref="Ended"/>: it made its draft, found nothing, or was stopped.</summary>
-public sealed record AssistantWebDto(Guid Id, bool Auto, bool Asks, bool Thinking, bool Writing, bool Ended, int Used, int MostRequests, IReadOnlyList<AssistantWebRequestDto> Requests);
+/// categories; <see cref="Writing"/>: the draft is being made; <see cref="Ended"/>: it made its draft, found nothing, or was stopped. D283 (233 A): <see cref="Widen"/> waits for my
+/// press to go beyond the wikis, <see cref="More"/> to go on after <see cref="MostRequests"/> (0: no limit), with <see cref="Next"/> more (0: then no limit); <see cref="Level"/>
+/// is 1 in the wikis, 2 beyond them.</summary>
+public sealed record AssistantWebDto(Guid Id, bool Auto, bool Asks, bool Thinking, bool Writing, bool Ended, int Used, int MostRequests, IReadOnlyList<AssistantWebRequestDto> Requests,
+    bool Widen = false, bool More = false, int Level = 1, int Next = 0);
 
 public enum AssistantTurnState
 {

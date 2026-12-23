@@ -1014,7 +1014,13 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 .assistant .wk-list { border: 1px solid var(--border); border-radius: 7px; background: var(--surface); }
 .assistant .wk-req { border-top: 1px solid #232328; padding: 7px 11px; display: flex; flex-direction: column; gap: 6px; }
 .assistant .wk-req:first-child { border-top: 0; }
-.assistant .wk-row { display: grid; grid-template-columns: 16px 70px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
+.assistant .wk-row { display: grid; grid-template-columns: 16px 128px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
+/* D283 (235 A): each row's mark: a wiki, Steam or a page of the web. */
+.assistant .wk-badge { display: inline-block; font-size: 11px; padding: 0 6px 1px; border-radius: 5px; margin-right: 7px; border: 1px solid #2b5a8a; background: #132334; color: var(--accent); }
+.assistant .wk-badge.steam { border-color: #2f5e45; background: #101a15; color: #7ee0b0; }
+.assistant .wk-badge.web { border-color: #5b3f86; background: #1e1630; color: #c9a6ff; }
+.assistant .wk-q { border-top: 1px solid #2c2c31; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.assistant .wk-from em { font-style: normal; color: var(--muted); }
 .assistant .wk-row .k { font-size: 12px; color: var(--secondary); }
 .assistant .wk-row .w em { font-style: normal; color: var(--muted); font-size: 12px; margin-left: 6px; }
 .assistant .wk-row .r { font-size: 12px; color: var(--muted); white-space: nowrap; }

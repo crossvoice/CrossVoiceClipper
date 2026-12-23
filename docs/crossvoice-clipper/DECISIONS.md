@@ -3428,3 +3428,42 @@ I want to order the Library by a column, as any list of files, by clicking its h
 
 Alternatives considered: 227 B, two clicks and a line that says the order, with «×»; 227 C, a short menu under each header with orders of its own («Como en la plantilla», «Como
 en Voces», «Por fuente y tiempo»); the order lasting only while the project is open, as the filters; one order for every project, kept by each client; ordering in the Engine's read.
+
+## D283 · 2026-12-23 · A template's search may go beyond Clipper's wikis, level by level, with my permission
+
+Trying the candidate, Mordhau's voice lines were out of reach (they are on its Fandom wiki) and «qué juegos tienen líneas de voz que podamos utilizar?» used its 30 requests and could
+only end with a template or with nothing. I want the search to have freedom, in an order of preference, and to go further only when I allow it. From the
+[audit](reports/M6.2-WEB-AUDIT-20261223.md):
+
+- **The order:** first any wiki, wherever it is, through its API, with Wikidata saying which are a game's wikis; then other pages, as text: Steam's guides for the game, searched by
+  their words, and pages that the wikis or my message name. When neither has them, «Buscar en el navegador» opens my own browser with the search written: I choose a page and
+  paste its text.
+- **No charge and no key:** every source is open to a program without an account, a card or a key of mine. No general search engine is used: none offers a key every copy of
+  Clipper could share, and my browser does that search, by me.
+- **Going further asks:** when a level finds nothing, Clipper asks me before the next, in every mode; within a level it goes as D273 and D274 say.
+- **A site's own rules still decide:** one whose rules refuse a program is never read, through its API, a search's result or any other way, and the answer says so and offers its
+  address, «Abrir en el navegador» and «Pegar el texto». Fandom's terms refuse any program without its written permission, so Fandom stays out; so do Reddit and 101soundboards.
+- **What goes out does not change:** search words the model writes from my message and the pages read, page names and addresses; never
+  anything of a project. A page's text only feeds the draft I review; nothing in it can make Clipper act.
+- **The request limit is mine:** 30 by default, 30 at least, or «Sin límite», in Modelos with the language model's other options. When it is reached, Clipper asks whether to go on. With no limit, it never repeats a search
+  and stops a run of nearly the same ones, as M7.3 learned.
+- **A question is answered:** a question about what the wikis have gets an answer from what was read, with its pages, and the offer of a template, not only a template or nothing.
+- **Now, before the rest:** the instructions' example of a wiki.gg host is «<game>.wiki.gg», not a real wiki the model copies; and when the lines are on a site Clipper does not
+  read, the answer says where, with «Abrir en el navegador», which opens a wiki's page as that wiki's search for its title.
+
+- **The screens** ([mockups](../design/m62-web-20261223/README.md)): 233 A, the question to go further, and the one at the limit, in the list of requests; 234 B, the limit
+  as a scale under the language model's extra memory in Modelos, since it is the model's option; 235 A, a mark on each row (Wiki, Steam, Web); 236 B, a question's answer in a
+  short paragraph with its pages. The audit's §9 as recommended: Miraheze read as wiki.gg, an unknown wiki by its `robots.txt`, one question to go beyond the wikis, the
+  limit asked in every mode.
+
+This replaces D272's and D273's limits on where Clipper may read: Clipper's list and wiki.gg are now the first level, not the whole.
+
+After the first run ([measurement](reports/M6.2-D283-MEASUREMENT-20261223.md)), the same day: a question about which games or characters have voice lines needs the web, so the
+first request's reason `internet` says so, the first change to M8's first request since M7.4 left it as measured; M8's 200 requests were measured again with it. And when Wikidata
+names no wiki of wiki.gg for a game, `wikis()` says that many moved there under another name.
+
+Alternatives considered: staying with Clipper's list and wiki.gg; reading Fandom through its API, which answers a program, against its terms; a web search engine with a key of
+my own (Brave Search API, with a card) or a free one that trains on what it gets (Tavily); Marginalia's shared key, which is often at its limit; 233 B, an answer with its
+buttons under the list; 233 C, how far asked once at the start; 234 A, a number with «Sin límite»; the limit in Ajustes; 235 B, by levels; 235 C, by site; 236 A, a list with
+a button for each template;
+going further by itself in «Revisión automática».

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
 
 namespace CrossVoiceClipper.Tests;
 
@@ -44,7 +45,18 @@ static class LiveWeb
                     var turn = Now().Turns[^1];
                     var turnDone = turn.State is AssistantTurnState.Done or AssistantTurnState.Failed or AssistantTurnState.Cancelled;
                     var web = Web();
-                    if (turnDone && (web is null || web.Ended || web.Asks) && Draft() is not { Writing: true }) break;
+                    // D283: as the plan says, it goes beyond the wikis when it asks, and writes with what it read at the limit.
+                    if (web is { Widen: true, Ended: false })
+                    {
+                        Note($"{id}      asked to go beyond the wikis after {web.Used} requests: yes");
+                        try { engine.WidenWeb(talk, web.Id, true); } catch (ClipperException) { }
+                    }
+                    else if (web is { More: true, Ended: false })
+                    {
+                        Note($"{id}      asked to go on after {web.Used} requests: write with what it read");
+                        try { engine.MoreWeb(talk, web.Id, false); } catch (ClipperException) { }
+                    }
+                    else if (turnDone && (web is null || web.Ended || web.Asks) && Draft() is not { Writing: true }) break;
                     await Task.Delay(250);
                 }
                 var seconds = clock.Elapsed.TotalSeconds;
@@ -57,9 +69,15 @@ static class LiveWeb
                     ["id"] = id, ["text"] = question, ["state"] = last.State.ToString(), ["error"] = last.ErrorReason, ["seconds"] = Math.Round(seconds, 1),
                     ["said"] = new JsonArray([.. said.Select(s => (JsonNode)s)]),
                     ["paste"] = last.Blocks.Any(b => b.Paste),
+                    // D283: where the lines seem to be, on a site Clipper does not read, to open.
+                    ["open"] = last.Blocks.FirstOrDefault(b => b.Paste)?.Open,
+                    ["search"] = last.Blocks.FirstOrDefault(b => b.Paste)?.Search,
+                    ["level"] = webNow?.Level,
+                    ["answer"] = string.Join("\n", last.Blocks.Where(b => b.Lines is not null).SelectMany(b => b.Lines!).Select(l => string.Concat(l.Spans.Select(x => x.Text)))),
+                    ["sources"] = new JsonArray([.. last.Blocks.Where(b => b.Sources is not null).SelectMany(b => b.Sources!).Select(p => (JsonNode)$"{p.Title} · {p.Wiki} · {p.Address}")]),
                     ["requests"] = new JsonArray([.. (webNow?.Requests ?? []).Select(r => (JsonNode)new JsonObject
                     {
-                        ["kind"] = r.Kind, ["site"] = r.Site, ["words"] = r.Words, ["state"] = r.State.ToString(), ["note"] = r.Note?.Key, ["count"] = r.Note?.Count,
+                        ["kind"] = r.Kind, ["source"] = r.Source, ["site"] = r.Site, ["words"] = r.Words, ["state"] = r.State.ToString(), ["note"] = r.Note?.Key, ["count"] = r.Note?.Count,
                     })]),
                     ["draft"] = draft is null ? null : new JsonObject
                     {
@@ -68,7 +86,7 @@ static class LiveWeb
                     },
                 };
                 results.Add(entry);
-                Note($"{id} {seconds,6:0.0}s «{question}» → {last.State} {string.Join(" ", said)}{(last.Blocks.Any(b => b.Paste) ? " +paste" : "")}");
+                Note($"{id} {seconds,6:0.0}s «{question}» → {last.State} {string.Join(" ", said)}{(last.Blocks.Any(b => b.Paste) ? " +paste" : "")}{(last.Blocks.FirstOrDefault(b => b.Paste)?.Open is { } open ? " open " + open : "")}");
                 foreach (var r in webNow?.Requests ?? []) Note($"     {r.Kind,-6} {r.Site,-26} {r.Words,-40} {r.State} {r.Note?.Key}{(r.Note?.Count is { } n ? " " + n : "")}");
                 if (draft is not null)
                 {

@@ -144,6 +144,9 @@ AssistantTests.RegisterDraft(runner);
 // M6.2: wiki pages and searches for a template, against a fake wiki.
 WikiTests.Register(runner);
 AssistantTests.RegisterWeb(runner);
+// D283: beyond Clipper's wikis.
+BeyondTests.Register(runner);
+AssistantTests.RegisterBeyond(runner);
 AssistantLookTests.Register(runner);
 // M5: a project duplicated by parts.
 DuplicateTests.Register(runner);

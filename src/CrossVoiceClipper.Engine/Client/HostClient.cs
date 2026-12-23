@@ -212,6 +212,8 @@ public sealed class HostClient : IDisposable
     public Task<AssistantConversationDto> GoWebAsync(Guid id, Guid web, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, "/go", null, ct);
     public Task<AssistantConversationDto> SkipWebAsync(Guid id, Guid web, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, "/skip", null, ct);
     public Task<AssistantConversationDto> StopWebAsync(Guid id, Guid web, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, "/stop", null, ct);
+    public Task<AssistantConversationDto> WidenWebAsync(Guid id, Guid web, bool widen, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, widen ? "/widen" : "/keep", null, ct);
+    public Task<AssistantConversationDto> MoreWebAsync(Guid id, Guid web, bool more, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, more ? "/more" : "/enough", null, ct);
     public Task<AssistantConversationDto> CancelAssistantAsync(Guid id, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cancel", null, ct);
     public Task<AssistantConversationDto> RunAssistantCardAsync(Guid id, Guid card, AssistantRunRequest request, CancellationToken ct = default) =>
@@ -316,6 +318,8 @@ public sealed class HostClient : IDisposable
     /// <summary>M1 (D259): the language model's extra memory, used from its next load.</summary>
     public Task<ModelsDto> SetLlmExtraMemoryAsync(int mib, CancellationToken ct = default) =>
         Send<ModelsDto>(HttpMethod.Post, "api/models/extra-memory", new LlmExtraMemoryRequest(mib), ct);
+    public Task<ModelsDto> SetWebRequestsAsync(int requests, CancellationToken ct = default) =>
+        Send<ModelsDto>(HttpMethod.Post, "api/models/web-requests", new LlmWebRequestsRequest(requests), ct);
 
     // S5: extraction and the Library.
     public Task<ExtractionDto> ExtractionAsync(Guid id, CancellationToken ct = default) =>

@@ -231,6 +231,8 @@ export class AssistantModel {
   goWeb(web: string) { return this.act(() => api.goWeb(this.id, web)); }
   skipWeb(web: string) { return this.act(() => api.skipWeb(this.id, web)); }
   stopWeb(web: string) { return this.act(() => api.stopWeb(this.id, web)); }
+  widenWeb(web: string, widen: boolean) { return this.act(() => api.widenWeb(this.id, web, widen)); }
+  moreWeb(web: string, more: boolean) { return this.act(() => api.moreWeb(this.id, web, more)); }
   /** «Pegar el texto»: the box, ready for the page's text, with a line that says so. */
   pasteHere() { this.pasteHint = true; this.focusRequests++; this.changed(); }
   /** The hint of «Pegar el texto», until something is written or pasted. */

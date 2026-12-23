@@ -132,6 +132,11 @@ static partial class AssistantTests
             S = new Setup(assistant: new AssistantOptions
             {
                 Model = Model, Ability = ability, Converses = converses, Wikis = wiki?.Sites, WikiLoopback = wiki is not null, WikiTimeout = wiki is null ? null : TimeSpan.FromSeconds(3),
+                // D283: Wikidata, Steam and any wiki by its host, on the same fake server.
+                AnyWiki = wiki is not null,
+                WikidataApi = wiki is null ? "https://www.wikidata.org/w/api.php" : $"http://127.0.0.1:{wiki.Port}/wikidata/w/api.php",
+                SteamStore = wiki is null ? "https://store.steampowered.com" : $"http://127.0.0.1:{wiki.Port}/steamstore",
+                SteamCommunity = wiki is null ? "https://steamcommunity.com" : $"http://127.0.0.1:{wiki.Port}/steamcommunity",
             });
             S.English();
             if (extracted)

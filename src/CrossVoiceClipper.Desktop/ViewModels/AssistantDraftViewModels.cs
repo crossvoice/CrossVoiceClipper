@@ -139,7 +139,10 @@ public sealed class AssistantDraft : ObservableObject
     (string Before, string After) PagesSentence()
     {
         if (Dto.Pages is not { Count: > 0 } pages) return ("", "");
-        var text = Words.Format("Assistant.Draft.Pages", ("pages", "\u0000"), ("wiki", string.Join(", ", pages.Select(p => p.Wiki).Distinct())), ("licence", string.Join(", ", pages.Select(p => p.Licence).Distinct())));
+        // D283: a page of Steam or the web states no licence.
+        var licences = string.Join(", ", pages.Select(p => p.Licence).Where(l => l.Length > 0).Distinct());
+        var text = Words.Format(licences.Length > 0 ? "Assistant.Draft.Pages" : "Assistant.Draft.Pages.NoLicence", ("pages", "\u0000"), ("wiki", string.Join(", ", pages.Select(p => p.Wiki).Distinct())),
+            ("licence", licences));
         var at = text.IndexOf('\u0000');
         return at < 0 ? (text, "") : (text[..at], text[(at + 1)..]);
     }

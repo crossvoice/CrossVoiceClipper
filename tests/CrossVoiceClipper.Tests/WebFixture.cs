@@ -149,9 +149,15 @@ static class WebFixture
         if (scenario == "wiki")
         {
             Wiki = WikiTests.Wiki();
+            BeyondTests.Others(Wiki);
             Assistant.Answer = AssistantAnswer;
             Assistant.Tools = WikiTools;
-            assistant = new AssistantOptions { Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone, Wikis = Wiki.Sites, WikiLoopback = true, WikiTimeout = TimeSpan.FromSeconds(3) };
+            // D283: Wikidata, Steam's store and Community and any page, on the same fake server.
+            assistant = new AssistantOptions
+            {
+                Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone, Wikis = Wiki.Sites, WikiLoopback = true, WikiTimeout = TimeSpan.FromSeconds(3), AnyWiki = true,
+                WikidataApi = $"http://127.0.0.1:{Wiki.Port}/wikidata/w/api.php", SteamStore = $"http://127.0.0.1:{Wiki.Port}/steamstore", SteamCommunity = $"http://127.0.0.1:{Wiki.Port}/steamcommunity",
+            };
             scenario = "library";
         }
         // M7.3 (D276, D277): «look», the library's with the assistant's fake model at 32,768 tokens, which looks at the project with its tools (222 A).
@@ -351,8 +357,31 @@ static class WebFixture
     static WikiTests.FakeWiki? Wiki;
     static TaskCompletionSource? WikiGate;
 
-    /// <summary>M6.2 (D274): what the model searches and reads, by what is asked, and the draft of the pages it read, as the Engine's tests have them.</summary>
-    static AssistantToolAnswer WikiTools(AssistantToolsPrompt prompt) => (((string?)prompt.Messages[1]["content"] ?? "").Contains("Lifeline", StringComparison.Ordinal)
+    /// <summary>M6.2 (D274): what the model searches and reads, by what is asked, and the draft of the pages it read, as the Engine's tests have them.
+    /// For Mordhau, one search that finds nothing, and then where its lines are, on a site Clipper does not read (D283).</summary>
+    static AssistantToolAnswer WikiTools(AssistantToolsPrompt prompt) => ((string?)prompt.Messages[1]["content"] ?? "") switch
+    {
+        // D283 (233 A): nothing in the wikis; once I let it, Steam's guides and the guide's page, and the draft of it.
+        var m when m.Contains("Fake Game", StringComparison.Ordinal) => AssistantTests.Script(null, AssistantTests.Call(WebTools.Search, new { wiki = "fake", words = "Fake Game voice lines" }), "final",
+            AssistantTests.Call(WebTools.Steam, new { game = "Fake Game", words = "voice lines" }),
+            AssistantTests.Call(WebTools.Page, new { address = $"http://127.0.0.1:{Wiki!.Port}/steamcommunity/sharedfiles/filedetails/?id=777" }) + " | "
+                + AssistantTests.Call(WebTools.Page, new { address = "https://www.reddit.com/r/fakegame/comments/1/lines/" }))(prompt),
+        // D283 (233 A): more searches than the limit; it asks whether to go on.
+        var m when m.Contains("muchas", StringComparison.Ordinal) => AssistantTests.Script(null,
+            [.. Enumerable.Range(1, 12).Select(i => string.Join(" | ", Enumerable.Range(1, 3).Select(j => AssistantTests.Call(WebTools.Search, new { wiki = "fake", words = $"w{i} x{j}" }))))])(prompt),
+        // D283 (236 B): a question, answered with its page.
+        var m when m.Contains("qué personajes", StringComparison.Ordinal) || m.Contains("which characters", StringComparison.Ordinal) => AssistantTests.Script(
+            m.Contains("qué personajes", StringComparison.Ordinal) ? "{\"answer\": \"Conduit tiene sus frases en la wiki. ¿Te hago su plantilla?\", \"pages\": [\"fake: Conduit/Voice lines\"]}"
+                : "{\"answer\": \"Conduit has her lines on the wiki. Shall I make her template?\", \"pages\": [\"fake: Conduit/Voice lines\"]}",
+            AssistantTests.Call(WebTools.Search, new { wiki = "fake", words = "Conduit voice lines" }))(prompt),
+        _ => Mordhau(prompt),
+    };
+
+    static AssistantToolAnswer Mordhau(AssistantToolsPrompt prompt) => ((string?)prompt.Messages[1]["content"] ?? "").Contains("Mordhau", StringComparison.Ordinal)
+        ? (prompt.Tools is not null && !prompt.Messages.Any(m => (string?)m["role"] == "assistant")
+            ? new AssistantToolAnswer("", [new AssistantToolCall("m0", WebTools.Search, "{\"wiki\": \"fake\", \"words\": \"Mordhau voice lines\"}")], true, 100, 20)
+            : new AssistantToolAnswer("{\"nothing\": \"Its lines are on its Fandom wiki.\", \"where\": \"https://mordhau.fandom.com/wiki/Knight_(Voice)\"}", [], true, 100, 20))
+        : (((string?)prompt.Messages[1]["content"] ?? "").Contains("Lifeline", StringComparison.Ordinal)
         ? WikiTests.Model("search fake Conduit voice lines|search fake Lifeline voice lines", "read fake Conduit/Voice lines|read fake Lifeline/Voice lines")
         : WikiTests.Model("search fake Conduit voice lines", "read fake Conduit/Voice lines"))(prompt);
 

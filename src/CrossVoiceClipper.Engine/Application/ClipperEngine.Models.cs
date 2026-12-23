@@ -209,6 +209,7 @@ public sealed partial class ClipperEngine
         var systemMemory = _systemMemory();
         var offer = OfferRecommended();
         var extraMemory = ExtraMemoryMib();
+        var webRequests = WebRequestsLimit();
         lock (_modelsSync)
         {
             if (_llmState == LlmRuntimeState.Loaded && _llm is { HasExited: true })
@@ -222,7 +223,7 @@ public sealed partial class ClipperEngine
                 _llmState == LlmRuntimeState.Loaded && _llmPartial,
                 _llmState is LlmRuntimeState.Loaded or LlmRuntimeState.Loading ? _llmExtraMemory : null);
             return new ModelsDto(gpu, storage, provisioning, packages, llms, runtime, ready, gpus, chosenGpu, systemMemory, offer,
-                extraMemory, LlmExtraMemory.ChoicesMib);
+                extraMemory, LlmExtraMemory.ChoicesMib, webRequests, LlmWebRequests.Choices);
         }
     }
 
@@ -236,6 +237,19 @@ public sealed partial class ClipperEngine
     {
         if (!LlmExtraMemory.ChoicesMib.Contains(mib)) throw new ClipperException(ErrorCodes.InvalidRequest, $"no extra memory of {mib} MiB");
         lock (_sync) _app.Set((AppStore.KeyLlmExtraMemory, mib.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        RaiseModelsChanged();
+        return GetModels();
+    }
+
+    /// <summary>D283 (234 B): the assistant's requests to the internet for a search; a value that is not offered counts as none saved.</summary>
+    internal int WebRequestsLimit() => int.TryParse(_app.Get(AppStore.KeyWebRequests), System.Globalization.CultureInfo.InvariantCulture, out var n)
+        && LlmWebRequests.Choices.Contains(n) ? n : LlmWebRequests.Default;
+
+    /// <summary>D283 (234 B): chooses the assistant's requests to the internet for a search; a search under way keeps the limit it started with.</summary>
+    public ModelsDto SetWebRequests(int requests)
+    {
+        if (!LlmWebRequests.Choices.Contains(requests)) throw new ClipperException(ErrorCodes.InvalidRequest, $"no limit of {requests} requests");
+        lock (_sync) _app.Set((AppStore.KeyWebRequests, requests.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         RaiseModelsChanged();
         return GetModels();
     }

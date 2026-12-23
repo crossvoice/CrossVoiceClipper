@@ -255,6 +255,7 @@ export const api = {
   chooseGpu: (uuid: string | null) => post<ModelsDto>('models/gpu', { uuid }),
   /** M1 (D259): the language model's extra memory, used from its next load. */
   setLlmExtraMemory: (mib: number) => post<ModelsDto>('models/extra-memory', { mib }),
+  setWebRequests: (requests: number) => post<ModelsDto>('models/web-requests', { requests }),
 
   // L2: the folder browser (121 A) and opening a folder in the system's file manager.
   places: () => get<PlacesDto>('files/places'),
@@ -429,6 +430,9 @@ export const api = {
   goWeb: (id: string, web: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/go`),
   skipWeb: (id: string, web: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/skip`),
   stopWeb: (id: string, web: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/stop`),
+  // D283 (233 A): beyond the wikis, or not; on after the limit, or write with what was read.
+  widenWeb: (id: string, web: string, widen: boolean) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/${widen ? 'widen' : 'keep'}`),
+  moreWeb: (id: string, web: string, more: boolean) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/${more ? 'more' : 'enough'}`),
 };
 
 export type { SourceTrackChoice };

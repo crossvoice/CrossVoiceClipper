@@ -29,13 +29,15 @@ export type ModelsSnapshot = {
   gpuError: ActionError | null;
   /** M1 (D259): the extra memory just chosen, shown before the Host answers. */
   chosenExtraMemory: number | null;
+  /** D283: the request limit just chosen, shown before the Host answers. */
+  chosenWebRequests: number | null;
 };
 
 /** Where a failed command is shown: the page's banner (the shell's showError). */
 export type Report = (error: unknown) => void;
 
 let snapshot: ModelsSnapshot = {
-  dto: null, done: 0, total: 0, samples: [], busy: false, importing: false, importError: null, selectedGpu: null, gpuError: null, chosenExtraMemory: null,
+  dto: null, done: 0, total: 0, samples: [], busy: false, importing: false, importError: null, selectedGpu: null, gpuError: null, chosenExtraMemory: null, chosenWebRequests: null,
 };
 const listeners = new Set<() => void>();
 /** A later refresh or command result is newer: it wins over an older one that answers late. */
@@ -243,6 +245,24 @@ export async function chooseExtraMemory(mib: number, report: Report) {
   try {
     const mine = ++version;
     const result = await api.setLlmExtraMemory(mib);
+    if (mine === version) apply(result);
+    else await refreshModels();
+    done();
+  } catch (error) {
+    done();
+    report(error);
+    await refreshModels();
+  }
+}
+
+/** D283 (234 B): a value of «Peticiones a internet»; the Host is told at once, and a search under way keeps the limit it started with. */
+export async function chooseWebRequests(requests: number, report: Report) {
+  if (requests === (snapshot.chosenWebRequests ?? snapshot.dto?.webRequests)) return;
+  publish({ chosenWebRequests: requests });
+  const done = () => { if (snapshot.chosenWebRequests === requests) publish({ chosenWebRequests: null }); };
+  try {
+    const mine = ++version;
+    const result = await api.setWebRequests(requests);
     if (mine === version) apply(result);
     else await refreshModels();
     done();

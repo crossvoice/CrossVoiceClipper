@@ -353,6 +353,21 @@ public sealed class ExtraMemoryStep(ModelsState owner, int mib) : ObservableObje
     public void Refresh() => Raise(string.Empty);
 }
 
+/// <summary>D283 (234 B): one value of «Peticiones a internet» in the active model strip, under its extra memory; 0 is no limit.</summary>
+public sealed class WebRequestsStep(ModelsState owner, int requests) : ObservableObject
+{
+    public int Requests => requests;
+    public string Label => requests == 0 ? Loc.Text("Models.WebRequests.NoLimit") : requests.ToString(System.Globalization.CultureInfo.CurrentCulture);
+
+    public bool IsChecked
+    {
+        get => owner.WebRequests == requests;
+        set { if (value) owner.WebRequests = requests; }
+    }
+
+    public void Refresh() => Raise(string.Empty);
+}
+
 /// <summary>The models as the Host reports them, shared by the first-start step (22 B), the
 /// Models page (21 A), the navigation entry, the footer and the projects note (22 B2). It
 /// refetches on «models.changed» and moves the progress bars on «models.progress».</summary>
@@ -383,6 +398,8 @@ public sealed class ModelsState : ObservableObject
     string? _gpuError;
     /// <summary>M1 (D259): the extra memory just chosen, shown before the Host answers.</summary>
     int? _chosenExtraMemory;
+    /// <summary>D283: the request limit just chosen, shown before the Host answers.</summary>
+    int? _chosenWebRequests;
     /// <summary>M1 (D247): the card of a model downloading to become active, whose bar the progress events move too.</summary>
     ModelRow? _pendingRow;
 
@@ -557,6 +574,50 @@ public sealed class ModelsState : ObservableObject
             await RefreshAsync();
             RaiseExtraMemory();
         }
+    }
+
+    // ------------------------------------------------------------------ the assistant's requests to the internet (D283, 234 B)
+
+    public IReadOnlyList<WebRequestsStep> WebRequestsSteps { get; private set; } = [];
+
+    public int WebRequests
+    {
+        get => _chosenWebRequests ?? _dto?.WebRequests ?? LlmWebRequests.Default;
+        set
+        {
+            if (value == WebRequests) return;
+            _chosenWebRequests = value;
+            RaiseWebRequests();
+            _ = ChooseWebRequestsAsync(value);
+        }
+    }
+
+    public string WebRequestsNote => Loc.Text(WebRequests == 0 ? "Models.WebRequests.Note.NoLimit" : "Models.WebRequests.Note");
+
+    async Task ChooseWebRequestsAsync(int requests)
+    {
+        try
+        {
+            var version = ++_version;
+            var result = await _shell.Client.SetWebRequestsAsync(requests);
+            if (_chosenWebRequests == requests) _chosenWebRequests = null;
+            if (version == _version) Apply(result);
+            else await RefreshAsync();
+        }
+        catch (HostApiException ex)
+        {
+            if (_chosenWebRequests == requests) _chosenWebRequests = null;
+            _shell.ShowError(ex);
+            await RefreshAsync();
+            RaiseWebRequests();
+        }
+    }
+
+    void RaiseWebRequests()
+    {
+        Raise(nameof(WebRequests));
+        Raise(nameof(WebRequestsNote));
+        foreach (var step in WebRequestsSteps) step.Refresh();
     }
 
     void RaiseExtraMemory()
@@ -810,6 +871,9 @@ public sealed class ModelsState : ObservableObject
         var extraMemory = dto.ExtraMemoryChoicesMib ?? LlmExtraMemory.ChoicesMib;
         if (!extraMemory.SequenceEqual(ExtraMemorySteps.Select(s => s.Mib))) ExtraMemorySteps = extraMemory.Select(mib => new ExtraMemoryStep(this, mib)).ToList();
         foreach (var step in ExtraMemorySteps) step.Refresh();
+        var webRequests = dto.WebRequestsChoices ?? LlmWebRequests.Choices;
+        if (!webRequests.SequenceEqual(WebRequestsSteps.Select(s => s.Requests))) WebRequestsSteps = webRequests.Select(n => new WebRequestsStep(this, n)).ToList();
+        RaiseWebRequests();
 
         var active = dto.Llms.FirstOrDefault(l => l.Active);
         var recommended = dto.Llms.FirstOrDefault(l => l.Recommended);

@@ -100,6 +100,36 @@ internal static partial class WikiAddresses
         return null;
     }
 
+    /// <summary>An address the model gives of where a template's lines are, as I may be shown it to open (D283): https, a name on the internet (never an IP, a port or a name
+    /// with a password), and not too long; null for anything else. Only the address itself is taken: a model may write words after it («…/Jett (its «Voice lines» section…)»).</summary>
+    public static string? Elsewhere(string? address)
+    {
+        var text = (address ?? "").Trim();
+        if (!text.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return null;
+        // Up to the first space or quote, without a closing mark of the sentence; a bracket stays when the address opened it («Knight_(Voice)»).
+        var end = text.IndexOfAny([' ', '\t', '\r', '\n', '«', '»', '"', '<', '>']);
+        if (end >= 0) text = text[..end];
+        text = text.TrimEnd('.', ',', ';', ':', '!', '?');
+        while (text.EndsWith(')') && text.Count(c => c == ')') > text.Count(c => c == '(')) text = text[..^1];
+        if (text.Length is <= 8 or > 300 || !Uri.TryCreate(text, UriKind.Absolute, out var uri)) return null;
+        if (uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length > 0 || !uri.IsDefaultPort || uri.HostNameType != UriHostNameType.Dns) return null;
+        var host = uri.Host.TrimEnd('.').ToLowerInvariant();
+        if (!host.Contains('.') || host is "localhost" || host.EndsWith(".localhost", StringComparison.Ordinal) || host.EndsWith(".local", StringComparison.Ordinal)
+            || host.EndsWith(".internal", StringComparison.Ordinal) || host.EndsWith(".lan", StringComparison.Ordinal) || host.EndsWith(".home.arpa", StringComparison.Ordinal)) return null;
+        return uri.AbsoluteUri;
+    }
+
+    /// <summary>What «Abrir en el navegador» opens for an address of <see cref="Elsewhere"/>: a wiki's page as that wiki's search for its title, which shows the page when it is there
+    /// and what is near it when the model guessed the title (D283: Mordhau's «Voice_lines» is no page, its search lists every voice pack); any other address as it is.</summary>
+    public static string Opened(string address)
+    {
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri)) return address;
+        var path = Uri.UnescapeDataString(uri.AbsolutePath);
+        if (System.Text.RegularExpressions.Regex.Match(path, "^(/[a-z]{2}(?:-[a-z]{2,4})?)?/wiki/(.+)$") is not { Success: true } page || page.Groups[2].Value.Contains(':')) return uri.AbsoluteUri;
+        var title = page.Groups[2].Value.Replace('_', ' ').Trim();
+        return $"https://{uri.Host}{page.Groups[1].Value}/wiki/Special:Search?search={Uri.EscapeDataString(title)}";
+    }
+
     /// <summary>The page a wiki address names: «/wiki/Conduit/Voice_lines» or «index.php?title=…».</summary>
     static string? TitleOf(Uri uri)
     {

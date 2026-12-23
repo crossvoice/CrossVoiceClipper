@@ -22,6 +22,12 @@ public sealed class AssistantOptions
     internal bool WikiLoopback { get; init; }
     /// <summary>M6.2, tests only: a shorter wait for a wiki than 10 s.</summary>
     internal TimeSpan? WikiTimeout { get; init; }
+    /// <summary>D283, tests only: any other wiki by its host may be read with a test's own list too (the list that ships always may).</summary>
+    internal bool AnyWiki { get; init; }
+    /// <summary>D283: Wikidata's API, Steam's store and Steam's Community (tests: the fake server on this PC).</summary>
+    internal string WikidataApi { get; init; } = "https://www.wikidata.org/w/api.php";
+    internal string SteamStore { get; init; } = "https://store.steampowered.com";
+    internal string SteamCommunity { get; init; } = "https://steamcommunity.com";
 }
 
 /// <summary>M8 with M7.2, the assistant (D255, D256; Technical Architecture §36): one conversation per client, kept in memory until «+» or

@@ -443,6 +443,8 @@ public sealed class AssistantViewModel : ObservableObject
     public void GoWeb(Guid web) => _ = ActAsync(ct => _shell.Client.GoWebAsync(_id, web, ct));
     public void SkipWeb(Guid web) => _ = ActAsync(ct => _shell.Client.SkipWebAsync(_id, web, ct));
     public void StopWeb(Guid web) => _ = ActAsync(ct => _shell.Client.StopWebAsync(_id, web, ct));
+    public void WidenWeb(Guid web, bool widen) => _ = ActAsync(ct => _shell.Client.WidenWebAsync(_id, web, widen, ct));
+    public void MoreWeb(Guid web, bool more) => _ = ActAsync(ct => _shell.Client.MoreWebAsync(_id, web, more, ct));
 
     /// <summary>«Abrir en el navegador»: a page's https address only.</summary>
     public void OpenPage(string? address)
@@ -665,7 +667,7 @@ public sealed class AssistantTurn : ObservableObject
                 else if (block.Draft is { } now && Blocks[i] is AssistantDraft draft && draft.Id == now.Id) draft.Update(now);
                 else if (block.Web is { } going && Blocks[i] is AssistantWeb web && web.Id == going.Id) web.Update(going);
                 else if (block.Looks is { } looking && Blocks[i] is AssistantLooks looks) looks.Update(looking);
-                else if (block.Paste && Blocks[i] is AssistantPaste) continue;
+                else if (block.Paste && Blocks[i] is AssistantPaste || block.Sources is not null && Blocks[i] is AssistantSources) continue;
                 else if (block.Guide is { } guide && Blocks[i] is AssistantGuide open && open.IsSame(guide)) continue;
                 else if (block.Figures is not null && Blocks[i] is AssistantFigures || block.Link is not null && Blocks[i] is AssistantLink) continue;
                 else
@@ -702,7 +704,8 @@ public sealed class AssistantTurn : ObservableObject
         if (block.Draft is { } draft) return new AssistantDraft(_owner, Words, draft);
         if (block.Web is { } web) return new AssistantWeb(_owner, Words, web);
         if (block.Looks is { } looks) return new AssistantLooks(Words, looks, _dto.ProjectId is not null, _owner.CancelCommand);
-        if (block.Paste) return new AssistantPaste(_owner, Words);
+        if (block.Paste) return new AssistantPaste(_owner, Words, block.Open, block.Search);
+        if (block.Sources is { Count: > 0 } sources) return new AssistantSources(_owner, Words, sources);
         return new AssistantSaid([]);
     }
 }

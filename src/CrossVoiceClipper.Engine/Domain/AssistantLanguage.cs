@@ -346,7 +346,8 @@ internal static partial class AssistantLanguage
     static IEnumerable<(string Id, string Meaning)> Reasons(AssistantScene scene)
     {
         yield return (AssistantReasons.HowTo, "they ask how to use Clipper, what a button or a word of it means, or for advice you cannot take from DATA");
-        yield return (AssistantReasons.Internet, "it needs the web: search, read a wiki or a page");
+        // «¿Qué juegos tienen líneas de voz que podamos utilizar?» with no project open was answered from the projects (the run of 2026-12-23): which games have lines is the web's.
+        yield return (AssistantReasons.Internet, "it needs the web: search, read a wiki or a page, or which games or characters have voice lines out there");
         yield return (AssistantReasons.PastedList, "a template or many categories written from a list or an idea");
         if (scene.Project is null) yield return (AssistantReasons.Project, "it is about one project's clips, sources, characters or extraction, and none is open");
         yield return (AssistantReasons.Other, "it has nothing to do with Clipper");

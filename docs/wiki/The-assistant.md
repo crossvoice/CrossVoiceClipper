@@ -65,15 +65,21 @@ The draft is kept: if you close Clipper, it waits for you in the assistant. Ther
 
 ## A template from a wiki
 
-Ask it for a character's or a game's template: “make me a template with Octane's lines, from Apex Legends”. You do not need to tell it where to look, and you can also give it a page's address. The assistant searches the wikis Clipper may read, reads the whole page that has the lines and drafts the template with the situations in which they are said.
+Ask it for a character's or a game's template: «make me a template with Octane's lines, from Apex Legends». You don't need to tell it where to look, and you can also give it a page's address. The assistant searches the wikis first: it looks up the game's wikis on Wikidata, reads the page with the lines whole and writes the draft with the situations they are said in.
 
-1. With **Ask every time** it asks you once for that template. Press **Search**, or **Don't search** and nothing goes.
-2. Then it searches and reads by itself. Each search and each page shows in a list with its wiki, its words or its title and what came back, with one more row while it thinks or writes. **Stop** stops it, and it makes no draft.
-3. You get the usual draft, above the list, and you review and create it as one from a list. At its foot it says which pages it comes from, with their wiki and licence. The game's lines are not copied: the examples are written new.
+1. With **Ask every time** it asks you once before it searches. Select **Search**, or **Don't search** and nothing goes out.
+2. Then it searches and reads by itself. Each request is listed with a mark of where it went (**Wiki**, **Steam** or **Web**), its words or title and what came back, with one more row while it thinks or writes. **Stop** ends it, with no draft.
+3. The usual draft appears, above the list, and you review and create it as one from a list. Its foot says which pages it comes from, with their site and licence. The game's lines are not copied: the examples are written anew.
 
-Clipper only reads Wikipedia, in English and Spanish, and the wikis of wiki.gg. Each request carries only the search's words or the page's title, and Clipper's name with its public page; never anything of your projects. It makes at most 30 requests for a template; reading another part of a page it has already read does not count. If the model asks for anything outside those wikis, it does not go, and the list says so.
+If the wikis don't have the lines, the list stops on a question: **Search other pages** searches Steam's guides for the game and the pages the wikis name, and **No, I'll paste the text** ends there. It always asks, in **Automatic review** too.
 
-If a wiki does not let a program read it, as Fandom's do, or says no, it tells you and does not try another way: **Open in the browser** takes you to the page and **Paste the text** leaves the box ready for you to paste it. If no page has the lines, or your internet is off, it also offers **Paste the text**: it does not make the categories up.
+It reads any wiki, one it doesn't know too, when its rules let a program read it, and it checks any other page's robots.txt first. It never reads Fandom, Reddit or 101soundboards, whose rules don't allow it, nor a search engine's pages. It needs no keys or accounts, and costs nothing. Each request carries only the search's words, the page's title or address, and Clipper's name with its public page; never anything of your projects.
+
+It makes at most 30 requests before it asks whether to go on: **Go on, 30 more**, or **Write with what you read**. That number is changed on the **Models** page, in **Requests to the internet**: 30, 50, 100, 200 or **No limit**. With no limit it never repeats a search and stops when it searches nearly the same thing again and again; **Stop** always ends it. Reading another part of a page it has already read does not count.
+
+If a page does not let a program read it, or says no, it tells you and does not try another way: **Open in the browser** takes you to it and **Paste the text** leaves the box ready for you to paste it. If the lines are on a wiki Clipper cannot read, it tells you which one, and **Open in the browser** takes you to its search. If it finds them nowhere, **Search in the browser** opens your browser with the search written, for you to choose the page. With your internet off it offers **Paste the text**. It does not make the categories up.
+
+You can also ask it what the wikis have: «which games have voice lines we can use?». It answers with what it found, with links to its pages, and offers to make the template of one.
 
 ## Repeated sources
 
@@ -97,13 +103,13 @@ The button with the hand, under the box where you write, opens **Actions in Clip
 
 If you paste a text with what you ask for, it always asks you, even with **Automatic review**: what that text says was not written by you.
 
-Below, in the same menu, is **Internet, to search wikis**, chosen apart:
+Below, in the same menu, is **Internet, to search wikis and pages**, chosen apart:
 
 | Option | What it does |
 | --- | --- |
 | **Off** | Nothing leaves your PC: for a template, you paste the text |
-| **Ask every time** | It asks you once for each template before it searches. This is the initial option |
-| **Automatic review** | It searches without asking, with Clipper's rules, and it ends with the draft: the next template asks again. While it lasts, a blue tag beside the hand button says so |
+| **Ask every time** | It asks you once before it searches. This is the initial option |
+| **Automatic review** | It searches without asking, with Clipper's rules, and it ends with the draft: the next template asks again. Before going beyond the wikis, or past the request limit, it asks all the same. While it lasts, a blue tag beside the hand button says so |
 
 It also depends on the language model you use:
 
@@ -113,7 +119,7 @@ It also depends on the language model you use:
 
 ## What it does not do
 
-- It only searches the internet for a template, and only in the wikis Clipper may read.
+- It only searches the internet for a template or a question about lines, and only where each site's rules let a program read. It never reads a search engine's pages.
 - Cutting and joining clips, the cover, duplicating a project or asking the Compositor for lines are done by hand. It tells you and opens the page.
 
 *[Español](El-asistente)*

@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.44"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282"
+version: "0.45"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283"
 date: "2026-11-18"
 ---
 
@@ -46,8 +46,9 @@ project:
    only used for:
    - downloading sources and models;
    - reading the latest release of Clipper's GitHub repository once per start (D41, D136);
-   - wiki pages and searches for an assistant's template, with the permission I choose for them, only in the wikis of Clipper's list
-     and with only the search's words or the page's title (D272–D274).
+   - wiki pages and searches for an assistant's template or a question about lines, with the permission I choose for them: first wikis, then,
+     each time I allow it, Steam's guides and other pages, with no key or charge; never a site whose rules refuse a program, and only
+     the search's words, the pages' names and addresses go out (D272–D274, D283).
 
    Clipper sends no error report: the user posts one on GitHub (D197).
 2. **Explicit human confirmation:** no automatic assignment becomes a voice reference
@@ -178,7 +179,11 @@ project:
   - It makes a template from a wiki too (D272–D274): the model searches Wikipedia and the wikis of wiki.gg by itself, reads the whole page with the lines and drafts the template from
     the situations it read. The internet has its own permission: «Desactivado», «Preguntar cada vez» (the default, one question for each template) or «Revisión automática» for one
     template. Clipper's rules hold every request (only those wikis, at most 30 requests, nothing of my projects). A wiki that does not let a program read it, no page with the lines or the
-    internet off offers «Pegar el texto»; it never makes the categories up.
+    internet off offers «Pegar el texto»; it never makes the categories up. When the lines are on a site Clipper does not read, as Fandom, it says where and opens it for me
+    (D283).
+  - Beyond Clipper's wikis (D283), level by level and each time with my permission: any wiki whose rules let a program read it (Wikidata says which are a game's), then
+    Steam's guides and other pages, with no key or charge; when nothing has them, «Buscar en el navegador» opens my browser with the search written. The requests for a search are mine to set (30 or more, or none), and it asks before going on. A question about what the wikis have
+    gets an answer with its pages and the offer of a template.
 - **Visual identity (D39, D52, D53):** CrossVoice Overlay's visual language (colors,
   typography, components and copy style), with a blue accent instead of Overlay's pink.
   - Color themes follow Overlay's.

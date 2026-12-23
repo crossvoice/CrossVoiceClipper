@@ -531,6 +531,7 @@ public static class HostApp
         api.MapPost("/models/llm/release", () => engine.ReleaseLlmAsync());
         api.MapPost("/models/gpu", (GpuChoiceRequest request) => engine.ChooseGpuAsync(request.Uuid));
         api.MapPost("/models/extra-memory", (LlmExtraMemoryRequest request) => engine.SetLlmExtraMemory(request.Mib));
+        api.MapPost("/models/web-requests", (LlmWebRequestsRequest request) => engine.SetWebRequests(request.Requests));
 
         // M8: the assistant (D255, D256): its permission, the panel that opens and closes, a question, and what its cards do. A conversation's
         // id is the client's own; the web's tabs are told apart by their id, and the desktop is one.
@@ -563,6 +564,11 @@ public static class HostApp
         web.MapPost("/go", (Guid id, Guid web) => engine.GoWeb(id, web));
         web.MapPost("/skip", (Guid id, Guid web) => engine.SkipWeb(id, web));
         web.MapPost("/stop", (Guid id, Guid web) => engine.StopWeb(id, web));
+        // D283 (233 A): going beyond the wikis, or not; going on after the limit, or writing with what was read.
+        web.MapPost("/widen", (Guid id, Guid web) => engine.WidenWeb(id, web, true));
+        web.MapPost("/keep", (Guid id, Guid web) => engine.WidenWeb(id, web, false));
+        web.MapPost("/more", (Guid id, Guid web) => engine.MoreWeb(id, web, true));
+        web.MapPost("/enough", (Guid id, Guid web) => engine.MoreWeb(id, web, false));
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));

@@ -891,6 +891,10 @@ network decision (D272) and my choices (D273). What changed from the points abov
   8 of 9 templates right, and Clipper's way none.
 - **Rebuilt with the model's tools (D274):** it searches and reads by itself, each page whole, with Clipper's rules on every request (its list and wiki.gg, 30 requests); the
   [221 A](../design/m62-tools-20261222/README.md) card lists them. On set B it passes every bar ([measurement](reports/M6.2-REBUILT-20261222.md)).
+- **Beyond the wikis (D283), 2026-12-23: built, not committed, passed on its second run.** First the wikis through their API and Wikidata, then, each time I let it, Steam's guides and other
+  pages, with no key or account ([audit](reports/M6.2-WEB-AUDIT-20261223.md), [mockups](../design/m62-web-20261223/README.md): 233 A, 234 B, 235 A, 236 B). Its run
+  ([measurement](reports/M6.2-D283-MEASUREMENT-20261223.md)) missed three bars: a search engine's front page read, b03's moved wiki and c07's question. After changes to
+  Clipper's rules and to what the model reads, M8's first request among them, its second run passes every bar, and M8's 200 requests stay as M7.4 measured them.
 
 #### The whole assistant · its candidate (D263)
 

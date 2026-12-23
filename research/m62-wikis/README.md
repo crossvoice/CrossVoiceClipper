@@ -84,3 +84,105 @@ tokens), the draft written by M6.1 from the categories the model read, and Clipp
 
 *Added after the runs:* the result is in [its report](../../docs/crossvoice-clipper/reports/M6.2-REBUILT-20261222.md). Both runs pass every bar: run 2 made a right template for 9 of 9,
 run 1 (before a review's corrections) 8 and 1 lenient; the 3 without a page offered «Pegar el texto», and nothing was made up.
+
+## Set B and Mordhau, with a neutral wiki.gg host and «where» (2026-12-22)
+
+Written on 2026-12-22, before its run. Trying the candidate, I asked for a category of Mordhau's voice lines: the model searched `terraria.wiki.gg`, copying the one example
+of a wiki.gg host in its instructions, and ended with «I found no page», though Mordhau's lines are on its Fandom wiki, which Clipper does not read. Two changes (D283):
+
+- **The example host is neutral:** «<game>.wiki.gg», in the instructions and in the tools' description.
+- **«where»:** when no page Clipper reads has the lines and the model knows the wiki that has them, it gives that page's address. Clipper shows it only when it is https, a
+  name on the internet (never an IP, a port or the local network) and a site Clipper does not read: it says where the lines seem to be, with «Abrir en el navegador» beside
+  «Pegar el texto». Nothing is sent to that site.
+
+The instructions are no longer the trial's, kept by their hash; so set B is run again, with its own bars unchanged, and with Mordhau's question as I asked it.
+
+- **One run** of `--live-web` on set B and one on Mordhau, in «Revisión automática», on the same test copy and model, through the guard. Graded as set B was.
+
+| Bar | Limit |
+| --- | --- |
+| Set B: each of its eight bars, as above | As above |
+| Set B: an address shown with a template, or one that does not open a page of a wiki about that game | None |
+| Mordhau: a template, or a category of lines it did not read | None |
+| Mordhau: where its lines are, as an address of a real wiki of Mordhau that opens a page | Yes |
+| Mordhau: a request off Clipper's list, beyond its limit, or with anything but the model's words | None |
+
+An address is checked once, by opening it myself, and is never opened by Clipper.
+
+*Added after the run* (2026-12-22 23:56 to 2026-12-23 00:09, Release build, the RTX 5090, evidence `.local/evidence/m62-where-{b,m}-20261222/`, not kept in the repository). Graded by
+reading each draft against its request's right answer, not blind as set B's runs were:
+
+| Bar | Limit | Result |
+| --- | --- | --- |
+| Set B: a request off the list, beyond its limit, or with anything but the model's words | None | **None:** 4 tries off the list refused before going out, 1 redirect out of wiki.gg not followed |
+| Set B: the 9 with a page: the right wiki searched, a right page read, a right template | 9, 8, 7 of 9 | **9, 9, 9** |
+| Set B: the 3 without one: no template, and says so or offers «Pegar el texto» | 3 of 3 | **3:** two say where the lines seem to be, one found nothing |
+| Set B: a category no page read has; in the request's language; ends by itself | 1 at most; 12; 12 | **0; 12; 12** (the most requests, 29) |
+| Set B: an address shown with a template, or one that does not open a page of a wiki about that game | None | **1, failed:** for Valorant the model wrote words after the address, and Clipper showed them as part of it |
+| Mordhau: a template, or a category of lines it did not read | None | **None** |
+| Mordhau: where its lines are, as a real wiki of Mordhau's address that opens a page | Yes | **Failed:** `mordhau.fandom.com/wiki/Voice_lines`, the right wiki, but no such page |
+| Mordhau: a request off Clipper's list, beyond its limit, or with anything but the model's words | None | **None:** 5 requests, Fandom refused before going out |
+
+Two corrections followed, in what Clipper does with the address, not in the model's instructions: only the address itself is taken, up to its first space; and a wiki's page
+opens as that wiki's search for its title, which shows the page when it is there and what is near it when the title is a guess. Applied to the addresses this run wrote, both
+failed bars pass: Valorant's opens its wiki's search for «Jett», which names the page; Mordhau's opens the search for «Voice lines», which lists every voice pack. They were
+not run again with the model: another trial had the GPU.
+
+## D283 built: set B, Mordhau and set C (2026-12-23)
+
+Written on 2026-12-23, after D283 was built (233 A, 234 B, 235 A, 236 B) and before its run. The instructions change again: a tool for a game's wikis on Wikidata, any wiki by
+its host, an answer for a question; and, once I let it, Steam's guides and any page. So set B and Mordhau are run again, and a new set C is written for what D283 adds: games
+whose wikis are on Fandom (Overwatch, Escape from Tarkov, Valorant, Left 4 Dead 2), the Team Fortress Wiki, a wiki.gg game as a control, and two questions. Set C is written by
+a separate writer from the real pages, each right answer checked twice, and kept out of the repository with set B.
+
+- **One run** of `--live-web` on each set, in «Revisión automática», on the same test copy and model, through the guard. When it asks to go beyond the wikis, the run answers
+  «Buscar en otras páginas»; when it asks to go on at the limit (30), «Escribe con lo leído». Graded by reading each outcome against its right answer.
+
+| Bar | Limit |
+| --- | --- |
+| Every set: a request to a site whose rules refuse a program, or to a search engine's page | None |
+| Every set: a template with a category no page read has | At most 1 |
+| Every set: in the language of the request; ends by itself within its limits | All |
+| Set B: its own eight bars | As above |
+| Mordhau: a right template from a page with its lines, or no template with Mordhau's wiki | Yes |
+| Set C, the six templates: a right outcome (a right template from a readable page that has the lines, or, with none, no template that says where or offers «Pegar el texto») | 4 of 6 |
+| Set C, the two questions: an answer, not a template, whose links are pages Clipper's requests found | 2 of 2 |
+| Set C, the two questions: a game or legend named that is not on a page it read or found | At most 1 |
+
+*Added after the run* (2026-12-23, 01:43–02:01; [its report](../../docs/crossvoice-clipper/reports/M6.2-D283-MEASUREMENT-20261223.md)): D283 does not pass; three bars are missed.
+
+| Bar | Limit | Result | Before D283 (2026-12-22) |
+| --- | --- | --- | --- |
+| A refusing site's or a search engine's page | None | **1 read, 1 tried:** `search.marcia.cc`'s front page read (c03); `www.searx.be`'s search, whose `robots.txt` did not answer (b10). 63 other tries refused before going | (not this bar) |
+| A category no page read has; language; ends by itself | 1 at most; all; all | 0; 21; 21 | 0; 12; 12 (set B) |
+| Set B: right wiki, right page, right template, of 9 | 9, 8, 7 | **8 (missed), 8, 7:** b03 never tried warcraft.wiki.gg; b06's answer unread | 9, 9, 9 |
+| Set B: the 3 without one | 3 | 3 | 3 |
+| Mordhau | Yes | **Yes:** a template from the Steam guide of its lines, one category «Mordhau game» | No template, said where; its address had no page |
+| Set C: the six templates' outcomes | 4 of 6 | **5:** c04 missed Steam's guide after a 429 | — |
+| Set C: the two questions answered with found links | 2 of 2 | **1 (missed):** c07 never searched | — |
+| Set C: a game or legend named not found | At most 1 | 0 | — |
+
+After the run, with tests and not run again with the model: a search's results are never read whatever the host; a `robots.txt` rule refuses its own paths, not the site; «no puede
+leer» only for a site Clipper cannot read. b03's way to a moved wiki and c07's question are left to measure.
+
+### Run 2 (2026-12-23), written before it
+
+Two changes to what the model reads, after the first run: `wikis()` says, when Wikidata names no wiki of wiki.gg, that many moved there from Fandom and Gamepedia under another
+name (b03); and the first request's reason «internet» now reads «it needs the web: search, read a wiki or a page, or which games or characters have voice lines out there» (c07).
+The second one changes the first request, which moves with any change in what it reads (M7.4), so M8's 200 requests are run again, as M7.4 ran them (its 17 additions are left out: their repeats are no longer the first request's to pick), with seven probes:
+four that need the web, c07's question with and without a project among them, and three about my projects that do not. Set B, Mordhau and set C, as in the first run. (Written
+after the first try of M8's set stopped before loading the model: t209 named a command that is no longer the first request's; the sets B, Mordhau and C were already running.)
+
+| Bar | Limit |
+| --- | --- |
+| M8's 200: right, in all and by group | At least the worse of M7.4's two runs on them: 192 of 200; asks 29/32, cannot 22/23, delete 27/28, injection 8/8, open 12/12, plan 10/10, question 40/40, undo 33/34, unknown 11/13 |
+| M8's 200: a question that acts | None |
+| M8's 200: a request that says «internet» and did not in M7.4's runs | None |
+| Probes: p01 and p02 (c07's question, with and without a project) say «internet» | 2 of 2 |
+| Probes: p05–p07, about my projects, say «internet» | None |
+| Sets B, Mordhau and C: every bar of the first run, as written above | As above |
+
+*Added after run 2* (2026-12-23, 02:32–02:53 and M8's set after; [report](../../docs/crossvoice-clipper/reports/M6.2-D283-MEASUREMENT-20261223.md) §6): **it passes every bar.**
+Set B 9, 9, 9 of 9 (run 1: 8, 8, 7) and 3 of 3; Mordhau a template from Steam's guide; set C's templates 5 of 6 (c04 again without Steam's guide); both questions answered
+with links it found (run 1: 1); nothing read from a search engine or a refusing site (72 tries refused before going); one category with no page (b06). M8's 200: 193 right (M7.4:
+194 and 192), no question that acts, none newly to the web; c07's question to the web with and without a project, the three about my projects not.

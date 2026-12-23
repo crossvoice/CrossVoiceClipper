@@ -33,6 +33,10 @@ static class WikiTests
         public Func<Seen, (int Status, string Body, string? Location)?>? Answer { get; set; }
         /// <summary>Held before answering, until let go.</summary>
         public Func<Seen, Task?>? Gate { get; set; }
+        /// <summary>D283: what the other sites answer, by path, or by path and its query's «action»: Wikidata, Steam's store and Community, a page, a `robots.txt`.</summary>
+        public readonly Dictionary<string, (int Status, string Body)> Other = [];
+        /// <summary>D283: an answer by path with its own content type and bytes (a file that is not text, a page in another charset).</summary>
+        public readonly Dictionary<string, (string Type, byte[] Body)> Raw = [];
         public IReadOnlyList<WikiSite> Sites { get; }
 
         public FakeWiki(params string[] sites)
@@ -90,6 +94,8 @@ static class WikiTests
                     if (Gate?.Invoke(seen) is { } gate) await gate;
                     var (status, body, location) = Answer?.Invoke(seen) ?? Usual(seen);
                     var bytes = Encoding.UTF8.GetBytes(body);
+                    var type = body.TrimStart().StartsWith('<') ? "text/html; charset=utf-8" : "application/json; charset=utf-8";
+                    if (Raw.TryGetValue(seen.Path, out var raw)) (status, bytes, type) = (200, raw.Body, raw.Type);
                     var gzip = headers.GetValueOrDefault("accept-encoding", "").Contains("gzip", StringComparison.OrdinalIgnoreCase) && status == 200;
                     if (gzip)
                     {
@@ -97,7 +103,7 @@ static class WikiTests
                         using (var z = new GZipStream(packed, CompressionLevel.Fastest, leaveOpen: true)) z.Write(bytes);
                         bytes = packed.ToArray();
                     }
-                    var reply = new StringBuilder($"HTTP/1.1 {status} X\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {bytes.Length}\r\n");
+                    var reply = new StringBuilder($"HTTP/1.1 {status} X\r\nContent-Type: {type}\r\nContent-Length: {bytes.Length}\r\n");
                     if (gzip) reply.Append("Content-Encoding: gzip\r\n");
                     if (location is not null) reply.Append("Location: ").Append(location).Append("\r\n");
                     reply.Append("\r\n");
@@ -110,9 +116,14 @@ static class WikiTests
 
         (int, string, string?) Usual(Seen seen)
         {
+            if (Other.TryGetValue(seen.Path + "?action=" + seen.Query.GetValueOrDefault("action", ""), out var other) || Other.TryGetValue(seen.Path, out other))
+                return (other.Status, other.Body, null);
             var site = seen.Path.Trim('/').Split('/')[0];
             if (!Pages.TryGetValue(site, out var pages)) return (404, "not here", null);
             var q = seen.Query;
+            // D283: what a wiki found by its host says of itself.
+            if (q.GetValueOrDefault("meta") == "siteinfo" && q.GetValueOrDefault("siprop", "").Contains("general", StringComparison.Ordinal))
+                return (200, JsonSerializer.Serialize(new { query = new { general = new { generator = "MediaWiki 1.43.0" }, rightsinfo = new { url = "", text = "CC BY-SA 4.0" } } }), null);
             if (q.GetValueOrDefault("list") == "search")
             {
                 var words = q.GetValueOrDefault("srsearch", "").ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -226,20 +237,39 @@ static class WikiTests
         t.Add("web tools: the instructions with Clipper's wikis, the two tools, a page cleaned and in parts, the model's answer read, and what leaves the conversation first", () =>
         {
             var sites = WikiSites.All;
-            var start = WebTools.Start("hazme una plantilla con las frases de octane", Languages.Spanish, sites, anyWikiGg: true);
+            var start = WebTools.Start("hazme una plantilla con las frases de octane", Languages.Spanish, sites, anyWiki: true);
             var system = (string)start[0]["content"]!;
-            Assert.True(system.Contains("- apexlegends: Apex Legends Wiki: the game Apex Legends", StringComparison.Ordinal) && system.Contains("any other wiki of wiki.gg", StringComparison.Ordinal)
+            Assert.True(system.Contains("- apexlegends: Apex Legends Wiki: the game Apex Legends", StringComparison.Ordinal) && system.Contains("any other wiki, by its host", StringComparison.Ordinal)
                 && system.Contains("Never write a category you did not read on a page", StringComparison.Ordinal), "the trial's instructions, with the list");
-            Assert.True(!WebTools.System(sites, anyWikiGg: false).Contains("any other wiki of wiki.gg", StringComparison.Ordinal), "a test's own list has no wiki.gg");
+            Assert.True(!WebTools.System(sites, anyWiki: false).Contains("any other wiki", StringComparison.Ordinal), "a test's own list has no other wiki");
             Assert.Equal("hazme una plantilla con las frases de octane\n\n(NAMES AND DEFINITIONS IN SPANISH (español, de tú).)", (string)start[1]["content"]!, "my message alone, and its language");
-            Assert.Equal("search|read", string.Join('|', WebTools.Tools().Select(f => (string)f!["function"]!["name"]!)), "two tools");
+            Assert.Equal("wikis|search|read", string.Join('|', WebTools.Tools().Select(f => (string)f!["function"]!["name"]!)), "a game's wikis, a search, a page");
             var source = "Intro <!-- hidden --> text.<ref>a note</ref>\n[[File:Pic.png|thumb|a [[link]] in it]]\n<gallery>\na.png|b\n</gallery>\n\n\n\n== Kills ==\n{{Quote|One more down.}}";
             Assert.Equal("Intro  text.\n\n== Kills ==\n{{Quote|One more down.}}", WebTools.Cleaned(source), "comments, references, files and galleries out; templates stay");
             var long_ = new string('a', WebTools.PartChars) + "b";
             Assert.True(WebTools.Parts(long_) == 2 && WebTools.Part("P", "CC BY", long_, 2) == "«P» (CC BY), part 2 of 2:\n\nb" && WebTools.Part("P", "CC BY", long_, 9).EndsWith("\nb", StringComparison.Ordinal), "in parts");
             Assert.True(WebTools.ReadResult("<think>x</think>```json\n{\"name\": \"Octane\", \"categories\": [{\"name\": \"Intro\", \"definition\": \"Se presenta.\"}, {\"name\": \"\"}], \"pages\": [\"apexlegends: Octane/Voice lines\"]}\n```")
                 is { Name: "Octane", Categories: [{ Name: "Intro", Definition: "Se presenta." }], Pages: ["apexlegends: Octane/Voice lines"], Nothing: null }, "a template");
-            Assert.True(WebTools.ReadResult("{\"nothing\": \"No page.\"}") is { Nothing: "No page.", Categories.Count: 0 } && WebTools.ReadResult("Here it is.") is null && WebTools.ReadResult("{\"categories\": []}") is null, "nothing, or not read");
+            Assert.True(WebTools.ReadResult("{\"nothing\": \"No page.\"}") is { Nothing: "No page.", Categories.Count: 0, Where: null } && WebTools.ReadResult("Here it is.") is null && WebTools.ReadResult("{\"categories\": []}") is null, "nothing, or not read");
+            // D283: no wiki of wiki.gg is the example of one, so the model does not copy it; where the lines are is only an address of the internet's, in https.
+            Assert.True(!system.Contains("terraria", StringComparison.OrdinalIgnoreCase) && system.Contains("«<game>.wiki.gg»", StringComparison.Ordinal)
+                && !WebTools.Tools().ToJsonString().Contains("terraria", StringComparison.OrdinalIgnoreCase) && system.Contains("\"where\"", StringComparison.Ordinal), "a neutral wiki.gg host, and «where»");
+            Assert.True(WebTools.ReadResult("{\"nothing\": \"On Fandom.\", \"where\": \"https://mordhau.fandom.com/wiki/Knight_(Voice)\"}") is { Nothing: "On Fandom.", Where: "https://mordhau.fandom.com/wiki/Knight_(Voice)" }, "where");
+            foreach (var wrong in new[] { "http://mordhau.fandom.com/", "https://127.0.0.1/wiki", "https://[::1]/", "https://localhost/x", "https://router.local/", "https://nas.lan/", "https://a:b@mordhau.fandom.com/",
+                         "https://mordhau.fandom.com:8443/", "https://intranet/", "mordhau.fandom.com", "https://" + new string('a', 300) + ".com/", "javascript:alert(1)" })
+                Assert.True(WebTools.ReadResult("{\"nothing\": \"x\", \"where\": \"" + wrong + "\"}") is { Nothing: "x", Where: null }, "not an address to open: " + wrong);
+            Assert.True(WebTools.ReadResult("{\"nothing\": \"x\", \"where\": 5}") is { Where: null }, "not text");
+            // As the real model wrote it for Valorant: the address, then words of its own; only the address is taken.
+            foreach (var (written, taken) in new[] {
+                         ("https://valorant.fandom.com/wiki/Jett (sección «Voice lines» / «Quotes» de su página; si no la tiene, prueba https://valorent.wiki.gg/wiki/Jett)", "https://valorant.fandom.com/wiki/Jett"),
+                         ("https://mordhau.fandom.com/wiki/Knight_(Voice).", "https://mordhau.fandom.com/wiki/Knight_(Voice)"),
+                         ("https://mordhau.fandom.com/wiki/Knight_(Voice)), y las demás", "https://mordhau.fandom.com/wiki/Knight_(Voice)") })
+                Assert.Equal(taken, WikiAddresses.Elsewhere(written), "only the address: " + written);
+            // What «Abrir en el navegador» opens: a wiki's page as its search for the title, so a title the model guessed is never a page that is not there.
+            Assert.Equal("https://mordhau.fandom.com/wiki/Special:Search?search=Voice%20lines", WikiAddresses.Opened("https://mordhau.fandom.com/wiki/Voice_lines"), "a wiki's page");
+            Assert.Equal("https://helldivers.wiki.gg/es/wiki/Special:Search?search=L%C3%ADneas", WikiAddresses.Opened("https://helldivers.wiki.gg/es/wiki/L%C3%ADneas"), "its language");
+            Assert.Equal("https://steamcommunity.com/sharedfiles/filedetails/?id=1", WikiAddresses.Opened("https://steamcommunity.com/sharedfiles/filedetails/?id=1"), "not a wiki's page");
+            Assert.Equal("https://mordhau.fandom.com/wiki/Special:AllPages", WikiAddresses.Opened("https://mordhau.fandom.com/wiki/Special:AllPages"), "a special page as it is");
             var messages = new List<JsonObject> { new() { ["role"] = "system", ["content"] = "s" }, ToolConversation.Answered("a", new string('x', 500)), ToolConversation.Answered("b", new string('y', 500)) };
             Assert.True(ToolConversation.Fit(messages, 800) == 1 && ((string)messages[1]["content"]!).StartsWith("(read before", StringComparison.Ordinal) && ((string)messages[2]["content"]!).StartsWith('y'), "the first read leaves first");
             Assert.True(WikiAddresses.Site("apexlegends", sites, true)?.Id == "apexlegends" && WikiAddresses.Site("apexlegends.wiki.gg", sites, true)?.Id == "apexlegends"
@@ -381,6 +411,14 @@ static partial class AssistantTests
         return a.Wait();
     }
 
+    /// <summary>D283: the wikis had nothing; «No, pegaré el texto» at the question to go beyond them.</summary>
+    static AssistantWebDto Keep(Talk a)
+    {
+        var web = WaitWeb(a, w => w.Widen, "the question to go beyond the wikis");
+        a.Engine.WidenWeb(a.Id, web.Id, false);
+        return WaitWeb(a, w => w.Ended, "ended");
+    }
+
     static string Decoded(WikiTests.FakeWiki.Seen seen) => Uri.UnescapeDataString(seen.Raw).Replace('+', ' ');
 
     static string Rows(AssistantWebDto web) => string.Join('|', web.Requests.Select(r => $"{r.Kind} {r.Words} {r.State}"));
@@ -430,7 +468,7 @@ static partial class AssistantTests
             Assert.True(draft!.Name == "Conduit" && draft.Categories.Select(c => c.Name).SequenceEqual(["Character Select", "Kills", "Knocked Down"]), "the situations it read: " + string.Join(", ", draft.Categories.Select(c => c.Name)));
             Assert.True(draft.Pages is [{ Title: "Conduit/Voice lines", Wiki: "Wiki fake", Licence: "Creative Commons Attribution-ShareAlike 4.0" }], "it keeps the page, its wiki and its licence");
             var first = a.Model.Tooled[0];
-            Assert.True(first is { Think: true, MaxTokens: WebTools.StepTokens, Tools.Count: 2 } && first.Messages.Count == 2 && (string?)first.Messages[0]["role"] == "system"
+            Assert.True(first is { Think: true, MaxTokens: WebTools.StepTokens, Tools.Count: 3 } && first.Messages.Count == 2 && (string?)first.Messages[0]["role"] == "system"
                 && (string)first.Messages[1]["content"]! == "Hazme una plantilla con las frases de Conduit, de la wiki\n\n(NAMES AND DEFINITIONS IN SPANISH (español, de tú).)"
                 && ((string)first.Messages[0]["content"]!).Contains("- fake: Wiki fake:", StringComparison.Ordinal), "the model is told my message and the list, nothing else, and thinks");
             Assert.True(ToolTexts(a) is [var found, var read] && found.StartsWith("- Conduit/Voice lines:", StringComparison.Ordinal) && read.StartsWith("«Conduit/Voice lines» (Creative Commons Attribution-ShareAlike 4.0), part 1 of 1:", StringComparison.Ordinal)
@@ -477,7 +515,7 @@ static partial class AssistantTests
             }
         });
 
-        t.Add("web: Clipper's rules hold what the model asks for: a site off the list and one that said no are never asked, a long search is refused, and after 30 requests it must answer", () =>
+        t.Add("web: Clipper's rules hold what the model asks for: a site whose rules refuse a program and one that said no are never asked, a long search is refused, and after 30 requests it asks whether to go on", () =>
         {
             using var wiki = WikiTests.Wiki();
             using (var a = new Talk(extracted: false, wiki: wiki))
@@ -487,13 +525,13 @@ static partial class AssistantTests
                 a.Model.Tools = WikiTests.Model("search teamfortress.fandom.com Heavy voice lines", "search fake Conduit voice lines", "search fake Lifeline voice lines",
                     "search fake " + new string('w', WebTools.WordsMaxChars + 1));
                 AskWeb(a);
-                var web = WaitWeb(a, w => w.Ended, "ended");
+                var web = Keep(a);
                 Assert.Equal("search Heavy voice lines Refused|search Conduit voice lines Refused|search Lifeline voice lines Refused", Rows(web), "every request shown");
-                Assert.True(web.Requests[0] is { Site: "teamfortress.fandom.com", Note.Key: "Assistant.Web.NotListed.Model" } && web.Requests[1].Note?.Key == "Assistant.Web.Refused"
+                Assert.True(web.Requests[0] is { Site: "teamfortress.fandom.com", Note.Key: "Assistant.Web.Never.Rules" } && web.Requests[1].Note?.Key == "Assistant.Web.Refused"
                     && web.Requests[2].Note?.Key == "Assistant.Web.Refused.Before", "off the list; refused; not asked again: " + string.Join(", ", web.Requests.Select(r => r.Note?.Key)));
                 Assert.True(web.Used == 1 && wiki.Taken().Count == 1, "one request went out");
                 var told = ToolTexts(a);
-                Assert.True(told[0].StartsWith("That is not a wiki you can read", StringComparison.Ordinal) && told[2].Contains("is not asked again", StringComparison.Ordinal)
+                Assert.True(told[0].StartsWith("teamfortress.fandom.com does not let a program read it", StringComparison.Ordinal) && told[2].Contains("is not asked again", StringComparison.Ordinal)
                     && told[3] == $"Search with fewer words: at most {WebTools.WordsMaxChars} characters.", "the model is told why: " + string.Join(" / ", told));
                 var turn = a.Engine.GetAssistantConversation(a.Id).Turns[^1];
                 Assert.True(turn.Blocks.Any(b => b.Paste) && turn.Blocks.Any(b => b.Text?.Key == "Assistant.Web.Nothing"), "nothing to make a draft from: «Pegar el texto»");
@@ -506,9 +544,14 @@ static partial class AssistantTests
                 // Four calls a step: the 31st and 32nd come in the same step as the 29th and 30th.
                 a.Model.Tools = WikiTests.Model([.. Enumerable.Range(1, 10).Select(i => $"search fake a{i}|search fake b{i}|search fake c{i}|search fake d{i}")]);
                 AskWeb(a);
-                var web = WaitWeb(a, w => w.Ended, "ended", 20);
-                Assert.True(web.Used == WebTools.MostRequests && wiki.Taken().Count - before == WebTools.MostRequests && a.Model.Tooled[^1].Tools is null
-                    && ToolTexts(a).Count(t => t.StartsWith("No more requests", StringComparison.Ordinal)) == 2, $"{web.Used} requests, {wiki.Taken().Count - before} sent, then it answers with what it has");
+                // D283 (233 A): at the limit it asks; «Escribe con lo leído» takes its tools away, and it answers with what it has.
+                var web = WaitWeb(a, w => w.More, "the question to go on", 20);
+                Assert.True(web is { Used: WebTools.MostRequests, MostRequests: WebTools.MostRequests, Ended: false } && wiki.Taken().Count - before == WebTools.MostRequests,
+                    $"{web.Used} requests, {wiki.Taken().Count - before} sent, and it asks");
+                a.Engine.MoreWeb(a.Id, web.Id, false);
+                web = WaitWeb(a, w => w.Ended, "ended", 20);
+                Assert.True(web.Used == WebTools.MostRequests && a.Model.Tooled[^1].Tools is null && !web.Widen
+                    && ToolTexts(a).Count(t => t.StartsWith(WebTools.NotNow + "no more requests", StringComparison.Ordinal)) == 2, "it answers with what it read, and does not ask to go further");
             }
         });
 
@@ -552,7 +595,7 @@ static partial class AssistantTests
                     _ => script(p),
                 };
                 AskWeb(a);
-                WaitWeb(a, w => w.Ended, "ended");
+                Keep(a);
                 Assert.True(ToolTexts(a).First().StartsWith("Error: «wiki» is", StringComparison.Ordinal) && a.Model.Tooled[^1] is { Think: false, Tools: null }, "told; then, cut off, once more without thinking");
                 var turn = a.Engine.GetAssistantConversation(a.Id).Turns[^1];
                 Assert.True(turn.Blocks.Any(b => b.Text?.Key == "Assistant.Web.Nothing") && turn.Blocks.Any(b => b.Paste) && WebDraftIn(a) is null,
@@ -569,6 +612,24 @@ static partial class AssistantTests
                 Assert.True(WebDraftIn(a) is null && turn.Blocks.Any(b => b.Text?.Key == "Assistant.Web.Nothing") && turn.Blocks.Any(b => b.Paste) && wiki.Taken().Count == before,
                     "categories from no page: no draft, «Pegar el texto»");
             }
+            // D283: nothing, and where the lines are on a site Clipper does not read: where it is, «Abrir en el navegador» and «Pegar el texto»; an address that is no place to open (not
+            // https, the PC itself), only «Pegar el texto».
+            foreach (var (where, opens) in new[] { ("https://mordhau.fandom.com/wiki/Knight_(Voice)", true), ($"http://127.0.0.1:{wiki.Port}/fake/wiki/One", false), ("https://127.0.0.1/x", false) })
+                using (var a = new Talk(extracted: false, wiki: wiki))
+                {
+                    a.Engine.SetAssistantInternet(AssistantModes.Auto);
+                    var before = wiki.Taken().Count;
+                    a.Model.Tools = _ => new AssistantToolAnswer(JsonSerializer.Serialize(new { nothing = "They are on another wiki.", where }), [], true);
+                    AskWeb(a);
+                    Keep(a);
+                    var turn = a.Engine.GetAssistantConversation(a.Id).Turns[^1];
+                    var said = turn.Blocks.Select(b => b.Text).OfType<AssistantTextDto>().ToList();
+                    var paste = turn.Blocks.Single(b => b.Paste);
+                    Assert.True(opens
+                        ? said.Any(s => s.Key == "Assistant.Web.Elsewhere" && s.Values!["site"].Text == "mordhau.fandom.com") && paste.Open == "https://mordhau.fandom.com/wiki/Special:Search?search=Knight%20%28Voice%29"
+                        : said.Any(s => s.Key == "Assistant.Web.Nothing") && paste.Open is null, $"{where}: " + string.Join(", ", said.Select(s => s.Key)) + " / " + paste.Open);
+                    Assert.True(WebDraftIn(a) is null && wiki.Taken().Count == before, "no draft, and nothing went to that site");
+                }
         });
 
         t.Add("web: «Revisión automática» goes by itself and ends with the draft; another template meanwhile asks; «Parar» and the internet switched off stop it, with no draft", () =>
@@ -689,7 +750,7 @@ static partial class AssistantTests
             a.Engine.ForgetAssistantConversation(a.Id);
             a.Model.Tools = WikiTests.Model("read fake Conduit/Voice lines");
             AskWeb(a);
-            var web = WaitWeb(a, w => w.Ended, "ended");
+            var web = Keep(a);
             Assert.True(web.Requests.Single() is { Kind: AssistantWebKinds.Page, State: AssistantWebState.Refused, Note.Key: "Assistant.Web.OffSite" } && ToolTexts(a).Single().Contains("refused", StringComparison.Ordinal),
                 "out of the site: " + web.Requests.Single().Note?.Key);
             wiki.Answer = null;

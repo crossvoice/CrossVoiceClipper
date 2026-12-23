@@ -70,6 +70,13 @@ public static class LlmExtraMemory
     public static readonly IReadOnlyList<int> ChoicesMib = [0, 1024, 2048, 4096, 8192];
 }
 
+/// <summary>D283 (234 B): how many requests to the internet the assistant makes at most for a template or a question before it asks whether to go on; 0 is no limit.</summary>
+public static class LlmWebRequests
+{
+    public const int Default = 30;
+    public static readonly IReadOnlyList<int> Choices = [30, 50, 100, 200, 0];
+}
+
 /// <summary>The background download and installation (screen 22 B).</summary>
 public sealed record ProvisioningDto(
     bool Running,
@@ -103,13 +110,19 @@ public sealed record ModelsDto(
     // M1 (D259, 202 A): the extra memory chosen for the language model, in MiB, and the values to choose from. A loaded model keeps
     // the one it was loaded with (LlmRuntimeDto.ExtraMemoryMib) until its next load.
     int ExtraMemoryMib = LlmExtraMemory.DefaultMib,
-    IReadOnlyList<int>? ExtraMemoryChoicesMib = null);
+    IReadOnlyList<int>? ExtraMemoryChoicesMib = null,
+    // D283 (234 B): the assistant's requests to the internet for a search, with the language model's options, and the values to choose from (0: no limit).
+    int WebRequests = LlmWebRequests.Default,
+    IReadOnlyList<int>? WebRequestsChoices = null);
 
 /// <summary>S4: the graphics card Clipper uses, by its UUID.</summary>
 public sealed record GpuChoiceRequest(string Uuid);
 
 /// <summary>M1 (D259): the language model's extra memory, one of <see cref="LlmExtraMemory.ChoicesMib"/>.</summary>
 public sealed record LlmExtraMemoryRequest(int Mib);
+
+/// <summary>D283: the assistant's requests to the internet for a search, one of <see cref="LlmWebRequests.Choices"/>.</summary>
+public sealed record LlmWebRequestsRequest(int Requests);
 
 public sealed record LlmImportRequest(string Path);
 

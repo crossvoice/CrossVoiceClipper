@@ -286,9 +286,9 @@ const Editor = spoken(({ model, draft, category }: { model: AssistantModel; draf
 /** M6.2 (220): the wiki pages the draft comes from, each a link, with the wiki and its licence. */
 function Pages({ pages }: { pages: AssistantDraftPageDto[] }) {
   const wikis = [...new Set(pages.map(p => p.wiki))].join(', ');
-  const licences = [...new Set(pages.map(p => p.licence))].join(', ');
-  // The sentence is the catalogs'; the pages' links go where it names them.
-  const [before = '', after = ''] = tf('Assistant.Draft.Pages', { pages: '\u0000', wiki: wikis, licence: licences }).split('\u0000');
+  const licences = [...new Set(pages.map(p => p.licence).filter(l => l.length > 0))].join(', ');
+  // The sentence is the catalogs'; the pages' links go where it names them. D283: a page of Steam or the web states no licence.
+  const [before = '', after = ''] = tf(licences ? 'Assistant.Draft.Pages' : 'Assistant.Draft.Pages.NoLicence', { pages: '\u0000', wiki: wikis, licence: licences }).split('\u0000');
   const links = pages.map((p, i) => (
     <span key={p.address}>{i > 0 && ', '}<a href={p.address.startsWith('https://') ? p.address : undefined} target="_blank" rel="noopener noreferrer" data-testid="AssistantDraftPage">{p.title}</a></span>
   ));

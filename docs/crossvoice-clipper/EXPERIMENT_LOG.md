@@ -10,6 +10,39 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-23 · M6.2 beyond Clipper's wikis (D283): the audit, two small fixes, the build and its run
+
+Trying the candidate, Mordhau's voice lines came out «not found» (the model searched `terraria.wiki.gg`, the example in its instructions; the lines are on its Fandom wiki), and
+«qué juegos tienen líneas de voz que podamos utilizar?» used its 30 requests with no way to answer. D283 lets a template's search go further, level by level, with my permission.
+
+- **The audit** ([report](reports/M6.2-WEB-AUDIT-20261223.md)), read in normal pages on 2026-12-23: Fandom's Terms of Use (revised 19 December 2025) forbid any automated
+  access without written permission, though `mordhau.fandom.com/api.php` answered Clipper's user agent with every voice pack (one search, one page; its `robots.txt` answers a
+  program with a challenge page); Reddit's User Agreement and Responsible Builder Policy ask for approval first; 101soundboards' terms forbid any automatic means; Steam's guides are
+  allowed by its `robots.txt`; Miraheze's terms are silent; the Team Fortress Wiki puts its pages behind a proof-of-work check. Of the search engines, Google's JSON API closed to new
+  customers on 20 January 2026 and Bing's was retired in 2025; the Brave Search API would need a card. With no charge and no key, Wikidata names Mordhau's wikis and its Steam
+  application, and Steam's guide search for «voice lines» found «Mordhau - All Voice Lines Transcription», every voice pack's lines by situation (one request each).
+- **The small fixes:** the instructions' example host became «<game>.wiki.gg»; the model's «nothing» may name where the lines are, and Clipper shows it, with «Abrir en el navegador»,
+  only when it is https, a name on the internet and a site Clipper does not read. Engine checks (`WikiTests`, `RegisterWeb`), the web's `assistant-wiki.spec.ts` and `ui-render --m62`
+  pass.
+- **The run** (plan and bars written first in `research/m62-wikis`; 2026-12-22 23:56 to 2026-12-23 00:09): set B passes its eight bars again (9 right templates, the 3 without a page
+  with no template, nothing made up, nothing off the list sent). Two bars of the address failed: Valorant's had the model's words after it, and Mordhau's named a page that is not
+  there on the right wiki. Clipper now takes the address alone and opens a wiki's page as its search for the title; on this run's addresses both pass. Not run again with the model.
+- **Mockups** 233–236 ([sheets](../design/m62-web-20261223/README.md)): going further and running out of requests, Ajustes with the limit and the key, each level in the list, and an
+  answer to a question.
+- **Built** with 233 A, 234 B (the limit in Modelos), 235 A and 236 B: `wikis()` on Wikidata, any wiki by its host, the question to go further, Steam's guides and any page
+  through its `robots.txt`, the limit as a setting with its question, an answer with its pages for a question. Engine suite 546 passed; the web client's 154 before the last corrections, its wiki spec 6 of 6 after them.
+- **The D283 run** (2026-12-23 01:43–02:01, [report](reports/M6.2-D283-MEASUREMENT-20261223.md)): it misses three bars. A search engine's front page was read
+  (`search.marcia.cc`) and another's search tried; b03 never tried warcraft.wiki.gg, as Wikidata names only Fandom's wikis for World of Warcraft (set B: 8, 8, 7 of 9, was 9, 9,
+  9); c07's question about games was taken as one about my projects. Mordhau now gets a template from Steam's guide of its lines; set C's six templates have 5 right outcomes (c04
+  missed Steam's guide after a 429); c08 answers with its links. After the run, with tests: a search's results are never read whatever the host, a `robots.txt` rule refuses
+  its own paths and not the site (wowhead's `/search` had refused its quest pages), «no puede leer» only for a site Clipper cannot read. Not run again with the model.
+- **Run 2** (02:32–02:53, the report's §6), after two changes to what the model reads: `wikis()` says that many wikis moved to wiki.gg under another name when Wikidata
+  names none there, and the first request's reason `internet` covers which games or characters have voice lines out there. It passes every bar: set B 9, 9, 9 of 9; c07 searched
+  and answered with links; nothing read from a search engine. As it changed M8's first request, M8's 200 requests ran again with seven probes: 193 right, none newly to the web.
+- **Evidence:** `.local/evidence/m62-where-{b,m}-20261222/`, `.local/evidence/m62-web-20261222/fix-elsewhere/`, `.local/evidence/m62-desktop-20261222/m62/`,
+  `.local/evidence/m62-d283-{b,m,c}-20261223/`, `.local/evidence/m62-d283-{b,m,c,m8}-run2-20261223/`.
+- **Limits:** graded by reading each draft against its right answer, not blind; one run each; the corrections applied to the recorded addresses, not run with the model.
+
 ## 2026-12-22 · A saved clip back without its waveform in the Desktop's editor
 
 In the assistant's candidate (`ad0c41d`), «Guardar cambios» on a published clip I had reviewed («Actually, yeah.», 1.0 s, the clip's own view, not «Con

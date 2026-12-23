@@ -22,6 +22,10 @@ public sealed class AssistantWeb : ObservableObject
         StopCommand = new RelayCommand(() => _owner.StopWeb(Dto.Id));
         PasteCommand = new RelayCommand(() => _owner.PasteHere());
         OpenCommand = new RelayCommand(() => _owner.OpenPage(First?.Address));
+        WidenCommand = new RelayCommand(() => _owner.WidenWeb(Dto.Id, true));
+        KeepCommand = new RelayCommand(() => _owner.WidenWeb(Dto.Id, false));
+        MoreCommand = new RelayCommand(() => _owner.MoreWeb(Dto.Id, true));
+        EnoughCommand = new RelayCommand(() => _owner.MoreWeb(Dto.Id, false));
         Update(dto);
     }
 
@@ -34,6 +38,10 @@ public sealed class AssistantWeb : ObservableObject
     public ICommand StopCommand { get; }
     public ICommand PasteCommand { get; }
     public ICommand OpenCommand { get; }
+    public ICommand WidenCommand { get; }
+    public ICommand KeepCommand { get; }
+    public ICommand MoreCommand { get; }
+    public ICommand EnoughCommand { get; }
     public AssistantViewModel Owner => _owner;
 
     AssistantWebRequestDto? First => Dto.Requests.Count > 0 ? Dto.Requests[0] : null;
@@ -53,12 +61,27 @@ public sealed class AssistantWeb : ObservableObject
     public string GoText => Words["Assistant.Web.Button.Search"];
 
     public Geometry Icon => Dto.Auto ? Icons.Shield : Icons.Globe;
-    public string Title => Words[Dto.Ended ? "Assistant.Web.Auto.Done" : "Assistant.Web.Auto.Title"];
+    /// <summary>D283: in the wikis, or beyond them once I let it.</summary>
+    public string Title => Words[Dto.Level >= 2 ? (Dto.Ended ? "Assistant.Web.Beyond.Done" : "Assistant.Web.Beyond.Title") : Dto.Ended ? "Assistant.Web.Auto.Done" : "Assistant.Web.Auto.Title"];
     public bool CanStop => !Dto.Ended;
-    public string Count => Words.Format("Assistant.Web.Auto.Count", ("used", Words.Whole(Dto.Used)), ("most", Words.Whole(Dto.MostRequests)));
+    public string Count => Dto.MostRequests == 0 ? Words.Format("Assistant.Web.Auto.Count.NoLimit", ("used", Words.Whole(Dto.Used)))
+        : Words.Format("Assistant.Web.Auto.Count", ("used", Words.Whole(Dto.Used)), ("most", Words.Whole(Dto.MostRequests)));
     public double Percent => Dto.MostRequests == 0 ? 0 : Math.Min(100, 100.0 * Dto.Used / Dto.MostRequests);
+    public bool HasLimit => Dto.MostRequests > 0;
+
+    /// <summary>D283 (233 A): the list stops on the question to go beyond the wikis, or to go on after the limit.</summary>
+    public bool AsksWiden => Dto.Widen && !Dto.Ended;
+    public bool AsksMore => Dto.More && !Dto.Ended;
+    public string WidenQuestion => Words["Assistant.Web.Widen.Ask"];
+    public string WidenOut => Words["Assistant.Web.Widen.Out"];
+    public string WidenText => Words["Assistant.Web.Button.Widen"];
+    public string KeepText => Words["Assistant.Web.Button.Keep"];
+    public string MoreQuestion => Words.Format("Assistant.Web.More.Ask", ("count", Words.Whole(Dto.Used)));
+    public string MoreOut => Dto.Next == 0 ? Words["Assistant.Web.More.Text.NoLimit"] : Words.Format("Assistant.Web.More.Text", ("more", Words.Whole(Dto.Next)));
+    public string MoreText => Dto.Next == 0 ? Words["Assistant.Web.Button.More.NoLimit"] : Words.Format("Assistant.Web.Button.More", ("more", Words.Whole(Dto.Next)));
+    public string EnoughText => Words["Assistant.Web.Button.Enough"];
     public string Rules => Words.Format("Assistant.Web.Auto.Rules", ("most", Words.Whole(Dto.MostRequests)));
-    public bool ShowRules => !Dto.Ended;
+    public bool ShowRules => !Dto.Ended && !AsksWiden && !AsksMore;
     /// <summary>221 A's last row: the model thinking what to search or read, or the draft being written.</summary>
     public bool ShowWorking => !Dto.Ended && (Dto.Thinking || Dto.Writing);
     public string WorkingKind => Words[Dto.Writing ? "Assistant.Web.Row.Write" : "Assistant.Web.Row.Think"];
@@ -98,6 +121,11 @@ public sealed class AssistantWebRequest : ObservableObject
     public static string Shown(AssistantWebRequestDto dto) => dto.Kind == AssistantWebKinds.Search ? Loc.Format("Voices.Quote", ("text", dto.Words)) : dto.Words;
 
     public string Kind => Words["Assistant.Web.Kind." + Dto.Kind];
+    /// <summary>D283 (235 A): its mark: a wiki, Steam, or a page of the web.</summary>
+    public string Source => Words["Assistant.Web.Source." + Dto.Source];
+    public bool IsWiki => Dto.Source == AssistantWebSources.Wiki;
+    public bool IsSteam => Dto.Source == AssistantWebSources.Steam;
+    public bool IsPage => Dto.Source == AssistantWebSources.Web;
     public string Text => Shown(Dto);
     public string Site => Dto.Site;
     public bool IsGoing => Dto.State == AssistantWebState.Going;
@@ -120,9 +148,33 @@ public sealed class AssistantWebRequest : ObservableObject
     }
 }
 
-/// <summary>220: «Pegar el texto», where nothing could go or a page could not be read.</summary>
-public sealed class AssistantPaste(AssistantViewModel owner, AssistantWords words)
+/// <summary>220: «Pegar el texto», where nothing could go or a page could not be read; with an address, «Abrir en el navegador» beside it: where the lines are,
+/// on a site Clipper does not read; with a search, «Buscar en el navegador»: my browser with the search written (D283).</summary>
+public sealed class AssistantPaste(AssistantViewModel owner, AssistantWords words, string? open = null, string? search = null)
 {
     public string Text => words["Assistant.Web.Button.Paste"];
     public ICommand PasteCommand { get; } = new RelayCommand(owner.PasteHere);
+    public bool CanOpen => open?.StartsWith("https://", StringComparison.OrdinalIgnoreCase) == true;
+    public string OpenText => words["Assistant.Web.Button.Open"];
+    public string Address => open ?? "";
+    public ICommand OpenCommand { get; } = new RelayCommand(() => owner.OpenPage(open));
+    public bool CanSearch => search?.StartsWith("https://", StringComparison.OrdinalIgnoreCase) == true;
+    public string SearchText => words["Assistant.Web.Button.Browser"];
+    public string SearchAddress => search ?? "";
+    public ICommand SearchCommand { get; } = new RelayCommand(() => owner.OpenPage(search));
+}
+
+/// <summary>D283 (236 B): the pages a question's answer comes from, each one a link to open in my browser.</summary>
+public sealed class AssistantSources(AssistantViewModel owner, AssistantWords words, IReadOnlyList<AssistantDraftPageDto> pages)
+{
+    public string Label => words["Assistant.Web.Sources"];
+    public IReadOnlyList<AssistantSource> Pages { get; } = [.. pages.Select(p => new AssistantSource(owner, p))];
+}
+
+public sealed class AssistantSource(AssistantViewModel owner, AssistantDraftPageDto page)
+{
+    public string Title => page.Title;
+    public string Wiki => page.Wiki;
+    public string Address => page.Address;
+    public ICommand OpenCommand { get; } = new RelayCommand(() => owner.OpenPage(page.Address));
 }

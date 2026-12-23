@@ -228,6 +228,25 @@
             <TextBlock Text="{Binding Owner.ExtraMemoryNote}" Style="{StaticResource Clipper.SmallMuted}" HorizontalAlignment="Right" Margin="0,6,6,0" AutomationProperties.AutomationId="ExtraMemoryNote"/>
           </StackPanel>
         </Grid>
+        <!-- D283 (234 B): the assistant's requests to the internet for a search, with the model's other options. -->
+        <Border Style="{StaticResource Clipper.Divider}" Margin="0,14,0,12"/>
+        <Grid AutomationProperties.AutomationId="WebRequests">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="446"/></Grid.ColumnDefinitions>
+          <ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left" Margin="4,0,0,0" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
+            <TextBlock Text="{l:Loc Models.WebRequests.Title}" Style="{StaticResource Clipper.Strong}"/>
+            <TextBlock Text="{l:Loc Models.WebRequests.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Margin="0,0,-6,0" VerticalAlignment="Center">
+            <ItemsControl ItemsSource="{Binding Owner.WebRequestsSteps}" Focusable="False" AutomationProperties.AutomationId="WebRequestsSteps">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><RadioButton Style="{StaticResource Clipper.ScaleStep}" GroupName="WebRequests" IsChecked="{Binding IsChecked}" Content="{Binding Label}" AutomationProperties.Name="{Binding Label}"/></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Owner.WebRequestsNote}" Style="{StaticResource Clipper.SmallMuted}" HorizontalAlignment="Right" Margin="0,6,6,0" AutomationProperties.AutomationId="WebRequestsNote"/>
+          </StackPanel>
+        </Grid>
         </StackPanel>
       </Border>
 

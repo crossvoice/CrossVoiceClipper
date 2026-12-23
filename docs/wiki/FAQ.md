@@ -24,7 +24,7 @@ No audio, transcripts, voice profiles or clips ever leave it. Clipper sends no e
 - an anonymous check for a newer release on GitHub, once per start;
 - the YouTube or Twitch links you add yourself, which it downloads to your PC;
 - the update of the tool that downloads those links (yt-dlp): only when you use a link, and at most once a day, or once an hour if a link fails;
-- the wiki pages and searches for an [assistant's template](The-assistant#a-template-from-a-wiki), with the permission of **Internet, to search wikis** you choose: only Wikipedia and the wikis of wiki.gg, with the search's words or the page's title and nothing of your projects.
+- the pages and searches for an [assistant's template](The-assistant#a-template-from-a-wiki) or a question about lines, with the permission of **Internet, to search wikis and pages** you choose: wikis first, and Steam's guides and other pages only when you let it; never sites whose rules don't let a program read them, with no keys or accounts, with the search's words, the page's title or address and nothing of your projects.
 
 The language model that classifies the clips, proposes lines and runs [the assistant](The-assistant) works on your PC: what you write to it does not leave it.
 

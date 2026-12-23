@@ -662,9 +662,15 @@
       <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="11,7" AutomationProperties.AutomationId="AssistantWebRequest">
         <StackPanel>
           <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="80"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="136"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource WebMark}" Focusable="False"/>
-            <TextBlock Grid.Column="1" Text="{Binding Kind}" Style="{StaticResource Clipper.SmallSecondary}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            <!-- D283 (235 A): where it went, a wiki, Steam or a page of the web, before its kind. -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
+              <Border x:Name="Mark" BorderThickness="1" CornerRadius="5" Padding="6,0,6,1" Margin="0,0,7,0" BorderBrush="#2b5a8a" Background="#132334" VerticalAlignment="Center" AutomationProperties.AutomationId="AssistantWebSource">
+                <TextBlock x:Name="MarkText" Text="{Binding Source}" FontSize="11" Foreground="{DynamicResource Clipper.Accent}"/>
+              </Border>
+              <TextBlock Text="{Binding Kind}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
+            </StackPanel>
             <TextBlock Grid.Column="2" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text}">
               <Run Text="{Binding Text, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Site, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12"/>
             </TextBlock>
@@ -674,6 +680,14 @@
                      AutomationProperties.AutomationId="AssistantWebNote"/>
         </StackPanel>
       </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsSteam}" Value="True">
+          <Setter TargetName="Mark" Property="BorderBrush" Value="#2f5e45"/><Setter TargetName="Mark" Property="Background" Value="#101a15"/><Setter TargetName="MarkText" Property="Foreground" Value="#7ee0b0"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsPage}" Value="True">
+          <Setter TargetName="Mark" Property="BorderBrush" Value="#5b3f86"/><Setter TargetName="Mark" Property="Background" Value="#1e1630"/><Setter TargetName="MarkText" Property="Foreground" Value="#c9a6ff"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AssistantWeb}">
@@ -718,14 +732,15 @@
             <Grid Margin="0,9,0,0" AutomationProperties.AutomationId="AssistantWebMeter">
               <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
               <TextBlock Text="{Binding Count}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
-              <ProgressBar Grid.Column="1" Style="{StaticResource CardBar}" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="10,0,0,0" VerticalAlignment="Center"/>
+              <ProgressBar Grid.Column="1" Style="{StaticResource CardBar}" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="10,0,0,0" VerticalAlignment="Center"
+                           Visibility="{Binding HasLimit, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             </Grid>
             <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Margin="0,9,0,0" AutomationProperties.AutomationId="AssistantWebRequests">
               <StackPanel>
                 <ItemsControl ItemsSource="{Binding Requests}" ItemTemplate="{StaticResource WebRequest}" Focusable="False"/>
                 <Border Padding="11,7" Visibility="{Binding ShowWorking, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantWebWorking">
                   <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="80"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="136"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <ContentControl Style="{StaticResource Spinner}" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1" Text="{Binding WorkingKind}" Style="{StaticResource Clipper.SmallSecondary}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="2" Text="{Binding WorkingText}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -735,6 +750,34 @@
               </StackPanel>
             </Border>
             <TextBlock Text="{Binding Rules}" Style="{StaticResource Note}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding ShowRules, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <!-- D283 (233 A): the list stops on the question to go beyond the wikis; nothing goes until I answer. -->
+            <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,10,0,0" Visibility="{Binding AsksWiden, Converter={x:Static ui:Converters.TrueToVisible}}"
+                    AutomationProperties.AutomationId="AssistantWebWiden">
+              <StackPanel>
+                <TextBlock Text="{Binding WidenQuestion}" Style="{StaticResource Clipper.Strong}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding WidenOut}" Style="{StaticResource Note}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                <WrapPanel HorizontalAlignment="Right" Margin="0,9,0,0">
+                  <Button Style="{StaticResource Clipper.Compact}" Command="{Binding KeepCommand}" Content="{Binding KeepText}" AutomationProperties.AutomationId="AssistantWebKeep"/>
+                  <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" Margin="8,0,0,0" Command="{Binding WidenCommand}" AutomationProperties.AutomationId="AssistantWebWidenGo">
+                    <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Globe}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding WidenText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <!-- D283 (233 A): at the limit it asks whether to go on, in every mode. -->
+            <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,10,0,0" Visibility="{Binding AsksMore, Converter={x:Static ui:Converters.TrueToVisible}}"
+                    AutomationProperties.AutomationId="AssistantWebMore">
+              <StackPanel>
+                <TextBlock Text="{Binding MoreQuestion}" Style="{StaticResource Clipper.Strong}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding MoreOut}" Style="{StaticResource Note}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                <WrapPanel HorizontalAlignment="Right" Margin="0,9,0,0">
+                  <Button Style="{StaticResource Clipper.Compact}" Command="{Binding EnoughCommand}" Content="{Binding EnoughText}" AutomationProperties.AutomationId="AssistantWebEnough"/>
+                  <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" Margin="8,0,0,0" Command="{Binding MoreCommand}" AutomationProperties.AutomationId="AssistantWebMoreGo">
+                    <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding MoreText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </Border>
       </StackPanel>
@@ -810,11 +853,37 @@
       </DataTemplate.Triggers>
     </DataTemplate>
 
-    <!-- 220: «Pegar el texto». -->
+    <!-- 220: «Pegar el texto»; with where the lines are, «Abrir en el navegador» beside it, as in 220's card (D283). -->
     <DataTemplate DataType="{x:Type vm:AssistantPaste}">
-      <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" HorizontalAlignment="Right" Command="{Binding PasteCommand}" AutomationProperties.AutomationId="AssistantWebPaste">
-        <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Doc}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding Text}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
-      </Button>
+      <WrapPanel HorizontalAlignment="Right">
+        <Button Style="{StaticResource Clipper.Compact}" Command="{Binding OpenCommand}" ToolTip="{Binding Address}" Visibility="{Binding CanOpen, Converter={x:Static ui:Converters.TrueToVisible}}" Margin="0,0,8,0" AutomationProperties.AutomationId="AssistantWebOpen">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.External}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{Binding OpenText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+        </Button>
+        <!-- D283: my browser with the search written; Clipper never reads a search engine. -->
+        <Button Style="{StaticResource Clipper.Compact}" Command="{Binding SearchCommand}" ToolTip="{Binding SearchAddress}" Visibility="{Binding CanSearch, Converter={x:Static ui:Converters.TrueToVisible}}" Margin="0,0,8,0" AutomationProperties.AutomationId="AssistantWebBrowser">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Search}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{Binding SearchText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+        </Button>
+        <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" Command="{Binding PasteCommand}" AutomationProperties.AutomationId="AssistantWebPaste">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Doc}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding Text}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+        </Button>
+      </WrapPanel>
+    </DataTemplate>
+
+    <!-- D283 (236 B): the pages a question's answer comes from. -->
+    <DataTemplate DataType="{x:Type vm:AssistantSources}">
+      <WrapPanel AutomationProperties.AutomationId="AssistantSources">
+        <TextBlock Text="{Binding Label}" Style="{StaticResource Note}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+        <ItemsControl ItemsSource="{Binding Pages}" Focusable="False">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Style="{StaticResource LinkButton}" Command="{Binding OpenCommand}" ToolTip="{Binding Address}" Margin="0,0,10,0" AutomationProperties.AutomationId="AssistantSource">
+                <TextBlock><Run Text="{Binding Title, Mode=OneWay}"/><Run Text=" · " Foreground="{DynamicResource Clipper.Muted}"/><Run Text="{Binding Wiki, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}"/></TextBlock>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </WrapPanel>
     </DataTemplate>
 
     <!-- 198: a choice of the permission menu, the actions' or the internet's. -->
