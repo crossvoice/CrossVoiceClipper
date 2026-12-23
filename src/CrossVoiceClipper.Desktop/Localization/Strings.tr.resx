@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Turkish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Turkish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper başlatılamadı.
 Ayrıntılar tanılama kayıtlarında:
@@ -614,6 +614,32 @@ Klipleriniz.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Kategoriler</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Henüz şablon yok</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Oluşturulma: {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Yerleşim</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Bu sayfanın yerleşimi</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Pencereye göre</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Yan yana</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Alt alta</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Önce liste</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Önce klip</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Önce sesler</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Önce örnekler</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Önce proje</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Önce ayrıntılar</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Önce liste</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Önce dosya</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Önce kaynaklar</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Önce “Başlamadan önce”</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Önce öneriler</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Önce envanter</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Önce şablonlar</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Önce kategori</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Önce seçimleriniz</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Önce oluşturulacaklar</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Listeye dön</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Klip {n}/{count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Önceki</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Sonraki</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Diğer</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Proje ayarları</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>ŞABLON</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>KATEGORİLER</value></data>
@@ -898,6 +924,12 @@ Klipleriniz.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Bu ses bu bilgisayarda oynatılamıyor.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} kaynak</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} kaynak</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} ses</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} ses</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} incelenecek</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} incelenecek</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper kaynaklarınızı kendiliğinden hazırlar: onları yazıya döker ve her sesin parmak izini çıkarır. Kimin konuştuğunu “Sesler” sekmesinde siz belirtirsiniz.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Kaynakları görüntüle</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Araçlar</value></data>
@@ -1064,6 +1096,7 @@ Klipleriniz.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Hazırlamak, yazıya dökmek ve her sesin parmak izini çıkarmak demektir. Her dosya için bir kez yapılır; kitaplığı taşımak bunu yinelemez.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Daha düşük titizlik bir karakterin daha çok cümlesini bulur ama incelemeye daha çok klip gönderir.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Sesler</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Karakterlere daha fazla yükseklik vermek için sürükleyin</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Karakter ekle</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>KARAKTERLER</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>ONAYLANACAK</value></data>
@@ -1500,6 +1533,7 @@ Klipleriniz.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Metinde veya çeviride ara</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Tümünde ara</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Tabloyu veya düzenleyiciyi genişletmek için sürükleyin</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Tabloya veya düzenleyiciye daha fazla yükseklik vermek için sürükleyin</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Klibe göre sırala</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Karaktere göre sırala</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Kategoriye göre sırala</value></data>
@@ -3013,19 +3047,19 @@ Klipleriniz.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>İnternet, asistanın menüsünde kapalı.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Yazılması bitene kadar bekleyin.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Henüz içine girecek bir şey işaretlenmedi.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>İnternet, wikilerde aramak için</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>İnternet, wikilerde ve sayfalarda aramak için</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Kapalı</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Bilgisayarınızdan hiçbir şey çıkmaz</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Her seferinde sor</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Aramadan önce her şablon için size bir kez sorar</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Aramadan önce size bir kez sorar</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Otomatik inceleme</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper her isteği denetler; taslakla birlikte sona erer</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper her isteği denetler; wikilerin ötesine geçmeden önce sorar</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>İnternet: otomatik</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>İnternetin otomatik incelemesi tek bir şablon boyunca, taslağı hazır olana kadar sürer</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>İnternet kapalı, bu yüzden bilgisayarınızdan hiçbir şey çıkmaz. Sayfanın metnini yapıştırabilir veya aşağıdaki menüden internet iznini değiştirebilirsiniz.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Clipper'ın okuyabileceği wikilerde bunu arayabilirim.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Wikilerde arayıp incelemeniz için taslağı bırakacağım. Yalnızca aramaların kelimeleri ve sayfaların adları dışarı çıkar; projelerinizden hiçbir şey çıkmaz.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Wikilerde onların cümlelerinin olduğu bir sayfa bulamadım. Bir sayfanın metnini yapıştırabilirsiniz.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Bunu wikilerde arayacağım. Yalnızca aramaların kelimeleri ve sayfaların adları dışarı çıkar; projelerinizden hiçbir şey çıkmaz.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Onların cümlelerinin olduğu bir sayfa bulamadım. Böyle bir sayfayı tarayıcınızda arayabilir veya bir sayfanın metnini yapıştırabilirsiniz.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Dil modeli yüklenemedi, bu yüzden taslak yazılmadı.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 sayfa</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} sayfa</value></data>
@@ -3050,7 +3084,7 @@ Klipleriniz.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Wikilerde aranıyor</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Wikilerde arama yapıldı</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used}/{most} istek</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Her sayfayı baştan sona okur ve durumları kendisi seçer. Clipper her isteği denetler: yalnızca listesindeki wikiler ve wiki.gg, şablon başına {most} istek.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Her sayfayı baştan sona okur ve durumları kendisi seçer. Clipper her isteği denetler: yalnızca kuralları bir programın okumasına izin veren siteler.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Arama</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Sayfa</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>aranıyor…</value></data>
@@ -3058,13 +3092,13 @@ Klipleriniz.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>durduruldu</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Bu wiki, bir programın okumasına izin vermiyor</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Kaynak: {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Bu şablon için wikilerde arama yapayım mı?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Wikilerde arama yapayım mı?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Bilgisayarınızdan yalnızca aramaların kelimeleri ve sayfaların adları, Clipper'ın adı ve herkese açık sayfasıyla birlikte çıkar; projelerinizden veya bilgisayarınızdan hiçbir şey çıkmaz.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Hiçbir şey dışarı çıkmadı. Sayfanın metnini yapıştırabilirsiniz.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Model okuduğu kategorileri yazmadı, bu yüzden taslak yok. Yeniden isteyebilir veya bir sayfanın metnini yapıştırabilirsiniz.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>tamamı okundu</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read}/{parts} kısım okundu</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>Clipper listesinde yok: hiçbir şey gönderilmedi</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>listedeki bir wiki veya bir wikinin adresi değil: hiçbir şey gönderilmedi</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Düşünür</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>ne aranacağını veya okunacağını</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Yazar</value></data>
@@ -3123,4 +3157,42 @@ Klipleriniz.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>dışa aktarma profilleri</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>içe aktarılan modeller</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>kategori çevirileri</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Onların cümleleri {site} sitesinde bulunuyor gibi görünüyor, ancak Clipper bu siteyi okuyamıyor. Siteyi tarayıcınızda açın, metnini kopyalayın ve buraya yapıştırın.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site}, bir programın kendisini okumasına izin vermiyor: kuralları bunu yasaklıyor. Hiçbir şey gönderilmedi.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} bir arama motoru: Clipper onun sayfalarını okumaz.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site}, bir programın bunu okumasına izin vermiyor (robots.txt dosyası gereği).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>Clipper'ın okuyabileceği bir wiki değil</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam'de böyle bir oyun yok</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 rehber</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} rehber</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Kart</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>İnternette aranıyor</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>İnternette arama yapıldı</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} istek</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Okuyabildiğim wikilerde yoklar. Steam rehberlerinde ve başka sayfalarda arama yapayım mı?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Bilgisayarınızdan yalnızca Steam'e gidecek arama kelimeleri ve okunan her sayfanın adresi, Clipper'ın adıyla birlikte çıkar. Projelerinizden hiçbir şey çıkmaz.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Hayır, metni yapıştıracağım</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Başka sayfalarda ara</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>{count} istek yaptım ama bitiremedim. Devam edeyim mi?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Şimdiye kadar okuduklarımla taslağı yazabilirim. Devam edersem en fazla {more} istek daha yaparım; sınır Modeller sayfasında değiştirilir.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Şimdiye kadar okuduklarımla taslağı yazabilirim. Devam edersem artık sınır yok: “Durdur” aramayı bitirir.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Okunanlarla yaz</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Devam et, {more} daha</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Sınırsız devam et</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Tarayıcıda ara</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Kaynak:</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>İnternet istekleri</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Asistanın bir şablon veya soru için, devam edip etmeyeceğini size sormadan önce internete en fazla kaç istek yapacağı. En az 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Sınır yok</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Sınıra ulaşınca devam edip etmeyeceğini sorar</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>“Durdur” ile veya yeni bir şey bulamadığında durur</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>bakılıyor…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Bu bir metin sayfası değil, bu yüzden okunmadı.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Kaynak: {pages} · {wiki}</value></data>
 </root>

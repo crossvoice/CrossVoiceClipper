@@ -237,7 +237,7 @@ public static class EventCodes
     public const string HostRestarted = "host.restarted";
     public const string FirstStartCompleted = "settings.first_start_completed";
     public const string LanguageChanged = "settings.language_changed";
-    /// <summary>I1 (D2xx-translations): the interface's language lacks texts its English catalog has, which show in English ("language", "count").</summary>
+    /// <summary>I1 (D287): the interface's language lacks texts its English catalog has, which show in English ("language", "count").</summary>
     public const string TextsUntranslated = "settings.texts_untranslated";
     public const string LibraryOpened = "library.opened";
     public const string LibraryChanged = "library.changed";
@@ -410,9 +410,9 @@ public static class ProjectNaming
     public static string FolderName(string name) => Domain.ProjectName.ToFolderName(name.Trim());
 }
 
-/// <summary>The interface languages (D10, D2xx-languages): CrossVoice Overlay's 30, in the order of its <c>languages.json</c>, with their native names,
+/// <summary>The interface languages (D10, D286): CrossVoice Overlay's 30, in the order of its <c>languages.json</c>, with their native names,
 /// flags and CLDR plural forms, and the ones Clipper ships a catalog for. Spanish and English are written by hand; the others are translated by a
-/// language model (D2xx-translations) and say so under the selector until a native speaker has read them.</summary>
+/// language model (D287) and say so under the selector until a native speaker has read them.</summary>
 public static class Languages
 {
     public const string Spanish = "es";

@@ -58,6 +58,10 @@ if (args.Length >= 8 && args[0] == "--live-classify-models")
 if (args.Length >= 6 && args[0] == "--live-assistant") return await LiveAssistant.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
 // M7.1: «--live-talk server card model conversations.json evidence [options]» measures the conversation, and «--guide-search conversations.json» the search alone.
 if (args.Length >= 6 && args[0] == "--live-talk") return await LiveTalk.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
+// I4: «--live-translate server card model lines.json evidence [languages=a,b] [context=N]» measures the clips' translation into each language.
+if (args.Length >= 6 && args[0] == "--live-translate") return await LiveTranslate.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
+// I4: «--tongue requests.json…» reads each translated request with Clipper's language detector, without a model.
+if (args.Length >= 2 && args[0] == "--tongue") return LiveTranslate.Tongue(args[1..]);
 // M6.1: «--live-draft server card model folder evidence [lists=file] [changes=file] [requests=file] [context=N] [memory=MiB] [seed=N] [fit=MiB] [freely=0]» measures a template from a pasted list.
 if (args.Length >= 6 && args[0] == "--live-draft") return await LiveDraft.RunAsync(args[1], args[2], args[3], args[4], args[5], args[6..]);
 // «--live-draft-engine data models project list evidence» makes a template from a real list on a test copy, uses it and classifies its clips again.

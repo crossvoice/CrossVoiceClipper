@@ -89,7 +89,7 @@ static class ExportTests
             Assert.Equal("follow", ExportNames.JoinWords("follow", "Category"), "a lowercase name keeps its case");
             Assert.Equal("FollowMe", ExportNames.JoinWords("Follow Me", "Category"), "my example (D119)");
             Assert.Equal("Bjorn", ExportNames.JoinWords("Bjørn", "Character"), "Latin letters without a decomposition");
-            // I2 (D2xx-languages-exports): another script's letters stay, its marks with them.
+            // I2 (D289): another script's letters stay, its marks with them.
             Assert.Equal("ジョン", ExportNames.JoinWords("ジョン", "Character"), "a Japanese name, its voiced kana whole");
             Assert.Equal("МандоДжарин", ExportNames.JoinWords("Мандо Джарин", "Character"), "Cyrillic words joined, «й» and the others whole");
             Assert.Equal("ЙожикSenorNu", ExportNames.JoinWords("Йожик Señor Ñu", "Character"), "a Latin part as D119 says");
@@ -462,7 +462,7 @@ static class ExportTests
             Assert.True(files.Count == 3 && files.Distinct(StringComparer.OrdinalIgnoreCase).Count() == 3, "three files, three names: " + string.Join(", ", files));
             Assert.True(files.Contains($"SenorNu{voices.IndexOf("Señor Ñu") + 1}_follow1_follow_me_now.wav") && files.Contains($"SenorNu{voices.IndexOf("Senor Nu") + 1}_thanks1_thanks_for_the_help_friend.wav"),
                 "the same joined name gets each one's position: " + string.Join(", ", files));
-            Assert.True(files.Contains("ジョン_follow1_maybe_follow_the_river.wav") && position > 0, "no Latin letters: its own (D2xx-languages-exports): " + string.Join(", ", files));
+            Assert.True(files.Contains("ジョン_follow1_maybe_follow_the_river.wav") && position > 0, "no Latin letters: its own (D289): " + string.Join(", ", files));
             _ = mando;
         });
 

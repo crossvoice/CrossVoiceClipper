@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Greek catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Greek catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η εκκίνηση του CrossVoice Clipper.
 Οι λεπτομέρειες βρίσκονται στα διαγνωστικά:
@@ -614,6 +614,32 @@
   <data name="Detail.Categories" xml:space="preserve"><value>Κατηγορίες</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Χωρίς πρότυπο ακόμη</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Δημιουργήθηκε {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Διάταξη</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Διάταξη αυτής της σελίδας</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Ανάλογα με το παράθυρο</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Δίπλα δίπλα</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Το ένα πάνω από το άλλο</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Πρώτα η λίστα</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Πρώτα το κλιπ</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Πρώτα οι φωνές</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Πρώτα τα δείγματα</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Πρώτα το έργο</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Πρώτα οι λεπτομέρειες</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Πρώτα η λίστα</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Πρώτα το αρχείο</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Πρώτα οι πηγές</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Πρώτα το «Πριν ξεκινήσετε»</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Πρώτα οι προτάσεις</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Πρώτα το ρεπερτόριο</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Πρώτα τα πρότυπα</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Πρώτα η κατηγορία</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Πρώτα οι επιλογές σας</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Πρώτα όσα θα δημιουργηθούν</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Πίσω στη λίστα</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Κλιπ {n} από {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Προηγούμενο</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Επόμενο</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Περισσότερα</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Ρυθμίσεις έργου</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>ΠΡΟΤΥΠΟ</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>ΚΑΤΗΓΟΡΙΕΣ</value></data>
@@ -737,7 +763,7 @@
   <data name="Event.template.builtin_update_available" xml:space="preserve"><value>Νέα έκδοση ενσωματωμένου προτύπου περιμένει την απόφασή σας: {name}, έκδοση {version}</value></data>
   <data name="Event.template.builtin_update_accepted" xml:space="preserve"><value>Ενημερώθηκε ενσωματωμένο πρότυπο κατόπιν αιτήματός σας: {name}, έκδοση {version}</value></data>
   <data name="Event.template.builtin_update_kept" xml:space="preserve"><value>Οι αλλαγές σας διατηρήθηκαν σε ενσωματωμένο πρότυπο: {name}</value></data>
-  <data name="Templates.Categories.Search" xml:space="preserve"><value>Αναζήτηση κατηγορίας…</value></data>
+  <data name="Templates.Categories.Search" xml:space="preserve"><value>Αναζήτηση…</value></data>
   <data name="Templates.Categories.ClearSearch" xml:space="preserve"><value>Απαλοιφή αναζήτησης</value></data>
   <data name="Templates.Categories.Count.One" xml:space="preserve"><value>{count} κατηγορία</value></data>
   <data name="Templates.Categories.Count.Other" xml:space="preserve"><value>{count} κατηγορίες</value></data>
@@ -898,6 +924,12 @@
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Αυτός ο ήχος δεν μπορεί να αναπαραχθεί σε αυτόν τον υπολογιστή.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} πηγή</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} πηγές</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} φωνή</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} φωνές</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} κλιπ</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} κλιπ</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} προς έλεγχο</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} προς έλεγχο</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Το Clipper προετοιμάζει μόνο του τις πηγές σας: τις μεταγράφει και παίρνει το αποτύπωμα κάθε φωνής. Στις «Φωνές» λέτε εσείς ποιος μιλά.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Προβολή των πηγών</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Εργαλεία</value></data>
@@ -1064,6 +1096,7 @@
   <data name="Tip.10" xml:space="preserve"><value>Η προετοιμασία είναι η μεταγραφή και η λήψη του αποτυπώματος κάθε φωνής. Γίνεται μία φορά ανά αρχείο, και η μεταφορά της βιβλιοθήκης δεν την επαναλαμβάνει.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Μια χαμηλότερη αυστηρότητα βρίσκει περισσότερες φράσεις ενός χαρακτήρα, αλλά στέλνει περισσότερα κλιπ για έλεγχο.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Φωνές</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Σύρετε για να δώσετε περισσότερο ύψος στους χαρακτήρες</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Προσθήκη χαρακτήρα</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>ΧΑΡΑΚΤΗΡΕΣ</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>ΠΡΟΣ ΕΠΙΒΕΒΑΙΩΣΗ</value></data>
@@ -1500,6 +1533,7 @@
   <data name="Clips.Search" xml:space="preserve"><value>Αναζήτηση στο κείμενο ή στη μετάφραση</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Αναζήτηση σε όλα</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Σύρετε για να πλατύνετε τον πίνακα ή τον επεξεργαστή</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Σύρετε για να δώσετε περισσότερο ύψος στον πίνακα ή στον επεξεργαστή</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Ταξινόμηση κατά κλιπ</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Ταξινόμηση κατά χαρακτήρα</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Ταξινόμηση κατά κατηγορία</value></data>
@@ -3013,19 +3047,19 @@
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Η πρόσβαση στο διαδίκτυο είναι απενεργοποιημένη στο μενού του βοηθού.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Περιμένετε μέχρι να γραφτεί.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Δεν έχει επιλεγεί ακόμη τίποτα για να μπει σε αυτό.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Διαδίκτυο, για αναζήτηση σε βίκι</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Διαδίκτυο, για αναζήτηση σε βίκι και σελίδες</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Ανενεργό</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Τίποτα δεν φεύγει από τον υπολογιστή σας</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Ερώτηση κάθε φορά</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Σας ρωτά μία φορά για κάθε πρότυπο πριν από την αναζήτηση</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Σας ρωτά μία φορά πριν από την αναζήτηση</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Αυτόματος έλεγχος</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Το Clipper ελέγχει κάθε αίτημα· λήγει με το πρόχειρο</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Το Clipper ελέγχει κάθε αίτημα· ρωτά πριν προχωρήσει πέρα από τα βίκι</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Διαδίκτυο: αυτόματα</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Ο αυτόματος έλεγχος του διαδικτύου διαρκεί για ένα πρότυπο, μέχρι το πρόχειρό του</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Η πρόσβαση στο διαδίκτυο είναι απενεργοποιημένη, οπότε τίποτα δεν φεύγει από τον υπολογιστή σας. Μπορείτε να επικολλήσετε το κείμενο της σελίδας ή να αλλάξετε την άδεια διαδικτύου στο μενού παρακάτω.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Μπορώ να το αναζητήσω στα βίκι που επιτρέπεται να διαβάζει το Clipper.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Θα το αναζητήσω στα βίκι και θα σας αφήσω το πρόχειρο για έλεγχο. Βγαίνουν μόνο οι λέξεις των αναζητήσεων και τα ονόματα των σελίδων· τίποτα από τα έργα σας.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Δεν βρήκα στα βίκι καμία σελίδα με τις φράσεις τους. Μπορείτε να επικολλήσετε το κείμενο μιας σελίδας.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Θα το αναζητήσω στα βίκι. Βγαίνουν μόνο οι λέξεις των αναζητήσεων και τα ονόματα των σελίδων· τίποτα από τα έργα σας.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Δεν βρήκα καμία σελίδα με τις φράσεις τους. Μπορείτε να την αναζητήσετε στο πρόγραμμα περιήγησής σας ή να επικολλήσετε το κείμενο μιας σελίδας.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του γλωσσικού μοντέλου, οπότε το πρόχειρο δεν γράφτηκε.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 σελίδα</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} σελίδες</value></data>
@@ -3050,7 +3084,7 @@
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Αναζήτηση σε βίκι</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Έγινε αναζήτηση σε βίκι</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} από {most} αιτήματα</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Διαβάζει κάθε σελίδα ολόκληρη και επιλέγει μόνος του τις καταστάσεις. Το Clipper ελέγχει κάθε αίτημα: μόνο βίκι της λίστας του και του wiki.gg, έως {most} ανά πρότυπο.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Διαβάζει κάθε σελίδα ολόκληρη και επιλέγει μόνος του τις καταστάσεις. Το Clipper ελέγχει κάθε αίτημα: μόνο ιστότοποι των οποίων οι κανόνες επιτρέπουν σε πρόγραμμα να τους διαβάσει.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Αναζήτηση</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Σελίδα</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>αναζήτηση…</value></data>
@@ -3058,13 +3092,13 @@
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>διακόπηκε</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Αυτό το βίκι δεν επιτρέπει σε προγράμματα να το διαβάζουν</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Από {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Να κάνω αναζήτηση στα βίκι για αυτό το πρότυπο;</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Να κάνω αναζήτηση στα βίκι;</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαιναν μόνο οι λέξεις των αναζητήσεων και τα ονόματα των σελίδων, μαζί με το όνομα του Clipper και τη δημόσια σελίδα του· τίποτα από τα έργα σας ή τον υπολογιστή σας.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Δεν στάλθηκε τίποτα. Μπορείτε να επικολλήσετε το κείμενο της σελίδας.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Το μοντέλο δεν έγραψε τις κατηγορίες που διάβασε, οπότε δεν υπάρχει πρόχειρο. Μπορείτε να το ζητήσετε ξανά ή να επικολλήσετε το κείμενο μιας σελίδας.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>διαβάστηκε ολόκληρη</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>διαβάστηκαν {read} από {parts} τμήματα</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>δεν είναι στη λίστα του Clipper: δεν στάλθηκε τίποτα</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>δεν είναι βίκι της λίστας ούτε διεύθυνση βίκι: δεν στάλθηκε τίποτα</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Σκέφτεται</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>τι να αναζητήσει ή να διαβάσει</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Γράφει</value></data>
@@ -3123,4 +3157,42 @@
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>προφίλ εξαγωγής</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>εισαγμένα μοντέλα</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>μεταφράσεις κατηγοριών</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Οι φράσεις τους φαίνεται να βρίσκονται στο {site}, που το Clipper δεν μπορεί να διαβάσει. Ανοίξτε το στο πρόγραμμα περιήγησής σας, αντιγράψτε το κείμενό του και επικολλήστε το εδώ.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>Το {site} δεν επιτρέπει σε πρόγραμμα να το διαβάσει: οι κανόνες του το απαγορεύουν. Δεν στάλθηκε τίποτα.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>Το {site} είναι μηχανή αναζήτησης: το Clipper δεν διαβάζει τις σελίδες του.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>Το {site} δεν επιτρέπει σε πρόγραμμα να διαβάσει αυτό το περιεχόμενο (το robots.txt του).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>δεν είναι βίκι που μπορεί να διαβάσει το Clipper</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Το Steam δεν έχει τέτοιο παιχνίδι</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 βίκι</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} βίκι</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 οδηγός</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} οδηγοί</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Καρτέλα</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Βίκι</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Ιστός</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Αναζήτηση στο διαδίκτυο</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Έγινε αναζήτηση στο διαδίκτυο</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Αιτήματα: {used}</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Δεν βρίσκονται στα βίκι που μπορώ να διαβάσω. Να κάνω αναζήτηση στους οδηγούς του Steam και σε άλλες σελίδες;</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαιναν μόνο οι λέξεις της αναζήτησης, προς το Steam, και η διεύθυνση κάθε σελίδας που διαβάζει ο βοηθός, μαζί με το όνομα του Clipper. Τίποτα από τα έργα σας.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Όχι, θα επικολλήσω το κείμενο</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Αναζήτηση σε άλλες σελίδες</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Έκανα {count} αιτήματα χωρίς να ολοκληρώσω. Να συνεχίσω;</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Με όσα διάβασα μέχρι τώρα μπορώ να γράψω το πρόχειρο. Αν συνεχίσω, θα κάνω το πολύ {more} ακόμη· το όριο αλλάζει στα Μοντέλα.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Με όσα διάβασα μέχρι τώρα μπορώ να γράψω το πρόχειρο. Αν συνεχίσω, δεν υπάρχει πλέον όριο: η «Διακοπή» τερματίζει την αναζήτηση.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Σύνταξη με όσα διαβάστηκαν</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Συνέχεια, {more} ακόμη</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Συνέχεια χωρίς όριο</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Αναζήτηση στο πρόγραμμα περιήγησης</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Από</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Αιτήματα στο διαδίκτυο</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Πόσα αιτήματα στο διαδίκτυο κάνει το πολύ ο βοηθός για ένα πρότυπο ή μια ερώτηση πριν σας ρωτήσει αν θα συνεχίσει. Τουλάχιστον 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Χωρίς όριο</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Όταν φτάσει εκεί, ρωτά αν θα συνεχίσει</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Σταματά με τη «Διακοπή» ή όταν δεν βρίσκει τίποτα νέο</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>αναζήτηση στοιχείων…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Δεν είναι σελίδα κειμένου, οπότε δεν διαβάστηκε.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Από {pages} · {wiki}</value></data>
 </root>

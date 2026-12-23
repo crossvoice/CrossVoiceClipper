@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Romanian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Romanian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper nu a putut porni.
 Detaliile sunt în diagnosticare:
@@ -625,6 +625,32 @@ Clipurile tale.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Categorii</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Încă fără șablon</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Creat {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Aranjare</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Aranjarea acestei pagini</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>În funcție de fereastră</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Una lângă alta</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Una deasupra celeilalte</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Întâi lista</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Întâi clipul</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Întâi vocile</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Întâi mostrele</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Întâi proiectul</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Întâi detaliile</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Întâi lista</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Întâi fișierul</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Întâi sursele</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Întâi „Înainte să începi”</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Întâi propunerile</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Întâi inventarul</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Întâi șabloanele</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Întâi categoria</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Întâi alegerile tale</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Întâi ce se va genera</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Înapoi la listă</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Clipul {n} din {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Următorul</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Mai multe</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Setările proiectului</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>ȘABLON</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>CATEGORII</value></data>
@@ -914,6 +940,15 @@ Clipurile tale.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} sursă</value></data>
   <data name="Project.Sources.Count.Few" xml:space="preserve"><value>{count} surse</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} de surse</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} voce</value></data>
+  <data name="Projects.Row.Voices.Few" xml:space="preserve"><value>{count} voci</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} de voci</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} clip</value></data>
+  <data name="Projects.Row.Clips.Few" xml:space="preserve"><value>{count} clipuri</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} de clipuri</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} de revizuit</value></data>
+  <data name="Projects.Row.Review.Few" xml:space="preserve"><value>{count} de revizuit</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} de revizuit</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper îți pregătește singur sursele: le transcrie și ia amprenta fiecărei voci. În „Voci” spui cine vorbește.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Vezi sursele</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Instrumente</value></data>
@@ -1082,6 +1117,7 @@ Clipurile tale.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Pregătirea înseamnă transcrierea și luarea amprentei fiecărei voci. Se face o singură dată pe fișier; mutarea bibliotecii nu o repetă.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>O strictețe mai mică găsește mai multe fraze ale personajului, dar trimite mai multe clipuri la revizuire.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Voci</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Trage ca să le dai personajelor mai multă înălțime</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Adaugă personaj</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>PERSONAJE</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>DE CONFIRMAT</value></data>
@@ -1552,6 +1588,7 @@ Clipurile tale.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Caută în text sau în traducere</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Caută în toate</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Trage ca să lărgești tabelul sau editorul</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Trage ca să dai mai multă înălțime tabelului sau editorului</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Sortează după clip</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Sortează după personaj</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Sortează după categorie</value></data>
@@ -3152,19 +3189,19 @@ Clipurile tale.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internetul este dezactivat în meniul asistentului.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Așteaptă până se termină de scris.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Încă nu este bifat nimic care să intre în el.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, pentru căutări pe wikiuri</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, pentru căutări pe wikiuri și în pagini</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Dezactivat</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Nimic nu iese din PC-ul tău</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Întreabă mereu</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Te întreabă o dată pentru fiecare șablon înainte să caute</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Te întreabă o dată înainte să caute</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Verificare automată</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper verifică fiecare cerere; se încheie odată cu ciorna</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper verifică fiecare cerere; întreabă înainte să treacă dincolo de wikiuri</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: automat</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Verificarea automată pentru internet este valabilă pentru un singur șablon, până la ciorna lui</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internetul este dezactivat, așa că nimic nu iese din PC-ul tău. Poți lipi textul paginii sau poți schimba permisiunea pentru internet în meniul de mai jos.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Îl pot căuta în wikiurile pe care Clipper are voie să le citească.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Îl caut în wikiuri și îți las ciorna s-o revizuiești. Ies doar cuvintele căutărilor și numele paginilor; nimic din proiectele tale.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nu am găsit în wikiuri nicio pagină cu frazele lor. Poți lipi textul unei pagini.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Îl caut în wikiuri. Ies doar cuvintele căutărilor și numele paginilor; nimic din proiectele tale.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nu am găsit nicio pagină cu frazele lor. O poți căuta în browserul tău sau poți lipi textul unei pagini.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Modelul de limbaj nu a putut fi încărcat, așa că ciorna nu a fost scrisă.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 pagină</value></data>
   <data name="Assistant.Web.Found.Few" xml:space="preserve"><value>{count} pagini</value></data>
@@ -3190,7 +3227,7 @@ Clipurile tale.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Se caută pe wikiuri</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>S-a căutat pe wikiuri</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>Cereri: {used} din {most}</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Citește fiecare pagină întreagă și alege singur situațiile. Clipper verifică fiecare cerere: doar wikiuri din lista lui și de pe wiki.gg, cel mult {most} pentru un șablon.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Citește fiecare pagină întreagă și alege singur situațiile. Clipper verifică fiecare cerere: doar site-uri ale căror reguli permit unui program să le citească.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Căutare</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Pagină</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>se caută…</value></data>
@@ -3198,13 +3235,13 @@ Clipurile tale.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>oprită</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Acest wiki nu lasă un program să-l citească</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Din {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Caut în wikiuri pentru acest șablon?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Caut în wikiuri?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Din PC-ul tău ar ieși doar cuvintele căutărilor și numele paginilor, cu numele Clipper și pagina lui publică; nimic din proiectele tale sau de pe PC-ul tău.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Nu a ieșit nimic. Poți lipi textul paginii.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Modelul nu a scris categoriile pe care le-a citit, așa că nu există ciornă. Poți cere din nou sau poți lipi textul unei pagini.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>citită integral</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>părți citite: {read} din {parts}</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>nu e pe lista Clipper: nu s-a trimis nimic</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>nu e un wiki din listă și nici adresa unui wiki: nu s-a trimis nimic</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Gândește</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>ce să caute sau să citească</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Scrie</value></data>
@@ -3268,4 +3305,44 @@ Clipurile tale.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>profiluri de export</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>modele importate</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>traduceri de categorii</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Frazele lor par să fie pe {site}, pe care Clipper nu îl poate citi. Deschide pagina în browserul tău, copiază-i textul și lipește-l aici.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} nu permite unui program să îl citească: regulile lui interzic acest lucru. Nu s-a trimis nimic.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} este un motor de căutare: Clipper nu îi citește paginile.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} nu permite unui program să citească asta (conform fișierului său robots.txt).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>nu e un wiki pe care Clipper îl poate citi</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam nu are acest joc</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Few" xml:space="preserve"><value>{count} wikiuri</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} de wikiuri</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 ghid</value></data>
+  <data name="Assistant.Web.Guides.Few" xml:space="preserve"><value>{count} ghiduri</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} de ghiduri</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Fișă</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Se caută pe internet</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>S-a căutat pe internet</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Cereri: {used}</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nu sunt în wikiurile pe care le pot citi. Caut în ghidurile de pe Steam și în alte pagini?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Din PC-ul tău ar ieși doar cuvintele căutării, către Steam, și adresa fiecărei pagini citite, cu numele Clipper. Nimic din proiectele tale.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nu, lipesc eu textul</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Caută în alte pagini</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Numărul cererilor mele a ajuns la {count} și încă nu am terminat. Să continui?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Cu ce am citit până acum pot scrie ciorna. Dacă merg mai departe, mai fac cel mult {more}; limita se schimbă în pagina Modele.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Cu ce am citit până acum pot scrie ciorna. Dacă merg mai departe, nu mai există limită: „Oprește” încheie căutarea.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Scrie cu ce ai citit</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Continuă, încă {more}</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Continuă fără limită</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Caută în browser</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Din</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Cereri către internet</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Câte cereri către internet face cel mult asistentul pentru un șablon sau o întrebare înainte să te întrebe dacă să continue. Cel puțin 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Fără limită</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Când ajunge acolo, întreabă dacă să continue</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Se oprește cu „Oprește” sau când nu mai găsește nimic nou</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>se consultă…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Nu este o pagină de text, așa că nu a fost citită.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Din {pages} · {wiki}</value></data>
 </root>

@@ -251,7 +251,7 @@ export function DuplicateProjectDialog({ project, open, onDone, onOpen, onClose 
           {info !== null && (
             <div data-testid="DuplicateSize">
               {size < 1024 * 1024 ? t('Duplicate.Takes.Little') : tf('Duplicate.Takes.Size', { size: bytes(size) })}
-              {sources && info.audioBytes > 0 && <span className="small muted" style={{ marginLeft: 8 }}>{tf(info.audioShared ? 'Duplicate.Takes.Shared' : 'Duplicate.Takes.Copied', { size: bytes(info.audioBytes) })}</span>}
+              {sources && info.audioBytes > 0 && <span className="small muted" style={{ marginInlineStart: 8 }}>{tf(info.audioShared ? 'Duplicate.Takes.Shared' : 'Duplicate.Takes.Copied', { size: bytes(info.audioBytes) })}</span>}
             </div>
           )}
           {noRoom && <ErrorText message={tf('Duplicate.NoRoom', { drive: info.driveName ?? '', free: bytes(info.freeBytes) })} testId="DuplicateNoRoom" />}

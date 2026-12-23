@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Russian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Russian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>Не удалось запустить CrossVoice Clipper.
 Подробности в диагностике:
@@ -636,6 +636,32 @@
   <data name="Detail.Categories" xml:space="preserve"><value>Категории</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Шаблона пока нет</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Создан {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Расположение</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Расположение на этой странице</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>По размеру окна</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Рядом</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Друг над другом</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Сначала список</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Сначала клип</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Сначала голоса</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Сначала образцы</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Сначала проект</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Сначала сведения</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Сначала список</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Сначала файл</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Сначала источники</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Сначала «Перед началом»</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Сначала предложения</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Сначала запас слов</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Сначала шаблоны</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Сначала категория</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Сначала ваш выбор</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Сначала то, что будет создано</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Назад к списку</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Клип {n} из {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Предыдущий</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Следующий</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Ещё</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Настройки проекта</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>ШАБЛОН</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>КАТЕГОРИИ</value></data>
@@ -930,6 +956,18 @@
   <data name="Project.Sources.Count.Few" xml:space="preserve"><value>{count} источника</value></data>
   <data name="Project.Sources.Count.Many" xml:space="preserve"><value>{count} источников</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} источника</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} голос</value></data>
+  <data name="Projects.Row.Voices.Few" xml:space="preserve"><value>{count} голоса</value></data>
+  <data name="Projects.Row.Voices.Many" xml:space="preserve"><value>{count} голосов</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} голоса</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} клип</value></data>
+  <data name="Projects.Row.Clips.Few" xml:space="preserve"><value>{count} клипа</value></data>
+  <data name="Projects.Row.Clips.Many" xml:space="preserve"><value>{count} клипов</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} клипа</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} на проверку</value></data>
+  <data name="Projects.Row.Review.Few" xml:space="preserve"><value>{count} на проверку</value></data>
+  <data name="Projects.Row.Review.Many" xml:space="preserve"><value>{count} на проверку</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} на проверку</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper сам подготавливает ваши источники: расшифровывает их и снимает отпечаток каждого голоса. На вкладке «Голоса» вы указываете, кто говорит.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Показать источники</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Инструменты</value></data>
@@ -1100,6 +1138,7 @@
   <data name="Tip.10" xml:space="preserve"><value>Подготовка — это транскрипция и снятие отпечатка каждого голоса. Она выполняется один раз для каждого файла; перенос библиотеки её не повторяет.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Чем ниже строгость, тем больше фраз персонажа находится, но тем больше клипов уходит на проверку.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Голоса</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Перетащите, чтобы дать персонажам больше места по высоте</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Добавить персонажа</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>ПЕРСОНАЖИ</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>ЖДУТ ПОДТВЕРЖДЕНИЯ</value></data>
@@ -1604,6 +1643,7 @@
   <data name="Clips.Search" xml:space="preserve"><value>Искать в тексте или переводе</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Искать во всех</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Перетащите, чтобы расширить таблицу или редактор</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Перетащите, чтобы увеличить высоту таблицы или редактора</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Сортировать по клипу</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Сортировать по персонажу</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Сортировать по категории</value></data>
@@ -3291,19 +3331,19 @@
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Интернет выключен в меню ассистента.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Дождитесь, пока черновик будет написан.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Пока ничего не отмечено для включения в шаблон.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Интернет для поиска по вики</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Интернет для поиска по вики и страницам</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Выключено</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Ничего не покидает ваш ПК</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Спрашивать</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Спрашивает вас один раз для каждого шаблона перед поиском</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Спрашивает вас один раз перед поиском</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Автоматическая проверка</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper проверяет каждый запрос; действует до готовности черновика</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper проверяет каждый запрос; спрашивает, прежде чем выйти за пределы вики</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Интернет: авто</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Автоматическая проверка интернет-запросов действует для одного шаблона, до готовности его черновика</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Интернет выключен, поэтому ничего не покидает ваш ПК. Можно вставить текст страницы или изменить разрешение на интернет в меню ниже.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Могу поискать это в вики, которые разрешено читать Clipper.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Поищу это в вики и оставлю вам черновик для проверки. Наружу уходят только слова запросов и названия страниц; ничего из ваших проектов.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>В вики не нашлось страницы с их фразами. Можно вставить текст страницы.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Поищу это в вики. Наружу уходят только слова запросов и названия страниц; ничего из ваших проектов.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Не нашлось страницы с их фразами. Можно поискать её в браузере или вставить текст страницы.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Не удалось загрузить языковую модель, поэтому черновик не написан.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>{count} страница</value></data>
   <data name="Assistant.Web.Found.Few" xml:space="preserve"><value>{count} страницы</value></data>
@@ -3330,7 +3370,7 @@
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Поиск по вики</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Поиск по вики выполнен</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>Запросов: {used} из {most}</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Модель читает каждую страницу целиком и сама выбирает ситуации. Clipper проверяет каждый запрос: только вики из его списка и с wiki.gg, не более {most} на шаблон.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Модель читает каждую страницу целиком и сама выбирает ситуации. Clipper проверяет каждый запрос: только сайты, правила которых разрешают программам их читать.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Поиск</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Страница</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>поиск…</value></data>
@@ -3338,13 +3378,13 @@
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>остановлено</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Эта вики не разрешает программам читать её</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>По материалам: {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Искать в вики для этого шаблона?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Искать в вики?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>С вашего ПК уйдут только слова запросов и названия страниц, вместе с названием Clipper и его публичной страницей; ничего из ваших проектов или с вашего ПК.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Ничего не отправлено. Можно вставить текст страницы.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Модель не записала прочитанные категории, поэтому черновика нет. Можно попросить ещё раз или вставить текст страницы.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>прочитана целиком</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>прочитано частей: {read} из {parts}</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>нет в списке Clipper: ничего не отправлено</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>это не вики из списка и не адрес вики: ничего не отправлено</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Думает</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>что искать или читать</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Пишет</value></data>
@@ -3413,4 +3453,46 @@
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>профили экспорта</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>импортированные модели</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>переводы категорий</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Похоже, их фразы есть на сайте {site}, который Clipper не может прочитать. Откройте его в браузере, скопируйте текст и вставьте сюда.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} не разрешает программам читать сайт: это запрещено его правилами. Ничего не отправлено.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} — поисковая система: Clipper не читает её страницы.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} не разрешает программам читать это (согласно его robots.txt).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>это не вики, которую Clipper может прочитать</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>В Steam нет такой игры</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>{count} вики</value></data>
+  <data name="Assistant.Web.Wikis.Few" xml:space="preserve"><value>{count} вики</value></data>
+  <data name="Assistant.Web.Wikis.Many" xml:space="preserve"><value>{count} вики</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} вики</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>{count} руководство</value></data>
+  <data name="Assistant.Web.Guides.Few" xml:space="preserve"><value>{count} руководства</value></data>
+  <data name="Assistant.Web.Guides.Many" xml:space="preserve"><value>{count} руководств</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} руководства</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Карточка</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Вики</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Веб</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Поиск в интернете</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Поиск в интернете выполнен</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Запросов: {used}</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Их нет в тех вики, которые я могу читать. Искать в руководствах Steam и на других страницах?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>С вашего ПК уйдут только слова запроса — в Steam — и адрес каждой страницы, которую читает ассистент, вместе с названием Clipper. Ничего из ваших проектов.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Нет, я вставлю текст</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Искать на других страницах</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Сделано запросов: {count}, но работа не закончена. Продолжить?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>По уже прочитанному я могу написать черновик. Если продолжу, сделаю ещё не более {more}; лимит меняется в разделе «Модели».</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>По уже прочитанному я могу написать черновик. Если продолжу, лимита уже не будет: поиск завершит кнопка «Остановить».</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Написать по прочитанному</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Продолжить, ещё {more}</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Продолжить без лимита</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Искать в браузере</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>По материалам:</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Запросы в интернет</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Сколько запросов в интернет ассистент делает самое большее для шаблона или вопроса, прежде чем спросить вас, продолжать ли. Не менее 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Без лимита</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Достигнув лимита, спрашивает, продолжать ли</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Останавливается по кнопке «Остановить» или когда не находит ничего нового</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>поиск сведений…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Это не текстовая страница, поэтому она не прочитана.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>По материалам: {pages} · {wiki}</value></data>
 </root>

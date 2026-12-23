@@ -4,7 +4,7 @@
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
              x:Name="Root" Focusable="False">
-  <!-- I1 (229 A, 230 A, D2xx-languages-screens): Overlay's list with a search. The field shows the flag and the language's own name; it opens the
+  <!-- I1 (229 A, 230 A, D290): Overlay's list with a search. The field shows the flag and the language's own name; it opens the
        languages Clipper ships in Overlay's order, with a search box on top that takes the keys at once. A choice applies when it is clicked or
        taken with Enter: the list's highlight is only the keyboard's cursor, so a search never changes the language. -->
   <Grid>

@@ -3,7 +3,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Engine.Domain;
 
-/// <summary>The language a message to the assistant is written in, whatever the interface's is (D262): the answer goes in it. I4 (D2xx-languages-assistant):
+/// <summary>The language a message to the assistant is written in, whatever the interface's is (D262): the answer goes in it. I4 (D288):
 /// among CrossVoice Overlay's 30, by Clipper's own tables and no model: the script first (Arabic, Devanagari, Thai, Hangul, kana, Han, Greek, Cyrillic),
 /// then, in Latin script, each language's own letters and everyday words, since a message is a line or two and the names in it can be in any language.
 /// Spanish and English are told apart exactly as before; another Latin-script language wins only when it has more than both.</summary>
@@ -32,8 +32,26 @@ internal static partial class AssistantTongue
         exclude include repeated duplicate duplicates episode episodes same twice
         """);
 
-    /// <summary>The other Latin-script languages' everyday words, as Key leaves them; a word Spanish or English also has counts only for those two, so they
-    /// are told apart as before. Portuguese, Danish and Norwegian, Czech and Slovak share many words: the interface's language decides between them.</summary>
+    /// <summary>I4 (the measurement of 2026-12-23): the commonest small words of the languages closest to Spanish and of the Nordic ones, which their lists
+    /// left out when a word Spanish or English has counted only for those two. None is a Spanish word missing from Spanish's own list («a», «da», «dos», «me»),
+    /// nor an English one missing from English's («in»), so a Spanish or English message never gains one against its own language.</summary>
+    static readonly Dictionary<string, string> Shared = new()
+    {
+        ["pt"] = "o os de do em um e que como para por se eu ele ela mais muito faco onde este esta estas todo todos toda todas mas nada algo te tu vez mal ser falta "
+            + "pausa cancela busca usa abre apaga exporta recupera elimina excluir incluir repetido repetidos duplicado duplicados episodio episodios",
+        ["it"] = "il la le del della di un una e che come con se mi si per sono ci",
+        ["fr"] = "le la les de du des un une et en que qui comme pour par avec se il elle on ce y au aux fait",
+        ["ro"] = "un o si de la cu pe ce cum se nu mai sau din asta",
+        ["da"] = "en mig dig sig i til fra om som har jeg vil skal",
+        ["nb-NO"] = "en meg deg seg i til fra om som har jeg vil skal",
+        ["sv"] = "en mig dig sig i till fran om som har jag vill ska",
+        ["sk"] = "ma mi sa si to tu",
+        ["cs"] = "mi se si to tu",
+    };
+
+    /// <summary>The other Latin-script languages' everyday words, as Key leaves them. I4 (the measurement of 2026-12-23): a word Spanish or English also has
+    /// counts for the other language too, so «de» and «categoria» are Portuguese as much as Spanish, and Spanish and English win only on their own words.
+    /// Portuguese, Danish and Norwegian, Czech and Slovak share many words: the interface's language decides between them.</summary>
     static readonly IReadOnlyDictionary<string, HashSet<string>> Others = new Dictionary<string, string>
     {
         ["fr"] = "est sont pas pour avec dans sur mais qui quoi comment combien quand pourquoi mon mes ton tes je il elle nous vous ils elles ce cette ces bonjour merci oui fais peux "
@@ -72,13 +90,30 @@ internal static partial class AssistantTongue
         ["vi"] = "la cua co khong va cho voi toi ban chung cai nay nhu nao bao nhieu khi tai sao gi dau xin cam on chao hien them xoa mo du an nhan vat mau nguon tep thu vien giong danh muc",
         ["id"] = "dan yang di ke dari ini itu tidak ada saya kamu anda kami kita apa bagaimana berapa kapan mengapa kenapa dimana bisa tolong terima kasih halo tampilkan tambah "
             + "hapus buka proyek karakter templat sumber berkas perpustakaan suara kategori ragu juga hanya semua",
-    }.ToDictionary(p => p.Key, p => Words(p.Value).Where(w => !Spanish.Contains(w) && !English.Contains(w)).ToHashSet());
+    }.ToDictionary(p => p.Key, p => Words(p.Value + " " + Shared.GetValueOrDefault(p.Key, "")));
 
-    /// <summary>Letters only a few of the languages write, three points each: «ł» is Polish, «ř» Czech, «ő» Hungarian, «ã» Portuguese.</summary>
+    /// <summary>I4 (the measurement of 2026-12-23): the words each of those languages' screens writes, in the forms its language gives them («projektben»,
+    /// «Einstellungen»): a message about Clipper says what its screen says. A word the Spanish or the English screen also writes counts only when it is on
+    /// Spanish's or English's own list too, so it counts for both sides («biblioteca», «categoria», «project») or for neither.</summary>
+    static readonly Lazy<IReadOnlyDictionary<string, HashSet<string>>> Screens = new(() =>
+    {
+        var names = Infrastructure.Guide.ScreenNames.Current;
+        var common = names.Vocabulary(Languages.Spanish).Concat(names.Vocabulary(Languages.English)).ToHashSet(StringComparer.Ordinal);
+        // Without its marks a Vietnamese word is often an English or Spanish one («thẻ» is «the», «cần» «can»): Vietnamese goes by its letters and its list.
+        return Others.Keys.ToDictionary(code => code, code => (code == "pt" ? names.Vocabulary("pt-BR").Concat(names.Vocabulary("pt-PT")) : code == "vi" ? [] : names.Vocabulary(code))
+            .Where(w => w.Length > 1 && !w.Any(char.IsDigit) && (!common.Contains(w) || Spanish.Contains(w) || English.Contains(w))).ToHashSet(StringComparer.Ordinal));
+    });
+
+    /// <summary>Letters only a few of the languages write, three points each: «ł» is Polish, «ř» Czech, «ő» Hungarian, «ã» Portuguese. I4: each group names
+    /// every one of the 30 that writes it, Vietnamese among them («â», «ô», «ã», «ý»).</summary>
+    /// <summary>I4 (the measurement of 2026-12-23): a vowel with a tone mark (ạ ả ấ … ỹ, U+1EA0 to U+1EF9), which only Vietnamese writes.</summary>
+    static readonly string Tones = string.Concat(Enumerable.Range(0x1EA0, 0x1EF9 - 0x1EA0 + 1).Select(c => (char)c));
+
     static readonly (string Letters, string[] Languages)[] Letters =
     [
-        ("łąężźśćń", ["pl"]), ("řěůťďň", ["cs"]), ("ľĺŕô", ["sk"]), ("őű", ["hu"]), ("șțŞŢ", ["ro"]), ("ğıİ", ["tr"]), ("ß", ["de"]),
-        ("œêëîïû", ["fr"]), ("ìò", ["it"]), ("ãõ", ["pt"]), ("øæ", ["da", "nb-NO"]), ("å", ["sv", "da", "nb-NO"]), ("ơưđ", ["vi"]),
+        ("łąężźśćń", ["pl"]), ("řěů", ["cs"]), ("ťďňčšž", ["cs", "sk"]), ("ý", ["cs", "sk", "vi"]), ("ľĺŕ", ["sk"]), ("őű", ["hu"]), ("șțŞŢ", ["ro"]), ("ă", ["ro", "vi"]), (Tones, ["vi"]), ("ğıİ", ["tr"]),
+        ("ß", ["de"]), ("è", ["it", "fr", "vi"]), ("ç", ["pt", "fr", "tr"]), ("â", ["pt", "fr", "ro", "vi"]), ("êô", ["pt", "fr", "vi"]),
+        ("œëïû", ["fr"]), ("î", ["fr", "ro"]), ("ìò", ["it", "vi"]), ("ãõ", ["pt", "vi"]), ("øæ", ["da", "nb-NO"]), ("å", ["sv", "da", "nb-NO"]), ("ơưđ", ["vi"]),
     ];
 
     /// <summary>Simplified and traditional forms of common characters: which side a Chinese message has more of.</summary>
@@ -86,7 +121,7 @@ internal static partial class AssistantTongue
     const string Traditional = "這個們說時為來會麼對發開關後過還沒嗎進動現話問題樣點頭刪項聲音圖書載選擇劇語簡體";
 
     /// <summary>The languages measured for the assistant: Spanish and English (M8 with both models, M7.1 with the recommended one). Another one joins when
-    /// its measurement meets its bars (D2xx-languages-assistant); until then it is answered in when it is Clipper's language or asked for in the chat.</summary>
+    /// its measurement meets its bars (D288); until then it is answered in when it is Clipper's language or asked for in the chat.</summary>
     public static readonly IReadOnlySet<string> Measured = new HashSet<string> { Languages.Spanish, Languages.English };
 
     // German quotes („…“) are another alternative, so Spanish and English quotes are read as before.
@@ -106,18 +141,27 @@ internal static partial class AssistantTongue
         foreach (var word in said)
             if (Spanish.Contains(word)) spanish++;
             else if (English.Contains(word)) english++;
-        if (own.AsSpan().IndexOfAny("¿¡ñÑáéíóúÁÉÍÓÚ") >= 0) spanish += 2;
-        var before = spanish == english ? null : spanish > english ? Languages.Spanish : Languages.English;
+        // Spanish's own marks count against another language; its accents, which Portuguese, French and others write too, only against English.
+        var marks = own.AsSpan().IndexOfAny("¿¡ñÑ") >= 0 ? 2 : 0;
+        var accents = marks == 0 && own.AsSpan().IndexOfAny("áéíóúÁÉÍÓÚ") >= 0 ? 2 : 0;
+        var before = spanish + marks + accents == english ? null : spanish + marks + accents > english ? Languages.Spanish : Languages.English;
+        spanish += marks;
         // Another Latin-script language: its words and its letters, only when it says more than Spanish and English.
-        var scores = Others.ToDictionary(p => p.Key, p => said.Count(p.Value.Contains));
+        var screens = Screens.Value;
+        var scores = Others.ToDictionary(p => p.Key, p => said.Count(w => p.Value.Contains(w) || screens[p.Key].Contains(w)));
         foreach (var (letters, languages) in Letters)
             if (own.AsSpan().IndexOfAny(letters) >= 0)
                 foreach (var language in languages) scores[language] += 3;
         var best = scores.Max(p => p.Value);
+        // I4: words that tie with Spanish's or English's leave it to the interface's language when it is one of the tied (the audit, §7.1).
+        if (best == Math.Max(spanish, english) && best > 0 && Pair(screen) is { } shown && scores.GetValueOrDefault(shown) == best) return screen;
         if (best <= Math.Max(spanish, english)) return before;
         var tied = scores.Where(p => p.Value == best).Select(p => p.Key).ToList();
         return Pick(tied, screen);
     }
+
+    /// <summary>The key of <see cref="Others"/> an interface's language has: «pt» for either Portuguese; null for Spanish, English and a non-Latin script.</summary>
+    static string? Pair(string? screen) => screen is "pt-BR" or "pt-PT" ? "pt" : screen is not null && Others.ContainsKey(screen) ? screen : null;
 
     /// <summary>Of several equally likely languages, the interface's when it is one of them, else the more common one.</summary>
     static string Pick(IReadOnlyList<string> tied, string? screen)
@@ -151,7 +195,10 @@ internal static partial class AssistantTongue
             }
         }
         var other = greek + cyrillic + arabic + devanagari + thai + hangul + kana + han;
-        if (other <= latin) return null;
+        // I4 (the measurement of 2026-12-23): names in Latin letters («Greef Karga», «Game communication») can outnumber a short message's own letters. A Han,
+        // kana or Hangul character is a syllable, three Latin letters or so; one alone among Latin words is a quoted word, not the message's language.
+        var weighed = other + 2 * (hangul + kana + han);
+        if (other == 0 || other < 2 && latin > 0 || weighed * 8 < latin) return null;
         if (kana > 0 && kana + han >= other / 2) return "ja";
         var most = new[] { ("el", greek), ("cyr", cyrillic), ("ar", arabic), ("hi", devanagari), ("th", thai), ("ko", hangul), ("zh", han) }.MaxBy(p => p.Item2);
         if (most.Item1 == "cyr")

@@ -4,7 +4,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Engine.Domain;
 
-/// <summary>I2 (D2xx-languages-assistant): what the assistant reads by its words in the languages other than Spanish, English and German, from
+/// <summary>I2 (D288): what the assistant reads by its words in the languages other than Spanish, English and German, from
 /// <c>assistant-languages.json</c>: the register of its answer lines, a request for a language, the numbers written as words, and the repeated
 /// files' and the wikis' topics. Spanish, English and German keep their own tables (<see cref="AssistantTongue"/>, <see cref="AssistantCheck"/>,
 /// <see cref="AssistantRepeatWords"/>, <see cref="AssistantWebWords"/>); these are read only for a message in that language, so the measured

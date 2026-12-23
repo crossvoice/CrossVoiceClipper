@@ -317,7 +317,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
       <div className="library-divider rows" title={t('Voices.Divider')} aria-label={t('Voices.Divider')} role="separator" aria-orientation="horizontal" hidden={layout === 'beside'} style={{ order: 1 }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="VoicesDivider"><i /></div>
       <div className="panel voices-list" style={{ order: swap ? 2 : 0 }} data-testid="VoicesList">
-        <div className="spread" style={{ padding: '16px 16px 4px 20px' }}>
+        <div className="spread" style={{ paddingBlock: '16px 4px', paddingInline: '20px 16px' }}>
           <div className="section-title">{t('Voices.Title')}</div>
           <Button kind="compact" icon="plus" onClick={() => setDialog({ rename: null })} testId="AddCharacter">{t('Voices.Add')}</Button>
         </div>
@@ -339,7 +339,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
 
       <div className={'panel voices-panel' + (isQuestion ? ' question' : '')} style={{ order: swap ? 0 : 2 }} data-testid="VoicesPanel">
         {(!data.modelsReady || data.restartedItem !== null || notice !== null) && (
-          <div className="stack" style={{ gap: 4, padding: '18px 24px 0 22px' }}>
+          <div className="stack" style={{ gap: 4, paddingBlock: '18px 0', paddingInline: '22px 24px' }}>
             {notice !== null && (
               <div className="banner info" data-testid="NewVoiceNotice">
                 <Icon name="check" size={16} color="var(--active)" />
@@ -851,7 +851,7 @@ function PoolPanel({ ctx, onMore, onShowSources }: { ctx: Context; onMore: () =>
   return (
     <div className="voices-scroll">
       <div className="spread" style={{ alignItems: 'flex-start' }}>
-        <div style={{ marginRight: 20 }}>
+        <div style={{ marginInlineEnd: 20 }}>
           <div className="section-title" style={{ fontSize: 24 }} data-testid="VoicesPanelTitle">{t('Voices.Pool.Title')}</div>
           <div className="secondary" style={{ fontSize: 13, marginTop: 4 }}>{t('Voices.Pool.Subtitle')}</div>
         </div>
@@ -945,7 +945,7 @@ function SampleRow({ ctx, phrase, voices, inMoment = false, load = Number.MAX_SA
       data-start={inMoment ? phrase.startMs : undefined}>
       <PhraseHead ctx={ctx} phrase={phrase} meta={inMoment ? tenths(phrase.startMs) : undefined} />
       <div className="phrase-indent" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', marginTop: 9 }}>
-        <span className="secondary nowrap" style={{ fontSize: 13, margin: '5px 8px 0 0' }}>{t('Voices.Who')}</span>
+        <span className="secondary nowrap" style={{ fontSize: 13, marginBlock: '5px 0', marginInline: '0 8px' }}>{t('Voices.Who')}</span>
         <div className="chips">
           {chips.map(chip => {
             if (chip.kind === 'add' && naming) {
@@ -1132,7 +1132,7 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
     <>
       <div className="voices-scroll">
         <div className="spread" style={{ alignItems: 'flex-start' }}>
-          <div style={{ marginRight: 20, minWidth: 0 }}>
+          <div style={{ marginInlineEnd: 20, minWidth: 0 }}>
             <div className="row" style={{ gap: 12 }}>
               <div className="section-title ellipsis" style={{ fontSize: 24, maxWidth: 460 }} data-testid="VoicesPanelTitle">{name}</div>
               <Pill kind={pillKind} testId="VoicePill">{pillText}</Pill>
@@ -1161,7 +1161,7 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
                   <div className="spread" style={{ alignItems: 'center' }}>
                     <PhraseHead ctx={ctx} phrase={phrase}
                       meta={tf('Voices.Confirmed', { meta: tf('Voices.Meta', { item: phrase.itemName, time: clock(phrase.startMs), length: seconds(phrase.endMs - phrase.startMs) }) })} />
-                    <div className="row" style={{ gap: 14, marginLeft: 14 }}>
+                    <div className="row" style={{ gap: 14, marginInlineStart: 14 }}>
                       <Pill kind="ok">{t('Voices.Reference')}</Pill>
                       <Button kind="link" onClick={() => void removeReference(phrase)} testId="RemoveReference">{t('Voices.Reference.Remove')}</Button>
                     </div>
@@ -1184,7 +1184,7 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
                   </div>
                   <Button kind="compact" icon="undo" onClick={() => void changeAnswer(item)} testId="ChangeAnswer">{t('Voices.Answered.Change')}</Button>
                 </div>
-                {rowErrors[item.itemId] && <div className="error-text" role="alert" style={{ marginLeft: 30, marginTop: 6 }}>{rowErrors[item.itemId]}</div>}
+                {rowErrors[item.itemId] && <div className="error-text" role="alert" style={{ marginInlineStart: 30, marginTop: 6 }}>{rowErrors[item.itemId]}</div>}
               </div>
             ))}
           </div>

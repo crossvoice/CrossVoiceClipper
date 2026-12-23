@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Hindi catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Hindi catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper शुरू नहीं हो सका।
 विवरण निदान में हैं:
@@ -614,6 +614,32 @@
   <data name="Detail.Categories" xml:space="preserve"><value>श्रेणियाँ</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>अभी कोई टेम्पलेट नहीं</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>{date} को बनाया गया · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>लेआउट</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>इस पेज का लेआउट</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>विंडो के अनुसार</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>अगल-बगल</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>एक के ऊपर एक</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>सूची पहले</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>क्लिप पहले</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>आवाज़ें पहले</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>नमूने पहले</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>प्रोजेक्ट पहले</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>विवरण पहले</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>सूची पहले</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>फ़ाइल पहले</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>स्रोत पहले</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>“शुरू करने से पहले” पहले</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>प्रस्ताव पहले</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>इन्वेंटरी पहले</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>टेम्पलेट पहले</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>श्रेणी पहले</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>आपके चुनाव पहले</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>क्या बनाया जाएगा, यह पहले</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>सूची पर वापस जाएँ</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>{count} में से क्लिप {n}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>पिछला</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>अगला</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>और</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>प्रोजेक्ट सेटिंग्स</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>टेम्पलेट</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>श्रेणियाँ</value></data>
@@ -898,6 +924,12 @@
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>यह ऑडियो इस PC पर नहीं चलाया जा सकता।</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} स्रोत</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} स्रोत</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} आवाज़</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} आवाज़ें</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} क्लिप</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} क्लिप</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} की समीक्षा बाकी</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} की समीक्षा बाकी</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper आपके स्रोत अपने-आप तैयार करता है: उन्हें ट्रांसक्राइब करता है और हर आवाज़ का फ़िंगरप्रिंट लेता है। “आवाज़ें” में आप बताते हैं कि कौन बोल रहा है।</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>स्रोत देखें</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>टूल</value></data>
@@ -1064,6 +1096,7 @@
   <data name="Tip.10" xml:space="preserve"><value>तैयारी का मतलब है ट्रांसक्राइब करना और हर आवाज़ का फ़िंगरप्रिंट लेना। यह हर फ़ाइल के लिए एक ही बार होती है; लाइब्रेरी को कहीं और ले जाने से यह दोहराई नहीं जाती।</value></data>
   <data name="Tip.11" xml:space="preserve"><value>कम सख़्ती किरदार के ज़्यादा वाक्य ढूँढती है, लेकिन ज़्यादा क्लिप समीक्षा में भेजती है।</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>आवाज़ें</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>किरदारों वाले हिस्से की ऊँचाई बढ़ाने के लिए खींचें</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>किरदार जोड़ें</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>किरदार</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>पुष्टि बाकी</value></data>
@@ -1500,6 +1533,7 @@
   <data name="Clips.Search" xml:space="preserve"><value>टेक्स्ट या अनुवाद में खोजें</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>सभी में खोजें</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>तालिका या एडिटर को चौड़ा करने के लिए खींचें</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>तालिका या एडिटर की ऊँचाई बढ़ाने के लिए खींचें</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>क्लिप के अनुसार क्रमबद्ध करें</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>किरदार के अनुसार क्रमबद्ध करें</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>श्रेणी के अनुसार क्रमबद्ध करें</value></data>
@@ -3013,19 +3047,19 @@
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>असिस्टेंट के मेनू में इंटरनेट बंद है।</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>इसके लिखे जाने तक इंतज़ार करें।</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>इसमें जाने के लिए अभी कुछ भी चिह्नित नहीं है।</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>इंटरनेट, विकी में खोजने के लिए</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>इंटरनेट, विकी और पेजों में खोजने के लिए</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>बंद</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>आपके पीसी से कुछ भी बाहर नहीं जाता</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>हर बार पूछें</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>खोजने से पहले यह हर टेम्पलेट के लिए आपसे एक बार पूछता है</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>खोजने से पहले यह आपसे एक बार पूछता है</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>स्वचालित समीक्षा</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper हर अनुरोध की जाँच करता है; यह ड्राफ़्ट के साथ ख़त्म होता है</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper हर अनुरोध की जाँच करता है; विकी से आगे जाने से पहले यह पूछता है</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>इंटरनेट: स्वचालित</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>इंटरनेट की स्वचालित समीक्षा एक टेम्पलेट तक चलती है, उसके ड्राफ़्ट तक</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>इंटरनेट बंद है, इसलिए आपके पीसी से कुछ भी बाहर नहीं जाता। आप पेज का टेक्स्ट चिपका सकते हैं, या नीचे के मेनू में इंटरनेट की अनुमति बदल सकते हैं।</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>मैं इसे उन विकी में खोज सकता हूँ जिन्हें Clipper पढ़ सकता है।</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>मैं इसे विकी में खोजूँगा और समीक्षा के लिए आपके लिए ड्राफ़्ट छोड़ दूँगा। सिर्फ़ खोजों के शब्द और पेजों के नाम बाहर जाते हैं; आपके प्रोजेक्ट का कुछ भी नहीं।</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>मुझे विकी में उनके संवादों वाला कोई पेज नहीं मिला। आप किसी पेज का टेक्स्ट चिपका सकते हैं।</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>मैं इसे विकी में खोजूँगा। सिर्फ़ खोजों के शब्द और पेजों के नाम बाहर जाते हैं; आपके प्रोजेक्ट का कुछ भी नहीं।</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>मुझे उनके संवादों वाला कोई पेज नहीं मिला। आप उसे अपने ब्राउज़र में खोज सकते हैं, या किसी पेज का टेक्स्ट चिपका सकते हैं।</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>भाषा मॉडल लोड नहीं किया जा सका, इसलिए ड्राफ़्ट नहीं लिखा गया।</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>{count} पेज</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} पेज</value></data>
@@ -3050,7 +3084,7 @@
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>विकी में खोज रहा है</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>विकी में खोजा गया</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{most} में से {used} अनुरोध</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>यह हर पेज पूरा पढ़ता है और स्थितियाँ ख़ुद चुनता है। Clipper हर अनुरोध की जाँच करता है: सिर्फ़ इसकी सूची की विकी और wiki.gg की विकी, एक टेम्पलेट के लिए {most} अनुरोध।</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>यह हर पेज पूरा पढ़ता है और स्थितियाँ ख़ुद चुनता है। Clipper हर अनुरोध की जाँच करता है: सिर्फ़ वे साइटें जिनके नियम किसी प्रोग्राम को उन्हें पढ़ने देते हैं।</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>खोज</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>पेज</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>खोज रहा है…</value></data>
@@ -3058,13 +3092,13 @@
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>रोका गया</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>यह विकी किसी प्रोग्राम को इसे पढ़ने नहीं देती</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>{pages} से · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>क्या मैं इस टेम्पलेट के लिए विकी में खोजूँ?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>क्या मैं विकी में खोजूँ?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>आपके पीसी से सिर्फ़ खोजों के शब्द और पेजों के नाम बाहर जाएँगे, Clipper के नाम और उसके सार्वजनिक पेज के साथ; आपके प्रोजेक्ट या आपके पीसी का कुछ भी नहीं।</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>कुछ भी बाहर नहीं गया। आप पेज का टेक्स्ट चिपका सकते हैं।</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>मॉडल ने पढ़ी गई श्रेणियाँ नहीं लिखीं, इसलिए कोई ड्राफ़्ट नहीं है। आप फिर से माँग सकते हैं, या किसी पेज का टेक्स्ट चिपका सकते हैं।</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>पूरा पढ़ा गया</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{parts} में से {read} हिस्से पढ़े गए</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>Clipper की सूची में नहीं: कुछ भी नहीं भेजा गया</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>न सूची की कोई विकी, न किसी विकी का पता: कुछ भी नहीं भेजा गया</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>सोचता है</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>क्या खोजना या पढ़ना है</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>लिखता है</value></data>
@@ -3123,4 +3157,42 @@
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>एक्सपोर्ट प्रोफ़ाइलें</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>इम्पोर्ट किए गए मॉडल</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>श्रेणियों के अनुवाद</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>लगता है कि उनके संवाद {site} पर हैं, जिसे Clipper नहीं पढ़ सकता। इसे अपने ब्राउज़र में खोलें, इसका टेक्स्ट कॉपी करें और यहाँ चिपकाएँ।</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} किसी प्रोग्राम को इसे पढ़ने नहीं देती: इसके नियमों में इसकी मनाही है। कुछ भी नहीं भेजा गया।</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} एक सर्च इंजन है: Clipper इसके पेज नहीं पढ़ता।</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} किसी प्रोग्राम को यह पढ़ने नहीं देती (इसकी robots.txt)।</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>ऐसी विकी नहीं जिसे Clipper पढ़ सके</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam पर ऐसा कोई गेम नहीं है</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>{count} विकी</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} विकी</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>{count} गाइड</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} गाइड</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>कार्ड</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>विकी</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>वेब</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>इंटरनेट पर खोज रहा है</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>इंटरनेट पर खोजा गया</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} अनुरोध</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>वे उन विकी में नहीं हैं जिन्हें मैं पढ़ सकता हूँ। क्या मैं Steam की गाइड और दूसरे पेजों में खोजूँ?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>आपके पीसी से सिर्फ़ खोज के शब्द (Steam को) और पढ़े जाने वाले हर पेज का पता बाहर जाएँगे, Clipper के नाम के साथ। आपके प्रोजेक्ट का कुछ भी नहीं।</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>नहीं, टेक्स्ट चिपकाना है</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>दूसरे पेजों में खोजें</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>मैं {count} अनुरोध कर चुका हूँ और काम अभी पूरा नहीं हुआ। क्या मैं जारी रखूँ?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>अब तक जो पढ़ा है, उससे मैं ड्राफ़्ट लिख सकता हूँ। अगर मैं जारी रखूँ, तो ज़्यादा से ज़्यादा {more} अनुरोध और करूँगा; यह सीमा मॉडल पेज पर बदली जाती है।</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>अब तक जो पढ़ा है, उससे मैं ड्राफ़्ट लिख सकता हूँ। अगर मैं जारी रखूँ, तो अब कोई सीमा नहीं है: “रोकें” से यह ख़त्म होता है।</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>जो पढ़ा है, उसी से लिखें</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>जारी रखें, {more} और</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>बिना सीमा के जारी रखें</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>ब्राउज़र में खोजें</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>इन पेजों से</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>इंटरनेट पर अनुरोध</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>किसी टेम्पलेट या सवाल के लिए असिस्टेंट इंटरनेट पर ज़्यादा से ज़्यादा कितने अनुरोध करे, इससे पहले कि वह आपसे पूछे कि जारी रखना है या नहीं। कम से कम 30।</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>कोई सीमा नहीं</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>सीमा पर पहुँचने पर यह पूछता है कि जारी रखना है या नहीं</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>यह “रोकें” से रुकता है, या जब इसे कुछ नया नहीं मिलता</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>जानकारी देख रहा है…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>यह टेक्स्ट वाला पेज नहीं है, इसलिए इसे पढ़ा नहीं गया।</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>{pages} से · {wiki}</value></data>
 </root>

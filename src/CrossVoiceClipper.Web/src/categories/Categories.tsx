@@ -87,7 +87,7 @@ export function Categories() {
       )}
       <div ref={grid} className={'cat-grid ' + layout + (swap ? ' swap' : '')} style={gridStyle} data-testid="CategoriesSplit" data-layout={layout}>
         <div className="panel cat-templates" data-testid="TemplatesPanel">
-          <div className="subhead" style={{ margin: '0 0 10px 4px' }}>{t('Templates.List')}</div>
+          <div className="subhead" style={{ marginBlock: '0 10px', marginInline: '4px 0' }}>{t('Templates.List')}</div>
           <div className="stack" style={{ gap: 4, overflow: 'auto', minHeight: 0, flex: 1 }} role="listbox" aria-label={t('Templates.List')} data-testid="TemplateList">
             {model.templates.map(x => (
               <button type="button" key={x.id} role="option" aria-selected={x.id === model.selectedId} className={'template-item' + (x.id === model.selectedId ? ' on' : '')}
@@ -100,7 +100,7 @@ export function Categories() {
               </button>
             ))}
           </div>
-          <div className="small muted" style={{ margin: '10px 0 0 4px' }}>{t('Templates.List.Note')}</div>
+          <div className="small muted" style={{ marginBlock: '10px 0', marginInline: '4px 0' }}>{t('Templates.List.Note')}</div>
         </div>
 
         {detail && (
@@ -139,7 +139,7 @@ export function Categories() {
                 <div className="row" style={{ margin: '14px 0 4px' }}>
                   <div className="search grow">
                     <Icon name="search" />
-                    <input className="field" style={{ paddingRight: 34 }} value={model.query} onChange={e => { model.query = e.target.value; }}
+                    <input className="field" style={{ paddingInlineEnd: 34 }} value={model.query} onChange={e => { model.query = e.target.value; }}
                       placeholder={t('Templates.Categories.Search')} aria-label={t('Templates.Categories.Search')} data-testid="SearchCategories" />
                     {model.hasQuery && (
                       <button type="button" className="close-x search-clear" onClick={() => { model.query = ''; }} title={t('Templates.Categories.ClearSearch')}
@@ -294,7 +294,7 @@ function Editor({ editor, model }: { editor: CategoryEditor; model: CategoriesMo
               <option value="">{t('Category.Suggestions.AllGroups')}</option>
               {groups.map(g => <option key={g.id} value={g.id}>{pick(g.label)}</option>)}
             </select>
-            <div className="stack" style={{ gap: 6, maxHeight: 330, overflow: 'auto', paddingRight: 4 }}>
+            <div className="stack" style={{ gap: 6, maxHeight: 330, overflow: 'auto', paddingInlineEnd: 4 }}>
               {rows.map(s => {
                 const text = s.texts[language()] ?? s.texts['en'] ?? Object.values(s.texts)[0];
                 return (

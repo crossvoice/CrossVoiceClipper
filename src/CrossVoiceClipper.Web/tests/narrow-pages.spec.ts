@@ -2,7 +2,7 @@
 // other tabs and their states, and the dialogs, at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600 in Spanish and English. Nothing is
 // cut: no box that hides its overflow holds more than it shows (a text that ends in «…» is not a cut), nothing goes past the window's right
 // edge, and nothing but the Library's «Cobertura» table scrolls sideways. With NARROW_REPORT set, the findings are written to that file
-// instead of failing.
+// instead of failing. NARROW_LANGUAGES («de,ru,ar») does the same in other languages (I2).
 import { expect, test, type Page } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
 import { shot, startClipper } from './clipper';
@@ -129,7 +129,7 @@ const scenarios: [string, Visit[]][] = [
   ]],
 ];
 
-for (const language of ['es', 'en'] as const) {
+for (const language of process.env.NARROW_LANGUAGES?.split(',') ?? ['es', 'en']) {
   for (const [scenario, visits] of scenarios) {
     test(`narrow pages (${language}, ${scenario}): nothing cut at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600`, async ({ page }) => {
       test.setTimeout(600_000);

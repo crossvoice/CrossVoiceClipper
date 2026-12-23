@@ -638,9 +638,9 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
             {folder && !source.originUnavailable && <span className="watch" title={t('Sources.Watched.Tooltip')} data-testid="SourceWatched"><Icon name="eye" size={12} color="var(--active)" />{t('Sources.Watched')}</span>}
             {folder && source.originUnavailable && <span className="watch off" title={t('Sources.Unavailable.Tooltip')} data-testid="SourceUnavailable"><Icon name="eye" size={12} color="var(--warning)" />{t('Sources.Unavailable')}</span>}
           </span>
-          {folder && source.goneNotice > 0 && <div className="warn-text" style={{ paddingLeft: 52, marginTop: 3 }} data-testid="SourceGoneNotice">{plural('Sources.Gone.Notice', source.goneNotice)}</div>}
-          {folder && summary.leftOver > 0 && <div className="accent-text" style={{ paddingLeft: 52, marginTop: 3 }} data-testid="SourceRepeatsNotice">{plural('Sources.Repeats.Notice', summary.leftOver)}</div>}
-          {single && repeatsOf(single).length > 0 && <div style={{ paddingLeft: 52, marginTop: 2 }}><RepeatLine item={single} stays={stays} /></div>}
+          {folder && source.goneNotice > 0 && <div className="warn-text" style={{ paddingInlineStart: 52, marginTop: 3 }} data-testid="SourceGoneNotice">{plural('Sources.Gone.Notice', source.goneNotice)}</div>}
+          {folder && summary.leftOver > 0 && <div className="accent-text" style={{ paddingInlineStart: 52, marginTop: 3 }} data-testid="SourceRepeatsNotice">{plural('Sources.Repeats.Notice', summary.leftOver)}</div>}
+          {single && repeatsOf(single).length > 0 && <div style={{ paddingInlineStart: 52, marginTop: 2 }}><RepeatLine item={single} stays={stays} /></div>}
         </td>
         <td className="tnum">{total(duration)}</td>
         <td>
@@ -697,7 +697,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
       rows.push(
         <tr key={source.id + '#tools'} className="child tools" data-testid="SourceItemsTools">
           <td colSpan={6}>
-            <span className="row" style={{ gap: 12, paddingLeft: 26 }}>
+            <span className="row" style={{ gap: 12, paddingInlineStart: 26 }}>
               <input type="checkbox" className="pick" checked={all} ref={e => { if (e) e.indeterminate = !all && chosen.length > 0; }} onChange={() => toggleAll(source)}
                 title={t(filter === 'repeats' ? 'Sources.Select.LeftOver' : 'Sources.Select.All')} aria-label={t(filter === 'repeats' ? 'Sources.Select.LeftOver' : 'Sources.Select.All')} data-testid="SourceSelectAll" />
               <span className="segment" role="group" aria-label={t('Sources.Filter.Label')}>
@@ -710,7 +710,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
           </td>
         </tr>,
       );
-      if (shown.length === 0) rows.push(<tr key={source.id + '#empty'} className="child"><td colSpan={6}><span className="small muted" style={{ paddingLeft: 52 }}>{t('Sources.Filter.Empty')}</span></td></tr>);
+      if (shown.length === 0) rows.push(<tr key={source.id + '#empty'} className="child"><td colSpan={6}><span className="small muted" style={{ paddingInlineStart: 52 }}>{t('Sources.Filter.Empty')}</span></td></tr>);
     }
     // M2: a long folder draws only the files around the view, between two spacers of the height the others take.
     const windowed = open && shown.length > FoldAbove;
@@ -730,7 +730,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
         <tr key={item.id} className={'child' + (chosenIds.has(item.id) ? ' picked' : '')} data-testid="SourceFileRow" data-name={item.name}
           data-item={item.id} data-window-source={windowed ? source.id : undefined}>
           <td>
-            <span className="row" style={{ gap: 8, paddingLeft: 26 }}>
+            <span className="row" style={{ gap: 8, paddingInlineStart: 26 }}>
               <input type="checkbox" className="pick" checked={chosenIds.has(item.id)} onChange={() => undefined}
                 onClick={e => toggleItem(source, item, e.shiftKey)} aria-label={tf('Sources.Select.Item', { name: item.name })} data-testid="SourceItemSelect" />
               <span className="stack" style={{ gap: 1, minWidth: 0 }}>
@@ -805,7 +805,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
             <button type="button" className="close-x" onClick={() => setError(null)} title={t('Common.Close')} aria-label={t('Common.Close')}><Icon name="close" size={12} /></button>
           </div>
         )}
-        <div className="spread" style={{ marginBottom: 10 }}>
+        <div className="spread sources-head" style={{ marginBottom: 10 }}>
           <div className="row" style={{ gap: 14 }}>
             <div className="subhead nowrap" data-testid="SourcesCount">{plural('Sources.Header.Count', data.sources.length)}</div>
             {data.durationMs !== null && <span className="small secondary nowrap">{tf('Sources.Header.Meta', { duration: total(data.durationMs), size: bytes(data.audioBytes) })}</span>}

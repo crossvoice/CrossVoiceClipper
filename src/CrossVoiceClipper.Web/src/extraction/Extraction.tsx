@@ -465,12 +465,12 @@ function Queue({ projectId, extraction, nav }: { projectId: string; extraction: 
         ))}
       </div>
       <div className="extraction-rows" ref={list} onScroll={scrolled} data-testid="ExtractionRows">
-        {data.items.length === 0 && <div className="small muted" style={{ marginLeft: 4 }}>{t('Extraction.Empty')}</div>}
+        {data.items.length === 0 && <div className="small muted" style={{ marginInlineStart: 4 }}>{t('Extraction.Empty')}</div>}
         {data.items.map(item => <Row key={item.itemId} projectId={projectId} item={item} extraction={extraction} />)}
         {composition && <CompositionRow projectId={projectId} composition={composition} extraction={extraction} />}
         {composition && composition.characters.length > 0 && <CompositionBox composition={composition} />}
         {/* Translation (D32) has no stage of its own. */}
-        <div className="small secondary" style={{ marginLeft: 4 }}>{t('Extraction.Translation')}</div>
+        <div className="small secondary" style={{ marginInlineStart: 4 }}>{t('Extraction.Translation')}</div>
       </div>
     </div>
   );

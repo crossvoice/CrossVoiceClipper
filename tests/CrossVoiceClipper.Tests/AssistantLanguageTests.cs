@@ -4,7 +4,7 @@ using CrossVoiceClipper.Engine.Infrastructure.Guide;
 
 namespace CrossVoiceClipper.Tests;
 
-/// <summary>I4 (D2xx-languages-assistant): the assistant in the other languages Clipper ships. How a message's language is told, how each request names
+/// <summary>I4 (D288): the assistant in the other languages Clipper ships. How a message's language is told, how each request names
 /// the answer's language, the names compared by their script, the sentence check per language, Clipper's words from the catalogs, and the line that
 /// says a language is not answered in yet. Nothing here runs a model: whether the answers are good in a language is its measurement's.</summary>
 static class AssistantLanguageTests
@@ -25,6 +25,47 @@ static class AssistantLanguageTests
             Assert.True(AssistantTongue.Of("ok") is null && AssistantTongue.Of("Mando") is null, "a word that does not tell, nothing");
             // Portugal's and Brazil's are one language here, the screen's tells.
             Assert.Equal("pt-BR", AssistantTongue.Of("Não consigo exportar a biblioteca, onde fica?", "pt-BR") ?? "?", "Portuguese on a Brazilian screen");
+        });
+
+        t.Add("assistant languages: names in Latin letters, words Spanish shares and a tie the screen decides; Spanish and English unchanged (I4's measurement)", () =>
+        {
+            if (new[]
+                     {
+                         // A script among names in Latin letters.
+                         ("أضف Cara Dune إلى قالب Game communication", "ar", (string?)null), ("Game communication 템플릿에 Cara Dune 추가", "ko", null),
+                         ("把 Escape from Tarkov 改成 Squire Boy", "zh-Hans", null),
+                         // Words Spanish has too count for the other language, and its screen's words count.
+                         ("abre a biblioteca e mostra todos os clipes", "pt-BR", null), ("apri la libreria e mostrami tutte le categorie", "it", null),
+                         ("nyisd meg a könyvtárat és mutasd a kategóriákat", "hu", null), ("avaa kirjasto ja näytä kategoriat", "fi", null),
+                         // Vietnamese by its tone letters, though its words lose their marks.
+                         ("mở thư viện và cho tôi xem các danh mục", "vi", null),
+                         // Only the screen tells a tie: Portuguese on a Portuguese screen.
+                         ("abre a biblioteca", "pt-PT", "pt-PT"),
+                         // Spanish and English as before.
+                         ("abre la biblioteca y enséñame todas las categorías", "es", null), ("abre la biblioteca", "es", null), ("open the library and show me every category", "en", null),
+                         ("abre la biblioteca y enséñame todas las categorías", "es", "pt-BR"), ("whats the longest video it can handle", "en", null),
+                     }.Where(p => AssistantTongue.Of(p.Item1, p.Item3) != p.Item2).Select(p => $"«{p.Item1}» {p.Item2}: {AssistantTongue.Of(p.Item1, p.Item3) ?? "?"}").ToList() is { Count: > 0 } wrong)
+                throw new Exception(string.Join(" | ", wrong));
+        });
+
+        t.Add("assistant languages: an answer's words can be written with its language's letters and never with a figure of its script (I4's measurement)", () =>
+        {
+            static System.Text.RegularExpressions.Regex Words(string language) =>
+                new("^" + System.Text.RegularExpressions.Regex.Match(AssistantLanguage.Grammar(LiveAssistant.Scene("project", language)), @"words ::= (?:\( )?(\[[^\]]+\])").Groups[1].Value + "+$");
+            foreach (var language in new[] { Languages.Spanish, Languages.English })
+                Assert.Equal("", AssistantLanguage.OwnLetters(language), "Spanish and English keep M8's letters");
+            foreach (var language in Languages.Supported)
+            {
+                // The languages' own screens: every letter but the characters a figure is written with.
+                var missing = Languages.Supported.Contains(language)
+                    ? ScreenNames.Current.Text(language, "Assistant.Empty.Example1").Concat(ScreenNames.Current.Text(language, "Settings.Language.Text")).Concat(ScreenNames.Current.Text(language, "Extraction.Translation"))
+                        .Where(c => char.IsLetter(c) && !Words(language).IsMatch(c.ToString()) && !"二三四五六七八九十百千万億".Contains(c)).Distinct().ToList() : [];
+                Assert.True(missing.Count == 0, $"{language} cannot write {string.Join(' ', missing)}");
+                foreach (var figure in "0123456789٠٣٩۰۳۹०३९๐๓๙三十百万萬")
+                    Assert.True(!Words(language).IsMatch(figure.ToString()), $"{language} could write the figure {figure}");
+            }
+            Assert.Equal("Клип сомнительный.", AssistantLanguage.Clean("Клип сомнительный. В проекте семь клипов.", "ru"), "a quantity in words goes, the rest stays");
+            Assert.Equal("この声は確かではありません。", AssistantLanguage.Clean("この声は確かではありません。クリップは七つあります。", "ja"), "sentences without a space between them");
         });
 
         t.Add("assistant languages: asking for a language takes the 30; the measured ones, Clipper's own and one asked for are answered in (I4)", () =>

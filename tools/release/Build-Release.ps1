@@ -59,7 +59,7 @@ if (-not $iscc -and -not $SkipWindows) { throw 'Inno Setup 6 is not installed (w
 
 Push-Location $root
 try {
-    # I1 (D2xx-translations): a release never ships a language as complete with a text missing, stale or unchecked.
+    # I1 (D287): a release never ships a language as complete with a text missing, stale or unchecked.
     & python -I (Join-Path $root 'tools\localization\catalog.py') validate --release
     if ($LASTEXITCODE -ne 0) { throw 'a language''s catalog is not complete: run tools\localization\catalog.py export-work for it' }
     New-Item -ItemType Directory -Force -Path $out | Out-Null

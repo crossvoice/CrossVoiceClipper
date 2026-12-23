@@ -568,11 +568,11 @@
                     <!-- 71 A: the source and the duration moved to the editor's heading, so the editor has room. -->
                     <StackPanel Grid.Column="4" VerticalAlignment="Center" Width="170"
                                 Visibility="{Binding (ui:NarrowTable.On), RelativeSource={RelativeSource Self}, Converter={x:Static ui:Converters.FalseToVisible}}">
-                      <StackPanel Orientation="Horizontal">
+                      <WrapPanel>
                         <TextBlock Text="{Binding StateText}" Foreground="{Binding StateBrush}" FontSize="14" TextWrapping="NoWrap"/>
                         <TextBlock Text="{l:Loc Clips.Reviewed}" Foreground="{DynamicResource Clipper.Accent}" FontSize="12" Margin="5,1,0,0" VerticalAlignment="Center"
                                    Visibility="{Binding ShowReviewed, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-                      </StackPanel>
+                      </WrapPanel>
                       <TextBlock Text="{Binding Reason}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0" Visibility="{Binding HasReason, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                     </StackPanel>
                   </Grid>

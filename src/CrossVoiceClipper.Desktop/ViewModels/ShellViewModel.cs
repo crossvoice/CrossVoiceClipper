@@ -385,7 +385,7 @@ public sealed class ShellViewModel : ObservableObject
 
     readonly HashSet<string> _noted = [];
 
-    /// <summary>I1 (D2xx-translations): a language whose catalog lacks texts shows them in English, and Diagnostics says how many, once per
+    /// <summary>I1 (D287): a language whose catalog lacks texts shows them in English, and Diagnostics says how many, once per
     /// language while Clipper is open.</summary>
     void NoteUntranslated()
     {

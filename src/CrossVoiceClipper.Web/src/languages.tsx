@@ -1,4 +1,4 @@
-// I1 (229 A, 230 A, D2xx-languages-screens): Overlay's list with a search, as the Desktop's LanguagePicker. The field shows the flag and the
+// I1 (229 A, 230 A, D290): Overlay's list with a search, as the Desktop's LanguagePicker. The field shows the flag and the
 // language's own name; it opens the languages Clipper ships in Overlay's order, with a search box that takes the keys at once. Each row has
 // its flag, its own name and, in grey, its name in the interface's language; the search finds it by any of those, by its English name or by
 // its code, without case or accents. Only a click or Enter chooses: the highlight is the keyboard's cursor.
@@ -109,7 +109,7 @@ export function LanguagePicker({ value, onChange, testId, width = 400 }: {
   );
 }
 
-/** The line under the selector of a language a model translated (D2xx-translations), in that language. */
+/** The line under the selector of a language a model translated (D287), in that language. */
 export function TranslatedLine({ value }: { value: Language }) {
   useLanguage();
   const translated = LanguagesRoster.find(l => l.code === value)?.translated ?? false;

@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Hungarian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Hungarian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>A CrossVoice Clipper nem tudott elindulni.
 A részletek a diagnosztikában találhatók:
@@ -614,6 +614,32 @@ Saját klipjeid.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Kategóriák</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Még nincs sablon</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Létrehozva: {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Elrendezés</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Az oldal elrendezése</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Az ablak szerint</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Egymás mellett</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Egymás alatt</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>A lista elöl</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>A klip elöl</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>A hangok elöl</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>A hangminták elöl</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>A projekt elöl</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>A részletek elöl</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>A lista elöl</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>A fájl elöl</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>A források elöl</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>A „Mielőtt elkezded” elöl</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>A javaslatok elöl</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>A szókészlet elöl</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>A sablonok elöl</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>A kategória elöl</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>A választásaid elöl</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Elöl az, ami létrejön</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Vissza a listához</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>{n}/{count}. klip</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Előző</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Következő</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Továbbiak</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Projektbeállítások</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>SABLON</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>KATEGÓRIÁK</value></data>
@@ -898,6 +924,12 @@ Saját klipjeid.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Ez a hanganyag nem játszható le ezen a gépen.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} forrás</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} forrás</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} hang</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} hang</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} átnézendő</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} átnézendő</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>A Clipper magától előkészíti a forrásaidat: átírja őket, és rögzíti minden hang ujjlenyomatát. A „Hangok” lapon megadod, ki beszél.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Források megtekintése</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Eszközök</value></data>
@@ -1064,6 +1096,7 @@ Saját klipjeid.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Az előkészítés az átírásból és minden hang ujjlenyomatának rögzítéséből áll. Fájlonként egyszer történik meg; a könyvtár áthelyezésekor nem ismétlődik meg.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Az alacsonyabb szigorúság a karakter több mondatát találja meg, de több klipet küld ellenőrzésre.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Hangok</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Húzd a karakterek területének magasításához</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Karakter hozzáadása</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>KARAKTEREK</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>MEGERŐSÍTENDŐ</value></data>
@@ -1500,6 +1533,7 @@ Saját klipjeid.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Keresés a szövegben vagy a fordításban</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Keresés az összesben</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Húzd a táblázat vagy a szerkesztő szélesítéséhez</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Húzd a táblázat vagy a szerkesztő magasításához</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Rendezés klip szerint</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Rendezés karakter szerint</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Rendezés kategória szerint</value></data>
@@ -3013,19 +3047,19 @@ Saját klipjeid.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Az internet ki van kapcsolva az asszisztens menüjében.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Várd meg, amíg elkészül.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Még semmi sincs bejelölve, ami belekerülne.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet wikikereséshez</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet wikikben és oldalakon való kereséshez</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Kikapcsolva</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Semmi sem hagyja el a gépedet</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Mindig kérdezzen</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Minden sablonnál egyszer megkérdez, mielőtt keres</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Egyszer megkérdez, mielőtt keres</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Automatikus ellenőrzés</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>A Clipper minden kérést ellenőriz; a piszkozattal ér véget</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>A Clipper minden kérést ellenőriz; megkérdez, mielőtt a wikiken túl keresne</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: auto</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Az internet automatikus ellenőrzése egy sablonra szól, a piszkozat elkészültéig</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Az internet ki van kapcsolva, így semmi sem hagyja el a gépedet. Beillesztheted az oldal szövegét, vagy módosíthatod az internet engedélyét a lenti menüben.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Megkereshetem azokban a wikikben, amelyeket a Clipper olvashat.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Megkeresem a wikikben, és átnézésre itt hagyom a piszkozatot. Csak a keresések szavai és az oldalak nevei mennek ki; a projektjeidből semmi.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nem találtam a wikikben oldalt a mondataikkal. Beillesztheted egy oldal szövegét.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Megkeresem a wikikben. Csak a keresések szavai és az oldalak nevei mennek ki; a projektjeidből semmi.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nem találtam oldalt a mondataikkal. Megkeresheted a böngésződben, vagy beillesztheted egy oldal szövegét.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>A nyelvi modellt nem sikerült betölteni, ezért a piszkozat nem készült el.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 oldal</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} oldal</value></data>
@@ -3050,7 +3084,7 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Keresés a wikiken</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Wikikeresés befejezve</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used}/{most} kérés</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Minden oldalt végigolvas, és maga választja ki a helyzeteket. A Clipper minden kérést ellenőriz: csak a listáján szereplő wikik és a wiki.gg wikijei, sablononként {most} kérés.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Minden oldalt végigolvas, és maga választja ki a helyzeteket. A Clipper minden kérést ellenőriz: csak olyan webhelyek, amelyek szabályai engedik, hogy program olvassa őket.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Keresés</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Oldal</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>keresés…</value></data>
@@ -3058,13 +3092,13 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>leállítva</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Ez a wiki nem engedi, hogy program olvassa</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Forrás: {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Keressek a wikikben ehhez a sablonhoz?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Keressek a wikikben?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Csak a keresések szavai és az oldalak nevei hagynák el a gépedet, a Clipper nevével és nyilvános oldalával együtt; a projektjeidből és a gépedről semmi.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Semmi sem ment ki. Beillesztheted az oldal szövegét.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>A modell nem írta meg az elolvasott kategóriákat, így nincs piszkozat. Kérheted újra, vagy beillesztheted egy oldal szövegét.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>teljesen elolvasva</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read}/{parts} rész elolvasva</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>nincs a Clipper listáján: nem ment el semmi</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>nem a listán szereplő wiki, és nem is egy wiki címe: nem ment el semmi</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Gondolkodik</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>mit keressen vagy olvasson</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Ír</value></data>
@@ -3123,4 +3157,42 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>exportprofilok</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>importált modellek</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>kategóriafordítások</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>A mondataik valószínűleg itt vannak: {site}, de ezt a Clipper nem tudja olvasni. Nyisd meg a böngésződben, másold ki a szövegét, és illeszd be ide.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} nem engedi, hogy program olvassa: a szabályai tiltják. Nem ment el semmi.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} egy keresőmotor: a Clipper nem olvassa az oldalait.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} nem engedi, hogy ezt program olvassa (a robots.txt fájlja szerint).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>nem olyan wiki, amelyet a Clipper olvasni tud</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>A Steamen nincs ilyen játék</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 útmutató</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} útmutató</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Adatlap</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Keresés az interneten</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Internetes keresés befejezve</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} kérés</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nincsenek azokban a wikikben, amelyeket olvashatok. Keressek a Steam útmutatóiban és más oldalakon?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Csak a keresés szavai hagynák el a gépedet, a Steam felé, valamint minden elolvasott oldal címe, a Clipper nevével együtt. A projektjeidből semmi.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nem, beillesztem a szöveget</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Keresés más oldalakon</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Már {count} kérést küldtem, és még nem végeztem. Folytassam?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Abból, amit eddig olvastam, meg tudom írni a piszkozatot. Ha folytatom, legfeljebb {more} további kérést küldök; a korlátot a Modellek oldalon módosíthatod.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Abból, amit eddig olvastam, meg tudom írni a piszkozatot. Ha folytatom, már nincs korlát: a „Leállítás” gomb vet véget neki.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Megírás az olvasottakból</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Folytatás, még {more}</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Folytatás korlát nélkül</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Keresés a böngészőben</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Forrás:</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Internetes kérések</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Legfeljebb hány internetes kérést küld az asszisztens egy sablonhoz vagy kérdéshez, mielőtt megkérdezi, folytassa-e. Legalább 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Nincs korlát</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Ha eléri, megkérdezi, folytassa-e</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>A „Leállítás” gombbal áll le, vagy ha már nem talál semmi újat</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>lekérdezés…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Ez nem szöveges oldal, ezért nem került beolvasásra.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Forrás: {pages} · {wiki}</value></data>
 </root>

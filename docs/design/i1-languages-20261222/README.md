@@ -1,12 +1,12 @@
 # I1 · Choosing among Overlay's languages · mockups (2026-12-22)
 
-Clipper is going to speak the 30 languages CrossVoice Overlay ships (D2xx-languages), from the
+Clipper is going to speak the 30 languages CrossVoice Overlay ships (D286), from the
 [audit](../../crossvoice-clipper/reports/LANGUAGES-AUDIT-20261222.md). Today the language is a list of two in Ajustes and in the first
 start's step 1. With 30 it needs a search, and the 28 that a language model translates need a line that says so
-(D2xx-translations). These are the screens where that lives (D52): Ajustes as 1.1.0 draws it (161 A, with M3's row) and the first start's
+(D287). These are the screens where that lives (D52): Ajustes as 1.1.0 draws it (161 A, with M3's row) and the first start's
 step 1 (11 A), in the settled [visual system](../visual-system/VISUAL-SYSTEM.md) (D53).
 
-**State:** drawn on 2026-12-22; I went with 229 A, 230 A and 231 as drawn, with German as I1's pilot language (D2xx-languages-screens).
+**State:** drawn on 2026-12-22; I went with 229 A, 230 A and 231 as drawn, with German as I1's pilot language (D290).
 
 ## How to read the mockups
 
@@ -58,7 +58,7 @@ step 1 (11 A), in the settled [visual system](../visual-system/VISUAL-SYSTEM.md)
 ## Behaviour, confirmed with the screens
 
 1. **A change applies at once,** as today, in the whole interface; it does not touch projects or clips, and the clips' translations are
-   made again in the new language (D2xx-languages-exports).
+   made again in the new language (D289).
 2. **The list's order is Overlay's** (`languages.json`), not alphabetical, so the two products list the languages alike.
 3. **The search ignores case and accents,** and an empty result says «Ningún idioma con ese nombre».
 4. **Keyboard:** the search takes the keys as soon as the list opens; the arrows move through what is shown and Enter chooses.

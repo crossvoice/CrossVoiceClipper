@@ -6,7 +6,7 @@ using CrossVoiceClipper.Engine.Infrastructure.Export;
 
 namespace CrossVoiceClipper.Tests;
 
-/// <summary>I1 (D2xx-languages, D2xx-translations): the 30-language roster, the languages Clipper ships, how a preferred language is resolved, the
+/// <summary>I1 (D286, D287): the 30-language roster, the languages Clipper ships, how a preferred language is resolved, the
 /// cultures and plural forms, and what a catalog translated by a language model keeps of the English one. A missing text is not a failure here:
 /// it shows in English and the catalog check (<c>tools/localization/catalog.py validate</c>) lists it until the release's batch.</summary>
 static partial class LanguageTests
@@ -117,7 +117,7 @@ static partial class LanguageTests
             }
         });
 
-        t.AddWindows("languages: a translated catalog keeps the English one's keys, placeholders, plural forms, names and script (I1, D2xx-translations)", () =>
+        t.AddWindows("languages: a translated catalog keeps the English one's keys, placeholders, plural forms, names and script (I1, D287)", () =>
         {
             var english = Catalog("Strings.resx");
             var families = english.Keys.Where(k => k.EndsWith(".Other", StringComparison.Ordinal) && english.ContainsKey(k[..^".Other".Length] + ".One"))

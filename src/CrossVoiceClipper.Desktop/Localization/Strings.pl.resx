@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Polish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Polish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>Nie udało się uruchomić CrossVoice Clipper.
 Szczegóły są w diagnostyce:
@@ -636,6 +636,32 @@ Twoje klipy.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Kategorie</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Jeszcze bez szablonu</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Utworzono {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Układ</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Układ tej strony</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Zależnie od okna</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Obok siebie</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Jedno nad drugim</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Najpierw lista</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Najpierw klip</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Najpierw głosy</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Najpierw próbki</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Najpierw projekt</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Najpierw szczegóły</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Najpierw lista</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Najpierw plik</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Najpierw źródła</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Najpierw „Zanim zaczniesz”</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Najpierw propozycje</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Najpierw inwentarz</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Najpierw szablony</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Najpierw kategoria</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Najpierw Twoje wybory</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Najpierw to, co zostanie wygenerowane</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Wróć do listy</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Klip {n} z {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Poprzedni</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Następny</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Więcej</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Ustawienia projektu</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>SZABLON</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>KATEGORIE</value></data>
@@ -930,6 +956,18 @@ Twoje klipy.</value></data>
   <data name="Project.Sources.Count.Few" xml:space="preserve"><value>{count} źródła</value></data>
   <data name="Project.Sources.Count.Many" xml:space="preserve"><value>{count} źródeł</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} źródeł</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} głos</value></data>
+  <data name="Projects.Row.Voices.Few" xml:space="preserve"><value>{count} głosy</value></data>
+  <data name="Projects.Row.Voices.Many" xml:space="preserve"><value>{count} głosów</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} głosu</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Clips.Few" xml:space="preserve"><value>{count} klipy</value></data>
+  <data name="Projects.Row.Clips.Many" xml:space="preserve"><value>{count} klipów</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} klipu</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} do przejrzenia</value></data>
+  <data name="Projects.Row.Review.Few" xml:space="preserve"><value>{count} do przejrzenia</value></data>
+  <data name="Projects.Row.Review.Many" xml:space="preserve"><value>{count} do przejrzenia</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} do przejrzenia</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper sam przygotowuje Twoje źródła: transkrybuje je i pobiera odcisk każdego głosu. W zakładce „Głosy” wskazujesz, kto mówi.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Zobacz źródła</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Narzędzia</value></data>
@@ -1100,6 +1138,7 @@ Twoje klipy.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Przygotowanie to transkrypcja i pobranie odcisku każdego głosu. Odbywa się raz na plik; przeniesienie biblioteki go nie powtarza.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Niższy rygor znajduje więcej fraz postaci, ale wysyła więcej klipów do przejrzenia.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Głosy</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Przeciągnij, aby zwiększyć wysokość obszaru postaci</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Dodaj postać</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>POSTACIE</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>DO POTWIERDZENIA</value></data>
@@ -1604,6 +1643,7 @@ Twoje klipy.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Szukaj w tekście lub tłumaczeniu</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Szukaj we wszystkich</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Przeciągnij, aby poszerzyć tabelę lub edytor</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Przeciągnij, aby zwiększyć wysokość tabeli lub edytora</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Sortuj według klipu</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Sortuj według postaci</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Sortuj według kategorii</value></data>
@@ -3291,19 +3331,19 @@ Twoje klipy.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internet jest wyłączony w menu asystenta.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Poczekaj, aż szkic będzie gotowy.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Nie zaznaczono jeszcze niczego, co ma trafić do szablonu.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, do przeszukiwania wiki</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, do przeszukiwania wiki i stron</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Wyłączone</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Nic nie opuszcza Twojego komputera</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Zawsze pytaj</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Pyta Cię raz przy każdym szablonie, zanim zacznie szukać</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Pyta Cię raz, zanim zacznie szukać</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Automatyczna weryfikacja</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper sprawdza każde żądanie; działa do powstania szkicu</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper sprawdza każde żądanie; pyta, zanim wyjdzie poza wiki</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: auto</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Automatyczna weryfikacja internetu obowiązuje dla jednego szablonu, do powstania jego szkicu</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet jest wyłączony, więc nic nie opuszcza Twojego komputera. Możesz wkleić tekst strony albo zmienić ustawienie internetu w menu poniżej.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Mogę tego poszukać w wiki, które Clipper może czytać.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Poszukam tego w wiki i zostawię Ci szkic do przejrzenia. Wysyłane są tylko słowa wyszukiwań i nazwy stron; nic z Twoich projektów.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nie udało mi się znaleźć w wiki strony z ich frazami. Możesz wkleić tekst strony.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Poszukam tego w wiki. Wysyłane są tylko słowa wyszukiwań i nazwy stron; nic z Twoich projektów.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nie udało mi się znaleźć strony z ich frazami. Możesz poszukać jej w przeglądarce albo wkleić tekst strony.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Nie udało się wczytać modelu językowego, więc szkic nie powstał.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 strona</value></data>
   <data name="Assistant.Web.Found.Few" xml:space="preserve"><value>{count} strony</value></data>
@@ -3330,7 +3370,7 @@ Twoje klipy.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Przeszukiwanie wiki</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Przeszukano wiki</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>Żądania: {used} z {most}</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Czyta każdą stronę w całości i sam wybiera sytuacje. Clipper sprawdza każde żądanie: tylko wiki z jego listy i z wiki.gg, maksymalnie {most} na szablon.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Czyta każdą stronę w całości i sam wybiera sytuacje. Clipper sprawdza każde żądanie: tylko witryny, których zasady pozwalają programom na odczyt.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Wyszukiwanie</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Strona</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>szuka…</value></data>
@@ -3338,13 +3378,13 @@ Twoje klipy.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>zatrzymano</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Ta wiki nie pozwala programom jej czytać</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Na podstawie: {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Czy mam poszukać w wiki dla tego szablonu?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Czy mam poszukać w wiki?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Twój komputer opuściłyby tylko słowa wyszukiwań i nazwy stron, wraz z nazwą programu Clipper i adresem jego publicznej strony; nic z Twoich projektów ani z Twojego komputera.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Nic nie zostało wysłane. Możesz wkleić tekst strony.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Model nie zapisał przeczytanych kategorii, więc nie ma szkicu. Możesz poprosić ponownie albo wkleić tekst strony.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>przeczytana w całości</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>przeczytane części: {read} z {parts}</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>spoza listy aplikacji Clipper: nic nie wysłano</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>to nie wiki z listy ani adres wiki: nic nie wysłano</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Myśli</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>co wyszukać lub przeczytać</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Pisze</value></data>
@@ -3413,4 +3453,46 @@ Twoje klipy.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>profile eksportu</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>zaimportowane modele</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>tłumaczenia kategorii</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Ich frazy są chyba na stronie {site}, której Clipper nie może czytać. Otwórz ją w przeglądarce, skopiuj tekst i wklej go tutaj.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>Strona {site} nie pozwala programom na odczyt: zabraniają tego jej zasady. Nic nie zostało wysłane.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} to wyszukiwarka: Clipper nie czyta jej stron.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>Strona {site} nie pozwala programom tego czytać (jej plik robots.txt).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>to nie jest wiki, którą Clipper potrafi czytać</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Na Steam nie ma takiej gry</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Few" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Wikis.Many" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 poradnik</value></data>
+  <data name="Assistant.Web.Guides.Few" xml:space="preserve"><value>{count} poradniki</value></data>
+  <data name="Assistant.Web.Guides.Many" xml:space="preserve"><value>{count} poradników</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} poradnika</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Karta</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>WWW</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Przeszukiwanie internetu</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Przeszukano internet</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Żądania: {used}</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nie ma ich w wiki, które mogę czytać. Czy mam poszukać w poradnikach Steam i na innych stronach?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Twój komputer opuściłyby tylko słowa wyszukiwania, wysłane do Steam, i adres każdej czytanej strony, wraz z nazwą programu Clipper. Nic z Twoich projektów.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nie, wkleję tekst</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Szukaj na innych stronach</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Mam za sobą {count} żądań i to jeszcze nie koniec. Czy mam kontynuować?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Na podstawie tego, co już przeczytano, mogę napisać szkic. Jeśli będę kontynuować, wyślę jeszcze najwyżej {more} żądań; limit zmienia się w zakładce Modele.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Na podstawie tego, co już przeczytano, mogę napisać szkic. Jeśli będę kontynuować, nie ma już limitu: kończy to „Zatrzymaj”.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Napisz na podstawie przeczytanego</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Kontynuuj, jeszcze {more}</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Kontynuuj bez limitu</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Szukaj w przeglądarce</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Na podstawie:</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Żądania do internetu</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Ile najwyżej żądań do internetu wysyła asystent dla szablonu lub pytania, zanim zapyta Cię, czy kontynuować. Co najmniej 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Bez limitu</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Po osiągnięciu limitu pyta, czy kontynuować</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Kończy po naciśnięciu „Zatrzymaj” lub gdy nie znajduje już nic nowego</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>sprawdza…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>To nie jest strona z tekstem, więc nie została odczytana.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Na podstawie: {pages} · {wiki}</value></data>
 </root>

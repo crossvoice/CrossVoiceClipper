@@ -10,6 +10,43 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-23 · The 30 languages in a narrow window
+
+**What:** the vertical or narrow window (V1–V3), checked until now in Spanish and English, in the other 28 languages: `tools/ui-render --narrow --shell
+--languages` for the Desktop and `narrow-pages.spec.ts` with `NARROW_LANGUAGES` for the web client, from 1080 × 2512 down to 720 × 600.
+
+- **The Desktop cut 12 things in 21 languages:** «Add source» in eight, the line that starts an extraction, the state of a clip in the Library, two buttons in Voces, «Import model…», the kind of a
+  category, two figures of the extraction, a sentence of Modelos, a search field's hint, and «Configurações» and «Налаштування» in the sidebar of 156. Each row
+  wraps now as the ones beside it did, the menu's word shrinks the 5 % it needs, and three hints are shorter. Laid out again: nothing cut.
+- **The web client overflowed in 16:** Modelos, Incidencias, Fuentes and the Library's state. Fixed the same way.
+- **Two things no check would find, seen in the screens:** at 720 the active model's texts in Modelos were drawn one over another, in Spanish too, since the
+  rule that puts them in lines was missing; and the filters of Incidencias shrank to a line when its buttons took two. Both fixed.
+- **Limits:** the pages and dialogs those checks open, off screen; not by hand. In Spanish and English only Modelos below 860 changes.
+- **Evidence:** `.local/evidence/rb-narrow*`, `rb-webnarrow*`.
+
+## 2026-12-23 · I4: which language a message is in, without a model
+
+**What:** `AssistantTongue.Of` on M8's 200 requests translated into the other 28 languages, before any run with a model (Technical Architecture §45,
+[research/i4-languages](../../research/i4-languages/README.md)). A pair a line cannot tell apart counts as right. The bar, written before: 190 of 200 in each.
+
+- **As I had written it, it failed:** 3,646 of 5,600 (Portuguese 33 and 37, Hungarian 41, French 68), only Greek and Ukrainian at the bar. A Portuguese
+  message was taken for Spanish, and answered in it. The words a language shares with Spanish counted only for Spanish, its list of everyday words was
+  short, and a name in Latin letters could outweigh a short message in Arabic, Korean or Chinese.
+- **Corrected on other texts,** 20 conversations in the same 28 languages (644 turns), with Spanish's and English's messages of M8 and M7.1 as a guard: a
+  shared word counts for both, and each language also counts the words its own screen writes.
+
+| Reading of the 200 | In their language | Under 190 |
+| --- | ---: | --- |
+| Before | 3,646 | 26 languages |
+| The first after the change, blind | 5,400 | Dutch, both Portuguese, Vietnamese |
+| Last, with nothing to help | 5,516 | Both Portuguese (184 and 186) |
+| Last, with Clipper in that language | **5,580** | None; 196 the lowest |
+
+- **Spanish and English are read exactly as before,** and no message is taken for a language of another script.
+- **Limits:** the last two rows are not blind: after the first one I saw which languages were confused, though not to fit a request. The requests are
+  translations, not what people type. Portuguese written to a Clipper in another language is still taken for Spanish in about 1 of 14.
+- **Evidence:** `.local/evidence/i4-20261223/tongue-*.txt`.
+
 ## 2026-12-23 · A vertical or narrow window, V3: every other page, the first start and the dialogs
 
 **What:** V3 of the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md)'s plan in both clients, as Technical Architecture §43.7 says
@@ -119,7 +156,7 @@ Trying the candidate, Mordhau's voice lines came out «not found» (the model se
 
 ## 2026-12-23 · I2 and I3: the other 27 catalogs, the templates in every language, and Arabic right to left
 
-**What:** Overlay's other languages (D2xx-languages, D2xx-translations, D2xx-languages-i2; Technical Architecture §46, §47), on I1's and I4's tree
+**What:** Overlay's other languages (D286, D287, D291; Technical Architecture §46, §47), on I1's and I4's tree
 (`ad0c41d` with I1 and I4 not committed).
 
 - **The catalogs:** the 26 other left-to-right languages and Arabic, each exported by `catalog.py export-work` and translated by a language model
@@ -153,7 +190,7 @@ Trying the candidate, Mordhau's voice lines came out «not found» (the model se
 
 ## 2026-12-23 · I1: the German pilot catalog, and German on the screens
 
-**What:** the foundation of Overlay's languages (D2xx-languages, Technical Architecture §44) and German as the pilot (D2xx-languages-screens), on `ad0c41d`.
+**What:** the foundation of Overlay's languages (D286, Technical Architecture §44) and German as the pilot (D290), on `ad0c41d`.
 
 - **The catalog:** 3,113 entries (the English catalog's 3,079 and I1's new keys), exported by `tools/localization/catalog.py export-work` and translated
   by a language model during development in seven batches: first the 1,788 short labels (buttons, tabs, pages, states), then the 1,325 sentences with

@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Finnish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Finnish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper ei käynnistynyt.
 Tiedot ovat diagnostiikassa:
@@ -614,6 +614,32 @@ Leikkeesi.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Luokat</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Ei vielä pohjaa</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Luotu {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Asettelu</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Tämän sivun asettelu</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Ikkunan mukaan</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Vierekkäin</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Allekkain</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Lista ensin</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Leike ensin</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Äänet ensin</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Ääninäytteet ensin</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Projekti ensin</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Tiedot ensin</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Lista ensin</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Tiedosto ensin</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Lähteet ensin</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>”Ennen kuin aloitat” ensin</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Ehdotukset ensin</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Sanavarasto ensin</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Pohjat ensin</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Luokka ensin</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Valintasi ensin</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Luotava sisältö ensin</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Takaisin listaan</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Leike {n}/{count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Edellinen</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Seuraava</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Muut</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Projektin asetukset</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>POHJA</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>LUOKAT</value></data>
@@ -898,6 +924,12 @@ Leikkeesi.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Tätä ääntä ei voi toistaa tällä tietokoneella.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} lähde</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} lähdettä</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} ääni</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} ääntä</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} leike</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} leikettä</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} tarkistettava</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} tarkistettavaa</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper valmistelee lähteesi itse: se litteroi ne ja ottaa jokaisen äänen sormenjäljen. Välilehdellä ”Äänet” kerrot, kuka puhuu.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Näytä lähteet</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Työkalut</value></data>
@@ -1064,6 +1096,7 @@ Leikkeesi.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Valmistelu tarkoittaa litterointia ja jokaisen äänen sormenjäljen ottamista. Se tehdään kerran tiedostoa kohden, eikä kirjaston siirtäminen toista sitä.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Matalampi tiukkuus löytää enemmän hahmon lauseita, mutta lähettää enemmän leikkeitä tarkistettavaksi.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Äänet</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Lisää hahmojen alueen korkeutta vetämällä</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Lisää hahmo</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>HAHMOT</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>VAHVISTETTAVAT</value></data>
@@ -1500,6 +1533,7 @@ Leikkeesi.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Hae tekstistä tai käännöksestä</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Hae kaikista</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Levennä taulukkoa tai editoria vetämällä</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Lisää taulukon tai editorin korkeutta vetämällä</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Järjestä leikkeen mukaan</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Järjestä hahmon mukaan</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Järjestä luokan mukaan</value></data>
@@ -3013,19 +3047,19 @@ Leikkeesi.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internet on poistettu käytöstä avustajan valikossa.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Odota, kunnes se on kirjoitettu.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Siihen ei ole vielä valittu mitään.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet wikien hakuun</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet wikien ja sivujen hakuun</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Ei käytössä</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Mitään ei lähde koneeltasi</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Kysy joka kerta</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Kysyy sinulta kerran kutakin pohjaa kohden ennen hakua</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Kysyy sinulta kerran ennen hakua</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Automaattinen tarkistus</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper tarkistaa jokaisen pyynnön; päättyy luonnokseen</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper tarkistaa jokaisen pyynnön; se kysyy ennen kuin hakee wikien ulkopuolelta</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: auto</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Internetin automaattinen tarkistus kestää yhden pohjan ajan, sen luonnokseen asti</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet on poissa käytöstä, joten mitään ei lähde koneeltasi. Voit liittää sivun tekstin tai muuttaa internetin lupaa alla olevasta valikosta.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Voin hakea sitä wikeistä, joita Clipper saa lukea.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Haen sitä wikeistä ja jätän sinulle luonnoksen tarkistettavaksi. Vain hakusanat ja sivujen nimet lähtevät koneeltasi; projekteistasi ei mitään.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>En löytänyt wikeistä sivua, jolla olisi hahmon lauseita. Voit liittää sivun tekstin.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Haen sitä wikeistä. Vain hakusanat ja sivujen nimet lähtevät koneeltasi; projekteistasi ei mitään.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>En löytänyt sivua, jolla olisi hahmon lauseita. Voit hakea sellaista selaimessasi tai liittää sivun tekstin.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Kielimallia ei voitu ladata, joten luonnosta ei kirjoitettu.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 sivu</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} sivua</value></data>
@@ -3050,7 +3084,7 @@ Leikkeesi.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Haetaan wikeistä</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Haettu wikeistä</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used}/{most} pyyntöä</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Se lukee jokaisen sivun kokonaan ja valitsee tilanteet itse. Clipper tarkistaa jokaisen pyynnön: vain sen listan wikit ja wiki.gg:n wikit, enintään {most} pohjaa kohden.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Se lukee jokaisen sivun kokonaan ja valitsee tilanteet itse. Clipper tarkistaa jokaisen pyynnön: vain sivustot, joiden säännöt sallivat ohjelman lukea niitä.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Haku</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Sivu</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>haetaan…</value></data>
@@ -3058,13 +3092,13 @@ Leikkeesi.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>pysäytetty</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Tämä wiki ei salli ohjelman lukea sitä</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Pohjana {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Haenko wikeistä tätä pohjaa varten?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Haenko wikeistä?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Koneeltasi lähtisivät vain hakusanat ja sivujen nimet sekä Clipperin nimi ja julkinen sivu; ei mitään projekteistasi tai koneestasi.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Mitään ei lähtenyt. Voit liittää sivun tekstin.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Malli ei kirjoittanut lukemiaan luokkia, joten luonnosta ei ole. Voit pyytää uudelleen tai liittää sivun tekstin.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>luettu kokonaan</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read}/{parts} osaa luettu</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>ei Clipperin listalla: mitään ei lähetetty</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>ei listalla oleva wiki eikä wikin osoite: mitään ei lähetetty</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Miettii</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>mitä hakea tai lukea</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Kirjoittaa</value></data>
@@ -3123,4 +3157,42 @@ Leikkeesi.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>vientiprofiilit</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>tuodut mallit</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>luokkien käännökset</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Hahmon lauseet näyttävät olevan sivustolla {site}, jota Clipper ei voi lukea. Avaa se selaimessasi, kopioi sen teksti ja liitä se tähän.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} ei salli ohjelman lukea sitä: sen säännöt kieltävät sen. Mitään ei lähetetty.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} on hakukone: Clipper ei lue sen sivuja.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} ei salli ohjelman lukea tätä (sivuston robots.txt).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>ei wiki, jota Clipper osaa lukea</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steamissa ei ole sellaista peliä</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wikiä</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 opas</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} opasta</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Tietokortti</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Verkko</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Haetaan internetistä</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Haettu internetistä</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} pyyntöä</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Niitä ei ole wikeissä, joita voin lukea. Haenko Steamin oppaista ja muilta sivuilta?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Koneeltasi lähtisivät vain hakusanat Steamille ja jokaisen luettavan sivun osoite sekä Clipperin nimi. Projekteistasi ei mitään.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Ei, liitän tekstin</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Hae muilta sivuilta</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Olen tehnyt {count} pyyntöä enkä ole vielä valmis. Jatkanko?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Tähän asti lukemani perusteella voin kirjoittaa luonnoksen. Jos jatkan, teen enintään {more} pyyntöä lisää; raja muutetaan kohdassa Mallit.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Tähän asti lukemani perusteella voin kirjoittaa luonnoksen. Jos jatkan, rajaa ei enää ole: ”Pysäytä” lopettaa sen.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Kirjoita lukemasi perusteella</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Jatka, {more} lisää</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Jatka ilman rajaa</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Hae selaimessa</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Lähteet</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Pyynnöt internetiin</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Kuinka monta pyyntöä internetiin avustaja enintään tekee pohjaa tai kysymystä varten, ennen kuin se kysyy sinulta, jatketaanko. Vähintään 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Ei rajaa</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Rajan täyttyessä se kysyy, jatketaanko</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Se pysähtyy painikkeesta ”Pysäytä” tai kun se ei löydä mitään uutta</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>haetaan tietoja…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Se ei ole tekstisivu, joten sitä ei luettu.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Pohjana {pages} · {wiki}</value></data>
 </root>

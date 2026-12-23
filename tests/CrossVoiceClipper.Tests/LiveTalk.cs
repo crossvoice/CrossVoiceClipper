@@ -222,7 +222,8 @@ static class LiveTalk
         using var stream = typeof(GuideBook).Assembly.GetManifestResourceStream("CrossVoiceClipper.Engine.guide._Sidebar.md")!;
         var listed = new StreamReader(stream).ReadToEnd().Split('\n').Where(l => l.StartsWith("- [", StringComparison.Ordinal)).Select(l => l.Trim()[3..^1].Split("](")).ToList();
         var half = listed.Count / 2;
-        return Files[language] = (language == "en" ? listed[..half] : listed[half..]).ToDictionary(p => p[0], p => p[1]);
+        // I4: another language reads the English guide, as GuideBook gives it.
+        return Files[language] = (language != "es" ? listed[..half] : listed[half..]).ToDictionary(p => p[0], p => p[1]);
     }
 
     /// <summary>«--guide-search conversations.json [answers.json]»: the search alone, without a model: whether a section that answers is among the first found.</summary>

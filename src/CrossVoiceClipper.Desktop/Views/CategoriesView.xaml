@@ -239,11 +239,11 @@
 
                     <TextBlock Text="{l:Loc Category.Editor.Kind}" Style="{StaticResource Clipper.Label}" Margin="0,12,0,5"/>
                     <Border Style="{StaticResource Clipper.SegmentFrame}">
-                      <StackPanel Orientation="Horizontal">
+                      <WrapPanel>
                         <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="CategoryKind" IsChecked="{Binding IsSpeech}" Content="{l:Loc Category.Kind.Speech}" AutomationProperties.AutomationId="KindSpeech"/>
                         <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="CategoryKind" IsChecked="{Binding IsSound}" Content="{l:Loc Category.Kind.Sound}" AutomationProperties.AutomationId="KindSound"/>
                         <RadioButton Style="{StaticResource Clipper.Segment}" GroupName="CategoryKind" IsChecked="{Binding IsSpeechOrSound}" Content="{l:Loc Category.Kind.SpeechOrSound}" BorderThickness="0" AutomationProperties.AutomationId="KindSpeechOrSound"/>
-                      </StackPanel>
+                      </WrapPanel>
                     </Border>
                     <TextBlock Text="{l:Loc Category.Editor.KindHint}" Style="{StaticResource Clipper.SmallMuted}" Margin="0,5,0,0" Visibility="{Binding ShowsSounds, Converter={x:Static ui:Converters.FalseToVisible}}"/>
                     <ItemsControl ItemsSource="{Binding Sounds}" Margin="0,8,0,0" Visibility="{Binding ShowsSounds, Converter={x:Static ui:Converters.TrueToVisible}}">

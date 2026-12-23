@@ -9,7 +9,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.Localization;
 
-/// <summary>Interface text from the resource catalogs (D10), with stable semantic keys, in any language Clipper ships (I1, D2xx-languages).
+/// <summary>Interface text from the resource catalogs (D10), with stable semantic keys, in any language Clipper ships (I1, D286).
 /// Changing the language updates every bound text at once. A key missing from the English catalog shows as «[key]»: it is a defect for the
 /// catalog tests. A key missing from a translated language's catalog shows its English text (the resource manager's own fallback) and is
 /// counted (<see cref="Untranslated"/>), never silently taken as translated.</summary>
@@ -110,7 +110,7 @@ public sealed class Loc : INotifyPropertyChanged
     [return: MarshalAs(UnmanagedType.Bool)]
     static extern bool GetUserPreferredUILanguages(uint flags, out uint count, [Out] char[]? buffer, ref uint length);
 
-    /// <summary>I1 (D2xx-translations): how many of the English catalog's texts a language's own catalog lacks, which show in English. Zero for
+    /// <summary>I1 (D287): how many of the English catalog's texts a language's own catalog lacks, which show in English. Zero for
     /// English, and for a language Clipper does not ship.</summary>
     public static int Untranslated(string language)
     {

@@ -3528,7 +3528,7 @@ Alternatives considered: 240 B alone; 240 C, side by side with the list in two l
 top with a menu; 244 A, the arrangement by the window only; 244 C, dragging a panel by its handle; 245 A, the buttons at the end; 245 C, two
 columns, nothing stretched.
 
-## D2xx-languages · 2026-12-22 · Clipper in Overlay's 30 languages, in five slices
+## D286 · 2026-12-22 · Clipper in Overlay's 30 languages, in five slices
 
 I want Clipper in the languages CrossVoice Overlay ships, the assistant's answers included. From the [audit](reports/LANGUAGES-AUDIT-20261222.md)
 (§10, choices 1, 9 and 12):
@@ -3545,7 +3545,7 @@ I want Clipper in the languages CrossVoice Overlay ships, the assistant's answer
 
 Alternatives considered: a first group of languages; Arabic left out; every slice after the assistant's candidate.
 
-## D2xx-translations · 2026-12-22 · How the other 28 languages are translated, checked and disclosed
+## D287 · 2026-12-22 · How the other 28 languages are translated, checked and disclosed
 
 From the audit (§5, choices 2, 3 and 10):
 
@@ -3566,7 +3566,7 @@ From the audit (§5, choices 2, 3 and 10):
 
 Alternatives considered: Clipper's own local model as the translator; native speakers; every slice translating its texts into the 28.
 
-## D2xx-languages-assistant · 2026-12-22 · The guide and the assistant in other languages
+## D288 · 2026-12-22 · The guide and the assistant in other languages
 
 From the audit (§6, §7, choices 4 to 8 and 11), for I4:
 
@@ -3595,7 +3595,7 @@ answer and a line that says how to have its own. One of the 30 without a catalog
 language. The action that changes the language takes the languages Clipper ships, so it reaches the 30 as their catalogs come; the register in each
 answer line is the glossary's, and a language gets its own with its catalog.
 
-## D2xx-languages-exports · 2026-12-22 · Export names in other scripts, and a clip's translation after a language change
+## D289 · 2026-12-22 · Export names in other scripts, and a clip's translation after a language change
 
 From the audit (§3.4, choices 13 and 14), for I2:
 
@@ -3606,7 +3606,7 @@ From the audit (§3.4, choices 13 and 14), for I2:
 
 Alternatives considered: a transliteration; the clip's number alone; one translation kept per language.
 
-## D2xx-languages-screens · 2026-12-23 · I1's screens: Overlay's list with a search (229 A, 230 A)
+## D290 · 2026-12-23 · I1's screens: Overlay's list with a search (229 A, 230 A)
 
 From the [mockups](../design/i1-languages-20261222/README.md):
 
@@ -3623,9 +3623,9 @@ From the [mockups](../design/i1-languages-20261222/README.md):
 Alternatives considered: 229 B, a window with every language at once; 229 C, the list in two groups by how each language was made; 230 B, a
 page of its own before step 1; French as the pilot.
 
-## D2xx-languages-i2 · 2026-12-23 · I2's and I3's choices of detail: the installer, the Linux scripts, the templates, units and right to left
+## D291 · 2026-12-23 · I2's and I3's choices of detail: the installer, the Linux scripts, the templates, units and right to left
 
-What I settled while writing I2 and I3 (Technical Architecture §46 and §47), within D2xx-languages and D2xx-translations:
+What I settled while writing I2 and I3 (Technical Architecture §46 and §47), within D286 and D287:
 
 - **The installer in every language Inno Setup can show:** its own messages where Inno Setup ships them, and for the seven it lacks (Greek,
   Hindi, both Chinese, Vietnamese, Indonesian, Romanian) a messages file of mine, translated from its `Default.isl` as the catalogs are. One

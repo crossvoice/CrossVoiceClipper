@@ -12,7 +12,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
-/// <summary>A language choice as Overlay's selector shows it (229 A, D2xx-languages-screens): its flag, its own name and, in grey, its name in the
+/// <summary>A language choice as Overlay's selector shows it (229 A, D290): its flag, its own name and, in grey, its name in the
 /// interface's language; the search finds it by any of those, by its English name or by its code, without case or accents.</summary>
 public sealed class LanguageOption : System.ComponentModel.INotifyPropertyChanged
 {
@@ -39,7 +39,7 @@ public sealed class LanguageOption : System.ComponentModel.INotifyPropertyChange
     public string Code => _definition.Code;
     public string Name => _definition.NativeName;
     public string Flag => _definition.Flag;
-    /// <summary>A language a model translated says so under the selector (D2xx-translations).</summary>
+    /// <summary>A language a model translated says so under the selector (D287).</summary>
     public bool Translated => _definition.Translated;
 
     /// <summary>Its name in the interface's language, empty when it reads as its own name («Español» in Spanish).</summary>

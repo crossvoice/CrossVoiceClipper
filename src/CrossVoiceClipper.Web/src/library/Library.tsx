@@ -101,7 +101,7 @@ const ClipRowView = memo(function ClipRowView({ clip, model, selected, playing }
           : clip.composed && clip.categoryId === null ? <span className="muted">—</span> : <span className="small muted">{plainCategory(clip)}</span>}
       </div>
       <div className="clip-cell">
-        <div className="row" style={{ gap: 5 }}>
+        <div className="row" style={{ gap: 5, flexWrap: 'wrap', rowGap: 0 }}>
           <span style={{ color: stateColor(clip) }}>{stateText(clip)}</span>
           {showReviewed(clip) && <span className="small accent-text" data-testid="ClipReviewed">{t('Clips.Reviewed')}</span>}
         </div>
@@ -263,7 +263,7 @@ function ClipList({ model }: { model: LibraryModel }) {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); model.step(e.key === 'ArrowDown' ? 1 : -1); }
       }}>
       {model.noMatches && (
-        <div style={{ margin: '14px 0 0 12px' }}>
+        <div style={{ marginBlock: '14px 0', marginInline: '12px 0' }}>
           <div className="small muted">{t('Clips.NoMatches')}</div>
           {model.showSearchAll && <div style={{ marginTop: 8 }}><Button kind="compact" onClick={() => model.setState('all')} testId="LibrarySearchAll">{t('Clips.SearchAll')}</Button></div>}
         </div>

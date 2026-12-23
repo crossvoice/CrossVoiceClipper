@@ -67,7 +67,8 @@
     <Style x:Key="TileValue" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
       <Setter Property="FontSize" Value="26"/>
       <Setter Property="FontWeight" Value="Bold"/>
-      <Setter Property="TextWrapping" Value="NoWrap"/>
+      <!-- Two lines in a narrow tile, as the web client's. -->
+      <Setter Property="TextWrapping" Value="Wrap"/>
       <Setter Property="Margin" Value="0,4,0,0"/>
     </Style>
 
@@ -166,12 +167,12 @@
               </TextBlock>
             </Border>
 
-            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-              <Button Style="{StaticResource Clipper.Primary}" Command="{Binding StartCommand}" AutomationProperties.AutomationId="StartExtraction">
+            <DockPanel Margin="0,18,0,0">
+              <Button DockPanel.Dock="Left" Style="{StaticResource Clipper.Primary}" Command="{Binding StartCommand}" AutomationProperties.AutomationId="StartExtraction">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Play}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Extraction.Start}"/></StackPanel>
               </Button>
               <TextBlock TextWrapping="Wrap" Text="{Binding EstimateText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.AutomationId="ExtractionEstimate"/>
-            </StackPanel>
+            </DockPanel>
             <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,10,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"
                        AutomationProperties.AutomationId="ExtractionError"/>
           </StackPanel>

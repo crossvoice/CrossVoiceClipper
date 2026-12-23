@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Dutch catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Dutch catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper kon niet starten.
 De details staan in de diagnose:
@@ -614,6 +614,32 @@ Jouw clips.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Categorieën</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Nog geen sjabloon</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Gemaakt {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Indeling</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Indeling van deze pagina</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Afhankelijk van het venster</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Naast elkaar</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Onder elkaar</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Eerst de lijst</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Eerst de clip</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Eerst de stemmen</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Eerst de stemfragmenten</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Eerst het project</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Eerst de details</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Eerst de lijst</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Eerst het bestand</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Eerst de bronnen</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Eerst ‘Voordat je begint’</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Eerst de voorstellen</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Eerst de inventaris</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Eerst de sjablonen</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Eerst de categorie</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Eerst je keuzes</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Eerst wat er wordt gegenereerd</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Terug naar de lijst</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Clip {n} van {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Vorige</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Volgende</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Meer</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Projectinstellingen</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>SJABLOON</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>CATEGORIEËN</value></data>
@@ -898,6 +924,12 @@ Jouw clips.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Deze audio kan op deze pc niet worden afgespeeld.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} bron</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} bronnen</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} stem</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} stemmen</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} clip</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} clips</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} te beoordelen</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} te beoordelen</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper bereidt je bronnen zelf voor: het transcribeert ze en neemt van elke stem een vingerafdruk. In ‘Stemmen’ geef je aan wie er spreekt.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Bronnen bekijken</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Hulpmiddelen</value></data>
@@ -1064,6 +1096,7 @@ Jouw clips.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Voorbereiden is transcriberen en van elke stem een vingerafdruk nemen. Het gebeurt één keer per bestand; de bibliotheek verplaatsen herhaalt het niet.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Een lagere strengheid vindt meer zinnen van een personage, maar stuurt meer clips ter controle.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Stemmen</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Sleep om de personages meer hoogte te geven</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Personage toevoegen</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>PERSONAGES</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>TE BEVESTIGEN</value></data>
@@ -1500,6 +1533,7 @@ Jouw clips.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Zoeken in de tekst of de vertaling</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Overal zoeken</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Sleep om de tabel of de editor breder te maken</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Sleep om de tabel of de editor meer hoogte te geven</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Sorteren op clip</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Sorteren op personage</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Sorteren op categorie</value></data>
@@ -3013,19 +3047,19 @@ Jouw clips.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internet staat uit in het menu van de assistent.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Wacht tot het geschreven is.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Er is nog niets aangevinkt om erin op te nemen.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, om wiki's te doorzoeken</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, om wiki's en pagina's te doorzoeken</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Uit</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Niets verlaat je pc</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Elke keer vragen</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Hij vraagt het je één keer per sjabloon voordat hij zoekt</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Hij vraagt het je één keer voordat hij zoekt</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Automatische controle</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper controleert elk verzoek; dit eindigt bij het concept</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper controleert elk verzoek en vraagt het je voordat het verder gaat dan de wiki's</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: automatisch</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Automatische controle van internet geldt voor één sjabloon, tot aan het concept ervan</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet staat uit, dus er verlaat niets je pc. Je kunt de tekst van de pagina plakken, of de internettoestemming wijzigen in het menu hieronder.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Ik kan het zoeken in de wiki's die Clipper mag lezen.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Ik zoek het op in de wiki's en laat je het concept nakijken. Alleen de zoekwoorden en de namen van de pagina's worden verstuurd; niets van je projecten.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Ik heb in de wiki's geen pagina met hun zinnen gevonden. Je kunt de tekst van een pagina plakken.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Ik zoek het op in de wiki's. Alleen de zoekwoorden en de namen van de pagina's worden verstuurd; niets van je projecten.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Ik heb geen pagina met hun zinnen gevonden. Je kunt ernaar zoeken in je browser, of de tekst van een pagina plakken.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Het taalmodel kon niet worden geladen, dus het concept is niet geschreven.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 pagina</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} pagina's</value></data>
@@ -3050,7 +3084,7 @@ Jouw clips.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Wiki's doorzoeken</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Wiki's doorzocht</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} van {most} verzoeken</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Hij leest elke pagina helemaal en kiest zelf de situaties. Clipper controleert elk verzoek: alleen wiki's van zijn lijst en van wiki.gg, {most} per sjabloon.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Hij leest elke pagina helemaal en kiest zelf de situaties. Clipper controleert elk verzoek: alleen sites waarvan de regels toestaan dat een programma ze leest.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Zoekopdracht</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Pagina</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>zoeken…</value></data>
@@ -3058,13 +3092,13 @@ Jouw clips.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>gestopt</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Deze wiki laat zich niet door een programma lezen</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Uit {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Zal ik de wiki's doorzoeken voor dit sjabloon?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Zal ik de wiki's doorzoeken?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Alleen de zoekwoorden en de namen van de pagina's zouden je pc verlaten, met de naam van Clipper en zijn openbare pagina; niets van je projecten of je pc.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Er is niets verzonden. Je kunt de tekst van de pagina plakken.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Het model heeft de gelezen categorieën niet opgeschreven, dus er is geen concept. Je kunt het opnieuw vragen of de tekst van een pagina plakken.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>helemaal gelezen</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read} van {parts} delen gelezen</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>niet op de lijst van Clipper: er is niets verzonden</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>geen wiki van de lijst en ook geen adres van een wiki: er is niets verzonden</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Bedenkt</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>wat te zoeken of te lezen</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Schrijft</value></data>
@@ -3123,4 +3157,42 @@ Jouw clips.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>exportprofielen</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>geïmporteerde modellen</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>categorievertalingen</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Zo te zien staan hun zinnen op {site}, maar Clipper kan die site niet lezen. Open de pagina in je browser, kopieer de tekst en plak die hier.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} laat zich niet door een programma lezen: de regels van de site verbieden het. Er is niets verzonden.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} is een zoekmachine: Clipper leest de pagina's ervan niet.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} staat niet toe dat een programma dit leest (robots.txt van de site).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>geen wiki die Clipper kan lezen</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam heeft dit spel niet</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wiki's</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 gids</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} gidsen</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Infokaart</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Internet doorzoeken</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Internet doorzocht</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} verzoeken</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Ze staan niet in de wiki's die ik kan lezen. Zal ik in de gidsen van Steam en op andere pagina's zoeken?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Alleen de zoekwoorden (naar Steam) en het adres van elke gelezen pagina zouden je pc verlaten, met de naam van Clipper. Niets van je projecten.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nee, ik plak de tekst</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Andere pagina's doorzoeken</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Ik heb {count} verzoeken gedaan en ben nog niet klaar. Zal ik doorgaan?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Met wat ik tot nu toe heb gelezen, kan ik het concept schrijven. Als ik doorga, doe ik hoogstens nog {more} verzoeken; de limiet wijzig je in Modellen.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Met wat ik tot nu toe heb gelezen, kan ik het concept schrijven. Als ik doorga, is er geen limiet meer: ‘Stoppen’ maakt er een eind aan.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Schrijven met wat is gelezen</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Doorgaan, nog {more}</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Doorgaan zonder limiet</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Zoeken in de browser</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Uit</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Verzoeken aan internet</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Hoeveel verzoeken aan internet de assistent hoogstens doet voor een sjabloon of een vraag voordat hij je vraagt of hij moet doorgaan. Minimaal 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Geen limiet</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Bij de limiet vraagt hij of hij moet doorgaan</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Hij stopt als je ‘Stoppen’ kiest, of als hij niets nieuws meer vindt</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>opzoeken…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Het is geen tekstpagina, dus die is niet gelezen.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Uit {pages} · {wiki}</value></data>
 </root>

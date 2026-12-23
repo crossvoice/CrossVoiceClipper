@@ -6,7 +6,7 @@ import en from './generated/strings.en.json';
 import es from './generated/strings.es.json';
 import { LanguagesRoster, LanguagesSupported } from './generated/contracts';
 
-/** I1 (D2xx-languages): a code of the languages Clipper ships («en», «es», «de»…), Overlay's codes. */
+/** I1 (D286): a code of the languages Clipper ships («en», «es», «de»…), Overlay's codes. */
 export type Language = string;
 
 /** English and Spanish come with the page; the others are loaded the first time they are chosen (I1). */

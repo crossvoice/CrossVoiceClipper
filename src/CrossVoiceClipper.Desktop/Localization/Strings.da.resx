@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Danish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Danish catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper kunne ikke starte.
 Detaljerne findes i diagnostikken:
@@ -614,6 +614,32 @@ Dine klip.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Kategorier</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Ingen skabelon endnu</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Oprettet {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Layout</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Denne sides layout</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Tilpasset vinduet</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Side om side</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Under hinanden</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Listen først</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Klippet først</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Stemmer først</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Stemmeprøverne først</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Projektet først</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Detaljerne først</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Listen først</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Filen først</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Kilderne først</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>“Før du starter” først</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Forslagene først</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Ordforrådet først</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Skabelonerne først</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Kategorien først</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Dine valg først</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Først det, der genereres</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Tilbage til listen</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Klip {n} af {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Forrige</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Næste</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Mere</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Projektindstillinger</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>SKABELON</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>KATEGORIER</value></data>
@@ -898,6 +924,12 @@ Dine klip.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Denne lyd kan ikke afspilles på denne pc.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} kilde</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} kilder</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} stemme</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} stemmer</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} til gennemgang</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} til gennemgang</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper forbereder selv dine kilder: den transskriberer dem og tager et aftryk af hver stemme. I “Stemmer” fortæller du, hvem der taler.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Se kilderne</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Værktøjer</value></data>
@@ -1064,6 +1096,7 @@ Dine klip.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Forberedelse er at transskribere og tage et aftryk af hver stemme. Det sker én gang pr. fil; at flytte biblioteket gentager det ikke.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>En lavere strenghed finder flere af en karakters sætninger, men sender flere klip til gennemgang.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Stemmer</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Træk for at give karaktererne mere højde</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Tilføj karakter</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>KARAKTERER</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>AT BEKRÆFTE</value></data>
@@ -1500,6 +1533,7 @@ Dine klip.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Søg i teksten eller oversættelsen</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Søg i alle</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Træk for at gøre tabellen eller editoren bredere</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Træk for at give tabellen eller editoren mere højde</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Sortér efter klip</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Sortér efter karakter</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Sortér efter kategori</value></data>
@@ -3013,19 +3047,19 @@ Dine klip.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internettet er slået fra i assistentens menu.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Vent, til den er skrevet.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Intet er markeret til at komme med endnu.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, til at søge i wikier</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, til at søge i wikier og på sider</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Fra</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Intet forlader din pc</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Spørg hver gang</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Den spørger dig én gang pr. skabelon, før den søger</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Den spørger dig én gang, før den søger</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Automatisk gennemgang</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper tjekker hver forespørgsel; det slutter, når kladden er klar</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper tjekker hver forespørgsel; den spørger, før den søger uden for wikierne</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: automatisk</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Automatisk gennemgang af internettet gælder for én skabelon, indtil kladden er klar</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internettet er slået fra, så intet forlader din pc. Du kan indsætte sidens tekst eller ændre internettilladelsen i menuen nedenfor.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Jeg kan lede efter det i de wikier, Clipper må læse.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Jeg leder efter det i wikierne og lægger kladden klar, så du kan gennemgå den. Kun søgeordene og sidernes navne sendes ud; intet fra dine projekter.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Jeg fandt ingen side med deres sætninger i wikierne. Du kan indsætte tekst fra en side.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Jeg leder efter det i wikierne. Kun søgeordene og sidernes navne sendes ud; intet fra dine projekter.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Jeg fandt ingen side med deres sætninger. Du kan søge efter en i din browser eller indsætte tekst fra en side.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Sprogmodellen kunne ikke indlæses, så kladden blev ikke skrevet.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 side</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} sider</value></data>
@@ -3050,7 +3084,7 @@ Dine klip.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Søger i wikier</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Søgt i wikier</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} af {most} forespørgsler</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Den læser hver side helt og vælger selv situationerne. Clipper tjekker hver forespørgsel: kun wikier fra sin liste og fra wiki.gg, {most} pr. skabelon.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Den læser hver side helt og vælger selv situationerne. Clipper tjekker hver forespørgsel: kun websteder, hvis regler lader et program læse dem.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Søgning</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Side</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>søger…</value></data>
@@ -3058,13 +3092,13 @@ Dine klip.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>stoppet</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Denne wiki lader ikke et program læse den</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Fra {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Skal jeg søge i wikierne til denne skabelon?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Skal jeg søge i wikierne?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Kun søgeordene og sidernes navne ville forlade din pc, sammen med Clippers navn og dens offentlige side; intet fra dine projekter eller din pc.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Intet blev sendt. Du kan indsætte sidens tekst.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Modellen skrev ikke de kategorier, den læste, så der er ingen kladde. Du kan spørge igen eller indsætte tekst fra en side.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>læst helt</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read} af {parts} dele læst</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>ikke på Clippers liste: intet blev sendt</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>hverken en wiki på listen eller adressen på en wiki: intet blev sendt</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Tænker</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>hvad der skal søges eller læses</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Skriver</value></data>
@@ -3123,4 +3157,42 @@ Dine klip.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>eksportprofiler</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>importerede modeller</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>kategorioversættelser</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Det ser ud til, at deres sætninger ligger på {site}, som Clipper ikke kan læse. Åbn siden i din browser, kopiér teksten, og indsæt den her.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} lader ikke et program læse den: dens regler forbyder det. Intet blev sendt.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} er en søgemaskine: Clipper læser ikke dens sider.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} lader ikke et program læse dette (ifølge dens robots.txt).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>ikke en wiki, Clipper kan læse</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam har ikke sådan et spil</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wikier</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 guide</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} guider</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Infokort</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Søger på internettet</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Søgt på internettet</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} forespørgsler</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>De er ikke på de wikier, jeg kan læse. Skal jeg søge i Steams guider og på andre sider?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Kun søgeordene, til Steam, og adressen på hver side, den læser, ville forlade din pc, sammen med Clippers navn. Intet fra dine projekter.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nej, jeg indsætter teksten</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Søg på andre sider</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Jeg har sendt {count} forespørgsler uden at blive færdig. Skal jeg fortsætte?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Med det, jeg har læst indtil nu, kan jeg skrive kladden. Hvis jeg fortsætter, sender jeg højst {more} til; grænsen ændres i Modeller.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Med det, jeg har læst indtil nu, kan jeg skrive kladden. Hvis jeg fortsætter, er der ikke længere nogen grænse: “Stop” afslutter det.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Skriv ud fra det, du har læst</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Fortsæt, {more} til</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Fortsæt uden grænse</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Søg i browseren</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Fra</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Forespørgsler til internettet</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Hvor mange forespørgsler til internettet assistenten højst sender for en skabelon eller et spørgsmål, før den spørger dig, om den skal fortsætte. Mindst 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Ingen grænse</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Når grænsen er nået, spørger den, om den skal fortsætte</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Den stopper med “Stop”, eller når den ikke finder noget nyt</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>slår op…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Det er ikke en tekstside, så den blev ikke læst.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Fra {pages} · {wiki}</value></data>
 </root>

@@ -321,10 +321,10 @@ internal static partial class AssistantLanguage
         text.Append("root ::= asked ( about | do | cannot )\n");
         text.Append("asked ::= \"ASKED: \" [^\\n]{1,120} \"\\n\"\n");
         text.Append("about ::= \"ABOUT \" ( ").Append(string.Join(" | ", topics.Select(t => Literal(t.Id)))).Append(" ) ").Append(ofVoice).Append(" \"\\n\" words\n");
-        // No figure can be written: the only digits are inside names the project has. Letters of other scripts are out too, since with the
-        // digits gone the model wrote its figures in Chinese or Arabic ones (M8's measurement, 2026-12-21). «-» is «nothing to say».
+        // No figure can be written: the only digits are inside names the project has. Letters of scripts other than the answer's are out too, since
+        // with the digits gone the model wrote its figures in Chinese or Arabic ones (M8's measurement, 2026-12-21). «-» is «nothing to say».
         var numbered = SpecialNames(scene);
-        text.Append("words ::= ").Append(numbered.Count == 0 ? "" : "( ").Append('[').Append(WordCharacters).Append(']').Append(numbered.Count == 0 ? "" : " | " + string.Join(" | ", numbered.Select(Literal)) + " )")
+        text.Append("words ::= ").Append(numbered.Count == 0 ? "" : "( ").Append('[').Append(OwnLetters(scene.Language)).Append(WordCharacters).Append(']').Append(numbered.Count == 0 ? "" : " | " + string.Join(" | ", numbered.Select(Literal)) + " )")
             .Append($"{{1,{AnswerMaxChars}}}\n");
         text.Append("do ::= \"DO\\n\" command ( \"\\n\" command ){0,").Append(MaxCommands - 1).Append("}\n");
         text.Append("command ::= ").Append(string.Join(" | ", commands)).Append('\n');
@@ -336,6 +336,41 @@ internal static partial class AssistantLanguage
 
     /// <summary>What the answer's text is written with: Latin letters, spaces and punctuation, as a character class for the grammar and for .NET.</summary>
     const string WordCharacters = "a-zA-ZÀ-ÖØ-öø-ÿ .,;:!?¡¿()\"'«»“”‘’…&+/_-";
+
+    /// <summary>I4 (the measurement of 2026-12-23): the letters and marks a language writes besides those, for the grammar: with only Western Europe's, an answer
+    /// in Russian came out in Latin letters and one in Czech changed to English half way. No script's digits, nor the characters Chinese and Japanese
+    /// count with but «一», which is «a» as often as «one»: a figure is still Clipper's. Spanish and English, and those they are enough for, add none.</summary>
+    internal static string OwnLetters(string language) => language switch
+    {
+        "fr" => "Œœ",
+        "pl" or "cs" or "sk" or "hu" or "tr" => "Ā-ſ",
+        "ro" => "Ā-ſȘ-ț",
+        "vi" => "ĂăĐđĨĩŨũƠơƯưẠ-ỹ",
+        "el" => "΄-ώἀ-ῼ·",
+        "ru" or "uk" => "Ѐ-ґ’ʼ",
+        "ar" => "،؛؟ء-ْٰ-ۓ",
+        "hi" => "ऀ-॥ॱ-ॿ",
+        "th" => "ก-ฺเ-๎",
+        "ko" => "가-힣ㄱ-ㆎ",
+        "ja" => "ぁ-ゖァ-ヺー々、。「」『』（）！？：〜・" + Han,
+        "zh-Hans" or "zh-Hant" => "，、。；：！？「」『』（）《》·" + Han,
+        _ => "",
+    };
+
+    /// <summary>The Han characters without the ones that write a quantity.</summary>
+    static readonly string Han = Without('一', '鿿', "二三四五六七八九十百千万亿萬億兆两兩廿卅零〇壹贰叁肆伍陆柒捌玖拾佰仟貳參陸");
+
+    static string Without(char from, char to, string left)
+    {
+        var text = new StringBuilder();
+        var start = from;
+        foreach (var c in left.Where(c => c >= from && c <= to).Distinct().Order().Append((char)(to + 1)))
+        {
+            if (c > start) text.Append(start).Append(c - 1 > start ? "-" + (char)(c - 1) : "");
+            start = (char)(c + 1);
+        }
+        return text.ToString();
+    }
 
     [GeneratedRegex("^[" + WordCharacters + "]*$", RegexOptions.CultureInvariant)]
     private static partial Regex Plain();
@@ -722,13 +757,14 @@ internal static partial class AssistantLanguage
         text = LoneMark().Replace(text, "\u0001");
         var sentences = SentenceEnd().Split(text).Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
         // A last sentence without its end was cut at the limit; it stays only when it is the only one.
-        if (sentences.Count > 1 && !".!?…»)".Contains(sentences[^1][^1])) sentences.RemoveAt(sentences.Count - 1);
+        if (sentences.Count > 1 && !".!?…»)。！？」』।؟".Contains(sentences[^1][^1])) sentences.RemoveAt(sentences.Count - 1);
         // I2: another language's number words, from its own table.
         var numbers = NumberWords.GetValueOrDefault(language) ?? AssistantLanguages.Of(language)?.Numbers.Keys.ToHashSet() ?? [];
         return string.Join(" ", sentences.Where(s => !Blank().IsMatch(s) && !Key(s).Split(' ').Any(numbers.Contains)));
     }
 
-    [GeneratedRegex(@"(?<=[.!?…])\s+")]
+    // I4: Chinese, Japanese, Hindi and Arabic end a sentence with a mark of their own, the first two without a space after it.
+    [GeneratedRegex(@"(?<=[.!?…])\s+|(?<=[。！？])\s*|(?<=[।؟])\s+")]
     private static partial Regex SentenceEnd();
 
     /// <summary>What is left where the model wanted a figure the grammar did not let it write (a lone sign, a unit without its number), and

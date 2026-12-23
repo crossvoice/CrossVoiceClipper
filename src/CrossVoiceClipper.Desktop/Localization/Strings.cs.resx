@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Czech catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Czech catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper se nepodařilo spustit.
 Podrobnosti najdete v diagnostice:
@@ -625,6 +625,32 @@ Vaše klipy.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Kategorie</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Zatím bez šablony</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Vytvořeno {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Rozvržení</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Rozvržení této stránky</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Podle okna</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Vedle sebe</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Nad sebou</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Nejdřív seznam</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Nejdřív klip</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Nejdřív hlasy</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Nejdřív vzorky</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Nejdřív projekt</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Nejdřív podrobnosti</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Nejdřív seznam</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Nejdřív soubor</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Nejdřív zdroje</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Nejdřív „Než začnete“</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Nejdřív návrhy</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Nejdřív inventář</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Nejdřív šablony</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Nejdřív kategorie</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Nejdřív vaše volby</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Nejdřív to, co se vytvoří</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Zpět na seznam</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Klip {n} z {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Předchozí</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Další</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Více</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Nastavení projektu</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>ŠABLONA</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>KATEGORIE</value></data>
@@ -914,6 +940,15 @@ Vaše klipy.</value></data>
   <data name="Project.Sources.Count.One" xml:space="preserve"><value>{count} zdroj</value></data>
   <data name="Project.Sources.Count.Few" xml:space="preserve"><value>{count} zdroje</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} zdrojů</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} hlas</value></data>
+  <data name="Projects.Row.Voices.Few" xml:space="preserve"><value>{count} hlasy</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} hlasů</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Clips.Few" xml:space="preserve"><value>{count} klipy</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} klipů</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} ke kontrole</value></data>
+  <data name="Projects.Row.Review.Few" xml:space="preserve"><value>{count} ke kontrole</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} ke kontrole</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper vaše zdroje připraví sám: přepíše je a pořídí otisk každého hlasu. V části „Hlasy“ určíte, kdo mluví.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Zobrazit zdroje</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Nástroje</value></data>
@@ -1082,6 +1117,7 @@ Vaše klipy.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Příprava znamená přepis a sejmutí otisku každého hlasu. Provádí se jednou pro každý soubor; přesun knihovny ji neopakuje.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Nižší přísnost najde víc frází postavy, ale pošle víc klipů ke kontrole.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Hlasy</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Přetažením zvětšíte výšku oblasti postav</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Přidat postavu</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>POSTAVY</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>K POTVRZENÍ</value></data>
@@ -1552,6 +1588,7 @@ Vaše klipy.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Hledat v textu nebo překladu</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Hledat ve všech</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Přetažením rozšíříte tabulku nebo editor</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Přetažením zvětšíte výšku tabulky nebo editoru</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Seřadit podle klipu</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Seřadit podle postavy</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Seřadit podle kategorie</value></data>
@@ -3152,19 +3189,19 @@ Vaše klipy.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internet je v nabídce asistenta vypnutý.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Počkejte, až bude koncept dopsaný.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Zatím není nic označeno k zahrnutí.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet k hledání ve wiki</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet k hledání ve wiki a na stránkách</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Vypnuto</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Nic neopustí váš počítač</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Pokaždé se zeptat</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Před hledáním se vás zeptá jednou pro každou šablonu</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Před hledáním se vás jednou zeptá</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Automatická kontrola</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper kontroluje každý požadavek; platí do dokončení konceptu</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper kontroluje každý požadavek; než půjde mimo wiki, zeptá se</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: automaticky</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Automatická kontrola internetu platí pro jednu šablonu, do jejího konceptu</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet je vypnutý, takže nic neopustí váš počítač. Můžete vložit text stránky, nebo změnit oprávnění pro internet v nabídce níže.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Mohu to vyhledat ve wiki, které Clipper smí číst.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Vyhledám to ve wiki a nechám vám koncept ke kontrole. Odejdou jen hledaná slova a názvy stránek; nic z vašich projektů.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Ve wiki se nenašla žádná stránka s jejich frázemi. Můžete vložit text stránky.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Vyhledám to ve wiki. Odejdou jen hledaná slova a názvy stránek; nic z vašich projektů.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nenašla se žádná stránka s jejich frázemi. Můžete ji vyhledat v prohlížeči, nebo vložit text stránky.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Jazykový model se nepodařilo načíst, takže koncept nebyl napsán.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 stránka</value></data>
   <data name="Assistant.Web.Found.Few" xml:space="preserve"><value>{count} stránky</value></data>
@@ -3190,7 +3227,7 @@ Vaše klipy.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Hledání ve wiki</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Prohledané wiki</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} z {most} požadavků</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Každou stránku čte celou a situace vybírá sám. Clipper kontroluje každý požadavek: jen wiki ze svého seznamu a z wiki.gg, nejvýš {most} na šablonu.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Každou stránku čte celou a situace vybírá sám. Clipper kontroluje každý požadavek: jen weby, jejichž pravidla dovolují čtení programem.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Hledání</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Stránka</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>hledá…</value></data>
@@ -3198,13 +3235,13 @@ Vaše klipy.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>zastaveno</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Tato wiki nepovoluje čtení programem</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Zdroj: {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Mám pro tuto šablonu hledat ve wiki?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Mám hledat ve wiki?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Váš počítač by opustila jen hledaná slova a názvy stránek, spolu s názvem Clipperu a jeho veřejnou stránkou; nic z vašich projektů ani z vašeho počítače.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Nic nebylo odesláno. Můžete vložit text stránky.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Model nenapsal kategorie, které přečetl, takže žádný koncept není. Můžete požádat znovu, nebo vložit text stránky.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>přečtena celá</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>přečteno {read} z {parts} částí</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>není na seznamu Clipperu: nic nebylo odesláno</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>není to wiki ze seznamu ani adresa wiki: nic nebylo odesláno</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Přemýšlí</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>co hledat nebo číst</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Píše</value></data>
@@ -3268,4 +3305,44 @@ Vaše klipy.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>profily exportu</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>importované modely</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>překlady kategorií</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Jejich fráze jsou nejspíš na webu {site}, který Clipper nemůže číst. Otevřete ho v prohlížeči, zkopírujte text a vložte ho sem.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>Web {site} nedovoluje čtení programem: jeho pravidla to zakazují. Nic nebylo odesláno.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} je vyhledávač: Clipper jeho stránky nečte.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>Web {site} nedovoluje, aby to četl program (jeho robots.txt).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>není to wiki, kterou Clipper umí číst</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam takovou hru nemá</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>1 wiki</value></data>
+  <data name="Assistant.Web.Wikis.Few" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>1 návod</value></data>
+  <data name="Assistant.Web.Guides.Few" xml:space="preserve"><value>{count} návody</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} návodů</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Karta</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Hledání na internetu</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Prohledaný internet</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Požadavky: {used}</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nejsou ve wiki, které mohu číst. Mám hledat v návodech na Steamu a na jiných stránkách?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Váš počítač by opustila jen hledaná slova, odeslaná na Steam, a adresa každé čtené stránky, spolu s názvem Clipperu. Nic z vašich projektů.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Ne, vložím text</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Hledat na jiných stránkách</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Mám za sebou {count} požadavků a ještě není hotovo. Mám pokračovat?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Z toho, co už mám přečtené, mohu napsat koncept. Pokud budu pokračovat, odešlu nejvýš {more} dalších požadavků; limit se mění na stránce Modely.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Z toho, co už mám přečtené, mohu napsat koncept. Pokud budu pokračovat, žádný limit už neplatí: ukončí to „Zastavit“.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Napsat z přečteného</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Pokračovat, ještě {more}</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Pokračovat bez limitu</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Hledat v prohlížeči</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Zdroj:</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Požadavky na internet</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Kolik požadavků na internet asistent nejvýš odešle pro šablonu nebo otázku, než se vás zeptá, zda má pokračovat. Nejméně 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Bez limitu</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Po dosažení limitu se zeptá, zda má pokračovat</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Skončí po kliknutí na „Zastavit“, nebo když už nenachází nic nového</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>zjišťuje…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Není to textová stránka, takže nebyla přečtena.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Zdroj: {pages} · {wiki}</value></data>
 </root>

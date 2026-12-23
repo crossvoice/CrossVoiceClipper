@@ -119,9 +119,9 @@ export function Issues() {
         <span className="label">{t('Diagnostics.Details')}</span>
         <pre className="code-block issues-details" data-testid="DiagnosticsDetails">{details}</pre>
       </div>
-      <div className="spread" style={{ marginTop: 12 }}>
+      <div className="spread" style={{ marginTop: 12, flexWrap: 'wrap', rowGap: 8 }}>
         <span className="small muted" data-testid="DiagnosticsFooter">{tf('Diagnostics.Footer', { days: Days })}</span>
-        <div className="row">
+        <div className="row" style={{ flexWrap: 'wrap', rowGap: 8 }}>
           <Button kind="compact" icon="folder" onClick={() => void openFolder()} testId="DiagnosticsOpenFolder">{t('Diagnostics.OpenFolder')}</Button>
           <Button kind="compact" icon="copy" onClick={() => void copy()} disabled={!details} testId="DiagnosticsCopy">{t(copied ? 'Diagnostics.Copied' : 'Diagnostics.Copy')}</Button>
           <Button kind="compact primary" icon="external" onClick={() => setReporting(true)} testId="DiagnosticsReportGitHub">{t('Report.Open')}</Button>

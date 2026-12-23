@@ -95,7 +95,7 @@ public sealed partial class ClipperEngine
     {
         public readonly string Language = language;
         /// <summary>I4: the language the message asked for or was written in when the answer goes in another one, since the assistant does not answer in it
-        /// yet (D2xx-languages-assistant); null when it answers in it, or when the turn before already said so.</summary>
+        /// yet (D288); null when it answers in it, or when the turn before already said so.</summary>
         public string? NotYet;
         /// <summary>I4: the language the message asked for or was written in, before the assistant's own (<see cref="Language"/>).</summary>
         public string? Wanted;

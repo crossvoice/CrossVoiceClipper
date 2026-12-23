@@ -100,7 +100,7 @@ export function RemoveModelDialog({ model, onDone, onClose }: { model: LlmDto; o
           <div className="panel raised row" style={{ gap: 8 }}>
             <Icon name="chip" color="var(--secondary)" />
             <span className="grow ellipsis">{name}</span>
-            <span className="small secondary nowrap" style={{ marginLeft: 4 }}>{gigabytes(model.sizeBytes)}</span>
+            <span className="small secondary nowrap" style={{ marginInlineStart: 4 }}>{gigabytes(model.sizeBytes)}</span>
           </div>
           <div style={{ marginTop: 10 }}>
             <ErrorText message={error ? errorTitle(error.code, error.args) + '. ' + errorHelp(error.code, error.args) : null} testId="RemoveModelError" />

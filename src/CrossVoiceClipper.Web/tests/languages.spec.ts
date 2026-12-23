@@ -1,6 +1,8 @@
-// I1 (229 A, 230 A, sheet 231, D2xx-languages-screens): Overlay's list with a search, in Ajustes and at the first start, and German as the
+// I1 (229 A, 230 A, sheet 231, D290): Overlay's list with a search, in Ajustes and at the first start, and German as the
 // pilot: the search finds a language by any of its names, only a click or Enter chooses, the page follows at once, and a language a model
 // translated says so under the selector.
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { shot, startClipper } from './clipper';
 
@@ -90,4 +92,24 @@ test('languages: Arabic draws the page right to left (I3)', async ({ page }) => 
   } finally {
     await clipper.stop();
   }
+});
+
+// I3: a margin, a padding or an edge of one side is written as the line's start or end, so Arabic mirrors it. What runs in time is drawn left to right
+// inside its own box, and a menu at a place of the window is put there by its coordinates.
+test('languages: the sheet and the components write one-sided styles as start and end (I3)', () => {
+  const src = fileURLToPath(new URL('../src/', import.meta.url));
+  const time = /wave|moment|gauge|composed|phraseStartMs|learningPercent|s\.from|Math\.min\(100|x\((start|end|position)\)|place\.x|left: number/;
+  const wrong: string[] = [];
+  const uneven = (value: string) => { const part = value.trim().split(/\s+/); return part.length === 4 && part[1] !== part[3]; };
+  for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' }).filter(f => /\.(css|tsx)$/.test(f))) {
+    readFileSync(src + file, 'utf8').split(/\r?\n/).forEach((line, i) => {
+      const css = file.endsWith('.css');
+      const side = css
+        ? /(^|[\s;{])(left|right|(margin|padding|border)-(left|right)(-\w+)?|text-align:\s*(left|right))\s*[:;]/.test(line)
+        : /[{\s,](margin|padding|border)(Left|Right)\w*:|textAlign: '(left|right)'|[{\s,](left|right): /.test(line);
+      const four = [...line.matchAll(css ? /[\s;{](?:margin|padding):([^;}]+)/g : /[{\s,](?:margin|padding): '([^']+)'/g)].some(m => uneven(m[1]));
+      if ((side || four) && !time.test(line)) wrong.push(`${file}:${i + 1}: ${line.trim().slice(0, 120)}`);
+    });
+  }
+  expect(wrong).toEqual([]);
 });

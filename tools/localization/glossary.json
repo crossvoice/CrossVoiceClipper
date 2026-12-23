@@ -1,5 +1,5 @@
 {
- "about": "Clipper's own words, for whoever translates its catalogs (D2xx-translations). Each entry says what the word means in Clipper; «terms» holds the word each language uses, so every batch says it alike. Words CrossVoice Overlay also uses take Overlay's translation (Profile, Voiceline, page). Register: the same as Overlay's website (German «du», French «vous», Spanish «tú»).",
+ "about": "Clipper's own words, for whoever translates its catalogs (D287). Each entry says what the word means in Clipper; «terms» holds the word each language uses, so every batch says it alike. Words CrossVoice Overlay also uses take Overlay's translation (Profile, Voiceline, page). Register: the same as Overlay's website (German «du», French «vous», Spanish «tú»).",
  "words": {
   "CrossVoice Clipper, Clipper, CrossVoice Overlay, Overlay, .cvo": {
    "means": "Product names and Overlay's file format. Never translated.",

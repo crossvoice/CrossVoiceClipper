@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Vietnamese catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Vietnamese catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper không thể khởi động.
 Chi tiết có trong dữ liệu chẩn đoán:
@@ -603,6 +603,32 @@ Clip của bạn.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Danh mục</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Chưa có bản mẫu</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Đã tạo {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Bố cục</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Bố cục của trang này</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Theo cửa sổ</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Xếp cạnh nhau</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Xếp trên dưới</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Đặt danh sách lên trước</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Đặt clip lên trước</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Đặt giọng nói lên trước</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Đặt mẫu giọng nói lên trước</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Đặt dự án lên trước</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Đặt chi tiết lên trước</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Đặt danh sách lên trước</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Đặt tệp lên trước</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Đặt nguồn lên trước</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Đặt “Trước khi bắt đầu” lên trước</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Đặt các đề xuất lên trước</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Đặt vốn từ lên trước</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Đặt các bản mẫu lên trước</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Đặt danh mục lên trước</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Đặt lựa chọn của bạn lên trước</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Đặt những gì sẽ được tạo lên trước</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Quay lại danh sách</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Clip {n}/{count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Trước</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Tiếp</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Khác</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Cài đặt dự án</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>BẢN MẪU</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>DANH MỤC</value></data>
@@ -882,6 +908,9 @@ Clip của bạn.</value></data>
   <data name="Sources.Detail.Hint" xml:space="preserve"><value>Hãy kéo các mép màu xanh để chọn đoạn. Phím cách dùng để phát và tạm dừng.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Không thể phát âm thanh này trên máy tính này.</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} nguồn</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} giọng nói</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} clip</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} cần duyệt</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper tự chuẩn bị các nguồn của bạn: chép lời và lấy dấu vân tay của từng giọng nói. Trong “Giọng nói”, bạn cho biết ai đang nói.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Xem các nguồn</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Công cụ</value></data>
@@ -1046,6 +1075,7 @@ Clip của bạn.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Chuẩn bị là chép lời và lấy dấu vân tay của từng giọng nói. Việc này chỉ làm một lần cho mỗi tệp; di chuyển thư viện không làm lại việc này.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Độ nghiêm ngặt thấp hơn sẽ tìm được nhiều câu của nhân vật hơn, nhưng cũng đưa nhiều clip đi xem lại hơn.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Giọng nói</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Kéo để tăng chiều cao của phần nhân vật</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Thêm nhân vật</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>NHÂN VẬT</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>CẦN XÁC NHẬN</value></data>
@@ -1448,6 +1478,7 @@ Clip của bạn.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Tìm trong văn bản hoặc bản dịch</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Tìm trong tất cả</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Kéo để mở rộng bảng hoặc trình chỉnh sửa</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Kéo để tăng chiều cao của bảng hoặc trình chỉnh sửa</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Sắp xếp theo clip</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Sắp xếp theo nhân vật</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Sắp xếp theo danh mục</value></data>
@@ -2874,19 +2905,19 @@ Clip của bạn.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internet đang tắt trong menu của trợ lý.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Hãy chờ đến khi viết xong.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Chưa có mục nào được đánh dấu để đưa vào.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, để tìm trong wiki</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, để tìm trong wiki và các trang</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Tắt</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Không có gì rời khỏi máy của bạn</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Hỏi mỗi lần</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Hỏi bạn một lần cho mỗi bản mẫu trước khi tìm kiếm</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Hỏi bạn một lần trước khi tìm kiếm</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Xét duyệt tự động</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper kiểm tra từng yêu cầu; kết thúc khi có bản nháp</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper kiểm tra từng yêu cầu; hỏi trước khi tìm ngoài các wiki</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: tự động</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Xét duyệt tự động cho Internet chỉ kéo dài trong một bản mẫu, đến khi có bản nháp</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet đang tắt, nên không có gì rời khỏi máy tính của bạn. Bạn có thể dán văn bản của trang, hoặc đổi quyền Internet trong menu bên dưới.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Tôi có thể tìm trong các wiki mà Clipper được phép đọc.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Tôi sẽ tìm trong các wiki và để lại bản nháp cho bạn xem xét. Chỉ có từ khóa tìm kiếm và tên trang được gửi đi; không có gì từ các dự án của bạn.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Tôi không tìm thấy trang nào có lời thoại của nhân vật trong các wiki. Bạn có thể dán văn bản của một trang.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Tôi sẽ tìm trong các wiki. Chỉ có từ khóa tìm kiếm và tên trang được gửi đi; không có gì từ các dự án của bạn.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Tôi không tìm thấy trang nào có lời thoại của nhân vật. Bạn có thể tìm trong trình duyệt của mình, hoặc dán văn bản của một trang.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Không thể nạp mô hình ngôn ngữ, nên bản nháp chưa được viết.</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} trang</value></data>
   <data name="Assistant.Web.Refused" xml:space="preserve"><value>{site} không cho phép chương trình đọc trang: trang đã từ chối. Sẽ không thử lại cho bản mẫu này.</value></data>
@@ -2910,7 +2941,7 @@ Clip của bạn.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Đang tìm trong wiki</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Đã tìm trong wiki</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used}/{most} yêu cầu</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Mô hình đọc toàn bộ từng trang và tự chọn các tình huống. Clipper kiểm tra từng yêu cầu: chỉ các wiki trong danh sách của Clipper và của wiki.gg, tối đa {most} yêu cầu cho mỗi bản mẫu.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Mô hình đọc toàn bộ từng trang và tự chọn các tình huống. Clipper kiểm tra từng yêu cầu: chỉ những trang web có quy định cho phép chương trình đọc.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Tìm kiếm</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Trang</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>đang tìm…</value></data>
@@ -2918,13 +2949,13 @@ Clip của bạn.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>đã dừng</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Wiki này không cho phép chương trình đọc</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Từ {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Tôi có nên tìm trong các wiki cho bản mẫu này không?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Tôi có nên tìm trong các wiki không?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Chỉ có từ khóa tìm kiếm và tên trang sẽ rời khỏi máy tính của bạn, kèm tên của Clipper và trang công khai của nó; không có gì từ các dự án hay máy tính của bạn.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Không có gì được gửi đi. Bạn có thể dán văn bản của trang.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Mô hình không viết ra các danh mục đã đọc, nên không có bản nháp. Bạn có thể yêu cầu lại, hoặc dán văn bản của một trang.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>đã đọc toàn bộ</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>đã đọc {read}/{parts} phần</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>không có trong danh sách của Clipper: không gửi gì cả</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>không phải wiki trong danh sách, cũng không phải địa chỉ của một wiki: không gửi gì cả</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Suy nghĩ</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>nên tìm hay đọc gì</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Viết</value></data>
@@ -2978,4 +3009,40 @@ Clip của bạn.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>cấu hình xuất</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>mô hình đã nhập</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>bản dịch danh mục</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Lời thoại của nhân vật có vẻ nằm trên {site}, trang mà Clipper không đọc được. Hãy mở trang trong trình duyệt, sao chép văn bản rồi dán vào đây.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} không cho phép chương trình đọc trang: quy định của trang cấm điều đó. Không có gì được gửi đi.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} là công cụ tìm kiếm: Clipper không đọc các trang của công cụ này.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} không cho phép chương trình đọc nội dung này (robots.txt của trang).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>không phải wiki mà Clipper đọc được</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam không có trò chơi này</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} hướng dẫn</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Đang tìm trên Internet</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Đã tìm trên Internet</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} yêu cầu</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Không có trong các wiki mà tôi đọc được. Tôi có nên tìm trong các hướng dẫn của Steam và những trang khác không?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Chỉ có từ khóa tìm kiếm, gửi đến Steam, và địa chỉ của từng trang được đọc sẽ rời khỏi máy tính của bạn, kèm tên của Clipper. Không có gì từ các dự án của bạn.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Không, tôi sẽ dán văn bản</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Tìm ở các trang khác</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Tôi đã gửi {count} yêu cầu mà chưa xong. Tôi có nên tiếp tục không?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Với những gì đã đọc đến giờ, tôi có thể viết bản nháp. Nếu tiếp tục, tôi sẽ gửi thêm tối đa {more} yêu cầu; có thể thay đổi giới hạn này trong Mô hình.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Với những gì đã đọc đến giờ, tôi có thể viết bản nháp. Nếu tiếp tục, giờ không còn giới hạn: “Dừng” sẽ kết thúc việc này.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Viết từ những gì đã đọc</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Tiếp tục, thêm {more}</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Tiếp tục không giới hạn</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Tìm trong trình duyệt</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Từ</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Yêu cầu đến Internet</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Số yêu cầu tối đa mà trợ lý gửi đến Internet cho một bản mẫu hoặc một câu hỏi trước khi hỏi bạn có tiếp tục không. Ít nhất 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Không giới hạn</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Khi đạt giới hạn, trợ lý hỏi có tiếp tục không</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Dừng khi nhấn “Dừng”, hoặc khi không còn tìm thấy gì mới</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>đang tra cứu…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Đây không phải là trang văn bản, nên không được đọc.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Từ {pages} · {wiki}</value></data>
 </root>

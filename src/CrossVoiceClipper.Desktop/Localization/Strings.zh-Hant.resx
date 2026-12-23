@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Chinese (Traditional) catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Chinese (Traditional) catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper 無法啟動。
 詳細資訊記錄在診斷中：
@@ -603,6 +603,32 @@
   <data name="Detail.Categories" xml:space="preserve"><value>類別</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>尚無範本</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>建立於 {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>版面配置</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>這個頁面的版面配置</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>依視窗調整</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>左右並排</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>上下排列</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>清單在前</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>片段在前</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>語音在前</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>樣本在前</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>專案在前</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>詳細資料在前</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>清單在前</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>檔案在前</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>來源在前</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>「開始之前」在前</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>提議清單在前</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>詞彙清單在前</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>範本在前</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>類別在前</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>你的選擇在前</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>將產生的內容在前</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>返回清單</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>片段 {n}/{count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>上一個</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>下一個</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>更多</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>專案設定</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>範本</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>類別</value></data>
@@ -882,6 +908,9 @@
   <data name="Sources.Detail.Hint" xml:space="preserve"><value>拖曳藍色邊緣以選擇範圍。按空白鍵可播放或暫停。</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>這台電腦無法播放此音訊。</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} 個來源</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} 個語音</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} 個片段</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} 個待審查</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper 會自動準備你的來源：轉錄內容並記錄每個語音的聲紋。你可以在「語音」中指出是誰在說話。</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>查看來源</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>工具</value></data>
@@ -1046,6 +1075,7 @@
   <data name="Tip.10" xml:space="preserve"><value>準備是指轉錄內容並記錄每個語音的聲紋。每個檔案只需做一次；移動資料庫也不會重做。</value></data>
   <data name="Tip.11" xml:space="preserve"><value>嚴格度越低，能找到越多角色的語句，但也會有更多片段送交審核。</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>語音</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>拖曳以增加角色區域的高度</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>新增角色</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>角色</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>待確認</value></data>
@@ -1448,6 +1478,7 @@
   <data name="Clips.Search" xml:space="preserve"><value>搜尋文字或翻譯</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>在全部中搜尋</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>拖曳以加寬表格或編輯器</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>拖曳以增加表格或編輯器的高度</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>依片段排序</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>依角色排序</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>依類別排序</value></data>
@@ -2874,19 +2905,19 @@
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>助理選單中的網路已關閉。</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>請等它撰寫完成。</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>還沒有勾選要放入的項目。</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>網路，用於搜尋維基</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>網路，用於搜尋維基和網頁</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>關閉</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>不會有任何資料離開你的電腦</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>每次都詢問</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>搜尋前，每個範本都會詢問你一次</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>搜尋前會詢問你一次</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>自動審查</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper 會檢查每個請求；草稿完成即結束</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper 會檢查每個請求；搜尋維基以外的內容前會先詢問</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>網路：自動</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>網路的自動審查只持續一個範本，直到其草稿完成</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>網路已關閉，因此不會有任何資料離開你的電腦。你可以貼上頁面的文字，或在下方選單中變更網路權限。</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>我可以在 Clipper 允許讀取的維基中搜尋。</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>我會在維基中搜尋，並留下草稿讓你審閱。只有搜尋的字詞和頁面名稱會傳出；不會傳出你專案的任何內容。</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>我在維基中找不到收錄他們語句的頁面。你可以貼上頁面的文字。</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>我會在維基中搜尋。只有搜尋的字詞和頁面名稱會傳出；不會傳出你專案的任何內容。</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>我找不到收錄他們語句的頁面。你可以在瀏覽器中搜尋，或貼上頁面的文字。</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>無法載入語言模型，因此沒有撰寫草稿。</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} 個頁面</value></data>
   <data name="Assistant.Web.Refused" xml:space="preserve"><value>{site} 不允許程式讀取：它拒絕了。此範本不會再嘗試。</value></data>
@@ -2910,7 +2941,7 @@
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>正在搜尋維基</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>已搜尋維基</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used}/{most} 次請求</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>它會完整讀取每個頁面，並自行選擇情境。Clipper 會檢查每個請求：只限其清單中的維基和 wiki.gg 上的維基，每個範本最多 {most} 個請求。</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>它會完整讀取每個頁面，並自行選擇情境。Clipper 會檢查每個請求：只限規則允許程式讀取的網站。</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>搜尋</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>頁面</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>搜尋中…</value></data>
@@ -2918,13 +2949,13 @@
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>已停止</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>這個維基不允許程式讀取</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>來自 {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>要在維基中為這個範本搜尋嗎？</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>要在維基中搜尋嗎？</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>只有搜尋的字詞和頁面名稱會離開你的電腦，並附上 Clipper 的名稱及其公開頁面；不會傳出你的專案或電腦上的任何內容。</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>沒有傳出任何內容。你可以貼上頁面的文字。</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>模型沒有寫出它讀到的類別，因此沒有草稿。你可以再要求一次，或貼上頁面的文字。</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>已完整讀取</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>已讀取 {read}/{parts} 個部分</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>不在 Clipper 的清單上：未傳送任何內容</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>既不是清單上的維基，也不是維基的網址：未傳送任何內容</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>思考</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>要搜尋或讀取什麼</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>撰寫</value></data>
@@ -2978,4 +3009,40 @@
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>匯出設定檔</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>已匯入的模型</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>類別翻譯</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>他們的語句似乎在 {site} 上，但 Clipper 無法讀取這個網站。請在瀏覽器中開啟它，複製文字並貼到這裡。</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} 不允許程式讀取：它的規則禁止這麼做。沒有傳送任何內容。</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} 是搜尋引擎：Clipper 不會讀取它的頁面。</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} 不允許程式讀取這項內容（依據其 robots.txt）。</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>不是 Clipper 能讀取的維基</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam 上沒有這款遊戲</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} 個維基</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} 篇指南</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>資料卡</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>維基</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>網路</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>正在搜尋網路</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>已搜尋網路</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} 次請求</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>我能讀取的維基中沒有。要搜尋 Steam 指南和其他頁面嗎？</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>只有傳給 Steam 的搜尋字詞，以及所讀取的每個頁面的網址會離開你的電腦，並附上 Clipper 的名稱。不會傳出你專案的任何內容。</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>不用，我自己貼上文字</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>搜尋其他頁面</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>我已發出 {count} 次請求，但還沒完成。要繼續嗎？</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>憑目前讀到的內容，我可以撰寫草稿。如果繼續，我最多會再發出 {more} 次請求；上限可在「模型」中變更。</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>憑目前讀到的內容，我可以撰寫草稿。如果繼續，接下來就沒有上限：按「停止」即可結束。</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>用已讀內容撰寫</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>繼續，再 {more} 次</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>不設上限繼續</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>在瀏覽器中搜尋</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>來自</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>網路請求</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>助理為一個範本或一個問題最多可向網路發出幾次請求，達到後會詢問你是否繼續。至少 30 次。</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>無上限</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>達到上限時，會詢問是否繼續</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>按「停止」或找不到新內容時就會停止</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>查詢中…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>這不是文字頁面，因此沒有讀取。</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>來自 {pages} · {wiki}</value></data>
 </root>

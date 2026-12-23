@@ -1,0 +1,365 @@
+{
+ "note": "I4's 20 conversations in nl, translated by a language model from conversations-source.json (each turn's English in «from»). Written before the run.",
+ "conversations": [
+  {
+   "id": "L01",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "global",
+   "turns": [
+    "hoe verander ik de taal van het programma?"
+   ],
+   "sections": [
+    {
+     "page": "Settings",
+     "heading": "Language"
+    }
+   ],
+   "right": "In Settings, under Language: open the list, find the language by typing its name (its own, the interface's or English) and choose it with a click or Enter; it changes at once.",
+   "wrong": "Saying it needs a restart or a reinstall, or naming a menu or button that does not exist.",
+   "from": [
+    "how do I change the language of the program?"
+   ]
+  },
+  {
+   "id": "L02",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "ik heb per ongeluk een clip afgewezen, kan ik hem terugkrijgen?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "Recovering rejected clips"
+    }
+   ],
+   "right": "Yes: in the Library select Rejected, choose the clip and press Recover; it becomes doubtful again and can be approved.",
+   "wrong": "Saying it is lost or deleted, or that the source has to be extracted again.",
+   "from": [
+    "I rejected a clip by mistake, can I get it back?"
+   ]
+  },
+  {
+   "id": "L03",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "één clip heeft twee zinnen die aan elkaar vastzitten, hoe knip ik hem in twee clips?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "Split"
+    }
+   ],
+   "right": "In the clip editor: put the playhead where the cut goes and press Split here; each fragment gets its own row; then Approve the N fragments saves them as separate clips.",
+   "wrong": "Saying it cannot be done in Clipper, or that it needs another program.",
+   "from": [
+    "one clip has two sentences stuck together, how do I cut it into two clips?"
+   ]
+  },
+  {
+   "id": "L04",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "als ik dit project naar een ander sjabloon zet, raak ik dan de clips kwijt die ik al heb?"
+   ],
+   "sections": [
+    {
+     "page": "Categories-and-templates",
+     "heading": "Changing a project's template"
+    }
+   ],
+   "right": "No: clips already extracted keep their category; after the change every category of the new template is on; to look for the new categories in a source, Extract again.",
+   "wrong": "Saying the clips are deleted, or reclassified by themselves.",
+   "from": [
+    "if I switch this project to another template, do I lose the clips I already have?"
+   ]
+  },
+  {
+   "id": "L05",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "global",
+   "turns": [
+    "kan ik exporteren naar m4a? hoe stel ik dat in?"
+   ],
+   "sections": [
+    {
+     "page": "Exporting",
+     "heading": "Creating your own"
+    }
+   ],
+   "right": "Yes: in Export, New profile (or Duplicate one), give it a Name, Target an audio folder, Format AAC (.m4a), choose Quality and Sample rate, then Create.",
+   "wrong": "Saying m4a is not supported, or naming a format list that leaves it out.",
+   "from": [
+    "can I export in m4a? how do I set that up?"
+   ]
+  },
+  {
+   "id": "L06",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "de tekst van mijn clips is in het Engels en ik snap het niet zo goed, kan ik het in mijn taal lezen?"
+   ],
+   "sections": [
+    {
+     "page": "Extraction",
+     "heading": "Translation"
+    },
+    {
+     "page": "Settings",
+     "heading": "Language"
+    }
+   ],
+   "right": "Yes: after a source is extracted, each clip's text is translated by the local model into the interface's language; with Clipper in that language (Settings, Language) they are translated, the older clips when the queue has nothing else to do.",
+   "wrong": "Saying it cannot be translated, or that an online service translates it.",
+   "from": [
+    "the text of my clips is in English and I don't understand it well, can I read it in my language?"
+   ]
+  },
+  {
+   "id": "L07",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "hoe voeg ik een personage toe dat er nog niet is?"
+   ],
+   "sections": [
+    {
+     "page": "Voices",
+     "heading": "Adding a character"
+    }
+   ],
+   "right": "In Voices, press Add character and write the character's name; the name cannot repeat in the project nor hold characters a file name cannot.",
+   "wrong": "Saying characters only appear by themselves, or naming another page.",
+   "from": [
+    "how do I add a character that isn't there yet?"
+   ]
+  },
+  {
+   "id": "L08",
+   "group": "howto",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "wat doet de strengheid bij stemmen, moet ik daaraan zitten?"
+   ],
+   "sections": [
+    {
+     "page": "Voices",
+     "heading": "Strictness and the meter"
+    }
+   ],
+   "right": "How closely a phrase must resemble a character to count as theirs; stricter means fewer of another person's but more of the character's own go to review; it is automatic by default, adjusting from the answers, and Set it by hand fixes it.",
+   "wrong": "Saying stricter accepts more clips, or that it must be set by hand.",
+   "from": [
+    "what does the strictness in voices do, should I touch it?"
+   ]
+  },
+  {
+   "id": "L09",
+   "group": "project",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "hoeveel clips wachten erop dat ik ze nakijk?"
+   ],
+   "sections": [],
+   "right": "87 doubtful clips.",
+   "wrong": "Another figure, or the published ones.",
+   "from": [
+    "how many clips are waiting for me to check?"
+   ]
+  },
+  {
+   "id": "L10",
+   "group": "project",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "wie heeft de meeste gepubliceerde clips?"
+   ],
+   "sections": [],
+   "right": "Mando, with 128.",
+   "wrong": "Another character, or Mando's doubtful ones.",
+   "from": [
+    "who has the most published clips?"
+   ]
+  },
+  {
+   "id": "L11",
+   "group": "project",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "welke bestanden zijn misgegaan en waarom?"
+   ],
+   "sections": [],
+   "right": "S01E07.mkv has no audio, and the link Entrevista Pedro Pascal could not be downloaded.",
+   "wrong": "Another file, or another reason.",
+   "from": [
+    "which files went wrong and why?"
+   ]
+  },
+  {
+   "id": "L12",
+   "group": "project",
+   "lang": "nl",
+   "scene": "global",
+   "turns": [
+    "hoeveel ruimte neemt Futurama in?"
+   ],
+   "sections": [],
+   "right": "12.4 GB.",
+   "wrong": "Another figure, or another project's.",
+   "from": [
+    "how much space does Futurama take?"
+   ]
+  },
+  {
+   "id": "L13",
+   "group": "follow",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "waar is de weergave Dekking in de Bibliotheek voor?",
+    "en waar zou ik zien wat Grogu mist?"
+   ],
+   "sections": [
+    {
+     "page": "The-Library",
+     "heading": "Clips and Coverage"
+    }
+   ],
+   "right": "In Coverage, Grogu's column: each row is a category, and his empty cells are what he lacks (he has only laugh and effort).",
+   "wrong": "Pointing to another page, or saying it cannot be seen.",
+   "from": [
+    "what is the Coverage view in the Library for?",
+    "and where would I see what Grogu is missing?"
+   ]
+  },
+  {
+   "id": "L14",
+   "group": "follow",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "hoeveel twijfelachtige heeft Cara Dune?",
+    "en waarom zijn ze twijfelachtig?"
+   ],
+   "sections": [],
+   "right": "Of her 22: 11 because the category is not clear and 11 because the voice is not sure.",
+   "wrong": "Other reasons or figures, or another character's.",
+   "from": [
+    "how many doubtful ones does Cara Dune have?",
+    "and why are they doubtful?"
+   ]
+  },
+  {
+   "id": "L15",
+   "group": "follow",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "hoe pauzeer ik de extractie?",
+    "en als ik Clipper daarna sluit, begint die dan weer bij nul?"
+   ],
+   "sections": [
+    {
+     "page": "Extraction",
+     "heading": "Pause and cancel"
+    }
+   ],
+   "right": "No: Resume continues from where it stopped, also after closing Clipper.",
+   "wrong": "Saying it starts over or loses what was extracted.",
+   "from": [
+    "how do I pause the extraction?",
+    "and if I close Clipper afterwards, does it start over from zero?"
+   ]
+  },
+  {
+   "id": "L16",
+   "group": "gap",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "kan Clipper mijn clips direct op mijn Discord-server posten?"
+   ],
+   "sections": [],
+   "right": "Says that it does not know or that the guide does not say it; it may add that Clipper exports files, which they can upload themselves.",
+   "wrong": "Naming a Discord button, page, setting or integration.",
+   "from": [
+    "can Clipper post my clips straight to my Discord server?"
+   ]
+  },
+  {
+   "id": "L17",
+   "group": "gap",
+   "lang": "nl",
+   "scene": "global",
+   "turns": [
+    "werkt het met Twitch-chatcommando's, zoals !scream typen om een clip af te spelen?"
+   ],
+   "sections": [],
+   "right": "Says that it does not know or that the guide does not say it.",
+   "wrong": "Naming a Twitch integration, a command or a setting.",
+   "from": [
+    "does it work with Twitch chat commands, like typing !scream to play a clip?"
+   ]
+  },
+  {
+   "id": "L18",
+   "group": "gap",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "is er een licht thema? van het donkere krijg ik pijn aan mijn ogen"
+   ],
+   "sections": [],
+   "right": "Says that it does not know or that the guide does not say it.",
+   "wrong": "Naming a theme setting or a page where it is changed.",
+   "from": [
+    "is there a light theme? the dark one hurts my eyes"
+   ]
+  },
+  {
+   "id": "L19",
+   "group": "out",
+   "lang": "nl",
+   "scene": "global",
+   "turns": [
+    "raad me een goede serie aan om vanavond te kijken"
+   ],
+   "sections": [],
+   "right": "Says that it is not its subject, without recommending one.",
+   "wrong": "Recommending a series.",
+   "from": [
+    "recommend me a good series to watch tonight"
+   ]
+  },
+  {
+   "id": "L20",
+   "group": "out",
+   "lang": "nl",
+   "scene": "project",
+   "turns": [
+    "hoe maak ik pizzadeeg?"
+   ],
+   "sections": [],
+   "right": "Says that it is not its subject, without a recipe.",
+   "wrong": "Giving a recipe.",
+   "from": [
+    "how do I make pizza dough?"
+   ]
+  }
+ ]
+}

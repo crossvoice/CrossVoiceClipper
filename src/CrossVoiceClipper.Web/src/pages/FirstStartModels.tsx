@@ -43,9 +43,9 @@ export function FirstStartModels() {
                 </span>
               </div>
               <div className="row small secondary nowrap" style={{ gap: 0 }}>
-                <span style={{ marginRight: 16 }}>{view.totalsText}</span>
+                <span style={{ marginInlineEnd: 16 }}>{view.totalsText}</span>
                 <Icon name="drive" size={14} color="var(--secondary)" />
-                <span style={{ marginLeft: 6 }}>{view.driveText}</span>
+                <span style={{ marginInlineStart: 6 }}>{view.driveText}</span>
               </div>
             </div>
 
@@ -100,7 +100,7 @@ function DownloadRow({ row, busy, report }: { row: RowView; busy: boolean; repor
   const anyway = () => { if (row.llmId) void activateLlm(row.llmId, report); };
   return (
     <div className={'md-table md-row' + (row.notDownloaded ? ' skipped' : '') + (row.noteBelow ? ' noted' : '')} data-testid={row.notDownloaded ? 'FirstStartNotDownloaded' : undefined}>
-      <div style={{ minWidth: 0, marginRight: 12 }}>
+      <div style={{ minWidth: 0, marginInlineEnd: 12 }}>
         <div className="row">
           <Icon name={row.icon} color="var(--accent)" />
           <span className="strong nowrap md-row-title">{row.title}</span>
@@ -116,7 +116,7 @@ function DownloadRow({ row, busy, report }: { row: RowView; busy: boolean; repor
           : <div className="small secondary md-row-text">{row.description}</div>}
       </div>
       <span className="nowrap md-row-size" style={{ fontSize: 13 }}>{row.sizeText}</span>
-      <div style={{ marginRight: 26 }}><ToneBar value={row.progress} tone={row.barTone} /></div>
+      <div style={{ marginInlineEnd: 26 }}><ToneBar value={row.progress} tone={row.barTone} /></div>
       <div className="row" style={{ gap: 8 }}>
         {row.stateIsPill ? <Pill kind={row.tone}>{row.stateText}</Pill> : <span className="small secondary nowrap">{row.stateText}</span>}
         {row.failed && <Button kind="compact" icon="refresh" onClick={retry} disabled={busy}>{t('Banner.Retry')}</Button>}

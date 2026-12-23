@@ -139,6 +139,7 @@
   "FirstStartModelsView.xaml",
   "MainWindow.xaml",
   "ModelsViewModels.cs",
+  "ShellViewModel.cs",
   "view.ts"
  ],
  "Nav.Exports": [
@@ -149,7 +150,8 @@
  "Nav.Settings": [
   "App.tsx",
   "ClipperEngine.Assistant.cs",
-  "MainWindow.xaml"
+  "MainWindow.xaml",
+  "ScreenNames.cs"
  ],
  "Nav.Models.Progress": [
   "ModelsViewModels.cs",
@@ -619,7 +621,8 @@
  "Project.Tab.Voices": [
   "ClipperEngine.Assistant.cs",
   "Project.tsx",
-  "ProjectView.xaml"
+  "ProjectView.xaml",
+  "ScreenNames.cs"
  ],
  "Project.Tab.Extraction": [
   "ClipperEngine.Assistant.cs",
@@ -630,7 +633,8 @@
   "ClipperEngine.Assistant.cs",
   "Library.tsx",
   "Project.tsx",
-  "ProjectView.xaml"
+  "ProjectView.xaml",
+  "ScreenNames.cs"
  ],
  "Project.Empty.Title": [
   "Project.tsx",
@@ -699,122 +703,182 @@
   "languages.tsx"
  ],
  "Settings.Language.Name.en": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.es": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.fr": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.de": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.it": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.pt-BR": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.pt-PT": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.nl": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.pl": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.cs": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.sk": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.hu": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.ro": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.sv": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.da": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.nb-NO": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.fi": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.el": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.uk": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.ja": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.ko": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.zh-Hans": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.zh-Hant": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.hi": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.th": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.vi": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.id": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.tr": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.ar": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
  "Settings.Language.Name.ru": [
+  "ClipperEngine.Assistant.cs",
+  "ClipperEngine.AssistantActions.cs",
   "PageViewModels.cs",
   "languages.tsx"
  ],
@@ -2194,10 +2258,12 @@
   "ProjectsView.xaml"
  ],
  "Detail.Template": [
-  "ProjectSettings.tsx"
+  "ProjectSettings.tsx",
+  "ScreenNames.cs"
  ],
  "Detail.Categories": [
-  "ProjectsViewModel.cs"
+  "ProjectsViewModel.cs",
+  "ScreenNames.cs"
  ],
  "Detail.NoTemplate": [
   "ProjectsViewModel.cs"
@@ -2205,6 +2271,109 @@
  "Project.MetaTemplate": [
   "PageViewModels.cs",
   "Project.tsx"
+ ],
+ "Arrange.Button": [
+  "ProjectView.xaml",
+  "arrangeMenu.tsx"
+ ],
+ "Arrange.Title": [
+  "CategoriesView.xaml",
+  "PanelSplit.cs",
+  "ProjectView.xaml",
+  "arrangeMenu.tsx"
+ ],
+ "Arrange.Window": [
+  "arrangeMenu.tsx"
+ ],
+ "Arrange.Beside": [
+  "arrangeMenu.tsx"
+ ],
+ "Arrange.Stacked": [
+  "arrangeMenu.tsx"
+ ],
+ "Arrange.Library.ListFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Library.ClipFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Voices.VoicesFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Voices.SamplesFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Summary.ProjectFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Summary.DetailsFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Sources.ListFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Sources.FileFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Extraction.SourcesFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Extraction.StartFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Composer.ProposalsFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Composer.InventoryFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Categories.TemplatesFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Categories.CategoryFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Export.ChoicesFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Arrange.Export.PageFirst": [
+  "PanelArrangement.cs",
+  "arrange.ts"
+ ],
+ "Clips.Deck.Back": [
+  "Library.tsx",
+  "LibraryView.xaml"
+ ],
+ "Clips.Deck.Where": [
+  "Library.tsx",
+  "LibraryView.xaml.cs"
+ ],
+ "Clips.Deck.Previous": [
+  "Library.tsx",
+  "LibraryView.xaml"
+ ],
+ "Clips.Deck.Next": [
+  "Library.tsx",
+  "LibraryView.xaml"
+ ],
+ "Project.Tab.More": [
+  "Project.tsx",
+  "ProjectView.xaml.cs"
  ],
  "Project.Tab.Settings": [
   "ClipperEngine.Assistant.cs",
@@ -2355,6 +2524,7 @@
   "Settings.tsx"
  ],
  "Settings.Level.Title": [
+  "ScreenNames.cs",
   "Settings.tsx",
   "SettingsView.xaml"
  ],
@@ -2765,10 +2935,13 @@
   "SourcesView.xaml"
  ],
  "Sources.Column.Source": [
+  "ScreenNames.cs",
   "Sources.tsx",
   "SourcesView.xaml"
  ],
- "Sources.Column.Type": [],
+ "Sources.Column.Type": [
+  "ScreenNames.cs"
+ ],
  "Sources.Column.Duration": [
   "Sources.tsx",
   "SourcesView.xaml"
@@ -2778,7 +2951,9 @@
   "Sources.tsx",
   "SourcesView.xaml"
  ],
- "Sources.Column.State": [],
+ "Sources.Column.State": [
+  "ScreenNames.cs"
+ ],
  "Sources.Watched": [
   "Sources.tsx",
   "SourcesView.xaml"
@@ -3080,6 +3255,30 @@
   "PageViewModels.cs",
   "Project.tsx",
   "ProjectCoverDialog.tsx",
+  "Projects.tsx",
+  "ProjectsViewModel.cs"
+ ],
+ "Projects.Row.Voices.One": [
+  "Projects.tsx",
+  "ProjectsViewModel.cs"
+ ],
+ "Projects.Row.Voices.Other": [
+  "Projects.tsx",
+  "ProjectsViewModel.cs"
+ ],
+ "Projects.Row.Clips.One": [
+  "Projects.tsx",
+  "ProjectsViewModel.cs"
+ ],
+ "Projects.Row.Clips.Other": [
+  "Projects.tsx",
+  "ProjectsViewModel.cs"
+ ],
+ "Projects.Row.Review.One": [
+  "Projects.tsx",
+  "ProjectsViewModel.cs"
+ ],
+ "Projects.Row.Review.Other": [
   "Projects.tsx",
   "ProjectsViewModel.cs"
  ],
@@ -3647,6 +3846,10 @@
   "ExtractionViewModels.cs",
   "Settings.tsx",
   "SettingsView.xaml",
+  "Voices.tsx",
+  "VoicesView.xaml"
+ ],
+ "Voices.Divider": [
   "Voices.tsx",
   "VoicesView.xaml"
  ],
@@ -4572,7 +4775,10 @@
  ],
  "Extraction.Start": [
   "Extraction.tsx",
-  "ExtractionView.xaml"
+  "ExtractionView.xaml",
+  "PanelArrangement.cs",
+  "ScreenNames.cs",
+  "arrange.ts"
  ],
  "Extraction.Estimate": [
   "ExtractionViewModels.cs",
@@ -4908,18 +5114,22 @@
  "Clips.Column.Character": [
   "Library.tsx",
   "LibraryOrderViewModels.cs",
-  "LibraryView.xaml"
+  "LibraryView.xaml",
+  "ScreenNames.cs"
  ],
  "Clips.Column.Category": [
   "Library.tsx",
   "LibraryOrderViewModels.cs",
-  "LibraryView.xaml"
+  "LibraryView.xaml",
+  "ScreenNames.cs"
  ],
  "Clips.Column.Source": [
-  "LibraryOrderViewModels.cs"
+  "LibraryOrderViewModels.cs",
+  "ScreenNames.cs"
  ],
  "Clips.Column.Duration": [
-  "LibraryOrderViewModels.cs"
+  "LibraryOrderViewModels.cs",
+  "ScreenNames.cs"
  ],
  "Clips.Column.State": [
   "Library.tsx",
@@ -4970,10 +5180,12 @@
  ],
  "Clips.State.Published": [
   "LibraryViewModels.cs",
+  "ScreenNames.cs",
   "text.ts"
  ],
  "Clips.State.Pending": [
   "LibraryViewModels.cs",
+  "ScreenNames.cs",
   "text.ts"
  ],
  "Clips.Reason.Voice": [
@@ -5327,6 +5539,7 @@
  ],
  "Clips.State.Rejected": [
   "LibraryViewModels.cs",
+  "ScreenNames.cs",
   "text.ts"
  ],
  "Clips.Filter.Rejected": [
@@ -5347,7 +5560,12 @@
  ],
  "Clips.Divider": [
   "Library.tsx",
-  "LibraryView.xaml"
+  "LibraryView.xaml",
+  "LibraryView.xaml.cs"
+ ],
+ "Clips.Divider.Rows": [
+  "Library.tsx",
+  "LibraryView.xaml.cs"
  ],
  "Clips.Order.ByClip": [
   "Library.tsx",
@@ -6869,6 +7087,7 @@
  "Event.composer.pass_failed": [],
  "Event.composer.saved": [],
  "Settings.Composition.Title": [
+  "ScreenNames.cs",
   "Settings.tsx",
   "SettingsView.xaml"
  ],
@@ -7182,7 +7401,9 @@
  ],
  "Composer.Proposals": [
   "Composer.tsx",
-  "ComposerView.xaml"
+  "ComposerView.xaml",
+  "PanelArrangement.cs",
+  "arrange.ts"
  ],
  "Composer.OtherThree": [
   "Composer.tsx",
@@ -10010,6 +10231,12 @@
  "Assistant.Say.Language.Interface": [
   "ClipperEngine.Assistant.cs"
  ],
+ "Assistant.Say.LanguageNotYet": [
+  "ClipperEngine.Assistant.cs"
+ ],
+ "Assistant.Say.LanguageOther": [
+  "ClipperEngine.Assistant.cs"
+ ],
  "Assistant.Empty.Example6": [
   "Assistant.tsx",
   "AssistantViewModels.cs"
@@ -10820,5 +11047,145 @@
  "Assistant.Looks.Table.category_translations": [
   "AssistantLooksViewModels.cs",
   "Looks.tsx"
+ ],
+ "Assistant.Web.Elsewhere": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Never.Rules": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Never.Engine": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Robots": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.NoApi": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.NoApp": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.App": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Wikis.One": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Wikis.Other": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Guides.One": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Guides.Other": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Kind.card": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Source.wiki": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Source.steam": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Source.web": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Beyond.Title": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Beyond.Done": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Auto.Count.NoLimit": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Widen.Ask": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Widen.Out": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Button.Keep": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Button.Widen": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.More.Ask": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.More.Text": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.More.Text.NoLimit": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Button.Enough": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Button.More": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Button.More.NoLimit": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Button.Browser": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Sources": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Models.WebRequests.Title": [
+  "Models.tsx",
+  "ModelsView.xaml"
+ ],
+ "Models.WebRequests.Text": [
+  "Models.tsx",
+  "ModelsView.xaml"
+ ],
+ "Models.WebRequests.NoLimit": [
+  "ModelsViewModels.cs",
+  "view.ts"
+ ],
+ "Models.WebRequests.Note": [
+  "ModelsViewModels.cs",
+  "view.ts"
+ ],
+ "Models.WebRequests.Note.NoLimit": [
+  "ModelsViewModels.cs",
+  "view.ts"
+ ],
+ "Assistant.Web.Going.card": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.NotText": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Draft.Pages.NoLicence": [
+  "AssistantDraftViewModels.cs",
+  "Draft.tsx"
  ]
 }

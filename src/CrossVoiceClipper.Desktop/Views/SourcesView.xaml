@@ -164,12 +164,12 @@
               <TextBlock Text="{l:Loc Sources.Repeats.Comparing}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="14,2,0,0"
                          Visibility="{Binding Comparing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourcesComparing"/>
             </WrapPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-              <TextBlock Text="{l:Loc Sources.Header.Drop}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+              <TextBlock Text="{l:Loc Sources.Header.Drop}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="0,6,12,6"/>
               <Button Style="{StaticResource Clipper.Primary}" Command="{Binding AddCommand}" AutomationProperties.AutomationId="AddSource">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Plus}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{l:Loc Sources.Add.Button}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/></StackPanel>
               </Button>
-            </StackPanel>
+            </WrapPanel>
           </ui:ReflowRow>
           <Border Grid.Row="1" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="12,8">
             <ui:FoldingRow HideFolded="True" FoldBelow="1020">

@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Indonesian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Indonesian catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper tidak dapat dimulai.
 Detailnya ada di diagnostik:
@@ -603,6 +603,32 @@ Klip Anda.</value></data>
   <data name="Detail.Categories" xml:space="preserve"><value>Kategori</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>Belum ada templat</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>Dibuat {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>Tata letak</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>Tata letak halaman ini</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>Sesuai jendela</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>Berdampingan</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>Atas-bawah</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>Dahulukan daftar</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>Dahulukan klip</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>Dahulukan suara</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>Dahulukan sampel</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>Dahulukan proyek</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>Dahulukan detail</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>Dahulukan daftar</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>Dahulukan file</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>Dahulukan sumber</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>Dahulukan “Sebelum Anda mulai”</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>Dahulukan usulan</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>Dahulukan inventaris</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>Dahulukan templat</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>Dahulukan kategori</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>Dahulukan pilihan Anda</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>Dahulukan yang akan dibuat</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>Kembali ke daftar</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>Klip {n} dari {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>Sebelumnya</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>Berikutnya</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>Lainnya</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>Pengaturan proyek</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>TEMPLAT</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>KATEGORI</value></data>
@@ -882,6 +908,9 @@ Klip Anda.</value></data>
   <data name="Sources.Detail.Hint" xml:space="preserve"><value>Seret tepi biru untuk memilih rentang. Tombol spasi memutar dan menjeda.</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>Audio ini tidak dapat diputar di komputer ini.</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} sumber</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} suara</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} klip</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} perlu ditinjau</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper menyiapkan sumber Anda secara otomatis: mentranskripsinya dan mengambil sidik suara dari tiap suara. Di “Suara”, Anda menentukan siapa yang berbicara.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>Lihat sumber</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>Alat</value></data>
@@ -1046,6 +1075,7 @@ Klip Anda.</value></data>
   <data name="Tip.10" xml:space="preserve"><value>Persiapan berarti mentranskripsi dan mengambil sidik suara dari tiap suara. Ini dilakukan sekali per file; memindahkan pustaka tidak mengulanginya.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>Keketatan yang lebih rendah menemukan lebih banyak frasa karakter, tetapi mengirim lebih banyak klip untuk ditinjau.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>Suara</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>Seret untuk meninggikan area karakter</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>Tambah karakter</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>KARAKTER</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>PERLU DIKONFIRMASI</value></data>
@@ -1448,6 +1478,7 @@ Klip Anda.</value></data>
   <data name="Clips.Search" xml:space="preserve"><value>Cari di teks atau terjemahan</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>Cari di semua</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>Seret untuk melebarkan tabel atau editor</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>Seret untuk meninggikan tabel atau editor</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>Urutkan menurut klip</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>Urutkan menurut karakter</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>Urutkan menurut kategori</value></data>
@@ -2874,19 +2905,19 @@ Klip Anda.</value></data>
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>Internet dinonaktifkan di menu asisten.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>Tunggu sampai selesai ditulis.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>Belum ada yang dicentang untuk dimasukkan.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, untuk mencari di wiki</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>Internet, untuk mencari di wiki dan halaman web</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>Nonaktif</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>Tidak ada yang keluar dari PC Anda</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>Tanya setiap kali</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Bertanya kepada Anda sekali untuk setiap templat sebelum mencari</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>Bertanya kepada Anda sekali sebelum mencari</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>Tinjauan otomatis</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper memeriksa setiap permintaan; berakhir saat draf selesai</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper memeriksa setiap permintaan; bertanya dulu sebelum mencari di luar wiki</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>Internet: otomatis</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Tinjauan otomatis internet berlaku untuk satu templat, sampai drafnya selesai</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet dinonaktifkan, jadi tidak ada yang keluar dari PC Anda. Anda bisa menempelkan teks halamannya, atau mengubah izin internet di menu di bawah.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Saya bisa mencarinya di wiki yang boleh dibaca Clipper.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Saya akan mencarinya di wiki dan menyiapkan draf untuk Anda tinjau. Hanya kata pencarian dan nama halaman yang dikirim keluar; tidak ada apa pun dari proyek Anda.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Saya tidak menemukan halaman berisi dialognya di wiki. Anda bisa menempelkan teks sebuah halaman.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Saya akan mencarinya di wiki. Hanya kata pencarian dan nama halaman yang dikirim keluar; tidak ada apa pun dari proyek Anda.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Saya tidak menemukan halaman berisi dialognya. Anda bisa mencarinya di peramban Anda, atau menempelkan teks sebuah halaman.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Model bahasa tidak dapat dimuat, jadi drafnya tidak ditulis.</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} halaman</value></data>
   <data name="Assistant.Web.Refused" xml:space="preserve"><value>{site} tidak mengizinkan program membacanya: permintaannya ditolak. Tidak akan dicoba lagi untuk templat ini.</value></data>
@@ -2910,7 +2941,7 @@ Klip Anda.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Mencari di wiki</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Pencarian di wiki</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} dari {most} permintaan</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Model membaca setiap halaman secara utuh dan memilih situasinya sendiri. Clipper memeriksa setiap permintaan: hanya wiki dari daftarnya dan dari wiki.gg, paling banyak {most} per templat.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Model membaca setiap halaman secara utuh dan memilih situasinya sendiri. Clipper memeriksa setiap permintaan: hanya situs yang aturannya mengizinkan program membacanya.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Pencarian</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Halaman</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>mencari…</value></data>
@@ -2918,13 +2949,13 @@ Klip Anda.</value></data>
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>dihentikan</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Wiki ini tidak mengizinkan program membacanya</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Dari {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Perlukah saya mencari di wiki untuk templat ini?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Perlukah saya mencari di wiki?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Hanya kata pencarian dan nama halaman yang akan keluar dari PC Anda, beserta nama Clipper dan halaman publiknya; tidak ada apa pun dari proyek atau PC Anda.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Tidak ada yang dikirim. Anda bisa menempelkan teks halamannya.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Model tidak menulis kategori yang dibacanya, jadi tidak ada draf. Anda bisa meminta lagi, atau menempelkan teks sebuah halaman.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>dibaca seluruhnya</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>{read} dari {parts} bagian dibaca</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>tidak ada di daftar Clipper: tidak ada yang dikirim</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>bukan wiki dari daftar dan bukan pula alamat wiki: tidak ada yang dikirim</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>Berpikir</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>apa yang dicari atau dibaca</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>Menulis</value></data>
@@ -2978,4 +3009,40 @@ Klip Anda.</value></data>
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>profil ekspor</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>model yang diimpor</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>terjemahan kategori</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>Dialognya tampaknya ada di {site}, yang tidak dapat dibaca Clipper. Buka di peramban Anda, salin teksnya, dan tempel di sini.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} tidak mengizinkan program membacanya: aturannya melarang hal itu. Tidak ada yang dikirim.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} adalah mesin pencari: Clipper tidak membaca halamannya.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} tidak mengizinkan program membaca ini (menurut robots.txt situs itu).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>bukan wiki yang dapat dibaca Clipper</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam tidak memiliki game itu</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} wiki</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} panduan</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>Kartu</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>Wiki</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Mencari di internet</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Pencarian di internet</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} permintaan</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Dialognya tidak ada di wiki yang dapat saya baca. Perlukah saya mencari di panduan Steam dan halaman lain?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Yang akan keluar dari PC Anda hanya kata pencarian, ke Steam, dan alamat setiap halaman yang dibaca, dengan nama Clipper. Tidak ada apa pun dari proyek Anda.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Tidak, saya tempel teksnya</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Cari di halaman lain</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Saya sudah membuat {count} permintaan dan belum selesai. Perlukah saya lanjutkan?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Dengan yang sudah saya baca, saya bisa menulis draf. Jika lanjut, saya akan membuat paling banyak {more} permintaan lagi; batasnya diubah di halaman Model.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Dengan yang sudah saya baca, saya bisa menulis draf. Jika lanjut, tidak ada batas lagi: “Hentikan” mengakhirinya.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Tulis dengan yang sudah dibaca</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Lanjutkan, {more} lagi</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Lanjutkan tanpa batas</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Cari di peramban</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>Dari</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Permintaan ke internet</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Jumlah maksimum permintaan ke internet yang dibuat asisten untuk satu templat atau pertanyaan sebelum bertanya kepada Anda apakah perlu dilanjutkan. Minimal 30.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Tanpa batas</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>Saat mencapainya, asisten bertanya apakah perlu dilanjutkan</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Berhenti dengan “Hentikan”, atau saat tidak menemukan hal baru lagi</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>memeriksa…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>Ini bukan halaman teks, jadi tidak dibaca.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>Dari {pages} · {wiki}</value></data>
 </root>

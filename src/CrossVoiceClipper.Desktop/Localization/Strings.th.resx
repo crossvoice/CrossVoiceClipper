@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Thai catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Thai catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>CrossVoice Clipper เริ่มทำงานไม่ได้
 รายละเอียดอยู่ในการวินิจฉัย:
@@ -603,6 +603,32 @@
   <data name="Detail.Categories" xml:space="preserve"><value>หมวดหมู่</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>ยังไม่มีเทมเพลต</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>สร้างเมื่อ {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>การจัดวาง</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>การจัดวางของหน้านี้</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>ตามหน้าต่าง</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>วางข้างกัน</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>วางบนล่าง</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>แสดงรายการก่อน</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>แสดงคลิปก่อน</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>แสดงเสียงพูดก่อน</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>แสดงตัวอย่างเสียงพูดก่อน</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>แสดงโปรเจกต์ก่อน</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>แสดงรายละเอียดก่อน</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>แสดงรายการก่อน</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>แสดงไฟล์ก่อน</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>แสดงแหล่งที่มาก่อน</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>แสดง “ก่อนเริ่ม” ก่อน</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>แสดงข้อเสนอก่อน</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>แสดงบัญชีคำก่อน</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>แสดงเทมเพลตก่อน</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>แสดงหมวดหมู่ก่อน</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>แสดงตัวเลือกของคุณก่อน</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>แสดงสิ่งที่จะสร้างก่อน</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>กลับไปที่รายการ</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>คลิป {n} จาก {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>ก่อนหน้า</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>ถัดไป</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>เพิ่มเติม</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>การตั้งค่าโปรเจกต์</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>เทมเพลต</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>หมวดหมู่</value></data>
@@ -882,6 +908,9 @@
   <data name="Sources.Detail.Hint" xml:space="preserve"><value>ลากขอบสีน้ำเงินเพื่อเลือกช่วง แป้นเว้นวรรคใช้เล่นและหยุดชั่วคราว</value></data>
   <data name="Sources.Detail.PlayFailed" xml:space="preserve"><value>เล่นเสียงนี้บนคอมพิวเตอร์เครื่องนี้ไม่ได้</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} แหล่งที่มา</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} เสียงพูด</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} คลิป</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>รอตรวจทาน {count}</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>Clipper จะเตรียมแหล่งที่มาของคุณเอง โดยถอดเสียงและเก็บลายเสียงของแต่ละเสียงพูด ใน “เสียงพูด” คุณจะเป็นผู้บอกว่าใครกำลังพูด</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>ดูแหล่งที่มา</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>เครื่องมือ</value></data>
@@ -1046,6 +1075,7 @@
   <data name="Tip.10" xml:space="preserve"><value>การเตรียมคือการถอดเสียงและเก็บลายเสียงของแต่ละเสียงพูด ทำเพียงครั้งเดียวต่อไฟล์ การย้ายคลังจะไม่ทำให้ต้องเตรียมซ้ำ</value></data>
   <data name="Tip.11" xml:space="preserve"><value>ความเข้มงวดที่ต่ำลงจะพบประโยคของตัวละครได้มากขึ้น แต่จะมีคลิปที่ต้องตรวจมากขึ้นด้วย</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>เสียงพูด</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>ลากเพื่อเพิ่มความสูงของส่วนตัวละคร</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>เพิ่มตัวละคร</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>ตัวละคร</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>รอยืนยัน</value></data>
@@ -1448,6 +1478,7 @@
   <data name="Clips.Search" xml:space="preserve"><value>ค้นหาในข้อความหรือคำแปล</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>ค้นหาในทั้งหมด</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>ลากเพื่อขยายตารางหรือตัวแก้ไขให้กว้างขึ้น</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>ลากเพื่อเพิ่มความสูงของตารางหรือตัวแก้ไข</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>เรียงตามคลิป</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>เรียงตามตัวละคร</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>เรียงตามหมวดหมู่</value></data>
@@ -2874,19 +2905,19 @@
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>อินเทอร์เน็ตถูกปิดอยู่ในเมนูของผู้ช่วย</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>รอจนกว่าจะเขียนเสร็จ</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>ยังไม่ได้เลือกอะไรให้ใส่ลงไป</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>อินเทอร์เน็ต สำหรับค้นหาในวิกิ</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>อินเทอร์เน็ต สำหรับค้นหาในวิกิและหน้าเว็บ</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>ปิด</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>ไม่มีอะไรออกจากพีซีของคุณ</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>ถามทุกครั้ง</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>ถามคุณหนึ่งครั้งต่อเทมเพลตก่อนค้นหา</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>ถามคุณหนึ่งครั้งก่อนค้นหา</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>ตรวจทานอัตโนมัติ</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper ตรวจสอบทุกคำขอ และสิ้นสุดเมื่อได้ฉบับร่าง</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>Clipper ตรวจสอบทุกคำขอ และถามก่อนค้นหานอกเหนือจากวิกิ</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>อินเทอร์เน็ต: อัตโนมัติ</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>การตรวจทานอัตโนมัติสำหรับอินเทอร์เน็ตมีผลกับเทมเพลตเดียว จนกว่าจะได้ฉบับร่าง</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>อินเทอร์เน็ตปิดอยู่ จึงไม่มีอะไรออกจากพีซีของคุณ คุณวางข้อความของหน้านั้นได้ หรือเปลี่ยนสิทธิ์อินเทอร์เน็ตในเมนูด้านล่าง</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>ฉันค้นหาเรื่องนี้ได้ในวิกิที่ Clipper ได้รับอนุญาตให้อ่าน</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>ฉันจะค้นหาในวิกิแล้วเตรียมฉบับร่างไว้ให้คุณตรวจทาน มีเพียงคำค้นหาและชื่อหน้าเท่านั้นที่ส่งออกไป ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>ฉันไม่พบหน้าในวิกิที่มีประโยคของตัวละครนั้น คุณวางข้อความของหน้าเองได้</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>ฉันจะค้นหาในวิกิ มีเพียงคำค้นหาและชื่อหน้าเท่านั้นที่ส่งออกไป ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>ฉันไม่พบหน้าที่มีประโยคของตัวละครนั้น คุณค้นหาเองในเบราว์เซอร์ได้ หรือวางข้อความของหน้าก็ได้</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>โหลดโมเดลภาษาไม่ได้ จึงไม่ได้เขียนฉบับร่าง</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} หน้า</value></data>
   <data name="Assistant.Web.Refused" xml:space="preserve"><value>{site} ไม่อนุญาตให้โปรแกรมอ่าน: เว็บไซต์ปฏิเสธ จะไม่ลองอีกสำหรับเทมเพลตนี้</value></data>
@@ -2910,7 +2941,7 @@
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>กำลังค้นหาในวิกิ</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>ค้นหาในวิกิแล้ว</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} จาก {most} คำขอ</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>โมเดลอ่านแต่ละหน้าทั้งหน้าและเลือกสถานการณ์เอง Clipper ตรวจสอบทุกคำขอ: เฉพาะวิกิในรายการและใน wiki.gg สูงสุด {most} คำขอต่อเทมเพลต</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>โมเดลอ่านแต่ละหน้าทั้งหน้าและเลือกสถานการณ์เอง Clipper ตรวจสอบทุกคำขอ: เฉพาะเว็บไซต์ที่กฎอนุญาตให้โปรแกรมอ่านได้</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>การค้นหา</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>หน้า</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>กำลังค้นหา…</value></data>
@@ -2918,13 +2949,13 @@
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>หยุดแล้ว</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>วิกินี้ไม่อนุญาตให้โปรแกรมอ่าน</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>จาก {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>ให้ฉันค้นหาในวิกิสำหรับเทมเพลตนี้ไหม?</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>ให้ฉันค้นหาในวิกิไหม?</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>มีเพียงคำค้นหาและชื่อหน้าที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper และหน้าสาธารณะของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์หรือพีซีของคุณ</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>ไม่ได้ส่งอะไรออกไป คุณวางข้อความของหน้าได้</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>โมเดลไม่ได้เขียนหมวดหมู่ที่อ่านมา จึงไม่มีฉบับร่าง คุณขออีกครั้งได้ หรือวางข้อความของหน้า</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>อ่านทั้งหน้า</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>อ่าน {read} จาก {parts} ส่วน</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>ไม่อยู่ในรายการของ Clipper: ไม่ได้ส่งอะไรออกไป</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>ไม่ใช่วิกิในรายการและไม่ใช่ที่อยู่ของวิกิ: ไม่ได้ส่งอะไรออกไป</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>คิด</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>ว่าจะค้นหาหรืออ่านอะไร</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>เขียน</value></data>
@@ -2978,4 +3009,40 @@
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>โปรไฟล์การส่งออก</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>โมเดลที่นำเข้า</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>คำแปลหมวดหมู่</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>ดูเหมือนว่าประโยคของตัวละครนั้นอยู่ที่ {site} ซึ่ง Clipper อ่านไม่ได้ เปิดในเบราว์เซอร์ คัดลอกข้อความ แล้ววางที่นี่</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>{site} ไม่อนุญาตให้โปรแกรมอ่าน: กฎของเว็บไซต์ห้ามไว้ ไม่ได้ส่งอะไรออกไป</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} เป็นเสิร์ชเอนจิน: Clipper ไม่อ่านหน้าของเว็บไซต์นี้</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>{site} ไม่อนุญาตให้โปรแกรมอ่านเนื้อหานี้ (robots.txt ของเว็บไซต์)</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>ไม่ใช่วิกิที่ Clipper อ่านได้</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>Steam ไม่มีเกมนี้</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} วิกิ</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} คู่มือ</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>การ์ด</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>วิกิ</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>เว็บ</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>กำลังค้นหาในอินเทอร์เน็ต</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>ค้นหาในอินเทอร์เน็ตแล้ว</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} คำขอ</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>ไม่มีในวิกิที่ฉันอ่านได้ ให้ฉันค้นหาในคู่มือของ Steam และหน้าอื่นๆ ไหม?</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>มีเพียงคำค้นหาที่ส่งไปยัง Steam และที่อยู่ของแต่ละหน้าที่อ่านเท่านั้นที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>ไม่ ฉันจะวางข้อความเอง</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>ค้นหาในหน้าอื่น</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>ฉันส่งไปแล้ว {count} คำขอแต่ยังไม่เสร็จ ให้ฉันทำต่อไหม?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>จากที่อ่านมาจนถึงตอนนี้ ฉันเขียนฉบับร่างได้ ถ้าทำต่อ ฉันจะส่งเพิ่มอีกไม่เกิน {more} คำขอ เปลี่ยนขีดจำกัดนี้ได้ในหน้าโมเดล</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>จากที่อ่านมาจนถึงตอนนี้ ฉันเขียนฉบับร่างได้ ถ้าทำต่อ จะไม่มีขีดจำกัดแล้ว: กด “หยุด” เพื่อสิ้นสุด</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>เขียนจากที่อ่านแล้ว</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>ทำต่ออีก {more} คำขอ</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>ทำต่อแบบไม่จำกัด</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>ค้นหาในเบราว์เซอร์</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>จาก</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>คำขอไปยังอินเทอร์เน็ต</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>จำนวนคำขอสูงสุดที่ผู้ช่วยส่งไปยังอินเทอร์เน็ตสำหรับหนึ่งเทมเพลตหรือหนึ่งคำถาม ก่อนจะถามคุณว่าจะให้ทำต่อไหม อย่างน้อย 30</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>ไม่จำกัด</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>เมื่อถึงขีดจำกัด จะถามว่าจะให้ทำต่อไหม</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>หยุดเมื่อกด “หยุด” หรือเมื่อไม่พบอะไรใหม่</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>กำลังดูข้อมูล…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>ไม่ใช่หน้าข้อความ จึงไม่ได้อ่าน</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>จาก {pages} · {wiki}</value></data>
 </root>

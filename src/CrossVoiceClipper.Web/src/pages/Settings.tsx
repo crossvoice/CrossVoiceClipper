@@ -251,7 +251,7 @@ export function Settings() {
           <div className="divider" style={{ margin: 0 }} />
           <div className="setting-row wide" style={{ alignItems: 'flex-start' }}>
             <Icon name="voice" size={20} color="var(--accent)" />
-            <div style={{ paddingRight: 24 }}><div className="strong">{t('Settings.Voices.Title')}</div><div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Voices.Text')}</div></div>
+            <div style={{ paddingInlineEnd: 24 }}><div className="strong">{t('Settings.Voices.Title')}</div><div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Voices.Text')}</div></div>
             <div>
               <div className="scale" role="radiogroup" aria-label={t('Settings.Voices.Title')} data-testid="SettingsStrictness">
                 {VoiceStrictnessSteps.map(s => (
@@ -259,7 +259,7 @@ export function Settings() {
                     onClick={() => change({ ...current.current, voiceMinSimilarity: s.minSimilarity, voiceMargin: s.margin })}>{t(StepKeys[s.key]!)}</button>
                 ))}
               </div>
-              <div className="small muted" style={{ textAlign: 'end', margin: '6px 6px 0 0' }}>
+              <div className="small muted" style={{ textAlign: 'end', marginBlock: '6px 0', marginInline: '0 6px' }}>
                 <span data-testid="StrictnessSummary">{summary}</span> · <button type="button" className="btn link" style={{ fontSize: 12 }} onClick={() => setCustomize(c => !c)} data-testid="SettingsCustomize">{t('Settings.Voices.Customize')}</button>
               </div>
               {customize && (
@@ -279,8 +279,8 @@ export function Settings() {
           <div className="divider" style={{ margin: 0 }} />
           <div className="setting-row wide">
             <Icon name="clock" size={20} color="var(--accent)" />
-            <div style={{ paddingRight: 24 }}><div className="strong">{t('Settings.Clips.Title')}</div><div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Clips.Text')}</div></div>
-            <div style={{ paddingRight: 6 }}>
+            <div style={{ paddingInlineEnd: 24 }}><div className="strong">{t('Settings.Clips.Title')}</div><div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Clips.Text')}</div></div>
+            <div style={{ paddingInlineEnd: 6 }}>
               <div className="spread small">
                 <span className="secondary">{tf('Settings.Clips.Seconds', { n: ProcessingLimits.ClipSecondsLow })}</span>
                 <span className="strong" style={{ fontSize: 14 }} data-testid="SettingsClipSecondsText">{tf('Settings.Clips.Seconds', { n: processing.clipMaxSeconds })}</span>

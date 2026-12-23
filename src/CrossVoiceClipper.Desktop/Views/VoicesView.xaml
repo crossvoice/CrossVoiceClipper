@@ -252,10 +252,10 @@
           <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="46,0,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           <WrapPanel Margin="46,6,0,0">
             <Button Style="{StaticResource Clipper.Primary}" Command="{Binding ConfirmCommand}" Margin="0,0,12,0" AutomationProperties.AutomationId="DeckConfirm">
-              <StackPanel Orientation="Horizontal">
-                <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
-                <TextBlock Text="{l:Loc Voices.Deck.Confirm}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
-              </StackPanel>
+              <DockPanel>
+                <ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
+                <TextBlock Text="{l:Loc Voices.Deck.Confirm}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              </DockPanel>
             </Button>
             <TextBlock Text="{Binding HintText}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
           </WrapPanel>
@@ -316,10 +316,10 @@
               </Grid>
               <WrapPanel Margin="0,12,0,0">
                 <Button Style="{StaticResource Clipper.Primary}" Command="{Binding PlayPauseCommand}" Margin="0,0,10,8" AutomationProperties.AutomationId="MomentPlayPause">
-                  <StackPanel Orientation="Horizontal">
-                    <ui:Icon Data="{Binding PlayPauseIcon}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,8,0"/>
-                    <TextBlock Text="{Binding PlayPauseText}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold"/>
-                  </StackPanel>
+                  <DockPanel>
+                    <ui:Icon DockPanel.Dock="Left" Data="{Binding PlayPauseIcon}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding PlayPauseText}" Foreground="{DynamicResource Clipper.OnAccent}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  </DockPanel>
                 </Button>
                 <Button Command="{Binding RepeatCommand}" Margin="0,0,10,8" AutomationProperties.AutomationId="MomentRepeat">
                   <DockPanel><ui:Icon DockPanel.Dock="Left" Data="{x:Static ui:Icons.Undo}" Size="14" Margin="0,0,8,0"/><TextBlock Text="{Binding RepeatText}" TextWrapping="Wrap"/></DockPanel>

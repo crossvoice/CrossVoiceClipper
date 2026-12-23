@@ -52,7 +52,7 @@ export function ModelsPage() {
 
       <div className="spread md-section-head">
         <h2 className="section-title">{t('Models.Llm.Title')}</h2>
-        <span className="small secondary nowrap">{t('Models.Llm.Hint')}</span>
+        <span className="small secondary">{t('Models.Llm.Hint')}</span>
       </div>
       <div className="md-cards" data-testid="LlmCards">
         {view.cards.map(card => <LlmCard key={card.id} card={card} view={view} report={report} onRemove={setRemoving} />)}
@@ -82,7 +82,7 @@ export function ModelsPage() {
 
       <div className="panel md-included">
         <div className="spread" style={{ alignItems: 'flex-start' }}>
-          <div className="grow" style={{ marginRight: 4 }}>
+          <div className="grow" style={{ marginInlineEnd: 4 }}>
             <div className="subhead md-17">{t('Models.Included.Title')}</div>
             <div className="small secondary" style={{ marginTop: 2 }}>{t('Models.Included.Text')}</div>
           </div>
@@ -196,7 +196,7 @@ function ActiveStrip({ view, strip, report }: { view: ModelsView; strip: StripVi
                   onClick={() => { void chooseWebRequests(s.requests, report); }}>{s.label}</button>
               ))}
             </div>
-            <div className="small muted" style={{ textAlign: 'right', marginTop: 6 }} data-testid="WebRequestsNote">{view.webRequests.note}</div>
+            <div className="small muted" style={{ textAlign: 'end', marginTop: 6 }} data-testid="WebRequestsNote">{view.webRequests.note}</div>
           </div>
         </div>
       )}
@@ -260,8 +260,8 @@ function Tile({ tile, busy, report }: { tile: RowView; busy: boolean; report: Re
     <div className="panel raised md-tile">
       <div className="md-tile-head">
         <Icon name={tile.icon} color="var(--accent)" />
-        <span className="strong ellipsis grow" style={{ marginLeft: 10 }}>{tile.title}</span>
-        <span className="small nowrap" style={{ marginLeft: 8 }}>{tile.sizeText}</span>
+        <span className="strong ellipsis grow" style={{ marginInlineStart: 10 }}>{tile.title}</span>
+        <span className="small nowrap" style={{ marginInlineStart: 8 }}>{tile.sizeText}</span>
       </div>
       <div className="small secondary" style={{ marginTop: 4 }}>{tile.tileDescription}</div>
       {tile.showBar && <div style={{ marginTop: 8 }}><ToneBar value={tile.progress} tone={tile.barTone} /></div>}

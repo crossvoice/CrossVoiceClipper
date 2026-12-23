@@ -14,7 +14,7 @@ public static class ExportNames
     public const string ComposedSuffix = "_compuesta";
 
     /// <summary>A name with its words joined (D119): «Señor Ñu» → «SenorNu», «No ammo» → «NoAmmo», «follow» → «follow». I2
-    /// (D2xx-languages-exports): letters of another script stay as they are, «Мандо Джарин» → «МандоДжарин», «ライブラリ» → «ライブラリ»;
+    /// (D289): letters of another script stay as they are, «Мандо Джарин» → «МандоДжарин», «ライブラリ» → «ライブラリ»;
     /// an empty result is <paramref name="fallback"/>.</summary>
     public static string JoinWords(string name, string fallback)
     {

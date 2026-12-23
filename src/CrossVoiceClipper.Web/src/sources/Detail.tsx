@@ -237,7 +237,7 @@ export function SourceDetail({ projectId, source, onClose, onRemove, onLanguage,
       </div>
       <div className="spread" style={{ marginTop: 18 }}>
         <div className="row">
-          <span className="label" style={{ margin: '0 12px 0 0' }}>{t('Sources.Detail.Range')}</span>
+          <span className="label" style={{ marginBlock: '0 0', marginInline: '0 12px' }}>{t('Sources.Detail.Range')}</span>
           <div className="segment" role="radiogroup">
             <button type="button" role="radio" aria-checked={!ranged} className={!ranged ? 'on' : ''} onClick={chooseWhole} data-testid="RangeWhole">{t('Sources.Detail.Whole')}</button>
             <button type="button" role="radio" aria-checked={ranged} className={ranged ? 'on' : ''} onClick={choosePart} data-testid="RangePart">{t('Sources.Detail.Part')}</button>
@@ -255,7 +255,7 @@ export function SourceDetail({ projectId, source, onClose, onRemove, onLanguage,
             data-testid="SourcePlay" data-playing={playing ? 'true' : 'false'}>
             <Icon name={playing ? 'pause' : 'play'} size={18} />
           </button>
-          <span style={{ fontWeight: 600, margin: '0 6px 0 12px' }} data-testid="SourcePosition">{clock(position)}</span>
+          <span style={{ fontWeight: 600, marginBlock: '0 0', marginInline: '12px 6px' }} data-testid="SourcePosition">{clock(position)}</span>
           <span className="secondary">{'/ ' + clock(duration)}</span>
         </div>
         <div className="row">

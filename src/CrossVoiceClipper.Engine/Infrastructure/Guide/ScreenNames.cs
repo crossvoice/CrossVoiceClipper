@@ -94,6 +94,14 @@ internal sealed partial class ScreenNames
         return found.Count == 1 ? found[0] : null;
     }
 
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlySet<string>> _vocabulary = new(StringComparer.Ordinal);
+
+    /// <summary>I4: every word a language's screen writes, as <see cref="AssistantLanguage.Key"/> leaves them, without the values put into a text
+    /// («{name}»); read the first time it is asked for.</summary>
+    public IReadOnlySet<string> Vocabulary(string language) =>
+        _vocabulary.GetOrAdd(language, l => Catalog(l).Values.SelectMany(t => AssistantLanguage.Key(Value().Replace(t, " ")).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .ToHashSet(StringComparer.Ordinal));
+
     /// <summary>I4: what the pages call Clipper's own words in a language other than Spanish and English, from its catalog, for the model's request:
     /// «Clipper's words in German: Library = Bibliothek, doubtful = Zweifelhaft…». Spanish and English keep their written lists.</summary>
     public string? Words(string language)

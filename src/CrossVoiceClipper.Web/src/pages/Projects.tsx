@@ -238,7 +238,7 @@ export function Projects() {
                 <div style={{ marginTop: 8 }}><ErrorText message={inlineError} testId="NewProjectError" /></div>
                 <div className="small muted" style={{ marginTop: 10 }}>{t('Projects.EmptyHint')}</div>
                 {/* 133 A (N1, D208): the project starts from a template of Categories. */}
-                <div style={{ marginTop: 10, marginLeft: -4 }}>
+                <div style={{ marginTop: 10, marginInlineStart: -4 }}>
                   <Button kind="link" icon="tag" onClick={() => shell.showCategoriesWith(newTemplate)} testId="EmptyShowTemplates">{t('Projects.EmptyShowTemplates')}</Button>
                 </div>
                 {downloadNote && <div style={{ marginTop: 20 }}>{downloadNote}</div>}

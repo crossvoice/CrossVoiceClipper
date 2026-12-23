@@ -1,4 +1,4 @@
-"""I1 (D2xx-translations): the catalogs of the languages a language model translates, as CrossVoice Overlay keeps its own.
+"""I1 (D287): the catalogs of the languages a language model translates, as CrossVoice Overlay keeps its own.
 
 The English catalog (Strings.resx) and the Spanish one (Strings.es.resx) are written by hand and are the source. Every other language's catalog
 (Strings.<code>.resx) is made from them, with a record per entry in translation-state.json beside the catalogs: the hash of its source (the
@@ -150,7 +150,7 @@ def write_catalog(language: str, entries: dict[str, str], english: dict[str, str
     head = header[: header.index("  <!--")]
     lines = [head.rstrip("\n"),
              f"  <!-- {NAMES.get(language, language)} catalog, translated by a language model from Strings.resx and Strings.es.resx with "
-             f"tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->"]
+             f"tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->"]
     for key in sorted(entries, key=lambda k: order.get(k, len(order))):
         lines.append(f'  <data name="{escape(key, {chr(34): "&quot;"})}" xml:space="preserve"><value>{escape(entries[key])}</value></data>')
     lines.append("</root>")

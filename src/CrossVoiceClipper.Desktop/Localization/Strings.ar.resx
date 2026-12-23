@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <!-- Arabic catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D2xx-translations). -->
+  <!-- Arabic catalog, translated by a language model from Strings.resx and Strings.es.resx with tools/localization/catalog.py; each entry's record and check are in translation-state.json (D287). -->
   <data name="App.Title" xml:space="preserve"><value>CrossVoice Clipper</value></data>
   <data name="App.StartFailed" xml:space="preserve"><value>تعذّر تشغيل CrossVoice Clipper.
 التفاصيل في التشخيص:
@@ -658,6 +658,32 @@
   <data name="Detail.Categories" xml:space="preserve"><value>الفئات</value></data>
   <data name="Detail.NoTemplate" xml:space="preserve"><value>بلا قالب بعد</value></data>
   <data name="Project.MetaTemplate" xml:space="preserve"><value>أُنشئ في {date} · {folder} · {template} · {size}</value></data>
+  <data name="Arrange.Button" xml:space="preserve"><value>التخطيط</value></data>
+  <data name="Arrange.Title" xml:space="preserve"><value>تخطيط هذه الصفحة</value></data>
+  <data name="Arrange.Window" xml:space="preserve"><value>حسب النافذة</value></data>
+  <data name="Arrange.Beside" xml:space="preserve"><value>جنبًا إلى جنب</value></data>
+  <data name="Arrange.Stacked" xml:space="preserve"><value>إحداهما فوق الأخرى</value></data>
+  <data name="Arrange.Library.ListFirst" xml:space="preserve"><value>القائمة أولًا</value></data>
+  <data name="Arrange.Library.ClipFirst" xml:space="preserve"><value>المقطع أولًا</value></data>
+  <data name="Arrange.Voices.VoicesFirst" xml:space="preserve"><value>الأصوات أولًا</value></data>
+  <data name="Arrange.Voices.SamplesFirst" xml:space="preserve"><value>العيّنات أولًا</value></data>
+  <data name="Arrange.Summary.ProjectFirst" xml:space="preserve"><value>المشروع أولًا</value></data>
+  <data name="Arrange.Summary.DetailsFirst" xml:space="preserve"><value>التفاصيل أولًا</value></data>
+  <data name="Arrange.Sources.ListFirst" xml:space="preserve"><value>القائمة أولًا</value></data>
+  <data name="Arrange.Sources.FileFirst" xml:space="preserve"><value>الملف أولًا</value></data>
+  <data name="Arrange.Extraction.SourcesFirst" xml:space="preserve"><value>المصادر أولًا</value></data>
+  <data name="Arrange.Extraction.StartFirst" xml:space="preserve"><value>«قبل أن تبدأ» أولًا</value></data>
+  <data name="Arrange.Composer.ProposalsFirst" xml:space="preserve"><value>المقترحات أولًا</value></data>
+  <data name="Arrange.Composer.InventoryFirst" xml:space="preserve"><value>المخزون أولًا</value></data>
+  <data name="Arrange.Categories.TemplatesFirst" xml:space="preserve"><value>القوالب أولًا</value></data>
+  <data name="Arrange.Categories.CategoryFirst" xml:space="preserve"><value>الفئة أولًا</value></data>
+  <data name="Arrange.Export.ChoicesFirst" xml:space="preserve"><value>اختياراتك أولًا</value></data>
+  <data name="Arrange.Export.PageFirst" xml:space="preserve"><value>أولًا ما سيُنشأ</value></data>
+  <data name="Clips.Deck.Back" xml:space="preserve"><value>العودة إلى القائمة</value></data>
+  <data name="Clips.Deck.Where" xml:space="preserve"><value>المقطع {n} من {count}</value></data>
+  <data name="Clips.Deck.Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Clips.Deck.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Project.Tab.More" xml:space="preserve"><value>المزيد</value></data>
   <data name="Project.Tab.Settings" xml:space="preserve"><value>إعدادات المشروع</value></data>
   <data name="Project.Settings.Template" xml:space="preserve"><value>القالب</value></data>
   <data name="Project.Settings.Categories" xml:space="preserve"><value>الفئات</value></data>
@@ -962,6 +988,24 @@
   <data name="Project.Sources.Count.Few" xml:space="preserve"><value>{count} مصادر</value></data>
   <data name="Project.Sources.Count.Many" xml:space="preserve"><value>{count} مصدرًا</value></data>
   <data name="Project.Sources.Count.Other" xml:space="preserve"><value>{count} مصدر</value></data>
+  <data name="Projects.Row.Voices.Zero" xml:space="preserve"><value>{count} صوت</value></data>
+  <data name="Projects.Row.Voices.One" xml:space="preserve"><value>{count} صوت</value></data>
+  <data name="Projects.Row.Voices.Two" xml:space="preserve"><value>صوتان ({count})</value></data>
+  <data name="Projects.Row.Voices.Few" xml:space="preserve"><value>{count} أصوات</value></data>
+  <data name="Projects.Row.Voices.Many" xml:space="preserve"><value>{count} صوتًا</value></data>
+  <data name="Projects.Row.Voices.Other" xml:space="preserve"><value>{count} صوت</value></data>
+  <data name="Projects.Row.Clips.Zero" xml:space="preserve"><value>{count} مقطع</value></data>
+  <data name="Projects.Row.Clips.One" xml:space="preserve"><value>{count} مقطع</value></data>
+  <data name="Projects.Row.Clips.Two" xml:space="preserve"><value>مقطعان ({count})</value></data>
+  <data name="Projects.Row.Clips.Few" xml:space="preserve"><value>{count} مقاطع</value></data>
+  <data name="Projects.Row.Clips.Many" xml:space="preserve"><value>{count} مقطعًا</value></data>
+  <data name="Projects.Row.Clips.Other" xml:space="preserve"><value>{count} مقطع</value></data>
+  <data name="Projects.Row.Review.Zero" xml:space="preserve"><value>{count} للمراجعة</value></data>
+  <data name="Projects.Row.Review.One" xml:space="preserve"><value>{count} للمراجعة</value></data>
+  <data name="Projects.Row.Review.Two" xml:space="preserve"><value>{count} للمراجعة</value></data>
+  <data name="Projects.Row.Review.Few" xml:space="preserve"><value>{count} للمراجعة</value></data>
+  <data name="Projects.Row.Review.Many" xml:space="preserve"><value>{count} للمراجعة</value></data>
+  <data name="Projects.Row.Review.Other" xml:space="preserve"><value>{count} للمراجعة</value></data>
   <data name="Project.Sources.Next" xml:space="preserve"><value>يحضّر Clipper مصادرك بنفسه: يفرّغها نصيًا ويأخذ بصمة كل صوت. وفي «الأصوات» تحدّد أنت من المتحدث.</value></data>
   <data name="Project.Sources.Show" xml:space="preserve"><value>عرض المصادر</value></data>
   <data name="Models.Tools.Name" xml:space="preserve"><value>الأدوات</value></data>
@@ -1136,6 +1180,7 @@
   <data name="Tip.10" xml:space="preserve"><value>التحضير هو التفريغ النصي وأخذ بصمة كل صوت. يتم مرة واحدة لكل ملف؛ ونقل المكتبة لا يكرّره.</value></data>
   <data name="Tip.11" xml:space="preserve"><value>الصرامة الأقل تعثر على مزيد من عبارات الشخصية، لكنها ترسل مزيدًا من المقاطع إلى المراجعة.</value></data>
   <data name="Voices.Title" xml:space="preserve"><value>الأصوات</value></data>
+  <data name="Voices.Divider" xml:space="preserve"><value>اسحب لزيادة ارتفاع قسم الشخصيات</value></data>
   <data name="Voices.Add" xml:space="preserve"><value>إضافة شخصية</value></data>
   <data name="Voices.Characters" xml:space="preserve"><value>الشخصيات</value></data>
   <data name="Voices.Pending" xml:space="preserve"><value>بانتظار التأكيد</value></data>
@@ -1708,6 +1753,7 @@
   <data name="Clips.Search" xml:space="preserve"><value>ابحث في النص أو الترجمة</value></data>
   <data name="Clips.SearchAll" xml:space="preserve"><value>البحث في الكل</value></data>
   <data name="Clips.Divider" xml:space="preserve"><value>اسحب لتوسيع الجدول أو المحرر</value></data>
+  <data name="Clips.Divider.Rows" xml:space="preserve"><value>اسحب لزيادة ارتفاع الجدول أو المحرر</value></data>
   <data name="Clips.Order.ByClip" xml:space="preserve"><value>الترتيب حسب المقطع</value></data>
   <data name="Clips.Order.ByCharacter" xml:space="preserve"><value>الترتيب حسب الشخصية</value></data>
   <data name="Clips.Order.ByCategory" xml:space="preserve"><value>الترتيب حسب الفئة</value></data>
@@ -3569,19 +3615,19 @@
   <data name="Error.assistant.not_ready.internetOff.Help" xml:space="preserve"><value>الإنترنت معطّل في قائمة المساعد.</value></data>
   <data name="Error.assistant.not_ready.writing.Help" xml:space="preserve"><value>انتظر حتى تنتهي الكتابة.</value></data>
   <data name="Error.assistant.not_ready.nothing.Help" xml:space="preserve"><value>لم يُحدَّد بعد أي شيء لإدراجه فيه.</value></data>
-  <data name="Assistant.Internet.Title" xml:space="preserve"><value>الإنترنت، للبحث في مواقع الويكي</value></data>
+  <data name="Assistant.Internet.Title" xml:space="preserve"><value>الإنترنت، للبحث في مواقع الويكي والصفحات</value></data>
   <data name="Assistant.Internet.off" xml:space="preserve"><value>معطّل</value></data>
   <data name="Assistant.Internet.off.Text" xml:space="preserve"><value>لا يغادر شيء جهازك</value></data>
   <data name="Assistant.Internet.ask" xml:space="preserve"><value>السؤال في كل مرة</value></data>
-  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>يسألك مرة واحدة لكل قالب قبل أن يبحث</value></data>
+  <data name="Assistant.Internet.ask.Text" xml:space="preserve"><value>يسألك مرة واحدة قبل أن يبحث</value></data>
   <data name="Assistant.Internet.auto" xml:space="preserve"><value>مراجعة تلقائية</value></data>
-  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>يتحقق Clipper من كل طلب؛ وينتهي مع المسودة</value></data>
+  <data name="Assistant.Internet.auto.Text" xml:space="preserve"><value>يتحقق Clipper من كل طلب؛ ويسأل قبل تجاوز مواقع الويكي</value></data>
   <data name="Assistant.Internet.Chip" xml:space="preserve"><value>الإنترنت: تلقائي</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>تستمر المراجعة التلقائية للإنترنت لقالب واحد، حتى مسودته</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>الإنترنت معطّل، لذا لا يخرج أي شيء من جهازك. يمكنك لصق نص الصفحة، أو تغيير إذن الإنترنت من القائمة أدناه.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>يمكنني البحث عنه في مواقع الويكي التي يُسمح لـClipper بقراءتها.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>سأبحث عنه في مواقع الويكي وأترك لك المسودة لمراجعتها. لا يخرج سوى كلمات البحث وأسماء الصفحات؛ لا شيء من مشاريعك.</value></data>
-  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>لم أجد في مواقع الويكي صفحة فيها عباراتهم. يمكنك لصق نص صفحة.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>سأبحث عنه في مواقع الويكي. لا يخرج سوى كلمات البحث وأسماء الصفحات؛ لا شيء من مشاريعك.</value></data>
+  <data name="Assistant.Web.Nothing" xml:space="preserve"><value>لم أجد صفحة فيها عباراتهم. يمكنك البحث عنها في متصفحك، أو لصق نص صفحة.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>تعذّر تحميل نموذج اللغة، لذا لم تُكتب المسودة.</value></data>
   <data name="Assistant.Web.Found.Zero" xml:space="preserve"><value>{count} صفحة</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>صفحة واحدة</value></data>
@@ -3610,7 +3656,7 @@
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>جارٍ البحث في مواقع الويكي</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>تم البحث في مواقع الويكي</value></data>
   <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>الطلبات: {used} من {most}</value></data>
-  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>يقرأ كل صفحة كاملة ويختار المواقف بنفسه. يتحقق Clipper من كل طلب: مواقع الويكي التي في قائمته وفي wiki.gg فقط، وبحد أقصى {most} لكل قالب.</value></data>
+  <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>يقرأ كل صفحة كاملة ويختار المواقف بنفسه. يتحقق Clipper من كل طلب: فقط المواقع التي تسمح قواعدها لبرنامج بقراءتها.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>بحث</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>صفحة</value></data>
   <data name="Assistant.Web.Going.search" xml:space="preserve"><value>جارٍ البحث…</value></data>
@@ -3618,13 +3664,13 @@
   <data name="Assistant.Web.State.Stopped" xml:space="preserve"><value>متوقف</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>لا يسمح هذا الويكي لبرنامج بقراءته</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>من {pages} · {wiki} · {licence}</value></data>
-  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>هل أبحث في مواقع الويكي لهذا القالب؟</value></data>
+  <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>هل أبحث في مواقع الويكي؟</value></data>
   <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>لن يخرج من جهازك سوى كلمات البحث وأسماء الصفحات، مع اسم Clipper وصفحته العامة؛ لا شيء من مشاريعك أو جهازك.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>لم يخرج أي شيء. يمكنك لصق نص الصفحة.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>لم يكتب النموذج الفئات التي قرأها، لذا لا توجد مسودة. يمكنك الطلب مرة أخرى، أو لصق نص صفحة.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>قُرئت كاملة</value></data>
   <data name="Assistant.Web.Page.Parts" xml:space="preserve"><value>الأجزاء المقروءة: {read} من {parts}</value></data>
-  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>ليس في قائمة Clipper: لم يُرسَل شيء</value></data>
+  <data name="Assistant.Web.NotListed.Model" xml:space="preserve"><value>ليس من مواقع الويكي في القائمة ولا عنوان ويكي: لم يُرسَل شيء</value></data>
   <data name="Assistant.Web.Row.Think" xml:space="preserve"><value>يفكّر</value></data>
   <data name="Assistant.Web.Row.Think.Text" xml:space="preserve"><value>فيما يبحث عنه أو يقرؤه</value></data>
   <data name="Assistant.Web.Row.Write" xml:space="preserve"><value>يكتب</value></data>
@@ -3703,4 +3749,50 @@
   <data name="Assistant.Looks.Table.export_profiles" xml:space="preserve"><value>ملفات تعريف التصدير</value></data>
   <data name="Assistant.Looks.Table.imported_llms" xml:space="preserve"><value>النماذج المستورَدة</value></data>
   <data name="Assistant.Looks.Table.category_translations" xml:space="preserve"><value>ترجمات الفئات</value></data>
+  <data name="Assistant.Web.Elsewhere" xml:space="preserve"><value>يبدو أن عباراتهم موجودة على {site}، الذي لا يستطيع Clipper قراءته. افتحه في متصفحك، وانسخ نصه، والصقه هنا.</value></data>
+  <data name="Assistant.Web.Never.Rules" xml:space="preserve"><value>لا يسمح {site} لبرنامج بقراءته: قواعده تمنع ذلك. لم يُرسَل أي شيء.</value></data>
+  <data name="Assistant.Web.Never.Engine" xml:space="preserve"><value>{site} محرك بحث: لا يقرأ Clipper صفحاته.</value></data>
+  <data name="Assistant.Web.Robots" xml:space="preserve"><value>لا يسمح {site} لبرنامج بقراءة هذا (ملف robots.txt الخاص به).</value></data>
+  <data name="Assistant.Web.NoApi" xml:space="preserve"><value>ليس موقع ويكي يستطيع Clipper قراءته</value></data>
+  <data name="Assistant.Web.NoApp" xml:space="preserve"><value>لا توجد هذه اللعبة على Steam</value></data>
+  <data name="Assistant.Web.App" xml:space="preserve"><value>{name}</value></data>
+  <data name="Assistant.Web.Wikis.Zero" xml:space="preserve"><value>{count} موقع ويكي</value></data>
+  <data name="Assistant.Web.Wikis.One" xml:space="preserve"><value>موقع ويكي واحد</value></data>
+  <data name="Assistant.Web.Wikis.Two" xml:space="preserve"><value>موقعا ويكي ({count})</value></data>
+  <data name="Assistant.Web.Wikis.Few" xml:space="preserve"><value>{count} مواقع ويكي</value></data>
+  <data name="Assistant.Web.Wikis.Many" xml:space="preserve"><value>{count} موقع ويكي</value></data>
+  <data name="Assistant.Web.Wikis.Other" xml:space="preserve"><value>{count} موقع ويكي</value></data>
+  <data name="Assistant.Web.Guides.Zero" xml:space="preserve"><value>{count} دليل</value></data>
+  <data name="Assistant.Web.Guides.One" xml:space="preserve"><value>دليل واحد</value></data>
+  <data name="Assistant.Web.Guides.Two" xml:space="preserve"><value>دليلان ({count})</value></data>
+  <data name="Assistant.Web.Guides.Few" xml:space="preserve"><value>{count} أدلة</value></data>
+  <data name="Assistant.Web.Guides.Many" xml:space="preserve"><value>{count} دليلًا</value></data>
+  <data name="Assistant.Web.Guides.Other" xml:space="preserve"><value>{count} دليل</value></data>
+  <data name="Assistant.Web.Kind.card" xml:space="preserve"><value>بطاقة</value></data>
+  <data name="Assistant.Web.Source.wiki" xml:space="preserve"><value>ويكي</value></data>
+  <data name="Assistant.Web.Source.steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Assistant.Web.Source.web" xml:space="preserve"><value>ويب</value></data>
+  <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>جارٍ البحث في الإنترنت</value></data>
+  <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>تم البحث في الإنترنت</value></data>
+  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>الطلبات: {used}</value></data>
+  <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>ليست في مواقع الويكي التي يمكنني قراءتها. هل أبحث في أدلة Steam وصفحات أخرى؟</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>لن يخرج من جهازك سوى كلمات البحث، إلى Steam، وعنوان كل صفحة تُقرأ، مع اسم Clipper. لا شيء من مشاريعك.</value></data>
+  <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>لا، سألصق النص</value></data>
+  <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>البحث في صفحات أخرى</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>بلغ عدد طلباتي {count} دون أن أنتهي. هل أتابع؟</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>بما قرأتُه حتى الآن يمكنني كتابة المسودة. إذا تابعتُ، فسأرسل طلبات أخرى بحد أقصى {more}؛ ويمكن تغيير الحد من النماذج.</value></data>
+  <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>بما قرأتُه حتى الآن يمكنني كتابة المسودة. إذا تابعتُ، فلا حد بعد الآن: «إيقاف» ينهي ذلك.</value></data>
+  <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>اكتب بما قرأته</value></data>
+  <data name="Assistant.Web.Button.More" xml:space="preserve"><value>تابع، {more} أخرى</value></data>
+  <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>تابع بلا حد</value></data>
+  <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>البحث في المتصفح</value></data>
+  <data name="Assistant.Web.Sources" xml:space="preserve"><value>من</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>الطلبات إلى الإنترنت</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>أقصى عدد من الطلبات إلى الإنترنت يُجريه المساعد لقالب أو سؤال قبل أن يسألك هل يتابع. 30 على الأقل.</value></data>
+  <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>بلا حد</value></data>
+  <data name="Models.WebRequests.Note" xml:space="preserve"><value>عند بلوغ الحد، يسأل هل يتابع</value></data>
+  <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>يتوقف عبر «إيقاف»، أو عندما لا يجد شيئًا جديدًا</value></data>
+  <data name="Assistant.Web.Going.card" xml:space="preserve"><value>جارٍ الاستعلام…</value></data>
+  <data name="Assistant.Web.NotText" xml:space="preserve"><value>ليست صفحة نصية، لذا لم تُقرأ.</value></data>
+  <data name="Assistant.Draft.Pages.NoLicence" xml:space="preserve"><value>من {pages} · {wiki}</value></data>
 </root>

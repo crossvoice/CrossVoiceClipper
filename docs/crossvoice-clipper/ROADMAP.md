@@ -959,9 +959,9 @@ dialog); I try it on my vertical monitor in the candidate.
 
 ### I1–I5 · Overlay's languages
 
-Clipper in the 30 languages CrossVoice Overlay ships, the assistant's answers included (D2xx-languages), from the
-[audit](reports/LANGUAGES-AUDIT-20261222.md). Translations are made and disclosed as D2xx-translations says; the guide and the assistant follow
-D2xx-languages-assistant, the exports D2xx-languages-exports. Each slice has its candidate and is closed before the next.
+Clipper in the 30 languages CrossVoice Overlay ships, the assistant's answers included (D286), from the
+[audit](reports/LANGUAGES-AUDIT-20261222.md). Translations are made and disclosed as D287 says; the guide and the assistant follow
+D288, the exports D289. Each slice has its candidate and is closed before the next.
 
 | Slice | Content | Depends on |
 | --- | --- | --- |
@@ -975,10 +975,10 @@ D2xx-languages-assistant, the exports D2xx-languages-exports. Each slice has its
 with no text cut; I try the candidate in a language I read and look at one I do not (Japanese, and a long-word language); for I4, each language's
 bars, written before its run.
 
-**Progress (2026-12-22):** the [audit](reports/LANGUAGES-AUDIT-20261222.md); I chose its preferred options (D2xx-languages, D2xx-translations,
-D2xx-languages-assistant, D2xx-languages-exports). From I1's [mockups](../design/i1-languages-20261222/README.md) I chose 229 A and
-230 A, with German as the pilot (D2xx-languages-screens); I1 is built and German translated, in candidate `i1`, to try. I4's code is written ahead
+**Progress (2026-12-22):** the [audit](reports/LANGUAGES-AUDIT-20261222.md); I chose its preferred options (D286, D287,
+D288, D289). From I1's [mockups](../design/i1-languages-20261222/README.md) I chose 229 A and
+230 A, with German as the pilot (D290); I1 is built and German translated, in candidate `i1`, to try. I4's code is written ahead
 on the same tree (Technical Architecture §45), with nothing measured: the assistant answers in the language chosen for Clipper and in any one asked
 for in the chat. **2026-12-23:** I2 and I3 are written on the same tree (§46, §47): the other 27 catalogs, Arabic's included, the built-in templates and
 suggestions, the installer and the Linux scripts in every language, and Arabic drawn right to left in both clients, without mockups of its own,
-mirrored as Overlay mirrors itself (D2xx-languages-i2). The candidate is built once, with every pending slice (I1 to I4).
+mirrored as Overlay mirrors itself (D291). The candidate is built once, with every pending slice (I1 to I4).

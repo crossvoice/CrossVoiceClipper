@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.77"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285)"
+version: "0.78"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291)"
 date: "2026-11-18"
 ---
 
@@ -3140,7 +3140,7 @@ window with nothing cut, as the audit did.
 
 ## 44. Overlay's languages: the foundation and the German pilot (slice I1)
 
-What I1 builds (D2xx-languages, D2xx-translations, D2xx-languages-screens), from the [audit](../../crossvoice-clipper/reports/LANGUAGES-AUDIT-20261222.md)
+What I1 builds (D286, D287, D290), from the [audit](../../crossvoice-clipper/reports/LANGUAGES-AUDIT-20261222.md)
 and the [mockups](../../design/i1-languages-20261222/README.md) (229 A, 230 A, 231).
 
 - **The roster.** `Languages.Roster` (Contracts) holds CrossVoice Overlay's 30 languages in the order of its `languages.json`: code, own name, English
@@ -3184,17 +3184,24 @@ and the [mockups](../../design/i1-languages-20261222/README.md) (229 A, 230 A, 2
 
 ## 45. The assistant in the other languages: the code before its measurement (slice I4)
 
-What I4's code does (D2xx-languages-assistant and its note of 2026-12-23), on I1's tree, before any of its measurements: the assistant answers in
+What I4's code does (D288 and its note of 2026-12-23), on I1's tree, before any of its measurements: the assistant answers in
 Spanish, in English, in the language chosen for Clipper and in any of the 30 asked for in the chat; a message in another language without asking gets
 an English answer with a line that says how to have its own. The option `AssistantOptions.AnswerUnmeasured` lets the measurement itself, and the tests,
 answer in every language Clipper ships whatever the screen's.
 
-- **The message's language.** `AssistantTongue.Of` decides by the script first, when non-Latin letters outnumber Latin ones (Greek, Cyrillic with
-  Ukrainian's own letters, Arabic, Devanagari, Thai, Hangul, kana for Japanese, simplified or traditional Han by their common forms). Otherwise Spanish's
-  and English's words count as before, and another Latin-script language wins only when its everyday words and its own letters («ß», «ł», «ř», «ã»…,
-  three points each) say more than both; a word Spanish or English also has does not count for it. The interface's language decides between two a line
-  cannot tell apart (Brazil's or Portugal's Portuguese, Danish or Norwegian, Russian or Ukrainian, the two Chinese). The measurement requests of M8 are
-  still told as before.
+- **The message's language.** `AssistantTongue.Of` decides by the script first (Greek, Cyrillic with Ukrainian's own letters, Arabic, Devanagari, Thai,
+  Hangul, kana for Japanese, simplified or traditional Han by their common forms): one letter in nine is enough, a Han, kana or Hangul character counting
+  as three, since a short message can hold more Latin letters in its names («Game communication») than of its own. Otherwise Spanish's and English's words
+  count as before, and another Latin-script language wins only when it has more than both. It counts its everyday words, its own letters (three points a
+  group: «ß», «ł», «ř», Vietnamese's vowels with a tone mark…, each group naming every one of the 30 that writes it) and the words its own screen writes
+  (`ScreenNames.Vocabulary`, from its catalog), in the forms the language gives them. A word Spanish or English also has counts for both sides; one that only
+  the Spanish or English screen shares counts for neither. Vietnamese goes without its screen's words, which are English ones once their marks are gone
+  («thẻ», «the»). The interface's language decides a tie, and between two a line cannot tell apart (Brazil's or Portugal's Portuguese, Danish or
+  Norwegian, Russian or Ukrainian, the two Chinese). M8's requests in Spanish and English are told as before.
+- **The letters of an answer.** The first request's grammar let its words be written with Western Europe's letters only (§36.2), so that no figure
+  came out in another script. An answer in Russian was then written in Latin letters, and one in Czech changed to English half way. Each language adds
+  its own letters now (`AssistantLanguage.OwnLetters`), never its script's digits nor the characters Chinese and Japanese count with, but «一».
+  Spanish and English add none, and their instructions, data and grammar keep their bytes.
 - **Asking for a language.** `AssistantTongue.Asked` takes the 30 by their English, Spanish and own names, with German's verbs («antworte auf Deutsch»,
   «sprichst du Deutsch?») and a few of French's, Italian's, Portuguese's and Dutch's. `AssistantTongue.Answerable` gives the language the turn is answered
   in: one of the 30 asked for in the chat, which the conversation keeps until another is asked for; else the one written in when Clipper ships it and it
@@ -3235,7 +3242,7 @@ answer in every language Clipper ships whatever the screen's.
 
 ## 46. Overlay's other languages: the catalogs, the installer and the assistant's words (slice I2)
 
-What I2 adds to I1 (D2xx-languages, D2xx-translations, D2xx-languages-exports), every text translated by a language model and checked as I1's
+What I2 adds to I1 (D286, D287, D289), every text translated by a language model and checked as I1's
 German was; nothing is read by a native speaker yet, and the selector says so under each language.
 
 - **The catalogs.** Each language's `Strings.<code>.resx` and its record in `translation-state.json`, written by `tools/localization/catalog.py apply`.
@@ -3259,7 +3266,7 @@ German was; nothing is read by a native speaker yet, and the selector says so un
   `nb` and `no` are `nb-NO`) among the languages `messages.txt` has, read each line from it with English for one it lacks, answer yes with the
   language's own letter («J», «O», «T»…) as well as «y», and write each language's `Comment[…]` in the menu entry. English and Spanish stay in the
   scripts as they were.
-- **Export names** (D2xx-languages-exports): `ExportNames` keeps the letters and marks of a non-Latin name («Мандо Джарин» is «МандоДжарин», «ジョン»
+- **Export names** (D289): `ExportNames` keeps the letters and marks of a non-Latin name («Мандо Джарин» is «МандоДжарин», «ジョン»
   stays), takes accents off Latin letters only, and cuts a text without spaces within its limit, never between a letter and its marks.
 - **The assistant's words** (`Domain/assistant-languages.json`, `AssistantLanguages`): per language, the register of its answer lines, the verbs, names
   and words of a request for a language («réponds en français», «日本語で答えて», name before verb too), the numbers written as words for the sentence
@@ -3270,18 +3277,21 @@ German was; nothing is read by a native speaker yet, and the selector says so un
   (`Assistant.Say.LanguageOther`) has no language left to say it for, and stays for a catalog ever withdrawn.
 - **Tests.** `ExportTests` (names in other scripts), `PlatformTests` (the installer's names), `AssistantLanguageTests` (the other languages'
   words), `CategoryTests` (the templates' hashes at version 2), and `LanguageTests` over every shipped catalog. `tools/ui-render --all-languages`
-  draws the main screens in the 30, `--languages ar,ja` in some, and `--m8 --languages …` the open assistant.
+  draws the main screens in the 30, `--languages ar,ja` in some, and `--m8 --languages …` the open assistant; `--narrow --shell --languages …` lays out
+  the narrow window (§43) in them, as `narrow-pages.spec.ts` does in the browser with `NARROW_LANGUAGES`.
 
 ## 47. Arabic, right to left (slice I3)
 
-What I3 adds (D2xx-languages): Arabic's catalog, translated as the others, and the interface mirrored for it in both clients, as CrossVoice Overlay
+What I3 adds (D286): Arabic's catalog, translated as the others, and the interface mirrored for it in both clients, as CrossVoice Overlay
 mirrors its own.
 
 - **The Desktop.** Each window takes the interface's direction with its language (`Loc.Direction`, from the culture's `TextInfo.IsRightToLeft`),
   so WPF mirrors every layout: columns, panels, margins and the order of buttons. What is not text keeps left to right: the waveform, whose time
   runs left to right as in every audio editor; a moment's video; a picture (an implicit `Image` style); a project's cover and its framing.
-- **The web client.** The page's `dir` follows the language (`direction()` in `i18n.ts`), and `theme.css` is written in logical directions
-  (`margin-inline-start`, `inset-inline-end`, `text-align: start`…), the same as before in a left-to-right language. The waveforms, the composed
+- **The web client.** The page's `dir` follows the language (`direction()` in `i18n.ts`), and both sheets and the components' own styles are written in
+  logical directions (`margin-inline-start`, `inset-inline-end`, `text-align: start`…), the same as before in a left-to-right language; a check of
+  `languages.spec.ts` reads them and fails on a one-sided margin, padding or edge written as left or right. What has no logical form (the chosen row's
+  bar, a list field's arrow, a header's light) has its own rule under `[dir="rtl"]`. The waveforms, the composed
   lines' strips, a moment's bar and the gauge keep left to right.
 - **Arrows.** Arabic's texts write «{from} ← {to}» where the others write «→», since an arrow keeps its direction in a right-to-left line.
 - **Digits.** Every window draws digits as European ones (`NumberSubstitution`, as Overlay's values): WPF would otherwise draw them as Arabic-Indic

@@ -473,7 +473,7 @@ static class PlatformTests
             Assert.Equal(0, (await (await Send(HttpMethod.Get, "api/status")).Content.ReadAsByteArrayAsync()).Length, "an API call without the cookie stays a bare 401");
             Assert.Equal(0, (await (await Send(HttpMethod.Get, first.PathAndQuery)).Content.ReadAsByteArrayAsync()).Length, "a launcher's request stays bare");
             Assert.Equal("es", LaunchPage.LanguageOf("es-419,en;q=0.5"), "Latin American Spanish");
-            // I1 (D2xx-languages-screens, sheet 231): the browser's languages in order, the first one Clipper speaks.
+            // I1 (D290, sheet 231): the browser's languages in order, the first one Clipper speaks.
             Assert.Equal("es", LaunchPage.LanguageOf("et-EE,es;q=0.5"), "the first one Clipper speaks");
             Assert.Equal("fr", LaunchPage.LanguageOf("fr-FR,es;q=0.5"), "French too, since I2");
             Assert.Equal("de", LaunchPage.LanguageOf("de-CH,en;q=0.5"), "Swiss German is German");
