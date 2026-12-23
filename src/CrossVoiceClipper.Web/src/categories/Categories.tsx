@@ -228,7 +228,7 @@ function Editor({ editor, model }: { editor: CategoryEditor; model: CategoriesMo
   const suggestions = editor.offersSuggestions;
   const rows = editor.suggestionRows;
   const groups = model.suggestions?.groups ?? [];
-  const pick = (label: Record<string, string>) => label[language()] ?? Object.values(label)[0] ?? '';
+  const pick = (label: Record<string, string>) => label[language()] ?? label['en'] ?? Object.values(label)[0] ?? '';
   return (
     <div className="stack" style={{ height: '100%' }}>
       <div className="spread" style={{ marginBottom: 12, alignItems: 'center' }}>
@@ -296,7 +296,7 @@ function Editor({ editor, model }: { editor: CategoryEditor; model: CategoriesMo
             </select>
             <div className="stack" style={{ gap: 6, maxHeight: 330, overflow: 'auto', paddingRight: 4 }}>
               {rows.map(s => {
-                const text = s.texts[language()] ?? Object.values(s.texts)[0];
+                const text = s.texts[language()] ?? s.texts['en'] ?? Object.values(s.texts)[0];
                 return (
                   <div key={s.id} className="suggestion" title={s.name}>
                     <div className="grow">

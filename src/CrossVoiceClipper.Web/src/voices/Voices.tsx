@@ -1238,11 +1238,11 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
                     <span className="small secondary">{t('Settings.Voices.Similarity')}</span>
                     <input type="range" min={Math.round(ProcessingLimits.MinSimilarityLow * 100)} max={Math.round(ProcessingLimits.MinSimilarityHigh * 100)} step={1} value={similarity}
                       onChange={e => change(Number(e.target.value), margin)} aria-label={t('Settings.Voices.Similarity')} data-testid="VoiceSimilarity" />
-                    <span style={{ textAlign: 'right', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: similarity })}</span>
+                    <span style={{ textAlign: 'end', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: similarity })}</span>
                     <span className="small secondary">{t('Settings.Voices.Margin')}</span>
                     <input type="range" min={Math.round(ProcessingLimits.MarginLow * 100)} max={Math.round(ProcessingLimits.MarginHigh * 100)} step={1} value={margin}
                       onChange={e => change(similarity, Number(e.target.value))} aria-label={t('Settings.Voices.Margin')} data-testid="VoiceMargin" />
-                    <span style={{ textAlign: 'right', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: margin })}</span>
+                    <span style={{ textAlign: 'end', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: margin })}</span>
                   </div>
                 )}
               </div>

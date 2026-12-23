@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
-             xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels">
+             xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels"
+             xmlns:v="clr-namespace:CrossVoiceClipper.Desktop.Views">
   <!-- Screen 15 B: grouped rows, with S2's «Procesado» group (screen 35 B). S10 adds error
        reports and the version notice. The version itself is in the window caption, as in
        Overlay. -->
@@ -35,7 +36,14 @@
               <TextBlock Text="{l:Loc Settings.Language.Title}" Style="{StaticResource Clipper.Strong}"/>
               <TextBlock Text="{l:Loc Settings.Language.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0"/>
             </StackPanel>
-            <ComboBox Grid.Column="2" Width="240" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" ItemTemplate="{StaticResource Clipper.LanguageItem}" AutomationProperties.AutomationId="SettingsLanguage"/>
+            <!-- I1 (229 A): Overlay's list with a search, and the line of a language a model translated. -->
+            <StackPanel Grid.Column="2" Width="400">
+              <v:LanguagePicker Options="{Binding Languages}" Selected="{Binding Language}" FieldId="SettingsLanguage"/>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding Language.Translated, Converter={x:Static ui:Converters.TrueToVisible}, FallbackValue=Collapsed}">
+                <ui:Icon Data="{x:Static ui:Icons.Spark}" Foreground="{DynamicResource Clipper.Warning}" Size="14" VerticalAlignment="Top" Margin="0,2,8,0"/>
+                <TextBlock Text="{l:Loc Settings.Language.Translated}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" Width="370" AutomationProperties.AutomationId="LanguageTranslated"/>
+              </StackPanel>
+            </StackPanel>
           </ui:ReflowRow>
         </Border>
 

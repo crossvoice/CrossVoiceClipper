@@ -65,12 +65,7 @@ public static class ReportIssue
 
     static string Plural(int count, string word) => count == 1 ? word : word + "s";
 
-    static string LanguageName(string language) => language switch
-    {
-        Languages.Spanish => "Spanish",
-        Languages.English => "English",
-        _ => Clean(language),
-    };
+    static string LanguageName(string language) => Languages.Find(language) is { } known ? known.EnglishName : Clean(language);
 
     static string Clean(string text) => ReportRedactor.Sanitize(text);
 

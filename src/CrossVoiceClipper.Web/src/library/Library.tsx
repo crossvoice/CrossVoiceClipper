@@ -12,7 +12,7 @@ import { Button, ErrorText, Pill, type PillKind } from '../components';
 import { LibraryColumns, type ClipDto } from '../generated/contracts';
 import { ComposedMark, ComposedWave, PieceRow } from '../composer/parts';
 import { composedMeta, piecesChip } from '../composer/text';
-import { locale, t, tf, number, useLanguage } from '../i18n';
+import { locale, t, textDirection, tf, number, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { drawnRows, RowHeights } from '../windowing';
 import { ClipWave } from './ClipWave';
@@ -89,7 +89,7 @@ const ClipRowView = memo(function ClipRowView({ clip, model, selected, playing }
       data-testid="ClipRow" data-clip={clip.id} data-state={clip.state}>
       <PlayButton playing={playing} onClick={() => void model.toggle(clip.id)} testId="ClipPlay" />
       <div className="clip-cell">
-        <div className="strong clip-title">{title(clip)}</div>
+        <div className="strong clip-title" dir={textDirection(clip.text)}>{title(clip)}</div>
         {text && <div className={'small clip-under' + (underMuted(clip) ? ' muted' : ' secondary')}>{text}</div>}
         {/* 240 B: in a narrow table, the state and its reason under the words. */}
         <div className="small clip-state-under"><span style={{ color: stateColor(clip) }}>{stateText(clip)}</span>{reason && <span className="secondary"> · {reason}</span>}</div>
@@ -393,7 +393,7 @@ function ComposedEditor({ model, draft, onAdjust }: { model: LibraryModel; draft
         <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
           <PlayButton playing={playing} onClick={() => model.playEditor()} testId="ClipDetailPlay" top />
           <div className="grow">
-            <div className="clip-editor-title" data-testid="ClipDetailTitle">{title(clip)}</div>
+            <div className="clip-editor-title" data-testid="ClipDetailTitle" dir={textDirection(clip.text)}>{title(clip)}</div>
             {under(clip) && <div className="small secondary" style={{ marginTop: 2, fontSize: 13 }}>{under(clip)}</div>}
           </div>
         </div>
@@ -529,7 +529,7 @@ function CoveragePanel({ model }: { model: LibraryModel }) {
               data-testid="CoverageClip" data-clip={clip.id} data-state={clip.state} data-composed={clip.composed}>
               <PlayButton playing={model.isPlaying(clip.id)} onClick={() => model.playCoverage(clip.id)} testId="CoverageClipPlay" top />
               <div className="grow" style={{ minWidth: 0 }}>
-                <div className="strong clip-title">{title(clip)}</div>
+                <div className="strong clip-title" dir={textDirection(clip.text)}>{title(clip)}</div>
                 <div className="row" style={{ gap: 8, marginTop: 3 }}>
                   {clip.composed && <ComposedMark />}
                   <span className="small" style={{ color: stateColor(clip) }}>{stateText(clip)}</span>
@@ -568,7 +568,7 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
         <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
           <PlayButton playing={playing} onClick={() => model.playEditor()} testId="ClipDetailPlay" top />
           <div className="grow">
-            <div className="clip-editor-title" data-testid="ClipDetailTitle">{title(clip)}</div>
+            <div className="clip-editor-title" data-testid="ClipDetailTitle" dir={textDirection(clip.text)}>{title(clip)}</div>
             {under(clip) && <div className={'small' + (underMuted(clip) ? ' muted' : ' secondary')} style={{ marginTop: 2, fontSize: 13 }}>{under(clip)}</div>}
             <div className="small muted" style={{ marginTop: 4 }} data-testid="ClipDetailMeta">{meta(clip)}</div>
           </div>

@@ -18,8 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "docs" / "crossvoice-clipper" / "reports" / "s2-category-definitions" / "builtin-templates.draft.json"
 TARGET = ROOT / "src" / "CrossVoiceClipper.Engine" / "Infrastructure" / "Categories" / "builtin-templates.json"
 
-# Version of each built-in template in this Clipper release.
-VERSIONS = {"game-communication": 1, "squire-boy": 1}
+# Version of each built-in template in this Clipper release. 2 (I2): the texts in every language Clipper ships, shown on screen.
+VERSIONS = {"game-communication": 2, "squire-boy": 2}
+
+# Spanish and English first, as they were; the others in the source's order (CrossVoice Overlay's).
+FIRST = ("es", "en")
 
 
 def main():
@@ -41,7 +44,7 @@ def main():
                         "examples": c["examples"][lang],
                         "exclude": c["exclude"][lang],
                     }
-                    for lang in ("es", "en")
+                    for lang in FIRST + tuple(l for l in c["definition"] if l not in FIRST)
                 },
             })
         templates.append({
@@ -52,7 +55,7 @@ def main():
         })
     out = {"schemaVersion": 1, "templates": templates}
     TARGET.parent.mkdir(parents=True, exist_ok=True)
-    TARGET.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    TARGET.write_bytes((json.dumps(out, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     print(f"{TARGET.relative_to(ROOT)}: " + ", ".join(f"{t['name']} v{t['version']} ({len(t['categories'])})" for t in templates))
 
 

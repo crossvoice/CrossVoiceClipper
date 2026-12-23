@@ -594,7 +594,8 @@ public sealed class AssistantTurn : ObservableObject
     {
         _owner = owner;
         _dto = dto;
-        Words = new AssistantWords(dto.Language);
+        // I4: an answer in a language Clipper has no catalog for has its buttons and cards in Clipper's language.
+        Words = new AssistantWords(Languages.IsSupported(dto.Language) ? dto.Language : Loc.Instance.Language);
         _seen = JsonSerializer.Serialize(dto, HostClient.Json);
         if (dto.State == AssistantTurnState.Loading) _loadingSince = Environment.TickCount64;
         RetryCommand = new RelayCommand(() => _ = _owner.SendAsync(_dto.Question, _dto), () => !_owner.IsBusy);

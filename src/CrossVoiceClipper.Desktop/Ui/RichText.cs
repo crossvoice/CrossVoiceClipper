@@ -32,5 +32,7 @@ public static class RichText
             if (piece.Bold) run.FontWeight = FontWeights.SemiBold;
             block.Inlines.Add(run);
         }
+        // I3: an answer reads in its own direction, by its words, not by the category names in it.
+        ContentDirection.Follow(block, string.Concat((e.NewValue as IReadOnlyList<TextPiece> ?? []).Where(p => !p.Code).Select(p => p.Text)));
     }
 }

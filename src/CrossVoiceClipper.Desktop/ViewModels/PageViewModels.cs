@@ -12,16 +12,59 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
-/// <summary>A language choice with its native name and flag, as in Overlay's selector.</summary>
-public sealed class LanguageOption(string code, string name, string flag)
+/// <summary>A language choice as Overlay's selector shows it (229 A, D2xx-languages-screens): its flag, its own name and, in grey, its name in the
+/// interface's language; the search finds it by any of those, by its English name or by its code, without case or accents.</summary>
+public sealed class LanguageOption : System.ComponentModel.INotifyPropertyChanged
 {
-    public static readonly IReadOnlyList<LanguageOption> All = [new("es", "Español", "es"), new("en", "English", "gb")];
+    /// <summary>The languages Clipper ships, in Overlay's order.</summary>
+    public static readonly IReadOnlyList<LanguageOption> All =
+        [.. Languages.Roster.Where(l => Languages.IsSupported(l.Code)).Select(l => new LanguageOption(l))];
 
-    public string Code { get; } = code;
-    public string Name { get; } = name;
-    public string Flag { get; } = flag;
+    readonly Languages.Definition _definition;
+
+    LanguageOption(Languages.Definition definition)
+    {
+        _definition = definition;
+        // The grey name and the tick follow the interface's language.
+        Loc.Instance.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(Loc.Language)) return;
+            PropertyChanged?.Invoke(this, new(nameof(Here)));
+            PropertyChanged?.Invoke(this, new(nameof(IsCurrent)));
+        };
+    }
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    public string Code => _definition.Code;
+    public string Name => _definition.NativeName;
+    public string Flag => _definition.Flag;
+    /// <summary>A language a model translated says so under the selector (D2xx-translations).</summary>
+    public bool Translated => _definition.Translated;
+
+    /// <summary>Its name in the interface's language, empty when it reads as its own name («Español» in Spanish).</summary>
+    public string Here => Loc.Text("Settings.Language.Name." + Code) is var here && Fold(here) != Fold(Name) ? here : "";
+
+    public bool IsCurrent => Code == Loc.Instance.Language;
+
     public ImageSource FlagImage => _image ??= LoadFlag(Flag);
     ImageSource? _image;
+
+    public bool Matches(string query)
+    {
+        var wanted = Fold(query);
+        return wanted.Length == 0 || new[] { Name, Loc.Text("Settings.Language.Name." + Code), Loc.TextIn("Settings.Language.Name." + Code, Languages.English), Code }
+            .Any(n => Fold(n).Contains(wanted, StringComparison.Ordinal));
+    }
+
+    /// <summary>Lower case without accents: «Português» and «portugues» are the same search.</summary>
+    static string Fold(string text)
+    {
+        var s = new System.Text.StringBuilder(text.Length);
+        foreach (var c in text.Normalize(System.Text.NormalizationForm.FormD))
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) s.Append(char.ToLowerInvariant(c));
+        return s.ToString().Normalize(System.Text.NormalizationForm.FormC).Trim();
+    }
 
     static ImageSource LoadFlag(string flag)
     {

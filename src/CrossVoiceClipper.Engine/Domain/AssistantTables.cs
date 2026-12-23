@@ -100,10 +100,11 @@ Functions: says(text, 'words') is 1 when the text has those whole words, whateve
     const string SpanishWords = "\n\nClipper's words in Spanish: doubtful = dudoso, published = publicado, rejected = rechazado, source = fuente, file = archivo, character = personaje, voice sample = muestra de voz, template = plantilla, category = categoría, Library = Biblioteca. Names of files, characters and categories stay as they are.";
 
     /// <summary>The instructions: how it works and answers, what an answer may say, Clipper's words in Spanish, the tables once, and the first facts.</summary>
-    public static string Instructions(string language, string facts) =>
-        SystemText + "\n\n" + RulesText + (language == Languages.Spanish ? SpanishWords : "") + "\n\n" + SchemaText + "\n\n" + facts;
+    /// <param name="words">I4: Clipper's words in another language than Spanish and English, from its catalog.</param>
+    public static string Instructions(string language, string facts, string? words = null) =>
+        SystemText + "\n\n" + RulesText + (language == Languages.Spanish ? SpanishWords : words is { Length: > 0 } ? "\n\n" + words + "." : "") + "\n\n" + SchemaText + "\n\n" + facts;
 
-    public static string Asking(string question, string language) => $"{question}\n\n(ANSWER IN {(language == Languages.Spanish ? "SPANISH (español, de tú)" : "ENGLISH")}.)";
+    public static string Asking(string question, string language) => $"{question}\n\n(ANSWER IN {AssistantTongue.AnswerIn(language)}.)";
 
     /// <summary>The last step's message, when its tools are taken away.</summary>
     public const string Last = "(No more looking: answer now with what you found, and say what you could not find.)";

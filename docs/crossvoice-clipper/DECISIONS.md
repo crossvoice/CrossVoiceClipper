@@ -3527,3 +3527,120 @@ From the [mockups](../design/vertical-window-20261223/README.md) (choices 1 to 4
 Alternatives considered: 240 B alone; 240 C, side by side with the list in two lines; 241 B, the assistant below the page; 241 C, a bar on
 top with a menu; 244 A, the arrangement by the window only; 244 C, dragging a panel by its handle; 245 A, the buttons at the end; 245 C, two
 columns, nothing stretched.
+
+## D2xx-languages · 2026-12-22 · Clipper in Overlay's 30 languages, in five slices
+
+I want Clipper in the languages CrossVoice Overlay ships, the assistant's answers included. From the [audit](reports/LANGUAGES-AUDIT-20261222.md)
+(§10, choices 1, 9 and 12):
+
+- **All of Overlay's 30**, so 28 new ones: French, German, Italian, Portuguese of Brazil and of Portugal, Dutch, Polish, Czech, Slovak,
+  Hungarian, Romanian, Swedish, Danish, Norwegian Bokmål, Finnish, Greek, Ukrainian, Japanese, Korean, simplified and traditional Chinese,
+  Hindi, Thai, Vietnamese, Indonesian, Turkish, Arabic and Russian. The same list as Overlay's `languages.json`, with its codes, native
+  names and flags. This goes further than D10, which kept the first version in Spanish and English.
+- **Five slices** (audit §9): I1 the foundation with one pilot language; I2 the other left-to-right languages; I3 right to left, for
+  Arabic; I4 the assistant and the clips' translations in the other languages; I5, only if I want it later, the guide in a first group.
+- **Arabic waits for its own slice,** with its mockups, and is not offered before it.
+- **The order:** I1 starts now, while I try the whole assistant's candidate, since it does not touch the assistant; I4 comes after that
+  candidate is right to me (D263), since it changes the same files and M8's first request.
+
+Alternatives considered: a first group of languages; Arabic left out; every slice after the assistant's candidate.
+
+## D2xx-translations · 2026-12-22 · How the other 28 languages are translated, checked and disclosed
+
+From the audit (§5, choices 2, 3 and 10):
+
+- **Translated during development by a large language model, outside Clipper,** from the English, the Spanish and a context per key, with
+  Overlay's record per entry (source and translation hashes) and its statuses: each entry checked for meaning when it is written
+  (`ai-reviewed`), a separate read of warnings, deletions, limits, permissions and privacy texts (`context-reviewed`), `native-reviewed`
+  only with a name and a date. Overlay's translations of the words both products share are the term sheet. Nothing of it runs on my
+  graphics card. Spanish and English stay hand-written.
+- **The checks are automatic, in the suite:** the same keys, placeholders, plural forms, protected names and units in every catalog, no
+  undisclosed English, no letter outside the language's script, and every screen drawn in every language for cut text.
+- **New texts reach the other 28 before each release.** A slice adds its texts in Spanish and English, as today; the other catalogs show
+  English for them and the catalog check lists them as stale until the release's batch. A release does not ship a language as complete
+  with anything missing.
+- **In the program,** a missing key in one of the 28 shows the English and is counted in Diagnostics; under the language selector, one line
+  in that language says that its translation was made by a language model and has not been read by a native speaker.
+- **Fonts:** Windows' and the system's own fonts for the scripts Noto Sans lacks, with each window's language set; the Kubuntu PC is checked
+  in I1. Bundling a font is a download, decided apart if that check finds a gap.
+
+Alternatives considered: Clipper's own local model as the translator; native speakers; every slice translating its texts into the 28.
+
+## D2xx-languages-assistant · 2026-12-22 · The guide and the assistant in other languages
+
+From the audit (§6, §7, choices 4 to 8 and 11), for I4:
+
+- **The guide stays in Spanish and English,** and the assistant answers from it in any language, naming buttons and pages as the screen
+  does, through the catalogs. D264 keeps holding for the two languages.
+- **Clipper tells a message's language by its own tables:** the script first, then each language's letters and everyday words, the
+  interface's language for what a line cannot tell (Brazil or Portugal, Danish or Norwegian, Czech or Slovak).
+- **Changing the language by asking takes all 30.** That value is in the grammar every first request shares, so M8 is measured again with
+  both models, Spanish and English included, as the other languages need anyway. The instructions and answer lines of Spanish and English
+  keep their bytes.
+- **The sentence check in the other languages** keeps its figure rule, its script rule made per language, and the model's own check that
+  can only take words out, as M7.3's; it is measured, not written as claim patterns per language.
+- **A language whose measurement does not meet its bars** is answered in English with a line that says so, until it does; this is decided
+  per language and per model.
+- **The clips are translated into any interface language,** with each language named in the prompt and Whisper's codes compared by their
+  base language; a sample per language measures it.
+
+Alternatives considered: the guide translated whole, or in a first group now; a downloaded language-identification model; the model deciding
+the language; changing the language by asking only in Spanish and English; claim patterns per language; answering anyway marked unmeasured;
+clips translated only into Spanish and English.
+
+**2026-12-23:** I chose to write I4's code ahead, on I1's tree, without measuring it (Technical Architecture §45). Before its measurements, the
+assistant answers in Spanish, in English, in the language chosen for Clipper and in any of the 30 I ask for in the chat, which the conversation keeps;
+this replaces, until then, answering an unmeasured language in English. A message written in another language without asking for it gets an English
+answer and a line that says how to have its own. One of the 30 without a catalog of Clipper's is answered in, with its buttons and cards in Clipper's
+language. The action that changes the language takes the languages Clipper ships, so it reaches the 30 as their catalogs come; the register in each
+answer line is the glossary's, and a language gets its own with its catalog.
+
+## D2xx-languages-exports · 2026-12-22 · Export names in other scripts, and a clip's translation after a language change
+
+From the audit (§3.4, choices 13 and 14), for I2:
+
+- **Export file names keep the letters of the name's own script** when it is not Latin, so a character named in Japanese or Russian is not
+  exported as «Character»; Latin names are written as D119 says. This amends D119 for those scripts.
+- **One translation per clip,** translated again after a language change, as today: a real user rarely changes language, and the project's
+  schema does not change.
+
+Alternatives considered: a transliteration; the clip's number alone; one translation kept per language.
+
+## D2xx-languages-screens · 2026-12-23 · I1's screens: Overlay's list with a search (229 A, 230 A)
+
+From the [mockups](../design/i1-languages-20261222/README.md):
+
+- **229 A: Overlay's list with a search,** in Ajustes: the field shows the flag and the language's own name; it opens a list of the 30 in
+  Overlay's order with a search box on top that takes the keys at once; each row has its flag, its own name and, in grey, its name in the
+  interface's language; typing filters by the name in its language, in the interface's, in English and by its code.
+- **230 A: the same list in the first start's step 1,** set to Windows' or the browser's language.
+- **231, as drawn:** the line under the selector for a language a model translated, in that language; where the first start's language
+  comes from; a text not translated yet shown in English and counted in Diagnostics.
+- **The behaviour points of the mockups' README stand as written:** a change applies at once; Overlay's order; the search ignores case and
+  accents; the keyboard; no «Automático».
+- **The pilot language of I1 is German,** the one with the longest words, so the layout checks find the most.
+
+Alternatives considered: 229 B, a window with every language at once; 229 C, the list in two groups by how each language was made; 230 B, a
+page of its own before step 1; French as the pilot.
+
+## D2xx-languages-i2 · 2026-12-23 · I2's and I3's choices of detail: the installer, the Linux scripts, the templates, units and right to left
+
+What I settled while writing I2 and I3 (Technical Architecture §46 and §47), within D2xx-languages and D2xx-translations:
+
+- **The installer in every language Inno Setup can show:** its own messages where Inno Setup ships them, and for the seven it lacks (Greek,
+  Hindi, both Chinese, Vietnamese, Indonesian, Romanian) a messages file of mine, translated from its `Default.isl` as the catalogs are. One
+  file, `installer-texts.json`, holds every language's texts of the installer, the uninstall window and the Linux scripts, and a script writes
+  what each of them reads, so a language is added in one place.
+- **The Linux scripts read their lines from `messages.txt`,** with the system's locale resolved as Clipper resolves it and English for a line a
+  language lacks; English and Spanish stay written in the scripts, so a copy without the file still speaks them.
+- **The built-in templates go to version 2** with every language's texts, so a template not edited takes them on its own and an edited one
+  offers them (D21, D70); the classification keeps reading the English.
+- **Time units are written as each language abbreviates them** («мин», «分», «δευτ.»); the technical units (GB, dB, LUFS, kHz, %) stay as they
+  are. The singular of a language whose «one» covers other numbers writes the number.
+- **Right to left as Overlay does it:** the whole window mirrored by its language, and what runs in time or is a picture (waveforms, a
+  moment's video, covers, the gauge) kept left to right, as audio editors do. Digits are always European ones, as Overlay draws its values, and
+  a text someone wrote (a question, an answer, a clip's words) takes the direction most of its letters are written in.
+- **Arabic without mockups of its own:** I looked at its screens drawn off screen instead (`tools/ui-render`), against Overlay's mirrored layout.
+
+Alternatives considered: the installer in Inno Setup's languages only; the Linux scripts with every language written inside; the templates'
+new languages without a new version; English time units everywhere; mirroring the waveforms too.

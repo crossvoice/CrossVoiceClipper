@@ -2,7 +2,7 @@
 // chosen through the folder browser (121 A). N1 (D208): step 3 shows the templates (132 B) and ends on Categories with the chosen one
 // and its welcome strip (131 A), which leads to the first project with that template (133 A).
 import { expect, test } from '@playwright/test';
-import { shot, startClipper } from './clipper';
+import { chooseLanguage, shot, startClipper } from './clipper';
 
 for (const language of ['es', 'en'] as const) {
   test.describe(`first start (${language})`, () => {
@@ -13,7 +13,7 @@ for (const language of ['es', 'en'] as const) {
       try {
         await page.goto(clipper.launch);
         await expect(page.getByTestId('FirstStart')).toBeVisible();
-        await expect(page.getByTestId('FirstStartLanguage')).toHaveValue(language);
+        await expect(page.getByTestId('FirstStartLanguage')).toHaveAttribute('data-value', language);
         await expect(page.getByTestId('NavProjects')).toBeDisabled();
         const library = page.getByTestId('FirstStartLibrary');
         await expect(library).toHaveValue(new RegExp(`CrossVoice Clipper[\\\\/]${language === 'es' ? 'Biblioteca' : 'Library'}$`));
@@ -21,9 +21,9 @@ for (const language of ['es', 'en'] as const) {
         await shot(page, `11A-first-start-${language}`);
         // The other language applies at once, and the untouched folder follows it.
         const other = language === 'es' ? 'en' : 'es';
-        await page.getByTestId('FirstStartLanguage').selectOption(other);
+        await chooseLanguage(page, 'FirstStartLanguage', other);
         await expect(library).toHaveValue(new RegExp(`CrossVoice Clipper[\\\\/]${other === 'es' ? 'Biblioteca' : 'Library'}$`));
-        await page.getByTestId('FirstStartLanguage').selectOption(language);
+        await chooseLanguage(page, 'FirstStartLanguage', language);
 
         await page.getByTestId('FirstStartPick').click();
         const browser = page.getByTestId('FolderBrowser');

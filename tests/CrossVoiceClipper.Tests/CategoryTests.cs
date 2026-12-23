@@ -54,10 +54,12 @@ static class CategoryTests
     static string Def(CategoryDto category) => TemplateContent.TextFor(category, Languages.Spanish).Definition;
 
     /// <summary>The built-in template <paramref name="id"/> as a later Clipper would ship it: its
-    /// first category redefined, at <paramref name="version"/>.</summary>
+    /// first category redefined, at <paramref name="version"/> counted from this Clipper's (2 is the next one,
+    /// 3 the one after: I2 raised the shipped versions to 2).</summary>
     internal static BuiltInTemplate Bumped(string id, int version)
     {
         var builtIn = BuiltInTemplates.All.Single(b => b.Id == id);
+        var actual = Shipped(id) + version - 1;
         var categories = builtIn.Categories.ToList();
         categories[0] = categories[0] with
         {
@@ -67,8 +69,11 @@ static class CategoryTests
                 [Languages.English] = new("Definition " + version, ["one", "two", "three"], "Nothing else."),
             },
         };
-        return builtIn with { Version = version, Categories = categories };
+        return builtIn with { Version = actual, Categories = categories };
     }
+
+    /// <summary>The version of a built-in template this Clipper ships.</summary>
+    internal static int Shipped(string id) => BuiltInTemplates.All.Single(b => b.Id == id).Version;
 
     static BuiltInTemplate Unchanged(string id) => BuiltInTemplates.All.Single(b => b.Id == id);
 
@@ -187,13 +192,13 @@ static class CategoryTests
             Assert.True(game.Summary.BuiltInUpdate is null, "unedited: applied on its own");
             Assert.Equal("Definición 2", Def(game.Categories[0]), "with the new content");
             var squire = w.Engine.GetTemplate(SquireBoy);
-            Assert.Equal(2, squire.Summary.BuiltInUpdate, "edited: waits for the user's choice");
+            Assert.Equal(Bumped(SquireBoy, 2).Version, squire.Summary.BuiltInUpdate, "edited: waits for the user's choice");
             Assert.True(squire.Categories.Any(c => c.Name == "Scav"), "the user's categories stay");
             Assert.Equal(1, Count(w.Engine, EventCodes.BuiltInTemplateUpdateAvailable), "recorded once");
             var applied = Count(w.Engine, EventCodes.BuiltInTemplateUpdated);
 
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 2));
-            Assert.Equal(2, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "still waiting after a restart");
+            Assert.Equal(Bumped(SquireBoy, 2).Version, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "still waiting after a restart");
             Assert.Equal(applied, Count(w.Engine, EventCodes.BuiltInTemplateUpdated), "the same Clipper version is not applied twice");
             Assert.Equal(1, Count(w.Engine, EventCodes.BuiltInTemplateUpdateAvailable), "not recorded again");
 
@@ -214,7 +219,7 @@ static class CategoryTests
             var yes = third.Categories[0].Id;
             w.Engine.UpdateCategory(SquireBoy, yes, new CategoryUpdateRequest(Definition: "La mía.", Language: Languages.Spanish));
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 4));
-            Assert.Equal(4, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "an edit makes it wait");
+            Assert.Equal(Bumped(SquireBoy, 4).Version, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "an edit makes it wait");
             var kept = w.Engine.KeepBuiltInEdits(SquireBoy);
             Assert.True(kept.Summary.BuiltInUpdate is null, "kept");
             Assert.Equal("La mía.", Def(kept.Categories[0]), "the user's text");
@@ -222,7 +227,7 @@ static class CategoryTests
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 4));
             Assert.Equal(null, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "the same Clipper version does not ask again");
             w.Engine = w.NewWith(Bumped(GameCommunication, 2), Bumped(SquireBoy, 5));
-            Assert.Equal(5, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "a later one asks again");
+            Assert.Equal(Bumped(SquireBoy, 5).Version, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "a later one asks again");
             var nothing = w.Engine.AcceptBuiltInUpdate(GameCommunication);
             Assert.True(nothing.Summary.BuiltInUpdate is null && Def(nothing.Categories[0]) == "Definición 2", "accepting with nothing pending changes nothing");
         });
@@ -242,10 +247,10 @@ static class CategoryTests
             // Clipper cannot tell, and the user still chooses.
             scav = w.Engine.AddCategory(SquireBoy, new CategoryAddRequest("Scav", null)).CategoryId;
             w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 3));
-            Assert.Equal(3, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "waiting for version 3");
+            Assert.Equal(Bumped(SquireBoy, 3).Version, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "waiting for version 3");
             w.Engine.RemoveCategory(SquireBoy, scav);
             w.Engine = w.NewWith(Unchanged(GameCommunication), Bumped(SquireBoy, 3));
-            Assert.Equal(3, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "still the user's choice after a restart");
+            Assert.Equal(Bumped(SquireBoy, 3).Version, w.Engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "still the user's choice after a restart");
             var applied = w.Engine.AcceptBuiltInUpdate(SquireBoy);
             Assert.True(applied.Summary.BuiltInUpdate is null && Def(applied.Categories[0]) == "Definición 3", "taken when the user chooses it");
             Assert.True(!new AppStore(w.Data).GetTemplate(SquireBoy)!.BuiltInEdited, "and unedited from then on");
@@ -258,16 +263,16 @@ static class CategoryTests
             using (var connection = new AppStore(w.Data).OpenForTests())
                 SqliteStore.Execute(connection, "CREATE TRIGGER refuse_state BEFORE UPDATE OF builtin_version ON templates BEGIN SELECT RAISE(ABORT, 'refused'); END;");
             var failed = false;
-            try { new AppStore(w.Data).ApplyBuiltIn(SquireBoy, Bumped(SquireBoy, 2).Categories, 2, w.Time.GetUtcNow()); }
+            try { new AppStore(w.Data).ApplyBuiltIn(SquireBoy, Bumped(SquireBoy, 2).Categories, Bumped(SquireBoy, 2).Version, w.Time.GetUtcNow()); }
             catch (ClipperException) { failed = true; }
             Assert.True(failed, "the write fails");
             var row = new AppStore(w.Data).GetTemplate(SquireBoy)!;
-            Assert.True(row is { BuiltInVersion: 1, BuiltInPending: null, BuiltInEdited: false } && Def(row.Categories[0]) != "Definición 2", "categories and state unchanged");
+            Assert.True(row.BuiltInVersion == Shipped(SquireBoy) && row is { BuiltInPending: null, BuiltInEdited: false } && Def(row.Categories[0]) != "Definición 2", "categories and state unchanged");
             using (var connection = new AppStore(w.Data).OpenForTests())
                 SqliteStore.Execute(connection, "DROP TRIGGER refuse_state;");
-            new AppStore(w.Data).ApplyBuiltIn(SquireBoy, Bumped(SquireBoy, 2).Categories, 2, w.Time.GetUtcNow());
+            new AppStore(w.Data).ApplyBuiltIn(SquireBoy, Bumped(SquireBoy, 2).Categories, Bumped(SquireBoy, 2).Version, w.Time.GetUtcNow());
             var written = new AppStore(w.Data).GetTemplate(SquireBoy)!;
-            Assert.True(written.BuiltInVersion == 2 && Def(written.Categories[0]) == "Definición 2", "written whole once allowed");
+            Assert.True(written.BuiltInVersion == Shipped(SquireBoy) + 1 && Def(written.Categories[0]) == "Definición 2", "written whole once allowed");
         });
 
         t.Add("templates: a group alone is not a change (D74)", () =>
@@ -288,6 +293,9 @@ static class CategoryTests
             {
                 ["game-communication@1"] = "310B4CE6499E9D16E6F866C0EC0F0720FD5793C75E1547CA01BE36F4B168B6F2",
                 ["squire-boy@1"] = "6C048F06A413C03184F9AB161A14FC5E8641705C5536B586BC31F97F83386EC3",
+                // I2: every one of the 30 languages.
+                ["game-communication@2"] = "168E71234C2D4C1425B4000ED6FD56645EB239C2FC4180B13341322A8DA3F9EC",
+                ["squire-boy@2"] = "20B157C19CD92A042C1B027EC1D41D6655B438EC2178CB8F09CD654F7BF202D2",
             };
             foreach (var b in BuiltInTemplates.All)
             {
@@ -381,7 +389,7 @@ static class CategoryTests
             Assert.True(new AppStore(data).GetTemplate(SquireBoy)!.BuiltInEdited, "a draft is an edit");
             Assert.Equal(28, engine.GetTemplate(SquireBoy).Categories.Count, "and its content is the template's");
             engine = new ClipperEngine(new EngineOptions { DataDirectory = data, Time = w.Time, RecycleBin = w.Bin, BuiltInTemplates = [Bumped(GameCommunication, 2), Bumped(SquireBoy, 2)] });
-            Assert.Equal(2, engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "an edited one waits for the user");
+            Assert.Equal(Bumped(SquireBoy, 2).Version, engine.GetTemplate(SquireBoy).Summary.BuiltInUpdate, "an edited one waits for the user");
         });
 
         t.Add("suggestions: the prototype's 50 suggestions, bilingual and valid (D73)", () =>
@@ -823,7 +831,7 @@ static class CategoryTests
             await WithHost([Unchanged(GameCommunication), Bumped(SquireBoy, 2)], async client =>
             {
                 var waiting = (await client.TemplatesAsync()).Single(x => x.Id == SquireBoy);
-                Assert.Equal(2, waiting.BuiltInUpdate, "waiting through the Host");
+                Assert.Equal(Bumped(SquireBoy, 2).Version, waiting.BuiltInUpdate, "waiting through the Host");
                 var accepted = await client.AcceptBuiltInUpdateAsync(SquireBoy);
                 Assert.True(accepted.Summary.BuiltInUpdate is null, "Clipper's version taken");
                 Assert.True(accepted.Categories.All(c => c.Name != "Scav"), "Clipper's categories");

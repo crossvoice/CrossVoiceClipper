@@ -18,6 +18,8 @@
     <EmbeddedResource Include="Infrastructure\Categories\builtin-templates.json" LogicalName="CrossVoiceClipper.Engine.builtin-templates.json" />
     <!-- The prototype's category suggestions, in Spanish and English (D73). -->
     <EmbeddedResource Include="Infrastructure\Categories\category-suggestions.json" LogicalName="CrossVoiceClipper.Engine.category-suggestions.json" />
+    <!-- I2: what the assistant reads by its words in the languages other than Spanish, English and German. -->
+    <EmbeddedResource Include="Domain\assistant-languages.json" LogicalName="CrossVoiceClipper.Engine.assistant-languages.json" />
     <!-- yt-dlp's release signing key (D77), from its repository's public.key; see YtDlpUpdater. -->
     <EmbeddedResource Include="Infrastructure\Media\yt-dlp-public.key" LogicalName="CrossVoiceClipper.Engine.yt-dlp-public.key" />
     <!-- S11.1 (D175, D176): Clipper's license, its NOTICE, the third-party list and the full texts Clipper ships. -->
@@ -30,8 +32,9 @@
     <!-- M7.1 (D262): the user's guide as its wiki has it, so the assistant answers from the installed version's, and the clients' catalogs, which say what
          the buttons and the pages are called. -->
     <EmbeddedResource Include="..\..\docs\wiki\*.md" Exclude="..\..\docs\wiki\README.md" LogicalName="CrossVoiceClipper.Engine.guide.%(Filename).md" />
-    <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Localization\Strings.es.resx" LogicalName="CrossVoiceClipper.Engine.strings.es.xml" Type="Non-Resx" WithCulture="false" />
-    <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Localization\Strings.resx" LogicalName="CrossVoiceClipper.Engine.strings.en.xml" Type="Non-Resx" WithCulture="false" />
+    <!-- I4: every language's catalog by its code (Strings.de.resx is CrossVoiceClipper.Engine.Strings.de.xml), English as Strings.en.xml. -->
+    <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Localization\Strings.*.resx" LogicalName="CrossVoiceClipper.Engine.%(Filename).xml" Type="Non-Resx" WithCulture="false" />
+    <EmbeddedResource Include="..\CrossVoiceClipper.Desktop\Localization\Strings.resx" LogicalName="CrossVoiceClipper.Engine.Strings.en.xml" Type="Non-Resx" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CrossVoiceClipper.Tests" />

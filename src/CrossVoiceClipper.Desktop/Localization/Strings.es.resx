@@ -168,6 +168,39 @@ Tus clips.</value></data>
   <data name="Settings.Group.Help" xml:space="preserve"><value>AYUDA</value></data>
   <data name="Settings.Language.Title" xml:space="preserve"><value>Idioma</value></data>
   <data name="Settings.Language.Text" xml:space="preserve"><value>El de la interfaz y el de la traducción de los clips.</value></data>
+  <data name="Settings.Language.Search" xml:space="preserve"><value>Buscar un idioma</value></data>
+  <data name="Settings.Language.NoResults" xml:space="preserve"><value>Ningún idioma con ese nombre.</value></data>
+  <data name="Settings.Language.Translated" xml:space="preserve"><value>Traducción hecha por un modelo de lenguaje, aún sin revisar por hablantes nativos.</value></data>
+  <data name="Settings.Language.Name.en" xml:space="preserve"><value>Inglés</value></data>
+  <data name="Settings.Language.Name.es" xml:space="preserve"><value>Español</value></data>
+  <data name="Settings.Language.Name.fr" xml:space="preserve"><value>Francés</value></data>
+  <data name="Settings.Language.Name.de" xml:space="preserve"><value>Alemán</value></data>
+  <data name="Settings.Language.Name.it" xml:space="preserve"><value>Italiano</value></data>
+  <data name="Settings.Language.Name.pt-BR" xml:space="preserve"><value>Portugués (Brasil)</value></data>
+  <data name="Settings.Language.Name.pt-PT" xml:space="preserve"><value>Portugués (Portugal)</value></data>
+  <data name="Settings.Language.Name.nl" xml:space="preserve"><value>Neerlandés</value></data>
+  <data name="Settings.Language.Name.pl" xml:space="preserve"><value>Polaco</value></data>
+  <data name="Settings.Language.Name.cs" xml:space="preserve"><value>Checo</value></data>
+  <data name="Settings.Language.Name.sk" xml:space="preserve"><value>Eslovaco</value></data>
+  <data name="Settings.Language.Name.hu" xml:space="preserve"><value>Húngaro</value></data>
+  <data name="Settings.Language.Name.ro" xml:space="preserve"><value>Rumano</value></data>
+  <data name="Settings.Language.Name.sv" xml:space="preserve"><value>Sueco</value></data>
+  <data name="Settings.Language.Name.da" xml:space="preserve"><value>Danés</value></data>
+  <data name="Settings.Language.Name.nb-NO" xml:space="preserve"><value>Noruego bokmål</value></data>
+  <data name="Settings.Language.Name.fi" xml:space="preserve"><value>Finés</value></data>
+  <data name="Settings.Language.Name.el" xml:space="preserve"><value>Griego</value></data>
+  <data name="Settings.Language.Name.uk" xml:space="preserve"><value>Ucraniano</value></data>
+  <data name="Settings.Language.Name.ja" xml:space="preserve"><value>Japonés</value></data>
+  <data name="Settings.Language.Name.ko" xml:space="preserve"><value>Coreano</value></data>
+  <data name="Settings.Language.Name.zh-Hans" xml:space="preserve"><value>Chino simplificado</value></data>
+  <data name="Settings.Language.Name.zh-Hant" xml:space="preserve"><value>Chino tradicional</value></data>
+  <data name="Settings.Language.Name.hi" xml:space="preserve"><value>Hindi</value></data>
+  <data name="Settings.Language.Name.th" xml:space="preserve"><value>Tailandés</value></data>
+  <data name="Settings.Language.Name.vi" xml:space="preserve"><value>Vietnamita</value></data>
+  <data name="Settings.Language.Name.id" xml:space="preserve"><value>Indonesio</value></data>
+  <data name="Settings.Language.Name.tr" xml:space="preserve"><value>Turco</value></data>
+  <data name="Settings.Language.Name.ar" xml:space="preserve"><value>Árabe</value></data>
+  <data name="Settings.Language.Name.ru" xml:space="preserve"><value>Ruso</value></data>
   <data name="Settings.Library.Title" xml:space="preserve"><value>Carpeta de la biblioteca</value></data>
   <data name="Settings.Library.Change" xml:space="preserve"><value>Cambiar…</value></data>
   <data name="Settings.Space.Title" xml:space="preserve"><value>Espacio</value></data>
@@ -393,7 +426,7 @@ Tus clips.</value></data>
   <data name="Error.host.incompatible.Title" xml:space="preserve"><value>El motor de Clipper es de otra versión</value></data>
   <data name="Error.host.incompatible.Help" xml:space="preserve"><value>Instala Clipper de nuevo para que la ventana y el motor coincidan.</value></data>
   <data name="Error.settings.language_unsupported.Title" xml:space="preserve"><value>Ese idioma no está disponible</value></data>
-  <data name="Error.settings.language_unsupported.Help" xml:space="preserve"><value>Elige español o inglés.</value></data>
+  <data name="Error.settings.language_unsupported.Help" xml:space="preserve"><value>Elige uno de los idiomas de la lista.</value></data>
   <data name="Error.settings.first_start_required.Title" xml:space="preserve"><value>Termina antes el primer inicio</value></data>
   <data name="Error.settings.first_start_required.Help" xml:space="preserve"><value>Elige el idioma y la carpeta de la biblioteca.</value></data>
   <data name="Error.library.not_configured.Title" xml:space="preserve"><value>Todavía no hay carpeta de biblioteca</value></data>
@@ -454,6 +487,7 @@ Tus clips.</value></data>
   <data name="Event.host.restarted" xml:space="preserve"><value>El motor se cerró de forma inesperada y se reinició</value></data>
   <data name="Event.settings.first_start_completed" xml:space="preserve"><value>Primer inicio completado</value></data>
   <data name="Event.settings.language_changed" xml:space="preserve"><value>Idioma cambiado</value></data>
+  <data name="Event.settings.texts_untranslated" xml:space="preserve"><value>Textos sin traducir en {language}: {count}. Se muestran en inglés.</value></data>
   <data name="Event.library.opened" xml:space="preserve"><value>Biblioteca abierta</value></data>
   <data name="Event.library.changed" xml:space="preserve"><value>Carpeta de la biblioteca cambiada</value></data>
   <data name="Event.library.moved" xml:space="preserve"><value>Biblioteca movida con {count} proyectos</value></data>
@@ -2894,6 +2928,8 @@ Tus clips.</value></data>
   <data name="Assistant.Do.Retry.Others.Other" xml:space="preserve"><value>La extracción está parada: con esto se extraen también los {count} archivos que esperaban.</value></data>
   <data name="Assistant.Say.Language" xml:space="preserve"><value>Claro, te contesto en español.</value></data>
   <data name="Assistant.Say.Language.Interface" xml:space="preserve"><value>El idioma de todo Clipper se cambia en {page}.</value></data>
+  <data name="Assistant.Say.LanguageNotYet" xml:space="preserve"><value>{language}: te contesto en ese idioma si me lo pides o si es el idioma de Clipper. De momento, en inglés.</value></data>
+  <data name="Assistant.Say.LanguageOther" xml:space="preserve"><value>{language}: claro, te contesto en ese idioma. Los botones y las tarjetas siguen en el idioma de Clipper.</value></data>
   <data name="Assistant.Empty.Example6" xml:space="preserve"><value>¿Cómo lo llevo a Overlay?</value></data>
   <data name="Assistant.Empty.Example7" xml:space="preserve"><value>¿Por dónde empiezo?</value></data>
   <data name="Assistant.State.Writing" xml:space="preserve"><value>Escribiendo…</value></data>

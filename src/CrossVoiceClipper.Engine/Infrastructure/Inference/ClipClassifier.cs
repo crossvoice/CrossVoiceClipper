@@ -322,7 +322,8 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
     public async Task<IReadOnlyDictionary<string, string>> TranslateAsync(IReadOnlyList<(string Id, string Text)> texts, string language, CancellationToken cancellation)
     {
         var result = new Dictionary<string, string>();
-        var name = language == Languages.Spanish ? "Spanish" : "English";
+        // I1: the interface's language by its English name («Spanish», «English», «German»), as the prompt was measured with the first two.
+        var name = Languages.EnglishName(language);
         for (var at = 0; at < texts.Count; at += 10)
         {
             var batch = texts.Skip(at).Take(10).ToList();

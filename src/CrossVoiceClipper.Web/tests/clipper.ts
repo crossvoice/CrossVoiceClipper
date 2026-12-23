@@ -27,7 +27,7 @@ export const testsExe = process.env.CLIPPER_TESTS_EXE
 export const webRoot = process.env.CLIPPER_WEB_ROOT ?? path.resolve(here, '..', 'dist');
 export const evidence = process.env.CLIPPER_EVIDENCE ?? path.join(repo, '.local', 'evidence', 'l2-web');
 
-export async function startClipper(scenario: Scenario, language: 'es' | 'en' = 'es'): Promise<Clipper> {
+export async function startClipper(scenario: Scenario, language: string = 'es'): Promise<Clipper> {
   // The real path: a temporary folder can be named in its short 8.3 form (C:\Users\RUNNER~1\… on GitHub's Windows runners), while
   // the Host shows and redacts the long one.
   // CLIPPER_FIXTURE_ROOT puts the check's folders under a neutral folder (the user's guide's screenshots show no path of this PC).
@@ -58,6 +58,12 @@ export async function startClipper(scenario: Scenario, language: 'es' | 'en' = '
     try { rmSync(data, { recursive: true, force: true }); } catch { /* a file still held; the temp folder is left */ }
   };
   return { ...info, data, process: child, stop };
+}
+
+/** I1 (229 A, 230 A): chooses a language in the searchable list, as a person does: opens it and clicks the language. */
+export async function chooseLanguage(page: Page, testId: string, code: string) {
+  await page.getByTestId(testId).click();
+  await page.getByTestId(`${testId}-${code}`).click();
 }
 
 /** Saves a screen of the check into the evidence folder, by name and language. With CLIPPER_SHOT_SIZE («1920x1200») the window is that

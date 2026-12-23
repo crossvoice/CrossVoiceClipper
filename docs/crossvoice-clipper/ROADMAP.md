@@ -956,3 +956,29 @@ assistant's parts (247). Built.
 **Acceptance:** the inherited suite and web checks pass; at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600, in Spanish and English, the
 slice's screens have nothing cut in either client (V1: the shell; V2: also the Library, Voces and Exportación; V3: every screen and
 dialog); I try it on my vertical monitor in the candidate.
+
+### I1–I5 · Overlay's languages
+
+Clipper in the 30 languages CrossVoice Overlay ships, the assistant's answers included (D2xx-languages), from the
+[audit](reports/LANGUAGES-AUDIT-20261222.md). Translations are made and disclosed as D2xx-translations says; the guide and the assistant follow
+D2xx-languages-assistant, the exports D2xx-languages-exports. Each slice has its candidate and is closed before the next.
+
+| Slice | Content | Depends on |
+| --- | --- | --- |
+| **I1 · The foundation and one pilot language** | The 30-language roster with its flags; the setting, the first start's choice from Windows' and the browser's preferred languages, and a searchable selector in both clients (mockups first); plural forms per language, the presentation culture without changing the thread's, the Gregorian calendar, collation and folding by script, the CSV's separator per culture; each window's language and the fonts per script, checked on the Kubuntu PC; the catalog tooling (a context per key, the record per entry, export, apply and the catalog check, web catalogs loaded per language); one Latin-script language whole as the pilot | The current tree; not the assistant's files |
+| **I2 · The other left-to-right languages** | The other 26 (all but Arabic), the installer's and the Linux scripts' texts, the built-in templates and suggestions shown in them, export names in their own scripts, layout checked per language | I1 |
+| **I3 · Right to left** | Arabic in both clients, with its mockups | I2 |
+| **I4 · The assistant and the clips** | Language detection among 30, the answer lines, Clipper's words from the catalogs, the sentence check per script, the guide answered from Spanish and English, the language action with 30 values, the clips' translation into any language; M8, the answer's language, a conversation set and the clips' translation measured per language and per model | I2; the whole assistant's candidate right to me (D263) |
+| **I5 · The guide in a first group** | Only if I choose it later | I4 |
+
+**Acceptance of each:** the inherited suite and web checks pass with the new ones; every screen drawn off screen in every language the slice adds,
+with no text cut; I try the candidate in a language I read and look at one I do not (Japanese, and a long-word language); for I4, each language's
+bars, written before its run.
+
+**Progress (2026-12-22):** the [audit](reports/LANGUAGES-AUDIT-20261222.md); I chose its preferred options (D2xx-languages, D2xx-translations,
+D2xx-languages-assistant, D2xx-languages-exports). From I1's [mockups](../design/i1-languages-20261222/README.md) I chose 229 A and
+230 A, with German as the pilot (D2xx-languages-screens); I1 is built and German translated, in candidate `i1`, to try. I4's code is written ahead
+on the same tree (Technical Architecture §45), with nothing measured: the assistant answers in the language chosen for Clipper and in any one asked
+for in the chat. **2026-12-23:** I2 and I3 are written on the same tree (§46, §47): the other 27 catalogs, Arabic's included, the built-in templates and
+suggestions, the installer and the Linux scripts in every language, and Arabic drawn right to left in both clients, without mockups of its own,
+mirrored as Overlay mirrors itself (D2xx-languages-i2). The candidate is built once, with every pending slice (I1 to I4).

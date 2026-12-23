@@ -1,6 +1,6 @@
 // L3.1: Ajustes in the browser (15 B with 35 B, the groups of D151), against a real Host with the tests' fakes.
 import { expect, test } from '@playwright/test';
-import { shot, startClipper } from './clipper';
+import { chooseLanguage, shot, startClipper } from './clipper';
 
 for (const language of ['es', 'en'] as const) {
   // S11.1 (112 A, D176): «Licencias» opens the list, «Ver texto» shows a license in the dialog, «Copiar todo» copies the notices.
@@ -103,7 +103,7 @@ test('settings: a language chosen in one tab applies in every tab', async ({ con
     await two.goto(clipper.web);
     await expect(two.getByTestId('NavSettings')).toHaveText('Ajustes');
     await one.getByTestId('NavSettings').click();
-    await one.getByTestId('SettingsLanguage').selectOption('en');
+    await chooseLanguage(one, 'SettingsLanguage', 'en');
     await expect(one.getByTestId('NavSettings')).toHaveText('Settings');
     await expect(two.getByTestId('NavSettings')).toHaveText('Settings');
   } finally {

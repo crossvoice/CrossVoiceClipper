@@ -75,9 +75,12 @@ internal static class CatalogWriter
 
     public static byte[] Csv(IReadOnlyList<CatalogEntry> entries, string interfaceLanguage)
     {
-        var spanish = interfaceLanguage == Languages.Spanish;
-        var separator = spanish ? ';' : ',';
-        var culture = spanish ? CultureInfo.GetCultureInfo("es-ES") : CultureInfo.InvariantCulture;
+        // I1: a language whose numbers take a decimal comma (Spanish, German, French…) separates the columns with «;», as its spreadsheets
+        // read them; the others with «,» and a decimal point.
+        var language = Languages.Culture(interfaceLanguage);
+        var comma = language.NumberFormat.NumberDecimalSeparator == ",";
+        var separator = comma ? ';' : ',';
+        var culture = comma ? language : CultureInfo.InvariantCulture;
         var text = new StringBuilder();
         text.Append(string.Join(separator, Columns)).Append("\r\n");
         foreach (var e in entries)

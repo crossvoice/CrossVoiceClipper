@@ -8,7 +8,7 @@ Open **Settings** in the side menu.
 
 ### Language
 
-The interface language, Spanish or English, and also the language clips are translated into. The change applies at once. Clips extracted before the change get their new translation the next time the extraction queue has nothing else to do.
+The interface language, and also the language clips are translated into. Open the list and type to find a language by its own name, by its name in the interface's language or in English; a click or Enter chooses it, and the change applies at once. Clipper has the 30 languages CrossVoice Overlay has, and in Arabic its windows read right to left. Spanish and English are written by hand; the other languages are translated by a language model and say so in a line under the list until a native speaker has read them. The assistant answers in the language chosen here too, though its answers in a language other than Spanish and English are not measured yet. Clips extracted before the change get their new translation the next time the extraction queue has nothing else to do.
 
 ### Background noise reduction
 

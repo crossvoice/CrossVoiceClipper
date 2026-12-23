@@ -14,6 +14,8 @@ public sealed class AssistantOptions
     internal IAssistantModel? Model { get; init; }
     /// <summary>What the active model may do, in place of what was measured of it (tests).</summary>
     internal string? Ability { get; init; }
+    /// <summary>I4: the assistant answers in a language Clipper ships though its measurement has not met its bars yet (tests and the measurement runs).</summary>
+    internal bool AnswerUnmeasured { get; init; }
     /// <summary>Whether the active model converses, in place of what was measured of it (tests).</summary>
     internal bool? Converses { get; init; }
     /// <summary>M6.2: the wikis Clipper may read, in place of the ones it ships with (tests: a fake wiki on this PC).</summary>
@@ -92,6 +94,11 @@ public sealed partial class ClipperEngine
     sealed class AssistantAsked(Guid? project, string? projectName, string question, string? pasted, string language, DateTimeOffset utc)
     {
         public readonly string Language = language;
+        /// <summary>I4: the language the message asked for or was written in when the answer goes in another one, since the assistant does not answer in it
+        /// yet (D2xx-languages-assistant); null when it answers in it, or when the turn before already said so.</summary>
+        public string? NotYet;
+        /// <summary>I4: the language the message asked for or was written in, before the assistant's own (<see cref="Language"/>).</summary>
+        public string? Wanted;
         /// <summary>The longer text that goes with the question (M6.1), or null.</summary>
         public readonly string? Pasted = pasted;
         public readonly int PastedLines = LinesOf(pasted);
@@ -328,6 +335,8 @@ public sealed partial class ClipperEngine
             .Select(b => b.Card is { } card ? new AssistantBlockDto(Card: CardDto(card)) : b.Draft is not null ? new AssistantBlockDto(Draft: DraftDto(draft!))
                 : b.Web is { } web ? new AssistantBlockDto(Web: WebDto(_webs[web])) : b.Block!);
         if (turn.Blocks.Count == 0 && turn is { FoundShown: true, Found: { } found } && state != AssistantTurnState.Listing) blocks = [new AssistantBlockDto(Guide: found)];
+        // I4: a language it does not answer in yet is said first, in the answer's language.
+        if (turn.NotYet is { } notYet && blocks.Any()) blocks = blocks.Prepend(new AssistantBlockDto(Text: NotYetText(notYet)));
         return new(turn.Id, turn.Project, turn.ProjectName, turn.Question, state, turn.Utc, [.. blocks], turn.ErrorReason, turn.Go, turn.Language, turn.PastedLines);
     }
 
@@ -390,9 +399,17 @@ public sealed partial class ClipperEngine
                 stop.Dispose();
                 throw AssistantRefused("busy");
             }
-            // Its own language (D262); one that does not tell («ok») follows the conversation, and the first one the interface.
-            talk.Language = AssistantTongue.Asked(question, out _) ?? talk.Language;
-            turn = new AssistantAsked(request.ProjectId, name, question, pasted, talk.Language ?? AssistantTongue.Of(question) ?? talk.Turns.LastOrDefault()?.Language ?? InterfaceLanguageNow(), _time.GetUtcNow());
+            // Its own language (D262); one that does not tell («ok») follows the conversation, and the first one the interface. I4: among the 30, answered in
+            // Spanish, English, the language chosen for Clipper and any asked for in the chat; in English with a line that says so otherwise.
+            var screen = ScreenLanguageNow();
+            talk.Language = AssistantTongue.Asked(question, out _, screen) ?? talk.Language;
+            var wanted = talk.Language ?? AssistantTongue.Of(question, screen) ?? talk.Turns.LastOrDefault()?.Wanted ?? screen;
+            var spoken = AssistantTongue.Answerable(wanted, _assistantOptions.AnswerUnmeasured, screen, asked: talk.Language is not null);
+            turn = new AssistantAsked(request.ProjectId, name, question, pasted, spoken, _time.GetUtcNow())
+            {
+                Wanted = wanted,
+                NotYet = spoken != wanted && talk.Turns.LastOrDefault()?.Wanted != wanted ? wanted : null,
+            };
             turn.Found = FoundInGuide(question, talk.Turns.LastOrDefault()?.Question, turn.Language);
             talk.Turns.Add(turn);
             if (talk.Turns.Count > AssistantTurns) talk.Turns.RemoveAt(0);
@@ -429,9 +446,9 @@ public sealed partial class ClipperEngine
         {
             // Asking again after a load that failed tries it again, as «Extraer» does (s8.1).
             _llmFailure = null;
-            if (turn.Pasted is null && AssistantTongue.Asked(turn.Question, out var only) is { } tongue && only)
+            if (turn.Pasted is null && AssistantTongue.Asked(turn.Question, out var only, ScreenLanguageNow()) is { } tongue && only)
             {
-                AnswerTongue(turn, tongue);
+                AnswerTongue(turn, turn.Language);
                 outcome = "Language";
                 return;
             }
@@ -457,7 +474,7 @@ public sealed partial class ClipperEngine
             }
             var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Asked, turn.Language, request.Browser);
             // M7.4 (D270): repeated files are told by the message's words, not by the model. An order to exclude them is Clipper's card at once, without the model.
-            var repeats = turn.Pasted is null && turn.Project is not null ? AssistantRepeatWords.Of(turn.Question, afterRepeats) : AssistantRepeatWords.Ask.None;
+            var repeats = turn.Pasted is null && turn.Project is not null ? AssistantRepeatWords.Of(turn.Question, afterRepeats, AssistantTongue.Of(turn.Question, turn.Language)) : AssistantRepeatWords.Ask.None;
             if (repeats == AssistantRepeatWords.Ask.Order)
             {
                 outcome = "Repeats";
@@ -495,7 +512,7 @@ public sealed partial class ClipperEngine
                 outcome = reply.Kind.ToString();
                 if (reply.Kind == AssistantReplyKind.Do) return;
                 // M6.2 (D272): a template's lines from a wiki, told by the message's words; the weather or a download keep their answer.
-                if (turn.Pasted is null && reply.Kind == AssistantReplyKind.Cannot && AssistantWebWords.Of(turn.Question, reply.Reason))
+                if (turn.Pasted is null && reply.Kind == AssistantReplyKind.Cannot && AssistantWebWords.Of(turn.Question, reply.Reason, AssistantTongue.Of(turn.Question, turn.Language)))
                 {
                     outcome = "Web";
                     await WebAsync(talk, turn, token).ConfigureAwait(false);
@@ -617,13 +634,30 @@ public sealed partial class ClipperEngine
 
     static AssistantPiece Say(AssistantTextDto text) => new(new AssistantBlockDto(Text: text));
 
-    string InterfaceLanguageNow() => _app.Get(AppStore.KeyLanguage) == Languages.Spanish ? Languages.Spanish : Languages.English;
+    /// <summary>I4: the language the screen is in, any Clipper ships (the pages' and buttons' names the assistant says come from it).</summary>
+    string ScreenLanguageNow() => _app.Get(AppStore.KeyLanguage) is { } saved && Languages.IsSupported(saved) ? saved : Languages.English;
+
+    /// <summary>I4: «German: I answer in it when you ask me to, or when it is Clipper's language. For now, in English.», said in the answer's language.</summary>
+    static AssistantTextDto NotYetText(string language) => Tx("Assistant.Say.LanguageNotYet", ("language", KeyOf("Settings.Language.Name." + language)));
 
     /// <summary>«¿Me hablas en español?»: Clipper says so by itself, and where the interface's own language is when it is another one.</summary>
     void AnswerTongue(AssistantAsked turn, string language)
     {
+        // I4: a language it does not answer in yet is said so, and the answer stays in English.
+        if (turn.Wanted is { } wanted && wanted != language)
+        {
+            turn.NotYet = null;
+            Finish(turn, [Say(NotYetText(wanted))], "said it does not answer in that language yet");
+            return;
+        }
+        // I4: a language Clipper has no catalog for is answered in, while its buttons and cards stay in Clipper's language.
+        if (!Languages.IsSupported(language))
+        {
+            Finish(turn, [Say(Tx("Assistant.Say.LanguageOther", ("language", KeyOf("Settings.Language.Name." + language))))], "said the answers are in that language from now on");
+            return;
+        }
         var blocks = new List<AssistantPiece> { Say(Tx("Assistant.Say.Language")) };
-        if (InterfaceLanguageNow() != language)
+        if (ScreenLanguageNow() != language)
         {
             var settings = GoTo(new AssistantPlaceDto(AssistantPages.Settings));
             blocks.Add(Say(Tx("Assistant.Say.Language.Interface", ("page", PageOf(AssistantPages.Settings)))));

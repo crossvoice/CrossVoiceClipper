@@ -143,7 +143,7 @@ internal static partial class AssistantChat
         var given = s.ToString();
         s.Append('\n');
         if (scene.Reason is { } reason && Reason(reason) is { Length: > 0 } note) s.Append("(Note for you: ").Append(note).Append(")\n");
-        s.Append("Their message: ").Append(scene.Question.Trim()).Append("\n\nANSWER IN ").Append(scene.Language == Languages.Spanish ? "SPANISH (español, de tú)" : "ENGLISH").Append('.');
+        s.Append("Their message: ").Append(scene.Question.Trim()).Append("\n\nANSWER IN ").Append(AssistantTongue.AnswerIn(scene.Language)).Append('.');
         messages.Add(new("user", s.ToString()));
         return new AssistantChatPrompt(messages, room.Answer, guide, given);
     }

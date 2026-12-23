@@ -117,6 +117,61 @@ Trying the candidate, Mordhau's voice lines came out «not found» (the model se
   `.local/evidence/m62-d283-{b,m,c}-20261223/`, `.local/evidence/m62-d283-{b,m,c,m8}-run2-20261223/`.
 - **Limits:** graded by reading each draft against its right answer, not blind; one run each; the corrections applied to the recorded addresses, not run with the model.
 
+## 2026-12-23 · I2 and I3: the other 27 catalogs, the templates in every language, and Arabic right to left
+
+**What:** Overlay's other languages (D2xx-languages, D2xx-translations, D2xx-languages-i2; Technical Architecture §46, §47), on I1's and I4's tree
+(`ad0c41d` with I1 and I4 not committed).
+
+- **The catalogs:** the 26 other left-to-right languages and Arabic, each exported by `catalog.py export-work` and translated by a language model
+  during development as German was in I1: first the labels in three batches (about 690 to 840 texts each), then the sentences in four (five for
+  Arabic) with the labels' own words for every button, page and tab they name and the labels beside them. Each batch went through the check of
+  placeholders, protected names, line breaks and script, and each entry was read again against the English and the Spanish. Per language: 2,970
+  entries where the language has one plural form (Japanese, Korean, both Chinese, Thai, Vietnamese, Indonesian), 3,115 with two (Dutch, Swedish,
+  Danish, Norwegian, Finnish, Hungarian, Turkish, Greek, Hindi), 3,260 with three (French, Italian, both Portuguese, Czech, Slovak, Romanian), 3,405
+  with four (Polish, Russian, Ukrainian) and 3,695 for Arabic's six. Labels with the same English and Spanish were made one per language (6 to 40
+  each). `validate` reports the 28 translated languages complete, every entry `ai-reviewed`. No native speaker read them.
+- **Corrections after the first pass:** the time units of six languages' first batches, written while the glossary kept «s» and «min» in Latin
+  letters (Russian 20 texts, Japanese 17, Greek 22, Vietnamese 22, Ukrainian 20, Hindi 8); the singular of French and Brazilian Portuguese, which
+  wrote «1» where their «one» form also covers 0 (74 each); a few sentences that named a button differently from the button (Italian, French,
+  Brazilian Portuguese, Vietnamese); Arabic's arrows.
+- **The templates:** both built-in templates and the 50 suggestions, 541 texts per language, in the 28 (German's included, which I1 had left in
+  English), checked the same way; their versions are 2 and their hashes pinned.
+- **On the screens:** `tools/ui-render --all-languages` drew 20 screens and dialogs in each of the 30 languages. Its `cut.txt` lists the folded
+  assistant's rotated label, in every language, names that end in «…» on purpose, and the assistant's own row as laid out while it is closed, at
+  its narrowest: there its title, the internet chip and «ask every time» do not fit in several languages, German and French among them; open at its
+  usual width they fit (Hungarian, Arabic). The real cuts were the five steps of the voice strictness, too wide for their buttons in ten languages
+  («Molto permissiva» is now «Molto blanda»); the chips got shorter words in seven («Internet: auto»). The last run shows none. I looked at Settings, Projects and the
+  open assistant in Italian, Hungarian and Arabic. Arabic first came out unmirrored, because the tool moves each view out of its window, and the
+  window carries the direction: the tool now gives its hosts the window's language and direction. Mirrored, it showed two faults of WPF's
+  bidirectional drawing, both corrected: digits drawn as Arabic-Indic after Arabic letters and as European elsewhere, and an English answer broken
+  at each number into pieces in reverse order.
+- **Checks:** the suite passes on Windows (556 passed, 7 for the other OS); the web client's 156 checks pass in Firefox, one of them
+  new: Arabic draws the page right to left with the navigation on the right, and Spanish again left to right; the installer compiles with its 28 languages (Inno Setup 6, `/O-`); the Linux scripts' functions ran with the real
+  `messages.txt` (locales resolved, German, Japanese and Finnish lines, Finnish «k» as yes).
+- **Limits:** synthetic data only; nothing run by hand in a window; the languages read by no native speaker; the installer not run in each
+  language; the Linux scripts not run on a desktop in another locale.
+
+## 2026-12-23 · I1: the German pilot catalog, and German on the screens
+
+**What:** the foundation of Overlay's languages (D2xx-languages, Technical Architecture §44) and German as the pilot (D2xx-languages-screens), on `ad0c41d`.
+
+- **The catalog:** 3,113 entries (the English catalog's 3,079 and I1's new keys), exported by `tools/localization/catalog.py export-work` and translated
+  by a language model during development in seven batches: first the 1,788 short labels (buttons, tabs, pages, states), then the 1,325 sentences with
+  the labels' German as a names sheet, so a sentence names a button as the screen does. Each batch went through a check of placeholders, protected names,
+  line breaks and script, and each entry was read again against the English and the Spanish. Across the label batches 20 identical English labels had two
+  German forms; 11 were made one («Integriert», «Erneut versuchen», «Kategorie wählen», «tolerant»…), the others differ by their place (a noun or a verb,
+  a gender). «Ctrl» is «Strg» and Overlay's «Classic» style «Klassisch», as Overlay's own German has it. `catalog.py apply` checked the whole response and
+  `validate` reports German complete: 3,113 entries, all `ai-reviewed`. No native speaker read it.
+- **On the screens:** `tools/ui-render` drew the main screens and dialogs in Spanish, English and German. `cut.txt` found no text cut only in German: the
+  three it lists in every language are the folded assistant's vertical label and two names in it. I read Ajustes and Categorías in German: the longest
+  words fit their rows, the strictness scale's five steps fit, the line under the selector wraps under the list.
+- **Checks:** the suite passes on Windows (545 passed, 7 for the other OS), with `LanguageTests`; the web client's 155 checks pass in Firefox, with
+  `languages.spec.ts`. Two first-start checks found that choosing a language left the untouched library folder in the old language: the web client's
+  language change had become asynchronous; it applies at once again when the catalog is already loaded. Four Voces checks needed the synthetic
+  `moment-video.webm`, which is made apart and is not in the repository.
+- **Limits:** a translation by a language model, not read by a native speaker; the Linux build, the Kubuntu PC's fonts and the installer are not checked;
+  nothing tried by hand in a window.
+
 ## 2026-12-22 · A saved clip back without its waveform in the Desktop's editor
 
 In the assistant's candidate (`ad0c41d`), «Guardar cambios» on a published clip I had reviewed («Actually, yeah.», 1.0 s, the clip's own view, not «Con

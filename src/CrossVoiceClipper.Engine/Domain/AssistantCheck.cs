@@ -34,6 +34,7 @@ internal sealed partial class AssistantCheck
     readonly IReadOnlyList<(string Name, Regex Changed)> _changed;
     readonly Func<string, bool> _onScreen;
     readonly Dictionary<string, string> _words;
+    readonly string _language;
 
     [GeneratedRegex(@"^(?<minutes>\d{1,2}:\d{2}):\d{2}(?:\.\d+)?$")]
     private static partial Regex Clock();
@@ -47,7 +48,10 @@ internal sealed partial class AssistantCheck
         _onScreen = onScreen;
         (given, earlier) = (Places().Replace(given, ""), Places().Replace(earlier, ""));
         _given = given + "\n" + question + "\n" + earlier;
-        _words = NumberWords[language == Languages.Spanish ? Languages.Spanish : Languages.English];
+        // I4: another language's own number words when Clipper has them; none, rather than English's, when it has not.
+        _words = NumberWords.GetValueOrDefault(language) ?? AssistantLanguages.Of(language)?.Numbers.ToDictionary()
+            ?? (language is Languages.Spanish or Languages.English || Languages.Find(language) is null ? NumberWords[Languages.English] : []);
+        _language = language;
         _names = [.. names.Where(n => n.Any(char.IsDigit)).Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(n => n.Length)];
         var known = given + "\n" + earlier;
         _changed = [.. names.Where(n => n.Length >= 6 && n.All(char.IsLetter) && char.IsUpper(n[0])).Distinct(StringComparer.Ordinal).Select(n => (n, new Regex($@"\b{n}\p{{Ll}}{{1,2}}\b", RegexOptions.CultureInvariant)))];
@@ -96,7 +100,8 @@ internal sealed partial class AssistantCheck
     public string? Wrong(string sentence)
     {
         if (Inside().IsMatch(sentence)) return AssistantWrong.Inside;
-        if (sentence.Any(c => char.IsLetter(c) && c > 0x024F && !_given.Contains(c))) return AssistantWrong.Script;
+        // I4: a letter of the answer's own script is not a slip into another one (Spanish and English have none above U+024F).
+        if (sentence.Any(c => char.IsLetter(c) && c > 0x024F && !InScript(c, _language) && !_given.Contains(c))) return AssistantWrong.Script;
         var said = AssistantLanguage.Key(sentence);
         if (Claims(sentence, said)) return AssistantWrong.Claim;
         if (!NamesRight(sentence)) return AssistantWrong.Name;
@@ -137,7 +142,8 @@ internal sealed partial class AssistantCheck
     }
 
     /// <summary>A number said in words, in either language, or null.</summary>
-    static string? InWords(string word) => NumberWords.Values.Select(d => d.GetValueOrDefault(word)).FirstOrDefault(v => v is not null);
+    // The given text is written in Spanish or English (the facts in English, the guide in either): their number words, as before I4.
+    static string? InWords(string word) => NumberWords[Languages.Spanish].GetValueOrDefault(word) ?? NumberWords[Languages.English].GetValueOrDefault(word);
 
     /// <summary>Every number of a text, in digits or in words.</summary>
     static IEnumerable<string> Numbered(string text) => Figures(text).Concat(AssistantLanguage.Key(text).Split(' ').Select(InWords).OfType<string>());
@@ -244,6 +250,26 @@ internal sealed partial class AssistantCheck
             + "treinta=30 cuarenta=40 cincuenta=50 sesenta=60 setenta=70 ochenta=80 noventa=90 cien=100 ciento=100 cientos=100s doscientos=200 trescientos=300 quinientos=500 mil=1000 miles=1000s millon=1000000 docena=12 decenas=10s mitad=half"),
         [Languages.English] = Numbers("two=2 three=3 four=4 five=5 six=6 seven=7 eight=8 nine=9 ten=10 eleven=11 twelve=12 thirteen=13 fourteen=14 fifteen=15 sixteen=16 seventeen=17 eighteen=18 nineteen=19 twenty=20 "
             + "thirty=30 forty=40 fifty=50 sixty=60 seventy=70 eighty=80 ninety=90 hundred=100 hundreds=100s thousand=1000 thousands=1000s million=1000000 dozen=12 dozens=10s half=half"),
+        // I4: each language Clipper ships, as Key leaves its words.
+        ["de"] = Numbers("zwei=2 drei=3 vier=4 funf=5 sechs=6 sieben=7 acht=8 neun=9 zehn=10 elf=11 zwolf=12 dreizehn=13 vierzehn=14 funfzehn=15 sechzehn=16 siebzehn=17 "
+            + "achtzehn=18 neunzehn=19 zwanzig=20 dreißig=30 dreissig=30 vierzig=40 funfzig=50 sechzig=60 siebzig=70 achtzig=80 neunzig=90 hundert=100 hunderte=100s "
+            + "tausend=1000 tausende=1000s million=1000000 dutzend=12 dutzende=10s halfte=half"),
+    };
+
+    /// <summary>I4: whether a letter is of a language's own script above U+024F: Vietnamese's stacked marks, Greek, Cyrillic, Arabic, Devanagari, Thai, Hangul,
+    /// kana and Han. Spanish, English and the other Latin-script languages have none there.</summary>
+    internal static bool InScript(char c, string language) => language switch
+    {
+        "vi" => c is >= '\u1E00' and <= '\u1EFF',
+        "el" => c is >= '\u0370' and <= '\u03FF' or >= '\u1F00' and <= '\u1FFF',
+        "ru" or "uk" => c is >= '\u0400' and <= '\u04FF',
+        "ar" => c is >= '\u0600' and <= '\u06FF' or >= '\u0750' and <= '\u077F' or >= '\uFB50' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFF',
+        "hi" => c is >= '\u0900' and <= '\u097F',
+        "th" => c is >= '\u0E00' and <= '\u0E7F',
+        "ko" => c is >= '\uAC00' and <= '\uD7AF' or >= '\u1100' and <= '\u11FF' or >= '\u3130' and <= '\u318F',
+        "ja" => c is >= '\u3040' and <= '\u30FF' or >= '\u3400' and <= '\u4DBF' or >= '\u4E00' and <= '\u9FFF',
+        "zh-Hans" or "zh-Hant" => c is >= '\u3400' and <= '\u4DBF' or >= '\u4E00' and <= '\u9FFF',
+        _ => false,
     };
 
     static Dictionary<string, string> Numbers(string pairs) => pairs.Split(' ').Select(p => p.Split('=')).ToDictionary(p => p[0], p => p[1]);

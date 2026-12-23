@@ -59,6 +59,9 @@ if (-not $iscc -and -not $SkipWindows) { throw 'Inno Setup 6 is not installed (w
 
 Push-Location $root
 try {
+    # I1 (D2xx-translations): a release never ships a language as complete with a text missing, stale or unchecked.
+    & python -I (Join-Path $root 'tools\localization\catalog.py') validate --release
+    if ($LASTEXITCODE -ne 0) { throw 'a language''s catalog is not complete: run tools\localization\catalog.py export-work for it' }
     New-Item -ItemType Directory -Force -Path $out | Out-Null
     if (-not $AppDir) {
         & dotnet build CrossVoiceClipper.slnx -c Release -nologo -v q "-p:Version=$Version"
@@ -127,7 +130,10 @@ try {
         Get-ChildItem -LiteralPath (Join-Path $AppDir 'inference') -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
     }
     $AppDir = (Resolve-Path -LiteralPath $AppDir).Path
-    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll')) {
+    # I1: every language's catalog beside the program (the «es», «de»… satellite folders).
+    $satellites = Get-ChildItem -LiteralPath (Join-Path $root 'src\CrossVoiceClipper.Desktop\Localization') -Filter 'Strings.*.resx' |
+        ForEach-Object { ($_.BaseName -replace '^Strings\.', '') + '\CrossVoiceClipper.Desktop.resources.dll' }
+    foreach ($required in @($satellites) + @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll')) {
         if (-not (Test-Path -LiteralPath (Join-Path $AppDir $required))) { throw "missing from the program: $required" }
     }
 

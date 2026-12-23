@@ -13,9 +13,10 @@ How it works:
 - It drives the real view models (navigation, selection, commands) and lays out the main
   window's content and the dialogs in never-shown `HwndSource`s, at 1600 × 900 logical pixels.
   The PNGs are rendered at scale 1.5.
-- Every shot is written in Spanish and English. A text that shows a catalog key («[Key]») is
-  listed in `problems.txt`. The run ends by applying the template update through the page's
-  command.
+- Every shot is written in Spanish and English, and since I1 in German too, the pilot with the
+  longest words. A text that shows a catalog key («[Key]») is listed in `problems.txt`; a one-line
+  text wider than the place it got is listed in `cut.txt` (some are cut on purpose, such as long
+  file names). The run ends by applying the template update through the page's command.
 
 Limits: tooltips, popups and the darkened window behind a dialog are not drawn, and dialogs are
 drawn without their window frame.

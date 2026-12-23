@@ -122,7 +122,7 @@ public sealed partial class ClipperEngine
                 {
                     Question = question, Defaults = defaults, Templates = templates, Projects = projects, Models = models.Llms, Page = page, Browser = browser, Draft = ToldDraft(), Seen = _projectsSeen, ModelsNow = models, Now = _time.GetUtcNow(),
                     Scene = new AssistantScene(language, null, PageName(page), [.. lines, .. common], [], [], [.. templates.Select(t => t.Name)],
-                        Few(projects.Select(p => p.Name)), [], [], [.. models.Llms.Select(l => l.Name)], []),
+                        Few(projects.Select(p => p.Name)), [], [], [.. models.Llms.Select(l => l.Name)], [], Words: SceneWords(language)),
                 }, null);
             }
             var project = Readable(Find(scanned, id));
@@ -150,7 +150,7 @@ public sealed partial class ClipperEngine
                 History = ProjectStore.ReadExportHistory(folder),
                 Scene = new AssistantScene(language, project.Record.Name, PageName(page), [], [.. voices.Select(v => v.Name)], [.. categories.Select(c => c.Name)],
                     [.. templates.Select(x => x.Name)], Few(projects.Select(p => p.Name)), Few(data.Sources.Select(s => s.Name)), Few(files.Select(f => f.Name)),
-                    [.. models.Llms.Select(l => l.Name)], [.. profiles.Select(p => p.Name)], clip),
+                    [.. models.Llms.Select(l => l.Name)], [.. profiles.Select(p => p.Name)], clip, Words: SceneWords(language)),
             };
             facts.Scene = facts.Scene with { Summary = [.. ProjectLines(facts), .. common] };
             var recognition = RecognitionFor(id, folder, data);
@@ -521,4 +521,8 @@ public sealed partial class ClipperEngine
                 return null;
         }
     }
+
+    /// <summary>I4: Clipper's words in the answer's language for the first request, from its catalog; none for Spanish and English, which keep M8's bytes.</summary>
+    static string? SceneWords(string language) =>
+        language is Languages.Spanish or Languages.English ? null : Infrastructure.Guide.ScreenNames.Current.Words(language);
 }

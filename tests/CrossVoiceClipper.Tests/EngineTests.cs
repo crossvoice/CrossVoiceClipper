@@ -89,7 +89,7 @@ static class EngineTests
             Assert.Equal(false, w.Engine.GetSettings().FirstStartCompleted, "first start before");
             Assert.Equal(false, w.Engine.GetLibrary().Configured, "library configured before");
             Assert.Fails(ErrorCodes.LibraryNotConfigured, () => w.Engine.ListProjects());
-            Assert.Fails(ErrorCodes.LanguageUnsupported, () => w.Engine.CompleteFirstStart(new FirstStartRequest("fr", w.Library)));
+            Assert.Fails(ErrorCodes.LanguageUnsupported, () => w.Engine.CompleteFirstStart(new FirstStartRequest("xx", w.Library)));
             var settings = w.Engine.CompleteFirstStart(new FirstStartRequest(Languages.English, w.Library));
             Assert.True(settings.FirstStartCompleted && settings.Language == "en", "settings saved");
             Assert.True(Directory.Exists(w.Library), "library folder created");

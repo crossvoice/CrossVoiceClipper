@@ -17,14 +17,14 @@ internal static partial class AssistantRepeatWords
         Order,
     }
 
-    // Every pattern reads the message as AssistantLanguage.Key leaves it: lower case, without accents or punctuation.
-    const string FileWord = @"(?:fuentes?|archivos?|ficheros?|videos?|capitulos?|episodios?|peliculas?|sources?|files?|episodes?|films?|movies?|chapters?)";
-    const string RepeatWord = @"(?:repetid[oa]s?|duplicad[oa]s?|repeated|duplicates?|duplicated|dupes|(?:se )?repiten?)";
-    const string Twice = @"(?:dos veces|twice)";
-    const string OtherWord = @"(?:clips?|frases?|phrases?|lineas?|lines?|compuestas?|composed|personajes?|characters?|voz|voces|voices?|categorias?|categories|category|plantillas?|templates?|palabras?|words?)";
+    // Every pattern reads the message as AssistantLanguage.Key leaves it: lower case, without accents or punctuation. I4: German's words too («doppelte Dateien»).
+    const string FileWord = @"(?:fuentes?|archivos?|ficheros?|videos?|capitulos?|episodios?|peliculas?|sources?|files?|episodes?|films?|movies?|chapters?|quellen?|dateien|datei|folgen?|filme?|kapitel)";
+    const string RepeatWord = @"(?:repetid[oa]s?|duplicad[oa]s?|repeated|duplicates?|duplicated|dupes|(?:se )?repiten?|doppelten?|doppelt|wiederholten?|dupliziert\w*)";
+    const string Twice = @"(?:dos veces|twice|zweimal)";
+    const string OtherWord = @"(?:clips?|frases?|phrases?|lineas?|lines?|compuestas?|composed|personajes?|characters?|voz|voces|voices?|categorias?|categories|category|plantillas?|templates?|palabras?|words?|satze|figuren?|stimmen?|kategorien?|vorlagen?|worter)";
 
     /// <summary>Words of repeats that say it by themselves: «¿cuáles están repetidas?», «is any video repeated?».</summary>
-    [GeneratedRegex(@"\b(?:repetid[oa]s?|duplicad[oa]s?|repeated|duplicates|duplicated|dupes|(?:se )?repiten? (?:a )?(?:otros?|otras?))\b")]
+    [GeneratedRegex(@"\b(?:repetid[oa]s?|duplicad[oa]s?|repeated|duplicates|duplicated|dupes|(?:se )?repiten? (?:a )?(?:otros?|otras?)|doppelten?|wiederholten?)\b")]
     private static partial Regex Repeat();
 
     /// <summary>A word of files next to one of repeats: «archivos repetidos», «la misma película dos veces», «repeated files», «duplicate episodes»; and «son el mismo
@@ -46,16 +46,17 @@ internal static partial class AssistantRepeatWords
     [GeneratedRegex(@"\b(?:lo que sobra|los que sobran|las que sobran|sobrantes|left over|leftovers?|the extra (?:copies|files))\b")]
     private static partial Regex LeftOver();
 
-    [GeneratedRegex(@"\b(?:excluye(?:los|las)?|excluir(?:los|las)?|excluyelos|excluyelas|deja(?:los|las|r)? fuera|dejalos fuera|sacalos del proyecto|saca(?:los)? del proyecto|exclude|leave (?:\w+ ){0,3}out|take (?:\w+ ){0,3}out of the project)\b")]
+    [GeneratedRegex(@"\b(?:excluye(?:los|las)?|excluir(?:los|las)?|excluyelos|excluyelas|deja(?:los|las|r)? fuera|dejalos fuera|sacalos del proyecto|saca(?:los)? del proyecto|exclude|leave (?:\w+ ){0,3}out|take (?:\w+ ){0,3}out of the project|schlie\w* (?:\w+ ){0,3}aus|ausschlie\w*)\b")]
     private static partial Regex Exclude();
 
     /// <summary>A question about excluding: what it does, whether to, how. «¿Puedes excluirlos?» is an order said politely; «¿puedo excluirlos?» asks.</summary>
     [GeneratedRegex(@"\b(?:que pasa si|que pasaria si|que ocurre si|si (?:los )?excluyo|deberia|debo|como (?:puedo|se|hago|excluyo)|puedo|se puede|por que|es seguro|pierdo|perderia|"
-        + @"what happens|what would happen|should i|should we|how do i|how can i|how to|can i|why|is it safe|do i lose|would i lose|if i)\b")]
+        + @"what happens|what would happen|should i|should we|how do i|how can i|how to|can i|why|is it safe|do i lose|would i lose|if i|"
+        + @"was passiert|was wurde passieren|sollte ich|wie kann ich|wie geht|kann ich|warum|ist es sicher|verliere ich|wenn ich)\b")]
     private static partial Regex Asks();
 
     /// <summary>«No los excluyas», «don't exclude them».</summary>
-    [GeneratedRegex(@"\b(?:no|nunca|don t|dont|do not|never|not) (?:\w+ ){0,2}(?:excluy\w*|exclu\w*|dej\w* fuera|leave|take)")]
+    [GeneratedRegex(@"\b(?:no|nunca|don t|dont|do not|never|not) (?:\w+ ){0,2}(?:excluy\w*|exclu\w*|dej\w* fuera|leave|take)|\b(?:schlie\w*|ausschlie\w*) (?:\w+ ){0,3}(?:nicht|nie|keine?n?)\b|\b(?:nicht|nie|keine?n?) (?:\w+ ){0,2}ausschlie\w*")]
     private static partial Regex Not();
 
     /// <summary>The words that can go with «exclúyelos» after the list without naming anything else.</summary>
@@ -63,12 +64,16 @@ internal static partial class AssistantRepeatWords
     {
         "si", "vale", "venga", "vamos", "pues", "entonces", "ya", "claro", "bueno", "y", "por", "favor", "los", "las", "todos", "todas", "esos", "esas", "estos", "estas", "del",
         "proyecto", "ahora", "hazlo", "yes", "ok", "okay", "sure", "then", "please", "them", "those", "these", "all", "of", "the", "project", "now", "go", "ahead", "and", "do", "it",
+        // I4: German's, none of them a word of Spanish or English.
+        "ja", "bitte", "dann", "alle", "sie", "jetzt", "mach", "das", "doch", "aus", "projekt", "dem",
     };
 
     /// <summary>What a message is, about repeated files. <paramref name="afterRepeats"/>: the answer before it was about them, so «exclúyelos» means them.</summary>
-    public static Ask Of(string message, bool afterRepeats = false)
+    /// <param name="language">I2: the message's language; one with its own words (<see cref="AssistantLanguages"/>) is read by them.</param>
+    public static Ask Of(string message, bool afterRepeats = false, string? language = null)
     {
         var key = AssistantLanguage.Key(message);
+        if (AssistantLanguages.Of(language) is { } words) return AssistantLanguages.Repeats(words, key, afterRepeats);
         // Repeated clips, characters or categories, and a copy of the project, are other things, unless files are said to repeat too.
         var near = Near().IsMatch(key);
         var about = near || Repeat().IsMatch(key) && !Other().IsMatch(key) && !Project().IsMatch(key);

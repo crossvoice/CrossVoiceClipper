@@ -9,7 +9,8 @@ export function fold(text: string): string {
 }
 
 export function categoryText(category: { texts: Record<string, CategoryTextDto> }): CategoryTextDto {
-  return category.texts[language()] ?? category.texts[CategoryTexts.Own] ?? Object.values(category.texts)[0] ?? { definition: '', examples: [], exclude: '' };
+  // I1: a built-in category in a language it has no text in shows its English, as the Engine's TextFor.
+  return category.texts[language()] ?? category.texts[CategoryTexts.Own] ?? category.texts['en'] ?? Object.values(category.texts)[0] ?? { definition: '', examples: [], exclude: '' };
 }
 
 /** « · sonido» or « · frase o sonido» after a chip's name (31 A, 33 B). */

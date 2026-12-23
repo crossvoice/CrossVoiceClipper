@@ -383,6 +383,21 @@ public sealed class ShellViewModel : ObservableObject
         if (Page is ProjectViewModel project) project.Voices.OnModelsProgress();
     }
 
+    readonly HashSet<string> _noted = [];
+
+    /// <summary>I1 (D2xx-translations): a language whose catalog lacks texts shows them in English, and Diagnostics says how many, once per
+    /// language while Clipper is open.</summary>
+    void NoteUntranslated()
+    {
+        var language = Loc.Instance.Language;
+        if (!_noted.Add(language) || Loc.Untranslated(language) is not (> 0 and var count)) return;
+        Host.Record(DiagnosticLevels.Info, EventCodes.TextsUntranslated, args: new Dictionary<string, string>
+        {
+            ["language"] = Languages.Find(language)?.NativeName ?? language,
+            ["count"] = count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        });
+    }
+
     public async Task InitializeAsync()
     {
         if (!Host.Available) return;
@@ -390,6 +405,8 @@ public sealed class ShellViewModel : ObservableObject
         {
             var settings = await Client.SettingsAsync();
             Loc.Instance.SetLanguage(settings.Language ?? Loc.WindowsLanguage());
+            NoteUntranslated();
+            Loc.Instance.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Loc.Language)) NoteUntranslated(); };
             // A download that resumed with the Host shows in the navigation at once.
             _ = Models.RefreshAsync();
             if (!settings.FirstStartCompleted) ShowFirstStart();

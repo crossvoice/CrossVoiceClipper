@@ -8,7 +8,7 @@ Abre **Ajustes** en el menú lateral.
 
 ### Idioma
 
-El idioma de la interfaz, español o inglés, que es también el idioma al que se traducen los clips. El cambio se aplica al momento. Los clips extraídos antes del cambio reciben su nueva traducción la próxima vez que la cola de extracción no tenga otra cosa que hacer.
+El idioma de la interfaz, que es también el idioma al que se traducen los clips. Abre la lista y escribe para encontrar un idioma por su propio nombre, por su nombre en el idioma de la interfaz o en inglés; un clic o Intro lo elige, y el cambio se aplica al momento. Clipper tiene los 30 idiomas de CrossVoice Overlay, y en árabe sus ventanas se leen de derecha a izquierda. El español y el inglés están escritos a mano; los demás idiomas los traduce un modelo de lenguaje y lo dicen en una línea bajo la lista hasta que un hablante nativo los haya leído. El asistente también te contesta en el idioma que elijas aquí, aunque sus respuestas en un idioma que no sea el español o el inglés aún no están medidas. Los clips extraídos antes del cambio reciben su nueva traducción la próxima vez que la cola de extracción no tenga otra cosa que hacer.
 
 ### Reducción de ruido de fondo
 

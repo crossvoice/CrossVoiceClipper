@@ -140,10 +140,12 @@ public static class TemplateContent
         return categories.Where(c => c.Id != id).ToList();
     }
 
-    /// <summary>The text shown in a language: that language, the user's own text, or any.</summary>
+    /// <summary>The text shown in a language: that language, the user's own text, the English one (I1: a built-in category in a language it
+    /// has no text in), or any.</summary>
     public static CategoryTextDto TextFor(CategoryDto category, string language) =>
         category.Texts.TryGetValue(language, out var text) ? text
         : category.Texts.TryGetValue(CategoryTexts.Own, out var own) ? own
+        : category.Texts.TryGetValue(Languages.English, out var english) ? english
         : category.Texts.Values.FirstOrDefault() ?? new CategoryTextDto("", [], "");
 
     /// <summary>The same categories with the same content. Order alone is not a change: the

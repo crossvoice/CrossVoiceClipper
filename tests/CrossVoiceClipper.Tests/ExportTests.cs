@@ -89,7 +89,15 @@ static class ExportTests
             Assert.Equal("follow", ExportNames.JoinWords("follow", "Category"), "a lowercase name keeps its case");
             Assert.Equal("FollowMe", ExportNames.JoinWords("Follow Me", "Category"), "my example (D119)");
             Assert.Equal("Bjorn", ExportNames.JoinWords("Bjørn", "Character"), "Latin letters without a decomposition");
-            Assert.Equal("Character", ExportNames.JoinWords("ジョン", "Character"), "a name with no Latin letters uses its fallback");
+            // I2 (D2xx-languages-exports): another script's letters stay, its marks with them.
+            Assert.Equal("ジョン", ExportNames.JoinWords("ジョン", "Character"), "a Japanese name, its voiced kana whole");
+            Assert.Equal("МандоДжарин", ExportNames.JoinWords("Мандо Джарин", "Character"), "Cyrillic words joined, «й» and the others whole");
+            Assert.Equal("ЙожикSenorNu", ExportNames.JoinWords("Йожик Señor Ñu", "Character"), "a Latin part as D119 says");
+            Assert.Equal("हिंदीनाम", ExportNames.JoinWords("हिंदी नाम", "Character"), "Devanagari keeps its vowel signs");
+            Assert.Equal("Character", ExportNames.JoinWords("«…» !?", "Character"), "nothing of a name left, its fallback");
+            Assert.Equal("ใช่_ฉันไปเอง", ExportNames.TextSlug("ใช่ ฉันไปเอง!"), "a Thai text with its marks");
+            Assert.Equal("пошли_быстрее", ExportNames.TextSlug("Пошли, быстрее!"), "a Cyrillic text in lower case");
+            Assert.Equal(new string('ก', 79), ExportNames.TextSlug(new string('ก', 79) + "ลี่"), "a text without spaces is cut within the limit, never before a mark");
             Assert.Equal("im_out", ExportNames.TextSlug("I'm out!"), "apostrophes and punctuation go");
             Assert.Equal("stay_close_and_keep_your_head_down", ExportNames.TextSlug("Stay close, and keep your head down."), "words joined by «_»");
             var slug = ExportNames.TextSlug(string.Join(' ', Enumerable.Repeat("supercalifragilistic", 10)));
@@ -434,7 +442,7 @@ static class ExportTests
             Assert.Equal(ExportOutcome.Done, Export(s, "wav-48", null).Outcome, "a WAV at 48 kHz that is not levelled needs no FFmpeg");
         });
 
-        t.Add("export review 4: names that come out the same get their position; a name with no Latin letters is its position", () =>
+        t.Add("export review 4: names that come out the same get their position; a name in another script keeps its letters (I2)", () =>
         {
             var (s, _, mando) = Extracted();
             using var _s = s;
@@ -454,7 +462,7 @@ static class ExportTests
             Assert.True(files.Count == 3 && files.Distinct(StringComparer.OrdinalIgnoreCase).Count() == 3, "three files, three names: " + string.Join(", ", files));
             Assert.True(files.Contains($"SenorNu{voices.IndexOf("Señor Ñu") + 1}_follow1_follow_me_now.wav") && files.Contains($"SenorNu{voices.IndexOf("Senor Nu") + 1}_thanks1_thanks_for_the_help_friend.wav"),
                 "the same joined name gets each one's position: " + string.Join(", ", files));
-            Assert.True(files.Contains($"Character{position}_follow1_maybe_follow_the_river.wav"), "no Latin letters: its position: " + string.Join(", ", files));
+            Assert.True(files.Contains("ジョン_follow1_maybe_follow_the_river.wav") && position > 0, "no Latin letters: its own (D2xx-languages-exports): " + string.Join(", ", files));
             _ = mando;
         });
 

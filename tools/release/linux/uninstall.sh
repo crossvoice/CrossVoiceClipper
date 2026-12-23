@@ -28,11 +28,24 @@ data=${data%/}
 entry="$xdg_data/applications/crossvoice-clipper.desktop"
 icon="$xdg_data/icons/hicolor/256x256/apps/crossvoice-clipper.png"
 
-case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in es*) lang=es ;; *) lang=en ;; esac
+# I2: the system's language among those this package speaks, as Clipper resolves it: pt_BR is pt-BR and any other pt pt-PT, zh_TW, zh_HK
+# and zh_MO are zh-Hant and any other zh zh-Hans, nb, nn and no are nb-NO; a language messages.txt does not have is English.
+speaks() { [ "$1" = es ] || [ "$1" = en ] || { [ -f "$here/messages.txt" ] && grep -q "^$1\\.yesletters=" "$here/messages.txt"; }; }
+resolve_lang() {
+    l=${1%%.*}; l=${l%%@*}
+    case "$l" in
+        es*) l=es ;; pt_BR*) l=pt-BR ;; pt*) l=pt-PT ;; zh_TW*|zh_HK*|zh_MO*) l=zh-Hant ;; zh*) l=zh-Hans ;; nb*|nn*|no*) l=nb-NO ;; *) l=${l%%_*} ;;
+    esac
+    if [ -n "$l" ] && speaks "$l"; then printf '%s' "$l"; else printf en; fi
+}
+lang=$(resolve_lang "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}")
 
 say() {
     key=$1; shift
-    case "$lang:$key" in
+    # I2: another language's line from messages.txt; one it lacks, in English.
+    f=
+    case "$lang" in es|en) inline=$lang ;; *) inline=en; f=$(sed -n "s/^$lang\\.uninstall\\.$key=//p" "$here/messages.txt" 2>/dev/null | head -n 1) ;; esac
+    [ -n "$f" ] || case "$inline:$key" in
         es:root) f='No ejecutes este script como root ni con sudo.' ;;
         en:root) f='Do not run this script as root or with sudo.' ;;
         es:notinstalled) f='%s no es una instalación de CrossVoice Clipper. No se ha cambiado nada.' ;;
@@ -77,6 +90,13 @@ say() {
     printf "$f" "$@"
 }
 line() { say "$@"; printf '\n'; }
+# The letters that answer yes: «s» in Spanish, the language's own from messages.txt, «y» always.
+yes_letters() {
+    case "$lang" in
+        es) printf SsYy ;; en) printf Yy ;;
+        *) y=$(sed -n "s/^$lang\\.yesletters=//p" "$here/messages.txt" 2>/dev/null | head -n 1); printf '%s' "${y:-Yy}" ;;
+    esac
+}
 
 ask() {
     if [ "$yes" = 1 ]; then return $((1 - $2)); fi
@@ -84,7 +104,7 @@ ask() {
     read -r answer || answer=""
     case "$answer" in
         "") return $((1 - $2)) ;;
-        [SsYy]*) return 0 ;;
+        [$(yes_letters)]*) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -107,7 +127,7 @@ if [ "$(id -u)" = 0 ]; then line root; exit 1; fi
 # The language (D185): Clipper's saved one, read by the installed Host before anything is removed.
 if [ -x "$here/host/CrossVoiceClipper.Host" ]; then
     saved=$("$here/host/CrossVoiceClipper.Host" --saved-language --data "$data" 2>/dev/null | head -n 1)
-    case "$saved" in es|en) lang=$saved ;; esac
+    if [ -n "$saved" ] && speaks "$saved"; then lang=$saved; fi
 fi
 if ! { [ -f "$here/VERSION" ] && [ -f "$here/host/CrossVoiceClipper.Host" ]; }; then line notinstalled "$here"; exit 1; fi
 case "$here" in /|"$HOME") line notinstalled "$here"; exit 1 ;; esac

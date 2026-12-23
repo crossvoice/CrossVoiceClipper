@@ -6,9 +6,9 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, 
 import { api } from '../api';
 import { PcmPlayer } from '../audio';
 import { Bar, Button } from '../components';
-import { AssistantModes, HostEventKinds, type AssistantBlockDto, type AssistantCardDto, type AssistantClipDto, type AssistantFileDto, type AssistantFiguresDto, type AssistantGuideDto, type AssistantGuideLinkDto, type AssistantGuideSectionDto, type AssistantLinkDto, type AssistantStepDto,
+import { AssistantModes, AssistantSpanStyles, HostEventKinds, type AssistantBlockDto, type AssistantCardDto, type AssistantClipDto, type AssistantFileDto, type AssistantFiguresDto, type AssistantGuideDto, type AssistantGuideLinkDto, type AssistantGuideSectionDto, type AssistantLinkDto, type AssistantStepDto,
   type AssistantTurnDto } from '../generated/contracts';
-import { errorHelp, errorTitle, has, inLanguage, number, plural, t, tf } from '../i18n';
+import { errorHelp, errorTitle, has, inLanguage, number, plural, prepare, supported, t, textDirection, tf } from '../i18n';
 import { Icon, type IconName } from '../icons';
 import { useConnection, useHostEvents } from '../live';
 import { Draft } from './Draft';
@@ -16,7 +16,7 @@ import { Looks, looking } from './Looks';
 import { PasteText, Sources, Web } from './Web';
 import { MinWidth, RailWidth, UsualWidth, assistant, clipMark, linesOf, pageMinWidth, sideWidth, useAssistant, waiting, type AssistantModel } from './model';
 import { Spoken, Stay, spoken } from './spoken';
-import { Lines, say, span } from './text';
+import { Lines, plainText, say, span } from './text';
 
 const ModeIcons: Record<string, IconName> = { off: 'ban', ask: 'hand', auto: 'shield' };
 
@@ -136,12 +136,18 @@ function Messages({ model }: { model: AssistantModel }) {
   useLayoutEffect(() => { atEnd.current = true; }, [count]);
   useLayoutEffect(() => { if (atEnd.current && box.current) box.current.scrollTop = box.current.scrollHeight; });
   const stay = useCallback(() => { atEnd.current = false; }, []);
+  // I4: an answer in another language than the screen's says its cards in it, once its catalog is here; one Clipper has no catalog for, in the screen's.
+  const [, redraw] = useState(0);
+  const spokenIn = [...new Set(model.turns.map(turn => turn.language))].join(' ');
+  useEffect(() => {
+    for (const code of spokenIn.split(' ')) void prepare(code).then(loaded => { if (loaded) redraw(n => n + 1); });
+  }, [spokenIn]);
   return (
     <Stay.Provider value={stay}>
     <div className="assistant-messages" ref={box} aria-live="polite" data-testid="AssistantMessages"
       onScroll={e => { const el = e.currentTarget; atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; }}>
       {count === 0 && <Empty model={model} />}
-      {model.turns.map(turn => <Spoken.Provider key={turn.id} value={turn.language === 'es' ? 'es' : 'en'}><Turn model={model} turn={turn} last={turn === last} /></Spoken.Provider>)}
+      {model.turns.map(turn => <Spoken.Provider key={turn.id} value={supported(turn.language) ? turn.language : null}><Turn model={model} turn={turn} last={turn === last} /></Spoken.Provider>)}
     </div>
     </Stay.Provider>
   );
@@ -165,7 +171,7 @@ const Turn = spoken(({ model, turn, last }: { model: AssistantModel; turn: Assis
   return (
     <div className="assistant-turn" data-testid="AssistantTurn" data-state={turn.state}>
       {(turn.question.length > 0 || turn.pastedLines > 0) && (
-        <div className="me" data-testid="AssistantQuestion">
+        <div className="me" data-testid="AssistantQuestion" dir={textDirection(turn.question)}>
           {turn.question}
           {turn.pastedLines > 0 && <Pasted lines={turn.pastedLines} read={() => model.pastedOf(turn.id)} />}
         </div>
@@ -240,10 +246,10 @@ const Block = spoken(({ model, block, project = true }: { model: AssistantModel;
       </div>
     </>
   );
-  if (block.lines) return <div data-testid="AssistantWords"><Lines lines={block.lines} /></div>;
+  if (block.lines) return <div data-testid="AssistantWords" dir={textDirection(block.lines.flatMap((l) => l.spans.filter((s) => s.style !== AssistantSpanStyles.Code).map((s) => s.text)).join(' '))}><Lines lines={block.lines} /></div>;
   if (block.guide) return <Guide guide={block.guide} />;
   if (block.note) return <div className="cn" data-testid="AssistantLeftOut">{say(block.note)}</div>;
-  if (block.text) return <div data-testid="AssistantText">{say(block.text)}</div>;
+  if (block.text) return <div data-testid="AssistantText" dir={textDirection(plainText(block.text))}>{say(block.text)}</div>;
   if (block.figures) return <Figures model={model} figures={block.figures} />;
   if (block.link) return <PlaceLink model={model} link={block.link} />;
   if (block.card) return <Card model={model} card={block.card} />;
@@ -337,7 +343,7 @@ const Card = spoken(({ model, card }: { model: AssistantModel; card: AssistantCa
   if (single) return (
     <div className={'assistant-card ' + (card.deletes ? 'delete' : 'ask')} data-testid="AssistantCard" data-action={single.action} data-deletes={card.deletes}>
       <div className="ct"><Icon name={card.deletes ? 'trash' : 'hand'} size={17} color={card.deletes ? 'var(--error)' : 'var(--accent)'} /><b data-testid="AssistantStepTitle">{say(single.title)}</b>
-        {single.files && single.files.length > 1 && <span className="grow small secondary" style={{ textAlign: 'right' }} data-testid="AssistantFilesMarked">
+        {single.files && single.files.length > 1 && <span className="grow small secondary" style={{ textAlign: 'end' }} data-testid="AssistantFilesMarked">
           {tf('Assistant.Card.Marked', { marked: number(marked[0]?.files?.length ?? 0), total: number(single.files.length) })}</span>}</div>
       <Details step={single} />
       {single.clips && <Clips model={model} card={card} step={single.id} clips={single.clips} />}

@@ -1,3 +1,4 @@
+using CrossVoiceClipper.Engine.Contracts;
 using Microsoft.Win32;
 
 namespace CrossVoiceClipper.Engine.Infrastructure.Platform;
@@ -21,7 +22,9 @@ internal static class InstalledCopy
 
     internal static bool SyncLanguage(string? language, string programFolder, string keyPath)
     {
-        if (language is not ("es" or "en")) return false;
+        // I2: every language Clipper ships, by its name in the installer; one it does not ship is never written.
+        if (language is null || !Languages.IsSupported(language)) return false;
+        language = InnoName(language);
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(keyPath, writable: true);
@@ -35,6 +38,9 @@ internal static class InstalledCopy
             return false;
         }
     }
+
+    /// <summary>A language's name in the installer (tools/release/clipper.iss): Inno Setup's names take no hyphen, so «pt-BR» is «ptBR».</summary>
+    public static string InnoName(string code) => code.Replace("-", "", StringComparison.Ordinal);
 
     static bool SameFolder(string a, string b)
     {

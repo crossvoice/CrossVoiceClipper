@@ -40,7 +40,7 @@
                   </StackPanel>
                 </Grid>
                 <Border x:Name="Backdrop" Background="{DynamicResource Clipper.CoverBackdrop}" Visibility="Collapsed">
-                  <Canvas ClipToBounds="True"><Image x:Name="Picture" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/></Canvas>
+                  <Canvas ClipToBounds="True" FlowDirection="LeftToRight"><Image x:Name="Picture" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/></Canvas>
                 </Border>
                 <Border x:Name="DropMark" BorderBrush="{DynamicResource Clipper.Accent}" BorderThickness="2" CornerRadius="7" Background="#3058A6FF" Visibility="Collapsed" IsHitTestVisible="False"/>
               </Grid>

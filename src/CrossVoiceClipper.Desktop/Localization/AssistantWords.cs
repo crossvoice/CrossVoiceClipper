@@ -16,7 +16,7 @@ public sealed partial class AssistantWords(string language)
     /// <summary>A text of the catalogs, for the cards' own buttons and notes.</summary>
     public string this[string key] => Loc.TextIn(key, language);
     public string Format(string key, params (string Name, object? Value)[] args) => Loc.FormatIn(key, language, args.ToDictionary(a => a.Name, a => Convert.ToString(a.Value, _culture) ?? ""));
-    public string Plural(string key, int count) => Format(key + Form(count), ("count", Whole(count)));
+    public string Plural(string key, int count) => Format(Loc.PluralKey(key, count, language), ("count", Whole(count)));
     public string Whole(double number) => number.ToString("N0", _culture);
     public string Seconds(long ms) => Format("Voices.Seconds", ("n", (ms / 1000.0).ToString("N1", _culture)));
 
@@ -34,7 +34,7 @@ public sealed partial class AssistantWords(string language)
     /// <summary>A sentence in pieces, a category's name apart.</summary>
     public IReadOnlyList<TextPiece> Say(AssistantTextDto text)
     {
-        var key = text.Count is int count && Loc.HasIn(text.Key + Form(count), language) ? text.Key + Form(count) : text.Key;
+        var key = text.Count is int count && Loc.HasIn(text.Key + ".Other", language) ? Loc.PluralKey(text.Key, count, language) : text.Key;
         // Placeholders nobody fills go with their quotes, as everywhere; the others keep their place.
         var names = (text.Values?.Keys ?? []).Concat(text.Count is null ? [] : ["count"]).Distinct().ToDictionary(n => n, n => "{" + n + "}");
         var pieces = new List<TextPiece>();
@@ -79,8 +79,6 @@ public sealed partial class AssistantWords(string language)
         var local = when.ToLocalTime();
         return local.Date == DateTime.Today ? this["Time.TodayLower"] : local.Date == DateTime.Today.AddDays(-1) ? this["Time.YesterdayLower"] : local.ToString("d", _culture);
     }
-
-    static string Form(int count) => count == 1 ? ".One" : ".Other";
 
     static double Number(string text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0;
 

@@ -182,7 +182,7 @@ export function App() {
         setPlatform(where.separator === '/' ? 'linux' : 'windows');
         setStartError(null);
         // Before the first start is done there is no saved language: the one chosen on 11 A stays (review of L2).
-        setLanguage(settings.language ?? firstStartLanguage.current);
+        void setLanguage(settings.language ?? firstStartLanguage.current);
         setPage(current => {
           if (!settings.firstStartCompleted) return current === 'first-start-models' || current === 'first-start-templates' ? current : 'first-start';
           if (current === 'loading' || current === 'first-start') {
@@ -205,7 +205,7 @@ export function App() {
   useHostEvents([HostEventKinds.SettingsChanged], () => {
     api.settings().then(settings => {
       if (!settings.firstStartCompleted) return;
-      setLanguage(settings.language);
+      void setLanguage(settings.language);
       setPage(current => current === 'first-start' ? 'projects' : current);
     }).catch(() => {});
   });

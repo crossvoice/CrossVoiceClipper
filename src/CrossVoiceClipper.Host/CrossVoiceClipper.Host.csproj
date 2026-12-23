@@ -16,8 +16,8 @@
   </ItemGroup>
   <ItemGroup>
     <!-- S11.1 (113 B): the page of a used launch address takes its texts from the web client's generated catalogs. -->
-    <EmbeddedResource Include="..\CrossVoiceClipper.Web\src\generated\strings.en.json" LogicalName="CrossVoiceClipper.Host.strings.en.json" WithCulture="false" />
-    <EmbeddedResource Include="..\CrossVoiceClipper.Web\src\generated\strings.es.json" LogicalName="CrossVoiceClipper.Host.strings.es.json" WithCulture="false" />
+    <!-- I1: every language's, by its code (strings.de.json is CrossVoiceClipper.Host.strings.de.json). -->
+    <EmbeddedResource Include="..\CrossVoiceClipper.Web\src\generated\strings.*.json" LogicalName="CrossVoiceClipper.Host.%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <!-- The Python inference process (D63), run with the provisioned interpreter. -->

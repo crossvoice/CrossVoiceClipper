@@ -117,7 +117,7 @@ public sealed partial class ClipperEngine
             category.State switch { DraftState.Writing => AssistantDraftState.Writing, DraftState.Failed => AssistantDraftState.Failed, DraftState.Waiting => AssistantDraftState.Waiting, _ => AssistantDraftState.Ready },
             category.From switch
             {
-                DraftFrom.Suggestion when CategorySuggestions.All.Suggestions.FirstOrDefault(s => s.Id == category.By) is { } s => Tx("Assistant.Draft.From.Suggestion", ("name", TextOf(s.Label[draft.Language]))),
+                DraftFrom.Suggestion when CategorySuggestions.All.Suggestions.FirstOrDefault(s => s.Id == category.By) is { } s => Tx("Assistant.Draft.From.Suggestion", ("name", TextOf(s.Label.GetValueOrDefault(draft.Language) ?? s.Label[Languages.English]))),
                 DraftFrom.Model => Tx("Assistant.Draft.From.Model", ("model", TextOf(category.By ?? ""))),
                 DraftFrom.Own => Tx("Assistant.Draft.From.Own"),
                 _ => null,
@@ -412,6 +412,11 @@ public sealed partial class ClipperEngine
         // Without a readable Spanish the English is shown in both languages, as a text of mine is.
         if (await FillAsync(TemplateWriter.SpanishForm(english.Text), TemplateWriter.ReadSpanish, t => TemplateWriter.WrongSpanish(t, draft.Source), t => TemplateWriter.Kept(t, draft.Source), token).ConfigureAwait(false) is { } spanish)
             texts[Languages.Spanish] = spanish;
+        // I4: and in the draft's language when it is another one Clipper writes in (German), shown in its rows; without it, the English.
+        if (draft.Language is not (Languages.Spanish or Languages.English) && TemplateWriter.WritesIn(draft.Language)
+            && await FillAsync(TemplateWriter.InterfaceForm(english.Text, draft.Language), TemplateWriter.ReadSpanish, t => TemplateWriter.WrongIn(t, draft.Language, draft.Source),
+                t => TemplateWriter.Kept(t, draft.Source, draft.Language), token).ConfigureAwait(false) is { } inLanguage)
+            texts[draft.Language] = inLanguage;
         lock (_assistantSync)
         {
             // Gone, or written by me meanwhile.

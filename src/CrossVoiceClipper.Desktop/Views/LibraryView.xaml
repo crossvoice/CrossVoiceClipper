@@ -208,7 +208,7 @@
               <Button Style="{StaticResource Play}" Command="{Binding PlayCommand}" ToolTip="{Binding PlayTooltip}" AutomationProperties.Name="{Binding PlayTooltip}"
                       VerticalAlignment="Top" Margin="0,0,12,0" AutomationProperties.AutomationId="ClipDetailPlay"/>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" AutomationProperties.AutomationId="ClipDetailTitle"/>
+                <TextBlock ui:ContentDirection.Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" AutomationProperties.AutomationId="ClipDetailTitle"/>
                 <TextBlock Text="{Binding Under}" Style="{StaticResource Under}"/>
                 <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" Margin="0,4,0,0"/>
               </StackPanel>
@@ -329,7 +329,7 @@
                           <TextBlock Text="{Binding Number}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+                          <TextBlock ui:ContentDirection.Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextWrapping="NoWrap"/>
                           <TextBlock Text="{Binding Length}" Style="{StaticResource Clipper.SmallSecondary}"/>
                         </StackPanel>
                         <Grid Grid.Column="2">
@@ -546,7 +546,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition MinWidth="160"/><ColumnDefinition Width="110"/><ColumnDefinition Width="120"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <Button Style="{StaticResource Play}" Command="{Binding PlayCommand}" ToolTip="{Binding PlayTooltip}" AutomationProperties.Name="{Binding PlayTooltip}"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                      <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Strong}"/>
+                      <TextBlock ui:ContentDirection.Text="{Binding Title}" Style="{StaticResource Clipper.Strong}"/>
                       <TextBlock Text="{Binding Under}" Style="{StaticResource Under}"/>
                       <!-- 240 B: in a narrow table, the state and its reason under the words. -->
                       <WrapPanel Margin="0,2,0,0" Visibility="{Binding (ui:NarrowTable.On), RelativeSource={RelativeSource Self}, Converter={x:Static ui:Converters.TrueToVisible}}">
@@ -734,7 +734,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition/></Grid.ColumnDefinitions>
                     <Button Style="{StaticResource Play}" Command="{Binding PlayOnlyCommand}" ToolTip="{Binding PlayTooltip}" AutomationProperties.Name="{Binding PlayTooltip}"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.Strong}" TextWrapping="Wrap"/>
+                      <TextBlock ui:ContentDirection.Text="{Binding Title}" Style="{StaticResource Clipper.Strong}" TextWrapping="Wrap"/>
                       <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                         <ContentControl ContentTemplate="{StaticResource ComposedMark}" Content="{Binding}" Focusable="False" Margin="0,0,10,0"
                                         Visibility="{Binding IsComposed, Converter={x:Static ui:Converters.TrueToVisible}}"/>

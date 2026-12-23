@@ -38,7 +38,7 @@ public sealed partial class ClipperEngine
         using var tables = new ProjectTables(facts.ProjectId is null ? null : facts.ProjectName, folders, _app.DatabasePath);
         var local = TimeZoneInfo.Local;
         var first = tables.FirstFacts(_time.GetUtcNow(), local);
-        var messages = new List<JsonObject> { new() { ["role"] = "system", ["content"] = AssistantTables.Instructions(turn.Language, first) } };
+        var messages = new List<JsonObject> { new() { ["role"] = "system", ["content"] = AssistantTables.Instructions(turn.Language, first, turn.Language is Languages.Spanish or Languages.English ? null : ScreenNames.Current.Words(turn.Language)) } };
         foreach (var e in earlier)
         {
             messages.Add(ToolConversation.Now(e.Question));

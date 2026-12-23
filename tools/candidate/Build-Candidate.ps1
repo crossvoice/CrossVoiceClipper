@@ -66,7 +66,10 @@ try {
     $link.IconLocation = (Join-Path $out 'CrossVoiceClipper.Desktop.exe') + ',0'
     $link.Description = 'CrossVoice Clipper'
     $link.Save()
-    foreach ($required in @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'es\CrossVoiceClipper.Desktop.resources.dll', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\mossformer2_se_wrapper.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'web\fonts\NotoSans-Regular.ttf', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll', 'CrossVoice Clipper en el navegador.lnk')) {
+    # I1: every language's catalog beside the program (the «es», «de»… satellite folders).
+    $satellites = Get-ChildItem -LiteralPath (Join-Path $root 'src\CrossVoiceClipper.Desktop\Localization') -Filter 'Strings.*.resx' |
+        ForEach-Object { ($_.BaseName -replace '^Strings\.', '') + '\CrossVoiceClipper.Desktop.resources.dll' }
+    foreach ($required in @($satellites) + @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\mossformer2_se_wrapper.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'web\fonts\NotoSans-Regular.ttf', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll', 'CrossVoice Clipper en el navegador.lnk')) {
         if (-not (Test-Path -LiteralPath (Join-Path $out $required))) { throw "missing from the candidate: $required" }
     }
     $desktop = Get-Item -LiteralPath (Join-Path $out 'CrossVoiceClipper.Desktop.exe')

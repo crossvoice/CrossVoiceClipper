@@ -21,8 +21,9 @@ public sealed partial class ClipperEngine
     /// <summary>A section of the guide, unfolded in the conversation (205 B): in the answer's language, its buttons as they are on the screen.</summary>
     public AssistantGuideSectionDto GetGuideSection(string id, string? language)
     {
-        var spoken = Languages.IsSupported(language) ? language! : InterfaceLanguageNow();
-        var section = GuideBook.Current.Find(id, spoken, InterfaceLanguageNow()) ?? throw new ClipperException(ErrorCodes.InvalidRequest, "guide section " + id);
+        var screen = ScreenLanguageNow();
+        var spoken = Languages.IsSupported(language) ? language! : screen;
+        var section = GuideBook.Current.Find(id, spoken, screen) ?? throw new ClipperException(ErrorCodes.InvalidRequest, "guide section " + id);
         return new AssistantGuideSectionDto(section.Id, section.Page, section.Heading, RichLines.Of(section.Text));
     }
 
@@ -63,7 +64,11 @@ public sealed partial class ClipperEngine
         var book = GuideBook.Current;
         var near = Near(facts.Question, earlier.LastOrDefault()?.Question, asked, picked, language, room.Sections).Select(s => book.OnScreen(s, language, screen)).ToList();
         var prompt = AssistantChat.Prompt(new AssistantChatScene(language, facts.Question, [.. near.Select(s => (s.Id, s.Path, s.Text))], ToldFacts(facts, reply.Topic, language, screen, earlier.LastOrDefault()?.Question), earlier, canAct, reply.Reason), room);
-        var check = new AssistantCheck(prompt.Given, SceneNames(facts.Scene), facts.Question, string.Join('\n', earlier.Select(e => e.Answer)), language, ScreenNames.Current.Knows, facts.Scene.Voices);
+        // I4: a name on a screen in another language than Spanish and English, or in an answer in one, is known by that language's catalog too.
+        var names = ScreenNames.Current;
+        Func<string, bool> known = screen is Languages.Spanish or Languages.English && language is Languages.Spanish or Languages.English ? names.Knows
+            : n => names.Knows(n) || names.Knows(n, screen) || names.Knows(n, language);
+        var check = new AssistantCheck(prompt.Given, SceneNames(facts.Scene), facts.Question, string.Join('\n', earlier.Select(e => e.Answer)), language, known, facts.Scene.Voices);
         return new AssistantTalking(prompt, new AssistantWriter(check, facts.Scene.Categories), near);
     }
 
@@ -71,7 +76,7 @@ public sealed partial class ClipperEngine
     async Task<AssistantAnswer> TalkAsync(AssistantAsked turn, AssistantFacts facts, AssistantReply reply, string asked, IReadOnlyList<AssistantExchange> earlier, CancellationToken token)
     {
         var picked = await PickSectionsAsync(turn.Asked, earlier.LastOrDefault()?.Question, asked, turn.Language, token).ConfigureAwait(false);
-        var talking = ReadyToTalk(facts, reply, asked, picked, turn.Language, InterfaceLanguageNow(), earlier, AssistantModeNow(AssistantAbilityNow()) != AssistantModes.Off, _assistant.Context);
+        var talking = ReadyToTalk(facts, reply, asked, picked, turn.Language, ScreenLanguageNow(), earlier, AssistantModeNow(AssistantAbilityNow()) != AssistantModes.Off, _assistant.Context);
         var writer = talking.Writer;
         void Show()
         {
@@ -176,7 +181,9 @@ public sealed partial class ClipperEngine
     /// English with the numbers as the answer's language writes them, so they are copied as they are, and the pages as they are on the screen.</summary>
     internal static IReadOnlyList<string> ToldFacts(AssistantFacts facts, string? topic, string language, string screen, string? before = null)
     {
-        var culture = CultureInfo.GetCultureInfo(language == Languages.Spanish ? "es-ES" : "en-US");
+        // I4: Spanish's and English's cultures as before; another language's own, on the Gregorian calendar.
+        var culture = language is Languages.Spanish or Languages.English || Languages.Find(language) is null
+            ? CultureInfo.GetCultureInfo(language == Languages.Spanish ? "es-ES" : "en-US") : Languages.Culture(language);
         string N(long value) => value.ToString("N0", culture);
         string Size(long bytes)
         {
@@ -209,11 +216,17 @@ public sealed partial class ClipperEngine
             + (models.Gpu.MemoryBytes is { } card ? $" with {Math.Round(card / 1073741824.0)} GB" : ""));
         IEnumerable<string> told = lines.OrderBy(l => l.About == "" ? 0 : l.About == topic ? 1 : 2).Select(l => l.Line);
         // In another language than the screen's, the pages keep the names they have on it (D262).
-        if (language != screen)
+        static bool Written(string code) => code is Languages.Spanish or Languages.English;
+        if (language != screen && Written(language) && Written(screen))
             told = told.Prepend(language == Languages.Spanish
                 ? "Clipper's words in Spanish: doubtful = dudoso, published = publicado, rejected = rechazado, source = fuente, character = personaje, voice sample = muestra de voz, template = plantilla. Their screen is in English: call pages, tabs and buttons by their English names, as below"
                 : "Their screen is in Spanish: call pages, tabs and buttons by their Spanish names, as below");
+        // I4: with another language, the answer's words come from its catalog, and the screen's names from the screen's.
+        else if (language != screen)
+            told = told.Prepend((language == Languages.Spanish ? AssistantLanguage.SpanishWords + ". " : Written(language) ? "" : ScreenNames.Current.Words(language) is { } words ? words + ". " : "")
+                + $"Their screen is in {Languages.EnglishName(screen)}: call pages, tabs and buttons by their {Languages.EnglishName(screen)} names, as below");
         else if (language == Languages.Spanish) told = told.Prepend(AssistantLanguage.SpanishWords);
+        else if (!Written(language) && ScreenNames.Current.Words(language) is { } words) told = told.Prepend(words);
         return [.. told];
     }
 

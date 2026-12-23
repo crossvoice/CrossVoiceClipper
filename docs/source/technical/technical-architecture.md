@@ -3137,3 +3137,158 @@ at 1600, and the licences at a monitor turned upright's width with their lists o
 sideways below 720, the arrangement kept after the page is opened again, and every page and dialog with nothing cut, nothing past the
 window's edges and nothing but «Cobertura» scrolling sideways. `--narrow` without `--shell` also measures, page by page, the narrowest
 window with nothing cut, as the audit did.
+
+## 44. Overlay's languages: the foundation and the German pilot (slice I1)
+
+What I1 builds (D2xx-languages, D2xx-translations, D2xx-languages-screens), from the [audit](../../crossvoice-clipper/reports/LANGUAGES-AUDIT-20261222.md)
+and the [mockups](../../design/i1-languages-20261222/README.md) (229 A, 230 A, 231).
+
+- **The roster.** `Languages.Roster` (Contracts) holds CrossVoice Overlay's 30 languages in the order of its `languages.json`: code, own name, English
+  name, flag, the culture its numbers and dates are written with, CLDR plural forms, and whether a language model translated it. `Languages.Supported`
+  is the ones Clipper ships a catalog for (English, Spanish and German in I1; Arabic waits for I3), and a test holds it equal to the catalogs of both
+  clients. The web client gets both lists through the generated contracts (`LanguagesRoster`, `LanguagesSupported`).
+- **Resolving a preferred language.** `Languages.Resolve` takes a list in order (Windows' preferred UI languages through `GetUserPreferredUILanguages`,
+  the browser's `navigator.languages`, the launch page's `Accept-Language`) and gives the first one Clipper ships, as Overlay's `LanguageCatalog`: the
+  exact code, the script or region for Chinese (Taiwan, Hong Kong and Macao are traditional) and Portuguese (any but Brazil's is Portugal's), «no» and «nb»
+  as Norwegian Bokmål, then the language alone; none, English. The first start, the launcher and the launch page use it.
+- **Cultures and plurals.** `Languages.Culture` gives each language's culture without the user's overrides and always on the Gregorian calendar (Arabic's
+  and Thai's defaults would write another year); `Loc` still sets the thread's culture with it, as before. `Languages.PluralCategory` is Overlay's CLDR
+  table; a counted text's key ends in its form (`.One`, `.Few`, `.Many`…) and falls back to `.One` for 1 and `.Other` otherwise when a catalog has no key
+  of that form (`Loc.PluralKey`, `AssistantWords`, the web's `pluralKey` through `Intl.PluralRules`).
+- **The catalogs.** The Desktop's `Strings.<code>.resx` are its satellite assemblies (one `EmbeddedResource` rule for all), the web client's
+  `strings.<code>.json` are generated from them; English and Spanish come with the page and the others are loaded the first time they are chosen. A key
+  a translated catalog lacks shows its English (the resource manager's own fallback, `catalogs.en` in the web) and the Desktop records
+  `settings.texts_untranslated` with the language and how many, once per language while it runs. An unfilled placeholder goes with any language's
+  quotation marks around it.
+- **What is translated, and how.** `tools/localization/catalog.py`: `contexts` writes `contexts.json` (the files each key is used in), `export-work` the
+  missing, stale and unchecked entries of a language in batches with their English, Spanish, places and source hash and the glossary
+  (`tools/localization/glossary.json`), `apply` checks a whole response (the current source hash, placeholders, protected names, script) before it writes
+  `Strings.<code>.resx` and the records of `translation-state.json` (source hash of the English and the Spanish, translation hash, status, how it was
+  checked), and `validate` lists per language what is missing, stale, unrecorded, edited or unchecked. `Build-Release.ps1` runs `validate --release` first,
+  so a release never ships a language with one; between releases the suite does not fail on a missing text.
+- **The selector** (229 A, 230 A). Desktop `Views/LanguagePicker`, web `languages.tsx`: the field with the flag and the own name opens the shipped
+  languages in the roster's order with a search box that takes the keys at once; a row has its flag, its own name and, in grey, its name in the
+  interface's language (`Settings.Language.Name.<code>`, in every catalog); the search folds case and accents and matches those, the English name and the
+  code. Only a click or Enter chooses; the arrows move a cursor, Escape closes. Under it, a language a model translated shows `Settings.Language.Translated`
+  in that language. The 30 flags are Overlay's (Flagpedia, with `SOURCES.json`).
+- **Fonts.** Each Desktop window takes the interface's language as its WPF `Language` (`Loc.FollowInWindows`), so Windows' fonts draw the scripts Noto
+  Sans lacks with that language's forms; the web client names Windows' and Noto's fonts per `:lang()`.
+- **What follows the interface's language elsewhere.** The clips' translation names the language in English in its prompt («German»), and a source's
+  language counts as the interface's by its base (`Languages.Same`: Whisper's «pt», «zh», «no»). The CSV separates columns with «;» where the language
+  writes a decimal comma. A category or suggestion without the interface's text shows its English, then any. The installer keeps English and Spanish
+  until I2 (any other language goes as English), and the Linux scripts too. The assistant still answers in Spanish or English (I4).
+- **Tests.** `LanguageTests`: the roster, resolving, cultures and plural forms, the CSV per language, the shipped languages and their names and flags,
+  and what a translated catalog keeps of the English one (placeholders, plural forms, protected names, script). `PlatformTests`: the launch page by the
+  browser's languages. The web's `languages.spec.ts`: the search, Enter and Escape, German at once with its line, a reload, and a browser that prefers
+  Swiss German. `tools/ui-render` draws the main screens in German too and lists in `cut.txt` the texts wider than their place.
+
+## 45. The assistant in the other languages: the code before its measurement (slice I4)
+
+What I4's code does (D2xx-languages-assistant and its note of 2026-12-23), on I1's tree, before any of its measurements: the assistant answers in
+Spanish, in English, in the language chosen for Clipper and in any of the 30 asked for in the chat; a message in another language without asking gets
+an English answer with a line that says how to have its own. The option `AssistantOptions.AnswerUnmeasured` lets the measurement itself, and the tests,
+answer in every language Clipper ships whatever the screen's.
+
+- **The message's language.** `AssistantTongue.Of` decides by the script first, when non-Latin letters outnumber Latin ones (Greek, Cyrillic with
+  Ukrainian's own letters, Arabic, Devanagari, Thai, Hangul, kana for Japanese, simplified or traditional Han by their common forms). Otherwise Spanish's
+  and English's words count as before, and another Latin-script language wins only when its everyday words and its own letters («ß», «ł», «ř», «ã»…,
+  three points each) say more than both; a word Spanish or English also has does not count for it. The interface's language decides between two a line
+  cannot tell apart (Brazil's or Portugal's Portuguese, Danish or Norwegian, Russian or Ukrainian, the two Chinese). The measurement requests of M8 are
+  still told as before.
+- **Asking for a language.** `AssistantTongue.Asked` takes the 30 by their English, Spanish and own names, with German's verbs («antworte auf Deutsch»,
+  «sprichst du Deutsch?») and a few of French's, Italian's, Portuguese's and Dutch's. `AssistantTongue.Answerable` gives the language the turn is answered
+  in: one of the 30 asked for in the chat, which the conversation keeps until another is asked for; else the one written in when Clipper ships it and it
+  is measured (`Measured`: Spanish and English) or is the screen's; English otherwise. The first turn in English for another language starts with
+  `Assistant.Say.LanguageNotYet` («German: I answer in that language when you ask me to, or when it is Clipper's language. For now, in English.»). Asked
+  for alone, a language Clipper ships gets `Assistant.Say.Language` as before, and one without a catalog `Assistant.Say.LanguageOther` («French: sure,
+  I'll answer in that language. Buttons and cards stay in Clipper's language.»). A language without a catalog has no words of Clipper's in the requests.
+- **How each request names the answer's language.** `AssistantTongue.AnswerIn` writes the second request's, a look's and a wiki's line: Spanish's and
+  English's as M7.1 measured them, another one by its English name, its own name and the register of Overlay's website from the glossary
+  («GERMAN (Deutsch, informal «du»)»). The first request's «ANSWER LANGUAGE» keeps Spanish's and English's bytes; another language adds Clipper's words in
+  it (`AssistantScene.Words`), and so do a look's instructions.
+- **Clipper's words and the screen's names.** `ScreenNames` reads every catalog Clipper ships (the Engine embeds all `Strings.*.resx`), each the first time
+  it is needed. `Words(language)` builds «Clipper's words in German: Library = Bibliothek, doubtful = Zweifelhaft…» from thirteen keys; `Translate` gives a
+  name in another language by its key, when all its keys agree; `Knows(name, language)` reads any language. The second request's facts name the screen's
+  language when it is not the answer's, and the answer's words from its catalog. The guide stays in Spanish and English: on a screen in another language,
+  each name in bold becomes that screen's by its key (`GuideBook.OnScreen`).
+- **The grammar's language value.** The action that changes Clipper's language takes the English name of each language Clipper ships («interface in
+  German»), Spanish and English first; it grows with each catalog. This value is in the grammar every first request shares, so M8 is measured again with
+  both models, Spanish and English included. Since I2 the instructions describe it as «Spanish|English», their bytes as M8 measured them: the 30 names
+  written there would take the first request past 4,096 tokens; the grammar alone holds the 30, and the measurement says whether a model writes the
+  one asked for.
+- **Comparing names by their script.** `AssistantLanguage.Key` leaves a text in Latin, Greek, Cyrillic or Arabic letters as before (lower case, without
+  marks); Devanagari's and Thai's vowel signs and Japanese's voiced kana keep theirs, and Chinese, Japanese and Thai, written without spaces, count each
+  character as a word, a Thai sign with its letter.
+- **The sentence check per language.** A letter above Latin's is a slip into another script unless it is the answer's own (`AssistantCheck`). German
+  has its number words in the check and in the request's numbers; a language without them has none, rather than English's.
+- **Templates and the word routes.** A drafted category is written in English, then in Spanish, and in the draft's language (the answer's) when it is
+  another one Clipper has the form for (German: instructions and two samples, checked as the Spanish one); without it, the category shows its English,
+  and so does a suggestion's name. A draft's name goes in its language. The repeated files' and the wikis' routes read German's words too. A clip's translation goes into the interface's language,
+  whichever it is.
+- **The clients.** The web client loads an answer's catalog when it is not the screen's, and draws its cards in that language; the Desktop's
+  `AssistantWords` already reads any culture. An answer in a language without a catalog has its cards in the screen's language in both.
+- **Tests.** `AssistantLanguageTests`: the language of a message in 18 languages and two by the screen, asking for one, the gate, every answer line,
+  Clipper's German words and the guide on a German screen, names by script, the check's script and number words, the line said once and on a Spanish
+  screen, German answered on a German screen and when asked for on a Spanish one, French asked for and kept, the measurement's option, a template
+  drafted in German, and the action with German. The earlier assistant tests pass unchanged.
+- **Not measured.** Nothing of this has run with a model: not M8 again, not a conversation set, not the clips' translation, in any language.
+
+## 46. Overlay's other languages: the catalogs, the installer and the assistant's words (slice I2)
+
+What I2 adds to I1 (D2xx-languages, D2xx-translations, D2xx-languages-exports), every text translated by a language model and checked as I1's
+German was; nothing is read by a native speaker yet, and the selector says so under each language.
+
+- **The catalogs.** Each language's `Strings.<code>.resx` and its record in `translation-state.json`, written by `tools/localization/catalog.py apply`.
+  The glossary (`tools/localization/glossary.json`) holds each word's term in every language and each language's register, quotation marks and
+  style («languages»); where CrossVoice Overlay's catalogs or its website already translate a word (Profile, Voiceline, Library, Compositor,
+  doubtful), its term is Overlay's. Labels are translated first; the sentences that name a button, a page, a tab, a column or a state then get
+  those labels' translations, and the labels beside them when the screen joins them into one sentence, so a sentence and the screen agree. A
+  label with the same English and Spanish takes one translation in a language. Where a language's «one» form also covers other numbers (French,
+  Brazilian Portuguese and Hindi: 0; Russian and Ukrainian: 21, 31…), the singular writes `{count}` in place of the English «1»: the catalog
+  check and `LanguageTests` allow that one extra placeholder in a `.One` key.
+- **The built-in templates and the suggestions** carry their definitions, examples and exclusions in all 30 languages, German's too, which I1 left in
+  English (`tools/categories/build_builtin.py` copies every language of its source), and their versions go to 2, so a built-in template not edited takes them by itself and an edited one
+  offers the new version (D21, D70). Classification still reads the English.
+- **The installer.** `tools/release/installer-texts.json` holds, per language, Inno Setup's messages Clipper changes, its own pages and notes,
+  the uninstall window, the Linux scripts' lines and the menu entry's comment; `tools/release/installer_texts.py` writes
+  `installer-languages.iss`, which `clipper.iss` includes (each language's entry, messages, catalog folder to remove on update), and
+  `linux/messages.txt`. Inno Setup ships no messages for Greek, Hindi, the two Chinese, Vietnamese, Indonesian and Romanian: theirs, translated
+  from its `Default.isl`, are in `tools/release/languages/`. Inno Setup's names take no hyphen (`ptBR`); Clipper writes that name for the next
+  update (`InstalledCopy.InnoName`), and the uninstall window takes any language the installer has.
+- **The Linux scripts.** `install.sh` and `uninstall.sh` resolve the system's locale as Clipper does (`pt_BR` is `pt-BR`, `zh_TW` is `zh-Hant`,
+  `nb` and `no` are `nb-NO`) among the languages `messages.txt` has, read each line from it with English for one it lacks, answer yes with the
+  language's own letter («J», «O», «T»…) as well as «y», and write each language's `Comment[…]` in the menu entry. English and Spanish stay in the
+  scripts as they were.
+- **Export names** (D2xx-languages-exports): `ExportNames` keeps the letters and marks of a non-Latin name («Мандо Джарин» is «МандоДжарин», «ジョン»
+  stays), takes accents off Latin letters only, and cuts a text without spaces within its limit, never between a letter and its marks.
+- **The assistant's words** (`Domain/assistant-languages.json`, `AssistantLanguages`): per language, the register of its answer lines, the verbs, names
+  and words of a request for a language («réponds en français», «日本語で答えて», name before verb too), the numbers written as words for the sentence
+  check, and the words of the repeated files' and the wikis' topics. They are read only for a message in that language, so Spanish, English and
+  German read exactly as before. A category drafted in another language takes two of Squire Boy's categories as its samples, and its letters
+  and sentence ends are its script's.
+- **With every catalog in.** `Languages.Supported` is the whole roster. The assistant's line for one of the 30 without a catalog
+  (`Assistant.Say.LanguageOther`) has no language left to say it for, and stays for a catalog ever withdrawn.
+- **Tests.** `ExportTests` (names in other scripts), `PlatformTests` (the installer's names), `AssistantLanguageTests` (the other languages'
+  words), `CategoryTests` (the templates' hashes at version 2), and `LanguageTests` over every shipped catalog. `tools/ui-render --all-languages`
+  draws the main screens in the 30, `--languages ar,ja` in some, and `--m8 --languages …` the open assistant.
+
+## 47. Arabic, right to left (slice I3)
+
+What I3 adds (D2xx-languages): Arabic's catalog, translated as the others, and the interface mirrored for it in both clients, as CrossVoice Overlay
+mirrors its own.
+
+- **The Desktop.** Each window takes the interface's direction with its language (`Loc.Direction`, from the culture's `TextInfo.IsRightToLeft`),
+  so WPF mirrors every layout: columns, panels, margins and the order of buttons. What is not text keeps left to right: the waveform, whose time
+  runs left to right as in every audio editor; a moment's video; a picture (an implicit `Image` style); a project's cover and its framing.
+- **The web client.** The page's `dir` follows the language (`direction()` in `i18n.ts`), and `theme.css` is written in logical directions
+  (`margin-inline-start`, `inset-inline-end`, `text-align: start`…), the same as before in a left-to-right language. The waveforms, the composed
+  lines' strips, a moment's bar and the gauge keep left to right.
+- **Arrows.** Arabic's texts write «{from} ← {to}» where the others write «→», since an arrow keeps its direction in a right-to-left line.
+- **Digits.** Every window draws digits as European ones (`NumberSubstitution`, as Overlay's values): WPF would otherwise draw them as Arabic-Indic
+  after Arabic letters only and read them as Arabic numbers, which breaks an English sentence with a number into pieces in reverse order.
+- **A text someone wrote.** A question to the assistant, its answer and a clip's words take the direction most of their letters are written in
+  (`Ui/ContentDirection` in the Desktop, `textDirection` and `dir` in the web client), as a browser's `dir="auto"` but by the majority, so an
+  Arabic answer that starts with a character's Latin name stays right to left; English inside an Arabic window reads whole, its final stop at its
+  end, and Arabic inside a Latin one right to left.
+- **Not mirrored on purpose:** numbers and Latin names inside one of Clipper's own Arabic sentences follow the Unicode bidirectional algorithm, as
+  Windows and the browsers draw them; the installer and the Linux scripts are Inno Setup's and the terminal's own right to left.

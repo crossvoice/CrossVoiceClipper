@@ -284,7 +284,7 @@
             <StackPanel>
               <Border CornerRadius="8" Background="{DynamicResource Clipper.Window}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" ClipToBounds="True">
                 <Grid Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={x:Static ui:Converters.SixteenByNine}}">
-                  <Rectangle Fill="{Binding VideoBrush}" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="MomentVideo"/>
+                  <Rectangle FlowDirection="LeftToRight" Fill="{Binding VideoBrush}" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="MomentVideo"/>
                   <Border VerticalAlignment="Bottom" Padding="12,18,12,10" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" IsHitTestVisible="False">
                     <Border.Background>
                       <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#B0000000" Offset="1"/></LinearGradientBrush>
@@ -559,7 +559,7 @@
           <StackPanel DataContext="{Binding Video}">
             <Border CornerRadius="8" Background="{DynamicResource Clipper.Window}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" ClipToBounds="True">
               <Grid Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={x:Static ui:Converters.SixteenByNine}}">
-                <Rectangle Fill="{Binding VideoBrush}" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="NewVoiceVideo"/>
+                <Rectangle FlowDirection="LeftToRight" Fill="{Binding VideoBrush}" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="NewVoiceVideo"/>
                 <Border VerticalAlignment="Bottom" Padding="12,18,12,10" Visibility="{Binding HasVideo, Converter={x:Static ui:Converters.TrueToVisible}}" IsHitTestVisible="False">
                   <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#B0000000" Offset="1"/></LinearGradientBrush>

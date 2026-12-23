@@ -92,7 +92,7 @@ static class HostApiTests
             await s.Client.CreateProjectAsync("Mandalorian");
             var taken = await Assert.FailsAsync(ErrorCodes.ProjectNameTaken, () => s.Client.CreateProjectAsync("mandalorian"));
             Assert.Equal("mandalorian", taken.Error.Args["name"], "error argument");
-            await Assert.FailsAsync(ErrorCodes.LanguageUnsupported, () => s.Client.SetLanguageAsync("fr"));
+            await Assert.FailsAsync(ErrorCodes.LanguageUnsupported, () => s.Client.SetLanguageAsync("xx"));
             using var raw = TestHost.Raw(s.App);
             var response = await raw.PostAsync("api/projects", new StringContent("{ not json", Encoding.UTF8, "application/json"));
             Assert.Equal(400, (int)response.StatusCode, "malformed request status");

@@ -127,7 +127,8 @@ static partial class AssistantTests
         public Guid Item;
 
         /// <param name="wiki">M6.2: the fake wiki on this PC, the only one Clipper may read.</param>
-        public Talk(bool extracted = true, string ability = "alone", string mode = AssistantModes.Ask, bool converses = true, WikiTests.FakeWiki? wiki = null)
+        /// <param name="unmeasured">I4: answers in a language Clipper ships though its measurement is not done, as the measurement itself does.</param>
+        public Talk(bool extracted = true, string ability = "alone", string mode = AssistantModes.Ask, bool converses = true, WikiTests.FakeWiki? wiki = null, bool unmeasured = false)
         {
             S = new Setup(assistant: new AssistantOptions
             {
@@ -137,6 +138,7 @@ static partial class AssistantTests
                 WikidataApi = wiki is null ? "https://www.wikidata.org/w/api.php" : $"http://127.0.0.1:{wiki.Port}/wikidata/w/api.php",
                 SteamStore = wiki is null ? "https://store.steampowered.com" : $"http://127.0.0.1:{wiki.Port}/steamstore",
                 SteamCommunity = wiki is null ? "https://steamcommunity.com" : $"http://127.0.0.1:{wiki.Port}/steamcommunity",
+                AnswerUnmeasured = unmeasured,
             });
             S.English();
             if (extracted)
@@ -209,7 +211,7 @@ static partial class AssistantTests
     static AssistantScene Scene(string language = "es", IReadOnlyList<string>? clip = null) => LiveAssistant.Scene("project", language) with { Clip = clip ?? LiveAssistant.Scene("project", language).Clip };
 
     /// <summary>The model's words of an answer as plain text; empty when it has none.</summary>
-    static string Words(AssistantTurnDto turn) => turn.Blocks.FirstOrDefault(b => b.Lines is not null)?.Lines is { } lines ? RichLines.Plain(lines) : "";
+    internal static string Words(AssistantTurnDto turn) => turn.Blocks.FirstOrDefault(b => b.Lines is not null)?.Lines is { } lines ? RichLines.Plain(lines) : "";
 
     static void Gone(Action action, string what)
     {

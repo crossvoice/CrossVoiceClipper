@@ -1,7 +1,7 @@
 // L3.7 (D170): how the diagnostics read, as the Desktop's Display.EventMessage and EventTitleIn and the DiagnosticsWindow's rows and
 // details; the text «Informar en GitHub» copies (S11.4b, D199), as the Engine's ReportIssue writes it; and the moment «Incidencias»
 // last showed, kept per browser (the Desktop keeps it in desktop.json).
-import { DiagnosticLevels, ReportCatalog, type DiagnosticEventDto, type ReportEventDto, type ReportPreviewDto } from '../generated/contracts';
+import { DiagnosticLevels, LanguagesRoster, ReportCatalog, type DiagnosticEventDto, type ReportEventDto, type ReportPreviewDto } from '../generated/contracts';
 import { has, hasIn, locale, t, tf, tfIn, type Language } from '../i18n';
 
 /** The text of a diagnostics event: its event message, or its error title, or its code. */
@@ -108,7 +108,7 @@ export function issueText(preview: ReportPreviewDto, title: (item: ReportEventDt
   const gpu = s.gpuName === null ? 'no NVIDIA card was found'
     : [clean(s.gpuName), s.gpuMemoryBytes !== null ? Math.round(s.gpuMemoryBytes / 2 ** 30) + ' GB' : null, s.gpuDriver ? 'driver ' + clean(s.gpuDriver) : null]
       .filter(Boolean).join(' · ');
-  const languageName = s.language === 'es' ? 'Spanish' : s.language === 'en' ? 'English' : clean(s.language);
+  const languageName = LanguagesRoster.find(l => l.code === s.language)?.englishName ?? clean(s.language);
   let inner = `Clipper  ${clean(s.clipperVersion)} · ${languageName}\nOS       ${clean(s.operatingSystem)}\nGPU      ${gpu}\nEvents   ${events}\n`;
   for (const block of blocks) inner += '\n' + block;
   const longest = Math.max(0, ...(inner.match(/`+/g) ?? []).map(run => run.length));

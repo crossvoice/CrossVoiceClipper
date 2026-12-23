@@ -119,7 +119,7 @@ internal static partial class WebTools
     public static List<JsonObject> Start(string message, string language, IReadOnlyList<WikiSite> sites, bool anyWiki) =>
     [
         new() { ["role"] = "system", ["content"] = System(sites, anyWiki) },
-        new() { ["role"] = "user", ["content"] = $"{message}\n\n(NAMES AND DEFINITIONS IN {(language == Languages.Spanish ? "SPANISH (español, de tú)" : "ENGLISH")}.)" },
+        new() { ["role"] = "user", ["content"] = $"{message}\n\n(NAMES AND DEFINITIONS IN {AssistantTongue.AnswerIn(language)}.)" },
     ];
 
     public static JsonObject Now() => ToolConversation.Now(NowText);
@@ -233,11 +233,12 @@ internal static partial class AssistantWebWords
     // Every pattern reads the message as AssistantLanguage.Key leaves it: lower case, without accents or punctuation.
 
     /// <summary>A template, its categories, or the lines that make one.</summary>
-    [GeneratedRegex(@"\b(?:plantillas?|templates?|categorias?|categories|category|frases?|lineas?|lines?|dialogos?|dialogues?|dialogs?|citas?|quotes?|voicelines?|voice ?lines?|voces|respuestas|responses|callouts?|barks?|quips?)\b")]
+    // I4: German's words too («Vorlage», «Sätze», «Zitate»).
+    [GeneratedRegex(@"\b(?:plantillas?|templates?|categorias?|categories|category|frases?|lineas?|lines?|dialogos?|dialogues?|dialogs?|citas?|quotes?|voicelines?|voice ?lines?|voces|respuestas|responses|callouts?|barks?|quips?|vorlagen?|kategorien?|satze|zeilen?|dialoge?|zitate?|spruche)\b")]
     private static partial Regex Lines();
 
     /// <summary>What a character says: the words of a template of someone's lines, not of the template itself.</summary>
-    [GeneratedRegex(@"\b(?:frases|lineas|lines|dialogos?|dialogues?|citas|quotes|voicelines?|voice ?lines?|voces|barks|quips|callouts|lo que dicen?|lo que diga|what (?:\w+ ){1,4}says?|what (?:\w+ ){1,4}said)\b")]
+    [GeneratedRegex(@"\b(?:frases|lineas|lines|dialogos?|dialogues?|citas|quotes|voicelines?|voice ?lines?|voces|barks|quips|callouts|lo que dicen?|lo que diga|what (?:\w+ ){1,4}says?|what (?:\w+ ){1,4}said|satze|zeilen|dialoge|zitate|spruche|was (?:\w+ ){1,4}sagt|was (?:\w+ ){1,4}gesagt)\b")]
     private static partial Regex Said();
 
     /// <summary>A wiki by name, or a page of one.</summary>
@@ -245,7 +246,7 @@ internal static partial class AssistantWebWords
     private static partial Regex Wiki();
 
     /// <summary>The web itself. A list's own words («buscar cobertura», «look up») are not: only where the text is to come from.</summary>
-    [GeneratedRegex(@"\b(?:internet|web|online|en linea|en la red|de la red)\b")]
+    [GeneratedRegex(@"\b(?:internet|web|online|en linea|en la red|de la red|im netz|aus dem netz)\b")]
     private static partial Regex Web();
 
     [GeneratedRegex(@"https?://\S+", RegexOptions.IgnoreCase)]
@@ -256,11 +257,15 @@ internal static partial class AssistantWebWords
     private static partial Regex Joints();
 
     /// <summary>Whether a message goes to the wikis, given the reason the first request said it cannot answer it.</summary>
-    public static bool Of(string message, string? reason)
+    /// <param name="language">I2: the message's language; one with its own words (<see cref="AssistantLanguages"/>) is read by them too.</param>
+    public static bool Of(string message, string? reason, string? language = null)
     {
         if (reason is not (AssistantReasons.Internet or AssistantReasons.PastedList)) return false;
         var key = AssistantLanguage.Key(message);
         var address = Address().IsMatch(message);
+        if (AssistantLanguages.Of(language) is { } words)
+            return reason == AssistantReasons.Internet ? address || words.Lines.IsMatch(key) || Wiki().IsMatch(key)
+                : address || Wiki().IsMatch(key) || words.Web.IsMatch(key) || words.Said.IsMatch(key) && !HasList(message);
         // «Busca en la wiki las frases de…», «search the web for more quotes», a page's address: about a template's lines and the web.
         if (reason == AssistantReasons.Internet) return address || Lines().IsMatch(key) || Wiki().IsMatch(key);
         // A template the first request saw as one written from a list: when the message says where to look, or asks for someone's lines and holds no list (D274).

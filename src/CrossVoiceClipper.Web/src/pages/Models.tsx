@@ -177,7 +177,7 @@ function ActiveStrip({ view, strip, report }: { view: ModelsView; strip: StripVi
                   onClick={() => { void chooseExtraMemory(s.mib, report); }}>{s.label}</button>
               ))}
             </div>
-            <div className="small muted" style={{ textAlign: 'right', marginTop: 6 }} data-testid="ExtraMemoryNote">{view.extraMemory.note}</div>
+            <div className="small muted" style={{ textAlign: 'end', marginTop: 6 }} data-testid="ExtraMemoryNote">{view.extraMemory.note}</div>
           </div>
         </div>
       )}

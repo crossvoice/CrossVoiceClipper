@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Infrastructure.Storage;
 
 namespace CrossVoiceClipper.Engine.Client;
@@ -24,7 +25,7 @@ public static class SavedLanguage
             command.CommandText = "SELECT value FROM settings WHERE key = $key";
             command.Parameters.AddWithValue("$key", AppStore.KeyLanguage);
             var language = command.ExecuteScalar() as string;
-            return language is "es" or "en" ? language : null;
+            return Languages.IsSupported(language) ? language : null;
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {

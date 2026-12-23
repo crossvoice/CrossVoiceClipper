@@ -32,7 +32,14 @@ static partial class WebGeneration
     static string Generated => Path.Combine(Web, "src", "generated");
     static string Resx(string file) => Path.Combine(Root, "src", "CrossVoiceClipper.Desktop", "Localization", file);
 
-    static readonly (string File, string Resx)[] Catalogs = [("strings.en.json", "Strings.resx"), ("strings.es.json", "Strings.es.resx")];
+    /// <summary>I1: English's and every other language's catalog, by its code (Strings.de.resx is strings.de.json).</summary>
+    static IReadOnlyList<(string File, string Resx)> Catalogs =>
+    [
+        ("strings.en.json", "Strings.resx"),
+        .. Directory.EnumerateFiles(Path.Combine(Root, "src", "CrossVoiceClipper.Desktop", "Localization"), "Strings.*.resx")
+            .Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal)
+            .Select(f => ("strings." + f["Strings.".Length..^".resx".Length] + ".json", f)),
+    ];
 
     /// <summary>Writes the generated files into the web client's source. Returns the process exit code.</summary>
     public static int Run()

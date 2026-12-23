@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -78,7 +79,8 @@ static class Program
         var m73 = args.Contains("--m73");
         // The vertical-screen audit: «--narrow» lays out every page at decreasing widths and lists what is cut; it takes «--es» or «--en» too.
         var narrow = args.Contains("--narrow");
-        string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English] : [Languages.Spanish, Languages.English];
+        string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English]
+            : Array.IndexOf(args, "--languages") is var some and >= 0 && some + 1 < args.Length ? args[some + 1].Split(',') : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         foreach (var name in new[] { "Brand", "Typography", "Controls" })
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/CrossVoiceClipper.Desktop;component/Theme/{name}.xaml") });
@@ -112,7 +114,12 @@ static class Program
                 else if (libraryOrder) code = await new Renderer(output).RunLibraryOrderAsync();
                 else if (narrow) code = await new Renderer(output).RunNarrowAsync(languages, shellOnly: args.Contains("--shell"));
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
-                else await new Renderer(output).RunAsync();
+                else await new Renderer(output)
+                {
+                    AllLanguages = args.Contains("--all-languages"),
+                    // «--languages ar,ja»: those alone after Spanish and English.
+                    OnlyLanguages = Array.IndexOf(args, "--languages") is var only and >= 0 && only + 1 < args.Length ? args[only + 1].Split(',') : [],
+                }.RunAsync();
             }
             catch (Exception ex) { Console.Error.WriteLine(ex); code = 1; }
             finally { app.Shutdown(); }
@@ -126,6 +133,10 @@ sealed partial class Renderer(string output)
 {
     const int WsPopup = unchecked((int)0x80000000);
     readonly string _temp = Path.Combine(Path.GetTempPath(), "clipper-ui-render", Guid.NewGuid().ToString("N")[..8]);
+    /// <summary>I2: the main screens in every language Clipper ships, not German alone.</summary>
+    public bool AllLanguages { get; init; }
+    public string[] OnlyLanguages { get; init; } = [];
+    bool _allLanguages => AllLanguages;
     HostConnection _connection = null!;
     ShellViewModel _shell = null!;
     HwndSource? _source;
@@ -159,6 +170,15 @@ sealed partial class Renderer(string output)
             await Client.SetLanguageAsync(Languages.English);
             Loc.Instance.SetLanguage(Languages.English);
             await ShootAsync(ids, "en");
+            // I1, I2: the main screens in every other language Clipper ships (with «--all-languages»; German alone otherwise, the pilot with the
+            // longest words); cut.txt lists the texts that do not fit their place. I3: Arabic is drawn right to left.
+            foreach (var other in Languages.Supported.Where(l => l is not (Languages.Spanish or Languages.English) && (OnlyLanguages.Length > 0 ? OnlyLanguages.Contains(l) : _allLanguages || l == "de")))
+            {
+                await Client.SetLanguageAsync(other);
+                Loc.Instance.SetLanguage(other);
+                await ShootAsync(ids, other);
+            }
+            await Client.SetLanguageAsync(Languages.English);
 
             // A change of template (D82), as the dialog makes it, then the project's settings.
             Loc.Instance.SetLanguage(Languages.Spanish);
@@ -179,6 +199,7 @@ sealed partial class Renderer(string output)
         }
         var diagnostics = await Task.FromResult(_problems);
         File.WriteAllLines(Path.Combine(output, "problems.txt"), diagnostics);
+        File.WriteAllLines(Path.Combine(output, "cut.txt"), _cut.Distinct());
         Console.WriteLine(diagnostics.Count == 0 ? "no problems" : "problems:\n" + string.Join("\n", diagnostics));
     }
 
@@ -545,6 +566,8 @@ sealed partial class Renderer(string output)
     void Shot(string name, FrameworkElement? element = null)
     {
         var target = element ?? _host;
+        // I3: the window's direction and language, as Loc gives every Window of the app (the views are moved out of theirs here).
+        Loc.Apply(target);
         target.UpdateLayout();
         CheckText(name, target);
         var bitmap = new RenderTargetBitmap((int)Math.Ceiling(target.ActualWidth * 1.5), (int)Math.Ceiling(target.ActualHeight * 1.5), 144, 144, PixelFormats.Pbgra32);
@@ -556,10 +579,22 @@ sealed partial class Renderer(string output)
         Console.WriteLine("shot " + name);
     }
 
-    /// <summary>A missing catalog key shows as «[key]»: record it.</summary>
+    readonly List<string> _cut = [];
+
+    /// <summary>A missing catalog key shows as «[key]»: record it. I1: a one-line text wider than the place it got is cut (or ends in «…»): list
+    /// it in cut.txt, to read per language; some are cut on purpose (long file names).</summary>
     void CheckText(string shot, DependencyObject root)
     {
         if (root is TextBlock block && block.Text.Contains('[') && block.Text.Contains(']') && block.Text.Contains('.')) _problems.Add($"{shot}: {block.Text}");
+        if (root is TextBlock { TextWrapping: TextWrapping.NoWrap, Visibility: Visibility.Visible, ActualWidth: > 0 } line && line.Text.Length > 0)
+        {
+            var probe = new TextBlock { Text = line.Text, FontFamily = line.FontFamily, FontSize = line.FontSize, FontWeight = line.FontWeight, FontStyle = line.FontStyle, FontStretch = line.FontStretch };
+            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            if (probe.DesiredSize.Width > line.ActualWidth + 1.5) _cut.Add($"{shot}: «{line.Text}» needs {probe.DesiredSize.Width:0} px, has {line.ActualWidth:0}");
+            // A text its container gives less room than it takes is clipped there, not trimmed by itself.
+            else if (LayoutInformation.GetLayoutSlot(line) is { Width: > 0 } slot && line.ActualWidth > slot.Width + 1.5)
+                _cut.Add($"{shot}: «{line.Text}» takes {line.ActualWidth:0} px of a {slot.Width:0} px place");
+        }
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) CheckText(shot, VisualTreeHelper.GetChild(root, i));
     }
 

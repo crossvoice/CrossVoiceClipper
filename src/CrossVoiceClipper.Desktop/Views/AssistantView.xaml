@@ -920,7 +920,7 @@
         <Border Background="{DynamicResource Clipper.Selected}" BorderBrush="{DynamicResource Clipper.AccentBorder}" BorderThickness="1" CornerRadius="12,12,3,12" Padding="13,9" HorizontalAlignment="Right"
                 MaxWidth="{Binding DataContext.BubbleWidth, RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding HasQuestion, Converter={x:Static ui:Converters.TrueToVisible}}">
           <StackPanel>
-            <TextBlock Text="{Binding Question}" Style="{StaticResource Say}" Visibility="{Binding Question, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="AssistantQuestion"/>
+            <TextBlock ui:ContentDirection.Text="{Binding Question}" Style="{StaticResource Say}" Visibility="{Binding Question, Converter={x:Static ui:Converters.NotEmptyToVisible}}" AutomationProperties.AutomationId="AssistantQuestion"/>
             <ContentControl Content="{Binding Pasted}" ContentTemplate="{StaticResource Pasted}" Focusable="False" Margin="0,5,0,0" Visibility="{Binding HasPasted, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           </StackPanel>
         </Border>

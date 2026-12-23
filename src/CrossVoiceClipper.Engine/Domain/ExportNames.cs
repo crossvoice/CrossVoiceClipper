@@ -13,8 +13,9 @@ public static class ExportNames
     /// <summary>N2: a composed clip's file name ends with this before its extension (D212).</summary>
     public const string ComposedSuffix = "_compuesta";
 
-    /// <summary>A name with its words joined (D119): «Señor Ñu» → «SenorNu», «No ammo» → «NoAmmo», «follow» → «follow».
-    /// Letters with no Latin form are dropped; an empty result is <paramref name="fallback"/>.</summary>
+    /// <summary>A name with its words joined (D119): «Señor Ñu» → «SenorNu», «No ammo» → «NoAmmo», «follow» → «follow». I2
+    /// (D2xx-languages-exports): letters of another script stay as they are, «Мандо Джарин» → «МандоДжарин», «ライブラリ» → «ライブラリ»;
+    /// an empty result is <paramref name="fallback"/>.</summary>
     public static string JoinWords(string name, string fallback)
     {
         var plain = Plain(name);
@@ -22,8 +23,8 @@ public static class ExportNames
         var first = true;
         foreach (var word in plain.Split(Separators(plain), StringSplitOptions.RemoveEmptyEntries))
         {
-            var letters = new string(word.Where(IsAsciiLetterOrDigit).ToArray());
-            if (letters.Length == 0) continue;
+            var letters = new string(word.Where(Kept).ToArray());
+            if (letters.Length == 0 || !char.IsLetterOrDigit(letters[0])) continue;
             result.Append(first ? letters : char.ToUpperInvariant(letters[0]) + letters[1..]);
             first = false;
         }
@@ -36,15 +37,21 @@ public static class ExportNames
     {
         var plain = Plain(text ?? "").ToLowerInvariant().Replace("'", "", StringComparison.Ordinal).Replace("’", "", StringComparison.Ordinal);
         var words = plain.Split(Separators(plain), StringSplitOptions.RemoveEmptyEntries)
-            .Select(w => new string(w.Where(IsAsciiLetterOrDigit).ToArray()))
-            .Where(w => w.Length > 0);
+            .Select(w => new string(w.Where(Kept).ToArray()))
+            .Where(w => w.Length > 0 && char.IsLetterOrDigit(w[0]));
         var result = new StringBuilder();
         foreach (var word in words)
         {
             var extra = result.Length == 0 ? word.Length : word.Length + 1;
             if (result.Length + extra > limit)
             {
-                if (result.Length == 0) result.Append(word[..limit]);
+                // A word without spaces (Chinese, Japanese, Thai) is cut, never between a letter and its marks.
+                if (result.Length == 0)
+                {
+                    var cut = limit;
+                    while (cut > 1 && Mark(word[cut])) cut--;
+                    result.Append(word[..cut]);
+                }
                 break;
             }
             if (result.Length > 0) result.Append('_');
@@ -73,14 +80,19 @@ public static class ExportNames
         return folder.Length == 0 ? "Export" : folder;
     }
 
-    /// <summary>The text without accents: «ñ» is «n», «é» is «e».</summary>
+    /// <summary>The text without accents: «ñ» is «n», «é» is «e». I2: only Latin letters lose them; «й», «が» and «हि» stay whole.</summary>
     static string Plain(string text)
     {
-        var decomposed = text.Normalize(NormalizationForm.FormD);
+        var composed = text.Normalize(NormalizationForm.FormC);
+        var decomposed = new StringBuilder(composed.Length);
+        foreach (var c in composed)
+            decomposed.Append(IsLatin(c) ? c.ToString().Normalize(NormalizationForm.FormD) : c.ToString());
         var result = new StringBuilder(decomposed.Length);
-        foreach (var c in decomposed)
+        var latin = true;
+        foreach (var c in decomposed.ToString())
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) latin = IsLatin(c);
+            else if (latin) continue;
             // Latin letters that do not decompose into a base letter and an accent.
             result.Append(c switch
             {
@@ -94,6 +106,13 @@ public static class ExportNames
 
     static bool IsAsciiLetterOrDigit(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9';
 
-    /// <summary>Anything that is not an ASCII letter or digit separates words.</summary>
-    static char[] Separators(string text) => text.Where(c => !IsAsciiLetterOrDigit(c)).Distinct().ToArray();
+    static bool IsLatin(char c) => c <= '\u024F' || c is >= '\u1E00' and <= '\u1EFF';
+
+    static bool Mark(char c) => CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
+
+    /// <summary>What a file name keeps: ASCII letters and digits, and the letters, digits and marks of the other scripts.</summary>
+    static bool Kept(char c) => IsAsciiLetterOrDigit(c) || !IsLatin(c) && (char.IsLetterOrDigit(c) || Mark(c));
+
+    /// <summary>Anything a file name does not keep separates words.</summary>
+    static char[] Separators(string text) => text.Where(c => !Kept(c)).Distinct().ToArray();
 }

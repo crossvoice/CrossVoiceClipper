@@ -35,7 +35,8 @@ internal sealed record AssistantScene(
     IReadOnlyList<string> Models,
     IReadOnlyList<string> Profiles,
     IReadOnlyList<string>? Clip = null,
-    IReadOnlyList<AssistantExchange>? Earlier = null);
+    IReadOnlyList<AssistantExchange>? Earlier = null,
+    string? Words = null);
 
 /// <summary>An earlier question of the conversation and what was answered or done, in a few words.</summary>
 internal sealed record AssistantExchange(string Question, string Answer);
@@ -197,7 +198,8 @@ internal static partial class AssistantLanguage
         ["onoffdefault"] = ["on", "off", "as in Settings"],
         ["strict"] = ["automatic", "very lenient", "lenient", "normal", "strict", "very strict"],
         ["gigabytes"] = ["0", "1", "2", "4", "8"],
-        ["interface"] = ["Spanish", "English"],
+        // I4: every language Clipper ships, Spanish and English first as M8 measured them.
+        ["interface"] = ["Spanish", "English", .. Languages.Roster.Where(l => Languages.IsSupported(l.Code) && l.Code is not (Languages.Spanish or Languages.English)).Select(l => l.EnglishName)],
         ["keep"] = ["keeping what I reviewed", "deleting everything"],
         ["seconds"] = [.. Enumerable.Range(ProcessingLimits.ClipSecondsLow, ProcessingLimits.ClipSecondsHigh - ProcessingLimits.ClipSecondsLow + 1)
             .Select(s => s.ToString(CultureInfo.InvariantCulture))],
@@ -415,7 +417,8 @@ internal static partial class AssistantLanguage
         "link" => "\"https://…\"",
         "strict" => string.Join("|", Fixed["strict"]),
         "gigabytes" => string.Join("|", Fixed["gigabytes"]),
-        "interface" => string.Join("|", Fixed["interface"]),
+        // I2: the instructions keep the two M8 measured, so the first request stays within 4,096 tokens with 30 languages; the grammar takes them all.
+        "interface" => "Spanish|English",
         "keep" => string.Join("|", Fixed["keep"]),
         "spoken" => "<two-letter code>|detected",
         "speaker" => "\"character\"|nobody|several voices",
@@ -531,7 +534,10 @@ internal static partial class AssistantLanguage
     static string User(AssistantScene scene, string question, int most, int earlier, int lines)
     {
         var s = new StringBuilder();
-        s.Append("ANSWER LANGUAGE: ").Append(scene.Language == Languages.Spanish ? "Spanish" + SpanishTerms : "English").Append("\nDATA\n");
+        // I4: another language of the 30 by its English name, with Clipper's words in it from its catalog when it has one (Words).
+        s.Append("ANSWER LANGUAGE: ").Append(scene.Language == Languages.Spanish ? "Spanish" + SpanishTerms
+            : scene.Language == Languages.English || Languages.Find(scene.Language) is null ? "English"
+            : Languages.EnglishName(scene.Language) + (scene.Words is { Length: > 0 } words ? ". " + words : "")).Append("\nDATA\n");
         if (scene.Page is { } page) s.Append("They are looking at: ").Append(page).Append('\n');
         if (scene.Project is { } project) s.Append("Open project: \"").Append(Shown(project)).Append("\"\n");
         else s.Append("No project is open.\n");
@@ -699,6 +705,12 @@ internal static partial class AssistantLanguage
             "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "twenty", "thirty",
             "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "hundreds", "thousand", "thousands", "dozen", "dozens", "half", "twice", "percent",
         ],
+        // I4: each language Clipper ships, as Key leaves its words («fünf» is «funf»).
+        ["de"] =
+        [
+            "zwei", "drei", "vier", "funf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwolf", "dreizehn", "vierzehn", "funfzehn", "zwanzig", "dreißig", "dreissig",
+            "vierzig", "funfzig", "sechzig", "siebzig", "achtzig", "neunzig", "hundert", "hunderte", "tausend", "tausende", "dutzend", "dutzende", "halfte", "doppelt", "prozent",
+        ],
     };
 
     /// <summary>The model's text as it is shown: its sentences without the ones that give a quantity in words, cut at the last whole one.</summary>
@@ -711,7 +723,9 @@ internal static partial class AssistantLanguage
         var sentences = SentenceEnd().Split(text).Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
         // A last sentence without its end was cut at the limit; it stays only when it is the only one.
         if (sentences.Count > 1 && !".!?…»)".Contains(sentences[^1][^1])) sentences.RemoveAt(sentences.Count - 1);
-        return string.Join(" ", sentences.Where(s => !Blank().IsMatch(s) && !Key(s).Split(' ').Any(NumberWords.GetValueOrDefault(language, []).Contains)));
+        // I2: another language's number words, from its own table.
+        var numbers = NumberWords.GetValueOrDefault(language) ?? AssistantLanguages.Of(language)?.Numbers.Keys.ToHashSet() ?? [];
+        return string.Join(" ", sentences.Where(s => !Blank().IsMatch(s) && !Key(s).Split(' ').Any(numbers.Contains)));
     }
 
     [GeneratedRegex(@"(?<=[.!?…])\s+")]
@@ -728,17 +742,48 @@ internal static partial class AssistantLanguage
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
 
-    /// <summary>A text to compare names by: lowercase, without accents or punctuation, single spaces.</summary>
+    /// <summary>A text to compare names by: lowercase, without accents or punctuation, single spaces. I4: only Latin, Greek, Cyrillic and Arabic letters lose
+    /// their marks; Devanagari's and Thai's vowel signs and Japanese voiced kana keep them, and Chinese, Japanese and Thai, written without spaces, count each
+    /// character as a word. A text in none of those scripts reads exactly as before.</summary>
     public static string Key(string text)
     {
         var s = new StringBuilder(text.Length);
-        foreach (var c in text.Normalize(NormalizationForm.FormD))
+        if (!text.Any(Unfolded))
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
-            s.Append(char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ');
+            foreach (var c in text.Normalize(NormalizationForm.FormD))
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+                s.Append(char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : ' ');
+            }
+            return Spaces().Replace(s.ToString(), " ").Trim();
+        }
+        foreach (var c in text.Normalize(NormalizationForm.FormC))
+        {
+            // A Thai vowel sign or tone mark stays with the letter it is written on.
+            if (Unspaced(c) && CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark)
+            {
+                if (s.Length > 0 && s[^1] == ' ') s.Length--;
+                s.Append(c).Append(' ');
+            }
+            else if (Unspaced(c)) s.Append(' ').Append(c).Append(' ');
+            else if (!Unfolded(c))
+                foreach (var d in c.ToString().Normalize(NormalizationForm.FormD))
+                {
+                    if (CharUnicodeInfo.GetUnicodeCategory(d) == UnicodeCategory.NonSpacingMark) continue;
+                    s.Append(char.IsLetterOrDigit(d) ? char.ToLowerInvariant(d) : ' ');
+                }
+            else s.Append(char.IsLetterOrDigit(c) || CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
+                ? char.ToLowerInvariant(c) : ' ');
         }
         return Spaces().Replace(s.ToString(), " ").Trim();
     }
+
+    /// <summary>A character of a script whose marks are part of its letters (Devanagari, Thai, kana, Han, Hangul…): not Latin, Greek, Cyrillic or Arabic.</summary>
+    static bool Unfolded(char c) => c >= '\u0590' && !(c is >= '\u0600' and <= '\u06FF' or >= '\u0750' and <= '\u077F' or >= '\u1E00' and <= '\u1FFF' or >= '\u2000' and <= '\u2BFF'
+        or >= '\uFB50' and <= '\uFDFF' or >= '\uFE00' and <= '\uFE0F' or >= '\uFE70' and <= '\uFEFF' or >= '\uD800' and <= '\uDFFF');
+
+    /// <summary>Chinese, Japanese and Thai, written without spaces between words.</summary>
+    static bool Unspaced(char c) => c is >= '\u0E00' and <= '\u0E7F' or >= '\u3040' and <= '\u30FF' or >= '\u3400' and <= '\u4DBF' or >= '\u4E00' and <= '\u9FFF';
 
     /// <summary>The one name of a list a text means: the same, or the only one that starts with it or holds it as whole words; null when none
     /// or several do.</summary>

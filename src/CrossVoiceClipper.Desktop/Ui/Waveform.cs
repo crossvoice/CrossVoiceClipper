@@ -84,6 +84,8 @@ public sealed class Waveform : FrameworkElement
 
     public Waveform()
     {
+        // I3: time runs left to right in every language, as in every audio editor.
+        FlowDirection = FlowDirection.LeftToRight;
         Focusable = true;
         Cursor = Cursors.Hand;
         ClipToBounds = true;

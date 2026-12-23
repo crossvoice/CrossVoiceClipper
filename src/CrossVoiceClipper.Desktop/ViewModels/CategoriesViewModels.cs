@@ -595,8 +595,9 @@ public sealed record SuggestionGroupOption(string? Id, string Label)
 public sealed class SuggestionRow(CategorySuggestionDto dto)
 {
     public CategorySuggestionDto Dto { get; } = dto;
-    public string Label => Dto.Label.TryGetValue(Loc.Instance.Language, out var label) ? label : Dto.Name;
-    public string Definition => (Dto.Texts.TryGetValue(Loc.Instance.Language, out var text) ? text : Dto.Texts.Values.First()).Definition;
+    public string Label => Dto.Label.TryGetValue(Loc.Instance.Language, out var label) ? label : Dto.Label.TryGetValue(Languages.English, out var english) ? english : Dto.Name;
+    // I1: a language a suggestion has no text in shows its English.
+    public string Definition => (Dto.Texts.TryGetValue(Loc.Instance.Language, out var text) ? text : Dto.Texts.TryGetValue(Languages.English, out var english) ? english : Dto.Texts.Values.First()).Definition;
     public string Tooltip => Dto.Name;
 }
 
@@ -715,7 +716,7 @@ public sealed class CategoryEditorViewModel : ObservableObject
     }
 
     static string Pick(IReadOnlyDictionary<string, string> label) =>
-        label.TryGetValue(Loc.Instance.Language, out var text) ? text : label.Values.FirstOrDefault() ?? "";
+        label.TryGetValue(Loc.Instance.Language, out var text) ? text : label.TryGetValue(Languages.English, out var english) ? english : label.Values.FirstOrDefault() ?? "";
 
     static string Fold(string text) => CategoryDisplay.Fold(text);
 

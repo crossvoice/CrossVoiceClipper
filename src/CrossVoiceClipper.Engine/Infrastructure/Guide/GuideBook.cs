@@ -110,6 +110,8 @@ internal sealed partial class GuideBook
     /// n-th one of its other language, and it is only changed when the catalogs say that they are the same.</summary>
     public GuideSection OnScreen(GuideSection section, string language, string screen)
     {
+        // I4: a screen in a language the guide is not written in: each name in bold, by its catalog key, as that screen shows it.
+        if (Languages.IsSupported(screen) && screen is not (Languages.Spanish or Languages.English)) return OnOtherScreen(section, Known(language), screen);
         (language, screen) = (Known(language), Known(screen));
         if (language == screen) return section;
         var (mine, theirs) = (RichLines.Bolds(section.Text).ToList(), RichLines.Bolds(_sections[screen][section.Index].Text).ToList());
@@ -122,6 +124,20 @@ internal sealed partial class GuideBook
             // A word that is only stressed («es **automática**») starts in lower case, and stays in the sentence's language.
             if (char.IsLower(here.Value[0]) || !ScreenNames.Current.Same(RichLines.Bare(here.Value), language, RichLines.Bare(there.Value))) continue;
             text.Append(section.Text, at, here.Index - at).Append(there.Value);
+            at = here.Index + here.Length;
+        }
+        return at == 0 ? section : section with { Text = text.Append(section.Text, at, section.Text.Length - at).ToString() };
+    }
+
+    static GuideSection OnOtherScreen(GuideSection section, string language, string screen)
+    {
+        var text = new StringBuilder();
+        var at = 0;
+        foreach (var bold in RichLines.Bolds(section.Text))
+        {
+            var here = bold.Groups["bold"];
+            if (char.IsLower(here.Value[0]) || ScreenNames.Current.Translate(RichLines.Bare(here.Value), language, screen) is not { } there) continue;
+            text.Append(section.Text, at, here.Index - at).Append(here.Value.Replace(RichLines.Bare(here.Value), there, StringComparison.Ordinal));
             at = here.Index + here.Length;
         }
         return at == 0 ? section : section with { Text = text.Append(section.Text, at, section.Text.Length - at).ToString() };

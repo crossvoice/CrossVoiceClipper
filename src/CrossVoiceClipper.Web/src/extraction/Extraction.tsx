@@ -370,7 +370,7 @@ function CompositionBox({ composition }: { composition: CompositionDto }) {
             <span className="strong ellipsis">{c.name}</span>
             <span className="small secondary">{tf('Extraction.Composition.Inventory', { words: number(c.words), runs: number(c.runs) })}</span>
             <div className={'stage-line composition-bar ' + bar} data-state={bar} data-testid="CompositionBar"><i /></div>
-            <span className="small secondary" style={{ textAlign: 'right' }} data-testid="CompositionLines">{plural('Extraction.Composition.Count', c.composed)}</span>
+            <span className="small secondary" style={{ textAlign: 'end' }} data-testid="CompositionLines">{plural('Extraction.Composition.Count', c.composed)}</span>
           </div>
         ))}
       </div>

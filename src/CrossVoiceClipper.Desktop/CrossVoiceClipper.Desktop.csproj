@@ -30,8 +30,9 @@
     <EmbeddedResource Update="Localization\Strings.resx">
       <LogicalName>CrossVoiceClipper.Desktop.Localization.Strings.resources</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Update="Localization\Strings.es.resx">
-      <LogicalName>CrossVoiceClipper.Desktop.Localization.Strings.es.resources</LogicalName>
+    <!-- I1: every language's catalog by its code (Strings.de.resx is the «de» satellite's CrossVoiceClipper.Desktop.Localization.Strings.de.resources). -->
+    <EmbeddedResource Update="Localization\Strings.*.resx">
+      <LogicalName>CrossVoiceClipper.Desktop.Localization.%(Filename).resources</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <Target Name="CopyHost" AfterTargets="Build">

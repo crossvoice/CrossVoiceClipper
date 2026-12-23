@@ -183,6 +183,9 @@ es.UninstallDataNote=El motor y los modelos (de 13 a 37 GB), los ajustes y el í
 es.UninstallOpen={#AppName} está abierto; se cerrará.
 es.UninstallButton=Desinstalar
 
+; I2: the other languages, their messages, their pages and their catalog folders (tools/release/installer_texts.py).
+#include "installer-languages.iss"
+
 [InstallDelete]
 ; A new version never mixes with an older one's web client, inference script or catalogs.
 Type: filesandordirs; Name: "{app}\web"; Check: HoldsClipper
@@ -525,7 +528,8 @@ var
   Language: String;
 begin
   if not RegQueryStringValue(HKEY_CURRENT_USER, UninstallKeyPath, 'Inno Setup: Language', Language) then Language := '';
-  if (Language <> 'es') and (Language <> 'en') then Language := ActiveLanguage();
+  { I2: any language the installer has (installer-languages.iss); another value, the installer's own. }
+  if Pos(',' + Language + ',', '{#InstallerLanguages}') = 0 then Language := ActiveLanguage();
   Result := CustomMessage(Key + '_' + Language);
 end;
 

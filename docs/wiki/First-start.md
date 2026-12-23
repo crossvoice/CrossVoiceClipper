@@ -2,7 +2,7 @@ The first time you open Clipper, a short guide in three steps sets it up: first 
 
 ## Step 1: language and library folder
 
-1. **Language.** Choose Spanish or English. Clipper starts with Windows' language (or your browser's, in the browser version), and the change applies at once. It is also the language every clip's text is translated into.
+1. **Language.** Choose it from the list, where you can type to find it. Clipper starts with the first of Windows' languages that it has (or of your browser's, in the browser version), and the change applies at once. It is also the language every clip's text is translated into.
 2. **Library folder.** This is where each project gets its own subfolder, with the downloaded sources, the WAV master clips and their catalog. A season of a series can take several GB, so if you have another drive with more space, choose it now.
 3. Select «Continue».
 

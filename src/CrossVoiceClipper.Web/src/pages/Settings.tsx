@@ -19,7 +19,7 @@ import { useConnection, useHostEvents } from '../live';
 import { ChangeLibraryDialog } from './ChangeLibraryDialog';
 import { LicensesDialog } from '../licenses/LicensesDialog';
 import { todayStart } from '../issues/text';
-import { Languages } from './FirstStart';
+import { LanguagePicker, TranslatedLine } from '../languages';
 import { ComposerNoticeDialog } from '../composer/NoticeDialog';
 
 type Step = (typeof VoiceStrictnessSteps)[number];
@@ -145,7 +145,7 @@ export function Settings() {
   const chooseLanguage = async (code: Language) => {
     try {
       await api.setLanguage(code);
-      setLanguage(code);
+      await setLanguage(code);
     } catch (failure) {
       shell.showError(failure);
     }
@@ -185,7 +185,6 @@ export function Settings() {
   const spaceText = unavailable ? errorTitle(ErrorCodes.LibraryRootUnavailable) : tf('Settings.Space.Text', {
     projects: plural('Common.Projects', library?.projectCount ?? 0), used: bytes(library?.usedBytes ?? 0), drive: library?.driveName ?? '', free: bytes(library?.freeBytes),
   });
-  const flag = Languages.find(l => l.code === language)?.flag ?? 'gb';
   return (
     <div className="page" style={{ overflow: 'auto' }} data-testid="SettingsPage">
       <div className="eyebrow">{t('Settings.Eyebrow')}</div>
@@ -197,11 +196,10 @@ export function Settings() {
           <div className="setting-row">
             <Icon name="globe" size={20} color="var(--accent)" />
             <div><div className="strong">{t('Settings.Language.Title')}</div><div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Language.Text')}</div></div>
-            <div className="lang" style={{ width: 240 }}>
-              <img src={`/flags/${flag}.png`} alt="" />
-              <select className="field" value={language} onChange={e => void chooseLanguage(e.target.value as Language)} aria-label={t('Settings.Language.Title')} data-testid="SettingsLanguage">
-                {Languages.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
-              </select>
+            {/* I1 (229 A): Overlay's list with a search, and the line of a language a model translated. */}
+            <div style={{ width: 400 }}>
+              <LanguagePicker value={language} onChange={code => void chooseLanguage(code)} testId="SettingsLanguage" />
+              <TranslatedLine value={language} />
             </div>
           </div>
         </div>
@@ -261,7 +259,7 @@ export function Settings() {
                     onClick={() => change({ ...current.current, voiceMinSimilarity: s.minSimilarity, voiceMargin: s.margin })}>{t(StepKeys[s.key]!)}</button>
                 ))}
               </div>
-              <div className="small muted" style={{ textAlign: 'right', margin: '6px 6px 0 0' }}>
+              <div className="small muted" style={{ textAlign: 'end', margin: '6px 6px 0 0' }}>
                 <span data-testid="StrictnessSummary">{summary}</span> · <button type="button" className="btn link" style={{ fontSize: 12 }} onClick={() => setCustomize(c => !c)} data-testid="SettingsCustomize">{t('Settings.Voices.Customize')}</button>
               </div>
               {customize && (
@@ -269,11 +267,11 @@ export function Settings() {
                   <span className="small secondary">{t('Settings.Voices.Similarity')}</span>
                   <input type="range" min={Math.round(ProcessingLimits.MinSimilarityLow * 100)} max={Math.round(ProcessingLimits.MinSimilarityHigh * 100)} step={1} value={similarity}
                     onChange={e => change({ ...current.current, voiceMinSimilarity: Number(e.target.value) / 100 })} aria-label={t('Settings.Voices.Similarity')} data-testid="SettingsSimilarity" />
-                  <span style={{ textAlign: 'right', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: similarity })}</span>
+                  <span style={{ textAlign: 'end', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: similarity })}</span>
                   <span className="small secondary">{t('Settings.Voices.Margin')}</span>
                   <input type="range" min={Math.round(ProcessingLimits.MarginLow * 100)} max={Math.round(ProcessingLimits.MarginHigh * 100)} step={1} value={margin}
                     onChange={e => change({ ...current.current, voiceMargin: Number(e.target.value) / 100 })} aria-label={t('Settings.Voices.Margin')} data-testid="SettingsMargin" />
-                  <span style={{ textAlign: 'right', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: margin })}</span>
+                  <span style={{ textAlign: 'end', fontSize: 13 }}>{tf('Settings.Voices.Percent', { n: margin })}</span>
                 </div>
               )}
             </div>

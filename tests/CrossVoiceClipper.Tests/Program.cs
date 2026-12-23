@@ -111,6 +111,8 @@ ModelTests.Register(runner);
 CategoryTests.Register(runner);
 AcquisitionTests.Register(runner);
 SourceTests.Register(runner);
+LanguageTests.Register(runner);
+AssistantLanguageTests.Register(runner);
 VoiceTests.Register(runner);
 // D278: what my answers already say, in «Muestras por asignar» and in the suggestions.
 VoiceTests.RegisterAnswers(runner);

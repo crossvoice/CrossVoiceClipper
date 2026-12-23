@@ -16,7 +16,7 @@ Pregúntale como en un chat, sobre cómo se usa Clipper o sobre tus proyectos:
 - «¿Qué le falta a Mando?»
 - «¿Por qué hay tantos dudosos?»
 
-Sigue el hilo, así que puedes preguntarle después «¿y si no me deja?». Te contesta en el idioma en que le escribes, español o inglés, aunque Clipper esté en el otro; los botones los nombra como los ves en la pantalla.
+Sigue el hilo, así que puedes preguntarle después «¿y si no me deja?». Te contesta en el idioma en que le escribes, español o inglés, aunque Clipper esté en el otro; los botones los nombra como los ves en la pantalla. También te contesta en el idioma que hayas elegido para Clipper, y en cualquier otro si se lo pides («contéstame en francés»); en esos idiomas sus respuestas aún no están medidas. Si le escribes en otro idioma sin pedírselo, te contesta en inglés y te dice cómo pedirlo.
 
 La respuesta aparece mientras la escribe. **Parar** la corta, y lo que ya había escrito se queda.
 

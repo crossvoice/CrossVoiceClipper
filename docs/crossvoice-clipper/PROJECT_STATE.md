@@ -1,5 +1,95 @@
 # Project state
 
+## I3 · Arabic, right to left · in no candidate yet · 2026-12-23
+
+On I2's tree, as Technical Architecture §47 describes (D2xx-languages, D2xx-languages-i2). No schema change. Without mockups of its own: the layout is
+Overlay's, each window mirrored whole, looked at drawn off screen.
+
+- **Implemented**, both clients:
+  - Arabic's catalog, translated and checked as the others, with its six plural forms;
+  - each Desktop window drawn right to left with Arabic (`Loc.Direction`), the web page's `dir` with it, and `theme.css` written in logical
+    directions, unchanged in a left-to-right language;
+  - kept left to right: the waveforms, the composed lines' strips, a moment's bar and its video, pictures, covers and the gauge;
+  - in Arabic's texts, an arrow between two names points left («{from} ← {to}»);
+  - digits always European in every window, and a question, an answer or a clip's words in the direction most of their letters are written in,
+    so English inside an Arabic screen reads whole.
+- **Fixture-tested:** the suite and the web client's checks as in I2, `languages.spec.ts` with the page right to left in Arabic and back;
+  `tools/ui-render` drew Arabic's screens and the open assistant mirrored ([log](EXPERIMENT_LOG.md), 2026-12-23).
+- **Not checked:** by hand in a window, in either client; by a native speaker; a sentence that mixes Latin names and numbers inside Arabic
+  text, drawn by the Unicode bidirectional algorithm.
+
+## I2 · Overlay's other languages · in no candidate yet · 2026-12-23
+
+On I1's tree, as Technical Architecture §46 describes (D2xx-languages, D2xx-translations, D2xx-languages-exports, D2xx-languages-i2). No schema
+change.
+
+- **Implemented**, both clients:
+  - the other 26 left-to-right languages' catalogs, translated by a language model and checked when written, each with its record in
+    `translation-state.json`; the labels first, then the sentences with the labels' own words for each button, page and tab they name;
+  - the glossary with each word's term in every language and each language's register, quotation marks and style, Overlay's terms where it has
+    them;
+  - the built-in templates and suggestions in all 30 languages, German's included, their versions at 2;
+  - the installer in every language (Inno Setup's messages, or mine for the seven it lacks), its pages, notes and uninstall window, and the Linux
+    scripts' lines and menu comment, all from `tools/release/installer-texts.json`;
+  - export names in their own script; the assistant's words per language for asking for a language, numbers, repeated files and wikis;
+  - time units as each language writes them.
+- **Fixture-tested:** the suite passes on Windows (556 passed, 7 for the other OS), with `LanguageTests` over the 30 catalogs, `ExportTests`,
+  `PlatformTests`, `AssistantLanguageTests` and the templates' new hashes; the web client's 156 checks in Firefox; `tools/ui-render` drew 20
+  screens in each of the 30 languages, and the texts it found cut are shorter ([log](EXPERIMENT_LOG.md), 2026-12-23).
+- **Not checked:** by hand in a window, in either client; by native speakers; the installer run in each language (it compiles); the Linux scripts
+  on a desktop in each locale (their functions were run with the real `messages.txt`).
+
+## I4 · The assistant in the other languages, before its measurement · in no candidate yet · 2026-12-23
+
+I4's code written ahead on I1's tree (D2xx-languages-assistant and its note of 2026-12-23), as Technical Architecture §45 describes. No schema change.
+
+- **Implemented:**
+  - a message's language told among the 30 by its script, its letters and its words, the screen's language between two a line cannot tell apart;
+  - before any measurement, the assistant answers in Spanish, English, the language chosen for Clipper (German) and any of the 30 asked for in the
+    chat, kept by the conversation; a message in another language not asked for gets an English answer with a line, once, that says how to have its
+    own; one without a catalog has its buttons and cards in Clipper's language;
+  - every request names the answer's language with its own name and register; the first request's and the others' Spanish and English lines keep
+    their bytes, another language adds Clipper's words from its catalog;
+  - the screen's names in any shipped language from its catalog, the guide's names in bold shown as a German screen has them;
+  - the action that changes Clipper's language takes each language Clipper ships («interface in German»);
+  - names compared by their script, the sentence check with the answer's own script and German's number words;
+  - a drafted category also written in German when the answer is in German, German's words in the repeated files' and the wikis' routes;
+  - the web client draws an answer's cards in its language.
+- **Fixture-tested:** `AssistantLanguageTests` (10 checks), and the earlier assistant tests unchanged; the suite passes on Windows (555
+  passed, 7 for the other OS) and the web client's 155 checks in Firefox.
+- **Not measured:** nothing has run with a model. The grammar every first request shares now has the 30 languages among the language action's
+  values (its instructions still say «Spanish|English», as measured, to stay within 4,096 tokens), so M8 is measured again with both models, Spanish
+  and English included; then each language's bars and runs (M8, the answer's language, a conversation set, the clips' translation).
+- **Not checked:** by hand in either client.
+
+## I1 · Overlay's languages: the foundation and the German pilot · in no candidate yet · 2026-12-23
+
+From the [audit](reports/LANGUAGES-AUDIT-20261222.md) and its choices (D2xx-languages, D2xx-translations, D2xx-languages-assistant, D2xx-languages-exports),
+and the [mockups](../design/i1-languages-20261222/README.md) (229 A, 230 A, 231; D2xx-languages-screens), as Technical Architecture §44 describes. No schema
+change: the saved language is any code Clipper ships.
+
+- **Implemented**, both clients:
+  - CrossVoice Overlay's 30 languages in Clipper's roster, with English, Spanish and German shipped; Arabic waits for right to left (I3);
+  - the first start takes the first of Windows' or the browser's preferred languages that Clipper has (Swiss German is German), the launch page too;
+  - 229 A and 230 A: the flag and the own name, a list in Overlay's order with a search by any name or code, chosen with a click or Enter;
+  - under the list, for a language a model translated, a line in that language says so;
+  - each language's culture on the Gregorian calendar, CLDR plural forms, the CSV's separator by the language's decimal comma, each window drawn
+    in the interface's language, Windows' and Noto's fonts per script in the web client;
+  - the clips' translation names the language in English in its prompt, and a source's language counts as the interface's by its base;
+  - a category or suggestion without the interface's text shows its English;
+  - `tools/localization/catalog.py` with the record per entry (`translation-state.json`), the glossary and the contexts; a release refuses a catalog
+    with a text missing, stale or unchecked;
+  - the German catalog, translated by a language model, every entry checked when written;
+  - the guide's Settings, First start and FAQ pages in both languages.
+- **Fixture-tested:** the suite passes on Windows (545 passed, 7 for the other OS) with `LanguageTests`, and the web client's 155 checks in Firefox
+  with `languages.spec.ts`; `tools/ui-render` drew the main screens in German with no text cut only there ([log](EXPERIMENT_LOG.md), 2026-12-23).
+- **Built:** candidate `artifacts/candidates/i1` (Windows), with the German catalog. Its Engine was built with Windows line ends (CRLF) in the files I
+  edited, so its multi-line texts, the clips' classifier's requests among them, are not byte for byte the measured ones: not for extracting or
+  measuring until it is built again from the sources as they are now (LF).
+- **Not checked:** by hand in a window, in either client; the Linux build and the Kubuntu PC's fonts; the German by a native speaker.
+- **Not done in I1:** the installer and the Linux scripts stay in English and Spanish (any other language goes as English) until I2; the assistant
+  answers in Spanish or English until I4.
+
 ## A vertical or narrow window (D284, D285) · in no candidate yet · 2026-12-23
 
 On D283's tree (`4e93814`), from the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md) and the [mockups](../design/vertical-window-20261223/README.md)

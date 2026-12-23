@@ -237,6 +237,8 @@ public static class EventCodes
     public const string HostRestarted = "host.restarted";
     public const string FirstStartCompleted = "settings.first_start_completed";
     public const string LanguageChanged = "settings.language_changed";
+    /// <summary>I1 (D2xx-translations): the interface's language lacks texts its English catalog has, which show in English ("language", "count").</summary>
+    public const string TextsUntranslated = "settings.texts_untranslated";
     public const string LibraryOpened = "library.opened";
     public const string LibraryChanged = "library.changed";
     public const string LibraryMoved = "library.moved";
@@ -381,7 +383,7 @@ public static class EventCodes
 
     public static readonly IReadOnlyList<string> All =
     [
-        FolderCreated, HostIdleStopped, HostHandedOver, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, LibraryOpened, LibraryChanged,
+        FolderCreated, HostIdleStopped, HostHandedOver, UpdateAvailable, UpdateCheckFailed, UpdateCurrent, RetentionDone, RetentionFailed, ProjectRestored, DiagnosticsDayFull, LibraryMoveRecovered, HostStarted, HostRestarted, FirstStartCompleted, LanguageChanged, TextsUntranslated, LibraryOpened, LibraryChanged,
         LibraryMoved, LibraryOldCopyLeft, LibraryMoveIncomplete, ProjectCreated, ProjectRenamed,
         ProjectRenameIncomplete, ProjectLeftover, ProjectRecycled, ProjectOpened, ProjectDeletedPermanently, ProjectCoverSet, ProjectCoverRemoved, ProjectCopied, DiagnosticsPruned,
         ModelsProvisioningStarted, ModelsPackageReady, ModelsEngineVerified, ModelsProvisioningCompleted,
@@ -408,10 +410,134 @@ public static class ProjectNaming
     public static string FolderName(string name) => Domain.ProjectName.ToFolderName(name.Trim());
 }
 
+/// <summary>The interface languages (D10, D2xx-languages): CrossVoice Overlay's 30, in the order of its <c>languages.json</c>, with their native names,
+/// flags and CLDR plural forms, and the ones Clipper ships a catalog for. Spanish and English are written by hand; the others are translated by a
+/// language model (D2xx-translations) and say so under the selector until a native speaker has read them.</summary>
 public static class Languages
 {
     public const string Spanish = "es";
     public const string English = "en";
-    public static readonly IReadOnlyList<string> Supported = [Spanish, English];
-    public static bool IsSupported(string? language) => language is Spanish or English;
+
+    /// <summary>A language of the roster: its code, its own name, its English name (for the model's prompts and the reports), its flag, the culture its
+    /// numbers and dates are written with, its plural forms, and whether a language model translated it.</summary>
+    public sealed record Definition(string Code, string NativeName, string EnglishName, string Flag, string Culture, IReadOnlyList<string> Plurals, bool Translated);
+
+    static Definition L(string code, string native, string english, string flag, string culture, string plurals, bool translated = true) =>
+        new(code, native, english, flag, culture, plurals.Split(','), translated);
+
+    /// <summary>Overlay's 30, in its order; Clipper ships all of them (I2), Arabic drawn right to left (I3).</summary>
+    public static readonly IReadOnlyList<Definition> Roster =
+    [
+        L("en", "English", "English", "gb", "en-US", "one,other", translated: false),
+        L("es", "Español", "Spanish", "es", "es-ES", "one,many,other", translated: false),
+        L("fr", "Français", "French", "fr", "fr-FR", "one,many,other"),
+        L("de", "Deutsch", "German", "de", "de-DE", "one,other"),
+        L("it", "Italiano", "Italian", "it", "it-IT", "one,many,other"),
+        L("pt-BR", "Português (Brasil)", "Portuguese (Brazil)", "br", "pt-BR", "one,many,other"),
+        L("pt-PT", "Português (Portugal)", "Portuguese (Portugal)", "pt", "pt-PT", "one,many,other"),
+        L("nl", "Nederlands", "Dutch", "nl", "nl-NL", "one,other"),
+        L("pl", "Polski", "Polish", "pl", "pl-PL", "one,few,many,other"),
+        L("cs", "Čeština", "Czech", "cz", "cs-CZ", "one,few,other"),
+        L("sk", "Slovenčina", "Slovak", "sk", "sk-SK", "one,few,other"),
+        L("hu", "Magyar", "Hungarian", "hu", "hu-HU", "one,other"),
+        L("ro", "Română", "Romanian", "ro", "ro-RO", "one,few,other"),
+        L("sv", "Svenska", "Swedish", "se", "sv-SE", "one,other"),
+        L("da", "Dansk", "Danish", "dk", "da-DK", "one,other"),
+        L("nb-NO", "Norsk bokmål", "Norwegian Bokmål", "no", "nb-NO", "one,other"),
+        L("fi", "Suomi", "Finnish", "fi", "fi-FI", "one,other"),
+        L("el", "Ελληνικά", "Greek", "gr", "el-GR", "one,other"),
+        L("uk", "Українська", "Ukrainian", "ua", "uk-UA", "one,few,many,other"),
+        L("ja", "日本語", "Japanese", "jp", "ja-JP", "other"),
+        L("ko", "한국어", "Korean", "kr", "ko-KR", "other"),
+        L("zh-Hans", "简体中文", "Chinese (Simplified)", "cn", "zh-CN", "other"),
+        L("zh-Hant", "繁體中文", "Chinese (Traditional)", "tw", "zh-TW", "other"),
+        L("hi", "हिन्दी", "Hindi", "in", "hi-IN", "one,other"),
+        L("th", "ไทย", "Thai", "th", "th-TH", "other"),
+        L("vi", "Tiếng Việt", "Vietnamese", "vn", "vi-VN", "other"),
+        L("id", "Bahasa Indonesia", "Indonesian", "id", "id-ID", "other"),
+        L("tr", "Türkçe", "Turkish", "tr", "tr-TR", "one,other"),
+        L("ar", "العربية", "Arabic", "sa", "ar-SA", "zero,one,two,few,many,other"),
+        L("ru", "Русский", "Russian", "ru", "ru-RU", "one,few,many,other"),
+    ];
+
+    /// <summary>The languages Clipper ships a catalog for, in the roster's order. A test holds it equal to the catalogs in the Desktop and the web client.</summary>
+    public static readonly IReadOnlyList<string> Supported = [.. Roster.Select(l => l.Code)];
+
+    public static bool IsSupported(string? language) => language is not null && Supported.Contains(language);
+
+    public static Definition? Find(string? code) => Roster.FirstOrDefault(l => l.Code == code);
+
+    /// <summary>The name a model's prompt or a report gives a language: «German», «Portuguese (Brazil)»; a code it does not know, as it is.</summary>
+    public static string EnglishName(string code) => Find(code)?.EnglishName ?? code;
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, System.Globalization.CultureInfo> Cultures = new(StringComparer.Ordinal);
+
+    /// <summary>The culture a language's numbers and dates are written with, always on the Gregorian calendar (Arabic's and Thai's would bring
+    /// another year), without the user's own regional overrides, as before; a code it does not know writes as English.</summary>
+    public static System.Globalization.CultureInfo Culture(string? code) => Cultures.GetOrAdd(Find(code)?.Culture ?? "en-US", static name =>
+    {
+        var culture = new System.Globalization.CultureInfo(name, useUserOverride: false);
+        if (culture.DateTimeFormat.Calendar is not System.Globalization.GregorianCalendar
+            && culture.OptionalCalendars.OfType<System.Globalization.GregorianCalendar>().FirstOrDefault() is { } gregorian)
+            culture.DateTimeFormat.Calendar = gregorian;
+        return System.Globalization.CultureInfo.ReadOnly(culture);
+    });
+
+    /// <summary>The supported language that a list of preferred ones asks for, in its order (Windows' preferred UI languages, a browser's), as Overlay
+    /// resolves them: the exact code, then the script (Chinese of Taiwan, Hong Kong or Macao is traditional), the region (Portuguese that is not
+    /// Brazil's is Portugal's, «no» and «nb» are Norwegian Bokmål), then the language alone; none, English.</summary>
+    public static string Resolve(IEnumerable<string?> preferred)
+    {
+        foreach (var language in preferred)
+            if (Match(language) is { } found && IsSupported(found)) return found;
+        return English;
+    }
+
+    static string? Match(string? language)
+    {
+        if (string.IsNullOrWhiteSpace(language)) return null;
+        language = language.Trim().Replace('_', '-');
+        if (Roster.FirstOrDefault(l => string.Equals(l.Code, language, StringComparison.OrdinalIgnoreCase)) is { } exact) return exact.Code;
+        var parts = language.Split('-');
+        bool Has(string part) => parts.Any(p => p.Equals(part, StringComparison.OrdinalIgnoreCase));
+        return parts[0].ToLowerInvariant() switch
+        {
+            "zh" => Has("Hant") ? "zh-Hant" : Has("Hans") ? "zh-Hans" : Has("TW") || Has("HK") || Has("MO") || Has("CHT") ? "zh-Hant" : "zh-Hans",
+            "pt" => Has("BR") ? "pt-BR" : "pt-PT",
+            "nb" or "no" or "nn" => "nb-NO",
+            var neutral => Roster.FirstOrDefault(l => l.Code.Equals(neutral, StringComparison.OrdinalIgnoreCase))?.Code,
+        };
+    }
+
+    /// <summary>Whether a source's language (Whisper's code: «pt», «zh», «no») is the interface's (pt-BR, zh-Hans, nb-NO), so its clips need no translation.</summary>
+    public static bool Same(string? spoken, string? language)
+    {
+        static string Base(string code) => code.Split('-')[0].ToLowerInvariant() switch { "nb" or "nn" => "no", var b => b };
+        return spoken is not null && language is not null && Base(spoken) == Base(language);
+    }
+
+    /// <summary>The CLDR plural form of a whole count in a language, as Overlay's <c>LocalizationService.PluralCategory</c>: zero, one, two, few, many or
+    /// other. A catalog key ends in it (<c>.One</c>, <c>.Few</c>…); a form a catalog lacks is said with <c>.Other</c>.</summary>
+    public static string PluralCategory(string? language, long count)
+    {
+        var n = Math.Abs((decimal)count);
+        var mod10 = n % 10;
+        var mod100 = n % 100;
+        return language switch
+        {
+            "ar" => n == 0 ? "zero" : n == 1 ? "one" : n == 2 ? "two" : mod100 is >= 3 and <= 10 ? "few" : mod100 is >= 11 and <= 99 ? "many" : "other",
+            "ru" or "uk" => mod10 == 1 && mod100 != 11 ? "one" : mod10 is >= 2 and <= 4 && mod100 is not (>= 12 and <= 14) ? "few" : "many",
+            "pl" => n == 1 ? "one" : mod10 is >= 2 and <= 4 && mod100 is not (>= 12 and <= 14) ? "few" : "many",
+            "cs" or "sk" => n == 1 ? "one" : n is >= 2 and <= 4 ? "few" : "other",
+            "ro" => n == 1 ? "one" : n == 0 || mod100 is >= 1 and <= 19 ? "few" : "other",
+            "fr" or "pt-BR" => n is 0 or 1 ? "one" : n % 1000000 == 0 ? "many" : "other",
+            "pt-PT" or "es" or "it" => n == 1 ? "one" : n != 0 && n % 1000000 == 0 ? "many" : "other",
+            "hi" => n is 0 or 1 ? "one" : "other",
+            "ja" or "ko" or "zh-Hans" or "zh-Hant" or "th" or "vi" or "id" => "other",
+            _ => n == 1 ? "one" : "other",
+        };
+    }
+
+    /// <summary>A plural form as a catalog key's last part: «one» → «One».</summary>
+    public static string PluralSuffix(string category) => "." + char.ToUpperInvariant(category[0]) + category[1..];
 }

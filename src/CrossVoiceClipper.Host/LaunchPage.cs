@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Text.Json;
+using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Host;
 
@@ -10,8 +12,7 @@ namespace CrossVoiceClipper.Host;
 /// client's generated catalogs embedded in the Host, in the browser's language.</summary>
 public static class LaunchPage
 {
-    static readonly Lazy<IReadOnlyDictionary<string, string>> English = new(() => Load("en"));
-    static readonly Lazy<IReadOnlyDictionary<string, string>> Spanish = new(() => Load("es"));
+    static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, string>> Loaded = new(StringComparer.Ordinal);
 
     static IReadOnlyDictionary<string, string> Load(string language)
     {
@@ -21,12 +22,9 @@ public static class LaunchPage
         return all.Where(p => p.Key.StartsWith("Launch.", StringComparison.Ordinal)).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
     }
 
-    /// <summary>«es» when the browser prefers Spanish (its first language tag), otherwise «en».</summary>
-    public static string LanguageOf(string? acceptLanguage)
-    {
-        var first = (acceptLanguage ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
-        return first.StartsWith("es", StringComparison.OrdinalIgnoreCase) ? "es" : "en";
-    }
+    /// <summary>I1: the first of the browser's languages, in its order, that Clipper speaks (<see cref="Languages.Resolve"/>); none, English.</summary>
+    public static string LanguageOf(string? acceptLanguage) =>
+        Languages.Resolve((acceptLanguage ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(tag => tag.Split(';')[0].Trim()));
 
     /// <summary>Whether a refused request is a page the user navigated to, rather than the web client's calls or a launcher's.</summary>
     public static bool IsNavigation(HttpRequest request) =>
@@ -35,7 +33,7 @@ public static class LaunchPage
 
     public static string Html(string language)
     {
-        var text = (language == "es" ? Spanish : English).Value;
+        var text = Loaded.GetOrAdd(Languages.IsSupported(language) ? language : Languages.English, Load);
         string T(string key) => WebUtility.HtmlEncode(text.TryGetValue(key, out var value) ? value : key);
         return $$"""
             <!doctype html>

@@ -569,7 +569,8 @@ public sealed partial class ClipperEngine
         if (picked.Count == 0) throw new AssistantRefusal(without > 0 ? Tx(single ? "Assistant.Refuse.ClipIncomplete" : "Assistant.Refuse.ClipsIncomplete") : Tx("Assistant.Refuse.NoClips"), without > 0 ? place : null);
         if (picked.Count > AssistantClipsMax) throw new AssistantRefusal(Tx("Assistant.Refuse.TooManyClips", ("count", NumberOf(picked.Count)), ("max", NumberOf(AssistantClipsMax))), place);
         // Clips are translated into the interface's language (D32).
-        var language = InterfaceLanguageNow();
+        // I4: a clip's translation is in the interface's language, whichever it is.
+        var language = ScreenLanguageNow();
         var rows = picked.Select(c => new AssistantClipDto(c.Id, c.Text, c.Real is { } r ? r.TranslationLanguage == language ? r.Translation : null : c.Composed!.TranslationLanguage == language ? c.Composed.Translation : null,
             c.Real?.DurationMs ?? c.Composed!.DurationMs, c.VoiceId is { } v && voices.TryGetValue(v, out var who) ? who.Name : null, c.CategoryId is { } k && active.TryGetValue(k, out var in_) ? in_.Name : null)).ToList();
         var details = new List<AssistantTextDto>();
@@ -1159,10 +1160,12 @@ public sealed partial class ClipperEngine
 
     AssistantAction InterfaceLanguage(AssistantCommand command)
     {
-        var code = command["interface"] == "Spanish" ? Languages.Spanish : Languages.English;
+        // I4: any language Clipper ships, by its English name as the grammar writes it.
+        var code = command["interface"] == "Spanish" ? Languages.Spanish
+            : Languages.Roster.FirstOrDefault(l => l.EnglishName == command["interface"] && Languages.IsSupported(l.Code))?.Code ?? Languages.English;
         string? Now() => _app.Get(AppStore.KeyLanguage);
         var before = Now() ?? Languages.English;
-        var value = ("language", KeyOf("Lang." + code));
+        var value = ("language", KeyOf(code is Languages.Spanish or Languages.English ? "Lang." + code : "Settings.Language.Name." + code));
         if (before == code) throw Refuse("Already.Interface", value);
         return new AssistantAction
         {

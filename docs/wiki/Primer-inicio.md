@@ -2,7 +2,7 @@ La primera vez que abres Clipper, una guía corta de tres pasos lo prepara: prim
 
 ## Paso 1: idioma y carpeta de la biblioteca
 
-1. **Idioma.** Elige español o inglés. Clipper empieza con el idioma de Windows (o el de tu navegador, en la versión del navegador), y el cambio se aplica al momento. También es el idioma al que se traduce el texto de cada clip.
+1. **Idioma.** Elígelo en la lista, donde puedes escribir para encontrarlo. Clipper empieza con el primero de los idiomas de Windows que tiene (o de los de tu navegador, en la versión del navegador), y el cambio se aplica al momento. También es el idioma al que se traduce el texto de cada clip.
 2. **Carpeta de la biblioteca.** Aquí cada proyecto tiene su propia subcarpeta, con las fuentes descargadas, los clips maestros en WAV y su catálogo. Una temporada de una serie puede ocupar varios GB, así que si tienes otro disco con más espacio, elígelo ahora.
 3. Pulsa «Continuar».
 

@@ -728,7 +728,7 @@ public sealed partial class ClipperEngine
             // Translation (D32): afterwards, never stopping the queue.
             var sourceLanguage = preparation.Language;
             var texts = stored.Where(r => r.Kind == ClipKind.Speech && r.Text.Length > 0).Select(r => (r.Id, r.Text)).ToList();
-            if (texts.Count > 0 && sourceLanguage is not null && sourceLanguage != language)
+            if (texts.Count > 0 && sourceLanguage is not null && !Languages.Same(sourceLanguage, language))
             {
                 SetActivity(job.ProjectId, job.ItemId, ModelActivity.Translating);
                 try
@@ -1078,7 +1078,7 @@ public sealed partial class ClipperEngine
                     {
                         if (texts.Count >= 50) break;
                         if (c.Kind != ClipKind.Speech || c.Text.Length == 0 || c.TranslationLanguage == language) continue;
-                        if (spoken.GetValueOrDefault(c.ItemId) is not { } from || from == language) continue;
+                        if (spoken.GetValueOrDefault(c.ItemId) is not { } from || Languages.Same(from, language)) continue;
                         if (_translateTried.Add($"{projectId:N}|{c.Id}|{language}")) texts.Add((c.Id, c.Text));
                     }
                 // N2: composed lines too, from their first piece's file (review of N2).
@@ -1087,7 +1087,7 @@ public sealed partial class ClipperEngine
                     {
                         if (texts.Count >= 50) break;
                         if (c.TranslationLanguage == language || c.Pieces.Count == 0) continue;
-                        if (spoken.GetValueOrDefault(c.Pieces[0].ItemId) is not { } from || from == language) continue;
+                        if (spoken.GetValueOrDefault(c.Pieces[0].ItemId) is not { } from || Languages.Same(from, language)) continue;
                         if (_translateTried.Add($"{projectId:N}|{c.Id}|{language}")) texts.Add((c.Id, c.Text));
                     }
             }

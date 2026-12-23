@@ -612,7 +612,7 @@ public sealed partial class ClipperEngine
             var folder = ProjectFolder(projectId);
             language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
             var spoken = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId, p => p.Language);
-            texts = clips.Where(c => c.Pieces.Count > 0 && spoken.GetValueOrDefault(c.Pieces[0].ItemId) is { } from && from != language)
+            texts = clips.Where(c => c.Pieces.Count > 0 && spoken.GetValueOrDefault(c.Pieces[0].ItemId) is { } from && !Languages.Same(from, language))
                 .Select(c => (c.Id, c.Text)).ToList();
         }
         if (texts.Count == 0) return;

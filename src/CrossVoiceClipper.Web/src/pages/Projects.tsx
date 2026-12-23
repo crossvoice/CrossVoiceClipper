@@ -297,7 +297,7 @@ export function Projects() {
                       <td className="muted">{p.pendingCount > 0 ? number(p.pendingCount) : '—'}</td>
                       <td><Pill kind={stateKind}>{stateText}</Pill></td>
                       <td className="secondary nowrap">{relative(p.openedUtc ?? p.createdUtc)}</td>
-                      <td className="nowrap" style={{ textAlign: 'right' }} onClick={e => e.stopPropagation()}>
+                      <td className="nowrap" style={{ textAlign: 'end' }} onClick={e => e.stopPropagation()}>
                         <span className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
                           {broken ? (
                             <>

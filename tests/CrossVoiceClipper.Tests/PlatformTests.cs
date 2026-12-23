@@ -473,7 +473,13 @@ static class PlatformTests
             Assert.Equal(0, (await (await Send(HttpMethod.Get, "api/status")).Content.ReadAsByteArrayAsync()).Length, "an API call without the cookie stays a bare 401");
             Assert.Equal(0, (await (await Send(HttpMethod.Get, first.PathAndQuery)).Content.ReadAsByteArrayAsync()).Length, "a launcher's request stays bare");
             Assert.Equal("es", LaunchPage.LanguageOf("es-419,en;q=0.5"), "Latin American Spanish");
-            Assert.Equal("en", LaunchPage.LanguageOf("fr-FR,es;q=0.5"), "the first language decides");
+            // I1 (D2xx-languages-screens, sheet 231): the browser's languages in order, the first one Clipper speaks.
+            Assert.Equal("es", LaunchPage.LanguageOf("et-EE,es;q=0.5"), "the first one Clipper speaks");
+            Assert.Equal("fr", LaunchPage.LanguageOf("fr-FR,es;q=0.5"), "French too, since I2");
+            Assert.Equal("de", LaunchPage.LanguageOf("de-CH,en;q=0.5"), "Swiss German is German");
+            Assert.Equal("en", LaunchPage.LanguageOf("et-EE,lv;q=0.5"), "none spoken: English");
+            Assert.True(LaunchPage.Html("de").Contains("lang=\"de\"", StringComparison.Ordinal) && !LaunchPage.Html("de").Contains("Launch.Used.Title", StringComparison.Ordinal),
+                "the page in German, with every text");
             Assert.Equal("en", LaunchPage.LanguageOf(null), "no header");
         });
 
@@ -656,12 +662,17 @@ static class PlatformTests
                     key.SetValue("Inno Setup: Language", "en");
                 }
                 Assert.True(!InstalledCopy.SyncLanguage("es", Path.Combine(Path.GetTempPath(), "candidate"), keyPath), "another folder never writes");
-                Assert.True(!InstalledCopy.SyncLanguage("fr", installed, keyPath), "an unsupported language never writes");
+                Assert.True(!InstalledCopy.SyncLanguage("xx", installed, keyPath), "a language Clipper does not ship never writes");
                 Assert.True(!InstalledCopy.SyncLanguage(null, installed, keyPath), "no saved language never writes");
                 Assert.True(InstalledCopy.SyncLanguage("es", installed + Path.DirectorySeparatorChar, keyPath), "the installed folder writes, with or without its last separator");
                 using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(keyPath)!)
                     Assert.Equal("es", key.GetValue("Inno Setup: Language") as string, "the installer's language");
                 Assert.True(!InstalledCopy.SyncLanguage("es", installed.ToUpperInvariant(), keyPath), "unchanged: written once");
+                // I2: any language Clipper ships, by the installer's name for it.
+                Assert.True(InstalledCopy.SyncLanguage("de", installed, keyPath), "German");
+                using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(keyPath)!)
+                    Assert.Equal("de", key.GetValue("Inno Setup: Language") as string, "German's name");
+                Assert.True(InstalledCopy.InnoName("pt-BR") == "ptBR" && InstalledCopy.InnoName("zh-Hant") == "zhHant" && InstalledCopy.InnoName("nb-NO") == "nbNO", "without hyphens");
                 Assert.Equal(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{6821DCAD-1E58-4B86-A0DE-D49FF912B425}_is1", InstalledCopy.UninstallKey, "the installer's AppId (tools/release/clipper.iss)");
             }
             finally

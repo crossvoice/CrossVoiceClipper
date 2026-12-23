@@ -16,7 +16,7 @@ Ask it as in a chat, about how Clipper is used or about your projects:
 - “What is Mando missing?”
 - “Why are there so many doubtful clips?”
 
-It follows the conversation, so you can go on with “and if it won't let me?”. It answers in the language you write in, Spanish or English, even when Clipper is in the other one; it names the buttons as you see them on the screen.
+It follows the conversation, so you can go on with “and if it won't let me?”. It answers in the language you write in, Spanish or English, even when Clipper is in the other one; it names the buttons as you see them on the screen. It also answers in the language you chose for Clipper, and in any other one you ask it for (“answer in French”); in those its answers are not measured yet. If you write in another language without asking, it answers in English and tells you how to ask.
 
 The answer appears while it is written. **Stop** cuts it, and what was already written stays.
 

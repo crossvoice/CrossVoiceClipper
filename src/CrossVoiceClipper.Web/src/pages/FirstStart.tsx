@@ -1,6 +1,7 @@
 // Screen 11 A: the first start, step 1 of 3 (language and library folder), as the Desktop's FirstStartView. The language starts
 // from the browser's (D148 point 10) and applies at once; the library folder starts at Documents\CrossVoice Clipper\<Biblioteca>,
 // follows the language until the user edits it, and is checked as it changes. «Cambiar…» opens the folder browser (121 A).
+import { LanguagePicker, TranslatedLine } from '../languages';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useShell } from '../App';
@@ -12,11 +13,6 @@ import { errorHelp, errorTitle, setLanguage, t, tf, type Language } from '../i18
 import { Icon } from '../icons';
 
 export type FirstStartChoice = { language: Language; path: string; edited: boolean };
-
-export const Languages: { code: Language; name: string; flag: string }[] = [
-  { code: 'es', name: 'Español', flag: 'es' },
-  { code: 'en', name: 'English', flag: 'gb' },
-];
 
 /** The default library folder in a language: Documents\CrossVoice Clipper\Biblioteca (or Library). */
 function defaultPath(documents: string | null | undefined, separator: string): string {
@@ -72,9 +68,9 @@ export function FirstStart() {
 
   const remember = (next: Partial<FirstStartChoice>) => shell.setFirstStart({ language: choice.language, path, edited: edited.current, ...next });
 
+  // I1: a language not loaded yet comes a moment later; the untouched folder follows it once it is here.
   const chooseLanguage = (code: Language) => {
-    setLanguage(code);
-    remember({ language: code });
+    void setLanguage(code).then(() => remember({ language: code }));
   };
 
   const check = useCallback(async (folder: string) => libraryFacts(await api.checkLibrary(folder)), []);
@@ -111,13 +107,10 @@ export function FirstStart() {
             <div style={{ width: 240 }}><div className="subhead">{t('Settings.Language.Title')}</div><div className="small secondary" style={{ marginTop: 4 }}>{t('Settings.Language.Text')}</div></div>
           </div>
           <div>
-            <div className="lang" style={{ width: 380, maxWidth: '100%' }}>
-              <img src={`/flags/${Languages.find(l => l.code === choice.language)!.flag}.png`} alt="" />
-              <select className="field" value={choice.language} onChange={e => chooseLanguage(e.target.value as Language)} aria-label={t('Settings.Language.Title')} data-testid="FirstStartLanguage">
-                {Languages.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
-              </select>
-            </div>
+            {/* I1 (230 A): the same list as Ajustes' (229 A). */}
+            <LanguagePicker value={choice.language} onChange={chooseLanguage} testId="FirstStartLanguage" />
             <div className="small muted" style={{ marginTop: 6 }}>{t('FirstStart.Language.BrowserHint')}</div>
+            <TranslatedLine value={choice.language} />
           </div>
           <div className="divider" style={{ gridColumn: 'span 2', margin: '4px 0' }} />
           <div className="row" style={{ alignItems: 'flex-start' }}>
