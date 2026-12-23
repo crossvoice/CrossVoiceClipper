@@ -111,6 +111,49 @@ public partial class SourcesView : UserControl
     {
         if (sender is not Button button || button.ContextMenu is not { } menu) return;
         menu.DataContext = button.DataContext;
+        OpenUnder(menu, button);
+    }
+
+    /// <summary>D299: a file's «⋯».</summary>
+    void ShowFileMenu(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: SourceFileRow file } button) OpenUnder(FileMenu(file), button);
+    }
+
+    /// <summary>D299: a right click on a file, or on a source, shows its «⋯» where the pointer is.</summary>
+    void FileRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: SourceFileRow file } line) return;
+        e.Handled = true;
+        OpenAt(FileMenu(file), line);
+    }
+
+    void SourceRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not Border { DataContext: SourceRow row, Child: Grid cells } line) return;
+        if (cells.Children.OfType<StackPanel>().SelectMany(p => p.Children.OfType<Button>()).FirstOrDefault(b => b.ContextMenu is not null) is not { ContextMenu: { } menu }) return;
+        e.Handled = true;
+        menu.DataContext = row;
+        OpenAt(menu, line);
+    }
+
+    ContextMenu FileMenu(SourceFileRow file)
+    {
+        var menu = (ContextMenu)FindResource("FileMenu");
+        menu.DataContext = file;
+        return menu;
+    }
+
+    static void OpenAt(ContextMenu menu, UIElement line)
+    {
+        menu.CustomPopupPlacementCallback = null;
+        menu.PlacementTarget = line;
+        menu.Placement = PlacementMode.MousePoint;
+        menu.IsOpen = true;
+    }
+
+    static void OpenUnder(ContextMenu menu, Button button)
+    {
         menu.PlacementTarget = button;
         menu.Placement = PlacementMode.Custom;
         // Right-aligned under the «⋯» button.

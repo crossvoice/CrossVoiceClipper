@@ -41,19 +41,23 @@ Conviene saber:
 
 ### Archivos que salen de una carpeta vigilada
 
-El proyecto guarda su propia copia del audio de cada archivo, así que un archivo que sacas de una carpeta vigilada se sigue usando. Su fila dice **Ya no está en la carpeta**, y la fila de la carpeta los cuenta. Despliega la carpeta para filtrar sus episodios por **Todos**, **En la carpeta**, **Ya no están** o **Excluidos**, marca los que quieras (Mayús+clic selecciona un intervalo) y elige:
+El proyecto guarda su propia copia del audio de cada archivo, así que un archivo que sacas de una carpeta vigilada se sigue usando. Su fila dice **Ya no está en la carpeta**, y la fila de la carpeta los cuenta. Despliega la carpeta para filtrar sus episodios por **Todos**, **En la carpeta**, **Ya no están** o **Excluidos**, marca los que quieras (Mayús+clic selecciona un intervalo) y elige en el botón **⋯** de la carpeta lo que quieres hacer con los seleccionados. Al lado del filtro ves cuántos llevas:
 
-- **Mantener y no avisar más**: siguen como hasta ahora, sin el aviso.
-- **Excluir del proyecto…**: dejan de prepararse y extraerse, sus voces no cuentan y no se vuelven a copiar si vuelven a la carpeta. Sus frases y clips se guardan, e **Incluir de nuevo** lo deshace.
-- **Quitar del proyecto…**: se borran su copia de audio, sus frases y sus clips, también los publicados, junto con las frases compuestas que usan sus piezas. No se puede deshacer.
+- **Mantener los seleccionados y no avisar más**: siguen como hasta ahora, sin el aviso.
+- **Excluir los seleccionados…**: dejan de prepararse y extraerse, sus voces no cuentan y no se vuelven a copiar si vuelven a la carpeta. Sus frases y clips se guardan, e **Incluir de nuevo los seleccionados** lo deshace.
+- **Quitar los seleccionados…**: se borran su copia de audio, sus frases y sus clips, también los publicados, junto con las frases compuestas que usan sus piezas. Clipper te dice antes cuántos son. No se puede deshacer.
+
+Para un solo archivo, usa el botón **⋯** de su fila o un clic derecho en ella: **Excluir del proyecto…** y **Quitar del proyecto…** actúan solo sobre ese archivo, y la papelera roja de la fila que señalas también lo quita. Un archivo que quitas no vuelve a entrar mientras siga en la carpeta vigilada; si lo quieres otra vez, añádelo con **Añadir fuente** > **Archivos**.
+
+**Quitar la carpeta entera…**, al final del **⋯** de la carpeta, quita todos sus archivos a la vez. Tus archivos originales no se tocan nunca.
 
 ### Fuentes repetidas
 
 Clipper reconoce un archivo repetido por su audio solo si es exactamente el mismo. El mismo capítulo puede llegar con otro nombre, en otra calidad, recortado o dentro de otro vídeo, y entonces se prepararía y se extraería dos veces. Por eso, una vez preparados, Clipper compara lo que se dice en los archivos del proyecto:
 
 - Debajo del nombre de un archivo ves lo que repite y cuánto: lo mismo que otro archivo (el mismo capítulo), dentro de otro (una escena o un corto que ya está entero en un capítulo) o que contiene a otro. El porcentaje es la parte de lo que dice el más corto que también dice el otro.
-- La copia que Clipper dejaría fuera lleva **Sobra**, y la que se queda lo dice. Se queda la que tiene más clips publicados; si ninguna tiene, la que dice más (la entera, la que se entiende mejor); y si siguen igual, la primera de la lista.
-- La fila de la carpeta cuenta cuántos sobran. Al desplegarla, el filtro **Repetidos** muestra los archivos que repiten a otro, y la casilla de arriba marca solo los que sobran: luego, **Excluir del proyecto…**.
+- La copia que Clipper dejaría fuera lleva **Sobra**, y la que se queda, **Se queda**. Se queda la que tiene más clips publicados; si ninguna tiene, la que dice más (la entera, la que se entiende mejor); y si siguen igual, la primera de la lista.
+- La fila de la carpeta cuenta cuántos sobran. Al desplegarla, el filtro **Repetidos** los agrupa: en cada recuadro, el archivo que se queda y debajo sus copias, una o varias. La casilla de arriba marca solo los que sobran, para que se quede uno de cada; si prefieres quedarte con otro, márcalos tú. Luego, en el **⋯** de la carpeta, **Excluir los seleccionados…** o **Quitar los seleccionados…**.
 - Un archivo o un enlace que añadiste suelto se excluye desde su menú **...** con **Excluir del proyecto…**, y vuelve con **Incluir de nuevo**.
 - Excluir no borra nada: los clips que ese archivo ya dio se quedan en la Biblioteca y se exportan como hasta ahora. Si también quieres quitarlos, usa **Quitar del proyecto…**.
 - Los resúmenes, los recopilatorios y los avances, que solo comparten partes con otros capítulos, no se marcan: no sobran.

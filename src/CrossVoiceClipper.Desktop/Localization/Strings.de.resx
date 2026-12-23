@@ -2262,12 +2262,8 @@ Deine Clips.</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>Ausgeschlossen</value></data>
   <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} ausgewählt</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} ausgewählt</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} Sätze · {clips} Clips · {composed} komponiert</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Behalten und nicht mehr melden</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Aus dem Projekt ausschließen…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Wieder aufnehmen</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Aus dem Projekt entfernen…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Ausschließen: Die Auswahl wird nicht mehr verwendet und nicht erneut kopiert, wenn sie wieder im Ordner auftaucht; ihre Sätze und Clips bleiben erhalten. Entfernen: löscht sie aus dem Projekt.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Aus dem Projekt ausschließen</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>{count} Folge aus dem Projekt ausschließen?</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>{count} Folgen aus dem Projekt ausschließen?</value></data>
@@ -2471,7 +2467,7 @@ Deine Clips.</value></data>
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Jedes Mal fragen</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Du bestätigst jede Aktion, bevor sie ausgeführt wird</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Automatische Prüfung</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Was sich rückgängig machen lässt, läuft von selbst; beim Rest fragt er nach</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Was sich rückgängig machen lässt, läuft von selbst, außer bei Dateien, die du nennst; beim Rest fragt er nach</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Nicht mit {model}: Es liegt bei den Aktionen zu oft daneben</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Nicht mit {model}: nur mit Modellen verfügbar, die dafür getestet wurden</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 Schritt</value></data>
@@ -2496,6 +2492,7 @@ Deine Clips.</value></data>
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Das sind sie. Ich habe sie nicht angehört: Du entscheidest.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Das würde gelöscht werden.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Das würde gelöscht werden. Auch bei „Automatische Prüfung“ frage ich nach.</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Das kann ich, wenn du mich darum bittest: Ich zeige dir zuerst eine Karte zum Bestätigen.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Meine Aktionen sind ausgeschaltet, also antworte ich nur. Du kannst es unter {page} tun.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>Mit {model} antworte ich nur: Es liegt bei den Aktionen zu oft daneben. Du kannst es unter {page} tun.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Das erklärt die Anleitung nicht.</value></data>
@@ -3025,6 +3022,42 @@ Deine Clips.</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>1 Datei aus dem Projekt ausgeschlossen: {names}. Ihre Clips bleiben in der Bibliothek</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} Dateien aus dem Projekt ausgeschlossen: {names}. Ihre Clips bleiben in der Bibliothek</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Keine Datei ist überzählig: Keine wiederholt eine andere, oder die doppelten sind schon ausgeschlossen.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Die Dateien, deren Name mit „{text}“ beginnt.</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Die Dateien, deren Name mit „{text}“ endet.</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Die Dateien mit „{text}“ im Namen.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Die Dateien, deren Name nicht mit „{text}“ beginnt.</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Die Dateien, deren Name nicht mit „{text}“ endet.</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Die Dateien ohne „{text}“ im Namen.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>1 Datei aus dem Projekt entfernen</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>{count} Dateien aus dem Projekt entfernen</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>1 Datei hat keine weitere Kopie, die bleibt: Was darin gesagt wird, geht samt ihren Clips verloren.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} Dateien haben keine weitere Kopie, die bleibt: Was darin gesagt wird, geht samt ihren Clips verloren.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>Bei 1 Datei ist nicht bekannt, ob es eine weitere Kopie gibt: Sie konnte nicht verglichen werden.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>Bei {count} Dateien ist nicht bekannt, ob es eine weitere Kopie gibt: Sie konnten nicht verglichen werden.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Komponierte Sätze mit Stücken daraus, die ebenfalls verloren gehen: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>„{name}“ bleibt, mit demselben Inhalt ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>„{name}“ bleibt und enthält sie ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>„{name}“ bleibt, gleich, aber ausgeschlossen · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>Auch „{name}“, die andere Kopie, wird entfernt · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Keine weitere Kopie · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Nicht bekannt, ob es eine weitere Kopie gibt · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>1 Datei aus dem Projekt entfernt: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} Dateien aus dem Projekt entfernt: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>1 Datei wieder aufnehmen</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>{count} Dateien wieder aufnehmen</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper bereitet sie vor, falls das noch fehlt, und berücksichtigt sie beim Extrahieren wieder.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>1 Datei wieder aufgenommen: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} Dateien wieder aufgenommen: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Wieder aufnehmen</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Keine Datei in diesem Projekt beginnt mit „{text}“.</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Keine Datei in diesem Projekt endet mit „{text}“.</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Keine Datei in diesem Projekt hat „{text}“ im Namen.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Alle Dateien des Projekts gehören zu denen mit „{text}“: Eine andere gibt es nicht.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Diese Dateien sind schon ausgeschlossen.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Keine dieser Dateien ist ausgeschlossen.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Ich weiß nicht sicher, welche Dateien du behalten willst, also rühre ich keine an. Sag mir, was sie im Namen haben oder wie er anfängt oder endet.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Ich kann die Dateien noch nicht vergleichen: Keine ist transkribiert.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>1 Datei konnte ich nicht vergleichen: Darin ist noch nichts transkribiert. Eine andere Synchronfassung derselben Folge wird ebenfalls nicht erkannt, da sie andere Worte verwendet.</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>{count} Dateien konnte ich nicht vergleichen: Darin ist noch nichts transkribiert. Eine andere Synchronfassung derselben Folge wird ebenfalls nicht erkannt, da sie andere Worte verwendet.</value></data>
@@ -3036,7 +3069,6 @@ Deine Clips.</value></data>
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>Dasselbe wie „{name}“ · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Steckt in „{name}“ · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Enthält „{name}“</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>diese bleibt</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Überzählig</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>Hier wird dasselbe gesagt wie in „{name}“, und diese Datei bleibt. Das Ausschließen löscht nichts.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Das Gesagte in den Dateien wird verglichen…</value></data>
@@ -3060,7 +3092,7 @@ Deine Clips.</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Die automatische Prüfung fürs Internet gilt für eine Vorlage, bis zu ihrem Entwurf</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Das Internet ist ausgeschaltet, also verlässt nichts deinen PC. Du kannst den Text der Seite einfügen oder die Internet-Berechtigung im Menü unten ändern.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Ich kann in den Wikis danach suchen, die Clipper lesen darf.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Ich suche in den Wikis danach. Nur die Suchbegriffe und Seitennamen werden gesendet, nichts aus deinen Projekten.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Ich suche in den Wikis danach. Nur die Suchbegriffe und Seitennamen werden gesendet, nichts aus deinen Projekten, außer dem, was du selbst schreibst.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Ich habe keine Seite mit ihren Sätzen gefunden. Du kannst in deinem Browser danach suchen oder den Text einer Seite einfügen.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Das Sprachmodell konnte nicht geladen werden, daher wurde kein Entwurf geschrieben.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 Seite</value></data>
@@ -3095,7 +3127,7 @@ Deine Clips.</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Dieses Wiki lässt sich nicht von Programmen lesen</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Aus {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Soll ich in den Wikis suchen?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Nur die Suchbegriffe und Seitennamen würden deinen PC verlassen, zusammen mit Clippers Namen und seiner öffentlichen Seite; nichts aus deinen Projekten oder von deinem PC.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Nur die Suchbegriffe, gebildet aus deinen Nachrichten in dieser Unterhaltung, und die Seitennamen würden deinen PC verlassen, zusammen mit Clippers Namen und seiner öffentlichen Seite. Nichts aus deinen Projekten oder von deinem PC, außer dem, was du selbst schreibst.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Es wurde nichts gesendet. Du kannst den Text der Seite einfügen.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Das Modell hat die gelesenen Kategorien nicht geschrieben, daher gibt es keinen Entwurf. Du kannst erneut fragen oder den Text einer Seite einfügen.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>ganz gelesen</value></data>
@@ -3178,7 +3210,7 @@ Deine Clips.</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Im Internet gesucht</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} Anfragen</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Sie stehen nicht in den Wikis, die ich lesen kann. Soll ich in den Guides von Steam und auf anderen Seiten suchen?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Nur die Suchbegriffe (an Steam) und die Adresse jeder gelesenen Seite würden deinen PC verlassen, zusammen mit Clippers Namen. Nichts aus deinen Projekten.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Nur die Suchbegriffe (an Steam) und die Adresse jeder gelesenen Seite würden deinen PC verlassen, zusammen mit Clippers Namen. Nichts aus deinen Projekten, außer dem, was du selbst schreibst.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nein, ich füge den Text ein</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Auf anderen Seiten suchen</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Ich habe {count} Anfragen gestellt und bin noch nicht fertig. Soll ich weitermachen?</value></data>
@@ -3237,4 +3269,14 @@ Deine Clips.</value></data>
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Dieses Modell liest keine Bilder. Entferne sie, um ohne sie zu fragen, oder wechsle das Modell unter „Modelle“.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Der Bildleser dieses Modells fehlt. Clipper lädt ihn mit den Modellen herunter: Sieh unter „Modelle“ nach.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Eines der Bilder ist nicht mehr da. Füge es noch einmal ein.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Ausgewählte behalten und nicht mehr melden ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Ausgewählte ausschließen ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Ausgewählte wieder aufnehmen ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Ausgewählte entfernen ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Ganzen Ordner entfernen…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Bleibt</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Das Kästchen wählt die überzähligen aus; von jeder bleibt eine</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Den ganzen Ordner „{name}“ entfernen?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Alle seine Dateien ({files}) werden aus dem Projekt entfernt, mit ihren Sätzen ({phrases}) und ihren Clips ({clips}, veröffentlicht: {published}). Das kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Auch ihre Sätze ({phrases}) und ihre Clips ({clips}, veröffentlicht: {published}) werden gelöscht. Das kann nicht rückgängig gemacht werden.</value></data>
 </root>

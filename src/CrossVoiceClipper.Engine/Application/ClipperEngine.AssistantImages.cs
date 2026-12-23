@@ -189,14 +189,10 @@ public sealed partial class ClipperEngine
             throw new ClipperException(ErrorCodes.AssistantFailed, $"{turn.Images.Count} images do not fit a context of {_assistant.Context}", ClipperException.Arg("reason", "imagesContext"));
         List<PastedImage> images;
         lock (_assistantSync) images = [.. turn.Images.Select(i => i.Image)];
-        var messages = new List<JsonObject> { new() { ["role"] = "system", ["content"] = AssistantImages.Instructions } };
-        foreach (var e in earlier)
-        {
-            messages.Add(ToolConversation.Now(e.Question));
-            messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = e.Answer });
-        }
+        var messages = new List<JsonObject> { new() { ["role"] = "system", ["content"] = AssistantImages.Instructions(CanActNow()) } };
+        messages.AddRange(AssistantMemory.Messages(earlier, AssistantImages.EarlierChars(_assistant.Context, images.Count)));
         // Four at a time: a very large one takes a quarter of a second to make smaller.
-        messages.Add(AssistantImages.Asking(turn.Question,
+        messages.Add(AssistantImages.Asking(turn.Question.Length > 0 ? turn.Question + AssistantMemory.Now(earlier, turn.ProjectName) : turn.Question,
             [.. images.AsParallel().AsOrdered().WithDegreeOfParallelism(4).WithCancellation(token).Select(i => AssistantImages.Address(i.ToSend()))], turn.Language));
 
         var looks = new List<Look>();
@@ -324,8 +320,10 @@ public sealed partial class ClipperEngine
         }
 
         ended = true;
+        var denied = false;
+        if (CanActNow()) (answer, denied) = AssistantDenials.Without(answer);
         var lines = RichLines.Of(answer, facts.Scene.Categories);
-        var blocks = new List<AssistantPiece> { lines.Count > 0 ? new(new AssistantBlockDto(Lines: lines)) : Say(Tx("Assistant.Say.Unknown")) };
+        var blocks = new List<AssistantPiece> { lines.Count > 0 ? new(new AssistantBlockDto(Lines: lines)) : Say(Tx(denied ? "Assistant.Say.CanAsk" : "Assistant.Say.Unknown")) };
         // A search in the wikis goes without images (249): it is answered with them, and the answer says so.
         if (web) blocks.Add(new(new AssistantBlockDto(Note: Tx("Assistant.Image.NoWeb"))));
         if (looks.Count > 0) blocks.Add(new(new AssistantBlockDto(Looks: new AssistantLooksDto(false, false, true, looks.Count, AssistantImages.MostSteps, [.. looks.Select(l => l.Dto())]))));
@@ -340,7 +338,7 @@ public sealed partial class ClipperEngine
         lock (_assistantSync)
         {
             turn.Blocks = blocks;
-            turn.Told = lines.Count > 0 ? answer : "said it did not find it";
+            turn.Told = lines.Count > 0 ? answer : denied ? "said that it can be asked for" : "said it did not find it";
             turn.LookDraft = turn.LookShown = answer;
             turn.LookCalls = called;
             turn.Zooms = zooms;

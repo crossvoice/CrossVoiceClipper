@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Storage;
@@ -120,13 +121,13 @@ public sealed partial class ClipperEngine
         return dto;
     }
 
-    /// <summary>What removing some files would take with them, for the selection bar and «Quitar del proyecto»: one query.</summary>
+    /// <summary>What removing some files, or a source of any kind (D299), would take with them, for the questions that remove them: one query.</summary>
     public SourceItemsImpactDto GetItemsImpact(Guid projectId, Guid sourceId, SourceItemsRequest request)
     {
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            var (_, items) = FolderItems(ProjectStore.ReadSources(folder), sourceId, request.ItemIds);
+            var (_, items) = FolderItems(ProjectStore.ReadSources(folder), sourceId, request.ItemIds, anyKind: true);
             var impact = ProjectStore.ReadItemsImpact(folder, items.Select(i => i.Id).ToList());
             return new SourceItemsImpactDto(items.Count, impact.Phrases, impact.Clips, impact.Published, impact.Composed);
         }
@@ -153,7 +154,10 @@ public sealed partial class ClipperEngine
             int composed;
             try
             {
-                composed = ProjectStore.DeleteItems(folder, items.Select(i => i.Id).ToList());
+                // D299: the folder's scan does not take back a file removed while it is still there.
+                var stay = items.Where(i => !i.Gone && i.RelativePath is not null).Select(i => i.RelativePath!).ToList();
+                composed = ProjectStore.DeleteItems(folder, items.Select(i => i.Id).ToList(),
+                    stay.Count > 0 ? (RemovedFilesKey(sourceId), JsonSerializer.Serialize(RemovedFiles(folder, sourceId).Union(stay, StringComparer.OrdinalIgnoreCase))) : null);
             }
             catch (ClipperException)
             {
@@ -187,6 +191,27 @@ public sealed partial class ClipperEngine
         KickAcquisition();
         KickExtraction();
         return dto;
+    }
+
+    const string RemovedFilesPrefix = "removed_files:";
+    static string RemovedFilesKey(Guid sourceId) => RemovedFilesPrefix + sourceId.ToString("D");
+
+    /// <summary>D299: a folder's files removed from the project that were still in it, by their place in it.</summary>
+    static HashSet<string> RemovedFiles(string folder, Guid sourceId)
+    {
+        try { return new HashSet<string>(JsonSerializer.Deserialize<List<string>>(ProjectStore.ReadSetting(folder, RemovedFilesKey(sourceId)) ?? "[]") ?? [], StringComparer.OrdinalIgnoreCase); }
+        catch (JsonException) { return []; }
+    }
+
+    /// <summary>The removed files a scan still finds in the folder. One that left it is forgotten: back in it, it is new, as any other. A listing with
+    /// nothing in it forgets none (D235: a drive coming back can list nothing for a moment).</summary>
+    static HashSet<string> RemovedStillThere(string folder, Guid sourceId, string origin, IReadOnlyList<string> files)
+    {
+        var removed = RemovedFiles(folder, sourceId);
+        if (removed.Count == 0 || files.Count == 0) return removed;
+        var still = files.Select(f => Path.GetRelativePath(origin, f)).Where(removed.Contains).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (still.Count < removed.Count) ProjectStore.WriteSetting(folder, RemovedFilesKey(sourceId), still.Count == 0 ? null : JsonSerializer.Serialize(still));
+        return still;
     }
 
     /// <summary>Stops the acquisition, preparation or extraction running on one of these files of the project.</summary>

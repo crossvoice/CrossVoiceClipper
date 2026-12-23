@@ -2400,12 +2400,8 @@ Twoje klipy.</value></data>
   <data name="Sources.Bulk.Selected.Few" xml:space="preserve"><value>{count} zaznaczone</value></data>
   <data name="Sources.Bulk.Selected.Many" xml:space="preserve"><value>{count} zaznaczonych</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} zaznaczonego</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>frazy: {phrases} · klipy: {clips} · skomponowane: {composed}</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Zachowaj i nie powiadamiaj</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Wyklucz z projektu…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Uwzględnij ponownie</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Usuń z projektu…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Wyklucz: przestają być używane i nie są ponownie kopiowane, jeśli wrócą do folderu; ich frazy i klipy zostają zachowane. Usuń: usuwa je z projektu.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Wyklucz z projektu</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>Wykluczyć {count} odcinek z projektu?</value></data>
   <data name="Sources.Exclude.Question.Few" xml:space="preserve"><value>Wykluczyć {count} odcinki z projektu?</value></data>
@@ -2635,7 +2631,7 @@ Twoje klipy.</value></data>
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Zawsze pytaj</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Potwierdzasz każde działanie przed wykonaniem</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Automatyczna weryfikacja</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Co da się cofnąć, dzieje się samo; o resztę pyta</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Co da się cofnąć, dzieje się samo, z wyjątkiem plików, które wskażesz; o resztę pyta</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Niedostępne dla modelu {model}: zbyt często myli się przy działaniach</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Niedostępne dla modelu {model}: ten tryb jest oferowany tylko z modelami sprawdzonymi pod tym kątem</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 krok</value></data>
@@ -2662,6 +2658,7 @@ Twoje klipy.</value></data>
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Oto one. Nie zostały przeze mnie odsłuchane: decyzja należy do Ciebie.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Oto, co zostałoby usunięte.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Oto, co zostałoby usunięte. O to pytam także w trybie „Automatyczna weryfikacja”.</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Mogę to zrobić, jeśli mnie poprosisz: najpierw pokażę ci kartę do potwierdzenia.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Moje działania są wyłączone, więc tylko odpowiadam. Możesz to zrobić na stronie {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>Z modelem {model} tylko odpowiadam: zbyt często myli się przy działaniach. Możesz to zrobić na stronie {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Przewodnik tego nie wyjaśnia.</value></data>
@@ -3305,6 +3302,54 @@ Twoje klipy.</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Many" xml:space="preserve"><value>Wykluczono z projektu {count} plików: {names}. Ich klipy zostają w Bibliotece</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>Wykluczono z projektu {count} pliku: {names}. Ich klipy zostają w Bibliotece</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Żaden plik nie jest zbędny: żaden nie powtarza innego albo te, które powtarzają, są już wykluczone.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Te, których nazwa zaczyna się od „{text}”.</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Te, których nazwa kończy się na „{text}”.</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Te, które mają „{text}” w nazwie.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Te, których nazwa nie zaczyna się od „{text}”.</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Te, których nazwa nie kończy się na „{text}”.</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Te, które nie mają „{text}” w nazwie.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>Usuń 1 plik z projektu</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Few" xml:space="preserve"><value>Usuń {count} pliki z projektu</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Many" xml:space="preserve"><value>Usuń {count} plików z projektu</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>Usuń {count} pliku z projektu</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>1 plik nie ma innej kopii, która zostanie: to, co się w nim mówi, przepadnie razem z jego klipami.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Few" xml:space="preserve"><value>{count} pliki nie mają innej kopii, która zostanie: to, co się w nich mówi, przepadnie razem z ich klipami.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Many" xml:space="preserve"><value>{count} plików nie ma innej kopii, która zostanie: to, co się w nich mówi, przepadnie razem z ich klipami.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} pliku nie ma innej kopii, która zostanie: to, co się w nich mówi, przepadnie razem z ich klipami.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>Nie wiadomo, czy 1 plik ma inną kopię: nie udało się go porównać.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Few" xml:space="preserve"><value>Nie wiadomo, czy {count} pliki mają inną kopię: nie udało się ich porównać.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Many" xml:space="preserve"><value>Nie wiadomo, czy {count} plików ma inną kopię: nie udało się ich porównać.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>Nie wiadomo, czy {count} pliku ma inną kopię: nie udało się ich porównać.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Skomponowane frazy z ich fragmentami, które też przepadną: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>Zostaje „{name}” o tej samej treści ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>Zostaje „{name}”, który go zawiera ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>Zostaje „{name}”, taki sam, ale wykluczony · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>Usuwany jest też „{name}”, jego druga kopia · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Brak innej kopii · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Nie wiadomo, czy jest inna kopia · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>Usunięto z projektu 1 plik: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Few" xml:space="preserve"><value>Usunięto z projektu {count} pliki: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Many" xml:space="preserve"><value>Usunięto z projektu {count} plików: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>Usunięto z projektu {count} pliku: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>Uwzględnij ponownie 1 plik</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Few" xml:space="preserve"><value>Uwzględnij ponownie {count} pliki</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Many" xml:space="preserve"><value>Uwzględnij ponownie {count} plików</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>Uwzględnij ponownie {count} pliku</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper przygotuje je, jeśli jeszcze tego wymagają, i znów będzie je brał pod uwagę przy wyodrębnianiu.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>Ponownie uwzględniono 1 plik: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Few" xml:space="preserve"><value>Ponownie uwzględniono {count} pliki: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Many" xml:space="preserve"><value>Ponownie uwzględniono {count} plików: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>Ponownie uwzględniono {count} pliku: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Usuń</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Uwzględnij ponownie</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Nazwa żadnego pliku w tym projekcie nie zaczyna się od „{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Nazwa żadnego pliku w tym projekcie nie kończy się na „{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Żaden plik w tym projekcie nie ma „{text}” w nazwie.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Wszystkie pliki projektu należą do tych z „{text}”: nie ma żadnego innego.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Te pliki są już wykluczone.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Żaden z tych plików nie jest wykluczony.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Nie wiem na pewno, które pliki chcesz zachować, więc nie ruszam żadnego. Napisz, co mają w nazwie albo jak się ona zaczyna lub kończy.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Nie mogę jeszcze porównać plików: żaden nie ma transkrypcji.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>Nie udało mi się porównać 1 pliku: nie ma jeszcze żadnej transkrypcji. Inny dubbing tego samego odcinka też nie zostanie wykryty, bo zawiera inne słowa.</value></data>
   <data name="Assistant.Repeats.NotCompared.Few" xml:space="preserve"><value>Nie udało mi się porównać {count} plików: nie mają jeszcze żadnej transkrypcji. Inny dubbing tego samego odcinka też nie zostanie wykryty, bo zawiera inne słowa.</value></data>
@@ -3320,7 +3365,6 @@ Twoje klipy.</value></data>
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>To samo co „{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Zawiera się w „{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Zawiera „{name}”</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>ten zostaje</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Zbędny</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>Zawiera to samo co „{name}”, a tamten plik zostaje. Wykluczenie niczego nie usuwa.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Porównywanie tego, co mówi się w plikach…</value></data>
@@ -3344,7 +3388,7 @@ Twoje klipy.</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Automatyczna weryfikacja internetu obowiązuje dla jednego szablonu, do powstania jego szkicu</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet jest wyłączony, więc nic nie opuszcza Twojego komputera. Możesz wkleić tekst strony albo zmienić ustawienie internetu w menu poniżej.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Mogę tego poszukać w wiki, które Clipper może czytać.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Poszukam tego w wiki. Wysyłane są tylko słowa wyszukiwań i nazwy stron; nic z Twoich projektów.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Poszukam tego w wiki. Wysyłane są tylko słowa wyszukiwań i nazwy stron; nic z Twoich projektów, z wyjątkiem tego, co napiszesz Ty.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nie udało mi się znaleźć strony z ich frazami. Możesz poszukać jej w przeglądarce albo wkleić tekst strony.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Nie udało się wczytać modelu językowego, więc szkic nie powstał.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 strona</value></data>
@@ -3381,7 +3425,7 @@ Twoje klipy.</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Ta wiki nie pozwala programom jej czytać</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Na podstawie: {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Czy mam poszukać w wiki?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Twój komputer opuściłyby tylko słowa wyszukiwań i nazwy stron, wraz z nazwą programu Clipper i adresem jego publicznej strony; nic z Twoich projektów ani z Twojego komputera.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Twój komputer opuściłyby tylko słowa wyszukiwań, utworzone na podstawie Twoich wiadomości w tej rozmowie, i nazwy stron, wraz z nazwą programu Clipper i adresem jego publicznej strony. Nic z Twoich projektów ani z Twojego komputera, z wyjątkiem tego, co napiszesz Ty.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Nic nie zostało wysłane. Możesz wkleić tekst strony.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Model nie zapisał przeczytanych kategorii, więc nie ma szkicu. Możesz poprosić ponownie albo wkleić tekst strony.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>przeczytana w całości</value></data>
@@ -3478,7 +3522,7 @@ Twoje klipy.</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Przeszukano internet</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Żądania: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nie ma ich w wiki, które mogę czytać. Czy mam poszukać w poradnikach Steam i na innych stronach?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Twój komputer opuściłyby tylko słowa wyszukiwania, wysłane do Steam, i adres każdej czytanej strony, wraz z nazwą programu Clipper. Nic z Twoich projektów.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Twój komputer opuściłyby tylko słowa wyszukiwania, wysłane do Steam, i adres każdej czytanej strony, wraz z nazwą programu Clipper. Nic z Twoich projektów, z wyjątkiem tego, co napiszesz Ty.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nie, wkleję tekst</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Szukaj na innych stronach</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Mam za sobą {count} żądań i to jeszcze nie koniec. Czy mam kontynuować?</value></data>
@@ -3541,4 +3585,14 @@ Twoje klipy.</value></data>
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Ten model nie odczytuje obrazów. Usuń je, aby zapytać bez nich, albo zmień model w zakładce Modele.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Brakuje czytnika obrazów dla tego modelu. Clipper pobiera go razem z modelami: sprawdź w zakładce Modele.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Jednego z obrazów już nie ma. Wklej go ponownie.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Zachowaj zaznaczone i nie powiadamiaj ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Wyklucz zaznaczone ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Uwzględnij ponownie zaznaczone ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Usuń zaznaczone ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Usuń cały folder…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Zostaje</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Pole zaznacza zbędne; z każdego zostaje jeden</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Usunąć cały folder „{name}”?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Wszystkie jego pliki ({files}) zostaną usunięte z projektu wraz z frazami ({phrases}) i klipami ({clips}, opublikowane: {published}). Tej operacji nie można cofnąć.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Usunięte zostaną też jego frazy ({phrases}) i klipy ({clips}, opublikowane: {published}). Tej operacji nie można cofnąć.</value></data>
 </root>

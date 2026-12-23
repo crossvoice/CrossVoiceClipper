@@ -2262,12 +2262,8 @@ Dine klipp.</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>Utelatt</value></data>
   <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} valgt</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} valgt</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} fraser · {clips} klipp · {composed} komponerte</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Behold og ikke varsle meg mer</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Utelat fra prosjektet…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Ta med igjen</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Fjern fra prosjektet…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Utelat: de slutter å bli brukt og kopieres ikke på nytt hvis de kommer tilbake til mappen; frasene og klippene deres beholdes. Fjern: sletter dem fra prosjektet.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Utelat fra prosjektet</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>Utelate {count} episode fra prosjektet?</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>Utelate {count} episoder fra prosjektet?</value></data>
@@ -2471,7 +2467,7 @@ Dine klipp.</value></data>
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Spør hver gang</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Du bekrefter hver handling før den utføres</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Automatisk gjennomgang</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Det som kan angres, skjer av seg selv; den spør om resten</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Det som kan angres, skjer av seg selv, unntatt med filer du nevner; den spør om resten</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Ikke med {model}: den treffer ikke ofte nok med handlingene</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Ikke med {model}: tilbys bare med modeller som er målt for det</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 trinn</value></data>
@@ -2496,6 +2492,7 @@ Dine klipp.</value></data>
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Det er disse. Jeg har ikke hørt dem: det er du som bestemmer.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Dette er det som ville blitt slettet.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Dette er det som ville blitt slettet. Jeg spør om dette også med «Automatisk gjennomgang».</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Det kan jeg gjøre hvis du ber meg om det: Jeg viser deg først et kort som du bekrefter.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Handlingene mine er slått av, så jeg svarer bare. Du kan gjøre det i {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>Med {model} svarer jeg bare: den treffer ikke ofte nok med handlingene. Du kan gjøre det i {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Veiledningen forklarer ikke det.</value></data>
@@ -3025,6 +3022,42 @@ Dine klipp.</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>1 fil utelatt fra prosjektet: {names}. Klippene blir værende i Biblioteket</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} filer utelatt fra prosjektet: {names}. Klippene blir værende i Biblioteket</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Ingen filer er til overs: ingen gjentar en annen, eller de som gjør det, er allerede utelatt.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>De som begynner med «{text}».</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>De som slutter med «{text}».</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>De med «{text}» i navnet.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>De som ikke begynner med «{text}».</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>De som ikke slutter med «{text}».</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>De uten «{text}» i navnet.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>Fjern 1 fil fra prosjektet</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>Fjern {count} filer fra prosjektet</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>1 fil har ingen annen kopi som beholdes: det som sies i den, går tapt sammen med klippene fra den.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} filer har ingen annen kopi som beholdes: det som sies i dem, går tapt sammen med klippene fra dem.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>Det er ukjent om 1 fil har en annen kopi: den kunne ikke sammenlignes.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>Det er ukjent om {count} filer har en annen kopi: de kunne ikke sammenlignes.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Komponerte fraser med biter fra dem, som også går tapt: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>«{name}» beholdes og sier det samme ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>«{name}» beholdes og inneholder den ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>«{name}» beholdes, den samme, men utelatt · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>«{name}», den andre kopien, fjernes også · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Ingen annen kopi · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Ukjent om det finnes en annen kopi · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>1 fil fjernet fra prosjektet: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} filer fjernet fra prosjektet: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>Ta med 1 fil igjen</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>Ta med {count} filer igjen</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper forbereder dem hvis de fortsatt trenger det, og regner med dem igjen ved uttrekkingen.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>1 fil tatt med igjen: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} filer tatt med igjen: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Fjern</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Ta med igjen</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Ingen filer i dette prosjektet begynner med «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Ingen filer i dette prosjektet slutter med «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Ingen filer i dette prosjektet har «{text}» i navnet.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Alle filene i prosjektet hører til dem med «{text}»: det finnes ingen andre.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>De filene er allerede utelatt.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Ingen av de filene er utelatt.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Jeg er ikke sikker på hvilke filer du vil beholde, så jeg rører ingen av dem. Fortell meg hva de har i navnet, eller hvordan det begynner eller slutter.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Jeg kan ikke sammenligne filene ennå: ingen er transkribert.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>Jeg kunne ikke sammenligne 1 fil: ingenting i den er transkribert ennå. En annen dubbing av samme episode blir heller ikke funnet, siden den sier andre ord.</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>Jeg kunne ikke sammenligne {count} filer: ingenting i dem er transkribert ennå. En annen dubbing av samme episode blir heller ikke funnet, siden den sier andre ord.</value></data>
@@ -3036,7 +3069,6 @@ Dine klipp.</value></data>
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>Det samme som «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Inni «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Inneholder «{name}»</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>denne beholdes</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Til overs</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>Den sier det samme som «{name}», som beholdes. Å utelate den sletter ingenting.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Sammenligner det som sies i filene…</value></data>
@@ -3060,7 +3092,7 @@ Dine klipp.</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Automatisk gjennomgang av internett gjelder for én mal, frem til utkastet er klart</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internett er slått av, så ingenting forlater PC-en din. Du kan lime inn teksten fra siden, eller endre tillatelsen for internett i menyen nedenfor.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Jeg kan lete etter det i wikiene Clipper har lov til å lese.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Jeg leter etter det i wikiene. Bare søkeordene og navnene på sidene sendes ut; ingenting fra prosjektene dine.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Jeg leter etter det i wikiene. Bare søkeordene og navnene på sidene sendes ut; ingenting fra prosjektene dine, unntatt det du selv skriver.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Jeg fant ingen side med frasene deres. Du kan søke etter en i nettleseren, eller lime inn teksten fra en side.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Språkmodellen kunne ikke lastes inn, så utkastet ble ikke skrevet.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 side</value></data>
@@ -3095,7 +3127,7 @@ Dine klipp.</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Denne wikien lar ikke et program lese den</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Fra {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Skal jeg søke i wikiene?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Bare søkeordene og navnene på sidene ville forlatt PC-en din, sammen med Clippers navn og offentlige side; ingenting fra prosjektene dine eller PC-en din.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Bare søkeordene, laget ut fra meldingene dine i denne samtalen, og navnene på sidene ville forlatt PC-en din, sammen med Clippers navn og offentlige side. Ingenting fra prosjektene dine eller PC-en din, unntatt det du selv skriver.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Ingenting ble sendt ut. Du kan lime inn teksten fra siden.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Modellen skrev ikke kategoriene den leste, så det finnes ikke noe utkast. Du kan spørre igjen, eller lime inn teksten fra en side.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>lest i sin helhet</value></data>
@@ -3178,7 +3210,7 @@ Dine klipp.</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Søkte på internett</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} forespørsler</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>De finnes ikke på wikiene jeg kan lese. Skal jeg søke i veiledningene på Steam og på andre sider?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Bare søkeordene, til Steam, og adressen til hver side den leser, ville forlatt PC-en din, sammen med Clippers navn. Ingenting fra prosjektene dine.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Bare søkeordene, til Steam, og adressen til hver side den leser, ville forlatt PC-en din, sammen med Clippers navn. Ingenting fra prosjektene dine, unntatt det du selv skriver.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nei, jeg limer inn teksten</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Søk på andre sider</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Jeg har sendt {count} forespørsler uten å bli ferdig. Skal jeg fortsette?</value></data>
@@ -3237,4 +3269,14 @@ Dine klipp.</value></data>
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Denne modellen leser ikke bilder. Fjern dem for å spørre uten dem, eller bytt modell i Modeller.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Bildeleseren til denne modellen mangler. Clipper laster den ned sammen med modellene: se Modeller.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Et av bildene er ikke der lenger. Lim det inn på nytt.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Behold de valgte og ikke varsle meg mer ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Utelat de valgte ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Ta med de valgte igjen ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Fjern de valgte ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Fjern hele mappen…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Beholdes</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Boksen velger de som er til overs; én av hver beholdes</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Fjerne hele mappen «{name}»?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Alle filene i den ({files}) fjernes fra prosjektet, med frasene ({phrases}) og klippene ({clips}, publisert: {published}) deres. Dette kan ikke angres.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Frasene ({phrases}) og klippene ({clips}, publisert: {published}) fra den slettes også. Dette kan ikke angres.</value></data>
 </root>

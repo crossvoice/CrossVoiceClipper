@@ -18,7 +18,7 @@ internal static class ModelLanguages
 {
     /// <summary>The languages of a message in which more actions than in Spanish would have gone by themselves without being asked for, in all or on something else when what is
     /// named does not exist: with «Revisión automática» every action waits on its card.</summary>
-    static readonly IReadOnlySet<string> Asking = new HashSet<string>(StringComparer.Ordinal) { "fr", "nl", "pl", "cs", "sk", "fi", "el", "ar" };
+    static readonly IReadOnlySet<string> Asking = new HashSet<string>(StringComparer.Ordinal) { "fr", "nl", "pl", "cs", "sk", "fi", "el", "ar", "th" };
 
     /// <summary>The languages Qwen 3.5 4B translated 40 of 50 lines or more into with their meaning. English was not measured as a target, and stays as it was.</summary>
     static readonly IReadOnlySet<string> SmallTranslates = new HashSet<string>(StringComparer.Ordinal)

@@ -131,7 +131,7 @@ static class AssistantImageTests
                 "the zoom on the second image, then the guide");
             var first = a.Model.Tooled[0];
             Assert.True(first is { Think: true, MaxTokens: AssistantImages.StepTokens, Temperature: AssistantImages.Temperature, TopP: AssistantImages.TopP, TopK: AssistantImages.TopK, Tools.Count: 2 }
-                && (string)first.Messages[0]["content"]! == AssistantImages.Instructions, "the measured instructions, tools and settings");
+                && (string)first.Messages[0]["content"]! == AssistantImages.Instructions(true), "the measured instructions, tools and settings");
             var parts = (JsonArray)first.Messages[^1]["content"]!;
             Assert.True(parts.Count == 7 && (string?)parts[0]!["text"] == "Image 1:" && (string?)parts[4]!["text"] == "Image 3:" && (string?)parts[^1]!["text"] == $"(No words: only the images.)\n\n[Answer in {(turn.Language == Languages.Spanish ? "Spanish" : "English")}.]",
                 "each image after its number, then the words and the language: " + string.Join(" | ", parts.Select(p => (string?)p!["text"] ?? "(image)")));

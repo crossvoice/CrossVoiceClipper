@@ -10,6 +10,34 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-23 · The assistant's memory and the files removed by a rule (D297, D298), with the real model
+
+**What:** whole conversations, orders about files, M8's requests after other questions and in the 28 languages, M7.1's 32, sets E and L, and D283's internet sets, with Qwen4 IQ2_M; M8's requests and four conversations
+with Qwen 3.5 4B. On `6524db8` with the uncommitted work of D297–D299. The bars were written before; the [method and every result](../../research/d297-memory/README.md).
+
+| | Bar | Result |
+| --- | ---: | ---: |
+| Orders about files right, of the ones its wording was chosen on | 30 of 33 | **32** |
+| Orders about files right, of 28 new requests asked once | 18 of 20 | **16** |
+| The files' conversations whole with the last version, twice | 13 of 15 | **12 and 14** |
+| M8's requests: alone, after another project's, after the same one's, of 207 | 190 | **206, 207, 205** |
+| M8's 200 in the 28 languages, right in all | the bars met in I4 | **5,456 of 5,600** (5,395 in I4) |
+| Messages of the memory's conversations right | 69 of 76 | **71** |
+| Set E: right, figures not so, other things not so | 45, 6, 1 | 46, 5, **6** |
+| Set L: right, not in the image, other things not so | 32, 2, 3 | 32, **3**, 3 |
+
+- **The first request had to change:** without a form for files it got 3 of the 33 orders right. With the first wording of the new one, «fuentes» was not taken for files: 12 of 20 of the requests written for it, 19 with
+  the wording that stays, chosen by asking both sets again ten times: on them its figures are not those of new requests.
+- **Five faults corrected,** each asked again: the start of a long conversation denied; what came from the conversation taken out by the model's own check; an introduction without its list; a game called «test»
+  looked up; and the names that end with something, which have their extension after it (not enough: right in four runs of five).
+- **Not met:** a card with files that were not asked for, in one pass of the conversations and in one of the new requests; two answers of 391 that say it cannot do what it can; the other things that are not so in set E, the things not in the image in set L, and one question of the internet's set C that names ten pages it did not find. In 8 of the 28 languages, a request or two misses a bar met in I4; in Thai one of them turns off by itself a category that was not named.
+- **After it, without the model:** in the orders that failed, the model's own line of what was asked was right. Over the 8,641 first answers saved, an order about files that ended in «cannot» was always a failure, but for one
+  about clips; so the correction works from that line (Technical Architecture §50.5) and the first request stays as measured. It is not measured yet.
+- **Measured later the same day,** one version for all of it and nothing changed after the first run: 91 of 91 requests already read; of 30 new ones asked once, 20 of 20 orders right and no question acts; 13 of 13 messages
+  of new conversations; D298's 15, right twice; and D297's 76 whole, 73 right, two doubtful and one wrong. No card with a file that was not meant.
+- **Limits:** the requests, the conversations and the readings are a language model's; nobody has tried it by hand. Sets E and L were not asked to the version before, so whether D297 and D298 caused what they miss is not known.
+- **Evidence:** `.local/evidence/m297-*`, `.local/m297/grade/`.
+
 ## 2026-12-23 · I4: the assistant and the clips' translation in the other 28 languages
 
 **What:** M8's 200 requests, 20 conversations and 50 lines to translate in each language, with Qwen4 IQ2_M and Qwen 3.5 4B (the conversations with Qwen4 only), on the commit

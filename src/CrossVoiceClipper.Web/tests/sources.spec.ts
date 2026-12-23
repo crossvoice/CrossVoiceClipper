@@ -283,26 +283,56 @@ for (const language of ['es', 'en'] as const) {
       // Shift+click takes a range; the select-all box clears a full selection.
       await rows.nth(0).getByTestId('SourceItemSelect').click();
       await rows.nth(1).getByTestId('SourceItemSelect').click({ modifiers: ['Shift'] });
-      const bar = page.getByTestId('SourceBulkBar');
-      await expect(bar.getByTestId('SourceBulkText')).toContainText(es ? '2 seleccionados' : '2 selected');
+      const count = page.getByTestId('SourceSelectedCount');
+      await expect(count).toHaveText(es ? '2 seleccionados' : '2 selected');
+      // D299: the folder's «⋯» acts on them, and so does a selected file's menu, on a right click too; a file's own menu acts on it alone.
+      const ofFolder = (item: string) => async () => { await folder.getByTestId('SourceMenu').click(); await page.getByTestId(item).click(); };
+      await folder.getByTestId('SourceMenu').click();
+      await expect(page.getByTestId('SourceMenuExcludeSelected')).toHaveText(es ? 'Excluir los seleccionados (2)…' : 'Exclude the selected ones (2)…');
+      await expect(page.getByTestId('SourceMenuRemoveSelected')).toHaveText(es ? 'Quitar los seleccionados (2)…' : 'Remove the selected ones (2)…');
+      await expect(page.getByTestId('SourceMenuRemove')).toHaveText(es ? 'Quitar la carpeta entera…' : 'Remove the whole folder…');
+      await shot(page, `299-folder-menu-${language}`);
+      await page.keyboard.press('Escape');
+      await rows.nth(0).click({ button: 'right', position: { x: 200, y: 12 } });
+      await expect(page.getByTestId('SourceItemMenuRemove')).toHaveText(es ? 'Quitar del proyecto…' : 'Remove from the project…');
+      await expect(page.getByTestId('SourceItemMenuRemoveSelected')).toHaveText(es ? 'Quitar los seleccionados (2)…' : 'Remove the selected ones (2)…');
+      await shot(page, `299-file-menu-${language}`);
+      await page.keyboard.press('Escape');
       await page.getByTestId('SourceSelectAll').click();
-      await expect(bar).toHaveCount(0);
+      await expect(count).toHaveCount(0);
+      await folder.getByTestId('SourceMenu').click();
+      await expect(page.getByTestId('SourceMenuRemoveSelected')).toBeDisabled();
+      // The whole folder's question says that it is the whole folder, and what goes with it.
+      await page.getByTestId('SourceMenuRemove').click();
+      await expect(page.getByTestId('ConfirmDialog')).toContainText(es ? '¿Quitar la carpeta entera «Temporada 1»?' : 'Remove the whole folder “Temporada 1”?');
+      await expect(page.getByTestId('ConfirmText')).toContainText(es ? /^Salen del proyecto todos sus archivos \(2\), con sus frases \([1-9]\d*\) y sus clips \([1-9]\d*, publicados: \d+\)\./ : /^All its files leave the project \(2\), with their phrases \([1-9]\d*\) and their clips \([1-9]\d*, published: \d+\)\./);
+      await shot(page, `299-whole-folder-${language}`);
+      await page.getByTestId('ConfirmCancel').click();
+      await expect(rows).toHaveCount(2);
+      // A file's bin shows on its row and asks about it alone.
+      await rows.nth(0).hover();
+      await rows.nth(0).getByTestId('SourceItemRemove').click();
+      await expect(page.getByTestId('RemoveItemsDialog')).toContainText(es ? '¿Quitar 1 episodio del proyecto?' : 'Remove 1 episode from the project?');
+      await page.getByTestId('RemoveItemsCancel').click();
 
-      // «Ya no están»: the gone episode, selected, with what it holds counted by the Host.
+      // «Ya no están»: the gone episode, selected.
       await page.getByTestId('SourceFilterGone').click();
       await expect(rows).toHaveCount(1);
       await page.getByTestId('SourceSelectAll').click();
-      await expect(bar.getByTestId('SourceBulkText')).toHaveText(es ? /^1 seleccionado · [1-9]\d* frases · [1-9]\d* clips · 0 compuestas$/ : /^1 selected · [1-9]\d* phrases · [1-9]\d* clips · 0 composed$/);
+      await expect(count).toHaveText(es ? '1 seleccionado' : '1 selected');
       await shot(page, `170C-gone-${language}`);
 
       // «Mantener y no avisar más»: no notice, still listed under «Ya no están».
-      await bar.getByTestId('SourceBulkKeep').click();
+      await ofFolder('SourceMenuKeepSelected')();
       await expect(folder.getByTestId('SourceGoneNotice')).toHaveCount(0);
       await expect(rows).toHaveCount(1);
-      await expect(bar.getByTestId('SourceBulkKeep')).toBeDisabled();
+      await rows.first().getByTestId('SourceItemMenu').click();
+      await expect(page.getByTestId('SourceItemMenuExclude')).toBeVisible();
+      await expect(page.getByTestId('SourceItemMenuKeep')).toHaveCount(0);
+      await page.keyboard.press('Escape');
 
       // «Excluir del proyecto…» asks first; the episode moves to «Excluidos», where «Incluir de nuevo» brings it back.
-      await bar.getByTestId('SourceBulkExclude').click();
+      await ofFolder('SourceMenuExcludeSelected')();
       await expect(page.getByTestId('ConfirmDialog')).toContainText(es ? '¿Excluir 1 episodio del proyecto?' : 'Exclude 1 episode from the project?');
       await page.getByTestId('ConfirmAction').click();
       await expect(page.getByTestId('SourceFilterExcluded')).toHaveText(es ? 'Excluidos 1' : 'Excluded 1');
@@ -310,14 +340,15 @@ for (const language of ['es', 'en'] as const) {
       await page.getByTestId('SourceFilterExcluded').click();
       await expect(page.getByTestId('SourceItemExcluded')).toHaveCount(1);
       await page.getByTestId('SourceSelectAll').click();
-      await expect(bar.getByTestId('SourceBulkExclude')).toHaveCount(0);
-      await bar.getByTestId('SourceBulkInclude').click();
+      await folder.getByTestId('SourceMenu').click();
+      await expect(page.getByTestId('SourceMenuExcludeSelected')).toHaveCount(0);
+      await page.getByTestId('SourceMenuIncludeSelected').click();
       await expect(page.getByTestId('SourceFilterExcluded')).toHaveText(es ? 'Excluidos 0' : 'Excluded 0');
 
       // «Quitar del proyecto…»: the shared dialog keeps by default; choosing «Quitarlo» removes the episode and its clips.
       await page.getByTestId('SourceFilterGone').click();
       await page.getByTestId('SourceSelectAll').click();
-      await bar.getByTestId('SourceBulkRemove').click();
+      await ofFolder('SourceMenuRemoveSelected')();
       const dialog = page.getByTestId('RemoveItemsDialog');
       await expect(dialog).toContainText(es ? '1 episodio ya no está en la carpeta' : '1 episode is no longer in the folder');
       await expect(dialog.getByTestId('RemoveItemsText')).toContainText(es ? 'S01E02 salió de «Temporada 1». Clipper aún guarda su audio.' : 'S01E02 left «Temporada 1». Clipper still keeps its audio.');
@@ -327,7 +358,8 @@ for (const language of ['es', 'en'] as const) {
       await dialog.getByTestId('RemoveItemsApply').click();
       await expect(dialog).toHaveCount(0);
       await expect(rows).toHaveCount(1);
-      await bar.getByTestId('SourceBulkRemove').click();
+      await rows.first().getByTestId('SourceItemMenu').click();
+      await page.getByTestId('SourceItemMenuRemove').click();
       await dialog.getByTestId('RemoveItemsRemove').click();
       await expect(dialog.getByTestId('RemoveItemsRemove')).toHaveAttribute('aria-pressed', 'true');
       await dialog.getByTestId('RemoveItemsApply').click();

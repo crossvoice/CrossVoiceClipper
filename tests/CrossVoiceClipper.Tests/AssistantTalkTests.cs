@@ -509,16 +509,20 @@ static partial class AssistantTests
             Assert.True(figures.Blocks.Single().Figures is not null, "a wrong figure leaves Clipper's own");
         });
 
-        t.Add("assistant: the earlier questions go as a conversation, a card as what Clipper did, and another project's not at all", () =>
+        t.Add("assistant: the earlier questions go as a conversation, a card as what Clipper did, and another project's with its name (D297)", () =>
         {
             using var a = new Talk();
             a.Ask("ABOUT coverage\nLe falta «cry».", "¿qué falta?");
             a.Run(a.Card(a.Do("category \"insult\" off")));
             a.Ask("ABOUT other\nHola.", global: true);
-            Assert.Equal(2, a.Model.Talked[^1].Messages.Count, "outside the project, nothing of it");
+            var name = a.Engine.ListProjects().Single(p => p.Id == a.Project).Name;
+            var outside = a.Model.Talked[^1].Messages;
+            Assert.True(outside.Count == 6 && outside[1].Content == $"[Asked with another project open, «{name}»]\n¿qué falta?" && outside[^1].Content.Contains("(No project is open now.", StringComparison.Ordinal),
+                "outside the project, as that project's: " + string.Join(" | ", outside.Skip(1).Select(m => m.Content)));
             a.Ask("ABOUT other\nSí.", "¿y ese?");
             var messages = a.Model.Talked[^1].Messages;
-            Assert.Equal("system, user, assistant, user, assistant, user", string.Join(", ", messages.Select(m => m.Role)), "as they were");
+            Assert.Equal("system, user, assistant, user, assistant, user, assistant, user", string.Join(", ", messages.Select(m => m.Role)), "as they were");
+            Assert.True(messages[5].Content.StartsWith("[Asked with no project open]\n", StringComparison.Ordinal) && messages[^1].Content.Contains($"(The project open now is «{name}».", StringComparison.Ordinal), "back in it");
             Assert.True(messages[1].Content == "¿qué falta?" && messages[2].Content == "Le falta «cry»." && messages[4].Content == "(Clipper showed a card: category \"insult\" off (done))", string.Join(" | ", messages.Skip(1).Take(4).Select(m => m.Content)));
         });
 

@@ -129,7 +129,7 @@ static class AssistantLanguageTests
                 if (scene.Words is not null) scene = scene with { Words = "Clipper's words" };
                 return new[] { AssistantLanguage.System(scene), AssistantLanguage.User(scene, "q", AssistantLanguage.SmallData), AssistantLanguage.User(scene, "q", AssistantLanguage.LargeData), AssistantLanguage.Grammar(scene) };
             }))).Replace("\r\n", "\n", StringComparison.Ordinal);
-            Assert.Equal("a4506745fd2aca5e434f2797730c294d4d747b81fb77861a5c902c20bc878795", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(bytes))),
+            Assert.Equal("60b32328431a78b4116fb2aee763de768f1df3912ecbc7b039836dde1c75fce6", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(bytes))),
                 "the 200 requests of each language were measured with these bytes: a change here has to be measured again (research/i4-languages)");
         });
 
@@ -285,9 +285,9 @@ static class AssistantLanguageTests
             Assert.True(Line(Ask("Was fehlt Mando noch?"), "de"), "the model changed: said again");
         });
 
-        t.Add("assistant languages: «Revisión automática» asks first in the eight languages that do worse, by the message's own language (D296)", () =>
+        t.Add("assistant languages: «Revisión automática» asks first in the nine languages that do worse, by the message's own language (D296)", () =>
         {
-            Assert.Equal("ar cs el fi fr nl pl sk", string.Join(" ", Languages.Roster.Select(l => l.Code).Where(ModelLanguages.AsksFirst).Order(StringComparer.Ordinal)), "the eight");
+            Assert.Equal("ar cs el fi fr nl pl sk th", string.Join(" ", Languages.Roster.Select(l => l.Code).Where(ModelLanguages.AsksFirst).Order(StringComparer.Ordinal)), "the nine");
             using var a = new AssistantTests.Talk(mode: AssistantModes.Auto);
             string[] off = ["noise reduction off"], on = ["noise reduction on"];
             AssistantCardDto Card(string question, string[] commands) => a.Card(a.Ask("DO\n" + string.Join("\n", commands), question));
@@ -295,7 +295,7 @@ static class AssistantLanguageTests
                      {
                          ("Désactive la réduction du bruit dans ce projet", "fr"), ("Kun je de ruisonderdrukking uitzetten voor dit project?", "nl"), ("Wyłącz redukcję szumów w tym projekcie, proszę", "pl"),
                          ("Můžeš v tomto projektu vypnout potlačení šumu? Děkuji", "cs"), ("Môžeš v tomto projekte vypnúť potlačenie šumu? Ďakujem", "sk"), ("Voitko poistaa kohinanvaimennuksen käytöstä tässä projektissa?", "fi"),
-                         ("Απενεργοποίησε τη μείωση θορύβου", "el"), ("أوقف تقليل الضوضاء في هذا المشروع", "ar"),
+                         ("Απενεργοποίησε τη μείωση θορύβου", "el"), ("أوقف تقليل الضوضاء في هذا المشروع", "ar"), ("ปิดการลดเสียงรบกวนในโปรเจกต์นี้", "th"),
                      })
             {
                 Assert.Equal(language, AssistantTongue.Of(question, "es") ?? "?", question);

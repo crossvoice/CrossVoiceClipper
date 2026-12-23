@@ -1,5 +1,9 @@
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using CrossVoiceClipper.Desktop.Localization;
 using CrossVoiceClipper.Desktop.Services;
 using CrossVoiceClipper.Desktop.ViewModels;
@@ -10,7 +14,7 @@ using CrossVoiceClipper.Host;
 namespace CrossVoiceClipper.UiRender;
 
 /// <summary>D235 (170 C): a watched folder of four episodes, two moved out of it: the folder's notice, the «Ya no están» filter with
-/// both selected and the bar's counts, and the shared «Quitar del proyecto…» dialog, in Spanish and English, with fake media and
+/// both selected, the folder's and a file's «⋯» with what they do to the selected ones (D299), and the shared «Quitar del proyecto…» dialog, in Spanish and English, with fake media and
 /// preparation. Problems go to problems.txt and make the run fail.</summary>
 sealed partial class Renderer
 {
@@ -60,9 +64,10 @@ sealed partial class Renderer
                 row.SelectAllCommand.Execute(null);
                 await Settle(1200);
                 if (row.SelectedCount != 2 || row.Files.Count(f => f.IsShown) != 2) _problems.Add($"170C ({language}): {row.SelectedCount} selected, {row.Files.Count(f => f.IsShown)} shown");
-                if (!row.CountsText.Contains(Loc.Format("Sources.Bulk.Counts", ("phrases", "4"), ("clips", "0"), ("composed", "0")), StringComparison.Ordinal))
-                    _problems.Add($"170C ({language}): the bar says «{row.SelectedText}{row.CountsText}»");
+                if (!row.CanKeep || row.RemoveSelectedText != Loc.Format("Sources.Menu.RemoveSelected", ("count", "2")))
+                    _problems.Add($"299 ({language}): the folder's menu says «{row.RemoveSelectedText}», and keeping is {row.CanKeep}");
                 Shot($"170C-filtro-y-seleccion-{language}");
+                await ShootSourceMenusAsync(language, row);
                 var dialog = new RemoveSourceItemsDialog(_shell, projectId, row.Dto, row.SelectedFiles.Select(f => f.Dto).ToList());
                 await ShotDialogAsync($"170-dialogo-mantener-o-quitar-{language}", dialog);
                 row.Filter = SourceItemFilter.All;
@@ -82,5 +87,40 @@ sealed partial class Renderer
         File.WriteAllLines(Path.Combine(output, "problems.txt"), _problems);
         Console.WriteLine(_problems.Count == 0 ? "no problems" : "problems:\n" + string.Join("\n", _problems));
         return _problems.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>D299: the folder's «⋯» with its two files selected, and the menu of one of them, which acts on it alone and on the
+    /// selected ones; each reads and runs what it says.</summary>
+    async Task ShootSourceMenusAsync(string language, SourceRow row)
+    {
+        var view = Find<SourcesView>(_host, _ => true);
+        var more = view is null ? null : Find<Button>(view, b => AutomationProperties.GetAutomationId(b) == "SourceMenu");
+        if (view is null || more?.ContextMenu is not { } folder) { _problems.Add($"299 ({language}): no «⋯» on the folder"); return; }
+        string Of(string key) => Loc.Format(key, ("count", "2"));
+        await MenuAsync("carpeta", folder, row, [Loc.Text("Sources.Menu.Retry"), Loc.Text("Sources.Menu.OpenOrigin"), Of("Sources.Menu.KeepSelected"), Of("Sources.Menu.ExcludeSelected"),
+            Of("Sources.Menu.RemoveSelected"), Loc.Text("Sources.Menu.RemoveFolder")]);
+        await MenuAsync("archivo", (ContextMenu)view.FindResource("FileMenu"), row.ShownFiles[0], [Loc.Text("Sources.Bulk.Keep"), Loc.Text("Sources.Menu.Exclude"), Loc.Text("Sources.Bulk.Remove"),
+            Of("Sources.Menu.KeepSelected"), Of("Sources.Menu.ExcludeSelected"), Of("Sources.Menu.RemoveSelected")]);
+
+        // Laid out on its own: a context menu's popup is not drawn off screen, and opening it would put a window on the desktop.
+        async Task MenuAsync(string name, ContextMenu menu, object of, string[] expected)
+        {
+            menu.DataContext = of;
+            menu.SetResourceReference(TextElement.FontFamilyProperty, "Clipper.Font");
+            for (var pass = 0; pass < 3; pass++)
+            {
+                menu.ApplyTemplate();
+                menu.Measure(new Size(460, double.PositiveInfinity));
+                menu.Arrange(new Rect(menu.DesiredSize));
+                await Settle(250);
+            }
+            var items = menu.Items.OfType<MenuItem>().Where(m => m.Visibility == Visibility.Visible).ToList();
+            var headers = items.Select(m => m.Header as string ?? "").ToList();
+            if (!headers.SequenceEqual(expected)) _problems.Add($"299 ({language}): the menu of the {name} reads «{string.Join(" | ", headers)}»");
+            foreach (var item in items.Where(m => m.Header as string != Loc.Text("Sources.Menu.Retry") && m.Command?.CanExecute(m.CommandParameter) != true))
+                _problems.Add($"299 ({language}): «{item.Header}» of the {name} cannot run");
+            if (menu.ActualWidth > 0) Shot($"299-menu-{name}-{language}", menu);
+            else _problems.Add($"299 ({language}): the menu of the {name} was not laid out");
+        }
     }
 }

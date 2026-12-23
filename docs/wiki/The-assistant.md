@@ -1,4 +1,4 @@
-The assistant is a panel on the right of any page. Ask it how Clipper is used or how your projects are going, or tell it to do something, in your own words. It uses the same language model as the extraction, on your PC: it sends nothing to the internet.
+The assistant is a panel on the right of any page. Ask it how Clipper is used or how your projects are going, or tell it to do something, in your own words. It uses the same language model as the extraction, on your PC, and it only goes out to the internet to [search wikis and pages](The-assistant#a-template-from-a-wiki), with the permission you choose.
 
 ## Opening it
 
@@ -6,6 +6,7 @@ The assistant is a panel on the right of any page. Ask it how Clipper is used or
 - Drag its left edge to change its width; Clipper remembers it. A double click on the edge goes back to the usual one. In a narrow window it opens over the page.
 - The tag beside its name says what it answers about and acts on: the open project, or **All of Clipper**.
 - The conversation goes with you from page to page. **+** starts another one, and none is kept when you close Clipper.
+- Until then it remembers the whole conversation, also when you change project: it knows which one each answer was about, and what it does, it does in the one you have open.
 
 ## Asking it
 
@@ -16,7 +17,7 @@ Ask it as in a chat, about how Clipper is used or about your projects:
 - “What is Mando missing?”
 - “Why are there so many doubtful clips?”
 
-It follows the conversation, so you can go on with “and if it won't let me?”. With Qwen4-35B-A3B it answers in the language you write in, any of the 30 Clipper has, even when Clipper is in another one; it names the buttons as you see them on the screen. If you ask it for a language (“answer in French”), it keeps to it until you ask for another. In all of them it gets what you ask for right about as often as in Spanish and English.
+It follows the conversation, so you can go on with “and if it won't let me?” or go back to something from the start of it. In a very long conversation it leaves out the oldest part, sooner if your graphics card has little memory. Qwen 3.5 4B, when it answers you, takes only your last questions into account. With Qwen4-35B-A3B it answers in the language you write in, any of the 30 Clipper has, even when Clipper is in another one; it names the buttons as you see them on the screen. If you ask it for a language (“answer in French”), it keeps to it until you ask for another. In all of them it gets what you ask for right about as often as in Spanish and English.
 
 Qwen 3.5 4B answers only in Spanish and English. If you write to it in another language, or ask it for one, it answers in English and tells you so; the buttons, the cards and the rest of Clipper's own texts stay in the language of your screen. Another model that you import answers in Spanish, in English, in the language you chose for Clipper and in any one you ask it for.
 
@@ -84,9 +85,11 @@ Ask it for a character's or a game's template: «make me a template with Octane'
 2. Then it searches and reads by itself. Each request is listed with a mark of where it went (**Wiki**, **Steam** or **Web**), its words or title and what came back, with one more row while it thinks or writes. **Stop** ends it, with no draft.
 3. The usual draft appears, above the list, and you review and create it as one from a list. Its foot says which pages it comes from, with their site and licence. The game's lines are not copied: the examples are written anew.
 
+You don't need to say again which game you mean: to search, it reads what you wrote in the conversation and what its earlier searches found. If that doesn't tell it which game or character it is, it asks you before it searches, and goes on when you tell it, without asking for permission again.
+
 If the wikis don't have the lines, the list stops on a question: **Search other pages** searches Steam's guides for the game and the pages the wikis name, and **No, I'll paste the text** ends there. It always asks, in **Automatic review** too.
 
-It reads any wiki, one it doesn't know too, when its rules let a program read it, and it checks any other page's robots.txt first. It never reads Fandom, Reddit or 101soundboards, whose rules don't allow it, nor a search engine's pages. It needs no keys or accounts, and costs nothing. Each request carries only the search's words, the page's title or address, and Clipper's name with its public page; never anything of your projects.
+It reads any wiki, one it doesn't know too, when its rules let a program read it, and it checks any other page's robots.txt first. It never reads Fandom, Reddit or 101soundboards, whose rules don't allow it, nor a search engine's pages. It needs no keys or accounts, and costs nothing. Each request carries only the search's words, which it takes from your messages in that conversation and from the pages it reads, the page's title or address, and Clipper's name with its public page. It carries nothing of your projects, except what you write yourself: when it searches, it does not read what it told you about them, nor a text you pasted.
 
 It makes at most 30 requests before it asks whether to go on: **Go on, 30 more**, or **Write with what you read**. That number is changed on the **Models** page, in **Requests to the internet**: 30, 50, 100, 200 or **No limit**. With no limit it never repeats a search and stops when it searches nearly the same thing again and again; **Stop** always ends it. Reading another part of a page it has already read does not count.
 
@@ -104,6 +107,21 @@ Ask it "look at my sources and tell me which are repeated" or "do I have any epi
 - **Undo** includes them again. Excluding deletes nothing: their clips stay in the Library.
 - It also says what it could not compare: the files with nothing transcribed yet. Another dubbing of the same episode is not found, since it says other words.
 
+## Removing or excluding files
+
+Ask it to remove one or more files of your sources from the project, by name or by a rule: "delete the sources that start with TMP, with their clips", "remove the ones that end with 720p", "exclude the ones with trailer in their name". Clipper looks for the files in every source of the project; the model only writes the rule.
+
+- **Remove** deletes their audio copy, their phrases and their clips, published ones too, and can't be undone. A red card always comes and waits for you to press it, in **Automatic review** too. Your original files are not touched, and a removed file does not come in again while it is still in the watched folder.
+- The card says how many clips are lost and how many of them are published, in all and for each file, and which folder each one is in when there could be a doubt. Uncheck the ones you want to keep and press **Remove**.
+- It also says whether the same thing stays in another file of the project, and in which one, or whether there is no other copy and it is lost with its clips. If it could not be compared, because it is not transcribed yet or hardly anything is said in it, or if others are still to be transcribed, it says that it is not known.
+- **Exclude** deletes nothing: their phrases and clips stay, and it can be undone. Its card also waits for you to press it, in **Automatic review** too, so that you see which files it takes. To count on them again, ask it to include them again or press **Undo**.
+- If you say which ones stay ("keep only the ones with Faro and delete the rest"), it takes all the others, and never one that has it. If it isn't sure which ones you want to keep, it touches none and asks you what their names have.
+- After a question about some files ("which ones end with TMP?"), "exclude them" or "delete them" is about those same files.
+- The ones that start with some words are not the ones that end with them. The end is looked at without the extension, unless you say it ("the ones that end with .mp4"). If the rule starts or ends with a sign, such as `[TMP]`, it only takes the names that have it just so.
+- If no file fits the rule, it tells you and does not remove others in their place. If you only ask what removing them would do, it answers and removes nothing.
+
+By hand it is done in **Sources**, file by file or with the ones you tick: see [Your first project](Your-first-project#files-that-leave-a-watched-folder).
+
 ## What it can do without asking
 
 The button with the hand, under the box where you write, opens **Actions in Clipper**:
@@ -112,9 +130,9 @@ The button with the hand, under the box where you write, opens **Actions in Clip
 | --- | --- |
 | **Off** | It only answers |
 | **Ask every time** | You confirm each action before it is done. This is the initial option |
-| **Automatic review** | What can be undone goes by itself; it asks you about the rest |
+| **Automatic review** | What can be undone goes by itself, except excluding files or including them again by their names; it asks you about the rest |
 
-If you paste a text with what you ask for, it always asks you, even with **Automatic review**: what that text says was not written by you. It also asks you first when you write in French, Dutch, Polish, Czech, Slovak, Finnish, Greek or Arabic: in those languages it does something other than what you asked for more often than in Spanish, or, when the category you name does not exist, it takes another one for it.
+If you paste a text with what you ask for, it always asks you, even with **Automatic review**: what that text says was not written by you. The same goes for the first questions after you change project in the same conversation: the card shows you what it would do, in the one you have open. It also asks you first when you write in French, Dutch, Polish, Czech, Slovak, Finnish, Greek, Arabic or Thai: in those languages it does something other than what you asked for more often than in Spanish, or, when the category you name does not exist, it takes another one for it.
 
 Below, in the same menu, is **Internet, to search wikis and pages**, chosen apart:
 
@@ -122,7 +140,7 @@ Below, in the same menu, is **Internet, to search wikis and pages**, chosen apar
 | --- | --- |
 | **Off** | Nothing leaves your PC: for a template, you paste the text |
 | **Ask every time** | It asks you once before it searches. This is the initial option |
-| **Automatic review** | It searches without asking, with Clipper's rules, and it ends with the draft: the next template asks again. Before going beyond the wikis, or past the request limit, it asks all the same. While it lasts, a blue tag beside the hand button says so |
+| **Automatic review** | It searches without asking, with Clipper's rules, and it ends with the draft, or when it asks you which game you mean: the next template asks again. Before going beyond the wikis, or past the request limit, it asks all the same. While it lasts, a blue tag beside the hand button says so |
 
 It also depends on the language model you use:
 

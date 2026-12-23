@@ -168,7 +168,13 @@ static partial class AssistantTests
         public AssistantTurnDto Ask(string reply, string question = "hazlo", bool global = false, string? clip = null, string? page = AssistantPages.Library)
         {
             Model.Answer = (_, _) => "ASKED: x\n" + reply;
-            Engine.AskAssistant(Id, new AssistantAskRequest(question, global ? null : Project, page, clip));
+            // The turn before is done a moment before the conversation takes another question.
+            S.WaitUntil(() =>
+            {
+                try { Engine.AskAssistant(Id, new AssistantAskRequest(question, global ? null : Project, page, clip)); }
+                catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantNotReady && ex.Args.GetValueOrDefault("reason") == "busy") { return false; }
+                return true;
+            }, "the question taken");
             return Wait();
         }
 
@@ -298,7 +304,7 @@ static partial class AssistantTests
                 "open project \"Futurama\"", "create template \"T\" copying \"Squire Boy\"", "rename template \"Tarkov PMC\" to \"T\"", "add category \"Medic\" to template \"Squire Boy\"", "default noise reduction off",
                 "default even volume on", "default automatic composition on", "longest clip 15 seconds", "use model \"Qwen 3.5 4B\"", "free the model's memory", "extra memory 4 GB", "interface in English",
                 "show the doubtful clips of \"Mando\"", "go to project settings", "delete project \"Futurama\"", "remove source \"Tráiler\"", "delete character \"Grogu\"", "delete template \"Tarkov PMC\"",
-                "remove category \"cry\" from template \"Squire Boy\"", "delete model \"Llama 3 8B\"", "redo the library keeping what I reviewed of \"Mando\"", "redo the composed phrases",
+                "remove files starting with \"[TMP]\"", "exclude files not ending with \"720p\"", "remove category \"cry\" from template \"Squire Boy\"", "delete model \"Llama 3 8B\"", "redo the library keeping what I reviewed of \"Mando\"", "redo the composed phrases",
             ];
             var seen = new HashSet<string>();
             foreach (var line in lines)
@@ -439,17 +445,19 @@ static partial class AssistantTests
             Assert.True(a.Model.Asked[^1].Scene.Clip is null, "a clip that is gone is no clip");
         });
 
-        t.Add("assistant: the earlier questions of the same project go with the next one, and the other projects' do not", () =>
+        t.Add("assistant: the earlier questions go with the next one, those of another project with its name (D297)", () =>
         {
             using var a = new Talk();
             a.Ask("ABOUT coverage\nLe falta «cry».", "¿qué falta?");
             var card = a.Card(a.Do("category \"insult\" off"));
             a.Run(card);
             a.Ask("ABOUT other\nHola.", global: true);
-            Assert.True(a.Model.Asked[^1].Scene.Earlier is { Count: 0 }, "outside the project, nothing of it");
+            var name = a.Engine.ListProjects().Single(p => p.Id == a.Project).Name;
+            Assert.True(a.Model.Asked[^1].Scene.Earlier is { Count: 2 } there && there.All(e => e.Elsewhere == name), "outside the project, as that project's");
             a.Ask("ABOUT other\nHola.");
             var earlier = a.Model.Asked[^1].Scene.Earlier!;
-            Assert.True(earlier.Count == 2 && earlier[0].Answer == "Le falta «cry»." && earlier[1].Answer == "category \"insult\" off (done)", string.Join(" | ", earlier.Select(e => e.Answer)));
+            Assert.True(earlier.Count == 3 && earlier[0] is { Answer: "Le falta «cry».", Elsewhere: null } && earlier[1] is { Answer: "category \"insult\" off (done)", Elsewhere: null }
+                && earlier[2] is { Answer: "Hola.", Elsewhere: "" }, string.Join(" | ", earlier.Select(e => $"{e.Elsewhere} {e.Answer}")));
             a.Undo(card);
             a.Ask("ABOUT other\nHola.");
             Assert.True(a.Model.Asked[^1].Scene.Earlier!.Any(e => e.Answer.EndsWith("(done, then undone)", StringComparison.Ordinal)), "as it is now");

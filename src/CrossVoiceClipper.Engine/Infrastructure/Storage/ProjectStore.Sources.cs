@@ -222,7 +222,7 @@ internal static partial class ProjectStore
     /// <summary>D235 «Quitarlos del proyecto»: the composed lines that use a piece of these files go, then the files' rows, which take
     /// their preparation, phrases, labels, answers, flags, sound windows, extraction, clips and their history with them (foreign keys),
     /// in one transaction. Returns the composed lines removed.</summary>
-    public static int DeleteItems(string projectFolder, IReadOnlyCollection<Guid> itemIds)
+    public static int DeleteItems(string projectFolder, IReadOnlyCollection<Guid> itemIds, (string Key, string Value)? setting = null)
     {
         var removed = 0;
         Write(projectFolder, "source items delete", (connection, transaction) =>
@@ -241,6 +241,9 @@ internal static partial class ProjectStore
                 removed = command.ExecuteNonQuery();
             }
             Run(connection, transaction, "DELETE FROM source_items WHERE id IN (SELECT value FROM json_each($ids));", ("$ids", ids));
+            if (setting is { } kept)
+                Run(connection, transaction, "INSERT INTO project_settings (key, value) VALUES ($key, $value) ON CONFLICT(key) DO UPDATE SET value = excluded.value;",
+                    ("$key", kept.Key), ("$value", kept.Value));
         });
         return removed;
     }

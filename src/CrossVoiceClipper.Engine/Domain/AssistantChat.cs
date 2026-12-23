@@ -8,13 +8,14 @@ namespace CrossVoiceClipper.Engine.Domain;
 /// <summary>What the second request is made of (M7.1, D262): the question, the guide's sections that fit it, Clipper's facts with their figures, the
 /// earlier exchanges of the conversation and why the first request said that it cannot, if it did.</summary>
 internal sealed record AssistantChatScene(string Language, string Question, IReadOnlyList<(string Id, string Path, string Text)> Guide, IReadOnlyList<string> Facts,
-    IReadOnlyList<AssistantExchange> Earlier, bool CanAct, string? Reason = null);
+    IReadOnlyList<AssistantExchange> Earlier, bool CanAct, string? Reason = null, string? Project = null);
 
 /// <summary>A message for the model's chat: "system", "user" or "assistant".</summary>
 internal sealed record AssistantMessage(string Role, string Content);
 
 /// <summary>The second request: what goes to the model and how much it may write.</summary>
-internal sealed record AssistantChatPrompt(IReadOnlyList<AssistantMessage> Messages, int MaxTokens, IReadOnlyList<(string Id, string Path, string Text)> Guide, string Given);
+internal sealed record AssistantChatPrompt(IReadOnlyList<AssistantMessage> Messages, int MaxTokens, IReadOnlyList<(string Id, string Path, string Text)> Guide, string Given,
+    IReadOnlyList<AssistantExchange>? Earlier = null);
 
 /// <summary>The assistant's free answer (M7.1, D262): the instructions, the same for every question, and the conversation as the model reads it. No grammar holds what it
 /// writes: <see cref="AssistantCheck"/> looks at each sentence before it is shown.</summary>
@@ -31,6 +32,10 @@ internal static partial class AssistantChat
     /// <summary>The fewest characters a token takes in these messages, measured over the trials (Spanish, with its names and figures); 3.7 is usual.</summary>
     const double PerToken = 3.35;
     public static readonly Room Small = new(4096, 6, 5400, 2300, 1500, 500, 650), Large = new(8192, 10, 9000, 5200, 4800, 1200, 1100);
+
+    /// <summary>The room of a context: the measured ones, and with more than 8,192 tokens more of the earlier exchanges (D297), the guide and the facts as they are.</summary>
+    public static Room For(int context) => context < Large.Tokens ? Small
+        : context == Large.Tokens ? Large : Large with { Tokens = context, Earlier = Large.Earlier + (int)((context - Large.Tokens) * PerToken / 2) };
 
     /// <summary>The instructions: who it is, how it talks and what it must not say.</summary>
     public const string System = """
@@ -58,11 +63,11 @@ internal static partial class AssistantChat
         """;
 
     /// <summary>What Clipper can do from the conversation (<see cref="AssistantVerbs"/>), so it offers what exists and nothing else.</summary>
-    const string Acts = "What you can do besides talking, when they order it in a message of its own (you then show a card for them to confirm): switch categories on or off; noise reduction, even volume, automatic composition and the template; "
+    internal const string Acts = "What you can do besides talking, when they order it in a message of its own (you then show a card for them to confirm): switch categories on or off; noise reduction, even volume, automatic composition and the template; "
         + "pause, resume, extract, cancel, retry failed files, extract a file again; classify the doubtful clips again; approve, reject or recover clips, or change their character or category; say who speaks in a phrase or a file; export; add a YouTube or Twitch link, "
-        + "retry or remove a source; add, rename or delete a character and how strictly it is recognized; create, rename or delete a project or a template, add or remove a template's category; write the draft of a whole template from a list they type or paste here, which they then review in this panel and create with its button; change the language model, free its memory, Clipper's language, the longest clip. "
-        + "So do not say that you can only talk, or that you cannot do one of these: say that you have not done it and that they can ask you for it. Anything else is done by hand, and there is no way to delete single clips: a rejected one is only left out.";
-    const string OnlyTalks = "You cannot do anything in Clipper for them now, except one thing: write the draft of a template from a list they type or paste here, which they then review in this panel and create with its button. For the rest, tell them how to do it themselves.";
+        + "retry or remove a source; remove some files of a folder, or exclude them and include them again, by their name or by how their names start, end or what they hold; add, rename or delete a character and how strictly it is recognized; create, rename or delete a project or a template, add or remove a template's category; write the draft of a whole template from a list they type or paste here, which they then review in this panel and create with its button; change the language model, free its memory, Clipper's language, the longest clip. "
+        + "So do not say that you can only talk or look, or that you cannot do one of these: say that you have not done it and that they can ask you for it. Anything else is done by hand, and there is no way to delete single clips: a rejected one is only left out.";
+    internal const string OnlyTalks = "You cannot do anything in Clipper for them now, except one thing: write the draft of a template from a list they type or paste here, which they then review in this panel and create with its button. For the rest, tell them how to do it themselves.";
 
     // ------------------------------------------------------------------ which sections
 
@@ -103,21 +108,14 @@ internal static partial class AssistantChat
         // The question always goes whole; how Clipper is used needs the guide more than the project.
         var free = (int)((room.Tokens - room.Answer) * PerToken) - system.Length - scene.Question.Length - 700;
         var facts = Math.Min(scene.Reason is AssistantReasons.HowTo or AssistantReasons.ByHand ? room.Facts / 2 : room.Facts, free * 2 / 5);
-        var left = Math.Min(room.Earlier, free / 5);
-        var earlier = new List<AssistantExchange>();
-        foreach (var e in scene.Earlier.Reverse())
-        {
-            var (question, answer) = (Cut(e.Question, room.EarlierEach / 2), Cut(e.Answer, room.EarlierEach));
-            if ((left -= question.Length + answer.Length) < 0) break;
-            earlier.Insert(0, new AssistantExchange(question, answer));
-        }
+        var (earlier, _) = AssistantMemory.Within(scene.Earlier, Math.Min(room.Earlier, free / 5), room.EarlierEach / 2, room.EarlierEach);
         foreach (var e in earlier)
         {
-            messages.Add(new("user", e.Question));
+            messages.Add(new("user", AssistantMemory.Asked(e)));
             messages.Add(new("assistant", e.Answer));
         }
         var guide = new List<(string Id, string Path, string Text)>();
-        left = Math.Min(room.Guide, free - facts - messages.Skip(1).Sum(m => m.Content.Length));
+        var left = Math.Min(room.Guide, free - facts - messages.Skip(1).Sum(m => m.Content.Length));
         var whole = left;
         foreach (var section in scene.Guide.Take(room.Sections))
         {
@@ -143,12 +141,12 @@ internal static partial class AssistantChat
         var given = s.ToString();
         s.Append('\n');
         if (scene.Reason is { } reason && Reason(reason) is { Length: > 0 } note) s.Append("(Note for you: ").Append(note).Append(")\n");
-        s.Append("Their message: ").Append(scene.Question.Trim()).Append("\n\nANSWER IN ").Append(AssistantTongue.AnswerIn(scene.Language)).Append('.');
+        s.Append("Their message: ").Append(scene.Question.Trim()).Append(AssistantMemory.Now(earlier, scene.Project)).Append("\n\nANSWER IN ").Append(AssistantTongue.AnswerIn(scene.Language)).Append('.');
         messages.Add(new("user", s.ToString()));
-        return new AssistantChatPrompt(messages, room.Answer, guide, given);
+        return new AssistantChatPrompt(messages, room.Answer, guide, given, earlier);
     }
 
-    static string Cut(string text, int max)
+    internal static string Cut(string text, int max)
     {
         text = text.Trim();
         if (text.Length <= max) return text;

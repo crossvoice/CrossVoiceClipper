@@ -12,6 +12,10 @@ internal sealed record AssistantForm(string Kind, IReadOnlyList<AssistantMessage
     public const string List = "list", Match = "match", Texts = "texts", Spanish = "spanish", Change = "change";
     /// <summary>I4: a category's texts in the interface's language when it is neither Spanish nor English.</summary>
     public const string Interface = "interface";
+    /// <summary>D297: whether a message goes on with the search before it (<see cref="AssistantMemory.GoesOnForm"/>).</summary>
+    public const string GoesOn = "goes-on";
+    /// <summary>D298: the files of an order, asked apart (<see cref="AssistantFileWords.Form"/>).</summary>
+    public const string Files = "files";
 }
 
 /// <summary>A category as the text names it: a first idea of its kind and sounds, which its own request corrects, and what it is in one English sentence.</summary>

@@ -2262,12 +2262,8 @@ Leikkeesi.</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>Poissuljettu</value></data>
   <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} valittu</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} valittu</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} lausetta · {clips} leikettä · {composed} koostettua</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Säilytä, älä ilmoita enää</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Sulje pois projektista…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Ota taas mukaan</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Poista projektista…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Sulje pois: niitä ei enää käytetä eikä kopioida uudelleen, jos ne palaavat kansioon; niiden lauseet ja leikkeet säilytetään. Poista: poistaa ne projektista.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Sulje pois projektista</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>Suljetaanko {count} jakso pois projektista?</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>Suljetaanko {count} jaksoa pois projektista?</value></data>
@@ -2471,7 +2467,7 @@ Leikkeesi.</value></data>
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Kysy joka kerta</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Vahvistat jokaisen toiminnon ennen kuin se tehdään</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Automaattinen tarkistus</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Kumottavissa oleva tehdään itsestään; muusta se kysyy</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Kumottavissa oleva tehdään itsestään, paitsi nimeämillesi tiedostoille; muusta se kysyy</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Ei mallilla {model}: se ei osu toiminnoissa oikeaan tarpeeksi usein</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Ei mallilla {model}: tarjolla vain malleille, jotka on mitattu tähän</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 vaihe</value></data>
@@ -2496,6 +2492,7 @@ Leikkeesi.</value></data>
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Tässä ne ovat. En ole kuunnellut niitä: sinä päätät.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Tämä poistettaisiin.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Tämä poistettaisiin. Kysyn tästä myös ”Automaattinen tarkistus” -tilassa.</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Voin tehdä sen, jos pyydät: näytän ensin kortin, jonka vahvistat.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Toimintoni eivät ole käytössä, joten vain vastaan. Voit tehdä sen sivulla {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>Mallilla {model} vain vastaan: se ei osu toiminnoissa oikeaan tarpeeksi usein. Voit tehdä sen sivulla {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Opas ei selitä sitä.</value></data>
@@ -3025,6 +3022,42 @@ Leikkeesi.</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>1 tiedosto suljettu pois projektista: {names}. Sen leikkeet jäävät Kirjastoon</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} tiedostoa suljettu pois projektista: {names}. Niiden leikkeet jäävät Kirjastoon</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Ylimääräisiä tiedostoja ei ole: yksikään ei toista muita tiedostoja, tai toistavat on jo suljettu pois.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Ne, joiden nimen alussa on ”{text}”.</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Ne, joiden nimen lopussa on ”{text}”.</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Ne, joiden nimessä on ”{text}”.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Ne, joiden nimen alussa ei ole ”{text}”.</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Ne, joiden nimen lopussa ei ole ”{text}”.</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Ne, joiden nimessä ei ole ”{text}”.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>Poista 1 tiedosto projektista</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>Poista {count} tiedostoa projektista</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>1 tiedostosta ei jää toista kopiota: se, mitä siinä sanotaan, menetetään leikkeineen.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} tiedostosta ei jää toista kopiota: se, mitä niissä sanotaan, menetetään leikkeineen.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>1 tiedostosta ei tiedetä, onko siitä toista kopiota: sitä ei voitu verrata.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>{count} tiedostosta ei tiedetä, onko niistä toista kopiota: niitä ei voitu verrata.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Koostetut lauseet, joissa on niiden paloja ja jotka myös menetetään: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>”{name}” jää, ja siinä sanotaan sama ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>”{name}” jää ja sisältää tämän ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>”{name}” jää, sama mutta poissuljettu · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>”{name}”, sen toinen kopio, poistetaan myös · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Ei toista kopiota · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Ei tiedetä, onko toista kopiota · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>1 tiedosto poistettu projektista: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} tiedostoa poistettu projektista: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>Ota 1 tiedosto taas mukaan</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>Ota {count} tiedostoa taas mukaan</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper valmistelee ne, jos se on vielä tekemättä, ja ottaa ne taas huomioon poiminnassa.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>1 tiedosto otettu taas mukaan: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} tiedostoa otettu taas mukaan: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Poista</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Ota taas mukaan</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Minkään tämän projektin tiedoston nimen alussa ei ole ”{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Minkään tämän projektin tiedoston nimen lopussa ei ole ”{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Minkään tämän projektin tiedoston nimessä ei ole ”{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Kaikki projektin tiedostot kuuluvat niihin, joiden nimessä on ”{text}”: muita ei ole.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Ne tiedostot on jo suljettu pois.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Yhtäkään niistä tiedostoista ei ole suljettu pois.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>En tiedä varmasti, mitkä tiedostot haluat säilyttää, joten en koske niistä yhteenkään. Kerro, mitä niiden nimessä on tai miten se alkaa tai päättyy.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>En voi vielä verrata tiedostoja: yhtäkään ei ole litteroitu.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>En voinut verrata 1 tiedostoa: siitä ei ole vielä litteroitu mitään. Saman jakson toista dubbausta ei myöskään löydetä, koska siinä sanotaan eri sanoja.</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>En voinut verrata {count} tiedostoa: niistä ei ole vielä litteroitu mitään. Saman jakson toista dubbausta ei myöskään löydetä, koska siinä sanotaan eri sanoja.</value></data>
@@ -3036,7 +3069,6 @@ Leikkeesi.</value></data>
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>Sama kuin ”{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Tiedoston ”{name}” sisällä · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Sisältää ”{name}”</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>tämä jää</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Ylimääräinen</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>Siinä sanotaan samaa kuin tiedostossa ”{name}”, joka jää. Poissulkeminen ei poista mitään.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Verrataan tiedostoissa sanottua…</value></data>
@@ -3060,7 +3092,7 @@ Leikkeesi.</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Internetin automaattinen tarkistus kestää yhden pohjan ajan, sen luonnokseen asti</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet on poissa käytöstä, joten mitään ei lähde koneeltasi. Voit liittää sivun tekstin tai muuttaa internetin lupaa alla olevasta valikosta.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Voin hakea sitä wikeistä, joita Clipper saa lukea.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Haen sitä wikeistä. Vain hakusanat ja sivujen nimet lähtevät koneeltasi; projekteistasi ei mitään.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Haen sitä wikeistä. Vain hakusanat ja sivujen nimet lähtevät koneeltasi; projekteistasi ei mitään, paitsi se, mitä itse kirjoitat.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>En löytänyt sivua, jolla olisi hahmon lauseita. Voit hakea sellaista selaimessasi tai liittää sivun tekstin.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Kielimallia ei voitu ladata, joten luonnosta ei kirjoitettu.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 sivu</value></data>
@@ -3095,7 +3127,7 @@ Leikkeesi.</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Tämä wiki ei salli ohjelman lukea sitä</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Pohjana {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Haenko wikeistä?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Koneeltasi lähtisivät vain hakusanat ja sivujen nimet sekä Clipperin nimi ja julkinen sivu; ei mitään projekteistasi tai koneestasi.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Koneeltasi lähtisivät vain hakusanat, jotka on muodostettu tämän keskustelun viesteistäsi, ja sivujen nimet sekä Clipperin nimi ja julkinen sivu. Ei mitään projekteistasi tai koneestasi, paitsi se, mitä itse kirjoitat.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Mitään ei lähtenyt. Voit liittää sivun tekstin.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Malli ei kirjoittanut lukemiaan luokkia, joten luonnosta ei ole. Voit pyytää uudelleen tai liittää sivun tekstin.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>luettu kokonaan</value></data>
@@ -3178,7 +3210,7 @@ Leikkeesi.</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Haettu internetistä</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} pyyntöä</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Niitä ei ole wikeissä, joita voin lukea. Haenko Steamin oppaista ja muilta sivuilta?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Koneeltasi lähtisivät vain hakusanat Steamille ja jokaisen luettavan sivun osoite sekä Clipperin nimi. Projekteistasi ei mitään.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Koneeltasi lähtisivät vain hakusanat Steamille ja jokaisen luettavan sivun osoite sekä Clipperin nimi. Projekteistasi ei mitään, paitsi se, mitä itse kirjoitat.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Ei, liitän tekstin</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Hae muilta sivuilta</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Olen tehnyt {count} pyyntöä enkä ole vielä valmis. Jatkanko?</value></data>
@@ -3237,4 +3269,14 @@ Leikkeesi.</value></data>
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Tämä malli ei lue kuvia. Poista ne, jos haluat kysyä ilman niitä, tai vaihda malli Mallit-sivulla.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Tämän mallin kuvanlukija puuttuu. Clipper lataa sen mallien mukana: katso Mallit-sivulta.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Yksi kuvista ei ole enää tallella. Liitä se uudelleen.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Säilytä valitut, älä ilmoita enää ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Sulje valitut pois ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Ota valitut taas mukaan ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Poista valitut ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Poista koko kansio…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Jää</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Ruutu valitsee ylimääräiset; jokaisesta jää yksi</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Poistetaanko koko kansio ”{name}”?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Kaikki sen tiedostot ({files}) poistetaan projektista lauseineen ({phrases}) ja leikkeineen ({clips}, julkaistuja: {published}). Tätä ei voi kumota.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Myös sen lauseet ({phrases}) ja leikkeet ({clips}, julkaistuja: {published}) poistetaan. Tätä ei voi kumota.</value></data>
 </root>

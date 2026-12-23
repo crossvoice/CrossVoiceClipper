@@ -923,6 +923,10 @@ public sealed class AssistantFile(AssistantCard card, AssistantFileDto dto, bool
     public Guid Id => dto.Id;
     public string Name => dto.Name;
     public IReadOnlyList<TextPiece> Note { get; } = card.Words.Say(dto.Note);
+    /// <summary>D298: its whole name and words, when it is pointed at.</summary>
+    public string Full { get; } = dto.Name + "\n" + card.Words.Plain(dto.Note);
+    /// <summary>D298: on a card that deletes, what stays of a file and what is lost is never cut.</summary>
+    public bool Wraps => card.Deletes;
     public bool HasMark => !alone;
 
     public bool IsMarked

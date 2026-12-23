@@ -74,6 +74,35 @@
         <Run Text="{Binding VoicesText, Mode=OneWay}"/><Run Text="{Binding UnrecognizedText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Warning}"/><Run Text="{Binding NoVoicesText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}"/>
       </TextBlock>
     </DataTemplate>
+    <!-- D299: a file of a folder, from its «⋯» or a right click on it. -->
+    <ContextMenu x:Key="FileMenu" x:Shared="False">
+      <MenuItem Header="{l:Loc Sources.Bulk.Keep}" Command="{Binding KeepCommand}" Visibility="{Binding CanKeep, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemMenuKeep">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Check}"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{l:Loc Sources.Menu.Exclude}" Command="{Binding ExcludeCommand}" Visibility="{Binding IsExcluded, Converter={x:Static ui:Converters.FalseToVisible}}" AutomationProperties.AutomationId="SourceItemMenuExclude">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Ban}"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{l:Loc Sources.Menu.Include}" Command="{Binding IncludeCommand}" Visibility="{Binding IsExcluded, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemMenuInclude">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Undo}"/></MenuItem.Icon>
+      </MenuItem>
+      <Separator/>
+      <MenuItem Header="{l:Loc Sources.Bulk.Remove}" Style="{StaticResource Clipper.DangerMenuItem}" Command="{Binding RemoveCommand}" AutomationProperties.AutomationId="SourceItemMenuRemove">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}"/></MenuItem.Icon>
+      </MenuItem>
+      <Separator Visibility="{Binding IsAmongSelected, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+      <MenuItem Header="{Binding Parent.KeepSelectedText}" Command="{Binding Parent.KeepCommand}" Visibility="{Binding ShowKeepSelected, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemMenuKeepSelected">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Check}"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{Binding Parent.IncludeSelectedText}" Command="{Binding Parent.IncludeCommand}" Visibility="{Binding ShowIncludeSelected, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemMenuIncludeSelected">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Undo}"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{Binding Parent.ExcludeSelectedText}" Command="{Binding Parent.ExcludeCommand}" Visibility="{Binding ShowExcludeSelected, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemMenuExcludeSelected">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Ban}"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{Binding Parent.RemoveSelectedText}" Style="{StaticResource Clipper.DangerMenuItem}" Command="{Binding Parent.RemoveItemsCommand}" Visibility="{Binding IsAmongSelected, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemMenuRemoveSelected">
+        <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}"/></MenuItem.Icon>
+      </MenuItem>
+    </ContextMenu>
   </UserControl.Resources>
 
   <Grid>
@@ -173,7 +202,7 @@
           </ui:ReflowRow>
           <Border Grid.Row="1" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,0,0,1" Padding="12,8">
             <ui:FoldingRow HideFolded="True" FoldBelow="1020">
-              <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="84"/></Grid.ColumnDefinitions>
               <TextBlock Text="{l:Loc Sources.Column.Source}" Style="{StaticResource Head}"/>
               <TextBlock Grid.Column="1" Text="{l:Loc Sources.Column.Duration}" Style="{StaticResource Head}"/>
               <TextBlock Grid.Column="2" Text="{l:Loc Sources.Column.Language}" Style="{StaticResource Head}"/>
@@ -186,9 +215,9 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <StackPanel>
-                    <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,7">
+                    <Border x:Name="SourceLine" Background="Transparent" BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,7" MouseRightButtonUp="SourceRightClick">
                       <ui:FoldingRow MinHeight="34" FoldBelow="1020">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="84"/></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding Tooltip}">
                           <Button Style="{StaticResource Clipper.CaptionButton}" Width="22" Height="22" Margin="-4,0,4,0" Command="{Binding ToggleCommand}" Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.TrueToVisible}}">
@@ -202,6 +231,8 @@
                           <TextBlock Text="{Binding Name}" Style="{StaticResource Cell}" FontSize="14" FontWeight="SemiBold" MaxWidth="300"/>
                           <ui:Pill Text="{l:Loc Sources.Repeat.LeftOver}" Kind="Info" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Single.LeftOverTooltip}"
                                    Visibility="{Binding Single.IsLeftOver, Converter={x:Static ui:Converters.TrueToVisible}, FallbackValue=Collapsed}" AutomationProperties.AutomationId="SourceLeftOver"/>
+                          <ui:Pill Text="{l:Loc Sources.Repeat.Kept}" Kind="Ok" Margin="8,0,0,0" VerticalAlignment="Center"
+                                   Visibility="{Binding Single.IsKept, Converter={x:Static ui:Converters.TrueToVisible}, FallbackValue=Collapsed}" AutomationProperties.AutomationId="SourceKept"/>
                           <Border Style="{StaticResource Watch}" Visibility="{Binding Watched, Converter={x:Static ui:Converters.TrueToVisible}}" ToolTip="{l:Loc Sources.Watched.Tooltip}">
                             <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Eye}" Size="12" Foreground="{DynamicResource Clipper.Active}" Margin="0,0,5,0"/><TextBlock Text="{l:Loc Sources.Watched}" FontSize="12" Foreground="{DynamicResource Clipper.Active}"/></StackPanel>
                           </Border>
@@ -242,7 +273,13 @@
                                    AutomationProperties.AutomationId="SourceItemExcluded"/>
                         </Grid>
                         <ContentPresenter Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource Heard}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <Button x:Name="RowMenu" Grid.Column="5" Style="{StaticResource Clipper.IconButton}" HorizontalAlignment="Right" Click="ShowRowMenu" ToolTip="{l:Loc Sources.Menu.More}" AutomationProperties.AutomationId="SourceMenu">
+                        <!-- D299: as in Proyectos, a bin on the row under the pointer; a folder's removal stays in its «⋯», by its name. -->
+                        <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="SourceBin" Style="{StaticResource Clipper.DangerCompact}" Margin="0,0,6,0" VerticalAlignment="Center" Focusable="False" Visibility="Hidden" Command="{Binding RemoveCommand}"
+                                ToolTip="{l:Loc Sources.Menu.Remove}" AutomationProperties.Name="{l:Loc Sources.Menu.Remove}" AutomationProperties.AutomationId="SourceRowRemove">
+                          <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="14"/>
+                        </Button>
+                        <Button x:Name="RowMenu" Style="{StaticResource Clipper.IconButton}" Click="ShowRowMenu" ToolTip="{l:Loc Sources.Menu.More}" AutomationProperties.AutomationId="SourceMenu">
                           <ui:Icon Data="{x:Static ui:Icons.Dots}" Thickness="2.6"/>
                           <Button.ContextMenu>
                             <ContextMenu Placement="Bottom">
@@ -264,13 +301,32 @@
                                         AutomationProperties.AutomationId="SourceMenuInclude">
                                 <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Undo}"/></MenuItem.Icon>
                               </MenuItem>
+                              <!-- D299: the folder's selected files. -->
+                              <Separator Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                              <MenuItem Header="{Binding KeepSelectedText}" Command="{Binding KeepCommand}" Visibility="{Binding CanKeep, Converter={x:Static ui:Converters.TrueToVisible}}"
+                                        AutomationProperties.AutomationId="SourceMenuKeepSelected">
+                                <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Check}"/></MenuItem.Icon>
+                              </MenuItem>
+                              <MenuItem Header="{Binding IncludeSelectedText}" Command="{Binding IncludeCommand}" Visibility="{Binding AllExcluded, Converter={x:Static ui:Converters.TrueToVisible}}"
+                                        AutomationProperties.AutomationId="SourceMenuIncludeSelected">
+                                <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Undo}"/></MenuItem.Icon>
+                              </MenuItem>
+                              <MenuItem Header="{Binding ExcludeSelectedText}" Command="{Binding ExcludeCommand}" IsEnabled="{Binding HasSelection}" Visibility="{Binding ShowExcludeSelected, Converter={x:Static ui:Converters.TrueToVisible}}"
+                                        AutomationProperties.AutomationId="SourceMenuExcludeSelected">
+                                <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Ban}"/></MenuItem.Icon>
+                              </MenuItem>
+                              <MenuItem Header="{Binding RemoveSelectedText}" Style="{StaticResource Clipper.DangerMenuItem}" Command="{Binding RemoveItemsCommand}" IsEnabled="{Binding HasSelection}"
+                                        Visibility="{Binding IsFolder, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceMenuRemoveSelected">
+                                <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}"/></MenuItem.Icon>
+                              </MenuItem>
                               <Separator/>
-                              <MenuItem Header="{l:Loc Sources.Menu.Remove}" Style="{StaticResource Clipper.DangerMenuItem}" Command="{Binding RemoveCommand}">
+                              <MenuItem Header="{Binding RemoveMenuText}" Style="{StaticResource Clipper.DangerMenuItem}" Command="{Binding RemoveCommand}" AutomationProperties.AutomationId="SourceMenuRemove">
                                 <MenuItem.Icon><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}"/></MenuItem.Icon>
                               </MenuItem>
                             </ContextMenu>
                           </Button.ContextMenu>
                         </Button>
+                        </StackPanel>
                       </ui:FoldingRow>
                       <Border.InputBindings>
                         <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding DetailCommand}"/>
@@ -296,7 +352,9 @@
                                          Content="{Binding FilterExcludedText}" BorderThickness="0" AutomationProperties.AutomationId="SourceFilterExcluded"/>
                           </StackPanel>
                         </Border>
-                        <TextBlock Text="{l:Loc Sources.Select.Hint}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        <TextBlock Text="{Binding SelectedText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,0,0,0"
+                                   Visibility="{Binding HasSelection, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceSelectedCount"/>
+                        <TextBlock Text="{Binding SelectHint}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" Margin="14,0,0,0" AutomationProperties.AutomationId="SourceSelectHint"/>
                       </StackPanel>
                     </Border>
                     <!-- A folder's episodes. M2: the files the filter shows, in a list of their own that lays out only the rows in sight
@@ -331,24 +389,27 @@
                       </ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,5">
+                          <Border x:Name="FileLine" Background="Transparent" BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="12,5" MouseRightButtonUp="FileRightClick">
                             <ui:FoldingRow MinHeight="30" FoldBelow="1020" Margin="{Binding ComputedVerticalScrollBarVisibility, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={x:Static ui:Converters.UnderScrollBar}}">
-                              <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
-                              <Grid Margin="26,0,10,0" VerticalAlignment="Center" ToolTip="{Binding Dto.RelativePath}">
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="2.6*"/><ColumnDefinition Width="100"/><ColumnDefinition Width="210"/><ColumnDefinition Width="240"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="84"/></Grid.ColumnDefinitions>
+                              <Grid x:Name="FileCell" Margin="26,0,10,0" VerticalAlignment="Center" ToolTip="{Binding Dto.RelativePath}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <!-- D235 (170 C): the episode's place in the selection; Shift+click takes a range. -->
                                 <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" VerticalAlignment="Center" Margin="0,0,2,0"
                                           AutomationProperties.Name="{Binding SelectName}" AutomationProperties.AutomationId="SourceItemSelect"/>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                  <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}" MaxWidth="360"/>
-                                    <Border BorderBrush="{DynamicResource Clipper.AccentBorder}" BorderThickness="1" CornerRadius="10" Padding="7,0" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsNew, Converter={x:Static ui:Converters.TrueToVisible}}">
+                                  <!-- The name gives way, never what follows it. -->
+                                  <DockPanel HorizontalAlignment="Left">
+                                    <!-- M7.4 (214 A): the copy Clipper would leave out, and (D299) the one that stays. -->
+                                    <ui:Pill DockPanel.Dock="Right" Text="{l:Loc Sources.Repeat.Kept}" Kind="Ok" Margin="8,0,0,0" VerticalAlignment="Center"
+                                             Visibility="{Binding IsKept, Converter={x:Static ui:Converters.TrueToVisible}, FallbackValue=Collapsed}" AutomationProperties.AutomationId="SourceKept"/>
+                                    <ui:Pill DockPanel.Dock="Right" Text="{l:Loc Sources.Repeat.LeftOver}" Kind="Info" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{Binding LeftOverTooltip}"
+                                             Visibility="{Binding IsLeftOver, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceLeftOver"/>
+                                    <Border DockPanel.Dock="Right" BorderBrush="{DynamicResource Clipper.AccentBorder}" BorderThickness="1" CornerRadius="10" Padding="7,0" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsNew, Converter={x:Static ui:Converters.TrueToVisible}}">
                                       <TextBlock Text="{l:Loc Sources.New}" FontSize="11" Foreground="{DynamicResource Clipper.Accent}"/>
                                     </Border>
-                                    <!-- M7.4 (214 A): the copy Clipper would leave out. -->
-                                    <ui:Pill Text="{l:Loc Sources.Repeat.LeftOver}" Kind="Info" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{Binding LeftOverTooltip}"
-                                             Visibility="{Binding IsLeftOver, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceLeftOver"/>
-                                  </StackPanel>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Cell}" Foreground="{DynamicResource Clipper.Secondary}"/>
+                                  </DockPanel>
                                   <TextBlock FontSize="12" Foreground="{DynamicResource Clipper.Secondary}" Margin="0,1,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding RepeatWhole}"
                                              Visibility="{Binding HasRepeat, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceRepeat">
                                     <Run Text="{Binding RepeatBefore, Mode=OneWay}"/><Run Text="{Binding RepeatName, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Clipper.Text}"/><Run Text="{Binding RepeatAfter, Mode=OneWay}"/>
@@ -372,34 +433,42 @@
                               <ui:Pill Grid.Column="3" Text="{l:Loc Sources.Item.Excluded}" Kind="Neutral" HorizontalAlignment="Left" VerticalAlignment="Center"
                                        Visibility="{Binding IsExcluded, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceItemExcluded"/>
                               <ContentPresenter Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource HeardEpisode}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                              <!-- D299: as in Proyectos, the bin on the row under the pointer, and «⋯». -->
+                              <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button x:Name="FileBin" Style="{StaticResource Clipper.DangerCompact}" Margin="0,0,6,0" VerticalAlignment="Center" Focusable="False" Visibility="Hidden" Command="{Binding RemoveCommand}"
+                                        ToolTip="{l:Loc Sources.Bulk.Remove}" AutomationProperties.Name="{l:Loc Sources.Bulk.Remove}" AutomationProperties.AutomationId="SourceItemRemove">
+                                  <ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="14"/>
+                                </Button>
+                                <Button Style="{StaticResource Clipper.IconButton}" Click="ShowFileMenu" ToolTip="{l:Loc Sources.Menu.More}" AutomationProperties.Name="{l:Loc Sources.Menu.More}" AutomationProperties.AutomationId="SourceItemMenu">
+                                  <ui:Icon Data="{x:Static ui:Icons.Dots}" Thickness="2.6"/>
+                                </Button>
+                              </StackPanel>
                             </ui:FoldingRow>
                           </Border>
+                          <DataTemplate.Triggers>
+                            <!-- D299: with «Repetidos», a copy under the file that stays. -->
+                            <DataTrigger Binding="{Binding IsUnderKept}" Value="True"><Setter TargetName="FileCell" Property="Margin" Value="54,0,10,0"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Pair}" Value="Kept"><Setter TargetName="FileLine" Property="BorderBrush" Value="{DynamicResource Clipper.Border}"/><Setter TargetName="FileLine" Property="BorderThickness" Value="1,1,1,0"/><Setter TargetName="FileLine" Property="CornerRadius" Value="8,8,0,0"/><Setter TargetName="FileLine" Property="Margin" Value="0,8,0,0"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Pair}" Value="Copy"><Setter TargetName="FileLine" Property="BorderBrush" Value="{DynamicResource Clipper.Border}"/><Setter TargetName="FileLine" Property="BorderThickness" Value="1,0,1,0"/><Setter TargetName="FileLine" Property="CornerRadius" Value="0"/><Setter TargetName="FileLine" Property="Margin" Value="0"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Pair}" Value="LastCopy"><Setter TargetName="FileLine" Property="BorderBrush" Value="{DynamicResource Clipper.Border}"/><Setter TargetName="FileLine" Property="BorderThickness" Value="1,0,1,1"/><Setter TargetName="FileLine" Property="CornerRadius" Value="0,0,8,8"/><Setter TargetName="FileLine" Property="Margin" Value="0"/></DataTrigger>
+                            <Trigger SourceName="FileLine" Property="IsMouseOver" Value="True"><Setter TargetName="FileBin" Property="Visibility" Value="Visible"/><Setter TargetName="FileLine" Property="Background" Value="#18181B"/></Trigger>
+                            <Trigger SourceName="FileLine" Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="FileBin" Property="Visibility" Value="Visible"/></Trigger>
+                          </DataTemplate.Triggers>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock Text="{l:Loc Sources.Filter.Empty}" Style="{StaticResource Clipper.SmallMuted}" Margin="64,10,0,10"
                                Visibility="{Binding NothingShown, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-                    <!-- D235 (170 C): what the selection holds, and the three actions. -->
-                    <StackPanel Margin="12,10,12,12" Visibility="{Binding HasSelection, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceBulkBar">
-                      <TextBlock Text="{l:Loc Sources.Bulk.Help}" Style="{StaticResource Clipper.SmallSecondary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                      <Border Background="{DynamicResource Clipper.Raised}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="8" Padding="14,10">
-                        <Grid>
-                          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" AutomationProperties.AutomationId="SourceBulkText">
-                            <Run Text="{Binding SelectedText, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding CountsText, Mode=OneWay}" Foreground="{DynamicResource Clipper.Secondary}"/>
-                          </TextBlock>
-                          <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
-                            <Button Command="{Binding KeepCommand}" Content="{l:Loc Sources.Bulk.Keep}" Margin="0,0,8,0" AutomationProperties.AutomationId="SourceBulkKeep"/>
-                            <Button Command="{Binding ExcludeCommand}" Content="{l:Loc Sources.Bulk.Exclude}" Margin="0,0,8,0"
-                                    Visibility="{Binding ShowExclude, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceBulkExclude"/>
-                            <Button Command="{Binding IncludeCommand}" Content="{l:Loc Sources.Bulk.Include}" Margin="0,0,8,0"
-                                    Visibility="{Binding AllExcluded, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SourceBulkInclude"/>
-                            <Button Style="{StaticResource Clipper.Danger}" Command="{Binding RemoveItemsCommand}" Content="{l:Loc Sources.Bulk.Remove}" AutomationProperties.AutomationId="SourceBulkRemove"/>
-                          </StackPanel>
-                        </Grid>
-                      </Border>
-                    </StackPanel>
                   </StackPanel>
+                  <DataTemplate.Triggers>
+                    <MultiDataTrigger>
+                      <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsMouseOver, ElementName=SourceLine}" Value="True"/>
+                        <Condition Binding="{Binding IsFolder}" Value="False"/>
+                      </MultiDataTrigger.Conditions>
+                      <Setter TargetName="SourceBin" Property="Visibility" Value="Visible"/>
+                    </MultiDataTrigger>
+                  </DataTemplate.Triggers>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>

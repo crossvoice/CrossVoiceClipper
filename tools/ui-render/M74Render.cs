@@ -91,18 +91,35 @@ sealed partial class Renderer
                 Problem(single.Single is { IsLeftOver: true, HasRepeat: true } && single.CanExcludeFile, $"214A ({language}): the file of its own is not left over, or cannot be excluded");
                 folder.IsExpanded = true;
                 await Settle(600);
-                Problem(folder.Files.Count(f => f.IsLeftOver) == 2 && folder.ShowRepeatsFilter && folder.FilterRepeatsText == Loc.Format("Sources.Filter.Repeats", ("count", "5")),
+                Problem(folder.Files.Count(f => f.IsLeftOver) == 2 && folder.ShowRepeatsFilter && folder.FilterRepeatsText == Loc.Format("Sources.Filter.Repeats", ("count", "2")),
                     $"214A ({language}): {folder.Files.Count(f => f.IsLeftOver)} left over, «{folder.FilterRepeatsText}»");
                 var copy = folder.Files.Single(f => f.Name.Contains("720p", StringComparison.Ordinal));
                 Problem(copy.RepeatName == "Patrulla.Galactica.S02E01.1080p.mkv" && copy.RepeatBefore == (es ? "Lo mismo que «" : "The same as “"), $"214A ({language}): the copy says «{copy.RepeatBefore}{copy.RepeatName}{copy.RepeatAfter}»");
-                Problem(folder.Files.Single(f => f.Name == "Patrulla.Galactica.S02E01.1080p.mkv").RepeatAfter.EndsWith(Loc.Text("Sources.Repeat.Stays"), StringComparison.Ordinal), $"214A ({language}): the copy that stays does not say so");
+                Problem(folder.Files.Single(f => f.Name == "Patrulla.Galactica.S02E01.1080p.mkv").IsKept, $"214A ({language}): the copy that stays does not say so");
                 Shot($"214A-en-su-fila-{language}");
                 folder.Filter = SourceItemFilter.Repeats;
                 folder.SelectAllCommand.Execute(null);
                 await Settle(900);
                 Problem(folder.SelectedCount == 2 && folder.SelectedFiles.All(f => f.IsLeftOver) && folder.SelectAllText == Loc.Text("Sources.Select.LeftOver"), $"214A ({language}): the select-all took {folder.SelectedCount}");
+                // D299: each file that stays with its copies under it.
+                Problem(folder.ShownFiles.Select(f => f.Pair).SequenceEqual([PairPlace.Kept, PairPlace.LastCopy, PairPlace.Kept, PairPlace.LastCopy])
+                    && folder.ShownFiles.Where(f => f.IsUnderKept).All(f => f.IsLeftOver), $"299 ({language}): the groups are {string.Join(", ", folder.ShownFiles.Select(f => f.Name + " " + f.Pair))}");
                 Shot($"214A2-filtro-repetidos-{language}");
-                folder.SelectAllCommand.Execute(null);
+                // D299: with three copies, the one that takes the place of the excluded one leaves the selection, or removing it would leave none.
+                var dto = folder.Dto;
+                SourceDto With(int excluded, params int?[] leftOver) => dto with { Items = [.. dto.Items.Select((item, i) => item with { Excluded = i == excluded, LeftOverFor = i < leftOver.Length && leftOver[i] is { } kept ? dto.Items[kept].Id : null })] };
+                folder.Update(With(-1, null, 0, 0), true);
+                foreach (var file in folder.Files) if (file.IsSelected != file.IsLeftOver) folder.Toggle(file, range: false);
+                Problem(folder.SelectedCount == 2, $"299 ({language}): {folder.SelectedCount} of two copies selected");
+                folder.Update(With(0, null, null, 1), true);
+                Problem(folder.SelectedFiles.Select(f => f.Id).SequenceEqual([dto.Items[2].Id]), $"299 ({language}): the copy that now stays is still selected, with {folder.SelectedCount} in all");
+                // A folded folder's menu acts on nothing.
+                folder.IsExpanded = false;
+                Problem(!folder.CanKeep && !folder.AllExcluded && !folder.HasSelection, $"299 ({language}): a folded folder's menu still acts on its selection");
+                folder.IsExpanded = true;
+                folder.Update(dto, true);
+
+                foreach (var file in folder.Files) if (file.IsSelected) folder.Toggle(file, range: false);
                 folder.Filter = SourceItemFilter.All;
 
                 // A file of its own, excluded (D271): «Excluido» in its row, no longer left over.

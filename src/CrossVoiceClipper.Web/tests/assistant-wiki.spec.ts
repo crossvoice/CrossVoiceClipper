@@ -57,6 +57,29 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
+  test(`assistant wiki (${language}): D297 — not told which character, it asks; my reply goes on with the same search, with no second permission`, async ({ page }) => {
+    const clipper = await startClipper('wiki', language);
+    try {
+      await open(page, clipper);
+      await ask(page, es ? 'Hazme una plantilla con las frases de ese personaje, de la wiki' : 'Make me a template with that character’s lines, from the wiki');
+      await page.getByTestId('AssistantWebGo').click();
+      // Its question is the answer, and nothing went out: no list of requests while it waits.
+      await expect(page.getByTestId('AssistantTurn').last()).toContainText(es ? '¿De qué personaje, y de qué juego?' : 'Which character, and from which game?');
+      await expect(page.getByTestId('AssistantWeb')).toHaveCount(0);
+      await shot(page, `297-asks-${language}`);
+      await ask(page, 'Conduit');
+      await expect(page.getByTestId('AssistantDraft')).toBeVisible();
+      await expect(page.getByTestId('AssistantTurn')).toHaveCount(2);
+      await expect(page.getByTestId('AssistantTurn').last().getByTestId('AssistantDraft')).toBeVisible();
+      await expect(page.getByTestId('AssistantWeb')).toHaveCount(1);
+      await expect(web(page)).toHaveAttribute('data-ended', 'true');
+      await expect(page.getByTestId('AssistantWebMeter')).toContainText(es ? '2 de 30 peticiones' : '2 of 30 requests');
+      await shot(page, `297-went-on-${language}`);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`assistant wiki (${language}): «Revisión automática» goes by itself with «Parar», and the next template asks; «Pegar el texto» where a wiki says no`, async ({ page }) => {
     const clipper = await startClipper('wiki', language);
     try {

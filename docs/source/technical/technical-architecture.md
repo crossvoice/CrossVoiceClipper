@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.80"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), and images with a question (§48, D292–D295)"
+version: "0.81"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), images with a question (§48, D292–D295), the conversation's memory (§49, D297), files removed one by one and shown in groups (§10, §39, D299), and removed or excluded by the assistant (§50, D298)"
 date: "2026-11-18"
 ---
 
@@ -652,7 +652,12 @@ What slice S3 built (D25, D76–D80):
   (`goneNotice`). Removing files moves their copies aside, then in one transaction deletes the
   composed lines with a piece of theirs and their rows (foreign keys take the rest), sweeps the
   masters and recycles the copies after the Engine's lock is released. Their counts (phrases, clips,
-  published clips, composed lines) come from one query over `json_each`.
+  published clips, composed lines) come from one query over `json_each`, for a source of any kind.
+- **A removed file stays out (D299).** A file removed while it is still in its folder would be new
+  again at the next scan. The same transaction keeps its path in the project's settings
+  (`removed_files:<source>`), and the scan skips the ones listed there. A path leaves the list when
+  a scan that listed something no longer finds its file, so one that comes back is new, or with its
+  source. A duplicated project keeps the list when it keeps the sources.
 - **Removing a source (D80 point 8).** Its audio copies are moved aside in the project folder
   first; if one is in use, the ones moved go back and nothing is removed (`source.remove_blocked`).
   Then its rows go in one transaction, and the copies go to the Recycle Bin, or are deleted when
@@ -684,8 +689,14 @@ What slice S3 built (D25, D76–D80):
     project renamed or deleted, so its open file never blocks them.
   - After the Host restarts, the open project is opened again; an open waits for the last close.
   - D235 (170 C): an unfolded folder has its filter, a check box per episode (Shift+click for a
-    range, a select-all for what is shown) and, with a selection, its bar and the shared
-    `RemoveSourceItemsDialog`; the web client has the same.
+    range, a select-all for what is shown) and the shared `RemoveSourceItemsDialog`; the web client
+    has the same.
+  - D299: every file has its bin (on the row under the pointer) and its «⋯», also on a right click,
+    with keeping, excluding and removing it alone; on a selected file, the selection's actions too.
+    The folder's «⋯» has the selection's actions and «Quitar la carpeta entera…», whose question
+    counts what goes with it (not the composed lines that use its pieces, which stay, as they did).
+    The number selected is beside the filter; 170 C's bar is gone. With «Repetidos», a selected copy
+    that becomes the one that stays leaves the selection, so removing it always leaves one.
 
 ## 11. Preparation and voices (slice S4)
 
@@ -2521,8 +2532,9 @@ and the assistant's.
 
 - `POST /api/assistant/conversations/{id}/ask` takes the question and where I am: project, page and the clip open in the Library. It answers at once with
   the conversation; the rest arrives as `assistant.changed`, and the client reads the conversation again.
-- **Conversations live in the Host's memory,** one per window or tab, by an id the client makes: 12 at most, 60 questions each. «+» forgets one, and all go
-  when Clipper closes. The first request is told the last three exchanges of the same project, in a line each.
+- **Conversations live in the Host's memory,** one per window or tab, by an id the client makes: 12 at most, 200 questions each. «+» forgets one, and all go
+  when Clipper closes. The first request is told the last three exchanges, in a line each, whatever project was open; one asked with another project open says which
+  (`They (with another project open, "X"): …`). With none before, or only this project's, its text is the measured one, byte by byte. What the other requests are told is in §49 (D297).
 - **The first request** decides between an action, a topic and a reason; since M7.1 its words are only shown with a model that does not converse, and the answer is another request's (§37).
   Temperature 0, thinking off, at most 400 tokens, with a grammar (`AssistantLanguage`): a line that says what is asked, then one of
   - `ABOUT` a topic, a character if it is about one, and at most 360 characters of words;
@@ -2533,7 +2545,7 @@ and the assistant's.
 - **The answer's language is the question's** (D262), told by its everyday words (`AssistantTongue`); one that does not tell follows the conversation, and the first
   one the interface. The turn carries it (`AssistantTurnDto.Language`) and the clients say everything of that turn in it, except a page, which keeps the name it
   has on the screen (`page` values). «¿Me hablas en español?» is answered by the Engine, without the model, and kept for the conversation.
-- Everything fits a context of 4,096 tokens: 3,800 characters of data, 14,000 with the context of 8,192. Of a long list only the names nearest to the
+- Everything fits a context of 4,096 tokens: 3,450 characters of data, 14,000 with the context of 8,192. Of a long list only the names nearest to the
   question go.
 
 ### 36.3 What the model is told, and the figures
@@ -2631,7 +2643,7 @@ All under one turn of the model (`IAssistantModel.EnterAsync`), so the extractio
 2. **The pick** of sections, at temperature 0 with a grammar of numbers.
 3. **The answer** (`AssistantChat`), without a grammar: temperature 0.3, thinking off, at most 1,100 tokens (650 in a context of 4,096).
 
-- **What it is told:** its instructions; the earlier questions of the same project as a real conversation, where a card is told as what Clipper did; the sections; the project **with its figures** (`ToldFacts`:
+- **What it is told:** its instructions; the earlier questions as a real conversation (§49), where a card is told as what Clipper did; the sections; the project **with its figures** (`ToldFacts`:
   the ones the question is about first, the pages by their names on the screen); what the first request said that it cannot do; and last the question and its language.
 - **The sums are Clipper's, not the model's.** The facts say what it gets wrong by itself: how many samples a character still lacks and that its voice is not recognized yet, which categories are sounds, and that
   nothing has been exported today. When a question, or the one before, names a character, the figures of all of them added up are left out.
@@ -2776,14 +2788,15 @@ network.
 ### 39.3 Excluding
 
 - **«Excluir del proyecto»** (§10, D235) is how a file is left out: it can be undone and keeps phrases and clips, whose clips stay in the Library and in exports. D271 lets it take
-  the file of a file or link source too (`SetItemsExcluded`); «Mantener y no avisar más» and «Quitar del proyecto…» stay a folder's. An excluded file that failed no longer
+  the file of a file or link source too (`SetItemsExcluded`); «Mantener y no avisar más» stays a folder's, and a file of its own leaves with its source. An excluded file that failed no longer
   offers «Reintentar» nor marks its row as a problem: it is not retried.
 
 ### 39.4 Fuentes
 
-- **214 A, both clients:** under a file's name, its first repeat that is not parts («Lo mismo que «…» · 91 %», «Está dentro de…», «Contiene…»), and on the copy that stays,
-  «se queda este»; «Sobra» on a file left over, with the file that stays in its tooltip. The folder's row counts its files left over. Its filter gets «Repetidos» while some file
-  repeats another (or while it is chosen), and there the select-all takes only the ones left over. A file of its own has its line and «Sobra» on its row, and «Excluir del
+- **214 A, both clients:** under a file's name, its first repeat that is not parts («Lo mismo que «…» · 91 %», «Está dentro de…», «Contiene…»); «Sobra» on a file left over, with the file that stays in its tooltip, and «Se queda» on
+  the one that stays. The folder's row counts its files left over. Its filter gets «Repetidos» while some file
+  has a copy left over (or while it is chosen), with how many are; there each file that stays is in a frame with its copies under it (D299), and the select-all takes only the
+  ones left over. A group whose file that stays is a source of its own has only its copies in the frame. A file of its own has its line and «Sobra» on its row, and «Excluir del
   proyecto…» or «Incluir de nuevo» in its «⋯». The page's header says when the project's first comparison is being worked out.
 
 ### 39.5 The assistant
@@ -2846,8 +2859,8 @@ draft already there, it is shown, as for a list.
   8,192 tokens to think and write (`IAssistantModel.ToolsAsync`); each under a turn of the model of its own, outside the question's turn, so a question goes in between. At most 30 steps,
   and one more without thinking when a step ends at its limit with nothing written or with a call cut off, or with a call llama-server cannot read.
 - **What it is told** (`WebTools.Start`): the instructions of the trial, written on set A and kept by their hash before set B was read, with Clipper's wikis and what each holds, and «any other
-  wiki of wiki.gg» by its host «<game>.wiki.gg» (D283: no real wiki as the example, which the model copied); and my message alone, with the language of the names and definitions.
-  Never the project, the conversation or Clipper's facts.
+  wiki of wiki.gg» by its host «<game>.wiki.gg» (D283: no real wiki as the example, which the model copied); and my message, with the language of the names and definitions,
+  after what I wrote before in the conversation and what its earlier searches found (D297, §49.3). Never the project, what the assistant said of my projects or Clipper's facts.
 - **Two tools:** `search(wiki, words)`, up to ten pages with a snippet each; `read(wiki, title, part)`, a page's source text without comments, references, galleries and files
   (`WebTools.Cleaned`), in parts of 12,000 characters, with its title and licence. A page is read once: its other parts come from what Clipper kept and are not requests. The same call
   twice gets «you already did exactly this», unless its result has left the conversation.
@@ -2967,8 +2980,8 @@ card (§39). Any other question goes to M7.3's loop when the model converses and
 - **`guide(search)`:** the guide's three sections nearest the words (§37.2), in the question's language or the other one.
 - **What it reads:** at most 200 rows, 300 characters a cell and 12,000 characters a result, with how many rows there were. Lengths in milliseconds and times in UTC are said for it
   (`2 min 20 s`, `local 2026-12-11 17:22`), and a column's unit only where its name says one.
-- **What it is told** (`AssistantTables.Instructions`): set D's instructions, rules and description of the tables, word for word, with the first facts (the open project with its files, hours,
-  characters and clips by state, every project's name, today and the local time), the earlier questions of the same project as a conversation, and the question with its language.
+- **What it is told** (`AssistantTables.Instructions`): set D's instructions, rules and description of the tables, with what Clipper can do when asked and no ids in the answer (§50.4), and the first facts (the open project with its files, hours,
+  characters and clips by state, every project's name, today and the local time), the earlier questions as a conversation (§49), and the question with its language.
 
 ### 41.3 The loop
 
@@ -2978,7 +2991,12 @@ card (§39). Any other question goes to M7.3's loop when the model converses and
   answer with what it has, and the second time its tools are taken away. A step whose thinking fills its room with nothing written is asked once more without thinking; a call llama-server
   cannot read is told once.
 - **The model's check:** a second request gives it its answer in numbered pieces, against what it looked at. It may leave a piece out or take words out of it; anything else it writes is
-  ignored (`AssistantTables.Changes`), so the check can never add a word.
+  ignored (`AssistantTables.Changes`), so the check can never add a word. What counts as shown is what the looks returned and, in a conversation, what was said before in it (§49). An
+  answer that looked at nothing is not checked: what it says comes from the facts it starts with, as the list of projects, or from the conversation, and the check took it out.
+- **A query for the names that end with something** gets, with its rows, a line saying that a file's name has its extension after it (`AssistantTables.AsksNameEnd`): asked for the names LIKE
+  '%[OLD]', nothing was found, and the model answered that no file ended so.
+- **What a piece left out leaves behind** (`AssistantTables.Without`): a line that only introduced a list goes with it when nothing of the list stays, and so does an item left with a figure
+  and no word.
 
 ### 41.4 What is shown
 
@@ -3190,7 +3208,7 @@ measurement (D296): with the recommended model the assistant answers in the mess
 - **What each model does in each language** is in one place, `ModelLanguages` (Domain), and follows what the model may do (`AssistantAbilityNow`, §36):
   - **the language of an answer** (`AssistantSpeech`): the recommended model, also as a file imported by hand, `Every`: the message's; an imported one nobody measured,
     `Asked`: Spanish, English, the screen's and one asked for in the chat; Qwen 3.5 4B, `Two`: Spanish and English;
-  - **«Revisión automática»** becomes «Preguntar cada vez» for a message written in one of eight languages (`AsksFirst`), in `ProposeActionsAsync`, as with a pasted text.
+  - **«Revisión automática»** becomes «Preguntar cada vez» for a message written in one of nine languages (`AsksFirst`; Thai since D298's measurement), in `ProposeActionsAsync`, as with a pasted text.
     `AssistantAsked.WrittenIn` keeps the message's own language, or the earlier message's when its words do not tell, apart from the one it is answered in;
   - **the clips' translation** (`Translates`): with the 4B, into twelve languages and English. The extraction, the queue's idle translation and the Compositor's pass ask
     `TranslatesClips` before the model; a clip not asked for is not marked as tried. The mark of a clip tried carries the model, and `ActivateLlm` starts the queue, so the clips one
@@ -3254,7 +3272,7 @@ measurement (D296): with the recommended model the assistant answers in the mess
 - **Tests.** `AssistantLanguageTests`: the language of a message in 18 languages and two by the screen, asking for one, every answer line,
   Clipper's German words and the guide on a German screen, names by script, the check's script and number words, a template
   drafted in German, and the action with German. Of D296: which language each kind of model answers in; Qwen4 in the message's without asking; an imported model with I4's rule and
-  its line, once; the 4B in English with its line, Clipper's texts on a German screen, what it does not keep, and the change of model; «Revisión automática» in the eight languages,
+  its line, once; the 4B in English with its line, Clipper's texts on a German screen, what it does not keep, and the change of model; «Revisión automática» in the nine languages,
   and by the message's language rather than the answer's. The first request's bytes in the 30 languages are held by their SHA-256, which the measured build gives too. `ExtractionTests`
   and `ComposerTests`: what the 4B translates and what waits, the saved ones left alone, and a clip translated when the model changes. The earlier assistant tests pass unchanged.
 - **A clip's translation** loses the marks of the answer's format left after it («Lataan!},{»); one that repeats itself up to the limit of 600 characters, or has letters of a script
@@ -3358,7 +3376,7 @@ the note `Assistant.Image.NoWeb` when the words were a wiki's (`AssistantWebWord
 
 ### 48.4 The loop
 
-`ImagesAsync` (`AssistantImages`), as `research/assistant-images/trial3.py` with `trial4.py`'s retry: the measured instructions; my question's message with «Image N:» before each image
+`ImagesAsync` (`AssistantImages`), as `research/assistant-images/trial3.py` with `trial4.py`'s retry: the measured instructions, with what Clipper can do when asked (§50.4); my question's message with «Image N:» before each image
 (`data:image/png;base64,…`) and «[Answer in Spanish.]» or English after the words, or another language as every other request names it (`AssistantTongue.AnswerIn`, §45); tools `guide(search)` (§41.2's) and `zoom(image, left, top, right, bottom)`, thousandths put in order,
 at least 50 each way and within the image, whose part goes back at its own size in the tool's result (`PastedImage.Crop`); thinking on, temperature 0.3, top-p 0.8, top-k 20, 8,192 tokens
 a step, 10 steps and 6 zooms. A call llama-server cannot read is asked again without thinking, then without tools; an empty last answer or a call written as words gets «Answer the question
@@ -3397,3 +3415,128 @@ clients' narrow checks take any language (`tools/ui-render --images --languages`
 `AssistantImageTests` (the zoom's part, the context's images, the PNG written again, the heaviest request, llama-server's arguments, the route through the Engine with a fake model, what is refused and kept,
 the retry, the reader in the model's package, and loaded only with an image); the web client's `assistant-images.spec.ts` against the fixture's `images` scenarios; the Desktop drawn
 off screen with `tools/ui-render --images`. `--live-look` takes a question's images for the runs with the real model. Both clients' checks also lay the box with ten images and the viewer out at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600, with the panel at 460 and 360.
+
+## 49. The conversation's memory (D297)
+
+### 49.1 What is kept
+
+A conversation keeps its last 200 questions in the Host's memory (§36.2), of any project. Each turn keeps what it was answered in a few words (`Told`, with the cards' steps as they are now),
+and, when a search was made for it, how that ended (`Searched`): the template with its categories' number and pages, the answer with its pages, nothing and why, or what it asked.
+
+### 49.2 What each request is told
+
+`AssistantMemory` gives the newest exchanges that fit, in their order, each question cut at 1,000 characters and each answer at 2,500 (the last one, which the next question is usually
+about, at half the room; it always goes, cut to the room there is):
+
+| Request | Earlier exchanges |
+| --- | --- |
+| The first (§36.2) | the last 3 answered, in a line each |
+| The answer without tools (§37), with less than 32,768 tokens | M7.1's measured room for 4,096 and 8,192 tokens; with more, half of the extra tokens |
+| The one that looks at my projects (§41) | a quarter of the room of its loop (17,664 characters with 32,768 tokens), 2,400 characters at least |
+| The one with images (§48) | the same, or less when ten images and their zooms leave less |
+| A search on the internet (§40) | 49.3 |
+
+- **Another project's** exchange starts with `[Asked with another project open, «X»]` or `[Asked with no project open]`, always in my message's place: a mark in an answer would be imitated.
+  The question then ends with which project is open now. When the start of the conversation did not fit, the first message says so and lists what I wrote in the messages left out, oldest first,
+  200 characters of each and 1,500 in all (a fifth of the room when that is less), with the project it was about and without the answers.
+- **Clipper's check of each sentence** (§37) knows the figures of the exchanges that went with the question, not of the ones left out. Another project's pass only when the sentence, or my
+  question, names that project, and never when a character of the open one has the same name.
+- **Actions:** the first request's commands are for the open project. When one of its three exchanges was asked with another one open, «Revisión automática» becomes «Preguntar cada vez» for that
+  message. «Exclúyelos» (§39) is about the files listed in the message just before, in the same project.
+
+### 49.3 A search
+
+`AssistantMemory.ForSearch` puts before my message, within 12,000 characters or a fifth of the loop's room (a tenth on the smallest cards, where a page hardly fits), `They wrote:
+«…»` for each earlier message (600 characters) and `Your search then …` for each search (1,500). The assistant's other answers, the projects' names, the marks of 49.2 and the
+words of a pasted text (only that there was one, and its lines) are never in it. A few pasted lines that the box takes as typed are my message.
+
+- **It asks which game.** Besides a template, an answer or nothing, the model may end with `{"ask": "…"}`, which its instructions give it only for when neither my message nor what came before says which game or
+  character it is, before any look-up. The question is shown as an answer and the search waits (`Waiting = "reply"`), with no list of requests on the screen.
+  A look-up of something that names no game («test», «the game») sends nothing and is told so (`WebTools.IsNoGame`), since the model tried one before asking.
+- **My next message** is first asked about by a small request of its own (`AssistantForm.GoesOn`, a grammar of `yes` or `no`): whether it goes on with that search. If it does, it joins the search's own conversation, which goes on in
+  my message's answer with the same permission, level and requests. If not, it is answered as any other and the search ends. A message stopped or failed leaves it waiting, and so does one
+  about something else that I wrote before its question was shown; the internet switched off, or «+», ends it. One that ran in «Revisión automática» ends that mode when it asks.
+- **Right after a search,** a message that the first request cannot place (a reason, or the topic `other`) and that has no words of a search (§40.2) gets the same small request; «¿y las del
+  herrero?» then searches, with a question of its own when the permission asks.
+- The answer's pages may also be ones an earlier search of the conversation read.
+
+## 50. Removing and excluding files with the assistant (D298)
+
+### 50.1 The order
+
+Two more forms of the table (§36.2): `remove files <which> "<words>"` and `exclude|include files <which> "<words>"`, where `<which>` is `named`, `starting with`, `ending with`, `containing`, or one of
+the last three after `not`. The model writes a rule and its words, never the files. `AssistantFileRules` finds them among every source's, in Fuentes' order:
+
+- **A name:** the same one, with or without its extension; else the same but for its signs; else the only file whose name has those words or starts with them («Ep 1» is not «Ep 10»). When two files could be
+  meant, none is taken and Clipper says so. The same name in two folders is both.
+- **A rule** does not count capitals, accents or signs, but words that start or end with a sign (`[TMP]`, `C++`, `(1)`) take only the names that have it just so: without it they would say something else.
+  The extension is left out, or «ending with 4» would take every .mp4, unless the rule names it (`.mp4`, `mkv`, `720p.mkv`).
+- **A rule turned round** only takes files away: «all but the ones with 3 and the ones with 5» leaves both out, and beside another rule it narrows it. When its words are in no file's name the order takes
+  none: with a word written wrong, it would take every file.
+- Several lines of the same order make one card, and the rules that are not turned round add up. A folder's own name is its whole source's card, and a file named as a source (`remove source`) is the file's. A rule that finds nothing
+  among others that do is said on the card.
+
+### 50.2 The card of removing
+
+A deletion card (§36.4), never a step of a plan and never by itself, with the files and their marks as the repeated ones have them (§39). It says which rule it follows, the files, phrases, clips and
+published clips that go in all, the composed phrases with pieces of a folder's files (a source of its own leaves them, D235), how many files have no other copy that stays, and how many could not be compared.
+Under each file, its clips and one of these, from M7.4's pairs (§39):
+
+| Told | When |
+| --- | --- |
+| «X» stays, which says the same, with how much | another file is the same as it, or has its very same audio (D80) and its original is still there |
+| «X» stays, which holds it | it is inside a longer one; a file that only holds others has no copy in them |
+| «X» stays, the same but excluded | every copy that stays is excluded |
+| «X», its other copy, goes too | its only copies are on the card |
+| No other copy | it was compared with every file that stays, and there is none |
+| Not known if there is another copy | it was not compared (nothing transcribed yet, or hardly any speech), or a file that stays is not transcribed yet |
+
+A file is named with its folder when another one of the project has the same name, or when the card's files come from several folders. The totals are of all the files on the card, also of the ones unmarked
+later. The project's files are read when the card is made, not when the question came. Pressed, it is looked at again: a file on it, or a copy it says stays, that was excluded, included or removed
+meanwhile, or a file whose clips are no longer as many, and it does nothing. It then calls
+`RemoveItems` for each folder, with what D299 keeps so they do not come back, and `RemoveSource` for a file or a link added on its own. If one source fails after another went, the card says which files went
+and why the rest did not.
+
+### 50.3 Excluding and including
+
+The card of the repeated files (§39) with other files. It can be undone, and even so it waits to be pressed in «Revisión automática» (`FilesExclude` is not in `AssistantVerbs.Undoable`; the repeated files' own order,
+`ExcludeRepeats`, is): the rule is the model's, and it can take other files than the ones I meant. Files that are already so are left out of it, and when all are, Clipper says so.
+The menu's line for the mode (`Assistant.Mode.auto.Text`) names the exception. No request to the model carries it; its words join those by which a message's language is told (`AssistantTongue`, §45).
+
+### 50.4 What an answer says
+
+- The words on what Clipper can do when asked (`AssistantChat.Acts`), which M7.1's answer had, are also in the instructions of the one that looks at my projects and of the one with images, or the ones that say it only
+  answers, by the model and the permission. An answer without a card then says that it can be asked for, not that it cannot be done.
+- **No ids.** The looks' instructions say so, and `AssistantTables.WithoutIds` takes out of the answer every id that a look returned, whole or cut, with its brackets and the word «id» before it; one that is part of a file's name stays.
+- The first request holds two more forms, a line about `<which>` and two examples, a rule and two files by their names, so its data on the smallest context is 3,450 characters. The words are the ones that
+  were measured: they say that a rule also takes what I call «sources», or it answers that they are removed by hand; the example of the names is there because without it a file said by its name was written
+  as a rule («containing "Uno"»), which would take others too; and a whole source is «a whole folder or source», or a folder was taken as a rule about its files.
+
+- **What is false.** With a removed file among what was done in the conversation, the answer's request also says that its phrases and clips went with it, published ones too (`ActedNow`): asked where they
+  were, the model had said that they stay in the Library. The first request is not told, so it stays as it was measured. And while Clipper can act, `AssistantDenials` takes out of an answer a sentence that denies something
+  it does when it is asked («I can't delete files», «…se hace a mano» about renaming a project), in the look, with images and in the free answer. It reads Spanish and English, and only what it does with files and sources (not
+  renaming one), or with projects, characters and templates; what is said of the original videos, of the disk, with a reason («because it does not exist»), or of doing it without asking, is true and stays. Over the 443 answers saved from the measurements it takes out the two false ones and no other. If
+  nothing is left, Clipper says that it can do it if I ask for it.
+
+### 50.5 From what was understood to the files
+
+The first request writes a line of what is asked before what it does (`ASKED: remove sources ending in [OLD]`). When an order about files failed in the measurement, that line was right and what followed was
+not: it was taken for a question, for something done by hand or not of Clipper, or the files were written one by one. `OnFilesAsync` works from that line, before anything is shown, with a project open and no text pasted:
+
+- **Reading it.** `AssistantFileWords.Read` gives the order and its rule when the line says one without a doubt: a single rule, its words in my message (with the message's signs: OLD is `[OLD]`), and the same thing done, and the same
+  start or end, as the message says in Spanish or English. A kind of words («a number») is no word of a name. Else it gives nothing.
+- **Asking again.** When it gives nothing, the model gets a second request with the files' names by folder, my message, the one before it and the line, whose grammar only has the forms of files and `none`
+  (`AssistantFileWords.Form`, about a second more). `none`, no answer, one cut short, or words that nobody said and no file has, leave the first answer as it was.
+- **Taken for a question** (how-to, by hand, not Clipper): the order gets its card by one of those two ways, unless my message asks (`AsksAbout`: «¿cómo borro…?», «which files…»). Those words are known in Spanish and
+  English; in another language, or when the line does not say that it is about files («remove music»), only the second request tells an order. A message with images is answered with them.
+- **An order whose rule or name is another one** than the line's, such as `remove source "Temporada 1"` for a season 3 that is not there, takes the line's. One that is the same rule, or a file that the line may mean in other
+  words («S01E02» for «episode 2»), stays as the model wrote it (`Corrects`).
+- **«Exclúyelos».** A question about files keeps its rule (`AssistantAsked.Files`), and so does an order. When the line of the next message only points at them («remove them», «those [OLD] files»), or the model wrote the same words with
+  another rule, the order is about those, and Clipper runs the rule again on today's files; one of them («the second one»), or another file, stays as the model wrote it. If the rule finds none, the refusal says so.
+- **«Keep only these and delete the rest».** What stays is read from the line (`Stays`: a rule, a folder, a file or some words, or the files found before), and no card is shown that takes one of those files, a source that holds one, or
+  a file out of the one folder the order is about. The order also has to be sure of the others: just all the rest, some files that it says («Faro 01 and 02 but not 03»), or a rule turned round with words of the message (`LeavesThem`). If not,
+  it is read or asked again, and if it still is not so, there is no card: Clipper says that it does not know which ones to keep. «Delete the others» after a question is that question's rule turned round.
+- **A question about files by their names** is given Clipper's own look at them (`Told`): how many are so, and which. A look of the model's found none that ends with `[OLD]`, since a name has its extension after it.
+
+Tests: `AssistantFilesTests` (the rules, the forms, the card with a copy, without one and not known, the marks, the composed phrases, the folder looked at again, excluding on its card, the refusals and a copy excluded meanwhile, and the
+ids), `AssistantFileWordsTests` (the line read, the second request, a question told from an order, «exclúyelos», what stays, the two notes, the denials, and that nothing goes by itself), the web client's `assistant-files.spec.ts`, and the Desktop drawn off screen with `tools/ui-render --files-card`. The cases for the real model are with D297's ([method](../../../research/d297-memory/README.md)).

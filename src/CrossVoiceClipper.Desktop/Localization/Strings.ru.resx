@@ -2400,12 +2400,8 @@
   <data name="Sources.Bulk.Selected.Few" xml:space="preserve"><value>Выбрано: {count}</value></data>
   <data name="Sources.Bulk.Selected.Many" xml:space="preserve"><value>Выбрано: {count}</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>Выбрано: {count}</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>Фраз: {phrases} · клипов: {clips} · составных: {composed}</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Оставить и больше не напоминать</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Исключить из проекта…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Снова включить</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Убрать из проекта…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Исключить: они перестают использоваться и не копируются повторно, если снова появятся в папке; их фразы и клипы сохраняются. Убрать: удаляет их из проекта.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Исключить из проекта</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>Исключить {count} эпизод из проекта?</value></data>
   <data name="Sources.Exclude.Question.Few" xml:space="preserve"><value>Исключить {count} эпизода из проекта?</value></data>
@@ -2635,7 +2631,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Спрашивать</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Вы подтверждаете каждое действие перед выполнением</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Автоматическая проверка</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>То, что можно отменить, выполняется само; об остальном ассистент спрашивает</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>То, что можно отменить, выполняется само, кроме действий с названными вами файлами; об остальном ассистент спрашивает</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Недоступно для модели {model}: она недостаточно точна в действиях</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Недоступно для модели {model}: режим предлагается только для моделей, проверенных в нём</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>{count} шаг</value></data>
@@ -2662,6 +2658,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Вот они. Я их не слушал: решать вам.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Вот что будет удалено.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Вот что будет удалено. Об этом я спрашиваю и в режиме «Автоматическая проверка».</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Я могу это сделать, если вы попросите: сначала покажу карточку для подтверждения.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Мои действия отключены, поэтому я только отвечаю. Сделать это можно здесь: {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>С моделью {model} я только отвечаю: она недостаточно точна в действиях. Сделать это можно здесь: {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>В руководстве это не объясняется.</value></data>
@@ -3305,6 +3302,54 @@
   <data name="Assistant.Do.ExcludeRepeats.Done.Many" xml:space="preserve"><value>{count} файлов исключено из проекта: {names}. Их клипы остаются в Библиотеке</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} файла исключено из проекта: {names}. Их клипы остаются в Библиотеке</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Лишних файлов нет: ни один не повторяет другой, или такие уже исключены.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Те, имя которых начинается с «{text}».</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Те, имя которых заканчивается на «{text}».</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Те, в имени которых есть «{text}».</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Те, имя которых не начинается с «{text}».</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Те, имя которых не заканчивается на «{text}».</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Те, в имени которых нет «{text}».</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>Убрать {count} файл из проекта</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Few" xml:space="preserve"><value>Убрать {count} файла из проекта</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Many" xml:space="preserve"><value>Убрать {count} файлов из проекта</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>Убрать {count} файла из проекта</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>У {count} файла нет другой копии, которая останется: всё сказанное там будет потеряно вместе с клипами.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Few" xml:space="preserve"><value>У {count} файлов нет другой копии, которая останется: сказанное в них будет потеряно вместе с их клипами.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Many" xml:space="preserve"><value>У {count} файлов нет другой копии, которая останется: сказанное в них будет потеряно вместе с их клипами.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>У {count} файла нет другой копии, которая останется: сказанное в них будет потеряно вместе с их клипами.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>Неизвестно, есть ли другая копия у {count} файла: сравнить не удалось.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Few" xml:space="preserve"><value>Неизвестно, есть ли другая копия у {count} файлов: их не удалось сравнить.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Many" xml:space="preserve"><value>Неизвестно, есть ли другая копия у {count} файлов: их не удалось сравнить.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>Неизвестно, есть ли другая копия у {count} файла: их не удалось сравнить.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Составные фразы с их фрагментами, которые тоже будут потеряны: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>Остаётся «{name}», где сказано то же самое ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>Остаётся «{name}», который его содержит ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>Остаётся «{name}», такой же, но исключённый · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>Убирается и «{name}», его другая копия · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Другой копии нет · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Неизвестно, есть ли другая копия · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>{count} файл убран из проекта: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Few" xml:space="preserve"><value>{count} файла убраны из проекта: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Many" xml:space="preserve"><value>{count} файлов убрано из проекта: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} файла убрано из проекта: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>Снова включить {count} файл</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Few" xml:space="preserve"><value>Снова включить {count} файла</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Many" xml:space="preserve"><value>Снова включить {count} файлов</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>Снова включить {count} файла</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper подготовит их, если это ещё нужно, и снова будет учитывать их при извлечении.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>{count} файл снова включён: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Few" xml:space="preserve"><value>{count} файла снова включены: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Many" xml:space="preserve"><value>{count} файлов снова включено: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} файла снова включено: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Снова включить</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>В этом проекте нет файлов, имя которых начинается с «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>В этом проекте нет файлов, имя которых заканчивается на «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>В этом проекте нет файлов, в имени которых есть «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Все файлы проекта относятся к тем, что с «{text}»: других нет.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Эти файлы уже исключены.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Ни один из этих файлов не исключён.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Я не знаю точно, какие файлы вы хотите оставить, поэтому не трогаю ни одного. Напишите, что есть в их названии или как оно начинается либо заканчивается.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Пока не могу сравнить файлы: ни один не транскрибирован.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>Не удалось сравнить {count} файл: в нём ещё ничего не транскрибировано. Другой дубляж той же серии тоже не находится, потому что в нём звучат другие слова.</value></data>
   <data name="Assistant.Repeats.NotCompared.Few" xml:space="preserve"><value>Не удалось сравнить {count} файла: в них ещё ничего не транскрибировано. Другой дубляж той же серии тоже не находится, потому что в нём звучат другие слова.</value></data>
@@ -3320,7 +3365,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>То же, что «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Внутри «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Содержит «{name}»</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>этот остаётся</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Лишний</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>В нём сказано то же, что в «{name}», и тот файл остаётся. Исключение ничего не удаляет.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Сравнение сказанного в файлах…</value></data>
@@ -3344,7 +3388,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Автоматическая проверка интернет-запросов действует для одного шаблона, до готовности его черновика</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Интернет выключен, поэтому ничего не покидает ваш ПК. Можно вставить текст страницы или изменить разрешение на интернет в меню ниже.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Могу поискать это в вики, которые разрешено читать Clipper.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Поищу это в вики. Наружу уходят только слова запросов и названия страниц; ничего из ваших проектов.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Поищу это в вики. Наружу уходят только слова запросов и названия страниц; ничего из ваших проектов, кроме того, что вы напишете сами.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Не нашлось страницы с их фразами. Можно поискать её в браузере или вставить текст страницы.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Не удалось загрузить языковую модель, поэтому черновик не написан.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>{count} страница</value></data>
@@ -3381,7 +3425,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Эта вики не разрешает программам читать её</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>По материалам: {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Искать в вики?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>С вашего ПК уйдут только слова запросов и названия страниц, вместе с названием Clipper и его публичной страницей; ничего из ваших проектов или с вашего ПК.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>С вашего ПК уйдут только слова запросов, составленные на основе ваших сообщений в этом диалоге, и названия страниц, вместе с названием Clipper и его публичной страницей. Ничего из ваших проектов или с вашего ПК, кроме того, что вы напишете сами.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Ничего не отправлено. Можно вставить текст страницы.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Модель не записала прочитанные категории, поэтому черновика нет. Можно попросить ещё раз или вставить текст страницы.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>прочитана целиком</value></data>
@@ -3478,7 +3522,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Поиск в интернете выполнен</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Запросов: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Их нет в тех вики, которые я могу читать. Искать в руководствах Steam и на других страницах?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>С вашего ПК уйдут только слова запроса — в Steam — и адрес каждой страницы, которую читает ассистент, вместе с названием Clipper. Ничего из ваших проектов.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>С вашего ПК уйдут только слова запроса — в Steam — и адрес каждой страницы, которую читает ассистент, вместе с названием Clipper. Ничего из ваших проектов, кроме того, что вы напишете сами.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Нет, я вставлю текст</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Искать на других страницах</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Сделано запросов: {count}, но работа не закончена. Продолжить?</value></data>
@@ -3541,4 +3585,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Эта модель не читает изображения. Уберите их, чтобы спросить без них, или смените модель в разделе «Модели».</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Не хватает модуля чтения изображений для этой модели. Clipper скачивает его вместе с моделями: смотрите раздел «Модели».</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Одного из изображений уже нет. Вставьте его ещё раз.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Оставить выбранные и больше не напоминать ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Исключить выбранные ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Снова включить выбранные ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Убрать выбранные ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Удалить всю папку…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Остаётся</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Флажок выбирает лишние; от каждого остаётся один</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Удалить всю папку «{name}»?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Все её файлы ({files}) будут убраны из проекта вместе с фразами ({phrases}) и клипами ({clips}, из них опубликовано: {published}). Это действие нельзя отменить.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Также удаляются его фразы ({phrases}) и клипы ({clips}, из них опубликовано: {published}). Это действие нельзя отменить.</value></data>
 </root>

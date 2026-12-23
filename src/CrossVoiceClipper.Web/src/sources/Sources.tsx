@@ -3,11 +3,13 @@
 // que se oyen», the row's menu, the 41 sheet's page conditions, the empty project (42 C) and the preview panel (43 A). The browser
 // adds (D157): files dropped from the file manager are uploaded, each with its bar, then added like chosen files; a dropped folder
 // says how to add it; Ctrl+V with a link opens «Añadir fuente» on it. D235 (170 C): an unfolded folder has a filter («Todos · En la
-// carpeta · Ya no están · Excluidos»), a check box per episode (Shift+click takes a range) and, with a selection, a bar with its counts
-// and «Mantener y no avisar más», «Excluir del proyecto…» (or «Incluir de nuevo») and «Quitar del proyecto…».
+// carpeta · Ya no están · Excluidos»), a check box per episode (Shift+click takes a range) and, for the
+// selection, «Mantener y no avisar más», «Excluir del proyecto…» (or «Incluir de nuevo») and «Quitar del proyecto…».
 // M2 (D248, 178 B): a folder of more than 200 files opens folded, and unfolded it draws only the files in view (windowing.ts), with the
 // same filter, check boxes, select-all and Shift+click; while the project's work is paused a file stopped or not copied yet says «En pausa»
 // with an amber dot, and a folder not fully prepared says «En pausa · N de M».
+// D299: as in Proyectos, each file has a bin on the row under the pointer, its «⋯» and a right click; the folder's «⋯» and a selected
+// file's menu act on the selected ones, whose count shows beside the filter. There is no bar under the files any more.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { layoutFor, useArrangement, useOffer, useRoom } from '../arrange';
 import { api, ApiError, upload } from '../api';
@@ -16,17 +18,18 @@ import { Bar, Button, Pill } from '../components';
 import { useConfirm } from '../confirm';
 import { bytes } from '../display';
 import {
-  ErrorCodes, HostEventKinds, type PreparationState, type ProjectSourcesDto, type SourceDto, type SourceItemDto, type SourceItemsImpactDto, type SourceRepeatDto, type SourcesAddedDto,
+  ErrorCodes, HostEventKinds, type PreparationState, type ProjectSourcesDto, type SourceDto, type SourceItemDto, type SourceRepeatDto, type SourcesAddedDto,
 } from '../generated/contracts';
 import { errorHelp, errorTitle, number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { useConnection, useHostEvents } from '../live';
-import { MoreMenu } from '../menu';
+import { MoreMenu, PointMenu, type MenuItem, type MenuPlace } from '../menu';
 import { drawnRows, RowHeights } from '../windowing';
 import { AddSourceDialog, MediaExtensions, skippedNotice, type PendingTracks } from './AddSourceDialog';
 import { SourceDetail } from './Detail';
 import { LanguageSelect } from './LanguageSelect';
 import { RemoveItemsDialog } from './RemoveItemsDialog';
+import { stillSelected } from './selection';
 import {
   clock, heard, inPreparation, isAudio, itemError, itemState, kind as kindText, languageName, linkKind, progressText, total,
   trackUsed, unrecognized,
@@ -47,13 +50,11 @@ type Summary = {
   hasFailures: boolean; anyPreparation: boolean; prepared: number; ready: number; duration: number | null; hasLanguage: boolean;
   anyDoubtful: boolean; counts: Record<Filter, number>; voices: { names: string; unrecognizedMs: number };
   /** M7.4 (214 A): its files Clipper would leave out, since they repeat what another one says. */
-  leftOver: number;
 };
 
 function summarize(source: SourceDto): Summary {
   let hasFailures = false, anyPreparation = false, prepared = 0, ready = 0, anyDuration = false, duration = 0, anyAudio = false, anyDoubtful = false;
   const counts: Record<Filter, number> = { all: 0, inFolder: 0, repeats: 0, gone: 0, excluded: 0 };
-  let leftOver = 0;
   for (const i of source.items) {
     const preparing = inPreparation(i);
     // An excluded file is not retried, so its failure asks for nothing.
@@ -66,13 +67,12 @@ function summarize(source: SourceDto): Summary {
     counts.all++;
     if (shows('inFolder', i)) counts.inFolder++;
     if (shows('repeats', i)) counts.repeats++;
-    if (i.leftOverFor !== null && !i.excluded) leftOver++;
     if (shows('gone', i)) counts.gone++;
     if (shows('excluded', i)) counts.excluded++;
   }
   return {
     hasFailures, anyPreparation, prepared, ready, duration: anyDuration ? duration : null, hasLanguage: anyAudio || source.language !== null,
-    anyDoubtful, counts, voices: heard(source.items), leftOver,
+    anyDoubtful, counts, voices: heard(source.items),
   };
 }
 
@@ -85,65 +85,62 @@ function named(key: string, name: string, values: Record<string, string> = {}): 
   return <>{before}<b className="repeat-name">{name}</b>{after}</>;
 }
 
-/** Under a file's name: what it repeats and how much, and on the copy that stays, that it stays. */
-function RepeatLine({ item, stays }: { item: SourceItemDto; stays: ReadonlySet<string> }) {
+/** Under a file's name: what it repeats and how much. */
+function RepeatLine({ item }: { item: SourceItemDto }) {
   const first = repeatsOf(item)[0];
   if (!first) return null;
   const key = first.kind === 'Same' ? 'Sources.Repeat.Same' : first.kind === 'Inside' ? 'Sources.Repeat.Inside' : 'Sources.Repeat.Holds';
   return (
     <span className="small secondary ellipsis repeat-line" data-testid="SourceRepeat" data-kind={first.kind}>
-      {named(key, first.name, { percent: number(first.percent) })}{first.kind === 'Same' && stays.has(item.id) ? ' · ' + t('Sources.Repeat.Stays') : ''}
+      {named(key, first.name, { percent: number(first.percent) })}
     </span>
   );
 }
 
-/** «Sobra»: the copy Clipper would leave out, with the file that stays in its place. */
-function LeftOver({ item, names }: { item: SourceItemDto; names: ReadonlyMap<string, string> }) {
-  if (item.leftOverFor === null || item.excluded) return null;
+/** «Se queda» on the file Clipper would keep of the ones that repeat each other, and «Sobra» on a copy it would leave out. */
+function RepeatPill({ item, names, stays }: { item: SourceItemDto; names: ReadonlyMap<string, string>; stays: ReadonlySet<string> }) {
+  if (item.excluded) return null;
+  if (item.leftOverFor === null) return stays.has(item.id) ? <Pill kind="ok" testId="SourceKept">{t('Sources.Repeat.Kept')}</Pill> : null;
   return <span title={tf('Sources.Repeat.LeftOver.Tooltip', { name: names.get(item.leftOverFor) ?? '' })}><Pill kind="info" testId="SourceLeftOver">{t('Sources.Repeat.LeftOver')}</Pill></span>;
+}
+
+function isLeftOver(item: SourceItemDto): boolean { return item.leftOverFor !== null && !item.excluded; }
+
+/** A folder's files as its filter shows them. D299: «Repetidos» shows each file that stays with its copies under it, so what goes with what is in sight. */
+function filtered(source: SourceDto, filter: Filter): SourceItemDto[] {
+  if (filter !== 'repeats') return source.items.filter(i => shows(filter, i));
+  const copies = new Map<string, SourceItemDto[]>();
+  for (const i of source.items) if (isLeftOver(i)) copies.set(i.leftOverFor!, [...copies.get(i.leftOverFor!) ?? [], i]);
+  const here = new Set(source.items.map(i => i.id));
+  return source.items.flatMap(i => isLeftOver(i) ? (here.has(i.leftOverFor!) ? [] : [i]) : copies.has(i.id) ? [i, ...copies.get(i.id)!] : []);
+}
+
+/** The copies drawn under the file that stays, and the rows with a copy after them. */
+function pairsOf(shown: SourceItemDto[], filter: Filter): { under: ReadonlySet<string>; joins: ReadonlySet<string> } {
+  const under = new Set<string>(), joins = new Set<string>();
+  if (filter !== 'repeats') return { under, joins };
+  const here = new Set(shown.map(i => i.id));
+  shown.forEach((item, at) => {
+    if (!isLeftOver(item) || !here.has(item.leftOverFor!)) return;
+    under.add(item.id);
+    joins.add(shown[at - 1]!.id);
+  });
+  return { under, joins };
 }
 
 function shows(filter: Filter, item: SourceItemDto): boolean {
   if (filter === 'inFolder') return !item.gone && !item.excluded;
-  if (filter === 'repeats') return !item.excluded && repeatsOf(item).length > 0;
+  if (filter === 'repeats') return isLeftOver(item);
   if (filter === 'gone') return item.gone && !item.excluded;
   if (filter === 'excluded') return item.excluded;
   return true;
 }
 
-/** D235: the selection's bar: its counts, asked of the Host a moment after it stops changing, and the three actions. */
-function BulkBar({ projectId, source, files, onKeep, onExclude, onInclude, onRemove }: {
-  projectId: string; source: SourceDto; files: SourceItemDto[]; onKeep: () => void; onExclude: () => void; onInclude: () => void; onRemove: () => void;
-}) {
-  const [impact, setImpact] = useState<{ key: string; value: SourceItemsImpactDto } | null>(null);
-  const key = files.map(f => f.id).join(',');
-  useEffect(() => {
-    let live = true;
-    const timer = window.setTimeout(() => {
-      api.itemsImpact(projectId, source.id, key.split(',')).then(value => { if (live) setImpact({ key, value }); }, () => undefined);
-    }, 150);
-    return () => { live = false; window.clearTimeout(timer); };
-  }, [projectId, source.id, key]);
-  const counts = impact && impact.key === key
-    ? ' · ' + tf('Sources.Bulk.Counts', { phrases: number(impact.value.phrases), clips: number(impact.value.clips), composed: number(impact.value.composed) }) : '';
-  const canKeep = files.some(f => f.gone && !f.goneKept && !f.excluded);
-  const allExcluded = files.every(f => f.excluded);
-  return (
-    <div className="stack" style={{ gap: 8, padding: '4px 0 6px' }} data-testid="SourceBulkBar">
-      <div className="small secondary">{t('Sources.Bulk.Help')}</div>
-      <div className="bulk-bar">
-        <span className="grow" data-testid="SourceBulkText"><b>{plural('Sources.Bulk.Selected', files.length)}</b><span className="secondary">{counts}</span></span>
-        <span className="row" style={{ gap: 8 }}>
-          <Button onClick={onKeep} disabled={!canKeep} testId="SourceBulkKeep">{t('Sources.Bulk.Keep')}</Button>
-          {allExcluded
-            ? <Button onClick={onInclude} testId="SourceBulkInclude">{t('Sources.Bulk.Include')}</Button>
-            : <Button onClick={onExclude} testId="SourceBulkExclude">{t('Sources.Bulk.Exclude')}</Button>}
-          <Button kind="danger" onClick={onRemove} testId="SourceBulkRemove">{t('Sources.Bulk.Remove')}</Button>
-        </span>
-      </div>
-    </div>
-  );
+/** A file that left the folder and whose notice still shows. */
+function canKeep(item: SourceItemDto): boolean {
+  return item.gone && !item.goneKept && !item.excluded;
 }
+
 type Upload = { id: string; name: string; size: number; sent: number; error: string | null };
 
 function failure(error: unknown): string {
@@ -222,7 +219,13 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
   const [filters, setFilters] = useState<Record<string, Filter>>({});
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const anchors = useRef<Record<string, string>>({});
+  // What `accept` compares new data with: the data and the filters on screen.
+  const onScreen = useRef<{ data: ProjectSourcesDto | null; filters: Record<string, Filter> }>({ data: null, filters: {} });
+  onScreen.current.filters = filters;
   const [removing, setRemoving] = useState<{ source: SourceDto; files: SourceItemDto[] } | null>(null);
+  // D299: a file's or a source's actions, from its «⋯» or a right click on its row.
+  const [menu, setMenu] = useState<{ id: string; place: MenuPlace; items: MenuItem[]; button: HTMLElement | null } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const known = useRef<Set<string> | null>(null);
   // Uploads go on when the tab or the page changes (review of L3.2); only what they show stops with the component.
   const uploadAbort = useRef(new AbortController());
@@ -257,6 +260,11 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
       if (added.length > 0) setExpanded(current => new Set([...current, ...added]));
     }
     known.current = new Set(next.sources.map(s => s.id));
+    // D299: what is out of sight, or now stays in place of the others, is not selected any more.
+    const { data: before, filters: chosen } = onScreen.current;
+    setSelected(current => Object.fromEntries(next.sources.filter(s => current[s.id]?.length).map(s => [s.id,
+      stillSelected(current[s.id]!, before?.sources.find(b => b.id === s.id)?.items ?? [], s.items, filtered(s, chosen[s.id] ?? 'all'), chosen[s.id] === 'repeats')])));
+    onScreen.current.data = next;
     setData(next);
     setLive({});
   }, []);
@@ -335,11 +343,23 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
     catch (failed) { setError(failure(failed)); void refresh(); }
   };
 
+  // D299: it says when it is a whole folder, and the phrases and clips that go with it. The composed lines that use its pieces stay.
   const remove = async (source: SourceDto) => {
+    const folder = source.kind === 'Folder';
+    let lost = '';
+    try {
+      if (source.items.length > 0) {
+        const impact = await api.itemsImpact(projectId, source.id, source.items.map(i => i.id));
+        if (folder || impact.phrases + impact.clips > 0) lost = tf(folder ? 'Sources.Remove.FolderLost' : 'Sources.Remove.Lost', {
+          files: number(source.items.length), phrases: number(impact.phrases), clips: number(impact.clips), published: number(impact.published),
+        });
+      }
+    } catch (failed) { setError(failure(failed)); return; }
     const size = source.audioBytes;
+    const audio = size > 0 ? tf(shell.platform === 'linux' ? 'Web.Sources.Remove.Text.Linux' : 'Sources.Remove.Text', { size: bytes(size) }) : t('Sources.Remove.TextNothing');
     const removed = await ask({
-      caption: t('Sources.Remove.Caption'), question: tf('Sources.Remove.Question', { name: source.name }),
-      consequence: size > 0 ? tf(shell.platform === 'linux' ? 'Web.Sources.Remove.Text.Linux' : 'Sources.Remove.Text', { size: bytes(size) }) : t('Sources.Remove.TextNothing'),
+      caption: t('Sources.Remove.Caption'), question: tf(folder ? 'Sources.Remove.FolderQuestion' : 'Sources.Remove.Question', { name: source.name }),
+      consequence: lost ? lost + '\n\n' + audio : audio,
       action: t('Sources.Remove.Action'), danger: true,
       run: async () => {
         // The preview holds the copy's audio: it closes first.
@@ -365,7 +385,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
   /** The selected files the folder's filter shows, in its order. */
   const selectedOf = (source: SourceDto): SourceItemDto[] => {
     const ids = new Set(selected[source.id] ?? []);
-    return source.items.filter(i => ids.has(i.id) && shows(filterOf(source), i));
+    return filtered(source, filterOf(source)).filter(i => ids.has(i.id));
   };
   const setFilter = (source: SourceDto, filter: Filter) => {
     setFilters(current => ({ ...current, [source.id]: filter }));
@@ -373,7 +393,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
     delete anchors.current[source.id];
   };
   const toggleItem = (source: SourceDto, item: SourceItemDto, range: boolean) => {
-    const shown = source.items.filter(i => shows(filterOf(source), i));
+    const shown = filtered(source, filterOf(source));
     const current = new Set(selectedOf(source).map(i => i.id));
     const value = !current.has(item.id);
     const from = shown.findIndex(i => i.id === anchors.current[source.id]);
@@ -384,24 +404,21 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
     anchors.current[source.id] = item.id;
     setSelected(all => ({ ...all, [source.id]: [...current] }));
   };
-  /** M7.4 (214 A): with «Repetidos», the select-all picks the ones left over. */
-  const pickable = (source: SourceDto) => {
-    const shown = source.items.filter(i => shows(filterOf(source), i));
-    return filterOf(source) === 'repeats' ? shown.filter(i => i.leftOverFor !== null) : shown;
-  };
   const toggleAll = (source: SourceDto) => {
-    const shown = pickable(source);
+    // D299: with «Repetidos», the copies left over: the one that stays of each is never taken by it.
+    const repeats = filterOf(source) === 'repeats';
+    const shown = filtered(source, filterOf(source)).filter(i => !repeats || isLeftOver(i));
     const chosen = new Set(selected[source.id] ?? []);
     const all = shown.length > 0 && shown.every(i => chosen.has(i.id));
     setSelected(current => ({ ...current, [source.id]: all ? [] : shown.map(i => i.id) }));
     delete anchors.current[source.id];
   };
-  const keepItems = async (source: SourceDto) => {
-    try { accept(await api.keepGoneItems(projectId, source.id, selectedOf(source).map(i => i.id))); }
+  const keepItems = async (source: SourceDto, items = selectedOf(source).filter(canKeep)) => {
+    try { accept(await api.keepGoneItems(projectId, source.id, items.map(i => i.id))); }
     catch (failed) { setError(failure(failed)); }
   };
-  const includeItems = async (source: SourceDto) => {
-    try { accept(await api.setItemsExcluded(projectId, source.id, selectedOf(source).map(i => i.id), false)); }
+  const includeItems = async (source: SourceDto, items = selectedOf(source)) => {
+    try { accept(await api.setItemsExcluded(projectId, source.id, items.map(i => i.id), false)); }
     catch (failed) { setError(failure(failed)); }
   };
   // D271: a file or a link added on its own is excluded from its «⋯».
@@ -416,8 +433,8 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
     try { accept(await api.setItemsExcluded(projectId, source.id, [item.id], false)); }
     catch (failed) { setError(failure(failed)); }
   };
-  const excludeItems = async (source: SourceDto) => {
-    const ids = selectedOf(source).map(i => i.id);
+  const excludeItems = async (source: SourceDto, items = selectedOf(source)) => {
+    const ids = items.map(i => i.id);
     await ask({
       caption: t('Sources.Exclude.Caption'), question: plural('Sources.Exclude.Question', ids.length), consequence: t('Sources.Exclude.Text'),
       action: t('Sources.Exclude.Action'), danger: false,
@@ -509,7 +526,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
   // Each unfolded folder's files as its filter shows them, kept between drawings.
   const shownLists = useMemo(() => {
     const lists = new Map<string, SourceItemDto[]>();
-    for (const source of data?.sources ?? []) if (source.kind === 'Folder' && expanded.has(source.id)) lists.set(source.id, source.items.filter(i => shows(filters[source.id] ?? 'all', i)));
+    for (const source of data?.sources ?? []) if (source.kind === 'Folder' && expanded.has(source.id)) lists.set(source.id, filtered(source, filters[source.id] ?? 'all'));
     return lists;
   }, [data, filters, expanded]);
 
@@ -623,9 +640,32 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
     const doubtful = !folder && single?.language.doubtful === true;
     const anyDoubtful = folder && summary.anyDoubtful;
     const typeText = source.kind === 'Link' ? linkKind(source.origin) : kindText(source.kind);
+    const filter = filterOf(source);
+    const chosen = open ? selectedOf(source) : [];
+    // D299: the selection's actions, in the folder's «⋯» and in the menu of a selected file.
+    const keepable = chosen.filter(canKeep);
+    const ofSelected = (at: string): MenuItem[] => [
+      ...(keepable.length > 0 ? [{ label: tf('Sources.Menu.KeepSelected', { count: number(keepable.length) }), icon: 'check' as const, onClick: () => void keepItems(source), testId: at + 'KeepSelected' }] : []),
+      chosen.length > 0 && chosen.every(i => i.excluded)
+        ? { label: tf('Sources.Menu.IncludeSelected', { count: number(chosen.length) }), icon: 'undo', onClick: () => void includeItems(source), testId: at + 'IncludeSelected' }
+        : { label: tf('Sources.Menu.ExcludeSelected', { count: number(chosen.length) }), icon: 'ban', disabled: chosen.length === 0, onClick: () => void excludeItems(source), testId: at + 'ExcludeSelected' },
+      { label: tf('Sources.Menu.RemoveSelected', { count: number(chosen.length) }), icon: 'trash', danger: true, disabled: chosen.length === 0, onClick: () => setRemoving({ source, files: chosen }), testId: at + 'RemoveSelected' },
+    ];
+    const actions: MenuItem[] = [
+      ...(canPreview ? [{ label: t('Sources.Menu.Preview'), icon: 'wave' as const, onClick: () => setDetail(source.id), testId: 'SourceMenuPreview' }] : []),
+      ...(hasFailures ? [{ label: t('Sources.Menu.Retry'), icon: 'refresh' as const, onClick: () => void retry(source), testId: 'SourceMenuRetry' }] : []),
+      ...(single ? [single.excluded
+        ? { label: t('Sources.Menu.Include'), icon: 'undo' as const, onClick: () => void includeFile(source, single), testId: 'SourceMenuInclude' }
+        : { label: t('Sources.Menu.Exclude'), icon: 'ban' as const, onClick: () => void excludeFile(source, single), testId: 'SourceMenuExclude' }] : []),
+      ...(source.kind !== 'Link' && !source.uploaded ? [{ label: t('Sources.Menu.OpenOrigin'), icon: 'external' as const, onClick: () => void openOrigin(source), testId: 'SourceMenuOpenOrigin' }] : []),
+      'separator' as const,
+      ...(folder ? [...ofSelected('SourceMenu'), 'separator' as const] : []),
+      { label: t(folder ? 'Sources.Menu.RemoveFolder' : 'Sources.Menu.Remove'), icon: 'trash', danger: true, onClick: () => void remove(source), testId: 'SourceMenuRemove' },
+    ];
     const icon = folder ? 'folder' : source.kind === 'Link' ? 'link' : isAudio(source.origin) ? 'music' : 'film';
     rows.push(
-      <tr key={source.id} className={'source-row' + (detail === source.id ? ' sel' : '')} onDoubleClick={() => { if (canPreview) setDetail(source.id); }}
+      <tr key={source.id} className={'source-row' + (detail === source.id ? ' sel' : '') + (menu?.id === source.id ? ' menu-on' : '')} onDoubleClick={() => { if (canPreview) setDetail(source.id); }}
+        onContextMenu={e => { e.preventDefault(); setMenu({ id: source.id, items: actions, place: { x: e.clientX, y: e.clientY, align: 'left' }, button: null }); }}
         data-testid="SourceRow" data-name={source.name} data-kind={source.kind}>
         <td>
           <span className="row" style={{ gap: 8, minWidth: 0 }} title={tf('Sources.Tooltip', { kind: typeText, origin: source.uploaded ? t('Web.Sources.Uploaded') : source.origin })}>
@@ -634,13 +674,13 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
               : <span style={{ width: 22 }} />}
             <Icon name={icon} size={17} color={folder ? 'var(--accent)' : 'var(--secondary)'} />
             <b className="ellipsis" style={{ fontWeight: 600 }}>{source.name}</b>
-            {single && <LeftOver item={single} names={names} />}
+            {single && <RepeatPill item={single} names={names} stays={stays} />}
             {folder && !source.originUnavailable && <span className="watch" title={t('Sources.Watched.Tooltip')} data-testid="SourceWatched"><Icon name="eye" size={12} color="var(--active)" />{t('Sources.Watched')}</span>}
             {folder && source.originUnavailable && <span className="watch off" title={t('Sources.Unavailable.Tooltip')} data-testid="SourceUnavailable"><Icon name="eye" size={12} color="var(--warning)" />{t('Sources.Unavailable')}</span>}
           </span>
           {folder && source.goneNotice > 0 && <div className="warn-text" style={{ paddingInlineStart: 52, marginTop: 3 }} data-testid="SourceGoneNotice">{plural('Sources.Gone.Notice', source.goneNotice)}</div>}
-          {folder && summary.leftOver > 0 && <div className="accent-text" style={{ paddingInlineStart: 52, marginTop: 3 }} data-testid="SourceRepeatsNotice">{plural('Sources.Repeats.Notice', summary.leftOver)}</div>}
-          {single && repeatsOf(single).length > 0 && <div style={{ paddingInlineStart: 52, marginTop: 2 }}><RepeatLine item={single} stays={stays} /></div>}
+          {folder && summary.counts.repeats > 0 && <div className="accent-text" style={{ paddingInlineStart: 52, marginTop: 3 }} data-testid="SourceRepeatsNotice">{plural('Sources.Repeats.Notice', summary.counts.repeats)}</div>}
+          {single && repeatsOf(single).length > 0 && <div style={{ paddingInlineStart: 52, marginTop: 2 }}><RepeatLine item={single} /></div>}
         </td>
         <td className="tnum">{total(duration)}</td>
         <td>
@@ -665,22 +705,15 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
           : single && (single.excluded ? <Pill testId="SourceItemExcluded">{t('Sources.Item.Excluded')}</Pill> : <StateCell item={single} live={live[single.id]} toolsReady={toolsReady} />)}</td>
         <td style={{ maxWidth: 260 }}><Voices items={source.items} value={summary.voices} /></td>
         <td style={{ width: 40 }}>
-          <MoreMenu title={t('Sources.Menu.More')} testId="SourceMenu" items={[
-            ...(canPreview ? [{ label: t('Sources.Menu.Preview'), icon: 'wave' as const, onClick: () => setDetail(source.id), testId: 'SourceMenuPreview' }] : []),
-            ...(hasFailures ? [{ label: t('Sources.Menu.Retry'), icon: 'refresh' as const, onClick: () => void retry(source), testId: 'SourceMenuRetry' }] : []),
-            ...(single ? [single.excluded
-              ? { label: t('Sources.Menu.Include'), icon: 'undo' as const, onClick: () => void includeFile(source, single), testId: 'SourceMenuInclude' }
-              : { label: t('Sources.Menu.Exclude'), icon: 'ban' as const, onClick: () => void excludeFile(source, single), testId: 'SourceMenuExclude' }] : []),
-            ...(source.kind !== 'Link' && !source.uploaded ? [{ label: t('Sources.Menu.OpenOrigin'), icon: 'external' as const, onClick: () => void openOrigin(source), testId: 'SourceMenuOpenOrigin' }] : []),
-            'separator' as const,
-            { label: t('Sources.Menu.Remove'), icon: 'trash', danger: true, onClick: () => void remove(source), testId: 'SourceMenuRemove' },
-          ]} />
+          <span className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+            {/* A folder's removal stays in its «⋯», by its name. */}
+            {!folder && <span className="row-bin"><Button kind="compact danger" icon="trash" title={t('Sources.Menu.Remove')} onClick={() => void remove(source)} testId="SourceRowRemove" /></span>}
+            <MoreMenu title={t('Sources.Menu.More')} testId="SourceMenu" items={actions} />
+          </span>
         </td>
       </tr>,
     );
-    const filter = filterOf(source);
-    const shown = open ? shownLists.get(source.id) ?? source.items.filter(i => shows(filter, i)) : [];
-    const chosen = open ? selectedOf(source) : [];
+    const shown = open ? shownLists.get(source.id) ?? filtered(source, filter) : [];
     const chosenIds = new Set(chosen.map(i => i.id));
     if (open) {
       const count = (f: Filter) => number(summary.counts[f]);
@@ -692,7 +725,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
         ['gone', tf('Sources.Filter.Gone', { count: count('gone') }), 'SourceFilterGone'],
         ['excluded', tf('Sources.Filter.Excluded', { count: count('excluded') }), 'SourceFilterExcluded'],
       ];
-      const picks = filter === 'repeats' ? shown.filter(i => i.leftOverFor !== null) : shown;
+      const picks = filter === 'repeats' ? shown.filter(isLeftOver) : shown;
       const all = picks.length > 0 && picks.every(i => chosenIds.has(i.id));
       rows.push(
         <tr key={source.id + '#tools'} className="child tools" data-testid="SourceItemsTools">
@@ -705,7 +738,8 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
                   <button key={value} type="button" className={filter === value ? 'on' : ''} aria-pressed={filter === value} onClick={() => setFilter(source, value)} data-testid={testId}>{text}</button>
                 ))}
               </span>
-              <span className="small muted">{t('Sources.Select.Hint')}</span>
+              {chosen.length > 0 && <b className="nowrap" data-testid="SourceSelectedCount">{plural('Sources.Bulk.Selected', chosen.length)}</b>}
+              <span className="small muted" data-testid="SourceSelectHint">{t(filter === 'repeats' ? 'Sources.Select.LeftOver.Hint' : 'Sources.Select.Hint')}</span>
             </span>
           </td>
         </tr>,
@@ -723,23 +757,35 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
       below = offsets[shown.length]! - offsets[last + 1]!;
       rows.push(<tr key={source.id + '#above'} className="child window-spacer" data-window-top={source.id} aria-hidden="true"><td colSpan={6} style={{ height: offsets[first] }} /></tr>);
     }
+    // D299: they act on this file alone; one that is selected with others offers those too.
+    const fileActions = (item: SourceItemDto): MenuItem[] => [
+      ...(canKeep(item) ? [{ label: t('Sources.Bulk.Keep'), icon: 'check' as const, onClick: () => void keepItems(source, [item]), testId: 'SourceItemMenuKeep' }] : []),
+      item.excluded
+        ? { label: t('Sources.Menu.Include'), icon: 'undo', onClick: () => void includeItems(source, [item]), testId: 'SourceItemMenuInclude' }
+        : { label: t('Sources.Menu.Exclude'), icon: 'ban', onClick: () => void excludeItems(source, [item]), testId: 'SourceItemMenuExclude' },
+      'separator',
+      { label: t('Sources.Bulk.Remove'), icon: 'trash', danger: true, onClick: () => setRemoving({ source, files: [item] }), testId: 'SourceItemMenuRemove' },
+      ...(chosen.length > 1 && chosenIds.has(item.id) ? ['separator' as const, ...ofSelected('SourceItemMenu')] : []),
+    ];
+    const { under, joins } = pairsOf(shown, filter);
     for (const item of drawn) {
       const fileDoubtful = item.language.doubtful;
       const fileHasLanguage = item.audioPath !== null || item.language.code !== null;
       rows.push(
-        <tr key={item.id} className={'child' + (chosenIds.has(item.id) ? ' picked' : '')} data-testid="SourceFileRow" data-name={item.name}
+        <tr key={item.id} className={'child file' + (chosenIds.has(item.id) ? ' picked' : '') + (menu?.id === item.id ? ' menu-on' : '') + (under.has(item.id) || joins.has(item.id) ? ' pair' + (under.has(item.id) ? '' : ' first') + (joins.has(item.id) ? '' : ' last') : '')} data-testid="SourceFileRow" data-name={item.name}
+          onContextMenu={e => { e.preventDefault(); setMenu({ id: item.id, items: fileActions(item), place: { x: e.clientX, y: e.clientY, align: 'left' }, button: null }); }}
           data-item={item.id} data-window-source={windowed ? source.id : undefined}>
           <td>
-            <span className="row" style={{ gap: 8, paddingInlineStart: 26 }}>
+            <span className="row" style={{ gap: 8, paddingInlineStart: under.has(item.id) ? 54 : 26 }}>
               <input type="checkbox" className="pick" checked={chosenIds.has(item.id)} onChange={() => undefined}
                 onClick={e => toggleItem(source, item, e.shiftKey)} aria-label={tf('Sources.Select.Item', { name: item.name })} data-testid="SourceItemSelect" />
               <span className="stack" style={{ gap: 1, minWidth: 0 }}>
                 <span className="row" style={{ gap: 8, minWidth: 0 }}>
                   <span className="ellipsis">{item.name}</span>
                   {item.addedByWatch && item.state !== 'Ready' && <span className="tag new">{t('Sources.New')}</span>}
-                  <LeftOver item={item} names={names} />
+                  <RepeatPill item={item} names={names} stays={stays} />
                 </span>
-                <RepeatLine item={item} stays={stays} />
+                <RepeatLine item={item} />
               </span>
             </span>
           </td>
@@ -761,19 +807,25 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
             : item.gone ? <Pill kind="warn" testId="SourceItemGone">{t('Sources.Item.Gone')}</Pill>
               : <StateCell item={item} live={live[item.id]} toolsReady={toolsReady} />}</td>
           <td style={{ maxWidth: 260 }}><Voices items={[item]} /></td>
-          <td />
+          <td style={{ width: 84 }}>
+            <span className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+              <span className="row-bin"><Button kind="compact danger" icon="trash" title={t('Sources.Bulk.Remove')} onClick={() => setRemoving({ source, files: [item] })} testId="SourceItemRemove" /></span>
+              <button type="button" className={'btn compact icon row-more' + (menu?.id === item.id && menu.button ? ' on' : '')} title={t('Sources.Menu.More')} aria-label={t('Sources.Menu.More')}
+                aria-haspopup="menu" aria-expanded={menu?.id === item.id && menu.button !== null} data-testid="SourceItemMenu"
+                onClick={e => {
+                  const button = e.currentTarget;
+                  if (menu?.button === button) { setMenu(null); return; }
+                  const box = button.getBoundingClientRect();
+                  setMenu({ id: item.id, items: fileActions(item), place: { x: box.right, y: box.bottom + 4, align: 'right' }, button });
+                }}>
+                <Icon name="dots" size={16} />
+              </button>
+            </span>
+          </td>
         </tr>,
       );
     }
     if (windowed) rows.push(<tr key={source.id + '#below'} className="child window-spacer" aria-hidden="true"><td colSpan={6} style={{ height: below }} /></tr>);
-    if (chosen.length > 0) rows.push(
-      <tr key={source.id + '#bulk'} className="child bulk">
-        <td colSpan={6}>
-          <BulkBar projectId={projectId} source={source} files={chosen} onKeep={() => void keepItems(source)} onExclude={() => void excludeItems(source)}
-            onInclude={() => void includeItems(source)} onRemove={() => setRemoving({ source, files: chosen })} />
-        </td>
-      </tr>,
-    );
   }
 
   return (
@@ -834,6 +886,7 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
       )}
       {dialog}
       {confirmDialog}
+      {menu && <PointMenu place={menu.place} items={menu.items} onClose={closeMenu} keep={menu.button} testId="SourcePointMenu" />}
       {removing && (
         <RemoveItemsDialog projectId={projectId} source={removing.source} files={removing.files} onClose={() => setRemoving(null)}
           onDone={result => { setRemoving(null); if (result) { accept(result); onCountChanged(); } }} />

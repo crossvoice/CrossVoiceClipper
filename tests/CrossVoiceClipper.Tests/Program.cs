@@ -105,6 +105,10 @@ if (args.Length >= 4 && args[0] == "--live-voice-replay-export")return LiveVoice
 if (args.Length >= 4 && args[0] == "--live-voice-replay")return await LiveVoiceReplay.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : null);
 // M7.3 (D276): «--live-look data store questions.json evidence [only=id,id]» asks each question through the Engine with the real model (research/m73-lookups).
 if (args.Length >= 5 && args[0] == "--live-look") return await LiveLook.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
+// D297: «--live-memory data store conversations.json evidence [only=id,id]» has whole conversations with the real model (research/d297-memory).
+if (args.Length >= 5 && args[0] == "--live-memory") return await LiveMemory.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
+// D298: «--live-orders data store requests.json evidence [only=id,id] [dry]» asks orders about files through the Engine and compares their cards with the files they mean.
+if (args.Length >= 5 && args[0] == "--live-orders") return await LiveOrders.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
 if (args.Length >= 5 && args[0] == "--live-transcribe") return await LiveLook.TranscribeAsync(args[1], args[2], args[3], args[4..]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
@@ -153,6 +157,11 @@ AssistantTests.RegisterWeb(runner);
 // D283: beyond Clipper's wikis.
 BeyondTests.Register(runner);
 AssistantTests.RegisterBeyond(runner);
+// D297: the whole conversation, also when it searches.
+AssistantTests.RegisterMemory(runner);
+// D298: files taken out of a project, or excluded, by name or by a rule.
+AssistantFilesTests.Register(runner);
+AssistantFileWordsTests.Register(runner);
 AssistantLookTests.Register(runner);
 // D292: images with a question.
 AssistantImageTests.Register(runner);

@@ -11,8 +11,9 @@ JSON and CSV catalog for other applications.
 
 **Everything runs on your PC.** Audio, transcripts, voice profiles and clips never leave it. Clipper sends no error reports: besides
 downloading its models and tools at the first start and the links you add as sources, its network contacts are an anonymous check for a
-newer release on GitHub and, only when you ask the assistant for a template from a wiki and with the permission you choose, a few requests
-to Wikipedia or a wiki of wiki.gg that carry only the search's words or the page's title.
+newer release on GitHub and, only when you ask the assistant for a template or a question about voice lines and with the permission you
+choose, a few requests to wikis, and to Steam's guides and other pages if you let it, that carry only the search's words, taken from what
+you wrote in that conversation, and the pages' titles or addresses.
 «Informar en GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a
 GitHub issue yourself.
 

@@ -2538,12 +2538,8 @@
   <data name="Sources.Bulk.Selected.Few" xml:space="preserve"><value>تم تحديد {count}</value></data>
   <data name="Sources.Bulk.Selected.Many" xml:space="preserve"><value>تم تحديد {count}</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>تم تحديد {count}</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>العبارات: {phrases} · المقاطع: {clips} · المُركَّبة: {composed}</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>الإبقاء وعدم التنبيه مجددًا</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>استبعاد من المشروع…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>إعادة التضمين</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>إزالة من المشروع…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>استبعاد: يتوقف استخدامها ولا تُنسخ مجددًا إذا عادت إلى المجلد؛ وتُحفظ عباراتها ومقاطعها. إزالة: تحذفها من المشروع.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>استبعاد من المشروع</value></data>
   <data name="Sources.Exclude.Question.Zero" xml:space="preserve"><value>استبعاد {count} حلقة من المشروع؟</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>استبعاد {count} حلقة من المشروع؟</value></data>
@@ -2799,7 +2795,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>السؤال في كل مرة</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>تؤكد كل إجراء قبل تنفيذه</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>مراجعة تلقائية</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>ما يمكن التراجع عنه يُنفَّذ تلقائيًا؛ ويسألك عن الباقي</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>ما يمكن التراجع عنه يُنفَّذ تلقائيًا، إلا مع الملفات التي تسمّيها؛ ويسألك عن الباقي</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>ليس مع {model}: لا يصيب في الإجراءات بالقدر الكافي</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>ليس مع {model}: لا يُتاح إلا مع النماذج التي قِيست لهذا الغرض</value></data>
   <data name="Assistant.Card.Steps.Zero" xml:space="preserve"><value>{count} خطوة</value></data>
@@ -2828,6 +2824,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>هذه هي. لم أستمع إليها: القرار لك.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>هذا ما سيُحذف.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>هذا ما سيُحذف. أسألك عنه حتى مع «مراجعة تلقائية».</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>يمكنني فعل ذلك إذا طلبته مني: أعرض لك بطاقة أولًا لتؤكدها.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>إجراءاتي معطّلة، لذا أجيب فقط. يمكنك فعل ذلك في {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>مع {model} أجيب فقط: لا يصيب في الإجراءات بالقدر الكافي. يمكنك فعل ذلك في {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>لا يشرح الدليل ذلك.</value></data>
@@ -3585,6 +3582,66 @@
   <data name="Assistant.Do.ExcludeRepeats.Done.Many" xml:space="preserve"><value>استُبعد {count} ملفًا من المشروع: {names}. تبقى مقاطعها في المكتبة</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>استُبعد {count} ملف من المشروع: {names}. تبقى مقاطعها في المكتبة</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>لا يوجد ملف زائد: لا يكرّر أيٌّ منها غيره، أو أن التي تكرّر غيرها مستبعدة بالفعل.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>الملفات التي يبدأ اسمها بـ«{text}».</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>الملفات التي ينتهي اسمها بـ«{text}».</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>الملفات التي يحتوي اسمها على «{text}».</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>الملفات التي لا يبدأ اسمها بـ«{text}».</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>الملفات التي لا ينتهي اسمها بـ«{text}».</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>الملفات التي لا يحتوي اسمها على «{text}».</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}، {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Zero" xml:space="preserve"><value>إزالة {count} ملف من المشروع</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>إزالة ملف واحد من المشروع</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Two" xml:space="preserve"><value>إزالة ملفين ({count}) من المشروع</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Few" xml:space="preserve"><value>إزالة {count} ملفات من المشروع</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Many" xml:space="preserve"><value>إزالة {count} ملفًا من المشروع</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>إزالة {count} ملف من المشروع</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Zero" xml:space="preserve"><value>{count} ملف ليست لها نسخة أخرى تبقى: يُفقد ما يُقال فيها مع مقاطعها.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>ملف واحد ليست له نسخة أخرى تبقى: يُفقد ما يُقال فيه مع مقاطعه.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Two" xml:space="preserve"><value>ملفان ({count}) ليست لهما نسخة أخرى تبقى: يُفقد ما يُقال فيهما مع مقاطعهما.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Few" xml:space="preserve"><value>{count} ملفات ليست لها نسخة أخرى تبقى: يُفقد ما يُقال فيها مع مقاطعها.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Many" xml:space="preserve"><value>{count} ملفًا ليست لها نسخة أخرى تبقى: يُفقد ما يُقال فيها مع مقاطعها.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} ملف ليست لها نسخة أخرى تبقى: يُفقد ما يُقال فيها مع مقاطعها.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Zero" xml:space="preserve"><value>لا يُعرف إن كانت لـ{count} ملف نسخة أخرى: تعذّرت مقارنتها.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>لا يُعرف إن كانت لملف واحد نسخة أخرى: تعذّرت مقارنته.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Two" xml:space="preserve"><value>لا يُعرف إن كانت لملفين ({count}) نسخة أخرى: تعذّرت مقارنتهما.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Few" xml:space="preserve"><value>لا يُعرف إن كانت لـ{count} ملفات نسخة أخرى: تعذّرت مقارنتها.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Many" xml:space="preserve"><value>لا يُعرف إن كانت لـ{count} ملفًا نسخة أخرى: تعذّرت مقارنتها.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>لا يُعرف إن كانت لـ{count} ملف نسخة أخرى: تعذّرت مقارنتها.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>العبارات المُركَّبة التي تضم قطعًا منها، وستُفقد أيضًا: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>يبقى «{name}»، وفيه الكلام نفسه ({percent} %) · {clips}، {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>يبقى «{name}»، وهو يحتويه ({percent} %) · {clips}، {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>يبقى «{name}»، مطابق لكنه مستبعد · {clips}، {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>يُزال أيضًا «{name}»، نسخته الأخرى · {clips}، {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>لا نسخة أخرى له · {clips}، {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>لا يُعرف إن كانت له نسخة أخرى · {clips}، {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Zero" xml:space="preserve"><value>أُزيل {count} ملف من المشروع: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>أُزيل ملف واحد من المشروع: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Two" xml:space="preserve"><value>أُزيل ملفان ({count}) من المشروع: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Few" xml:space="preserve"><value>أُزيلت {count} ملفات من المشروع: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Many" xml:space="preserve"><value>أُزيل {count} ملفًا من المشروع: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>أُزيل {count} ملف من المشروع: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Zero" xml:space="preserve"><value>إعادة تضمين {count} ملف</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>إعادة تضمين ملف واحد</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Two" xml:space="preserve"><value>إعادة تضمين ملفين ({count})</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Few" xml:space="preserve"><value>إعادة تضمين {count} ملفات</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Many" xml:space="preserve"><value>إعادة تضمين {count} ملفًا</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>إعادة تضمين {count} ملف</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>يحضّرها Clipper إن كانت لا تزال بحاجة إلى ذلك، ويعتمد عليها من جديد عند الاستخراج.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Zero" xml:space="preserve"><value>أُعيد تضمين {count} ملف: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>أُعيد تضمين ملف واحد: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Two" xml:space="preserve"><value>أُعيد تضمين ملفين ({count}): {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Few" xml:space="preserve"><value>أُعيد تضمين {count} ملفات: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Many" xml:space="preserve"><value>أُعيد تضمين {count} ملفًا: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>أُعيد تضمين {count} ملف: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>إعادة التضمين</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>لا يوجد في هذا المشروع ملف يبدأ اسمه بـ«{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>لا يوجد في هذا المشروع ملف ينتهي اسمه بـ«{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>لا يوجد في هذا المشروع ملف يحتوي اسمه على «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>كل ملفات المشروع ينطبق عليها «{text}»: لا يوجد غيرها.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>هذه الملفات مستبعدة بالفعل.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>لا يوجد بين هذه الملفات ملف مستبعد.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>لست متأكدًا من الملفات التي تريد الاحتفاظ بها، لذلك لن ألمس أيًا منها. أخبرني بما تحتويه أسماؤها، أو كيف تبدأ أو تنتهي.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>لا يمكنني مقارنة الملفات بعد: لم يُفرَّغ نص أيٍّ منها.</value></data>
   <data name="Assistant.Repeats.NotCompared.Zero" xml:space="preserve"><value>لم أتمكن من مقارنة {count} ملف: لم يُفرَّغ شيء منها نصيًا بعد. ولا يُعثر كذلك على دبلجة أخرى للحلقة نفسها، لأنها تقول كلمات مختلفة.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>لم أتمكن من مقارنة ملف واحد: لم يُفرَّغ شيء منه نصيًا بعد. ولا يُعثر كذلك على دبلجة أخرى للحلقة نفسها، لأنها تقول كلمات مختلفة.</value></data>
@@ -3604,7 +3661,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>مطابق لـ«{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>ضمن «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>يتضمن «{name}»</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>هذا يبقى</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>زائد</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>يقول ما يقوله «{name}»، وذاك يبقى. استبعاده لا يحذف شيئًا.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>جارٍ مقارنة ما يُقال في الملفات…</value></data>
@@ -3628,7 +3684,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>تستمر المراجعة التلقائية للإنترنت لقالب واحد، حتى مسودته</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>الإنترنت معطّل، لذا لا يخرج أي شيء من جهازك. يمكنك لصق نص الصفحة، أو تغيير إذن الإنترنت من القائمة أدناه.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>يمكنني البحث عنه في مواقع الويكي التي يُسمح لـClipper بقراءتها.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>سأبحث عنه في مواقع الويكي. لا يخرج سوى كلمات البحث وأسماء الصفحات؛ لا شيء من مشاريعك.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>سأبحث عنه في مواقع الويكي. لا يخرج سوى كلمات البحث وأسماء الصفحات؛ لا شيء من مشاريعك، باستثناء ما تكتبه بنفسك.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>لم أجد صفحة فيها عباراتهم. يمكنك البحث عنها في متصفحك، أو لصق نص صفحة.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>تعذّر تحميل نموذج اللغة، لذا لم تُكتب المسودة.</value></data>
   <data name="Assistant.Web.Found.Zero" xml:space="preserve"><value>{count} صفحة</value></data>
@@ -3667,7 +3723,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>لا يسمح هذا الويكي لبرنامج بقراءته</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>من {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>هل أبحث في مواقع الويكي؟</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>لن يخرج من جهازك سوى كلمات البحث وأسماء الصفحات، مع اسم Clipper وصفحته العامة؛ لا شيء من مشاريعك أو جهازك.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>لن يخرج من جهازك سوى كلمات البحث، المأخوذة من رسائلك في هذه المحادثة، وأسماء الصفحات، مع اسم Clipper وصفحته العامة. لا شيء من مشاريعك أو جهازك، باستثناء ما تكتبه بنفسك.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>لم يخرج أي شيء. يمكنك لصق نص الصفحة.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>لم يكتب النموذج الفئات التي قرأها، لذا لا توجد مسودة. يمكنك الطلب مرة أخرى، أو لصق نص صفحة.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>قُرئت كاملة</value></data>
@@ -3778,7 +3834,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>تم البحث في الإنترنت</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>الطلبات: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>ليست في مواقع الويكي التي يمكنني قراءتها. هل أبحث في أدلة Steam وصفحات أخرى؟</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>لن يخرج من جهازك سوى كلمات البحث، إلى Steam، وعنوان كل صفحة تُقرأ، مع اسم Clipper. لا شيء من مشاريعك.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>لن يخرج من جهازك سوى كلمات البحث، إلى Steam، وعنوان كل صفحة تُقرأ، مع اسم Clipper. لا شيء من مشاريعك، باستثناء ما تكتبه بنفسك.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>لا، سألصق النص</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>البحث في صفحات أخرى</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>بلغ عدد طلباتي {count} دون أن أنتهي. هل أتابع؟</value></data>
@@ -3845,4 +3901,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>هذا النموذج لا يقرأ الصور. أزِلها لتسأل من دونها، أو غيّر النموذج في صفحة النماذج.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>قارئ الصور الخاص بهذا النموذج غير متوفر بعد. ينزّله Clipper مع النماذج: راجع صفحة النماذج.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>لم تعد إحدى الصور موجودة. الصقها مجددًا.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>الإبقاء على المحدد وعدم التنبيه مجددًا ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>استبعاد المحدد ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>إعادة تضمين المحدد ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>إزالة المحدد ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>إزالة المجلد بأكمله…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>يبقى</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>يحدد المربع الملفات الزائدة؛ ويبقى واحد من كلٍّ منها</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>إزالة المجلد «{name}» بأكمله؟</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>تُزال كل ملفاته ({files}) من المشروع، مع عباراتها ({phrases}) ومقاطعها ({clips}، المنشورة منها: {published}). لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>تُحذف أيضًا عباراته ({phrases}) ومقاطعه ({clips}، المنشورة منها: {published}). لا يمكن التراجع عن ذلك.</value></data>
 </root>

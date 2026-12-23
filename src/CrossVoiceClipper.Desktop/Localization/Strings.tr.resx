@@ -2262,12 +2262,8 @@ Klipleriniz.</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>Hariç tutuldu</value></data>
   <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} seçili</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} seçili</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} cümle · {clips} klip · {composed} birleştirilmiş</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Koru ve artık uyarma</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Projeden hariç tut…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Yeniden dahil et</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Projeden kaldır…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Hariç tut: artık kullanılmazlar ve klasöre geri gelirlerse yeniden kopyalanmazlar; cümleleri ve klipleri korunur. Kaldır: onları projeden siler.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Projeden hariç tut</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>{count} bölüm projeden hariç tutulsun mu?</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>{count} bölüm projeden hariç tutulsun mu?</value></data>
@@ -2471,7 +2467,7 @@ Klipleriniz.</value></data>
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Her seferinde sor</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Her işlemi yapılmadan önce siz onaylarsınız</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Otomatik inceleme</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Geri alınabilenler kendiliğinden yapılır; geri kalanı için sorar</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Geri alınabilenler kendiliğinden yapılır, adını verdiğiniz dosyalar hariç; geri kalanı için sorar</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>{model} ile olmaz: işlemlerde yeterince sık isabet etmiyor</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>{model} ile olmaz: yalnızca bunun için ölçülmüş modellerle sunulur</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 adım</value></data>
@@ -2496,6 +2492,7 @@ Klipleriniz.</value></data>
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>İşte bunlar. Onları dinlemedim: karar sizin.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Silinecek olanlar bunlar.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Silinecek olanlar bunlar. “Otomatik inceleme” açıkken de bunu sorarım.</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>İsterseniz bunu yapabilirim: önce onaylamanız için size bir kart gösteririm.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>İşlemlerim kapalı, bu yüzden yalnızca yanıt veriyorum. Bunu {page} sayfasında yapabilirsiniz.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>{model} ile yalnızca yanıt veriyorum: işlemlerde yeterince sık isabet etmiyor. Bunu {page} sayfasında yapabilirsiniz.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Kılavuz bunu açıklamıyor.</value></data>
@@ -3025,6 +3022,42 @@ Klipleriniz.</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>1 dosya projeden hariç tutuldu: {names}. Klipleri Kitaplık'ta kalır</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} dosya projeden hariç tutuldu: {names}. Klipleri Kitaplık'ta kalır</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Fazla dosya yok: hiçbiri bir başkasını tekrarlamıyor ya da tekrarlayanlar zaten hariç tutulmuş.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>“{text}” ile başlayanlar.</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>“{text}” ile bitenler.</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Adında “{text}” geçenler.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>“{text}” ile başlamayanlar.</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>“{text}” ile bitmeyenler.</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Adında “{text}” geçmeyenler.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>1 dosyayı projeden kaldır</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>{count} dosyayı projeden kaldır</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>1 dosyanın kalacak başka bir kopyası yok: içinde söylenenler klipleriyle birlikte kaybolur.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} dosyanın kalacak başka bir kopyası yok: içlerinde söylenenler klipleriyle birlikte kaybolur.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>1 dosyanın başka bir kopyası olup olmadığı bilinmiyor: karşılaştırılamadı.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>{count} dosyanın başka bir kopyası olup olmadığı bilinmiyor: karşılaştırılamadılar.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Parçalarını kullanan ve yine kaybolacak birleştirilmiş cümleler: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>“{name}” kalıyor, aynı şeyi söylüyor ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>“{name}” kalıyor, bunu içeriyor ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>“{name}” kalıyor, aynısı ama hariç tutulmuş · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>Diğer kopyası da kaldırılıyor: “{name}” · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Başka kopyası yok · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Başka kopyası var mı, bilinmiyor · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>1 dosya projeden kaldırıldı: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} dosya projeden kaldırıldı: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>1 dosyayı yeniden dahil et</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>{count} dosyayı yeniden dahil et</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper, hâlâ gerekiyorsa bunları hazırlar ve çıkarma sırasında yeniden hesaba katar.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>1 dosya yeniden dahil edildi: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} dosya yeniden dahil edildi: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Yeniden dahil et</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Bu projede “{text}” ile başlayan dosya yok.</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Bu projede “{text}” ile biten dosya yok.</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Bu projede adında “{text}” geçen dosya yok.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Projedeki dosyaların hepsi “{text}” dosyası: başka dosya yok.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Bu dosyalar zaten hariç tutulmuş.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Bu dosyaların hiçbiri hariç tutulmamış.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Hangi dosyaları tutmak istediğinizden emin değilim, bu yüzden hiçbirine dokunmuyorum. Adlarında ne olduğunu ya da nasıl başlayıp bittiğini söyleyin.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Dosyaları henüz karşılaştıramıyorum: hiçbirinin transkripsiyonu yapılmadı.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>1 dosyayı karşılaştıramadım: henüz hiçbir kısmının transkripsiyonu yapılmadı. Aynı bölümün başka bir dublajı da bulunmaz, çünkü başka kelimeler söyler.</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>{count} dosyayı karşılaştıramadım: bunların henüz hiçbir kısmının transkripsiyonu yapılmadı. Aynı bölümün başka bir dublajı da bulunmaz, çünkü başka kelimeler söyler.</value></data>
@@ -3036,7 +3069,6 @@ Klipleriniz.</value></data>
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>“{name}” ile aynı · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>“{name}” içinde · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>“{name}” içeriyor</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>bu kalır</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Fazla</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>“{name}” dosyasının söylediklerini söylüyor ve o dosya kalıyor. Hariç tutmak hiçbir şeyi silmez.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Dosyalarda söylenenler karşılaştırılıyor…</value></data>
@@ -3060,7 +3092,7 @@ Klipleriniz.</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>İnternetin otomatik incelemesi tek bir şablon boyunca, taslağı hazır olana kadar sürer</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>İnternet kapalı, bu yüzden bilgisayarınızdan hiçbir şey çıkmaz. Sayfanın metnini yapıştırabilir veya aşağıdaki menüden internet iznini değiştirebilirsiniz.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Clipper'ın okuyabileceği wikilerde bunu arayabilirim.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Bunu wikilerde arayacağım. Yalnızca aramaların kelimeleri ve sayfaların adları dışarı çıkar; projelerinizden hiçbir şey çıkmaz.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Bunu wikilerde arayacağım. Yalnızca aramaların kelimeleri ve sayfaların adları dışarı çıkar; kendi yazdıklarınız dışında projelerinizden hiçbir şey çıkmaz.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Onların cümlelerinin olduğu bir sayfa bulamadım. Böyle bir sayfayı tarayıcınızda arayabilir veya bir sayfanın metnini yapıştırabilirsiniz.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Dil modeli yüklenemedi, bu yüzden taslak yazılmadı.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 sayfa</value></data>
@@ -3095,7 +3127,7 @@ Klipleriniz.</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Bu wiki, bir programın okumasına izin vermiyor</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Kaynak: {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Wikilerde arama yapayım mı?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Bilgisayarınızdan yalnızca aramaların kelimeleri ve sayfaların adları, Clipper'ın adı ve herkese açık sayfasıyla birlikte çıkar; projelerinizden veya bilgisayarınızdan hiçbir şey çıkmaz.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Bilgisayarınızdan yalnızca sayfaların adları ve bu konuşmadaki mesajlarınızdan oluşturulan arama kelimeleri, Clipper'ın adı ve herkese açık sayfasıyla birlikte çıkar. Kendi yazdıklarınız dışında projelerinizden veya bilgisayarınızdan hiçbir şey çıkmaz.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Hiçbir şey dışarı çıkmadı. Sayfanın metnini yapıştırabilirsiniz.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Model okuduğu kategorileri yazmadı, bu yüzden taslak yok. Yeniden isteyebilir veya bir sayfanın metnini yapıştırabilirsiniz.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>tamamı okundu</value></data>
@@ -3178,7 +3210,7 @@ Klipleriniz.</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>İnternette arama yapıldı</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} istek</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Okuyabildiğim wikilerde yoklar. Steam rehberlerinde ve başka sayfalarda arama yapayım mı?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Bilgisayarınızdan yalnızca Steam'e gidecek arama kelimeleri ve okunan her sayfanın adresi, Clipper'ın adıyla birlikte çıkar. Projelerinizden hiçbir şey çıkmaz.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Bilgisayarınızdan yalnızca Steam'e gidecek arama kelimeleri ve okunan her sayfanın adresi, Clipper'ın adıyla birlikte çıkar. Kendi yazdıklarınız dışında projelerinizden hiçbir şey çıkmaz.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Hayır, metni yapıştıracağım</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Başka sayfalarda ara</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>{count} istek yaptım ama bitiremedim. Devam edeyim mi?</value></data>
@@ -3237,4 +3269,14 @@ Klipleriniz.</value></data>
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Bu model görüntü okumaz. Görüntüsüz sormak için görüntüleri kaldırın veya Modeller'den modeli değiştirin.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Bu modelin görüntü okuyucusu eksik. Clipper onu modellerle birlikte indirir: Modeller'e bakın.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Görüntülerden biri artık yok. Yeniden yapıştırın.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Seçilenleri koru ve artık uyarma ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Seçilenleri hariç tut ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Seçilenleri yeniden dahil et ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Seçilenleri kaldır ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Tüm klasörü kaldır…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Kalır</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Kutu fazla olanları seçer; her birinden biri kalır</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Tüm “{name}” klasörü kaldırılsın mı?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Klasörün tüm dosyaları ({files}), cümleleri ({phrases}) ve klipleriyle ({clips}, yayımlanmış: {published}) birlikte projeden kaldırılır. Bu işlem geri alınamaz.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Cümleleri ({phrases}) ve klipleri ({clips}, yayımlanmış: {published}) de silinir. Bu işlem geri alınamaz.</value></data>
 </root>

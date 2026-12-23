@@ -1,4 +1,4 @@
-El asistente es un panel a la derecha de cualquier página. Le preguntas cómo se usa Clipper o cómo van tus proyectos, o le pides que haga algo, con tus palabras. Usa el mismo modelo de lenguaje que la extracción, en tu equipo: no envía nada a internet.
+El asistente es un panel a la derecha de cualquier página. Le preguntas cómo se usa Clipper o cómo van tus proyectos, o le pides que haga algo, con tus palabras. Usa el mismo modelo de lenguaje que la extracción, en tu equipo, y solo sale a internet para [buscar en wikis y páginas](El-asistente#una-plantilla-desde-una-wiki), con el permiso que elijas.
 
 ## Abrirlo
 
@@ -6,6 +6,7 @@ El asistente es un panel a la derecha de cualquier página. Le preguntas cómo s
 - Arrastra su borde izquierdo para cambiar el ancho; Clipper lo recuerda. Con doble clic en el borde vuelve al normal. En una ventana estrecha se abre encima de la página.
 - La etiqueta junto a su nombre dice sobre qué responde y actúa: el proyecto abierto, o **Todo Clipper**.
 - La conversación sigue contigo de una página a otra. **+** empieza otra, y al cerrar Clipper no se guarda ninguna.
+- Recuerda toda la conversación hasta entonces, también si cambias de proyecto: sabe de cuál era cada respuesta, y lo que haga lo hace en el que tienes abierto.
 
 ## Preguntarle
 
@@ -16,7 +17,7 @@ Pregúntale como en un chat, sobre cómo se usa Clipper o sobre tus proyectos:
 - «¿Qué le falta a Mando?»
 - «¿Por qué hay tantos dudosos?»
 
-Sigue el hilo, así que puedes preguntarle después «¿y si no me deja?». Con Qwen4-35B-A3B te contesta en el idioma en que le escribes, cualquiera de los 30 que tiene Clipper, aunque Clipper esté en otro; los botones los nombra como los ves en la pantalla. Si le pides un idioma («contéstame en francés»), sigue en él hasta que le pidas otro. En todos acierta con lo que le pides casi tanto como en español e inglés.
+Sigue el hilo, así que puedes preguntarle después «¿y si no me deja?» o volver a algo que le preguntaste al principio. En una conversación muy larga deja fuera lo más antiguo, antes si tu tarjeta gráfica tiene poca memoria. Qwen 3.5 4B, al responderte, solo tiene en cuenta tus últimas preguntas. Con Qwen4-35B-A3B te contesta en el idioma en que le escribes, cualquiera de los 30 que tiene Clipper, aunque Clipper esté en otro; los botones los nombra como los ves en la pantalla. Si le pides un idioma («contéstame en francés»), sigue en él hasta que le pidas otro. En todos acierta con lo que le pides casi tanto como en español e inglés.
 
 Qwen 3.5 4B solo contesta en español e inglés. Si le escribes en otro idioma, o se lo pides, te contesta en inglés y te lo dice; los botones, las tarjetas y los demás textos de Clipper siguen en el idioma de tu pantalla. Otro modelo que importes contesta en español, en inglés, en el idioma que hayas elegido para Clipper y en cualquiera que le pidas.
 
@@ -84,9 +85,11 @@ Pídele la plantilla de un personaje o de un juego: «hazme una plantilla con la
 2. Luego busca y lee solo. Cada petición sale en una lista con una marca de adónde ha ido (**Wiki**, **Steam** o **Web**), sus palabras o su título y lo que ha devuelto, con una fila más mientras piensa o escribe. **Parar** lo detiene, y no hace borrador.
 3. Sale el borrador de siempre, encima de la lista, y lo revisas y lo creas como el de una lista. Al pie dice de qué páginas viene, con su sitio y su licencia. Las frases del juego no se copian: los ejemplos se escriben nuevos.
 
+No hace falta que repitas de qué juego hablas: para buscar lee lo que has escrito en la conversación y lo que encontraron sus búsquedas anteriores. Si con eso no sabe qué juego o qué personaje es, te lo pregunta antes de buscar, y sigue cuando se lo dices, sin volver a pedirte permiso.
+
 Si las wikis no tienen sus frases, la lista se para con una pregunta: **Buscar en otras páginas** busca en las guías de Steam del juego y en las páginas que nombran las wikis, y **No, pegaré el texto** acaba ahí. Lo pregunta siempre, también en **Revisión automática**.
 
-Lee cualquier wiki, también una que no conoce, si sus normas dejan que un programa la lea, y de cualquier otra página mira antes su robots.txt. Nunca lee Fandom, Reddit ni 101soundboards, cuyas normas no lo permiten, ni las páginas de un buscador. No necesita claves ni cuentas, y no cuesta nada. Cada petición lleva solo las palabras de la búsqueda, el título o la dirección de la página, y el nombre de Clipper con su página; nunca nada de tus proyectos.
+Lee cualquier wiki, también una que no conoce, si sus normas dejan que un programa la lea, y de cualquier otra página mira antes su robots.txt. Nunca lee Fandom, Reddit ni 101soundboards, cuyas normas no lo permiten, ni las páginas de un buscador. No necesita claves ni cuentas, y no cuesta nada. Cada petición lleva solo las palabras de la búsqueda, que saca de tus mensajes en esa conversación y de las páginas que lee, el título o la dirección de la página, y el nombre de Clipper con su página. No lleva nada de tus proyectos, salvo lo que escribas tú: al buscar no lee lo que te ha contado de ellos, ni un texto que hayas pegado.
 
 Hace 30 peticiones como mucho antes de preguntarte si sigue: **Sigue, 30 más**, o **Escribe con lo leído**. Ese número se cambia en la página **Modelos**, en **Peticiones a internet**: 30, 50, 100, 200 o **Sin límite**. Sin límite no repite una búsqueda y para cuando busca casi lo mismo una y otra vez; **Parar** lo detiene siempre. Leer otra parte de una página que ya ha leído no cuenta.
 
@@ -104,6 +107,21 @@ Pregúntale «mírame las fuentes y dime cuáles están repetidas» o «¿tengo 
 - **Deshacer** los vuelve a incluir. Excluir no borra nada: sus clips se quedan en la Biblioteca.
 - Te dice también lo que no ha podido comparar: los archivos que aún no tienen nada transcrito. Otro doblaje del mismo capítulo no lo encuentra, porque dice otras palabras.
 
+## Quitar o excluir archivos
+
+Pídele que quite del proyecto uno o varios archivos de tus fuentes, por su nombre o con una regla: «borra las fuentes que empiecen por TMP, con sus clips», «quita los que acaben en 720p», «excluye los que lleven tráiler en el nombre». Clipper busca los archivos en todas las fuentes del proyecto; el modelo solo escribe la regla.
+
+- **Quitar** borra su copia de audio, sus frases y sus clips, también los publicados, y no se puede deshacer. Siempre sale una tarjeta roja que espera a que la pulses, también en **Revisión automática**. Tus archivos originales no se tocan, y un archivo quitado no vuelve a entrar mientras siga en la carpeta vigilada.
+- La tarjeta dice cuántos clips se pierden y cuántos están publicados, en total y de cada archivo, y en qué carpeta está cada uno si puede haber dudas. Quita la marca de los que quieras conservar y pulsa **Quitar**.
+- También dice si lo mismo se queda en otro archivo del proyecto, y en cuál, o si no hay otra copia y se pierde con sus clips. Si no se ha podido comparar, porque aún no está transcrito o casi no se habla en él, o si quedan otros por transcribir, dice que no se sabe.
+- **Excluir** no borra nada: sus frases y sus clips se quedan, y se puede deshacer. Su tarjeta también espera a que la pulses, aunque esté en **Revisión automática**, para que veas qué archivos coge. Para volver a contar con ellos, pídele que los incluya de nuevo o pulsa **Deshacer**.
+- Si le dices cuáles se quedan («quédate solo con los de Faro y borra el resto»), coge todos los demás, y nunca uno que lo lleve. Si no está seguro de cuáles quieres conservar, no toca ninguno y te pregunta qué llevan en el nombre.
+- Después de una pregunta sobre unos archivos («¿cuáles acaban en TMP?»), «exclúyelos» o «bórralos» son esos mismos.
+- Los que empiezan por unas palabras no son los que acaban en ellas. El final se mira sin la extensión, salvo que la digas («los que acaben en .mp4»). Si la regla empieza o acaba con un signo, como `[TMP]`, solo coge los nombres que lo tienen tal cual.
+- Si ningún archivo cumple la regla, te lo dice y no quita otros en su lugar. Si solo preguntas qué pasaría al quitarlos, te contesta y no quita nada.
+
+A mano se hace en **Fuentes**, archivo por archivo o con los que marques: consulta [Tu primer proyecto](Tu-primer-proyecto#archivos-que-salen-de-una-carpeta-vigilada).
+
 ## Qué puede hacer sin preguntarte
 
 El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clipper**:
@@ -112,9 +130,9 @@ El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clip
 | --- | --- |
 | **Desactivado** | Solo responde |
 | **Preguntar cada vez** | Confirmas cada acción antes de que se haga. Es la opción inicial |
-| **Revisión automática** | Lo que se puede deshacer va solo; el resto te lo pregunta |
+| **Revisión automática** | Lo que se puede deshacer va solo, menos excluir archivos por su nombre o volver a incluirlos; el resto te lo pregunta |
 
-Si pegas un texto con lo que le pides, te pregunta siempre, aunque esté en **Revisión automática**: lo que diga ese texto no lo has escrito tú. También te pregunta antes si le escribes en francés, neerlandés, polaco, checo, eslovaco, finés, griego o árabe: en esos idiomas hace algo distinto de lo que le pides más a menudo que en español o, si la categoría que nombras no existe, toma otra por ella.
+Si pegas un texto con lo que le pides, te pregunta siempre, aunque esté en **Revisión automática**: lo que diga ese texto no lo has escrito tú. Lo mismo en las primeras preguntas después de cambiar de proyecto en la misma conversación: la tarjeta te enseña qué haría, en el que tienes abierto. También te pregunta antes si le escribes en francés, neerlandés, polaco, checo, eslovaco, finés, griego, árabe o tailandés: en esos idiomas hace algo distinto de lo que le pides más a menudo que en español o, si la categoría que nombras no existe, toma otra por ella.
 
 Debajo, en el mismo menú, está **Internet, para buscar en wikis y páginas**, que se elige aparte:
 
@@ -122,7 +140,7 @@ Debajo, en el mismo menú, está **Internet, para buscar en wikis y páginas**, 
 | --- | --- |
 | **Desactivado** | Nada sale de tu equipo: para una plantilla, pegas el texto |
 | **Preguntar cada vez** | Te pregunta una vez antes de buscar. Es la opción inicial |
-| **Revisión automática** | Busca sin preguntar, con las reglas de Clipper, y acaba con el borrador: la siguiente plantilla vuelve a preguntar. Antes de ir más allá de las wikis, o de pasar del límite de peticiones, pregunta igual. Mientras dura, una etiqueta azul lo dice junto al botón de la mano |
+| **Revisión automática** | Busca sin preguntar, con las reglas de Clipper, y acaba con el borrador, o cuando te pregunta de qué juego hablas: la siguiente plantilla vuelve a preguntar. Antes de ir más allá de las wikis, o de pasar del límite de peticiones, pregunta igual. Mientras dura, una etiqueta azul lo dice junto al botón de la mano |
 
 Depende también del modelo de lenguaje que uses:
 

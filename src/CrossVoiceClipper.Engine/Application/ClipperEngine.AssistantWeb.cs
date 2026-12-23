@@ -26,9 +26,12 @@ public sealed partial class ClipperEngine
     /// <summary>One template's searches and readings: the message they come from, its requests in order, and what Clipper's rules count.</summary>
     sealed class WebWork(Guid id, Guid conversation, AssistantAsked turn, bool auto, int allowed, CancellationToken closing)
     {
+        /// <summary>What <see cref="Waiting"/> waits for.</summary>
+        public const string Widen = "widen", More = "more", Reply = "reply";
         public readonly Guid Id = id;
         public readonly Guid Conversation = conversation;
-        public readonly AssistantAsked Turn = turn;
+        /// <summary>The question whose answer shows it: my reply to what it asked takes it over (D297).</summary>
+        public AssistantAsked Turn = turn;
         /// <summary>What «Parar», the internet switched off or the conversation forgotten cancels.</summary>
         public readonly CancellationTokenSource Stop = CancellationTokenSource.CreateLinkedTokenSource(closing);
         public readonly List<WebRequest> Requests = [];
@@ -49,7 +52,8 @@ public sealed partial class ClipperEngine
         public int Level = 1;
         /// <summary>D283: the requests it may make before it asks whether to go on; 0, no limit.</summary>
         public int Allowed = allowed;
-        /// <summary>D283 (233 A): it waits for my press to go beyond the wikis («widen») or to go on after the limit («more»); the loop is not running meanwhile.</summary>
+        /// <summary>D283 (233 A): it waits for my press to go beyond the wikis («widen») or to go on after the limit («more»), or for my next message, which answers what it asked
+        /// («reply», D297); the loop is not running meanwhile.</summary>
         public string? Waiting;
         /// <summary>D283: what the loop keeps while it waits for my press, to go on from there.</summary>
         public WebLoop? Loop;
@@ -147,7 +151,8 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>«Revisión automática» is for one template: once its searches end, with a draft or without one, the next one asks again. While one waits for my press, another template
-    /// asks too (<see cref="WebAsync"/>).</summary>
+    /// asks too (<see cref="WebAsync"/>). One that asked me which game it is has ended for this: it goes on with my reply all the same (D297), and nothing on the screen would say that it
+    /// still lasts.</summary>
     void EndAutomatic(WebWork work)
     {
         if (!work.Auto || _app.Get(InternetKey) != AssistantModes.Auto) return;
@@ -173,7 +178,7 @@ public sealed partial class ClipperEngine
         }
         bool auto;
         // One template at a time in «Revisión automática»: while another waits for my press, this one asks.
-        lock (_assistantSync) auto = AssistantInternetNow(ability) == AssistantModes.Auto && !_webs.Values.Any(w => w.Auto && !w.Ended);
+        lock (_assistantSync) auto = AssistantInternetNow(ability) == AssistantModes.Auto && !_webs.Values.Any(w => w.Auto && w is { Ended: false, Waiting: not WebWork.Reply });
         var work = new WebWork(Guid.NewGuid(), talk.Id, turn, auto, WebRequestsLimit(), _assistantStop.Token);
         var named = WikiAddresses.In(turn.Question, _wikis, anyWikiGg: AnyWikiGg);
         if (named is { Site: null } address && (WebSources.Never(address.Host) is not null || !AnyWiki))
@@ -242,7 +247,7 @@ public sealed partial class ClipperEngine
             await AsQuestionAsync(async () =>
             {
                 WebLoop loop;
-                lock (_assistantSync) loop = work.Loop ??= new WebLoop(WebTools.Start(work.Turn.Question, work.Turn.Language, _wikis, AnyWiki));
+                lock (_assistantSync) loop = work.Loop ??= new WebLoop(WebTools.Start(work.Turn.Question, work.Turn.Language, _wikis, AnyWiki, BeforeSearch(work)));
                 var messages = loop.Messages;
                 WebResult? result = null;
                 for (; ; loop.Steps++)
@@ -253,7 +258,7 @@ public sealed partial class ClipperEngine
                     // The limit reached: it asks whether to go on, in every mode (233 A).
                     if (!loop.Enough && !loop.Plain && allowed > 0 && sent >= allowed)
                     {
-                        lock (_assistantSync) (work.Waiting, work.Looping, work.Thinking) = ("more", false, false);
+                        lock (_assistantSync) (work.Waiting, work.Looping, work.Thinking) = (WebWork.More, false, false);
                         waits = true;
                         return;
                     }
@@ -283,7 +288,17 @@ public sealed partial class ClipperEngine
                             loop.WidenAsked = true;
                             loop.Pending = result;
                             messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = answer.Content });
-                            lock (_assistantSync) (work.Waiting, work.Looping, work.Thinking) = ("widen", false, false);
+                            lock (_assistantSync) (work.Waiting, work.Looping, work.Thinking) = (WebWork.Widen, false, false);
+                            waits = true;
+                            return;
+                        }
+                        // D297: nothing says which game it is: it asks me, and my next message goes on from here.
+                        if (result is { Ask: { } question })
+                        {
+                            messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = answer.Content });
+                            Append(work, [new(new AssistantBlockDto(Lines: RichLines.Of(question)))], "asked them which game or character they mean, to go on with the search", $"asked them: «{question}»");
+                            EndAutomatic(work);
+                            lock (_assistantSync) (work.Waiting, work.Looping, work.Thinking) = (WebWork.Reply, false, false);
                             waits = true;
                             return;
                         }
@@ -362,6 +377,24 @@ public sealed partial class ClipperEngine
             RaiseAssistant(work.Conversation);
             LetQuestionLlmGo();
         }
+    }
+
+    /// <summary>D297: what the search is told of the conversation before its message: what I wrote and how the earlier searches ended, never what was answered about Clipper or my projects.
+    /// Called inside _assistantSync.</summary>
+    string? BeforeSearch(WebWork work)
+    {
+        if (!_talks.TryGetValue(work.Conversation, out var talk)) return null;
+        var room = _assistant.Context > 0 ? Math.Max(12_000, (_assistant.Context - WebTools.StepTokens - 1024) * 3) : int.MaxValue;
+        // On the smallest cards a page hardly fits by itself: a tenth, the last messages.
+        return AssistantMemory.ForSearch([.. talk.Turns.TakeWhile(t => t != work.Turn).Select(t => new AssistantSearched(WrittenLater(t), t.Searched)).Where(t => t.Question.Length > 0)],
+            room <= 12_000 ? room / 10 : Math.Min(AssistantMemory.Search, room / 5));
+    }
+
+    /// <summary>What the last search of a conversation was told before it looked anything up, for the measurement.</summary>
+    internal string? WebTold(Guid conversation)
+    {
+        lock (_assistantSync)
+            return _webs.Values.Where(w => w.Conversation == conversation && w.Loop is not null).Select(w => ToolConversation.Text(w.Loop!.Messages[1]["content"])).LastOrDefault();
     }
 
     /// <summary>One step of the model, with what it read first left out when the conversation outgrows the context, and again if llama-server says it still does not fit.</summary>
@@ -639,7 +672,7 @@ public sealed partial class ClipperEngine
     /// <summary>D283: a game's wikis and its Steam application, as Wikidata names them (two requests: the search, and the item's statements).</summary>
     async Task<string> WikisToolAsync(WebWork work, string game, CancellationToken token)
     {
-        if (game.Length == 0) return "Name the game.";
+        if (WebTools.IsNoGame(game)) return WebTools.NoGameText;
         if (game.Length > WebTools.WordsMaxChars) return $"Name the game in fewer words: at most {WebTools.WordsMaxChars} characters.";
         if (RefusedBefore(work, AssistantWebKinds.Card, _wikidataApi.Authority, game, AssistantWebSources.Wiki) is { } no) return no;
         var request = Listed(work, new WebRequest(AssistantWebKinds.Card, null, _wikidataApi.Authority, game));
@@ -678,7 +711,7 @@ public sealed partial class ClipperEngine
     /// <summary>D283, beyond the wikis: a game's guides on Steam's Community, by its store's search when Wikidata did not give its application.</summary>
     async Task<string> SteamToolAsync(WebWork work, string game, string words, CancellationToken token)
     {
-        if (game.Length == 0) return "Name the game.";
+        if (WebTools.IsNoGame(game)) return WebTools.NoGameText;
         if (words.Length == 0) return "Write some words to search.";
         if (game.Length > WebTools.WordsMaxChars || words.Length > WebTools.WordsMaxChars) return $"Use fewer words: at most {WebTools.WordsMaxChars} characters each.";
         (string Id, string Name) app;
@@ -908,7 +941,7 @@ public sealed partial class ClipperEngine
             lock (_assistantSync) sources = SourcesOf(work, result.Pages);
             var answered = new List<AssistantPiece> { new(new AssistantBlockDto(Lines: RichLines.Of(said))) };
             if (sources.Count > 0) answered.Add(new(new AssistantBlockDto(Sources: sources)));
-            Append(work, answered, $"answered the question from what it read, with {sources.Count} pages");
+            Append(work, answered, $"answered the question from what it read, with {sources.Count} pages", $"answered from what it read: «{said}»" + From(sources.Select(p => (p.Title, p.Wiki, p.Address))));
             return;
         }
         if (result is not { Categories.Count: > 0 })
@@ -961,7 +994,7 @@ public sealed partial class ClipperEngine
                 using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
                 var (blocks, told) = await DraftOfAsync(work.Turn, items, false, source.Length > 0 ? source : work.Turn.Question, pages, result.Name, token).ConfigureAwait(false);
                 // 221 A: the draft first, and the list of requests under it.
-                Append(work, blocks, told, beforeList: true);
+                Append(work, blocks, told, told + From(pages.Select(p => (p.Title, p.Wiki, p.Address))), beforeList: true);
             }
             finally { ReleaseForDraft(); }
         }
@@ -970,6 +1003,10 @@ public sealed partial class ClipperEngine
             lock (_assistantSync) work.Writing = false;
         }
     }
+
+    /// <summary>The pages a search ended with, as the conversation is told of them (D297).</summary>
+    static string From(IEnumerable<(string Title, string Wiki, string Address)> pages) =>
+        pages.Take(6).Select(p => $"«{p.Title}» ({p.Wiki}, {p.Address})").ToList() is { Count: > 0 } named ? ", from " + string.Join("; ", named) : "";
 
     /// <summary>Whether this template found a wiki it can read on that host (then its lines are not «elsewhere»).</summary>
     bool Readable(WebWork work, string host)
@@ -993,9 +1030,22 @@ public sealed partial class ClipperEngine
         ? new DraftPage(r.Page!.Title, r.Address ?? site.PageAddress(r.Page.Title), site.Name, Licence(r), r.Page.LicenceAddress ?? site.LicenceAddress)
         : new DraftPage(r.Page!.Title, r.Address ?? r.Words, r.Source == AssistantWebSources.Steam ? "Steam" : r.Host, "", null);
 
-    /// <summary>236 B: the pages a question's answer names, only those Clipper's own requests read or found; the pages it read when it names none of them. Called inside
-    /// _assistantSync.</summary>
-    static List<AssistantDraftPageDto> SourcesOf(WebWork work, IReadOnlyList<string> named)
+    /// <summary>236 B: the pages a question's answer names, only those Clipper's own requests read or found, for it or for an earlier search of the conversation (D297); the pages it read
+    /// when it names none of them. Called inside _assistantSync.</summary>
+    List<AssistantDraftPageDto> SourcesOf(WebWork work, IReadOnlyList<string> named)
+    {
+        var known = KnownPages(work);
+        var before = _webs.Values.Where(w => w != work && w.Conversation == work.Conversation).SelectMany(KnownPages).ToList();
+        static string Title(string name) => name.Contains(": ", StringComparison.Ordinal) ? name[(name.IndexOf(": ", StringComparison.Ordinal) + 2)..].Trim() : name.Trim();
+        var chosen = named.Select(Title).Select(t => known.Concat(before).FirstOrDefault(k => string.Equals(k.Title, t, StringComparison.OrdinalIgnoreCase))).OfType<AssistantDraftPageDto>()
+            .DistinctBy(k => k.Address).Take(10).ToList();
+        if (chosen.Count == 0) chosen = [.. known.Where(k => work.Requests.Any(r => r.Kind == AssistantWebKinds.Page && r.Page?.Title == k.Title)).DistinctBy(k => k.Address).Take(10)];
+        // The clients open only https addresses.
+        return chosen;
+    }
+
+    /// <summary>The pages a search's requests read or found. Called inside _assistantSync.</summary>
+    static List<AssistantDraftPageDto> KnownPages(WebWork work)
     {
         var known = new List<AssistantDraftPageDto>();
         foreach (var r in work.Requests.Where(r => r.State == AssistantWebState.Read))
@@ -1008,12 +1058,7 @@ public sealed partial class ClipperEngine
             else if (r.Kind == AssistantWebKinds.Search && r.Site is { } site)
                 known.AddRange((r.Hits ?? []).Select(h => new AssistantDraftPageDto(h.Title, site.PageAddress(h.Title), site.Name, site.Licence, site.LicenceAddress)));
         }
-        static string Title(string name) => name.Contains(": ", StringComparison.Ordinal) ? name[(name.IndexOf(": ", StringComparison.Ordinal) + 2)..].Trim() : name.Trim();
-        var chosen = named.Select(Title).Select(t => known.FirstOrDefault(k => string.Equals(k.Title, t, StringComparison.OrdinalIgnoreCase))).OfType<AssistantDraftPageDto>()
-            .DistinctBy(k => k.Address).Take(10).ToList();
-        if (chosen.Count == 0) chosen = [.. known.Where(k => work.Requests.Any(r => r.Kind == AssistantWebKinds.Page && r.Page?.Title == k.Title)).DistinctBy(k => k.Address).Take(10)];
-        // The clients open only https addresses.
-        return chosen;
+        return known;
     }
 
     /// <summary>«Buscar en el navegador»: a search engine's page with the words the model gave for my own search, or its first search's; my browser opens it, never Clipper.</summary>
@@ -1024,14 +1069,17 @@ public sealed partial class ClipperEngine
         return words is { Length: > 0 } w ? BrowserSearch + Uri.EscapeDataString(w) : null;
     }
 
-    /// <summary>What ends the template's searches in the answer: the draft, above the list of requests (221 A), or why there is none, under it.</summary>
-    void Append(WebWork work, List<AssistantPiece> pieces, string told, bool beforeList = false)
+    /// <summary>What ends the template's searches in the answer: the draft, above the list of requests (221 A), or why there is none, under it. <paramref name="told"/> is how the first
+    /// request, which chooses the actions, is told of it: in Clipper's words, never a page's. <paramref name="searched"/>, with what was found, is for the answer to a later question and for
+    /// a later search (D297); empty when there was no search.</summary>
+    void Append(WebWork work, List<AssistantPiece> pieces, string told, string? searched = null, bool beforeList = false)
     {
         lock (_assistantSync)
         {
             var at = beforeList ? work.Turn.Blocks.FindIndex(b => b.Web == work.Id) : -1;
             work.Turn.Blocks = at < 0 ? [.. work.Turn.Blocks, .. pieces] : [.. work.Turn.Blocks.Take(at), .. pieces, .. work.Turn.Blocks.Skip(at)];
             if (told.Length > 0) work.Turn.Told = work.Turn.Told.Length > 0 ? work.Turn.Told + "; then " + told : told;
+            if ((searched ?? told).Length > 0) work.Turn.Searched = searched ?? told;
         }
         RaiseAssistant(work.Conversation);
     }
@@ -1069,8 +1117,42 @@ public sealed partial class ClipperEngine
             if (work.Approved || work.Ended) throw new ClipperException(ErrorCodes.AssistantGone, "the wiki requests were already answered");
             work.Ended = true;
         }
-        Append(work, [Say(Tx("Assistant.Web.Skipped")), new(new AssistantBlockDto(Paste: true))], "did not search, as they asked; they can paste the text");
+        Append(work, [Say(Tx("Assistant.Web.Skipped")), new(new AssistantBlockDto(Paste: true))], "did not search, as they asked; they can paste the text", searched: "");
         return Changed(conversation);
+    }
+
+    /// <summary>D297: whether my message goes on with the search made for the one before it. A request of its own, under the question's turn, which the caller holds.</summary>
+    async Task<bool> GoesOnAsync(AssistantAsked before, AssistantAsked turn, CancellationToken token)
+    {
+        string went;
+        lock (_assistantSync) went = before.Searched ?? "";
+        return AssistantMemory.GoesOn((await _assistant.FillAsync(AssistantMemory.GoesOnForm(WrittenLater(before), went, turn.Question), token).ConfigureAwait(false)).Content);
+    }
+
+    /// <summary>D297: my answer to what the search asked me: it goes on from where it was, with the same permission and requests, and shows in my message's answer. False when it does not
+    /// wait any more (the internet switched off meanwhile).</summary>
+    bool ReplyWeb(AssistantAsked turn, WebWork work)
+    {
+        lock (_assistantSync)
+        {
+            if (work.Waiting != WebWork.Reply || work.Ended || work.Loop is null) return false;
+            work.Waiting = null;
+            work.Turn.Blocks = [.. work.Turn.Blocks.Where(b => b.Web != work.Id)];
+            work.Turn = turn;
+            work.Named ??= WikiAddresses.In(turn.Question, _wikis, anyWikiGg: AnyWikiGg)?.Site;
+            work.Loop.Messages.Add(ToolConversation.Now(turn.Question));
+            (work.Loop.Plain, work.Loop.Enough, work.Loop.Idle, work.Loop.Circled, work.Loop.Steps) = (false, false, 0, 0, 0);
+        }
+        Finish(turn, [WebPiece(work)], "went on with the search");
+        StartWebLoop(work);
+        return true;
+    }
+
+    /// <summary>D297: a search that asked me something ends when my next message is about something else.</summary>
+    void LeaveUnanswered(WebWork work, AssistantAsked turn)
+    {
+        lock (_assistantSync) if (work.Turn == turn || work.Waiting != WebWork.Reply || turn.State != AssistantTurnState.Done) return;
+        StopWebWork(work);
     }
 
     /// <summary>D283 (233 A): «Buscar en otras páginas» goes beyond the wikis, with Steam's guides and any page; «No, pegaré el texto» ends with what the wikis gave.</summary>
@@ -1082,7 +1164,7 @@ public sealed partial class ClipperEngine
         lock (_assistantSync)
         {
             work = RequireWeb(conversation, web);
-            if (work.Waiting != "widen" || work.Ended || work.Loop is null) throw new ClipperException(ErrorCodes.AssistantGone, "the question to go beyond the wikis was already answered");
+            if (work.Waiting != WebWork.Widen || work.Ended || work.Loop is null) throw new ClipperException(ErrorCodes.AssistantGone, "the question to go beyond the wikis was already answered");
             work.Waiting = null;
             pending = work.Loop.Pending;
             work.Loop.Pending = null;
@@ -1113,7 +1195,7 @@ public sealed partial class ClipperEngine
         lock (_assistantSync)
         {
             work = RequireWeb(conversation, web);
-            if (work.Waiting != "more" || work.Ended || work.Loop is null) throw new ClipperException(ErrorCodes.AssistantGone, "the question to go on was already answered");
+            if (work.Waiting != WebWork.More || work.Ended || work.Loop is null) throw new ClipperException(ErrorCodes.AssistantGone, "the question to go on was already answered");
             work.Waiting = null;
             if (more)
             {
@@ -1154,11 +1236,13 @@ public sealed partial class ClipperEngine
     // ------------------------------------------------------------------ as the clients see it
 
     /// <summary>Called inside _assistantSync.</summary>
-    AssistantWebDto WebDto(WebWork work) => new(work.Id, work.Auto, !work.Approved && !work.Ended, work.Looping && work.Thinking && !work.Writing, work.Writing, work.Ended, work.Sent,
+    AssistantWebDto WebDto(WebWork work) => new(work.Id, work.Auto, !work.Approved && !work.Ended, work.Looping && work.Thinking && !work.Writing, work.Writing,
+        // Waiting for my message, it shows as ended: nothing goes on, and its question is in the answer.
+        work.Ended || work.Waiting == WebWork.Reply, work.Sent,
         work.Allowed,
         [.. work.Requests.Select(r => new AssistantWebRequestDto(r.Id, r.Kind, r.Host, r.Site?.Name ?? (r.Source == AssistantWebSources.Steam ? "Steam" : r.Host), Licence(r),
             r.Page?.Title ?? r.Words, r.State, r.Note, r.Address, r.Source))],
-        work.Waiting == "widen" && !work.Ended, work.Waiting == "more" && !work.Ended, work.Level, work.Waiting == "more" ? WebRequestsLimit() : 0);
+        work.Waiting == WebWork.Widen && !work.Ended, work.Waiting == WebWork.More && !work.Ended, work.Level, work.Waiting == WebWork.More ? WebRequestsLimit() : 0);
 
     /// <summary>The webs whose answer is no longer in a conversation (one forgotten, or its turns past the most kept) stop and go.</summary>
     void PruneWebs()

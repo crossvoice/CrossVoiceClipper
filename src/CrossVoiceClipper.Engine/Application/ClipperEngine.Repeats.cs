@@ -21,7 +21,13 @@ public sealed partial class ClipperEngine
     /// <summary>What Fuentes and the assistant are told of a project's comparison: its summary, each file's repeats, the files left over with the one that stays
     /// in their place, and the comparison it comes from.</summary>
     internal sealed record RepeatsView(SourceRepeatsDto Summary, IReadOnlyDictionary<Guid, IReadOnlyList<SourceRepeatDto>> Of, IReadOnlyDictionary<Guid, Guid> LeftOver,
-        IReadOnlyList<TextRepeats.Pair> Pairs);
+        IReadOnlyList<TextRepeats.Pair> Pairs)
+    {
+        /// <summary>D298: the files it could compare: of any other, whether it has a copy is not known.</summary>
+        public IReadOnlySet<Guid> Compared { get; init; } = new HashSet<Guid>();
+        /// <summary>D298: the files not transcribed yet, not counting the excluded ones: any of them could be a copy.</summary>
+        public IReadOnlySet<Guid> Untold { get; init; } = new HashSet<Guid>();
+    }
 
     readonly object _repeatsSync = new();
     readonly Dictionary<Guid, RepeatsFound> _repeatsFound = [];
@@ -127,7 +133,7 @@ public sealed partial class ClipperEngine
         var runs = found?.Runs ?? new Dictionary<Guid, int>();
         var compared = runs.Where(r => items.ContainsKey(r.Key) && r.Value >= TextRepeats.FewestRuns).Select(r => r.Key).ToHashSet();
         var littleSaid = runs.Count(r => items.TryGetValue(r.Key, out var i) && !i.Excluded && r.Value < TextRepeats.FewestRuns);
-        var notTranscribed = items.Values.Count(i => !i.Excluded && recognition.Preparation(i.Id)?.State != PreparationState.Prepared);
+        var notTranscribed = items.Values.Where(i => !i.Excluded && recognition.Preparation(i.Id)?.State != PreparationState.Prepared).Select(i => i.Id).ToHashSet();
         var pairs = (found?.Pairs ?? []).Where(p => compared.Contains(p.Shorter) && compared.Contains(p.Longer)).ToList();
 
         // The clips of each copy decide which one stays; they are read only for the files that have a copy or are inside another.
@@ -160,8 +166,8 @@ public sealed partial class ClipperEngine
         var languages = compared.Where(id => !items[id].Excluded).Select(id => items[id].ManualLanguage ?? data.Sources.First(s => s.Id == items[id].SourceId).ManualLanguage
             ?? items[id].DetectedLanguage ?? recognition.Preparation(id)?.Language).OfType<string>().Distinct().Order(StringComparer.Ordinal).ToList();
         var repeated = sorted.Count(e => e.Value.Any(r => r.Kind != SourceRepeatKind.Parts));
-        var summary = new SourceRepeatsDto(comparing, compared.Count, notTranscribed, littleSaid, repeated, decision.LeftOver.Count, languages.Count > 1 ? languages : []);
-        return new RepeatsView(summary, sorted, decision.LeftOver, pairs);
+        var summary = new SourceRepeatsDto(comparing, compared.Count, notTranscribed.Count, littleSaid, repeated, decision.LeftOver.Count, languages.Count > 1 ? languages : []);
+        return new RepeatsView(summary, sorted, decision.LeftOver, pairs) { Compared = compared, Untold = notTranscribed };
     }
 
     /// <summary>The project's comparison for Fuentes, as the files are now; one being worked out is told as <see cref="SourceRepeatsDto.Comparing"/>. Called inside
@@ -210,31 +216,11 @@ public sealed partial class ClipperEngine
                 ("name", TextOf(facts.Item(other)?.Name ?? "")), ("percent", NumberOf(pair?.Percent ?? 0)));
         }
         var files = left.Select(l => new AssistantFileDto(l.Key, facts.Item(l.Key)?.Name ?? "", Why(l.Key, l.Value))).ToList();
-        var sourceOf = left.ToDictionary(l => l.Key, l => facts.Item(l.Key)!.SourceId);
         Dictionary<Guid, SourceItemRecord> Items()
         {
             lock (_sync) return ProjectStore.ReadSources(ProjectFolder(project)).Items.ToDictionary(i => i.Id);
         }
-        // Source by source; when one fails, the ones already changed go back, so nothing is left half done without «Deshacer».
-        void Set(IReadOnlyCollection<Guid> ids, bool to)
-        {
-            var done = new List<IGrouping<Guid, Guid>>();
-            try
-            {
-                foreach (var source in ids.GroupBy(id => sourceOf[id]))
-                {
-                    SetItemsExcluded(project, source.Key, new SourceItemsExcludeRequest([.. source], to));
-                    done.Add(source);
-                }
-            }
-            catch
-            {
-                foreach (var source in done)
-                    try { SetItemsExcluded(project, source.Key, new SourceItemsExcludeRequest([.. source], !to)); }
-                    catch (ClipperException) { }
-                throw;
-            }
-        }
+        void Set(IReadOnlyCollection<Guid> ids, bool to) => SetFilesExcluded(project, ids.Select(id => facts.Item(id)!), to);
         AssistantTextDto Done(IReadOnlyCollection<Guid> ids) => Tn("Assistant.Do.ExcludeRepeats.Done", ids.Count,
             ("names", TextOf(string.Join(", ", ids.Take(6).Select(id => facts.Item(id)?.Name ?? "")) + (ids.Count > 6 ? ", …" : ""))));
         return new AssistantAction

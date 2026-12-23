@@ -71,6 +71,8 @@ static class Program
         var m61 = args.Contains("--m61");
         // M7.4 (D270, D271): «--m74» renders Fuentes' repeated files (214 A) and the assistant's card of them (215 A, 216); it takes «--es» or «--en» too.
         var m74 = args.Contains("--m74");
+        // D298: «--files-card» renders the assistant's cards about files taken out and excluded; it takes «--es», «--en» or «--languages» too.
+        var filesCard = args.Contains("--files-card");
         // 227 A: «--library-order» orders the Library of 70.000 clips by each header, times it and renders it ordered by Personaje.
         var libraryOrder = args.Contains("--library-order");
         // M6.2 (D272, D273): «--m62» renders the assistant's requests to wikis (217 as chosen, 218 A, 219 A, 220) and the internet's permission; it takes «--es» or «--en» too.
@@ -113,6 +115,7 @@ static class Program
                 else if (m62) code = await new Renderer(output).RunAssistantAsync(languages, web: true);
                 else if (m73) code = await new Renderer(output).RunAssistantAsync(languages, looks: true);
                 else if (images) code = await new Renderer(output).RunAssistantAsync(languages, images: true);
+                else if (filesCard) code = await new Renderer(output).RunFilesCardAsync(languages);
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);
                 else if (libraryOrder) code = await new Renderer(output).RunLibraryOrderAsync();
                 else if (narrow) code = await new Renderer(output).RunNarrowAsync(languages, shellOnly: args.Contains("--shell"));

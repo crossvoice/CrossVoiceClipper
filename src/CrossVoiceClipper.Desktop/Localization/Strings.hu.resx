@@ -2262,12 +2262,8 @@ Saját klipjeid.</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>Kizárva</value></data>
   <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} kijelölve</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} kijelölve</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} mondat · {clips} klip · {composed} komponált</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Megtartás, további jelzés nélkül</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Kizárás a projektből…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Visszavétel</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Eltávolítás a projektből…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Kizárás: többé nem használja őket, és nem másolja át újra, ha visszakerülnek a mappába; a mondataik és klipjeik megmaradnak. Eltávolítás: törli őket a projektből.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Kizárás a projektből</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>Kizársz {count} epizódot a projektből?</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>Kizársz {count} epizódot a projektből?</value></data>
@@ -2471,7 +2467,7 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Mindig kérdezzen</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Minden műveletet te hagysz jóvá, mielőtt megtörténik</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Automatikus ellenőrzés</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Ami visszavonható, magától megy; a többiről rákérdez</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Ami visszavonható, magától megy, kivéve az általad megnevezett fájloknál; a többiről rákérdez</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>A(z) {model} modellel nem: a műveleteknél túl gyakran téved</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>A(z) {model} modellel nem: csak az erre bemért modelleknél érhető el</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 lépés</value></data>
@@ -2496,6 +2492,7 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Ezek azok. Nem hallgattam meg őket: te döntesz.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Ez az, ami törlődne.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Ez az, ami törlődne. Erre az „Automatikus ellenőrzés” módban is rákérdezek.</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Ezt meg tudom tenni, ha kéred: előbb mutatok egy kártyát, amelyet jóváhagysz.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>A műveleteim ki vannak kapcsolva, ezért csak válaszolok. Megteheted itt: {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>A(z) {model} modellel csak válaszolok: a műveleteknél túl gyakran téved. Megteheted itt: {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Az útmutató ezt nem magyarázza el.</value></data>
@@ -3025,6 +3022,42 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>1 fájl kizárva a projektből: {names}. A klipjei a Könyvtárban maradnak</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} fájl kizárva a projektből: {names}. A klipjeik a Könyvtárban maradnak</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Nincs fölösleges fájl: egyik sem ismétel másikat, vagy amelyek igen, már ki vannak zárva.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Azok, amelyek neve így kezdődik: „{text}”.</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Azok, amelyek neve így végződik: „{text}”.</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Azok, amelyek nevében szerepel ez: „{text}”.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Azok, amelyek neve nem így kezdődik: „{text}”.</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Azok, amelyek neve nem így végződik: „{text}”.</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Azok, amelyek nevében nem szerepel ez: „{text}”.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>1 fájl eltávolítása a projektből</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>{count} fájl eltávolítása a projektből</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>1 fájlnak nincs másik példánya, amely megmarad: amit mond, a klipjeivel együtt elvész.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} fájlnak nincs másik példánya, amely megmarad: amit mondanak, a klipjeikkel együtt elvész.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>1 fájlról nem tudni, van-e másik példánya: nem sikerült összehasonlítani.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>{count} fájlról nem tudni, van-e másik példányuk: nem sikerült összehasonlítani őket.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Komponált mondatok, amelyek darabokat használnak belőlük, és szintén elvesznek: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>Marad a(z) „{name}”, amely ugyanazt mondja ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>Marad a(z) „{name}”, amely ezt tartalmazza ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>Marad a(z) „{name}”, ugyanaz, de kizárva · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>A másik példányt is eltávolítja: „{name}” · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Nincs másik példánya · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Nem tudni, van-e másik példánya · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>1 fájl eltávolítva a projektből: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} fájl eltávolítva a projektből: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>1 fájl visszavétele</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>{count} fájl visszavétele</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>A Clipper előkészíti őket, ha még szükséges, és a kinyeréskor újra számol velük.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>1 fájl visszavéve: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} fájl visszavéve: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Eltávolítás</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Visszavétel</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Ebben a projektben egyetlen fájl neve sem kezdődik így: „{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Ebben a projektben egyetlen fájl neve sem végződik így: „{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Ebben a projektben egyetlen fájl nevében sem szerepel ez: „{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>A projekt minden fájlja a(z) „{text}” fájlok közé tartozik: nincs másik.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Ezek a fájlok már ki vannak zárva.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Ezek közül egyik fájl sincs kizárva.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Nem tudom biztosan, mely fájlokat szeretnéd megtartani, ezért egyikhez sem nyúlok. Írd meg, mi van a nevükben, vagy hogyan kezdődik vagy végződik.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Még nem tudom összehasonlítani a fájlokat: egyik sincs átírva.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>1 fájlt nem tudtam összehasonlítani: még semmi sincs benne átírva. Ugyanannak az epizódnak egy másik szinkronja sem ismerhető fel így, mert más szavak hangzanak el benne.</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>{count} fájlt nem tudtam összehasonlítani: még semmi sincs bennük átírva. Ugyanannak az epizódnak egy másik szinkronja sem ismerhető fel így, mert más szavak hangzanak el benne.</value></data>
@@ -3036,7 +3069,6 @@ Saját klipjeid.</value></data>
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>Ugyanaz, mint a(z) „{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>A(z) „{name}” része · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Tartalmazza: „{name}”</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>ez marad</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Fölösleges</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>Ugyanazt mondja, mint a(z) „{name}”, és az marad. A kizárása semmit sem töröl.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>A fájlokban elhangzottak összehasonlítása…</value></data>
@@ -3060,7 +3092,7 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Az internet automatikus ellenőrzése egy sablonra szól, a piszkozat elkészültéig</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Az internet ki van kapcsolva, így semmi sem hagyja el a gépedet. Beillesztheted az oldal szövegét, vagy módosíthatod az internet engedélyét a lenti menüben.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Megkereshetem azokban a wikikben, amelyeket a Clipper olvashat.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Megkeresem a wikikben. Csak a keresések szavai és az oldalak nevei mennek ki; a projektjeidből semmi.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Megkeresem a wikikben. Csak a keresések szavai és az oldalak nevei mennek ki; a projektjeidből semmi, kivéve, amit te magad írsz.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Nem találtam oldalt a mondataikkal. Megkeresheted a böngésződben, vagy beillesztheted egy oldal szövegét.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>A nyelvi modellt nem sikerült betölteni, ezért a piszkozat nem készült el.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 oldal</value></data>
@@ -3095,7 +3127,7 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Ez a wiki nem engedi, hogy program olvassa</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Forrás: {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Keressek a wikikben?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Csak a keresések szavai és az oldalak nevei hagynák el a gépedet, a Clipper nevével és nyilvános oldalával együtt; a projektjeidből és a gépedről semmi.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Csak a keresések szavai, amelyek az ebben a beszélgetésben írt üzeneteidből készülnek, és az oldalak nevei hagynák el a gépedet, a Clipper nevével és nyilvános oldalával együtt. A projektjeidből és a gépedről semmi, kivéve, amit te magad írsz.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Semmi sem ment ki. Beillesztheted az oldal szövegét.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>A modell nem írta meg az elolvasott kategóriákat, így nincs piszkozat. Kérheted újra, vagy beillesztheted egy oldal szövegét.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>teljesen elolvasva</value></data>
@@ -3178,7 +3210,7 @@ Saját klipjeid.</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Internetes keresés befejezve</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} kérés</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nincsenek azokban a wikikben, amelyeket olvashatok. Keressek a Steam útmutatóiban és más oldalakon?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Csak a keresés szavai hagynák el a gépedet, a Steam felé, valamint minden elolvasott oldal címe, a Clipper nevével együtt. A projektjeidből semmi.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Csak a keresés szavai hagynák el a gépedet, a Steam felé, valamint minden elolvasott oldal címe, a Clipper nevével együtt. A projektjeidből semmi, kivéve, amit te magad írsz.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nem, beillesztem a szöveget</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Keresés más oldalakon</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Már {count} kérést küldtem, és még nem végeztem. Folytassam?</value></data>
@@ -3237,4 +3269,14 @@ Saját klipjeid.</value></data>
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Ez a modell nem olvas képeket. Távolítsd el őket, hogy nélkülük kérdezhess, vagy válts modellt a Modellekben.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Hiányzik ennek a modellnek a képolvasója. A Clipper a modellekkel együtt tölti le: nézd meg a Modellekben.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Az egyik kép már nincs meg. Illeszd be újra.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>A kijelöltek megtartása, további jelzés nélkül ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>A kijelöltek kizárása ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>A kijelöltek visszavétele ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>A kijelöltek eltávolítása ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>A teljes mappa eltávolítása…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Marad</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>A jelölőnégyzet a fölöslegeseket jelöli ki; mindegyikből marad egy</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Eltávolítod a teljes „{name}” mappát?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>A mappa összes fájlja ({files}) kikerül a projektből, a mondataikkal ({phrases}) és a klipjeikkel együtt ({clips}, közzétett: {published}). Ez nem vonható vissza.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>A mondatai ({phrases}) és a klipjei ({clips}, közzétett: {published}) is törlődnek. Ez nem vonható vissza.</value></data>
 </root>

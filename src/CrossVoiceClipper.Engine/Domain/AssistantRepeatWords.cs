@@ -59,6 +59,15 @@ internal static partial class AssistantRepeatWords
     [GeneratedRegex(@"\b(?:no|nunca|don t|dont|do not|never|not) (?:\w+ ){0,2}(?:excluy\w*|exclu\w*|dej\w* fuera|leave|take)|\b(?:schlie\w*|ausschlie\w*) (?:\w+ ){0,3}(?:nicht|nie|keine?n?)\b|\b(?:nicht|nie|keine?n?) (?:\w+ ){0,2}ausschlie\w*")]
     private static partial Regex Not();
 
+    /// <summary>D298: whether a message in Spanish, English or German asks about doing it («¿puedo borrarlos?») in place of ordering it.</summary>
+    public static bool AsksAbout(string message) => Opens().IsMatch(message) || Asks().IsMatch(AssistantLanguage.Key(message));
+
+    /// <summary>A question by how it starts, after a greeting too, or by what comes after its «¿»; «que quites…», without its accent, is an order.</summary>
+    [GeneratedRegex(@"¿\s*(?:c[oó]mo|qu[eé]|cu[aá]l(?:es)?|cu[aá]nt[oa]s?|d[oó]nde|cu[aá]ndo)\b|^[\s¿¡]*(?:(?:oye|hola|buenas|perdona|perdón|una (?:pregunta|duda)|y|pero|vale|bueno|ok|okay|hey|hi|hello|so|and|but|sorry|quick question|hallo|und)[\s,.:;!¿¡]+){0,2}"
+        + @"(?:cómo|como (?!ayer\b)(?=\w+(?:o|ar|er|ir)\b)|qué|cuál(?:es)?|cuánt[oa]s?|dónde|cuándo|por qué|para qué|(?<=¿)(?:como|que|cual(?:es)?|cuant[oa]s?|donde|cuando|por que|para que)|how|which|what|when|where|why|is|are|does|did"
+        + @"|wie|welche[rsnm]?|was|wo|wann|warum)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Opens();
+
     /// <summary>The words that can go with «exclúyelos» after the list without naming anything else.</summary>
     static readonly HashSet<string> Filler = new(StringComparer.Ordinal)
     {

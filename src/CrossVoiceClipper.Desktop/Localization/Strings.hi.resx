@@ -2262,12 +2262,8 @@
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>बाहर रखा गया</value></data>
   <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} चुना गया</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} चुने गए</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} वाक्य · {clips} क्लिप · {composed} कंपोज़ किए गए</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>रखें और अब न बताएँ</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>प्रोजेक्ट से बाहर रखें…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>फिर से शामिल करें</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>प्रोजेक्ट से हटाएँ…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>बाहर रखें: इनका इस्तेमाल बंद हो जाता है और अगर ये फ़ोल्डर में लौटते हैं तो फिर से कॉपी नहीं होते; इनके वाक्य और क्लिप रखे जाते हैं। हटाएँ: इन्हें प्रोजेक्ट से मिटा देता है।</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>प्रोजेक्ट से बाहर रखें</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>{count} एपिसोड को प्रोजेक्ट से बाहर रखें?</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>{count} एपिसोड को प्रोजेक्ट से बाहर रखें?</value></data>
@@ -2471,7 +2467,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>हर बार पूछें</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>हर कार्रवाई होने से पहले आप उसकी पुष्टि करते हैं</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>स्वचालित समीक्षा</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>जो पूर्ववत हो सकता है, वह अपने-आप होता है; बाक़ी के बारे में यह पूछता है</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>जो पूर्ववत हो सकता है, वह अपने-आप होता है, सिवाय आपकी बताई फ़ाइलों के; बाक़ी के बारे में यह पूछता है</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>{model} के साथ नहीं: यह कार्रवाइयों में पर्याप्त बार सही नहीं होता</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>{model} के साथ नहीं: यह केवल उन मॉडलों के साथ मिलता है जिन्हें इसके लिए मापा गया है</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>{count} चरण</value></data>
@@ -2496,6 +2492,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>ये रहीं। मैंने इन्हें सुना नहीं है: फ़ैसला आप करें।</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>यह मिटाया जाएगा।</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>यह मिटाया जाएगा। “स्वचालित समीक्षा” में भी मैं इसके बारे में पूछता हूँ।</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>आप कहें तो मैं यह कर सकता हूँ: पहले पुष्टि के लिए आपको एक कार्ड दिखाता हूँ।</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>मेरी कार्रवाइयाँ बंद हैं, इसलिए मैं केवल जवाब देता हूँ। आप इसे {page} में कर सकते हैं।</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>{model} के साथ मैं केवल जवाब देता हूँ: यह कार्रवाइयों में पर्याप्त बार सही नहीं होता। आप इसे {page} में कर सकते हैं।</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>गाइड में यह नहीं समझाया गया है।</value></data>
@@ -3025,6 +3022,42 @@
   <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>{count} फ़ाइल प्रोजेक्ट से बाहर रखी गई: {names}। उसकी क्लिप लाइब्रेरी में बनी रहती हैं</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} फ़ाइलें प्रोजेक्ट से बाहर रखी गईं: {names}। उनकी क्लिप लाइब्रेरी में बनी रहती हैं</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>कोई फ़ाइल फ़ालतू नहीं है: कोई भी किसी दूसरी को नहीं दोहराती, या जो दोहराती हैं वे पहले से बाहर रखी गई हैं।</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>वे फ़ाइलें जिनका नाम “{text}” से शुरू होता है।</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>वे फ़ाइलें जिनका नाम “{text}” पर समाप्त होता है।</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>वे फ़ाइलें जिनके नाम में “{text}” है।</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>वे फ़ाइलें जिनका नाम “{text}” से शुरू नहीं होता।</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>वे फ़ाइलें जिनका नाम “{text}” पर समाप्त नहीं होता।</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>वे फ़ाइलें जिनके नाम में “{text}” नहीं है।</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>{count} फ़ाइल को प्रोजेक्ट से हटाएँ</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>{count} फ़ाइलों को प्रोजेक्ट से हटाएँ</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>{count} फ़ाइल की ऐसी कोई दूसरी कॉपी नहीं है जो बनी रहे: उसमें जो कहा गया है, वह उसकी क्लिप के साथ खो जाता है।</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} फ़ाइलों की ऐसी कोई दूसरी कॉपी नहीं है जो बनी रहे: उनमें जो कहा गया है, वह उनकी क्लिप के साथ खो जाता है।</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>पता नहीं कि {count} फ़ाइल की कोई दूसरी कॉपी है या नहीं: उसकी तुलना नहीं हो सकी।</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>पता नहीं कि {count} फ़ाइलों की कोई दूसरी कॉपी है या नहीं: उनकी तुलना नहीं हो सकी।</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>इनके टुकड़ों वाले कंपोज़ किए गए वाक्य भी खो जाएँगे: {count}।</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>“{name}” बनी रहेगी, उसमें यही कहा गया है ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>“{name}” बनी रहेगी, यह उसके अंदर है ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>“{name}” बनी रहेगी, ऐसी ही है पर बाहर रखी गई · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>इसकी दूसरी कॉपी “{name}” भी हटेगी · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>कोई दूसरी कॉपी नहीं · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>पता नहीं कि दूसरी कॉपी है या नहीं · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>{count} फ़ाइल प्रोजेक्ट से हटाई गई: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} फ़ाइलें प्रोजेक्ट से हटाई गईं: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>{count} फ़ाइल को फिर से शामिल करें</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>{count} फ़ाइलों को फिर से शामिल करें</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>अगर इन्हें तैयार करना अभी बाकी है, तो Clipper इन्हें तैयार करता है, और एक्सट्रैक्ट करते समय इनका फिर से इस्तेमाल करता है।</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>{count} फ़ाइल फिर से शामिल की गई: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} फ़ाइलें फिर से शामिल की गईं: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>हटाएँ</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>फिर से शामिल करें</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>इस प्रोजेक्ट की किसी भी फ़ाइल का नाम “{text}” से शुरू नहीं होता।</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>इस प्रोजेक्ट की किसी भी फ़ाइल का नाम “{text}” पर समाप्त नहीं होता।</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>इस प्रोजेक्ट की किसी भी फ़ाइल के नाम में “{text}” नहीं है।</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>प्रोजेक्ट की सभी फ़ाइलें “{text}” वाली ही हैं: कोई दूसरी फ़ाइल नहीं है।</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>ये फ़ाइलें पहले से बाहर रखी गई हैं।</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>इनमें से कोई भी फ़ाइल बाहर नहीं रखी गई है।</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>मुझे पक्का नहीं पता कि आप कौन-सी फ़ाइलें रखना चाहते हैं, इसलिए मैं किसी को नहीं छू रहा। बताइए कि उनके नाम में क्या है, या नाम कैसे शुरू या ख़त्म होता है।</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>मैं अभी फ़ाइलों की तुलना नहीं कर सकता: कोई भी ट्रांसक्राइब नहीं हुई है।</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>मैं {count} फ़ाइल की तुलना नहीं कर सका: उसमें अभी कुछ भी ट्रांसक्राइब नहीं हुआ है। उसी एपिसोड की कोई दूसरी डबिंग भी नहीं मिलती, क्योंकि उसमें दूसरे शब्द होते हैं।</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>मैं {count} फ़ाइलों की तुलना नहीं कर सका: उनमें अभी कुछ भी ट्रांसक्राइब नहीं हुआ है। उसी एपिसोड की कोई दूसरी डबिंग भी नहीं मिलती, क्योंकि उसमें दूसरे शब्द होते हैं।</value></data>
@@ -3036,7 +3069,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>“{name}” जैसा ही · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>“{name}” के अंदर · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>इसमें “{name}” है</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>यह रहेगा</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>फ़ालतू</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>इसमें वही कहा गया है जो “{name}” में, और वह फ़ाइल रहेगी। इसे बाहर रखने से कुछ भी नहीं मिटता।</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>फ़ाइलों में कही गई बातों की तुलना हो रही है…</value></data>
@@ -3060,7 +3092,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>इंटरनेट की स्वचालित समीक्षा एक टेम्पलेट तक चलती है, उसके ड्राफ़्ट तक</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>इंटरनेट बंद है, इसलिए आपके पीसी से कुछ भी बाहर नहीं जाता। आप पेज का टेक्स्ट चिपका सकते हैं, या नीचे के मेनू में इंटरनेट की अनुमति बदल सकते हैं।</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>मैं इसे उन विकी में खोज सकता हूँ जिन्हें Clipper पढ़ सकता है।</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>मैं इसे विकी में खोजूँगा। सिर्फ़ खोजों के शब्द और पेजों के नाम बाहर जाते हैं; आपके प्रोजेक्ट का कुछ भी नहीं।</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>मैं इसे विकी में खोजूँगा। सिर्फ़ खोजों के शब्द और पेजों के नाम बाहर जाते हैं; आपके प्रोजेक्ट का कुछ भी नहीं, सिवाय उसके जो आप ख़ुद लिखें।</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>मुझे उनके संवादों वाला कोई पेज नहीं मिला। आप उसे अपने ब्राउज़र में खोज सकते हैं, या किसी पेज का टेक्स्ट चिपका सकते हैं।</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>भाषा मॉडल लोड नहीं किया जा सका, इसलिए ड्राफ़्ट नहीं लिखा गया।</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>{count} पेज</value></data>
@@ -3095,7 +3127,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>यह विकी किसी प्रोग्राम को इसे पढ़ने नहीं देती</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>{pages} से · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>क्या मैं विकी में खोजूँ?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>आपके पीसी से सिर्फ़ खोजों के शब्द और पेजों के नाम बाहर जाएँगे, Clipper के नाम और उसके सार्वजनिक पेज के साथ; आपके प्रोजेक्ट या आपके पीसी का कुछ भी नहीं।</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>आपके पीसी से सिर्फ़ खोज के शब्द, जो इस बातचीत में आपके संदेशों से बनते हैं, और पेजों के नाम बाहर जाएँगे, Clipper के नाम और उसके सार्वजनिक पेज के साथ। आपके प्रोजेक्ट या आपके पीसी का कुछ भी नहीं, सिवाय उसके जो आप ख़ुद लिखें।</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>कुछ भी बाहर नहीं गया। आप पेज का टेक्स्ट चिपका सकते हैं।</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>मॉडल ने पढ़ी गई श्रेणियाँ नहीं लिखीं, इसलिए कोई ड्राफ़्ट नहीं है। आप फिर से माँग सकते हैं, या किसी पेज का टेक्स्ट चिपका सकते हैं।</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>पूरा पढ़ा गया</value></data>
@@ -3178,7 +3210,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>इंटरनेट पर खोजा गया</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} अनुरोध</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>वे उन विकी में नहीं हैं जिन्हें मैं पढ़ सकता हूँ। क्या मैं Steam की गाइड और दूसरे पेजों में खोजूँ?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>आपके पीसी से सिर्फ़ खोज के शब्द (Steam को) और पढ़े जाने वाले हर पेज का पता बाहर जाएँगे, Clipper के नाम के साथ। आपके प्रोजेक्ट का कुछ भी नहीं।</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>आपके पीसी से सिर्फ़ खोज के शब्द (Steam को) और पढ़े जाने वाले हर पेज का पता बाहर जाएँगे, Clipper के नाम के साथ। आपके प्रोजेक्ट का कुछ भी नहीं, सिवाय उसके जो आप ख़ुद लिखें।</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>नहीं, टेक्स्ट चिपकाना है</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>दूसरे पेजों में खोजें</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>मैं {count} अनुरोध कर चुका हूँ और काम अभी पूरा नहीं हुआ। क्या मैं जारी रखूँ?</value></data>
@@ -3237,4 +3269,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>यह मॉडल इमेज नहीं पढ़ता। बिना इमेज के पूछने के लिए उन्हें हटाएँ, या मॉडल पेज में मॉडल बदलें।</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>इस मॉडल का इमेज रीडर अभी मौजूद नहीं है। Clipper इसे मॉडलों के साथ डाउनलोड करता है: मॉडल पेज देखें।</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>इनमें से एक इमेज अब मौजूद नहीं है। उसे फिर से चिपकाएँ।</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>चुने गए रखें और अब न बताएँ ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>चुने गए बाहर रखें ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>चुने गए फिर से शामिल करें ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>चुने गए हटाएँ ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>पूरा फ़ोल्डर हटाएँ…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>रहेगा</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>चेकबॉक्स फ़ालतू वाले चुनता है; हर एक में से एक रहता है</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>पूरा फ़ोल्डर “{name}” हटाएँ?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>इसकी सभी फ़ाइलें ({files}) अपने वाक्यों ({phrases}) और क्लिप ({clips}, प्रकाशित: {published}) के साथ प्रोजेक्ट से हट जाती हैं। इसे पूर्ववत नहीं किया जा सकता।</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>इसके वाक्य ({phrases}) और क्लिप ({clips}, प्रकाशित: {published}) भी मिटा दिए जाते हैं। इसे पूर्ववत नहीं किया जा सकता।</value></data>
 </root>

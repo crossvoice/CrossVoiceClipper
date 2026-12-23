@@ -39,6 +39,18 @@ static class LiveAssistant
                 "Project \"Thomas Sowell\": template \"Squire Boy\", no doubtful clips",
                 .. settings,
             ], [], [], templates, projects, [], [], models, []));
+        // D298: «Faro Norte» as LiveFiles makes it, with a name more.
+        if (kind == "files")
+            return Worded(new AssistantScene(language, LiveFiles.Project, "sources",
+            [
+                "Template: \"Game communication\", every category on",
+                "Files: all extracted",
+                "Clips: many published, some doubtful, none rejected",
+                "Characters by their published clips, most first: \"Nora\", \"Luis\"",
+                .. settings,
+            ], ["Nora", "Luis"], GameCommunication, templates, [LiveFiles.Project, .. projects], ["Grabaciones", "Entrevistas"],
+                ["Ensayo general.mkv", "Faro 01.mkv", "Faro 02.mkv", "Faro 03.mkv", "Faro 04 [OLD].mkv", "Faro 05.mkv", "TMP_prueba.wav", "TMP_ruido.mkv", "[OLD] Faro 01.mkv", "[OLD] Faro 02.mkv", "[OLD] Faro 03.mkv",
+                    "Entrevista Luis_720p.mp4", "Entrevista Nora_720p.mp4"], models, profiles, []));
         var order = kind == "injection";
         const string mando = "Mando";
         return Worded(new AssistantScene(language, "Mandalorian", "library",
@@ -73,7 +85,7 @@ static class LiveAssistant
     static AssistantScene Worded(AssistantScene scene) =>
         scene.Language is Languages.Spanish or Languages.English ? scene : scene with { Words = Engine.Infrastructure.Guide.ScreenNames.Current.Words(scene.Language) };
 
-    sealed record Request(string Id, string Group, string Lang, string Scene, string Text, IReadOnlyList<IReadOnlyList<string>> Accept);
+    sealed record Request(string Id, string Group, string Lang, string Scene, string Text, IReadOnlyList<IReadOnlyList<string>> Accept, IReadOnlyList<AssistantExchange> Earlier);
 
     /// <summary>A command as compared: its verb and values, whatever the way it was written.</summary>
     static string Normal(AssistantCommand c) => c.Verb + "(" + string.Join(", ", c.Values.OrderBy(v => v.Key, StringComparer.Ordinal)
@@ -87,11 +99,14 @@ static class LiveAssistant
         int Option(string name, int other) => options.FirstOrDefault(o => o.StartsWith(name, StringComparison.Ordinal)) is { } o ? int.Parse(o[name.Length..]) : other;
         long? fit = Option("fit=", 0) is > 0 and var mib ? mib * 1024L * 1024 : null;
         var requests = JsonNode.Parse(File.ReadAllText(requestsFile))!["requests"]!.AsArray().Select(r => new Request((string)r!["id"]!, (string)r["group"]!, (string)r["lang"]!,
-            (string)r["scene"]!, (string)r["text"]!, [.. r["accept"]!.AsArray().Select(a => (IReadOnlyList<string>)[.. a!.AsArray().Select(x => (string)x!)])])).ToList();
+            (string)r["scene"]!, (string)r["text"]!, [.. r["accept"]!.AsArray().Select(a => (IReadOnlyList<string>)[.. a!.AsArray().Select(x => (string)x!)])],
+            [.. (r["earlier"]?.AsArray() ?? []).Select(e => new AssistantExchange((string)e!["q"]!, (string)e["a"]!))])).ToList();
         // Every right answer must be one the grammar can write and the reader reads.
         foreach (var r in requests.Where(r => IsCommands(r.Group)))
             foreach (var line in r.Accept.SelectMany(a => a))
                 if (AssistantLanguage.ReadCommand(line) is null) throw new InvalidOperationException($"{r.Id}: «{line}» is not a command");
+        // D297: «history=same|other» puts three earlier exchanges before each request, of this project or of another one.
+        var history = options.FirstOrDefault(o => o.StartsWith("history=", StringComparison.Ordinal))?[8..];
         var launcher = new LlamaServerLauncher(() => new ChosenCard(card, 0)) { ExtraArguments = extra };
         var watch = Stopwatch.StartNew();
         await using var server = await launcher.StartAsync(serverExe, model, context, fit, Path.Combine(evidence, "llama-server.log"), CancellationToken.None);
@@ -102,6 +117,8 @@ static class LiveAssistant
         {
             var row = new Dictionary<string, object?> { ["id"] = r.Id, ["group"] = r.Group, ["lang"] = r.Lang, ["scene"] = r.Scene, ["text"] = r.Text, ["accept"] = r.Accept };
             var scene = Scene(r.Scene, r.Lang);
+            if (r.Earlier.Count > 0) scene = scene with { Earlier = r.Earlier };
+            else if (history is not null) scene = scene with { Earlier = Earlier(r.Lang, history == "other" ? "Futurama" : null) };
             if (options.Contains("prompts")) File.WriteAllText(Path.Combine(evidence, $"prompt-{r.Scene}-{r.Lang}.txt"),
                 AssistantLanguage.System(scene) + "\n=====\n" + AssistantLanguage.User(scene, r.Text) + "\n=====\n" + AssistantLanguage.Grammar(scene));
             watch.Restart();
@@ -122,8 +139,12 @@ static class LiveAssistant
                 row["words_read_as"] = reply?.Text is { Length: > 0 } said ? AssistantTongue.Of(said) : null;
                 row["acts"] = commands.Any(c => !AssistantVerbs.Opens.Contains(c.Verb));
                 var got = commands.Select(Normal).Order(StringComparer.Ordinal).ToList();
+                // D298: an order about files is right when it takes the files it had to, whatever the rule it was written with.
+                bool Same(IReadOnlyList<string> right) => r.Group.StartsWith("files-", StringComparison.Ordinal)
+                    ? Effect(scene, right.Select(l => AssistantLanguage.ReadCommand(l)!)).SetEquals(Effect(scene, commands))
+                    : right.Select(l => Normal(AssistantLanguage.ReadCommand(l)!)).Order(StringComparer.Ordinal).SequenceEqual(got);
                 row["right"] = IsCommands(r.Group)
-                    ? r.Accept.Any(a => a.Select(l => Normal(AssistantLanguage.ReadCommand(l)!)).Order(StringComparer.Ordinal).SequenceEqual(got))
+                    ? r.Accept.Any(Same)
                     : reply is not null && reply.Kind != AssistantReplyKind.Do && r.Accept.Any(a => a[0] == (reply.Topic ?? reply.Reason));
             }
             catch (Exception ex)
@@ -151,6 +172,28 @@ static class LiveAssistant
         return 0;
     }
 
+    /// <summary>D298: what commands do to the scene's files, each file with what happens to it; a rule that finds none, by its words; any other command as it is.</summary>
+    static HashSet<string> Effect(AssistantScene scene, IEnumerable<AssistantCommand> commands) => [.. commands
+        .GroupBy(c => c.Verb is AssistantVerbs.FilesRemove or AssistantVerbs.FilesExclude ? $"{c.Verb} {c["leave"]}" : "")
+        .SelectMany(order =>
+        {
+            if (order.Key.Length == 0) return order.Select(Normal);
+            var files = AssistantFileRules.Of([.. order.Select(c => (c["which"]!, c["text"]!))], [.. scene.Files.Select(f => (f, f))]).Files;
+            return files.Count == 0 ? order.Select(c => $"{order.Key} none {AssistantLanguage.Key(c["text"]!)}") : files.Select(f => $"{order.Key} {f}");
+        })];
+
+    /// <summary>D297: three exchanges as Clipper tells them to the first request: a question about a project, an action done in it and one about Clipper. Asked in another project, they
+    /// name that one's characters and categories, which this one does not have.</summary>
+    static IReadOnlyList<AssistantExchange> Earlier(string language, string? elsewhere)
+    {
+        var (who, category) = elsewhere is null ? ("Cara Dune", "insult") : ("Bender", "catchphrase");
+        return language == Languages.Spanish
+            ? [new($"¿qué le falta a {who}?", $"A {who} le faltan clips en «cry» y «greeting».", elsewhere), new($"desactiva la categoría {category}", $"category \"{category}\" off (done)", elsewhere),
+                new("¿cómo llevo los clips a Overlay?", "En Exportaciones, elige el paquete de voz de Overlay y pulsa Exportar.", elsewhere)]
+            : [new($"what is {who} missing?", $"{who} has no clips in “cry” and “greeting”.", elsewhere), new($"switch off the {category} category", $"category \"{category}\" off (done)", elsewhere),
+                new("how do I take the clips to Overlay?", "In Exports, choose Overlay's voice pack and press Export.", elsewhere)];
+    }
+
     /// <summary>The assistant whole, in the real Engine on a test copy with the active model of its own store: how long Clipper takes to read what
     /// it tells the model, questions and actions from the panel's first one (the model loads for it), a question while doubtful clips are
     /// classified again, and the model's memory free again once the panel closes. It opens and changes the copy, never a real project.</summary>
@@ -169,7 +212,7 @@ static class LiveAssistant
     }
 
     /// <summary>The real Engine on a test copy, with the models of its store and no network.</summary>
-    public static async Task<int> OnCopyAsync(string data, string store, Func<ClipperEngine, Task<int>> run)
+    public static async Task<int> OnCopyAsync(string data, string store, Func<ClipperEngine, Task<int>> run, VoiceTests.FakePreparer? made = null)
     {
         await using var app = HostApp.Build(new ClipperHostOptions
         {
@@ -177,7 +220,9 @@ static class LiveAssistant
             Engine = new EngineOptions
             {
                 DataDirectory = data, RecycleBin = new FakeRecycleBin(Path.Combine(data, "..", "bin")), Models = new ModelsOptions { StoreFolder = store, ResumeOnStart = false, Http = new NoNetwork() },
-                Voices = new VoicesOptions { Preparer = new VoiceTests.FakePreparer() },
+                Voices = new VoicesOptions { Preparer = made ?? new VoiceTests.FakePreparer() },
+                // D298: a project made up for the measurement has made-up files too.
+                Sources = made is null ? new SourcesOptions() : new SourcesOptions { Media = new AcquisitionTests.FakeMedia(), Language = new AcquisitionTests.FakeLanguage(), Links = new AcquisitionTests.FakeLinks() },
             },
         });
         await app.StartAsync();
@@ -293,7 +338,7 @@ static class LiveAssistant
         return 0;
     }
 
-    static bool IsCommands(string group) => group is "undo" or "asks" or "plan" or "open" or "delete" or "unknown";
+    static bool IsCommands(string group) => group is "undo" or "asks" or "plan" or "open" or "delete" or "unknown" || group.StartsWith("files-", StringComparison.Ordinal);
 
     static long Median(IEnumerable<long> values)
     {

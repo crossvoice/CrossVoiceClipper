@@ -2193,12 +2193,8 @@
   <data name="Sources.Item.Gone" xml:space="preserve"><value>已不在資料夾中</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>已排除</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>已選取 {count} 個</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} 個語句 · {clips} 個片段 · {composed} 個組合句</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>保留，不再提醒</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>從專案中排除…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>重新納入</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>從專案中移除…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>排除：不再使用它們，即使它們回到資料夾也不會再次複製；其語句和片段會保留。移除：將它們從專案中刪除。</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>從專案中排除</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>要從專案中排除 {count} 集嗎？</value></data>
   <data name="Sources.Exclude.Text" xml:space="preserve"><value>Clipper 會停止使用它們：不會準備或擷取，其中的語音不列入計算，即使回到資料夾也不會再次複製。它們的語句和片段會保留，你也可以重新納入它們。</value></data>
@@ -2389,7 +2385,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>每次都詢問</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>每個動作執行前都由你確認</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>自動審查</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>可復原的動作會自動執行；其餘的會先詢問你</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>可復原的動作會自動執行，涉及你指定的檔案時除外；其餘的會先詢問你</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>使用 {model} 時不可用：它執行動作時不夠準確</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>使用 {model} 時不可用：只提供給經過此項測試的模型</value></data>
   <data name="Assistant.Card.Steps.Other" xml:space="preserve"><value>{count} 個步驟</value></data>
@@ -2413,6 +2409,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>就是這些。我沒有聽過它們：由你決定。</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>這是將會被刪除的內容。</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>這是將會被刪除的內容。即使在「自動審查」模式下，我也會先詢問你。</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>如果你要我做，我可以做到：我會先顯示一張卡片供你確認。</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>我的動作已關閉，所以我只回答問題。你可以在 {page} 中自行完成。</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>使用 {model} 時我只回答問題：它執行動作時不夠準確。你可以在{page}中自行操作。</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>指南中沒有說明這一點。</value></data>
@@ -2885,6 +2882,36 @@
   <data name="Assistant.Do.ExcludeRepeats.Inside" xml:space="preserve"><value>在「{name}」之中 · {percent} %</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>已從專案中排除 {count} 個檔案：{names}。它們的片段會留在資料庫中</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>沒有多出的檔案：沒有任何檔案與其他檔案重複，或重複的檔案都已排除。</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>名稱以「{text}」開頭的檔案。</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>名稱以「{text}」結尾的檔案。</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>名稱中含有「{text}」的檔案。</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>名稱不以「{text}」開頭的檔案。</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>名稱不以「{text}」結尾的檔案。</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>名稱中不含「{text}」的檔案。</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>從專案中移除 {count} 個檔案</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} 個檔案沒有其他會保留下來的副本：其中所說的內容會隨片段一起遺失。</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>無法確定 {count} 個檔案是否有其他副本：未能對它們進行比較。</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>使用其段落的組合句也會遺失：{count} 個。</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>「{name}」會保留，所說內容相同（{percent} %） · {clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>「{name}」會保留，其中包含此檔案（{percent} %） · {clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>「{name}」會保留，內容相同但已排除 · {clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>另一個副本「{name}」也會移除 · {clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>沒有其他副本 · {clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>無法確定是否有其他副本 · {clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>已從專案中移除 {count} 個檔案：{names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>重新納入 {count} 個檔案</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>如果這些檔案仍需準備，Clipper 會進行準備，並在擷取時重新使用它們。</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>已重新納入 {count} 個檔案：{names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>重新納入</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>此專案中沒有名稱以「{text}」開頭的檔案。</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>此專案中沒有名稱以「{text}」結尾的檔案。</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>此專案中沒有名稱含有「{text}」的檔案。</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>專案中的所有檔案都符合「{text}」：沒有其他檔案。</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>這些檔案已經排除。</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>這些檔案都沒有被排除。</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>我不確定你想保留哪些檔案，所以一個都不會動。請告訴我它們的名稱中有什麼，或者名稱如何開頭或結尾。</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>我還無法比對檔案：沒有任何檔案已轉錄。</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>我無法比對 {count} 個檔案：它們還沒有任何轉錄內容。同一集的其他配音版本也找不出來，因為說的是不同的話。</value></data>
   <data name="Assistant.Repeats.Dubbing" xml:space="preserve"><value>同一集的其他配音版本找不出來：它說的是不同的話。</value></data>
@@ -2894,7 +2921,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>與「{name}」相同 · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>在「{name}」之中 · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>包含「{name}」</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>保留這個</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>多餘</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>它說的內容和「{name}」相同，而那一個會保留。排除它不會刪除任何東西。</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>正在比對檔案中說的內容…</value></data>
@@ -2918,7 +2944,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>網路的自動審查只持續一個範本，直到其草稿完成</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>網路已關閉，因此不會有任何資料離開你的電腦。你可以貼上頁面的文字，或在下方選單中變更網路權限。</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>我可以在 Clipper 允許讀取的維基中搜尋。</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>我會在維基中搜尋。只有搜尋的字詞和頁面名稱會傳出；不會傳出你專案的任何內容。</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>我會在維基中搜尋。只有搜尋的字詞和頁面名稱會傳出；除了你自己寫的內容，不會傳出你專案的任何內容。</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>我找不到收錄他們語句的頁面。你可以在瀏覽器中搜尋，或貼上頁面的文字。</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>無法載入語言模型，因此沒有撰寫草稿。</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} 個頁面</value></data>
@@ -2952,7 +2978,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>這個維基不允許程式讀取</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>來自 {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>要在維基中搜尋嗎？</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>只有搜尋的字詞和頁面名稱會離開你的電腦，並附上 Clipper 的名稱及其公開頁面；不會傳出你的專案或電腦上的任何內容。</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>只有搜尋字詞（根據你在此對話中的訊息產生）和頁面名稱會離開你的電腦，並附上 Clipper 的名稱及其公開頁面。除了你自己寫的內容，不會傳出你的專案或電腦上的任何內容。</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>沒有傳出任何內容。你可以貼上頁面的文字。</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>模型沒有寫出它讀到的類別，因此沒有草稿。你可以再要求一次，或貼上頁面的文字。</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>已完整讀取</value></data>
@@ -3028,7 +3054,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>已搜尋網路</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} 次請求</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>我能讀取的維基中沒有。要搜尋 Steam 指南和其他頁面嗎？</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>只有傳給 Steam 的搜尋字詞，以及所讀取的每個頁面的網址會離開你的電腦，並附上 Clipper 的名稱。不會傳出你專案的任何內容。</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>只有傳給 Steam 的搜尋字詞，以及所讀取的每個頁面的網址會離開你的電腦，並附上 Clipper 的名稱。除了你自己寫的內容，不會傳出你專案的任何內容。</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>不用，我自己貼上文字</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>搜尋其他頁面</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>我已發出 {count} 次請求，但還沒完成。要繼續嗎？</value></data>
@@ -3085,4 +3111,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>此模型不能讀取圖片。請移除圖片，不附圖片提問，或在「模型」中更換模型。</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>缺少此模型的圖片讀取器。Clipper 會將它與模型一起下載：請在「模型」中查看。</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>其中一張圖片已不在了。請重新貼上。</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>保留所選項目，不再提醒 ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>排除所選項目 ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>重新納入所選項目 ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>移除所選項目 ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>移除整個資料夾…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>保留</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>核取方塊只選取多餘的檔案；每組保留一個</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>要移除整個資料夾「{name}」嗎？</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>其中的所有檔案（{files} 個）都會從專案中移除，連同它們的語句（{phrases} 個）和片段（{clips} 個，已發布 {published} 個）。此動作無法復原。</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>它的語句（{phrases} 個）和片段（{clips} 個，已發布 {published} 個）也會一併刪除。此動作無法復原。</value></data>
 </root>

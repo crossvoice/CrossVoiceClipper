@@ -44,7 +44,7 @@ function ConfirmDialog({ request, onDone }: { request: ConfirmRequest; onDone: (
           </select>
         </div>
       )}
-      {consequence && <p className="secondary" style={{ marginTop: 10, lineHeight: 1.5 }} data-testid="ConfirmText">{consequence}</p>}
+      {consequence && <p className="secondary" style={{ marginTop: 10, lineHeight: 1.5, whiteSpace: 'pre-line' }} data-testid="ConfirmText">{consequence}</p>}
       <div style={{ marginTop: 10 }}><ErrorText message={error} testId="ConfirmError" /></div>
       <div className="dialog-actions">
         <Button onClick={() => onDone(false)} disabled={busy} autoFocus testId="ConfirmCancel">{request.keep ?? t('Common.Cancel')}</Button>

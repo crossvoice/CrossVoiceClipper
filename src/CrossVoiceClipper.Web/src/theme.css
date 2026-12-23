@@ -345,6 +345,8 @@ table.list tbody tr.on td:first-child { box-shadow: inset 2px 0 0 var(--accent);
 .btn.row-more:hover:not(:disabled), .btn.row-more.on { background: var(--raised); border-color: var(--border); }
 .row-bin { visibility: hidden; }
 table.list tbody tr:hover .row-bin, table.list tbody tr:focus-within .row-bin, table.list tbody tr.menu-on .row-bin { visibility: visible; }
+table.sources-table tbody tr:hover .row-bin, table.sources-table tbody tr:focus-within .row-bin, table.sources-table tbody tr.menu-on .row-bin { visibility: visible; }
+table.sources-table tr.child.file:hover:not(.picked) td, table.sources-table tr.child.file.menu-on:not(.picked) td { background: var(--row-hover); }
 
 /* 31 A: templates on the left, the chips and the editor on the right */
 .cat-grid { display: grid; grid-template-columns: 250px 1fr; gap: 16px; margin-top: 22px; flex: 1; min-height: 0; }
@@ -429,12 +431,17 @@ table.sources-table td { padding: 7px 10px; border-bottom: 1px solid var(--row-l
 table.sources-table tr.source-row:hover td { background: var(--row-hover); }
 table.sources-table tr.source-row.sel td { background: var(--selected); }
 table.sources-table tr.child td { color: var(--text); font-size: 13px; }
-/* D235 (170 C): an unfolded folder's filter, its episodes' check boxes and the selection's bar. */
+/* D235 (170 C): an unfolded folder's filter, and its episodes' check boxes. */
 table.sources-table tr.child.tools td { padding: 8px 10px; }
 table.sources-table tr.child.picked td { background: var(--selected-soft); }
-table.sources-table tr.child.bulk td { border-bottom: 0; }
+/* D299: with «Repetidos», a file and its copies under it in a frame of their own, with a gap before the next one. */
+table.sources-table tr.child.pair { --t: 0px; --b: 0px; --l: 0px; --r: 0px; }
+table.sources-table tr.child.pair td { border-bottom: 0; background-clip: padding-box; box-shadow: inset 0 var(--t) 0 var(--border), inset 0 calc(-1 * var(--b)) 0 var(--border), inset var(--l) 0 0 var(--border), inset calc(-1 * var(--r)) 0 0 var(--border); }
+table.sources-table tr.child.pair td:first-child { --l: 1px; }
+table.sources-table tr.child.pair td:last-child { --r: 1px; }
+table.sources-table tr.child.pair.first td { --t: 1px; border-top: 8px solid transparent; }
+table.sources-table tr.child.pair.last td { --b: 1px; }
 table.sources-table input.pick { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; flex: none; cursor: pointer; }
-.bulk-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
 .caption-btn { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--secondary); border-radius: 5px; cursor: pointer; flex: none; }
 .caption-btn:hover { background: var(--raised); color: var(--text); }
 .watch { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--active); border: 1px solid #2f5e45; background: #0f1d16; border-radius: 12px; padding: 1px 8px; white-space: nowrap; }

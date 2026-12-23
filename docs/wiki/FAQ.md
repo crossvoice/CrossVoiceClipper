@@ -24,9 +24,9 @@ No audio, transcripts, voice profiles or clips ever leave it. Clipper sends no e
 - an anonymous check for a newer release on GitHub, once per start;
 - the YouTube or Twitch links you add yourself, which it downloads to your PC;
 - the update of the tool that downloads those links (yt-dlp): only when you use a link, and at most once a day, or once an hour if a link fails;
-- the pages and searches for an [assistant's template](The-assistant#a-template-from-a-wiki) or a question about lines, with the permission of **Internet, to search wikis and pages** you choose: wikis first, and Steam's guides and other pages only when you let it; never sites whose rules don't let a program read them, with no keys or accounts, with the search's words, the page's title or address and nothing of your projects.
+- the pages and searches for an [assistant's template](The-assistant#a-template-from-a-wiki) or a question about lines, with the permission of **Internet, to search wikis and pages** you choose: wikis first, and Steam's guides and other pages only when you let it; never sites whose rules don't let a program read them, with no keys or accounts, with the search's words (taken from your messages in that conversation and from the pages it reads), the page's title or address and nothing of your projects, except what you write yourself.
 
-The language model that classifies the clips, proposes lines and runs [the assistant](The-assistant) works on your PC: what you write to it does not leave it.
+The language model that classifies the clips, proposes lines and runs [the assistant](The-assistant) works on your PC: what you write to it does not leave it, except the words it uses when it searches the internet.
 
 When you want to report a problem, «Report on GitHub» copies the diagnostics, with names and paths replaced and never audio or transcripts, for you to paste into a GitHub issue yourself. See [Troubleshooting and reporting](Troubleshooting-and-reporting).
 

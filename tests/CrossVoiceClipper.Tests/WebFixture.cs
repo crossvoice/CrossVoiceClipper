@@ -153,6 +153,8 @@ static class WebFixture
             BeyondTests.Others(Wiki);
             Assistant.Answer = AssistantAnswer;
             Assistant.Tools = WikiTools;
+            // D297: whether a message goes on with the search before it.
+            Assistant.Fills = f => f.Kind == AssistantForm.GoesOn ? f.Messages[^1].Content.EndsWith("Conduit»", StringComparison.Ordinal) ? "yes" : "no" : AssistantDraftTests.Written(f);
             // D283: Wikidata, Steam's store and Community and any page, on the same fake server.
             assistant = new AssistantOptions
             {
@@ -378,8 +380,12 @@ static class WebFixture
 
     /// <summary>M6.2 (D274): what the model searches and reads, by what is asked, and the draft of the pages it read, as the Engine's tests have them.
     /// For Mordhau, one search that finds nothing, and then where its lines are, on a site Clipper does not read (D283).</summary>
-    static AssistantToolAnswer WikiTools(AssistantToolsPrompt prompt) => ((string?)prompt.Messages[1]["content"] ?? "") switch
+    static AssistantToolAnswer WikiTools(AssistantToolsPrompt prompt) => AskedNow(prompt) switch
     {
+        // D297: neither the message nor the ones before say which character; it asks, and searches with the reply.
+        var m when m.Contains("ese personaje", StringComparison.Ordinal) || m.Contains("that character", StringComparison.Ordinal) => prompt.Messages.Any(x => (string?)x["role"] == "assistant")
+            ? WikiTests.Model("asked", "search fake Conduit voice lines", "read fake Conduit/Voice lines")(prompt)
+            : new AssistantToolAnswer(m.Contains("ese personaje", StringComparison.Ordinal) ? "{\"ask\": \"¿De qué personaje, y de qué juego?\"}" : "{\"ask\": \"Which character, and from which game?\"}", [], true, 100, 20),
         // D283 (233 A): nothing in the wikis; once I let it, Steam's guides and the guide's page, and the draft of it.
         var m when m.Contains("Fake Game", StringComparison.Ordinal) => AssistantTests.Script(null, AssistantTests.Call(WebTools.Search, new { wiki = "fake", words = "Fake Game voice lines" }), "final",
             AssistantTests.Call(WebTools.Steam, new { game = "Fake Game", words = "voice lines" }),
@@ -396,11 +402,14 @@ static class WebFixture
         _ => Mordhau(prompt),
     };
 
-    static AssistantToolAnswer Mordhau(AssistantToolsPrompt prompt) => ((string?)prompt.Messages[1]["content"] ?? "").Contains("Mordhau", StringComparison.Ordinal)
+    /// <summary>The message a search is for, without what came before it in the conversation (D297).</summary>
+    static string AskedNow(AssistantToolsPrompt prompt) => ((string?)prompt.Messages[1]["content"] ?? "").Split("Their message now: ")[^1];
+
+    static AssistantToolAnswer Mordhau(AssistantToolsPrompt prompt) => AskedNow(prompt).Contains("Mordhau", StringComparison.Ordinal)
         ? (prompt.Tools is not null && !prompt.Messages.Any(m => (string?)m["role"] == "assistant")
             ? new AssistantToolAnswer("", [new AssistantToolCall("m0", WebTools.Search, "{\"wiki\": \"fake\", \"words\": \"Mordhau voice lines\"}")], true, 100, 20)
             : new AssistantToolAnswer("{\"nothing\": \"Its lines are on its Fandom wiki.\", \"where\": \"https://mordhau.fandom.com/wiki/Knight_(Voice)\"}", [], true, 100, 20))
-        : (((string?)prompt.Messages[1]["content"] ?? "").Contains("Lifeline", StringComparison.Ordinal)
+        : (AskedNow(prompt).Contains("Lifeline", StringComparison.Ordinal)
         ? WikiTests.Model("search fake Conduit voice lines|search fake Lifeline voice lines", "read fake Conduit/Voice lines|read fake Lifeline/Voice lines")
         : WikiTests.Model("search fake Conduit voice lines", "read fake Conduit/Voice lines"))(prompt);
 

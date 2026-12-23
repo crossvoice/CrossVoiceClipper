@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.47"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D296"
+version: "0.48"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299"
 date: "2026-11-18"
 ---
 
@@ -72,7 +72,8 @@ project:
 - **Repeated sources (slice M7.4, D270, D271):** a file whose audio is the very same as another's is not added twice (D80), but the
   same episode under another name, in another quality, cut, or inside another video comes in as new. Once prepared, Clipper compares
   what is said in the files and Fuentes marks the ones that are the same as another or inside another, with how much, and «Sobra» on
-  the copy it would leave out: the one with fewer published clips, then the one that says less. «Excluir del proyecto» leaves it out,
+  the copy it would leave out: the one with fewer published clips, then the one that says less. «Repetidos» shows each file that stays
+  with its copies under it (D299). «Excluir del proyecto» leaves it out,
   for a file of its own too, and can be undone; its clips stay. Recaps and clip shows, which share only parts, are never left over. A
   file not transcribed yet is not compared, and another dubbing is never found, since it says other words.
 - **Multi-voice sources:** several characters in the same source, identified from
@@ -160,7 +161,7 @@ project:
 - **The assistant (slices M8, M7.1, M6.1 and M7.4, D255, D256, D261, D262, D265, D267, D270, D271):** a panel on the right of every page, in both clients, that opens with its tab or Ctrl + J and takes the
   width I give it. It explains how Clipper is used, answers about my projects with Clipper's own figures and does what I ask of it in Clipper, in any of
   Clipper's languages, with the same local model as the extraction: nothing leaves the PC.
-  - It answers in the language I write in, whatever the interface's (Qwen 3.5 4B only in Spanish and English, and it says so; D296), and talks as in a chat: in its own words, following the conversation, with the text appearing while it writes. It
+  - It answers in the language I write in, whatever the interface's (Qwen 3.5 4B only in Spanish and English, and it says so; D296), and talks as in a chat: in its own words, following the whole conversation until I start another one or close Clipper, also from one project to another (D297), with the text appearing while it writes. It
     keeps to Clipper; for anything else it says that it is not its subject.
   - What it says about using Clipper comes from the user's guide, which is inside the program, and each answer links the sections it used, to read them right there. What the guide does not
     explain, it says that it does not know.
@@ -174,9 +175,10 @@ project:
     whole and zooms in on a part to read what is small, and searches the guide (D293). The images stay in Clipper's memory and go only to the model on this PC; an order
     with images always asks. It goes into the candidate as a trial, below its bars.
   - Without a language model, the panel still searches the guide.
+  - Among what it does, it removes files from a project, or excludes them, by name or by a rule such as the ones that start with a tag; the card says of each one whether another copy of it stays (D298).
   - Several actions are one plan, with a mark for each. What can be taken back has «Deshacer»; clips are listed to be heard on the card.
   - Its permission is «Desactivado», «Preguntar cada vez» (the default) or «Revisión automática», which does by itself only what can be taken back,
-    and asks first in the eight languages where it did worse than in Spanish at doing only what was asked (D296).
+    and asks first in the nine languages where it did worse than in Spanish at doing only what was asked (D296).
     What deletes always asks, on a card of its own that says what is lost.
   - Which models may act was measured: the recommended one may, Qwen 3.5 4B only answers, in few words and with the guide's sections, and another imported model always asks.
   - It makes a template from a list I paste, such as a game's callouts: up to 40 categories, with the texts of Clipper's suggestions where one covers it and written by the model

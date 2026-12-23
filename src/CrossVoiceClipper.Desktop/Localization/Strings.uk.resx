@@ -2400,12 +2400,8 @@
   <data name="Sources.Bulk.Selected.Few" xml:space="preserve"><value>Вибрано: {count}</value></data>
   <data name="Sources.Bulk.Selected.Many" xml:space="preserve"><value>Вибрано: {count}</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>Вибрано: {count}</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>фрази: {phrases} · кліпи: {clips} · скомпоновані: {composed}</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Залишити й більше не повідомляти</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Виключити з проєкту…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Знову включити</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Прибрати з проєкту…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Виключити: вони більше не використовуються й не копіюються знову, якщо повернуться до папки; їхні фрази й кліпи зберігаються. Прибрати: видаляє їх із проєкту.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Виключити з проєкту</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>Виключити {count} епізод із проєкту?</value></data>
   <data name="Sources.Exclude.Question.Few" xml:space="preserve"><value>Виключити {count} епізоди з проєкту?</value></data>
@@ -2635,7 +2631,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Питати щоразу</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Ви підтверджуєте кожну дію перед виконанням</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Автоматична перевірка</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Те, що можна скасувати, виконується одразу; про решту асистент запитує</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Те, що можна скасувати, виконується одразу, крім дій із названими вами файлами; про решту асистент запитує</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Недоступно з {model}: модель недостатньо часто правильно виконує дії</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Недоступно з {model}: цей режим пропонується лише з моделями, перевіреними для нього</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>{count} крок</value></data>
@@ -2662,6 +2658,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Ось вони. Я їх не слухав: вирішуєте ви.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Ось що було б видалено.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Ось що було б видалено. Навіть у режимі «Автоматична перевірка» я про це питаю.</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Я можу це зробити, якщо ви попросите: спершу покажу картку для підтвердження.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Мої дії вимкнено, тож я лише відповідаю. Зробити це можна тут: {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>З {model} я лише відповідаю: модель недостатньо часто правильно виконує дії. Зробити це можна тут: {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Посібник цього не пояснює.</value></data>
@@ -3305,6 +3302,54 @@
   <data name="Assistant.Do.ExcludeRepeats.Done.Many" xml:space="preserve"><value>{count} файлів виключено з проєкту: {names}. Їхні кліпи залишаються в Бібліотеці</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} файлів виключено з проєкту: {names}. Їхні кліпи залишаються в Бібліотеці</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Зайвих файлів немає: жоден не повторює інший, а ті, що повторюють, уже виключено.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Ті, чия назва починається з «{text}».</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Ті, чия назва закінчується на «{text}».</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Ті, що мають «{text}» у назві.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Ті, чия назва не починається з «{text}».</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Ті, чия назва не закінчується на «{text}».</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Ті, що не мають «{text}» у назві.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>Прибрати {count} файл із проєкту</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Few" xml:space="preserve"><value>Прибрати {count} файли з проєкту</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Many" xml:space="preserve"><value>Прибрати {count} файлів із проєкту</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>Прибрати {count} файлів із проєкту</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>{count} файл не має іншої копії, яка залишиться: усе сказане там буде втрачено разом із кліпами.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Few" xml:space="preserve"><value>{count} файли не мають іншої копії, яка залишиться: сказане в них буде втрачено разом із їхніми кліпами.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Many" xml:space="preserve"><value>{count} файлів не мають іншої копії, яка залишиться: сказане в них буде втрачено разом із їхніми кліпами.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} файлів не мають іншої копії, яка залишиться: сказане в них буде втрачено разом із їхніми кліпами.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>Невідомо, чи має {count} файл іншу копію: порівняти не вдалося.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Few" xml:space="preserve"><value>Невідомо, чи мають {count} файли іншу копію: їх не вдалося порівняти.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Many" xml:space="preserve"><value>Невідомо, чи мають {count} файлів іншу копію: їх не вдалося порівняти.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>Невідомо, чи мають {count} файлів іншу копію: їх не вдалося порівняти.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Скомпоновані фрази з їхніми фрагментами, які теж буде втрачено: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>Залишається «{name}», де сказано те саме ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>Залишається «{name}», який його містить ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>Залишається «{name}», такий самий, але виключений · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>Прибирається й «{name}», його інша копія · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Іншої копії немає · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Невідомо, чи є інша копія · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>{count} файл прибрано з проєкту: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Few" xml:space="preserve"><value>{count} файли прибрано з проєкту: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Many" xml:space="preserve"><value>{count} файлів прибрано з проєкту: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} файлів прибрано з проєкту: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>Знову включити {count} файл</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Few" xml:space="preserve"><value>Знову включити {count} файли</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Many" xml:space="preserve"><value>Знову включити {count} файлів</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>Знову включити {count} файлів</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper підготує їх, якщо це ще потрібно, і знову враховуватиме їх під час видобування.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>{count} файл знову включено: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Few" xml:space="preserve"><value>{count} файли знову включено: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Many" xml:space="preserve"><value>{count} файлів знову включено: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} файлів знову включено: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Прибрати</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Знову включити</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Назва жодного файлу цього проєкту не починається з «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Назва жодного файлу цього проєкту не закінчується на «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Жоден файл цього проєкту не має «{text}» у назві.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Усі файли проєкту належать до тих, що з «{text}»: інших немає.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Ці файли вже виключено.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Жодного з цих файлів не виключено.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Я не знаю напевно, які файли ви хочете залишити, тому не чіпаю жодного. Напишіть, що є в їхній назві або як вона починається чи закінчується.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Поки що не можу порівняти файли: жоден не транскрибовано.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>Не вдалося порівняти {count} файл: у ньому ще нічого не транскрибовано. Інший дубляж тієї самої серії теж не знайдеться, бо в ньому інші слова.</value></data>
   <data name="Assistant.Repeats.NotCompared.Few" xml:space="preserve"><value>Не вдалося порівняти {count} файли: у них ще нічого не транскрибовано. Інший дубляж тієї самої серії теж не знайдеться, бо в ньому інші слова.</value></data>
@@ -3320,7 +3365,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>Те саме, що «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Всередині «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Містить «{name}»</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>цей залишається</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Зайвий</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>У ньому сказано те саме, що в «{name}», а той файл залишається. Виключення нічого не видаляє.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Порівняння сказаного у файлах…</value></data>
@@ -3344,7 +3388,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Автоматична перевірка інтернету діє для одного шаблону, до його чернетки</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Інтернет вимкнено, тож ніщо не залишає ваш ПК. Можна вставити текст сторінки або змінити дозвіл на інтернет у меню нижче.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Можу пошукати це у вікі, які Clipper може читати.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Пошукаю це у вікі. Надсилаються лише слова пошуку й назви сторінок; нічого з ваших проєктів.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Пошукаю це у вікі. Надсилаються лише слова пошуку й назви сторінок; нічого з ваших проєктів, крім того, що ви напишете самі.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Не знайшлося сторінки з їхніми фразами. Можна пошукати її в браузері або вставити текст сторінки.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Не вдалося завантажити мовну модель, тож чернетку не написано.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>{count} сторінка</value></data>
@@ -3381,7 +3425,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Ця вікі не дозволяє програмам себе читати</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Джерело: {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Шукати у вікі?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>З вашого ПК вийшли б лише слова пошуку й назви сторінок, разом із назвою Clipper і його публічною сторінкою; нічого з ваших проєктів чи вашого ПК.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>З вашого ПК вийшли б лише слова пошуку, складені на основі ваших повідомлень у цій розмові, і назви сторінок, разом із назвою Clipper і його публічною сторінкою. Нічого з ваших проєктів чи вашого ПК, крім того, що ви напишете самі.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Нічого не надіслано. Можна вставити текст сторінки.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Модель не записала прочитані категорії, тож чернетки немає. Можна попросити ще раз або вставити текст сторінки.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>прочитано повністю</value></data>
@@ -3478,7 +3522,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Пошук в інтернеті</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Запитів: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Їх немає в тих вікі, які я можу читати. Шукати в посібниках Steam і на інших сторінках?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>З вашого ПК вийшли б лише слова пошуку — до Steam — і адреса кожної сторінки, яку читає асистент, разом із назвою Clipper. Нічого з ваших проєктів.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>З вашого ПК вийшли б лише слова пошуку — до Steam — і адреса кожної сторінки, яку читає асистент, разом із назвою Clipper. Нічого з ваших проєктів, крім того, що ви напишете самі.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Ні, я вставлю текст</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Шукати на інших сторінках</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Зроблено запитів: {count}, але роботу не завершено. Продовжити?</value></data>
@@ -3541,4 +3585,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Ця модель не читає зображень. Приберіть їх, щоб запитати без них, або змініть модель у Моделях.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Бракує модуля читання зображень для цієї моделі. Clipper завантажує його разом із моделями: перевірте в Моделях.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Одного із зображень уже немає. Вставте його ще раз.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Залишити вибрані й більше не повідомляти ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Виключити вибрані ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Знову включити вибрані ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Прибрати вибрані ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Прибрати всю папку…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Залишається</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Прапорець вибирає зайві; з кожного залишається один</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Прибрати всю папку «{name}»?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Усі її файли ({files}) буде прибрано з проєкту разом із фразами ({phrases}) і кліпами ({clips}, опублікованих: {published}). Цю дію не можна скасувати.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Також буде видалено його фрази ({phrases}) і кліпи ({clips}, опублікованих: {published}). Цю дію не можна скасувати.</value></data>
 </root>

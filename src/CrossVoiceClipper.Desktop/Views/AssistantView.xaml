@@ -137,9 +137,19 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
                     <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding IsMarked}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="AssistantFileMark"
                               Visibility="{Binding HasMark, Converter={x:Static ui:Converters.TrueToVisible}}"/>
-                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Name}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                      <TextBlock ui:RichText.Pieces="{Binding Note}" Style="{StaticResource Clipper.SmallMuted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding Full}">
+                      <TextBlock ui:ContentDirection.Text="{Binding Name}" HorizontalAlignment="Left" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock ui:RichText.Pieces="{Binding Note}">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallMuted}">
+                            <Setter Property="TextWrapping" Value="NoWrap"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Wraps}" Value="True"><Setter Property="TextWrapping" Value="Wrap"/></DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
                     </StackPanel>
                   </Grid>
                 </Border>

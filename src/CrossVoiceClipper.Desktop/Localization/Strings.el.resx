@@ -2262,12 +2262,8 @@
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>Εξαιρεμένο</value></data>
   <data name="Sources.Bulk.Selected.One" xml:space="preserve"><value>{count} επιλεγμένο</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} επιλεγμένα</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} φράσεις · {clips} κλιπ · {composed} συντεθειμένες</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Διατήρηση χωρίς άλλες ειδοποιήσεις</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Εξαίρεση από το έργο…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Συμπερίληψη ξανά</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Αφαίρεση από το έργο…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Εξαίρεση: παύουν να χρησιμοποιούνται και δεν αντιγράφονται ξανά αν επιστρέψουν στον φάκελο· οι φράσεις και τα κλιπ τους διατηρούνται. Αφαίρεση: τα διαγράφει από το έργο.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Εξαίρεση από το έργο</value></data>
   <data name="Sources.Exclude.Question.One" xml:space="preserve"><value>Εξαίρεση {count} επεισοδίου από το έργο;</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>Εξαίρεση {count} επεισοδίων από το έργο;</value></data>
@@ -2471,7 +2467,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Ερώτηση κάθε φορά</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Επιβεβαιώνετε κάθε ενέργεια πριν γίνει</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Αυτόματος έλεγχος</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Ό,τι αναιρείται γίνεται αυτόματα· για τα υπόλοιπα ρωτά</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Ό,τι αναιρείται γίνεται αυτόματα, εκτός από τα αρχεία που αναφέρετε· για τα υπόλοιπα ρωτά</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Όχι με το {model}: δεν είναι σωστό αρκετά συχνά στις ενέργειες</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Όχι με το {model}: προσφέρεται μόνο με μοντέλα που έχουν μετρηθεί για αυτή τη λειτουργία</value></data>
   <data name="Assistant.Card.Steps.One" xml:space="preserve"><value>1 βήμα</value></data>
@@ -2496,6 +2492,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Αυτά είναι. Δεν τα έχω ακούσει: εσείς αποφασίζετε.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Αυτό είναι ό,τι θα διαγραφόταν.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Αυτό είναι ό,τι θα διαγραφόταν. Σε αυτή την περίπτωση ρωτώ ακόμη και με τη ρύθμιση «Αυτόματος έλεγχος».</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Αυτό μπορώ να το κάνω αν μου το ζητήσετε: σας δείχνω πρώτα μια κάρτα για να την επιβεβαιώσετε.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Οι ενέργειές μου είναι απενεργοποιημένες, οπότε μόνο απαντώ. Μπορείτε να το κάνετε στη σελίδα {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>Με το {model} μόνο απαντώ: δεν είναι σωστό αρκετά συχνά στις ενέργειες. Μπορείτε να το κάνετε στη σελίδα {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Ο οδηγός δεν το εξηγεί αυτό.</value></data>
@@ -3025,6 +3022,42 @@
   <data name="Assistant.Do.ExcludeRepeats.Done.One" xml:space="preserve"><value>1 αρχείο εξαιρέθηκε από το έργο: {names}. Τα κλιπ του παραμένουν στη Βιβλιοθήκη</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>{count} αρχεία εξαιρέθηκαν από το έργο: {names}. Τα κλιπ τους παραμένουν στη Βιβλιοθήκη</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Δεν περισσεύει κανένα αρχείο: κανένα δεν επαναλαμβάνει άλλο ή όσα το κάνουν έχουν ήδη εξαιρεθεί.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Αυτά που αρχίζουν με «{text}».</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Αυτά που τελειώνουν σε «{text}».</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Αυτά που έχουν «{text}» στο όνομά τους.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Αυτά που δεν αρχίζουν με «{text}».</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Αυτά που δεν τελειώνουν σε «{text}».</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Αυτά που δεν έχουν «{text}» στο όνομά τους.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.One" xml:space="preserve"><value>Αφαίρεση 1 αρχείου από το έργο</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>Αφαίρεση {count} αρχείων από το έργο</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.One" xml:space="preserve"><value>1 αρχείο δεν έχει άλλο αντίγραφο που να μένει: όσα λέει χάνονται μαζί με τα κλιπ του.</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} αρχεία δεν έχουν άλλο αντίγραφο που να μένει: όσα λένε χάνονται μαζί με τα κλιπ τους.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.One" xml:space="preserve"><value>Δεν είναι γνωστό αν 1 αρχείο έχει άλλο αντίγραφο: δεν ήταν δυνατή η σύγκρισή του.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>Δεν είναι γνωστό αν {count} αρχεία έχουν άλλο αντίγραφο: δεν ήταν δυνατή η σύγκρισή τους.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Συντεθειμένες φράσεις με κομμάτια τους, που χάνονται κι αυτές: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>Μένει το «{name}», που λέει τα ίδια ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>Μένει το «{name}», που το περιέχει ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>Μένει το «{name}», ίδιο αλλά εξαιρεμένο · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>Αφαιρείται και το «{name}», το άλλο του αντίγραφο · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Χωρίς άλλο αντίγραφο · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Άγνωστο αν υπάρχει άλλο αντίγραφο · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.One" xml:space="preserve"><value>1 αρχείο αφαιρέθηκε από το έργο: {names}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>{count} αρχεία αφαιρέθηκαν από το έργο: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.One" xml:space="preserve"><value>Συμπερίληψη 1 αρχείου ξανά</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>Συμπερίληψη {count} αρχείων ξανά</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Το Clipper τα προετοιμάζει, αν το χρειάζονται ακόμη, και τα υπολογίζει ξανά στην εξόρυξη.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.One" xml:space="preserve"><value>1 αρχείο συμπεριλήφθηκε ξανά: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>{count} αρχεία συμπεριλήφθηκαν ξανά: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Συμπερίληψη ξανά</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Κανένα αρχείο αυτού του έργου δεν αρχίζει με «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Κανένα αρχείο αυτού του έργου δεν τελειώνει σε «{text}».</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Κανένα αρχείο αυτού του έργου δεν έχει «{text}» στο όνομά του.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Όλα τα αρχεία του έργου είναι από αυτά με «{text}»: δεν υπάρχει κανένα άλλο.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Αυτά τα αρχεία έχουν ήδη εξαιρεθεί.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Κανένα από αυτά τα αρχεία δεν έχει εξαιρεθεί.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Δεν ξέρω με βεβαιότητα ποια αρχεία θέλετε να κρατήσετε, οπότε δεν πειράζω κανένα. Πείτε μου τι έχουν στο όνομά τους ή πώς αρχίζει ή τελειώνει.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Δεν μπορώ ακόμη να συγκρίνω τα αρχεία: κανένα δεν έχει μεταγραφεί.</value></data>
   <data name="Assistant.Repeats.NotCompared.One" xml:space="preserve"><value>Δεν μπόρεσα να συγκρίνω 1 αρχείο: δεν έχει ακόμη τίποτα μεταγραμμένο. Επίσης, δεν εντοπίζεται άλλη μεταγλώττιση του ίδιου επεισοδίου, αφού λέει άλλες λέξεις.</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>Δεν μπόρεσα να συγκρίνω {count} αρχεία: δεν έχουν ακόμη τίποτα μεταγραμμένο. Επίσης, δεν εντοπίζεται άλλη μεταγλώττιση του ίδιου επεισοδίου, αφού λέει άλλες λέξεις.</value></data>
@@ -3036,7 +3069,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>Ίδιο με το «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Μέσα στο «{name}» · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Περιέχει το «{name}»</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>αυτό μένει</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Περισσεύει</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>Λέει όσα λέει το «{name}», που παραμένει. Η εξαίρεσή του δεν διαγράφει τίποτα.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Σύγκριση όσων λέγονται στα αρχεία…</value></data>
@@ -3060,7 +3092,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Ο αυτόματος έλεγχος του διαδικτύου διαρκεί για ένα πρότυπο, μέχρι το πρόχειρό του</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Η πρόσβαση στο διαδίκτυο είναι απενεργοποιημένη, οπότε τίποτα δεν φεύγει από τον υπολογιστή σας. Μπορείτε να επικολλήσετε το κείμενο της σελίδας ή να αλλάξετε την άδεια διαδικτύου στο μενού παρακάτω.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Μπορώ να το αναζητήσω στα βίκι που επιτρέπεται να διαβάζει το Clipper.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Θα το αναζητήσω στα βίκι. Βγαίνουν μόνο οι λέξεις των αναζητήσεων και τα ονόματα των σελίδων· τίποτα από τα έργα σας.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Θα το αναζητήσω στα βίκι. Βγαίνουν μόνο οι λέξεις των αναζητήσεων και τα ονόματα των σελίδων· τίποτα από τα έργα σας, εκτός από όσα γράφετε εσείς.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Δεν βρήκα καμία σελίδα με τις φράσεις τους. Μπορείτε να την αναζητήσετε στο πρόγραμμα περιήγησής σας ή να επικολλήσετε το κείμενο μιας σελίδας.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του γλωσσικού μοντέλου, οπότε το πρόχειρο δεν γράφτηκε.</value></data>
   <data name="Assistant.Web.Found.One" xml:space="preserve"><value>1 σελίδα</value></data>
@@ -3095,7 +3127,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Αυτό το βίκι δεν επιτρέπει σε προγράμματα να το διαβάζουν</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Από {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Να κάνω αναζήτηση στα βίκι;</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαιναν μόνο οι λέξεις των αναζητήσεων και τα ονόματα των σελίδων, μαζί με το όνομα του Clipper και τη δημόσια σελίδα του· τίποτα από τα έργα σας ή τον υπολογιστή σας.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαιναν μόνο οι λέξεις των αναζητήσεων, που προκύπτουν από τα μηνύματά σας σε αυτή τη συνομιλία, και τα ονόματα των σελίδων, μαζί με το όνομα του Clipper και τη δημόσια σελίδα του. Τίποτα από τα έργα σας ή τον υπολογιστή σας, εκτός από όσα γράφετε εσείς.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Δεν στάλθηκε τίποτα. Μπορείτε να επικολλήσετε το κείμενο της σελίδας.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Το μοντέλο δεν έγραψε τις κατηγορίες που διάβασε, οπότε δεν υπάρχει πρόχειρο. Μπορείτε να το ζητήσετε ξανά ή να επικολλήσετε το κείμενο μιας σελίδας.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>διαβάστηκε ολόκληρη</value></data>
@@ -3178,7 +3210,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Έγινε αναζήτηση στο διαδίκτυο</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Αιτήματα: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Δεν βρίσκονται στα βίκι που μπορώ να διαβάσω. Να κάνω αναζήτηση στους οδηγούς του Steam και σε άλλες σελίδες;</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαιναν μόνο οι λέξεις της αναζήτησης, προς το Steam, και η διεύθυνση κάθε σελίδας που διαβάζει ο βοηθός, μαζί με το όνομα του Clipper. Τίποτα από τα έργα σας.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαιναν μόνο οι λέξεις της αναζήτησης, προς το Steam, και η διεύθυνση κάθε σελίδας που διαβάζει ο βοηθός, μαζί με το όνομα του Clipper. Τίποτα από τα έργα σας, εκτός από όσα γράφετε εσείς.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Όχι, θα επικολλήσω το κείμενο</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Αναζήτηση σε άλλες σελίδες</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Έκανα {count} αιτήματα χωρίς να ολοκληρώσω. Να συνεχίσω;</value></data>
@@ -3237,4 +3269,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Αυτό το μοντέλο δεν διαβάζει εικόνες. Αφαιρέστε τις για να ρωτήσετε χωρίς αυτές ή αλλάξτε μοντέλο στα Μοντέλα.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Λείπει ο αναγνώστης εικόνων αυτού του μοντέλου. Το Clipper τον κατεβάζει μαζί με τα μοντέλα: δείτε τα Μοντέλα.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Μία από τις εικόνες δεν υπάρχει πια. Επικολλήστε την ξανά.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Διατήρηση των επιλεγμένων χωρίς άλλες ειδοποιήσεις ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Εξαίρεση των επιλεγμένων ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Συμπερίληψη των επιλεγμένων ξανά ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Αφαίρεση των επιλεγμένων ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Αφαίρεση ολόκληρου του φακέλου…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Μένει</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Το πλαίσιο επιλέγει όσα περισσεύουν· μένει ένα από το καθένα</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Αφαίρεση ολόκληρου του φακέλου «{name}»;</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Όλα τα αρχεία του ({files}) αφαιρούνται από το έργο, μαζί με τις φράσεις τους ({phrases}) και τα κλιπ τους ({clips}, δημοσιευμένα: {published}). Δεν μπορεί να αναιρεθεί.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Διαγράφονται επίσης οι φράσεις της ({phrases}) και τα κλιπ της ({clips}, δημοσιευμένα: {published}). Δεν μπορεί να αναιρεθεί.</value></data>
 </root>

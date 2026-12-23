@@ -41,19 +41,23 @@ Good to know:
 
 ### Files that leave a watched folder
 
-The project keeps its own copy of each file's audio, so a file you move out of a watched folder is still used. Its row says **No longer in the folder**, and the folder's row counts them. Unfold the folder to filter its episodes by **All**, **In the folder**, **No longer there** or **Excluded**, tick the ones you want (Shift+click selects a range), and choose:
+The project keeps its own copy of each file's audio, so a file you move out of a watched folder is still used. Its row says **No longer in the folder**, and the folder's row counts them. Unfold the folder to filter its episodes by **All**, **In the folder**, **No longer there** or **Excluded**, tick the ones you want (Shift+click selects a range), and choose what to do with the selected ones in the folder's **⋯** button. Beside the filter you see how many you have:
 
-- **Keep and stop telling me**: they stay as they are, without the notice.
-- **Exclude from the project…**: they are no longer prepared or extracted, their voices don't count, and they are not copied again if they come back. Their phrases and clips are kept, and **Include again** undoes it.
-- **Remove from the project…**: their audio copy, phrases and clips, published ones too, are deleted, with the composed lines that use their pieces. This can't be undone.
+- **Keep the selected ones and stop telling me**: they stay as they are, without the notice.
+- **Exclude the selected ones…**: they are no longer prepared or extracted, their voices don't count, and they are not copied again if they come back. Their phrases and clips are kept, and **Include the selected ones again** undoes it.
+- **Remove the selected ones…**: their audio copy, phrases and clips, published ones too, are deleted, with the composed lines that use their pieces. Clipper tells you first how many there are. This can't be undone.
+
+For a single file, use the **⋯** button of its row or a right click on it: **Exclude from the project…** and **Remove from the project…** act on that file alone, and the red bin of the row under the pointer removes it too. A file you remove does not come in again while it is still in the watched folder; if you want it back, add it with **Add source** > **Files**.
+
+**Remove the whole folder…**, at the end of the folder's **⋯**, removes all its files at once. Your original files are never touched.
 
 ### Repeated sources
 
 Clipper recognizes a repeated file by its audio only when it is exactly the same. The same episode can come in under another name, in another quality, cut, or inside another video, and then it would be prepared and extracted twice. So, once the files are prepared, Clipper compares what is said in them:
 
 - Under a file's name you see what it repeats and how much: the same as another file (the same episode), inside another one (a scene or a short that is already whole in an episode), or holding another one. The share is the part of what the shorter one says that the other says too.
-- The copy Clipper would leave out has **Left over**, and the one that stays says so. The one that stays is the one with the most published clips; if none has any, the one that says the most (the whole one, the one heard best); and if they are still even, the first in the list.
-- The folder's row counts how many are left over. Unfold it: the **Repeated** filter shows the files that repeat another, and the box above it checks only the ones left over; then **Exclude from the project…**.
+- The copy Clipper would leave out has **Left over**, and the one that stays, **Stays**. The one that stays is the one with the most published clips; if none has any, the one that says the most (the whole one, the one heard best); and if they are still even, the first in the list.
+- The folder's row counts how many are left over. Unfold it: the **Repeated** filter groups them: in each frame, the file that stays and its copies under it, one or more. The box above ticks only the ones left over, so one of each stays; if you would rather keep another one, tick them yourself. Then, in the folder's **⋯**, **Exclude the selected ones…** or **Remove the selected ones…**.
 - A file or a link you added on its own is excluded from its **...** menu with **Exclude from the project…**, and comes back with **Include again**.
 - Excluding deletes nothing: the clips that file already gave stay in the Library and are exported as before. If you want them gone too, use **Remove from the project…**.
 - Recaps, clip shows and trailers, which only share parts with other episodes, are not marked: they are not left over.

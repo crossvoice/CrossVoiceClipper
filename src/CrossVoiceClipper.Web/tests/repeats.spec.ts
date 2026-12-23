@@ -32,24 +32,28 @@ for (const language of ['es', 'en'] as const) {
       // By its name: a row's line names the other file too.
       const row = (name: string) => page.locator(`[data-testid="SourceFileRow"][data-name="${name}"]`);
       await expect(rows).toHaveCount(5);
-      await expect(page.getByTestId('SourceFilterRepeats')).toHaveText(es ? 'Repetidos 5' : 'Repeated 5');
+      await expect(page.getByTestId('SourceFilterRepeats')).toHaveText(es ? 'Repetidos 2' : 'Repeated 2');
       const copy = row('Patrulla Galáctica T2x01 720p.mp4');
       await expect(copy.getByTestId('SourceLeftOver')).toHaveCount(1);
       await expect(copy.getByTestId('SourceRepeat')).toHaveText(es ? /^Lo mismo que «Patrulla\.Galactica\.S02E01\.1080p\.mkv» · \d+ %$/ : /^The same as “Patrulla\.Galactica\.S02E01\.1080p\.mkv” · \d+ %$/);
-      await expect(row('Patrulla.Galactica.S02E01.1080p.mkv').getByTestId('SourceRepeat')).toContainText(es ? 'se queda este' : 'this one stays');
+      await expect(row('Patrulla.Galactica.S02E01.1080p.mkv').getByTestId('SourceKept')).toHaveText(es ? 'Se queda' : 'Stays');
       await expect(row('Escena eliminada - El hangar.mkv').getByTestId('SourceRepeat')).toHaveText(es ? /^Está dentro de «Patrulla\.Galactica\.S02E02\.1080p\.mkv» · 100 %$/ : /^Inside “Patrulla\.Galactica\.S02E02\.1080p\.mkv” · 100 %$/);
       await expect(row('Patrulla.Galactica.S02E02.1080p.mkv').getByTestId('SourceRepeat')).toHaveText(es ? 'Contiene «Escena eliminada - El hangar.mkv»' : 'Holds “Escena eliminada - El hangar.mkv”');
       await expect(rows.getByTestId('SourceLeftOver')).toHaveCount(2);
       await shot(page, `214A-in-its-row-${language}`);
 
-      // «Repetidos», and its select-all takes the ones left over; «Excluir del proyecto…» as always.
+      // «Repetidos» (D299): each file that stays with its copies under it; its select-all takes the ones left over, and says so.
       await page.getByTestId('SourceFilterRepeats').click();
-      await expect(rows).toHaveCount(5);
+      await expect(rows).toHaveCount(4);
+      expect(await rows.evaluateAll(all => all.map(r => (r as HTMLElement).dataset.name))).toEqual(['Patrulla.Galactica.S02E01.1080p.mkv', 'Patrulla Galáctica T2x01 720p.mp4',
+        'Patrulla.Galactica.S02E02.1080p.mkv', 'Escena eliminada - El hangar.mkv']);
+      await expect(page.getByTestId('SourceSelectHint')).toHaveText(es ? 'La casilla marca los que sobran; se queda uno de cada' : 'The box selects the ones left over; one of each stays');
       await page.getByTestId('SourceSelectAll').click();
-      const bar = page.getByTestId('SourceBulkBar');
-      await expect(bar.getByTestId('SourceBulkText')).toContainText(es ? '2 seleccionados' : '2 selected');
+      await expect(page.getByTestId('SourceSelectedCount')).toHaveText(es ? '2 seleccionados' : '2 selected');
+      await expect(row('Patrulla.Galactica.S02E01.1080p.mkv').getByTestId('SourceItemSelect')).not.toBeChecked();
       await shot(page, `214A2-filter-${language}`);
-      await bar.getByTestId('SourceBulkExclude').click();
+      await folder.getByTestId('SourceMenu').click();
+      await page.getByTestId('SourceMenuExcludeSelected').click();
       await page.getByTestId('ConfirmAction').click();
       await expect(page.getByTestId('SourceFilterExcluded')).toHaveText(es ? 'Excluidos 2' : 'Excluded 2');
       await expect(folder.getByTestId('SourceRepeatsNotice')).toHaveCount(0);

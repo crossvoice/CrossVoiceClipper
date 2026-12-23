@@ -9,7 +9,7 @@ namespace CrossVoiceClipper.Engine.Domain;
 /// or its own instructions.</summary>
 internal static class AssistantWrong
 {
-    public const string Number = "number", Name = "name", Claim = "claim", Script = "script", Inside = "inside";
+    public const string Number = "number", Name = "name", Claim = "claim", Script = "script", Inside = "inside", Denial = "denial";
 }
 
 /// <summary>M7.1 (D255, D262): what the assistant may not say, looked at sentence by sentence before it is shown. A number has to be in what Clipper gave it; a name in
@@ -19,14 +19,20 @@ internal static class AssistantWrong
 /// <param name="names">The names of the project's things and of the models, whole.</param>
 /// <param name="question">The message it answers: its names can be repeated, and its numbers only to deny them.</param>
 /// <param name="earlier">What was already shown in the conversation.</param>
+/// <param name="elsewhere">What was shown with another project open, with its name: its names are known, and its figures only in a sentence that names that project (D297).</param>
 /// <param name="onScreen">Whether something on the screen has a name.</param>
 internal sealed partial class AssistantCheck
 {
+    /// <summary>D298: whether an order gets its card now, so a sentence that denies one is not so.</summary>
+    public bool Acts { get; init; }
     readonly HashSet<string> _numbers, _asked;
     /// <summary>The numbers given with a unit, each with it: «5 h», «12.4 GB».</summary>
     readonly HashSet<(string Number, string Unit)> _measures;
     /// <summary>The characters, and the numbers of the lines that are about each one or about nobody.</summary>
     readonly IReadOnlyList<(string Key, HashSet<string> Numbers)> _people;
+    /// <summary>The figures told of each other project, alone and with their unit.</summary>
+    readonly IReadOnlyList<(string Key, HashSet<string> Numbers, HashSet<(string Number, string Unit)> Measures)> _elsewhere;
+    readonly string _question;
     readonly HashSet<string> _tokens;
     readonly string _text;
     readonly IReadOnlyList<string> _names;
@@ -45,11 +51,15 @@ internal sealed partial class AssistantCheck
     [GeneratedRegex(@"^[ \t]*(?:\[\d+\]|\d{1,3}[.)])[ \t]+", RegexOptions.Multiline)]
     private static partial Regex Places();
 
-    public AssistantCheck(string given, IReadOnlyCollection<string> names, string question, string earlier, string language, Func<string, bool> onScreen, IReadOnlyCollection<string>? people = null)
+    public AssistantCheck(string given, IReadOnlyCollection<string> names, string question, string earlier, string language, Func<string, bool> onScreen, IReadOnlyCollection<string>? people = null,
+        IReadOnlyCollection<(string Project, string Answer)>? elsewhere = null)
     {
         _onScreen = onScreen;
+        _question = " " + AssistantLanguage.Key(question) + " ";
         (given, earlier) = (Places().Replace(given, ""), Places().Replace(earlier, ""));
-        _given = given + "\n" + question + "\n" + earlier;
+        _given = given + "\n" + question + "\n" + earlier + string.Concat((elsewhere ?? []).Select(e => $"\n{e.Project}\n{e.Answer}"));
+        _elsewhere = [.. (elsewhere ?? []).GroupBy(e => AssistantLanguage.Key(e.Project)).Where(g => g.Key.Length > 0)
+            .Select(g => (g.Key, Text: Places().Replace(string.Join('\n', g.Select(e => e.Answer)), ""))).Select(g => (g.Key, Numbered(g.Text).ToHashSet(), Measures(g.Text).Select(m => (m.Number, m.Unit)).ToHashSet()))];
         // I4: another language's own number words when Clipper has them; none, rather than English's, when it has not.
         _spells = AssistantLanguage.Spells(language);
         _words = NumberWords.GetValueOrDefault(language) ?? (_spells ? AssistantLanguages.Of(language)!.Spelled : AssistantLanguages.Of(language)?.Numbers)?.ToDictionary()
@@ -107,6 +117,7 @@ internal sealed partial class AssistantCheck
         if (sentence.Any(c => char.IsLetter(c) && c > 0x024F && !InScript(c, _language) && !_given.Contains(c))) return AssistantWrong.Script;
         var said = AssistantLanguage.Key(sentence);
         if (Claims(sentence, said)) return AssistantWrong.Claim;
+        if (Acts && AssistantDenials.In(sentence)) return AssistantWrong.Denial;
         if (!NamesRight(sentence)) return AssistantWrong.Name;
         return NumbersRight(sentence, said) ? null : AssistantWrong.Number;
     }
@@ -201,8 +212,11 @@ internal sealed partial class AssistantCheck
         var key = " " + AssistantLanguage.Key(sentence) + " ";
         // Numbers I wrote can be said back when they are mine (a size, a time), not as a count of Clipper's.
         bool Mine(string number, string after) => _asked.Contains(number) && (Denies().IsMatch(said) || !Counted().IsMatch(after));
+        // D297: the figures of another project are said only of it, by its name, in the sentence or in my question; one called as a character here is not told apart.
+        var there = _elsewhere.Where(e => (key.Contains(" " + e.Key + " ", StringComparison.Ordinal) || _question.Contains(" " + e.Key + " ", StringComparison.Ordinal)) && _people.All(p => p.Key != e.Key)).ToList();
+        bool There(string number) => there.Any(e => e.Numbers.Contains(number));
         // 5 h 20 min is not 5 h 24 min, even if there is a 24 somewhere: with a unit, both have to have been given together.
-        foreach (var (number, unit, after) in Measures(sentence)) if (!_measures.Contains((number, unit)) && !Mine(number, after)) return false;
+        foreach (var (number, unit, after) in Measures(sentence)) if (!_measures.Contains((number, unit)) && !Mine(number, after) && !there.Any(e => e.Measures.Contains((number, unit)))) return false;
         // About one character, its figures or everybody's, never another one's.
         var about = _people.Where(p => key.Contains(" " + p.Key + " ", StringComparison.Ordinal)).ToList();
         var numbers = about.Count == 1 && _people.Count > 1 ? about[0].Numbers : _numbers;
@@ -213,7 +227,7 @@ internal sealed partial class AssistantCheck
             var after = AssistantLanguage.Key(sentence[(token.Index + value.Length)..]);
             // «Paso 2», «3 formas»: it numbers or counts what it says itself.
             if (value.All(char.IsAsciiDigit) && (OwnCount().IsMatch(after) || OwnPlace().IsMatch(AssistantLanguage.Key(sentence[..token.Index])))) continue;
-            bool Right(string number) => numbers.Contains(number) || Mine(number, after);
+            bool Right(string number) => numbers.Contains(number) || Mine(number, after) || There(number);
             if (_tokens.Contains(value.ToLowerInvariant())) { if (!char.IsAsciiDigit(value[0]) || value.Any(char.IsLetter)) continue; }
             if (Joined().Match(value) is { Success: true } joined) { if (!Right(Normal(joined.Groups["number"].Value))) return false; }
             // I4: Hungarian's and Finnish's endings after a figure («61-gyel», «25:llä»).
@@ -226,7 +240,7 @@ internal sealed partial class AssistantCheck
         if (_spells) said = AssistantLanguage.Spelled(sentence);
         foreach (Match word in Word().Matches(said))
         {
-            if (!_words.TryGetValue(word.Value, out var number) || numbers.Contains(number) || Mine(number, said[(word.Index + word.Length)..].TrimStart())) continue;
+            if (!_words.TryGetValue(word.Value, out var number) || numbers.Contains(number) || Mine(number, said[(word.Index + word.Length)..].TrimStart()) || There(number)) continue;
             if (OwnCount().IsMatch(said[(word.Index + word.Length)..].TrimStart()) || Pointed().IsMatch(said[..word.Index])) continue;
             return false;
         }

@@ -12,7 +12,7 @@ namespace CrossVoiceClipper.Tests;
 static partial class LiveLook
 {
     /// <summary>The repository, wherever this build is.</summary>
-    static string Root()
+    internal static string Root()
     {
         var at = new DirectoryInfo(AppContext.BaseDirectory);
         while (at is not null && !File.Exists(Path.Combine(at.FullName, "CrossVoiceClipper.slnx"))) at = at.Parent;
@@ -102,7 +102,7 @@ static partial class LiveLook
             {
                 File.WriteAllText(Path.Combine(evidence, "asked.json"), new System.Text.Json.Nodes.JsonObject
                 {
-                    ["system"] = AssistantImages.Instructions, ["tools"] = AssistantImages.Tools(), ["user"] = AssistantImages.Asking("¿Qué es?", ["data:1", "data:2"], Languages.Spanish),
+                    ["system"] = AssistantImages.Instructions(true), ["tools"] = AssistantImages.Tools(), ["user"] = AssistantImages.Asking("¿Qué es?", ["data:1", "data:2"], Languages.Spanish),
                 }.ToJsonString(json));
                 var large = Large(1);
                 var kept = await engine.AddAssistantImageAsync(Guid.NewGuid(), new MemoryStream(large));

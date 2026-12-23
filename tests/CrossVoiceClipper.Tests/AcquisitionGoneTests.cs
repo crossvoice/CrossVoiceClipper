@@ -231,6 +231,28 @@ static partial class AcquisitionTests
             Assert.Fails(ErrorCodes.SourceNotFound, () => s.Engine.RemoveItems(s.Project, source, new SourceItemsRequest([ep2])));
         });
 
+        t.Add("sources (D299): a file removed from a watched folder that still has it stays out; one that leaves the folder and comes back is new", () =>
+        {
+            using var w = new World();
+            var season = Season(w, 3);
+            var source = Folder(w.Sources()).Id;
+            w.Engine.RemoveItems(w.Project, source, new SourceItemsRequest([Episode(w.Sources(), "S07E02.mkv").Id]));
+            LetScansRun(w);
+            Assert.True(Folder(w.Sources()).Items.Select(i => i.Name).SequenceEqual(["S07E01.mkv", "S07E03.mkv"]), "not added again by the folder's scan");
+            Assert.Equal(3, w.Media.Copies, "nothing copied again");
+            // The scan still takes the folder's new files, and a restart remembers.
+            w.Original(Path.Combine("Temporada 7", "S07E04.mkv"), "rm4");
+            w.WaitFor(s => Folder(s).Items.Count == 3 && Folder(s).Items.All(i => i.State == SourceItemState.Ready), "the new file added");
+            Assert.True(Folder(w.Sources()).Items.All(i => i.Name != "S07E02.mkv"), "the removed one is still out");
+            // Out of the folder and back: as any file that appears in it.
+            var outside = w.Temp.Sub("Fuera");
+            Directory.CreateDirectory(outside);
+            File.Move(Path.Combine(season, "S07E02.mkv"), Path.Combine(outside, "S07E02.mkv"));
+            LetScansRun(w);
+            File.Move(Path.Combine(outside, "S07E02.mkv"), Path.Combine(season, "S07E02.mkv"));
+            w.WaitFor(s => Folder(s).Items.Any(i => i.Name == "S07E02.mkv"), "back in the folder, it comes in again");
+        });
+
         t.Add("sources (D235): the actions take only files of a folder source, through the Host too", async () =>
         {
             using var w = new World();
@@ -240,6 +262,7 @@ static partial class AcquisitionTests
             var sources = w.WaitAllReady(2);
             var single = sources.Sources.Single(s => s.Kind == SourceKind.File);
             Assert.Fails(ErrorCodes.InvalidRequest, () => w.Engine.RemoveItems(w.Project, single.Id, new SourceItemsRequest([single.Items[0].Id])));
+            Assert.Equal(new SourceItemsImpactDto(1, 0, 0, 0, 0), w.Engine.GetItemsImpact(w.Project, single.Id, new SourceItemsRequest([single.Items[0].Id])), "D299: a source of any kind says what it holds");
             var folder = Folder(sources);
             Assert.Fails(ErrorCodes.SourceNotFound, () => w.Engine.SetItemsExcluded(w.Project, folder.Id, new SourceItemsExcludeRequest([single.Items[0].Id], true)));
             await using var app = TestHost.Build(new CrossVoiceClipper.Engine.Application.EngineOptions

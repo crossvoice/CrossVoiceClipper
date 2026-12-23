@@ -13,8 +13,6 @@ public sealed partial class ClipperEngine
 {
     /// <summary>The sections shown before the model answers, and the most an answer says it used (199, 206).</summary>
     const int GuideShown = 3;
-    /// <summary>Earlier exchanges looked at for the second request; how many go depends on their length.</summary>
-    const int TalkEarlier = 8;
 
     // ------------------------------------------------------------------ the guide
 
@@ -58,25 +56,29 @@ public sealed partial class ClipperEngine
     /// <param name="asked">What the first request understood, in English.</param>
     /// <param name="screen">The interface's language, whose names the guide's buttons take.</param>
     /// <param name="picked">The sections the model picked from the guide's table of contents, the best first.</param>
-    internal static AssistantTalking ReadyToTalk(AssistantFacts facts, AssistantReply reply, string asked, IReadOnlyList<int> picked, string language, string screen, IReadOnlyList<AssistantExchange> earlier, bool canAct, int context)
+    internal static AssistantTalking ReadyToTalk(AssistantFacts facts, AssistantReply reply, string asked, IReadOnlyList<int> picked, string language, string screen, IReadOnlyList<AssistantExchange> earlier, bool canAct, int context, string files = "")
     {
-        var room = context >= LlmContext.Grounded ? AssistantChat.Large : AssistantChat.Small;
+        var room = AssistantChat.For(context);
         var book = GuideBook.Current;
-        var near = Near(facts.Question, earlier.LastOrDefault()?.Question, asked, picked, language, room.Sections).Select(s => book.OnScreen(s, language, screen)).ToList();
-        var prompt = AssistantChat.Prompt(new AssistantChatScene(language, facts.Question, [.. near.Select(s => (s.Id, s.Path, s.Text))], ToldFacts(facts, reply.Topic, language, screen, earlier.LastOrDefault()?.Question), earlier, canAct, reply.Reason), room);
+        var before = AssistantMemory.Before(earlier);
+        var near = Near(facts.Question, before, asked, picked, language, room.Sections).Select(s => book.OnScreen(s, language, screen)).ToList();
+        var prompt = AssistantChat.Prompt(new AssistantChatScene(language, facts.Question, [.. near.Select(s => (s.Id, s.Path, s.Text))], files.Length > 0 ? [files.Trim(), .. ToldFacts(facts, reply.Topic, language, screen, before)] : ToldFacts(facts, reply.Topic, language, screen, before), earlier, canAct, reply.Reason, facts.ProjectName), room);
         // I4: a name on a screen in another language than Spanish and English, or in an answer in one, is known by that language's catalog too.
         var names = ScreenNames.Current;
         Func<string, bool> known = screen is Languages.Spanish or Languages.English && language is Languages.Spanish or Languages.English ? names.Knows
             : n => names.Knows(n) || names.Knows(n, screen) || names.Knows(n, language);
-        var check = new AssistantCheck(prompt.Given, SceneNames(facts.Scene), facts.Question, string.Join('\n', earlier.Select(e => e.Answer)), language, known, facts.Scene.Voices);
+        var told = prompt.Earlier ?? [];
+        // D297: what was said of another project is known as that project's; what the model was not told of the conversation is known of nobody.
+        var check = new AssistantCheck(prompt.Given, SceneNames(facts.Scene), facts.Question, string.Join('\n', told.Where(e => string.IsNullOrEmpty(e.Elsewhere)).Select(e => e.Answer)), language, known,
+            facts.Scene.Voices, [.. told.Where(e => !string.IsNullOrEmpty(e.Elsewhere)).Select(e => (e.Elsewhere!, e.Answer))]) { Acts = canAct };
         return new AssistantTalking(prompt, new AssistantWriter(check, facts.Scene.Categories), near);
     }
 
     /// <summary>The second request of a question, under the same turn as the first: writes the answer and shows it as it comes.</summary>
     async Task<AssistantAnswer> TalkAsync(AssistantAsked turn, AssistantFacts facts, AssistantReply reply, string asked, IReadOnlyList<AssistantExchange> earlier, CancellationToken token)
     {
-        var picked = await PickSectionsAsync(turn.Asked, earlier.LastOrDefault()?.Question, asked, turn.Language, token).ConfigureAwait(false);
-        var talking = ReadyToTalk(facts, reply, asked, picked, turn.Language, ScreenLanguageNow(), earlier, AssistantModeNow(AssistantAbilityNow()) != AssistantModes.Off, _assistant.Context);
+        var picked = await PickSectionsAsync(turn.Asked, AssistantMemory.Before(earlier), asked, turn.Language, token).ConfigureAwait(false);
+        var talking = ReadyToTalk(facts, reply, asked, picked, turn.Language, ScreenLanguageNow(), earlier, AssistantModeNow(AssistantAbilityNow()) != AssistantModes.Off, _assistant.Context, turn.FilesTold);
         var writer = talking.Writer;
         void Show()
         {

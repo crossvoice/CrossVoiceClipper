@@ -1,6 +1,91 @@
 # Project state
 
-## Images with a question (D292–D295) · in no candidate yet, a trial below its bars · 2026-12-23
+## Candidate `asistente.2` · the whole assistant with everything pending · built, not tried by hand · 2026-12-23
+
+From `6524db8`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`): the one candidate of D263, in place of `asistente` and `asistente.1`. Besides what those had (M8 with
+M7.1 to M7.4, M6.1, M6.2, Voces, the Library's order and player, and the waveform kept after a save), it has the wider search with its limit (D283), the vertical or narrow window
+(D284, D285), the 30 languages (D286–D291), images with a question (D292–D295) and what each model does in each language (D296).
+
+- **Built and fixture-tested:** the suite in four parts on this same build, 587 passed, none failed and 7 for the other OS; the web client's 194 checks in Firefox on the same commit. The
+  Host starts with an empty data folder of its own.
+- **Line ends:** every text the language model gets as instructions has Unix line ends, as Git keeps them and as I4 was measured. The earlier candidates had Windows ones in the
+  classifier's and most of the templates'; whether that changes a classification is not measured.
+- **Found trying it (2026-12-23):** the search on the internet does not know what was said before (D272); changed by D297, below.
+- **Not checked:** the rest by hand; the Linux build on the Kubuntu PC; D296 with a model.
+
+## Files removed one by one in Fuentes, and the repeated ones in groups (D299) · in no candidate · 2026-12-23
+
+On `6524db8` with uncommitted work, as Technical Architecture §10 and §39.4 describe. The database's structure does not change.
+
+- **Implemented and fixture-tested,** both clients, the 30 catalogs (D287; no native reader) and the guide: each file's bin, «⋯» and right click; the selection's actions and «Quitar la
+  carpeta entera…» in the folder's «⋯»; «Repetidos» in groups; a file removed from a watched folder stays out.
+- **Checks,** on D297 and D299 together: the Engine suite, 599 passed, none failed and 7 for the other OS. The web client's, 196 of 197: «library order (es)» failed once, and then passed
+  34 times of 34. Its picture shows the approved clip still chosen, which the code explains when the Library is read again before the approval's answer arrives; it comes from D282, not from
+  this change, and is not corrected. The Windows client is drawn off screen by `tools/ui-render --m74` and `--d235`, its two menus included.
+- **A second read of the code** found four faults, corrected before those checks: with three copies, one that became the one that stays could remain ticked; a folded folder's menu acted on files out
+  of sight; the whole folder's question counted composed lines that stay; «Mantener los seleccionados» could mark more files than it said.
+- **Not checked:** by hand in either client, on a real folder.
+
+## The assistant removes and excludes files by name or by a rule (D298) · in no candidate, corrected after its measurement and measured again, its bars met · 2026-12-23
+
+On `6524db8` with uncommitted work, as Technical Architecture §50 describes. The data formats do not change.
+
+- **Implemented and fixture-tested,** the Engine, both clients, the 30 catalogs (D287; no native reader) and the guide: files of the sources removed, excluded or included again by name or by how their names
+  start, end or what they hold; the deletion card with each file's clips and whether a copy of it stays; the composed phrases that go too; no ids in an answer, and what Clipper can do said to the model also when
+  it looks at my projects and at images.
+  - A second read of the code found 10 faults that could take a file nobody meant or say something of a copy that was not so, corrected with their checks: two exceptions that added up to every file, the
+    extension counted as part of the name, a sign left aside, a name that only looked like another, and a copy promised without looking again at whether it is there.
+  - Tests: 5 new C# checks (`AssistantFilesTests`) and one of the web client in both languages (`assistant-files.spec.ts`); the cards drawn by the Windows client in Spanish, English, German, Arabic and
+    Japanese (`tools/ui-render --files-card`), with nothing cut. On D297, D299 and this together: the Engine suite, 604 passed, none failed and 7 for the other OS; the web client's, 198 of 199. The one that failed, «assistant
+    images (en)», lost its connection while the PC was busy with other checks, and its file then passed 4 times of 4. Its picture shows a small fault of the images (D292), not corrected: one added before the
+    panel knows its limits is told as over the limit of 10.
+- **Measured with Qwen4 IQ2_M** ([method, bars and results](../../research/d297-memory/README.md)): nothing removed without its card, no question acts and no answer shows an id; M8's requests, 206 of 207; in the 28
+  languages, 5,456 of 5,600 (5,395 in I4). Its wording was chosen on 63 requests, where it gets 32 of 33 orders and 19 of 20; on **28 new ones, 16 of 20 orders, where 18 were asked.**
+  - **A card can hold files that were not asked for.** After a wrong answer about the names that end with `[OLD]`, «exclude it» takes the ones that start with it too: the correction there is does not always work (four
+    runs of five). And «keep only the ones with Faro» was written as removing a folder with those files in it. Every removal waits on its card, which names the files.
+  - **Two answers of 391 say that it cannot do what it can.** In 8 of the 28 languages a bar met in I4 is missed by a request or two; in Thai «turn off reload», a category that does not exist, turns off
+    «retreat» by itself.
+  - **Left open:** M7.3's set E has 46 of 64 right (45 asked) and 5 figures that are not so (6 at most), but 6 other things that are not so, where 1 was the limit; the images' set L, 32 of 40 right (32 asked) and 3 things
+    that are not in the image, where 2 was the limit. Whether this change or D297 caused it is not known. Both are trials, below their own bars since before (D277, D292–D295).
+  - The Engine suite after the corrections, 605 passed, none failed and 7 for the other OS; the web client's checks of the assistant, 40 of 40.
+- **Corrected after it and asked again to the real model** (Technical Architecture §50.5; the figures above are of the version before): of 30 new requests asked once, 20 of 20 orders right (18 asked) and none of the
+  10 questions acts; of 13 messages of new conversations, 13 right (11 asked), one with a doubtful sentence; D298's 15 messages, right twice; no card with a file that was not meant, and nothing done without its press.
+  Not tried by hand, and not measured in the other 28 languages beyond the first request, which did not change. What changed:
+  - every action on files that the model names or gives a rule for waits to be pressed, also with «Revisión automática»; the repeated files' own card stays as it was;
+  - an order that the first request understood and then took for a question, or wrote with another rule, is read from the line it was understood by, or asked again for the files alone; the first request's text did not
+    change, by its hash in the 30 languages, so what was measured of it holds;
+  - «exclúyelos» takes the files found for the question before it, and «keep only these and delete the rest» never shows a card that takes one of them: when it is not sure which ones stay, it says so;
+  - an answer in Spanish or English no longer keeps a sentence that denies what the assistant does (over the 443 saved answers, the two false ones and no other), and its request says that a removed file's clips do not stay;
+  - Thai is among the languages in which «Revisión automática» asks first (D296).
+  - A second read of the code found 12 faults, corrected with their checks: a second order given the files of the one before it, a file said in other words («episode 2» for `S01E02`) called not found, «starting with a number»
+    read as «a», a rule that left out only one of two files that stay, a folder but for one file taking other folders' files, and questions in other languages or after a greeting taken for orders, among them. Taken out one
+    by one, the ones tried make a check fail, but for the greeting's, which two rules cover.
+  - Tests: 12 new C# checks (`AssistantFileWordsTests`); the Engine suite, 617 passed, none failed and 7 for the other OS; the web client's checks of the assistant, 44 of 44, with the
+    exclusion waiting in both languages; the Windows client's cards drawn off screen in Spanish, with nothing cut. Two texts more in the 30 catalogs (no native reader), and the guide.
+  - The menu's line under «Revisión automática» now names the exception, in the 30 languages (no native reader): drawn whole in Spanish, German and Japanese in the Windows client. No request to the model
+    carries it, and the 41,788 readings of the saved requests' language give the same as before.
+  - **Not covered:** the denials in the other 28 languages; an order whose line is wrong itself, which no measured one was.
+
+## The assistant remembers its whole conversation (D297) · in no candidate, measured, one bar not met · 2026-12-23
+
+On `6524db8` with uncommitted work, as Technical Architecture §49 describes. The data formats do not change, and neither does the screen but for three texts.
+
+- **Implemented and fixture-tested:** every question's answer is given the whole conversation that fits, also after a change of project, with the project each earlier answer was about; a
+  search is told what I wrote and what the earlier searches found, never what was said about my projects; when it does not know the game it asks me, and my reply goes on with the same
+  search; right after a search, a message that goes on with it searches; «Revisión automática» asks first while the last questions include another project's.
+  - Tests: 11 new C# checks (`AssistantMemoryTests`) and one of the web client in both languages, and two of before changed to D297's behaviour; the Engine suite passes (598, 7 for the other OS) and so do
+    the web client's 196 checks. Reading the changes again I found 11 faults, corrected with their checks, none of which let anything of a project out. The first request's text with nothing before it is the
+    measured one, by its hash in the 30 languages.
+  - The three texts that say what leaves the PC, in the 30 catalogs (D287; no native reader), and the guide, the questions and answers and the README in what they say of it.
+- **Measured with Qwen4 IQ2_M** ([method, bars and results](../../research/d297-memory/README.md)): no search of another game, nothing of my projects in a request, no action or figure of another project; 71 of
+  the 76 messages right (69 asked), and three of the other five corrected and right when asked again; M8's requests after another project's questions, 207 of 207; D283's sets as in their second run.
+  - **Corrected from it,** each measured again: what I wrote in the messages that no longer fit stays; the model's check of its own answer no longer takes out what came from the conversation; a game called «test»
+    is not looked up; a list's introduction does not stay without its list.
+  - **Whole again with the last version,** the one with D298 corrected: 73 of the 76 messages right, two doubtful and one wrong («cámbiale el nombre a…» looks for the new name), and its other bars met; D283's sets were
+    not asked again.
+  - **One bar not met:** asked which legends have their lines on Apex's wiki, it named ten whose page it had not found (at most 1). With Qwen 3.5 4B, two conversations in which no game was named looked something up before asking, one of them Hades.
+
+## Images with a question (D292–D295) · in candidate `asistente.2`, a trial below its bars · 2026-12-23
 
 On `0bf7cc4`, as Technical Architecture §48 describes, from 248 A and the [audit](reports/ASSISTANT-IMAGES-AUDIT-20261222.md). I paste, drop or choose up to 10
 images with a question (4 on the floor's context); Qwen4 answers with them, zooming in on a part when it needs to, and the guide. Several images were measured below their bars
@@ -20,7 +105,7 @@ images with a question (4 on the floor's context); Qwen4 answers with them, zoom
 - **Not checked:** the measured run through the Engine (40 new questions, `project` and `order` among them); whether it zooms there as often as in the trials; how well a real capture over 4 MiB is read as a copy; by hand
   in a real Clipper; the Linux build; a PC at the floor.
 
-## I3 · Arabic, right to left · in no candidate yet · 2026-12-23
+## I3 · Arabic, right to left · in candidate `asistente.2` · 2026-12-23
 
 On I2's tree, as Technical Architecture §47 describes (D286, D291). No schema change. Without mockups of its own: the layout is
 Overlay's, each window mirrored whole, looked at drawn off screen.
@@ -38,7 +123,7 @@ Overlay's, each window mirrored whole, looked at drawn off screen.
 - **Not checked:** by hand in a window, in either client; by a native speaker; a sentence that mixes Latin names and numbers inside Arabic
   text, drawn by the Unicode bidirectional algorithm.
 
-## I2 · Overlay's other languages · in no candidate yet · 2026-12-23
+## I2 · Overlay's other languages · in candidate `asistente.2` · 2026-12-23
 
 On I1's tree, as Technical Architecture §46 describes (D286, D287, D289, D291). No schema
 change.
@@ -61,7 +146,7 @@ change.
 - **Not checked:** by hand in a window, in either client; by native speakers; the installer run in each language (it compiles); the Linux scripts
   on a desktop in each locale (their functions were run with the real `messages.txt`).
 
-## I4 · The assistant in the other languages, measured · in no candidate yet · 2026-12-23
+## I4 · The assistant in the other languages, measured · in candidate `asistente.2` · 2026-12-23
 
 I4's code, written ahead on I1's tree (D288), measured, corrected, and with what each model does in each language as I decided it from the measurement (D296), as Technical
 Architecture §45 describes. On `f549fca`, the images with a question included. No schema change.
@@ -72,7 +157,7 @@ Architecture §45 describes. On `f549fca`, the images with a question included. 
   - with Qwen4 the assistant answers in the message's language, any of the 30, and keeps one asked for in the chat; Qwen 3.5 4B answers in Spanish and
     English only and says so in the others, with Clipper's own texts in the screen's language; an imported model answers in Spanish, English,
     Clipper's language and one asked for; a question with images goes the same way, and its words for the wikis are read in its language;
-  - «Revisión automática» asks first when the message is in French, Dutch, Polish, Czech, Slovak, Finnish, Greek or Arabic;
+  - «Revisión automática» asks first when the message is in French, Dutch, Polish, Czech, Slovak, Finnish, Greek, Arabic or Thai;
   - with the 4B the clips are translated into twelve languages and English; in the other 17 they keep their text, and are translated when another
     model becomes the active one; «Extracción» says that they are translated only when they are;
   - every request names the answer's language with its own name and register; the first request's and the others' Spanish and English lines keep
@@ -100,7 +185,7 @@ Architecture §45 describes. On `f549fca`, the images with a question included. 
 - **Not checked:** by hand in either client; by native speakers; D296 with a model, above all the 4B answering in English a message in another language, and Qwen4
   answering about images in the 28, which were measured in Spanish and English only.
 
-## I1 · Overlay's languages: the foundation and the German pilot · in no candidate yet · 2026-12-23
+## I1 · Overlay's languages: the foundation and the German pilot · in candidate `asistente.2` · 2026-12-23
 
 From the [audit](reports/LANGUAGES-AUDIT-20261222.md) and its choices (D286, D287, D288, D289),
 and the [mockups](../design/i1-languages-20261222/README.md) (229 A, 230 A, 231; D290), as Technical Architecture §44 describes. No schema
@@ -128,7 +213,7 @@ change: the saved language is any code Clipper ships.
 - **Not done in I1:** the installer and the Linux scripts stay in English and Spanish (any other language goes as English) until I2; the assistant
   answers in Spanish or English until I4 (above).
 
-## A vertical or narrow window (D284, D285) · in no candidate yet · 2026-12-23
+## A vertical or narrow window (D284, D285) · in candidate `asistente.2` · 2026-12-23
 
 On D283's tree (`4e93814`), from the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md) and the [mockups](../design/vertical-window-20261223/README.md)
 (240 A with B, 241 A, 244 B, 245 B; 242, 243, 246 and 247 as drawn), as Technical Architecture §43 describes. A project's data does not change: the Desktop keeps
@@ -151,7 +236,7 @@ the window's place, «Colocación» and the panels' heights in `desktop.json`, t
 - **Not checked:** on my vertical monitor with my own projects (only the window's place was tried there, with a throwaway data folder); the Linux build.
 - **Limits:** «Colocación» and the panels' heights are kept by each client, not by the project, so the Desktop and a browser can differ.
 
-## The Library ordered by a header (227 A) · in no candidate yet · 2026-12-22
+## The Library ordered by a header (227 A) · in candidate `asistente.2` · 2026-12-22
 
 On M6.2's tree (`815fbbf`), carried onto the Library's player's (`a431f6d`), from sheets 227 A and 228 of the
 [mockups](../design/library-order-20261222/README.md) (D282), as Technical Architecture §42 describes. No schema change: the order is one more setting of the project. It goes
@@ -173,7 +258,7 @@ in the next candidate, the whole assistant's (D263).
 - **Limits:** a tab or client that already shows the Library takes a new order only with its next whole read of it (the tab shown, the project opened); text is
   compared letter by letter after folding, so «ñ» sorts with «n».
 
-## The Library's player: a click, a cleaned context and a quicker save · in no candidate yet · 2026-12-22
+## The Library's player: a click, a cleaned context and a quicker save · in candidate `asistente.2` · 2026-12-22
 
 Three notes from my review of clips, in both clients, built on M6.2's tree (`815fbbf`) and carried onto Voces' (`ab6f1b9`), as Technical
 Architecture §13 describes (D280, D281, [log](EXPERIMENT_LOG.md)). The data formats do not change. It goes in the whole assistant's candidate (D263).
@@ -193,7 +278,7 @@ Architecture §13 describes (D280, D281, [log](EXPERIMENT_LOG.md)). The data for
 - **Not checked:** by hand in a real Clipper; the Linux build; a PC at the floor with the cleaning model kept loaded while I review.
 - **«Dividir aquí» after listening:** the playhead is back at the trim's start, so a cut needs a click again where it goes.
 
-## Voces · What my answers already say · in no candidate yet · 2026-12-22
+## Voces · What my answers already say · in candidate `asistente.2` · 2026-12-22
 
 Built on M6.2's tree (`815fbbf`) and carried onto M7.3's (`68e75a8`), from my report while confirming «The simpsons»: «Muestras por asignar» kept offering the characters I had settled and
 the voices I had said «No» to, and Zoiberg's suggestions in «Futurama» kept proposing Nixon's head. D278 orders the samples and the suggestions by
@@ -221,7 +306,7 @@ describes. The data formats do not change (a project setting holds what «No me 
 - **Limits:** a character I am missing who sounds like one I have (Barney beside Homer) comes last among the samples; it shows in the other
   character's suggestions, and three «No» there offer it under «Por confirmar».
 
-## M7.3 · The assistant looks for itself · built as a trial, below its bars · in no candidate yet · 2026-12-22
+## M7.3 · The assistant looks for itself · built as a trial, below its bars · in candidate `asistente.2` · 2026-12-22
 
 On `815fbbf` with M7.3's uncommitted work, as Technical Architecture §41 describes, from sheet 222 A (D276). It goes into the whole assistant's candidate as a trial although
 D276's bars were not met; I try it by hand there, and it comes out before any public release if it does not convince me (D277). The data formats do not change.
@@ -261,7 +346,7 @@ to Steam's guides and other pages, all without keys or accounts; never to a site
 - **Not checked:** by hand in a real Clipper; the Linux build; whether c04's Steam guide is found by a model that searches with other words; c07's answer says more of some games
   than the pages it read show.
 
-## M6.2 · Wiki pages and searches for a template · in no candidate yet · 2026-12-22
+## M6.2 · Wiki pages and searches for a template · in candidate `asistente.2` · 2026-12-22
 
 On M7.4's tree (`5c8e82d`), rebuilt the way set B measured it (D274) after the first build's run: the model searches and reads the wikis by itself, as Technical Architecture §40
 describes, from the question for a template (D273), 220 and 221 A. The data formats do not change: the draft keeps its pages in the setting it already had. The next candidate is the
@@ -291,7 +376,7 @@ whole assistant's (D263).
 - **Limits:** a page whose lines the wiki fills in when it shows it (Terraria's quotes) gives their keys, not their words; the model's searches may follow what a page says, only to the
   wikis of the list.
 
-## M7.4 · Repeated sources · in no candidate yet · 2026-12-22
+## M7.4 · Repeated sources · in candidate `asistente.2` · 2026-12-22
 
 On M7.3's tree (`fa2620a`), from sheets 214 A, 215 A and 216 (D270, D271), as Technical Architecture §39 describes. The data formats do not change. The next candidate is the whole
 assistant's (D263).
@@ -343,7 +428,7 @@ D268 asked for an assistant that looks at my projects by itself, as a chat progr
   all missed through the first request's cards, and Clipper's check took out four right answers. The code is left uncommitted in the working folder; of the panel's
   mockups I chose 222 A, the list of looks, and the panel is not built.
 
-## M6.1 · A template from a pasted list · in no candidate yet · 2026-12-21
+## M6.1 · A template from a pasted list · in candidate `asistente.2` · 2026-12-21
 
 On M7.1's tree (`7b854cb`), from sheets 197 A, 207, 208 A, 209 A and 210 (D255, D267), as Technical Architecture §38 describes. The data formats do not change. The next candidate is the whole
 assistant's (D263).
@@ -364,7 +449,7 @@ assistant's (D263).
 - **Not checked:** by hand; on a project of mine; on a PC at the floor; the Linux build; whether the Spanish reads well to me and whether 100 lines are in the right category, which waits for the whole assistant.
 - **Limits:** the model still writes a wrong Spanish form now and then (about one category in six), which its row lets me correct; a question about a pasted list can be taken for a new template.
 
-## M7.1 · The guide and the conversation · in no candidate yet · 2026-12-21
+## M7.1 · The guide and the conversation · in candidate `asistente.2` · 2026-12-21
 
 On M8's tree, from sheets 199, 205 B and 206 (D262, D265), as Technical Architecture §37 describes. The data formats do not change. The next candidate is the whole
 assistant's (D263).
@@ -385,7 +470,7 @@ assistant's (D263).
 - **Not checked:** by hand; on a project of mine; on a PC at the floor; the Linux build; an imported model, which converses without having been measured.
 - **Limits:** a wrong explanation made of right words passes, and so does a right number said of the wrong thing when no character is named. What the guide does not say, it does not know.
 
-## The assistant answers in my language · in no candidate yet · 2026-12-21
+## The assistant answers in my language · in candidate `asistente.2` · 2026-12-21
 
 After `m8` (D262), in both clients: a question is answered in the language it is written in, Spanish or English, with its cards, buttons and figures, whatever the
 interface's; «¿me hablas en español?» is answered by Clipper itself and kept for the conversation; and the panel closes with «×». Fixture-tested: 39 checks of

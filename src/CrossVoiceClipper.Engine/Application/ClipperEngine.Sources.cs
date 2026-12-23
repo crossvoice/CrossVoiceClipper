@@ -445,6 +445,7 @@ public sealed partial class ClipperEngine
                     }
                 throw;
             }
+            ProjectStore.WriteSetting(folder, RemovedFilesKey(sourceId), null);
             // Files hidden as duplicates of this source's audio elsewhere are now the only copy: they go on.
             var removedIds = items.Select(i => i.Id.ToString("D")).ToHashSet();
             foreach (var orphan in data.Items.Where(i => i.SourceId != sourceId && i.State == SourceItemState.Duplicate
@@ -873,8 +874,10 @@ public sealed partial class ClipperEngine
         HashSet<string> known;
         lock (_sync)
         {
-            var data = ProjectStore.ReadSources(ProjectFolder(projectId));
+            var folder = ProjectFolder(projectId);
+            var data = ProjectStore.ReadSources(folder);
             known = data.ItemsOf(sourceId).Select(i => i.RelativePath).Where(p => p is not null).ToHashSet(StringComparer.OrdinalIgnoreCase)!;
+            known.UnionWith(RemovedStillThere(folder, sourceId, origin, files));
         }
         foreach (var file in files)
         {
@@ -890,6 +893,7 @@ public sealed partial class ClipperEngine
             var data = ProjectStore.ReadSources(folder);
             if (data.Sources.All(s => s.Id != sourceId)) return false;
             known = data.ItemsOf(sourceId).Select(i => i.RelativePath).Where(p => p is not null).ToHashSet(StringComparer.OrdinalIgnoreCase)!;
+            known.UnionWith(RemovedFiles(folder, sourceId));
             var position = data.ItemsOf(sourceId).Select(i => i.Position).DefaultIfEmpty(-1).Max() + 1;
             var now = _time.GetUtcNow();
             foreach (var file in candidates)

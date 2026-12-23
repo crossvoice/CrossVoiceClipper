@@ -904,6 +904,22 @@ question passes with the model's own `zoom` (set J); several do not quite (sets 
 committed. The image reader
 comes with the model (250 A) and several images show as numbered thumbnails (251 A). Left: the run through the Engine on 40 new questions; my check by hand in the candidate.
 
+#### The conversation's memory (D297)
+
+From trying `asistente.2`. **What it gives:** the assistant remembers the whole conversation until «+» or until Clipper closes, also when the project changes and when it searches the internet, where it
+is told what I wrote and what its earlier searches found, never what it said about my projects; when it does not know the game, it asks me. Technical Architecture §49.
+
+**Acceptance:** the inherited suite and web checks; the first request's measured text unchanged with nothing before it; the [bars](../../research/d297-memory/README.md) on whole conversations,
+D283's sets and M8's requests after another project's questions; and I try the Mordhau case in the candidate.
+
+#### Files removed and excluded by the assistant (D298)
+
+From trying `asistente.2`. **What it gives:** the assistant removes from the project, or excludes, the files I name or the ones that fit a rule about their names. Removing always asks, on a deletion
+card with each file's clips and whether another copy of it stays. Excluding them asks too. An answer no longer says that it cannot do what it can, nor shows an internal id. Technical Architecture §50.
+
+**Acceptance:** the inherited suite and web checks; the [bars](../../research/d297-memory/README.md) on its requests and conversations, measured in the same run as D297, with M8's 200 requests, set D and
+the images' questions again, since what the model is told changes; and I try it in the candidate, on a copy.
+
 #### The whole assistant · its candidate (D263)
 
 Baseline: M6.2's code.
@@ -916,6 +932,7 @@ Baseline: M6.2's code.
   whether what it says is so (M7.1);
 - a section of the guide unfolded, «Parar» halfway, and the note when a sentence was left out (M7.1);
 - a plan with «Deshacer», clips approved from a card, a deletion on a copy, and a question while it extracts (M8);
+- on a copy, the files that start with a tag removed by asking for it: whether the card names the right ones, and whether what it says of their other copies is so (D298);
 - a template from a list of one of my games, corrected in its rows and in words, created, and used in a project: whether the draft saves me work, and whether its Spanish reads well (M6.1);
 - 100 lines with the category that the hand-written template or one written by the model gives them, mixed: whether each category is right (M6.1; the sheet is ready, apart from the repository);
 - a template from a wiki, with «Preguntar cada vez» (one question) and with «Revisión automática»: whether the pages it reads are the right ones, and whether the draft saves me work (M6.2);

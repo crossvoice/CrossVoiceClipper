@@ -2193,12 +2193,8 @@ Clip của bạn.</value></data>
   <data name="Sources.Item.Gone" xml:space="preserve"><value>Không còn trong thư mục</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>Đã loại trừ</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>Đã chọn {count}</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} câu · {clips} clip · {composed} câu ghép</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>Giữ lại và không báo nữa</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>Loại trừ khỏi dự án…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>Đưa vào lại</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>Gỡ khỏi dự án…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>Loại trừ: các tập không còn được dùng và không được sao chép lại nếu xuất hiện lại trong thư mục; các câu và clip của chúng vẫn được giữ. Gỡ: xóa chúng khỏi dự án.</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>Loại trừ khỏi dự án</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>Loại trừ {count} tập khỏi dự án?</value></data>
   <data name="Sources.Exclude.Text" xml:space="preserve"><value>Clipper sẽ ngừng dùng các tập này: chúng không được chuẩn bị hay trích xuất, giọng nói trong đó không được tính, và không được sao chép lại nếu xuất hiện lại trong thư mục. Các câu và clip của chúng vẫn được giữ, và bạn có thể đưa chúng vào lại.</value></data>
@@ -2389,7 +2385,7 @@ Clip của bạn.</value></data>
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>Hỏi mỗi lần</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>Bạn xác nhận từng thao tác trước khi thực hiện</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>Xét duyệt tự động</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Việc nào hoàn tác được thì tự thực hiện; việc còn lại sẽ hỏi bạn trước</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>Việc nào hoàn tác được thì tự thực hiện, trừ với các tệp bạn nêu; việc còn lại sẽ hỏi bạn trước</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>Không dùng được với {model}: mô hình này chưa đủ chính xác với các thao tác</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>Không dùng được với {model}: chỉ có với các mô hình đã được đo kiểm cho chế độ này</value></data>
   <data name="Assistant.Card.Steps.Other" xml:space="preserve"><value>{count} bước</value></data>
@@ -2413,6 +2409,7 @@ Clip của bạn.</value></data>
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>Đây là những clip đó. Tôi chưa nghe chúng: bạn quyết định nhé.</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>Đây là những gì sẽ bị xóa.</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>Đây là những gì sẽ bị xóa. Ngay cả với “Xét duyệt tự động”, tôi vẫn hỏi bạn về việc này.</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>Tôi làm được việc đó nếu bạn yêu cầu: trước tiên tôi hiện một thẻ để bạn xác nhận.</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>Các thao tác của tôi đang tắt, nên tôi chỉ trả lời. Bạn có thể tự làm trong {page}.</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>Với {model}, tôi chỉ trả lời: mô hình này chưa đủ chính xác với các thao tác. Bạn có thể làm việc đó trong {page}.</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>Hướng dẫn không giải thích điều đó.</value></data>
@@ -2885,6 +2882,36 @@ Clip của bạn.</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Inside" xml:space="preserve"><value>nằm trong “{name}” · {percent} %</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>Đã loại trừ {count} tệp khỏi dự án: {names}. Các clip của chúng vẫn ở trong Thư viện</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>Không có tệp nào thừa: không tệp nào trùng với tệp khác, hoặc các tệp trùng đã được loại trừ.</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>Những tệp bắt đầu bằng “{text}”.</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>Những tệp kết thúc bằng “{text}”.</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>Những tệp có “{text}” trong tên.</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>Những tệp không bắt đầu bằng “{text}”.</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>Những tệp không kết thúc bằng “{text}”.</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>Những tệp không có “{text}” trong tên.</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>Gỡ {count} tệp khỏi dự án</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} tệp không có bản sao nào khác được giữ lại: lời nói trong đó sẽ mất cùng với các clip của tệp.</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>Không rõ {count} tệp có bản sao nào khác hay không: không so sánh được.</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>Các câu ghép có dùng mảnh của chúng cũng sẽ mất: {count}.</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>“{name}” được giữ lại, có cùng lời nói ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>“{name}” được giữ lại, có chứa tệp này ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>“{name}” được giữ lại, giống nhưng đã loại trừ · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>“{name}”, bản sao khác của tệp, cũng bị gỡ · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>Không có bản sao khác · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>Không rõ có bản sao khác hay không · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>Đã gỡ {count} tệp khỏi dự án: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>Đưa {count} tệp vào lại</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper sẽ chuẩn bị chúng nếu vẫn còn cần, và lại tính đến chúng khi trích xuất.</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>Đã đưa {count} tệp vào lại: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>Gỡ</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>Đưa vào lại</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>Không có tệp nào trong dự án này bắt đầu bằng “{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>Không có tệp nào trong dự án này kết thúc bằng “{text}”.</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>Không có tệp nào trong dự án này có “{text}” trong tên.</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>Mọi tệp của dự án đều thuộc nhóm có “{text}”: không có tệp nào khác.</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>Các tệp đó đã được loại trừ rồi.</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>Không tệp nào trong số đó bị loại trừ.</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>Tôi không chắc bạn muốn giữ những tệp nào, nên tôi không đụng đến tệp nào cả. Hãy cho tôi biết trong tên có gì, hoặc tên bắt đầu hay kết thúc thế nào.</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>Tôi chưa thể so sánh các tệp: chưa tệp nào được phiên âm.</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>Tôi không thể so sánh {count} tệp: chưa có gì trong đó được phiên âm. Một bản lồng tiếng khác của cùng tập cũng không được phát hiện, vì bản đó nói những lời khác.</value></data>
   <data name="Assistant.Repeats.Dubbing" xml:space="preserve"><value>Một bản lồng tiếng khác của cùng tập sẽ không được phát hiện: bản đó nói những lời khác.</value></data>
@@ -2894,7 +2921,6 @@ Clip của bạn.</value></data>
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>Giống “{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>Nằm trong “{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>Chứa “{name}”</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>giữ tệp này</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>Thừa</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>Tệp này nói giống “{name}”, và tệp đó được giữ lại. Loại trừ tệp này không xóa gì cả.</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>Đang so sánh lời nói trong các tệp…</value></data>
@@ -2918,7 +2944,7 @@ Clip của bạn.</value></data>
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>Xét duyệt tự động cho Internet chỉ kéo dài trong một bản mẫu, đến khi có bản nháp</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>Internet đang tắt, nên không có gì rời khỏi máy tính của bạn. Bạn có thể dán văn bản của trang, hoặc đổi quyền Internet trong menu bên dưới.</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Tôi có thể tìm trong các wiki mà Clipper được phép đọc.</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Tôi sẽ tìm trong các wiki. Chỉ có từ khóa tìm kiếm và tên trang được gửi đi; không có gì từ các dự án của bạn.</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>Tôi sẽ tìm trong các wiki. Chỉ có từ khóa tìm kiếm và tên trang được gửi đi; không có gì từ các dự án của bạn, ngoại trừ những gì bạn tự viết.</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>Tôi không tìm thấy trang nào có lời thoại của nhân vật. Bạn có thể tìm trong trình duyệt của mình, hoặc dán văn bản của một trang.</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>Không thể nạp mô hình ngôn ngữ, nên bản nháp chưa được viết.</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} trang</value></data>
@@ -2952,7 +2978,7 @@ Clip của bạn.</value></data>
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>Wiki này không cho phép chương trình đọc</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>Từ {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>Tôi có nên tìm trong các wiki không?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Chỉ có từ khóa tìm kiếm và tên trang sẽ rời khỏi máy tính của bạn, kèm tên của Clipper và trang công khai của nó; không có gì từ các dự án hay máy tính của bạn.</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>Chỉ có từ khóa tìm kiếm, tạo từ các tin nhắn của bạn trong cuộc trò chuyện này, và tên trang sẽ rời khỏi máy tính của bạn, kèm tên của Clipper và trang công khai của nó. Không có gì từ các dự án hay máy tính của bạn, ngoại trừ những gì bạn tự viết.</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>Không có gì được gửi đi. Bạn có thể dán văn bản của trang.</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>Mô hình không viết ra các danh mục đã đọc, nên không có bản nháp. Bạn có thể yêu cầu lại, hoặc dán văn bản của một trang.</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>đã đọc toàn bộ</value></data>
@@ -3028,7 +3054,7 @@ Clip của bạn.</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Đã tìm trên Internet</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} yêu cầu</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Không có trong các wiki mà tôi đọc được. Tôi có nên tìm trong các hướng dẫn của Steam và những trang khác không?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Chỉ có từ khóa tìm kiếm, gửi đến Steam, và địa chỉ của từng trang được đọc sẽ rời khỏi máy tính của bạn, kèm tên của Clipper. Không có gì từ các dự án của bạn.</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Chỉ có từ khóa tìm kiếm, gửi đến Steam, và địa chỉ của từng trang được đọc sẽ rời khỏi máy tính của bạn, kèm tên của Clipper. Không có gì từ các dự án của bạn, ngoại trừ những gì bạn tự viết.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Không, tôi sẽ dán văn bản</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Tìm ở các trang khác</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Tôi đã gửi {count} yêu cầu mà chưa xong. Tôi có nên tiếp tục không?</value></data>
@@ -3085,4 +3111,14 @@ Clip của bạn.</value></data>
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>Mô hình này không đọc được ảnh. Hãy gỡ ảnh để hỏi không kèm ảnh, hoặc đổi mô hình trong trang Mô hình.</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>Thiếu bộ đọc ảnh của mô hình này. Clipper tải bộ đọc ảnh cùng với các mô hình: hãy xem trang Mô hình.</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>Một trong các ảnh không còn nữa. Hãy dán lại ảnh đó.</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>Giữ lại các mục đã chọn và không báo nữa ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>Loại trừ các mục đã chọn ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>Đưa vào lại các mục đã chọn ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>Gỡ các mục đã chọn ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>Gỡ cả thư mục…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>Giữ lại</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>Ô này chọn các tệp thừa; mỗi nhóm giữ lại một tệp</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Gỡ cả thư mục “{name}”?</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Tất cả tệp trong đó ({files}) sẽ bị gỡ khỏi dự án, cùng với các câu ({phrases}) và các clip ({clips}, đã xuất bản: {published}) của chúng. Không thể hoàn tác thao tác này.</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>Các câu ({phrases}) và các clip ({clips}, đã xuất bản: {published}) của nguồn này cũng bị xóa. Không thể hoàn tác thao tác này.</value></data>
 </root>

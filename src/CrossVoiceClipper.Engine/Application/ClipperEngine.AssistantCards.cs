@@ -13,7 +13,7 @@ public sealed partial class ClipperEngine
     sealed record AssistantUndo(Func<bool> Still, Func<Task> Back);
 
     /// <summary>What an action did: how to take it back, and its own words when they depend on how it went.</summary>
-    sealed record AssistantResult(AssistantUndo? Undo = null, AssistantTextDto? Done = null, AssistantLinkDto? Link = null);
+    sealed record AssistantResult(AssistantUndo? Undo = null, AssistantTextDto? Done = null, AssistantLinkDto? Link = null, AssistantTextDto? Note = null);
 
     /// <summary>What a running step is waiting on: what it shows, and whether it ended. <paramref name="Cancelled"/>: it was cut short, so the
     /// steps after it do not go on.</summary>
@@ -87,9 +87,10 @@ public sealed partial class ClipperEngine
 
     /// <summary>The commands of an answer, in order: the ones that only open a page open it, the ones Clipper cannot do say why, and the rest become
     /// cards; with «Revisión automática» what «Deshacer» takes back goes by itself.</summary>
-    async Task ProposeActionsAsync(AssistantAsked turn, AssistantFacts facts, IReadOnlyList<AssistantCommand> commands)
+    async Task ProposeActionsAsync(AssistantAsked turn, AssistantFacts facts, IReadOnlyList<AssistantCommand> commands, AssistantTextDto? unsure = null)
     {
         var blocks = new List<AssistantPiece>();
+        if (unsure is not null) blocks.Add(Say(unsure));
         var steps = new List<AssistantStep>();
         AssistantPlaceDto? go = null;
         var ability = AssistantAbilityNow();
@@ -98,10 +99,12 @@ public sealed partial class ClipperEngine
         if (turn.Pasted is not null && mode == AssistantModes.Auto) mode = AssistantModes.Ask;
         // D292: nor because of an image, which the request that chose the action did not see.
         if (turn.Images.Count > 0 && mode == AssistantModes.Auto) mode = AssistantModes.Ask;
+        // D297: nor when the model was told of something said with another project open: «apruébalos» could mean that one's. The card says what it would do, in this one.
+        if (turn.Elsewhere && mode == AssistantModes.Auto) mode = AssistantModes.Ask;
         // D296: in some languages more went by itself without being asked for than in Spanish: there everything waits on its card.
         if (mode == AssistantModes.Auto && ModelLanguages.AsksFirst(turn.WrittenIn)) mode = AssistantModes.Ask;
         var refused = new List<string>();
-        foreach (var command in commands)
+        foreach (var command in Together(commands))
         {
             AssistantProposal proposal;
             try { proposal = Prepare(facts, command); }
@@ -264,7 +267,7 @@ public sealed partial class ClipperEngine
                         var result = await step.Action.Do(clips?.GetValueOrDefault(step.Id), _assistantStop.Token).ConfigureAwait(false);
                         lock (_assistantSync)
                         {
-                            (step.Undo, step.Done, step.Link) = (result.Undo, result.Done, result.Link ?? step.Link);
+                            (step.Undo, step.Done, step.Link, step.Note) = (result.Undo, result.Done, result.Link ?? step.Link, result.Note);
                             if (step.Action.Follow is null) step.State = AssistantStepState.Done;
                             else step.Followed = 0;
                         }

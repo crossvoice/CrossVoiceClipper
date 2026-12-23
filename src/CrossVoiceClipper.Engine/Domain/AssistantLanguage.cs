@@ -13,6 +13,9 @@ internal enum AssistantReplyKind { About, Do, Cannot }
 internal sealed record AssistantCommand(string Verb, IReadOnlyDictionary<string, string> Values, IReadOnlySet<string> Unknown)
 {
     public string? this[string slot] => Values.GetValueOrDefault(slot);
+
+    /// <summary>D298: the other lines of the same order about files, which go on the same card.</summary>
+    public IReadOnlyList<AssistantCommand> Also { get; init; } = [];
 }
 
 /// <summary>The model's answer, read back from the grammar's text: a topic with its text, commands, or a reason it cannot.</summary>
@@ -38,9 +41,6 @@ internal sealed record AssistantScene(
     IReadOnlyList<AssistantExchange>? Earlier = null,
     string? Words = null);
 
-/// <summary>An earlier question of the conversation and what was answered or done, in a few words.</summary>
-internal sealed record AssistantExchange(string Question, string Answer);
-
 /// <summary>One command the model can write: its form, with <c>{slots}</c> and <c>[optional parts]</c>, and what it does, for the
 /// prompt. <see cref="Global"/> ones also work outside a project.</summary>
 internal sealed record AssistantVerb(string Id, string Form, string Meaning, bool Global = false);
@@ -56,6 +56,8 @@ internal static class AssistantVerbs
         AddLink = "sources.link", AddFiles = "sources.files", RetrySource = "sources.retry", SourceLanguage = "sources.language",
         // M7.4 (D270): Clipper's own, never the model's: it is not in the first request's table (see AssistantRepeatWords).
         ExcludeRepeats = "sources.exclude_repeats",
+        // D298: single files, by name or by a rule about their names (see AssistantFileRules).
+        FilesRemove = "sources.remove_files", FilesExclude = "sources.exclude_files",
         VoiceAdd = "voices.add", VoiceRename = "voices.rename", VoiceStrictness = "voices.strictness",
         ProjectCreate = "projects.create", ProjectRename = "projects.rename", ProjectOpen = "projects.open",
         TemplateCreate = "templates.create", TemplateRename = "templates.rename", TemplateAddCategory = "templates.add_category",
@@ -92,6 +94,7 @@ internal static class AssistantVerbs
         new(AddFiles, "add files or folder", "open the window to choose video or audio files, or a folder"),
         new(RetrySource, "retry source {source}", "try a source that failed again"),
         new(SourceLanguage, "source {source} language {spoken}", "the language spoken in a source"),
+        new(FilesExclude, "{leave} files {which} {text}", "leave some files or sources out, or back in"),
         new(VoiceAdd, "add character {name}", "add a character"),
         new(VoiceRename, "rename character {voice} to {name}", "rename a character"),
         new(VoiceStrictness, "strictness of {voice} {strict}", "how strictly a character's voice is recognized"),
@@ -112,7 +115,8 @@ internal static class AssistantVerbs
         new(ShowClips, "show {clips}", "show clips in the Library"),
         new(OpenPage, "go to {page}", "go to a page", true),
         new(ProjectDelete, "delete project {project}", "delete a project", true),
-        new(SourceDelete, "remove source {source}", "remove a source with its phrases and clips"),
+        new(SourceDelete, "remove source {source}", "remove a whole folder or source and its clips"),
+        new(FilesRemove, "remove files {which} {text}", "remove some files or sources and their clips"),
         new(VoiceDelete, "delete character {voice}", "delete a character with its voice samples"),
         new(TemplateDelete, "delete template {template}", "delete a template", true),
         new(TemplateRemoveCategory, "remove category {category} from template {template}", "delete a category from a template, in every project", true),
@@ -124,13 +128,14 @@ internal static class AssistantVerbs
     /// <summary>The verbs that delete or discard work: always on a card of their own (D256).</summary>
     public static readonly IReadOnlySet<string> Deletes = new HashSet<string>
     {
-        ProjectDelete, SourceDelete, VoiceDelete, TemplateDelete, TemplateRemoveCategory, ModelDelete, RedoLibrary, RedoComposed,
+        ProjectDelete, SourceDelete, FilesRemove, VoiceDelete, TemplateDelete, TemplateRemoveCategory, ModelDelete, RedoLibrary, RedoComposed,
     };
 
     /// <summary>The verbs that change nothing: they take me to a page or filter the Library, without a card.</summary>
     public static readonly IReadOnlySet<string> Opens = new HashSet<string> { ShowClips, OpenPage, ProjectOpen, AddFiles };
 
-    /// <summary>The verbs «Deshacer» takes back whole, which «Revisión automática» does by itself (sheet 200, first column).</summary>
+    /// <summary>The verbs «Deshacer» takes back whole, which «Revisión automática» does by itself (sheet 200, first column). Not excluding files by a name or a rule the model writes, though it
+    /// can be undone (D298): it took others than the ones I meant. The repeated ones are Clipper's own.</summary>
     public static readonly IReadOnlySet<string> Undoable = new HashSet<string>
     {
         CategorySwitch, CategoriesAllOn, Noise, Level, Compose, UseTemplate, Pause, Resume, ExcludeRepeats, VoiceAdd, VoiceRename, VoiceStrictness, ProjectCreate,
@@ -198,6 +203,8 @@ internal static partial class AssistantLanguage
         ["onoffdefault"] = ["on", "off", "as in Settings"],
         ["strict"] = ["automatic", "very lenient", "lenient", "normal", "strict", "very strict"],
         ["gigabytes"] = ["0", "1", "2", "4", "8"],
+        ["leave"] = ["exclude", "include"],
+        ["which"] = AssistantFileRules.All,
         // I4: every language Clipper ships, Spanish and English first as M8 measured them.
         ["interface"] = ["Spanish", "English", .. Languages.Roster.Where(l => Languages.IsSupported(l.Code) && l.Code is not (Languages.Spanish or Languages.English)).Select(l => l.EnglishName)],
         ["keep"] = ["keeping what I reviewed", "deleting everything"],
@@ -425,7 +432,7 @@ internal static partial class AssistantLanguage
             How Clipper behaves, for the questions about what would happen:
             - A category switched off keeps its clips; the next extractions do not look for it.
             - Deleting a character loses its voice samples; its clips stay, doubtful and without a character.
-            - Removing a source loses its phrases and its clips. The original videos on the disk are never touched.
+            - Removing a source or files loses their phrases and clips; excluding files keeps them. The original videos on the disk are never touched.
             - Deleting a project sends its folder to the Recycle Bin. Deleting a template leaves its projects without one until they choose another.
             - Redoing the library can keep the clips they reviewed. Extracting never changes reviewed clips.
             - Pausing loses nothing, and the work can go on another day. Rejected clips are kept and can be brought back.
@@ -439,6 +446,7 @@ internal static partial class AssistantLanguage
         foreach (var verb in Verbs(scene)) s.Append(Describe(verb.Form)).Append(" — ").Append(verb.Meaning).Append('\n');
         if (scene.Project is not null)
             s.Append("<clips> is: this clip, or one of the doubtful clips / the published clips / the rejected clips / the clips, with any of: of \"character\", in \"category\", saying \"words\".\n");
+        if (scene.Project is not null) s.Append("<which>: named, for each file they name; or a rule, [not] starting with|ending with|containing: one command for all its files, also if they call them sources.\n");
         s.Append(scene.Project is null ? GlobalExamples : ProjectExamples);
         return s.ToString();
     }
@@ -459,6 +467,8 @@ internal static partial class AssistantLanguage
         "speaker" => "\"character\"|nobody|several voices",
         "seconds" => "<number>",
         "clips" => "<clips>",
+        "which" => "<which>",
+        "leave" => string.Join("|", Fixed["leave"]),
         "page" => "<page>",
         "voice" or "newvoice" => "\"character\"",
         "newcategory" => "\"category\"",
@@ -501,6 +511,15 @@ internal static partial class AssistantLanguage
         ASKED: delete a character that is not in the list
         DO
         delete character ?"Moriarty"
+        «borra lo que empiece por TMP»
+        ASKED: remove the files that start with TMP
+        DO
+        remove files starting with "TMP"
+        «quita Baker 1 y Baker 2»
+        ASKED: remove two files
+        DO
+        remove files named "Baker 1.mkv"
+        remove files named "Baker 2.mkv"
         «cómo separo dos voces que se parecen?»
         ASKED: how to tell two similar voices apart
         CANNOT how-to
@@ -539,9 +558,9 @@ internal static partial class AssistantLanguage
         delete project ?"Frankenstein"
         """;
 
-    /// <summary>What the question and its data may take, in characters: in the smallest context (4,096 tokens) the instructions take about 2,350
+    /// <summary>What the question and its data may take, in characters: in the smallest context (4,096 tokens) the instructions take about 2,450
     /// and the answer <see cref="AnswerTokens"/>, and names run at about three characters a token.</summary>
-    public const int SmallData = 3800;
+    public const int SmallData = 3450;
     /// <summary>The same from 8,192 tokens on, where nothing has to be left out of an ordinary project.</summary>
     public const int LargeData = 14_000;
 
@@ -604,7 +623,10 @@ internal static partial class AssistantLanguage
         if (earlier > 0 && scene.Earlier is { Count: > 0 } before)
         {
             s.Append("Earlier in this conversation:\n");
-            foreach (var e in before.TakeLast(earlier)) s.Append("  They: ").Append(Cut(Shown(e.Question), 200)).Append("\n  You: ").Append(Cut(Shown(e.Answer), 240)).Append('\n');
+            // D297: one asked with another project open says so; its answer is not about this one.
+            foreach (var e in before.TakeLast(earlier))
+                s.Append("  They").Append(e.Elsewhere is not { } elsewhere ? "" : elsewhere.Length == 0 ? " (with no project open)" : $" (with another project open, \"{Shown(elsewhere)}\")")
+                    .Append(": ").Append(Cut(Shown(e.Question), 200)).Append("\n  You: ").Append(Cut(Shown(e.Answer), 240)).Append('\n');
         }
         s.Append("END OF DATA\n\nTheir message: «").Append(question.Trim()).Append('»');
         return s.ToString();
@@ -721,7 +743,7 @@ internal static partial class AssistantLanguage
             Optional o => o.Parts.OfType<Slot>().All(s => command[s.Name] is not null) ? Pieces(o.Parts) : "",
             _ => "",
         }));
-        return Pieces(Forms[command.Verb]);
+        return string.Join("; ", command.Also.Select(Write).Prepend(Pieces(Forms[command.Verb])));
     }
 
     // ------------------------------------------------------------------ the answer's text

@@ -117,19 +117,19 @@ for (const language of ['es', 'en'] as const) {
       expect(drawn).toBeLessThan(120);
       await expect(page.getByTestId('SourceFilterAll')).toHaveText(es ? 'Todos 250' : 'All 250');
       await rows.first().getByTestId('SourceItemSelect').click();
-      await expect(page.getByTestId('SourceBulkText')).toContainText(es ? '1 seleccionado' : '1 selected');
+      await expect(page.getByTestId('SourceSelectedCount')).toContainText(es ? '1 seleccionado' : '1 selected');
       const scroll = page.getByTestId('SourcesScroll');
       await scroll.evaluate(e => { e.scrollTop = e.scrollHeight; });
       const lastRow = page.locator('[data-testid="SourceFileRow"][data-name="Pista 0250.ogg"]');
       await expect(lastRow).toBeVisible();
       await expect(page.locator('[data-testid="SourceFileRow"][data-name="Pista 0001.ogg"]')).toHaveCount(0);
       await lastRow.getByTestId('SourceItemSelect').click({ modifiers: ['Shift'] });
-      await expect(page.getByTestId('SourceBulkText')).toContainText(es ? '250 seleccionados' : '250 selected');
+      await expect(page.getByTestId('SourceSelectedCount')).toContainText(es ? '250 seleccionados' : '250 selected');
       await shot(page, `M2-folder-drawn-in-part-${language}`);
       await page.getByTestId('SourceSelectAll').click();
-      await expect(page.getByTestId('SourceBulkBar')).toHaveCount(0);
+      await expect(page.getByTestId('SourceSelectedCount')).toHaveCount(0);
       await page.getByTestId('SourceSelectAll').click();
-      await expect(page.getByTestId('SourceBulkText')).toContainText(es ? '250 seleccionados' : '250 selected');
+      await expect(page.getByTestId('SourceSelectedCount')).toContainText(es ? '250 seleccionados' : '250 selected');
       await expect(page.getByTestId('GlobalBanner')).toHaveCount(0);
     } finally {
       await clipper.stop();

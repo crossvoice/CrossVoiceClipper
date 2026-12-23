@@ -29,6 +29,9 @@ public sealed partial class ClipperEngine
     /// <summary>Whether a question is answered by the model that looks for itself: it converses, and its context holds what set D's questions read (D275).</summary>
     bool LooksFor() => AssistantConverses() && _assistant.Context >= AssistantTables.LeastContext;
 
+    /// <summary>D298: whether an order gets its card now, so an answer offers it.</summary>
+    bool CanActNow() => AssistantModeNow(AssistantAbilityNow()) != AssistantModes.Off;
+
     /// <summary>The answer of a model that looks for itself, under the question's turn, which the caller holds. Returns the prompt tokens it read.</summary>
     async Task<int> LookAsync(AssistantTalk talk, AssistantAsked turn, AssistantFacts facts, IReadOnlyList<AssistantExchange> earlier, CancellationToken token)
     {
@@ -38,13 +41,11 @@ public sealed partial class ClipperEngine
         using var tables = new ProjectTables(facts.ProjectId is null ? null : facts.ProjectName, folders, _app.DatabasePath);
         var local = TimeZoneInfo.Local;
         var first = tables.FirstFacts(_time.GetUtcNow(), local);
-        var messages = new List<JsonObject> { new() { ["role"] = "system", ["content"] = AssistantTables.Instructions(turn.Language, first, turn.Language is Languages.Spanish or Languages.English ? null : ScreenNames.Current.Words(turn.Language)) } };
-        foreach (var e in earlier)
-        {
-            messages.Add(ToolConversation.Now(e.Question));
-            messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = e.Answer });
-        }
-        messages.Add(ToolConversation.Now(AssistantTables.Asking(turn.Asked, turn.Language)));
+        var messages = new List<JsonObject> { new() { ["role"] = "system", ["content"] = AssistantTables.Instructions(turn.Language, first, turn.Language is Languages.Spanish or Languages.English ? null : ScreenNames.Current.Words(turn.Language), CanActNow()) } };
+        // About three characters a token; nothing to fit with a model of unknown context.
+        var room = _assistant.Context > 0 ? Math.Max(12_000, (_assistant.Context - AssistantTables.StepTokens - 1024) * 3) : 0;
+        messages.AddRange(AssistantMemory.Messages(earlier, AssistantMemory.Share(room)));
+        messages.Add(ToolConversation.Now(AssistantTables.Asking(turn.Asked + AssistantMemory.Now(earlier, turn.ProjectName) + turn.FilesTold, turn.Language)));
 
         var looks = new List<Look>();
         var (checking, ended) = (false, false);
@@ -67,8 +68,7 @@ public sealed partial class ClipperEngine
         var draft = "";
         var shown = "";
         var called = new List<string>();
-        // About three characters a token; nothing to fit with a model of unknown context.
-        var room = _assistant.Context > 0 ? Math.Max(12_000, (_assistant.Context - AssistantTables.StepTokens - 1024) * 3) : 0;
+        var ids = new HashSet<string>();
         try
         {
             for (var step = 0; ; step++)
@@ -119,19 +119,21 @@ public sealed partial class ClipperEngine
                         look.State = text.StartsWith("Error", StringComparison.Ordinal) || text.StartsWith("There is no", StringComparison.Ordinal) ? AssistantLookState.Failed : AssistantLookState.Done;
                         Show();
                     }
+                    ids.UnionWith(AssistantTables.Ids(text));
                     keys[call.Id] = key;
                     messages.Add(ToolConversation.Answered(call.Id, text));
                     called.Add($"{call.Name} {call.Arguments} → {(text.Length > 600 ? text[..600] : text)}");
                 }
             }
 
-            // The check (set D): its answer in numbered pieces, against what it looked at; it can only leave a piece out or take words out of it.
+            // The check (set D): its answer in numbered pieces, against what it looked at; it can only leave a piece out or take words out of it. With no look there is nothing to check
+            // it against: it answers from the conversation or from the facts it starts with, and the check took «¿qué te enseñé en la captura?» out whole (D297's runs).
             shown = draft;
-            if (draft.Length > 0)
+            if (draft.Length > 0 && looks.Count > 0)
             {
                 var pieces = AssistantTables.Pieces(draft);
                 var (listed, where) = AssistantTables.Numbered(pieces);
-                List<JsonObject> asking = [.. messages, new JsonObject { ["role"] = "assistant", ["content"] = draft }, ToolConversation.Now(AssistantTables.CheckAsking(listed))];
+                List<JsonObject> asking = [.. messages, new JsonObject { ["role"] = "assistant", ["content"] = draft }, ToolConversation.Now(AssistantTables.CheckAsking(listed, earlier.Count > 0 || turn.FilesTold.Length > 0))];
                 if (where.Count > 0 && (room == 0 || ToolConversation.Size(asking) <= room))
                 {
                     checking = true;
@@ -160,14 +162,15 @@ public sealed partial class ClipperEngine
         // D277: Clipper's check of each sentence does not run on these answers. In both measurements it took out right answers and no figure that was not so; the model's own
         // check above stays.
         ended = true;
+        (shown, var denied) = CanActNow() ? AssistantDenials.Without(AssistantTables.WithoutIds(shown, ids)) : (AssistantTables.WithoutIds(shown, ids), false);
         var lines = RichLines.Of(shown, facts.Scene.Categories);
-        var blocks = new List<AssistantPiece> { lines.Count > 0 ? new(new AssistantBlockDto(Lines: lines)) : Say(Tx("Assistant.Say.Unknown")) };
+        var blocks = new List<AssistantPiece> { lines.Count > 0 ? new(new AssistantBlockDto(Lines: lines)) : Say(Tx(denied ? "Assistant.Say.CanAsk" : "Assistant.Say.Unknown")) };
         if (looks.Count > 0) blocks.Add(new(new AssistantBlockDto(Looks: new AssistantLooksDto(false, false, true, looks.Count, AssistantTables.MostSteps, [.. looks.Select(l => l.Dto())]))));
         blocks = Finishing(turn, blocks);
         lock (_assistantSync)
         {
             turn.Blocks = blocks;
-            turn.Told = lines.Count > 0 ? shown : "said it did not find it";
+            turn.Told = lines.Count > 0 ? shown : denied ? "said that it can be asked for" : "said it did not find it";
             turn.LookDraft = draft;
             turn.LookShown = shown;
             turn.LookCalls = called;
@@ -180,6 +183,12 @@ public sealed partial class ClipperEngine
             ["looks"] = looks.Count.ToString(CultureInfo.InvariantCulture), ["seconds"] = watch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture),
         });
         return tokens;
+    }
+
+    /// <summary>D298, for the measurement: what the first request of the last question wrote, and the second one for the files alone, when it was made.</summary>
+    internal (string? Decided, string? Again) OrderTexts(Guid conversation)
+    {
+        lock (_assistantSync) return _talks.TryGetValue(conversation, out var talk) && talk.Turns.LastOrDefault() is { } turn ? (turn.Decided, turn.FilesAgain) : (null, null);
     }
 
     /// <summary>The last answer of a conversation before its checks: the model's, and as its own check left it (for the measurement).</summary>
@@ -227,7 +236,8 @@ public sealed partial class ClipperEngine
         {
             case AssistantTables.Query:
                 var rows = tables.Query(Text("sql") ?? "", Text("project"), token);
-                return rows.Error is { } error ? ("Error: " + error, null) : (AssistantTables.Table(rows.Columns, rows.Rows, rows.Total, AssistantTables.ResultChars, local), rows.Total);
+                return rows.Error is { } error ? ("Error: " + error, null)
+                    : (AssistantTables.Table(rows.Columns, rows.Rows, rows.Total, AssistantTables.ResultChars, local) + (AssistantTables.AsksNameEnd(Text("sql") ?? "") ? AssistantTables.NameEndText : ""), rows.Total);
             case AssistantTables.Read:
                 var read = tables.Read(Text("file") ?? "", Number("from_minute"), Number("to_minute"), AssistantTables.ResultChars * 2);
                 return (read, read.Count(c => c == '\n') - 1);

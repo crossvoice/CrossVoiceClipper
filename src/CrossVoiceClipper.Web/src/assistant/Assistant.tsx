@@ -524,7 +524,8 @@ const Files = spoken(({ model, card, step, files }: { model: AssistantModel; car
         <div key={file.id} className="clip" data-testid="AssistantFile">
           {files.length > 1 ? <input type="checkbox" checked={model.isMarked(card, clipMark(step, file.id))} onChange={e => model.mark(card, clipMark(step, file.id), e.currentTarget.checked)}
             aria-label={file.name} data-testid="AssistantFileMark" /> : <span />}
-          <span className="t"><span className="ellipsis">{file.name}</span><em className="ellipsis">{say(file.note)}</em></span>
+          {/* D298: on a card that deletes, what stays of a file and what is lost is never cut. */}
+          <span className="t" title={`${file.name}\n${plainText(file.note)}`}><span className="ellipsis">{file.name}</span><em className={card.deletes ? 'wraps' : 'ellipsis'}>{say(file.note)}</em></span>
         </div>
       ))}
     </div>

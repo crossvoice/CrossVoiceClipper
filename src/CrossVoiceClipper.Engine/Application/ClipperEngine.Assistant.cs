@@ -52,9 +52,11 @@ public sealed partial class ClipperEngine
     const string AssistantModeKey = "assistant_mode";
     /// <summary>Conversations kept at once: one per window or tab, with room for tabs that went away.</summary>
     const int AssistantConversations = 12;
-    const int AssistantTurns = 60;
-    /// <summary>Earlier exchanges the model is given again, of the same project.</summary>
-    const int AssistantEarlier = 3;
+    /// <summary>The questions a conversation keeps, on the screen and for the ones after them (D297); what the model is given of them depends on its context
+    /// (<see cref="AssistantMemory"/>).</summary>
+    const int AssistantTurns = 200;
+    /// <summary>Earlier exchanges the first request is given, as it was measured (M8, I4); the answer itself is written with the whole conversation (D297).</summary>
+    internal static int AssistantEarlier { get; set; } = 3;
 
     IAssistantModel _assistant = null!;
     AssistantOptions _assistantOptions = new();
@@ -126,6 +128,11 @@ public sealed partial class ClipperEngine
         public AssistantPlaceDto? Go;
         /// <summary>What was answered, as the model is told of it in the next question; a card's steps are told as they are then.</summary>
         public string Told = "";
+        /// <summary>D297: how the search on the internet made for it ended (the template, the answer with its pages, nothing, or what it asked me), as a later search is told; null without
+        /// one.</summary>
+        public string? Searched;
+        /// <summary>D297: the first request was told of something said with another project open, so nothing goes by itself because of this message.</summary>
+        public bool Elsewhere;
         /// <summary>M7.1: what the guide's search found for it, shown while the model loads or waits (199) until there is an answer.</summary>
         public AssistantGuideDto? Found;
         public bool FoundShown;
@@ -135,6 +142,12 @@ public sealed partial class ClipperEngine
         public volatile bool Listing;
         /// <summary>M7.4: it was about repeated files, so «exclúyelos» after it means them.</summary>
         public bool AboutRepeats;
+        /// <summary>D298: the rules about files' names it asked or ordered about, so «exclúyelo» after it means the files Clipper finds with them; null when it was about none.</summary>
+        public IReadOnlyList<FileRule>? Files;
+        /// <summary>D298: Clipper's own look at those files, which goes with the question to the model that answers it; empty for the rest.</summary>
+        public string FilesTold = "";
+        /// <summary>D298, for the measurement: what its requests about an order wrote.</summary>
+        public string? Decided, FilesAgain;
         /// <summary>M7.4: what is added to the answer before it is shown whole, so it never shows without it (Clipper's card of repeated files).</summary>
         public Func<List<AssistantPiece>, List<AssistantPiece>>? Finishing;
         /// <summary>M7.3: the model's answer before its check, and as its check left it; for the measurement and the tests.</summary>
@@ -145,9 +158,18 @@ public sealed partial class ClipperEngine
 
     static List<AssistantPiece> Finishing(AssistantAsked turn, List<AssistantPiece> blocks) => turn.Finishing?.Invoke(blocks) ?? blocks;
 
-    /// <summary>An earlier question as a later answer is told of it: one with images says how many, which are not shown again.</summary>
-    static string AskedLater(AssistantAsked turn) => turn.Images.Count == 0 ? turn.Question
-        : $"{(turn.Question.Length > 0 ? turn.Question + " " : "")}[with {turn.Images.Count} image{(turn.Images.Count == 1 ? "" : "s")}, not shown again]";
+    /// <summary>An earlier question as a later answer is told of it: with the start of the text pasted with it; one with images says how many, which are not shown again.</summary>
+    static string AskedLater(AssistantAsked turn) => turn.Images.Count > 0 ? WithImages(turn) : turn.Asked;
+
+    /// <summary>D297: the same for a search on the internet, which reads what I wrote and never a text I pasted.</summary>
+    static string WrittenLater(AssistantAsked turn) => turn.Images.Count > 0 ? WithImages(turn)
+        : turn.Pasted is null ? turn.Question : $"{(turn.Question.Length > 0 ? turn.Question + " " : "")}[with a pasted text of {turn.PastedLines} lines, not shown to you]";
+
+    static string WithImages(AssistantAsked turn) =>
+        $"{(turn.Question.Length > 0 ? turn.Question + " " : "")}[with {turn.Images.Count} image{(turn.Images.Count == 1 ? "" : "s")}, not shown again]";
+
+    /// <summary>D297: the project an earlier question was asked in when it is not the one of this question («» for none); null when it is the same.</summary>
+    static string? ElsewhereOf(AssistantAsked then, AssistantAsked now) => then.Project == now.Project ? null : then.ProjectName ?? "";
 
     static int LinesOf(string? pasted) => pasted?.Split('\n').Count(l => l.Trim().Length > 0) ?? 0;
 
@@ -485,6 +507,8 @@ public sealed partial class ClipperEngine
         var token = stop.Token;
         var outcome = "error";
         var tokens = 0;
+        // D297: a search of this conversation that asked me something («¿De qué juego?») and waits for this message.
+        WebWork? asking = null;
         using var ended = new CancellationTokenSource();
         try
         {
@@ -507,17 +531,37 @@ public sealed partial class ClipperEngine
                 return;
             }
             _ = WatchStateAsync(talk.Id, turn, ended.Token);
-            List<AssistantExchange> earlier, talked;
-            bool afterRepeats;
-            lock (_assistantSync)
+            List<AssistantExchange> earlier = [], talked = [];
+            List<AssistantAsked> here = [];
+            AssistantAsked? last = null;
+            // What was said before, as it is now: while this one waits for the model, a search made for an earlier message can end, or ask me something.
+            void Remember()
             {
-                afterRepeats = talk.Turns.LastOrDefault(t => t != turn && t.Project == turn.Project && t.State == AssistantTurnState.Done)?.AboutRepeats == true;
-                // One stopped while it was being written counts for what it had written.
-                var before = talk.Turns.Where(t => t != turn && (t.Question.Length > 0 || t.Images.Count > 0) && t.Project == turn.Project && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0)).ToList();
-                // The first request reads questions in words, as measured: one of images alone is not told to it.
-                earlier = [.. before.Where(t => t.Question.Length > 0).Select(t => new AssistantExchange(t.Question, ToldNow(t))).Where(t => t.Answer.Length > 0).TakeLast(AssistantEarlier)];
-                talked = [.. before.Select(t => new AssistantExchange(AskedLater(t), TalkedNow(t))).Where(t => t.Answer.Length > 0).TakeLast(TalkEarlier)];
+                lock (_assistantSync)
+                {
+                    // D297: the whole conversation, whatever project each question was about; the model is told which when it is another one.
+                    var before = talk.Turns.Where(t => t != turn && t.Asked.Length + t.Images.Count > 0).ToList();
+                    last = before.LastOrDefault(t => t.State == AssistantTurnState.Done);
+                    // The first request reads questions in words, as measured: one of images alone is not told to it. One stopped while it was being written counts for what it had written.
+                    earlier = [.. before.Where(t => t.Question.Length > 0 && (t.State == AssistantTurnState.Done || t.State == AssistantTurnState.Cancelled && t.Told.Length > 0))
+                        .Select(t => new AssistantExchange(t.Question, ToldNow(t), ElsewhereOf(t, turn))).Where(t => t.Answer.Length > 0).TakeLast(AssistantEarlier)];
+                    talked = [.. before.Select(t => new AssistantExchange(AskedLater(t), TalkedNow(t), ElsewhereOf(t, turn), t.Images.Count > 0 ? WithImages(t) : t.Question, t.State == AssistantTurnState.Done))
+                        .Where(t => t.Answer.Length > 0)];
+                    turn.Elsewhere = earlier.Any(e => e.Elsewhere is not null);
+                    // D298: the last questions, as far as the first request is told of them, while they were about this project.
+                    here = [.. before.Where(t => t.State == AssistantTurnState.Done).TakeLast(AssistantEarlier).Reverse().TakeWhile(t => t.Project == turn.Project)];
+                }
             }
+            // The search of this conversation that asked me something and waits for my message.
+            WebWork? Asking()
+            {
+                lock (_assistantSync) return _webs.Values.FirstOrDefault(w => w.Conversation == talk.Id && w is { Waiting: WebWork.Reply, Ended: false });
+            }
+            Remember();
+            // What it had asked when I wrote this: only then does a message about something else end it.
+            asking = Asking();
+            // «Exclúyelos» is about the files listed just before, in this project.
+            var afterRepeats = last is { AboutRepeats: true } && last.Project == turn.Project;
             var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Asked, turn.Language, request.Browser);
             // M7.4 (D270): repeated files are told by the message's words, not by the model. An order to exclude them is Clipper's card at once, without the model.
             var repeats = turn.Pasted is null && !withImages && turn.Project is not null ? AssistantRepeatWords.Of(turn.Question, afterRepeats, AssistantTongue.Of(turn.Question, turn.Shown)) : AssistantRepeatWords.Ask.None;
@@ -529,6 +573,7 @@ public sealed partial class ClipperEngine
                 return;
             }
             AssistantReply? reply = null;
+            AssistantTextDto? unsure = null;
             await AsQuestionAsync(async () =>
             {
                 // D295: the model's load, or its start again, brings the image reader.
@@ -537,11 +582,20 @@ public sealed partial class ClipperEngine
                 using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
                 turn.Mine = true;
                 RaiseAssistant(talk.Id);
+                Remember();
                 // D292: an image alone is a question, never an action, and never a draft's change.
                 if (withImages && turn.Question.Length == 0)
                 {
                     outcome = "Images";
                     tokens += await ImagesAsync(talk, turn, facts, talked, false, token).ConfigureAwait(false);
+                    return;
+                }
+                // D297: «Mordhau», after its «¿De qué juego?»: the same search goes on, with what I let it do.
+                var replies = !withImages && turn.Pasted is null;
+                var waiting = Asking();
+                if (replies && waiting is not null && await GoesOnAsync(waiting.Turn, turn, token).ConfigureAwait(false) && ReplyWeb(turn, waiting))
+                {
+                    outcome = "Web";
                     return;
                 }
                 if (!withImages && await ChangeInWordsAsync(talk, turn, token).ConfigureAwait(false))
@@ -552,6 +606,7 @@ public sealed partial class ClipperEngine
                 var converses = AssistantConverses();
                 var decided = await _assistant.AskAsync(facts.Scene with { Earlier = earlier }, turn.Asked, !converses, token).ConfigureAwait(false);
                 tokens = decided.PromptTokens;
+                turn.Decided = decided.Content;
                 reply = AssistantLanguage.Read(decided.Content, facts.Scene.Language)
                     ?? throw new ClipperException(ErrorCodes.AssistantFailed, "unreadable answer", ClipperException.Arg("reason", "unreadable"));
                 // A question about repeated files is answered from Clipper's comparison, whatever topic the first request chose, and also when it said it cannot:
@@ -563,6 +618,9 @@ public sealed partial class ClipperEngine
                     // M7.4 (215 A): the answer comes with Clipper's card to exclude what is left over.
                     turn.Finishing = blocks => WithRepeats(blocks, facts);
                 }
+                var asked = AssistantLanguage.AskedIn(decided.Content);
+                // D298: an order about files that it understood and then wrote wrong, and «exclúyelo» about the ones just found.
+                if (repeats == AssistantRepeatWords.Ask.None) (reply, unsure) = await OnFilesAsync(turn, facts, reply, asked, here, token).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
                 outcome = reply.Kind.ToString();
                 if (reply.Kind == AssistantReplyKind.Do) return;
@@ -576,7 +634,21 @@ public sealed partial class ClipperEngine
                     return;
                 }
                 // M6.2 (D272): a template's lines from a wiki, told by the message's words; the weather or a download keep their answer.
-                if (turn.Pasted is null && reply.Kind == AssistantReplyKind.Cannot && AssistantWebWords.Of(turn.Question, reply.Reason, AssistantTongue.Of(turn.Question, turn.Shown)))
+                var webbed = turn.Pasted is null && reply.Kind == AssistantReplyKind.Cannot && AssistantWebWords.Of(turn.Question, reply.Reason, AssistantTongue.Of(turn.Question, turn.Shown));
+                // D297: what the first request cannot place may go on with the search before it: «¿y las del herrero?», or «de Mordhau», written while the search was still about to ask
+                // which game (it asks once it has let go of the model, which this message was waiting for).
+                var onward = false;
+                if (replies && waiting is null && last?.Searched is not null && (reply.Kind == AssistantReplyKind.Cannot || reply.Topic == AssistantTopics.Other)
+                    && (!webbed || Asking() is not null))
+                {
+                    onward = await GoesOnAsync(last, turn, token).ConfigureAwait(false);
+                    if (onward && Asking() is { } late && ReplyWeb(turn, late))
+                    {
+                        outcome = "Web";
+                        return;
+                    }
+                }
+                if (webbed || onward)
                 {
                     outcome = "Web";
                     await WebAsync(talk, turn, token).ConfigureAwait(false);
@@ -588,7 +660,6 @@ public sealed partial class ClipperEngine
                     await ListAsync(turn, token).ConfigureAwait(false);
                     return;
                 }
-                var asked = AssistantLanguage.AskedIn(decided.Content);
                 // M7.3 (D276): a model that converses, with the context set D's questions needed, looks at the project by itself.
                 if (converses && LooksFor())
                 {
@@ -596,9 +667,9 @@ public sealed partial class ClipperEngine
                     tokens += await LookAsync(talk, turn, facts, talked, token).ConfigureAwait(false);
                 }
                 else if (converses) tokens += (await TalkAsync(turn, facts, reply, asked, talked, token).ConfigureAwait(false)).PromptTokens;
-                else await ShowGuidedAsync(turn, facts, reply, asked, talked.LastOrDefault()?.Question, token).ConfigureAwait(false);
+                else await ShowGuidedAsync(turn, facts, reply, asked, AssistantMemory.Before(talked), token).ConfigureAwait(false);
             }).ConfigureAwait(false);
-            if (reply?.Kind == AssistantReplyKind.Do) await ProposeActionsAsync(turn, facts, reply.Commands).ConfigureAwait(false);
+            if (reply?.Kind == AssistantReplyKind.Do) await ProposeActionsAsync(turn, facts, reply.Commands, unsure).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -625,6 +696,9 @@ public sealed partial class ClipperEngine
         finally
         {
             ended.Cancel();
+            // The conversation takes the next message whatever happens to the search that waited.
+            try { if (asking is not null) LeaveUnanswered(asking, turn); }
+            catch (Exception ex) { SafeLog(DiagnosticLevels.Error, (ex as ClipperException)?.Code ?? ErrorCodes.Unexpected, null, ex.ToString()); }
             lock (_assistantSync) talk.Answering = null;
             stop.Dispose();
             Interlocked.Decrement(ref _questions);
@@ -692,11 +766,21 @@ public sealed partial class ClipperEngine
     /// <summary>What the model is told of an earlier question: the answer, and each action with how it ended.</summary>
     static string ToldNow(AssistantAsked turn) => string.Join("; ", ActedNow(turn).Prepend(turn.Told).Where(t => t.Length > 0));
 
-    /// <summary>The same for the second request, where the earlier answers are its own words: a card is told as what Clipper did, not as something it said.</summary>
-    static string TalkedNow(AssistantAsked turn) => ActedNow(turn).ToList() is { Count: > 0 } acted ? $"(Clipper showed a card: {string.Join("; ", acted)})" : turn.Told;
+    /// <summary>The same for the second request, where the earlier answers are its own words: a card is told as what Clipper did, not as something it said. A search's keeps what it found
+    /// (D297), and one with no answer says why.</summary>
+    static string TalkedNow(AssistantAsked turn) => ActedNow(turn, gone: true).ToList() is { Count: > 0 } acted
+        ? (turn.Searched is { } found ? $"(Searched the internet and {found})\n" : "") + $"(Clipper showed a card: {string.Join("; ", acted)})"
+        : turn.Searched is { } searched ? $"(Searched the internet and {searched})" : turn.Told.Length > 0 ? turn.Told : turn.State switch
+        {
+            AssistantTurnState.Cancelled => "(They stopped it before an answer.)",
+            AssistantTurnState.Failed => "(It was not answered: something failed.)",
+            _ => "",
+        };
 
-    static IEnumerable<string> ActedNow(AssistantAsked turn) => turn.Blocks.Where(b => b.Card is not null).SelectMany(b => b.Card!.Steps)
-        .Select(s => s.Action.Written + (s.State switch
+    /// <param name="gone">D298: whether it also says what goes with a removed file: asked about it, the model said that the clips stay in the Library. Not to the first request, which stays as
+    /// it was measured.</param>
+    static IEnumerable<string> ActedNow(AssistantAsked turn, bool gone = false) => turn.Blocks.Where(b => b.Card is not null).SelectMany(b => b.Card!.Steps)
+        .Select(s => s.Action.Written + (gone && s.Action.Verb == AssistantVerbs.FilesRemove ? ", with all their phrases and clips, published ones too: none of them stays in the Library" : "") + (s.State switch
         {
             AssistantStepState.Done or AssistantStepState.Running => " (done)",
             AssistantStepState.Undone => " (done, then undone)",

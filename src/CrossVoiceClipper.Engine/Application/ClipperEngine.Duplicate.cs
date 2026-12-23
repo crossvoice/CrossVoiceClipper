@@ -323,6 +323,7 @@ public sealed partial class ClipperEngine
     {
         ProjectStore.KeyNoiseReduction or LevelKey or CompositionKey => parts.Settings,
         WorkPausedKey or RateKey => parts.Sources,
+        _ when key.StartsWith(RemovedFilesPrefix, StringComparison.Ordinal) => parts.Sources,
         _ when key.StartsWith("export_", StringComparison.Ordinal) => false,
         _ when key.StartsWith(WordKindsPrefix, StringComparison.Ordinal) => parts.Voices,
         NewVoicesAsideKey => parts.Voices,

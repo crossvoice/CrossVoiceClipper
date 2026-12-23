@@ -51,7 +51,12 @@ internal static partial class AssistantImages
     /// <see cref="Kept"/> + <see cref="Tokens"/>. A context not known yet (0) is the largest.</summary>
     public static int ForContext(int context) => context <= 0 ? Most : Math.Clamp((context - Kept) / Tokens, 0, Most);
 
-    public const string Instructions = """
+    /// <summary>D297: what the earlier exchanges may take, in characters: a quarter of what a loop with tools has, or less when the images, their zooms, the answer and
+    /// <see cref="Kept"/> leave less.</summary>
+    public static int EarlierChars(int context, int images) => context <= 0 ? AssistantMemory.Share(0)
+        : Math.Max(AssistantMemory.Least, Math.Min(AssistantMemory.Share((context - StepTokens - 1024) * 3), (context - StepTokens - Kept - (images + MostZooms) * Tokens) * 3));
+
+    const string InstructionsText = """
 You are the assistant inside CrossVoice Clipper, a program on this PC that cuts short voice clips of characters out of episodes and videos, sorts them by character and category, and exports them. The user sent one or more images with the question, numbered in the order they appear in the message: usually screenshots of Clipper, sometimes of something else.
 
 - Answer the question in the language you are told, briefly and plainly, as in a chat. When there are several images, say which one you mean («la primera», «the third image») where it matters.
@@ -61,8 +66,11 @@ You are the assistant inside CrossVoice Clipper, a program on this PC that cuts 
 - Name pages, tabs, buttons and states exactly as the images or the guide write them.
 - To explain what something means or how something is done in Clipper, search the guide with the tool `guide` before answering.
 - If an image is not of Clipper, say in one sentence what it seems to be, and that you can only help with Clipper.
-- You cannot do anything in Clipper from here, and you have not done anything: say where it is done.
+- You have not done anything in Clipper: say where it is done. {acts}
 """;
+
+    /// <param name="acts">D298: whether it may act, so it offers what it can do.</param>
+    public static string Instructions(bool acts) => InstructionsText.Replace("{acts}", acts ? AssistantChat.Acts : AssistantChat.OnlyTalks, StringComparison.Ordinal);
 
     /// <summary>A question with no words of its own (an image alone is a question, never an action).</summary>
     public const string NoWords = "(No words: only the images.)";

@@ -35,6 +35,14 @@ static class AssistantLookTests
             var changes = AssistantTables.Changes("2: Most are Mr. Smith's.\n4: -\n7: The end.\n9: nothing", whole: true, where, lines);
             Assert.True(changes.Count == 3 && changes[2] == "Most are Mr. Smith's." && changes[4] is null && changes[7] is null, "shorter is kept; a changed word leaves it out whole; a number not listed is nothing");
             Assert.Equal("There are **12** clips. Most are Mr. Smith's.\n\n- One (a) here.\n| a | b |\n|---|---|\n| 1 | 2 |", AssistantTables.Without(lines, where, changes), "the rest stays as written");
+            // What only introduced a list goes with it when nothing of the list stays, and so does an item with a figure left and no word (D297's runs).
+            string Checked(string text, string said) { var l = AssistantTables.Pieces(text); var w = AssistantTables.Numbered(l).Where; return AssistantTables.Without(l, w, AssistantTables.Changes(said, true, w, l)); }
+            Assert.Equal("You showed me the Sources tab.", Checked("You showed me the Sources tab. In it there was:\n- A banner.\n- Two files.", "3: -\n4: -"), "an introduction with nothing after it");
+            Assert.Equal("You showed me the Sources tab. In it there was:\n- Two files.", Checked("You showed me the Sources tab. In it there was:\n- A banner.\n- Two files.", "3: -"), "with one item left it stays");
+            Assert.Equal("", Checked("Of the 171, the history shows:\n\n- **2** had been published\n- **169** were doubtful", "2: **2**\n3: **169**"), "figures without their words say nothing");
+            Assert.Equal("All right.\n\nThat is all.", Checked("All right. These are:\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nThat is all.", "3: -\n4: -"), "a table too");
+            Assert.True(AssistantTables.CheckAsking(listed, talked: true).Contains("the guide's text), or what was said before in this conversation, show", StringComparison.Ordinal)
+                && AssistantTables.CheckAsking(listed).Contains("the guide's text) show", StringComparison.Ordinal), "with a conversation before, what was said in it counts");
             Assert.True(AssistantTables.Changes("none", true, where, lines).Count == 0 && AssistantTables.Changes("4: -", whole: false, where, lines).Count == 0, "none, or a reply cut off, changes nothing");
             Assert.True(AssistantTables.Shortened("A b c.", "A b c.") is null && AssistantTables.Shortened("A b c.", "a, c") == "a, c" && AssistantTables.Shortened("A b c.", "c a") is null, "only words taken out, in order");
         });
@@ -51,6 +59,14 @@ static class AssistantLookTests
             var rows = Enumerable.Range(1, 5).Select(i => (IReadOnlyList<object?>)[(long)i, "text " + i]).ToList();
             Assert.Equal("n | t\n1 | text 1\n2 | text 2\n(the first 2 of 5 rows; for the rest, ask for less or let the database add it up)", AssistantTables.Table(["n", "t"], rows, 5, 21, local), "cut, with the total");
             Assert.Equal("0 rows.", AssistantTables.Table(["n"], [], 0, 100, local), "nothing found");
+        });
+
+        t.Add("look: a query of the names that end with something is told that they have their extension after it", () =>
+        {
+            Assert.True(new[] { "SELECT name FROM source_items WHERE name LIKE '%[OLD]'", "select count(*) from source_items si where lower(si.name) like '%old'", "SELECT name FROM source_items WHERE name NOT LIKE '%4K'" }
+                .All(AssistantTables.AsksNameEnd), "asked of the whole name");
+            Assert.True(!new[] { "SELECT name FROM source_items WHERE name LIKE '%[OLD].%'", "SELECT name FROM source_items WHERE name LIKE '%S01%'", "SELECT name FROM source_items WHERE name LIKE '%.mkv'",
+                "SELECT name FROM source_items WHERE name LIKE '[OLD]%'", "SELECT name FROM voices WHERE name LIKE '%Morty'" }.Any(AssistantTables.AsksNameEnd), "with its extension, or anything else, it is not");
         });
 
         t.Add("look: a table stays a table through Clipper's check of each sentence, and 1,40 is 1,4", () =>

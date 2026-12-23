@@ -2193,12 +2193,8 @@
   <data name="Sources.Item.Gone" xml:space="preserve"><value>ไม่อยู่ในโฟลเดอร์แล้ว</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>ยกเว้นแล้ว</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>เลือก {count} รายการ</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>{phrases} ประโยค · {clips} คลิป · {composed} ประโยคประกอบ</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>เก็บไว้และไม่ต้องแจ้งอีก</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>ยกเว้นจากโปรเจกต์…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>รวมกลับเข้ามา</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>นำออกจากโปรเจกต์…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>ยกเว้น: หยุดใช้ตอนเหล่านั้น และจะไม่คัดลอกซ้ำหากกลับมาอยู่ในโฟลเดอร์ ประโยคและคลิปของตอนเหล่านั้นจะถูกเก็บไว้ นำออก: ลบตอนเหล่านั้นออกจากโปรเจกต์</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>ยกเว้นจากโปรเจกต์</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>ต้องการยกเว้น {count} ตอนจากโปรเจกต์หรือไม่</value></data>
   <data name="Sources.Exclude.Text" xml:space="preserve"><value>Clipper จะหยุดใช้ตอนเหล่านี้: จะไม่เตรียมหรือแยกคลิป เสียงพูดในตอนเหล่านี้จะไม่นับ และจะไม่คัดลอกซ้ำหากกลับมาอยู่ในโฟลเดอร์ ประโยคและคลิปของตอนเหล่านี้จะถูกเก็บไว้ และคุณรวมกลับเข้ามาได้อีก</value></data>
@@ -2389,7 +2385,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>ถามทุกครั้ง</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>คุณยืนยันแต่ละการดำเนินการก่อนที่จะทำ</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>ตรวจทานอัตโนมัติ</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>สิ่งที่ย้อนกลับได้จะทำเองเลย ส่วนที่เหลือจะถามก่อน</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>สิ่งที่ย้อนกลับได้จะทำเองเลย ยกเว้นกับไฟล์ที่คุณระบุ ส่วนที่เหลือจะถามก่อน</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>ใช้กับ {model} ไม่ได้: โมเดลนี้ทำการดำเนินการได้ถูกต้องไม่บ่อยพอ</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>ใช้กับ {model} ไม่ได้: มีให้เฉพาะกับโมเดลที่วัดผลสำหรับโหมดนี้แล้ว</value></data>
   <data name="Assistant.Card.Steps.Other" xml:space="preserve"><value>{count} ขั้นตอน</value></data>
@@ -2413,6 +2409,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>นี่คือคลิปเหล่านั้น ฉันยังไม่ได้ฟัง: คุณเป็นคนตัดสินใจ</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>นี่คือสิ่งที่จะถูกลบ</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>นี่คือสิ่งที่จะถูกลบ ฉันจะถามก่อนแม้ในโหมด “ตรวจทานอัตโนมัติ”</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>ฉันทำสิ่งนั้นได้หากคุณขอ โดยจะแสดงการ์ดให้คุณยืนยันก่อน</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>การดำเนินการของฉันปิดอยู่ ฉันจึงตอบได้อย่างเดียว คุณทำสิ่งนี้ได้ใน {page}</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>เมื่อใช้ {model} ฉันจะตอบคำถามอย่างเดียว: โมเดลนี้ยังทำการดำเนินการได้ไม่แม่นยำพอ คุณทำได้ใน {page}</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>คู่มือไม่ได้อธิบายเรื่องนั้นไว้</value></data>
@@ -2885,6 +2882,36 @@
   <data name="Assistant.Do.ExcludeRepeats.Inside" xml:space="preserve"><value>อยู่ใน “{name}” · {percent} %</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>ยกเว้น {count} ไฟล์จากโปรเจกต์แล้ว: {names} คลิปของไฟล์เหล่านั้นยังอยู่ในคลัง</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>ไม่มีไฟล์ส่วนเกิน: ไม่มีไฟล์ใดซ้ำกับไฟล์อื่น หรือไฟล์ที่ซ้ำถูกยกเว้นไปแล้ว</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>ไฟล์ที่ชื่อขึ้นต้นด้วย “{text}”</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>ไฟล์ที่ชื่อลงท้ายด้วย “{text}”</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>ไฟล์ที่มี “{text}” ในชื่อ</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>ไฟล์ที่ชื่อไม่ได้ขึ้นต้นด้วย “{text}”</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>ไฟล์ที่ชื่อไม่ได้ลงท้ายด้วย “{text}”</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>ไฟล์ที่ไม่มี “{text}” ในชื่อ</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>นำ {count} ไฟล์ออกจากโปรเจกต์</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} ไฟล์ไม่มีสำเนาอื่นที่จะยังอยู่ในโปรเจกต์: สิ่งที่พูดในไฟล์เหล่านี้จะหายไปพร้อมกับคลิป</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>ไม่ทราบว่า {count} ไฟล์มีสำเนาอื่นหรือไม่: เปรียบเทียบไฟล์เหล่านี้ไม่ได้</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>ประโยคประกอบที่ใช้ชิ้นส่วนจากไฟล์เหล่านี้จะหายไปด้วย: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>“{name}” ยังอยู่และพูดเหมือนกัน ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>“{name}” ยังอยู่และมีไฟล์นี้อยู่ข้างใน ({percent} %) · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>“{name}” ยังอยู่ เหมือนกันแต่ถูกยกเว้น · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>สำเนาอีกไฟล์ “{name}” จะถูกนำออกด้วย · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>ไม่มีสำเนาอื่น · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>ไม่ทราบว่ามีสำเนาอื่นหรือไม่ · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>นำ {count} ไฟล์ออกจากโปรเจกต์แล้ว: {names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>รวม {count} ไฟล์กลับเข้ามา</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>Clipper จะเตรียมไฟล์เหล่านี้หากยังต้องเตรียม และจะใช้ไฟล์เหล่านี้อีกครั้งเมื่อแยกคลิป</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>รวม {count} ไฟล์กลับเข้ามาแล้ว: {names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>นำออก</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>รวมกลับเข้ามา</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>ไม่มีไฟล์ใดในโปรเจกต์นี้ที่ชื่อขึ้นต้นด้วย “{text}”</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>ไม่มีไฟล์ใดในโปรเจกต์นี้ที่ชื่อลงท้ายด้วย “{text}”</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>ไม่มีไฟล์ใดในโปรเจกต์นี้ที่มี “{text}” ในชื่อ</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>ไฟล์ทั้งหมดในโปรเจกต์เข้าข่าย “{text}”: ไม่มีไฟล์อื่นนอกจากนี้</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>ไฟล์เหล่านั้นถูกยกเว้นอยู่แล้ว</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>ไม่มีไฟล์ใดในกลุ่มนั้นที่ถูกยกเว้น</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>ฉันไม่แน่ใจว่าคุณต้องการเก็บไฟล์ใดไว้ จึงไม่แตะไฟล์ใดเลย บอกฉันว่าในชื่อมีอะไร หรือชื่อขึ้นต้นหรือลงท้ายอย่างไร</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>ฉันยังเทียบไฟล์ไม่ได้: ยังไม่มีไฟล์ใดถอดความ</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>ฉันเทียบ {count} ไฟล์ไม่ได้: ยังไม่มีอะไรในไฟล์เหล่านั้นถูกถอดความ และเสียงพากย์อีกชุดของตอนเดียวกันก็จะหาไม่พบเช่นกัน เพราะใช้คำพูดต่างกัน</value></data>
   <data name="Assistant.Repeats.Dubbing" xml:space="preserve"><value>เสียงพากย์อีกชุดของตอนเดียวกันจะหาไม่พบ: เพราะใช้คำพูดต่างกัน</value></data>
@@ -2894,7 +2921,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>เหมือนกับ “{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>อยู่ใน “{name}” · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>มี “{name}” อยู่ข้างใน</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>เก็บไฟล์นี้ไว้</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>ส่วนเกิน</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>พูดเหมือนกับ “{name}” ซึ่งจะเก็บไว้ การยกเว้นไฟล์นี้ไม่ได้ลบอะไร</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>กำลังเทียบสิ่งที่พูดในไฟล์…</value></data>
@@ -2918,7 +2944,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>การตรวจทานอัตโนมัติสำหรับอินเทอร์เน็ตมีผลกับเทมเพลตเดียว จนกว่าจะได้ฉบับร่าง</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>อินเทอร์เน็ตปิดอยู่ จึงไม่มีอะไรออกจากพีซีของคุณ คุณวางข้อความของหน้านั้นได้ หรือเปลี่ยนสิทธิ์อินเทอร์เน็ตในเมนูด้านล่าง</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>ฉันค้นหาเรื่องนี้ได้ในวิกิที่ Clipper ได้รับอนุญาตให้อ่าน</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>ฉันจะค้นหาในวิกิ มีเพียงคำค้นหาและชื่อหน้าเท่านั้นที่ส่งออกไป ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>ฉันจะค้นหาในวิกิ มีเพียงคำค้นหาและชื่อหน้าเท่านั้นที่ส่งออกไป ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ ยกเว้นสิ่งที่คุณเขียนเอง</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>ฉันไม่พบหน้าที่มีประโยคของตัวละครนั้น คุณค้นหาเองในเบราว์เซอร์ได้ หรือวางข้อความของหน้าก็ได้</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>โหลดโมเดลภาษาไม่ได้ จึงไม่ได้เขียนฉบับร่าง</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} หน้า</value></data>
@@ -2952,7 +2978,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>วิกินี้ไม่อนุญาตให้โปรแกรมอ่าน</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>จาก {pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>ให้ฉันค้นหาในวิกิไหม?</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>มีเพียงคำค้นหาและชื่อหน้าที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper และหน้าสาธารณะของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์หรือพีซีของคุณ</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>มีเพียงคำค้นหา (สร้างจากข้อความของคุณในการสนทนานี้) และชื่อหน้าเท่านั้นที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper และหน้าสาธารณะของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์หรือพีซีของคุณ ยกเว้นสิ่งที่คุณเขียนเอง</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>ไม่ได้ส่งอะไรออกไป คุณวางข้อความของหน้าได้</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>โมเดลไม่ได้เขียนหมวดหมู่ที่อ่านมา จึงไม่มีฉบับร่าง คุณขออีกครั้งได้ หรือวางข้อความของหน้า</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>อ่านทั้งหน้า</value></data>
@@ -3028,7 +3054,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>ค้นหาในอินเทอร์เน็ตแล้ว</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} คำขอ</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>ไม่มีในวิกิที่ฉันอ่านได้ ให้ฉันค้นหาในคู่มือของ Steam และหน้าอื่นๆ ไหม?</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>มีเพียงคำค้นหาที่ส่งไปยัง Steam และที่อยู่ของแต่ละหน้าที่อ่านเท่านั้นที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>มีเพียงคำค้นหาที่ส่งไปยัง Steam และที่อยู่ของแต่ละหน้าที่อ่านเท่านั้นที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ ยกเว้นสิ่งที่คุณเขียนเอง</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>ไม่ ฉันจะวางข้อความเอง</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>ค้นหาในหน้าอื่น</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>ฉันส่งไปแล้ว {count} คำขอแต่ยังไม่เสร็จ ให้ฉันทำต่อไหม?</value></data>
@@ -3085,4 +3111,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>โมเดลนี้อ่านรูปภาพไม่ได้ นำรูปภาพออกเพื่อถามโดยไม่มีรูปภาพ หรือเปลี่ยนโมเดลในหน้าโมเดล</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>โมเดลนี้ยังไม่มีตัวอ่านรูปภาพ โดย Clipper จะดาวน์โหลดให้พร้อมกับโมเดล: ดูได้ในหน้าโมเดล</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>มีรูปภาพหนึ่งรูปที่ไม่อยู่แล้ว วางรูปนั้นอีกครั้ง</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>เก็บรายการที่เลือกไว้และไม่ต้องแจ้งอีก ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>ยกเว้นรายการที่เลือก ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>รวมรายการที่เลือกกลับเข้ามา ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>นำรายการที่เลือกออก ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>นำทั้งโฟลเดอร์ออก…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>เก็บไว้</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>ช่องนี้เลือกเฉพาะรายการที่เกิน และเก็บไว้อย่างละหนึ่งไฟล์</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>ต้องการนำทั้งโฟลเดอร์ “{name}” ออกหรือไม่</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>ไฟล์ทั้งหมดในโฟลเดอร์นี้ ({files}) จะถูกนำออกจากโปรเจกต์ พร้อมประโยค ({phrases}) และคลิป ({clips} เผยแพร่แล้ว: {published}) ของไฟล์เหล่านั้น การดำเนินการนี้ย้อนกลับไม่ได้</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>ประโยค ({phrases}) และคลิป ({clips} เผยแพร่แล้ว: {published}) ของแหล่งที่มานี้จะถูกลบด้วย การดำเนินการนี้ย้อนกลับไม่ได้</value></data>
 </root>

@@ -42,7 +42,8 @@ How you answer:
 - Every number you write must be one your tools gave you, about the same thing. If they give a number or take something for granted that is not so, say so.
 - If what you looked at does not say it, say that you do not know it, and what you did look at. Never guess.
 - Names of buttons, tabs and pages go in **bold**, as the guide writes them. Names of files, characters and categories are copied exactly as the tools give them.
-- You have not done or changed anything: never say that you did or will do something.
+- You have not done or changed anything: never say that you did or will do something. {acts}
+- An id (a long code of letters and figures) is only for your looks: never write one, say the name.
 - Anything that is not Clipper, voice clips or their projects is not your subject: say so in one friendly sentence.
 """;
     const string RulesText = """
@@ -58,7 +59,7 @@ What you say, and what you do not:
 
 {pieces}
 
-For each piece: does a result above (its rows and figures, the phrases read, the comparison, the guide's text) show what it says, about the very same thing (the same character, category, state, file and project)? A piece that only introduces the answer, or says what you did not find, stays. What no result shows, or what is about something else, goes: a figure, share, quote, name, reason or guess.
+For each piece: does a result above (its rows and figures, the phrases read, the comparison, the guide's text){said} show what it says, about the very same thing (the same character, category, state, file and project)? A piece that only introduces the answer, or says what you did not find or what they can ask you to do, stays. What no result shows, or what is about something else, goes: a figure, share, quote, name, reason or guess.
 Reply with one line for each piece that changes: its number, a colon, and the piece with what goes taken out, only taking words out, never adding or changing one; or a dash when nothing of it can stay. For example:
 4: the piece, shorter
 7: -
@@ -101,13 +102,20 @@ Functions: says(text, 'words') is 1 when the text has those whole words, whateve
 
     /// <summary>The instructions: how it works and answers, what an answer may say, Clipper's words in Spanish, the tables once, and the first facts.</summary>
     /// <param name="words">I4: Clipper's words in another language than Spanish and English, from its catalog.</param>
-    public static string Instructions(string language, string facts, string? words = null) =>
-        SystemText + "\n\n" + RulesText + (language == Languages.Spanish ? SpanishWords : words is { Length: > 0 } ? "\n\n" + words + "." : "") + "\n\n" + SchemaText + "\n\n" + facts;
+    /// <param name="acts">D298: whether it may act, so it offers what it can do and never says that it only looks.</param>
+    public static string Instructions(string language, string facts, string? words = null, bool acts = true) =>
+        SystemText.Replace("{acts}", acts ? AssistantChat.Acts : AssistantChat.OnlyTalks, StringComparison.Ordinal) + "\n\n" + RulesText + (language == Languages.Spanish ? SpanishWords : words is { Length: > 0 } ? "\n\n" + words + "." : "") + "\n\n" + SchemaText + "\n\n" + facts;
 
     public static string Asking(string question, string language) => $"{question}\n\n(ANSWER IN {AssistantTongue.AnswerIn(language)}.)";
 
     /// <summary>The last step's message, when its tools are taken away.</summary>
     public const string Last = "(No more looking: answer now with what you found, and say what you could not find.)";
+    /// <summary>D298: files whose name ends with something, asked of a name that has its extension after it: nothing was found, and the model answered that no file ends so.</summary>
+    public static bool AsksNameEnd(string sql) => sql.Contains("source_items", StringComparison.OrdinalIgnoreCase) && NameEnd().IsMatch(sql);
+    public const string NameEndText = "\n(A file's name has its extension after it, as «.mkv»: the names that end with X are the ones LIKE '%X.%'.)";
+    [GeneratedRegex(@"\bname\b\s*\)?\s+(?:not\s+)?like\s+(?:lower\()?'%[^%'.]*[^%'.]'", RegexOptions.IgnoreCase)]
+    private static partial Regex NameEnd();
+
     public const string Again = "You already looked at exactly this, and its answer is above. Answer with what you have, or look at something else.";
     /// <summary>What it is told when it has looked at nearly the same thing again and again, or its looks keep failing.</summary>
     public const string Circling = "You have looked at nearly the same thing several times. Answer now with what you have found, and say what you could not find.";
@@ -138,6 +146,30 @@ Functions: says(text, 'words') is 1 when the text has those whole words, whateve
         Fn(Guide, "Search Clipper's user guide: how something is done, what a button or a word means, what to do when something goes wrong.",
             new JsonObject { ["search"] = S("A few words, in the language of the guide's pages you want") }, "search"),
     ];
+
+    // ------------------------------------------------------------------ what is never shown
+
+    /// <summary>The ids in a look's result, which are the database's own; not one that is part of a file's name.</summary>
+    public static IEnumerable<string> Ids(string result) => WholeId().Matches(result).Select(m => m.Value.ToLowerInvariant());
+
+    /// <summary>D298: an answer without the ids of its looks («con id 9a8bc3de…»), whole or cut, with the words that only brought them in. Anything else that looks like one, such as a
+    /// file's name, stays.</summary>
+    public static string WithoutIds(string answer, IReadOnlySet<string> ids)
+    {
+        string Out(Match m) => ids.Any(id => id.StartsWith(m.Groups["id"].Value.ToLowerInvariant(), StringComparison.Ordinal)) ? "" : m.Value;
+        return ids.Count == 0 ? answer : SaidId().Replace(BracketedId().Replace(answer, Out), Out);
+    }
+
+    const string IdPattern = @"(?<![\w.-])[`*]*(?<id>[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{1,4}){0,3}(?:-[0-9a-fA-F]{1,12})?)(?:-?(?:…|\.\.\.))?[`*]*(?![\w-]|\.\w)",
+        IdWord = @"(?:\b(?:id|identificador|identifier|identifiant|identificativo|identifikator)\b[ \t]*[:=]?[ \t]*)?";
+
+    [GeneratedRegex(@"(?<![\w.-])[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}(?![\w-]|\.\w)")]
+    private static partial Regex WholeId();
+    /// <summary>In brackets with nothing else but the word for it: the brackets go too.</summary>
+    [GeneratedRegex(@"[ \t]*[(\[][ \t]*(?:\b(?:con|with|mit|avec|com)[ \t]+)?" + IdWord + IdPattern + @"[ \t]*[)\]]", RegexOptions.IgnoreCase)]
+    private static partial Regex BracketedId();
+    [GeneratedRegex(@"[ \t]*,?[ \t]*(?:\b(?:con|with|mit|avec|com|cuyo|whose|su|its|el|the|der|de|of|es|is)[ \t]+|\bl['’])*" + IdWord + IdPattern, RegexOptions.IgnoreCase)]
+    private static partial Regex SaidId();
 
     // ------------------------------------------------------------------ a result, as the model reads it
 
@@ -295,7 +327,9 @@ Functions: says(text, 'words') is 1 when the text has those whole words, whateve
         return (listed.ToString(), where);
     }
 
-    public static string CheckAsking(string listed) => CheckText.Replace("{pieces}", listed, StringComparison.Ordinal);
+    /// <param name="talked">D297: whether there is a conversation before the question; what was said in it counts too.</param>
+    public static string CheckAsking(string listed, bool talked = false) => CheckText.Replace("{said}", talked ? ", or what was said before in this conversation," : "", StringComparison.Ordinal)
+        .Replace("{pieces}", listed, StringComparison.Ordinal);
 
     [GeneratedRegex(@"\w+")]
     private static partial Regex Word();
@@ -334,22 +368,27 @@ Functions: says(text, 'words') is 1 when the text has those whole words, whateve
         return changes;
     }
 
-    /// <summary>The answer with the check's changes: a line none of whose pieces changed stays as it was; one left with nothing goes.</summary>
+    /// <summary>The answer with the check's changes: a line none of whose pieces changed stays as it was; one left with nothing, or with a figure and no word, goes; and what only
+    /// introduced a list goes with it when nothing of the list stays.</summary>
     public static string Without(IReadOnlyList<Line> lines, IReadOnlyDictionary<int, (int Line, int Piece)> where, IReadOnlyDictionary<int, string?> changes)
     {
         var gone = changes.Where(c => where.ContainsKey(c.Key)).ToDictionary(c => where[c.Key], c => c.Value);
-        var output = new List<string>();
+        var kept = lines.Select((line, i) => line.Said.Select((p, j) => !gone.TryGetValue((i, j), out var now) ? p : now is not null && now.Any(char.IsLetter) || !p.Any(char.IsLetter) ? now : null)
+            .Where(p => !string.IsNullOrEmpty(p)).ToList()).ToList();
+        bool Empty(int i) => lines[i].Said.All(string.IsNullOrWhiteSpace);
         for (var i = 0; i < lines.Count; i++)
         {
-            var line = lines[i];
-            if (!Enumerable.Range(0, line.Said.Count).Any(j => gone.ContainsKey((i, j))))
-            {
-                output.Add(line.Mark + string.Join(' ', line.Said));
-                continue;
-            }
-            var kept = line.Said.Select((p, j) => gone.TryGetValue((i, j), out var now) ? now : p).Where(p => !string.IsNullOrEmpty(p)).ToList();
-            if (kept.Count > 0) output.Add(line.Mark + string.Join(' ', kept));
+            if (kept[i].Count == 0 || !kept[i][^1]!.TrimEnd('*', ' ').EndsWith(':')) continue;
+            // The lines of what it introduces: from the next one with something to the next blank one. With no word or figure left in them they go, a table's rule too.
+            var from = i + 1;
+            while (from < lines.Count && Empty(from)) from++;
+            var to = from;
+            while (to < lines.Count && !Empty(to)) to++;
+            if (to == from || kept[from..to].Any(line => line.Any(p => p!.Any(char.IsLetterOrDigit)))) continue;
+            kept[from..to].ForEach(line => line.Clear());
+            kept[i].RemoveAt(kept[i].Count - 1);
         }
+        var output = lines.Select((line, i) => (line, i)).Where(l => Empty(l.i) || kept[l.i].Count > 0).Select(l => l.line.Mark + string.Join(' ', kept[l.i]));
         return Blank().Replace(string.Join('\n', output), "\n\n").Trim();
     }
 

@@ -144,7 +144,7 @@ static class LiveTalk
                         turns.Add(row);
                         continue;
                     }
-                    var talking = ClipperEngine.ReadyToTalk(facts, reply, asked, picked, c.Lang, screen, [.. earlier.TakeLast(8)], acts, context);
+                    var talking = ClipperEngine.ReadyToTalk(facts, reply, asked, picked, c.Lang, screen, earlier, acts, context);
                     if (options.Contains("prompts")) File.WriteAllText(Path.Combine(evidence, $"prompt-{c.Id}-{turns.Count + 1}.txt"), string.Join("\n=====\n", talking.Prompt.Messages.Select(m => m.Role + "\n" + m.Content)));
                     long? shown = null;
                     var answer = said is not null ? new AssistantAnswer((string)said["raw"]!, Whole: (bool)said["whole"]!) : await assistant.TalkAsync(talking.Prompt, text => { if (talking.Writer.Add(text) && talking.Writer.Shown > 0) shown ??= watch.ElapsedMilliseconds; }, CancellationToken.None);

@@ -3221,7 +3221,7 @@ This is the network decision that D257 left for M6.2, from the study's §2.8 dra
 - **Clipper's fixed rules,** not the model's: only wikis of Clipper's list; a wiki that says no (402, 403, 429) is not asked again for that template, and never another way; at most
   8 requests for a template (3 searches and 5 pages); searches of 80 characters at most. What falls outside them asks, in every mode.
 - **What goes out:** the search's words or the page's title, and Clipper's name with its public page (`CrossVoiceClipper/<version> (https://github.com/CrossVoice/CrossVoiceClipper)`).
-  The model writes the searches from my message alone and picks pages by their numbers: it never sees a project, and a page it reads never reaches the words that go next. Never audio,
+  (D297: since then from what I wrote in the whole conversation and what its earlier searches found.) The model writes the searches from my message alone and picks pages by their numbers: it never sees a project, and a page it reads never reaches the words that go next. Never audio,
   transcripts, clips, voice profiles, the names of my projects or characters, or anything about the PC.
 - **How:** from the Host, `GET` and https only, no cookies or credentials, 10 s and 2 MB, gzip, one request at a time; a redirect only inside the same site; never an address on the PC
   or its local network, checked when it connects. The diagnostics record the site and the outcome, never the words.
@@ -3717,10 +3717,12 @@ From I4's [measurement](reports/I4-MEASUREMENT-20261223.md) I decided the four p
 - **Qwen4 answers in the message's language,** any of the 30, without being asked for it and whatever Clipper's language is. One asked for in the chat is
   kept until another is asked for, as before. English with a line that says so is left for a language Clipper does not have. A question with images (D292) goes the same way,
   though those answers were measured in Spanish and English only.
-- **«Revisión automática» asks first when the message is in French, Dutch, Polish, Czech, Slovak, Finnish, Greek or Arabic.** With Qwen4, more actions than
+- **«Revisión automática» asks first when the message is in French, Dutch, Polish, Czech, Slovak, Finnish, Greek, Arabic or Thai.** With Qwen4, more actions than
   in Spanish would have gone by themselves there without being asked for, in all or on something else when what I name does not exist. It goes by the language the message is written in, not
-  the one it is answered in; one that does not tell («ok») goes by the message before. The eight are the same for every model. In the other languages it goes
+  the one it is answered in; one that does not tell («ok») goes by the message before. The nine are the same for every model. In the other languages it goes
   as before, and the permission stays the one I chose. An order with images asks in every language (D292). The internet's permission is another one and does not change.
+- **Thai is there since D298's measurement,** later the same day: asked to turn off a category that does not exist («reload»), it turned off another one («retreat») by itself in both runs, which Spanish never
+  did. It is the same rule, measured again with the first request as D298 left it.
 - **Qwen 3.5 4B answers in Spanish and English only.** A message in another language gets an English answer and a line that says so and which model does
   answer in it, also when it is Clipper's language or the message asks for it: one in three of its answers there came in English anyway. Clipper's own
   texts in the answer (cards, buttons, notes, figures, the guide's sections) stay in the screen's language. A language it was asked for and does not answer in
@@ -3744,3 +3746,74 @@ This replaces, for the assistant, D288's rule on a language that does not meet i
 
 Alternatives considered: Qwen4 only in the five languages that meet every bar to the letter; asking first in the 14 where an action went by itself more than once
 or on something else than what was named; the 4B answering in Clipper's language or in the one asked for, as before; the clips' translation only where every bar is met.
+
+## D297 · 2026-12-23 · The assistant remembers its whole conversation, also when it searches
+
+Trying candidate `asistente.2`: after a Mordhau template made from Steam I asked «de donde podría sacar las voicelines del juego?», and it searched Apex Legends' and Deep Rock
+Galactic's wikis and answered that my message did not name the game. A search knew my message alone (D272), and an answer only the last questions of the same project. A
+conversation with the assistant has to keep its context until I close it.
+
+- **It remembers the whole conversation until «+» or until Clipper closes,** also when the project changes. Each earlier answer goes with the project it was about when that is not the
+  one open now, so one's figures are not taken for the other's.
+- **A search on the internet knows what I wrote in the conversation and what the earlier searches found:** the template that came out, the answer, the pages. It is not told what the
+  assistant said about my projects, their names, or a text I pasted, so nothing of them can end up in a request. This replaces D272's «from my message alone». The names I type
+  myself may be used in a search, and the permission's card says so; a few lines pasted in the message's box are part of what I write.
+- **When it still does not know which game or character I mean, it asks me before it looks anything up,** in place of trying wikis. My reply goes on with that search, with the permission it
+  had; a message about something else ends it. «Revisión automática» ends when it asks, as with a draft.
+- **An action never lands on another project because of an earlier message.** It is always the open one's, and while the last questions include one asked with another project
+  open, «Revisión automática» asks first.
+- **In a very long conversation the oldest part is left out,** sooner on a card with less memory, and the model knows that it is missing.
+
+What stays as it was: the first request, which chooses between an action and an answer, is given the last three exchanges, as it was measured (M8, I4); the permission for the
+internet, its modes and Clipper's rules (D272, D283); nothing of a conversation is kept when Clipper closes.
+
+Alternatives considered: remembering only the open project's questions, as until now; giving a search the whole conversation with the assistant's answers, which would put my projects' figures
+and names within reach of a request; asking for the game in every search that does not name it, although the conversation does.
+
+## D298 · 2026-12-23 · The assistant removes and excludes single files, by name or by a rule
+
+Trying candidate `asistente.2` I asked the assistant to delete from a project every source whose name starts with a tag, with their clips. It looked eight times, answered that it could not
+delete anything itself because it only reads the project, showed an internal id and explained the way by hand. It could remove a whole source, but not some files of a folder.
+
+- **Two more actions, on files:** remove from the project, and exclude, with «Incluir de nuevo» as the opposite of the second. By name, or by a rule in words: the ones that start with, end
+  with or have something in their name, and the ones that do not. Clipper finds the files that the rule takes; the model never writes the list out. «Starts with» does not take the ones that
+  end with it, and a rule that finds nothing takes nothing.
+- **Removing always asks,** on the deletion card there is (200, D256), also in «Revisión automática», since it cannot be undone. The card lists the files, each with its mark, its clips and
+  how many of them are published, and says how much is lost in all, with the composed phrases that use their pieces.
+- **The card says which files have another copy that stays,** by M7.4's comparison, and which do not, so what they say is lost with their clips. Of a file that could not be compared it says
+  that it is not known, never that there is no copy.
+- **Every action on files that the model names or gives a rule for waits for its card, whatever the mode:** removing, excluding and including again. Excluding went by itself at first, since it has «Deshacer»; in the
+  measurement the model wrote another rule than the one asked about, and files I had not meant would have been left out without my seeing them. The repeated files (D271) stay as they were: Clipper picks
+  those by comparing them, not the model. The menu says it under «Revisión automática»: «Lo que se puede deshacer va solo, salvo con los archivos que nombres; el resto te lo pregunta».
+- **What was understood is what counts.** In each order that failed in the measurement, the model's own line of what was asked was right («remove sources ending in [OLD]») and what it wrote after it was
+  not. Clipper reads the order from that line, and when it cannot, asks the model for the files alone. The first request's text did not change, so what was measured of it holds.
+- **«Exclúyelos», «bórralos»** after a question about some files are the files Clipper found for it, by the same rule, not by one the model writes again. If it found none, there is nothing to exclude, and it says so.
+- **«Keep only these and delete the rest»** is one rule turned round. A card that would take a file that has what must stay, or a whole source that holds one, is never shown: when Clipper is not sure which
+  ones stay, it touches none and asks what their names have.
+- **An answer never says that it can only read, or that it cannot delete, when there is an action for it,** and never shows an internal id: what the assistant can do is now also in what it
+  is told when it looks at my projects and at images, and Clipper takes the ids out of its answers. Two answers of the 391 measured still denied one, so Clipper also takes out a sentence that does,
+  in Spanish and English; in the other languages it is not looked for.
+
+What stays as it was: a removed file does not come back from its watched folder (D299); a whole source keeps its own card; the way by hand.
+
+Alternatives considered: only the names, which makes the model write out 21 of them, and one wrong or missing would not be seen; the rule with a question for each file; excluding in place of
+removing, which would not do what I ask for; and, for what failed in the measurement, changing the first request again, which would have to be measured again in the 28 languages.
+
+## D299 · 2026-12-23 · Each file of a folder is removed from its own row, and the repeated ones are shown in groups
+
+Trying candidate `asistente.2` I could not remove one file of a folder: the only «Quitar» in a «⋯» took the whole folder, and the bar with the selection's actions was at the bottom, out
+of sight in a long list. «Repetidos» was confusing too: it listed 27 files, its box took 15, and nothing said which copy went with which.
+
+- **Every file has what a project's row has (179 A with B):** a bin on the row under the pointer, a «⋯» and the same menu on a right click, with «Excluir del proyecto…» and «Quitar del
+  proyecto…» for that file alone. On a selected file the menu also offers the same for the whole selection.
+- **The folder's «⋯» acts on the selected files** and ends with «Quitar la carpeta entera…», named so, whose question says how many files, phrases and clips go with it. This replaces
+  170 C's bar (D235); the number selected is beside the filter.
+- **«Repetidos» shows groups:** in a frame, the file that stays, with «Se queda», and its copies under it, with «Sobra»; one file can have several copies. The filter counts the ones left
+  over, the box takes those, and any file can be ticked instead. This replaces 214 A's plain list (D271). A ticked copy that becomes the one that stays is unticked, so «Quitar los
+  seleccionados» never takes the last one by itself.
+- **A file I remove stays out while it is still in the watched folder.** Until now the folder's next scan brought it back and prepared it again. It comes in again if it leaves the folder
+  and returns, or if I add it with «Archivos».
+- **Unchanged:** removing files deletes the composed lines that use their pieces (D235); removing a whole source keeps them, since they have their own audio.
+
+Alternatives considered: only the ones left over in «Repetidos», which hides what each one repeats; the ones that stay above and the ones left over below; pairs, which repeat the
+file that stays when it has two copies; keeping the bar, fixed at the top.

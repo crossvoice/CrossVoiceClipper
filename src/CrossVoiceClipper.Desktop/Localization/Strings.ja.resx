@@ -2193,12 +2193,8 @@
   <data name="Sources.Item.Gone" xml:space="preserve"><value>フォルダーにありません</value></data>
   <data name="Sources.Item.Excluded" xml:space="preserve"><value>除外済み</value></data>
   <data name="Sources.Bulk.Selected.Other" xml:space="preserve"><value>{count} 件を選択中</value></data>
-  <data name="Sources.Bulk.Counts" xml:space="preserve"><value>フレーズ {phrases} · クリップ {clips} · 合成 {composed}</value></data>
   <data name="Sources.Bulk.Keep" xml:space="preserve"><value>残して今後は通知しない</value></data>
-  <data name="Sources.Bulk.Exclude" xml:space="preserve"><value>プロジェクトから除外…</value></data>
-  <data name="Sources.Bulk.Include" xml:space="preserve"><value>再び含める</value></data>
   <data name="Sources.Bulk.Remove" xml:space="preserve"><value>プロジェクトから削除…</value></data>
-  <data name="Sources.Bulk.Help" xml:space="preserve"><value>除外：使用されなくなり、フォルダーに戻ってきても再コピーされません。フレーズとクリップは保持されます。削除：プロジェクトから削除します。</value></data>
   <data name="Sources.Exclude.Caption" xml:space="preserve"><value>プロジェクトから除外</value></data>
   <data name="Sources.Exclude.Question.Other" xml:space="preserve"><value>{count} 件のエピソードをプロジェクトから除外しますか？</value></data>
   <data name="Sources.Exclude.Text" xml:space="preserve"><value>Clipper はこれらを使用しなくなります。準備や抽出は行われず、ボイスも数に入らず、フォルダーに戻ってきても再コピーされません。フレーズとクリップは保持され、再び含めることもできます。</value></data>
@@ -2389,7 +2385,7 @@
   <data name="Assistant.Mode.ask" xml:space="preserve"><value>毎回確認</value></data>
   <data name="Assistant.Mode.ask.Text" xml:space="preserve"><value>各操作は実行前にあなたが確認します</value></data>
   <data name="Assistant.Mode.auto" xml:space="preserve"><value>自動レビュー</value></data>
-  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>元に戻せる操作は自動で実行し、それ以外は確認します</value></data>
+  <data name="Assistant.Mode.auto.Text" xml:space="preserve"><value>元に戻せる操作は自動で実行し、それ以外とファイルを指定した操作は確認します</value></data>
   <data name="Assistant.Mode.NotAsk" xml:space="preserve"><value>{model} では使用できません：操作の正確さが十分ではありません</value></data>
   <data name="Assistant.Mode.NotAuto" xml:space="preserve"><value>{model} では使用できません：この用途で測定済みのモデルでのみ利用できます</value></data>
   <data name="Assistant.Card.Steps.Other" xml:space="preserve"><value>{count} ステップ</value></data>
@@ -2413,6 +2409,7 @@
   <data name="Assistant.Say.Clips" xml:space="preserve"><value>該当するのはこれらです。私は聴いていないので、判断はお任せします。</value></data>
   <data name="Assistant.Say.Delete" xml:space="preserve"><value>削除される内容は次のとおりです。</value></data>
   <data name="Assistant.Say.Delete.Auto" xml:space="preserve"><value>削除される内容は次のとおりです。削除は「自動レビュー」でも確認します。</value></data>
+  <data name="Assistant.Say.CanAsk" xml:space="preserve"><value>頼んでいただければできます。先にカードを表示するので、確認してください。</value></data>
   <data name="Assistant.Say.OnlyAnswers" xml:space="preserve"><value>操作がオフになっているため、回答のみ行います。{page} で実行できます。</value></data>
   <data name="Assistant.Say.OnlyAnswers.Model" xml:space="preserve"><value>{model} では回答のみ行います。操作を正しく実行できる精度が十分ではないためです。{page} で操作できます。</value></data>
   <data name="Assistant.Cannot.HowTo" xml:space="preserve"><value>ガイドにはその説明がありません。</value></data>
@@ -2885,6 +2882,36 @@
   <data name="Assistant.Do.ExcludeRepeats.Inside" xml:space="preserve"><value>「{name}」に含まれる · {percent} %</value></data>
   <data name="Assistant.Do.ExcludeRepeats.Done.Other" xml:space="preserve"><value>ファイル {count} 個をプロジェクトから除外しました：{names}。クリップはライブラリに残ります</value></data>
   <data name="Assistant.Refuse.NoRepeats" xml:space="preserve"><value>余分なファイルはありません。重複するファイルがないか、すでに除外されています。</value></data>
+  <data name="Assistant.Files.Starts" xml:space="preserve"><value>名前が「{text}」で始まるファイルです。</value></data>
+  <data name="Assistant.Files.Ends" xml:space="preserve"><value>名前が「{text}」で終わるファイルです。</value></data>
+  <data name="Assistant.Files.Holds" xml:space="preserve"><value>名前に「{text}」が入っているファイルです。</value></data>
+  <data name="Assistant.Files.NotStarts" xml:space="preserve"><value>名前が「{text}」で始まらないファイルです。</value></data>
+  <data name="Assistant.Files.NotEnds" xml:space="preserve"><value>名前が「{text}」で終わらないファイルです。</value></data>
+  <data name="Assistant.Files.NotHolds" xml:space="preserve"><value>名前に「{text}」が入っていないファイルです。</value></data>
+  <data name="Assistant.Files.Clips" xml:space="preserve"><value>{clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Title.Other" xml:space="preserve"><value>{count} 個のファイルをプロジェクトから削除</value></data>
+  <data name="Assistant.Do.FilesRemove.Alone.Other" xml:space="preserve"><value>{count} 個のファイルには、プロジェクトに残るコピーがほかにありません。話されている内容はクリップとともに失われます。</value></data>
+  <data name="Assistant.Do.FilesRemove.NotKnown.Other" xml:space="preserve"><value>{count} 個のファイルは、ほかにコピーがあるかどうか不明です。比較できませんでした。</value></data>
+  <data name="Assistant.Do.FilesRemove.Composed" xml:space="preserve"><value>これらの断片を使った合成フレーズも失われます: {count} 件。</value></data>
+  <data name="Assistant.Do.FilesRemove.Same" xml:space="preserve"><value>同じ内容の「{name}」が残る（{percent} %） · {clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Inside" xml:space="preserve"><value>これを含む「{name}」が残る（{percent} %） · {clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Excluded" xml:space="preserve"><value>同じ内容の「{name}」が残る（ただし除外済み） · {clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Leaves" xml:space="preserve"><value>もう一つのコピー「{name}」も削除 · {clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.None" xml:space="preserve"><value>ほかのコピーなし · {clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Unknown" xml:space="preserve"><value>ほかのコピーの有無は不明 · {clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.Done.Other" xml:space="preserve"><value>ファイル {count} 個をプロジェクトから削除しました：{names}</value></data>
+  <data name="Assistant.Do.FilesInclude.Title.Other" xml:space="preserve"><value>{count} 個のファイルを再び含める</value></data>
+  <data name="Assistant.Do.FilesInclude.Detail" xml:space="preserve"><value>まだ準備が必要なファイルは Clipper が準備し、抽出時にはこれらを再び使用します。</value></data>
+  <data name="Assistant.Do.FilesInclude.Done.Other" xml:space="preserve"><value>ファイル {count} 個を再び含めました：{names}</value></data>
+  <data name="Assistant.Button.Remove" xml:space="preserve"><value>削除</value></data>
+  <data name="Assistant.Button.Include" xml:space="preserve"><value>再び含める</value></data>
+  <data name="Assistant.Refuse.Files.Starts" xml:space="preserve"><value>このプロジェクトに、名前が「{text}」で始まるファイルはありません。</value></data>
+  <data name="Assistant.Refuse.Files.Ends" xml:space="preserve"><value>このプロジェクトに、名前が「{text}」で終わるファイルはありません。</value></data>
+  <data name="Assistant.Refuse.Files.Holds" xml:space="preserve"><value>このプロジェクトに、名前に「{text}」が入っているファイルはありません。</value></data>
+  <data name="Assistant.Refuse.Files.All" xml:space="preserve"><value>プロジェクトのファイルはすべて「{text}」に当てはまります。それ以外のファイルはありません。</value></data>
+  <data name="Assistant.Refuse.Files.Excluded" xml:space="preserve"><value>これらのファイルはすでに除外されています。</value></data>
+  <data name="Assistant.Refuse.Files.Included" xml:space="preserve"><value>これらのファイルはどれも除外されていません。</value></data>
+  <data name="Assistant.Refuse.Files.Keep" xml:space="preserve"><value>どのファイルを残したいのか確信が持てないので、どれにも触れません。名前に何が入っているか、またはどう始まるか終わるかを教えてください。</value></data>
   <data name="Assistant.Refuse.NotCompared" xml:space="preserve"><value>まだファイルを比較できません。文字起こし済みのファイルがありません。</value></data>
   <data name="Assistant.Repeats.NotCompared.Other" xml:space="preserve"><value>ファイル {count} 個を比較できませんでした。まだ何も文字起こしされていません。また、同じエピソードの別の吹き替え版も、話す言葉が違うため検出されません。</value></data>
   <data name="Assistant.Repeats.Dubbing" xml:space="preserve"><value>同じエピソードの別の吹き替え版は検出されません：話す言葉が違うためです。</value></data>
@@ -2894,7 +2921,6 @@
   <data name="Sources.Repeat.Same" xml:space="preserve"><value>「{name}」と同一 · {percent} %</value></data>
   <data name="Sources.Repeat.Inside" xml:space="preserve"><value>「{name}」に含まれる · {percent} %</value></data>
   <data name="Sources.Repeat.Holds" xml:space="preserve"><value>「{name}」を含む</value></data>
-  <data name="Sources.Repeat.Stays" xml:space="preserve"><value>こちらを残す</value></data>
   <data name="Sources.Repeat.LeftOver" xml:space="preserve"><value>余分</value></data>
   <data name="Sources.Repeat.LeftOver.Tooltip" xml:space="preserve"><value>「{name}」と同じ内容で、そちらが残ります。除外しても何も削除されません。</value></data>
   <data name="Sources.Repeats.Comparing" xml:space="preserve"><value>ファイル内の発話を比較中…</value></data>
@@ -2918,7 +2944,7 @@
   <data name="Assistant.Internet.Chip.Tooltip" xml:space="preserve"><value>インターネットの自動レビューは、1 つのテンプレートの下書きができるまで続きます</value></data>
   <data name="Assistant.Web.Off" xml:space="preserve"><value>インターネットがオフのため、お使いの PC から何も送信されません。ページのテキストを貼り付けるか、下のメニューでインターネットの許可を変更できます。</value></data>
   <data name="Assistant.Web.Search.Ask" xml:space="preserve"><value>Clipper が読み取れるウィキで探すことができます。</value></data>
-  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>ウィキで探します。送信されるのは検索語とページ名だけで、プロジェクトの情報は一切送信されません。</value></data>
+  <data name="Assistant.Web.Search.Auto" xml:space="preserve"><value>ウィキで探します。送信されるのは検索語とページ名だけで、あなた自身が書いた内容を除き、プロジェクトの情報は一切送信されません。</value></data>
   <data name="Assistant.Web.Nothing" xml:space="preserve"><value>該当するフレーズが載ったページが見つかりませんでした。ブラウザーで検索するか、ページのテキストを貼り付けることができます。</value></data>
   <data name="Assistant.Web.ModelFailed" xml:space="preserve"><value>言語モデルを読み込めませんでした。そのため下書きは作成されていません。</value></data>
   <data name="Assistant.Web.Found.Other" xml:space="preserve"><value>{count} ページ</value></data>
@@ -2952,7 +2978,7 @@
   <data name="Assistant.Web.Refused.Title" xml:space="preserve"><value>このウィキはプログラムによる読み取りを許可していません</value></data>
   <data name="Assistant.Draft.Pages" xml:space="preserve"><value>出典：{pages} · {wiki} · {licence}</value></data>
   <data name="Assistant.Web.Ask.Search" xml:space="preserve"><value>ウィキを検索しますか？</value></data>
-  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>お使いの PC から送信されるのは検索語とページ名、および Clipper の名前と公開ページだけです。プロジェクトや PC の情報は一切送信されません。</value></data>
+  <data name="Assistant.Web.Ask.Out" xml:space="preserve"><value>お使いの PC から送信されるのは、ページ名と、この会話でのあなたのメッセージから作られた検索語、および Clipper の名前と公開ページだけです。あなた自身が書いた内容を除き、プロジェクトや PC の情報は一切送信されません。</value></data>
   <data name="Assistant.Web.Skipped" xml:space="preserve"><value>何も送信されていません。ページのテキストを貼り付けることもできます。</value></data>
   <data name="Assistant.Web.Unread" xml:space="preserve"><value>モデルが読み取ったカテゴリを書き出さなかったため、下書きはありません。もう一度依頼するか、ページのテキストを貼り付けることができます。</value></data>
   <data name="Assistant.Web.Page.Whole" xml:space="preserve"><value>全体を読了</value></data>
@@ -3028,7 +3054,7 @@
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>インターネットを検索済み</value></data>
   <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>リクエスト {used} 回</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>読み取れるウィキには見つかりませんでした。Steam のガイドやその他のページを検索しますか？</value></data>
-  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>お使いの PC から送信されるのは、Steam への検索語と、読み取る各ページのアドレス、および Clipper の名前だけです。プロジェクトの情報は一切送信されません。</value></data>
+  <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>お使いの PC から送信されるのは、Steam への検索語と、読み取る各ページのアドレス、および Clipper の名前だけです。あなた自身が書いた内容を除き、プロジェクトの情報は一切送信されません。</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>いいえ、テキストを貼り付ける</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>他のページを検索</value></data>
   <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>リクエストを {count} 回行いましたが、まだ終わっていません。続けますか？</value></data>
@@ -3085,4 +3111,14 @@
   <data name="Error.assistant.not_ready.imagesModel.Help" xml:space="preserve"><value>このモデルは画像を読み取れません。画像を削除して画像なしで質問するか、「モデル」でモデルを変更してください。</value></data>
   <data name="Error.assistant.not_ready.imagesMissing.Help" xml:space="preserve"><value>このモデルの画像リーダーがありません。Clipper がモデルと一緒にダウンロードします。「モデル」で確認してください。</value></data>
   <data name="Error.assistant.not_ready.imageGone.Help" xml:space="preserve"><value>画像のうち 1 枚がなくなっています。もう一度貼り付けてください。</value></data>
+  <data name="Sources.Menu.KeepSelected" xml:space="preserve"><value>選択したものを残して今後は通知しない ({count})</value></data>
+  <data name="Sources.Menu.ExcludeSelected" xml:space="preserve"><value>選択したものを除外 ({count})…</value></data>
+  <data name="Sources.Menu.IncludeSelected" xml:space="preserve"><value>選択したものを再び含める ({count})</value></data>
+  <data name="Sources.Menu.RemoveSelected" xml:space="preserve"><value>選択したものを削除 ({count})…</value></data>
+  <data name="Sources.Menu.RemoveFolder" xml:space="preserve"><value>フォルダー全体を削除…</value></data>
+  <data name="Sources.Repeat.Kept" xml:space="preserve"><value>残す</value></data>
+  <data name="Sources.Select.LeftOver.Hint" xml:space="preserve"><value>チェックボックスは余分なものだけを選択し、それぞれ 1 つは残ります</value></data>
+  <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>フォルダー「{name}」全体を削除しますか？</value></data>
+  <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>このフォルダーのすべてのファイル（{files} 件）が、フレーズ（{phrases} 件）とクリップ（{clips} 個、うち公開済み {published} 個）とともにプロジェクトから削除されます。この操作は元に戻せません。</value></data>
+  <data name="Sources.Remove.Lost" xml:space="preserve"><value>フレーズ（{phrases} 件）とクリップ（{clips} 個、うち公開済み {published} 個）も削除されます。この操作は元に戻せません。</value></data>
 </root>
