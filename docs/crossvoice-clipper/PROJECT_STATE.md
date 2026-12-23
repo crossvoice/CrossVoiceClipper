@@ -1,5 +1,28 @@
 # Project state
 
+## A vertical or narrow window (D284, D285) · in no candidate yet · 2026-12-23
+
+On D283's tree (`4e93814`), from the [audit](reports/VERTICAL-WINDOW-AUDIT-20261223.md) and the [mockups](../design/vertical-window-20261223/README.md)
+(240 A with B, 241 A, 244 B, 245 B; 242, 243, 246 and 247 as drawn), as Technical Architecture §43 describes. A project's data does not change: the Desktop keeps
+the window's place, «Colocación» and the panels' heights in `desktop.json`, the web in the browser. It goes in the whole assistant's candidate (D263).
+
+- **Implemented and fixture-tested**, both clients and both catalogs:
+  - V1, the window and the shell: a window down to 720 × 600, the Desktop's reopened where Windows had it; Overlay's steps (180, 156, a bar of icons under
+    1150) with the names in tooltips; the project's buttons under its name and the tabs that do not fit in «Más»; the assistant beside a page only while the
+    page keeps its own minimum (the Library 1190);
+  - V2, the Library, Voces and Exportación: side by side, one above the other, or in the Library one at a time, from the room the page is given; «Colocación»
+    at the end of the tabs' row; in a low window the project's page scrolls as a whole;
+  - V3, every other page, the first start and the dialogs: two panels with «Colocación» (Resumen, Fuentes with a file open, Extracción before it starts, the
+    Compositor, Categorías), tables whose rows fold, controls under their text, grids of as many columns as fit; a dialog no wider than the window, or than the
+    Desktop's monitor, less a margin.
+  - Tests: `tools/ui-render --narrow --shell` lays out every page, tab and dialog of the Desktop at 1080 × 2512 and from 1600 × 900 down to 720 × 600 in
+    both languages, and the web's `narrow-shell`, `narrow-panels` and `narrow-pages` specs do the same (16); on D283's tree the suite passes (546, 7 for the
+    other OS), and so do the web client's 173 checks and the guide's 13. The guide says how in both languages.
+- **Measured before it:** the Desktop needed 1160 to 1590 wide and the web 740 to 1560; at the Desktop's 1180 every page but the export profiles was cut
+  ([log](EXPERIMENT_LOG.md), 2026-12-23).
+- **Not checked:** on my vertical monitor with my own projects (only the window's place was tried there, with a throwaway data folder); the Linux build.
+- **Limits:** «Colocación» and the panels' heights are kept by each client, not by the project, so the Desktop and a browser can differ.
+
 ## The Library ordered by a header (227 A) · in no candidate yet · 2026-12-22
 
 On M6.2's tree (`815fbbf`), carried onto the Library's player's (`a431f6d`), from sheets 227 A and 228 of the
