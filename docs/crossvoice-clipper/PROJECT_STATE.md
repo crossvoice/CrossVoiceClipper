@@ -1,6 +1,21 @@
 # Project state
 
-## Candidate `asistente.2` · the whole assistant with everything pending · built, not tried by hand · 2026-12-23
+## Candidate `asistente.3` · the assistant's memory, files by a rule, Fuentes file by file and Ctrl + V · built, not tried by hand · 2026-12-23
+
+From `558543e`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.2`. Besides what that one had, it has what I found trying it: the assistant remembers its whole conversation
+(D297), removes and excludes files by name or by a rule (D298), Fuentes removes files one by one and shows the repeated ones in groups (D299), and Ctrl + V pastes a capture in the assistant.
+
+- **Built and fixture-tested:** the suite in four parts on this same build, 616 passed, 7 for the other OS and one failed; its part, repeated whole, passed (154, none failed). The web client's 199 checks in Firefox on the same code. The Host
+  starts with an empty data folder of its own.
+- **The check that failed,** «the image reader is part of Qwen4's package», is unstable since D295: it failed 4 times of 15 with the PC busy. The list of models is read an instant before whether all is ready, so for that
+  instant a model can be told as not ready yet when everything is. It corrects itself in the next reading. Not corrected.
+- **Line ends:** every text the language model gets as instructions has Unix line ends, as it was measured.
+- **Found trying it (2026-12-24):** in Voces, a card said that the player could not show the video, though its cut was good: the same player of Windows opened it, and the 23 others kept, in another program. Opening each
+  cut while the one before still opens, Windows refused 3 of about 1,400 (`0x8898050C`); the one I opened again opened. Corrected in the code, in no candidate yet, as Technical Architecture §11 describes; `--moment-player` in
+  `tools/ui-render` checks it. Whether that was the cause that day is not known: the refusal left nothing in the diagnostics, and now it does. The assistant's faults found in the same try are slice M9's (NEXT_STEPS).
+- **Not checked:** the rest by hand; the Linux build on the Kubuntu PC.
+
+## Candidate `asistente.2` · the whole assistant with everything pending · replaced by `asistente.3` · 2026-12-23
 
 From `6524db8`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`): the one candidate of D263, in place of `asistente` and `asistente.1`. Besides what those had (M8 with
 M7.1 to M7.4, M6.1, M6.2, Voces, the Library's order and player, and the waveform kept after a save), it has the wider search with its limit (D283), the vertical or narrow window
@@ -11,11 +26,11 @@ M7.1 to M7.4, M6.1, M6.2, Voces, the Library's order and player, and the wavefor
 - **Line ends:** every text the language model gets as instructions has Unix line ends, as Git keeps them and as I4 was measured. The earlier candidates had Windows ones in the
   classifier's and most of the templates'; whether that changes a classification is not measured.
 - **Found trying it (2026-12-23):** Ctrl + V of a capture does nothing in the Windows client: a WPF text box takes only text, so the image never reached the assistant, and the
-  checks added images without the paste command. Corrected in the code, in no candidate yet: `--images` in `tools/ui-render` now pastes a capture, a browser's image and a copied
+  checks added images without the paste command. Corrected in `asistente.3`: `--images` in `tools/ui-render` now pastes a capture, a browser's image and a copied
   file with that command (it fails without the correction), in Spanish and English. The search on the internet does not know what was said before (D272); changed by D297, below.
 - **Not checked:** the rest by hand; the Linux build on the Kubuntu PC; D296 with a model.
 
-## Files removed one by one in Fuentes, and the repeated ones in groups (D299) · in no candidate · 2026-12-23
+## Files removed one by one in Fuentes, and the repeated ones in groups (D299) · in candidate `asistente.3` · 2026-12-23
 
 In `4d239f9`, as Technical Architecture §10 and §39.4 describe. The database's structure does not change.
 
@@ -30,7 +45,7 @@ In `4d239f9`, as Technical Architecture §10 and §39.4 describe. The database's
   of sight; the whole folder's question counted composed lines that stay; «Mantener los seleccionados» could mark more files than it said.
 - **Not checked:** by hand in either client, on a real folder.
 
-## The assistant removes and excludes files by name or by a rule (D298) · in no candidate, corrected after its measurement and measured again, its bars met · 2026-12-23
+## The assistant removes and excludes files by name or by a rule (D298) · in candidate `asistente.3`, corrected after its measurement and measured again, its bars met · 2026-12-23
 
 In `4d239f9`, as Technical Architecture §50 describes. The data formats do not change.
 
@@ -70,7 +85,7 @@ In `4d239f9`, as Technical Architecture §50 describes. The data formats do not 
     carries it, and the 41,788 readings of the saved requests' language give the same as before.
   - **Not covered:** the denials in the other 28 languages; an order whose line is wrong itself, which no measured one was.
 
-## The assistant remembers its whole conversation (D297) · in no candidate, measured, one bar not met · 2026-12-23
+## The assistant remembers its whole conversation (D297) · in candidate `asistente.3`, measured, one bar not met · 2026-12-23
 
 In `4d239f9`, as Technical Architecture §49 describes. The data formats do not change, and neither does the screen but for three texts.
 

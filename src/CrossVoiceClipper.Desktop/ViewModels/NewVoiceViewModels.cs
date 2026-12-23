@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Services;
 using CrossVoiceClipper.Desktop.Ui;
 using CrossVoiceClipper.Engine.Client;
 using CrossVoiceClipper.Engine.Contracts;
@@ -11,12 +12,12 @@ using CrossVoiceClipper.Engine.Contracts;
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
 /// <summary>D278 (225 A2): one phrase's moment in its video, as the deck shows a card (163 A, D224): from 3 s before to 3 s after, cut by
-/// the Host from the original file, played by a WPF <see cref="MediaPlayer"/> drawn through a <see cref="VideoDrawing"/>, paused at its
+/// the Host from the original file, played by a <see cref="MomentPlayer"/>, paused at its
 /// start until «Reproducir». Without a video (an audio source, a failure), ▶ plays the phrase's audio.</summary>
 public sealed class MomentVideo : ObservableObject
 {
     readonly VoicesViewModel _owner;
-    readonly MediaPlayer _media = new();
+    readonly MomentPlayer _media = new();
     readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromMilliseconds(100) };
     PhraseDto? _phrase;
     MomentVideoDto? _moment;
@@ -31,24 +32,15 @@ public sealed class MomentVideo : ObservableObject
     public MomentVideo(VoicesViewModel owner) : base(followLanguage: true)
     {
         _owner = owner;
-        _media.Volume = 1;
-        _media.ScrubbingEnabled = true;
-        _media.MediaEnded += (_, _) => Finish(atEnd: true);
-        _media.MediaFailed += (_, _) => { Halt(); _playerFailed = true; RaiseAll(); };
-        _media.MediaOpened += (_, _) =>
-        {
-            if (_media.NaturalVideoWidth > 0 && _media.NaturalVideoHeight > 0 && VideoBrush is DrawingBrush { Drawing: VideoDrawing drawing })
-                drawing.Rect = new Rect(0, 0, _media.NaturalVideoWidth, _media.NaturalVideoHeight);
-            if (!_playing) DeckPanel.ShowFirstFrame(_media);
-        };
+        _media.Ended += () => Finish(atEnd: true);
+        _media.Failed += () => { Halt(); _playerFailed = true; RaiseAll(); };
         _clock.Tick += (_, _) => Tick();
-        VideoBrush = new DrawingBrush(new VideoDrawing { Player = _media, Rect = new Rect(0, 0, 16, 9) }) { Stretch = Stretch.Uniform };
         PlayPauseCommand = new RelayCommand(PlayPause, () => _phrase is not null);
         RepeatCommand = new RelayCommand(() => { if (_phrase is { } phrase) PlayPhrase(phrase); }, () => _phrase is not null);
         OpenCommand = new RelayCommand(async () => await OpenAsync(), () => _moment is not null || _failure?.Code is ErrorCodes.VoiceVideoNone);
     }
 
-    public Brush VideoBrush { get; }
+    public Brush VideoBrush => _media.Brush;
     public ICommand PlayPauseCommand { get; }
     public ICommand RepeatCommand { get; }
     public ICommand OpenCommand { get; }
@@ -109,8 +101,7 @@ public sealed class MomentVideo : ObservableObject
             var moment = await _owner.Shell.Client.MomentVideoAsync(_owner.ProjectId, phrase.ItemId, phrase.StartMs, phrase.EndMs);
             if (shown != _shown) return;
             _moment = moment;
-            _media.Open(new Uri(moment.VideoPath, UriKind.Absolute));
-            _media.Pause();
+            _media.Open(moment.VideoPath);
         }
         catch (HostApiException ex)
         {

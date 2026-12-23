@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using CrossVoiceClipper.Desktop.Localization;
+using CrossVoiceClipper.Desktop.Services;
 using CrossVoiceClipper.Desktop.Ui;
 using CrossVoiceClipper.Engine.Client;
 using CrossVoiceClipper.Engine.Contracts;
@@ -13,8 +14,8 @@ namespace CrossVoiceClipper.Desktop.ViewModels;
 public enum DeckKind { Pool, Suggestions }
 
 /// <summary>N2 (165 B2, D224): «Muestras por asignar» or a character's suggestions, one card at a time. On the left the card's moment in
-/// its video (163 A: from 3 s before to 3 s after, cut by the Host from the original file, played by a WPF <see cref="MediaPlayer"/>
-/// drawn through a <see cref="VideoDrawing"/>); on the right «Este momento», one list of every phrase of those seconds in time order
+/// its video (163 A: from 3 s before to 3 s after, cut by the Host from the original file, played by a
+/// <see cref="MomentPlayer"/>); on the right «Este momento», one list of every phrase of those seconds in time order
 /// (164 A), the card's phrase highlighted with its answers numbered 1–n. Answers on any row are saved at once and never change the card:
 /// «Confirmar y siguiente» (Enter) waits for the Engine's list after the answers and shows its first card not confirmed or skipped in
 /// this visit, prepared and paused; «Saltar» (→) and «Anterior» (←) move without answering; «Deshacer» takes the last confirmed card
@@ -29,7 +30,7 @@ public sealed class DeckPanel : ObservableObject
     readonly Func<bool> _canMore;
     readonly HashSet<string> _done = [];
     readonly List<PhraseDto> _history = [];
-    readonly MediaPlayer _media = new();
+    readonly MomentPlayer _media = new();
     readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromMilliseconds(100) };
     PhraseDto? _current;
     (PhraseDto Phrase, string Answer)? _last;
@@ -58,19 +59,9 @@ public sealed class DeckPanel : ObservableObject
         _reload = reload;
         _more = more;
         _canMore = canMore ?? (() => false);
-        _media.Volume = 1;
-        // A paused player draws the frame at its position (n2.14: a prepared moment showed black until «Reproducir»).
-        _media.ScrubbingEnabled = true;
-        _media.MediaEnded += (_, _) => Finish(atEnd: true);
-        _media.MediaFailed += (_, _) => { Halt(); _playerFailed = true; RaiseAll(); };
-        _media.MediaOpened += (_, _) =>
-        {
-            if (_media.NaturalVideoWidth > 0 && _media.NaturalVideoHeight > 0 && VideoBrush is DrawingBrush { Drawing: VideoDrawing drawing })
-                drawing.Rect = new Rect(0, 0, _media.NaturalVideoWidth, _media.NaturalVideoHeight);
-            if (!_playing) ShowFirstFrame(_media);
-        };
+        _media.Ended += () => Finish(atEnd: true);
+        _media.Failed += () => { Halt(); _playerFailed = true; RaiseAll(); };
         _clock.Tick += (_, _) => Tick();
-        VideoBrush = new DrawingBrush(new VideoDrawing { Player = _media, Rect = new Rect(0, 0, 16, 9) }) { Stretch = Stretch.Uniform };
         PlayPauseCommand = new RelayCommand(PlayPause, () => _current is not null);
         RepeatCommand = new RelayCommand(() => { if (_current is { } card) PlayPhrase(card); }, () => _current is not null);
         OpenCommand = new RelayCommand(async () => await OpenAsync(), () => _moment is not null || _failure?.Code is ErrorCodes.VoiceVideoNone);
@@ -83,7 +74,7 @@ public sealed class DeckPanel : ObservableObject
 
     public DeckKind Kind { get; }
     public VoiceDto? Voice => _voice();
-    public Brush VideoBrush { get; }
+    public Brush VideoBrush => _media.Brush;
     public ICommand PlayPauseCommand { get; }
     public ICommand RepeatCommand { get; }
     public ICommand OpenCommand { get; }
@@ -193,8 +184,7 @@ public sealed class DeckPanel : ObservableObject
             var moment = await _owner.Shell.Client.MomentVideoAsync(_owner.ProjectId, card.ItemId, card.StartMs, card.EndMs);
             if (shown != _shown) return;
             _moment = moment;
-            _media.Open(new Uri(moment.VideoPath, UriKind.Absolute));
-            _media.Pause();
+            _media.Open(moment.VideoPath);
         }
         catch (HostApiException ex)
         {

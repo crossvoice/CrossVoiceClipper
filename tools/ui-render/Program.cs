@@ -50,6 +50,8 @@ static class Program
         var player = args.Contains("--player");
         // n2.14: «--moment-frame cut.mp4 out.png» checks that a prepared moment shows its first picture before «Reproducir».
         var frame = Array.IndexOf(args, "--moment-frame") is var frameAt and >= 0 && frameAt + 2 < args.Length ? (args[frameAt + 1], args[frameAt + 2]) : ((string, string)?)null;
+        // «--moment-player folder» drives that player with a folder's silent cuts, refused ones too; it renders nothing.
+        var moments = Array.IndexOf(args, "--moment-player") is var momentsAt and >= 0 && momentsAt + 1 < args.Length ? args[momentsAt + 1] : null;
         // N1: «--n1» renders the first start's step 3, Categories with its welcome strip and the empty Projects page (Categories first).
         var n1 = args.Contains("--n1");
         // D235: «--d235» renders 170 C (a folder's episodes gone from it: the filter, the selection, its bar) and the shared dialog.
@@ -96,6 +98,7 @@ static class Program
             try
             {
                 if (frame is { } cut) code = await MomentFrameCheck.RunAsync(cut.Item1, cut.Item2);
+                else if (moments is not null) code = await MomentPlayerCheck.RunAsync(moments);
                 else if (player) code = await PlayerCheck.RunAsync();
                 else if (s4) code = await new Renderer(output).RunVoicesAsync();
                 else if (s5) code = await new Renderer(output).RunExtractionAsync();
