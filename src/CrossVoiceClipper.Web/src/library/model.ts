@@ -273,13 +273,16 @@ export class LibraryModel {
     this.categoryGrid = (this.data?.categoryChoices ?? []).map(c => ({ id: c.id, name: c.name, count: counts.get(c.id) ?? 0, listed: listed.has(c.id) }));
   }
 
-  private filter() {
+  /** `read`: the Library was read, not filtered by hand; a clip being decided can be out of the list before its own answer arrives. */
+  private filter(read = false) {
     this.countCategories();
     this.rows = this.ordered(this.all.filter(c => this.matches(c)));
     this.sizeRejected();
     // A draft stays in the editor even when a filter, the search or a refresh takes its clip out of the list (D112 point 11, the
     // Desktop's review 2); a save then says what changed.
-    if ((this.selectedId === null || !this.rows.some(r => r.id === this.selectedId)) && !this.hasDraft) this.choose(this.rows[0]?.id ?? null);
+    // So does a decision that has not been answered yet: its answer chooses the clip below.
+    const waits = this.hasDraft || (read && this.draft?.saving === true);
+    if ((this.selectedId === null || !this.rows.some(r => r.id === this.selectedId)) && !waits) this.choose(this.rows[0]?.id ?? null);
     this.changed();
   }
 
@@ -639,6 +642,7 @@ export class LibraryModel {
     draft.setSaving(true);
     try {
       const change = recover ? await api.recoverClip(this.projectId, draft.id) : await api.saveClip(this.projectId, draft.id, draft.request());
+      draft.setSaving(false);
       this.applyChange(change, advance ? index : -1, draft, below);
       this.setNotice(recover ? t('Clips.Notice.Recovered') : fragments > 1 ? t('Clips.Notice.Split') : joined ? t('Clips.Notice.Joined')
         : advance ? t('Clips.Notice.Approved') : t('Clips.Notice.Saved'), draft.clip.composed ? null : change.produced[0] ?? null);
@@ -661,6 +665,7 @@ export class LibraryModel {
     draft.setSaving(true);
     try {
       const change = await api.rejectClip(this.projectId, draft.id);
+      draft.setSaving(false);
       this.applyChange(change, index, draft, below);
       // A composed clip has no undo (D212): it is recovered from «Rechazados».
       this.setNotice(t('Clips.Notice.Rejected'), draft.clip.composed ? null : draft.id);
@@ -1172,7 +1177,7 @@ export class LibraryModel {
     this.rebuildOptions(data);
     const choosing = this.choosing;
     this.choosing = true;
-    try { this.filter(); } finally { this.choosing = choosing; }
+    try { this.filter(true); } finally { this.choosing = choosing; }
     const draft = this.draft;
     if (draft) {
       const clip = this.all.find(c => c.id === draft.id);

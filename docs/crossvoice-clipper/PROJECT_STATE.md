@@ -1,5 +1,16 @@
 # Project state
 
+## Candidate `asistente.4` · the assistant that knows Clipper, and two corrections of what I found in `asistente.3` · not tried by hand · 2026-12-24
+
+For Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.3`. Besides what that one had, it has M9 (below), «Aprobar y siguiente» with the clip below, and the video of Voces that Windows refuses
+at first. **Projects go to version 13 of their database** and Clipper keeps no copy of the earlier one: my Library's folder is copied before opening it.
+
+- **Fixture-tested:** 653 of the 660 checks of the Engine suite on `f3378b0`, and the other 7 are for the other system; nothing of the Engine changes after it. The web client's 215 checks in Firefox, there and again with the
+  last two corrections. In the Windows client, `--library-order`, `--s4` and `--s7`.
+- **It was built from `f3378b0` first,** without those two corrections, and built again with them under the same name.
+- **Line ends:** every text the language model gets as instructions has Unix line ends, as it was measured.
+- **Not checked:** by hand; the Linux build on the Kubuntu PC.
+
 ## The assistant knows Clipper and does what is done by hand (M9, D300–D304) · in candidate `asistente.4`, measured, three bars not met · 2026-12-24
 
 As Technical Architecture §51 describes. **Projects go to version 13 of their database:** an earlier Clipper no longer opens them.
@@ -12,7 +23,7 @@ As Technical Architecture §51 describes. **Projects go to version 13 of their d
 - **The candidate carries its own code and documents,** as a release does: the script that builds it did not pack them, and without them the assistant had nothing to read about how Clipper works.
 - **Not checked:** by hand in either client; Linux; the links to GitHub of files changed since the last push, which work once it is pushed.
 
-## Candidate `asistente.3` · the assistant's memory, files by a rule, Fuentes file by file and Ctrl + V · built, not tried by hand · 2026-12-23
+## Candidate `asistente.3` · the assistant's memory, files by a rule, Fuentes file by file and Ctrl + V · replaced by `asistente.4` · 2026-12-23
 
 From `558543e`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.2`. Besides what that one had, it has what I found trying it: the assistant remembers its whole conversation
 (D297), removes and excludes files by name or by a rule (D298), Fuentes removes files one by one and shows the repeated ones in groups (D299), and Ctrl + V pastes a capture in the assistant.
@@ -26,7 +37,11 @@ From `558543e`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`), i
   cut while the one before still opens, Windows refused 3 of about 1,400 (`0x8898050C`); the one I opened again opened. Corrected in candidate `asistente.4`, as Technical Architecture §11 describes; `--moment-player` in
   `tools/ui-render` checks it. Whether that was the cause that day is not known: the refusal left nothing in the diagnostics, and now it does. The assistant's faults found in the same try are slice M9's (NEXT_STEPS).
 - **«Aprobar y siguiente» with the Library ordered by a column** could stay on the approved clip, when the Library was read again before the approval's answer arrived (seen once in 35 runs of its check). Corrected in both
-  clients, in candidate `asistente.4`: the clip below is taken before asking (Technical Architecture §42). Its checks hold the answer until the Library is read again: they failed on the code of before and pass on this one.
+  clients, in candidate `asistente.4`: the clip below is taken before asking (Technical Architecture §42). Its checks hold the answer until the Library is read again.
+  That first correction left out a clip that also leaves the list, such as one approved in «Dudosos» or rejected in «Todos»: the list went to its first clip. The check of the rejection did not see it, since it rejected the first
+  one, and passed on the code of before too. Now the editor waits for the answer, also for a composed line that gets its category with its approval, and the checks decide a clip that is not the first: they fail without each
+  correction. **Left open:** «Borrar» of the open rejected clip does not wait yet, so the list can go to its first clip in the same way; it deletes nothing else, since each deletion asks.
+- **A card of Voces could get the failure of the one before,** when it was passed while Windows' refused video was about to be opened again. Corrected: the player is closed with the card, which `--s4` checks.
 - **Not checked:** the rest by hand; the Linux build on the Kubuntu PC.
 
 ## Candidate `asistente.2` · the whole assistant with everything pending · replaced by `asistente.3` · 2026-12-23

@@ -115,7 +115,8 @@ for (const language of ['es', 'en'] as const) {
   });
 }
 
-// The Library can be read again, with the clip already approved and in its new place, before the approval's own answer arrives.
+// The Library can be read again, with the clip already approved and in its new place, or already out of the list, before the decision's
+// own answer arrives. The rejected one is the second: the clip below it is not the list's first, which any clip that leaves gives way to.
 for (const action of ['approve', 'reject'] as const) {
   test(`library order: the clip below is chosen when the Library is read again before the answer (${action})`, async ({ page }) => {
     const clipper = await startClipper('library', 'es');
@@ -125,7 +126,8 @@ for (const action of ['approve', 'reject'] as const) {
       const put = kept(page);
       await page.getByTestId('LibraryOrderState').click();
       await put;
-      const [first, second] = await ids(page);
+      const at = action === 'approve' ? 0 : 1;
+      const [first, second] = (await ids(page)).slice(at, at + 2);
       // The answer waits until the table shows the decision, as «clips.changed» brings it.
       const shown = action === 'approve' ? ['Pending', 'Published', 'Published', 'Published', 'Published', 'Published', 'Published'] : ['Pending', 'Published', 'Published', 'Published', 'Published', 'Published'];
       let held = false;

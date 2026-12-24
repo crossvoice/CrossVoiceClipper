@@ -883,7 +883,7 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   file or a file chosen on this PC; never the audio copy) with FFmpeg: input seek, the first picture stream that is not a cover image, the
   source's audio track, `libx264 -preset veryfast -crf 28` at most 640 px wide in yuv420p, AAC 128 kb/s stereo, `+faststart`. The MP4 goes to
   `work/moments` in the data folder, named by file, track, window and the original's size and time, so asking again is immediate; the newest
-  24 stay (`MomentsKept`), one cut runs at a time. The Desktop plays its path with WPF's `MediaPlayer` drawn through a `VideoDrawing` (`MomentPlayer`: a cut Windows refuses is opened again in a new player, where it was, and the card says so only at the third refusal, with Windows' code in the diagnostics); the web
+  24 stay (`MomentsKept`), one cut runs at a time. The Desktop plays its path with WPF's `MediaPlayer` drawn through a `VideoDrawing` (`MomentPlayer`: a cut Windows refuses is opened again in a new player, where it was, and the card says so only at the third refusal, with Windows' code in the diagnostics; the next card closes it at once, so it never gets the refusal of the one before); the web
   client plays `/moment/video?start=&end=` (`video/mp4`, with ranges). It is shown paused at its start, with its first picture (the Desktop plays a muted instant and pauses at 0, with scrubbing on): «Reproducir», «Repetir la
   sugerencia/muestra», «Abrir en mi reproductor» (`/sources/items/{iid}/open-original`: the original, never a path from the request, opened
   with the system's program for it from its start). Without a video the card says why and «Reproducir» plays the audio copy:
@@ -3046,7 +3046,7 @@ column's header, in both clients.
   column with the order it has now. The chosen clip stays chosen and is brought into view in its new place.
 - **Decisions.** A decision that moves its clip (approving or rejecting while ordered by Estado, a doubtful clip approved with another category while ordered
   by Categoría) chooses next the clip that was below the decided one, if it is still listed and is not one the decision produced. Both clients take it
-  before asking the Host, since the Library can be read again, with the decided clip already in its new place, before the answer arrives;
+  before asking the Host, since the Library can be read again, with the decided clip already in its new place or out of the list, before the answer arrives; until then a clip that left the list stays in the editor;
   otherwise, and without an order, as before (§13, D112 point 7).
 - **Measured** on 70,000 synthetic clips: the rule alone (`LibraryOrderTests`) takes 4–42 ms for the keys and 25–36 ms to order; the Desktop, off screen
   (`tools/ui-render --library-order`, two runs), 83–222 ms a click to filter, order and replace the rows, plus 27–72 ms of layout, and 47–58 ms for a whole read

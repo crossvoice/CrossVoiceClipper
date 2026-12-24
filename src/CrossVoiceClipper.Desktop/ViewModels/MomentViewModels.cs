@@ -156,6 +156,8 @@ public sealed class DeckPanel : ObservableObject
     void Show(PhraseDto? card)
     {
         Halt();
+        // The card before may still be opening, or refused and about to be opened again: what it says is not this card's.
+        _media.Close();
         _current = card;
         _moment = null;
         _failure = null;

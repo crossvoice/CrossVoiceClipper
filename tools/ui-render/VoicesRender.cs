@@ -423,6 +423,18 @@ sealed partial class Renderer
             foreach (var each in neighbours) await Client.SetPhraseLabelAsync(project, each.Id, new PhraseLabelRequest(null, null, null));
             await Settle(800);
         }
+
+        // A card's video that Windows refuses, passed before it is opened again: the next card does not get its failure.
+        const BindingFlags Own = BindingFlags.Instance | BindingFlags.NonPublic;
+        var player = (MomentPlayer)typeof(DeckPanel).GetField("_media", Own)!.GetValue(pool.Deck)!;
+        var opening = typeof(MomentPlayer).GetField("_file", Own)!;
+        player.Open(Path.Combine(originals, "missing.mp4"));
+        var passed = pool.Deck.Current?.Id;
+        pool.Deck.SkipCommand.Execute(null);
+        if (pool.Deck.Current is null || pool.Deck.Current.Id == passed) _problems.Add("check: no card after the one whose video is refused");
+        if (opening.GetValue(player) is not null) _problems.Add("check: the player still opens the video of the card that was passed");
+        await Settle(1500);
+        if (pool.Deck.FailureTitle == Loc.Text("Voices.Moment.PlayerFailed")) _problems.Add("check: the next card has the failure of the video before");
     }
 
     /// <summary>D278 (225 A2): three «No» to one voice in two files offer it as a possible new character, under «Muestras por asignar»;

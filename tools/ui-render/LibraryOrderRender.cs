@@ -60,9 +60,11 @@ sealed partial class Renderer
         return _problems.Count == 0 ? 0 : 1;
     }
 
-    /// <summary>«Aprobar y siguiente» and «Rechazar» with the table ordered by Estado: the clip that was below the decided one is chosen, also
-    /// when the Library is read again, with the decided clip already in its new place, before the decision's own answer arrives. The Host of
-    /// these renders holds no clips, so the check answers those two calls itself, when it wants to; the rest goes to the Host.</summary>
+    /// <summary>«Aprobar y siguiente» and «Rechazar» with the table ordered by Estado, and «Aprobar y siguiente» in «Dudosos», which the approved
+    /// clip leaves: the clip that was below the decided one is chosen, also when the Library is read again, with the decided clip already in its
+    /// new place or out of the list, before the decision's own answer arrives. One that leaves is not the first, since the list's first is what a
+    /// clip that leaves gives way to. The Host of these renders holds no clips, so the check answers those two calls itself, when it wants to;
+    /// the rest goes to the Host.</summary>
     async Task CheckBelowAsync(Guid id)
     {
         var project = await ProjectTabAsync(id, p => p.IsLibraryTab = true);
@@ -86,24 +88,30 @@ sealed partial class Renderer
             library.StateHeader.ClickCommand.Execute(null);
             await Settle(300);
             var revision = 100L;
-            foreach (var approve in new[] { true, false })
+            foreach (var (approve, doubtful, composed) in new[] { (true, false, false), (false, false, false), (true, true, false), (true, true, true) })
             foreach (var again in new[] { false, true })
             {
-                var name = $"library order: {(approve ? "approve" : "reject")}{(again ? ", read again before the answer" : "")}";
+                var name = $"library order: {(approve ? "approve" : "reject")}{(composed ? " a composed line" : "")}{(doubtful ? " in Dudosos" : "")}{(again ? ", read again before the answer" : "")}";
                 var before = Enumerable.Range(0, 7).Select(i => Clip(i, i is 2 or 4 or 5 ? ClipState.Pending : ClipState.Published)).ToList();
+                // A composed line without a category gets it with its approval, which also changes what its editor starts from.
+                if (composed) before = [.. before.Select(c => c.State == ClipState.Pending ? c with { ItemId = Guid.Empty, Composed = true, CategoryId = null, CategoryName = null } : c)];
                 library.Apply(Library(++revision, before));
+                if (doubtful) library.IsPending = true;
+                else library.IsAll = true;
                 await Settle(300);
-                if (library.Order.Column != LibraryColumns.State || library.Rows.Count != 7 || library.Rows[0].Dto.State != ClipState.Pending)
+                if (library.Order.Column != LibraryColumns.State || library.Rows.Count != (doubtful ? 3 : 7) || library.Rows[0].Dto.State != ClipState.Pending)
                 {
                     _problems.Add($"{name}: the table is not ordered by state");
                     return;
                 }
-                library.Selected = library.Rows[0];
+                var at = approve && !doubtful ? 0 : 1;
+                library.Selected = library.Rows[at];
                 await Settle(300);
-                var (decided, below) = (library.Rows[0].Id, library.Rows[1].Id);
-                var after = before.Select(c => c.Id == decided ? c with { State = approve ? ClipState.Published : ClipState.Rejected, Reasons = [], Reviewed = true } : c).ToList();
+                var (decided, below) = (library.Rows[at].Id, library.Rows[at + 1].Id);
+                var after = before.Select(c => c.Id == decided ? c with { State = approve ? ClipState.Published : ClipState.Rejected, Reasons = [], Reviewed = true, CategoryId = "yes", CategoryName = "Sí" } : c).ToList();
                 held.Answer = new TaskCompletionSource<ClipChangeDto>(TaskCreationOptions.RunContinuationsAsynchronously);
                 var detail = library.Detail!;
+                if (composed) detail.ComposedCategory = "yes";
                 var deciding = approve ? library.SaveAsync(detail) : library.RejectAsync(detail);
                 await Settle(200);
                 var left = Library(++revision, after);
@@ -111,7 +119,7 @@ sealed partial class Renderer
                 {
                     library.Apply(left);
                     await Settle(200);
-                    if (library.Rows.ToList().FindIndex(r => r.Id == decided) == 0) _problems.Add($"{name}: the decided clip did not leave its place");
+                    if (library.Rows.ToList().FindIndex(r => r.Id == decided) == at) _problems.Add($"{name}: the decided clip did not leave its place");
                 }
                 held.Answer.SetResult(new ClipChangeDto(left, [decided]));
                 await deciding;

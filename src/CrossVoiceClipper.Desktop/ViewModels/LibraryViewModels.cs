@@ -1428,7 +1428,8 @@ public sealed partial class LibraryViewModel : ObservableObject
             && (_plainSearch.Length == 0 || row.Searchable.Contains(_plainSearch, StringComparison.Ordinal));
     }
 
-    void Filter()
+    /// <param name="read">The Library was read, not filtered by hand: a clip being decided can be out of the list before its own answer arrives.</param>
+    void Filter(bool read = false)
     {
         var shown = new List<ClipRow>(_all.Count);
         var chosenShown = false;
@@ -1447,7 +1448,8 @@ public sealed partial class LibraryViewModel : ObservableObject
         finally { Rows.CollectionChanged -= watch; }
         // A draft stays in the editor even when a filter, the search or a refresh takes its clip out of the list
         // (D112 point 11, review 2); a save then says what changed.
-        if (!chosenShown && _detail is not { Dirty: true }) Choose(Rows.FirstOrDefault());
+        // So does a decision that has not been answered yet: its answer chooses the clip below.
+        if (!chosenShown && _detail is not { Dirty: true } && !(read && _detail is { Saving: true })) Choose(Rows.FirstOrDefault());
         // M2: after one Reset of the rows the list is told its chosen row again, so it stays chosen.
         else if (reset && chosenShown) Raise(nameof(Selected));
         Raise(nameof(NoMatches));
@@ -1766,7 +1768,7 @@ public sealed partial class LibraryViewModel : ObservableObject
     {
         Raise(nameof(HasDraft));
         // A discarded draft whose clip is no longer listed gives way to the list's first clip.
-        if (!detail.Dirty && ReferenceEquals(detail, Detail) && !_choosing && _selected is not null && !Rows.Contains(_selected))
+        if (!detail.Dirty && !detail.Saving && ReferenceEquals(detail, Detail) && !_choosing && _selected is not null && !Rows.Contains(_selected))
             Application.Current?.Dispatcher.BeginInvoke(() =>
             {
                 if (ReferenceEquals(Detail, detail) && !detail.Dirty && _selected is not null && !Rows.Contains(_selected)) Choose(Rows.FirstOrDefault());
@@ -2308,6 +2310,7 @@ public sealed partial class LibraryViewModel : ObservableObject
             var change = recover
                 ? await _shell.Client.RecoverClipAsync(ProjectId, detail.Id)
                 : await _shell.Client.SaveClipAsync(ProjectId, detail.Id, detail.Request());
+            detail.Saving = false;
             ApplyChange(change, advance ? index : -1, detail, below);
             SetNotice(Loc.Text(recover ? "Clips.Notice.Recovered" : fragments > 1 ? "Clips.Notice.Split" : joined ? "Clips.Notice.Joined"
                 : advance ? "Clips.Notice.Approved" : "Clips.Notice.Saved"), composed ? null : change.Produced.FirstOrDefault());
@@ -2335,6 +2338,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         try
         {
             var change = await _shell.Client.RejectClipAsync(ProjectId, detail.Id);
+            detail.Saving = false;
             ApplyChange(change, index, detail, below);
             SetNotice(Loc.Text("Clips.Notice.Rejected"), detail.IsComposed ? null : detail.Id);
         }
@@ -2377,6 +2381,7 @@ public sealed partial class LibraryViewModel : ObservableObject
             // The montage comes back as a new clip with new piece rows: the open «Bordes» stay open, in the same view.
             var open = detail.OpenEdges();
             var change = await _shell.Client.SetComposedPiecesAsync(ProjectId, detail.Id, new ComposedPiecesRequest(pieces));
+            detail.Saving = false;
             ApplyChange(change, -1, detail);
             if (Detail is { IsComposed: true } shown) shown.RestoreEdges(open);
         }
@@ -2614,7 +2619,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         RebuildOptions(data);
         var choosing = _choosing;
         _choosing = true;
-        try { Filter(); }
+        try { Filter(read: true); }
         finally { _choosing = choosing; }
         if (Detail is { } detail && _byId.TryGetValue(detail.Row.Id, out var listed) && ReferenceEquals(listed, detail.Row)) detail.Update(detail.Row);
         BuildCoverage();
