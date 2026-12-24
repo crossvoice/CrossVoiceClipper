@@ -29,7 +29,7 @@ While you have no project, Categories shows «Start here.» with **Create the fi
 
 ## Graphics card
 
-![The Models page during the download, with the graphics card list](images/54B-tarjeta-en.png)
+![The Models page during the download, with the graphics card list](images/21A-models-downloading-en.png)
 
 Clipper checks your NVIDIA card before it downloads anything. The «Models» page shows the result under «Graphics card»:
 

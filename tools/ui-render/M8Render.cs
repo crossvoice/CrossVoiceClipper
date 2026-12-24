@@ -284,8 +284,8 @@ sealed partial class Renderer
     }
 
     static IReadOnlyList<AssistantGuideLinkDto> GuideLinks(bool es) => es
-        ? [new("Voices/7", "Voces", "Qué puede fallar"), new("Voices/5", "Voces", "La exigencia y el medidor"), new("The-Library/9", "La Biblioteca", "Cambiar el personaje o la categoría")]
-        : [new("Voices/7", "Voices", "What can go wrong"), new("Voices/5", "Voices", "Strictness and the meter"), new("The-Library/9", "The Library", "Change the character or category")];
+        ? [new("Voices/10", "Voces", "Qué puede fallar"), new("Voices/7", "Voces", "La exigencia y el medidor"), new("The-Library/10", "La Biblioteca", "Cambiar el personaje o la categoría")]
+        : [new("Voices/10", "Voices", "What can go wrong"), new("Voices/7", "Voices", "Strictness and the meter"), new("The-Library/10", "The Library", "Change the character or category")];
 
     /// <summary>M7.1 (199, 205 B, 206; D265): the guide's sections found while the model loads, an answer with its steps and the sections it used, one of them unfolded, one being written,
     /// one stopped halfway and one with something left out.</summary>

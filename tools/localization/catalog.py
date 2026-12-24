@@ -135,12 +135,32 @@ def problems_of(key: str, text: str, en: str, language: str) -> list[str]:
 
 
 def load_state() -> dict:
-    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    """The record of every entry, by language and key: {"sourceHash", "translationHash", "status", "by", "check"[, "readBy"]}. In the file, what
+    entries have in common (all but the two hashes) is written once, in «checks», and each entry names it by its place there (D309)."""
+    if not STATE.exists():
+        return {}
+    data = json.loads(STATE.read_text(encoding="utf-8"))
+    checks = data["checks"]
+    return {language: {key: {"sourceHash": source, "translationHash": translation, **checks[place]} for key, (source, translation, place) in entries.items()}
+            for language, entries in data["languages"].items()}
 
 
 def save_state(state: dict) -> None:
-    ordered = {lang: dict(sorted(entries.items())) for lang, entries in sorted(state.items())}
-    STATE.write_text(json.dumps(ordered, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    # A check keeps its place for good, so a change of a few entries changes a few lines.
+    checks = json.loads(STATE.read_text(encoding="utf-8"))["checks"] if STATE.exists() else []
+    places = {json.dumps(c, sort_keys=True): i for i, c in enumerate(checks)}
+    languages = []
+    for language, entries in sorted(state.items()):
+        lines = []
+        for key, record in sorted(entries.items()):
+            check = {k: v for k, v in record.items() if k not in ("sourceHash", "translationHash")}
+            place = places.setdefault(json.dumps(check, sort_keys=True), len(checks))
+            if place == len(checks):
+                checks.append(check)
+            lines.append(f'  {json.dumps(key)}: {json.dumps([record["sourceHash"], record["translationHash"], place])}')
+        languages.append(f" {json.dumps(language)}: {{\n" + ",\n".join(lines) + "\n }")
+    shared = ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in checks)
+    STATE.write_text('{\n "checks": [\n' + shared + '\n ],\n "languages": {\n' + ",\n".join(languages) + "\n }\n}\n", encoding="utf-8", newline="\n")
 
 
 def write_catalog(language: str, entries: dict[str, str], english: dict[str, str]) -> None:

@@ -46,6 +46,8 @@ Confirmed voices are recognized in every source of the project, including source
 
 ## A voice you keep turning down
 
+![A voice turned down several times, offered as a new character](images/225A2-new-voice-en.png)
+
 When you answer **Not on the list**, or **No** on a character's suggestions, at least three times and in two files or more to phrases that sound like the same voice, Clipper offers it once under **TO CONFIRM** as **A voice you keep turning down**. It is often a character you haven't created yet, or the same actor voicing another character.
 
 1. Listen to its phrases: ▶ on one shows it in the moment's video, as with the samples.
@@ -63,6 +65,8 @@ As soon as you create it, Clipper starts looking for it where the others say the
 To rename or remove a character, use the **...** button on its page. **Remove character…** stops using its references and returns those samples to **Samples to assign**; no audio is deleted.
 
 ## Finding a character by name
+
+![A suggestion from near the place where the name is said](images/261A-name-search-en.png)
 
 Whoever is called usually answers. So, while a character has fewer than 3 references, its page looks for the voice near the places where somebody says the name, in every prepared source. The left panel says **Looking where their name is said**.
 

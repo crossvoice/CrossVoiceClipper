@@ -10,6 +10,8 @@ El asistente es un panel a la derecha de cualquier página. Le preguntas cómo s
 
 ## Preguntarle
 
+![Una pregunta sobre un personaje, con las cifras que cuenta Clipper](images/194A-coverage-es.png)
+
 Pregúntale como en un chat, sobre cómo se usa Clipper o sobre tus proyectos:
 
 - «Confunde a dos personajes, ¿qué hago?»
@@ -37,6 +39,8 @@ La tarjeta de cifras y **En la guía** no salen cuando mira tus proyectos por s�
 
 ## Mirar tus proyectos (en prueba)
 
+![Una respuesta con la lista de lo que miró el asistente](images/222-answered-es.png)
+
 Con **Qwen4-35B-A3B**, cuando Clipper puede darle 32.768 tokens de contexto o más (lo decide al cargarlo, según la memoria de tu tarjeta gráfica), el asistente mira tus proyectos él mismo antes de responder, como el mismo modelo en un programa de chat que le da herramientas. Está en prueba: todavía se equivoca más de lo que debería.
 
 - Consulta las tablas de tus proyectos y de Clipper, lee lo que se dice en un archivo, pide a Clipper la comparación de lo que se dice en los archivos y busca en esta guía. Todo eso solo lee; para cambiar algo, te enseña su tarjeta como siempre.
@@ -63,6 +67,8 @@ También responde sobre las series, los juegos, los personajes, los actores, los
 
 ## Preguntar con imágenes (en prueba)
 
+![Una pregunta con tres imágenes numeradas y su respuesta](images/251-answered-es.png)
+
 Puedes pegar una captura en la caja (Ctrl + V, por ejemplo después de Windows + Mayús + S), soltar imágenes encima del panel o elegirlas con el botón de imagen, y preguntar por ellas: por una pantalla de Clipper, un aviso, o algo de tus proyectos que se ve en ellas. Está en prueba: a veces lee mal un detalle pequeño o dice de una imagen algo que está en otra.
 
 - Caben hasta **10** en una pregunta, cada una con su número, y la respuesta las nombra por él («la segunda imagen»). Con el modelo repartido entre la tarjeta gráfica y la memoria del sistema, caben **4**. PNG o JPG, de hasta 16 MB y 8192 píxeles por lado. Una pregunta lleva imágenes o un texto pegado, no los dos: lo último que pegas ocupa el sitio de lo otro, que puedes recuperar.
@@ -73,6 +79,8 @@ Puedes pegar una captura en la caja (Ctrl + V, por ejemplo después de Windows +
 - Un clic en una imagen de tu pregunta la abre más grande; ← y → pasan de una a otra.
 
 ## Pedirle cosas
+
+![Un plan con una marca en cada paso, antes de cambiar nada](images/196B-plan-es.png)
 
 Puede hacer casi todo lo que haces tú: activar o quitar categorías y escribir lo que va en cada una, extraer, aprobar, rechazar o borrar clips, exportar, crear o cambiar un perfil de exportación, añadir personajes, cambiar ajustes o la carpeta de la biblioteca, crear, duplicar o eliminar proyectos… Antes de hacer algo te enseña una tarjeta con lo que va a cambiar.
 
@@ -90,6 +98,8 @@ Si le pides solo ver algo («enséñame los dudosos de Mando»), abre la página
 
 ## Una plantilla desde una lista
 
+![El borrador de una plantilla con una de sus categorías abierta](images/208A-row-es.png)
+
 Pega en el cuadro la lista de lo que quieres encontrar en un juego o en una serie y pídele la plantilla: «crea una plantilla con esto». Vale una lista, un párrafo o una página copiada, hasta 12.000 caracteres. Con unas palabras en cada nombre acierta más: `retirada: pide a los demás que se replieguen`.
 
 1. De tu texto salen hasta 40 categorías, una en cada fila. Las que Clipper ya tiene entre sus sugerencias están listas al momento; las demás las escribe el modelo una a una. **Parar** guarda lo que haya, y el resto se puede escribir más tarde.
@@ -100,6 +110,8 @@ Pega en el cuadro la lista de lo que quieres encontrar en un juego o en una seri
 El borrador se guarda: si cierras Clipper, te espera en el asistente. Hay uno a la vez. Mientras el modelo escribe, la extracción se queda en pausa y luego sigue sola.
 
 ## Una plantilla desde una wiki
+
+![El asistente pregunta antes de buscar en las wikis](images/221-asks-es.png)
 
 Pídele la plantilla de un personaje o de un juego: «hazme una plantilla con las frases de Octane, de Apex Legends». No hace falta que le digas dónde buscar, y también puedes darle la dirección de una página. El asistente busca primero en las wikis: mira en Wikidata cuáles son las de ese juego, lee entera la página que tiene las frases y escribe el borrador con las situaciones en que se dicen.
 
@@ -121,6 +133,8 @@ También puedes preguntarle qué hay en las wikis: «¿qué juegos tienen línea
 
 ## Fuentes repetidas
 
+![La tarjeta con los archivos repetidos que sobran](images/215A-card-es.png)
+
 Pregúntale «mírame las fuentes y dime cuáles están repetidas» o «¿tengo algún capítulo dos veces?». Lo que se repite no lo decide el modelo: es la comparación de Clipper de lo que se dice en cada archivo, la misma que ves en **Fuentes** (consulta [Tu primer proyecto](Tu-primer-proyecto#fuentes-repetidas)). El asistente te la cuenta y te enseña una tarjeta con los archivos que sobran:
 
 - Cada archivo lleva su marca, lo que repite y cuánto. Quita la marca de los que quieras conservar y pulsa **Excluir**.
@@ -130,6 +144,8 @@ Pregúntale «mírame las fuentes y dime cuáles están repetidas» o «¿tengo 
 - Te dice también lo que no ha podido comparar: los archivos que aún no tienen nada transcrito. Otro doblaje del mismo capítulo no lo encuentra, porque dice otras palabras.
 
 ## Quitar o excluir archivos
+
+![La tarjeta roja que quita archivos, con los clips que se pierden de cada uno](images/298-remove-es.png)
 
 Pídele que quite del proyecto uno o varios archivos de tus fuentes, por su nombre o con una regla: «borra las fuentes que empiecen por TMP, con sus clips», «quita los que acaben en 720p», «excluye los que lleven tráiler en el nombre». Con **Qwen4-35B-A3B** y 32.768 tokens de contexto vale cualquier cosa que los distinga: «los que duren menos de 6 minutos», «los que no hayan dado ningún clip», «los de la carpeta Entrevistas que estén en inglés». Clipper busca los archivos en todas las fuentes del proyecto; el modelo solo escribe la regla.
 
@@ -145,6 +161,8 @@ Pídele que quite del proyecto uno o varios archivos de tus fuentes, por su nomb
 A mano se hace en **Fuentes**, archivo por archivo o con los que marques: consulta [Tu primer proyecto](Tu-primer-proyecto#archivos-que-salen-de-una-carpeta-vigilada).
 
 ## Qué puede hacer sin preguntarte
+
+![El menú con los permisos del asistente](images/198-permission-es.png)
 
 El botón de la mano, bajo el cuadro donde escribes, abre las **Acciones en Clipper**:
 

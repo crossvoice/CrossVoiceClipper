@@ -28,6 +28,8 @@ El separador entre la tabla y el editor se arrastra hacia los dos lados, para en
 
 ## Ordenar la tabla
 
+![La Biblioteca ordenada por una columna, con su flecha](images/227A-library-order-es.png)
+
 Haz clic en la cabecera de una columna (**Clip**, **Personaje**, **Categoría** o **Estado**) para ordenar la tabla por ella: un clic la ordena de la A a la Z, otro de la Z a la A, y un tercero vuelve a **Más recientes primero**, el orden de siempre, con lo último que se extrajo arriba. La columna que ordena lleva una flecha, y al pasar el ratón por una cabecera se ve qué hará el siguiente clic.
 
 - **Clip** ordena por las palabras del clip, sin importar mayúsculas, tildes ni los signos del principio, como «¡» o «¿». Los sonidos sin palabras van detrás.

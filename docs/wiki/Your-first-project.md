@@ -53,6 +53,8 @@ For a single file, use the **⋯** button of its row or a right click on it: **E
 
 ### Repeated sources
 
+![The repeated files of a project, in groups](images/214A2-filter-en.png)
+
 Clipper recognizes a repeated file by its audio only when it is exactly the same. The same episode can come in under another name, in another quality, cut, or inside another video, and then it would be prepared and extracted twice. So, once the files are prepared, Clipper compares what is said in them:
 
 - Under a file's name you see what it repeats and how much: the same as another file (the same episode), inside another one (a scene or a short that is already whole in an episode), or holding another one. The share is the part of what the shorter one says that the other says too.
@@ -67,7 +69,7 @@ You can also ask the assistant: see [The assistant](The-assistant#repeated-sourc
 
 ## Preparation starts on its own
 
-![The Sources tab with the preparation of each file](images/53A-preparacion-en.png)
+![The Sources tab with the preparation of each file](images/41B-sources-en.png)
 
 As soon as a source is added, Clipper detects its language and prepares it in the background, one file at a time: it transcribes it, analyzes the voices and detects special sounds. The **Preparation** column shows each file's progress, and **Voices heard** shows who has been recognized so far.
 
@@ -102,6 +104,8 @@ A project shows its initials until you give it an image. Point at the open proje
 The cover also goes in the `.cvo` files you export from the project (see [Exporting](Exporting)).
 
 ## Duplicate a project
+
+![Choosing the parts a copy of a project takes](images/185A2-duplicate-en.png)
 
 **Duplicate…**, in the **⋯** button of a project's row, with a right click on the row or in the open project's **⋯**, makes another project with the parts you choose. Use it to try another template on the same episodes, or to keep a project as it is before a large change.
 

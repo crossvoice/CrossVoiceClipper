@@ -10,6 +10,20 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-24 · Updating the published 1.1.0 to 1.2.0 (D309)
+
+**What:** what happens to someone who has 1.1.0 and installs 1.2.0. Made-up projects written by 1.1.0's own code (tag `v1.1.0`): with composed lines, a Library, voices, exports and sources waiting. Each one opened with the published
+1.1.0, then with 1.2.0, then with 1.1.0 again, in folders of their own and with the network cut. And both setups under the installer tests' name (`Test-Installer.ps1`).
+
+- **Nothing is lost:** the five sets go from version 12 of their database to 14 with the same clips, sources, voices, templates and export profiles, and no file of the library changes. What reads differently is what 1.2.0 changed: the
+  size of the database, a few more samples to assign, and the doubtful clips of another model offered again.
+- **There is no way back:** 1.1.0 refuses the updated projects («newer version») and does not touch them. The release notes say it first, with the copy of the library's folder.
+- **The language model is kept:** a PC with Qwen 3.5 4B goes on with it, and the new one is offered (D245). Without any model, the recommended one is the new one.
+- **The setup** updates 1.1.0 while its Host runs, closes only that one, keeps the language, the choices, the data and the library, and uninstalls with and without the data.
+
+**Limits:** made-up data, on my own PC; the Linux package's update is not run. A check found on the way: the web checks' slow download did end, against what it said, when a check took longer than the file, and its failed verification
+showed in Incidencias; its last piece never comes now.
+
 ## 2026-12-24 · ▶ in Voces stuck for about 10 seconds (D306)
 
 **What:** where the time goes between «Confirmar y siguiente» and the next card playing, in the Windows client of `6ecc6c1`, on a copy of my larger project (753 files, 287,000 phrases) with its answers. The window was drawn outside

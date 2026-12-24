@@ -64,6 +64,8 @@ Where every export goes, with a folder per project and another per profile insid
 
 ## The Models page
 
+![The Models page during the download](images/21A-models-downloading-en.png)
+
 Open **Models** in the side menu. Models are shared by every project.
 
 - **Active language model**: the model that classifies and translates the phrases, with your graphics card and how much GPU memory it uses. **Load now** loads it in advance (otherwise it loads when an extraction starts, when you ask for lines in the Compositor or when you ask the assistant) and **Free memory** unloads it, for example before playing a game.

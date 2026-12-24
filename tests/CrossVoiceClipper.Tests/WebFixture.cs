@@ -1053,7 +1053,8 @@ static class WebFixture
         public override int Read(byte[] buffer, int offset, int count) => ReadAsync(buffer.AsMemory(offset, count)).AsTask().GetAwaiter().GetResult();
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            await Task.Delay(10, cancellationToken);
+            // The last piece never comes: a check slower than a file's download would otherwise see it fail its verification.
+            await Task.Delay(length - _position <= 65_536 ? Timeout.Infinite : 10, cancellationToken);
             var n = (int)Math.Min(Math.Min(buffer.Length, 65_536), length - _position);
             if (n <= 0) return 0;
             buffer.Span[..n].Clear();

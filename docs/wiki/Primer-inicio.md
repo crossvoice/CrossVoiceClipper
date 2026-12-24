@@ -29,7 +29,7 @@ Mientras no tengas ningún proyecto, Categorías muestra «Empieza por aquí.» 
 
 ## Tarjeta gráfica
 
-![La página Modelos durante la descarga, con la lista de tarjetas gráficas](images/54B-tarjeta-es.png)
+![La página Modelos durante la descarga, con la lista de tarjetas gráficas](images/21A-models-downloading-es.png)
 
 Clipper comprueba tu tarjeta NVIDIA antes de descargar nada. La página «Modelos» muestra el resultado en «Tarjeta gráfica»:
 

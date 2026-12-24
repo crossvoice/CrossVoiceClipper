@@ -2,7 +2,7 @@ When something fails, Clipper tells you where it happened and records the techni
 
 ## Issues
 
-![The Issues button at the bottom of the side menu, with new errors](images/101A-incidencias-en.png)
+![The Issues button at the bottom of the side menu, with new errors](images/16A-issues-en.png)
 
 **Issues** sits at the bottom of the side menu. When errors have been recorded since you last looked, it shows how many. Select it to open the diagnostics window. You can also open it from **Settings** > **View diagnostics**, or from **View in diagnostics** on an error message.
 
@@ -20,7 +20,7 @@ Diagnostics are kept only on your PC, for 7 days. Clipper sends no error reports
 
 ## Report on GitHub
 
-![The diagnostics window with Report on GitHub](images/101A-diagnostico-github-en.png)
+![The diagnostics window with Report on GitHub](images/121B-report-github-en.png)
 
 If you think you found a bug, you can report it in Clipper's public GitHub repository. Clipper prepares the text; you post it yourself.
 

@@ -53,6 +53,8 @@ Para un solo archivo, usa el botón **⋯** de su fila o un clic derecho en ella
 
 ### Fuentes repetidas
 
+![Los archivos repetidos de un proyecto, en grupos](images/214A2-filter-es.png)
+
 Clipper reconoce un archivo repetido por su audio solo si es exactamente el mismo. El mismo capítulo puede llegar con otro nombre, en otra calidad, recortado o dentro de otro vídeo, y entonces se prepararía y se extraería dos veces. Por eso, una vez preparados, Clipper compara lo que se dice en los archivos del proyecto:
 
 - Debajo del nombre de un archivo ves lo que repite y cuánto: lo mismo que otro archivo (el mismo capítulo), dentro de otro (una escena o un corto que ya está entero en un capítulo) o que contiene a otro. El porcentaje es la parte de lo que dice el más corto que también dice el otro.
@@ -67,7 +69,7 @@ También puedes preguntárselo al asistente: consulta [El asistente](El-asistent
 
 ## La preparación empieza sola
 
-![La pestaña Fuentes con la preparación de cada archivo](images/53A-preparacion-es.png)
+![La pestaña Fuentes con la preparación de cada archivo](images/41B-sources-es.png)
 
 En cuanto añades una fuente, Clipper detecta su idioma y la prepara en segundo plano, un archivo cada vez: la transcribe, analiza las voces y detecta los sonidos especiales. La columna **Preparación** muestra cómo va cada archivo, y **Voces que se oyen**, a quién se ha reconocido hasta ahora.
 
@@ -102,6 +104,8 @@ Un proyecto muestra sus iniciales hasta que le pones una imagen. Pasa el ratón 
 La portada también va en los `.cvo` que exportes del proyecto (consulta [Exportar](Exportar)).
 
 ## Duplica un proyecto
+
+![Elegir las partes que se lleva la copia de un proyecto](images/185A2-duplicate-es.png)
 
 **Duplicar…**, en el botón **⋯** de la fila de un proyecto, con un clic derecho en ella o en el **⋯** del proyecto abierto, crea otro proyecto con las partes que elijas. Sirve para probar otra plantilla con los mismos episodios, o para guardar un proyecto como está antes de un cambio grande.
 

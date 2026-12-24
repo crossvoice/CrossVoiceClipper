@@ -2,7 +2,7 @@ Cuando algo falla, Clipper te dice dónde ha pasado y anota los detalles técnic
 
 ## Incidencias
 
-![El botón Incidencias al pie del menú lateral, con errores nuevos](images/101A-incidencias-es.png)
+![El botón Incidencias al pie del menú lateral, con errores nuevos](images/16A-issues-es.png)
 
 **Incidencias** está al pie del menú lateral. Cuando se han anotado errores desde la última vez que miraste, muestra cuántos. Púlsalo para abrir la ventana de diagnóstico. También puedes abrirla desde **Ajustes** > **Ver diagnóstico**, o con **Ver en el diagnóstico** en un mensaje de error.
 
@@ -20,7 +20,7 @@ El diagnóstico se guarda solo en tu equipo, durante 7 días. Clipper no envía 
 
 ## Informar en GitHub
 
-![La ventana de diagnóstico con Informar en GitHub](images/101A-diagnostico-github-es.png)
+![La ventana de diagnóstico con Informar en GitHub](images/121B-report-github-es.png)
 
 Si crees que has encontrado un fallo, puedes contarlo en el repositorio público de Clipper en GitHub. Clipper prepara el texto; lo publicas tú.
 

@@ -10,6 +10,8 @@ The assistant is a panel on the right of any page. Ask it how Clipper is used, w
 
 ## Asking it
 
+![A question about a character, with the figures Clipper counts](images/194A-coverage-en.png)
+
 Ask it as in a chat, about how Clipper is used or about your projects:
 
 - “It mixes up two characters, what do I do?”
@@ -37,6 +39,8 @@ The card with the figures and **In the guide** do not come when it looks at your
 
 ## Looking at your projects (a trial)
 
+![An answer with the list of what the assistant looked at](images/222-answered-en.png)
+
 With **Qwen4-35B-A3B**, when Clipper can give it a context of 32,768 tokens or more (it decides when it loads it, by your graphics card's memory), the assistant looks at your projects itself before it answers, as the same model does in a chat program that gives it tools. It is a trial: it is still wrong more often than it should be.
 
 - It queries the tables of your projects and of Clipper, reads what is said in a file, asks Clipper for its comparison of what is said in the files and searches this guide. All of that only reads; to change something, it shows you its card as always.
@@ -63,6 +67,8 @@ It also answers about the series, games, characters, actors, episodes and dubbin
 
 ## Asking with images (a trial)
 
+![A question with three numbered images and its answer](images/251-answered-en.png)
+
 You can paste a screenshot in the box (Ctrl + V, for example after Windows + Shift + S), drop images on the panel or choose them with the image button, and ask about them: about a screen of Clipper, a notice, or something of your projects they show. It is a trial: it sometimes misreads a small detail, or says of one image something that is in another.
 
 - Up to **10** go with one question, each with its number, and the answer names them by it (“the second image”). With the model shared between the graphics card and system memory, **4** go. PNG or JPG, up to 16 MB and 8192 pixels a side. A question carries images or a pasted text, not both: the last one you paste takes the other's place, and you can bring it back.
@@ -73,6 +79,8 @@ You can paste a screenshot in the box (Ctrl + V, for example after Windows + Shi
 - A click on an image of your question opens it larger; ← and → go from one to another.
 
 ## Telling it to do things
+
+![A plan with a mark on each step, before anything changes](images/196B-plan-en.png)
 
 It can do almost everything you do: switch categories on or off and write what goes in each, extract, approve, reject or delete clips, export, create or change an export profile, add characters, change settings or the library folder, create, duplicate or delete projects… Before doing something it shows you a card with what will change.
 
@@ -90,6 +98,8 @@ If you only ask to see something (“show me Mando's doubtful clips”), it open
 
 ## A template from a list
 
+![The draft of a template with one of its categories open](images/208A-row-en.png)
+
 Paste into the box the list of what you want to find in a game or a series, and ask for the template: “make a template from this”. A list, a paragraph or a copied page will do, up to 12,000 characters. A few words for each name help it get them right: `retreat: tells the others to fall back`.
 
 1. Up to 40 categories come out of your text, one in each row. The ones Clipper already has among its suggestions are ready at once; the model writes the others one by one. **Stop** keeps what there is, and the rest can be written later.
@@ -100,6 +110,8 @@ Paste into the box the list of what you want to find in a game or a series, and 
 The draft is kept: if you close Clipper, it waits for you in the assistant. There is one at a time. While the model writes, the extraction stays paused, and then it goes on by itself.
 
 ## A template from a wiki
+
+![The assistant asks before it searches the wikis](images/221-asks-en.png)
 
 Ask it for a character's or a game's template: «make me a template with Octane's lines, from Apex Legends». You don't need to tell it where to look, and you can also give it a page's address. The assistant searches the wikis first: it looks up the game's wikis on Wikidata, reads the page with the lines whole and writes the draft with the situations they are said in.
 
@@ -121,6 +133,8 @@ You can also ask it what the wikis have: «which games have voice lines we can u
 
 ## Repeated sources
 
+![The card with the repeated files left over](images/215A-card-en.png)
+
 Ask it "look at my sources and tell me which are repeated" or "do I have any episode twice?". What is repeated is not the model's to decide: it is Clipper's comparison of what is said in each file, the same one you see in **Sources** (see [Your first project](Your-first-project#repeated-sources)). The assistant tells it and shows you a card with the files left over:
 
 - Each file has its mark, what it repeats and how much. Uncheck the ones you want to keep and press **Exclude**.
@@ -130,6 +144,8 @@ Ask it "look at my sources and tell me which are repeated" or "do I have any epi
 - It also says what it could not compare: the files with nothing transcribed yet. Another dubbing of the same episode is not found, since it says other words.
 
 ## Removing or excluding files
+
+![The red card that removes files, with the clips each one loses](images/298-remove-en.png)
 
 Ask it to remove one or more files of your sources from the project, by name or by a rule: "delete the sources that start with TMP, with their clips", "remove the ones that end with 720p", "exclude the ones with trailer in their name". With **Qwen4-35B-A3B** and a context of 32,768 tokens, anything that tells them apart will do: "the ones shorter than 6 minutes", "the ones that gave no clip", "the ones in the Interviews folder that are in English". Clipper looks for the files in every source of the project; the model only writes the rule.
 
@@ -145,6 +161,8 @@ Ask it to remove one or more files of your sources from the project, by name or 
 By hand it is done in **Sources**, file by file or with the ones you tick: see [Your first project](Your-first-project#files-that-leave-a-watched-folder).
 
 ## What it can do without asking
+
+![The menu with the permissions of the assistant](images/198-permission-en.png)
 
 The button with the hand, under the box where you write, opens **Actions in Clipper**:
 

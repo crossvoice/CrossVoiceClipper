@@ -3934,3 +3934,16 @@ Confirming the suggestions of a character, the card had that character first, bu
 
 - **On a character's page, that character goes first on every row,** and the others follow in the project's order, as on the card. Among «Muestras por asignar», where nobody is suggested, every row keeps the project's order.
 - **A character created meanwhile is offered on the card at once,** as on the other rows; in the Windows client it waited for the next card.
+
+## D309 · 2026-12-24 · The next public version is 1.2.0, with both trials of the assistant in it
+
+After trying candidate `asistente.7` I publish everything since 1.1.0 (M1 to M9, the 30 languages, the vertical window, and D305 to D308):
+
+- **The number is 1.2.0.** Projects are updated and kept, as from 1.0 to 1.1.
+- **The assistant that looks at my projects by itself stays** (D277), with the panel's note that it can be wrong. It is still below its bars, so the guide and the release notes call it a trial and say that its
+  figures are to be checked.
+- **Several images in a question stay** (D293), up to 10, also as a trial: with one image it passed its bars and with several it did not, and the notes say so.
+- **The record of the translations keeps each check's text once.** `translation-state.json` was 54 MB, nearly all of it the same 13 texts repeated in its 99,212 entries, and GitHub warns from 50 MB. Now they are in a list and each
+  entry names its own by its place: 17 MB, with the same records. The two versions of the file above 50 MB stay in the history, since GitHub only refuses from 100 MB.
+
+Alternatives considered: 2.0.0; taking either trial out until it passes its bars; leaving the record as it was; writing the history again without the large versions.

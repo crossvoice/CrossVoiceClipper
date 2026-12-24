@@ -1,6 +1,16 @@
 # Project state
 
-## Candidate `asistente.7` · the characters in one order on every phrase of a character's page (D308) · not tried by hand · 2026-12-24
+## 1.2.0 · prepared · 2026-12-24
+
+The next public version (D309), with everything since 1.1.0: the assistant, the 30 languages, Qwen4 as the recommended model, and what `asistente.7` has. **Projects go from version 12 of their database to 14**, 1.1.0 cannot open them
+afterwards, and Clipper keeps no copy.
+
+- **Fixture-tested on the final code:** 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; the web client's 219 in Firefox and in Chromium; the Windows client's off-screen checks.
+- **Live-executed with made-up data:** the update from the published 1.1.0, its projects and its setup (EXPERIMENT_LOG, 2026-12-24).
+- **The guide** has its screenshots taken again, with the assistant's.
+- **Not checked:** the Linux package on the Kubuntu PC; a native reader of the 28 languages translated by a language model.
+
+## Candidate `asistente.7` · the characters in one order on every phrase of a character's page (D308) · in 1.2.0 · 2026-12-24
 
 For Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.6`: the same, with this change. Projects stay at version 14 of their database.
 
@@ -9,7 +19,7 @@ Windows client, a character created on another phrase is offered on the card at 
 
 - **Fixture-tested:** 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; the web client's 219 in Firefox; in the Windows client, `--s4` and `--voices-named` (the last also in Arabic). The checks of
   the order fail on the code of `0223837` in both clients.
-- **Not checked:** by hand; the Linux build on the Kubuntu PC.
+- **Tried by hand** on Windows, without anything to correct. **Not checked:** the Linux build on the Kubuntu PC.
 
 ## Candidate `asistente.6` · ▶ in Voces no longer stuck, and its videos at full volume · replaced by `asistente.7` · 2026-12-24
 

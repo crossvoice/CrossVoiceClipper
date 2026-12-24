@@ -28,6 +28,8 @@ The divider between the table and the editor drags both ways, so you can make ei
 
 ## Sorting the table
 
+![The Library sorted by a column, with its arrow](images/227A-library-order-en.png)
+
 Click a column's header (**Clip**, **Character**, **Category** or **State**) to sort the table by it: one click sorts it from A to Z, another from Z to A, and a third goes back to **Newest first**, the usual order, with the latest extracted at the top. The column that sorts has an arrow, and hovering over a header shows what the next click will do.
 
 - **Clip** sorts by the clip's words, ignoring capitals, accents and the marks at the start, such as "¡" or "¿". Sounds without words go after them.

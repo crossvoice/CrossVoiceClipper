@@ -46,6 +46,8 @@ Las voces confirmadas se reconocen en todas las fuentes del proyecto, también e
 
 ## Una voz que sigues rechazando
 
+![Una voz rechazada varias veces, ofrecida como personaje nuevo](images/225A2-new-voice-es.png)
+
 Cuando dices **No es de la lista**, o **No** en las sugerencias de un personaje, al menos tres veces y en dos archivos o más a frases que suenan a la misma voz, Clipper te la ofrece una vez en **POR CONFIRMAR** como **Una voz que sigues rechazando**. Suele ser un personaje que aún no has creado, o el mismo actor poniendo voz a otro personaje.
 
 1. Escucha sus frases: ▶ en una la muestra en el vídeo del momento, como en las muestras.
@@ -63,6 +65,8 @@ En cuanto lo creas, Clipper empieza a buscarlo donde los demás dicen su nombre 
 Para renombrar o quitar un personaje, usa el botón **...** de su página. **Quitar personaje…** deja de usar sus referencias y devuelve esas muestras a **Muestras por asignar**; no se borra ningún audio.
 
 ## Encontrar a un personaje por su nombre
+
+![Una sugerencia cerca de donde se dice el nombre](images/261A-name-search-es.png)
 
 A quien llaman suele contestar. Por eso, mientras un personaje tenga menos de 3 referencias, su página busca su voz cerca de los sitios donde alguien dice su nombre, en todas las fuentes preparadas. En el panel izquierdo pone **Se busca donde dicen su nombre**.
 

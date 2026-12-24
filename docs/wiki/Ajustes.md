@@ -64,6 +64,8 @@ Adonde van todas las exportaciones, con una carpeta por proyecto y otra por perf
 
 ## La página Modelos
 
+![La página Modelos durante la descarga](images/21A-models-downloading-es.png)
+
 Abre **Modelos** en el menú lateral. Los modelos valen para todos los proyectos.
 
 - **Modelo de lenguaje activo**: el modelo que clasifica y traduce las frases, con tu tarjeta gráfica y la memoria de GPU que usa. **Cargar ahora** lo carga por adelantado (si no, se carga al empezar una extracción, al pedir frases en el Compositor o al preguntar al asistente) y **Liberar memoria** lo descarga, por ejemplo antes de jugar.

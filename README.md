@@ -4,7 +4,8 @@ I built CrossVoice Clipper to turn audio or video into a library of short voice 
 phrases, and special sounds such as laughter, screams or crying. Point it at files, a folder, or a YouTube or Twitch link, tell it
 who speaks, and it transcribes, separates the voices, classifies every line with a local language model and cuts the clips. Safe
 clips are published on their own; doubtful ones wait for review in the Library, where you can listen, trim, split, join and fix
-them.
+them. An assistant, with the same local model, explains how Clipper is used, answers about your projects and does what you ask it, with
+your permission.
 
 Clips are exported as a [CrossVoice Overlay](https://over9th.com/crossvoice/) Profile (`.cvo`), or as audio files in any format with a
 JSON and CSV catalog for other applications.
@@ -32,8 +33,12 @@ The installers are on the [releases page](https://github.com/CrossVoice/CrossVoi
 
 Each file has a `.sha256` beside it.
 
-**What it needs:** an NVIDIA graphics card, an RTX 3070 or better recommended (older RTX cards work with a warning), and about
-15 GB free for the models, which Clipper downloads at its first start from their public hosts.
+**What it needs:** an NVIDIA graphics card, an RTX 3070 or better recommended (older cards from the GTX 16 or RTX 20 series work with a
+warning), 32 GB of system memory and about 40 GB free for the engine and the models, which Clipper downloads at its first start from their
+public hosts. With less memory it suggests a lighter language model, which needs about 15 GB free.
+
+**Languages:** the interface comes in 30. I write the Spanish and the English; the other 28 are translated by a language model and no
+native speaker has read them yet, so a correction is welcome as an issue.
 
 ## Build from source
 

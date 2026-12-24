@@ -3207,7 +3207,7 @@ and the [mockups](../../design/i1-languages-20261222/README.md) (229 A, 230 A, 2
   missing, stale and unchecked entries of a language in batches with their English, Spanish, places and source hash and the glossary
   (`tools/localization/glossary.json`), `apply` checks a whole response (the current source hash, placeholders, protected names, script) before it writes
   `Strings.<code>.resx` and the records of `translation-state.json` (source hash of the English and the Spanish, translation hash, status, how it was
-  checked), and `validate` lists per language what is missing, stale, unrecorded, edited or unchecked. `Build-Release.ps1` runs `validate --release` first,
+  checked; what entries have in common is written once and named by its place, D309), and `validate` lists per language what is missing, stale, unrecorded, edited or unchecked. `Build-Release.ps1` runs `validate --release` first,
   so a release never ships a language with one; between releases the suite does not fail on a missing text.
 - **The selector** (229 A, 230 A). Desktop `Views/LanguagePicker`, web `languages.tsx`: the field with the flag and the own name opens the shipped
   languages in the roster's order with a search box that takes the keys at once; a row has its flag, its own name and, in grey, its name in the

@@ -79,6 +79,13 @@ export async function shot(page: Page, name: string) {
   const before = page.viewportSize();
   if (size) {
     await page.setViewportSize({ width: Number(size[1]), height: Number(size[2]) });
+    // The guide's screenshots show what a person writes, not the fake model's orders after «>>» (assistant checks).
+    await page.evaluate(() => {
+      for (const box of Array.from(document.querySelectorAll('[data-testid="AssistantQuestion"]'))) {
+        const texts = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+        for (let n = texts.nextNode(); n; n = texts.nextNode()) n.nodeValue = n.nodeValue!.replace(/\s*>> [\s\S]*$/, '');
+      }
+    });
     await page.waitForTimeout(400);
   }
   await page.waitForTimeout(150);

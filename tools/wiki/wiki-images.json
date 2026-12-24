@@ -108,6 +108,78 @@
     {
       "shot": "132B-first-start-templates",
       "name": "132B-first-start-templates"
+    },
+    {
+      "shot": "194A-coverage",
+      "name": "194A-coverage"
+    },
+    {
+      "shot": "222-answered",
+      "name": "222-answered"
+    },
+    {
+      "shot": "251-answered",
+      "name": "251-answered"
+    },
+    {
+      "shot": "196B-plan",
+      "name": "196B-plan"
+    },
+    {
+      "shot": "208A-row",
+      "name": "208A-row"
+    },
+    {
+      "shot": "221-asks",
+      "name": "221-asks"
+    },
+    {
+      "shot": "215A-card",
+      "name": "215A-card"
+    },
+    {
+      "shot": "298-remove",
+      "name": "298-remove"
+    },
+    {
+      "shot": "198-permission",
+      "name": "198-permission"
+    },
+    {
+      "shot": "214A2-filter",
+      "name": "214A2-filter"
+    },
+    {
+      "shot": "185A2-duplicate",
+      "name": "185A2-duplicate"
+    },
+    {
+      "shot": "225A2-new-voice",
+      "name": "225A2-new-voice"
+    },
+    {
+      "shot": "261A-name-search",
+      "name": "261A-name-search"
+    },
+    {
+      "shot": "227A-library-order",
+      "name": "227A-library-order"
+    },
+    {
+      "shot": "41B-sources",
+      "name": "41B-sources"
+    },
+    {
+      "shot": "21A-models-downloading",
+      "name": "21A-models-downloading"
+    },
+    {
+      "shot": "16A-issues",
+      "name": "16A-issues"
+    },
+    {
+      "shot": "121B-report-github",
+      "name": "121B-report-github"
     }
   ],
   "gifs": [
