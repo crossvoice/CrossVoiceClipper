@@ -619,6 +619,7 @@ export class LibraryModel {
     if (!draft || draft.saving) return;
     this.stop();
     const index = this.rows.findIndex(r => r.id === this.selectedId);
+    const below = this.rowBelow(draft.id);
     const advance = draft.isPending;
     const recover = draft.isRejected;
     const fragments = draft.fragments.length;
@@ -633,7 +634,7 @@ export class LibraryModel {
     draft.setSaving(true);
     try {
       const change = recover ? await api.recoverClip(this.projectId, draft.id) : await api.saveClip(this.projectId, draft.id, draft.request());
-      this.applyChange(change, advance ? index : -1, draft);
+      this.applyChange(change, advance ? index : -1, draft, below);
       this.setNotice(recover ? t('Clips.Notice.Recovered') : fragments > 1 ? t('Clips.Notice.Split') : joined ? t('Clips.Notice.Joined')
         : advance ? t('Clips.Notice.Approved') : t('Clips.Notice.Saved'), draft.clip.composed ? null : change.produced[0] ?? null);
     } catch (failure) {
@@ -650,11 +651,12 @@ export class LibraryModel {
     if (!draft || draft.saving) return;
     this.stop();
     const index = this.rows.findIndex(r => r.id === this.selectedId);
+    const below = this.rowBelow(draft.id);
     draft.setFailure(null);
     draft.setSaving(true);
     try {
       const change = await api.rejectClip(this.projectId, draft.id);
-      this.applyChange(change, index, draft);
+      this.applyChange(change, index, draft, below);
       // A composed clip has no undo (D212): it is recovered from «Rechazados».
       this.setNotice(t('Clips.Notice.Rejected'), draft.clip.composed ? null : draft.id);
     } catch (failure) {
@@ -711,12 +713,12 @@ export class LibraryModel {
   }
 
   /** Shows what a decision left at once, without waiting for «clips.changed»: after a pending clip the next one of the list (the clip at
-   * the same place, now that it left the filter), otherwise the first clip produced. */
-  private applyChange(change: ClipChangeDto, advanceFrom: number, from: ClipDraft | null) {
+   * the same place, now that it left the filter), otherwise the first clip produced. 227 A: in an order the decision can change, the next
+   * is `below`, the clip that was below the decided one, wherever it goes; taken before asking, since the Library can be read again, with
+   * the decided clip already in its new place, before the answer arrives. */
+  private applyChange(change: ClipChangeDto, advanceFrom: number, from: ClipDraft | null, below: string | null = null) {
     // The user moved to another clip while it was stored: that editor and its draft stay (the Desktop's review 2).
     const stayed = this.draft === from;
-    // 227 A: in an order the decision can change, the clip that was below the decided one is the next, wherever it goes.
-    const below = advanceFrom >= 0 && stayed && from ? this.rowBelow(from.id) : null;
     this.choosing = true;
     try {
       if (stayed && this.draft) this.draft.reset(false);

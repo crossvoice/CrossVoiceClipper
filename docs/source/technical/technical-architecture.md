@@ -3041,14 +3041,16 @@ column's header, in both clients.
   says what the next click gives («Ordenar por categoría», «De la Z a la A» or «Publicados primero», «Más recientes primero»), and a screen reader hears the
   column with the order it has now. The chosen clip stays chosen and is brought into view in its new place.
 - **Decisions.** A decision that moves its clip (approving or rejecting while ordered by Estado, a doubtful clip approved with another category while ordered
-  by Categoría) chooses next the clip that was below the decided one when its answer came, if it is still listed and is not one the decision produced;
+  by Categoría) chooses next the clip that was below the decided one, if it is still listed and is not one the decision produced. Both clients take it
+  before asking the Host, since the Library can be read again, with the decided clip already in its new place, before the answer arrives;
   otherwise, and without an order, as before (§13, D112 point 7).
 - **Measured** on 70,000 synthetic clips: the rule alone (`LibraryOrderTests`) takes 4–42 ms for the keys and 25–36 ms to order; the Desktop, off screen
   (`tools/ui-render --library-order`, two runs), 83–222 ms a click to filter, order and replace the rows, plus 27–72 ms of layout, and 47–58 ms for a whole read
   applied while ordered; the web client in Firefox (`library-order.spec.ts`), 29–119 ms from the click to the next painted frame.
 - **Codes and tests.** Catalog keys `Clips.Order.*`. `LibraryOrderTests`: the clicks' order and the kept format, each column's rule with ties and what has no
   value, 70,000 clips, the project's order through the Engine with a restart and through the Host. The web's `library-order.spec.ts`: three clicks on a header
-  with its arrow, tooltip and name, Estado and «Aprobar y siguiente», a reload and another tab, and 70,000 clips.
+  with its arrow, tooltip and name, Estado and «Aprobar y siguiente», a reload and another tab, 70,000 clips, and a
+  decision whose answer comes after the Library is read again, which `--library-order` checks in the Desktop.
 
 ## 43. A vertical or narrow window (slices V1–V3)
 

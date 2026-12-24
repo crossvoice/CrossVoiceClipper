@@ -291,7 +291,7 @@ sealed partial class Renderer
                     ? Task.FromException<byte[]>(new HostApiException(new ApiErrorDto(ErrorCodes.ClipAudioFailed, new Dictionary<string, string> { ["id"] = clip }, "render: unreadable master")))
                     : master(clip, start, length, stop);
             var change = new ClipChangeDto(data with { Clips = data.Clips.Select(c => c.Id == dto.Id ? saved : c).ToList() }, [saved.Id]);
-            applyChange.Invoke(library, [change, -1, detail]);
+            applyChange.Invoke(library, [change, -1, detail, null]);
             await Settle(900);
             var shown = library.Detail;
             Check(shown?.Id == saved.Id && ReferenceEquals(library.Selected, library.Rows.ElementAtOrDefault(1)),

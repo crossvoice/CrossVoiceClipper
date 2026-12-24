@@ -13,6 +13,8 @@ From `558543e`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`), i
 - **Found trying it (2026-12-24):** in Voces, a card said that the player could not show the video, though its cut was good: the same player of Windows opened it, and the 23 others kept, in another program. Opening each
   cut while the one before still opens, Windows refused 3 of about 1,400 (`0x8898050C`); the one I opened again opened. Corrected in the code, in no candidate yet, as Technical Architecture §11 describes; `--moment-player` in
   `tools/ui-render` checks it. Whether that was the cause that day is not known: the refusal left nothing in the diagnostics, and now it does. The assistant's faults found in the same try are slice M9's (NEXT_STEPS).
+- **«Aprobar y siguiente» with the Library ordered by a column** could stay on the approved clip, when the Library was read again before the approval's answer arrived (seen once in 35 runs of its check). Corrected in both
+  clients, in no candidate yet: the clip below is taken before asking (Technical Architecture §42). Its checks hold the answer until the Library is read again: they failed on the code of before and pass on this one.
 - **Not checked:** the rest by hand; the Linux build on the Kubuntu PC.
 
 ## Candidate `asistente.2` · the whole assistant with everything pending · replaced by `asistente.3` · 2026-12-23

@@ -1,5 +1,9 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -39,6 +43,7 @@ sealed partial class Renderer
             _shell = new ShellViewModel(_connection, new Dialogs());
             Attach(new MainWindow { DataContext = _shell });
             var id = (await Client.CreateProjectAsync("Patrulla Galáctica", "game-communication")).Id;
+            await CheckBelowAsync((await Client.CreateProjectAsync("Estación Boreal", "game-communication")).Id);
             await CheckOrderAsync(id);
         }
         finally
@@ -53,6 +58,86 @@ sealed partial class Renderer
         File.WriteAllLines(Path.Combine(output, "problems.txt"), _problems);
         Console.WriteLine(_problems.Count == 0 ? "no problems" : "problems:\n" + string.Join("\n", _problems));
         return _problems.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>«Aprobar y siguiente» and «Rechazar» with the table ordered by Estado: the clip that was below the decided one is chosen, also
+    /// when the Library is read again, with the decided clip already in its new place, before the decision's own answer arrives. The Host of
+    /// these renders holds no clips, so the check answers those two calls itself, when it wants to; the rest goes to the Host.</summary>
+    async Task CheckBelowAsync(Guid id)
+    {
+        var project = await ProjectTabAsync(id, p => p.IsLibraryTab = true);
+        var library = project.Library;
+        library.AudioSource = (_, _, length, _) => Task.FromResult(new byte[Math.Max(0, length) * 96]);
+        library.CopyAudio = (_, _, length, _) => Task.FromResult(new byte[Math.Max(0, length) * 96]);
+        var voice = Guid.NewGuid();
+        var item = Guid.NewGuid();
+        ClipDto Clip(int i, ClipState state) => new($"below-{i}", item, "S01E01", "Temporada 1", ClipKind.Speech, 1000L * i, 1000L * i + 900, $"Línea {i}", null, voice, "Kael", false,
+            "yes", "Sí", null, state, state == ClipState.Pending ? [ClipReasons.All[0]] : [], "Qwen", true, 900, DateTimeOffset.UnixEpoch);
+        ClipLibraryDto Library(long revision, IReadOnlyList<ClipDto> clips) => new(id, clips.Count(c => c.State != ClipState.Rejected),
+            clips.Count(c => c.State == ClipState.Published), clips.Count(c => c.State == ClipState.Pending), clips, [new ClipOptionDto(voice.ToString("D"), "Kael", 1)],
+            [new ClipOptionDto("yes", "Sí", 1)], Rejected: clips.Count(c => c.State == ClipState.Rejected), Revision: revision, CategoryChoices: [new ClipCategoryChoiceDto("yes", "Sí", "speech")]);
+
+        var field = typeof(HostClient).GetField("_http", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var own = (HttpClient)field.GetValue(Client)!;
+        var held = new HeldDecisions((HttpMessageHandler)typeof(HttpMessageInvoker).GetField("_handler", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(own)!);
+        field.SetValue(Client, new HttpClient(held) { BaseAddress = own.BaseAddress, Timeout = own.Timeout });
+        try
+        {
+            library.StateHeader.ClickCommand.Execute(null);
+            await Settle(300);
+            var revision = 100L;
+            foreach (var approve in new[] { true, false })
+            foreach (var again in new[] { false, true })
+            {
+                var name = $"library order: {(approve ? "approve" : "reject")}{(again ? ", read again before the answer" : "")}";
+                var before = Enumerable.Range(0, 7).Select(i => Clip(i, i is 2 or 4 or 5 ? ClipState.Pending : ClipState.Published)).ToList();
+                library.Apply(Library(++revision, before));
+                await Settle(300);
+                if (library.Order.Column != LibraryColumns.State || library.Rows.Count != 7 || library.Rows[0].Dto.State != ClipState.Pending)
+                {
+                    _problems.Add($"{name}: the table is not ordered by state");
+                    return;
+                }
+                library.Selected = library.Rows[0];
+                await Settle(300);
+                var (decided, below) = (library.Rows[0].Id, library.Rows[1].Id);
+                var after = before.Select(c => c.Id == decided ? c with { State = approve ? ClipState.Published : ClipState.Rejected, Reasons = [], Reviewed = true } : c).ToList();
+                held.Answer = new TaskCompletionSource<ClipChangeDto>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var detail = library.Detail!;
+                var deciding = approve ? library.SaveAsync(detail) : library.RejectAsync(detail);
+                await Settle(200);
+                var left = Library(++revision, after);
+                if (again)
+                {
+                    library.Apply(left);
+                    await Settle(200);
+                    if (library.Rows.ToList().FindIndex(r => r.Id == decided) == 0) _problems.Add($"{name}: the decided clip did not leave its place");
+                }
+                held.Answer.SetResult(new ClipChangeDto(left, [decided]));
+                await deciding;
+                await Settle(300);
+                if (detail.HasSaveError) _problems.Add($"{name}: the decision failed");
+                if (library.Selected?.Id != below) _problems.Add($"{name}: the chosen clip is {library.Selected?.Id}, not {below}, the one that was below {decided}");
+            }
+            Console.WriteLine("library order: the clip below after a decision checked");
+        }
+        finally { field.SetValue(Client, own); }
+        project.IsSummaryTab = true;
+        _shell.ShowProjects();
+        await Settle(300);
+    }
+
+    /// <summary>Answers a clip's save and rejection with <see cref="Answer"/>, once it is given; every other call goes on to the Host.</summary>
+    sealed class HeldDecisions(HttpMessageHandler host) : DelegatingHandler(host)
+    {
+        public TaskCompletionSource<ClipChangeDto> Answer { get; set; } = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation)
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (request.Method != HttpMethod.Post || !path.Contains("/clips/") || !(path.EndsWith("/save") || path.EndsWith("/reject"))) return await base.SendAsync(request, cancellation);
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(await Answer.Task.WaitAsync(cancellation), options: HostClient.Json) };
+        }
     }
 
     async Task CheckOrderAsync(Guid id)

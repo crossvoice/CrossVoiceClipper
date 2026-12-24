@@ -2207,6 +2207,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         if (detail.Saving) return;
         Stop();
         var index = _selected is null ? -1 : Rows.IndexOf(_selected);
+        var below = RowBelow(detail.Row);
         var advance = detail.IsPending;
         var recover = detail.IsRejected;
         var fragments = detail.Fragments.Count;
@@ -2220,7 +2221,7 @@ public sealed partial class LibraryViewModel : ObservableObject
             var change = recover
                 ? await _shell.Client.RecoverClipAsync(ProjectId, detail.Id)
                 : await _shell.Client.SaveClipAsync(ProjectId, detail.Id, detail.Request());
-            ApplyChange(change, advance ? index : -1, detail);
+            ApplyChange(change, advance ? index : -1, detail, below);
             SetNotice(Loc.Text(recover ? "Clips.Notice.Recovered" : fragments > 1 ? "Clips.Notice.Split" : joined ? "Clips.Notice.Joined"
                 : advance ? "Clips.Notice.Approved" : "Clips.Notice.Saved"), composed ? null : change.Produced.FirstOrDefault());
         }
@@ -2241,12 +2242,13 @@ public sealed partial class LibraryViewModel : ObservableObject
         if (detail.Saving) return;
         Stop();
         var index = _selected is null ? -1 : Rows.IndexOf(_selected);
+        var below = RowBelow(detail.Row);
         detail.Saving = true;
         detail.SaveError = null;
         try
         {
             var change = await _shell.Client.RejectClipAsync(ProjectId, detail.Id);
-            ApplyChange(change, index, detail);
+            ApplyChange(change, index, detail, below);
             SetNotice(Loc.Text("Clips.Notice.Rejected"), detail.IsComposed ? null : detail.Id);
         }
         catch (HostApiException ex)
@@ -2332,16 +2334,17 @@ public sealed partial class LibraryViewModel : ObservableObject
     }
 
     /// <summary>Shows what a decision left at once, without waiting for «clips.changed»: after a pending clip the next
-    /// one of the list (the clip at the same place, now that it left the filter), otherwise the first clip produced.</summary>
-    void ApplyChange(ClipChangeDto change, int advanceFrom, ClipDetail? from)
+    /// one of the list (the clip at the same place, now that it left the filter), otherwise the first clip produced. 227 A: in an order
+    /// the decision can change, the next is <paramref name="below"/>, the clip that was below the decided one, wherever it goes; taken
+    /// before asking, since the Library can be read again, with the decided clip already in its new place, before the answer
+    /// arrives.</summary>
+    void ApplyChange(ClipChangeDto change, int advanceFrom, ClipDetail? from, ClipRow? below = null)
     {
         // The user moved to another clip while it was stored: that editor and its draft stay (review 2).
         var stayed = ReferenceEquals(Detail, from);
         _choosing = true;
         try
         {
-            // 227 A: in an order the decision can change, the clip that was below the decided one is the next, wherever it goes.
-            var below = advanceFrom >= 0 && stayed ? RowBelow(from?.Row) : null;
             if (stayed && Detail is { } current) current.Reset();
             Apply(Merged(change));
             if (!stayed) return;

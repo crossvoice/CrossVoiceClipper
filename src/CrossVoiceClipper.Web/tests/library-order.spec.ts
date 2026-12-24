@@ -115,6 +115,38 @@ for (const language of ['es', 'en'] as const) {
   });
 }
 
+// The Library can be read again, with the clip already approved and in its new place, before the approval's own answer arrives.
+for (const action of ['approve', 'reject'] as const) {
+  test(`library order: the clip below is chosen when the Library is read again before the answer (${action})`, async ({ page }) => {
+    const clipper = await startClipper('library', 'es');
+    try {
+      await page.goto(clipper.launch);
+      await openLibrary(page);
+      const put = kept(page);
+      await page.getByTestId('LibraryOrderState').click();
+      await put;
+      const [first, second] = await ids(page);
+      // The answer waits until the table shows the decision, as «clips.changed» brings it.
+      const shown = action === 'approve' ? ['Pending', 'Published', 'Published', 'Published', 'Published', 'Published', 'Published'] : ['Pending', 'Published', 'Published', 'Published', 'Published', 'Published'];
+      let held = false;
+      await page.route(url => new RegExp(`/clips/[^/]+/${action === 'approve' ? 'save' : 'reject'}$`).test(url.pathname), async route => {
+        const response = await route.fetch();
+        await expect.poll(() => states(page), { timeout: 10_000 }).toEqual(shown);
+        held = true;
+        await route.fulfill({ response });
+      });
+      await page.locator(`[data-testid="ClipRow"][data-clip="${first}"] .clip-title`).click();
+      await expect(page.locator(`[data-testid="ClipRow"][data-clip="${first}"]`)).toHaveAttribute('aria-selected', 'true');
+      await page.getByTestId(action === 'approve' ? 'EditorMain' : 'EditorReject').click();
+      await expect(page.getByTestId('LibraryNotice')).toContainText(action === 'approve' ? 'Clip aprobado.' : 'Clip rechazado.');
+      expect(held).toBe(true);
+      await expect(page.locator(`[data-testid="ClipRow"][data-clip="${second}"]`)).toHaveAttribute('aria-selected', 'true');
+    } finally {
+      await clipper.stop();
+    }
+  });
+}
+
 test('library order: a Library of 70,000 clips is ordered by each header without the table waiting', async ({ page }) => {
   const clipper = await startClipper('library', 'es');
   try {
