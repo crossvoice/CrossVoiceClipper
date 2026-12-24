@@ -242,7 +242,9 @@ for (const language of ['es', 'en'] as const) {
       await expect(menu.getByTestId('ProjectRowMenuRename')).toContainText(es ? 'Renombrar' : 'Rename');
       await expect(menu.getByTestId('ProjectRowMenuRename')).toContainText('F2');
       await expect(menu.getByTestId('ProjectRowMenuDuplicate')).toContainText(es ? 'Duplicar…' : 'Duplicate…');
-      await expect(menu.getByTestId('ProjectRowMenuOpenFolder')).toContainText(es ? 'Abrir carpeta en el Explorador' : 'Open folder in Explorer');
+      await expect(menu.getByTestId('ProjectRowMenuOpenFolder')).toContainText(sep === '/'
+        ? (es ? 'Abrir en el gestor de archivos' : 'Open in the file manager')
+        : (es ? 'Abrir carpeta en el Explorador' : 'Open folder in Explorer'));
       await expect(menu.getByTestId('ProjectRowMenuDelete')).toContainText(es ? 'Eliminar proyecto…' : 'Delete project…');
       await expect(menu.locator('.menu-sep')).toHaveCount(1);
       await shot(page, `179A-row-menu-${language}`);

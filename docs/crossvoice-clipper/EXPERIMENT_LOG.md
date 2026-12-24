@@ -21,6 +21,8 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 - **One more in the web client,** found repeating its checks with the PC busy: images added right as the assistant's panel opens, before it has read what a question takes, were left out with a false reason («10 fit in a question»).
   Now they wait for it. The new check fails on the page before the change. And the panel's width was measured before the browser had moved it: 7 of 10 failed, and now 10 of 10 pass.
 - **How it was checked:** a build that sees no card and 16 GB fails the same eleven on my PC, and passes with the change.
+- **The second run** (`94049db`) passed the whole suite on both systems, and on Linux 218 of the 220 web checks. The other two, one in each language, expected Windows' words in a project's menu («Abrir carpeta en el Explorador»); on Linux
+  it says «Abrir en el gestor de archivos», as it should. The check now expects each system's own.
 
 **Limits:** the copy on Linux is only checked by the suite on GitHub's machine, not by hand.
 
