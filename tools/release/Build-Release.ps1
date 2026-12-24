@@ -83,6 +83,11 @@ try {
             & dotnet run --project tests\CrossVoiceClipper.Tests -c Release --no-build
             if ($LASTEXITCODE -ne 0) { throw "tests failed ($LASTEXITCODE)" }
         }
+        # M9.1 (D301): this version's own code and documents, which the assistant searches without a network: only what Git tracks and
+        # SourceBook lets in, and the pack fails if one of my notes gets in.
+        $source = Join-Path $out 'clipper-source.zip'
+        & dotnet run --project tests\CrossVoiceClipper.Tests -c Release --no-build -- --pack-source $root $source
+        if ($LASTEXITCODE -ne 0) { throw "the source package failed ($LASTEXITCODE)" }
         if (-not $SkipLinux) {
             # S11.3 (D143, D184-D186): the Linux package. The Host self-contained for linux-x64 with the web client beside it, the
             # scripts and the README with Linux line ends, the licenses and the menu entry's icon, and VERSION for install.sh.
@@ -93,6 +98,8 @@ try {
             & dotnet publish src\CrossVoiceClipper.Host\CrossVoiceClipper.Host.csproj -c Release -r linux-x64 --self-contained true -o (Join-Path $linux 'host') -nologo -v q "-p:Version=$Version" -p:DebugType=None -p:DebugSymbols=false
             if ($LASTEXITCODE -ne 0) { throw "Linux publish failed ($LASTEXITCODE)" }
             Copy-Item -LiteralPath (Join-Path $webProject 'dist') -Destination (Join-Path $linux 'host\web') -Recurse
+            New-Item -ItemType Directory -Force -Path (Join-Path $linux 'host\source') | Out-Null
+            Copy-Item -LiteralPath $source -Destination (Join-Path $linux 'host\source')
             Get-ChildItem -LiteralPath $linux -Recurse -Filter '*.pdb' | Remove-Item -Force
             Get-ChildItem -LiteralPath (Join-Path $linux 'host\inference') -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
             $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -103,7 +110,7 @@ try {
             foreach ($file in @('LICENSE', 'NOTICE', 'src\CrossVoiceClipper.Desktop\THIRD-PARTY-NOTICES.txt', 'tools\icon\crossvoice-clipper.png')) {
                 Copy-Item -LiteralPath (Join-Path $root $file) -Destination $linux
             }
-            foreach ($required in @('install.sh', 'uninstall.sh', 'README.txt', 'VERSION', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'crossvoice-clipper.png', 'host\CrossVoiceClipper.Host', 'host\libe_sqlite3.so', 'host\inference\clipper_inference.py', 'host\inference\mossformer2_se\LICENSE', 'host\web\index.html')) {
+            foreach ($required in @('install.sh', 'uninstall.sh', 'README.txt', 'VERSION', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'crossvoice-clipper.png', 'host\CrossVoiceClipper.Host', 'host\libe_sqlite3.so', 'host\inference\clipper_inference.py', 'host\inference\mossformer2_se\LICENSE', 'host\web\index.html', 'host\source\clipper-source.zip')) {
                 if (-not (Test-Path -LiteralPath (Join-Path $linux $required))) { throw "missing from the Linux package: $required" }
             }
             $mtime = & git -C $root log -1 --format=%ct
@@ -125,6 +132,8 @@ try {
             if ($LASTEXITCODE -ne 0) { throw "publish failed for $project ($LASTEXITCODE)" }
         }
         Copy-Item -LiteralPath (Join-Path $webProject 'dist') -Destination (Join-Path $AppDir 'web') -Recurse
+        New-Item -ItemType Directory -Force -Path (Join-Path $AppDir 'source') | Out-Null
+        Copy-Item -LiteralPath $source -Destination (Join-Path $AppDir 'source')
         & (Join-Path $PSScriptRoot 'Copy-VcRuntime.ps1') -Destination (Join-Path $AppDir 'vcruntime')
         Get-ChildItem -LiteralPath $AppDir -Recurse -Filter '*.pdb' | Remove-Item -Force
         Get-ChildItem -LiteralPath (Join-Path $AppDir 'inference') -Recurse -Directory -Filter '__pycache__' | Remove-Item -Recurse -Force
@@ -133,7 +142,7 @@ try {
     # I1: every language's catalog beside the program (the «es», «de»… satellite folders).
     $satellites = Get-ChildItem -LiteralPath (Join-Path $root 'src\CrossVoiceClipper.Desktop\Localization') -Filter 'Strings.*.resx' |
         ForEach-Object { ($_.BaseName -replace '^Strings\.', '') + '\CrossVoiceClipper.Desktop.resources.dll' }
-    foreach ($required in @($satellites) + @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll')) {
+    foreach ($required in @($satellites) + @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'source\clipper-source.zip', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll')) {
         if (-not (Test-Path -LiteralPath (Join-Path $AppDir $required))) { throw "missing from the program: $required" }
     }
 

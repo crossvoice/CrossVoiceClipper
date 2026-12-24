@@ -129,7 +129,7 @@ public sealed partial class ClipperEngine
             var folder = ProjectFolder(projectId);
             var (_, items) = FolderItems(ProjectStore.ReadSources(folder), sourceId, request.ItemIds, anyKind: true);
             var impact = ProjectStore.ReadItemsImpact(folder, items.Select(i => i.Id).ToList());
-            return new SourceItemsImpactDto(items.Count, impact.Phrases, impact.Clips, impact.Published, impact.Composed);
+            return new SourceItemsImpactDto(items.Count, impact.Phrases, impact.Clips, impact.Published, impact.Composed, impact.Samples);
         }
     }
 

@@ -3415,7 +3415,6 @@
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Вставьте текст страницы в поле (Ctrl + V) и скажите, что вам нужно.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Поиск по вики</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Поиск по вики выполнен</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>Запросов: {used} из {most}</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Модель читает каждую страницу целиком и сама выбирает ситуации. Clipper проверяет каждый запрос: только сайты, правила которых разрешают программам их читать.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Поиск</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Страница</value></data>
@@ -3520,21 +3519,20 @@
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Веб</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Поиск в интернете</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Поиск в интернете выполнен</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Запросов: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Их нет в тех вики, которые я могу читать. Искать в руководствах Steam и на других страницах?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>С вашего ПК уйдут только слова запроса — в Steam — и адрес каждой страницы, которую читает ассистент, вместе с названием Clipper. Ничего из ваших проектов, кроме того, что вы напишете сами.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Нет, я вставлю текст</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Искать на других страницах</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Сделано запросов: {count}, но работа не закончена. Продолжить?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>По уже прочитанному я могу написать черновик. Если продолжу, сделаю ещё не более {more}; лимит меняется в разделе «Модели».</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Сделано запросов: {count}, но я ещё не закончил. Продолжить?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>По уже прочитанному я могу написать черновик. Если продолжу, новых запросов будет не более {more}; лимит меняется в разделе «Модели».</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>По уже прочитанному я могу написать черновик. Если продолжу, лимита уже не будет: поиск завершит кнопка «Остановить».</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Написать по прочитанному</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Продолжить, ещё {more}</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Продолжить без лимита</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Искать в браузере</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>По материалам:</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Запросы в интернет</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Сколько запросов в интернет ассистент делает самое большее для шаблона или вопроса, прежде чем спросить вас, продолжать ли. Не менее 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Запросы ассистента</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Сколько запросов, самое большее, делает ассистент, прежде чем спросить вас, продолжать ли. Лимит действует и для ваших проектов, и для интернета, у каждого свой счёт.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Без лимита</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Достигнув лимита, спрашивает, продолжать ли</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Останавливается по кнопке «Остановить» или когда не находит ничего нового</value></data>
@@ -3595,4 +3593,229 @@
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Удалить всю папку «{name}»?</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Все её файлы ({files}) будут убраны из проекта вместе с фразами ({phrases}) и клипами ({clips}, из них опубликовано: {published}). Это действие нельзя отменить.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>Также удаляются его фразы ({phrases}) и клипы ({clips}, из них опубликовано: {published}). Это действие нельзя отменить.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Дублировать</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Удалить профиль</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Переместить</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Скомпоновать</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Отправить в Библиотеку</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.One" xml:space="preserve"><value>Отправить {count} в Библиотеку</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Few" xml:space="preserve"><value>Отправить {count} в Библиотеку</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Many" xml:space="preserve"><value>Отправить {count} в Библиотеку</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>Отправить {count} в Библиотеку</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.One" xml:space="preserve"><value>Удалить {count} клип</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Few" xml:space="preserve"><value>Удалить {count} клипа</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Many" xml:space="preserve"><value>Удалить {count} клипов</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>Удалить {count} клипа</value></data>
+  <data name="Assistant.Unit.Projects.One" xml:space="preserve"><value>{count} проект</value></data>
+  <data name="Assistant.Unit.Projects.Few" xml:space="preserve"><value>{count} проекта</value></data>
+  <data name="Assistant.Unit.Projects.Many" xml:space="preserve"><value>{count} проектов</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} проекта</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Я ничего не подготовил. Скажите, что нужно сделать, и я покажу это на карточке, чтобы вы подтвердили.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Ни одна из категорий, которые предлагает Clipper, не подходит полностью, поэтому я написал новую. Её можно поправить прямо здесь, прежде чем добавить.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Изменить определение категории {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Написать определение категории {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>В шаблоне «{template}». Определение можно поправить прямо здесь, прежде чем сохранить.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>Уже опубликованные клипы остаются как есть; сомнительные можно переклассифицировать.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Определение категории {name} сохранено в «{template}»</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>ЧТО ВХОДИТ</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>ПРИМЕРЫ, ПО ОДНОМУ В СТРОКЕ</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>ЧТО НЕ ВХОДИТ</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>Что написано сейчас</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Напишите, что входит: без этого Clipper не ищет категорию.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>Дублировать «{name}»</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} вместе с файлами, шаблон и настройки, а также {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} вместе с файлами, шаблон и настройки, {voices} и {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}; свободно {free}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>Текущий проект не меняется.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>Создана копия проекта «{name}»: «{copy}»</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Папка с аудио</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · без потерь · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>Файл для CrossVoice Overlay, с одним персонажем</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Создать профиль экспорта «{name}»</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Профиль экспорта «{name}» создан</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Изменить профиль экспорта «{name}»</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Профиль экспорта «{to}» изменён</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Удалить профиль экспорта «{name}»</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>Всё, что вы уже экспортировали с ним, остаётся на своём месте.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Профиль экспорта «{name}» удалён</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>Переместить библиотеку</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Использовать для библиотеки другую папку</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>Она копируется, проверяется и только потом удаляется из текущей папки. Чтобы вернуться, её нужно переместить ещё раз.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>Новая папка на том же диске, поэтому библиотека перемещается без копирования. Чтобы вернуться, её нужно переместить ещё раз.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>Текущие проекты остаются на своём месте и не будут видны, пока вы не вернётесь к их папке.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>Библиотека теперь находится в {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>Папка библиотеки теперь {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Скомпоновать фразы персонажа {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>Этим занимается Компоновщик. В Библиотеку ничего не попадёт, пока вы не выберете нужные фразы.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Фразы персонажа {name} скомпонованы</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Не получилось ни одной хорошей фразы персонажа {name}. Попробуйте попросить что-нибудь другое.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Больше хороших фраз персонажа {name} не получилось</value></data>
+  <data name="Assistant.Do.Phrases.Title.One" xml:space="preserve"><value>{count} фраза персонажа {name}, собранная из его слов</value></data>
+  <data name="Assistant.Do.Phrases.Title.Few" xml:space="preserve"><value>{count} фразы персонажа {name}, собранные из его слов</value></data>
+  <data name="Assistant.Do.Phrases.Title.Many" xml:space="preserve"><value>{count} фраз персонажа {name}, собранных из его слов</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} фразы персонажа {name}, собранной из его слов</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Ни одна не набрала минимальную оценку; это лучшие.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Прослушайте их и оставьте отмеченными только удачные. Число — это оценка, которую им ставит модель.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Они попадут в Библиотеку как сомнительные и без категории, как и из Компоновщика.</value></data>
+  <data name="Assistant.Do.Phrases.Done.One" xml:space="preserve"><value>{count} фраза персонажа {name} отправлена в Библиотеку</value></data>
+  <data name="Assistant.Do.Phrases.Done.Few" xml:space="preserve"><value>{count} фразы персонажа {name} отправлены в Библиотеку</value></data>
+  <data name="Assistant.Do.Phrases.Done.Many" xml:space="preserve"><value>{count} фраз персонажа {name} отправлено в Библиотеку</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{count} фразы персонажа {name} отправлено в Библиотеку</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Ещё</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.One" xml:space="preserve"><value>{count} часть</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Few" xml:space="preserve"><value>{count} части</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Many" xml:space="preserve"><value>{count} частей</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} части</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Запуск…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} из {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Раунд {round} из {rounds} · хороших: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.One" xml:space="preserve"><value>Удалить {count} отклонённый клип</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Few" xml:space="preserve"><value>Удалить {count} отклонённых клипа</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Many" xml:space="preserve"><value>Удалить {count} отклонённых клипов</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>Удалить {count} отклонённого клипа</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.One" xml:space="preserve"><value>Ещё {count} клип остаётся в стороне, потому что он не отклонён: сначала его нужно отклонить.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Few" xml:space="preserve"><value>Ещё {count} клипа остаются в стороне, потому что они не отклонены: сначала их нужно отклонить.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Many" xml:space="preserve"><value>Ещё {count} клипов остаются в стороне, потому что они не отклонены: сначала их нужно отклонить.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>Ещё {count} клипа остаётся в стороне, потому что они не отклонены: сначала их нужно отклонить.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Удаляются только уже отклонённые клипы. Отклоните их здесь, а потом попросите меня их удалить.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.One" xml:space="preserve"><value>{count} клип уже экспортирован: его файл останется в папке экспорта, пока вы не экспортируете снова.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Few" xml:space="preserve"><value>{count} клипа уже экспортированы: их файлы останутся в папке экспорта, пока вы не экспортируете снова.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Many" xml:space="preserve"><value>{count} клипов уже экспортировано: их файлы останутся в папке экспорта, пока вы не экспортируете снова.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} клипа уже экспортировано: их файлы останутся в папке экспорта, пока вы не экспортируете снова.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>Аудио ({size}) отправится в корзину.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>Аудио ({size}) отправится в корзину.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>Аудио ({size}) не помещается в корзину: оно будет удалено безвозвратно.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>Аудио ({size}) нельзя переместить в корзину: оно будет удалено безвозвратно.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>Извлечение не вернёт то, что удалено.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.One" xml:space="preserve"><value>{count} клип удалён</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Few" xml:space="preserve"><value>{count} клипа удалены</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Many" xml:space="preserve"><value>{count} клипов удалено</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>{count} клипа удалено</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>Отклонённые клипы не экспортируются, и извлечение не создаёт их снова. Они занимают {size}.</value></data>
+  <data name="Clips.Delete.All.One" xml:space="preserve"><value>Удалить {count} отклонённый</value></data>
+  <data name="Clips.Delete.All.Few" xml:space="preserve"><value>Удалить {count} отклонённых</value></data>
+  <data name="Clips.Delete.All.Many" xml:space="preserve"><value>Удалить {count} отклонённых</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>Удалить {count} отклонённого</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Удалить этот отклонённый клип</value></data>
+  <data name="Clips.Delete.Question.One" xml:space="preserve"><value>Удалить {count} клип?</value></data>
+  <data name="Clips.Delete.Question.Few" xml:space="preserve"><value>Удалить {count} клипа?</value></data>
+  <data name="Clips.Delete.Question.Many" xml:space="preserve"><value>Удалить {count} клипов?</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>Удалить {count} клипа?</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>Аудио отправится в корзину, и извлечение его не вернёт.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>Аудио отправится в корзину, и извлечение его не вернёт.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>Аудио ({size}) не помещается в корзину: оно будет удалено безвозвратно, и извлечение его не вернёт.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>Аудио ({size}) нельзя переместить в корзину: оно будет удалено безвозвратно, и извлечение его не вернёт.</value></data>
+  <data name="Clips.Delete.NoUndo.One" xml:space="preserve"><value>В Clipper это нельзя отменить; если сомневаетесь, лучше оставить в «Отклонённых»: оттуда можно восстановить.</value></data>
+  <data name="Clips.Delete.NoUndo.Few" xml:space="preserve"><value>В Clipper это нельзя отменить; если сомневаетесь, оставьте их в «Отклонённых»: оттуда их можно восстановить.</value></data>
+  <data name="Clips.Delete.NoUndo.Many" xml:space="preserve"><value>В Clipper это нельзя отменить; если сомневаетесь, оставьте их в «Отклонённых»: оттуда их можно восстановить.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>В Clipper это нельзя отменить; если сомневаетесь, оставьте их в «Отклонённых»: оттуда их можно восстановить.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Проверяется, что будет удалено…</value></data>
+  <data name="Clips.Notice.Deleted.One" xml:space="preserve"><value>{count} клип удалён.</value></data>
+  <data name="Clips.Notice.Deleted.Few" xml:space="preserve"><value>{count} клипа удалены.</value></data>
+  <data name="Clips.Notice.Deleted.Many" xml:space="preserve"><value>{count} клипов удалено.</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} клипа удалено.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>Не удалось удалить клипы</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Один из их аудиофайлов не удаётся переместить; возможно, он открыт в другой программе. Закройте его и повторите попытку. Ничего не удалено.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Удалено отклонённых клипов: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.One" xml:space="preserve"><value>Будет потерян {count} образец голоса: его персонаж будет распознаваться по оставшимся образцам.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Few" xml:space="preserve"><value>Будут потеряны {count} образца голоса: их персонажи будут распознаваться по оставшимся образцам.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Many" xml:space="preserve"><value>Будет потеряно {count} образцов голоса: их персонажи будут распознаваться по оставшимся образцам.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>Будет потеряно {count} образца голоса: их персонажи будут распознаваться по оставшимся образцам.</value></data>
+  <data name="Sources.Remove.Samples.One" xml:space="preserve"><value>Также будет потерян {count} образец голоса: его персонаж будет распознаваться по оставшимся образцам.</value></data>
+  <data name="Sources.Remove.Samples.Few" xml:space="preserve"><value>Также будут потеряны {count} образца голоса: их персонажи будут распознаваться по оставшимся образцам.</value></data>
+  <data name="Sources.Remove.Samples.Many" xml:space="preserve"><value>Также будет потеряно {count} образцов голоса: их персонажи будут распознаваться по оставшимся образцам.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>Также будет потеряно {count} образца голоса: их персонажи будут распознаваться по оставшимся образцам.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>Библиотека уже находится в этой папке.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>Профиль «{name}» уже такой.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>Компоновщик уже работает. Дождитесь завершения или остановите его.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Сначала откройте проект: фразы компонуются с голосами того проекта, который открыт.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Пока нет слов персонажа {name}, из которых можно собрать фразы. Компоновщик берёт те, которые Clipper распознаёт как его собственные, поэтому сначала добавьте образцы голоса на вкладке «Голоса».</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>Модели не удалось написать определение категории {name}. Попросите меня ещё раз или напишите его сами в разделе «Категории».</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>Клипов: {count}, а в карточку помещается {max}. Это клипы персонажей: {names}. Назовите персонажа, категорию или несколько слов.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Напишите полный путь к папке.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.One" xml:space="preserve"><value>{count} запрос</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Few" xml:space="preserve"><value>{count} запроса</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Many" xml:space="preserve"><value>{count} запросов</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} запроса</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Сделано запросов: {count}, но я ещё не закончил. Продолжить?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Могу ответить по уже просмотренному или посмотреть ещё (запросов: {more}). Лимит меняется в разделе «Модели».</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Могу ответить по уже просмотренному или продолжить без лимита: просмотр завершит кнопка «Остановить».</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Ответить по просмотренному</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Могу ответить по уже прочитанному или посмотреть ещё (запросов: {more}). Лимит меняется в разделе «Модели».</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Могу ответить по уже прочитанному или продолжить без лимита: поиск завершит кнопка «Остановить».</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Ответить по прочитанному</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Просмотр Clipper изнутри</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Код</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>Файл</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>версия, движки, модели и видеокарта</value></data>
+  <data name="Assistant.Looks.Lines.One" xml:space="preserve"><value>{count} строка</value></data>
+  <data name="Assistant.Looks.Lines.Few" xml:space="preserve"><value>{count} строки</value></data>
+  <data name="Assistant.Looks.Lines.Many" xml:space="preserve"><value>{count} строк</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} строки</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Из кода Clipper {version} — версии, которая у вас установлена</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Открыть на GitHub, строки {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>Интернет выключен, поэтому ничего не покидает ваш ПК, а по памяти я на это не отвечаю. Разрешение на интернет можно изменить в меню ниже.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Могу поискать это в вики, которые разрешено читать Clipper, в том числе в Википедии.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Поищу это в вики. Наружу уходят только слова запросов и названия страниц; ничего из ваших проектов, кроме того, что вы напишете сами.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Я прочитал несколько страниц, но модели не удалось написать ответ. Можно спросить ещё раз.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>С этим я не могу помочь. В интернете я ищу только сведения о сериалах, фильмах, играх и каналах, с которыми вы работаете, и о Clipper.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>На прочитанных страницах этого не нашлось: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Не нашлось ни одной страницы, где об этом говорится, а по памяти я на это не отвечаю.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.One" xml:space="preserve"><value>Я не включил в ответ {count} утверждение, которое не удалось проверить на его странице.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Few" xml:space="preserve"><value>Я не включил в ответ {count} утверждения, которые не удалось проверить на их страницах.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Many" xml:space="preserve"><value>Я не включил в ответ {count} утверждений, которые не удалось проверить на их страницах.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Я не включил в ответ {count} утверждения, которые не удалось проверить на их страницах.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>В вашем проекте {first} и {last} — разные персонажи. Если голос у них один, Clipper будет чаще сомневаться, кто из них говорит: дайте каждому больше образцов и проверьте их сомнительные клипы.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Ничего не отправлено. По памяти я на это не отвечаю.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Модель читает каждую страницу целиком, и у каждого факта в ответе будет указана его страница. Clipper проверяет каждый запрос: только сайты, правила которых разрешают программам их читать.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>ответ по прочитанному</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Этого нет в тех вики, которые я могу читать. Посмотреть на других страницах?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>С вашего ПК уйдёт только адрес каждой страницы, которую читает ассистент, вместе с названием Clipper. Ничего из ваших проектов, кроме того, что вы напишете сами.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Нет, не нужно</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>Просмотр страницы Clipper на GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>Страница Clipper на GitHub просмотрена</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Посмотреть на странице Clipper на GitHub?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>С вашего ПК уйдёт только запрос выпусков Clipper и опубликованных проблем, вместе с названием Clipper. Ни одного вашего слова.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Ассистент читает только выпуски Clipper и проблемы, которые там опубликовали люди. Ни одно ваше слово не отправляется.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Посмотреть</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Не смотреть</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Могу посмотреть на странице Clipper на GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Посмотрю на странице Clipper на GitHub. Наружу уходит только запрос выпусков Clipper и опубликованных проблем, ни одного вашего слова.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub сейчас не отвечает: он принимает лишь несколько запросов в час с каждого подключения.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Этого нет на странице Clipper на GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>На странице Clipper на GitHub этого не нашлось: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>На странице Clipper на GitHub об этом не сказано.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Будет называться</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>Копируется</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Не копируется</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Займёт</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Назначение</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Формат</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>Откуда</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>Куда</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Перемещается</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Сейчас там</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Проверено</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Только сменить папку</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>Клипы и экспорты</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>Экспорты</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>свободно {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>в папку можно записывать</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>там нет проектов с такими же названиями, как у ваших</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>Остаётся «{name}», его другая копия · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Составные фразы с их фрагментами, которые тоже будут потеряны: не более {count}.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>Поиск не знает, как называется ваш проект. Если это он, просто ответьте «{project}».</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Прослушайте её перед отправкой. Число — это оценка, которую ей ставит модель.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Она не набрала минимальную оценку, но это лучшая из получившихся.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Эти имена из вашего проекта не искались, потому что вы их не написали: {names}. Напишите их, если нужно поискать и их.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Этот ответ составлен без поиска в интернете. Попросите об этом отдельным сообщением, и я поищу.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Клипы, которые вы удалили раньше, могут появиться снова.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Вы это остановили: от этого ничего не осталось.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Она попадёт в Библиотеку как сомнительная и без категории, как и из Компоновщика.</value></data>
 </root>

@@ -685,6 +685,8 @@ table.sources-table tr.window-spacer td { padding: 0; border: 0; }
 .export-sign.del { color: var(--warning); }
 .export-count { text-align: end; margin-inline-end: 10px; font-weight: 600; }
 .inline-info.export-done { align-items: flex-start; margin-bottom: 0; }
+/* M9.5 (252 C): what the rejected clips take, and their «Borrar». */
+.inline-info.rejected-bar { border-color: var(--border); background: var(--raised); flex-wrap: wrap; }
 .export-history-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 10px; border-top: 1px solid var(--border); padding: 7px 2px; align-items: center; }
 .export-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .export-note { flex: 1; text-align: end; font-size: 13px; }
@@ -954,8 +956,30 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 .assistant .clip:first-child { border-top: 0; }
 .assistant .clip input { margin: 0; }
 .assistant .clip .t { display: grid; }
+.assistant .clip .t .wraps { overflow-wrap: anywhere; }
 /* M7.4 (215 A): a card's files, each with its mark and why it is there. */
-.assistant .clips.files .clip { grid-template-columns: 18px minmax(0, 1fr); }
+.assistant .clips.files .clip { grid-template-columns: 18px minmax(0, 1fr) auto; }
+/* M9.5 and M9.6 (256 C, 257 A, 258, 259 A): a card's rows, a category's text in boxes, the page beside a fact and the files of Clipper's code. */
+.assistant-card .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 13px; line-height: 1.4; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); padding: 9px 12px; }
+.assistant-card .kv > .k { color: var(--secondary); max-width: 130px; }
+.assistant-card .kv > div { overflow-wrap: anywhere; }
+.assistant-card .kv .ok { display: flex; gap: 6px; align-items: flex-start; }
+.assistant-card .kv .ok .ico { flex: none; margin-top: 3px; }
+.assistant-card .words { border: 1px solid var(--border); border-radius: 7px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; font-size: 13px; line-height: 1.45; }
+.assistant-card .words label { display: flex; flex-direction: column; gap: 4px; }
+.assistant-card .words .k { font-size: 11.5px; color: var(--muted); letter-spacing: .03em; }
+.assistant-card .words textarea.field { min-height: 0; padding: 7px 11px; font-size: 13px; line-height: 1.45; resize: vertical; background: var(--window); }
+.assistant-card .words.now { background: transparent; color: var(--secondary); }
+.assistant-card .words.now ul { margin: 2px 0 0; padding-inline-start: 17px; }
+.assistant .src { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 11.5px; color: var(--accent); border: 1px solid #2b4a68; border-radius: 5px; padding: 0 6px; margin: 0 1px; vertical-align: 1px; text-decoration: none; }
+.assistant .src .ico { flex: none; }
+.assistant a.src:hover { text-decoration: underline; }
+.assistant-code { border: 1px solid var(--border); border-radius: 8px; background: var(--raised); padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+.assistant-code .h { display: flex; align-items: center; gap: 7px; color: var(--secondary); }
+.assistant-code .f { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.assistant-code .f a { color: var(--accent); }
+.assistant-code .f b { font-weight: 500; }
+.assistant-code .f em { font-style: normal; color: var(--muted); }
 /* M7.4 (214 A): what a file repeats, under its name. */
 .repeat-line .repeat-name { font-weight: 500; color: var(--text); }
 .assistant .clip em { font-style: normal; font-size: 12px; color: var(--muted); }
@@ -1055,6 +1079,7 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 .assistant .wk-badge { display: inline-block; font-size: 11px; padding: 0 6px 1px; border-radius: 5px; margin-inline-end: 7px; border: 1px solid #2b5a8a; background: #132334; color: var(--accent); }
 .assistant .wk-badge.steam { border-color: #2f5e45; background: #101a15; color: #7ee0b0; }
 .assistant .wk-badge.web { border-color: #5b3f86; background: #1e1630; color: #c9a6ff; }
+.assistant .wk-badge.github { border-color: #4a4951; background: #1d1d22; color: var(--text); }
 .assistant .wk-q { border-top: 1px solid #2c2c31; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .assistant .wk-from em { font-style: normal; color: var(--muted); }
 .assistant .wk-row .k { font-size: 12px; color: var(--secondary); }

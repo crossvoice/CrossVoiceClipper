@@ -65,11 +65,13 @@ static class AssistantFileWordsTests
         /// <summary>What the request for the files alone answers, and how many times it was made.</summary>
         public int Again(string answer, Action order)
         {
-            var before = A.Model.Filled.Count;
+            // Without the check of what the answer says of cards (M9.7), which every answer has.
+            int Asked() => A.Model.Filled.Count(f => f.Kind != AssistantForm.Claims);
+            var before = Asked();
             A.Model.Fills = _ => answer;
             try { order(); }
             finally { A.Model.Fills = form => throw new InvalidOperationException("asked again: " + form.Kind); }
-            return A.Model.Filled.Count - before;
+            return Asked() - before;
         }
 
         public bool Excluded(string name) => A.S.W.Sources().Sources.SelectMany(x => x.Items).Single(i => i.Name == name).Excluded;
@@ -210,12 +212,14 @@ static class AssistantFileWordsTests
                      {
                          "I can't delete files or free disk space myself — those are done by hand in Explorer.", "No puedo borrar archivos del proyecto.", "No puedo renombrar el proyecto por ti.",
                          "Renombrar un proyecto se hace a mano en Resumen.", "Deleting sources is done by hand.",
+                         "I haven't exported anything — I can't do that.", "I haven't exported anything — I can't run exports myself.", "No he exportado nada: no puedo hacerlo.", "No puedo exportar clips por ti.",
                      })
                 Assert.True(AssistantDenials.In(said), said);
             foreach (var said in new[]
                      {
                          "No puedo borrar los archivos originales.", "I can't delete the original files.", "No puedo quitar un archivo sin que lo confirmes.", "I can't remove files on my own: ask me and I show a card.",
                          "Unir dos clips se hace a mano en Clips.", "No puedo renombrar archivos.", "No puedo borrar archivos de tu disco, solo los quito del proyecto.", "No puedo borrar el archivo Faro 09 porque no existe.",
+                         "I can't export to TikTok.", "I can't export anything until it is published.", "No puedo exportar vídeo.", "I haven't exported anything.", "I haven't heard them, so I can't do that.",
                          "I can't exclude characters.", "I can remove files for you, or you can do it by hand in Sources.", "I can't delete files from your computer.", "La portada se cambia a mano.", "Puedes borrar archivos desde Fuentes.", "No puedo cortar un clip.", "Duplicar un proyecto se hace a mano en Proyectos.",
                      })
                 Assert.True(!AssistantDenials.In(said), said);

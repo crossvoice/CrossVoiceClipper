@@ -85,6 +85,8 @@ static class Program
         var narrow = args.Contains("--narrow");
         // D292: «--images» renders images with a question (248 A, 251 A, 249); it takes «--es» or «--en» too.
         var images = args.Contains("--images");
+        // M9: «--m9» renders the new cards (256 C, 257 A, 258), the limit of looks (255 A), an answer's pages and files (259 A) and the rejected clips (252 C); it takes «--es» or «--en» too.
+        var m9 = args.Contains("--m9");
         string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English]
             : Array.IndexOf(args, "--languages") is var some and >= 0 && some + 1 < args.Length ? args[some + 1].Split(',') : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -117,6 +119,7 @@ static class Program
                 else if (m8 || m61) code = await new Renderer(output).RunAssistantAsync(languages, drafts: m61);
                 else if (m62) code = await new Renderer(output).RunAssistantAsync(languages, web: true);
                 else if (m73) code = await new Renderer(output).RunAssistantAsync(languages, looks: true);
+                else if (m9) code = await new Renderer(output).RunAssistantAsync(languages, itself: true);
                 else if (images) code = await new Renderer(output).RunAssistantAsync(languages, images: true);
                 else if (filesCard) code = await new Renderer(output).RunFilesCardAsync(languages);
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);

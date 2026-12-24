@@ -217,10 +217,13 @@ public static class SourceText
     {
         static string N(int n) => n.ToString("N0", Loc.Instance.Culture);
         var folder = source.Kind == SourceKind.Folder;
-        if (!folder && impact is { Phrases: 0, Clips: 0 }) return "";
-        return Loc.Format(folder ? "Sources.Remove.FolderLost" : "Sources.Remove.Lost", ("files", N(source.Items.Count)), ("phrases", N(impact.Phrases)), ("clips", N(impact.Clips)),
-            ("published", N(impact.Published)));
+        var lost = !folder && impact is { Phrases: 0, Clips: 0 } ? "" : Loc.Format(folder ? "Sources.Remove.FolderLost" : "Sources.Remove.Lost", ("files", N(source.Items.Count)), ("phrases", N(impact.Phrases)),
+            ("clips", N(impact.Clips)), ("published", N(impact.Published)));
+        return impact.Samples == 0 ? lost : (lost + " " + Samples(impact)).Trim();
     }
+
+    /// <summary>M9.6: the voice samples that are of these files, which go with them; nothing when none is.</summary>
+    public static string Samples(SourceItemsImpactDto impact) => impact.Samples == 0 ? "" : Loc.Plural("Sources.Remove.Samples", impact.Samples);
 
     /// <summary>M2 (176 D, 177 A): why a folder is not added, as a title.</summary>
     public static string FolderProblemTitle(SourceFolderCheckDto check) => check.Problem is { } code ? Display.ErrorTitle(code) : "";

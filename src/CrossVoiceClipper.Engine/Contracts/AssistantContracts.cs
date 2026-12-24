@@ -77,10 +77,21 @@ public enum AssistantStepState
 }
 
 /// <summary>A clip on a card (203 A): marked at first, with what it says.</summary>
-public sealed record AssistantClipDto(string Id, string Text, string? Translation, long DurationMs, string? VoiceName, string? CategoryName);
+public sealed record AssistantClipDto(string Id, string Text, string? Translation, long DurationMs, string? VoiceName, string? CategoryName, ClipState? State = null, long? Bytes = null, bool Exported = false);
 
-/// <summary>M7.4 (215 A): a file on a card, to leave marked or not: its name and, in Clipper's words, why it is there (what it repeats and how much).</summary>
-public sealed record AssistantFileDto(Guid Id, string Name, AssistantTextDto Note);
+/// <summary>M7.4 (215 A): a file on a card, to leave marked or not: its name and, in Clipper's words, why it is there (what it repeats and how much). M9.6: how long it is.</summary>
+public sealed record AssistantFileDto(Guid Id, string Name, AssistantTextDto Note, long? DurationMs = null,
+    AssistantTakesDto? Takes = null);
+
+/// <summary>M9.6: what goes with a file that is removed, so the card's totals follow the ones left marked.</summary>
+public sealed record AssistantTakesDto(int Phrases, int Clips, int Published, int Samples);
+
+/// <summary>M9.5 (256 C): what a category would be for, in boxes to correct by hand before it is saved, and what its text says now; null when it has none.</summary>
+public sealed record AssistantWordsDto(CategoryTextDto Text, CategoryTextDto? Now = null);
+
+/// <summary>M9.5 (257 A): a phrase of the Compositor's on a card: its character and pieces, which is what is heard and sent to the Library, and the review's mark, 0 to 10; <see cref="LowScore"/> when
+/// none reached the bar and the best are shown anyway.</summary>
+public sealed record AssistantPhraseDto(string Id, Guid VoiceId, string Text, IReadOnlyList<ComposedPieceRef> Pieces, int? Score, string? Review, bool LowScore);
 
 /// <summary>An action on a card: Clipper's own words for what it would do (<see cref="Title"/>, <see cref="Details"/>), its button, and
 /// once done what it did. <see cref="Percent"/> and <see cref="Progress"/> while it runs; <see cref="Note"/> says why «Deshacer» could not;
@@ -102,7 +113,16 @@ public sealed record AssistantStepDto(
     IReadOnlyDictionary<string, string>? ErrorArgs,
     AssistantLinkDto? Link,
     // M7.4 (215 A): the files of an action about files, each with its mark; null for any other.
-    IReadOnlyList<AssistantFileDto>? Files = null);
+    IReadOnlyList<AssistantFileDto>? Files = null,
+    // M9.5: a category's text to correct before saving it (256 C), and the Compositor's phrases (257 A), marked as the clips are; null for any other.
+    AssistantWordsDto? Words = null,
+    IReadOnlyList<AssistantPhraseDto>? Phrases = null,
+    // M9.5 (258): what it would do, as rows with their names; and a second button that does it another way (the Library's folder without moving the projects).
+    IReadOnlyList<AssistantRowDto>? Rows = null,
+    AssistantTextDto? Other = null);
+
+/// <summary>M9.5 (258): a row of a card: its name, and what it says, one under another; <see cref="Checked"/> for what Clipper looked at and is right.</summary>
+public sealed record AssistantRowDto(AssistantTextDto Name, IReadOnlyList<AssistantTextDto> Values, bool Checked = false);
 
 /// <summary>A card (196 B, 203 A, 204): one action, a plan of several, or a deletion, which is always alone. <see cref="Open"/> until it is
 /// used or dismissed: it works once.</summary>
@@ -118,15 +138,17 @@ public static class AssistantLineKinds
     public const string Code = "code";
 }
 
-/// <summary>How a piece of a line is written: as the rest, in bold (a name on the screen) or as code (a category, a file's name).</summary>
+/// <summary>How a piece of a line is written: as the rest, in bold (a name on the screen), as code (a category, a file's name), or as the page a fact comes from, a link beside it (259 A).</summary>
 public static class AssistantSpanStyles
 {
     public const string Plain = "";
     public const string Bold = "bold";
     public const string Code = "code";
+    public const string Source = "source";
 }
 
-public sealed record AssistantSpanDto(string Text, string Style = AssistantSpanStyles.Plain);
+/// <summary>A piece of a line. <see cref="Address"/>: with <see cref="AssistantSpanStyles.Source"/>, the https page it opens in the browser.</summary>
+public sealed record AssistantSpanDto(string Text, string Style = AssistantSpanStyles.Plain, string? Address = null);
 
 /// <summary>A line of the guide or of the model's words: its kind, its pieces, a step's number and how deep it is inside another list.</summary>
 public sealed record AssistantLineDto(string Kind, IReadOnlyList<AssistantSpanDto> Spans, string? Mark = null, int Level = 0);
@@ -166,10 +188,18 @@ public sealed record AssistantDraftWriteRequest(string? Category = null, string?
 /// <summary>A piece of an answer, one of: Clipper's sentence, the model's words as lines, the figures, a link, a card, the notice that there is no language
 /// model, sections of the guide, a small note of Clipper's about the answer, or a template's draft. With <see cref="Paste"/>, <see cref="Open"/> is the https address
 /// «Abrir en el navegador» opens beside «Pegar el texto»: where a template's lines are, on a site Clipper does not read (D283); <see cref="Search"/>, what «Buscar en el navegador»
-/// opens, a search engine's page with the search written, for me to search myself. <see cref="Sources"/>: the pages an answer to a question comes from (236 B).</summary>
+/// opens, a search engine's page with the search written, for me to search myself; without <see cref="Paste"/>, only that button. <see cref="Sources"/>: the pages an answer to a question comes from
+/// (236 B). <see cref="Code"/>: the files of Clipper's own code and documents it comes from (259 A).</summary>
 public sealed record AssistantBlockDto(AssistantTextDto? Text = null, IReadOnlyList<AssistantLineDto>? Lines = null, AssistantFiguresDto? Figures = null,
     AssistantLinkDto? Link = null, AssistantCardDto? Card = null, bool NoModel = false, AssistantGuideDto? Guide = null, AssistantTextDto? Note = null, AssistantDraftDto? Draft = null,
-    AssistantWebDto? Web = null, bool Paste = false, AssistantLooksDto? Looks = null, string? Open = null, string? Search = null, IReadOnlyList<AssistantDraftPageDto>? Sources = null);
+    AssistantWebDto? Web = null, bool Paste = false, AssistantLooksDto? Looks = null, string? Open = null, string? Search = null, IReadOnlyList<AssistantDraftPageDto>? Sources = null,
+    AssistantCodeDto? Code = null);
+
+/// <summary>M9.1 (259 A): the files of the installed version an answer about how Clipper works comes from. Each opens on GitHub at the lines read, as they were in this very version;
+/// <see cref="AssistantCodeFileDto.Address"/> is null in a build that does not know what it was made from.</summary>
+public sealed record AssistantCodeDto(string Version, IReadOnlyList<AssistantCodeFileDto> Files);
+
+public sealed record AssistantCodeFileDto(string Name, string Folder, int FromLine, int ToLine, string? Address);
 
 // ------------------------------------------------------------------ M7.3: the assistant looks for itself (D276)
 
@@ -182,6 +212,11 @@ public static class AssistantLookKinds
     public const string Guide = "guide";
     /// <summary>D293: the model looked again at a part of one of the question's images; its words are the image's number.</summary>
     public const string Zoom = "zoom";
+    /// <summary>M9.1 (D301): Clipper itself, as the program knows it: its version, what it is made of, the models and the graphics card.</summary>
+    public const string Clipper = "clipper";
+    /// <summary>M9.1 (D301): the installed version's own code and documents: a search of them, by its words, or a file read, by its path.</summary>
+    public const string Code = "code";
+    public const string File = "file";
 }
 
 public enum AssistantLookState { Going, Done, Failed }
@@ -190,9 +225,10 @@ public enum AssistantLookState { Going, Done, Failed }
 /// found by Clipper's count (rows, lines read, pairs, sections).</summary>
 public sealed record AssistantLookDto(string Kind, IReadOnlyList<string> Tables, string? Words, int? Found, AssistantLookState State);
 
-/// <summary>The looks of one answer (D276): in order, with how many it may take. <see cref="Looking"/>: it is looking; <see cref="Checking"/>: it is checking its answer against
-/// what it looked at; <see cref="Ended"/>: it has answered.</summary>
-public sealed record AssistantLooksDto(bool Looking, bool Checking, bool Ended, int Used, int MostLooks, IReadOnlyList<AssistantLookDto> Looks);
+/// <summary>The looks of one answer (D276): in order, with how many it may take (<see cref="MostLooks"/>, 0: no limit). <see cref="Looking"/>: it is looking; <see cref="Checking"/>: it
+/// is checking its answer against what it looked at; <see cref="Ended"/>: it has answered. M9.3 (D300): <see cref="More"/> waits for my press at the limit, by <see cref="Id"/>, to go on
+/// with <see cref="Next"/> more (0: then no limit) or to answer with what it has.</summary>
+public sealed record AssistantLooksDto(bool Looking, bool Checking, bool Ended, int Used, int MostLooks, IReadOnlyList<AssistantLookDto> Looks, Guid? Id = null, bool More = false, int Next = 0);
 
 // ------------------------------------------------------------------ M6.2: wiki pages and searches for a template (D272)
 
@@ -211,6 +247,8 @@ public static class AssistantWebSources
     public const string Wiki = "wiki";
     public const string Steam = "steam";
     public const string Web = "web";
+    /// <summary>M9.2: Clipper's own releases and issues, on GitHub.</summary>
+    public const string GitHub = "github";
 }
 
 /// <summary>Where a request to a wiki is: going, read, refused (by the wiki, or never sent because Clipper's rules do not let it go), not there, failed, or stopped.</summary>
@@ -225,9 +263,9 @@ public sealed record AssistantWebRequestDto(Guid Id, string Kind, string Site, s
 /// <see cref="Asks"/>: «Preguntar cada vez» waits for my press on the template's one question; <see cref="Thinking"/>: the model is choosing what to search or read, or writing the
 /// categories; <see cref="Writing"/>: the draft is being made; <see cref="Ended"/>: it made its draft, found nothing, or was stopped. D283 (233 A): <see cref="Widen"/> waits for my
 /// press to go beyond the wikis, <see cref="More"/> to go on after <see cref="MostRequests"/> (0: no limit), with <see cref="Next"/> more (0: then no limit); <see cref="Level"/>
-/// is 1 in the wikis, 2 beyond them.</summary>
+/// is 1 in the wikis, 2 beyond them. M9.2 (D304): <see cref="Purpose"/> is what they are for: a template's «lines», a question about a «series», or «clipper» on GitHub.</summary>
 public sealed record AssistantWebDto(Guid Id, bool Auto, bool Asks, bool Thinking, bool Writing, bool Ended, int Used, int MostRequests, IReadOnlyList<AssistantWebRequestDto> Requests,
-    bool Widen = false, bool More = false, int Level = 1, int Next = 0);
+    bool Widen = false, bool More = false, int Level = 1, int Next = 0, string Purpose = "lines");
 
 public enum AssistantTurnState
 {
@@ -290,8 +328,9 @@ public sealed record AssistantAskRequest(string Question, Guid? ProjectId = null
 
 public sealed record AssistantModeRequest(string Mode);
 
-/// <summary>A step left marked, and the clips or the files left marked on it (null for all of them, or when it lists none).</summary>
-public sealed record AssistantMarkDto(Guid Step, IReadOnlyList<string>? Clips = null, IReadOnlyList<Guid>? Files = null);
+/// <summary>A step left marked, and the clips (or phrases) or the files left marked on it (null for all of them, or when it lists none). M9.5 (256 C): <see cref="Text"/> is a category's text as its
+/// boxes were left.</summary>
+public sealed record AssistantMarkDto(Guid Step, IReadOnlyList<string>? Clips = null, IReadOnlyList<Guid>? Files = null, CategoryTextDto? Text = null);
 
-/// <summary>A card's button: the steps left marked, each with its own clips; null for the whole card.</summary>
-public sealed record AssistantRunRequest(IReadOnlyList<AssistantMarkDto>? Steps = null);
+/// <summary>A card's button: the steps left marked, each with its own clips; null for the whole card. <see cref="Other"/>: its second button (258).</summary>
+public sealed record AssistantRunRequest(IReadOnlyList<AssistantMarkDto>? Steps = null, bool Other = false);

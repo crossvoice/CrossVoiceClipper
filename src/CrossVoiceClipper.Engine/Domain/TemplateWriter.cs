@@ -16,6 +16,12 @@ internal sealed record AssistantForm(string Kind, IReadOnlyList<AssistantMessage
     public const string GoesOn = "goes-on";
     /// <summary>D298: the files of an order, asked apart (<see cref="AssistantFileWords.Form"/>).</summary>
     public const string Files = "files";
+    /// <summary>D303: whether they ask to remove files or to exclude them (<see cref="AssistantFileWords.ActionForm"/>).</summary>
+    public const string FileAction = "file-action";
+    /// <summary>M9.7 (D303): which sentences of an answer speak of a card that is not there (<see cref="AssistantClaims.Form"/>).</summary>
+    public const string Claims = "claims";
+    /// <summary>M9.2 (D304): whether the files answer a question that wants the internet, what a question for the internet is about, the last check of the facts read, and which characters have one actor by them (<see cref="WebFacts"/>).</summary>
+    public const string Where = "where", WebPurpose = "web-purpose", WebFacts = "web-facts", WebTie = "web-tie";
 }
 
 /// <summary>A category as the text names it: a first idea of its kind and sounds, which its own request corrects, and what it is in one English sentence.</summary>

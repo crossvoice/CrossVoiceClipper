@@ -48,7 +48,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(request(page, 'search').getByTestId('AssistantWebSource')).toHaveText('Wiki');
       await expect(request(page, 'page')).toHaveAttribute('data-state', 'Read');
       await expect(request(page, 'page').getByTestId('AssistantWebResult')).toHaveText(es ? 'leída entera' : 'read whole');
-      await expect(page.getByTestId('AssistantWebMeter')).toContainText(es ? '2 de 30 peticiones' : '2 of 30 requests');
+      await expect(page.getByTestId('AssistantWebMeter')).toContainText(es ? '2 de 30 consultas' : '2 of 30 lookups');
       await expect(page.getByTestId('AssistantDraftRow')).toHaveCount(3);
       await expect(page.getByTestId('AssistantDraftPages')).toContainText(es ? 'De Conduit/Voice lines · Wiki fake · Creative Commons' : 'From Conduit/Voice lines · Wiki fake · Creative Commons');
       await shot(page, `221-done-${language}`);
@@ -73,7 +73,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('AssistantTurn').last().getByTestId('AssistantDraft')).toBeVisible();
       await expect(page.getByTestId('AssistantWeb')).toHaveCount(1);
       await expect(web(page)).toHaveAttribute('data-ended', 'true');
-      await expect(page.getByTestId('AssistantWebMeter')).toContainText(es ? '2 de 30 peticiones' : '2 of 30 requests');
+      await expect(page.getByTestId('AssistantWebMeter')).toContainText(es ? '2 de 30 consultas' : '2 of 30 lookups');
       await shot(page, `297-went-on-${language}`);
     } finally {
       await clipper.stop();
@@ -172,7 +172,7 @@ for (const language of ['es', 'en'] as const) {
       // 233 A: more than the limit: it asks whether to go on.
       await ask(page, es ? 'Haz muchas búsquedas en la wiki de las frases de Lifeline' : 'Make muchas searches in the wiki for Lifeline’s lines');
       await web(page).getByTestId('AssistantWebGo').click();
-      await expect(web(page).getByTestId('AssistantWebMore')).toContainText(es ? 'He hecho 30 peticiones sin terminar. ¿Sigo?' : "I've made 30 requests without finishing. Shall I go on?");
+      await expect(web(page).getByTestId('AssistantWebMore')).toContainText(es ? 'He mirado 30 veces sin terminar. ¿Sigo?' : 'I have looked 30 times without finishing. Shall I go on?');
       await expect(web(page).getByTestId('AssistantWebMoreGo')).toHaveText(es ? 'Sigue, 30 más' : 'Go on, 30 more');
       await shot(page, `233A-more-${language}`);
       await web(page).getByTestId('AssistantWebEnough').click();
@@ -188,7 +188,7 @@ for (const language of ['es', 'en'] as const) {
       await shot(page, `236B-answer-${language}`);
       // 234 B: the limit with the language model's options.
       await page.getByTestId('NavModels').click();
-      await expect(page.getByTestId('WebRequests')).toContainText(es ? 'Peticiones a internet' : 'Requests to the internet');
+      await expect(page.getByTestId('WebRequests')).toContainText(es ? 'Consultas del asistente' : 'The assistant\'s lookups');
       await expect(page.getByTestId('WebRequests_30')).toHaveAttribute('aria-checked', 'true');
       await page.getByTestId('WebRequests_0').click();
       await expect(page.getByTestId('WebRequests_0')).toHaveAttribute('aria-checked', 'true');

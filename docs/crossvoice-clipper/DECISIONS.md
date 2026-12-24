@@ -3817,3 +3817,65 @@ of sight in a long list. «Repetidos» was confusing too: it listed 27 files, it
 
 Alternatives considered: only the ones left over in «Repetidos», which hides what each one repeats; the ones that stay above and the ones left over below; pairs, which repeat the
 file that stays when it has two copies; keeping the bar, fixed at the top.
+
+## D300 · 2026-12-24 · One limit for everything the assistant looks up
+
+Trying candidate `asistente.3`, the 30 looks into my projects were fixed, and the setting in Modelos was only for the internet.
+
+- **One setting, «Consultas del asistente», for both** (254 A): 30, 50, 100, 200 or no limit, in its place in Modelos. What I had chosen for the internet stays.
+- **Each place has its own list and its own count** (255 A). At the limit it asks in both: go on with as many more, or answer with what it saw. Without a limit the list only says how many it has made.
+- The guard against going round in circles stays, with a limit or without one. Images stay at 10.
+
+Alternatives considered: the setting on the assistant's panel, or in both places; one count for the internet and the project together, which stops a question halfway for a reason I would not see.
+
+## D301 · 2026-12-24 · The assistant knows Clipper itself, and each installation carries its code
+
+Asked which engines Clipper uses, it did not name them, and it told me to look at the page Modelos to know which language model was answering me.
+
+- **A sheet the program writes** says what Clipper is: version, components, licenses, what each one does, whether it is installed, the model in use by the name on the screen, the graphics card. It comes from the same files as
+  Licencias, so there is nothing to keep up to date twice.
+- **Each installation carries the code and the documents of its version,** some 3 MB, and the assistant searches them offline. Which documents go in is a list, so a private note of mine never
+  does: the suite and the release stop if one gets in.
+- **A technical answer names its files,** and each one opens on GitHub at the lines it read (259 A), in the commit that has them.
+- **Its releases and issues are read on GitHub** with the internet's permission and no word of mine.
+- **A page of the guide** says how Clipper works inside, how to build it and how to take part.
+
+Alternatives considered: only the guide, which cannot say what the code does; searching the code on GitHub, which needs an account and may be of another version.
+
+## D302 · 2026-12-24 · What was only done by hand, and deleting clips
+
+- **The assistant duplicates a project, writes a category, handles my export profiles, changes the Library's folder and asks the Compositor for lines.** Each has its card, with rows that say what will be done (258). A category's text is
+  written in boxes that I can correct on the card itself (256 C), also when a new category has no suggestion of Clipper's. The Compositor's lines come on a card of the conversation, with ▶ and their marks (257 A).
+- **Clips can be deleted, only rejected ones** (252 C, 253 A): one by one beside «Recuperar», or all the ones the filter shows. A short question and no undo. So none goes without having been decided twice, and the Library needs no new way of marking
+  several. The assistant takes the same two steps.
+- **A deleted clip does not come back** when its source is extracted again. Its audio goes to the Recycle Bin. A longer phrase around it is another clip and can come out. Making the whole Library again with «Borrar todo» starts
+  from nothing, so there it can, and its question says so.
+- Projects go to version 13 of their database: an earlier Clipper no longer opens them.
+- **Cutting and joining stay by hand,** since they need the ear, and so does the cover.
+
+Alternatives considered: deleting any clip from the table with several marked (252 A, B); undoing the deletion, which would keep the audio I wanted gone.
+
+## D303 · 2026-12-24 · A card is made by an order, never by what the answer says
+
+I asked it to delete the sources under 6 minutes. It counted 182, and when I said «esos» it answered that it had prepared a red card. There was none.
+
+- **The model that looks at my projects orders with tools,** and gives the files or the clips with a query, so anything a query can tell apart will do: length, folder, language, no clips. Clipper runs the query, makes the list and shows the card.
+  Before, files could only be told apart by their names.
+- **What it orders is checked at once,** and a wrong order goes back to the model while it can still put it right. When there is an order, its words are not shown: the card says what there is.
+- **«Esos» are the files of the message before,** by the same query. Two files with one name in two folders are told apart before there is a card.
+- **What the first request understood goes to a card only if I said it.** A rule with words that are not mine, a language, or files out of the folder I named are looked for in the project.
+- **No answer may speak of a card, a button or something done when there is none.** A short request reads every answer for that, in whatever language it is; the model is told once, and after that the sentences go. No list of words, which would be needed for each
+  language.
+- **The card and Fuentes' dialog say the voice samples that go with the files,** and the totals follow the marks.
+
+Alternatives considered: more rules in the first request, which would have to be measured again in 28 languages; only telling the model not to, which was not enough.
+
+## D304 · 2026-12-24 · The internet for the series and games of my projects
+
+- **It answers about the characters, actors, episodes and dubbings of what my projects come from,** by D283's route, with the same permission. Recipes and the weather are still not its business.
+- **Each fact has its page beside it** (259 A). Clipper looks for the fact's words on the page, and does not show it without them. What it does not find it says; it does not answer from memory.
+- **When a fact explains something of the project, Clipper says it:** one actor with two of its characters leaves more doubtful phrases between them.
+- **Nothing of a project goes out** (260 B). If a question needs my characters' names, the answer says which ones I would have to write, with an example. The search does not start without a name written by me.
+- **A site that refuses a program is not read in a copy either.** In the measurement, refused by Fandom, the model read the Wayback Machine's copy of its wiki; Clipper now takes that address for the wiki's own.
+
+Alternatives considered: a button that shows the names and sends them (260 A); all the facts first and their pages at the end, which does not say which fact is on which page.

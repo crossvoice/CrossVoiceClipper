@@ -56,7 +56,10 @@ static class BeyondTests
                          ("www.mojeek.com", "engine"), ("search.marcia.cc", "engine"), ("www.searx.be", "engine"), ("searxng.example.org", "engine") })
                 Assert.Equal(why, WebSources.Never(host), host);
             foreach (var (address, why) in new[] { ("https://www.wowhead.com/search?q=Illidan", "engine"), ("https://example.org/find?query=lines", "engine"),
-                         ("https://en.wikipedia.org/w/index.php?search=Jett", "engine"), ("https://www.wowhead.com/quest=10273/battle-with-mt", null),
+                         ("https://en.wikipedia.org/w/index.php?search=Jett", "engine"),
+                         ("https://web.archive.org/web/2024/https://overwatch.fandom.com/wiki/Reinhardt", "rules"), ("https://web.archive.org/web/2024*/overwatch.fandom.com/wiki/Reinhardt", "rules"),
+                         ("https://example.org/read?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Ffake", "rules"), ("https://archive.ph/AbCdE", "rules"), ("https://overwatch-fandom-com.translate.goog/wiki/Reinhardt", "engine"),
+                         ("https://web.archive.org/web/2024/https://www.wowhead.com/quest=10273", null), ("https://example.org/notes/notfandom.com.html", null), ("https://www.wowhead.com/quest=10273/battle-with-mt", null),
                          ("https://steamcommunity.com/sharedfiles/filedetails/?id=2845671272", null), ("https://example.org/research/lines?qa=1", null) })
                 Assert.Equal(why, WebSources.NeverPage(new Uri(address)), address);
             foreach (var host in new[] { "steamcommunity.com", "apexlegends.wiki.gg", "en.wikipedia.org", "notfandom.com.example.org" })

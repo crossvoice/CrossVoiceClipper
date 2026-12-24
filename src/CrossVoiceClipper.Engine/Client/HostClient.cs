@@ -219,12 +219,18 @@ public sealed class HostClient : IDisposable
     public Task<AssistantConversationDto> StopWebAsync(Guid id, Guid web, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, "/stop", null, ct);
     public Task<AssistantConversationDto> WidenWebAsync(Guid id, Guid web, bool widen, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, widen ? "/widen" : "/keep", null, ct);
     public Task<AssistantConversationDto> MoreWebAsync(Guid id, Guid web, bool more, CancellationToken ct = default) => Web(HttpMethod.Post, id, web, more ? "/more" : "/enough", null, ct);
+    /// <summary>M9.3 (D300): at the limit of the looks at my projects, going on or answering with what it found.</summary>
+    public Task<AssistantConversationDto> MoreLooksAsync(Guid id, Guid look, bool more, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/looks/{look:D}{(more ? "/more" : "/enough")}", null, ct);
     public Task<AssistantConversationDto> CancelAssistantAsync(Guid id, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cancel", null, ct);
     public Task<AssistantConversationDto> RunAssistantCardAsync(Guid id, Guid card, AssistantRunRequest request, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cards/{card:D}/run", request, ct);
     public Task<AssistantConversationDto> DismissAssistantCardAsync(Guid id, Guid card, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cards/{card:D}/dismiss", null, ct);
+    /// <summary>M9.5 (257 A): «Más» on the Compositor's phrases.</summary>
+    public Task<AssistantConversationDto> MoreOfAssistantCardAsync(Guid id, Guid card, CancellationToken ct = default) =>
+        Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/cards/{card:D}/more", null, ct);
     public Task<AssistantConversationDto> UndoAssistantStepAsync(Guid id, Guid step, CancellationToken ct = default) =>
         Send<AssistantConversationDto>(HttpMethod.Post, $"api/assistant/conversations/{id:D}/steps/{step:D}/undo", null, ct);
     public Task<AssistantConversationDto> StopAssistantStepAsync(Guid id, Guid step, CancellationToken ct = default) =>
@@ -380,6 +386,11 @@ public sealed class HostClient : IDisposable
         Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/recover", null, ct);
     public Task<ClipChangeDto> UndoClipAsync(Guid id, string clipId, CancellationToken ct = default) =>
         Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/{Uri.EscapeDataString(clipId)}/undo", null, ct);
+    /// <summary>M9.5: what deleting these rejected clips would take, and the deletion.</summary>
+    public Task<ClipDeleteCheckDto> CheckDeleteClipsAsync(Guid id, ClipIdsRequest request, CancellationToken ct = default) =>
+        Send<ClipDeleteCheckDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/delete/check", request, ct);
+    public Task<ClipChangeDto> DeleteClipsAsync(Guid id, ClipIdsRequest request, CancellationToken ct = default) =>
+        Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/delete", request, ct);
     public Task<ClipLibraryDto> ReclassifyAsync(Guid id, CancellationToken ct = default) =>
         Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reclassify", null, ct);
     public Task<ClipLibraryDto> ReextractLibraryAsync(Guid id, bool keepReviewed, Guid? voiceId = null, CancellationToken ct = default) =>

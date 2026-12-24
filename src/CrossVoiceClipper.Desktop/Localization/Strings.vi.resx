@@ -2968,7 +2968,6 @@ Clip của bạn.</value></data>
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Hãy dán văn bản của trang vào ô (Ctrl + V) và cho biết bạn muốn gì.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Đang tìm trong wiki</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Đã tìm trong wiki</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used}/{most} yêu cầu</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Mô hình đọc toàn bộ từng trang và tự chọn các tình huống. Clipper kiểm tra từng yêu cầu: chỉ những trang web có quy định cho phép chương trình đọc.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Tìm kiếm</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Trang</value></data>
@@ -3052,21 +3051,20 @@ Clip của bạn.</value></data>
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Đang tìm trên Internet</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Đã tìm trên Internet</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} yêu cầu</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Không có trong các wiki mà tôi đọc được. Tôi có nên tìm trong các hướng dẫn của Steam và những trang khác không?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Chỉ có từ khóa tìm kiếm, gửi đến Steam, và địa chỉ của từng trang được đọc sẽ rời khỏi máy tính của bạn, kèm tên của Clipper. Không có gì từ các dự án của bạn, ngoại trừ những gì bạn tự viết.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Không, tôi sẽ dán văn bản</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Tìm ở các trang khác</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Tôi đã gửi {count} yêu cầu mà chưa xong. Tôi có nên tiếp tục không?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Với những gì đã đọc đến giờ, tôi có thể viết bản nháp. Nếu tiếp tục, tôi sẽ gửi thêm tối đa {more} yêu cầu; có thể thay đổi giới hạn này trong Mô hình.</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Tôi đã tra cứu {count} lần mà chưa xong. Tôi có nên tiếp tục không?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Với những gì đã đọc đến giờ, tôi có thể viết bản nháp. Nếu tiếp tục, tôi sẽ tra cứu thêm tối đa {more} lần; có thể thay đổi giới hạn này trong Mô hình.</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Với những gì đã đọc đến giờ, tôi có thể viết bản nháp. Nếu tiếp tục, giờ không còn giới hạn: “Dừng” sẽ kết thúc việc này.</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Viết từ những gì đã đọc</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Tiếp tục, thêm {more}</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Tiếp tục không giới hạn</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Tìm trong trình duyệt</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>Từ</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Yêu cầu đến Internet</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Số yêu cầu tối đa mà trợ lý gửi đến Internet cho một bản mẫu hoặc một câu hỏi trước khi hỏi bạn có tiếp tục không. Ít nhất 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Lượt tra cứu của trợ lý</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Số lần tối đa trợ lý tra cứu trước khi hỏi bạn có tiếp tục không. Áp dụng cho các dự án của bạn và cho Internet, mỗi bên được đếm riêng.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Không giới hạn</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Khi đạt giới hạn, trợ lý hỏi có tiếp tục không</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Dừng khi nhấn “Dừng”, hoặc khi không còn tìm thấy gì mới</value></data>
@@ -3121,4 +3119,172 @@ Clip của bạn.</value></data>
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Gỡ cả thư mục “{name}”?</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Tất cả tệp trong đó ({files}) sẽ bị gỡ khỏi dự án, cùng với các câu ({phrases}) và các clip ({clips}, đã xuất bản: {published}) của chúng. Không thể hoàn tác thao tác này.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>Các câu ({phrases}) và các clip ({clips}, đã xuất bản: {published}) của nguồn này cũng bị xóa. Không thể hoàn tác thao tác này.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Nhân bản</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Xóa cấu hình</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Chuyển</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Ghép câu</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Gửi vào Thư viện</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>Gửi {count} câu vào Thư viện</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Xóa</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>Xóa {count} clip</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} dự án</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Tôi chưa chuẩn bị gì cả. Hãy cho tôi biết bạn muốn tôi làm gì, tôi sẽ đưa vào một thẻ để bạn xác nhận.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Không danh mục nào có sẵn trong Clipper hoàn toàn phù hợp, nên tôi đã viết một danh mục. Bạn có thể sửa ngay tại đây trước khi thêm.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Thay đổi định nghĩa của {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Viết định nghĩa của {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>Trong bản mẫu “{template}”. Bạn có thể sửa ngay tại đây trước khi lưu.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>Các clip đã xuất bản vẫn giữ nguyên; các clip nghi vấn có thể được phân loại lại.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Đã lưu định nghĩa của {name} trong “{template}”</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>BAO GỒM</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>VÍ DỤ, MỖI DÒNG MỘT VÍ DỤ</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>KHÔNG BAO GỒM</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>Nội dung hiện tại</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Hãy viết danh mục này bao gồm những gì: nếu không có, danh mục sẽ không được tìm.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>Nhân bản “{name}”</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} cùng các tệp của chúng, bản mẫu và cài đặt, và {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} cùng các tệp của chúng, bản mẫu và cài đặt, {voices}, và {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}; còn trống {free}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>Dự án hiện tại của bạn không thay đổi.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>Đã nhân bản “{name}” thành “{copy}”</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Một thư mục âm thanh</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · không mất dữ liệu · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>Một tệp cho CrossVoice Overlay, của một nhân vật</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Tạo cấu hình xuất “{name}”</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Đã tạo cấu hình xuất “{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Thay đổi cấu hình xuất “{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Đã thay đổi cấu hình xuất “{to}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Xóa cấu hình xuất “{name}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>Những gì bạn đã xuất bằng cấu hình này vẫn ở nguyên chỗ cũ.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Đã xóa cấu hình xuất “{name}”</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>Chuyển Thư viện</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Dùng thư mục khác cho Thư viện</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>Thư viện được sao chép, kiểm tra, rồi mới xóa khỏi thư mục hiện tại. Muốn quay lại thì phải chuyển thêm lần nữa.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>Thư mục mới nằm trên cùng ổ đĩa, nên Thư viện được chuyển mà không cần sao chép. Muốn quay lại thì phải chuyển thêm lần nữa.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>Các dự án hiện tại vẫn ở nguyên chỗ cũ và sẽ không hiển thị cho đến khi bạn quay lại thư mục của chúng.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>Thư viện hiện nằm ở {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>Thư viện hiện là thư mục {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Ghép câu của {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>Trình ghép câu sẽ làm việc này. Không có gì vào Thư viện cho đến khi bạn chọn những câu mình muốn.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Đã ghép câu của {name}</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Không ghép được câu nào hay của {name}. Hãy thử yêu cầu khác.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Không ghép được thêm câu nào hay của {name}</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} câu của {name}, ghép từ chính những từ nhân vật đã nói</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Không câu nào đạt điểm tối thiểu; đây là những câu tốt nhất.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Hãy nghe và chỉ để lại dấu chọn ở những câu hay. Con số là điểm mô hình chấm cho từng câu.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Các câu vào Thư viện ở dạng nghi vấn và không có danh mục, giống như khi gửi từ Trình ghép câu.</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>Đã gửi {count} câu của {name} vào Thư viện</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Thêm</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} mảnh</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Đang bắt đầu…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done}/{total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Vòng {round}/{rounds} · câu đạt: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>Xóa {count} clip đã từ chối</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>Còn {count} clip khác bị để ngoài vì chưa bị từ chối: trước hết phải từ chối chúng.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Chỉ những gì đã từ chối mới được xóa. Hãy từ chối chúng ở đây rồi yêu cầu tôi xóa.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} clip đã được xuất: tệp của chúng vẫn ở trong thư mục xuất cho đến lần xuất tiếp theo của bạn.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>Âm thanh của chúng ({size}) được chuyển vào Thùng rác.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>Âm thanh của chúng ({size}) được chuyển vào Thùng rác.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>Âm thanh của chúng ({size}) quá lớn để cho vào Thùng rác: sẽ bị xóa vĩnh viễn.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>Âm thanh của chúng ({size}) không thể chuyển vào Thùng rác: sẽ bị xóa vĩnh viễn.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>Việc trích xuất sẽ không lấy lại những gì đã xóa.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>Đã xóa {count} clip</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>Các clip đã từ chối không được xuất, và việc trích xuất sẽ không lấy lại chúng. Chúng chiếm {size}.</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>Xóa {count} clip đã từ chối</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Xóa</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Xóa clip đã từ chối này</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>Xóa {count} clip?</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>Âm thanh được chuyển vào Thùng rác, và việc trích xuất sẽ không lấy lại âm thanh này.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>Âm thanh được chuyển vào Thùng rác, và việc trích xuất sẽ không lấy lại âm thanh này.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>Âm thanh ({size}) quá lớn để cho vào Thùng rác: sẽ bị xóa vĩnh viễn, và việc trích xuất sẽ không lấy lại âm thanh này.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>Âm thanh ({size}) không thể chuyển vào Thùng rác: sẽ bị xóa vĩnh viễn, và việc trích xuất sẽ không lấy lại âm thanh này.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Clipper không thể hoàn tác việc này; nếu còn phân vân, hãy để các clip trong “Đã từ chối”: có thể khôi phục chúng từ đó.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Đang kiểm tra những gì sẽ bị xóa…</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>Đã xóa {count} clip.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>Không thể xóa các clip</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Không thể di chuyển một trong các tệp âm thanh của chúng; có thể tệp đang mở trong chương trình khác. Hãy đóng tệp rồi thử lại. Không có gì bị xóa.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Đã xóa các clip đã từ chối: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>{count} mẫu giọng nói sẽ bị mất: nhân vật của các mẫu này sẽ được nhận diện bằng những mẫu còn lại.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>{count} mẫu giọng nói cũng sẽ bị mất: nhân vật của các mẫu này sẽ được nhận diện bằng những mẫu còn lại.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>Thư viện đã ở trong thư mục đó rồi.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>Cấu hình “{name}” đã như vậy rồi.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>Trình ghép câu đang làm việc rồi. Hãy chờ nó kết thúc, hoặc dừng nó lại.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Hãy mở dự án trước đã: các câu được ghép bằng giọng nói của dự án đang mở.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Chưa có từ nào của {name} để ghép câu. Trình ghép câu dùng những từ mà Clipper nhận ra là của nhân vật này, nên trước hết hãy thêm mẫu giọng trong Giọng nói.</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>Mô hình không viết được định nghĩa của {name}. Hãy yêu cầu tôi lần nữa, hoặc tự viết trong trang Danh mục.</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>Có {count} clip, mà một thẻ chỉ chứa được {max}. Chúng là của {names}. Hãy cho tôi biết nhân vật nào, một danh mục hoặc vài từ.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Hãy viết đường dẫn đầy đủ của thư mục.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} lượt tra cứu</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Tôi đã tra cứu {count} lần mà chưa xong. Tôi có nên tiếp tục không?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Tôi có thể trả lời bằng những gì đã xem đến giờ, hoặc tra cứu thêm {more} lần. Có thể thay đổi giới hạn này trong Mô hình.</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Tôi có thể trả lời bằng những gì đã xem đến giờ, hoặc tiếp tục không giới hạn: “Dừng” sẽ kết thúc việc này.</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Trả lời từ những gì đã xem</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Tôi có thể trả lời bằng những gì đã đọc đến giờ, hoặc tra cứu thêm {more} lần. Có thể thay đổi giới hạn này trong Mô hình.</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Tôi có thể trả lời bằng những gì đã đọc đến giờ, hoặc tiếp tục không giới hạn: “Dừng” sẽ kết thúc việc này.</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Trả lời từ những gì đã đọc</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Đang xem bên trong Clipper</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Mã nguồn</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>Tệp</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>phiên bản, bộ máy, mô hình và card đồ họa</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} dòng</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Từ mã nguồn của Clipper {version}, phiên bản bạn đã cài đặt</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Mở trên GitHub, dòng {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>Internet đang tắt, nên không có gì rời khỏi máy tính của bạn, và tôi sẽ không trả lời điều đó theo trí nhớ. Bạn có thể đổi quyền Internet trong menu bên dưới.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Tôi có thể tìm trong các wiki mà Clipper được phép đọc, trong đó có Wikipedia.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Tôi sẽ tìm trong các wiki. Chỉ có từ khóa tìm kiếm và tên trang được gửi đi; không có gì từ các dự án của bạn, ngoại trừ những gì bạn tự viết.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Tôi đã đọc một số trang, nhưng mô hình không viết được câu trả lời. Bạn có thể hỏi lại.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>Tôi không giúp được việc đó. Trên Internet, tôi chỉ tìm thông tin về các series, phim, trò chơi và kênh mà bạn làm việc cùng, và về Clipper.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>Tôi không tìm thấy điều này trong các trang đã đọc: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Tôi không tìm thấy trang nào nói về điều đó, và tôi sẽ không trả lời theo trí nhớ.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Tôi đã bỏ ra {count} điều mà tôi không kiểm tra được trên trang của chúng.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>Trong dự án của bạn, {first} và {last} là hai nhân vật khác nhau. Vì cùng một giọng nói, Clipper sẽ phân vân giữa hai nhân vật này nhiều hơn: hãy thêm mẫu cho từng nhân vật và xem lại các clip nghi vấn của họ.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Không có gì được gửi đi. Tôi sẽ không trả lời điều đó theo trí nhớ.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Mô hình đọc toàn bộ từng trang, và mỗi thông tin đưa ra cho bạn sẽ kèm theo trang của nó. Clipper kiểm tra từng yêu cầu: chỉ những trang web có quy định cho phép chương trình đọc.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>câu trả lời từ những gì đã đọc</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Không có trong các wiki mà tôi đọc được. Tôi có nên xem ở các trang khác không?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>Chỉ có địa chỉ của từng trang được đọc sẽ rời khỏi máy tính của bạn, kèm tên của Clipper. Không có gì từ các dự án của bạn, ngoại trừ những gì bạn tự viết.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Không, bỏ qua</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>Đang xem trang của Clipper trên GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>Đã xem trang của Clipper trên GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Tôi có nên xem trang của Clipper trên GitHub không?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>Chỉ có yêu cầu xem các bản phát hành và các sự cố đã đăng của Clipper sẽ rời khỏi máy tính của bạn, kèm tên của Clipper. Không có từ nào của bạn.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Trợ lý chỉ đọc các bản phát hành của Clipper và những sự cố mọi người đã đăng ở đó. Không có từ nào của bạn được gửi đi.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Xem</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Không xem</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Tôi có thể xem trang của Clipper trên GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Tôi sẽ xem trang của Clipper trên GitHub. Chỉ có yêu cầu xem các bản phát hành và các sự cố đã đăng được gửi đi, không có từ nào của bạn.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub hiện không phản hồi: GitHub chỉ nhận vài yêu cầu mỗi giờ từ mỗi kết nối.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Không có trên trang của Clipper trên GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>Tôi không tìm thấy điều này trên trang của Clipper trên GitHub: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>Trang của Clipper trên GitHub không nói về điều đó.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Tên sẽ là</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>Sao chép</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Không sao chép</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Chiếm</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Đích</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Định dạng</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>Từ</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>Đến</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Chuyển</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Hiện có ở đó</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Tôi đã kiểm tra</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Chỉ đổi thư mục</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>Các clip và các bản xuất</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>Các bản xuất</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>còn trống {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>có thể ghi vào thư mục đó</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>không có dự án nào ở đó trùng tên với dự án của bạn</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>“{name}”, bản sao khác của tệp, được giữ lại · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Các câu ghép có dùng mảnh của chúng cũng sẽ mất: tối đa {count}.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>Phần tìm kiếm không biết tên dự án của bạn. Nếu đúng là nó, chỉ cần trả lời “{project}”.</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Hãy nghe trước khi gửi. Con số là điểm mô hình chấm cho câu này.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Câu này không đạt điểm tối thiểu, nhưng là câu tốt nhất tạo được.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Tôi chưa tìm những tên này trong dự án của bạn vì bạn chưa viết chúng: {names}. Hãy viết ra nếu bạn muốn tôi tìm cả chúng.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Ở câu trả lời này tôi không tìm trên internet. Hãy yêu cầu trong một tin nhắn riêng và tôi sẽ tìm.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Những clip bạn đã xóa trước đây có thể xuất hiện lại.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Bạn đã dừng: không còn lại kết quả nào.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Câu này vào Thư viện ở dạng nghi vấn và không có danh mục, giống như khi gửi từ Trình ghép câu.</value></data>
 </root>

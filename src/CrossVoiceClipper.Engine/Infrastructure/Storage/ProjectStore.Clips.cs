@@ -316,7 +316,7 @@ internal static partial class ProjectStore
 
     /// <summary>Stores a file's extraction: its pending clips are replaced and its published and rejected ones kept
     /// (D108, D112 point 9); a new clip that overlaps a kept one by more than half is not stored, so a rejected clip
-    /// never comes back. <paramref name="writeMaster"/> puts the master of
+    /// never comes back, nor one deleted by hand (D302). <paramref name="writeMaster"/> puts the master of
     /// each clip that is stored in place just before its row, so a kept clip's master is never written over
     /// (review 1). Returns the clips stored and the pending ones replaced. D226: a re-extraction for one character
     /// passes <paramref name="replaces"/>, the clips it replaces (its automatic clips); every other clip is kept.</summary>
@@ -349,8 +349,11 @@ internal static partial class ProjectStore
                     dropped.Add(e.Id);
                 }
             }
+            // M9.5: nor does one deleted by hand, whose moment is all that is left of it. A longer phrase that only has it inside is another one.
+            var deleted = DeletedIn(connection, transaction, item);
             foreach (var clip in clips)
             {
+                if (deleted.Any(d => Math.Min(d.End, clip.EndMs) - Math.Max(d.Start, clip.StartMs) > 0.5 * clip.DurationMs)) continue;
                 if (kept.Any(p => p.Id == clip.Id || Overlap(p, clip) > 0.5 * Math.Min(p.DurationMs, clip.DurationMs))) continue;
                 if (inserted.Any(c => c.Id == clip.Id)) continue;
                 writeMaster(clip);

@@ -125,6 +125,14 @@ public sealed partial class ClipperEngine
         AssistantVerbs.Change => DecideClips(facts, command, "Change", null),
         AssistantVerbs.Reject => DecideClips(facts, command, "Reject", null),
         AssistantVerbs.Recover => DecideClips(facts, command, "Recover", ClipState.Rejected),
+        AssistantVerbs.ClipsDelete => DeleteTheClips(facts, command),
+        AssistantVerbs.ProjectCopy => DuplicateTheProject(facts, command),
+        AssistantVerbs.CategoryDefine => DefineTheCategory(facts, command),
+        AssistantVerbs.ProfileCreate => CreateTheProfile(command),
+        AssistantVerbs.ProfileChange => ChangeTheProfile(command),
+        AssistantVerbs.ProfileDelete => DeleteTheProfile(command),
+        AssistantVerbs.LibraryFolder => ChangeTheLibrary(facts, command),
+        AssistantVerbs.PhraseCompose => ComposeThePhrases(facts, command),
         AssistantVerbs.Speaker => Speaker(facts, command),
         AssistantVerbs.FileSpeaker => FileSpeaker(facts, command),
         AssistantVerbs.Export => ExportClips(facts, command),
@@ -524,10 +532,13 @@ public sealed partial class ClipperEngine
     /// <summary>The clips a selection means: the one open, or a state with its filters.</summary>
     List<PickedClip> PickClips(AssistantFacts facts, AssistantCommand command)
     {
-        var set = command["set"]!;
+        var set = command["set"];
         lock (_sync)
         {
             var folder = ProjectFolder(facts.ProjectId!.Value);
+            // M9.6: the ones a query found.
+            if (command.Ids is { } ids)
+                return [.. ProjectStore.ReadClips(folder).Select(c => new PickedClip(c.Id, c, null)).Concat(ProjectStore.ReadComposed(folder).Select(c => new PickedClip(c.Id, null, c))).Where(c => ids.Contains(c.Id))];
             if (set == AssistantLanguage.ClipSets[0])
                 return [facts.ClipId is { } open && PickClip(folder, open) is { } clip ? clip : throw Refuse("NoClipOpen")];
             Guid? voice = command["voice"] is null ? null : VoiceIn(facts, command).Id;
@@ -542,13 +553,13 @@ public sealed partial class ClipperEngine
 
     /// <summary>«Aprobar», «Rechazar», «Recuperar» or a change of character or category, for the clips on the card: each through the Library's own
     /// save, so the same rules hold and each can be taken back alone.</summary>
-    AssistantAction DecideClips(AssistantFacts facts, AssistantCommand command, string what, ClipState? needs)
+    /// <param name="before">M9.5 (252 C): it is said first why the clips go this way, for some that were asked to be deleted and are not rejected yet.</param>
+    AssistantAction DecideClips(AssistantFacts facts, AssistantCommand command, string what, ClipState? needs, AssistantTextDto? before = null)
     {
         var project = facts.ProjectId!.Value;
         var picked = PickClips(facts, command);
-        var single = command["set"] == AssistantLanguage.ClipSets[0];
-        var place = new AssistantPlaceDto(AssistantPages.Library, project, StateOf(command["set"]), command["voice"] is null ? null : VoiceIn(facts, command).Id,
-            command["category"] is null ? null : CategoryIn(facts, command).Id, command["saying"]);
+        var single = command.Ids is null ? command["set"] == AssistantLanguage.ClipSets[0] : picked.Count == 1;
+        var place = PlaceOfClips(facts, command);
         if (single && picked[0].State is var state && (needs is { } wanted ? state != wanted : what == "Reject" ? state == ClipState.Rejected : what == "Change" && state == ClipState.Rejected))
             throw Refuse(state switch { ClipState.Published => "Already.Published", ClipState.Rejected => "Already.Rejected", _ => "NotRejected" });
         picked = [.. picked.Where(c => needs is { } n ? c.State == n : c.State != ClipState.Rejected)];
@@ -569,13 +580,12 @@ public sealed partial class ClipperEngine
             picked = ready;
         }
         if (picked.Count == 0) throw new AssistantRefusal(without > 0 ? Tx(single ? "Assistant.Refuse.ClipIncomplete" : "Assistant.Refuse.ClipsIncomplete") : Tx("Assistant.Refuse.NoClips"), without > 0 ? place : null);
-        if (picked.Count > AssistantClipsMax) throw new AssistantRefusal(Tx("Assistant.Refuse.TooManyClips", ("count", NumberOf(picked.Count)), ("max", NumberOf(AssistantClipsMax))), place);
-        // Clips are translated into the interface's language (D32).
-        // I4: a clip's translation is in the interface's language, whichever it is.
-        var language = ScreenLanguageNow();
-        var rows = picked.Select(c => new AssistantClipDto(c.Id, c.Text, c.Real is { } r ? r.TranslationLanguage == language ? r.Translation : null : c.Composed!.TranslationLanguage == language ? c.Composed.Translation : null,
-            c.Real?.DurationMs ?? c.Composed!.DurationMs, c.VoiceId is { } v && voices.TryGetValue(v, out var who) ? who.Name : null, c.CategoryId is { } k && active.TryGetValue(k, out var in_) ? in_.Name : null)).ToList();
+        // M9.6: a card of clips that a query found holds more, when nothing has to be written again for each.
+        var most = command.Ids is not null && what is ("Reject" or "Recover") ? AssistantManyClipsMax : AssistantClipsMax;
+        if (picked.Count > most) throw TooMany(facts, picked, most, place);
+        var rows = RowsOf(facts, picked);
         var details = new List<AssistantTextDto>();
+        if (before is not null) details.Add(before);
         if (newVoice is not null) details.Add(Tx("Assistant.Do.Clips.ToVoice", ("name", TextOf(newVoice.Name))));
         if (newCategory is not null) details.Add(Tx("Assistant.Do.Clips.ToCategory", ("name", CodeOf(newCategory.Name))));
         if (what == "Change") details.Add(Tx("Assistant.Do.Clips.Approves"));
@@ -585,7 +595,9 @@ public sealed partial class ClipperEngine
         details.Add(CanUndo);
         return new AssistantAction
         {
-            Verb = command.Verb, Title = Tn($"Assistant.Do.{what}.Title", picked.Count), Details = details, Button = Button(what), Done = Tn($"Assistant.Do.{what}.Done", picked.Count), Clips = rows,
+            // What it is really about, when it is not what was ordered: a deletion that rejects first, or only some of the clips found.
+            Verb = command.Verb, Written = before is not null || command.Ids is not null && what != "Change" ? Counted(what.ToLowerInvariant(), picked.Count) : "",
+            Title = Tn($"Assistant.Do.{what}.Title", picked.Count), Details = details, Button = Button(what), Done = Tn($"Assistant.Do.{what}.Done", picked.Count), Clips = rows,
             Look = () => { lock (_sync) { var folder = ProjectFolder(project); return string.Join('|', picked.Select(c => PickClip(folder, c.Id)?.Look ?? "gone")); } },
             Do = async (marked, cancellation) =>
             {
@@ -1045,16 +1057,23 @@ public sealed partial class ClipperEngine
         var row = TemplateNow(template.Id)!;
         if (row.Categories.Any(c => CategoryNames.Same(c.Name, name))) throw new ClipperException(ErrorCodes.CategoryNameTaken, name, ClipperException.Arg("name", name));
         var values = new (string, AssistantValueDto)[] { ("name", CodeOf(name)), ("template", TextOf(template.Name)) };
-        return new AssistantAction
+        // M9.5: with no suggestion that fits, the texts written for it.
+        var made = suggestion is null ? command.Made?.Category : null;
+        var language = ScreenLanguageNow();
+        AssistantAction? action = null;
+        return action = new AssistantAction
         {
             Verb = AssistantVerbs.TemplateAddCategory, Title = Tx("Assistant.Do.CategoryAdd.Title", values),
-            Details = [Tx(suggestion is null ? "Assistant.Do.CategoryAdd.Empty" : "Assistant.Do.CategoryAdd.Suggestion"), Reaches(ProjectsWith(template.Id)), CanUndo], Button = Button("Add"),
+            Details = [Tx(suggestion is not null ? "Assistant.Do.CategoryAdd.Suggestion" : made is null ? "Assistant.Do.CategoryAdd.Empty" : "Assistant.Do.CategoryAdd.Written"), Reaches(ProjectsWith(template.Id)), CanUndo],
+            // A text the model wrote is read before it is saved.
+            Words = made is null ? null : new AssistantWordsDto(ShownText(made)!), WordsOf = WordsKey(template.Id, name), CanGoAlone = made is null, Button = Button("Add"),
             Done = Tx("Assistant.Do.CategoryAdd.Done", values), Link = GoTo(new AssistantPlaceDto(AssistantPages.Categories)),
             Look = () => OnOff(TemplateNow(template.Id)?.Categories.Any(c => CategoryNames.Same(c.Name, name)) ?? throw new ClipperException(ErrorCodes.TemplateNotFound, template.Id)),
             Do = (_, _) =>
             {
                 var id = AddCategory(template.Id, new CategoryAddRequest(name, null)).CategoryId;
                 if (suggestion is not null) ApplySuggestion(template.Id, id, suggestion.Id);
+                else if (made is not null) ReplaceCategory(template.Id, id, c => c with { Kind = made.Kind, SoundGroups = made.SoundGroups, Texts = Corrected(made, action!.Typed, language) });
                 string? Now() => TemplateNow(template.Id)?.Categories.FirstOrDefault(c => c.Id == id) is { } category ? ContentJson.Write([category]) : null;
                 var after = Now();
                 // Taken back, it would leave every project of the template: not once a clip has it.
@@ -1229,6 +1248,7 @@ public sealed partial class ClipperEngine
             [
                 Tx("Assistant.Do.SourceDelete.Holds", ("files", CountOf("Assistant.Unit.Files", files)), ("phrases", CountOf("Assistant.Unit.Phrases", impact.Phrases)),
                     ("clips", CountOf("Assistant.Unit.Clips", impact.Clips)), ("published", CountOf("Assistant.Unit.Published", impact.Published))),
+                .. impact.Samples > 0 ? new[] { Tn("Assistant.Do.FilesRemove.Samples", impact.Samples) } : [],
                 Tx("Assistant.Do.SourceDelete.Lost"),
             ],
             Button = Button("DeleteSource"), Done = Tx("Assistant.Do.SourceDelete.Done", value), Look = () => Now() is var now ? $"{now.Files} {now.Impact}" : "",

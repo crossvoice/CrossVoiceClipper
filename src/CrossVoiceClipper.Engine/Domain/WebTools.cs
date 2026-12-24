@@ -11,9 +11,10 @@ internal sealed record WebCategory(string Name, string Definition);
 /// <summary>How the model ended a template's searches: a template with the pages it comes from, or nothing, with its reason.
 /// <see cref="Ask"/>: neither my message nor the conversation says which game it is, so it asks me (D297).
 /// <see cref="Where"/>: with nothing, the address the model gives of a page or wiki with the lines that its tools cannot read, for me to open and paste (D283);
-/// <see cref="Search"/>, a few words for my own search in my browser. <see cref="Answer"/>: a question's answer, from what it read, with its <see cref="Pages"/> (236 B).</summary>
+/// <see cref="Search"/>, a few words for my own search in my browser. <see cref="Answer"/>: a question's answer, from what it read, with its <see cref="Pages"/> (236 B).
+/// <see cref="Facts"/>, <see cref="Missing"/> and <see cref="Other"/>: the answer to a question about a series or about Clipper on GitHub (<see cref="WebFacts"/>, M9.2).</summary>
 internal sealed record WebResult(string? Name, IReadOnlyList<WebCategory> Categories, IReadOnlyList<string> Pages, string? Nothing, string? Where = null, string? Answer = null,
-    string? Search = null, string? Ask = null);
+    string? Search = null, string? Ask = null, IReadOnlyList<WebFact>? Facts = null, IReadOnlyList<string>? Missing = null, bool Other = false);
 
 /// <summary>M6.2 (D274; Technical Architecture §40): the model searches and reads the wikis by itself, with two tools, and writes the template from the situations it read, as
 /// set B measured it (reports/M6.2-TOOLS-20261222.md). Its instructions are the trial's, written on set A and kept by their hash before set B was read, with D283's and D297's
@@ -95,7 +96,7 @@ internal static partial class WebTools
     public static string System(IReadOnlyList<WikiSite> sites, bool anyWiki) =>
         SystemText.Replace("WIKIS", string.Join('\n', sites.Select(s => $"- {s.Id}: {s.Name}: {s.About}")) + (anyWiki ? "\n" + AnyWiki : ""), StringComparison.Ordinal);
 
-    static JsonObject Function(string name, string description, JsonObject properties, params string[] required) => new()
+    internal static JsonObject Function(string name, string description, JsonObject properties, params string[] required) => new()
     {
         ["type"] = "function",
         ["function"] = new JsonObject
@@ -162,14 +163,9 @@ internal static partial class WebTools
     /// <summary>The model's answer, when it is the JSON asked for: a template with at least one category, or nothing with its reason.</summary>
     public static WebResult? ReadResult(string content)
     {
-        var text = ThinkBlock().Replace(content ?? "", "").Trim();
-        text = Fence().Replace(text, "").Trim();
-        var start = text.IndexOf('{');
-        var end = text.LastIndexOf('}');
-        if (start < 0 || end <= start) return null;
+        if (Json(content) is not { } json) return null;
         try
         {
-            if (JsonNode.Parse(text[start..(end + 1)]) is not JsonObject json) return null;
             var pages = json["pages"] is JsonArray named ? named.Select(p => p is JsonValue v && v.TryGetValue<string>(out var s) ? s.Trim() : "").Where(s => s.Length > 0).ToList() : [];
             if (json["answer"] is JsonValue said && said.TryGetValue<string>(out var answer) && answer.Trim().Length > 0)
                 return new WebResult(null, [], pages, null, Answer: answer.Trim());
@@ -188,6 +184,18 @@ internal static partial class WebTools
         }
         catch (JsonException) { return null; }
         catch (InvalidOperationException) { return null; }
+    }
+
+    /// <summary>The JSON object of an answer, without the thinking or the fence around it; null when there is none.</summary>
+    internal static JsonObject? Json(string? content)
+    {
+        var text = ThinkBlock().Replace(content ?? "", "").Trim();
+        text = Fence().Replace(text, "").Trim();
+        var start = text.IndexOf('{');
+        var end = text.LastIndexOf('}');
+        if (start < 0 || end <= start) return null;
+        try { return JsonNode.Parse(text[start..(end + 1)]) as JsonObject; }
+        catch (JsonException) { return null; }
     }
 
     [GeneratedRegex(@"<think>.*?</think>", RegexOptions.Singleline)]

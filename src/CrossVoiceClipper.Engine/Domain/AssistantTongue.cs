@@ -130,30 +130,35 @@ internal static partial class AssistantTongue
     public static string? Of(string message, string? screen = null)
     {
         // What goes in quotes is a name or somebody's words.
-        var own = Quoted().Replace(message, " ");
-        if (Script(own, screen) is { } scripted) return scripted;
-        var said = AssistantLanguage.Key(own).Split(' ');
+        var plain = Quoted().Replace(message, " ");
+        if (Script(plain, screen) is { } scripted) return scripted;
+        var said = AssistantLanguage.Key(plain).Split(' ');
         var (spanish, english) = (0, 0);
         foreach (var word in said)
             if (Spanish.Contains(word)) spanish++;
             else if (English.Contains(word)) english++;
         // Spanish's own marks count against another language; its accents, which Portuguese, French and others write too, only against English.
-        var marks = own.AsSpan().IndexOfAny("¿¡ñÑ") >= 0 ? 2 : 0;
-        var accents = marks == 0 && own.AsSpan().IndexOfAny("áéíóúÁÉÍÓÚ") >= 0 ? 2 : 0;
+        var marks = plain.AsSpan().IndexOfAny("¿¡ñÑ") >= 0 ? 2 : 0;
+        var accents = marks == 0 && plain.AsSpan().IndexOfAny("áéíóúÁÉÍÓÚ") >= 0 ? 2 : 0;
         var before = spanish + marks + accents == english ? null : spanish + marks + accents > english ? Languages.Spanish : Languages.English;
         spanish += marks;
         // Another Latin-script language: its words and its letters, only when it says more than Spanish and English.
         var screens = Screens.Value;
         var scores = Others.ToDictionary(p => p.Key, p => said.Count(w => p.Value.Contains(w) || screens[p.Key].Contains(w)));
         foreach (var (letters, languages) in Letters)
-            if (own.AsSpan().IndexOfAny(letters) >= 0)
+            if (plain.AsSpan().IndexOfAny(letters) >= 0)
                 foreach (var language in languages) scores[language] += 3;
         var best = scores.Max(p => p.Value);
         // I4: words that tie with Spanish's or English's leave it to the interface's language when it is one of the tied (the audit, §7.1).
         if (best == Math.Max(spanish, english) && best > 0 && Pair(screen) is { } shown && scores.GetValueOrDefault(shown) == best) return screen;
         if (best <= Math.Max(spanish, english)) return before;
         var tied = scores.Where(p => p.Value == best).Select(p => p.Key).ToList();
-        return Pick(tied, screen);
+        // A word that only Spanish's screens write («muestras») is Spanish's too: without its accents, a line that shares the rest with Portuguese was read as Portuguese.
+        var names = Infrastructure.Guide.ScreenNames.Current;
+        bool Writes(string code, string word) => Others[code].Contains(word) || (code == "pt" ? new[] { "pt-BR", "pt-PT" } : [code]).Any(l => names.Vocabulary(l).Contains(word));
+        var own = said.Count(w => w.Length > 1 && !Spanish.Contains(w) && names.Vocabulary(Languages.Spanish).Contains(w) && !names.Vocabulary(Languages.English).Contains(w) && !tied.Any(t => Writes(t, w)));
+        // Such a word alone may be a name («odeber zdroj Temporada 3» is Czech).
+        return spanish > 0 && spanish + own >= best ? Languages.Spanish : Pick(tied, screen);
     }
 
     /// <summary>The key of <see cref="Others"/> an interface's language has: «pt» for either Portuguese; null for Spanish, English and a non-Latin script.</summary>

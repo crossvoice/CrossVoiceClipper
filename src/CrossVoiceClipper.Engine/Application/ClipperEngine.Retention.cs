@@ -32,7 +32,7 @@ public sealed partial class ClipperEngine
             {
                 // Review of S9: a removal that failed after moving its copies aside left rows that still name them; those
                 // copies go back first, and only what nothing names is recycled.
-                if (ReturnReferencedCopies(folder, path)) continue;
+                if (Path.GetFileName(path).StartsWith(ClipsAside, StringComparison.Ordinal) ? ReturnClips(folder, path) : ReturnReferencedCopies(folder, path)) continue;
                 RecycleAside(path);
                 aside++;
             }

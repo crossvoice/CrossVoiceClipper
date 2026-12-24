@@ -180,6 +180,14 @@ data folder of its own. It takes `--es` or `--en`:
 $env:CROSSVOICE_CLIPPER_DATA = ".local\m8\render-data"; tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\m8\ui --m8
 ```
 
+Slice M9 adds `--m9` (`M9Render.cs`, D300 to D304), in Spanish and English: the answers about Clipper with its files and about a series with each fact's page, the limit reached in both places, the cards of the new
+actions (duplicating a project, a category's texts in their boxes, an export profile, the Library's folder, the Compositor's lines, deleting rejected clips and files with their voice samples), and the Library with «Borrar» beside «Recuperar» and
+the bar of the «Rechazados» filter. Run `UiRender.dll`, with a data folder of its own:
+
+```powershell
+$env:CROSSVOICE_CLIPPER_DATA = ".local\m9\render-data"; dotnet tools\ui-render\bin\Debug\net10.0-windows\UiRender.dll .local\m9\ui --m9
+```
+
 The vertical-window audit adds `--narrow` (`NarrowRender.cs`), in Spanish and English: every main page and project tab (S4's sources and voices,
 S5's extraction running, M4's Library) and the assistant open over the Library, laid out from 1600 down to 500 in steps of 10. For each page it
 writes in `narrow.md` the narrowest window in which nothing more is cut than at 1600 (an element laid out narrower than it needs, which WPF clips),

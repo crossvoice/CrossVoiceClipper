@@ -2968,7 +2968,6 @@
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>วางข้อความของหน้าในช่อง (Ctrl + V) แล้วบอกว่าคุณต้องการอะไร</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>กำลังค้นหาในวิกิ</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>ค้นหาในวิกิแล้ว</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} จาก {most} คำขอ</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>โมเดลอ่านแต่ละหน้าทั้งหน้าและเลือกสถานการณ์เอง Clipper ตรวจสอบทุกคำขอ: เฉพาะเว็บไซต์ที่กฎอนุญาตให้โปรแกรมอ่านได้</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>การค้นหา</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>หน้า</value></data>
@@ -3052,21 +3051,20 @@
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>เว็บ</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>กำลังค้นหาในอินเทอร์เน็ต</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>ค้นหาในอินเทอร์เน็ตแล้ว</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} คำขอ</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>ไม่มีในวิกิที่ฉันอ่านได้ ให้ฉันค้นหาในคู่มือของ Steam และหน้าอื่นๆ ไหม?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>มีเพียงคำค้นหาที่ส่งไปยัง Steam และที่อยู่ของแต่ละหน้าที่อ่านเท่านั้นที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ ยกเว้นสิ่งที่คุณเขียนเอง</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>ไม่ ฉันจะวางข้อความเอง</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>ค้นหาในหน้าอื่น</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>ฉันส่งไปแล้ว {count} คำขอแต่ยังไม่เสร็จ ให้ฉันทำต่อไหม?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>จากที่อ่านมาจนถึงตอนนี้ ฉันเขียนฉบับร่างได้ ถ้าทำต่อ ฉันจะส่งเพิ่มอีกไม่เกิน {more} คำขอ เปลี่ยนขีดจำกัดนี้ได้ในหน้าโมเดล</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>ฉันค้นดูไปแล้ว {count} ครั้งแต่ยังไม่เสร็จ ให้ฉันทำต่อไหม?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>จากที่อ่านมาจนถึงตอนนี้ ฉันเขียนฉบับร่างได้ ถ้าทำต่อ ฉันจะค้นดูเพิ่มอีกไม่เกิน {more} ครั้ง เปลี่ยนขีดจำกัดนี้ได้ในหน้าโมเดล</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>จากที่อ่านมาจนถึงตอนนี้ ฉันเขียนฉบับร่างได้ ถ้าทำต่อ จะไม่มีขีดจำกัดแล้ว: กด “หยุด” เพื่อสิ้นสุด</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>เขียนจากที่อ่านแล้ว</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>ทำต่ออีก {more} คำขอ</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>ทำต่อแบบไม่จำกัด</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>ค้นหาในเบราว์เซอร์</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>จาก</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>คำขอไปยังอินเทอร์เน็ต</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>จำนวนคำขอสูงสุดที่ผู้ช่วยส่งไปยังอินเทอร์เน็ตสำหรับหนึ่งเทมเพลตหรือหนึ่งคำถาม ก่อนจะถามคุณว่าจะให้ทำต่อไหม อย่างน้อย 30</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>การค้นดูของผู้ช่วย</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>จำนวนครั้งสูงสุดที่ผู้ช่วยค้นดู ก่อนจะถามคุณว่าจะให้ทำต่อไหม ใช้กับทั้งโปรเจกต์ของคุณและอินเทอร์เน็ต โดยนับแยกกัน</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>ไม่จำกัด</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>เมื่อถึงขีดจำกัด จะถามว่าจะให้ทำต่อไหม</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>หยุดเมื่อกด “หยุด” หรือเมื่อไม่พบอะไรใหม่</value></data>
@@ -3121,4 +3119,172 @@
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>ต้องการนำทั้งโฟลเดอร์ “{name}” ออกหรือไม่</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>ไฟล์ทั้งหมดในโฟลเดอร์นี้ ({files}) จะถูกนำออกจากโปรเจกต์ พร้อมประโยค ({phrases}) และคลิป ({clips} เผยแพร่แล้ว: {published}) ของไฟล์เหล่านั้น การดำเนินการนี้ย้อนกลับไม่ได้</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>ประโยค ({phrases}) และคลิป ({clips} เผยแพร่แล้ว: {published}) ของแหล่งที่มานี้จะถูกลบด้วย การดำเนินการนี้ย้อนกลับไม่ได้</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>ทำสำเนา</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>ลบโปรไฟล์</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>ย้าย</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>ประกอบประโยค</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>ส่งเข้าคลัง</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>ส่ง {count} ประโยคเข้าคลัง</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>ลบ</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>ลบ {count} คลิป</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} โปรเจกต์</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>ฉันไม่ได้เตรียมอะไรไว้ บอกฉันว่าคุณต้องการให้ทำอะไร แล้วฉันจะใส่ไว้ในการ์ดให้คุณยืนยัน</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>ไม่มีหมวดหมู่ใดที่มากับ Clipper ตรงพอดี ฉันจึงเขียนขึ้นมาหนึ่งหมวดหมู่ คุณแก้ไขได้ที่นี่ก่อนเพิ่ม</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>เปลี่ยนคำจำกัดความของ {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>เขียนคำจำกัดความของ {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>ในเทมเพลต “{template}” คุณแก้ไขได้ที่นี่ก่อนบันทึก</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>คลิปที่เผยแพร่แล้วจะยังเหมือนเดิม ส่วนคลิปไม่แน่ใจจัดหมวดหมู่ใหม่ได้</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>บันทึกคำจำกัดความของ {name} ใน “{template}” แล้ว</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>สิ่งที่รวม</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>ตัวอย่าง บรรทัดละหนึ่งรายการ</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>สิ่งที่ไม่รวม</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>ข้อความในตอนนี้</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>เขียนสิ่งที่รวมในหมวดหมู่นี้: หากไม่มี จะไม่มีการค้นหาหมวดหมู่นี้</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>ทำสำเนา “{name}”</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} พร้อมไฟล์ เทมเพลตและการตั้งค่า และ {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} พร้อมไฟล์ เทมเพลตและการตั้งค่า {voices} และ {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size} โดยมีพื้นที่ว่าง {free}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>โปรเจกต์ที่คุณมีอยู่ตอนนี้จะไม่เปลี่ยน</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>ทำสำเนา “{name}” เป็น “{copy}” แล้ว</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>โฟลเดอร์เสียง</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · ไม่สูญเสียคุณภาพ · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>ไฟล์สำหรับ CrossVoice Overlay ของตัวละครเดียว</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>สร้างโปรไฟล์การส่งออก “{name}”</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>สร้างโปรไฟล์การส่งออก “{name}” แล้ว</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>เปลี่ยนโปรไฟล์การส่งออก “{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>เปลี่ยนโปรไฟล์การส่งออก “{to}” แล้ว</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>ลบโปรไฟล์การส่งออก “{name}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>สิ่งที่คุณส่งออกด้วยโปรไฟล์นี้ไปแล้วจะยังอยู่ที่เดิม</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>ลบโปรไฟล์การส่งออก “{name}” แล้ว</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>ย้ายคลัง</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>ใช้โฟลเดอร์อื่นเป็นคลัง</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>คลังจะถูกคัดลอกและตรวจสอบก่อน จากนั้นจึงนำออกจากโฟลเดอร์ปัจจุบัน หากต้องการกลับไปที่เดิม ต้องย้ายอีกครั้ง</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>โฟลเดอร์ใหม่อยู่ในไดรฟ์เดียวกัน คลังจึงย้ายได้โดยไม่ต้องคัดลอก หากต้องการกลับไปที่เดิม ต้องย้ายอีกครั้ง</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>โปรเจกต์ที่คุณมีอยู่ตอนนี้จะยังอยู่ที่เดิม และจะไม่แสดงจนกว่าคุณจะกลับไปใช้โฟลเดอร์ของโปรเจกต์เหล่านั้น</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>ตอนนี้คลังอยู่ใน {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>ตอนนี้คลังคือโฟลเดอร์ {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>ประกอบประโยคของ {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>ตัวประกอบประโยคเป็นผู้ทำงานนี้ จะไม่มีอะไรเข้าคลังจนกว่าคุณจะเลือกประโยคที่ต้องการ</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>ประกอบประโยคของ {name} แล้ว</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>ไม่ได้ประโยคที่ดีของ {name} เลย ลองขออย่างอื่น</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>ไม่ได้ประโยคที่ดีของ {name} เพิ่มอีก</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} ประโยคของ {name} ประกอบจากคำที่ตัวละครพูดเอง</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>ไม่มีประโยคใดถึงคะแนนขั้นต่ำ เหล่านี้คือประโยคที่ดีที่สุด</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>ฟังประโยคเหล่านี้ แล้วทำเครื่องหมายไว้เฉพาะประโยคที่ดี ตัวเลขคือคะแนนที่โมเดลให้แต่ละประโยค</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>ประโยคจะเข้าคลังเป็นคลิปไม่แน่ใจและไม่มีหมวดหมู่ เหมือนที่ส่งจากตัวประกอบประโยค</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>ส่ง {count} ประโยคของ {name} เข้าคลังแล้ว</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>เพิ่มอีก</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} ชิ้น</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>กำลังเริ่ม…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} จาก {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>รอบ {round} จาก {rounds} · ที่ดี: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>ลบ {count} คลิปที่ปฏิเสธแล้ว</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>อีก {count} คลิปไม่ได้รวมไว้เพราะไม่ได้ถูกปฏิเสธ: ต้องปฏิเสธคลิปก่อน</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>ลบได้เฉพาะสิ่งที่ปฏิเสธแล้วเท่านั้น ปฏิเสธคลิปเหล่านี้ที่นี่ แล้วค่อยขอให้ฉันลบ</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} คลิปส่งออกไปแล้ว: ไฟล์ของคลิปเหล่านี้จะยังอยู่ในโฟลเดอร์ส่งออกจนกว่าคุณจะส่งออกครั้งถัดไป</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>เสียงของคลิป ({size}) จะย้ายไปถังรีไซเคิล</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>เสียงของคลิป ({size}) จะย้ายไปถังขยะ</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>เสียงของคลิป ({size}) ใหญ่เกินกว่าที่ถังรีไซเคิลจะรับได้: จะถูกลบอย่างถาวร</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>เสียงของคลิป ({size}) ย้ายไปถังขยะไม่ได้: จะถูกลบอย่างถาวร</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>การแยกคลิปจะไม่นำสิ่งที่ลบไปแล้วกลับมา</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>ลบ {count} คลิปแล้ว</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>คลิปที่ปฏิเสธแล้วจะไม่ถูกส่งออก และการแยกคลิปจะไม่นำกลับมาอีก คลิปเหล่านี้ใช้พื้นที่ {size}</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>ลบ {count} คลิปที่ปฏิเสธแล้ว</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>ลบ</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>ลบคลิปที่ปฏิเสธแล้วนี้</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>ต้องการลบ {count} คลิปหรือไม่</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>เสียงจะย้ายไปถังรีไซเคิล และการแยกคลิปจะไม่นำกลับมาอีก</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>เสียงจะย้ายไปถังขยะ และการแยกคลิปจะไม่นำกลับมาอีก</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>เสียง ({size}) ใหญ่เกินกว่าที่ถังรีไซเคิลจะรับได้: จะถูกลบอย่างถาวร และการแยกคลิปจะไม่นำกลับมาอีก</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>เสียง ({size}) ย้ายไปถังขยะไม่ได้: จะถูกลบอย่างถาวร และการแยกคลิปจะไม่นำกลับมาอีก</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Clipper เลิกทำการลบนี้ไม่ได้ หากลังเล ให้เก็บคลิปไว้ใน “ปฏิเสธแล้ว”: กู้คืนได้จากที่นั่น</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>กำลังตรวจสอบว่าจะลบอะไรบ้าง…</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>ลบ {count} คลิปแล้ว</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>ลบคลิปไม่ได้</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>มีไฟล์เสียงของคลิปไฟล์หนึ่งที่ย้ายไม่ได้ ไฟล์อาจเปิดอยู่ในโปรแกรมอื่น ปิดไฟล์แล้วลองอีกครั้ง ไม่มีอะไรถูกลบ</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>ลบคลิปที่ปฏิเสธแล้ว: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>ตัวอย่างเสียงพูด {count} ตัวอย่างจะหายไป: ตัวละครของตัวอย่างเหล่านี้จะถูกจดจำจากตัวอย่างที่ยังเหลืออยู่</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>ตัวอย่างเสียงพูด {count} ตัวอย่างจะหายไปด้วย: ตัวละครของตัวอย่างเหล่านี้จะถูกจดจำจากตัวอย่างที่ยังเหลืออยู่</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>คลังอยู่ในโฟลเดอร์นั้นอยู่แล้ว</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>โปรไฟล์ “{name}” เป็นแบบนั้นอยู่แล้ว</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>ตัวประกอบประโยคกำลังทำงานอยู่แล้ว รอให้เสร็จหรือสั่งหยุด</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>เปิดโปรเจกต์ก่อน: การประกอบประโยคใช้เสียงพูดของโปรเจกต์ที่เปิดอยู่</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>ยังไม่มีคำของ {name} ให้นำมาประกอบประโยค ตัวประกอบประโยคใช้คำที่ Clipper จดจำได้ว่าเป็นของตัวละครนี้ ดังนั้นให้เพิ่มตัวอย่างเสียงในแท็บเสียงพูดก่อน</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>โมเดลเขียนคำจำกัดความของ {name} ไม่สำเร็จ ขอฉันอีกครั้ง หรือเขียนเองในหน้าหมวดหมู่</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>มี {count} คลิป แต่การ์ดหนึ่งใบแสดงได้ {max} คลิป เป็นคลิปของ {names} บอกฉันว่าตัวละครใด หรือบอกหมวดหมู่หรือคำบางคำมา</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>พิมพ์พาธแบบเต็มของโฟลเดอร์</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>ค้นดู {count} ครั้ง</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>ฉันค้นดูไปแล้ว {count} ครั้งแต่ยังไม่เสร็จ ให้ฉันทำต่อไหม?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>ฉันตอบจากที่ดูมาจนถึงตอนนี้ได้ หรือจะค้นดูเพิ่มอีก {more} ครั้งก็ได้ เปลี่ยนขีดจำกัดนี้ได้ในหน้าโมเดล</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>ฉันตอบจากที่ดูมาจนถึงตอนนี้ได้ หรือจะทำต่อแบบไม่จำกัดก็ได้: กด “หยุด” เพื่อสิ้นสุด</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>ตอบจากที่ดูแล้ว</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>ฉันตอบจากที่อ่านมาจนถึงตอนนี้ได้ หรือจะค้นดูเพิ่มอีก {more} ครั้งก็ได้ เปลี่ยนขีดจำกัดนี้ได้ในหน้าโมเดล</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>ฉันตอบจากที่อ่านมาจนถึงตอนนี้ได้ หรือจะทำต่อแบบไม่จำกัดก็ได้: กด “หยุด” เพื่อสิ้นสุด</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>ตอบจากที่อ่านแล้ว</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>กำลังดูภายใน Clipper</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>โค้ด</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>ไฟล์</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>เวอร์ชัน เอนจิน โมเดล และการ์ดจอ</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} บรรทัด</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>จากโค้ดของ Clipper {version} เวอร์ชันที่คุณติดตั้งไว้</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>เปิดบน GitHub บรรทัดที่ {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>อินเทอร์เน็ตปิดอยู่ จึงไม่มีอะไรออกจากพีซีของคุณ และฉันจะไม่ตอบเรื่องนี้จากความจำ คุณเปลี่ยนสิทธิ์อินเทอร์เน็ตได้ในเมนูด้านล่าง</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>ฉันค้นหาเรื่องนี้ได้ในวิกิที่ Clipper ได้รับอนุญาตให้อ่าน ซึ่งรวมถึงวิกิพีเดีย</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>ฉันจะค้นหาในวิกิ มีเพียงคำค้นหาและชื่อหน้าเท่านั้นที่ส่งออกไป ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ ยกเว้นสิ่งที่คุณเขียนเอง</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>ฉันอ่านไปบางหน้าแล้ว แต่โมเดลเขียนคำตอบไม่สำเร็จ คุณถามอีกครั้งได้</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>เรื่องนี้ฉันช่วยไม่ได้ ฉันค้นหาในอินเทอร์เน็ตเฉพาะเรื่องเกี่ยวกับซีรีส์ ภาพยนตร์ เกม และช่องที่คุณทำงานด้วย และเรื่องเกี่ยวกับ Clipper เท่านั้น</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>ฉันไม่พบสิ่งนี้ในหน้าที่ฉันอ่าน: {what}</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>ฉันไม่พบหน้าใดที่บอกเรื่องนี้ และฉันจะไม่ตอบเรื่องนี้จากความจำ</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>ฉันตัดออก {count} เรื่อง เพราะตรวจสอบในหน้าที่มาของเรื่องนั้นไม่ได้</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>ในโปรเจกต์ของคุณ {first} กับ {last} เป็นคนละตัวละคร เมื่อเป็นเสียงเดียวกัน Clipper จะลังเลระหว่างสองตัวละครนี้มากขึ้น: เพิ่มตัวอย่างให้แต่ละตัวละคร และตรวจคลิปไม่แน่ใจของทั้งสอง</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>ไม่ได้ส่งอะไรออกไป ฉันจะไม่ตอบเรื่องนี้จากความจำ</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>โมเดลอ่านแต่ละหน้าทั้งหน้า และข้อมูลแต่ละข้อที่ให้คุณจะระบุหน้าที่มาของข้อนั้น Clipper ตรวจสอบทุกคำขอ: เฉพาะเว็บไซต์ที่กฎอนุญาตให้โปรแกรมอ่านได้</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>คำตอบจากสิ่งที่อ่าน</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>ไม่มีในวิกิที่ฉันอ่านได้ ให้ฉันดูในหน้าอื่นๆ ไหม?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>มีเพียงที่อยู่ของแต่ละหน้าที่อ่านเท่านั้นที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper ไม่มีข้อมูลใดจากโปรเจกต์ของคุณ ยกเว้นสิ่งที่คุณเขียนเอง</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>ไม่ต้อง</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>กำลังดูหน้าของ Clipper บน GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>ดูหน้าของ Clipper บน GitHub แล้ว</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>ให้ฉันดูหน้าของ Clipper บน GitHub ไหม?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>มีเพียงคำขอดูรุ่นที่ออกของ Clipper และปัญหาที่เผยแพร่ไว้เท่านั้นที่จะออกจากพีซีของคุณ พร้อมชื่อของ Clipper ไม่มีคำใดของคุณเลย</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>อ่านเฉพาะรุ่นที่ออกของ Clipper และปัญหาที่ผู้คนเผยแพร่ไว้ที่นั่น ไม่มีคำใดของคุณถูกส่งออกไป</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>ดู</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>ไม่ดู</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>ฉันดูหน้าของ Clipper บน GitHub ได้</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>ฉันจะดูหน้าของ Clipper บน GitHub มีเพียงคำขอดูรุ่นที่ออกและปัญหาที่เผยแพร่ไว้เท่านั้นที่ส่งออกไป ไม่มีคำใดของคุณเลย</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub ไม่ตอบในตอนนี้: รับเพียงไม่กี่คำขอต่อชั่วโมงจากแต่ละการเชื่อมต่อ</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>ไม่มีในหน้าของ Clipper บน GitHub</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>ฉันไม่พบสิ่งนี้ในหน้าของ Clipper บน GitHub: {what}</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>หน้าของ Clipper บน GitHub ไม่ได้บอกเรื่องนี้ไว้</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>จะใช้ชื่อ</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>คัดลอก</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>ไม่คัดลอก</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>ใช้พื้นที่</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>ปลายทาง</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>รูปแบบ</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>จาก</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>ไปที่</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>ย้าย</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>ที่นั่นตอนนี้มี</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>ฉันตรวจแล้ว</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>เปลี่ยนแค่โฟลเดอร์</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>คลิปและการส่งออก</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>การส่งออก</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>มีพื้นที่ว่าง {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>เขียนลงในโฟลเดอร์นั้นได้</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>ไม่มีโปรเจกต์ใดที่นั่นชื่อซ้ำกับโปรเจกต์ของคุณ</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>สำเนาอีกไฟล์ “{name}” ยังอยู่ · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>ประโยคประกอบที่ใช้ชิ้นส่วนจากไฟล์เหล่านี้จะหายไปด้วย: ไม่เกิน {count}</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>การค้นหาไม่รู้ชื่อโปรเจกต์ของคุณ หากใช่เรื่องนั้น เพียงตอบว่า “{project}”</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>ฟังประโยคนี้ก่อนส่ง ตัวเลขคือคะแนนที่โมเดลให้</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>ประโยคนี้ไม่ถึงคะแนนขั้นต่ำ แต่เป็นประโยคที่ดีที่สุดที่ได้มา</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>ฉันไม่ได้ค้นหาชื่อเหล่านี้จากโปรเจกต์ของคุณ เพราะคุณไม่ได้เขียนไว้: {names} หากต้องการให้ค้นหาด้วย ให้เขียนชื่อเหล่านี้</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>คำตอบนี้ฉันไม่ได้ค้นหาในอินเทอร์เน็ต ขอให้ฉันค้นหาในข้อความแยกต่างหาก แล้วฉันจะค้นหาให้</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>คลิปที่คุณเคยลบไปก่อนหน้านี้อาจกลับออกมาอีก</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>คุณหยุดไว้: ไม่มีผลลัพธ์เหลืออยู่</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>ประโยคจะเข้าคลังเป็นคลิปไม่แน่ใจและไม่มีหมวดหมู่ เหมือนที่ส่งจากตัวประกอบประโยค</value></data>
 </root>

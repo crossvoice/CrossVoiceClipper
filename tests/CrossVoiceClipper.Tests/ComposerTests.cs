@@ -86,7 +86,14 @@ static class ComposerTests
 
     /// <summary>The fake preparer's words (evenly spaced over a line), loud only inside each word with 100 ms of silence at every edge,
     /// so every word and run can be cut; with <paramref name="fluent"/>, the words of the listed lines touch with no pause.</summary>
-    static void QuietBetweenWords(ExtractionTests.Setup s, List<Line> lines, long durationMs, params string[] fluent)
+    internal static void QuietBetweenWords(ExtractionTests.Setup s, List<Line> lines, long durationMs, params string[] fluent)
+    {
+        var peaks = PeaksOf(lines, durationMs, fluent);
+        foreach (var file in Directory.GetFiles(s.W.ProjectFolder, "*.peaks", SearchOption.AllDirectories)) File.WriteAllBytes(file, peaks);
+    }
+
+    /// <summary>A file's peaks with its words apart (<see cref="QuietBetweenWords"/>).</summary>
+    internal static byte[] PeaksOf(List<Line> lines, long durationMs, params string[] fluent)
     {
         var loud = new List<(long, long)>();
         foreach (var line in lines)
@@ -100,11 +107,10 @@ static class ComposerTests
                 loud.Add(fluent.Contains(line.Text) ? (start - 60, end + 60) : (start + 110, end - 110));
             }
         }
-        foreach (var file in Directory.GetFiles(s.W.ProjectFolder, "*.peaks", SearchOption.AllDirectories))
-            File.WriteAllBytes(file, Peaks(durationMs, [.. loud]));
+        return Peaks(durationMs, [.. loud]);
     }
 
-    static readonly List<Line> MandoLines =
+    internal static readonly List<Line> MandoLines =
     [
         new(5, 7, "Follow me now", "Mando"),
         new(10, 12, "Thanks for the help friend", "Mando"),

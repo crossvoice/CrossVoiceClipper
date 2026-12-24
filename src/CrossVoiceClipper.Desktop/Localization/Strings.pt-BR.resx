@@ -3266,7 +3266,6 @@ Seus clipes.</value></data>
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Cole o texto da página na caixa (Ctrl + V) e diga o que você quer.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Buscando em wikis</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Busca em wikis</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} de {most} solicitações</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Ele lê cada página inteira e escolhe as situações sozinho. O Clipper verifica cada solicitação: só sites cujas regras permitem que um programa os leia.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Busca</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Página</value></data>
@@ -3364,21 +3363,20 @@ Seus clipes.</value></data>
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Buscando na internet</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Busca na internet</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} solicitações</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Elas não estão nas wikis que posso ler. Pesquiso nos guias do Steam e em outras páginas?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Só sairiam do seu PC as palavras da pesquisa, para o Steam, e o endereço de cada página lida, com o nome do Clipper. Nada dos seus projetos, exceto o que você escrever.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Não, vou colar o texto</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Buscar em outras páginas</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Já fiz {count} solicitações sem terminar. Continuo?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Com o que li até agora, posso escrever o rascunho. Se eu continuar, farei no máximo mais {more}; o limite é alterado em Modelos.</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Já fiz {count} consultas sem terminar. Continuo?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Com o que li até agora, posso escrever o rascunho. Se eu continuar, farei no máximo mais {more} consultas; o limite é alterado em Modelos.</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Com o que li até agora, posso escrever o rascunho. Se eu continuar, não haverá mais limite: “Parar” encerra a busca.</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Escrever com o que já leu</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Continuar, mais {more}</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Continuar sem limite</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Buscar no navegador</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>De</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Solicitações à internet</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Quantas solicitações à internet o assistente faz, no máximo, para um modelo de categorias ou uma pergunta antes de perguntar a você se deve continuar. No mínimo 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Consultas do assistente</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Quantas consultas o assistente faz, no máximo, antes de perguntar a você se deve continuar. Vale para os seus projetos e para a internet, cada um com a própria contagem.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Sem limite</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Ao chegar lá, pergunta se deve continuar</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Termina com “Parar” ou quando não encontra mais nada de novo</value></data>
@@ -3437,4 +3435,210 @@ Seus clipes.</value></data>
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Remover a pasta inteira “{name}”?</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Todos os arquivos dela ({files}) saem do projeto, com as frases ({phrases}) e os clipes ({clips}, publicados: {published}) deles. Isso não pode ser desfeito.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>As frases ({phrases}) e os clipes ({clips}, publicados: {published}) dela também são excluídos. Isso não pode ser desfeito.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Excluir perfil</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Mover</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Compor</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Enviar à Biblioteca</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.One" xml:space="preserve"><value>Enviar {count} à Biblioteca</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Many" xml:space="preserve"><value>Enviar {count} à Biblioteca</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>Enviar {count} à Biblioteca</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Excluir</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.One" xml:space="preserve"><value>Excluir {count} clipe</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Many" xml:space="preserve"><value>Excluir {count} clipes</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>Excluir {count} clipes</value></data>
+  <data name="Assistant.Unit.Projects.One" xml:space="preserve"><value>{count} projeto</value></data>
+  <data name="Assistant.Unit.Projects.Many" xml:space="preserve"><value>{count} projetos</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} projetos</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Não preparei nada. Diga o que você quer que eu faça e eu coloco em um cartão para você confirmar.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Nenhuma das que o Clipper traz se encaixa bem, então escrevi uma. Você pode corrigi-la aqui mesmo antes de adicioná-la.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Alterar a definição de {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Escrever a definição de {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>No modelo de categorias “{template}”. Você pode corrigi-la aqui mesmo antes de salvá-la.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>Os clipes já publicados ficam como estão; os duvidosos podem ser classificados de novo.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Definição de {name} salva em “{template}”</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>O QUE ENTRA</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>EXEMPLOS, UM POR LINHA</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>O QUE NÃO ENTRA</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>O que diz agora</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Escreva o que entra: sem isso, a categoria não é procurada.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>Duplicar “{name}”</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} com seus arquivos, o modelo de categorias e as configurações, e {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} com seus arquivos, o modelo de categorias e as configurações, {voices} e {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}; há {free} livres</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>O projeto atual não muda.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>“{name}” duplicado como “{copy}”</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Uma pasta de áudio</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · sem perdas · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>Um arquivo para o CrossVoice Overlay, de um personagem</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Criar o perfil de exportação “{name}”</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Perfil de exportação “{name}” criado</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Alterar o perfil de exportação “{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Perfil de exportação “{to}” alterado</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Excluir o perfil de exportação “{name}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>O que você já exportou com ele fica onde está.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Perfil de exportação “{name}” excluído</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>Mover a Biblioteca</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Usar outra pasta para a Biblioteca</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>Ela é copiada, verificada e só então removida da pasta atual. Para voltar, é preciso movê-la de novo.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>A nova pasta está no mesmo disco, então a Biblioteca é movida sem ser copiada. Para voltar, é preciso movê-la de novo.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>Os projetos atuais ficam onde estão e deixam de aparecer até você voltar para a pasta deles.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>A Biblioteca agora está em {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>A Biblioteca agora é a pasta {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Compor frases de {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>Quem faz isso é o Compositor. Nada chega à Biblioteca até você escolher as que quiser.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Frases de {name} compostas</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Não saiu nenhuma frase boa de {name}. Tente pedir outra coisa.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Não saiu nenhuma outra frase boa de {name}</value></data>
+  <data name="Assistant.Do.Phrases.Title.One" xml:space="preserve"><value>{count} frase de {name}, montada com as palavras do personagem</value></data>
+  <data name="Assistant.Do.Phrases.Title.Many" xml:space="preserve"><value>{count} frases de {name}, montadas com as palavras do personagem</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} frases de {name}, montadas com as palavras do personagem</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Nenhuma alcançou a nota mínima; estas são as melhores.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Ouça-as e deixe marcadas só as que servem. O número é a nota que o modelo dá a elas.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Elas vão para a Biblioteca como duvidosas e sem categoria, igual a quando você as envia do Compositor.</value></data>
+  <data name="Assistant.Do.Phrases.Done.One" xml:space="preserve"><value>{count} frase de {name} enviada à Biblioteca</value></data>
+  <data name="Assistant.Do.Phrases.Done.Many" xml:space="preserve"><value>{count} frases de {name} enviadas à Biblioteca</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{count} frases de {name} enviadas à Biblioteca</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Mais</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.One" xml:space="preserve"><value>{count} fragmento</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Many" xml:space="preserve"><value>{count} fragmentos</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} fragmentos</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Começando…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} de {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Rodada {round} de {rounds} · boas: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.One" xml:space="preserve"><value>Excluir {count} clipe rejeitado</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Many" xml:space="preserve"><value>Excluir {count} clipes rejeitados</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>Excluir {count} clipes rejeitados</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.One" xml:space="preserve"><value>Fica de fora mais {count}, que não está rejeitado: antes é preciso rejeitá-lo.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Many" xml:space="preserve"><value>Ficam de fora mais {count}, que não estão rejeitados: antes é preciso rejeitá-los.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>Ficam de fora mais {count}, que não estão rejeitados: antes é preciso rejeitá-los.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Só é excluído o que já está rejeitado. Rejeite-os aqui e depois me peça para excluí-los.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.One" xml:space="preserve"><value>{count} já foi exportado: o arquivo dele fica na pasta de exportação até a próxima vez que você exportar.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Many" xml:space="preserve"><value>{count} já foram exportados: os arquivos deles ficam na pasta de exportação até a próxima vez que você exportar.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} já foram exportados: os arquivos deles ficam na pasta de exportação até a próxima vez que você exportar.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>O áudio deles ({size}) vai para a Lixeira.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>O áudio deles ({size}) vai para a Lixeira.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>O áudio deles ({size}) não cabe na Lixeira: é excluído permanentemente.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>O áudio deles ({size}) não pode ir para a Lixeira: é excluído permanentemente.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>A extração não traz de volta o que é excluído.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.One" xml:space="preserve"><value>{count} clipe excluído</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Many" xml:space="preserve"><value>{count} clipes excluídos</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>{count} clipes excluídos</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>Os rejeitados não são exportados e a extração não os traz de volta. Ocupam {size}.</value></data>
+  <data name="Clips.Delete.All.One" xml:space="preserve"><value>Excluir o rejeitado</value></data>
+  <data name="Clips.Delete.All.Many" xml:space="preserve"><value>Excluir os {count} rejeitados</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>Excluir os {count} rejeitados</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Excluir</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Excluir este clipe rejeitado</value></data>
+  <data name="Clips.Delete.Question.One" xml:space="preserve"><value>Excluir {count} clipe?</value></data>
+  <data name="Clips.Delete.Question.Many" xml:space="preserve"><value>Excluir {count} clipes?</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>Excluir {count} clipes?</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>O áudio vai para a Lixeira e a extração não o traz de volta.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>O áudio vai para a Lixeira e a extração não o traz de volta.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>O áudio ({size}) não cabe na Lixeira: é excluído permanentemente, e a extração não o traz de volta.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>O áudio ({size}) não pode ir para a Lixeira: é excluído permanentemente, e a extração não o traz de volta.</value></data>
+  <data name="Clips.Delete.NoUndo.One" xml:space="preserve"><value>Não é possível desfazer no Clipper; na dúvida, deixe-o em “Rejeitados”: de lá ele pode ser recuperado.</value></data>
+  <data name="Clips.Delete.NoUndo.Many" xml:space="preserve"><value>Não é possível desfazer no Clipper; na dúvida, deixe-os em “Rejeitados”: de lá eles podem ser recuperados.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Não é possível desfazer no Clipper; na dúvida, deixe-os em “Rejeitados”: de lá eles podem ser recuperados.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Verificando o que seria excluído…</value></data>
+  <data name="Clips.Notice.Deleted.One" xml:space="preserve"><value>Clipe excluído.</value></data>
+  <data name="Clips.Notice.Deleted.Many" xml:space="preserve"><value>{count} clipes excluídos.</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} clipes excluídos.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>Não foi possível excluir os clipes</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Um dos arquivos de áudio deles não pode ser movido; talvez esteja aberto em outro programa. Feche-o e tente de novo. Nada foi excluído.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Clipes rejeitados excluídos: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.One" xml:space="preserve"><value>{count} amostra de voz se perde: o personagem dela será reconhecido com as que lhe restarem.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Many" xml:space="preserve"><value>{count} amostras de voz se perdem: os personagens delas serão reconhecidos com as que lhes restarem.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>{count} amostras de voz se perdem: os personagens delas serão reconhecidos com as que lhes restarem.</value></data>
+  <data name="Sources.Remove.Samples.One" xml:space="preserve"><value>{count} amostra de voz também se perde: o personagem dela será reconhecido com as que lhe restarem.</value></data>
+  <data name="Sources.Remove.Samples.Many" xml:space="preserve"><value>{count} amostras de voz também se perdem: os personagens delas serão reconhecidos com as que lhes restarem.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>{count} amostras de voz também se perdem: os personagens delas serão reconhecidos com as que lhes restarem.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>A Biblioteca já está nessa pasta.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>O perfil “{name}” já está assim.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>O Compositor já está trabalhando. Espere até ele terminar ou pare-o.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Abra o projeto antes: as frases são compostas com as vozes do que está aberto.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Ainda não há palavras de {name} para montar frases. O Compositor usa as que o Clipper reconhece como dessa voz, então antes adicione amostras dela em Vozes.</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>O modelo não conseguiu escrever a definição de {name}. Peça de novo ou escreva-a você em Categorias.</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>São {count} clipes, e em um cartão cabem {max}. São de {names}. Diga qual personagem, uma categoria ou algumas palavras.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Escreva o caminho completo da pasta.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.One" xml:space="preserve"><value>{count} consulta</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Many" xml:space="preserve"><value>{count} consultas</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} consultas</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Já fiz {count} consultas sem terminar. Continuo?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Posso responder com o que vi até agora ou fazer mais {more} consultas. O limite é alterado em Modelos.</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Posso responder com o que vi até agora ou continuar sem limite: “Parar” encerra as consultas.</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Responder com o que já viu</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Posso responder com o que li até agora ou fazer mais {more} consultas. O limite é alterado em Modelos.</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Posso responder com o que li até agora ou continuar sem limite: “Parar” encerra a busca.</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Responder com o que já leu</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Olhando o Clipper por dentro</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Código</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>Arquivo</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>versão, motores, modelos e placa de vídeo</value></data>
+  <data name="Assistant.Looks.Lines.One" xml:space="preserve"><value>{count} linha</value></data>
+  <data name="Assistant.Looks.Lines.Many" xml:space="preserve"><value>{count} linhas</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} linhas</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Do código do Clipper {version}, o que você tem instalado</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Abrir no GitHub, linhas {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>A internet está desativada, então nada sai do seu PC, e isso eu não respondo de memória. Você pode mudar a permissão da internet no menu abaixo.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Posso procurar isso nas wikis que o Clipper pode ler, entre elas a Wikipédia.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Vou procurar isso nas wikis. Só saem as palavras das pesquisas e os nomes das páginas; nada dos seus projetos, exceto o que você escrever.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Li algumas páginas, mas o modelo não conseguiu escrever a resposta. Você pode perguntar de novo.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>Com isso eu não posso ajudar. Na internet, só procuro coisas sobre as séries, os filmes, os jogos e os canais com que você trabalha, e sobre o Clipper.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>Não encontrei isto nas páginas que li: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Não encontrei nenhuma página que diga isso, e não vou responder de memória.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.One" xml:space="preserve"><value>Deixei de fora {count} informação que não consegui verificar na página dela.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Many" xml:space="preserve"><value>Deixei de fora {count} informações que não consegui verificar nas páginas delas.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Deixei de fora {count} informações que não consegui verificar nas páginas delas.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>No seu projeto, {first} e {last} são personagens diferentes. Com a mesma voz, o Clipper vai ter mais dúvidas entre os dois: dê mais amostras a cada um e revise os clipes duvidosos deles.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Nada saiu. Isso eu não respondo de memória.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Ele lê cada página inteira, e cada informação que ele der trará a página de onde saiu. O Clipper verifica cada solicitação: só sites cujas regras permitem que um programa os leia.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>a resposta com o que leu</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Isso não está nas wikis que posso ler. Procuro em outras páginas?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>Só sairia do seu PC o endereço de cada página lida, com o nome do Clipper. Nada dos seus projetos, exceto o que você escrever.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Não, deixe assim</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>Consultando a página do Clipper no GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>Consulta à página do Clipper no GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Consulto a página do Clipper no GitHub?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>Só sairia do seu PC a solicitação das versões e dos problemas publicados do Clipper, com o nome dele. Nenhuma palavra sua.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Ele só lê as versões do Clipper e os problemas que as pessoas publicaram lá. Nenhuma palavra sua sai.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Consultar</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Não consultar</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Posso consultar a página do Clipper no GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Vou consultar a página do Clipper no GitHub. Só sai a solicitação das versões e dos problemas publicados dele, nenhuma palavra sua.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>O GitHub não responde agora: ele só aceita algumas poucas solicitações por hora de cada conexão.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Isso não está na página do Clipper no GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>Não encontrei isto na página do Clipper no GitHub: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>A página do Clipper no GitHub não diz isso.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Vai se chamar</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>A cópia leva</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Não leva</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Ocupa</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Destino</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Formato</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>De</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>Para</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Move</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Agora há lá</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Verifiquei</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Só mudar de pasta</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>Os clipes e as exportações</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>As exportações</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>há {free} livres</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>é possível gravar na pasta</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>nenhum projeto de lá tem o mesmo nome que um seu</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>Fica “{name}”, a outra cópia dele · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Frases compostas com pedaços deles, que também se perdem: no máximo {count}.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>A pesquisa não sabe o nome do seu projeto. Se for esse, é só responder “{project}”.</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Ouça-a antes de enviar. O número é a nota que o modelo dá a ela.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Ela não alcançou a nota mínima, mas é a melhor que saiu.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Não pesquisei estes nomes do seu projeto porque você não os escreveu: {names}. Escreva-os se quiser que eu pesquise também.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Nesta resposta não pesquisei na internet. Peça isso em uma mensagem separada e eu pesquiso.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Os clipes que você tinha excluído antes podem aparecer de novo.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Você parou: não ficou nada disso.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Ela vai para a Biblioteca como duvidosa e sem categoria, igual a quando você a envia do Compositor.</value></data>
 </root>

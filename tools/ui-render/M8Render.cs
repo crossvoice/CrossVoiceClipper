@@ -29,7 +29,7 @@ sealed partial class Renderer
 
     static object Answered(string text) => EngineTypes.New("Infrastructure.Inference.AssistantAnswer", text, 1, 0, 1, true);
 
-    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages, bool drafts = false, bool web = false, bool looks = false, bool images = false)
+    public async Task<int> RunAssistantAsync(IReadOnlyList<string> languages, bool drafts = false, bool web = false, bool looks = false, bool images = false, bool itself = false)
     {
         Directory.CreateDirectory(output);
         var bindings = new BindingErrors();
@@ -91,6 +91,7 @@ sealed partial class Renderer
                 await Settle(800);
                 if (web) await ShootWebAsync(language);
                 else if (looks) await ShootLooksAsync(language, id);
+                else if (itself) await ShootClipperItselfAsync(language, id);
                 else if (images) await ShootImagesAsync(language, id);
                 else if (drafts) await ShootDraftAsync(language);
                 else await ShootAssistantAsync(language, id);

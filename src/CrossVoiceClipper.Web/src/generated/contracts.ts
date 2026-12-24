@@ -50,6 +50,7 @@ export interface AssistantBlockDto {
   open: string | null;
   search: string | null;
   sources: AssistantDraftPageDto[] | null;
+  code: AssistantCodeDto | null;
 }
 
 export interface AssistantCardDto {
@@ -67,6 +68,22 @@ export interface AssistantClipDto {
   durationMs: number;
   voiceName: string | null;
   categoryName: string | null;
+  state: ClipState | null;
+  bytes: number | null;
+  exported: boolean;
+}
+
+export interface AssistantCodeDto {
+  version: string;
+  files: AssistantCodeFileDto[];
+}
+
+export interface AssistantCodeFileDto {
+  name: string;
+  folder: string;
+  fromLine: number;
+  toLine: number;
+  address: string | null;
 }
 
 export interface AssistantConversationDto {
@@ -150,6 +167,8 @@ export interface AssistantFileDto {
   id: string;
   name: string;
   note: AssistantTextDto;
+  durationMs: number | null;
+  takes: AssistantTakesDto | null;
 }
 
 export interface AssistantGuideDto {
@@ -224,6 +243,9 @@ export const AssistantLookKinds = {
   Compare: "compare",
   Guide: "guide",
   Zoom: "zoom",
+  Clipper: "clipper",
+  Code: "code",
+  File: "file",
 } as const;
 
 export type AssistantLookState = "Going" | "Done" | "Failed";
@@ -235,12 +257,16 @@ export interface AssistantLooksDto {
   used: number;
   mostLooks: number;
   looks: AssistantLookDto[];
+  id: string | null;
+  more: boolean;
+  next: number;
 }
 
 export interface AssistantMarkDto {
   step: string;
   clips: string[] | null;
   files: string[] | null;
+  text: CategoryTextDto | null;
 }
 
 export interface AssistantModeRequest {
@@ -274,6 +300,16 @@ export interface AssistantPastedDto {
   text: string;
 }
 
+export interface AssistantPhraseDto {
+  id: string;
+  voiceId: string;
+  text: string;
+  pieces: ComposedPieceRef[];
+  score: number | null;
+  review: string | null;
+  lowScore: boolean;
+}
+
 export interface AssistantPlaceDto {
   page: string;
   projectId: string | null;
@@ -286,19 +322,28 @@ export interface AssistantPlaceDto {
   templateId: string | null;
 }
 
+export interface AssistantRowDto {
+  name: AssistantTextDto;
+  values: AssistantTextDto[];
+  checked: boolean;
+}
+
 export interface AssistantRunRequest {
   steps: AssistantMarkDto[] | null;
+  other: boolean;
 }
 
 export interface AssistantSpanDto {
   text: string;
   style: string;
+  address: string | null;
 }
 
 export const AssistantSpanStyles = {
   Plain: "",
   Bold: "bold",
   Code: "code",
+  Source: "source",
 } as const;
 
 export interface AssistantStepDto {
@@ -318,9 +363,20 @@ export interface AssistantStepDto {
   errorArgs: Record<string, string> | null;
   link: AssistantLinkDto | null;
   files: AssistantFileDto[] | null;
+  words: AssistantWordsDto | null;
+  phrases: AssistantPhraseDto[] | null;
+  rows: AssistantRowDto[] | null;
+  other: AssistantTextDto | null;
 }
 
 export type AssistantStepState = "Waiting" | "Skipped" | "Running" | "Done" | "Undone" | "Failed" | "Changed";
+
+export interface AssistantTakesDto {
+  phrases: number;
+  clips: number;
+  published: number;
+  samples: number;
+}
 
 export interface AssistantTextDto {
   key: string;
@@ -377,6 +433,7 @@ export interface AssistantWebDto {
   more: boolean;
   level: number;
   next: number;
+  purpose: string;
 }
 
 export const AssistantWebKinds = {
@@ -402,9 +459,15 @@ export const AssistantWebSources = {
   Wiki: "wiki",
   Steam: "steam",
   Web: "web",
+  GitHub: "github",
 } as const;
 
 export type AssistantWebState = "Going" | "Read" | "Refused" | "Missing" | "Failed" | "Stopped";
+
+export interface AssistantWordsDto {
+  text: CategoryTextDto;
+  now: CategoryTextDto | null;
+}
 
 export interface AudioTrackDto {
   index: number;
@@ -504,6 +567,13 @@ export interface ClipChangeDto {
   partial: boolean;
 }
 
+export interface ClipDeleteCheckDto {
+  clips: number;
+  exported: number;
+  sizeBytes: number;
+  fitsRecycleBin: boolean;
+}
+
 export interface ClipDto {
   id: string;
   itemId: string;
@@ -539,6 +609,10 @@ export interface ClipDto {
 export interface ClipFragmentRequest {
   voiceId: string | null;
   categoryId: string | null;
+}
+
+export interface ClipIdsRequest {
+  ids: string[];
 }
 
 export type ClipKind = "Speech" | "Sound";
@@ -948,6 +1022,7 @@ export const ErrorCodes = {
   ClipChanged: "clip.changed",
   ClipDiskFull: "clip.disk_full",
   ClipUndoUnavailable: "clip.undo_unavailable",
+  ClipDeleteBlocked: "clip.delete_blocked",
   ComposerFailed: "composer.failed",
   ComposerLineInvalid: "composer.line_invalid",
   ComposerNotReady: "composer.not_ready",
@@ -1061,6 +1136,7 @@ export const EventCodes = {
   ClipEdited: "clip.edited",
   ClipRejected: "clip.rejected",
   ClipRecovered: "clip.recovered",
+  ClipsDeleted: "clip.deleted",
   ClipUndone: "clip.undone",
   CompositionDone: "composer.pass_done",
   CompositionFailed: "composer.pass_failed",
@@ -2070,6 +2146,7 @@ export interface SourceItemsImpactDto {
   clips: number;
   published: number;
   composed: number;
+  samples: number;
 }
 
 export interface SourceItemsRequest {

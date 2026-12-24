@@ -45,7 +45,7 @@ El proyecto guarda su propia copia del audio de cada archivo, así que un archiv
 
 - **Mantener los seleccionados y no avisar más**: siguen como hasta ahora, sin el aviso.
 - **Excluir los seleccionados…**: dejan de prepararse y extraerse, sus voces no cuentan y no se vuelven a copiar si vuelven a la carpeta. Sus frases y clips se guardan, e **Incluir de nuevo los seleccionados** lo deshace.
-- **Quitar los seleccionados…**: se borran su copia de audio, sus frases y sus clips, también los publicados, junto con las frases compuestas que usan sus piezas. Clipper te dice antes cuántos son. No se puede deshacer.
+- **Quitar los seleccionados…**: se borran su copia de audio, sus frases y sus clips, también los publicados, junto con las frases compuestas que usan sus piezas y las muestras de voz que asignaste de ellos. Clipper te dice antes cuántos son. No se puede deshacer.
 
 Para un solo archivo, usa el botón **⋯** de su fila o un clic derecho en ella: **Excluir del proyecto…** y **Quitar del proyecto…** actúan solo sobre ese archivo, y la papelera roja de la fila que señalas también lo quita. Un archivo que quitas no vuelve a entrar mientras siga en la carpeta vigilada; si lo quieres otra vez, añádelo con **Añadir fuente** > **Archivos**.
 

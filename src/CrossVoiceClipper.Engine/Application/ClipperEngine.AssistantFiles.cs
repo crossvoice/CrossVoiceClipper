@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Inference;
@@ -22,6 +23,34 @@ public sealed partial class ClipperEngine
         }
         return together;
     }
+
+    /// <summary>M9.6 (D303): whether an order about files is told apart by what only the project knows, so it is looked for there instead of going to a card as it was understood: its line, which is
+    /// in English whatever language I write in, speaks of a length, a size, a language, a date or having no clips; its rule finds no file, or has words that I did not say; or it takes files out of the
+    /// folder I named. («Remove everything from the Interviews folder that is in English» was a card with the twelve files of both folders whose name does not have «Nora».)</summary>
+    static bool NeedsLook(AssistantFacts facts, IReadOnlyList<AssistantCommand> commands, string asked, AssistantAsked turn, IReadOnlyList<AssistantAsked> before)
+    {
+        var mine = commands.Where(OnFiles).ToList();
+        if (facts.ProjectId is null || mine.Count == 0) return false;
+        var line = QuotedText().Replace(asked, " ");
+        if (Measured().IsMatch(line) || Languages.Roster.Any(l => line.Contains(l.EnglishName.Split(' ')[0], StringComparison.OrdinalIgnoreCase))) return true;
+        var files = Listed(facts.Sources);
+        var rules = mine.SelectMany(AssistantFileWords.Rules).ToList();
+        if (rules.Any(r => AssistantFileRules.Of([(r.Which, r.Words)], files) is { Files.Count: 0, Found: [AssistantFileRules.Outcome.Nothing] })) return true;
+        // The question before counts too: «those», after asking which ones end with something.
+        var said = $"{turn.Question}\n{(before.Count > 0 ? before[0].Question : "")}";
+        if (rules.Any(r => r.Which != AssistantFileRules.Named && !AssistantFileWords.Said(said, r.Words))) return true;
+        if (before.Count == 0 && rules.Any(r => r.Which == AssistantFileRules.Named && !AssistantFileWords.Said(said, AssistantFileRules.Stem(r.Words)))) return true;
+        if (AssistantFileWords.Keeps(asked)) return false;
+        var words = " " + AssistantLanguage.Key(turn.Question) + " ";
+        List<Guid> folders = [.. facts.Sources.Sources.Where(s => s.Kind == SourceKind.Folder && AssistantLanguage.Key(s.Name) is { Length: > 0 } key && words.Contains(" " + key + " ", StringComparison.Ordinal)).Select(s => s.Id)];
+        return folders.Count > 0 && Taken(facts, mine) is var taken && files.Any(f => taken.Contains(f.File.Id) && !folders.Contains(f.File.SourceId));
+    }
+
+    [GeneratedRegex(@"\b(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|long(?:er|est)?|short(?:er|est)?|lasts|lasting|durations?|lengths?|sizes?|megabytes?|gigabytes?|mb|gb|big(?:ger|gest)?|large[rst]*|small(?:er|est)?|heav(?:y|ier|iest)|languages?|spoken|"
+        + @"(?:no|without|without any|have|with) clips?|added|dates?|yesterday|today|week|month|failed|extracted|transcribed|phrases|nobody|empty)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Measured();
+    [GeneratedRegex("[\"«“][^\"»”]*[\"»”]")]
+    private static partial Regex QuotedText();
 
     static bool OnFiles(AssistantCommand command) => command.Verb is AssistantVerbs.FilesRemove or AssistantVerbs.FilesExclude;
 
@@ -181,7 +210,15 @@ public sealed partial class ClipperEngine
     /// <summary>The files an order names, in Fuentes' order, and its rules in words: the ones that took something, and the ones that found nothing.</summary>
     static (List<SourceItemRecord> Files, List<AssistantTextDto> Rules) FilesOf(AssistantFacts facts, ProjectSources sources, AssistantCommand command)
     {
-        List<(string Rule, string Words)> asked = [.. new[] { command }.Concat(command.Also).Select(c => (c["which"] ?? AssistantFileRules.Named, c["text"] ?? ""))];
+        var orders = command.Also.Prepend(command).ToList();
+        // M9.6 (D303): the ones a query found, whatever it looked at (their length, their size, their language…): the card lists each one.
+        var ids = orders.Where(c => c.Ids is not null).SelectMany(c => c.Ids!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (orders.All(c => c.Ids is not null))
+        {
+            List<SourceItemRecord> those = [.. Listed(sources).Select(f => f.File).Where(f => ids.Contains(f.Id.ToString("D")))];
+            return those.Count > 0 ? (those, []) : throw new AssistantRefusal(Tx("Assistant.Refuse.Which.File"), new AssistantPlaceDto(AssistantPages.Sources, facts.ProjectId));
+        }
+        List<(string Rule, string Words)> asked = [.. orders.Where(c => c.Ids is null).Select(c => (c["which"] ?? AssistantFileRules.Named, c["text"] ?? ""))];
         var (files, found) = AssistantFileRules.Of(asked, Listed(sources));
         AssistantTextDto? Said(int i)
         {
@@ -199,7 +236,8 @@ public sealed partial class ClipperEngine
             var why = Enumerable.Range(0, asked.Count).Where(i => found[i] != AssistantFileRules.Outcome.Taken).OrderBy(i => found[i] != AssistantFileRules.Outcome.Several).Select(Said).FirstOrDefault();
             throw new AssistantRefusal(why ?? Tx("Assistant.Refuse.Which.File"), new AssistantPlaceDto(AssistantPages.Sources, facts.ProjectId));
         }
-        return ([.. files], [.. Enumerable.Range(0, asked.Count).Select(Said).OfType<AssistantTextDto>()]);
+        var all = files.Select(f => f.Id).ToHashSet();
+        return ([.. Listed(sources).Select(f => f.File).Where(f => all.Contains(f.Id) || ids.Contains(f.Id.ToString("D")))], [.. Enumerable.Range(0, asked.Count).Select(Said).OfType<AssistantTextDto>()]);
     }
 
     /// <summary>How a card names a file: with its folder when another one has the same name, or when the card's files come from several folders.</summary>
@@ -250,7 +288,7 @@ public sealed partial class ClipperEngine
             Details = [.. rules, Tx(exclude ? "Assistant.Do.Exclude.Detail" : "Assistant.Do.FilesInclude.Detail"), CanUndo],
             Button = Button(exclude ? "Exclude" : "Include"), Done = Done(files),
             Files = [.. files.Select(f => new AssistantFileDto(f.Id, called(f), Tx("Assistant.Files.Clips", ("clips", CountOf("Assistant.Unit.Clips", clips.GetValueOrDefault(f.Id).Clips)),
-                ("published", CountOf("Assistant.Unit.Published", clips.GetValueOrDefault(f.Id).Published)))))],
+                ("published", CountOf("Assistant.Unit.Published", clips.GetValueOrDefault(f.Id).Published))), f.DurationMs))],
             Look = () => FilesNow(project, files),
             Link = GoTo(new AssistantPlaceDto(AssistantPages.Sources, project)),
             Do = (marked, _) =>
@@ -335,26 +373,27 @@ public sealed partial class ClipperEngine
         List<SourceItemRecord> told = [.. files, .. copies.Values.Select(c => c.Other).OfType<SourceItemRecord>().DistinctBy(i => i.Id).Where(i => !leaving.Contains(i.Id))];
         // A file of a folder takes the composed phrases with pieces of it; a source of its own leaves them, since they have their own audio (D235).
         List<Guid> inFolders = [.. files.Where(f => sources.Sources.First(s => s.Id == f.SourceId).Kind == SourceKind.Folder).Select(f => f.Id)];
-        (ItemsImpact All, int Composed, IReadOnlyDictionary<Guid, (int Clips, int Published)> Each) Now()
+        (ItemsImpact All, int Composed, IReadOnlyDictionary<Guid, ItemsImpact> Each) Now()
         {
             lock (_sync)
             {
                 var at = ProjectFolder(project);
-                return (ProjectStore.ReadItemsImpact(at, [.. leaving]), inFolders.Count == 0 ? 0 : ProjectStore.ReadItemsImpact(at, inFolders).Composed, ProjectStore.CountClipsOf(at, [.. leaving]));
+                return (ProjectStore.ReadItemsImpact(at, [.. leaving]), inFolders.Count == 0 ? 0 : ProjectStore.ReadItemsImpact(at, inFolders).Composed, ProjectStore.ReadImpactOfEach(at, [.. leaving]));
             }
         }
         var (impact, composed, each) = Now();
         AssistantTextDto Note(SourceItemRecord file)
         {
             var (state, other, percent) = copies[file.Id];
-            return Tx("Assistant.Do.FilesRemove." + state, ("clips", CountOf("Assistant.Unit.Clips", each.GetValueOrDefault(file.Id).Clips)),
-                ("published", CountOf("Assistant.Unit.Published", each.GetValueOrDefault(file.Id).Published)), ("name", TextOf(other is null ? "" : called(other))), ("percent", NumberOf(percent)));
+            return Tx("Assistant.Do.FilesRemove." + state, ("clips", CountOf("Assistant.Unit.Clips", each[file.Id].Clips)),
+                ("published", CountOf("Assistant.Unit.Published", each[file.Id].Published)), ("name", TextOf(other is null ? "" : called(other))), ("percent", NumberOf(percent)));
         }
         var details = new List<AssistantTextDto>(rules)
         {
             Tx("Assistant.Do.SourceDelete.Holds", ("files", CountOf("Assistant.Unit.Files", files.Count)), ("phrases", CountOf("Assistant.Unit.Phrases", impact.Phrases)),
                 ("clips", CountOf("Assistant.Unit.Clips", impact.Clips)), ("published", CountOf("Assistant.Unit.Published", impact.Published))),
         };
+        if (impact.Samples > 0) details.Add(Tn("Assistant.Do.FilesRemove.Samples", impact.Samples));
         if (composed > 0) details.Add(Tx("Assistant.Do.FilesRemove.Composed", ("count", NumberOf(composed))));
         if (copies.Values.Count(c => c.State is CopyState.None or CopyState.Leaves) is > 0 and var alone) details.Add(Tn("Assistant.Do.FilesRemove.Alone", alone));
         if (copies.Values.Count(c => c.State == CopyState.Unknown) is > 0 and var unknown) details.Add(Tn("Assistant.Do.FilesRemove.NotKnown", unknown));
@@ -364,7 +403,7 @@ public sealed partial class ClipperEngine
         return new AssistantAction
         {
             Verb = AssistantVerbs.FilesRemove, Title = Tn("Assistant.Do.FilesRemove.Title", files.Count), Details = details, Button = Button("Remove"), Done = Done(files),
-            Files = [.. files.Select(f => new AssistantFileDto(f.Id, called(f), Note(f)))],
+            Files = [.. files.Select(f => new AssistantFileDto(f.Id, called(f), Note(f), f.DurationMs, new AssistantTakesDto(each[f.Id].Phrases, each[f.Id].Clips, each[f.Id].Published, each[f.Id].Samples)))],
             Look = () =>
             {
                 var now = Now();

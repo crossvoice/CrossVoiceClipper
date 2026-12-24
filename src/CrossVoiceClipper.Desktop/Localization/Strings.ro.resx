@@ -3266,7 +3266,6 @@ Clipurile tale.</value></data>
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Lipește textul paginii în casetă (Ctrl + V) și spune ce vrei.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Se caută pe wikiuri</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>S-a căutat pe wikiuri</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>Cereri: {used} din {most}</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Citește fiecare pagină întreagă și alege singur situațiile. Clipper verifică fiecare cerere: doar site-uri ale căror reguli permit unui program să le citească.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Căutare</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Pagină</value></data>
@@ -3364,21 +3363,20 @@ Clipurile tale.</value></data>
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Se caută pe internet</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>S-a căutat pe internet</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Cereri: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nu sunt în wikiurile pe care le pot citi. Caut în ghidurile de pe Steam și în alte pagini?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Din PC-ul tău ar ieși doar cuvintele căutării, către Steam, și adresa fiecărei pagini citite, cu numele Clipper. Nimic din proiectele tale, în afară de ceea ce scrii tu.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nu, lipesc eu textul</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Caută în alte pagini</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Numărul cererilor mele a ajuns la {count} și încă nu am terminat. Să continui?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Cu ce am citit până acum pot scrie ciorna. Dacă merg mai departe, mai fac cel mult {more}; limita se schimbă în pagina Modele.</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Numărul interogărilor mele a ajuns la {count} și încă nu am terminat. Să continui?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Cu ce am citit până acum pot scrie ciorna. Dacă merg mai departe, interogările suplimentare vor fi cel mult {more}; limita se schimbă în Modele.</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Cu ce am citit până acum pot scrie ciorna. Dacă merg mai departe, nu mai există limită: „Oprește” încheie căutarea.</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Scrie cu ce ai citit</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Continuă, încă {more}</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Continuă fără limită</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Caută în browser</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>Din</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Cereri către internet</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Câte cereri către internet face cel mult asistentul pentru un șablon sau o întrebare înainte să te întrebe dacă să continue. Cel puțin 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Interogările asistentului</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Câte interogări face cel mult asistentul înainte să te întrebe dacă să continue. Se aplică proiectelor tale și internetului, fiecare cu propria numărătoare.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Fără limită</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Când ajunge acolo, întreabă dacă să continue</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Se oprește cu „Oprește” sau când nu mai găsește nimic nou</value></data>
@@ -3437,4 +3435,210 @@ Clipurile tale.</value></data>
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Elimini tot folderul „{name}”?</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Toate fișierele lui ({files}) sunt eliminate din proiect, cu frazele lor ({phrases}) și clipurile lor ({clips}, publicate: {published}). Acțiunea nu poate fi anulată.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>Se șterg și frazele ({phrases}) și clipurile ei ({clips}, publicate: {published}). Acțiunea nu poate fi anulată.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Duplică</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Șterge profilul</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Mută</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Compune</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Trimite în Bibliotecă</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.One" xml:space="preserve"><value>Trimite 1 în Bibliotecă</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Few" xml:space="preserve"><value>Trimite {count} în Bibliotecă</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>Trimite {count} în Bibliotecă</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Șterge</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.One" xml:space="preserve"><value>Șterge 1 clip</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Few" xml:space="preserve"><value>Șterge {count} clipuri</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>Șterge {count} de clipuri</value></data>
+  <data name="Assistant.Unit.Projects.One" xml:space="preserve"><value>1 proiect</value></data>
+  <data name="Assistant.Unit.Projects.Few" xml:space="preserve"><value>{count} proiecte</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} de proiecte</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Nu am pregătit nimic. Spune-mi ce vrei să fac și îți pun totul pe un card, ca să confirmi.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Niciuna dintre cele incluse în Clipper nu se potrivește pe deplin, așa că am scris eu una. O poți corecta chiar aici înainte să o adaugi.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Modifică definiția categoriei {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Scrie definiția categoriei {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>În șablonul „{template}”. O poți corecta chiar aici înainte să o salvezi.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>Clipurile deja publicate rămân cum sunt; cele îndoielnice pot fi reclasificate.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Definiția categoriei {name} a fost salvată în „{template}”</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>CE INCLUDE</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>EXEMPLE, CÂTE UNUL PE RÂND</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>CE NU INCLUDE</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>Ce spune acum</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Scrie ce include: fără asta, categoria nu este căutată.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>Duplică „{name}”</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} cu fișierele aferente, șablonul, setările și {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} cu fișierele aferente, șablonul, setările, {voices} și {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}; sunt liberi {free}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>Proiectul original nu se schimbă.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>„{name}” a fost duplicat ca „{copy}”</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Un folder audio</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · fără pierderi · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>Un fișier pentru CrossVoice Overlay, cu un singur personaj</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Creează profilul de export „{name}”</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Profilul de export „{name}” a fost creat</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Modifică profilul de export „{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Profilul de export „{to}” a fost modificat</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Șterge profilul de export „{name}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>Ce ai exportat deja cu el rămâne unde este.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Profilul de export „{name}” a fost șters</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>Mută Biblioteca</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Folosește alt folder pentru Bibliotecă</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>Se copiază, se verifică și abia apoi se elimină din folderul actual. Ca să revii, se mută din nou.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>Noul folder este pe același disc, așa că Biblioteca se mută fără să fie copiată. Ca să revii, se mută din nou.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>Proiectele actuale rămân unde sunt și nu se mai văd până nu revii la folderul lor.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>Biblioteca este acum în {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>Biblioteca este acum folderul {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Compune fraze ale lui {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>De asta se ocupă Compozitorul. Nimic nu ajunge în Bibliotecă până nu alegi frazele pe care le vrei.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Frazele lui {name} au fost compuse</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Nu a ieșit nicio frază bună a lui {name}. Încearcă să ceri altceva.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Nu a mai ieșit nicio altă frază bună a lui {name}</value></data>
+  <data name="Assistant.Do.Phrases.Title.One" xml:space="preserve"><value>1 frază a lui {name}, montată din propriile cuvinte</value></data>
+  <data name="Assistant.Do.Phrases.Title.Few" xml:space="preserve"><value>{count} fraze ale lui {name}, montate din propriile cuvinte</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} de fraze ale lui {name}, montate din propriile cuvinte</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Niciuna nu a atins scorul minim; acestea sunt cele mai bune.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Ascultă-le și lasă bifate doar pe cele bune. Numărul este scorul pe care li-l dă modelul.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Ajung în Bibliotecă drept îndoielnice și fără categorie, la fel ca din Compozitor.</value></data>
+  <data name="Assistant.Do.Phrases.Done.One" xml:space="preserve"><value>1 frază a lui {name} trimisă în Bibliotecă</value></data>
+  <data name="Assistant.Do.Phrases.Done.Few" xml:space="preserve"><value>{count} fraze ale lui {name} trimise în Bibliotecă</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{count} de fraze ale lui {name} trimise în Bibliotecă</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Mai multe</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.One" xml:space="preserve"><value>1 bucată</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Few" xml:space="preserve"><value>{count} bucăți</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} de bucăți</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Se pornește…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} din {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Runda {round} din {rounds} · bune: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.One" xml:space="preserve"><value>Șterge 1 clip respins</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Few" xml:space="preserve"><value>Șterge {count} clipuri respinse</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>Șterge {count} de clipuri respinse</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.One" xml:space="preserve"><value>Mai rămâne 1 pe dinafară, pentru că nu este respins: mai întâi trebuie respins.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Few" xml:space="preserve"><value>Mai rămân {count} pe dinafară, pentru că nu sunt respinse: mai întâi trebuie respinse.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>Mai rămân {count} pe dinafară, pentru că nu sunt respinse: mai întâi trebuie respinse.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Se șterge doar ce este deja respins. Respinge-le aici, apoi cere-mi să le șterg.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.One" xml:space="preserve"><value>1 este deja exportat: fișierul său rămâne în folderul de export până când exporți din nou.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Few" xml:space="preserve"><value>{count} sunt deja exportate: fișierele lor rămân în folderul de export până când exporți din nou.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} sunt deja exportate: fișierele lor rămân în folderul de export până când exporți din nou.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>Audioul ({size}) ajunge în Coșul de reciclare.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>Audioul ({size}) ajunge în Coșul de gunoi.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>Audioul ({size}) nu încape în Coșul de reciclare: se șterge definitiv.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>Audioul ({size}) nu poate ajunge în Coșul de gunoi: se șterge definitiv.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>Extragerea nu readuce ce se șterge.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.One" xml:space="preserve"><value>1 clip șters</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Few" xml:space="preserve"><value>{count} clipuri șterse</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>{count} de clipuri șterse</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>Clipurile respinse nu se exportă, iar extragerea nu le readuce. Ocupă {size}.</value></data>
+  <data name="Clips.Delete.All.One" xml:space="preserve"><value>Șterge clipul respins</value></data>
+  <data name="Clips.Delete.All.Few" xml:space="preserve"><value>Șterge cele {count} respinse</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>Șterge cele {count} respinse</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Șterge</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Șterge acest clip respins</value></data>
+  <data name="Clips.Delete.Question.One" xml:space="preserve"><value>Ștergi 1 clip?</value></data>
+  <data name="Clips.Delete.Question.Few" xml:space="preserve"><value>Ștergi {count} clipuri?</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>Ștergi {count} de clipuri?</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>Audioul ajunge în Coșul de reciclare, iar extragerea nu îl readuce.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>Audioul ajunge în Coșul de gunoi, iar extragerea nu îl readuce.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>Audioul ({size}) nu încape în Coșul de reciclare: se șterge definitiv, iar extragerea nu îl readuce.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>Audioul ({size}) nu poate ajunge în Coșul de gunoi: se șterge definitiv, iar extragerea nu îl readuce.</value></data>
+  <data name="Clips.Delete.NoUndo.One" xml:space="preserve"><value>Clipper nu poate anula ștergerea; dacă ai îndoieli, lasă-l la „Respinse”: de acolo poate fi recuperat.</value></data>
+  <data name="Clips.Delete.NoUndo.Few" xml:space="preserve"><value>Clipper nu poate anula ștergerea; dacă ai îndoieli, lasă-le la „Respinse”: de acolo pot fi recuperate.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Clipper nu poate anula ștergerea; dacă ai îndoieli, lasă-le la „Respinse”: de acolo pot fi recuperate.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Se verifică ce s-ar șterge…</value></data>
+  <data name="Clips.Notice.Deleted.One" xml:space="preserve"><value>Clip șters.</value></data>
+  <data name="Clips.Notice.Deleted.Few" xml:space="preserve"><value>{count} clipuri șterse.</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} de clipuri șterse.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>Clipurile nu au putut fi șterse</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Unul dintre fișierele lor audio nu poate fi mutat; poate este deschis în alt program. Închide-l și încearcă din nou. Nu s-a șters nimic.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Clipuri respinse șterse: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.One" xml:space="preserve"><value>Se pierde 1 mostră de voce: personajul ei va fi recunoscut după cele care îi rămân.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Few" xml:space="preserve"><value>Se pierd {count} mostre de voce: personajele lor vor fi recunoscute după cele care le rămân.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>Se pierd {count} de mostre de voce: personajele lor vor fi recunoscute după cele care le rămân.</value></data>
+  <data name="Sources.Remove.Samples.One" xml:space="preserve"><value>Se pierde și 1 mostră de voce: personajul ei va fi recunoscut după cele care îi rămân.</value></data>
+  <data name="Sources.Remove.Samples.Few" xml:space="preserve"><value>Se pierd și {count} mostre de voce: personajele lor vor fi recunoscute după cele care le rămân.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>Se pierd și {count} de mostre de voce: personajele lor vor fi recunoscute după cele care le rămân.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>Biblioteca este deja în acel folder.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>Profilul „{name}” este deja așa.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>Compozitorul lucrează deja. Așteaptă să termine sau oprește-l.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Deschide mai întâi proiectul: frazele se compun cu vocile celui deschis.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Încă nu există cuvinte ale lui {name} din care să se monteze fraze. Compozitorul le folosește pe cele pe care Clipper le recunoaște ca fiind ale acestui personaj, așa că adaugă mai întâi mostre ale vocii în Voci.</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>Modelul de limbaj nu a reușit să scrie definiția categoriei {name}. Cere-mi din nou sau scrie-o tu în Categorii.</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>Sunt prea multe clipuri ({count}), iar pe un card încap {max}. Sunt de la: {names}. Spune-mi care personaj, o categorie sau câteva cuvinte.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Scrie calea completă a folderului.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.One" xml:space="preserve"><value>1 interogare</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Few" xml:space="preserve"><value>{count} interogări</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} de interogări</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Numărul interogărilor mele a ajuns la {count} și încă nu am terminat. Să continui?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Pot răspunde cu ce am văzut până acum sau pot face alte interogări (încă {more}). Limita se schimbă în Modele.</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Pot răspunde cu ce am văzut până acum sau pot continua fără limită: „Oprește” încheie interogările.</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Răspunde cu ce ai văzut</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Pot răspunde cu ce am citit până acum sau pot face alte interogări (încă {more}). Limita se schimbă în Modele.</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Pot răspunde cu ce am citit până acum sau pot continua fără limită: „Oprește” încheie căutarea.</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Răspunde cu ce ai citit</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Se uită în interiorul Clipper</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Cod</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>Fișier</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>versiune, motoare, modele și placă video</value></data>
+  <data name="Assistant.Looks.Lines.One" xml:space="preserve"><value>1 linie</value></data>
+  <data name="Assistant.Looks.Lines.Few" xml:space="preserve"><value>{count} linii</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} de linii</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Din codul Clipper {version}, versiunea pe care o ai instalată</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Deschide pe GitHub, liniile {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>Internetul este dezactivat, așa că nimic nu iese din PC-ul tău, iar la asta nu răspund din memorie. Poți schimba permisiunea pentru internet în meniul de mai jos.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Pot căuta asta în wikiurile pe care Clipper are voie să le citească, printre care și Wikipedia.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Caut asta în wikiuri. Ies doar cuvintele căutărilor și numele paginilor; nimic din proiectele tale, în afară de ceea ce scrii tu.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Am citit câteva pagini, dar modelul de limbaj nu a reușit să scrie răspunsul. Poți întreba din nou.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>Cu asta nu te pot ajuta. Pe internet caut doar lucruri despre serialele, filmele, jocurile și canalele cu care lucrezi și despre Clipper.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>Nu am găsit asta în paginile pe care le-am citit: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Nu am găsit nicio pagină care să o spună, iar la asta nu răspund din memorie.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.One" xml:space="preserve"><value>Am lăsat deoparte 1 informație pe care nu am putut-o verifica pe pagina ei.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Few" xml:space="preserve"><value>Am lăsat deoparte {count} informații pe care nu le-am putut verifica pe paginile lor.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Am lăsat deoparte {count} de informații pe care nu le-am putut verifica pe paginile lor.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>În proiectul tău, {first} și {last} sunt personaje diferite. Cu aceeași voce, Clipper va ezita mai des între ele: dă-i fiecăruia mai multe mostre și verifică-le clipurile îndoielnice.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Nu a ieșit nimic. La asta nu răspund din memorie.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Citește fiecare pagină întreagă, iar fiecare informație pe care ți-o dă va indica pagina din care provine. Clipper verifică fiecare cerere: doar site-uri ale căror reguli permit unui program să le citească.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>răspunsul cu ce a citit</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Nu este în wikiurile pe care le pot citi. Caut în alte pagini?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>Din PC-ul tău ar ieși doar adresa fiecărei pagini citite, cu numele Clipper. Nimic din proiectele tale, în afară de ceea ce scrii tu.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Nu, lasă</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>Se consultă pagina Clipper de pe GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>S-a consultat pagina Clipper de pe GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Mă uit pe pagina Clipper de pe GitHub?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>Din PC-ul tău ar ieși doar cererea pentru versiunile sale și pentru problemele publicate, cu numele Clipper. Niciun cuvânt de-al tău.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Citește doar versiunile Clipper și problemele pe care oamenii le-au publicat acolo. Nu iese niciun cuvânt de-al tău.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Consultă</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Nu consulta</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Mă pot uita pe pagina Clipper de pe GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Mă uit pe pagina Clipper de pe GitHub. Iese doar cererea pentru versiunile sale și pentru problemele publicate, niciun cuvânt de-al tău.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub nu răspunde acum: acceptă doar câteva cereri pe oră de la fiecare conexiune.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Nu este pe pagina Clipper de pe GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>Nu am găsit asta pe pagina Clipper de pe GitHub: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>Pe pagina Clipper de pe GitHub nu scrie asta.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Se va numi</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>Se copiază</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Nu se copiază</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Ocupă</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Destinație</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>Din</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>În</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Se mută</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Conține acum</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Am verificat</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Schimbă doar folderul</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>Clipurile și exporturile</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>Exporturile</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>sunt liberi {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>se poate scrie în folder</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>niciun proiect de acolo nu are același nume ca unul de-al tău</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>Rămâne „{name}”, cealaltă copie a sa · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Fraze compuse cu bucăți din ele, care se pierd și ele: cel mult {count}.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>Căutarea nu știe cum se numește proiectul tău. Dacă acesta este, răspunde doar „{project}”.</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Ascult-o înainte să o trimiți. Numărul este scorul pe care i-l dă modelul.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Nu a atins scorul minim, dar este cea mai bună care a ieșit.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Nu am căutat aceste nume din proiectul tău, pentru că nu le-ai scris tu: {names}. Scrie-le dacă vrei să le caut și pe ele.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Pentru acest răspuns nu am căutat pe internet. Cere-mi asta într-un mesaj separat și o fac.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Clipurile pe care le-ai șters înainte pot apărea din nou.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Ai oprit-o: nu a rămas nimic din ea.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Ajunge în Bibliotecă drept îndoielnică și fără categorie, la fel ca din Compozitor.</value></data>
 </root>

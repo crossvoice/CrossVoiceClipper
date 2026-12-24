@@ -7,13 +7,16 @@ using CrossVoiceClipper.Engine.Contracts;
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
 /// <summary>M7.3 (D276, D277): the assistant looks at my projects by itself. 222 A: each look a row as it goes, in Clipper's words (never the query itself), with what it found by
-/// Clipper's count, how many of its 30 it has used, «Parar», and a last row while it thinks or checks its answer; once it has answered, the list stays under the answer.</summary>
+/// Clipper's count, how many it has used of the limit I chose (M9.3), «Parar», and a last row while it thinks or checks its answer; at the limit it asks whether to go on (255 A); once it
+/// has answered, the list stays under the answer.</summary>
 public sealed class AssistantLooks : ObservableObject
 {
     /// <param name="images">D293: the looks of a question with images, at them and at the guide.</param>
-    public AssistantLooks(AssistantWords words, AssistantLooksDto dto, bool project, ICommand stop, bool images = false)
+    public AssistantLooks(AssistantViewModel owner, AssistantWords words, AssistantLooksDto dto, bool project, bool images = false)
     {
-        (Words, Dto, _project, StopCommand, _images) = (words, dto, project, stop, images);
+        (Words, Dto, _project, StopCommand, _images) = (words, dto, project, owner.CancelCommand, images);
+        MoreCommand = new RelayCommand(() => { if (Dto.Id is { } id) owner.MoreLooks(id, true); });
+        EnoughCommand = new RelayCommand(() => { if (Dto.Id is { } id) owner.MoreLooks(id, false); });
         Update(dto);
     }
 
@@ -23,18 +26,35 @@ public sealed class AssistantLooks : ObservableObject
     public ObservableCollection<AssistantLook> Looks { get; } = [];
     /// <summary>«Parar» stops the question: what it looked at stays.</summary>
     public ICommand StopCommand { get; }
+    public ICommand MoreCommand { get; }
+    public ICommand EnoughCommand { get; }
 
     public bool IsGoing => !Dto.Ended;
+    /// <summary>While it asks whether to go on nothing is under way: «Responde con lo visto» is what ends it.</summary>
+    public bool CanStop => Dto is { Ended: false, More: false };
     public bool IsEnded => Dto.Ended;
     /// <summary>Nothing for one that was stopped before its first look.</summary>
     public bool IsShown => !Dto.Ended || Dto.Looks.Count > 0;
-    public string Title => Dto.Ended ? Words.Plural("Assistant.Looks.Done", Dto.Used) : Words[_images ? "Assistant.Looks.Title.Images" : _project ? "Assistant.Looks.Title" : "Assistant.Looks.Title.All"];
-    public string Count => Words.Format("Assistant.Looks.Count", ("used", Words.Whole(Dto.Used)), ("most", Words.Whole(Dto.MostLooks)));
+    public string Title => Dto.Ended ? Words.Plural("Assistant.Looks.Done", Dto.Used) : Words[_images ? "Assistant.Looks.Title.Images" : AtClipper ? "Assistant.Looks.Title.Clipper" : _project ? "Assistant.Looks.Title" : "Assistant.Looks.Title.All"];
+    static bool Inside(AssistantLookDto look) => look.Kind is AssistantLookKinds.Clipper or AssistantLookKinds.Code or AssistantLookKinds.File;
+    /// <summary>M9.1: every look so far is at Clipper itself, not at a project.</summary>
+    bool AtClipper => Dto.Looks.Any(Inside) && Dto.Looks.All(l => Inside(l) || l.Kind == AssistantLookKinds.Guide);
+    /// <summary>M9.3: with no limit, how many, and no bar.</summary>
+    public string Count => Dto.MostLooks == 0 ? Words.Plural("Assistant.Looks.Count.NoLimit", Dto.Used)
+        : Words.Format("Assistant.Looks.Count", ("used", Words.Whole(Dto.Used)), ("most", Words.Whole(Dto.MostLooks)));
+    public bool HasLimit => Dto.MostLooks > 0;
+    /// <summary>255 A: at the limit it asks whether to go on, as the internet's list does.</summary>
+    public bool AsksMore => !Dto.Ended && Dto is { More: true, Id: not null };
+    public string MoreQuestion => Words.Format("Assistant.Looks.More.Ask", ("count", Words.Whole(Dto.Used)));
+    public string MoreOut => Dto.Next == 0 ? Words["Assistant.Looks.More.Text.NoLimit"] : Words.Format("Assistant.Looks.More.Text", ("more", Words.Whole(Dto.Next)));
+    public string MoreText => Dto.Next == 0 ? Words["Assistant.Web.Button.More.NoLimit"] : Words.Format("Assistant.Web.Button.More", ("more", Words.Whole(Dto.Next)));
+    public string EnoughText => Words["Assistant.Looks.Button.Enough"];
+    public bool ShowRules => !Dto.Ended && !Dto.More;
     public double Percent => Dto.MostLooks == 0 ? 0 : Math.Min(100, 100.0 * Dto.Used / Dto.MostLooks);
     public string Rules => Words[_images ? "Assistant.Looks.Rules.Images" : "Assistant.Looks.Rules"];
     public string StopText => Words["Assistant.State.Stop"];
     /// <summary>The last row: while it checks its answer, or while it thinks what to look at next.</summary>
-    public bool ShowWorking => !Dto.Ended && (Dto.Checking || Dto.Looks.All(l => l.State != AssistantLookState.Going));
+    public bool ShowWorking => !Dto.Ended && !Dto.More && (Dto.Checking || Dto.Looks.All(l => l.State != AssistantLookState.Going));
     public bool HasList => Dto.Looks.Count > 0 || ShowWorking;
     public string WorkingKind => Words[Dto.Checking ? "Assistant.Looks.Row.Check" : "Assistant.Looks.Row.Think"];
     public string WorkingText => Words[Dto.Checking ? "Assistant.Looks.Row.Check.Text" : "Assistant.Looks.Row.Think.Text"];
@@ -85,7 +105,8 @@ public sealed class AssistantLook : ObservableObject
     {
         AssistantLookKinds.Query => AssistantLooks.TablesSaid(Words, Dto.Tables),
         AssistantLookKinds.Compare => Dto.Words ?? Words["Assistant.Looks.Compare.Text"],
-        AssistantLookKinds.Guide => Words.Format("Voices.Quote", ("text", Dto.Words ?? "")),
+        AssistantLookKinds.Guide or AssistantLookKinds.Code => Words.Format("Voices.Quote", ("text", Dto.Words ?? "")),
+        AssistantLookKinds.Clipper => Words["Assistant.Looks.Clipper.Text"],
         AssistantLookKinds.Zoom => Words.Format("Assistant.Looks.Zoom.Text", ("number", Dto.Words ?? "")),
         _ => Dto.Words ?? "",
     };
@@ -104,6 +125,8 @@ public sealed class AssistantLook : ObservableObject
         AssistantLookKinds.Read => "Assistant.Looks.Phrases",
         AssistantLookKinds.Compare => "Assistant.Looks.Matches",
         AssistantLookKinds.Guide => "Assistant.Looks.Sections",
+        AssistantLookKinds.Code => "Assistant.Unit.Files",
+        AssistantLookKinds.File => "Assistant.Looks.Lines",
         _ => null,
     };
 

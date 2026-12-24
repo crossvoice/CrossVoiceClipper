@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Inference;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
 using CrossVoiceClipper.Engine.Infrastructure.Web;
 
 namespace CrossVoiceClipper.Engine.Application;
@@ -10,7 +12,9 @@ namespace CrossVoiceClipper.Engine.Application;
 /// <summary>M6.2 (D257, D272–D274, D283; Technical Architecture §40): a template's draft, or a question's answer, from the wikis and, with my permission, from other pages, with the
 /// internet's own permission. The model searches and reads by itself, with tools and thinking, each page whole, and writes the categories from the situations it read; Clipper's
 /// rules hold every request it asks for, and every request is listed with its site and its words. «Preguntar cada vez» asks once for the template, «Revisión automática» not at all;
-/// after that both go the same way, and both ask before going beyond the wikis and when the requests run out (233 A).</summary>
+/// after that both go the same way, and both ask before going beyond the wikis and when the requests run out (233 A).
+/// M9.2 (D304; §51.3): the same loop answers a question about a series, film or game of mine, fact by fact with the page of each (<see cref="WebFacts"/>), and one about Clipper from its
+/// releases and issues on GitHub.</summary>
 public sealed partial class ClipperEngine
 {
     const string InternetKey = "assistant_internet";
@@ -19,13 +23,19 @@ public sealed partial class ClipperEngine
     WikiClient _wiki = null!;
     IReadOnlyList<WikiSite> _wikis = WikiSites.All;
     bool _anyWikiOption, _webPlain;
-    Uri _wikidataApi = null!, _steamStore = null!, _steamCommunity = null!;
+    Uri _wikidataApi = null!, _steamStore = null!, _steamCommunity = null!, _gitHubApi = null!;
     /// <summary>The wiki requests of each template asked for, by id; guarded by <see cref="_assistantSync"/>.</summary>
     readonly Dictionary<Guid, WebWork> _webs = [];
 
     /// <summary>One template's searches and readings: the message they come from, its requests in order, and what Clipper's rules count.</summary>
-    sealed class WebWork(Guid id, Guid conversation, AssistantAsked turn, bool auto, int allowed, CancellationToken closing)
+    sealed class WebWork(Guid id, Guid conversation, AssistantAsked turn, bool auto, int allowed, CancellationToken closing, string purpose = WebPurposes.Lines)
     {
+        /// <summary>M9.2: what it looks for (<see cref="WebPurposes"/>).</summary>
+        public readonly string Purpose = purpose;
+        /// <summary>M9.2: Clipper's releases and issues read on GitHub, each a page a fact can come from.</summary>
+        public readonly List<WebFactPage> OnGitHub = [];
+        /// <summary>260 B: the project's characters that the question needs and I have not written, so the search does not have them.</summary>
+        public IReadOnlyList<string> Unsent = [];
         /// <summary>What <see cref="Waiting"/> waits for.</summary>
         public const string Widen = "widen", More = "more", Reply = "reply";
         public readonly Guid Id = id;
@@ -75,7 +85,10 @@ public sealed partial class ClipperEngine
         /// <summary>How many times nearly the same look went (M7.3's guard), how many such were told to answer, and steps in a row that sent nothing new.</summary>
         public readonly Dictionary<string, int> Shapes = [];
         public int Circled, Idle, Steps;
-        public bool Plain, WidenAsked, Enough;
+        /// <summary><see cref="Rechecked"/>: it was told once which of its quotes are not on their pages; <see cref="Rejudged"/>: and once that the words of none of them say it (M9.2).</summary>
+        public bool Plain, WidenAsked, Enough, Rechecked, Rejudged;
+        /// <summary>The facts of an answer that passed the last check, kept so that it is asked once.</summary>
+        public (WebResult Of, IReadOnlyList<WebFacts.Shown> Good)? Judged;
         /// <summary>Its «nothing» while it waits for my press to go beyond the wikis.</summary>
         public WebResult? Pending;
     }
@@ -113,6 +126,7 @@ public sealed partial class ClipperEngine
         _wikidataApi = new Uri(options.WikidataApi);
         _steamStore = new Uri(options.SteamStore.TrimEnd('/') + "/");
         _steamCommunity = new Uri(options.SteamCommunity.TrimEnd('/') + "/");
+        _gitHubApi = new Uri(options.GitHubApi.TrimEnd('/') + "/");
     }
 
     /// <summary>Any wiki of wiki.gg, beside the list (D273, D274): only with the list that ships, not a test's own.</summary>
@@ -166,11 +180,17 @@ public sealed partial class ClipperEngine
     static AssistantPiece WebPiece(WebWork work) => new(null, Web: work.Id);
 
     /// <summary>The first request said it cannot, for the internet or a template from a list, and the message's words are about a template's lines or a wiki: the wikis are searched for
-    /// it, at once in «Revisión automática», after one question in «Preguntar cada vez». Nothing goes to the model here; the searches start once the question ends.</summary>
-    Task WebAsync(AssistantTalk talk, AssistantAsked turn, CancellationToken token)
+    /// it, at once in «Revisión automática», after one question in «Preguntar cada vez». Nothing goes to the model here; the searches start once the question ends. M9.2:
+    /// <paramref name="purpose"/> says whether it is for a template's lines, for a question about a series, or for Clipper's page on GitHub.</summary>
+    Task WebAsync(AssistantTalk talk, AssistantAsked turn, string purpose, CancellationToken token, IReadOnlyList<string>? unsent = null)
     {
         token.ThrowIfCancellationRequested();
         var ability = AssistantAbilityNow();
+        if (AssistantInternetNow(ability) == AssistantModes.Off && purpose != WebPurposes.Lines)
+        {
+            Finish(turn, [Say(Tx("Assistant.Web.Facts.Off"))], "said the internet is switched off in its permission, so it cannot look it up");
+            return Task.CompletedTask;
+        }
         if (AssistantInternetNow(ability) == AssistantModes.Off)
         {
             Finish(turn, [Say(Tx("Assistant.Web.Off")), new(new AssistantBlockDto(Paste: true))], "said the internet is switched off in its permission, so they can paste the page's text");
@@ -179,8 +199,8 @@ public sealed partial class ClipperEngine
         bool auto;
         // One template at a time in «Revisión automática»: while another waits for my press, this one asks.
         lock (_assistantSync) auto = AssistantInternetNow(ability) == AssistantModes.Auto && !_webs.Values.Any(w => w.Auto && w is { Ended: false, Waiting: not WebWork.Reply });
-        var work = new WebWork(Guid.NewGuid(), talk.Id, turn, auto, WebRequestsLimit(), _assistantStop.Token);
-        var named = WikiAddresses.In(turn.Question, _wikis, anyWikiGg: AnyWikiGg);
+        var work = new WebWork(Guid.NewGuid(), talk.Id, turn, auto, WebRequestsLimit(), _assistantStop.Token, purpose) { Unsent = unsent ?? [] };
+        var named = purpose == WebPurposes.Clipper ? null : WikiAddresses.In(turn.Question, _wikis, anyWikiGg: AnyWikiGg);
         if (named is { Site: null } address && (WebSources.Never(address.Host) is not null || !AnyWiki))
         {
             // A page of a site whose rules refuse a program (or, with a test's own list, off it): it is never asked, in any mode.
@@ -195,7 +215,7 @@ public sealed partial class ClipperEngine
             return Task.CompletedTask;
         }
         lock (_assistantSync)
-            if (_draft is { } there)
+            if (purpose == WebPurposes.Lines && _draft is { } there)
             {
                 work.Stop.Dispose();
                 var (shown, said) = ShowTheOne(there);
@@ -204,8 +224,13 @@ public sealed partial class ClipperEngine
             }
         work.Named = named?.Site;
         Keep(work);
-        Finish(turn, [Say(Tx(auto ? "Assistant.Web.Search.Auto" : "Assistant.Web.Search.Ask")), WebPiece(work)],
-            auto ? "started searching the wikis" : "asked whether to search the wikis");
+        var (text, where) = purpose switch
+        {
+            WebPurposes.Series => ("Assistant.Web.Facts.Search", "the wikis"),
+            WebPurposes.Clipper => ("Assistant.Web.GitHub.Search", "Clipper's page on GitHub"),
+            _ => ("Assistant.Web.Search", "the wikis"),
+        };
+        Finish(turn, [Say(Tx(text + (auto ? ".Auto" : ".Ask"))), WebPiece(work)], auto ? "started searching " + where : $"asked whether to search {where}");
         if (auto) StartWebLoop(work);
         return Task.CompletedTask;
     }
@@ -218,6 +243,12 @@ public sealed partial class ClipperEngine
             _webs[work.Id] = work;
             if (!work.Ended && (!InternetOn() || !_talks.ContainsKey(work.Conversation))) work.Ended = true;
         }
+    }
+
+    /// <summary>What the last search a question made, or went on with, was for.</summary>
+    string PurposeOf(AssistantAsked turn)
+    {
+        lock (_assistantSync) return _webs.Values.LastOrDefault(w => w.Turn == turn)?.Purpose ?? WebPurposes.Lines;
     }
 
     // ------------------------------------------------------------------ the model searches and reads (D274)
@@ -247,7 +278,9 @@ public sealed partial class ClipperEngine
             await AsQuestionAsync(async () =>
             {
                 WebLoop loop;
-                lock (_assistantSync) loop = work.Loop ??= new WebLoop(WebTools.Start(work.Turn.Question, work.Turn.Language, _wikis, AnyWiki, BeforeSearch(work)));
+                lock (_assistantSync) loop = work.Loop ??= new WebLoop(work.Purpose == WebPurposes.Lines
+                    ? WebTools.Start(work.Turn.Question, work.Turn.Language, _wikis, AnyWiki, BeforeSearch(work))
+                    : WebFacts.Start(work.Purpose, work.Turn.Question, work.Turn.Language, _wikis, AnyWiki, ClipperVersion, BeforeSearch(work)));
                 var messages = loop.Messages;
                 WebResult? result = null;
                 for (; ; loop.Steps++)
@@ -264,7 +297,8 @@ public sealed partial class ClipperEngine
                     }
                     var steps = allowed > 0 ? allowed + WebTools.MoreSteps : int.MaxValue;
                     var last = loop.Plain || loop.Enough || loop.Steps >= steps - 1 || loop.Circled >= 2 || loop.Idle >= WebTools.IdleSteps;
-                    var answer = await StepAsync(work, messages, last, think: !loop.Plain, level >= 2, token).ConfigureAwait(false);
+                    var tools = work.Purpose == WebPurposes.Lines ? WebTools.Tools(level >= 2) : WebFacts.Tools(work.Purpose, level >= 2);
+                    var answer = await StepAsync(work, messages, last ? null : tools, think: !loop.Plain, token).ConfigureAwait(false);
                     foreach (var id in ToolConversation.LeftOut(messages))
                         if (loop.Keys.Remove(id, out var key)) loop.Seen.Remove(key);
                     // A call cut off by the step's limit is not one: once more, without thinking, with what it read.
@@ -275,15 +309,32 @@ public sealed partial class ClipperEngine
                     }
                     if (answer.Calls.Count == 0 || last)
                     {
-                        result = WebTools.ReadResult(answer.Content);
+                        result = work.Purpose == WebPurposes.Lines ? WebTools.ReadResult(answer.Content) : WebFacts.Read(answer.Content);
                         // Its thinking used the whole step and it wrote nothing: once more, without thinking, with what it read.
                         if (result is null && !loop.Plain && (!answer.Whole || answer.Content.Trim().Length == 0))
                         {
                             loop.Plain = true;
                             continue;
                         }
+                        // M9.2: the words of a fact have to be on its page: told once which are not, and the second time those facts are not shown.
+                        if (result is { Facts.Count: > 0 } && !loop.Rechecked && Checked(work, result.Facts).Where(f => f.Unproved.Count > 0).ToList() is { Count: > 0 } unproved)
+                        {
+                            loop.Rechecked = true;
+                            messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = answer.Content });
+                            messages.Add(WebFacts.Again(unproved));
+                            continue;
+                        }
+                        // And told once when the words it copied say none of its facts: the page may say them with others, as the one on an episode, which says somewhere else who appears first in it.
+                        if (result is { Facts.Count: > 0 } && !loop.Rejudged && Checked(work, result.Facts).Where(f => f.Pages.Count > 0).ToList() is { Count: > 0 } shown
+                            && (await JudgedAsync(work, result, token).ConfigureAwait(false)).Count == 0)
+                        {
+                            loop.Rejudged = true;
+                            messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = answer.Content });
+                            messages.Add(WebFacts.NotSaid(shown));
+                            continue;
+                        }
                         // D283: nothing in the wikis: it asks before going beyond them, in every mode (233 A).
-                        if (result is { Nothing: not null } && level == 1 && !loop.WidenAsked && !loop.Enough)
+                        if (result is { Nothing: not null } && work.Purpose != WebPurposes.Clipper && level == 1 && !loop.WidenAsked && !loop.Enough)
                         {
                             loop.WidenAsked = true;
                             loop.Pending = result;
@@ -296,7 +347,10 @@ public sealed partial class ClipperEngine
                         if (result is { Ask: { } question })
                         {
                             messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = answer.Content });
-                            Append(work, [new(new AssistantBlockDto(Lines: RichLines.Of(question)))], "asked them which game or character they mean, to go on with the search", $"asked them: «{question}»");
+                            // 260 B: the series may be the one my project is called after, which the search was not told.
+                            List<AssistantPiece> asks = [new(new AssistantBlockDto(Lines: RichLines.Of(question)))];
+                            if (work.Purpose == WebPurposes.Series && ProjectUnwritten(work) is { } called) asks.Add(Say(Tx("Assistant.Web.Facts.Ask.Project", ("project", TextOf(called)))));
+                            Append(work, asks, "asked them which game or character they mean, to go on with the search", $"asked them: «{question}»");
                             EndAutomatic(work);
                             lock (_assistantSync) (work.Waiting, work.Looping, work.Thinking) = (WebWork.Reply, false, false);
                             waits = true;
@@ -346,10 +400,10 @@ public sealed partial class ClipperEngine
             var said = typed?.Code switch
             {
                 ErrorCodes.ModelsLlmLoadFailed => "Assistant.Web.ModelFailed",
-                ErrorCodes.AssistantFailed => "Assistant.Web.Unread",
+                ErrorCodes.AssistantFailed => work.Purpose == WebPurposes.Lines ? "Assistant.Web.Unread" : "Assistant.Web.Facts.Unread",
                 _ => "Assistant.Web.Failed",
             };
-            Append(work, [Say(Tx(said)), new(new AssistantBlockDto(Paste: true))], "");
+            Append(work, [Say(Tx(said)), .. work.Purpose == WebPurposes.Lines ? new[] { new AssistantPiece(new AssistantBlockDto(Paste: true)) } : []], "");
         }
         finally
         {
@@ -398,7 +452,7 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>One step of the model, with what it read first left out when the conversation outgrows the context, and again if llama-server says it still does not fit.</summary>
-    async Task<AssistantToolAnswer> StepAsync(WebWork work, List<JsonObject> messages, bool last, bool think, bool beyond, CancellationToken token)
+    async Task<AssistantToolAnswer> StepAsync(WebWork work, List<JsonObject> messages, JsonArray? tools, bool think, CancellationToken token)
     {
         var tokens = think ? WebTools.StepTokens : WebTools.PlainTokens;
         // About three characters a token; nothing to fit with a model of unknown context.
@@ -410,18 +464,18 @@ public sealed partial class ClipperEngine
             for (var attempt = 1; ; attempt++)
             {
                 ToolConversation.Fit(messages, room);
-                List<JsonObject> sent = last ? [.. messages, WebTools.Now()] : messages;
+                List<JsonObject> sent = tools is null ? [.. messages, WebTools.Now()] : messages;
                 try
                 {
                     using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
-                    return await _assistant.ToolsAsync(new AssistantToolsPrompt(sent, last ? null : WebTools.Tools(beyond), think, tokens, WebTools.Temperature, WebTools.TopP, WebTools.TopK), token)
+                    return await _assistant.ToolsAsync(new AssistantToolsPrompt(sent, tools, think, tokens, WebTools.Temperature, WebTools.TopP, WebTools.TopK), token)
                         .ConfigureAwait(false);
                 }
                 catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantFailed && ex.Args.TryGetValue("reason", out var why) && why == "context" && attempt < 4)
                 {
                     room = (int)((room > 0 ? room : ToolConversation.Size(messages)) * 0.7);
                 }
-                catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantFailed && !last && ex.Detail?.Contains("parse tool call", StringComparison.OrdinalIgnoreCase) == true)
+                catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantFailed && tools is not null && ex.Detail?.Contains("parse tool call", StringComparison.OrdinalIgnoreCase) == true)
                 {
                     // It wrote a call llama-server could not read: as a step cut off, once more without thinking.
                     return new AssistantToolAnswer("", [], false);
@@ -440,7 +494,9 @@ public sealed partial class ClipperEngine
     /// <summary>A tool the model called: what Clipper's rules let go goes, as a request listed with its site and words; the model is told what came back, or why nothing went.</summary>
     async Task<string> ToolAsync(WebWork work, AssistantToolCall call, CancellationToken token)
     {
-        if (call.Name is not (WebTools.Search or WebTools.Read or WebTools.Wikis or WebTools.Steam or WebTools.Page)) return "There is no such tool.";
+        var gitHub = call.Name is WebFacts.Releases or WebFacts.Issues or WebFacts.Issue;
+        if (!gitHub && call.Name is not (WebTools.Search or WebTools.Read or WebTools.Wikis or WebTools.Steam or WebTools.Page) || gitHub != (work.Purpose == WebPurposes.Clipper)
+            || call.Name == WebTools.Steam && work.Purpose != WebPurposes.Lines) return "There is no such tool.";
         if (ToolConversation.Arguments(call.Arguments) is not { } args) return "Error: the arguments are not JSON.";
         int level;
         lock (_assistantSync) level = work.Level;
@@ -457,6 +513,7 @@ public sealed partial class ClipperEngine
             }
             if (work.Allowed > 0 && work.Sent >= work.Allowed) return WebTools.NotNow + "no more requests: answer with what you read, or wait for the user.";
         }
+        if (gitHub) return await GitHubToolAsync(work, call.Name, args["number"] is JsonValue n && n.TryGetValue<int>(out var issue) ? issue : 0, token).ConfigureAwait(false);
         return call.Name switch
         {
             WebTools.Wikis => await WikisToolAsync(work, ToolConversation.Text(args["game"])?.Trim() ?? "", token).ConfigureAwait(false),
@@ -704,6 +761,66 @@ public sealed partial class ClipperEngine
         return WebSources.Told(card);
     }
 
+    /// <summary>M9.2: Clipper's own page on GitHub, by its public API: its releases, its issues, and one issue with its comments. Only these addresses, whatever the model writes: none of my words
+    /// goes. What was read once is kept.</summary>
+    async Task<string> GitHubToolAsync(WebWork work, string name, int number, CancellationToken token)
+    {
+        if (name == WebFacts.Issue && number <= 0) return "Error: «number» is the issue's number, as issues() gives it.";
+        var words = name switch { WebFacts.Releases => "Releases", WebFacts.Issues => "Issues", _ => "#" + number.ToString(CultureInfo.InvariantCulture) };
+        string? kept;
+        lock (_assistantSync) kept = work.Requests.FirstOrDefault(r => r.Words == words && r.State == AssistantWebState.Read)?.Text;
+        if (kept is not null) return kept;
+        if (RefusedBefore(work, AssistantWebKinds.Page, _gitHubApi.Authority, words, AssistantWebSources.GitHub) is { } no) return no;
+        var address = new Uri(_gitHubApi, "repos/" + Repository["https://github.com/".Length..] + name switch
+        {
+            WebFacts.Releases => "/releases?per_page=30", WebFacts.Issues => "/issues?state=all&sort=updated&per_page=100", _ => $"/issues/{number.ToString(CultureInfo.InvariantCulture)}",
+        });
+        var request = Listed(work, new WebRequest(AssistantWebKinds.Page, null, _gitHubApi.Authority, words, AssistantWebSources.GitHub)
+        {
+            Address = Repository + name switch { WebFacts.Releases => "/releases", WebFacts.Issues => "/issues", _ => "/issues/" + number.ToString(CultureInfo.InvariantCulture) },
+        });
+        var reply = await _wiki.JsonAsync(address, token).ConfigureAwait(false);
+        var (outcome, status, seconds) = (reply.Outcome, reply.Status, reply.Seconds);
+        var text = "";
+        try
+        {
+            if (reply is { Outcome: WikiOutcome.Read, Value: { } json })
+            {
+                var pages = name == WebFacts.Releases ? WebFacts.ReleasesOf(json, "GitHub") : WebFacts.IssuesOf(json, "GitHub");
+                if (name == WebFacts.Issue && pages is [var one])
+                {
+                    lock (_assistantSync) request.Calls++;
+                    var comments = await _wiki.JsonAsync(new Uri(address.AbsoluteUri + "/comments?per_page=100"), token).ConfigureAwait(false);
+                    seconds += comments.Seconds;
+                    pages = [one with { Text = one.Text + (comments is { Outcome: WikiOutcome.Read, Value: { } said } ? WebFacts.CommentsOf(said) : "\n\n(Its comments could not be read now: say so, and never that it has none.)") }];
+                }
+                text = name switch
+                {
+                    WebFacts.Issue => pages.Count == 0 ? "" : pages[0].Text.Length <= WebTools.PartChars * 2 ? pages[0].Text : pages[0].Text[..(WebTools.PartChars * 2)] + "…",
+                    _ => pages.Count == 0 ? $"There are no {name}." : WebFacts.List(pages, name == WebFacts.Releases ? 4000 : 400, WebTools.PartChars * 2),
+                };
+                if (text.Length == 0) outcome = WikiOutcome.Missing;
+                lock (_assistantSync)
+                {
+                    // An issue read whole takes the place of its line in the list.
+                    work.OnGitHub.RemoveAll(p => pages.Any(n => n.Title == p.Title && n.Text.Length > p.Text.Length));
+                    work.OnGitHub.AddRange(pages.Where(p => work.OnGitHub.All(k => k.Title != p.Title)));
+                    request.Text = text;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or InvalidOperationException or FormatException) { outcome = WikiOutcome.Failed; }
+        // Without signing in, GitHub answers some tens of requests an hour, and then says no.
+        Settle(work, request, outcome, status, seconds, note: outcome == WikiOutcome.Read ? Tx("Assistant.Web.Page.Whole") : null, refused: "Assistant.Web.GitHub.Refused", missing: "Assistant.Web.GitHub.Missing");
+        return outcome switch
+        {
+            WikiOutcome.Read => text,
+            WikiOutcome.Missing => $"There is no {(name == WebFacts.Issue ? "issue " + words : "such page")}.",
+            WikiOutcome.Refused => "GitHub does not answer more requests from this PC now: it is not asked again. Say so.",
+            _ => "GitHub did not answer.",
+        };
+    }
+
     static string Key(string game) => new([.. game.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
 
     static string Query(Dictionary<string, string> query) => string.Join('&', query.Select(q => q.Key + "=" + Uri.EscapeDataString(q.Value)));
@@ -778,8 +895,8 @@ public sealed partial class ClipperEngine
         var source = string.Equals(uri.Authority, _steamCommunity.Authority, StringComparison.OrdinalIgnoreCase) ? AssistantWebSources.Steam : AssistantWebSources.Web;
         if (WebSources.NeverPage(uri) is { } why)
         {
-            Listed(work, new WebRequest(AssistantWebKinds.Page, null, host, uri.AbsoluteUri, source) { State = AssistantWebState.Refused, Unsent = true, Note = NeverNote(why, uri.Host), Address = Opened(uri) });
-            return $"{uri.Host} does not let a program read it: it is never asked. Tell the user where it is, if the lines are there.";
+            Listed(work, new WebRequest(AssistantWebKinds.Page, null, host, uri.AbsoluteUri, source) { State = AssistantWebState.Refused, Unsent = true, Note = NeverNote(why, WebSources.CopyOf(uri) ?? uri.Host), Address = Opened(uri) });
+            return $"{WebSources.CopyOf(uri) ?? uri.Host} does not let a program read it, nor a copy of it on another site: it is never asked. Tell the user where it is, if the lines are there.";
         }
         string? early = null;
         lock (_assistantSync)
@@ -935,8 +1052,20 @@ public sealed partial class ClipperEngine
     /// nothing, with where the lines seem to be, «Buscar en el navegador» and «Pegar el texto».</summary>
     async Task EndWebAsync(WebWork work, WebResult? result, CancellationToken token)
     {
+        if (work.Purpose != WebPurposes.Lines)
+        {
+            await EndFactsAsync(work, result, token).ConfigureAwait(false);
+            return;
+        }
         if (result?.Answer is { } said)
         {
+            // M9.7: a question's answer comes with no draft, so it cannot say that there is one.
+            using (await _assistant.EnterAsync(token).ConfigureAwait(false)) said = await WithoutClaimsAsync(work.Turn, said, token).ConfigureAwait(false);
+            if (said.Trim().Length == 0)
+            {
+                Append(work, [Say(Tx("Assistant.Say.NothingReady"))], "said that nothing was prepared, and asked what they want done");
+                return;
+            }
             List<AssistantDraftPageDto> sources;
             lock (_assistantSync) sources = SourcesOf(work, result.Pages);
             var answered = new List<AssistantPiece> { new(new AssistantBlockDto(Lines: RichLines.Of(said))) };
@@ -1002,6 +1131,119 @@ public sealed partial class ClipperEngine
         {
             lock (_assistantSync) work.Writing = false;
         }
+    }
+
+    /// <summary>M9.2: the facts with their pages, of the ones this search, and the earlier ones of the conversation, read.</summary>
+    IReadOnlyList<WebFacts.Shown> Checked(WebWork work, IReadOnlyList<WebFact> facts)
+    {
+        List<WebFactPage> pages = [];
+        lock (_assistantSync)
+            foreach (var web in _webs.Values.Where(w => w != work && w.Conversation == work.Conversation).Prepend(work))
+            {
+                pages.AddRange(web.OnGitHub);
+                pages.AddRange(web.Requests.Where(r => r is { Kind: AssistantWebKinds.Page, State: AssistantWebState.Read, Page: not null })
+                    .Select(r => DraftPageOf(r) is var page ? new WebFactPage(page.Title, r.Text, page.Address, page.Wiki) : null!));
+            }
+        return WebFacts.Check(facts, pages);
+    }
+
+    /// <summary>The facts that a page shows: the ones whose words are on it, and that those words say, by one last question to the model. Asked once for each answer.</summary>
+    async Task<IReadOnlyList<WebFacts.Shown>> JudgedAsync(WebWork work, WebResult result, CancellationToken token)
+    {
+        if (work.Loop?.Judged is { } judged && judged.Of == result) return judged.Good;
+        var watch = Stopwatch.StartNew();
+        List<WebFacts.Shown> good = [.. Checked(work, result.Facts ?? []).Where(f => f.Pages.Count > 0)];
+        if (good.Count > 0)
+        {
+            using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
+            var wrong = NumbersOf((await _assistant.FillAsync(WebFacts.CheckForm(good), token).ConfigureAwait(false)).Content);
+            good = [.. good.Where((_, i) => !wrong.Contains(i + 1))];
+        }
+        if (result.Facts is { Count: > 0 } facts)
+            SafeLog(DiagnosticLevels.Info, EventCodes.AssistantChecked, new Dictionary<string, string>
+            {
+                ["shown"] = good.Count.ToString(CultureInfo.InvariantCulture),
+                ["lines"] = facts.Count.ToString(CultureInfo.InvariantCulture),
+                ["changed"] = (facts.Count - good.Count).ToString(CultureInfo.InvariantCulture),
+                ["looks"] = Checked(work, facts).Count(f => f.Pages.Count > 0).ToString(CultureInfo.InvariantCulture),
+                ["seconds"] = watch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture),
+            });
+        if (work.Loop is { } loop) loop.Judged = (result, good);
+        return good;
+    }
+
+    /// <summary>M9.2 (259 A): how a question about a series, or about Clipper on GitHub, ends: each fact with a link to the page that says it; what no page says, told as not found; and, when the facts say
+    /// that one actor plays two characters of the open project, what that means for its doubtful phrases, in Clipper's words. A fact whose words are not on its page, or that they do not
+    /// show, is not said.</summary>
+    async Task EndFactsAsync(WebWork work, WebResult? result, CancellationToken token)
+    {
+        var series = work.Purpose == WebPurposes.Series;
+        if (result is null || result.Other)
+        {
+            Append(work, [Say(Tx(result is null ? "Assistant.Web.Facts.Unread" : "Assistant.Web.Facts.Other"))],
+                result is null ? "read some pages, but could not write what they say" : "said that is about something else than their series or Clipper");
+            return;
+        }
+        var good = await JudgedAsync(work, result, token).ConfigureAwait(false);
+        var lost = (result.Facts?.Count ?? 0) - good.Count;
+        IReadOnlyList<IReadOnlyList<string>> alike = [];
+        if (series && good.Count > 0 && work.Turn.Project is { } project && CharactersOf(project) is { Count: >= 2 } characters)
+        {
+            // Only the ones the facts name: the rest have nothing to say here.
+            var words = " " + string.Join(' ', good.Select(f => WebFacts.Words(f.Fact.Text))) + " ";
+            List<string> named = [.. characters.Where(c => WebFacts.Words(c) is { Length: > 1 } key && words.Contains(" " + key + " ", StringComparison.Ordinal)).Take(20)];
+            if (named.Count >= 2)
+            {
+                using var held = await _assistant.EnterAsync(token).ConfigureAwait(false);
+                List<string> texts = [.. good.Select(f => f.Fact.Text)];
+                try { alike = WebFacts.Tied((await _assistant.FillAsync(WebFacts.TieForm(texts, named), token).ConfigureAwait(false)).Content, texts, named); }
+                catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantFailed)
+                {
+                    // The facts are read and checked: they are told, without that.
+                    SafeLog(DiagnosticLevels.Warning, ex.Code, ex.Args, ex.Detail);
+                }
+            }
+        }
+        var pieces = new List<AssistantPiece>();
+        if (good.Count > 0)
+        {
+            var lines = new List<AssistantLineDto>();
+            foreach (var fact in good)
+            {
+                var written = RichLines.Of(fact.Fact.Text);
+                if (written.Count == 0) continue;
+                lines.AddRange(written.SkipLast(1));
+                lines.Add(written[^1] with { Spans = [.. written[^1].Spans, .. fact.Pages.Select(p => new AssistantSpanDto(p.Page.Title, AssistantSpanStyles.Source,
+                    p.Page.Address.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? p.Page.Address : null))] });
+            }
+            pieces.Add(new(new AssistantBlockDto(Lines: lines)));
+        }
+        if (result.Missing is { Count: > 0 } missing) pieces.Add(Say(Tx(series ? "Assistant.Web.Facts.Missing" : "Assistant.Web.GitHub.NotThere", ("what", TextOf(string.Join("; ", missing))))));
+        else if (good.Count == 0) pieces.Add(Say(Tx(series ? "Assistant.Web.Facts.Nothing" : "Assistant.Web.GitHub.Nothing")));
+        if (lost > 0) pieces.Add(Say(Tn("Assistant.Web.Facts.Dropped", lost)));
+        // 260 B: the names of the project that the search was not told, since I had not written them. One it wrote by itself, as another character of a known series, is not told as not looked for.
+        List<string> sent;
+        lock (_assistantSync) sent = [.. work.Requests.Where(r => r.Sent).Select(r => r.Words)];
+        var told = " " + string.Join(' ', good.Select(f => f.Fact.Text).Concat(sent).Select(WebFacts.Words)) + " ";
+        List<string> unsent = [.. work.Unsent.Where(n => !told.Contains(" " + WebFacts.Words(n) + " ", StringComparison.Ordinal))];
+        if (unsent.Count > 0) pieces.Add(Say(Tx("Assistant.Web.Facts.Unsent", ("names", TextOf(string.Join(", ", unsent))))));
+        foreach (var same in alike)
+            pieces.Add(Say(Tx("Assistant.Web.Facts.SameActor", ("first", TextOf(string.Join(", ", same.SkipLast(1)))), ("last", TextOf(same[^1])))));
+        if (good.Count == 0 && series && BrowserSearchOf(work, result) is { } search) pieces.Add(new(new AssistantBlockDto(Search: search)));
+        var from = good.SelectMany(f => f.Pages).Select(p => (p.Page.Title, p.Page.Site, p.Page.Address)).DistinctBy(p => p.Address).ToList();
+        Append(work, pieces, good.Count > 0 ? $"answered the question from what it read, with {from.Count} pages" : "found no page that says it",
+            (good.Count > 0 ? "answered from what it read: «" + string.Join(" ", good.Select(f => f.Fact.Text)) + "»" + From(from) : "found no page that says it")
+            + (result.Missing is { Count: > 0 } not ? $"; not found: {string.Join("; ", not)}" : ""));
+    }
+
+    static HashSet<int> NumbersOf(string content) => [.. content.Split(',').Select(n => int.TryParse(n.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : 0).Where(n => n > 0)];
+
+    /// <summary>The characters of a project, by their voices' names.</summary>
+    IReadOnlyList<string> CharactersOf(Guid project)
+    {
+        try { lock (_sync) return [.. ProjectStore.ReadVoices(ProjectFolder(project), withVectors: false, withPhrases: false).Voices.Select(v => v.Name)]; }
+        // A project that cannot be read now has nothing to say here.
+        catch (ClipperException) { return []; }
     }
 
     /// <summary>The pages a search ended with, as the conversation is told of them (D297).</summary>
@@ -1117,7 +1359,8 @@ public sealed partial class ClipperEngine
             if (work.Approved || work.Ended) throw new ClipperException(ErrorCodes.AssistantGone, "the wiki requests were already answered");
             work.Ended = true;
         }
-        Append(work, [Say(Tx("Assistant.Web.Skipped")), new(new AssistantBlockDto(Paste: true))], "did not search, as they asked; they can paste the text", searched: "");
+        if (work.Purpose == WebPurposes.Lines) Append(work, [Say(Tx("Assistant.Web.Skipped")), new(new AssistantBlockDto(Paste: true))], "did not search, as they asked; they can paste the text", searched: "");
+        else Append(work, [Say(Tx("Assistant.Web.Facts.Skipped"))], "did not look it up, as they asked", searched: "");
         return Changed(conversation);
     }
 
@@ -1171,7 +1414,7 @@ public sealed partial class ClipperEngine
             if (widen)
             {
                 work.Level = 2;
-                work.Loop.Messages.Add(WebTools.Widened());
+                work.Loop.Messages.Add(work.Purpose == WebPurposes.Lines ? WebTools.Widened() : ToolConversation.Now(WebFacts.WidenText));
                 // A level that ended on its guards or its steps does not end the next one before it starts.
                 (work.Loop.Plain, work.Loop.Idle, work.Loop.Circled, work.Loop.Steps) = (false, 0, 0, 0);
             }
@@ -1240,9 +1483,9 @@ public sealed partial class ClipperEngine
         // Waiting for my message, it shows as ended: nothing goes on, and its question is in the answer.
         work.Ended || work.Waiting == WebWork.Reply, work.Sent,
         work.Allowed,
-        [.. work.Requests.Select(r => new AssistantWebRequestDto(r.Id, r.Kind, r.Host, r.Site?.Name ?? (r.Source == AssistantWebSources.Steam ? "Steam" : r.Host), Licence(r),
+        [.. work.Requests.Select(r => new AssistantWebRequestDto(r.Id, r.Kind, r.Host, r.Site?.Name ?? (r.Source == AssistantWebSources.Steam ? "Steam" : r.Source == AssistantWebSources.GitHub ? "GitHub" : r.Host), Licence(r),
             r.Page?.Title ?? r.Words, r.State, r.Note, r.Address, r.Source))],
-        work.Waiting == WebWork.Widen && !work.Ended, work.Waiting == WebWork.More && !work.Ended, work.Level, work.Waiting == WebWork.More ? WebRequestsLimit() : 0);
+        work.Waiting == WebWork.Widen && !work.Ended, work.Waiting == WebWork.More && !work.Ended, work.Level, work.Waiting == WebWork.More ? WebRequestsLimit() : 0, work.Purpose);
 
     /// <summary>The webs whose answer is no longer in a conversation (one forgotten, or its turns past the most kept) stop and go.</summary>
     void PruneWebs()

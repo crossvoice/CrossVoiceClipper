@@ -30,6 +30,8 @@ public sealed class AssistantOptions
     internal string? Images { get; init; }
     internal string SteamStore { get; init; } = "https://store.steampowered.com";
     internal string SteamCommunity { get; init; } = "https://steamcommunity.com";
+    /// <summary>M9.2: GitHub's API; a test's own on this PC.</summary>
+    internal string GitHubApi { get; init; } = "https://api.github.com";
 }
 
 /// <summary>M8 with M7.2, the assistant (D255, D256; Technical Architecture §36): one conversation per client, kept in memory until «+» or
@@ -150,9 +152,11 @@ public sealed partial class ClipperEngine
         public string? Decided, FilesAgain;
         /// <summary>M7.4: what is added to the answer before it is shown whole, so it never shows without it (Clipper's card of repeated files).</summary>
         public Func<List<AssistantPiece>, List<AssistantPiece>>? Finishing;
-        /// <summary>M7.3: the model's answer before its check, and as its check left it; for the measurement and the tests.</summary>
+        /// <summary>M9.3: the looks its answer took, kept to go on from where they were; null for an answer that took none.</summary>
+        public LookWork? Look;
+        /// <summary>D292: the same of an answer with images, whose looks do not wait: the model's words before and after what Clipper takes out; for the measurement.</summary>
         public string? LookDraft, LookShown;
-        /// <summary>M7.3: each tool it called, with the start of what it read; for the measurement.</summary>
+        /// <summary>Each tool it called for it.</summary>
         public IReadOnlyList<string>? LookCalls;
     }
 
@@ -623,7 +627,16 @@ public sealed partial class ClipperEngine
                 if (repeats == AssistantRepeatWords.Ask.None) (reply, unsure) = await OnFilesAsync(turn, facts, reply, asked, here, token).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
                 outcome = reply.Kind.ToString();
-                if (reply.Kind == AssistantReplyKind.Do) return;
+                // M9.6 (D303): an order about files told apart by something their names do not say (how long they are, their language…) is looked for in the project, and so is one whose rule finds none.
+                var measured = reply.Kind == AssistantReplyKind.Do && !withImages && turn.Pasted is null && converses && LooksFor() && NeedsLook(facts, reply.Commands, asked, turn, here);
+                if (reply.Kind == AssistantReplyKind.Do && !measured)
+                {
+                    // M9.5: a category added without a suggestion of Clipper's that fits it gets its texts now, while the model is here.
+                    var commands = Deleting(reply.Commands, asked);
+                    if (AssistantModeNow(AssistantAbilityNow()) != AssistantModes.Off) commands = await WithTextsAsync(facts, commands, turn, token).ConfigureAwait(false);
+                    reply = reply with { Commands = commands };
+                    return;
+                }
                 // D292: anything else is answered with the images; what the words would search in the wikis is answered with them too, and says that searches go
                 // without images.
                 if (withImages)
@@ -651,10 +664,14 @@ public sealed partial class ClipperEngine
                 if (webbed || onward)
                 {
                     outcome = "Web";
-                    await WebAsync(talk, turn, token).ConfigureAwait(false);
+                    // M9.2: what goes on with a search goes on with what it was about; a question about a series is answered fact by fact, with the page of each.
+                    var purpose = webbed ? null : PurposeOf(last!);
+                    purpose ??= LooksFor() ? WebFacts.PurposeOf((await _assistant.FillAsync(WebFacts.PurposeForm(turn.Question), token).ConfigureAwait(false)).Content) : WebPurposes.Lines;
+                    await WebAsync(talk, turn, purpose, token).ConfigureAwait(false);
                     return;
                 }
-                if (reply.Reason == AssistantReasons.PastedList)
+                // One category asked for in a line is for the template they have, not a template of its own: the model that looks orders it.
+                if (reply.Reason == AssistantReasons.PastedList && !(converses && LooksFor() && await OnlyOneAsync(turn, facts, token).ConfigureAwait(false)))
                 {
                     outcome = "List";
                     await ListAsync(turn, token).ConfigureAwait(false);
@@ -669,55 +686,66 @@ public sealed partial class ClipperEngine
                 else if (converses) tokens += (await TalkAsync(turn, facts, reply, asked, talked, token).ConfigureAwait(false)).PromptTokens;
                 else await ShowGuidedAsync(turn, facts, reply, asked, AssistantMemory.Before(talked), token).ConfigureAwait(false);
             }).ConfigureAwait(false);
-            if (reply?.Kind == AssistantReplyKind.Do) await ProposeActionsAsync(turn, facts, reply.Commands, unsure).ConfigureAwait(false);
+            if (reply?.Kind == AssistantReplyKind.Do && turn.Look is null) await ProposeActionsAsync(turn, facts, reply.Commands, unsure).ConfigureAwait(false);
+            else await AfterLooksAsync(talk, turn, token).ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
-        {
-            outcome = "cancelled";
-            lock (_assistantSync) turn.State = AssistantTurnState.Cancelled;
-        }
-        catch (Exception ex)
-        {
-            var typed = ex as ClipperException;
-            if (typed?.Code is ErrorCodes.AssistantFailed or ErrorCodes.ModelsLlmLoadFailed) SafeLog(DiagnosticLevels.Warning, typed.Code, typed.Args, typed.Detail);
-            else SafeLog(DiagnosticLevels.Error, typed?.Code ?? ErrorCodes.Unexpected, typed?.Args, ex.ToString());
-            lock (_assistantSync)
-            {
-                turn.State = AssistantTurnState.Failed;
-                turn.ErrorReason = typed?.Code switch
-                {
-                    ErrorCodes.ModelsLlmLoadFailed => "load",
-                    ErrorCodes.AssistantFailed => typed.Args.GetValueOrDefault("reason") ?? "llm",
-                    ErrorCodes.ProjectNotFound => "project",
-                    _ => "other",
-                };
-            }
-        }
+        catch (Exception ex) { outcome = TurnFailed(turn, ex); }
         finally
         {
             ended.Cancel();
             // The conversation takes the next message whatever happens to the search that waited.
             try { if (asking is not null) LeaveUnanswered(asking, turn); }
             catch (Exception ex) { SafeLog(DiagnosticLevels.Error, (ex as ClipperException)?.Code ?? ErrorCodes.Unexpected, null, ex.ToString()); }
-            lock (_assistantSync) talk.Answering = null;
-            stop.Dispose();
-            Interlocked.Decrement(ref _questions);
-            var answered = new Dictionary<string, string>
-            {
-                ["kind"] = outcome, ["seconds"] = watch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture),
-                ["tokens"] = tokens.ToString(CultureInfo.InvariantCulture),
-            };
-            // D292: that it had images, their size in pixels and the zooms; never what they show.
-            if (turn.Images.Count > 0)
-            {
-                answered["images"] = turn.Images.Count.ToString(CultureInfo.InvariantCulture);
-                answered["pixels"] = string.Join(',', turn.Images.Select(i => FormattableString.Invariant($"{i.Width}x{i.Height}")));
-                answered["zooms"] = turn.Zooms.ToString(CultureInfo.InvariantCulture);
-            }
-            SafeLog(DiagnosticLevels.Info, EventCodes.AssistantAnswered, answered);
-            RaiseAssistant(talk.Id);
-            LetQuestionLlmGo();
+            TurnEnded(talk, turn, stop, outcome, watch.Elapsed, tokens);
         }
+    }
+
+    /// <summary>A question stopped or that failed, with why; what the log says of it.</summary>
+    string TurnFailed(AssistantAsked turn, Exception ex)
+    {
+        if (ex is OperationCanceledException)
+        {
+            lock (_assistantSync) turn.State = AssistantTurnState.Cancelled;
+            return "cancelled";
+        }
+        var typed = ex as ClipperException;
+        if (typed?.Code is ErrorCodes.AssistantFailed or ErrorCodes.ModelsLlmLoadFailed) SafeLog(DiagnosticLevels.Warning, typed.Code, typed.Args, typed.Detail);
+        else SafeLog(DiagnosticLevels.Error, typed?.Code ?? ErrorCodes.Unexpected, typed?.Args, ex.ToString());
+        lock (_assistantSync)
+        {
+            turn.State = AssistantTurnState.Failed;
+            turn.ErrorReason = typed?.Code switch
+            {
+                ErrorCodes.ModelsLlmLoadFailed => "load",
+                ErrorCodes.AssistantFailed => typed.Args.GetValueOrDefault("reason") ?? "llm",
+                ErrorCodes.ProjectNotFound => "project",
+                _ => "other",
+            };
+        }
+        return "error";
+    }
+
+    /// <summary>A question's work ended, however it went: the conversation takes the next one, and the model it loaded can go.</summary>
+    void TurnEnded(AssistantTalk talk, AssistantAsked turn, CancellationTokenSource stop, string outcome, TimeSpan took, int tokens)
+    {
+        lock (_assistantSync) talk.Answering = null;
+        stop.Dispose();
+        Interlocked.Decrement(ref _questions);
+        var answered = new Dictionary<string, string>
+        {
+            ["kind"] = outcome, ["seconds"] = took.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture),
+            ["tokens"] = tokens.ToString(CultureInfo.InvariantCulture),
+        };
+        // D292: that it had images, their size in pixels and the zooms; never what they show.
+        if (turn.Images.Count > 0)
+        {
+            answered["images"] = turn.Images.Count.ToString(CultureInfo.InvariantCulture);
+            answered["pixels"] = string.Join(',', turn.Images.Select(i => FormattableString.Invariant($"{i.Width}x{i.Height}")));
+            answered["zooms"] = turn.Zooms.ToString(CultureInfo.InvariantCulture);
+        }
+        SafeLog(DiagnosticLevels.Info, EventCodes.AssistantAnswered, answered);
+        RaiseAssistant(talk.Id);
+        LetQuestionLlmGo();
     }
 
     /// <summary>A question, or the writing of a draft, ended: the model it loaded goes some time later, or now with the panel closed.</summary>
@@ -782,6 +810,7 @@ public sealed partial class ClipperEngine
     static IEnumerable<string> ActedNow(AssistantAsked turn, bool gone = false) => turn.Blocks.Where(b => b.Card is not null).SelectMany(b => b.Card!.Steps)
         .Select(s => s.Action.Written + (gone && s.Action.Verb == AssistantVerbs.FilesRemove ? ", with all their phrases and clips, published ones too: none of them stays in the Library" : "") + (s.State switch
         {
+            AssistantStepState.Done when s.Cancelled => " (stopped before it ended)",
             AssistantStepState.Done or AssistantStepState.Running => " (done)",
             AssistantStepState.Undone => " (done, then undone)",
             AssistantStepState.Waiting => " (proposed, not confirmed yet)",

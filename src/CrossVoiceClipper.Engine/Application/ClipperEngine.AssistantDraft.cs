@@ -135,6 +135,14 @@ public sealed partial class ClipperEngine
     // ------------------------------------------------------------------ the list
 
     /// <summary>The question brought a list: its categories, the suggestion that covers each one, and a draft with them. Under the question's own turn of the model.</summary>
+    /// <summary>M9.5: whether what was read as a list of categories is one category, asked for in a line with a project open that has a template.</summary>
+    async Task<bool> OnlyOneAsync(AssistantAsked turn, AssistantFacts facts, CancellationToken token)
+    {
+        if (facts.ProjectId is null || facts.TemplateId is null || turn.Pasted is not null || turn.Question.Trim().Contains('\n')) return false;
+        try { return (await AskListAsync(TemplateWriter.ListForm("", turn.Question, _assistant.Context), token).ConfigureAwait(false)).List is { Count: 1 }; }
+        catch (ClipperException ex) when (ex.Code == ErrorCodes.AssistantFailed) { return false; }
+    }
+
     async Task ListAsync(AssistantAsked turn, CancellationToken token)
     {
         turn.Listing = true;
@@ -385,13 +393,14 @@ public sealed partial class ClipperEngine
         return await _assistant.FillAsync(form, token).ConfigureAwait(false);
     }
 
-    /// <summary>Asks until nothing is wrong with the answer; after the last time, what it has is kept with <paramref name="keep"/>.</summary>
-    async Task<T?> FillAsync<T>(AssistantForm form, Func<string, T?> read, Func<T, string?> wrong, Func<T, T> keep, CancellationToken token) where T : class
+    /// <summary>Asks until nothing is wrong with the answer; after the last time, what it has is kept with <paramref name="keep"/>. <paramref name="held"/>: the caller has the
+    /// model's turn already.</summary>
+    async Task<T?> FillAsync<T>(AssistantForm form, Func<string, T?> read, Func<T, string?> wrong, Func<T, T> keep, CancellationToken token, bool held = false) where T : class
     {
         T? best = null;
         for (var attempt = 1; ; attempt++)
         {
-            var answer = await FillAsync(form, token).ConfigureAwait(false);
+            var answer = held ? await _assistant.FillAsync(form, token).ConfigureAwait(false) : await FillAsync(form, token).ConfigureAwait(false);
             var got = read(answer.Content);
             var why = got is null ? "it is not the JSON asked for" : wrong(got);
             if (why is null) return got;
@@ -782,10 +791,28 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>«Or» in the languages the suggestions' labels are in, as they join two names in one.</summary>
+    static readonly IReadOnlyDictionary<string, string[]> OrWords = new Dictionary<string, string[]>
+    {
+        ["es"] = ["o", "u"], ["en"] = ["or"], ["fr"] = ["ou"], ["de"] = ["oder"], ["it"] = ["o", "oppure"], ["pt-BR"] = ["ou"], ["pt-PT"] = ["ou"], ["nl"] = ["of"], ["pl"] = ["lub", "albo"], ["cs"] = ["nebo"],
+        ["sk"] = ["alebo"], ["sv"] = ["eller"], ["da"] = ["eller"], ["nb"] = ["eller"], ["no"] = ["eller"], ["fi"] = ["tai"], ["hu"] = ["vagy"], ["ro"] = ["sau"], ["tr"] = ["veya", "ya da"], ["ru"] = ["или"],
+        ["uk"] = ["або", "чи"], ["bg"] = ["или"], ["el"] = ["ή"], ["id"] = ["atau"], ["vi"] = ["hoặc"], ["hr"] = ["ili"], ["ca"] = ["o"],
+    };
+
+    /// <summary>The names a label joins: none when it is a single one.</summary>
+    static IReadOnlyList<string> Joined(string label, string language)
+    {
+        var parts = label.Split(" / ", StringSplitOptions.TrimEntries).ToList();
+        foreach (var or in OrWords.GetValueOrDefault(language) ?? []) parts = [.. parts.SelectMany(p => p.Split($" {or} ", StringSplitOptions.TrimEntries))];
+        return parts.Count > 1 ? parts : [];
+    }
+
     /// <summary>Clipper's suggestion of that name, by any of its names in either language (D73).</summary>
     static CategorySuggestionDto? SuggestionNamed(string name)
     {
         var key = AssistantLanguage.Key(name);
-        return CategorySuggestions.All.Suggestions.FirstOrDefault(s => AssistantLanguage.Key(s.Name) == key || s.Aliases.Any(a => AssistantLanguage.Key(a) == key) || s.Label.Values.Any(l => AssistantLanguage.Key(l) == key));
+        return CategorySuggestions.All.Suggestions.FirstOrDefault(s => AssistantLanguage.Key(s.Name) == key || s.Aliases.Any(a => AssistantLanguage.Key(a) == key) || s.Label.Values.Any(l => AssistantLanguage.Key(l) == key))
+            // M9.5: «insultar» is «Insultar o burlarse»: a label that joins two with «or» is each of them, when only one suggestion says so.
+            ?? (CategorySuggestions.All.Suggestions.Where(s => s.Label.Any(l => Joined(l.Value, l.Key).Any(part => AssistantLanguage.Key(part) == key))).Take(2).ToList() is [var only] ? only : null);
     }
 }

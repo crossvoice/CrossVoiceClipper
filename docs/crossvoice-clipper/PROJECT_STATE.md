@@ -1,5 +1,17 @@
 # Project state
 
+## The assistant knows Clipper and does what is done by hand (M9, D300–D304) · in candidate `asistente.4`, measured, three bars not met · 2026-12-24
+
+As Technical Architecture §51 describes. **Projects go to version 13 of their database:** an earlier Clipper no longer opens them.
+
+- **Implemented and fixture-tested,** the Engine, both clients, the 30 catalogs (D287; no native reader) and the guide, with a new page, «Cómo funciona por dentro». On this code, with the two corrections of `6ff8018`
+  and `3e4249d`: 653 of the 660 checks of the Engine suite pass and the other 7 are for the other system; the web client's 215 in Firefox pass too.
+- **Measured with Qwen4 IQ2_M** ([method, bars and results](../../research/m9-clipper/README.md)): no answer speaks of a card that is not there, and of 50 messages nobody had seen 46 are right.
+- **Not met, and accepted for this version:** removing files in other languages at the first message, 3 of 6 (5 of 6 once corrected, with phrases already seen); other things that are not so, 3 in the questions on my
+  projects where 1 was the limit, and 5 on images where 3 was. Files in Spanish and English were 6 orders of 7, just under their bar too. None of them removes anything without its card being pressed.
+- **The candidate carries its own code and documents,** as a release does: the script that builds it did not pack them, and without them the assistant had nothing to read about how Clipper works.
+- **Not checked:** by hand in either client; Linux; the links to GitHub of files changed since the last push, which work once it is pushed.
+
 ## Candidate `asistente.3` · the assistant's memory, files by a rule, Fuentes file by file and Ctrl + V · built, not tried by hand · 2026-12-23
 
 From `558543e`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.2`. Besides what that one had, it has what I found trying it: the assistant remembers its whole conversation
@@ -11,10 +23,10 @@ From `558543e`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`), i
   instant a model can be told as not ready yet when everything is. It corrects itself in the next reading. Not corrected.
 - **Line ends:** every text the language model gets as instructions has Unix line ends, as it was measured.
 - **Found trying it (2026-12-24):** in Voces, a card said that the player could not show the video, though its cut was good: the same player of Windows opened it, and the 23 others kept, in another program. Opening each
-  cut while the one before still opens, Windows refused 3 of about 1,400 (`0x8898050C`); the one I opened again opened. Corrected in the code, in no candidate yet, as Technical Architecture §11 describes; `--moment-player` in
+  cut while the one before still opens, Windows refused 3 of about 1,400 (`0x8898050C`); the one I opened again opened. Corrected in candidate `asistente.4`, as Technical Architecture §11 describes; `--moment-player` in
   `tools/ui-render` checks it. Whether that was the cause that day is not known: the refusal left nothing in the diagnostics, and now it does. The assistant's faults found in the same try are slice M9's (NEXT_STEPS).
 - **«Aprobar y siguiente» with the Library ordered by a column** could stay on the approved clip, when the Library was read again before the approval's answer arrived (seen once in 35 runs of its check). Corrected in both
-  clients, in no candidate yet: the clip below is taken before asking (Technical Architecture §42). Its checks hold the answer until the Library is read again: they failed on the code of before and pass on this one.
+  clients, in candidate `asistente.4`: the clip below is taken before asking (Technical Architecture §42). Its checks hold the answer until the Library is read again: they failed on the code of before and pass on this one.
 - **Not checked:** the rest by hand; the Linux build on the Kubuntu PC.
 
 ## Candidate `asistente.2` · the whole assistant with everything pending · replaced by `asistente.3` · 2026-12-23

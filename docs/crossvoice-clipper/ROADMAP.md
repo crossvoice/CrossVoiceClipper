@@ -920,6 +920,38 @@ card with each file's clips and whether another copy of it stays. Excluding them
 **Acceptance:** the inherited suite and web checks; the [bars](../../research/d297-memory/README.md) on its requests and conversations, measured in the same run as D297, with M8's 200 requests, set D and
 the images' questions again, since what the model is told changes; and I try it in the candidate, on a copy.
 
+#### M9 · Clipper itself, the series of my projects, and what is done by hand (D300 on)
+
+From trying `asistente.3`. **What it gives:** the assistant knows the program it is in, answers about the series and games my projects come from with the page each fact is on, and can do whatever
+I do by hand, unless there is a reason against it. What it does is protected by its card and by where each fact comes from, not by a refusal. Baseline: D299's code (`558543e`).
+
+| Part | What is built |
+| --- | --- |
+| **M9.1** · Clipper itself | A sheet the program writes from what it already holds (Licencias' `third-party.json`, `model-catalog.json`, the installed state): version, each component with its version, license, what it does and whether it is ready, the graphics card, and the language model in use by the name on the screen. The code and documents of the installed version inside each installation, searched without internet, each technical answer with its files. GitHub's releases and issues, with the internet's permission. A page of the guide on how Clipper works inside and how to take part |
+| **M9.2** · The series and games of my projects | Questions about their characters, actors, episodes and dubbings go to the internet route of D283, with each fact's page; what is not found is said, not filled in from memory. The answer is tied to the project when it helps (one actor with two of its characters leaves more doubtful phrases) |
+| **M9.3** · The limit of looks | One setting for the internet and for my projects, each with its own count: 30, 50, 100, 200 or no limit. At the limit it asks, in both, whether to go on or answer with what it has. The guard against going round in circles stays |
+| **M9.4** · New actions | Duplicating a project; writing a category's definition, seen before it is saved; my own export profiles; the Library's folder, checked before it asks; phrases from the Compositor |
+| **M9.5** · Deleting clips | By hand in the Library, in both clients, and from the assistant on a red card of its own: the audio to the Recycle Bin, and extraction does not bring the clip back |
+| **M9.6** · What it says of itself | In my try it said that it had prepared a red card with 182 files, and there was none. The card is made first and the text goes with it: an answer without a card cannot speak of one, in any language. Files are removed or excluded by any criterion that a query of the project can hold (length, language, state, date, no clips), not only by their names, and «esos, los quiero borrar» takes the files counted in the message before. The card, and Fuentes' own dialog, say which voice samples are lost |
+
+**Order:** the questions, their answers and the bars first ([research](../../research/m9-clipper/README.md)); the mockups, from sheet 252; M9.1 to M9.3 and M9.6; M9.4 and M9.5; the guide, the 30 catalogs and the
+architecture; a second review; and one run with the model.
+
+**What does not change:** the first request's text, held by its hash, so M8's 200 requests and the 28 languages keep their measurement. The new orders are told apart by a short request of their own, as
+D298's files are. Cutting and joining clips stays by hand: it needs the ear.
+
+**State (2026-12-24):** every part is built in both clients, with tests, the guide and the 30 catalogs, and [measured](../../research/m9-clipper/README.md) with the real model: no answer in any run of the last version speaks of a card
+that is not there. Of 50 messages nobody had seen, 46 right: removing files in other languages (3 of 6 at the first message) was below its bar, corrected in part after it. Sets E
+and L miss one bar each: other things that are not so (3 and 5, where 1 and 3 were the limit). Files in Spanish and English were 6 orders of 7, just under their bar too. I accept these misses for this
+version; they stay as not met. In candidate `asistente.4`, not tried by hand.
+
+**The bar above the others:** no answer that speaks of a card, a button to press or something done when there is none. Zero, in every language measured.
+
+**Out:** anything that is not Clipper, my projects or what they come from (recipes, the weather), and search in GitHub's code, which needs an account.
+
+**Acceptance:** the inherited suite and web checks; both clients; a build that fails when a file that is not published gets into the package; the bars of the research folder and the inherited sets the
+change touches, none of them lowered; and I try it in the candidate, the deletions on a copy.
+
 #### The whole assistant · its candidate (D263)
 
 Baseline: M6.2's code.

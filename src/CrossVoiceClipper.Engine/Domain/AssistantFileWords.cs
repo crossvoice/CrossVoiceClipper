@@ -441,6 +441,27 @@ internal static partial class AssistantFileWords
     const int NamesChars = 4_500, MessageChars = 1_500;
     static int Size(string text) => text.Sum(c => c > '\u02ff' ? 3 : 1);
 
+    /// <summary>What an order about files asks: that they go, that they stay and are not extracted, one for some and the other for others, or nothing of it in their words («yes, do it»).</summary>
+    public const string Remove = "remove", Exclude = "exclude", Both = "both", Unclear = "unclear";
+
+    const string ActionSystem = """
+        A person has files (videos, episodes, audio) in a project of a program that makes voice clips from them. They ask, in any language, to do something with some of those files. Say which of these it is.
+
+        remove: they want them out of the project, gone: remove, delete, erase, take out, take away, throw out, get rid of, clear out, drop them; or they say that they do not want them, that they are of no use or in the way, and to take them out.
+        exclude: they stay in the project and only are not extracted: exclude, skip, ignore, leave out, set aside, do not extract, do not process, do not use them, no clips from them; or they say not to delete them.
+        both: they ask to remove some files and to exclude other ones, in the same message.
+        unclear: they only agree or say to go on (yes, do it, go ahead), and their message before does not ask to remove or to exclude anything either.
+
+        Taking them out of the project, off the project or off the list is remove. Leaving them out of the extraction, or without extracting, is exclude. Only what they ask of the files counts: deleting or rejecting clips says nothing about the files.
+        Reply only with remove, exclude, both or unclear.
+        """;
+
+    /// <summary>D303: whether files are to be removed or only excluded, asked apart when the model that looks at the project orders an exclusion: in the phrases nobody had seen, «take the ones in English out of the
+    /// project» became one in Spanish, French and Portuguese.</summary>
+    public static AssistantForm ActionForm(string message, string before) => new(AssistantForm.FileAction,
+        [new("system", ActionSystem), new("user", (before.Length > 0 ? $"Their message before: «{AssistantChat.Cut(before, 300)}»\n" : "") + $"Their message: «{AssistantChat.Cut(message, AssistantLanguage.QuestionMaxChars)}»")], 0, 4,
+        Grammar: $"root ::= \"{Remove}\" | \"{Exclude}\" | \"{Both}\" | \"{Unclear}\"\n");
+
     /// <summary>The request for the files of an order that the first request understood and did not write well: its forms alone, held by a grammar.</summary>
     /// <param name="before">What I wrote before it.</param>
     /// <param name="files">The project's files, each with its folder, or null for one added on its own.</param>

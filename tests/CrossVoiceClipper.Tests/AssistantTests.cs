@@ -59,6 +59,9 @@ static partial class AssistantTests
 
         /// <summary>What it answers to a request of a template's draft, and the ones it was asked.</summary>
         public Func<AssistantForm, string> Fills { get; set; } = AssistantDraftTests.Written;
+        /// <summary>M9: what it answers to Clipper's own short questions: whether an answer speaks of a card that is not there, what a search is for, which facts their page does not show, and
+        /// which characters one actor plays.</summary>
+        public Func<AssistantForm, string>? Checks { get; set; }
         public readonly List<AssistantForm> Filled = [];
         /// <summary>The answers that end at the limit of what can be written.</summary>
         public Func<AssistantForm, bool> Cut { get; set; } = _ => false;
@@ -83,7 +86,15 @@ static partial class AssistantTests
         {
             lock (Filled) Filled.Add(form);
             if (FillGate?.Invoke(form) is { } gate) await gate.WaitAsync(cancellation);
-            return new AssistantAnswer(Within(form, Fills(form)), 100, 0, 20, !Cut(form));
+            var said = form.Kind switch
+            {
+                AssistantForm.Claims or AssistantForm.WebFacts or AssistantForm.WebTie => Checks?.Invoke(form) ?? "none",
+                AssistantForm.Where => Checks?.Invoke(form) is WebFacts.InFiles ? WebFacts.InFiles : WebFacts.OutThere,
+                AssistantForm.FileAction => Checks?.Invoke(form) is AssistantFileWords.Remove ? AssistantFileWords.Remove : AssistantFileWords.Unclear,
+                AssistantForm.WebPurpose => Checks?.Invoke(form) ?? "lines",
+                _ => Within(form, Fills(form)),
+            };
+            return new AssistantAnswer(said, 100, 0, 20, !Cut(form));
         }
 
         /// <summary>M6.2 (D274): what it does with its tools in each step, the steps it was asked (with the conversation as it was then), and what holds a step until it is let go.</summary>
@@ -129,9 +140,10 @@ static partial class AssistantTests
         /// <param name="wiki">M6.2: the fake wiki on this PC, the only one Clipper may read.</param>
         /// <param name="images">D292: whether the model reads images (<see cref="AssistantImageStates"/>), in place of its reader on disk.</param>
         /// <param name="ability">Null for what the active model may do, by its file, as in Clipper (D296's tests choose the model with <see cref="Use"/>).</param>
-        public Talk(bool extracted = true, string? ability = "alone", string mode = AssistantModes.Ask, bool? converses = true, WikiTests.FakeWiki? wiki = null, string? images = null)
+        public Talk(bool extracted = true, string? ability = "alone", string mode = AssistantModes.Ask, bool? converses = true, WikiTests.FakeWiki? wiki = null, string? images = null,
+            IPhraseComposer? composer = null)
         {
-            S = new Setup(assistant: new AssistantOptions
+            S = new Setup(composer: composer, assistant: new AssistantOptions
             {
                 Model = Model, Ability = ability, Converses = converses, Wikis = wiki?.Sites, WikiLoopback = wiki is not null, WikiTimeout = wiki is null ? null : TimeSpan.FromSeconds(3), Images = images,
                 // D283: Wikidata, Steam and any wiki by its host, on the same fake server.
@@ -139,6 +151,7 @@ static partial class AssistantTests
                 WikidataApi = wiki is null ? "https://www.wikidata.org/w/api.php" : $"http://127.0.0.1:{wiki.Port}/wikidata/w/api.php",
                 SteamStore = wiki is null ? "https://store.steampowered.com" : $"http://127.0.0.1:{wiki.Port}/steamstore",
                 SteamCommunity = wiki is null ? "https://steamcommunity.com" : $"http://127.0.0.1:{wiki.Port}/steamcommunity",
+                GitHubApi = $"http://127.0.0.1:{wiki?.Port ?? 9}/github",
             });
             S.English();
             if (extracted)
@@ -381,6 +394,9 @@ static partial class AssistantTests
             foreach (var step in VoiceStrictness.Steps) used.Add("Assistant.Strict." + char.ToUpperInvariant(step.Key[0]) + step.Key[1..]);
             foreach (var reason in ClipReasons.All) used.Add("Clips.Reason." + char.ToUpperInvariant(reason[0]) + reason[1..]);
             foreach (var mode in new[] { AssistantModes.Off, AssistantModes.Ask, AssistantModes.Auto }) used.UnionWith(["Assistant.Mode." + mode, $"Assistant.Mode.{mode}.Text"]);
+            // M9.2: what a search says before it goes, asking or by itself.
+            foreach (var search in new[] { "Assistant.Web.Search", "Assistant.Web.Facts.Search", "Assistant.Web.GitHub.Search" })
+                if (used.Remove(search)) used.UnionWith([search + ".Ask", search + ".Auto"]);
             Assert.True(used.Count > 200, $"keys found ({used.Count})");
             foreach (var catalog in catalogs)
             {

@@ -277,6 +277,29 @@
       </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <!-- M9.2 (259 A): the page a fact comes from, beside it in the assistant's answer. -->
+  <Style x:Key="Clipper.PageSource" TargetType="Button">
+    <Setter Property="Foreground" Value="{DynamicResource Clipper.Accent}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Clipper.Font}"/>
+    <Setter Property="FontSize" Value="11.5"/>
+    <!-- The sentence it is in has its own line height, which would lift its words. -->
+    <Setter Property="TextBlock.LineHeight" Value="Auto"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Clipper.FocusVisual}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Border x:Name="Frame" BorderBrush="#2B4A68" BorderThickness="1" CornerRadius="5" Padding="6,0,6,1" Background="Transparent">
+        <StackPanel Orientation="Horizontal">
+          <ui:Icon Data="{x:Static ui:Icons.Globe}" Size="11" Margin="0,1,4,0" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+          <ContentPresenter VerticalAlignment="Center">
+            <ContentPresenter.Resources><Style TargetType="TextBlock" BasedOn="{StaticResource Clipper.InheritText}"/></ContentPresenter.Resources>
+          </ContentPresenter>
+        </StackPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Clipper.Accent}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style x:Key="Clipper.Back" TargetType="Button" BasedOn="{StaticResource Clipper.Link}">
     <Setter Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
     <Setter Property="FontSize" Value="13"/>

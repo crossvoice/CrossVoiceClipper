@@ -143,6 +143,7 @@ public static class ErrorCodes
     public const string ClipDiskFull = "clip.disk_full";
     /// <summary>S7: nothing to undo, or a later change of one of its clips must be undone first.</summary>
     public const string ClipUndoUnavailable = "clip.undo_unavailable";
+    public const string ClipDeleteBlocked = "clip.delete_blocked";
     // N2: the phrase composer (D212).
     /// <summary>The language model or the montage failed; "llm" or "audio" in "reason".</summary>
     public const string ComposerFailed = "composer.failed";
@@ -220,7 +221,7 @@ public static class ErrorCodes
         SourceLanguageUnsupported, SourceLanguageFailed, SourceRemoveBlocked, SourceAudioFailed, SourceFolderTooLarge, SourceFolderInLibrary, LinkInvalid, LinkUnsupportedSite, LinkPlaylist, LinkLive, LinkProtected,
         LinkUnavailable, LinkCheckFailed, LinkDownloadFailed,
         VoiceNotFound, VoiceNameEmpty, VoiceNameTooLong, VoiceNameInvalid, VoiceNameTaken, PhraseNotFound, ItemNotPrepared,
-        PreparationFailed, VoiceVideoNone, VoiceVideoLink, VoiceVideoMissing, VoiceVideoFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipDiskFull, ClipUndoUnavailable,
+        PreparationFailed, VoiceVideoNone, VoiceVideoLink, VoiceVideoMissing, VoiceVideoFailed, ExtractionFailed, ExtractionNotReady, ClipNotFound, ClipAudioFailed, ClipEditInvalid, ClipChanged, ClipDiskFull, ClipUndoUnavailable, ClipDeleteBlocked,
         ComposerFailed, ComposerLineInvalid, ComposerNotReady, AssistantFailed, AssistantNotReady, AssistantGone,
         ExportProfileNotFound, ExportProfileNameEmpty, ExportProfileNameTooLong, ExportProfileNameTaken, ExportProfileReadOnly,
         ExportProfileInvalid, ExportFolderUnavailable, ExportBlocked, ExportNameTaken, ExportDiskFull, ExportFailed,
@@ -323,6 +324,7 @@ public static class EventCodes
     public const string ClipEdited = "clip.edited";
     public const string ClipRejected = "clip.rejected";
     public const string ClipRecovered = "clip.recovered";
+    public const string ClipsDeleted = "clip.deleted";
     public const string ClipUndone = "clip.undone";
     /// <summary>N2: the automatic pass composed lines for a character and category; "voice", "category" and "count".</summary>
     public const string CompositionDone = "composer.pass_done";
@@ -395,7 +397,7 @@ public static class EventCodes
         SourceItemsIncluded, SourceItemsRemoved, SourceRepeatsCompared, LinkToolUpdated,
         LinkToolUpdateFailed, PreparationDone, PreparationRetried, VoiceAdded, VoiceRenamed, VoiceRemoved, VoiceStrictnessChanged, VoiceMomentCut,
         SourceAnswered, NewVoiceNamed, NewVoiceSetAside, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ProjectWorkPaused, ProjectWorkResumed, ExtractionDone,
-        ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipUndone,
+        ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipsDeleted, ClipUndone,
         CompositionDone, CompositionFailed, ComposedSaved, CompositionRestarted,
         LibraryReextracted, LibraryReextractedVoice, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
         ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched, AssistantActed, AssistantAnswered, AssistantChecked, AssistantDrafted, AssistantWeb,

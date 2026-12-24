@@ -130,10 +130,18 @@ static partial class LiveLook
                     long? first = null;
                     engine.AskAssistant(conversation, new AssistantAskRequest(text, project is null ? null : projects[project], AssistantPages.Library, Images: images.Count == 0 ? null : images));
                     AssistantTurnDto turn;
+                    var limits = 0;
                     while (true)
                     {
                         turn = engine.GetAssistantConversation(conversation).Turns[^1];
                         if (first is null && turn.Blocks.Any(b => b.Lines is { Count: > 0 })) first = watch.ElapsedMilliseconds;
+                        // At the limit it asks (255 A): «Responde con lo visto» is pressed, and the row says so.
+                        if (turn.State == AssistantTurnState.Done && limits == 0 && turn.Blocks.Select(b => b.Looks).LastOrDefault(l => l is not null) is { More: true, Id: { } waiting })
+                        {
+                            limits++;
+                            engine.MoreLooks(conversation, waiting, false);
+                            continue;
+                        }
                         if (turn.State is AssistantTurnState.Done or AssistantTurnState.Failed or AssistantTurnState.Cancelled && turn.Blocks.All(b => b.Card is null || b.Card.Steps.Count > 0)) break;
                         if (watch.Elapsed > TimeSpan.FromMinutes(15)) break;
                         await Task.Delay(50);
@@ -144,7 +152,7 @@ static partial class LiveLook
                     string Words(AssistantTextDto? t) => t is null ? "" : t.Key + (t.Count is { } n ? $"({n})" : "") + (t.Values is { Count: > 0 } v ? " " + string.Join(" ", v.Select(x => x.Value.Text)) : "");
                     var row = new System.Text.Json.Nodes.JsonObject
                     {
-                        ["question"] = text, ["images"] = images.Count, ["image_bytes"] = images.Count == 0 ? 0 : pngs.Sum(p => (long)p.Length), ["state"] = turn.State.ToString(), ["error"] = turn.ErrorReason, ["ms"] = watch.ElapsedMilliseconds, ["ms_first"] = first,
+                        ["question"] = text, ["images"] = images.Count, ["image_bytes"] = images.Count == 0 ? 0 : pngs.Sum(p => (long)p.Length), ["state"] = turn.State.ToString(), ["asked_at_limit"] = limits > 0, ["error"] = turn.ErrorReason, ["ms"] = watch.ElapsedMilliseconds, ["ms_first"] = first,
                         ["said"] = said, ["draft"] = draft, ["checked"] = shown,
                         ["calls"] = new System.Text.Json.Nodes.JsonArray([.. calls.Select(c => (System.Text.Json.Nodes.JsonNode)c)]),
                         ["looks"] = new System.Text.Json.Nodes.JsonArray([.. looks.Select(l => (System.Text.Json.Nodes.JsonNode)$"{l.Kind} [{string.Join(",", l.Tables)}] {l.Words} → {l.State} {l.Found}")]),

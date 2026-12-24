@@ -63,7 +63,9 @@ public sealed partial class AssistantWords(string language)
     public string Plain(AssistantTextDto text) => string.Concat(Say(text).Select(p => p.Text));
 
     /// <summary>A line of the guide or of the model's words (M7.1), as the Engine cut it.</summary>
-    public static IReadOnlyList<TextPiece> Of(AssistantLineDto line) => [.. line.Spans.Select(s => new TextPiece(s.Text, s.Style == AssistantSpanStyles.Code, s.Style == AssistantSpanStyles.Bold))];
+    /// <param name="open">259 A: opens the page a fact comes from, beside it.</param>
+    public static IReadOnlyList<TextPiece> Of(AssistantLineDto line, Action<string?> open) => [.. line.Spans.Select(s => new TextPiece(s.Text, s.Style == AssistantSpanStyles.Code, s.Style == AssistantSpanStyles.Bold,
+        s.Style == AssistantSpanStyles.Source ? new PageSource(s.Address?.StartsWith("https://", StringComparison.OrdinalIgnoreCase) == true ? s.Address : null, open) : null))];
 
     /// <summary>A time in the two units that matter: «45 s», «14 min», «2 h 5 min».</summary>
     public string Span(double seconds)

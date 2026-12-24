@@ -41,8 +41,8 @@ static class AssistantLookTests
             Assert.Equal("You showed me the Sources tab. In it there was:\n- Two files.", Checked("You showed me the Sources tab. In it there was:\n- A banner.\n- Two files.", "3: -"), "with one item left it stays");
             Assert.Equal("", Checked("Of the 171, the history shows:\n\n- **2** had been published\n- **169** were doubtful", "2: **2**\n3: **169**"), "figures without their words say nothing");
             Assert.Equal("All right.\n\nThat is all.", Checked("All right. These are:\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nThat is all.", "3: -\n4: -"), "a table too");
-            Assert.True(AssistantTables.CheckAsking(listed, talked: true).Contains("the guide's text), or what was said before in this conversation, show", StringComparison.Ordinal)
-                && AssistantTables.CheckAsking(listed).Contains("the guide's text) show", StringComparison.Ordinal), "with a conversation before, what was said in it counts");
+            Assert.True(AssistantTables.CheckAsking(listed, talked: true).Contains("its code), or what was said before in this conversation, show", StringComparison.Ordinal)
+                && AssistantTables.CheckAsking(listed).Contains("its code) show", StringComparison.Ordinal), "with a conversation before, what was said in it counts");
             Assert.True(AssistantTables.Changes("none", true, where, lines).Count == 0 && AssistantTables.Changes("4: -", whole: false, where, lines).Count == 0, "none, or a reply cut off, changes nothing");
             Assert.True(AssistantTables.Shortened("A b c.", "A b c.") is null && AssistantTables.Shortened("A b c.", "a, c") == "a, c" && AssistantTables.Shortened("A b c.", "c a") is null, "only words taken out, in order");
         });
@@ -110,7 +110,7 @@ static class AssistantLookTests
             Assert.Equal(clips, a.Engine.GetClips(a.Project).Total, "the clips are all there");
             var tooled = a.Model.Tooled;
             var first = tooled[0];
-            Assert.True(first is { Think: true, MaxTokens: AssistantTables.StepTokens, Tools.Count: 4 } && ((string)first.Messages[0]["content"]!).Contains("Open project: \"", StringComparison.Ordinal)
+            Assert.True(first is { Think: true, MaxTokens: AssistantTables.StepTokens, Tools.Count: >= 12 } && ((string)first.Messages[0]["content"]!).Contains("Open project: \"", StringComparison.Ordinal)
                 && ((string)first.Messages[0]["content"]!).Contains("Clipper's words in Spanish", StringComparison.Ordinal) && (string)first.Messages[^1]["content"]! == "¿cuántos clips hay y de quién son?\n\n(ANSWER IN SPANISH (español, de tú).)",
                 "the measured instructions, the first facts, and my question");
             var results = tooled.Where(p => p.Tools is not null).Last().Messages.Where(m => (string?)m["role"] == "tool").Select(m => (string)m["content"]!).ToList();

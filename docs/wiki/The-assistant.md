@@ -1,4 +1,4 @@
-The assistant is a panel on the right of any page. Ask it how Clipper is used or how your projects are going, or tell it to do something, in your own words. It uses the same language model as the extraction, on your PC, and it only goes out to the internet to [search wikis and pages](The-assistant#a-template-from-a-wiki), with the permission you choose.
+The assistant is a panel on the right of any page. Ask it how Clipper is used, what it is made of or how your projects are going, or tell it to do something, in your own words. It uses the same language model as the extraction, on your PC, and it only goes out to the internet to [search wikis and pages](The-assistant#asking-about-the-series-or-the-game), with the permission you choose.
 
 ## Opening it
 
@@ -31,7 +31,7 @@ The first question can take a while, because it loads the model; the next ones t
 - **Clipper counts the figures** at that moment. If the words do not match the card with the figures, trust the card. Its links take you to the page or to the Library, already filtered.
 - **The words are the model's**, and it can be wrong. Clipper checks each sentence before showing it: if it names a button that does not exist or a figure nobody counted, it leaves it out and tells you.
 
-If the guide does not explain something, it says so. It does not talk about anything other than Clipper and your projects. With no language model at all, the panel still searches the guide.
+If the guide does not explain something, it says so. It does not talk about anything other than Clipper, your projects and the series and games they come from. With no language model at all, the panel still searches the guide.
 
 The card with the figures and **In the guide** do not come when it looks at your projects itself: see the next section.
 
@@ -40,9 +40,26 @@ The card with the figures and **In the guide** do not come when it looks at your
 With **Qwen4-35B-A3B**, when Clipper can give it a context of 32,768 tokens or more (it decides when it loads it, by your graphics card's memory), the assistant looks at your projects itself before it answers, as the same model does in a chat program that gives it tools. It is a trial: it is still wrong more often than it should be.
 
 - It queries the tables of your projects and of Clipper, reads what is said in a file, asks Clipper for its comparison of what is said in the files and searches this guide. All of that only reads; to change something, it shows you its card as always.
-- While it looks, the panel says **Looking at your project** and shows each lookup in a row: what it looked at and what it found (“14 rows”, “212 phrases”), how many of the 30 it may make it has used, and one last row while it thinks or checks its answer. **Stop** stops it between two lookups: what it looked at stays, but it does not answer.
+- While it looks, the panel says **Looking at your project** and shows each lookup in a row: what it looked at and what it found (“14 rows”, “212 phrases”), how many it has made, and one last row while it thinks or checks its answer. **Stop** stops it between two lookups: what it looked at stays, but it does not answer.
 - Before it shows you the answer, it checks it against what it looked at, and it can only take words out. That is why the answer comes whole, not while it is written. Clipper's check of each sentence does not apply here: the figures are the ones the model found, and it may add them up or read them wrong. If something matters, look at it on its page.
+- If an answer speaks of a card or of something done that is not there, Clipper tells the model, so that it prepares it or takes it out. What there is, the cards always say, not its words.
 - Under the answer stays the list of what it looked at.
+- It looks 30 times at most before it asks you whether to go on: **Go on, 30 more**, or **Answer with what you saw**. The number is changed on the **Models** page, in **The assistant's lookups**, and holds for the internet too, each with its own count. With no limit it stops with **Stop**, or when it looks at nearly the same thing again and again.
+
+## Asking about Clipper itself
+
+With the same model and the same context, it also knows what Clipper is: its version, the programs and models it carries and what each is for, their licenses, which language model you have in use and which graphics card. It does not remember it: it looks at the program you have installed.
+
+- “how does it do it inside?”: every installation carries the code and the documents of its version, and the assistant searches them offline. Under the answer are the files it comes from; each one opens on GitHub at the lines it read. See [How it works inside](How-it-works-inside).
+- “is there a newer version?”, “does anyone else have this problem?”: it looks at Clipper's page on GitHub, with the internet permission you choose. No word of yours goes out.
+
+## Asking about the series or the game
+
+It also answers about the series, games, characters, actors, episodes and dubbings of your projects: “does the same actor play Data and Lore?”. It looks it up on the internet, with the permission you choose, in the wikis a program may read, Wikipedia among them.
+
+- Each fact has beside it the page it comes from. Clipper checks that its words are there, and if they are not it does not show it. What it does not find it says, and does not fill in from memory.
+- When the fact explains something of your project, it tells you: one actor who voices two characters leaves more doubtful phrases between them.
+- Nothing of your project goes out. If you ask “who plays each character of this project?”, it says which names you would have to write yourself, with an example question.
 
 ## Asking with images (a trial)
 
@@ -57,12 +74,17 @@ You can paste a screenshot in the box (Ctrl + V, for example after Windows + Shi
 
 ## Telling it to do things
 
-It can do almost everything you do: switch categories on or off, extract, approve or reject clips, export, add characters, change settings, create projects… Before doing something it shows you a card with what will change.
+It can do almost everything you do: switch categories on or off and write what goes in each, extract, approve, reject or delete clips, export, create or change an export profile, add characters, change settings or the library folder, create, duplicate or delete projects… Before doing something it shows you a card with what will change.
 
 - **Several things at once** come as a plan, with a mark on each step. Take the mark off what you do not want and press the button once.
 - **Clips** are listed on the card with ▶ and their mark. The assistant has not heard them: you listen and decide.
 - **Undo** stays beside what can be undone. If you have changed the same thing by hand since, it leaves it alone and tells you.
 - **What deletes** is always on its own, on a red card that says what is lost and whether it goes to the Recycle Bin. It always asks.
+- A category's definition comes written on the card, in boxes you can correct before saving it. If you ask for a category Clipper does not have among its suggestions, the card brings its text too.
+- A line from the Compositor (“have Nora say she is going to sleep”) is prepared at once and shown with ▶ and its score. You tick the ones you want and they go to the Library.
+- Deleting clips takes two steps, as by hand: first it rejects them, and the rejected ones it deletes on another card.
+
+Duplicating, changing the text of a category that already exists, the profiles, the library folder and the Compositor's lines need **Qwen4-35B-A3B** with a context of 32,768 tokens, as looking at your projects does.
 
 If you only ask to see something (“show me Mando's doubtful clips”), it opens the page without asking.
 
@@ -91,7 +113,7 @@ If the wikis don't have the lines, the list stops on a question: **Search other 
 
 It reads any wiki, one it doesn't know too, when its rules let a program read it, and it checks any other page's robots.txt first. It never reads Fandom, Reddit or 101soundboards, whose rules don't allow it, nor a search engine's pages. It needs no keys or accounts, and costs nothing. Each request carries only the search's words, which it takes from your messages in that conversation and from the pages it reads, the page's title or address, and Clipper's name with its public page. It carries nothing of your projects, except what you write yourself: when it searches, it does not read what it told you about them, nor a text you pasted.
 
-It makes at most 30 requests before it asks whether to go on: **Go on, 30 more**, or **Write with what you read**. That number is changed on the **Models** page, in **Requests to the internet**: 30, 50, 100, 200 or **No limit**. With no limit it never repeats a search and stops when it searches nearly the same thing again and again; **Stop** always ends it. Reading another part of a page it has already read does not count.
+It looks 30 times at most before it asks whether to go on: **Go on, 30 more**, or **Write with what you read**. That number is changed on the **Models** page, in **The assistant's lookups**: 30, 50, 100, 200 or **No limit**. With no limit it never repeats a search and stops when it searches nearly the same thing again and again; **Stop** always ends it. Reading another part of a page it has already read does not count.
 
 If a page does not let a program read it, or says no, it tells you and does not try another way: **Open in the browser** takes you to it and **Paste the text** leaves the box ready for you to paste it. If the lines are on a wiki Clipper cannot read, it tells you which one, and **Open in the browser** takes you to its search. If it finds them nowhere, **Search in the browser** opens your browser with the search written, for you to choose the page. With your internet off it offers **Paste the text**. It does not make the categories up.
 
@@ -109,14 +131,14 @@ Ask it "look at my sources and tell me which are repeated" or "do I have any epi
 
 ## Removing or excluding files
 
-Ask it to remove one or more files of your sources from the project, by name or by a rule: "delete the sources that start with TMP, with their clips", "remove the ones that end with 720p", "exclude the ones with trailer in their name". Clipper looks for the files in every source of the project; the model only writes the rule.
+Ask it to remove one or more files of your sources from the project, by name or by a rule: "delete the sources that start with TMP, with their clips", "remove the ones that end with 720p", "exclude the ones with trailer in their name". With **Qwen4-35B-A3B** and a context of 32,768 tokens, anything that tells them apart will do: "the ones shorter than 6 minutes", "the ones that gave no clip", "the ones in the Interviews folder that are in English". Clipper looks for the files in every source of the project; the model only writes the rule.
 
 - **Remove** deletes their audio copy, their phrases and their clips, published ones too, and can't be undone. A red card always comes and waits for you to press it, in **Automatic review** too. Your original files are not touched, and a removed file does not come in again while it is still in the watched folder.
-- The card says how many clips are lost and how many of them are published, in all and for each file, and which folder each one is in when there could be a doubt. Uncheck the ones you want to keep and press **Remove**.
+- The card says how many clips are lost and how many of them are published, and how many assigned voice samples, in all and for each file; when you uncheck one, the total goes down. It also says which folder each one is in when there could be a doubt. Uncheck the ones you want to keep and press **Remove**.
 - It also says whether the same thing stays in another file of the project, and in which one, or whether there is no other copy and it is lost with its clips. If it could not be compared, because it is not transcribed yet or hardly anything is said in it, or if others are still to be transcribed, it says that it is not known.
 - **Exclude** deletes nothing: their phrases and clips stay, and it can be undone. Its card also waits for you to press it, in **Automatic review** too, so that you see which files it takes. To count on them again, ask it to include them again or press **Undo**.
 - If you say which ones stay ("keep only the ones with Faro and delete the rest"), it takes all the others, and never one that has it. If it isn't sure which ones you want to keep, it touches none and asks you what their names have.
-- After a question about some files ("which ones end with TMP?"), "exclude them" or "delete them" is about those same files.
+- After a question about some files ("which ones end with TMP?", "how many are shorter than 6 minutes?"), "exclude them" or "delete them" is about those same files.
 - The ones that start with some words are not the ones that end with them. The end is looked at without the extension, unless you say it ("the ones that end with .mp4"). If the rule starts or ends with a sign, such as `[TMP]`, it only takes the names that have it just so.
 - If no file fits the rule, it tells you and does not remove others in their place. If you only ask what removing them would do, it answers and removes nothing.
 
@@ -138,9 +160,9 @@ Below, in the same menu, is **Internet, to search wikis and pages**, chosen apar
 
 | Option | What it does |
 | --- | --- |
-| **Off** | Nothing leaves your PC: for a template, you paste the text |
+| **Off** | Nothing leaves your PC: for a template, you paste the text, and questions about the series go unanswered |
 | **Ask every time** | It asks you once before it searches. This is the initial option |
-| **Automatic review** | It searches without asking, with Clipper's rules, and it ends with the draft, or when it asks you which game you mean: the next template asks again. Before going beyond the wikis, or past the request limit, it asks all the same. While it lasts, a blue tag beside the hand button says so |
+| **Automatic review** | It searches without asking, with Clipper's rules, and it ends with the draft, or when it asks you which game you mean: the next template asks again. Before going beyond the wikis, or past the limit of lookups, it asks all the same. While it lasts, a blue tag beside the hand button says so |
 
 It also depends on the language model you use:
 
@@ -150,7 +172,8 @@ It also depends on the language model you use:
 
 ## What it does not do
 
-- It only searches the internet for a template or a question about lines, and only where each site's rules let a program read. It never reads a search engine's pages.
-- Cutting and joining clips, the cover, duplicating a project or asking the Compositor for lines are done by hand. It tells you and opens the page.
+- It only searches the internet for a template, a question about the series or the game, or Clipper's page on GitHub, and only where each site's rules let a program read. It never reads a search engine's pages.
+- Cutting and joining clips and the cover are done by hand: they have to be heard or seen. It tells you and opens the page.
+- It gives no recipes, no weather, nor anything that has nothing to do with Clipper and your projects.
 
 *[Español](El-asistente)*

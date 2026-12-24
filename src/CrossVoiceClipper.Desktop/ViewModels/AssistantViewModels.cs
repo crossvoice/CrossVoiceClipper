@@ -31,7 +31,7 @@ public sealed partial class AssistantViewModel : ObservableObject
     AssistantConversationDto? _talk;
     AssistantDto? _info;
     ApiErrorDto? _error;
-    AssistantClip? _playing;
+    AssistantHeard? _playing;
     double _width = Math.Max(MinWidth, DesktopPreferences.ReadNumber(WidthKey) ?? UsualWidth);
     double _room = 1420;
     /// <summary>The vertical window: the page shown keeps this much beside the panel, or the panel goes over it.</summary>
@@ -49,6 +49,7 @@ public sealed partial class AssistantViewModel : ObservableObject
     {
         _shell = shell;
         AudioSource = (project, clip, start, length, stop) => shell.Client.ClipAudioAsync(project, clip, start, length, stop);
+        PhraseSource = (project, request) => shell.Client.ComposedAudioAsync(project, request);
         ImageSource = (talk, image, stop) => shell.Client.GetAssistantImageAsync(talk, image, stop);
         ToggleCommand = new RelayCommand(() => IsOpen = !IsOpen, () => IsAvailable);
         NewCommand = new RelayCommand(StartNew);
@@ -66,6 +67,8 @@ public sealed partial class AssistantViewModel : ObservableObject
 
     /// <summary>Where a clip's samples come from; the off-screen renders give synthetic ones.</summary>
     public Func<Guid, string, long, long, CancellationToken, Task<byte[]>> AudioSource { get; set; }
+    /// <summary>257 A: where a phrase of the Compositor's is montaged; the off-screen renders give synthetic ones.</summary>
+    public Func<Guid, ComposerMontageRequest, Task<byte[]>> PhraseSource { get; set; }
 
     public ObservableCollection<AssistantTurn> Turns { get; } = [];
     public ICommand ToggleCommand { get; }
@@ -436,6 +439,10 @@ public sealed partial class AssistantViewModel : ObservableObject
     }
 
     public void Run(AssistantCard card, AssistantRunRequest request) => _ = ActAsync(ct => _shell.Client.RunAssistantCardAsync(_id, card.Dto.Id, request, ct));
+    /// <summary>«Más» (257 A): other phrases like these.</summary>
+    public void More(AssistantCard card) => _ = ActAsync(ct => _shell.Client.MoreOfAssistantCardAsync(_id, card.Dto.Id, ct));
+    /// <summary>255 A: at the limit of looks, to go on or to answer with what it has.</summary>
+    public void MoreLooks(Guid looks, bool more) => _ = ActAsync(ct => _shell.Client.MoreLooksAsync(_id, looks, more, ct));
     public void Dismiss(AssistantCard card) => _ = ActAsync(ct => _shell.Client.DismissAssistantCardAsync(_id, card.Dto.Id, ct));
     public void Undo(Guid step) => _ = ActAsync(ct => _shell.Client.UndoAssistantStepAsync(_id, step, ct));
     public void Stop(Guid step) => _ = ActAsync(ct => _shell.Client.StopAssistantStepAsync(_id, step, ct));
@@ -546,13 +553,30 @@ public sealed partial class AssistantViewModel : ObservableObject
 
     // ------------------------------------------------------------------ the clips of a card (203 A)
 
-    public void Toggle(AssistantClip clip)
+    public void Toggle(AssistantHeard heard)
     {
-        var stop = ReferenceEquals(_playing, clip);
+        var stop = ReferenceEquals(_playing, heard);
         StopClip();
-        if (stop || clip.Project is not { } project) return;
-        SetPlaying(clip);
-        _player.Play((start, length, token) => AudioSource(project, clip.Id, start, length, token), 0, clip.DurationMs);
+        if (stop || heard.Project is not { } project) return;
+        SetPlaying(heard);
+        if (heard is AssistantClip clip) _player.Play((start, length, token) => AudioSource(project, clip.Id, start, length, token), 0, clip.DurationMs);
+        else if (heard is AssistantPhrase phrase) _ = PlayPhraseAsync(project, phrase);
+    }
+
+    /// <summary>257 A: a phrase is montaged whole, and plays if nothing else was asked for meanwhile.</summary>
+    async Task PlayPhraseAsync(Guid project, AssistantPhrase phrase)
+    {
+        try
+        {
+            var pcm = await PhraseSource(project, phrase.Montage);
+            if (ReferenceEquals(_playing, phrase)) ComposedAudio.Play(_player, pcm);
+        }
+        catch (HostApiException ex)
+        {
+            if (!ReferenceEquals(_playing, phrase)) return;
+            SetPlaying(null);
+            SetError(ex.Error);
+        }
     }
 
     public void StopClip()
@@ -561,23 +585,28 @@ public sealed partial class AssistantViewModel : ObservableObject
         SetPlaying(null);
     }
 
-    void SetPlaying(AssistantClip? clip)
+    void SetPlaying(AssistantHeard? heard)
     {
         var old = _playing;
-        _playing = clip;
+        _playing = heard;
         old?.RefreshPlaying();
-        clip?.RefreshPlaying();
+        heard?.RefreshPlaying();
     }
 
-    public bool IsPlaying(AssistantClip clip) => ReferenceEquals(_playing, clip);
+    public bool IsPlaying(AssistantHeard heard) => ReferenceEquals(_playing, heard);
 
     protected override void OnLanguageChanged()
     {
         if (_talk is { } talk)
         {
             foreach (var turn in Turns) turn.Leave();
+            // A card is drawn again whole: a file unmarked on it, or a category's text put right by hand, stays so.
+            var open = Turns.SelectMany(t => t.Blocks).OfType<AssistantCard>().Where(c => c.IsOpen).ToDictionary(c => c.Dto.Id);
             Turns.Clear();
             Apply(talk);
+            foreach (var card in Turns.SelectMany(t => t.Blocks).OfType<AssistantCard>())
+                if (open.TryGetValue(card.Dto.Id, out var before))
+                    foreach (var (step, was) in card.Steps.Zip(before.Steps)) step.Keep(was);
         }
         if (_pastedText is { } pasted) SetPasted(pasted);
         CloseViewer();
@@ -709,6 +738,7 @@ public sealed class AssistantTurn : ObservableObject
                 else if (block.Web is { } going && Blocks[i] is AssistantWeb web && web.Id == going.Id) web.Update(going);
                 else if (block.Looks is { } looking && Blocks[i] is AssistantLooks looks) looks.Update(looking);
                 else if (block.Paste && Blocks[i] is AssistantPaste || block.Sources is not null && Blocks[i] is AssistantSources) continue;
+                else if (block.Code is not null && Blocks[i] is AssistantCode || block is { Search: not null, Paste: false } && Blocks[i] is AssistantSearch) continue;
                 else if (block.Guide is { } guide && Blocks[i] is AssistantGuide open && open.IsSame(guide)) continue;
                 else if (block.Figures is not null && Blocks[i] is AssistantFigures || block.Link is not null && Blocks[i] is AssistantLink) continue;
                 else
@@ -735,7 +765,7 @@ public sealed class AssistantTurn : ObservableObject
     object Block(AssistantBlockDto block)
     {
         if (block.NoModel) return new AssistantNoModel(Words, _owner.ModelsCommand);
-        if (block.Lines is { } lines) return new AssistantLines(lines);
+        if (block.Lines is { } lines) return new AssistantLines(_owner, lines);
         if (block.Guide is { } guide) return new AssistantGuide(_owner, Words, guide);
         if (block.Note is { } note) return new AssistantNote(Words.Plain(note));
         if (block.Text is { } text) return new AssistantSaid(Words.Say(text));
@@ -744,9 +774,11 @@ public sealed class AssistantTurn : ObservableObject
         if (block.Card is { } card) return new AssistantCard(_owner, Words, card);
         if (block.Draft is { } draft) return new AssistantDraft(_owner, Words, draft);
         if (block.Web is { } web) return new AssistantWeb(_owner, Words, web);
-        if (block.Looks is { } looks) return new AssistantLooks(Words, looks, _dto.ProjectId is not null, _owner.CancelCommand, HasImages);
+        if (block.Looks is { } looks) return new AssistantLooks(_owner, Words, looks, _dto.ProjectId is not null, HasImages);
         if (block.Paste) return new AssistantPaste(_owner, Words, block.Open, block.Search);
         if (block.Sources is { Count: > 0 } sources) return new AssistantSources(_owner, Words, sources);
+        if (block.Code is { } code) return new AssistantCode(_owner, Words, code);
+        if (block.Search is { } search) return new AssistantSearch(_owner, Words, search);
         return new AssistantSaid([]);
     }
 }
@@ -758,10 +790,10 @@ public sealed record AssistantSaid(IReadOnlyList<TextPiece> Pieces);
 public sealed record AssistantNote(string Text);
 
 /// <summary>A line of the guide or of the model's words (M7.1).</summary>
-public sealed class AssistantLine(AssistantLineDto dto)
+public sealed class AssistantLine(AssistantViewModel owner, AssistantLineDto dto)
 {
     public AssistantLineDto Dto => dto;
-    public IReadOnlyList<TextPiece> Pieces { get; } = AssistantWords.Of(dto);
+    public IReadOnlyList<TextPiece> Pieces { get; } = AssistantWords.Of(dto, owner.OpenPage);
     public string Mark => dto.Kind == AssistantLineKinds.Step ? dto.Mark + "." : "•";
     public bool HasMark => dto.Kind is AssistantLineKinds.Step or AssistantLineKinds.Item;
     public bool IsHead => dto.Kind == AssistantLineKinds.Head;
@@ -772,7 +804,13 @@ public sealed class AssistantLine(AssistantLineDto dto)
 /// <summary>The model's words, which grow while they are written: a line that has not changed is not drawn again.</summary>
 public sealed class AssistantLines
 {
-    public AssistantLines(IReadOnlyList<AssistantLineDto> lines) => Update(lines);
+    readonly AssistantViewModel _owner;
+
+    public AssistantLines(AssistantViewModel owner, IReadOnlyList<AssistantLineDto> lines)
+    {
+        _owner = owner;
+        Update(lines);
+    }
 
     public ObservableCollection<AssistantLine> Lines { get; } = [];
 
@@ -782,8 +820,8 @@ public sealed class AssistantLines
     {
         for (var i = 0; i < lines.Count; i++)
         {
-            if (i >= Lines.Count) Lines.Add(new AssistantLine(lines[i]));
-            else if (!Same(Lines[i].Dto, lines[i])) Lines[i] = new AssistantLine(lines[i]);
+            if (i >= Lines.Count) Lines.Add(new AssistantLine(_owner, lines[i]));
+            else if (!Same(Lines[i].Dto, lines[i])) Lines[i] = new AssistantLine(_owner, lines[i]);
         }
         while (Lines.Count > lines.Count) Lines.RemoveAt(Lines.Count - 1);
     }
@@ -837,7 +875,7 @@ public sealed class AssistantSection : ObservableObject
         {
             _failed = false;
             var section = await _owner.SectionAsync(_dto.Id, _words.Language);
-            if (Lines.Count == 0) foreach (var line in section.Lines) Lines.Add(new AssistantLine(line));
+            if (Lines.Count == 0) foreach (var line in section.Lines) Lines.Add(new AssistantLine(_owner, line));
         }
         catch (HostApiException) { _failed = true; }
         RaiseAll();
@@ -877,44 +915,6 @@ public sealed class AssistantFigures(AssistantViewModel owner, AssistantWords wo
     public bool HasLinks => Links.Count > 0;
 }
 
-/// <summary>A clip on a card, with its mark and its ▶ (203 A).</summary>
-public sealed class AssistantClip(AssistantViewModel owner, AssistantCard card, AssistantClipDto dto, bool alone) : ObservableObject
-{
-    bool _marked = true;
-
-    public string Id => dto.Id;
-    public Guid? Project => card.Dto.ProjectId;
-    public long DurationMs => dto.DurationMs;
-    public string Text { get; } = dto.Text.Length > 0 ? card.Words.Format("Voices.Quote", ("text", dto.Text)) : dto.CategoryName ?? "";
-    public string Under { get; } = dto.Translation ?? string.Join(" · ", new[] { dto.VoiceName, dto.CategoryName }.Where(n => !string.IsNullOrEmpty(n)));
-    public string Length { get; } = card.Words.Seconds(dto.DurationMs);
-    public bool HasMark => !alone;
-
-    public bool IsMarked
-    {
-        get => _marked;
-        set { if (Set(ref _marked, value)) card.OnMarks(); }
-    }
-
-    public bool IsPlaying => owner.IsPlaying(this);
-    public Geometry PlayIcon => IsPlaying ? Icons.Stop : Icons.Play;
-    public string PlayTooltip => card.Words[IsPlaying ? "Voices.Stop" : "Assistant.Card.Clips.Play"];
-    public ICommand PlayCommand { get; private set; } = null!;
-
-    public AssistantClip Ready()
-    {
-        PlayCommand = new RelayCommand(() => owner.Toggle(this));
-        return this;
-    }
-
-    public void RefreshPlaying()
-    {
-        Raise(nameof(IsPlaying));
-        Raise(nameof(PlayIcon));
-        Raise(nameof(PlayTooltip));
-    }
-}
-
 /// <summary>M7.4 (215 A): a file on a card, with its mark, its name and why it is there.</summary>
 public sealed class AssistantFile(AssistantCard card, AssistantFileDto dto, bool alone) : ObservableObject
 {
@@ -922,9 +922,12 @@ public sealed class AssistantFile(AssistantCard card, AssistantFileDto dto, bool
 
     public Guid Id => dto.Id;
     public string Name => dto.Name;
-    public IReadOnlyList<TextPiece> Note { get; } = card.Words.Say(dto.Note);
+    AssistantTextDto _note = dto.Note;
+    public IReadOnlyList<TextPiece> Note => card.Words.Say(_note);
+    /// <summary>M9.6: how long it is.</summary>
+    public string Length { get; } = dto.DurationMs is { } ms ? card.Words.Span(Math.Round(ms / 1000.0)) : "";
     /// <summary>D298: its whole name and words, when it is pointed at.</summary>
-    public string Full { get; } = dto.Name + "\n" + card.Words.Plain(dto.Note);
+    public string Full => dto.Name + "\n" + card.Words.Plain(_note);
     /// <summary>D298: on a card that deletes, what stays of a file and what is lost is never cut.</summary>
     public bool Wraps => card.Deletes;
     public bool HasMark => !alone;
@@ -934,6 +937,15 @@ public sealed class AssistantFile(AssistantCard card, AssistantFileDto dto, bool
         get => _marked;
         set { if (Set(ref _marked, value)) card.OnMarks(); }
     }
+
+    /// <summary>What becomes of it with the files left marked now.</summary>
+    public void Say(AssistantTextDto note)
+    {
+        if (_note == note) return;
+        _note = note;
+        Raise(nameof(Note));
+        Raise(nameof(Full));
+    }
 }
 
 /// <summary>An action on a card: what it would do, and then what it did.</summary>
@@ -942,12 +954,18 @@ public sealed class AssistantStep : ObservableObject
     readonly AssistantViewModel _owner;
     readonly AssistantCard _card;
     AssistantStepDto _dto;
+    // M9.6: the step as it reads with the files left marked.
+    AssistantStepDto _said;
     bool _marked = true;
 
     public AssistantStep(AssistantViewModel owner, AssistantCard card, AssistantStepDto dto)
     {
-        (_owner, _card, _dto) = (owner, card, dto);
-        Clips = dto.Clips?.Select(c => new AssistantClip(owner, card, c, dto.Clips.Count == 1).Ready()).ToList() ?? [];
+        (_owner, _card, _dto, _said) = (owner, card, dto, dto);
+        Clips = dto.Clips?.Select(c => new AssistantClip(owner, card, c, dto.Clips.Count == 1)).ToList() ?? [];
+        var voice = dto.Title.Values?.GetValueOrDefault("name")?.Text;
+        Phrases = dto.Phrases?.Select(p => new AssistantPhrase(owner, card, p, voice, dto.Phrases.Count == 1)).ToList() ?? [];
+        Rows = dto.Rows?.Select(r => new AssistantRow(card.Words, r)).ToList() ?? [];
+        Box = dto.Words is { } words ? new AssistantWordsBox(card, words) : null;
         Files = dto.Files?.Select(f => new AssistantFile(card, f, dto.Files.Count == 1)).ToList() ?? [];
         UndoCommand = new RelayCommand(() => _owner.Undo(_dto.Id));
         StopCommand = new RelayCommand(() => _owner.Stop(_dto.Id));
@@ -959,6 +977,30 @@ public sealed class AssistantStep : ObservableObject
     public Guid Id => _dto.Id;
     public IReadOnlyList<AssistantClip> Clips { get; }
     public bool ShowClips => IsWaiting && Clips.Count > 0;
+    /// <summary>257 A, 258 and 256 C.</summary>
+    public IReadOnlyList<AssistantPhrase> Phrases { get; }
+    public bool ShowPhrases => IsWaiting && Phrases.Count > 0;
+    public IReadOnlyList<AssistantRow> Rows { get; }
+    public bool ShowRows => IsWaiting && Rows.Count > 0;
+    public AssistantWordsBox? Box { get; }
+    public bool ShowBox => IsWaiting && Box is not null;
+    /// <summary>What is heard on it, clips or phrases.</summary>
+    public IEnumerable<AssistantHeard> Heard => Clips.Concat<AssistantHeard>(Phrases);
+    /// <summary>One whose clips, phrases or files are all left out, or whose text says nothing, is not done.</summary>
+    public bool HasWork => (!Heard.Any() || Heard.Any(h => h.IsMarked)) && (Files.Count == 0 || Files.Any(f => f.IsMarked)) && Box is not { IsEmpty: true };
+    /// <summary>The mark of its card by what it does; a hand for the rest, since it waits for mine.</summary>
+    public Geometry Icon => _dto.Action switch
+    {
+        "projects.copy" => Icons.Copy,
+        "profiles.create" or "profiles.change" => Icons.Export,
+        "settings.library" => Icons.Folder,
+        "templates.define" => Icons.Pencil,
+        "templates.add_category" => Icons.Plus,
+        "composer.phrase" or "composer.save" => Icons.Grid,
+        _ => Icons.Hand,
+    };
+    public string OtherText => _dto.Other is { } other ? Words.Plain(other) : "";
+    public bool HasOther => _dto.Other is not null;
     public IReadOnlyList<AssistantFile> Files { get; }
     public bool ShowFiles => IsWaiting && Files.Count > 0;
     /// <summary>«3 de 3 marcados», over a list of files.</summary>
@@ -970,15 +1012,24 @@ public sealed class AssistantStep : ObservableObject
 
     static bool IsNote(AssistantTextDto text) => text.Key.StartsWith("Assistant.Can.", StringComparison.Ordinal);
 
-    public IReadOnlyList<TextPiece> Title => Words.Say(_dto.Title);
+    public IReadOnlyList<TextPiece> Title => Words.Say(_said.Title);
     public string PlainTitle => Words.Plain(_dto.Title);
     /// <summary>What changes, and whether it can be taken back, which goes apart under it on a card of its own.</summary>
-    public IReadOnlyList<TextPiece> Details => Words.Say(_dto.Details.Where(d => !IsNote(d)));
+    public IReadOnlyList<TextPiece> Details => Words.Say(_said.Details.Where(d => !IsNote(d)));
     public bool HasDetails => _dto.Details.Any(d => !IsNote(d));
-    public IReadOnlyList<TextPiece> Notes => Words.Say(_dto.Details.Where(IsNote));
+    public IReadOnlyList<TextPiece> Notes => Words.Say(_said.Details.Where(IsNote));
     public bool HasNotes => _dto.Details.Any(IsNote);
-    public IReadOnlyList<TextPiece> AllDetails => Words.Say(_dto.Details);
+    public IReadOnlyList<TextPiece> AllDetails => Words.Say(_said.Details);
     public string Button => Words.Plain(_dto.Button);
+    /// <summary>The button with how many clips, phrases or files are left marked, when it lists several.</summary>
+    public string ButtonText
+    {
+        get
+        {
+            var (all, marked) = Files.Count > 0 ? (Files.Count, Files.Count(f => f.IsMarked)) : (Heard.Count(), Heard.Count(h => h.IsMarked));
+            return all <= 1 ? Button : Loc.Has(_dto.Button.Key + ".Marked.Other") ? Words.Plural(_dto.Button.Key + ".Marked", marked) : Button + " " + Words.Whole(marked);
+        }
+    }
 
     public bool IsWaiting => _dto.State == AssistantStepState.Waiting;
     public bool IsRunning => _dto.State == AssistantStepState.Running;
@@ -1029,10 +1080,36 @@ public sealed class AssistantStep : ObservableObject
     public void Update(AssistantStepDto dto)
     {
         _dto = dto;
+        Follow();
         Raise(string.Empty);
     }
 
-    internal void RaiseMarks() => Raise(nameof(FilesMarked));
+    /// <summary>What was marked and written on the same step, drawn before in another language.</summary>
+    internal void Keep(AssistantStep before)
+    {
+        IsMarked = before.IsMarked;
+        foreach (var heard in Heard)
+            if (before.Heard.FirstOrDefault(h => h.Id == heard.Id) is { } same) heard.IsMarked = same.IsMarked;
+        foreach (var file in Files)
+            if (before.Files.FirstOrDefault(f => f.Id == file.Id) is { } same) file.IsMarked = same.IsMarked;
+        if (Box is { } box && before.Box is { } written) (box.Definition, box.Examples, box.Exclude) = (written.Definition, written.Examples, written.Exclude);
+    }
+
+    /// <summary>M9.6: what the card says is of the files or clips left marked, while it waits.</summary>
+    void Follow()
+    {
+        _said = !IsWaiting ? _dto : Clips.Count > 0 ? AssistantTotals.Of(_dto, Clips.Where(c => c.IsMarked).Select(c => c.Id).ToHashSet())
+            : AssistantTotals.Of(_dto, Files.Where(f => f.IsMarked).Select(f => f.Id).ToHashSet());
+        foreach (var (file, now) in Files.Zip(_said.Files ?? [])) file.Say(now.Note);
+    }
+
+    internal void RaiseMarks()
+    {
+        Raise(nameof(FilesMarked));
+        if (Files.Count == 0 && Clips.Count == 0) return;
+        Follow();
+        foreach (var name in new[] { nameof(Title), nameof(PlainTitle), nameof(Details), nameof(Notes), nameof(AllDetails) }) Raise(name);
+    }
 }
 
 /// <summary>A card (196 B, 203 A, 204): one action, a plan of several with a mark for each, or a deletion, always alone.</summary>
@@ -1045,6 +1122,8 @@ public sealed class AssistantCard : ObservableObject
         (_owner, Words, Dto) = (owner, words, dto);
         Steps = dto.Steps.Select(s => new AssistantStep(owner, this, s)).ToList();
         RunCommand = new RelayCommand(() => _owner.Run(this, Request()), () => CanRun);
+        OtherCommand = new RelayCommand(() => _owner.Run(this, Request() with { Other = true }), () => CanRun);
+        MoreCommand = new RelayCommand(() => _owner.More(this), () => Dto.Open && !IsElsewhere);
         DismissCommand = new RelayCommand(() => _owner.Dismiss(this));
     }
 
@@ -1053,6 +1132,10 @@ public sealed class AssistantCard : ObservableObject
     public IReadOnlyList<AssistantStep> Steps { get; }
     public AssistantStep First => Steps[0];
     public ICommand RunCommand { get; }
+    /// <summary>258: the card's second button, which does it another way.</summary>
+    public ICommand OtherCommand { get; }
+    /// <summary>257 A: «Más».</summary>
+    public ICommand MoreCommand { get; }
     public ICommand DismissCommand { get; }
 
     bool Single => Steps.Count == 1;
@@ -1073,17 +1156,15 @@ public sealed class AssistantCard : ObservableObject
     public string PlanTitle => Dto.Open ? Words.Plural("Assistant.Card.Steps", Steps.Count)
         : Words.Format("Assistant.Card.StepsDone", ("done", Steps.Count(s => s.Dto.State is AssistantStepState.Done or AssistantStepState.Undone)), ("total", Steps.Count));
 
-    /// <summary>The steps left marked. One whose clips are all left out is not done.</summary>
-    IReadOnlyList<AssistantStep> Marked => Steps.Where(s => (Single || s.IsMarked) && (s.Clips.Count == 0 || s.Clips.Any(c => c.IsMarked))
-        && (s.Files.Count == 0 || s.Files.Any(f => f.IsMarked))).ToList();
+    /// <summary>The steps left marked, each with something to do.</summary>
+    IReadOnlyList<AssistantStep> Marked => Steps.Where(s => (Single || s.IsMarked) && s.HasWork).ToList();
 
     public string RunText
     {
         get
         {
             var marked = Marked;
-            if (Single) return First.Clips.Count > 1 ? First.Button + " " + Words.Whole(First.Clips.Count(c => c.IsMarked))
-                : First.Files.Count > 1 ? First.Button + " " + Words.Whole(First.Files.Count(f => f.IsMarked)) : First.Button;
+            if (Single) return First.ButtonText;
             return marked.Count > 1 ? Words.Format("Assistant.Card.DoAll", ("count", marked.Count)) : Words["Assistant.Card.Do"];
         }
     }
@@ -1093,8 +1174,8 @@ public sealed class AssistantCard : ObservableObject
     public bool CanRun => Dto.Open && !IsElsewhere && Marked.Count > 0;
 
     /// <summary>Each step with its own clips left: the same clip can be on two of them.</summary>
-    AssistantRunRequest Request() => new(Marked.Select(s => new AssistantMarkDto(s.Id, s.Clips.Count == 0 ? null : s.Clips.Where(c => c.IsMarked).Select(c => c.Id).ToList(),
-        s.Files.Count == 0 ? null : s.Files.Where(f => f.IsMarked).Select(f => f.Id).ToList())).ToList());
+    AssistantRunRequest Request() => new(Marked.Select(s => new AssistantMarkDto(s.Id, !s.Heard.Any() ? null : s.Heard.Where(h => h.IsMarked).Select(h => h.Id).ToList(),
+        s.Files.Count == 0 ? null : s.Files.Where(f => f.IsMarked).Select(f => f.Id).ToList(), s.Box?.Text)).ToList());
 
     public void OnMarks()
     {
@@ -1113,7 +1194,7 @@ public sealed class AssistantCard : ObservableObject
     {
         Dto = dto;
         foreach (var (step, now) in Steps.Zip(dto.Steps)) step.Update(now);
-        if (!dto.Open && Steps.SelectMany(s => s.Clips).Any(_owner.IsPlaying)) _owner.StopClip();
+        if (!dto.Open && Steps.SelectMany(s => s.Heard).Any(_owner.IsPlaying)) _owner.StopClip();
         Raise(string.Empty);
         CommandManager.InvalidateRequerySuggested();
     }
