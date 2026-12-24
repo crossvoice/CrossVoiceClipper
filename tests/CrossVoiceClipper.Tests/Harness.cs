@@ -153,13 +153,14 @@ sealed class TempDir : IDisposable
     }
 }
 
-/// <summary>The PC the tests run as: a compatible card and enough memory for the recommended model. Without it an Engine reads the real ones,
-/// and on a PC with no card or with less memory it rightly refuses to extract and chooses the smaller model.</summary>
+/// <summary>The PC the tests run as: a compatible card, enough memory for the recommended model and a drive with room. Without it an
+/// Engine reads the real ones, and on a PC with no card or with less memory it rightly refuses to extract and chooses the smaller model.</summary>
 static class TestPc
 {
     public static Engine.Application.ModelsOptions Models(Engine.Infrastructure.Models.IGpuProbe? card = null) => new()
     {
         ResumeOnStart = false, Gpu = card ?? new ModelTests.FakeGpu(Engine.Contracts.GpuStatus.Compatible), SystemMemory = () => 34_000_000_000,
+        FreeSpace = () => 500_000_000_000,
     };
 }
 

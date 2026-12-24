@@ -96,6 +96,8 @@ static class WebFixture
             // S11.1: «below-floor» has a card below the floor, which works with a warning (D174, 114 A).
             Gpu = m1 ? new FloorGpu() : new ModelTests.FakeGpu(scenario switch { "no-gpu" => GpuStatus.NotFound, "below-floor" => GpuStatus.BelowFloor, _ => GpuStatus.Compatible }),
             SystemMemory = () => systemMemory,
+            // A drive with room for every model: GitHub's Windows machines have less than 30 GB free.
+            FreeSpace = () => 500_000_000_000,
             Installer = new ModelTests.FakeInstaller(),
             LlmLauncher = new ModelTests.FakeLauncher(),
         };
