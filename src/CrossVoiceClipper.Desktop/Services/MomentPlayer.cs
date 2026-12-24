@@ -30,6 +30,8 @@ public sealed class MomentPlayer
     /// <summary>How many times a refused video was opened again since the player was made, for the checks.</summary>
     public int Reopened { get; private set; }
 
+    public double Volume => _media.Volume;
+
     public event Action? Opened;
     public event Action? Ended;
     /// <summary>Windows refused the video every time.</summary>
@@ -75,6 +77,10 @@ public sealed class MomentPlayer
     void Start()
     {
         _tried++;
+        // Closing a player puts it back at half volume and without scrubbing. Scrubbing turned on again once the video is open left ▶
+        // stuck on its first picture for as long as the video lasts, many times of each ten.
+        _media.Volume = 1;
+        _media.ScrubbingEnabled = true;
         _media.Open(_file!);
         if (_from > TimeSpan.Zero) _media.Position = _from;
         if (_plays) _media.Play();
@@ -83,8 +89,8 @@ public sealed class MomentPlayer
 
     MediaPlayer New()
     {
-        // A paused player draws the frame at its position (n2.14: a prepared moment showed black until «Reproducir»).
-        var media = new MediaPlayer { Volume = 1, ScrubbingEnabled = true };
+        // With scrubbing (Start), a paused player draws the frame at its position (n2.14: a prepared moment showed black until «Reproducir»).
+        var media = new MediaPlayer();
         media.MediaEnded += (_, _) => { if (media == _media) Ended?.Invoke(); };
         media.MediaFailed += (_, e) => { if (media == _media && _file is not null) Refused(e.ErrorException); };
         media.MediaOpened += (_, _) =>

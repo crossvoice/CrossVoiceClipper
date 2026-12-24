@@ -1,6 +1,28 @@
 # Project state
 
-## A character looked for where its name is said, an update that stops halfway, and ▶ in Voces · built, in no candidate yet · 2026-12-24
+## Candidate `asistente.6` · ▶ in Voces no longer stuck, and its videos at full volume · not tried by hand · 2026-12-24
+
+For Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.5`: the same, with the correction of what I found trying it (below). Projects stay at version 14 of their database.
+
+- **Fixture-tested** on the same code: 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; in the Windows client, `--moment-player`, `--s4` and `--voices-named`. The web client is the one of
+  `asistente.5`.
+- **Measured** on a copy of my larger project, before and after (EXPERIMENT_LOG, 2026-12-24): from ▶ to the video moving, 0.1 s in the five cards, where three of five took 10.5 s.
+- **Not checked:** by hand; the Linux build on the Kubuntu PC.
+
+## Candidate `asistente.5` · a character looked for by its name, a safe update of projects, and ▶ in Voces · replaced by `asistente.6` · 2026-12-24
+
+From `6ecc6c1`, for Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.4`. Besides what that one had, it has D305, D306 and D307 (below). **Projects go to version 14 of their database** and
+Clipper keeps no copy of the earlier one: my Library's folder is copied before opening it.
+
+- **Fixture-tested** on the same code, before the build: the figures of the next section.
+- **Live-executed with made-up data, in a folder of its own:** a project made with `asistente.4`'s Host (version 13) opens with this one and goes to version 14 with its character, whose search by name is on by itself and
+  keeps what I set by hand. `asistente.4` no longer finds that project afterwards.
+- **Line ends:** every text the language model gets as instructions has Unix line ends, as it was measured.
+- **Found trying it:** ▶ in Voces took about 10 seconds many times in the Windows client. Windows' player stayed still on a video already open; it came with `asistente.4`, and the checks of D306 did not see it. It also left the
+  videos at half volume from the second card on. Corrected in `asistente.6` (EXPERIMENT_LOG, 2026-12-24).
+- **Not checked:** by hand, the rest; the Linux build on the Kubuntu PC.
+
+## A character looked for where its name is said, an update that stops halfway, and ▶ in Voces · in candidates `asistente.5` and `asistente.6` · 2026-12-24
 
 What I found trying candidate `asistente.4`, as D305, D306 and D307 say. **Projects go to version 14 of their database.**
 
@@ -15,7 +37,7 @@ What I found trying candidate `asistente.4`, as D305, D306 and D307 say. **Proje
   in Arabic), with the keys of Voces after using the search's switch and its names.
 - **Not checked:** by hand; the characters that are hard to find; installing over the published 1.1.0 with its projects.
 
-## Candidate `asistente.4` · the assistant that knows Clipper, and two corrections of what I found in `asistente.3` · not tried by hand · 2026-12-24
+## Candidate `asistente.4` · the assistant that knows Clipper, and two corrections of what I found in `asistente.3` · replaced by `asistente.5` · 2026-12-24
 
 For Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.3`. Besides what that one had, it has M9 (below), «Aprobar y siguiente» with the clip below, and the video of Voces that Windows refuses
 at first. **Projects go to version 13 of their database** and Clipper keeps no copy of the earlier one: my Library's folder is copied before opening it.

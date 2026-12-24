@@ -1,12 +1,15 @@
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
+using System.Windows.Controls;
 using CrossVoiceClipper.Desktop.Services;
 
 namespace CrossVoiceClipper.UiRender;
 
 /// <summary>«--moment-player folder»: the player of a moment's video (<see cref="MomentPlayer"/>) with the silent cuts of a folder. Each one opens; opened one after another without
 /// waiting, the last always opens and none is told as refused; a cut Windows refuses at first is opened again and goes on where it was asked to play; one it always
-/// refuses is told once, with its reason in the diagnostics, and the next cut opens. It renders nothing.</summary>
+/// refuses is told once, with its reason in the diagnostics, and the next cut opens. And ▶ on a cut open at its first picture plays it at once, at full volume, card after card: that
+/// part draws the player in a window outside the screen, without which it does not fail.</summary>
 static class MomentPlayerCheck
 {
     public static async Task<int> RunAsync(string folder)
@@ -72,6 +75,32 @@ static class MomentPlayerCheck
         (opened, failed) = (0, 0);
         player.Open(files[^1]);
         if (!await UntilAsync(() => opened > 0) || failed > 0) problems.Add("the cut after a refused one did not open");
+
+        // Card after card, as I look at them: open at its first picture, ▶ from the start or from a phrase further on, and the next one.
+        var window = new Window
+        {
+            Left = -6000, Top = 0, Width = 640, Height = 360, ShowActivated = false, ShowInTaskbar = false, WindowStyle = WindowStyle.None, Content = new Border { Background = player.Brush },
+        };
+        window.Show();
+        var (cards, stuck, quiet) = (24, new List<int>(), new List<int>());
+        for (var card = 0; card < cards; card++)
+        {
+            opened = 0;
+            player.Close();
+            player.Open(files[card % files.Length]);
+            if (!await UntilAsync(() => opened > 0)) problems.Add($"card {card + 1} did not open");
+            await Task.Delay(100);
+            var from = TimeSpan.FromSeconds(card % 3 == 2 ? 2 : 0);
+            player.Position = from;
+            player.Play();
+            if (!await UntilAsync(() => player.Position > from + TimeSpan.FromMilliseconds(40), 1200)) stuck.Add(card + 1);
+            if (player.Volume < 1) quiet.Add(card + 1);
+            await Task.Delay(150);
+            player.Pause();
+        }
+        if (stuck.Count > 0) problems.Add($"▶ on an open cut did not play it: {stuck.Count} of {cards} cards ({string.Join(", ", stuck)})");
+        if (quiet.Count > 0) problems.Add($"not at full volume: {quiet.Count} of {cards} cards");
+        window.Close();
         player.Close();
         File.Delete(late);
 

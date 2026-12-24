@@ -10,6 +10,23 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-24 · ▶ in Voces stuck for about 10 seconds (D306)
+
+**What:** where the time goes between «Confirmar y siguiente» and the next card playing, in the Windows client of `6ecc6c1`, on a copy of my larger project (753 files, 287,000 phrases) with its answers. The window was drawn outside
+the screen, with Windows' own player and silent copies of the videos cut that day.
+
+- **It is not the Engine:** an answer and everything the tab reads after it take 1 to 2 s, and the next card shows 0.4 to 1 s after confirming.
+- **It is the player.** With the video open at its first picture, ▶ did not move it in 13 of 18 tries, nor in 12 of 15 in a small window on the screen; it went on by itself after 7 to 11 s, which is how long each video lasts. Pressed
+  within 180 ms of asking for the video, it was never stuck in 24 tries. That is why the checks of D306, which pressed at once, did not see it.
+- **The cause:** `MediaPlayer.Close()` puts the player back at volume 0.5 and without scrubbing, and scrubbing was turned on again with the video already open. In copies of the player that change one thing each, turning it on before
+  opening gave 0 stuck of 54, and leaving it as it was, 6 of 14.
+
+| Five cards of my project, ▶ 1.2 s after each is shown | Before | Corrected |
+| --- | ---: | ---: |
+| From ▶ to the video moving | 0.1, 0.1, 10.5, 10.5 and 10.5 s | 0.1 s in the five |
+
+**Limits:** my own PC only; the web client has the browser's player and is not affected. `--moment-player` in `tools/ui-render` checks it with 24 cards: on the code of `6ecc6c1` it fails with 10 stuck and all 24 at half volume.
+
 ## 2026-12-24 · A character looked for where the others say the name (D307)
 
 **What:** whether the voices heard near a character's name find that character sooner than the samples do. On copies of two projects of mine (the larger, 287,000 phrases), with Clipper's own Engine built from `5ed96eb` and the

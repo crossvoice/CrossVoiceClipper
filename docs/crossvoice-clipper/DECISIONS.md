@@ -3909,6 +3909,9 @@ So, in both clients and also on the page of a voice I keep saying «No» to:
 - **What was asked of a card goes with it:** passing to another card, hearing another phrase or choosing another character forgets it, and a video still being cut makes way for the one shown.
 - A card I do not ask to play stays paused (D224).
 
+**Added the same day, after trying it in `asistente.5`:** ▶ could still take about 10 seconds in the Windows client. It was a fifth thing, and the worst: with the video already shown at its first picture, Windows' player often
+stayed still for as long as the video lasts (Technical Architecture §11). Closing each card's video, which came with `asistente.4`, brought it. It also left every video from the second card on at half volume.
+
 Alternatives considered: playing every card by itself when it is shown, which D224 leaves to me.
 
 ## D307 · 2026-12-24 · A character I have not found is looked for where the others say the name
